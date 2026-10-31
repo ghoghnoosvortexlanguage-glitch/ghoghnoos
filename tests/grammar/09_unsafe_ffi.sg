@@ -1,0 +1,9 @@
+extern "C":
+    fn strlen(s: *Char) -> usize
+
+unsafe fn c_length(s: *Char) -> usize:
+    return strlen(s)
+
+@export("C")
+fn add(a: i32, b: i32) -> i32:
+    return a + b

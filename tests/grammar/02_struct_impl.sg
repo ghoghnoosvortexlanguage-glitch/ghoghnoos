@@ -1,0 +1,13 @@
+struct Point:
+    x: Float
+    y: Float
+
+impl Point:
+    fn new(x: Float, y: Float) -> Point:
+        return Point(x: x, y: y)
+
+    fn length(&self) -> Float:
+        return sqrt(self.x * self.x + self.y * self.y)
+
+let p = Point.new(3.0, 4.0)
+print(p.length())

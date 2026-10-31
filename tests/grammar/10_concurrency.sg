@@ -1,0 +1,7 @@
+let ch = Channel[Int].new(capacity: 8)
+let h = spawn:
+    for i in 0..4:
+        ch.send(i)
+for v in ch:
+    print(v)
+h.join()

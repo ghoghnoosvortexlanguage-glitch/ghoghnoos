@@ -1,0 +1,10 @@
+import sg.net.http as http
+
+async fn user(req: http.Request) -> http.Response:
+    let id = req.param("id")?
+    return http.json({"id": id})
+
+async fn main():
+    let app = http.Server.new()
+    app.get("/user/{id}", user)
+    await app.listen(port: 8080)

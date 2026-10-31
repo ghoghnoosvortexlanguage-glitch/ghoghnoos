@@ -1,0 +1,15 @@
+fn total(items: &Vec[Int]) -> Int:
+    var s = 0
+    for x in items:
+        s += x
+    return s
+
+fn consume(v: Vec[Int]) -> Int:
+    return v.len()
+
+var nums = Vec[Int].new()
+nums.push(1)
+nums.push(2)
+print(total(&nums))
+print(consume(nums))
+# print(nums.len())   # خطا: مقدار منتقل شده است

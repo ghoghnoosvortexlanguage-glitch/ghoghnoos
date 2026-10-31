@@ -1,0 +1,11 @@
+fn parse_age(s: Str) -> Result[Int, Str]:
+    let n = int(s)?
+    if n < 0:
+        return err("سن منفی")
+    return ok(n)
+
+match parse_age("30"):
+    case ok(n):
+        print("سن:", n)
+    case err(e):
+        print("خطا:", e)

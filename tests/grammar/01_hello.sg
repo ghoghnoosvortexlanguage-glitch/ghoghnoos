@@ -1,0 +1,3 @@
+print("سلام، سیمرغ!")
+let name = "دنیا"
+print(f"سلام {name}")

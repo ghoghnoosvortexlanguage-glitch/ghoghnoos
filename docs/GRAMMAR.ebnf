@@ -1,0 +1,102 @@
+(* دستور زبان رسمی سیمرغ، نسخه‌ی ۱٫۰ پیش‌نویس. نشانه‌ها: NEWLINE INDENT DEDENT از lexer می‌آیند. *)
+
+program      = { NEWLINE | item } ;
+item         = { attribute } [ "pub" ] ( fn_decl | struct_decl | enum_decl | impl_decl
+             | trait_decl | type_decl | const_decl | import_decl | extern_block | stmt ) ;
+
+attribute    = "@" ident [ "(" [ attr_args ] ")" ] NEWLINE ;
+attr_args    = attr_arg { "," attr_arg } ;
+attr_arg     = [ ident ":" ] expr ;
+
+import_decl  = "import" path [ "as" ident ] NEWLINE
+             | "from" path "import" ident { "," ident } NEWLINE ;
+path         = ident { "." ident } ;
+
+const_decl   = "const" ident [ ":" type ] "=" expr NEWLINE ;
+type_decl    = "type" ident [ generics ] "=" type NEWLINE ;
+
+fn_decl      = [ "comptime" ] [ "async" ] [ "unsafe" ] "fn" ident [ generics ]
+               "(" [ params ] ")" [ "->" type ] ( block | NEWLINE ) ;
+params       = param { "," param } ;
+param        = ( "self" | "&" "self" | "&" "mut" "self" )
+             | ident ":" type [ "=" expr ] ;
+generics     = "[" gparam { "," gparam } "]" ;
+gparam       = ident [ ":" bound { "+" bound } ] ;
+bound        = type ;
+
+struct_decl  = "struct" ident [ generics ] ":" NEWLINE INDENT field { field } DEDENT ;
+field        = [ "pub" ] ident ":" type NEWLINE ;
+
+enum_decl    = "enum" ident [ generics ] ":" NEWLINE INDENT variant { variant } DEDENT ;
+variant      = ident [ "(" [ vfields ] ")" ] NEWLINE ;
+vfields      = vfield { "," vfield } ;
+vfield       = [ ident ":" ] type ;
+
+impl_decl    = "impl" [ generics ] [ type "for" ] type ":" NEWLINE INDENT { { attribute } [ "pub" ] fn_decl } DEDENT ;
+trait_decl   = "trait" ident [ generics ] [ ":" bound { "+" bound } ] ":" NEWLINE INDENT { fn_decl } DEDENT ;
+
+extern_block = "extern" string ":" NEWLINE INDENT { fn_decl } DEDENT ;
+
+type         = ref_type | base_type [ "?" ] ;
+ref_type     = "&" [ "mut" ] type | "*" [ "mut" ] type ;
+base_type    = path [ "[" type_arg { "," type_arg } "]" ]
+             | "[" type [ ";" expr ] "]"
+             | "(" [ type { "," type } ] ")"
+             | "fn" "(" [ type { "," type } ] ")" [ "->" type ]
+             | "dyn" path ;
+type_arg     = type | expr ;
+
+block        = ":" NEWLINE INDENT stmt { stmt } DEDENT ;
+
+stmt         = let_stmt | assign_stmt | if_stmt | match_stmt | while_stmt | for_stmt | loop_stmt
+             | return_stmt | break_stmt | continue_stmt | unsafe_stmt | spawn_stmt | expr_stmt ;
+
+let_stmt     = ( "let" | "var" ) pattern [ ":" type ] "=" expr NEWLINE ;
+assign_stmt  = place ( "=" | "+=" | "-=" | "*=" | "/=" | "%=" ) expr NEWLINE ;
+place        = ident { "." ident | "[" expr "]" } | "*" place ;
+if_stmt      = "if" expr block { "elif" expr block } [ "else" block ] ;
+match_stmt   = "match" expr ":" NEWLINE INDENT case { case } DEDENT ;
+case         = "case" pattern [ "if" expr ] block ;
+while_stmt   = "while" expr block ;
+for_stmt     = "for" pattern "in" expr block ;
+loop_stmt    = "loop" [ ident ] block ;
+return_stmt  = "return" [ expr ] NEWLINE ;
+break_stmt   = "break" [ ident ] [ expr ] NEWLINE ;
+continue_stmt= "continue" [ ident ] NEWLINE ;
+unsafe_stmt  = "unsafe" block ;
+spawn_stmt   = "spawn" block ;
+expr_stmt    = expr NEWLINE ;
+
+pattern      = or_pattern ;
+or_pattern   = base_pattern { "|" base_pattern } ;
+base_pattern = "_" | literal | range_pat | ident
+             | path "(" [ pat_fields ] ")"
+             | "(" [ pattern { "," pattern } ] ")" ;
+range_pat    = literal ( ".." | "..=" ) literal ;
+pat_fields   = pat_field { "," pat_field } ;
+pat_field    = [ ident ":" ] pattern ;
+
+expr         = lambda | range ;
+lambda       = [ "move" ] "(" [ ident { "," ident } ] ")" "=>" expr ;
+range        = or_expr [ ( ".." | "..=" ) or_expr ] ;
+or_expr      = and_expr { "or" and_expr } ;
+and_expr     = not_expr { "and" not_expr } ;
+not_expr     = "not" not_expr | cmp_expr ;
+cmp_expr     = bit_or [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" ) bit_or ] ;
+bit_or       = bit_xor { "|" bit_xor } ;
+bit_xor      = bit_and { "^" bit_and } ;
+bit_and      = shift { "&" shift } ;
+shift        = additive { ( "<<" | ">>" ) additive } ;
+additive     = term { ( "+" | "-" ) term } ;
+term         = unary { ( "*" | "/" | "%" ) unary } ;
+unary        = ( "-" | "~" | "&" [ "mut" ] | "*" | "await" ) unary | cast ;
+cast         = postfix { "as" type } ;
+postfix      = primary { "(" [ args ] ")" | "[" expr "]" | "." ident | "?" } ;
+args         = arg { "," arg } ;
+arg          = [ ident ":" ] expr ;
+primary      = literal | ident | "self" | "(" expr ")" | "(" expr "," [ expr { "," expr } ] ")"
+             | "[" [ expr { "," expr } ] "]" | "[" expr ";" expr "]"
+             | "if" expr ":" expr "else" ":" expr | "comptime" expr ;
+
+literal      = int | float | string | fstring | char | "true" | "false" ;
+(* کلمات فارسی هر کلمه‌ی کلیدی معادل انگلیسی‌اش در جدول ۲.۴ مشخصات است. *)
