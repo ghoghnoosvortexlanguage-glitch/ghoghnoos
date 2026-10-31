@@ -1,0 +1,16 @@
+fn t() -> Bool:
+    print("t")
+    return true
+
+fn f() -> Bool:
+    print("f")
+    return false
+
+print(f() and t())
+print(t() or f())
+print(t() and f())
+print(f() or t())
+print(not true)
+print(not (1 > 2))
+print(true == false)
+print(true != false)

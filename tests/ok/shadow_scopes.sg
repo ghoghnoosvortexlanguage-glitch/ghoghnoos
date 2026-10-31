@@ -1,0 +1,8 @@
+let x = 1
+if true:
+    let y = 2
+    print(x + y)
+for i in 0..2:
+    let y = i * 10
+    print(y)
+print(x)

@@ -1,0 +1,8 @@
+fn greet(name: Str):
+    print("hi", name)
+
+fn twice(name: Str):
+    greet(name)
+    greet(name)
+
+twice("sg")

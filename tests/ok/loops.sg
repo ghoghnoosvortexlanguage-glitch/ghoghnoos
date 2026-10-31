@@ -1,0 +1,16 @@
+var total = 0
+for i in 1..6:
+    total += i
+print(total)
+
+var n = 10
+while n > 0:
+    n -= 3
+print(n)
+
+var k = 0
+while true:
+    k += 1
+    if k == 4:
+        break
+print(k)

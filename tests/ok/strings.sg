@@ -1,0 +1,17 @@
+let a = "سیم"
+let b = "رغ"
+let c = a + b
+print(c)
+print(len(c))
+print(c == "سیمرغ")
+print(c != "سیمرغ")
+print("x" + str(42) + "y")
+print("n=" + str(-7))
+print(str(true) + "!")
+print("" + "")
+var s = ""
+for i in 0..5:
+    s = s + str(i)
+print(s)
+print(len(s))
+print(int(5) + int(true))

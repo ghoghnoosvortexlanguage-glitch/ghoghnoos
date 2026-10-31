@@ -1,0 +1,8 @@
+fn greet(name: Str, times: Int) -> Int:
+    for i in 0..times:
+        print("سلام", name)
+    return len(name)
+
+let n = greet("سیمرغ", 2)
+print(n)
+print(true, false, 1 < 2)

@@ -1,0 +1,10 @@
+# comment at top
+
+# another
+let a = 1   # trailing comment
+
+if a == 1:
+    # comment inside block
+
+    print("one")   # after print
+print("done")

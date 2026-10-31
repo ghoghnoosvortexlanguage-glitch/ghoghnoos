@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# اجرای همه‌ی بررسی‌ها؛ در صورت هر خطا با کد غیر صفر تمام می‌شود
+cd "$(dirname "$0")/.."
+rc=0
+echo "== ساخت =="
+cargo build --release 2>&1 || rc=1
+[ -x ./target/release/simorgh ] || { echo "باینری ساخته نشد"; exit 1; }
+if [ -x ./run_tests.sh ]; then echo "== تست مفسر =="; ./run_tests.sh || rc=1; fi
+if [ -x ./run_native_tests.sh ]; then echo "== تست بومی =="; ./run_native_tests.sh || rc=1; fi
+if [ -x ./scripts/verify-no-deps.sh ]; then echo "== بررسی صفر وابستگی =="; ./scripts/verify-no-deps.sh || rc=1; fi
+echo
+[ $rc -eq 0 ] && echo "همه‌چیز سبز است" || echo "خطا وجود دارد (کد $rc)"
+exit $rc

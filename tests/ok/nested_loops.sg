@@ -1,0 +1,9 @@
+var count = 0
+for i in 0..4:
+    for j in 0..4:
+        if j == 2:
+            continue
+        if i == 3:
+            break
+        count += 1
+print(count)

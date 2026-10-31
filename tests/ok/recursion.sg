@@ -1,0 +1,22 @@
+fn fact(n: Int) -> Int:
+    if n <= 1:
+        return 1
+    return n * fact(n - 1)
+
+fn gcd(a: Int, b: Int) -> Int:
+    if b == 0:
+        return a
+    return gcd(b, a % b)
+
+fn power(base: Int, exp: Int) -> Int:
+    var result = 1
+    var e = exp
+    while e > 0:
+        result *= base
+        e -= 1
+    return result
+
+print(fact(10))
+print(gcd(48, 18))
+print(power(2, 20))
+print(fact(20))

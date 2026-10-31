@@ -1,0 +1,12 @@
+let a = "abc"
+let b = "abd"
+print(a == "abc")
+print(a == b)
+print(a != b)
+print("" == "")
+print(len(""))
+print(len("a" + "bc"))
+print("x" + "" + "y")
+let s = "سیمرغ"
+print(s + "!")
+print(len(s + "!"))

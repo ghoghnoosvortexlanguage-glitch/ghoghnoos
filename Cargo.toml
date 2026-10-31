@@ -1,0 +1,15 @@
+[package]
+name = "simorgh"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "سیمرغ: seed compiler (stage 0), zero external dependencies"
+
+[[bin]]
+name = "simorgh"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3

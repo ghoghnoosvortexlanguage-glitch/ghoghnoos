@@ -1,0 +1,10 @@
+fn is_even(n: Int) -> Bool:
+    return n % 2 == 0
+
+for i in 0..5:
+    if is_even(i) and i != 2:
+        print(i, "زوج")
+    elif i == 2:
+        print("دو")
+    else:
+        print(i, "فرد")

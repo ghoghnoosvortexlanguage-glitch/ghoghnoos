@@ -1,0 +1,9 @@
+.mcp-backups/
+.path-migration-backup.tgz
+target/
+*.bak
+*.bak2
+*.bak3
+*.bak4
+src.bak_stage1/
+report.txt
