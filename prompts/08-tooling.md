@@ -14,7 +14,7 @@
 7. **qoqnoos bench**: چارچوب بنچمارک با آمار (میانه، انحراف) و مقایسه با اجرای قبلی.
 8. **qoqnoos repl**: محیط تعاملی.
 9. افزونه‌ی ویرایشگر: syntax highlighting (TextMate grammar) و تنظیمات VS Code/Cursor.
-10. **ابزار سرآیند مجوز**: `scripts/add-license-headers.sh` که سرآیند Apache-2.0 را به همه‌ی فایل‌های سورس می‌افزاید (idempotent).
+10. **ابزار سرآیند مجوز**: `scripts/add-license-headers.sh` که سرآیند مجوز ققنوس (LICENSE) را به همه‌ی فایل‌های سورس می‌افزاید (idempotent).
 
 ## تعریف انجام‌شدن
 یک پروژه‌ی نمونه‌ی دو-پکیجی با ashiyan ساخته، آزموده و منتشر (به مخزن محلی) می‌شود؛ LSP در Cursor کار می‌کند (صاحب پروژه تأیید کند).

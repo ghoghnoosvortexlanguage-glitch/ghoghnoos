@@ -28,3 +28,21 @@
 - **برای اکثریت نیازهای عمومی، وب، بازی، AI، سیستم، موبایل و اسکریپت** یک زبان کافی است.
 - **جایگزینی کامل** زبان‌های وابسته به یک پلتفرم یا سخت‌افزار (PL/SQL، Verilog، Solidity) واقع‌بینانه نیست؛ برای آن‌ها هدف و کتابخانه می‌سازیم، نه تقلید زبان.
 - هر ردیف در جدول یک **ریسک زمانی** هم دارد؛ ترتیب اجرا در فازهای `prompts/` است.
+
+## دسته‌های فهرست دوم (R-089)
+| دسته | نمونه‌ها | سازوکار | محدودیت صادقانه |
+|---|---|---|---|
+| فریم‌ورک‌های طراحی وب | Bootstrap، Tailwind، Bulma، MUI، Ant Design، shadcn | **این‌ها کتابخانه‌اند، نه زبان.** کتابخانه‌ی UI و توکن‌های طراحی خودمان؛ خروجی HTML و CSS | تقلید یک فریم‌ورک مشخص هدف نیست |
+| پیش‌پردازنده‌های CSS | Sass، SCSS، Less، Stylus، PostCSS | DSL نوع‌دار CSS با متغیر، ماژول و ارث‌بری به‌صورت comptime | — |
+| نشانه‌گذاری | HTML، XML، SVG، MathML، Markdown، AsciiDoc | تجزیه‌گر و نویسنده و قالب نوع‌دار | — |
+| قالب‌های سریال‌سازی | JSON، YAML، TOML، INI، Protobuf، Avro، MessagePack، CBOR | `@derive(Serialize)` با comptime برای همه | بعضی قالب‌ها schema جدا می‌خواهند |
+| پیکربندی و زیرساخت | Dockerfile، Terraform، Ansible، Kubernetes، Helm، Nix، CUE، Jsonnet، Dhall، Starlark | **DSL پیکربندی نوع‌دار در خود ققنوس** که JSON/YAML تولید می‌کند | خود این ابزارها (Docker، Kubernetes) همچنان لازم‌اند؛ فقط زبان نوشتن‌شان یکی می‌شود |
+| سیستم‌های بیلد | Make، CMake، Meson، Bazel، Gradle | `build.qq` نوع‌دار؛ ساخت C/C++ فقط از راه FFI و فراخوانی کامپایلر | CMake و Gradle را جایگزین نمی‌کنیم، دور می‌زنیم |
+| PLC و صنعتی | Ladder Logic، Structured Text، IL، FBD، LabVIEW، Simulink، Modelica | تولید ST از زیرمجموعه‌ی قابل‌اثبات؛ شبیه‌ساز | **تحقیقاتی**؛ نیاز به استانداردها و سخت‌افزار واقعی دارد |
+| پرس‌وجوی بیشتر | HiveQL، KQL، PromQL، InfluxQL، DAX، MDX، CQL، N1QL، PartiQL، Gremlin | DSL پرس‌وجوی نوع‌دار + مولد رشته‌ی پرس‌وجو | هر موتور داده پروتکل خودش را دارد |
+| بلاکچین | Solidity، Vyper، Move، Cairo، Clarity، Michelson، Yul | هدف WASM، EVM بعداً | هر زنجیره VM خودش را دارد |
+| امنیت و شبکه | Assembly، eBPF C، Python، Go | لایه‌ی D3 و D4، هدف eBPF، sandbox | — |
+| دستیار اثبات | Coq، Lean، Agda، Idris | نوع‌های مقداری و قرارداد SMT | اثبات کامل خارج از برنامه |
+| زبان‌های داده‌موازی | Futhark، Halide، Triton، SYCL، Taichi، Chapel | `@gpu`، `@simd`، تنسور، زمان‌بندی (schedule) جدا با comptime | — |
+| آموزشی و بلوکی | Scratch، Blockly، Processing، Logo | ویرایشگر بلوکی که `.qq` تولید می‌کند | — |
+| قدیمی و بازار خاص | ABAP، Apex، ColdFusion، ActionScript | **جایگزین نمی‌شوند** (وابسته به پلتفرم فروشنده) | — |
