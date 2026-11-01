@@ -1,7 +1,7 @@
 # راهنمای استفاده از پرامپت‌ها
 
 ## روش کار
-1. در پوشه‌ی پروژه Claude Code را اجرا کن (`cd /home/sadegh/karafzar/simorgh-lang` و بعد `claude`).
+1. در پوشه‌ی پروژه Claude Code را اجرا کن (`cd /home/sadegh/karafzar/qoqnoos-lang` و بعد `claude`).
 2. اولین پیام: «فایل prompts/00-master-context.md را بخوان و اجرا کن.»
 3. بعد هر فاز را به ترتیب بده: «فایل prompts/01-verify-current-state.md را کامل اجرا کن.»
 4. هر فاز را فقط وقتی شروع کن که فاز قبلی در docs/PROGRESS.md سبز شده باشد.

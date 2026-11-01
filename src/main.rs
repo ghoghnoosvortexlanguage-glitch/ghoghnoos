@@ -25,15 +25,15 @@ fn read(path: &str) -> Result<String, String> {
 }
 
 fn usage() {
-    println!("سیمرغ (Simorgh) {}", VERSION);
+    println!("ققنوس (Qoqnoos) {}", VERSION);
     println!();
     println!("استفاده:");
-    println!("  simorgh run <file.sg>              بررسی نوع و اجرا با مفسر");
-    println!("  simorgh build <file.sg> [-o out]   ساخت فایل اجرایی بومی (Linux x86-64)");
-    println!("  simorgh check <file.sg>            فقط بررسی نحو و نوع");
-    println!("  simorgh tokens <file.sg>           نمایش توکن‌ها");
-    println!("  simorgh ast <file.sg>              نمایش درخت نحو");
-    println!("  simorgh version                    نمایش نسخه");
+    println!("  qoqnoos run <file.qq>              بررسی نوع و اجرا با مفسر");
+    println!("  qoqnoos build <file.qq> [-o out]   ساخت فایل اجرایی بومی (Linux x86-64)");
+    println!("  qoqnoos check <file.qq>            فقط بررسی نحو و نوع");
+    println!("  qoqnoos tokens <file.qq>           نمایش توکن‌ها");
+    println!("  qoqnoos ast <file.qq>              نمایش درخت نحو");
+    println!("  qoqnoos version                    نمایش نسخه");
 }
 
 fn output_path(args: &[String]) -> String {
@@ -74,7 +74,7 @@ fn real_main(args: Vec<String>) -> i32 {
     }
     let cmd = args[1].as_str();
     if cmd == "version" || cmd == "--version" {
-        println!("simorgh {}", VERSION);
+        println!("qoqnoos {}", VERSION);
         return 0;
     }
     if cmd == "help" || cmd == "--help" || cmd == "-h" {

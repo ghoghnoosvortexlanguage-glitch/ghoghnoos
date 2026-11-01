@@ -1,6 +1,6 @@
 # backend بومی (مرحله‌ی ۱)
 
-`simorgh build file.sg -o out` فایل اجرایی ELF64 برای Linux x86-64 می‌سازد.
+`qoqnoos build file.qq -o out` فایل اجرایی ELF64 برای Linux x86-64 می‌سازد.
 بدون LLVM، بدون linker، بدون libc: خود کامپایلر کد ماشین را می‌نویسد و فقط
 از syscall های سیستم‌عامل (write و exit) استفاده می‌کند.
 

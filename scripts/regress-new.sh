@@ -8,12 +8,12 @@ last="$(ls tests/regress 2>/dev/null | sed -n 's/^\([0-9]\{4\}\)-.*/\1/p' | sort
 n=$(( 10#${last:-0000} + 1 ))
 id="$(printf '%04d' "$n")"
 base="tests/regress/${id}-$1"
-cat > "${base}.sg" <<EOF
+cat > "${base}.qq" <<EOF
 # تست رگرسیون ${id}: $1
 # علامت: (بنویس)
 # علت ریشه‌ای: (بعد از اصلاح بنویس)
 
 EOF
 : > "${base}.out"
-echo "ساخته شد: ${base}.sg و ${base}.out"
-echo "کد مینیمال را در .sg بنویس و خروجی درست را در .out؛ ابتدا باید شکست بخورد."
+echo "ساخته شد: ${base}.qq و ${base}.out"
+echo "کد مینیمال را در .qq بنویس و خروجی درست را در .out؛ ابتدا باید شکست بخورد."

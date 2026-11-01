@@ -1,17 +1,17 @@
 # فاز ۱۴: صدا، شبکه، رابط کاربری و فیزیک
 
 ## کارها
-1. **sg.audio**: میکسر و گراف صدا، DSP پایه (فیلتر، reverb، resampling)، backend ها (ALSA و پروتکل PipeWire/PulseAudio، WASAPI، CoreAudio، AAudio، WebAudio)،
+1. **qq.audio**: میکسر و گراف صدا، DSP پایه (فیلتر، reverb، resampling)، backend ها (ALSA و پروتکل PipeWire/PulseAudio، WASAPI، CoreAudio، AAudio، WebAudio)،
    رمزگشاهای WAV، FLAC، OGG/Vorbis، Opus، MP3 خودنوشت.
-2. **sg.net**: سوکت TCP و UDP، DNS، HTTP/1.1، HTTP/2، WebSocket، TLS (از فاز ۱۳)، سرور و کلاینت async، مسیریاب و میان‌افزار برای وب،
+2. **qq.net**: سوکت TCP و UDP، DNS، HTTP/1.1، HTTP/2، WebSocket، TLS (از فاز ۱۳)، سرور و کلاینت async، مسیریاب و میان‌افزار برای وب،
    بدنه‌ی JSON و فرم، کوکی و جلسه‌ی امن، محدودسازی نرخ. **یک سرور HTTP کامل** برای ساختن بک‌اند وب.
-3. **sg.ui**: ابزارک‌ها (widgets)، چیدمان (flex و grid)، حالت immediate و retained، تم‌ها و حالت تاریک، انیمیشن، دسترس‌پذیری.
+3. **qq.ui**: ابزارک‌ها (widgets)، چیدمان (flex و grid)، حالت immediate و retained، تم‌ها و حالت تاریک، انیمیشن، دسترس‌پذیری.
    **متن**: rasterizer فونت TrueType/OpenType خودنوشت، **شکل‌دهی متن (shaping) با پشتیبانی کامل فارسی و عربی**، الگوریتم bidi یونیکد، راست‌به‌چپ،
-   لیگچر، شکستن خط و کلمه، ورودی متن با IME. رندر از طریق sg.gpu و رندر نرم‌افزاری.
-4. **sg.physics**: ۲بعدی و ۳بعدی: جسم صلب، collision (broadphase، narrowphase، GJK/EPA)، مفصل‌ها، solver (sequential impulse)،
+   لیگچر، شکستن خط و کلمه، ورودی متن با IME. رندر از طریق qq.gpu و رندر نرم‌افزاری.
+4. **qq.physics**: ۲بعدی و ۳بعدی: جسم صلب، collision (broadphase، narrowphase، GJK/EPA)، مفصل‌ها، solver (sequential impulse)،
    ray cast، پایداری عددی، تست پایداری.
-5. **sg.game**: ECS، حلقه‌ی بازی، مدیریت منابع، جاگذاری موتور UE5 از طریق فاز ۱۶.
+5. **qq.game**: ECS، حلقه‌ی بازی، مدیریت منابع، جاگذاری موتور UE5 از طریق فاز ۱۶.
 6. تست: هر ماژول با تست یکا و نمونه؛ تست شبکه روی localhost؛ تست متن فارسی با نمونه‌های واقعی (شکل‌دهی صحیح حروف متصل، اعراب، اعداد).
 
 ## تعریف انجام‌شدن
-یک سرور وب کوچک با سیمرغ، یک برنامه‌ی UI با متن فارسی صحیح، و یک صحنه‌ی فیزیک پایدار، هر کدام اجرا و تأیید شده.
+یک سرور وب کوچک با ققنوس، یک برنامه‌ی UI با متن فارسی صحیح، و یک صحنه‌ی فیزیک پایدار، هر کدام اجرا و تأیید شده.

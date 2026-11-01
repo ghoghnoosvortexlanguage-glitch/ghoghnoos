@@ -2,13 +2,13 @@
 set -u
 cd "$(dirname "$0")"
 cargo build --release --quiet || { echo "ساخت ناموفق بود"; exit 1; }
-BIN=./target/release/simorgh
+BIN=./target/release/qoqnoos
 pass=0
 fail=0
 
-for f in tests/ok/*.sg; do
+for f in tests/ok/*.qq; do
     [ -e "$f" ] || continue
-    exp="${f%.sg}.out"
+    exp="${f%.qq}.out"
     if [ ! -f "$exp" ]; then
         echo "SKIP  $f (فایل .out ندارد)"
         continue
@@ -26,7 +26,7 @@ for f in tests/ok/*.sg; do
     fi
 done
 
-for f in tests/err/*.sg; do
+for f in tests/err/*.qq; do
     [ -e "$f" ] || continue
     if "$BIN" check "$f" >/dev/null 2>&1; then
         echo "FAIL  $f (باید خطا می‌داد)"

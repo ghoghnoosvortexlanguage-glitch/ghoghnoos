@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 rc=0
 echo "== ساخت =="
 cargo build --release 2>&1 || rc=1
-[ -x ./target/release/simorgh ] || { echo "باینری ساخته نشد"; exit 1; }
+[ -x ./target/release/qoqnoos ] || { echo "باینری ساخته نشد"; exit 1; }
 if [ -x ./run_tests.sh ]; then echo "== تست مفسر =="; ./run_tests.sh || rc=1; fi
 if [ -x ./run_native_tests.sh ]; then echo "== تست بومی =="; ./run_native_tests.sh || rc=1; fi
 if [ -x ./scripts/verify-no-deps.sh ]; then echo "== بررسی صفر وابستگی =="; ./scripts/verify-no-deps.sh || rc=1; fi

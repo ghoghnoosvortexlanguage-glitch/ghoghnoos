@@ -7,3 +7,4 @@ target/
 *.bak4
 src.bak_stage1/
 report.txt
+.rename-backup.tgz

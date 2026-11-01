@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
     cargo build --release 2>&1
     echo "کد خروج ساخت: $?"
     echo
-    if [ -x ./target/release/simorgh ]; then
+    if [ -x ./target/release/qoqnoos ]; then
         echo "=== تست مفسر (run_tests.sh) ==="
         ./run_tests.sh 2>&1
         echo
@@ -21,11 +21,11 @@ cd "$(dirname "$0")"
         ./scripts/difftest.sh 2>&1
         echo
         echo "=== نمونه: ساخت و اجرای fib بومی ==="
-        ./target/release/simorgh build tests/ok/fib.sg -o /tmp/simorgh_fib 2>&1
-        /tmp/simorgh_fib 2>&1 | head -n 12
+        ./target/release/qoqnoos build tests/ok/fib.qq -o /tmp/qoqnoos_fib 2>&1
+        /tmp/qoqnoos_fib 2>&1 | head -n 12
         echo
-        file /tmp/simorgh_fib 2>&1
-        ls -l /tmp/simorgh_fib 2>&1
+        file /tmp/qoqnoos_fib 2>&1
+        ls -l /tmp/qoqnoos_fib 2>&1
     else
         echo "باینری ساخته نشد؛ خطاهای بالا را بفرست."
     fi

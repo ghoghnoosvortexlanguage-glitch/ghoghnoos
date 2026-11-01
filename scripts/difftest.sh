@@ -2,18 +2,18 @@
 # مقایسه‌ی خروجی مفسر و برنامه‌ی بومی برای همه‌ی tests/ok
 set -u
 cd "$(dirname "$0")/.."
-BIN=./target/release/simorgh
+BIN=./target/release/qoqnoos
 [ -x "$BIN" ] || { echo "باینری ساخته نشده است"; exit 1; }
 same=0
 different=0
 skipped=0
-for f in tests/ok/*.sg; do
+for f in tests/ok/*.qq; do
     [ -e "$f" ] || continue
-    name="$(basename "${f%.sg}")"
-    exe="/tmp/simorgh_dt_$name"
+    name="$(basename "${f%.qq}")"
+    exe="/tmp/qoqnoos_dt_$name"
     i_out="$("$BIN" run "$f" 2>&1)"
     i_rc=$?
-    "$BIN" build "$f" -o "$exe" >"/tmp/simorgh_dt_$name.log" 2>&1
+    "$BIN" build "$f" -o "$exe" >"/tmp/qoqnoos_dt_$name.log" 2>&1
     b_rc=$?
     if [ $b_rc -eq 3 ]; then
         echo "SKIP  $f (ویژگی هنوز در backend بومی نیست)"
@@ -22,7 +22,7 @@ for f in tests/ok/*.sg; do
     fi
     if [ $b_rc -ne 0 ]; then
         echo "FAIL  $f (ساخت بومی ناموفق، کد $b_rc)"
-        cat "/tmp/simorgh_dt_$name.log"
+        cat "/tmp/qoqnoos_dt_$name.log"
         different=$((different + 1))
         continue
     fi

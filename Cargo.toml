@@ -1,12 +1,12 @@
 [package]
-name = "simorgh"
+name = "qoqnoos"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-description = "سیمرغ: seed compiler (stage 0), zero external dependencies"
+description = "ققنوس: seed compiler (stage 0), zero external dependencies"
 
 [[bin]]
-name = "simorgh"
+name = "qoqnoos"
 path = "src/main.rs"
 
 [dependencies]

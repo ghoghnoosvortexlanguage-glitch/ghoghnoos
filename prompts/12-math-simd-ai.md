@@ -1,13 +1,13 @@
-# فاز ۱۲: ریاضی، SIMD و هوش مصنوعی (sg.math و sg.ai)
+# فاز ۱۲: ریاضی، SIMD و هوش مصنوعی (qq.math و qq.ai)
 
 ## هدف
 کتابخانه‌ی ریاضی و AI یکپارچه با زبان و GPU (R-040 تا R-043). بازنویسی PyTorch نیست؛ اکوسیستم خود زبان است.
 
 ## کارها
-1. **sg.math**: بردار و ماتریس (۲ تا ۴ و عمومی)، کواترنیون، هندسه، اعداد مختلط، توابع ریاضی دقیق خودنوشت (sin، cos، exp، log، pow با ULP مشخص و تست دقت)،
+1. **qq.math**: بردار و ماتریس (۲ تا ۴ و عمومی)، کواترنیون، هندسه، اعداد مختلط، توابع ریاضی دقیق خودنوشت (sin، cos، exp، log، pow با ULP مشخص و تست دقت)،
    آمار و تصادفی (توزیع‌ها)، جبر خطی (LU، QR، SVD، eigen).
 2. **SIMD**: نوع‌های برداری در زبان (`simd[f32, 8]`) که به SSE/AVX/NEON/WASM-SIMD نگاشت می‌شوند و fallback اسکالر.
-3. **تنسور**: شکل در زمان کامپایل (و پویا هم)، strides، broadcasting، view بدون کپی، dtype (f32، f16، bf16، i8، i4، fp8)، حافظه‌ی مشترک با sg.gpu.
+3. **تنسور**: شکل در زمان کامپایل (و پویا هم)، strides، broadcasting، view بدون کپی، dtype (f32، f16، bf16، i8، i4، fp8)، حافظه‌ی مشترک با qq.gpu.
 4. **autograd**: حالت reverse با گراف پویا و ثابت (compile-time)، checkpointing فعال‌سازی، گرادیان‌های مرتبه‌ی بالا (اختیاری).
 5. **کرنل‌ها**: CPU (tiling، vectorized، چندریسه) و GPU (از کامپایلر شیدر فاز ۱۰): matmul، conv، attention (flash-style)، layernorm،
    softmax، فعال‌سازها، reduce. **fusion** عملگرها در IR برای کم‌کردن رفت‌وبرگشت حافظه، و **autotuning** پارامترها برای هر GPU/CPU.
