@@ -9,6 +9,7 @@ if [ -x ./run_tests.sh ]; then echo "== تست مفسر =="; ./run_tests.sh || r
 if [ -x ./run_native_tests.sh ]; then echo "== تست بومی =="; ./run_native_tests.sh || rc=1; fi
 echo "== تست واحد Rust =="; cargo test --release --quiet 2>&1 | tail -3 || rc=1
 if [ -x ./scripts/i18n-test.sh ]; then echo "== آزمون ترجمه‌ی کامپایلر =="; ./scripts/i18n-test.sh || rc=1; fi
+if [ -x ./scripts/native-ide-test.sh ]; then echo "== آزمون محیط ققنوس بومی =="; ./scripts/native-ide-test.sh || rc=1; fi
 if [ -x ./scripts/native-gfx-test.sh ]; then echo "== آزمون گرافیک بومی =="; ./scripts/native-gfx-test.sh || rc=1; fi
 if [ -x ./scripts/native-sys-test.sh ]; then echo "== آزمون توابع سیستم بومی =="; ./scripts/native-sys-test.sh || rc=1; fi
 if [ -x ./scripts/bundle-test.sh ]; then echo "== آزمون بسته‌ی خودبسنده =="; ./scripts/bundle-test.sh || rc=1; fi

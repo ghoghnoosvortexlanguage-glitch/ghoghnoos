@@ -1642,12 +1642,26 @@ fn record_output(header: Str, text: Str, success: Str, p: Str):
 fn qq_args(rest: Str) -> Str:
     return "--lang\n" + lang + "\n--diag=lines\n" + rest
 
+# the Qoqnoos compiler: QQ_BIN, this program when it is the compiler (run by the interpreter),
+# a qoqnoos next to this program (native build of the environment), otherwise qoqnoos from PATH
+fn compiler() -> Str:
+    let forced = env("QQ_BIN")
+    if forced != "":
+        return forced
+    let me = self_exe()
+    if base_name(me) == "qoqnoos":
+        return me
+    let near = join_path(dir_name(me), "qoqnoos")
+    if exists(near):
+        return near
+    return "qoqnoos"
+
 fn run_compiler(job: Str):
     if path == "" or not ends_with(path, ".qq"):
         toast(t("msg.open_qq"))
         return
     save_all()
-    let qq = self_exe()
+    let qq = compiler()
     let name = base_name(path)
     panel_visible = true
     panel_tab = "output"
@@ -1724,7 +1738,7 @@ fn new_file():
 
 fn install_extension():
     let builder = join_path(ide_dir, "../tools/vscode/build.qq")
-    let o = run_cmd(self_exe(), "run\n" + builder + "\n--install", 60000)
+    let o = run_cmd(compiler(), "run\n" + builder + "\n--install", 60000)
     output = trim(o)
     panel_visible = true
     panel_tab = "output"

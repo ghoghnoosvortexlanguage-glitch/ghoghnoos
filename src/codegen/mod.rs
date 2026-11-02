@@ -204,6 +204,7 @@ struct Gen {
     sites: HashMap<usize, usize>,
     tables: HashMap<String, (usize, usize)>,
     line: usize,
+    main_path: String,
     argv_slot: usize,
     data_end_patch: usize,
     rt: Rt,
@@ -226,7 +227,8 @@ fn parse_prelude() -> R<Program> {
     p.parse_program().map_err(|e| format!("prelude: {}", e))
 }
 
-pub fn generate(p: &Program) -> R<(Vec<u8>, Vec<u8>)> {
+/// `main_path`: مسیر کامل منبع برنامه؛ arg(0) در کد بومی همین است (مثل مفسر و بسته‌ی خودبسنده)
+pub fn generate(p: &Program, main_path: &str) -> R<(Vec<u8>, Vec<u8>)> {
     let pre = parse_prelude()?;
     let mut g = Gen {
         a: Asm::new(),
@@ -247,6 +249,7 @@ pub fn generate(p: &Program) -> R<(Vec<u8>, Vec<u8>)> {
         sites: HashMap::new(),
         tables: HashMap::new(),
         line: 0,
+        main_path: main_path.to_string(),
         argv_slot: 0,
         data_end_patch: 0,
         rt: Rt::default(),
@@ -1845,8 +1848,17 @@ impl Gen {
                 Ok(Type::Int)
             }
             "arg" => {
-                // arg(0) خود برنامه است (مثل مفسر)، arg(1) اولین آرگومان کاربر
+                // arg(0) مسیر منبع برنامه است (مثل مفسر)، arg(1) اولین آرگومان کاربر
                 self.expr(&args[0], Some(&Type::Int))?;
+                let not0 = self.a.new_label();
+                let fin = self.a.new_label();
+                self.a.test_rax_rax();
+                self.a.jcc(JNE, not0);
+                let mp = self.main_path.clone();
+                let o = self.intern(&mp);
+                self.a.mov_data(RAX, o);
+                self.a.jmp(fin);
+                self.a.bind(not0);
                 self.a.mov(RSI, RAX);
                 self.a.mov_data(RAX, self.argv_slot);
                 self.a.ld(RAX, RAX, 0);
@@ -1875,6 +1887,7 @@ impl Gen {
                 let o = self.intern("");
                 self.a.mov_data(RAX, o);
                 self.a.bind(done);
+                self.a.bind(fin);
                 Ok(Type::Str)
             }
             // ---- ذاتی‌های prelude ----

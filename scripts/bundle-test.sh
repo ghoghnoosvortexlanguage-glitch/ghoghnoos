@@ -46,7 +46,7 @@ for f in tests/rt_err_interp/*.qq; do
     rm -f "$TMP/$name"
 done
 # --native-only باید روی برنامه‌ی غیربومی با کد ۳ شکست بخورد
-"$BIN" build --native-only tests/bundle/gui.qq -o "$TMP/x" >/dev/null 2>&1
+"$BIN" build --native-only tests/bundle/float_str.qq -o "$TMP/x" >/dev/null 2>&1
 if [ $? -eq 3 ]; then pass=$((pass + 1)); else echo "FAIL  --native-only"; fail=$((fail + 1)); fi
 # محیط ققنوس (بزرگ‌ترین برنامه) به‌صورت یک فایل اجرایی: تصویرش باید با مفسر بایت‌به‌بایت یکی باشد
 mkdir -p "$TMP/proj"

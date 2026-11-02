@@ -396,7 +396,7 @@ fn real_main(args: Vec<String>) -> i32 {
                 }
             };
             let files = bundle::take_recording();
-            let native = if force_bundle { Err(format!("{}: --bundle", codegen::UNSUP)) } else { codegen::generate(&prog) };
+            let native = if force_bundle { Err(format!("{}: --bundle", codegen::UNSUP)) } else { codegen::generate(&prog, &main_abs) };
             if let Err(e) = &native {
                 if e.starts_with(codegen::UNSUP) && !native_only {
                     // کامپایل بومی کامل هنوز ممکن نیست: بسته‌ی خودبسنده (runtime ققنوس + برنامه)

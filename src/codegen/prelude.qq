@@ -1831,9 +1831,14 @@ fn __canvas_new(w: Int, h: Int):
     __fill32(__ptr(__px), 0xFF0A0A14, w * h)
     __clip = [0, 0, w, h]
 
+global __scripted = false
+
 fn canvas_open(w: Int, h: Int) -> Bool:
     __canvas_new(__clamp(w, 16, 8192), __clamp(h, 16, 8192))
     __cv_open = true
+    __x_close()
+    __x_win = 0
+    __scripted = __map_has_env("QQ_EVENTS")
     __layers.clear()
     __events.clear()
     let ev = env("QQ_EVENTS")
@@ -1869,12 +1874,27 @@ fn win_h(site: Str) -> Int:
 fn next_event(timeout: Int, site: Str) -> Str:
     if not __cv_open:
         __fail(__tr("پنجره باز نیست"), site)
-    if len(__events) > 0:
-        return __events.remove_at(0)
-    return "close"
+    if __scripted:
+        if len(__events) > 0:
+            return __events.remove_at(0)
+        return "close"
+    if __x_win == 0:
+        return "close"
+    __x_err = ""
+    let e = __x_next_event(timeout)
+    if __blen(__x_err) > 0:
+        __fail(__x_err, site)
+    if starts_with(e, "resize:"):
+        let w = int(part(e, ":", 1))
+        let h = int(part(e, ":", 2))
+        if w == __cw and h == __ch:
+            return "expose"
+        __canvas_new(w, h)
+    return e
 
 fn present(site: Str):
     __need_canvas(site)
+    __x_put_image()
 
 fn clip(x: Int, y: Int, w: Int, h: Int, site: Str):
     __need_canvas(site)
@@ -4094,3 +4114,730 @@ fn draw_image(id: Int, x0: Int, y0: Int, w0: Int, h0: Int, alpha0: Int, site: St
                 continue
             let c = ((a / n) << 24) | ((r / a) << 16) | ((g / a) << 8) | (b / a)
             __blend(tx, ty, c, alpha)
+
+# ---------------- X11 window: protocol client over the unix socket (same requests as the interpreter) ----------------
+
+global __x_fd = -1
+global __x_in = ""
+global __x_events: [Str] = []
+global __x_id_base = 0
+global __x_id_mask = 0
+global __x_next_id = 1
+global __x_root = 0
+global __x_depth = 0
+global __x_max_req = 0
+global __x_win = 0
+global __x_gc = 0
+global __x_min_kc = 0
+global __x_kpk = 0
+global __x_keymap: [Int] = []
+global __x_atom_delete = 0
+global __x_root_x = 0
+global __x_root_y = 0
+global __x_sw = 0
+global __x_sh = 0
+global __x_clip_text = ""
+global __x_clip_owner = false
+global __x_cursor_font = 0
+global __x_cursors: Map[Int, Int] = {}
+global __x_err = ""
+global __clip_local = ""
+
+fn __pad4(n: Int) -> Int:
+    return (n + 3) & -4
+
+fn __l16(v: Int) -> Str:
+    return __le(__sb_new(2), v, 2)
+
+fn __l32(v: Int) -> Str:
+    return __le(__sb_new(4), v, 4)
+
+fn __rd16(d: Str, i: Int) -> Int:
+    return __byte(d, i) | (__byte(d, i + 1) << 8)
+
+fn __rd32(d: Str, i: Int) -> Int:
+    return __byte(d, i) | (__byte(d, i + 1) << 8) | (__byte(d, i + 2) << 16) | (__byte(d, i + 3) << 24)
+
+fn __rds16(d: Str, i: Int) -> Int:
+    let v = __rd16(d, i)
+    if v >= 32768:
+        return v - 65536
+    return v
+
+# Xauthority cookie for the display number (or the first MIT cookie)
+fn __xauth(num: Str) -> [Str]:
+    var path = ""
+    if __map_has_env("XAUTHORITY"):
+        path = env("XAUTHORITY")
+    elif __map_has_env("HOME"):
+        path = env("HOME") + "/.Xauthority"
+    else:
+        return ["", ""]
+    var d = ""
+    match __read(path):
+        Some(t):
+            d = t
+        None:
+            return ["", ""]
+    var i = 0
+    var fb: [Str] = []
+    while i + 2 <= __blen(d):
+        i += 2
+        var parts: [Str] = []
+        for k in 0..4:
+            if i + 2 > __blen(d):
+                return __xauth_fb(fb)
+            let n = (__byte(d, i) << 8) | __byte(d, i + 1)
+            i += 2
+            if i + n > __blen(d):
+                return __xauth_fb(fb)
+            parts.push(__str_slice(d, i, n))
+            i += n
+        if parts[2] == "MIT-MAGIC-COOKIE-1":
+            if parts[1] == num:
+                return [parts[2], parts[3]]
+            if len(fb) == 0:
+                fb = [parts[2], parts[3]]
+    return __xauth_fb(fb)
+
+fn __xauth_fb(fb: [Str]) -> [Str]:
+    if len(fb) == 2:
+        return fb
+    return ["", ""]
+
+fn __x_write(data: Str) -> Bool:
+    return __write_all(__x_fd, data)
+
+# blocking (or with 1 ms timeout) read of more bytes into the input buffer; false on timeout
+fn __x_fill(block: Bool) -> Bool:
+    if not block:
+        let pfd = __buf(8)
+        __poke(__ptr(pfd), __x_fd + 4294967296)
+        if __syscall(7, __ptr(pfd), 1, 1, 0, 0, 0) <= 0:
+            return false
+    let chunk = __buf(65536)
+    let n = __syscall(0, __x_fd, __ptr(chunk), 65536, 0, 0, 0)
+    if n <= 0:
+        __x_err = __tr("اتصال نمایشگر بسته شد")
+        return false
+    __x_in = __x_in + __str_slice(chunk, 0, n)
+    return true
+
+# one complete packet (event, reply or error) or "" when none arrives
+fn __x_packet(block: Bool) -> Str:
+    while true:
+        if __blen(__x_in) >= 32:
+            var extra = 0
+            if __byte(__x_in, 0) == 1:
+                extra = __rd32(__x_in, 4) * 4
+            if __blen(__x_in) >= 32 + extra:
+                let p = __str_slice(__x_in, 0, 32 + extra)
+                __x_in = __str_slice(__x_in, 32 + extra, __blen(__x_in) - 32 - extra)
+                return p
+        if not __x_fill(block):
+            return ""
+    return ""
+
+fn __x_send(op: Int, data: Int, body: Str) -> Bool:
+    let total = 4 + __pad4(__blen(body))
+    var r = __sb_new(total)
+    r = __sb_byte(r, op)
+    r = __sb_byte(r, data)
+    r = __le(r, total / 4, 2)
+    r = __sb_add(r, body)
+    while __blen(r) < total:
+        r = __sb_byte(r, 0)
+    return __x_write(r)
+
+fn __x_reply() -> Str:
+    while true:
+        let p = __x_packet(true)
+        if __blen(p) == 0:
+            return ""
+        let k = __byte(p, 0)
+        if k == 1:
+            return p
+        if k == 0:
+            __x_err = replace(__tr("خطای X11 کد {1}"), "{1}", str(__byte(p, 1)))
+            return ""
+        __x_events.push(__str_slice(p, 0, 32))
+    return ""
+
+fn __x_new_id() -> Int:
+    let id = __x_id_base | (__x_next_id & __x_id_mask)
+    __x_next_id += 1
+    return id
+
+# connect and read the setup; "" on success, otherwise the error text
+fn __x_connect() -> Str:
+    if not __map_has_env("DISPLAY"):
+        return __tr("متغیر DISPLAY تنظیم نشده است")
+    let disp = env("DISPLAY")
+    let parts = __split(disp, ":")
+    let num = __split(parts[len(parts) - 1], ".")[0]
+    let path = "/tmp/.X11-unix/X" + num
+    let fd = __syscall(41, 1, 524289, 0, 0, 0, 0)
+    let sa = __buf(110)
+    __poke(__ptr(sa), 1)
+    __memcpy(__ptr(sa) + 2, __ptr(path), __imin(__blen(path), 107))
+    let r = __syscall(42, fd, __ptr(sa), 110, 0, 0, 0)
+    if fd < 0 or r < 0:
+        if fd >= 0:
+            __syscall(3, fd, 0, 0, 0, 0, 0)
+        var code = 0 - r
+        if fd < 0:
+            code = 0 - fd
+        return replace(replace(__tr("اتصال به نمایشگر {1} ناموفق: {2}"), "{1}", path), "{2}", line_at(__os_errors(), code))
+    __x_fd = fd
+    __x_in = ""
+    __x_events.clear()
+    let au = __xauth(num)
+    var req = __sb_new(64)
+    req = __sb_add(req, "l")
+    req = __sb_byte(req, 0)
+    req = __le(req, 11, 2)
+    req = __le(req, 0, 2)
+    req = __le(req, __blen(au[0]), 2)
+    req = __le(req, __blen(au[1]), 2)
+    req = __le(req, 0, 2)
+    req = __sb_add(req, au[0])
+    while __blen(req) % 4 != 0:
+        req = __sb_byte(req, 0)
+    req = __sb_add(req, au[1])
+    while __blen(req) % 4 != 0:
+        req = __sb_byte(req, 0)
+    __x_write(req)
+    while __blen(__x_in) < 8:
+        if not __x_fill(true):
+            return __x_err
+    let extra = __rd16(__x_in, 6) * 4
+    while __blen(__x_in) < 8 + extra:
+        if not __x_fill(true):
+            return __x_err
+    let h = __str_slice(__x_in, 0, 8)
+    let b = __str_slice(__x_in, 8, extra)
+    __x_in = __str_slice(__x_in, 8 + extra, __blen(__x_in) - 8 - extra)
+    if __byte(h, 0) != 1:
+        let reason = __lossy(__str_slice(b, 0, __imin(__byte(h, 1), __blen(b))))
+        return replace(__tr("نمایشگر اتصال را نپذیرفت: {1}"), "{1}", reason)
+    __x_id_base = __rd32(b, 4)
+    __x_id_mask = __rd32(b, 8)
+    __x_next_id = 1
+    let vlen = __rd16(b, 16)
+    __x_max_req = __rd16(b, 18) * 4
+    let nfmt = __byte(b, 21)
+    __x_min_kc = __byte(b, 26)
+    let max_kc = __byte(b, 27)
+    let scr = 32 + __pad4(vlen) + nfmt * 8
+    __x_root = __rd32(b, scr)
+    __x_depth = __byte(b, scr + 38)
+    __x_sw = __rd16(b, scr + 20)
+    __x_sh = __rd16(b, scr + 22)
+    __x_win = 0
+    __x_clip_owner = false
+    __x_cursor_font = 0
+    __x_cursors.clear()
+    # keyboard map
+    var kb = __sb_new(4)
+    kb = __sb_byte(kb, __x_min_kc)
+    kb = __sb_byte(kb, max_kc - __x_min_kc + 1)
+    kb = __sb_byte(kb, 0)
+    kb = __sb_byte(kb, 0)
+    __x_send(101, 0, kb)
+    let rep = __x_reply()
+    if __blen(rep) == 0:
+        return __x_err
+    __x_kpk = __byte(rep, 1)
+    __x_keymap.clear()
+    var k = 32
+    while k + 3 < __blen(rep):
+        __x_keymap.push(__rd32(rep, k))
+        k += 4
+    return ""
+
+fn __x_close():
+    if __x_fd >= 0:
+        __syscall(3, __x_fd, 0, 0, 0, 0, 0)
+    __x_fd = -1
+
+fn __x_atom(name: Str) -> Int:
+    var b = __sb_new(8 + __blen(name))
+    b = __le(b, __blen(name), 2)
+    b = __le(b, 0, 2)
+    b = __sb_add(b, name)
+    __x_send(16, 0, b)
+    let r = __x_reply()
+    if __blen(r) == 0:
+        return 0
+    return __rd32(r, 8)
+
+fn __x_prop_on(win: Int, prop: Int, typ: Int, fmt: Int, data: Str) -> Bool:
+    var b = __sb_new(24 + __blen(data))
+    b = __le(b, win, 4)
+    b = __le(b, prop, 4)
+    b = __le(b, typ, 4)
+    b = __sb_byte(b, fmt)
+    b = __le(b, 0, 3)
+    b = __le(b, __blen(data) / (fmt / 8), 4)
+    b = __sb_add(b, data)
+    return __x_send(18, 0, b)
+
+fn __x_create_window(title: Str, w: Int, h: Int, icon: [Int]):
+    let win = __x_new_id()
+    __x_win = win
+    let px = __imax(__x_sw - w, 0) / 2
+    let py = __imax(__x_sh - h, 0) / 2
+    var b = __sb_new(64)
+    b = __le(b, win, 4)
+    b = __le(b, __x_root, 4)
+    b = __le(b, px, 2)
+    b = __le(b, py, 2)
+    b = __le(b, w, 2)
+    b = __le(b, h, 2)
+    b = __le(b, 0, 2)
+    b = __le(b, 1, 2)
+    b = __le(b, 0, 4)
+    b = __le(b, 2 | 2048, 4)
+    b = __le(b, 657940, 4)
+    b = __le(b, 1 | 2 | 4 | 8 | 64 | 32768 | 131072 | 2097152, 4)
+    __x_send(1, __x_depth, b)
+    let gc = __x_new_id()
+    __x_gc = gc
+    var g = __sb_new(12)
+    g = __le(g, gc, 4)
+    g = __le(g, win, 4)
+    g = __le(g, 0, 4)
+    __x_send(55, 0, g)
+    let utf8 = __x_atom("UTF8_STRING")
+    let net_name = __x_atom("_NET_WM_NAME")
+    __x_prop_on(win, 39, 31, 8, title)
+    __x_prop_on(win, net_name, utf8, 8, title)
+    __x_prop_on(win, 67, 31, 8, "qoqnoos\0Qoqnoos\0")
+    let prot = __x_atom("WM_PROTOCOLS")
+    __x_atom_delete = __x_atom("WM_DELETE_WINDOW")
+    __x_prop_on(win, prot, 4, 32, __l32(__x_atom_delete))
+    if len(icon) > 0:
+        let a = __x_atom("_NET_WM_ICON")
+        var ib = __sb_new(len(icon) * 4)
+        for v in icon:
+            ib = __le(ib, v, 4)
+        __x_prop_on(win, a, 6, 32, ib)
+    var hb = __sb_new(72)
+    let hints = [1 | 4 | 16, px, py, 0, 0, 400, 270, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    for v in hints:
+        hb = __le(hb, v, 4)
+    __x_prop_on(win, 40, 41, 32, hb)
+    let motif = __x_atom("_MOTIF_WM_HINTS")
+    var mb = __sb_new(20)
+    for v in [2, 0, 0, 0, 0]:
+        mb = __le(mb, v, 4)
+    __x_prop_on(win, motif, motif, 32, mb)
+    __x_send(8, 0, __l32(win))
+
+fn __x_put_image():
+    if __x_win == 0 or __cw == 0 or __ch == 0:
+        return
+    let w = __cw
+    let h = __ch
+    let rows = __clamp(__imax(__x_max_req - 64, 0) / (w * 4), 1, h)
+    var y = 0
+    while y < h:
+        let n = __imin(rows, h - y)
+        let body = __buf(20 + n * w * 4)
+        let bp = __ptr(body)
+        __poke32(bp, __x_win)
+        __poke32(bp + 4, __x_gc)
+        __poke32(bp + 8, w | (n << 16))
+        __poke32(bp + 12, (y & 65535) << 16)
+        __poke32(bp + 16, __x_depth << 8)
+        let src = __ptr(__px) + y * w * 4
+        for i in 0..n * w:
+            __poke32(bp + 20 + i * 4, __peek32(src + i * 4) & 16777215)
+        __x_send(72, 2, body)
+        y += n
+
+fn __x_client_msg(typ: Int, data: [Int]):
+    var ev = __sb_new(32)
+    ev = __sb_byte(ev, 33)
+    ev = __sb_byte(ev, 32)
+    ev = __le(ev, 0, 2)
+    ev = __le(ev, __x_win, 4)
+    ev = __le(ev, typ, 4)
+    for v in data:
+        ev = __le(ev, v, 4)
+    var b = __sb_new(40)
+    b = __le(b, __x_root, 4)
+    b = __le(b, 1572864, 4)
+    b = __sb_add(b, ev)
+    __x_send(25, 0, b)
+
+fn __x_keysym(kc: Int, state: Int) -> Int:
+    if __x_kpk == 0 or kc < __x_min_kc:
+        return 0
+    let base = (kc - __x_min_kc) * __x_kpk
+    let group = (state >> 13) & 3
+    let shift = ((state & 1) != 0) != ((state & 2) != 0)
+    var col = group * 2
+    if shift:
+        col += 1
+    var k = __x_ks(base, col)
+    if k == 0 and shift:
+        k = __x_ks(base, group * 2)
+    if k == 0:
+        if shift:
+            k = __x_ks(base, 1)
+        else:
+            k = __x_ks(base, 0)
+    if shift and k >= 97 and k <= 122 and __x_ks(base, col) == 0:
+        k -= 32
+    return k
+
+fn __x_ks(base: Int, c: Int) -> Int:
+    if c < __x_kpk and base + c < len(__x_keymap):
+        return __x_keymap[base + c]
+    return 0
+
+fn __x_translate(e: Str) -> Str:
+    let t = __byte(e, 0) & 127
+    if t == 2:
+        let state = __rd16(e, 28)
+        let ks = __x_keysym(__byte(e, 1), state)
+        let ctrl = (state & 4) != 0
+        let alt = (state & 8) != 0
+        let shift = (state & 1) != 0
+        var ms: [Str] = []
+        if ctrl:
+            ms.push("ctrl")
+        if alt:
+            ms.push("alt")
+        if shift:
+            ms.push("shift")
+        var mods = "-"
+        if len(ms) > 0:
+            mods = ms.join("+")
+        let names = {65288: "BackSpace", 65289: "Tab", 65056: "Tab", 65293: "Return", 65421: "Return", 65307: "Escape", 65535: "Delete", 65360: "Home", 65361: "Left", 65362: "Up", 65363: "Right", 65364: "Down", 65365: "PageUp", 65366: "PageDown", 65367: "End"}
+        if names.has(ks):
+            return "key:" + names[ks] + ":" + mods
+        if ks >= 65470 and ks <= 65481:
+            return "key:F" + str(ks - 65470 + 1) + ":" + mods
+        var cp = -1
+        if (ks >= 32 and ks <= 126) or (ks >= 160 and ks <= 255):
+            cp = ks
+        elif ks >= 1440 and ks <= 1535:
+            cp = 1536 + ks - 1440
+        elif ks >= 16777216 and ks <= 17891327:
+            cp = ks - 16777216
+        if cp < 0 or (cp >= 55296 and cp <= 57343) or cp > 1114111:
+            return ""
+        let ch = from_code(cp)
+        if ctrl or alt:
+            return "key:" + lower(ch) + ":" + mods
+        return "char:" + ch
+    if t == 4 or t == 5:
+        let x = __rds16(e, 24)
+        let y = __rds16(e, 26)
+        __x_root_x = __rds16(e, 20)
+        __x_root_y = __rds16(e, 22)
+        let b = __byte(e, 1)
+        if b == 4 or b == 5:
+            if t == 4:
+                if b == 4:
+                    return "wheel:" + str(x) + ":" + str(y) + ":-1"
+                return "wheel:" + str(x) + ":" + str(y) + ":1"
+            return ""
+        var kind = "up"
+        if t == 4:
+            kind = "down"
+        return kind + ":" + str(x) + ":" + str(y) + ":" + str(b)
+    if t == 6:
+        return "move:" + str(__rds16(e, 24)) + ":" + str(__rds16(e, 26))
+    if t == 12:
+        return "expose"
+    if t == 29:
+        __x_clip_owner = false
+        return ""
+    if t == 30:
+        __x_answer_selection(e)
+        return ""
+    if t == 22:
+        return "resize:" + str(__rd16(e, 20)) + ":" + str(__rd16(e, 22))
+    if t == 33:
+        if __rd32(e, 12) == __x_atom_delete:
+            return "close"
+        return ""
+    return ""
+
+fn __x_answer_selection(e: Str):
+    let time = __rd32(e, 4)
+    let requestor = __rd32(e, 12)
+    let selection = __rd32(e, 16)
+    let target = __rd32(e, 20)
+    var property = __rd32(e, 24)
+    if property == 0:
+        property = target
+    let targets = __x_atom("TARGETS")
+    let utf8 = __x_atom("UTF8_STRING")
+    let text_atom = __x_atom("TEXT")
+    if target == targets:
+        var l = __sb_new(16)
+        for v in [targets, utf8, 31, text_atom]:
+            l = __le(l, v, 4)
+        __x_prop_on(requestor, property, 4, 32, l)
+    elif target == utf8 or target == 31 or target == text_atom:
+        var typ = utf8
+        if target == 31:
+            typ = 31
+        __x_prop_on(requestor, property, typ, 8, __x_clip_text)
+    else:
+        property = 0
+    var ev = __sb_new(32)
+    ev = __sb_byte(ev, 31)
+    ev = __le(ev, 0, 3)
+    ev = __le(ev, time, 4)
+    ev = __le(ev, requestor, 4)
+    ev = __le(ev, selection, 4)
+    ev = __le(ev, target, 4)
+    ev = __le(ev, property, 4)
+    ev = __le(ev, 0, 8)
+    var b = __sb_new(40)
+    b = __le(b, requestor, 4)
+    b = __le(b, 0, 4)
+    b = __sb_add(b, ev)
+    __x_send(25, 0, b)
+
+fn __x_next_event(timeout_ms: Int) -> Str:
+    let deadline = time_ms() + __imax(timeout_ms, 0)
+    while true:
+        var e = ""
+        if len(__x_events) > 0:
+            e = __x_events.remove_at(0)
+        else:
+            e = __x_packet(false)
+            if __blen(__x_err) > 0:
+                return ""
+        if __blen(e) == 0:
+            if time_ms() >= deadline:
+                return ""
+            sleep_ms(4)
+            continue
+        let s = __x_translate(e)
+        if __blen(s) > 0:
+            return s
+    return ""
+
+# box-filtered icon of a fixed size (premultiplied average), like the interpreter
+fn __scale_icon(img: __Img, w: Int, h: Int) -> [Int]:
+    var out: [Int] = []
+    let ip = __ptr(img.px)
+    for ty in 0..h:
+        let y0 = ty * img.h / h
+        let y1 = __imin(__imax((ty + 1) * img.h / h, y0 + 1), img.h)
+        for tx in 0..w:
+            let x0 = tx * img.w / w
+            let x1 = __imin(__imax((tx + 1) * img.w / w, x0 + 1), img.w)
+            var a = 0
+            var r = 0
+            var g = 0
+            var b = 0
+            var n = 0
+            for py in y0..y1:
+                for px in x0..x1:
+                    let p = __peek32(ip + (py * img.w + px) * 4)
+                    let pa = p >> 24
+                    a += pa
+                    r += ((p >> 16) & 255) * pa
+                    g += ((p >> 8) & 255) * pa
+                    b += (p & 255) * pa
+                    n += 1
+            if a == 0:
+                out.push(0)
+            else:
+                out.push((((a / n) << 24) | ((r / a) << 16) | ((g / a) << 8) | (b / a)) & 4294967295)
+    return out
+
+fn win_open(title: Str, w0: Int, h0: Int, icon_path: Str) -> Bool:
+    let w = __clamp(w0, 16, 8192)
+    let h = __clamp(h0, 16, 8192)
+    canvas_open(w, h)
+    if __map_has_env("QQ_EVENTS"):
+        return true
+    __x_close()
+    let err = __x_connect()
+    if __blen(err) > 0:
+        __x_close()
+        __write_err(replace(__tr("هشدار: پنجره باز نشد ({1}); بوم بدون پنجره ادامه می‌دهد"), "{1}", err) + "\n")
+        return false
+    var icon: [Int] = []
+    if __blen(icon_path) > 0:
+        match __read(icon_path):
+            Some(d):
+                match __png_decode(d):
+                    Some(img):
+                        for s in [128, 64, 32]:
+                            let hh = __imax(s * img.h / img.w, 1)
+                            let small = __scale_icon(img, s, hh)
+                            let off = (s - hh) / 2
+                            icon.push(s)
+                            icon.push(s)
+                            for yy in 0..s:
+                                for xx in 0..s:
+                                    if yy >= off and yy < off + hh:
+                                        icon.push(small[(yy - off) * s + xx])
+                                    else:
+                                        icon.push(0)
+                    None:
+                        icon.clear()
+            None:
+                icon.clear()
+    __x_create_window(title, w, h, icon)
+    return true
+
+fn __screen(want_w: Bool) -> Int:
+    if __x_win != 0:
+        if want_w:
+            return __x_sw
+        return __x_sh
+    # short connection to the display even before a window is open
+    let had = __x_fd
+    if had >= 0:
+        if want_w:
+            return __x_sw
+        return __x_sh
+    let err = __x_connect()
+    var v = 1080
+    if want_w:
+        v = 1920
+    if __blen(err) == 0:
+        if want_w:
+            v = __x_sw
+        else:
+            v = __x_sh
+    __x_close()
+    return v
+
+fn screen_w() -> Int:
+    return __screen(true)
+
+fn screen_h() -> Int:
+    return __screen(false)
+
+fn set_cursor(name: Str, site: Str):
+    __need_canvas(site)
+    if __x_win == 0:
+        return
+    var glyph = 68
+    if name == "text":
+        glyph = 152
+    elif name == "ew-resize":
+        glyph = 108
+    elif name == "ns-resize":
+        glyph = 116
+    elif name == "pointer":
+        glyph = 60
+    if __x_cursor_font == 0:
+        let fid = __x_new_id()
+        var b = __sb_new(16)
+        b = __le(b, fid, 4)
+        b = __le(b, 6, 2)
+        b = __le(b, 0, 2)
+        b = __sb_add(b, "cursor")
+        __x_send(45, 0, b)
+        __x_cursor_font = fid
+    var cid = 0
+    if __x_cursors.has(glyph):
+        cid = __x_cursors[glyph]
+    else:
+        cid = __x_new_id()
+        var b = __sb_new(32)
+        b = __le(b, cid, 4)
+        b = __le(b, __x_cursor_font, 4)
+        b = __le(b, __x_cursor_font, 4)
+        b = __le(b, glyph, 2)
+        b = __le(b, glyph + 1, 2)
+        for v in [0, 0, 0, 65535, 65535, 65535]:
+            b = __le(b, v, 2)
+        __x_send(94, 0, b)
+        __x_cursors[glyph] = cid
+    var c = __sb_new(12)
+    c = __le(c, __x_win, 4)
+    c = __le(c, 16384, 4)
+    c = __le(c, cid, 4)
+    __x_send(2, 0, c)
+
+fn clipboard_set(t: Str, site: Str):
+    __clip_local = t
+    __need_canvas(site)
+    if __x_win == 0:
+        return
+    __x_clip_text = t
+    let sel = __x_atom("CLIPBOARD")
+    var b = __sb_new(12)
+    b = __le(b, __x_win, 4)
+    b = __le(b, sel, 4)
+    b = __le(b, 0, 4)
+    __x_send(22, 0, b)
+    __x_clip_owner = true
+
+fn clipboard_get(site: Str) -> Str:
+    __need_canvas(site)
+    if __x_win == 0:
+        return __clip_local
+    if __x_clip_owner:
+        return __x_clip_text
+    let sel = __x_atom("CLIPBOARD")
+    let utf8 = __x_atom("UTF8_STRING")
+    let prop = __x_atom("QQ_SELECTION")
+    var b = __sb_new(20)
+    for v in [__x_win, sel, utf8, prop, 0]:
+        b = __le(b, v, 4)
+    __x_send(24, 0, b)
+    let deadline = time_ms() + 800
+    while true:
+        if time_ms() > deadline:
+            return ""
+        let p = __x_packet(false)
+        if __blen(p) == 0:
+            if __blen(__x_err) > 0:
+                return ""
+            sleep_ms(2)
+            continue
+        if (__byte(p, 0) & 127) == 31:
+            if __rd32(p, 20) == 0:
+                return ""
+            break
+        if __byte(p, 0) == 0 or __byte(p, 0) == 1:
+            continue
+        __x_events.push(__str_slice(p, 0, 32))
+    var g = __sb_new(20)
+    for v in [__x_win, prop, 0, 0, 4194304]:
+        g = __le(g, v, 4)
+    __x_send(20, 1, g)
+    let r = __x_reply()
+    if __blen(r) == 0:
+        return ""
+    let n = __rd32(r, 16) * (__imax(__byte(r, 1), 8) / 8)
+    return __lossy(__str_slice(r, 32, __imin(n, __blen(r) - 32)))
+
+fn win_drag(site: Str):
+    __need_canvas(site)
+    if __x_win == 0:
+        return
+    __x_send(27, 0, __l32(0))
+    let a = __x_atom("_NET_WM_MOVERESIZE")
+    __x_client_msg(a, [__x_root_x & 4294967295, __x_root_y & 4294967295, 8, 1, 1])
+
+fn win_minimize(site: Str):
+    __need_canvas(site)
+    if __x_win == 0:
+        return
+    let a = __x_atom("WM_CHANGE_STATE")
+    __x_client_msg(a, [3, 0, 0, 0, 0])
+
+fn win_maximize(site: Str):
+    __need_canvas(site)
+    if __x_win == 0:
+        return
+    let st = __x_atom("_NET_WM_STATE")
+    let v = __x_atom("_NET_WM_STATE_MAXIMIZED_VERT")
+    let h = __x_atom("_NET_WM_STATE_MAXIMIZED_HORZ")
+    __x_client_msg(st, [2, v, h, 1, 0])
