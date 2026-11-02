@@ -2342,7 +2342,14 @@ var start_lang = dict_get("cfg", "lang")
 if forced_lang != "":
     start_lang = forced_lang
 if start_lang == "":
-    start_lang = "en"
+    # like VS Code: follow the operating system locale (LANG=fa_IR.UTF-8 -> fa, zh_TW -> zh-TW)
+    let loc = replace(part(env("LANG"), ".", 0), "_", "-")
+    if dict_has("langs", loc):
+        start_lang = loc
+    elif dict_has("langs", part(loc, "-", 0)):
+        start_lang = part(loc, "-", 0)
+    else:
+        start_lang = "en"
 load_language(start_lang)
 
 let icon_path = join_path(ide_dir, "../assets/qoqnoos-icon.png")
