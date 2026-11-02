@@ -210,3 +210,4 @@ gen.float_rem=เศษเหลือของ Float
 gen.fn_compare=การเปรียบเทียบฟังก์ชัน
 gen.fn_print=การพิมพ์ฟังก์ชัน
 gen.float_of_str=float() กับ Str
+rt.shift_range=จำนวนการเลื่อนบิต {1} อยู่นอกช่วง 0 ถึง 63

@@ -210,3 +210,4 @@ gen.float_rem=restul Float
 gen.fn_compare=compararea funcțiilor
 gen.fn_print=afișarea unei funcții
 gen.float_of_str=float() pe Str
+rt.shift_range=valoarea deplasării {1} este în afara intervalului 0–63

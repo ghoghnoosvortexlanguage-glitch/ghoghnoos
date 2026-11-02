@@ -210,3 +210,4 @@ gen.float_rem=reste de Float
 gen.fn_compare=comparaison de fonctions
 gen.fn_print=affichage d'une fonction
 gen.float_of_str=float() sur Str
+rt.shift_range=le décalage {1} est hors de l'intervalle 0 à 63

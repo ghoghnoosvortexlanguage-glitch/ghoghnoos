@@ -210,3 +210,4 @@ gen.float_rem=остаток от деления Float
 gen.fn_compare=сравнение функций
 gen.fn_print=вывод функции
 gen.float_of_str=float() для Str
+rt.shift_range=величина сдвига {1} вне диапазона от 0 до 63

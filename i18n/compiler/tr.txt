@@ -210,3 +210,4 @@ gen.float_rem=Float kalanı
 gen.fn_compare=fonksiyon karşılaştırma
 gen.fn_print=fonksiyon yazdırma
 gen.float_of_str=Str üzerinde float()
+rt.shift_range=kaydırma miktarı {1}, 0 ile 63 aralığının dışında

@@ -210,3 +210,4 @@ gen.float_rem=Float-rest
 gen.fn_compare=jämförelse av funktioner
 gen.fn_print=utskrift av funktion
 gen.float_of_str=float() på Str
+rt.shift_range=skiftmängden {1} ligger utanför intervallet 0 till 63

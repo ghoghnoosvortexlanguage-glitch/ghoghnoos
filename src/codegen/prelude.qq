@@ -27,6 +27,9 @@ fn __index_fail(i: Int, n: Int, site: Str):
 fn __key_fail[K](k: K, site: Str):
     __fail(replace(__tr("کلید {1} در Map نیست"), "{1}", __repr(k)), site)
 
+fn __shift_fail(n: Int, site: Str):
+    __fail(replace(__tr("مقدار شیفت {1} بیرون از بازه‌ی 0 تا 63 است"), "{1}", str(n)), site)
+
 fn __pop_fail(site: Str):
     __fail(__tr("pop روی فهرست خالی ممکن نیست"), site)
 

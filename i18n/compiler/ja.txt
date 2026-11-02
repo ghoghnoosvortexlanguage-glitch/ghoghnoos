@@ -210,3 +210,4 @@ gen.float_rem=Float の剰余
 gen.fn_compare=関数の比較
 gen.fn_print=関数の出力
 gen.float_of_str=Str に対する float()
+rt.shift_range=シフト量 {1} が 0 から 63 の範囲外です

@@ -1191,6 +1191,10 @@ impl Gen {
                         self.a.xor(RAX, RCX);
                     }
                     (UnOp::Not, Type::Bool) => self.a.xor_rax_1(),
+                    (UnOp::BitNot, Type::Int) => {
+                        self.a.movi(RCX, -1);
+                        self.a.xor(RAX, RCX);
+                    }
                     _ => return internal("عملگر یکانی"),
                 }
                 Ok(t)
@@ -1400,6 +1404,29 @@ impl Gen {
                 }
                 B::Rem => {
                     self.gen_divrem(true);
+                    Ok(Type::Int)
+                }
+                B::BitAnd | B::BitOr | B::BitXor => {
+                    match op {
+                        B::BitAnd => self.a.and(RAX, RCX),
+                        B::BitOr => self.a.or(RAX, RCX),
+                        _ => self.a.xor(RAX, RCX),
+                    }
+                    Ok(Type::Int)
+                }
+                B::Shl | B::Shr => {
+                    // شمار بیرون از ۰..۶۳: همان خطای مفسر
+                    let ok = self.a.new_label();
+                    self.a.cmpi(RCX, 63);
+                    self.a.jcc(JBE, ok);
+                    self.a.push(RCX);
+                    self.call_pushed("__shift_fail", &[Type::Int])?;
+                    self.a.bind(ok);
+                    if op == B::Shl {
+                        self.a.shl_cl(RAX);
+                    } else {
+                        self.a.sar_cl(RAX);
+                    }
                     Ok(Type::Int)
                 }
                 _ if cmp => {

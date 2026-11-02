@@ -210,3 +210,4 @@ gen.float_rem=resto di Float
 gen.fn_compare=confronto di funzioni
 gen.fn_print=stampa di una funzione
 gen.float_of_str=float() su Str
+rt.shift_range=lo scorrimento {1} è fuori dall'intervallo da 0 a 63

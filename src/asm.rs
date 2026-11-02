@@ -413,6 +413,10 @@ impl Asm {
         self.rex(true, 0, 0, dst);
         self.raw(&[0xD3, 0xE0 | (dst & 7)]);
     }
+    pub fn sar_cl(&mut self, dst: u8) {
+        self.rex(true, 0, 0, dst);
+        self.raw(&[0xD3, 0xF8 | (dst & 7)]);
+    }
     pub fn shr_cl(&mut self, dst: u8) {
         self.rex(true, 0, 0, dst);
         self.raw(&[0xD3, 0xE8 | (dst & 7)]);

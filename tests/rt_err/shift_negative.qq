@@ -1,0 +1,3 @@
+# negative shift count
+let n = -1
+print(8 >> n)

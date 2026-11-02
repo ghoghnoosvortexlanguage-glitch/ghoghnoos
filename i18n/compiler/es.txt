@@ -210,3 +210,4 @@ gen.float_rem=resto de Float
 gen.fn_compare=comparar funciones
 gen.fn_print=imprimir una función
 gen.float_of_str=float() sobre Str
+rt.shift_range=la cantidad de desplazamiento {1} está fuera del rango de 0 a 63

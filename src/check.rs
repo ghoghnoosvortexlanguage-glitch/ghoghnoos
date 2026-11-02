@@ -882,6 +882,7 @@ impl Checker {
                 match (*op, &t) {
                     (UnOp::Neg, Type::Int) | (UnOp::Neg, Type::Float) => Ok(t),
                     (UnOp::Not, Type::Bool) => Ok(Type::Bool),
+                    (UnOp::BitNot, Type::Int) => Ok(Type::Int),
                     _ => err(*line, format!("عملگر روی نوع {} قابل استفاده نیست", t.name())),
                 }
             }
@@ -932,6 +933,16 @@ impl Checker {
                     BinOp::And | BinOp::Or => match a {
                         Type::Bool => Ok(Type::Bool),
                         _ => bad("and/or"),
+                    },
+                    BinOp::BitAnd | BinOp::BitOr | BinOp::BitXor | BinOp::Shl | BinOp::Shr => match a {
+                        Type::Int => Ok(a),
+                        _ => bad(match *op {
+                            BinOp::BitAnd => "&",
+                            BinOp::BitOr => "|",
+                            BinOp::BitXor => "^",
+                            BinOp::Shl => "<<",
+                            _ => ">>",
+                        }),
                     },
                 }
             }

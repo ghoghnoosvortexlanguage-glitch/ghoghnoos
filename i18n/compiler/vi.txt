@@ -210,3 +210,4 @@ gen.float_rem=phép chia lấy dư Float
 gen.fn_compare=so sánh hàm
 gen.fn_print=in một hàm
 gen.float_of_str=float() trên Str
+rt.shift_range=số bước dịch {1} nằm ngoài phạm vi 0 đến 63

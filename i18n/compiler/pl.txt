@@ -210,3 +210,4 @@ gen.float_rem=reszta z dzielenia Float
 gen.fn_compare=porównywanie funkcji
 gen.fn_print=wypisywanie funkcji
 gen.float_of_str=float() na Str
+rt.shift_range=wielkość przesunięcia {1} jest poza zakresem od 0 do 63

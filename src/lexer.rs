@@ -52,6 +52,13 @@ pub enum Tok {
     Star,
     Slash,
     Percent,
+    /// عملگرهای بیتی: & | ^ << >> ~
+    Amp,
+    Bar,
+    Caret,
+    Shl,
+    Shr,
+    Tilde,
     Assign,
     PlusEq,
     MinusEq,
@@ -413,6 +420,22 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                 toks.push(tk(Tok::Pipe, line));
                 i += 2;
             }
+            '|' => {
+                toks.push(tk(Tok::Bar, line));
+                i += 1;
+            }
+            '&' => {
+                toks.push(tk(Tok::Amp, line));
+                i += 1;
+            }
+            '^' => {
+                toks.push(tk(Tok::Caret, line));
+                i += 1;
+            }
+            '~' => {
+                toks.push(tk(Tok::Tilde, line));
+                i += 1;
+            }
             '?' => {
                 toks.push(tk(Tok::Question, line));
                 i += 1;
@@ -438,7 +461,10 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                 }
             }
             '<' => {
-                if next == Some('=') {
+                if next == Some('<') {
+                    toks.push(tk(Tok::Shl, line));
+                    i += 2;
+                } else if next == Some('=') {
                     toks.push(tk(Tok::Le, line));
                     i += 2;
                 } else {
@@ -447,7 +473,10 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                 }
             }
             '>' => {
-                if next == Some('=') {
+                if next == Some('>') {
+                    toks.push(tk(Tok::Shr, line));
+                    i += 2;
+                } else if next == Some('=') {
                     toks.push(tk(Tok::Ge, line));
                     i += 2;
                 } else {

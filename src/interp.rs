@@ -193,6 +193,15 @@ fn binop(op: BinOp, a: Value, b: Value, line: usize) -> Result<Value, String> {
                     }
                     x.checked_div(y)
                 }
+                B::BitAnd => Some(x & y),
+                B::BitOr => Some(x | y),
+                B::BitXor => Some(x ^ y),
+                B::Shl | B::Shr => {
+                    if !(0..64).contains(&y) {
+                        return Err(rt(line, &format!("مقدار شیفت {} بیرون از بازه‌ی 0 تا 63 است", y)));
+                    }
+                    Some(if op == B::Shl { x << y } else { x >> y })
+                }
                 B::Rem => {
                     if y == 0 {
                         return Err(rt(line, "باقی‌مانده‌ی تقسیم بر صفر"));
@@ -591,6 +600,7 @@ impl<'a> Interp<'a> {
                         None => Err(rt(*line, "سرریز عدد صحیح")),
                     },
                     (UnOp::Neg, V::Float(f)) => Ok(V::Float(-f)),
+                    (UnOp::BitNot, V::Int(n)) => Ok(V::Int(!n)),
                     (UnOp::Not, V::Bool(b)) => Ok(V::Bool(!b)),
                     _ => Err(rt(*line, "عملگر یکانی نامعتبر (خطای داخلی)")),
                 }

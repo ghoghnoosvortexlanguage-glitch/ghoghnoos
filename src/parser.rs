@@ -708,7 +708,7 @@ impl Parser {
     }
 
     fn parse_cmp(&mut self) -> PResult<Expr> {
-        let left = self.parse_add()?;
+        let left = self.parse_bitor()?;
         let op = match self.peek() {
             Tok::Eq => BinOp::Eq,
             Tok::Ne => BinOp::Ne,
@@ -720,8 +720,35 @@ impl Parser {
         };
         let line = self.line();
         self.advance();
-        let right = self.parse_add()?;
+        let right = self.parse_bitor()?;
         Ok(Expr::Binary(op, Box::new(left), Box::new(right), line))
+    }
+
+    /// عملگرهای بیتی، از سست به محکم: |، ^، &، << و >> (همه محکم‌تر از مقایسه، سست‌تر از + و -)
+    fn parse_bitor(&mut self) -> PResult<Expr> {
+        self.parse_bin_level(0)
+    }
+
+    fn parse_bin_level(&mut self, level: usize) -> PResult<Expr> {
+        if level == 4 {
+            return self.parse_add();
+        }
+        let mut left = self.parse_bin_level(level + 1)?;
+        loop {
+            let op = match (level, self.peek()) {
+                (0, Tok::Bar) => BinOp::BitOr,
+                (1, Tok::Caret) => BinOp::BitXor,
+                (2, Tok::Amp) => BinOp::BitAnd,
+                (3, Tok::Shl) => BinOp::Shl,
+                (3, Tok::Shr) => BinOp::Shr,
+                _ => break,
+            };
+            let line = self.line();
+            self.advance();
+            let right = self.parse_bin_level(level + 1)?;
+            left = Expr::Binary(op, Box::new(left), Box::new(right), line);
+        }
+        Ok(left)
     }
 
     fn parse_add(&mut self) -> PResult<Expr> {
@@ -758,6 +785,12 @@ impl Parser {
     }
 
     fn parse_unary(&mut self) -> PResult<Expr> {
+        if *self.peek() == Tok::Tilde {
+            let line = self.line();
+            self.advance();
+            let inner = self.parse_unary()?;
+            return Ok(Expr::Unary(UnOp::BitNot, Box::new(inner), line));
+        }
         if *self.peek() == Tok::Minus {
             let line = self.line();
             self.advance();

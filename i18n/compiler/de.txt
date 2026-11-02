@@ -210,3 +210,4 @@ gen.float_rem=Float-Rest
 gen.fn_compare=Vergleich von Funktionen
 gen.fn_print=Ausgabe einer Funktion
 gen.float_of_str=float() auf Str
+rt.shift_range=Verschiebungsweite {1} liegt außerhalb des Bereichs 0 bis 63

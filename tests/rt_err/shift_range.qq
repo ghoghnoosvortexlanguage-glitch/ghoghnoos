@@ -1,0 +1,3 @@
+# shift count outside 0..63 is a runtime error (same in native code)
+let n = 64
+print(1 << n)

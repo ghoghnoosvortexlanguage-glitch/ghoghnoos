@@ -210,3 +210,4 @@ gen.float_rem=sisa bagi Float
 gen.fn_compare=membandingkan fungsi
 gen.fn_print=mencetak fungsi
 gen.float_of_str=float() pada Str
+rt.shift_range=jumlah geser {1} di luar rentang 0 sampai 63

@@ -210,3 +210,4 @@ gen.float_rem=Float शेषफल
 gen.fn_compare=फ़ंक्शन की तुलना
 gen.fn_print=फ़ंक्शन छापना
 gen.float_of_str=Str पर float()
+rt.shift_range=शिफ़्ट मात्रा {1} 0 से 63 की सीमा से बाहर है

@@ -210,3 +210,4 @@ gen.float_rem=Float remainder
 gen.fn_compare=comparing functions
 gen.fn_print=printing a function
 gen.float_of_str=float() on Str
+rt.shift_range=Shift amount {1} is outside the range 0 to 63

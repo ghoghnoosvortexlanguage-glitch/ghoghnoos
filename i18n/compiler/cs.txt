@@ -210,3 +210,4 @@ gen.float_rem=zbytek po dělení Float
 gen.fn_compare=porovnávání funkcí
 gen.fn_print=výpis funkce
 gen.float_of_str=float() na Str
+rt.shift_range=velikost posunu {1} je mimo rozsah 0 až 63

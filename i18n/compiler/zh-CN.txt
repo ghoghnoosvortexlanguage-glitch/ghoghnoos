@@ -210,3 +210,4 @@ gen.float_rem=Float 取余
 gen.fn_compare=比较函数
 gen.fn_print=打印函数
 gen.float_of_str=对 Str 使用 float()
+rt.shift_range=移位量 {1} 超出 0 到 63 的范围

@@ -210,3 +210,4 @@ gen.float_rem=باقي قسمة Float
 gen.fn_compare=مقارنة الدوال
 gen.fn_print=طباعة دالة
 gen.float_of_str=float() على Str
+rt.shift_range=مقدار الإزاحة {1} خارج النطاق من 0 إلى 63
