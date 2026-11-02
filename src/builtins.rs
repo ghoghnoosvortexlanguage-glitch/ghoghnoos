@@ -66,6 +66,17 @@ sigs! {
     "پوشه_والد" "dir_name" (S) -> S;
     "پیوند_مسیر" "join_path" (S, S) -> S;
     "مسیر_کامل" "abs_path" (S) -> S;
+    "کپی_فایل" "copy_file" (S, S) -> B;
+    "پوشه_خانه" "home_dir" () -> S;
+    // دیکشنری بومی (تا آمدن نوع Map در فاز ۰۳)
+    "دیکشنری_بگذار" "dict_set" (S, S, S) -> U;
+    "دیکشنری_بگیر" "dict_get" (S, S) -> S;
+    "دیکشنری_دارد" "dict_has" (S, S) -> B;
+    "دیکشنری_کلیدها" "dict_keys" (S) -> S;
+    "دیکشنری_تعداد" "dict_count" (S) -> I;
+    "دیکشنری_پاک" "dict_clear" (S) -> U;
+    "دیکشنری_بارگذاری" "dict_load" (S, S) -> I;
+    "دیکشنری_ذخیره" "dict_save" (S, S) -> B;
     // رابط گرافیکی
     "پنجره_باز" "win_open" (S, I, I, S) -> B;
     "بوم_باز" "canvas_open" (I, I) -> B;
@@ -96,6 +107,11 @@ sigs! {
     "برش_آزاد" "unclip" () -> U;
     "ذخیره_تصویر" "save_png" (S) -> B;
     "کشیدن_پنجره" "win_drag" () -> U;
+    "عرض_صفحه" "screen_w" () -> I;
+    "ارتفاع_صفحه" "screen_h" () -> I;
+    "نشانگر" "set_cursor" (S) -> U;
+    "کلیپ_بگذار" "clipboard_set" (S) -> U;
+    "کلیپ_بگیر" "clipboard_get" () -> S;
     "کوچک_کردن_پنجره" "win_minimize" () -> U;
     "بزرگ_کردن_پنجره" "win_maximize" () -> U;
 }
@@ -105,6 +121,9 @@ pub fn find(name: &str) -> Option<&'static Sig> {
 }
 
 thread_local! {
+    static DICTS: RefCell<std::collections::HashMap<String, std::collections::BTreeMap<String, String>>> =
+        RefCell::new(std::collections::HashMap::new());
+    static CLIP: RefCell<String> = const { RefCell::new(String::new()) };
     static LAST_EXIT: RefCell<i64> = const { RefCell::new(0) };
     static ARGS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
@@ -260,6 +279,61 @@ pub fn call(sig: &Sig, v: Vec<Value>) -> Result<Value, String> {
         "abs_path" => V::Str(
             std::fs::canonicalize(s(0)).map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| s(0).to_string()),
         ),
+        "copy_file" => V::Bool(std::fs::copy(s(0), s(1)).is_ok()),
+        "home_dir" => V::Str(std::env::var("HOME").unwrap_or_default()),
+        "dict_set" => {
+            let (d, k, val) = (s(0).to_string(), s(1).to_string(), s(2).to_string());
+            DICTS.with(|m| m.borrow_mut().entry(d).or_default().insert(k, val));
+            V::Unit
+        }
+        "dict_get" => V::Str(DICTS.with(|m| m.borrow().get(s(0)).and_then(|d| d.get(s(1)).cloned()).unwrap_or_default())),
+        "dict_has" => V::Bool(DICTS.with(|m| m.borrow().get(s(0)).map(|d| d.contains_key(s(1))).unwrap_or(false))),
+        "dict_keys" => V::Str(DICTS.with(|m| {
+            m.borrow().get(s(0)).map(|d| d.keys().cloned().collect::<Vec<_>>().join("\n")).unwrap_or_default()
+        })),
+        "dict_count" => V::Int(DICTS.with(|m| m.borrow().get(s(0)).map(|d| d.len() as i64).unwrap_or(0))),
+        "dict_clear" => {
+            DICTS.with(|m| m.borrow_mut().remove(s(0)));
+            V::Unit
+        }
+        // قالب فایل: هر خط key=value؛ خط‌های خالی و # نادیده؛ \n درون مقدار یعنی خط جدید
+        "dict_load" => {
+            let name = s(0).to_string();
+            match std::fs::read_to_string(s(1)) {
+                Ok(text) => {
+                    let mut n = 0;
+                    DICTS.with(|m| {
+                        let mut mm = m.borrow_mut();
+                        let d = mm.entry(name).or_default();
+                        for line in text.lines() {
+                            let l = line.trim_start_matches('\u{feff}');
+                            if l.trim().is_empty() || l.trim_start().starts_with('#') {
+                                continue;
+                            }
+                            if let Some((k, v)) = l.split_once('=') {
+                                d.insert(k.trim().to_string(), v.trim().replace("\\n", "\n"));
+                                n += 1;
+                            }
+                        }
+                    });
+                    V::Int(n)
+                }
+                Err(_) => V::Int(-1),
+            }
+        }
+        "dict_save" => {
+            let text = DICTS.with(|m| {
+                m.borrow()
+                    .get(s(0))
+                    .map(|d| d.iter().map(|(k, v)| format!("{}={}\n", k, v.replace('\n', "\\n"))).collect::<String>())
+                    .unwrap_or_default()
+            });
+            let path = std::path::Path::new(s(1));
+            if let Some(dir) = path.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            V::Bool(std::fs::write(path, text).is_ok())
+        }
         // ---- رابط گرافیکی ----
         "win_open" => {
             let icon = if s(3).is_empty() { None } else { Some(s(3)) };
@@ -368,6 +442,39 @@ pub fn call(sig: &Sig, v: Vec<Value>) -> Result<Value, String> {
         "save_png" => {
             let path = s(0).to_string();
             V::Bool(plat::with(|p| std::fs::write(&path, plat::png::encode_rgb(p.canvas.w, p.canvas.h, &p.canvas.px)).is_ok())?)
+        }
+        "screen_w" | "screen_h" => {
+            let w = sig.en == "screen_w";
+            V::Int(plat::with(|p| match p.x.as_ref() {
+                Some(x) => if w { x.screen_w as i64 } else { x.screen_h as i64 },
+                None => if w { 1920 } else { 1080 },
+            })?)
+        }
+        "set_cursor" => {
+            let name = s(0).to_string();
+            plat::with(|p| {
+                if let Some(x) = p.x.as_mut() {
+                    let _ = x.set_cursor(&name);
+                }
+            })?;
+            V::Unit
+        }
+        "clipboard_set" => {
+            let t = s(0).to_string();
+            CLIP.with(|c| *c.borrow_mut() = t.clone());
+            plat::with(|p| {
+                if let Some(x) = p.x.as_mut() {
+                    let _ = x.clipboard_set(&t);
+                }
+            })?;
+            V::Unit
+        }
+        "clipboard_get" => {
+            let from_x = plat::with(|p| p.x.as_mut().map(|x| x.clipboard_get().unwrap_or_default()))?;
+            V::Str(match from_x {
+                Some(t) => t,
+                None => CLIP.with(|c| c.borrow().clone()),
+            })
         }
         "win_drag" | "win_minimize" | "win_maximize" => {
             let w = sig.en;

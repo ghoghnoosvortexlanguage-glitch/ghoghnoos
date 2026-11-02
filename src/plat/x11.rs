@@ -23,6 +23,12 @@ pub struct X11 {
     atom_delete: u32,
     atom_protocols: u32,
     pub last_root: (i16, i16),
+    pub screen_w: u16,
+    pub screen_h: u16,
+    clip_text: String,
+    clip_owner: bool,
+    cursor_font: u32,
+    cursors: std::collections::HashMap<u16, u32>,
 }
 
 fn pad4(n: usize) -> usize {
@@ -128,6 +134,12 @@ impl X11 {
             atom_delete: 0,
             atom_protocols: 0,
             last_root: (0, 0),
+            screen_w: u16le(scr + 20),
+            screen_h: u16le(scr + 22),
+            clip_text: String::new(),
+            clip_owner: false,
+            cursor_font: 0,
+            cursors: std::collections::HashMap::new(),
         };
         let max_kc = b[27];
         x.load_keymap(min_kc, max_kc)?;
@@ -231,8 +243,11 @@ impl X11 {
         let mut b = Vec::new();
         b.extend_from_slice(&win.to_le_bytes());
         b.extend_from_slice(&self.root.to_le_bytes());
-        b.extend_from_slice(&0i16.to_le_bytes());
-        b.extend_from_slice(&0i16.to_le_bytes());
+        // وسط صفحه، مثل پنجره‌ی تازه‌ی VS Code
+        let px = (self.screen_w as i32 - w as i32).max(0) / 2;
+        let py = (self.screen_h as i32 - h as i32).max(0) / 2;
+        b.extend_from_slice(&(px as i16).to_le_bytes());
+        b.extend_from_slice(&(py as i16).to_le_bytes());
         b.extend_from_slice(&w.to_le_bytes());
         b.extend_from_slice(&h.to_le_bytes());
         b.extend_from_slice(&0u16.to_le_bytes());
@@ -266,6 +281,15 @@ impl X11 {
             let bytes: Vec<u8> = icon.iter().flat_map(|v| v.to_le_bytes()).collect();
             self.set_prop(a, 6, 32, &bytes)?; // CARDINAL
         }
+        // WM_NORMAL_HINTS: مکان کاربر + کمینه‌ی اندازه ۴۰۰×۲۷۰ (همان کمینه‌ی VS Code)
+        let mut hints = [0u32; 18];
+        hints[0] = 1 | 4 | 16; // USPosition | PPosition | PMinSize
+        hints[1] = px as u32;
+        hints[2] = py as u32;
+        hints[5] = 400;
+        hints[6] = 270;
+        let hb: Vec<u8> = hints.iter().flat_map(|v| v.to_le_bytes()).collect();
+        self.set_prop(40, 41, 32, &hb)?; // WM_NORMAL_HINTS, WM_SIZE_HINTS
         // بدون قاب پنجره‌ی سیستم: نوار عنوان را خود برنامه می‌کشد
         let motif = self.atom("_MOTIF_WM_HINTS")?;
         let hints: Vec<u8> = [2u32, 0, 0, 0, 0].iter().flat_map(|v| v.to_le_bytes()).collect();
@@ -381,6 +405,164 @@ impl X11 {
         }
     }
 
+    fn change_prop_on(&mut self, win: u32, prop: u32, typ: u32, fmt: u8, data: &[u8]) -> Result<(), String> {
+        let unit = (fmt / 8) as usize;
+        let mut b = Vec::with_capacity(20 + data.len());
+        b.extend_from_slice(&win.to_le_bytes());
+        b.extend_from_slice(&prop.to_le_bytes());
+        b.extend_from_slice(&typ.to_le_bytes());
+        b.extend_from_slice(&[fmt, 0, 0, 0]);
+        b.extend_from_slice(&((data.len() / unit) as u32).to_le_bytes());
+        b.extend_from_slice(data);
+        self.send(18, 0, &b)
+    }
+
+    /// شکل نشانگر موس از فونت استاندارد cursor
+    pub fn set_cursor(&mut self, name: &str) -> Result<(), String> {
+        let glyph: u16 = match name {
+            "text" => 152,      // xterm
+            "ew-resize" => 108, // sb_h_double_arrow
+            "ns-resize" => 116, // sb_v_double_arrow
+            "pointer" => 60,    // hand2
+            _ => 68,            // left_ptr
+        };
+        if self.cursor_font == 0 {
+            let fid = self.new_id();
+            let mut b = Vec::new();
+            b.extend_from_slice(&fid.to_le_bytes());
+            b.extend_from_slice(&6u16.to_le_bytes());
+            b.extend_from_slice(&[0, 0]);
+            b.extend_from_slice(b"cursor");
+            self.send(45, 0, &b)?; // OpenFont
+            self.cursor_font = fid;
+        }
+        let cid = match self.cursors.get(&glyph) {
+            Some(c) => *c,
+            None => {
+                let cid = self.new_id();
+                let f = self.cursor_font;
+                let mut b = Vec::new();
+                b.extend_from_slice(&cid.to_le_bytes());
+                b.extend_from_slice(&f.to_le_bytes());
+                b.extend_from_slice(&f.to_le_bytes());
+                b.extend_from_slice(&glyph.to_le_bytes());
+                b.extend_from_slice(&(glyph + 1).to_le_bytes());
+                for v in [0u16, 0, 0, 0xffff, 0xffff, 0xffff] {
+                    b.extend_from_slice(&v.to_le_bytes());
+                }
+                self.send(94, 0, &b)?; // CreateGlyphCursor
+                self.cursors.insert(glyph, cid);
+                cid
+            }
+        };
+        let mut b = Vec::new();
+        b.extend_from_slice(&self.win.to_le_bytes());
+        b.extend_from_slice(&0x4000u32.to_le_bytes()); // CWCursor
+        b.extend_from_slice(&cid.to_le_bytes());
+        self.send(2, 0, &b)?; // ChangeWindowAttributes
+        self.s.flush().ok();
+        Ok(())
+    }
+
+    /// متن را صاحب CLIPBOARD می‌کند تا برنامه‌های دیگر بتوانند بچسبانند
+    pub fn clipboard_set(&mut self, text: &str) -> Result<(), String> {
+        self.clip_text = text.to_string();
+        let sel = self.atom("CLIPBOARD")?;
+        let mut b = Vec::new();
+        b.extend_from_slice(&self.win.to_le_bytes());
+        b.extend_from_slice(&sel.to_le_bytes());
+        b.extend_from_slice(&0u32.to_le_bytes());
+        self.send(22, 0, &b)?; // SetSelectionOwner
+        self.clip_owner = true;
+        self.s.flush().ok();
+        Ok(())
+    }
+
+    pub fn clipboard_get(&mut self) -> Result<String, String> {
+        if self.clip_owner {
+            return Ok(self.clip_text.clone());
+        }
+        let sel = self.atom("CLIPBOARD")?;
+        let utf8 = self.atom("UTF8_STRING")?;
+        let prop = self.atom("QQ_SELECTION")?;
+        let mut b = Vec::new();
+        b.extend_from_slice(&self.win.to_le_bytes());
+        b.extend_from_slice(&sel.to_le_bytes());
+        b.extend_from_slice(&utf8.to_le_bytes());
+        b.extend_from_slice(&prop.to_le_bytes());
+        b.extend_from_slice(&0u32.to_le_bytes());
+        self.send(24, 0, &b)?; // ConvertSelection
+        self.s.flush().ok();
+        let deadline = std::time::Instant::now() + Duration::from_millis(800);
+        loop {
+            if std::time::Instant::now() > deadline {
+                return Ok(String::new());
+            }
+            let Some(p) = self.read_packet(false)? else {
+                std::thread::sleep(Duration::from_millis(2));
+                continue;
+            };
+            if p[0] & 0x7f == 31 {
+                let got = u32::from_le_bytes([p[20], p[21], p[22], p[23]]);
+                if got == 0 {
+                    return Ok(String::new());
+                }
+                break;
+            }
+            if p[0] == 0 || p[0] == 1 {
+                continue;
+            }
+            let mut e = [0u8; 32];
+            e.copy_from_slice(&p[..32]);
+            self.events.push_back(e);
+        }
+        let mut b = Vec::new();
+        b.extend_from_slice(&self.win.to_le_bytes());
+        b.extend_from_slice(&prop.to_le_bytes());
+        b.extend_from_slice(&0u32.to_le_bytes());
+        b.extend_from_slice(&0u32.to_le_bytes());
+        b.extend_from_slice(&(1u32 << 22).to_le_bytes());
+        self.send(20, 1, &b)?; // GetProperty (delete)
+        let r = self.reply()?;
+        let n = u32::from_le_bytes([r[16], r[17], r[18], r[19]]) as usize * (r[1].max(8) as usize / 8);
+        let data = &r[32..(32 + n).min(r.len())];
+        Ok(String::from_utf8_lossy(data).to_string())
+    }
+
+    fn answer_selection(&mut self, e: &[u8]) -> Result<(), String> {
+        let u = |i: usize| u32::from_le_bytes([e[i], e[i + 1], e[i + 2], e[i + 3]]);
+        let (time, requestor, selection, target, mut property) = (u(4), u(12), u(16), u(20), u(24));
+        if property == 0 {
+            property = target;
+        }
+        let targets = self.atom("TARGETS")?;
+        let utf8 = self.atom("UTF8_STRING")?;
+        let text_atom = self.atom("TEXT")?;
+        if target == targets {
+            let list: Vec<u8> = [targets, utf8, 31u32, text_atom].iter().flat_map(|v| v.to_le_bytes()).collect();
+            self.change_prop_on(requestor, property, 4, 32, &list)?;
+        } else if target == utf8 || target == 31 || target == text_atom {
+            let t = self.clip_text.clone();
+            self.change_prop_on(requestor, property, if target == 31 { 31 } else { utf8 }, 8, t.as_bytes())?;
+        } else {
+            property = 0;
+        }
+        let mut ev = [0u8; 32];
+        ev[0] = 31;
+        ev[4..8].copy_from_slice(&time.to_le_bytes());
+        ev[8..12].copy_from_slice(&requestor.to_le_bytes());
+        ev[12..16].copy_from_slice(&selection.to_le_bytes());
+        ev[16..20].copy_from_slice(&target.to_le_bytes());
+        ev[20..24].copy_from_slice(&property.to_le_bytes());
+        let mut b = Vec::new();
+        b.extend_from_slice(&requestor.to_le_bytes());
+        b.extend_from_slice(&0u32.to_le_bytes());
+        b.extend_from_slice(&ev);
+        self.send(25, 0, &b)?; // SendEvent
+        self.s.flush().ok();
+        Ok(())
+    }
+
     fn translate(&mut self, e: &[u8]) -> Option<String> {
         let i16at = |i: usize| i16::from_le_bytes([e[i], e[i + 1]]);
         let u16at = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
@@ -451,6 +633,14 @@ impl X11 {
             }
             6 => Some(format!("move:{}:{}", i16at(24), i16at(26))),
             12 => Some("expose".into()),
+            29 => {
+                self.clip_owner = false;
+                None
+            }
+            30 => {
+                let _ = self.answer_selection(e);
+                None
+            }
             22 => Some(format!("resize:{}:{}", u16at(20), u16at(22))),
             33 => {
                 let d0 = u32::from_le_bytes([e[12], e[13], e[14], e[15]]);

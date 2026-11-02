@@ -214,6 +214,25 @@ pub fn layout(fonts: &[&Font], s: &str, px: f32) -> Layout {
         items.push(PGlyph { font: fi, gid, x: 0.0, adv, ci: i, nc, rtl: false });
         i += nc;
     }
+    // ۲ب. واکه‌های پیش‌پایه‌ی هندی/بنگالی/تامیل پیش از خوشه‌ی همخوان دیده می‌شوند
+    let is_prebase = |c: char| matches!(c as u32, 0x093F | 0x09BF | 0x09C7 | 0x09C8 | 0x0BC6 | 0x0BC7 | 0x0BC8 | 0x0D46..=0x0D48);
+    let is_virama = |c: char| matches!(c as u32, 0x094D | 0x09CD | 0x0BCD | 0x0D4D);
+    let mut k = 1;
+    while k < items.len() {
+        if is_prebase(chars[items[k].ci]) {
+            let mut dst = k - 1;
+            // عقب‌تر رفتن روی همخوان‌های پیوسته با نشانه‌ی حذف واکه (هلنت)
+            while dst >= 2 && is_virama(chars[items[dst - 1].ci + items[dst - 1].nc - 1]) {
+                dst -= 2;
+            }
+            while dst >= 1 && items[dst - 1].nc >= 2 && is_virama(chars[items[dst - 1].ci + items[dst - 1].nc - 1]) {
+                dst -= 1;
+            }
+            let g = items.remove(k);
+            items.insert(dst, g);
+        }
+        k += 1;
+    }
     // ۳. سطح‌های دوجهته (ساده‌شده): R=1، L و عدد در خط راست‌به‌چپ=2، در خط چپ‌به‌راست L=0
     let base = if rtl_base { 1u8 } else { 0u8 };
     let mut lv: Vec<Option<u8>> = items

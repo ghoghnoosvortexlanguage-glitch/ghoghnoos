@@ -1,6 +1,7 @@
 // زبان ققنوس — مجوز ققنوس (LICENSE). لایه‌ی پلتفرم (qq.ui اولیه): بوم نرم‌افزاری، پنجره، تصویر و متن.
 // این اولیه‌ها در بذر Rust هستند تا مفسر سریع بماند؛ بعد از خودمیزبانی به خود ققنوس منتقل می‌شوند (D-036).
 
+pub mod cff;
 pub mod font;
 pub mod png;
 pub mod text;
@@ -358,12 +359,25 @@ impl Plat {
         let la = load(&["DejaVuSans.ttf", "NotoSans-Regular.ttf", "LiberationSans-Regular.ttf"]);
         let la_b = load(&["DejaVuSans-Bold.ttf", "NotoSans-Bold.ttf", "LiberationSans-Bold.ttf"]);
         let mono = load(&["DejaVuSansMono.ttf", "NotoSansMono-Regular.ttf", "LiberationMono-Regular.ttf"]);
+        // خط‌های دیگر برای ۳۰ زبان رابط: عبری، هندی، تایلندی، چینی/ژاپنی/کره‌ای
+        let he = load(&["NotoSansHebrew-Regular.ttf"]);
+        let hi = load(&["NotoSansDevanagari-Regular.ttf"]);
+        let hi_b = load(&["NotoSansDevanagari-Bold.ttf"]);
+        let th = load(&["NotoSansThai-Regular.ttf"]);
+        let th_b = load(&["NotoSansThai-Bold.ttf"]);
+        let cjk = load(&["DroidSansFallbackFull.ttf", "DroidSansFallback.ttf"]);
+        // کره‌ای (هانگول) فقط در NotoSansCJK است (CFF درون TTC)
+        let cjk2 = load(&["NotoSansCJK-Regular.ttc", "NotoSansCJKkr-Regular.otf", "NotoSansKR-Regular.otf"]);
         for i in [fa, fa_b].into_iter().flatten() {
             p.fonts[i].arabic_pref = true;
         }
         let pick = |v: &[Option<usize>]| v.iter().flatten().copied().collect::<Vec<usize>>();
         // لاتین اول برای متن چپ‌به‌راست یکدست، فارسی برای بقیه
-        p.styles = vec![pick(&[la, fa]), pick(&[la_b, fa_b, la, fa]), pick(&[mono, fa, la])];
+        p.styles = vec![
+            pick(&[la, fa, he, hi, th, cjk, cjk2]),
+            pick(&[la_b, fa_b, la, fa, he, hi_b, th_b, hi, th, cjk, cjk2]),
+            pick(&[mono, fa, la, he, hi, th, cjk, cjk2]),
+        ];
         p
     }
 

@@ -20,6 +20,7 @@ pub struct Font {
     pub ligs: HashMap<u16, Vec<(Vec<u16>, u16)>>,
     /// فونت اصلی برای حروف فارسی/عربی (حتی وقتی سبک هم‌عرض است)
     pub arabic_pref: bool,
+    cff: Option<super::cff::Cff>,
 }
 
 pub struct Bitmap {
@@ -56,10 +57,12 @@ impl Font {
         if d.len() < 12 {
             return Err("فایل فونت نامعتبر".into());
         }
-        let n = u16_at(&d, 4) as usize;
+        // مجموعه‌ی فونت (TTC): اولین فونت مجموعه
+        let base = if &d[0..4] == b"ttcf" { u32_at(&d, 12) as usize } else { 0 };
+        let n = u16_at(&d, base + 4) as usize;
         let mut tables = HashMap::new();
         for k in 0..n {
-            let r = 12 + k * 16;
+            let r = base + 12 + k * 16;
             let mut tag = [0u8; 4];
             tag.copy_from_slice(&d[r..r + 4]);
             let off = u32_at(&d, r + 8) as usize;
@@ -71,8 +74,14 @@ impl Font {
         let need = |t: &[u8; 4]| tables.get(t).copied().ok_or_else(|| format!("جدول {} در فونت نیست", String::from_utf8_lossy(t)));
         let head = need(b"head")?.0;
         let hhea = need(b"hhea")?.0;
-        need(b"glyf")?;
-        need(b"loca")?;
+        let cff = match tables.get(b"CFF ") {
+            Some(&(o, l)) if !tables.contains_key(b"glyf") => super::cff::Cff::parse(&d[o..o + l]),
+            _ => {
+                need(b"glyf")?;
+                need(b"loca")?;
+                None
+            }
+        };
         need(b"hmtx")?;
         let cmap = need(b"cmap")?.0;
         let upem = u16_at(&d, head + 18) as f32;
@@ -115,6 +124,7 @@ impl Font {
             forms: HashMap::new(),
             ligs: HashMap::new(),
             arabic_pref: false,
+            cff,
         };
         f.read_gsub();
         Ok(f)
@@ -196,6 +206,12 @@ impl Font {
     /// خطوط گلیف به صورت چندضلعی‌های بسته (منحنی‌ها تخت می‌شوند)، در واحد فونت
     fn outline(&self, g: u16, depth: u32, out: &mut Vec<Vec<(f32, f32)>>, m: [f32; 6]) {
         if depth > 8 {
+            return;
+        }
+        if let Some(c) = &self.cff {
+            for poly in c.outline(g) {
+                out.push(poly.iter().map(|&(x, y)| (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5])).collect());
+            }
             return;
         }
         let Some((s, _e)) = self.glyf_range(g) else { return };
@@ -376,7 +392,12 @@ impl Font {
             let r = feat_list + 2 + k * 6;
             let mut tag = [0u8; 4];
             tag.copy_from_slice(&d[r..r + 4]);
-            if !matches!(&tag, b"init" | b"medi" | b"fina" | b"isol" | b"rlig" | b"liga") {
+            // عربی/فارسی: init medi fina isol rlig؛ هندی: nukt akhn half pres abvs blws psts haln cjct
+            if !matches!(
+                &tag,
+                b"init" | b"medi" | b"fina" | b"isol" | b"rlig" | b"liga" | b"nukt" | b"akhn" | b"half" | b"pres"
+                    | b"abvs" | b"blws" | b"psts" | b"haln" | b"cjct" | b"blwf" | b"pstf"
+            ) {
                 continue;
             }
             let fo = feat_list + u16_at(d, r + 4) as usize;
@@ -561,3 +582,4 @@ fn span(line: &mut [f32], a: f32, b: f32, wgt: f32) {
         line[ib as usize] += (b - ib as f32) * wgt;
     }
 }
+
