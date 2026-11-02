@@ -1,0 +1,89 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler: the main program and all imported modules, each file
+# once (same order and rules as the seed). Module lines are k * 1000000 + line (k = file number; 0 = main file).
+import lexer
+import ast
+import parser
+import report
+
+fn parse_file(src: Str, index: Int) -> Node:
+    let r = lex(src)
+    if r.error != "":
+        if index == 0:
+            compile_fail(r.error)
+        compile_fail(replace_first(r.error, "[خط ", "[خط " + src_files[index] + ":"))
+    var toks = r.toks
+    if index > 0:
+        for k in 0..len(toks):
+            toks[k].line = toks[k].line + index * line_base
+    ptoks = toks
+    ppos = 0
+    return parse_program()
+
+fn replace_first(s: Str, a: Str, b: Str) -> Str:
+    let at = find(s, a, 0)
+    if at < 0:
+        return s
+    return substr(s, 0, at) + b + substr(s, at + len(a), len(s) - at - len(a))
+
+fn strip_prefix_dir(file: Str, root: Str) -> Str:
+    if root == "":
+        return file
+    if starts_with(file, root + "/"):
+        return substr(file, len(root) + 1, len(file) - len(root) - 1)
+    return file
+
+fn first_line(st: Node, index: Int) -> Int:
+    if st.k == "Let" or st.k == "Assign" or st.k == "If" or st.k == "ExprStmt":
+        return st.line
+    return index * line_base
+
+fn load_program(src: Str, path: Str) -> Node:
+    src_files = [base_name(path)]
+    var prog = parse_file(src, 0)
+    let root = dir_name(path)
+    var loaded = [abs_path(path)]
+    # queue entries: module path segments, line, directory (taken from the end, like the seed)
+    var q_segs: [[Str]] = []
+    var q_line: [Int] = []
+    var q_dir: [Str] = []
+    for imp in prog.kids[2].kids:
+        var segs: [Str] = []
+        for s in imp.kids:
+            segs.push(s.name)
+        q_segs.push(segs)
+        q_line.push(imp.line)
+        q_dir.push(root)
+    while len(q_segs) > 0:
+        let segs = q_segs.pop()
+        let line = q_line.pop()
+        let dir = q_dir.pop()
+        let file = join_path(dir, segs.join("/") + ".qq")
+        let canon = abs_path(file)
+        if loaded.contains(canon):
+            continue
+        let name = segs.join(".")
+        if not exists(file) or is_dir(file):
+            compile_fail(fix_lines("خطا [خط " + str(line) + "]: ماژول «" + name + "» پیدا نشد (فایل " + file + ")"))
+        let text = read_file(file)
+        loaded.push(canon)
+        src_files.push(strip_prefix_dir(file, root))
+        let index = len(src_files) - 1
+        let m = parse_file(text, index)
+        if len(m.kids[7].kids) > 0:
+            let l = first_line(m.kids[7].kids[0], index)
+            compile_fail(fix_lines("خطا [خط " + str(l) + "]: ماژول «" + name + "» فقط می‌تواند تعریف داشته باشد (fn، struct، enum، global، import)"))
+        let mdir = dir_name(file)
+        for imp in m.kids[2].kids:
+            var ss: [Str] = []
+            for s in imp.kids:
+                ss.push(s.name)
+            q_segs.push(ss)
+            q_line.push(imp.line)
+            q_dir.push(mdir)
+        # module globals get their values before those of the importer; traits and impls of modules are not
+        # merged (same as the seed)
+        prog.kids[5].kids = m.kids[5].kids + prog.kids[5].kids
+        prog.kids[3].kids = prog.kids[3].kids + m.kids[3].kids
+        prog.kids[4].kids = prog.kids[4].kids + m.kids[4].kids
+        prog.kids[6].kids = prog.kids[6].kids + m.kids[6].kids
+    return prog

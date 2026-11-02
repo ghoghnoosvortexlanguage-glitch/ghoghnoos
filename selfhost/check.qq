@@ -1,0 +1,1182 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 3: the type checker (same rules and messages as
+# the seed). The first error is reported and the program stops with code 1.
+import ast
+import report
+import builtins
+
+struct Sig:
+    params: [Node]
+    names: [Str]
+    ret: Node
+    tps: [Str]
+    bounds: [[Str]]
+
+struct VI:
+    ty: Node
+    mutable: Bool
+
+struct UR:
+    ok: Bool
+    m: Map[Str, Node]
+
+global c_funcs: Map[Str, Sig] = {}
+global c_structs: Map[Str, [Node]] = {}
+global c_struct_tps: Map[Str, [Str]] = {}
+global c_traits: Map[Str, [Node]] = {}
+global c_impls: [Str] = []
+global c_tparams: Map[Str, [Str]] = {}
+global c_enums: Map[Str, [Node]] = {}
+global c_globals: Map[Str, VI] = {}
+global c_scopes: [Map[Str, VI]] = []
+global c_ret = node("NoType", 0)
+global c_loops = 0
+global c_builtins: Map[Str, Sig] = {}
+
+fn cerr(line: Int, msg: Str):
+    compile_fail("خطا [خط " + str(line) + "]: " + msg)
+
+# ---------- types ----------
+
+fn ty(k: Str) -> Node:
+    return node(k, 0)
+
+fn tk1(k: Str, a: Node) -> Node:
+    return with_kids(k, [a], 0)
+
+fn tk2(k: Str, a: Node, b: Node) -> Node:
+    return with_kids(k, [a, b], 0)
+
+fn tfunc(ps: [Node], r: Node) -> Node:
+    return with_kids("TFunc", ps + [r], 0)
+
+fn no_type() -> Node:
+    return node("NoType", 0)
+
+fn has_t(t: Node) -> Bool:
+    return t.k != "NoType"
+
+fn teq(a: Node, b: Node) -> Bool:
+    if a.k != b.k or a.name != b.name or len(a.kids) != len(b.kids):
+        return false
+    for i in 0..len(a.kids):
+        if not teq(a.kids[i], b.kids[i]):
+            return false
+    return true
+
+fn teq_list(a: [Node], b: [Node]) -> Bool:
+    if len(a) != len(b):
+        return false
+    for i in 0..len(a):
+        if not teq(a[i], b[i]):
+            return false
+    return true
+
+fn is_prim(k: Str) -> Bool:
+    return k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TUnit"
+
+fn func_params(t: Node) -> [Node]:
+    return t.kids.slice(0, len(t.kids) - 1)
+
+fn func_ret(t: Node) -> Node:
+    return t.kids[len(t.kids) - 1]
+
+fn unify(p: Node, a: Node, m0: Map[Str, Node]) -> UR:
+    var m = m0
+    if p.k == "TParam":
+        if m.has(p.name):
+            return UR(ok: teq(m[p.name], a), m: m)
+        m[p.name] = a
+        return UR(ok: true, m: m)
+    let same_kind = p.k == a.k
+    if same_kind and (p.k == "TArray" or p.k == "TOption" or p.k == "TMap" or p.k == "TResult"):
+        for i in 0..len(p.kids):
+            let r = unify(p.kids[i], a.kids[i], m)
+            if not r.ok:
+                return UR(ok: false, m: r.m)
+            m = r.m
+        return UR(ok: true, m: m)
+    if same_kind and p.k == "TFunc":
+        if len(p.kids) != len(a.kids):
+            return UR(ok: false, m: m)
+        for i in 0..len(p.kids) - 1:
+            let r = unify(p.kids[i], a.kids[i], m)
+            if not r.ok:
+                return UR(ok: false, m: r.m)
+            m = r.m
+        return unify(func_ret(p), func_ret(a), m)
+    if same_kind and p.k == "TApp":
+        if p.name != a.name or len(p.kids) != len(a.kids):
+            return UR(ok: false, m: m)
+        for i in 0..len(p.kids):
+            let r = unify(p.kids[i], a.kids[i], m)
+            if not r.ok:
+                return UR(ok: false, m: r.m)
+            m = r.m
+        return UR(ok: true, m: m)
+    return UR(ok: teq(p, a), m: m)
+
+fn subst(t: Node, m: Map[Str, Node]) -> Node:
+    if t.k == "TParam":
+        return m.get(t.name, t)
+    if len(t.kids) == 0:
+        return t
+    var r = t
+    for i in 0..len(r.kids):
+        r.kids[i] = subst(r.kids[i], m)
+    return r
+
+fn has_param(t: Node) -> Bool:
+    if t.k == "TParam":
+        return true
+    for k in t.kids:
+        if has_param(k):
+            return true
+    return false
+
+fn type_from_name(n: Str) -> Node:
+    if n == "Int" or n == "Float" or n == "Bool" or n == "Str" or n == "Unit":
+        return ty("T" + n)
+    return named("TNamed", n, 0)
+
+fn key_of(t: Node) -> Str:
+    if t.k == "TApp":
+        return t.name
+    return tname(t)
+
+# ---------- built-in functions ----------
+
+fn load_builtins():
+    for row in builtin_table():
+        let sp = find(row, " (", 0)
+        let name = substr(row, 0, sp)
+        let close = find(row, ") -> ", sp)
+        let inside = substr(row, sp + 2, close - sp - 2)
+        var ps: [Node] = []
+        if inside != "":
+            for p in split_list(inside):
+                ps.push(type_from_name(p))
+        let ret = type_from_name(substr(row, close + 5, len(row) - close - 5))
+        let none: [Str] = []
+        let nb: [[Str]] = []
+        c_builtins[name] = Sig(params: ps, names: none, ret: ret, tps: none, bounds: nb)
+
+fn split_list(s: Str) -> [Str]:
+    var out: [Str] = []
+    var cur = ""
+    for c in s:
+        if c == ",":
+            out.push(trim(cur))
+            cur = ""
+        else:
+            cur = cur + c
+    out.push(trim(cur))
+    return out
+
+fn is_builtin(name: Str) -> Bool:
+    return name == "print" or name == "len" or name == "str" or name == "int" or name == "float" or name == "Some" or name == "None" or name == "Ok" or name == "Err" or c_builtins.has(name)
+
+# ---------- returns on every path ----------
+
+fn stmt_returns(s: Node) -> Bool:
+    if s.k == "Return":
+        return true
+    if s.k == "If":
+        let e = s.kids[len(s.kids) - 1]
+        if not e.flag:
+            return false
+        for j in 0..len(s.kids) - 1:
+            if not always_returns(s.kids[j].kids[1].kids):
+                return false
+        return always_returns(e.kids[0].kids)
+    if s.k == "Match":
+        if len(s.kids) < 2:
+            return false
+        for j in 1..len(s.kids):
+            if not always_returns(s.kids[j].kids[1].kids):
+                return false
+        return true
+    return false
+
+fn always_returns(stmts: [Node]) -> Bool:
+    for s in stmts:
+        if stmt_returns(s):
+            return true
+    return false
+
+# ---------- program ----------
+
+fn tp_names(f: Node) -> [Str]:
+    var out: [Str] = []
+    for t in f.kids[0].kids:
+        out.push(t.name)
+    return out
+
+fn tp_bounds(f: Node) -> [[Str]]:
+    var out: [[Str]] = []
+    for t in f.kids[0].kids:
+        var bs: [Str] = []
+        for b in t.kids:
+            bs.push(b.name)
+        out.push(bs)
+    return out
+
+fn set_tparams(names: [Str], bounds: [[Str]]):
+    c_tparams.clear()
+    for i in 0..len(names):
+        c_tparams[names[i]] = bounds[i]
+
+fn check_program(p: Node):
+    load_builtins()
+    c_scopes = [{}]
+    let structs = p.kids[3].kids
+    for s in structs:
+        if is_prim("T" + s.name) or c_structs.has(s.name) or s.name == "Map":
+            cerr(s.line, "نوع «" + s.name + "» دوباره تعریف شده است")
+        var fs: [Node] = []
+        for f in s.kids[1].kids:
+            fs.push(f)
+        c_structs[s.name] = fs
+        var tps: [Str] = []
+        for t in s.kids[0].kids:
+            tps.push(t.name)
+        c_struct_tps[s.name] = tps
+    for t in p.kids[0].kids:
+        if c_traits.has(t.name):
+            cerr(t.line, "نوع «" + t.name + "» دوباره تعریف شده است")
+        c_traits[t.name] = t.kids
+    for e in p.kids[4].kids:
+        if is_prim("T" + e.name) or c_structs.has(e.name) or c_enums.has(e.name):
+            cerr(e.line, "نوع «" + e.name + "» دوباره تعریف شده است")
+        c_enums[e.name] = e.kids
+    for s in structs:
+        c_tparams.clear()
+        for t in s.kids[0].kids:
+            let none: [Str] = []
+            c_tparams[t.name] = none
+        var seen: [Str] = []
+        for f in s.kids[1].kids:
+            if seen.contains(f.name):
+                cerr(s.line, "فیلد «" + f.name + "» تکراری است")
+            seen.push(f.name)
+            valid_type(f.kids[0], s.line)
+    c_tparams.clear()
+    for e in p.kids[4].kids:
+        var seen: [Str] = []
+        for v in e.kids:
+            if seen.contains(v.name):
+                cerr(e.line, "حالت «" + v.name + "» تکراری است")
+            seen.push(v.name)
+            for f in v.kids:
+                valid_type(f.kids[0], e.line)
+    for f in p.kids[6].kids:
+        if is_builtin(f.name):
+            cerr(f.line, "نام «" + f.name + "» برای تابع داخلی رزرو شده است")
+        if c_funcs.has(f.name) or c_structs.has(f.name):
+            cerr(f.line, "تابع «" + f.name + "» دوباره تعریف شده است")
+        set_tparams(tp_names(f), tp_bounds(f))
+        for bs in tp_bounds(f):
+            for b in bs:
+                if not c_traits.has(b):
+                    cerr(f.line, "رابط «" + b + "» تعریف نشده است")
+        var ps: [Node] = []
+        var ns: [Str] = []
+        for q in f.kids[1].kids:
+            valid_type(q.kids[0], f.line)
+            ps.push(q.kids[0])
+            ns.push(q.name)
+        valid_type(f.kids[2], f.line)
+        c_funcs[f.name] = Sig(params: ps, names: ns, ret: f.kids[2], tps: tp_names(f), bounds: tp_bounds(f))
+    c_tparams.clear()
+    for im in p.kids[1].kids:
+        let target = im.kids[1]
+        valid_type(target, im.line)
+        let key = key_of(target)
+        if im.kids[0].flag:
+            let tn = im.kids[0].name
+            if not c_traits.has(tn):
+                cerr(im.line, "رابط «" + tn + "» تعریف نشده است")
+            let methods = c_traits[tn]
+            let self_m = {"Self": target}
+            for mt in methods:
+                let fname = key + "." + mt.name
+                if not c_funcs.has(fname):
+                    cerr(im.line, "پیاده‌سازی «" + tn + "» برای " + tname(target) + " متد «" + mt.name + "» را ندارد")
+                let sig = c_funcs[fname]
+                var want: [Node] = []
+                for t in mt.kids[0].kids:
+                    want.push(subst(t, self_m))
+                var ok = len(sig.params) >= 1
+                if ok:
+                    ok = teq_list(sig.params.slice(1, len(sig.params)), want) and teq(sig.ret, subst(mt.kids[1], self_m))
+                if not ok:
+                    cerr(im.line, "متد «" + mt.name + "» در پیاده‌سازی «" + tn + "» با امضای رابط نمی‌خواند")
+            c_impls.push(key + "|" + tn)
+    for g in p.kids[5].kids:
+        c_scopes = [{}]
+        let decl = g.kids[0]
+        var want = no_type()
+        if decl.flag:
+            valid_type(decl.kids[0], g.line)
+            want = decl.kids[0]
+        let t = check_expr(g.kids[1], want)
+        if t.k == "TUnit":
+            cerr(g.line, "مقدار Unit را نمی‌توان در متغیر گذاشت")
+        if decl.flag and not teq(decl.kids[0], t):
+            cerr(g.line, "نوع اعلام‌شده " + tname(decl.kids[0]) + " با نوع مقدار " + tname(t) + " نمی‌خواند")
+        if c_globals.has(g.name):
+            cerr(g.line, "متغیر سراسری «" + g.name + "» دوباره تعریف شده است")
+        c_globals[g.name] = VI(ty: t, mutable: true)
+    for f in p.kids[6].kids:
+        set_tparams(tp_names(f), tp_bounds(f))
+        check_func_body(f)
+        c_tparams.clear()
+    c_scopes = [{}]
+    c_ret = no_type()
+    c_loops = 0
+    check_stmts(p.kids[7].kids)
+
+fn valid_type(t: Node, line: Int):
+    let k = t.k
+    if k == "TParam":
+        if not (c_tparams.has(t.name) or t.name == "Self"):
+            cerr(line, "نوع «" + t.name + "» وجود ندارد (Int, Float, Bool, Str, Unit)")
+    elif k == "TApp":
+        var want = 0
+        if c_struct_tps.has(t.name):
+            want = len(c_struct_tps[t.name])
+        if not c_structs.has(t.name):
+            cerr(line, "نوع «" + t.name + "» وجود ندارد (Int, Float, Bool, Str, Unit)")
+        if want != len(t.kids):
+            cerr(line, "نوع «" + t.name + "»: تعداد پارامترهای نوع لازم " + str(want) + "، داده‌شده " + str(len(t.kids)))
+        for a in t.kids:
+            valid_type(a, line)
+    elif k == "TArray" or k == "TOption":
+        valid_type(t.kids[0], line)
+    elif k == "TMap":
+        let kk = t.kids[0].k
+        if not (kk == "TInt" or kk == "TStr" or kk == "TBool"):
+            cerr(line, "کلید Map باید Int، Str یا Bool باشد، نه " + tname(t.kids[0]))
+        valid_type(t.kids[1], line)
+    elif k == "TResult" or k == "TFunc":
+        for a in t.kids:
+            valid_type(a, line)
+    elif k == "TNamed":
+        var need = 0
+        if c_struct_tps.has(t.name):
+            need = len(c_struct_tps[t.name])
+        if need > 0:
+            cerr(line, "نوع «" + t.name + "»: تعداد پارامترهای نوع لازم " + str(need) + "، داده‌شده 0")
+        if not (c_structs.has(t.name) or c_enums.has(t.name)):
+            cerr(line, "نوع «" + t.name + "» وجود ندارد (Int, Float, Bool, Str, Unit)")
+
+fn implements(t: Node, tr: Str) -> Bool:
+    if t.k == "TParam":
+        if c_tparams.has(t.name):
+            return c_tparams[t.name].contains(tr)
+        return false
+    return c_impls.contains(key_of(t) + "|" + tr)
+
+fn check_func_body(f: Node):
+    c_scopes = [{}]
+    for q in f.kids[1].kids:
+        if c_scopes[0].has(q.name):
+            cerr(f.line, "پارامتر «" + q.name + "» تکراری است")
+        c_scopes[0][q.name] = VI(ty: q.kids[0], mutable: false)
+    c_ret = f.kids[2]
+    c_loops = 0
+    check_stmts(f.kids[3].kids)
+    if f.kids[2].k != "TUnit" and not always_returns(f.kids[3].kids):
+        cerr(f.line, "تابع «" + f.name + "» باید در همه‌ی مسیرها مقدار " + tname(f.kids[2]) + " برگرداند")
+
+fn lookup(name: Str) -> Option[VI]:
+    var i = len(c_scopes) - 1
+    while i >= 0:
+        if c_scopes[i].has(name):
+            return Some(c_scopes[i][name])
+        i -= 1
+    if c_globals.has(name):
+        return Some(c_globals[name])
+    return None
+
+fn check_block(stmts: [Node]):
+    c_scopes.push({})
+    check_stmts(stmts)
+    c_scopes.pop()
+
+fn check_stmts(stmts: [Node]):
+    for s in stmts:
+        check_stmt(s)
+
+fn declare(name: Str, t: Node, mutable: Bool, line: Int):
+    let last = len(c_scopes) - 1
+    if c_scopes[last].has(name):
+        cerr(line, "متغیر «" + name + "» در همین محدوده قبلاً تعریف شده است")
+    c_scopes[last][name] = VI(ty: t, mutable: mutable)
+
+fn place_root(e: Node) -> Str:
+    if e.k == "Var":
+        return e.name
+    if e.k == "Field" or e.k == "Index":
+        return place_root(e.kids[0])
+    return ""
+
+fn require_mutable_place(e: Node, what: Str, line: Int):
+    let root = place_root(e)
+    var ok = false
+    if root != "":
+        match lookup(root):
+            Some(v):
+                ok = v.mutable
+            None:
+                ok = false
+    if not ok:
+        cerr(line, "«" + what + "» را فقط روی متغیر تغییرپذیر (var) می‌توان انجام داد")
+
+fn check_stmt(s: Node):
+    let k = s.k
+    let line = s.line
+    if k == "Let":
+        let decl = s.kids[0]
+        var want = no_type()
+        if decl.flag:
+            valid_type(decl.kids[0], line)
+            want = decl.kids[0]
+        let t = check_expr(s.kids[1], want)
+        if t.k == "TUnit":
+            cerr(line, "مقدار Unit را نمی‌توان در متغیر گذاشت")
+        if decl.flag and not teq(decl.kids[0], t):
+            cerr(line, "نوع اعلام‌شده " + tname(decl.kids[0]) + " با نوع مقدار " + tname(t) + " نمی‌خواند")
+        declare(s.name, t, s.flag, line)
+    elif k == "Assign":
+        match lookup(s.name):
+            Some(v):
+                let t = check_expr(s.kids[0], v.ty)
+                if not v.mutable:
+                    cerr(line, "متغیر «" + s.name + "» تغییرناپذیر است؛ با var تعریفش کنید")
+                if not teq(v.ty, t):
+                    cerr(line, "نمی‌توان مقدار " + tname(t) + " را در متغیر " + tname(v.ty) + " گذاشت")
+            None:
+                cerr(line, "متغیر «" + s.name + "» تعریف نشده است")
+    elif k == "AssignPath":
+        let tt = check_expr(s.kids[0], no_type())
+        let root = place_root(s.kids[0])
+        if root == "":
+            cerr(line, "مقصد انتساب نامعتبر است")
+        match lookup(root):
+            Some(v):
+                if not v.mutable:
+                    cerr(line, "متغیر «" + root + "» تغییرناپذیر است؛ با var تعریفش کنید")
+            None:
+                let skip = 0
+        let t = check_expr(s.kids[1], tt)
+        if not teq(t, tt):
+            cerr(line, "نمی‌توان مقدار " + tname(t) + " را در متغیر " + tname(tt) + " گذاشت")
+    elif k == "ExprStmt":
+        check_expr(s.kids[0], no_type())
+    elif k == "If":
+        for j in 0..len(s.kids) - 1:
+            let ct = check_expr(s.kids[j].kids[0], no_type())
+            if ct.k != "TBool":
+                cerr(line, "شرط باید Bool باشد، نه " + tname(ct))
+            check_block(s.kids[j].kids[1].kids)
+        let e = s.kids[len(s.kids) - 1]
+        if e.flag:
+            check_block(e.kids[0].kids)
+    elif k == "While":
+        let ct = check_expr(s.kids[0], no_type())
+        if ct.k != "TBool":
+            cerr(line, "شرط حلقه باید Bool باشد، نه " + tname(ct))
+        c_loops += 1
+        check_block(s.kids[1].kids)
+        c_loops -= 1
+    elif k == "For":
+        let a = check_expr(s.kids[0], no_type())
+        let b = check_expr(s.kids[1], no_type())
+        if a.k != "TInt" or b.k != "TInt":
+            cerr(line, "ابتدا و انتهای بازه‌ی for باید Int باشند")
+        loop_body(s.name, ty("TInt"), s.kids[2].kids)
+    elif k == "ForEach":
+        let it = check_expr(s.kids[0], no_type())
+        var elem = ty("TStr")
+        if it.k == "TArray" or it.k == "TMap":
+            elem = it.kids[0]
+        elif it.k != "TStr":
+            cerr(line, "حلقه‌ی for روی نوع " + tname(it) + " ممکن نیست")
+        loop_body(s.name, elem, s.kids[1].kids)
+    elif k == "Match":
+        check_match(s)
+    elif k == "Return":
+        if not has_t(c_ret):
+            cerr(line, "return خارج از تابع مجاز نیست")
+        let rt = c_ret
+        var t = ty("TUnit")
+        if s.kids[0].flag:
+            t = check_expr(s.kids[0].kids[0], rt)
+        if not teq(t, rt):
+            cerr(line, "تابع باید " + tname(rt) + " برگرداند ولی " + tname(t) + " برگردانده شد")
+    elif k == "Break" or k == "Continue":
+        if c_loops == 0:
+            cerr(line, "break/continue فقط داخل حلقه مجاز است")
+
+fn loop_body(v: Str, t: Node, body: [Node]):
+    c_scopes.push({v: VI(ty: t, mutable: false)})
+    c_loops += 1
+    check_block(body)
+    c_loops -= 1
+    c_scopes.pop()
+
+# variants of an enum-like type: Variant nodes (name, kids Field nodes), or none
+fn variants_of(st: Node) -> Option[[Node]]:
+    if st.k == "TNamed" and c_enums.has(st.name):
+        return Some(c_enums[st.name])
+    if st.k == "TOption":
+        let some = with_kids("Variant", [with_kids("Field", [st.kids[0]], 0)], 0)
+        var s2 = some
+        s2.name = "Some"
+        s2.kids[0].name = "value"
+        let none_v = named("Variant", "None", 0)
+        return Some([s2, none_v])
+    if st.k == "TResult":
+        var ok = with_kids("Variant", [with_kids("Field", [st.kids[0]], 0)], 0)
+        ok.name = "Ok"
+        ok.kids[0].name = "value"
+        var er = with_kids("Variant", [with_kids("Field", [st.kids[1]], 0)], 0)
+        er.name = "Err"
+        er.kids[0].name = "error"
+        return Some([ok, er])
+    return None
+
+fn check_match(s: Node):
+    let line = s.line
+    let st = check_expr(s.kids[0], no_type())
+    let vo = variants_of(st)
+    var has_v = false
+    var vs: [Node] = []
+    match vo:
+        Some(x):
+            has_v = true
+            vs = x
+        None:
+            if not (st.k == "TInt" or st.k == "TStr" or st.k == "TBool"):
+                cerr(line, "match روی نوع " + tname(st) + " ممکن نیست")
+    var covered: [Str] = []
+    var wild = false
+    for j in 1..len(s.kids):
+        let arm = s.kids[j]
+        let pat = arm.kids[0]
+        var scope: Map[Str, VI] = {}
+        var ok = false
+        if pat.k == "PWild":
+            wild = true
+            ok = true
+        elif (pat.k == "PInt" and st.k == "TInt") or (pat.k == "PStr" and st.k == "TStr"):
+            ok = true
+        elif pat.k == "PBool" and st.k == "TBool":
+            covered.push(str(pat.flag))
+            ok = true
+        elif pat.k == "PVariant" and has_v:
+            var found = -1
+            for q in 0..len(vs):
+                if vs[q].name == pat.name:
+                    found = q
+                    break
+            if found < 0:
+                cerr(arm.line, "شمارش «" + tname(st) + "» حالتی به نام «" + pat.name + "» ندارد")
+            let fields = vs[found].kids
+            if len(pat.kids) > 0 and len(pat.kids) != len(fields):
+                cerr(arm.line, "حالت «" + pat.name + "»: تعداد مقدارهای لازم " + str(len(fields)) + "، داده‌شده " + str(len(pat.kids)))
+            for q in 0..len(pat.kids):
+                if q < len(fields) and pat.kids[q].name != "_":
+                    scope[pat.kids[q].name] = VI(ty: fields[q].kids[0], mutable: false)
+            covered.push(pat.name)
+            ok = true
+        if not ok:
+            var p = "_"
+            if pat.k == "PInt":
+                p = str(pat.num)
+            elif pat.k == "PStr":
+                p = "\"" + pat.name + "\""
+            elif pat.k == "PBool":
+                p = str(pat.flag)
+            elif pat.k == "PVariant":
+                p = pat.name
+            cerr(arm.line, "الگوی «" + p + "» با نوع " + tname(st) + " نمی‌خواند")
+        c_scopes.push(scope)
+        check_block(arm.kids[1].kids)
+        c_scopes.pop()
+    if not wild:
+        if has_v:
+            var missing: [Str] = []
+            for v in vs:
+                if not covered.contains(v.name):
+                    missing.push(v.name)
+            if len(missing) > 0:
+                cerr(line, "match کامل نیست؛ این حالت‌ها پوشش داده نشده‌اند: " + missing.join(", "))
+        elif not (st.k == "TBool" and covered.contains("true") and covered.contains("false")):
+            cerr(line, "match روی " + tname(st) + " به شاخه‌ی _ نیاز دارد")
+
+# ---------- arguments ----------
+
+fn wrap_args(exprs: [Node]) -> [Node]:
+    var out: [Node] = []
+    for e in exprs:
+        out.push(with_kids("Arg", [e], 0))
+    return out
+
+fn num_names(n: Int, from: Int) -> [Str]:
+    var out: [Str] = []
+    for i in 0..n:
+        out.push(str(i + from))
+    return out
+
+fn check_args(what: Str, params: [Node], names: [Str], args: [Node], line: Int):
+    if len(params) != len(args):
+        cerr(line, "تابع «" + what + "» " + str(len(params)) + " آرگومان می‌خواهد ولی " + str(len(args)) + " داده شد")
+    var used: [Bool] = []
+    for i in 0..len(params):
+        used.push(false)
+    for pos in 0..len(args):
+        let a = args[pos]
+        var idx = pos
+        if a.flag:
+            idx = names.index_of(a.name)
+            if idx < 0:
+                cerr(line, "ساختار «" + what + "» فیلدی به نام «" + a.name + "» ندارد")
+        if used[idx]:
+            var nm = ""
+            if idx < len(names):
+                nm = names[idx]
+            cerr(line, "آرگومان «" + nm + "» تکراری است")
+        used[idx] = true
+        let t = check_expr(a.kids[0], params[idx])
+        if not teq(t, params[idx]):
+            cerr(line, "آرگومان " + str(idx + 1) + " تابع «" + what + "» باید " + tname(params[idx]) + " باشد ولی " + tname(t) + " است")
+
+fn check_generic(what: Str, params: [Node], names: [Str], tps: [Str], bounds: [[Str]], ret: Node, pre: [Node], args: [Node], seed: Map[Str, Node], line: Int) -> Node:
+    if len(pre) + len(args) != len(params):
+        cerr(line, "تابع «" + what + "» " + str(len(params)) + " آرگومان می‌خواهد ولی " + str(len(pre) + len(args)) + " داده شد")
+    var m = seed
+    for i in 0..len(pre):
+        let r = unify(params[i], pre[i], m)
+        m = r.m
+        if not r.ok:
+            cerr(line, "آرگومان " + str(i + 1) + " تابع «" + what + "» باید " + tname(params[i]) + " باشد ولی " + tname(pre[i]) + " است")
+    var slot_idx: [Int] = []
+    var slot_e: [Node] = []
+    for pos in 0..len(args):
+        let a = args[pos]
+        var idx = len(pre) + pos
+        if a.flag:
+            idx = names.index_of(a.name)
+            if idx < 0:
+                cerr(line, "ساختار «" + what + "» فیلدی به نام «" + a.name + "» ندارد")
+        if slot_idx.contains(idx):
+            var nm = ""
+            if idx < len(names):
+                nm = names[idx]
+            cerr(line, "آرگومان «" + nm + "» تکراری است")
+        slot_idx.push(idx)
+        slot_e.push(a.kids[0])
+    for lambdas in [false, true]:
+        for q in 0..len(slot_idx):
+            if (slot_e[q].k == "Lambda") != lambdas:
+                continue
+            let idx = slot_idx[q]
+            let want = subst(params[idx], m)
+            let t = check_expr(slot_e[q], want)
+            let r = unify(params[idx], t, m)
+            m = r.m
+            if not r.ok:
+                cerr(line, "آرگومان " + str(idx + 1) + " تابع «" + what + "» باید " + tname(want) + " باشد ولی " + tname(t) + " است")
+    for i in 0..len(tps):
+        if not m.has(tps[i]):
+            cerr(line, "نوع پارامتر «" + tps[i] + "» از آرگومان‌ها معلوم نمی‌شود")
+        let t = m[tps[i]]
+        for b in bounds[i]:
+            if not implements(t, b):
+                cerr(line, "نوع " + tname(t) + " رابط «" + b + "» را پیاده نکرده است")
+    let r = subst(ret, m)
+    if has_param(r):
+        for tp in tps:
+            if not m.has(tp):
+                cerr(line, "نوع پارامتر «" + tps[0] + "» از آرگومان‌ها معلوم نمی‌شود")
+    return r
+
+fn construct(name: Str, args: [Node], expect: Node, line: Int) -> Node:
+    let fields = c_structs[name]
+    var tps: [Str] = []
+    if c_struct_tps.has(name):
+        tps = c_struct_tps[name]
+    var types: [Node] = []
+    var names: [Str] = []
+    for f in fields:
+        types.push(f.kids[0])
+        names.push(f.name)
+    if len(tps) == 0:
+        check_args(name, types, names, args, line)
+        return named("TNamed", name, 0)
+    var seed: Map[Str, Node] = {}
+    if expect.k == "TApp" and expect.name == name and len(expect.kids) == len(tps):
+        for i in 0..len(tps):
+            seed[tps[i]] = expect.kids[i]
+    var ret = named("TApp", name, 0)
+    var nb: [[Str]] = []
+    for p in tps:
+        ret.kids.push(named("TParam", p, 0))
+        let none: [Str] = []
+        nb.push(none)
+    let pre: [Node] = []
+    return check_generic(name, types, names, tps, nb, ret, pre, args, seed, line)
+
+fn is_type_name(e: Node) -> Str:
+    if e.k == "Var":
+        match lookup(e.name):
+            Some(v):
+                return ""
+            None:
+                if c_enums.has(e.name) or c_structs.has(e.name):
+                    return e.name
+    return ""
+
+fn enum_variant(en: Str, v: Str, line: Int) -> [Node]:
+    if c_enums.has(en):
+        for x in c_enums[en]:
+            if x.name == v:
+                return x.kids
+    cerr(line, "شمارش «" + en + "» حالتی به نام «" + v + "» ندارد")
+    let none: [Node] = []
+    return none
+
+fn bad_op(line: Int, what: Str, a: Node):
+    cerr(line, "عملگر " + what + " روی نوع " + tname(a) + " تعریف نشده است")
+
+# ---------- expressions ----------
+
+fn check_expr(e: Node, expect: Node) -> Node:
+    let k = e.k
+    let line = e.line
+    if k == "Int":
+        return ty("TInt")
+    if k == "Float":
+        return ty("TFloat")
+    if k == "Bool":
+        return ty("TBool")
+    if k == "Str":
+        return ty("TStr")
+    if k == "Var":
+        match lookup(e.name):
+            Some(v):
+                return v.ty
+            None:
+                if e.name == "None":
+                    if expect.k == "TOption":
+                        return expect
+                    cerr(line, "نوع None معلوم نیست؛ نوعش را بنویسید، مثلاً let x: Option[Int] = None")
+                if c_funcs.has(e.name):
+                    let s = c_funcs[e.name]
+                    return tfunc(s.params, s.ret)
+                cerr(line, "متغیر «" + e.name + "» تعریف نشده است")
+    if k == "Lambda":
+        let ps = e.kids[0].kids
+        var eps: [Node] = []
+        var eret = no_type()
+        var have = false
+        if expect.k == "TFunc" and len(expect.kids) - 1 == len(ps):
+            eps = func_params(expect)
+            eret = func_ret(expect)
+            have = true
+        var scope: Map[Str, VI] = {}
+        var ptypes: [Node] = []
+        for i in 0..len(ps):
+            let p = ps[i]
+            var t = no_type()
+            if p.kids[0].flag:
+                valid_type(p.kids[0].kids[0], line)
+                t = p.kids[0].kids[0]
+            elif have:
+                t = eps[i]
+            else:
+                cerr(line, "نوع پارامتر «" + p.name + "» معلوم نیست؛ نوعش را بنویسید، مثلاً (x: Int) => x")
+            ptypes.push(t)
+            scope[p.name] = VI(ty: t, mutable: false)
+        c_scopes.push(scope)
+        let r = check_expr(e.kids[1], eret)
+        c_scopes.pop()
+        return tfunc(ptypes, r)
+    if k == "Try":
+        let it = check_expr(e.kids[0], no_type())
+        if it.k == "TOption" and c_ret.k == "TOption":
+            return it.kids[0]
+        if it.k == "TResult" and c_ret.k == "TResult":
+            if not teq(it.kids[1], c_ret.kids[1]):
+                cerr(line, "نوع خطای ? (" + tname(it.kids[1]) + ") با نوع خطای تابع (" + tname(c_ret.kids[1]) + ") نمی‌خواند")
+            return it.kids[0]
+        if it.k == "TOption" or it.k == "TResult":
+            cerr(line, "? فقط درون تابعی مجاز است که Option یا Result برمی‌گرداند")
+        cerr(line, "? روی نوع " + tname(it) + " ممکن نیست")
+    if k == "Unary":
+        let t = check_expr(e.kids[0], no_type())
+        if e.name == "Neg" and (t.k == "TInt" or t.k == "TFloat"):
+            return t
+        if e.name == "Not" and t.k == "TBool":
+            return t
+        if e.name == "BitNot" and t.k == "TInt":
+            return t
+        cerr(line, "عملگر روی نوع " + tname(t) + " قابل استفاده نیست")
+    if k == "Binary":
+        let a = check_expr(e.kids[0], no_type())
+        let b = check_expr(e.kids[1], a)
+        if not teq(a, b):
+            cerr(line, "نوع دو طرف عملگر یکی نیست: " + tname(a) + " و " + tname(b) + " (تبدیل خودکار وجود ندارد؛ از int() یا float() استفاده کنید)")
+        let op = e.name
+        let ak = a.k
+        if op == "Add":
+            if ak == "TInt" or ak == "TFloat" or ak == "TStr" or ak == "TArray":
+                return a
+            bad_op(line, "+", a)
+        if op == "Sub" or op == "Mul" or op == "Div":
+            if ak == "TInt" or ak == "TFloat":
+                return a
+            bad_op(line, {"Sub": "-", "Mul": "*", "Div": "/"}[op], a)
+        if op == "Rem":
+            if ak == "TInt" or ak == "TFloat":
+                return a
+            bad_op(line, "%", a)
+        if op == "Eq" or op == "Ne":
+            if ak == "TUnit":
+                bad_op(line, "==", a)
+            return ty("TBool")
+        if op == "Lt" or op == "Le" or op == "Gt" or op == "Ge":
+            if ak == "TInt" or ak == "TFloat" or ak == "TStr":
+                return ty("TBool")
+            bad_op(line, "مقایسه", a)
+        if op == "And" or op == "Or":
+            if ak == "TBool":
+                return ty("TBool")
+            bad_op(line, "and/or", a)
+        if ak == "TInt":
+            return a
+        bad_op(line, {"BitAnd": "&", "BitOr": "|", "BitXor": "^", "Shl": "<<", "Shr": ">>"}[op], a)
+    if k == "Array":
+        if len(e.kids) == 0:
+            if expect.k == "TArray":
+                return expect
+            cerr(line, "فهرست خالی نوع ندارد؛ نوعش را بنویسید، مثلاً let xs: [Int] = []")
+        var inner = no_type()
+        if expect.k == "TArray":
+            inner = expect.kids[0]
+        let first = check_expr(e.kids[0], inner)
+        for i in 1..len(e.kids):
+            let t = check_expr(e.kids[i], first)
+            if not teq(t, first):
+                cerr(line, "عضوهای فهرست باید هم‌نوع باشند: " + tname(first) + " و " + tname(t))
+        return tk1("TArray", first)
+    if k == "MapLit":
+        if len(e.kids) == 0:
+            if expect.k == "TMap":
+                return expect
+            cerr(line, "Map خالی نوع ندارد؛ نوعش را بنویسید، مثلاً let m: Map[Str, Int] = {}")
+        var ek = no_type()
+        var ev = no_type()
+        if expect.k == "TMap":
+            ek = expect.kids[0]
+            ev = expect.kids[1]
+        let k0 = check_expr(e.kids[0].kids[0], ek)
+        let v0 = check_expr(e.kids[0].kids[1], ev)
+        if not (k0.k == "TInt" or k0.k == "TStr" or k0.k == "TBool"):
+            cerr(line, "کلید Map باید Int، Str یا Bool باشد، نه " + tname(k0))
+        for i in 1..len(e.kids):
+            let kt = check_expr(e.kids[i].kids[0], k0)
+            let vt = check_expr(e.kids[i].kids[1], v0)
+            if not teq(kt, k0) or not teq(vt, v0):
+                cerr(line, "عضوهای فهرست باید هم‌نوع باشند: " + tname(k0) + ": " + tname(v0) + " و " + tname(kt) + ": " + tname(vt))
+        return tk2("TMap", k0, v0)
+    if k == "Index":
+        let bt = check_expr(e.kids[0], no_type())
+        if bt.k == "TArray" or bt.k == "TStr":
+            let it = check_expr(e.kids[1], no_type())
+            if it.k != "TInt":
+                cerr(line, "اندیس باید Int باشد، نه " + tname(it))
+            if bt.k == "TStr":
+                return bt
+            return bt.kids[0]
+        if bt.k == "TMap":
+            let kt = check_expr(e.kids[1], bt.kids[0])
+            if not teq(kt, bt.kids[0]):
+                cerr(line, "کلید Map باید " + tname(bt.kids[0]) + " باشد، نه " + tname(kt))
+            return bt.kids[1]
+        cerr(line, "نوع " + tname(bt) + " اندیس‌پذیر نیست")
+    if k == "Field":
+        let tn = is_type_name(e.kids[0])
+        if tn != "":
+            let fields = enum_variant(tn, e.name, line)
+            if len(fields) > 0:
+                cerr(line, "حالت «" + e.name + "»: تعداد مقدارهای لازم " + str(len(fields)) + "، داده‌شده 0")
+            return named("TNamed", tn, 0)
+        let bt = check_expr(e.kids[0], no_type())
+        if (bt.k == "TApp" or bt.k == "TNamed") and c_structs.has(bt.name):
+            var m: Map[Str, Node] = {}
+            if bt.k == "TApp" and c_struct_tps.has(bt.name):
+                let tps = c_struct_tps[bt.name]
+                for i in 0..len(tps):
+                    if i < len(bt.kids):
+                        m[tps[i]] = bt.kids[i]
+            for f in c_structs[bt.name]:
+                if f.name == e.name:
+                    if bt.k == "TApp":
+                        return subst(f.kids[0], m)
+                    return f.kids[0]
+            cerr(line, "ساختار «" + bt.name + "» فیلدی به نام «" + e.name + "» ندارد")
+        cerr(line, "نوع " + tname(bt) + " فیلد ندارد")
+    if k == "Method":
+        return check_method(e)
+    if k == "CallNamed":
+        if c_structs.has(e.name):
+            return construct(e.name, e.kids, expect, line)
+        if c_funcs.has(e.name):
+            let s = c_funcs[e.name]
+            let pre: [Node] = []
+            if len(s.tps) > 0:
+                return check_generic(e.name, s.params, s.names, s.tps, s.bounds, s.ret, pre, e.kids, {}, line)
+            check_args(e.name, s.params, s.names, e.kids, line)
+            return s.ret
+        cerr(line, "تابع «" + e.name + "» تعریف نشده است")
+    if k == "Call":
+        return check_call(e, expect)
+    cerr(line, "?")
+    return no_type()
+
+fn check_call(e: Node, expect: Node) -> Node:
+    let name = e.name
+    let line = e.line
+    match lookup(name):
+        Some(v):
+            if v.ty.k == "TFunc":
+                let ps = func_params(v.ty)
+                check_args(name, ps, num_names(len(ps), 1), wrap_args(e.kids), line)
+                return func_ret(v.ty)
+            cerr(line, "«" + name + "» تابع نیست و نمی‌توان صدایش زد")
+        None:
+            let skip = 0
+    if (name == "Some" or name == "Ok" or name == "Err") and len(e.kids) == 1:
+        if name == "Some" and expect.k == "TOption":
+            return tk1("TOption", check_expr(e.kids[0], expect.kids[0]))
+        if name == "Some":
+            return tk1("TOption", check_expr(e.kids[0], no_type()))
+        if name == "Ok" and expect.k == "TResult":
+            return tk2("TResult", check_expr(e.kids[0], expect.kids[0]), expect.kids[1])
+        if name == "Err" and expect.k == "TResult":
+            return tk2("TResult", expect.kids[0], check_expr(e.kids[0], expect.kids[1]))
+        cerr(line, "نوع کامل Result معلوم نیست؛ نوعش را بنویسید، مثلاً let r: Result[Int, Str] = Ok(1)")
+    if c_structs.has(name):
+        return construct(name, wrap_args(e.kids), expect, line)
+    if not is_builtin(name) and c_funcs.has(name):
+        let sig = c_funcs[name]
+        let pre: [Node] = []
+        if len(sig.tps) > 0:
+            return check_generic(name, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, pre, wrap_args(e.kids), {}, line)
+        check_args(name, sig.params, sig.names, wrap_args(e.kids), line)
+        return sig.ret
+    var ts: [Node] = []
+    for a in e.kids:
+        ts.push(check_expr(a, no_type()))
+    let one = len(ts) == 1
+    if name == "print":
+        for t in ts:
+            if t.k == "TUnit":
+                cerr(line, "نمی‌توان مقدار Unit را چاپ کرد")
+        return ty("TUnit")
+    if name == "len":
+        if one and (ts[0].k == "TStr" or ts[0].k == "TArray" or ts[0].k == "TMap"):
+            return ty("TInt")
+        cerr(line, "len فقط یک آرگومان Str می‌گیرد")
+    if name == "str":
+        if one and ts[0].k != "TUnit":
+            return ty("TStr")
+        cerr(line, "str دقیقاً یک آرگومان (غیر Unit) می‌گیرد")
+    if name == "int":
+        if one and (ts[0].k == "TInt" or ts[0].k == "TFloat" or ts[0].k == "TBool" or ts[0].k == "TStr"):
+            return ty("TInt")
+        cerr(line, "int یک آرگومان Int/Float/Bool/Str می‌گیرد")
+    if name == "float":
+        if one and (ts[0].k == "TInt" or ts[0].k == "TFloat" or ts[0].k == "TStr"):
+            return ty("TFloat")
+        cerr(line, "float یک آرگومان Int/Float/Str می‌گیرد")
+    if c_builtins.has(name):
+        let b = c_builtins[name]
+        if len(b.params) != len(ts):
+            cerr(line, "تابع داخلی «" + name + "» " + str(len(b.params)) + " آرگومان می‌خواهد ولی " + str(len(ts)) + " داده شد")
+        for i in 0..len(ts):
+            if not teq(b.params[i], ts[i]):
+                cerr(line, "آرگومان " + str(i + 1) + " تابع «" + name + "» باید " + tname(b.params[i]) + " باشد ولی " + tname(ts[i]) + " است")
+        return b.ret
+    if not c_funcs.has(name):
+        cerr(line, "تابع «" + name + "» تعریف نشده است")
+    let sig = c_funcs[name]
+    if len(sig.params) != len(ts):
+        cerr(line, "تابع «" + name + "» " + str(len(sig.params)) + " آرگومان می‌خواهد ولی " + str(len(ts)) + " داده شد")
+    for i in 0..len(ts):
+        if not teq(sig.params[i], ts[i]):
+            cerr(line, "آرگومان " + str(i + 1) + " تابع «" + name + "» باید " + tname(sig.params[i]) + " باشد ولی " + tname(ts[i]) + " است")
+    return sig.ret
+
+# built-in methods of lists, Option, Result and Map: params, then return type last; c_mut = changes the value
+global c_mut = false
+
+fn builtin_method(bt: Node, m: Str) -> Option[[Node]]:
+    let i = ty("TInt")
+    let b = ty("TBool")
+    let u = ty("TUnit")
+    c_mut = false
+    if bt.k == "TArray":
+        let t = bt.kids[0]
+        if m == "len":
+            return Some([i])
+        if m == "push":
+            c_mut = true
+            return Some([t, u])
+        if m == "pop":
+            c_mut = true
+            return Some([t])
+        if m == "insert":
+            c_mut = true
+            return Some([i, t, u])
+        if m == "remove_at":
+            c_mut = true
+            return Some([i, t])
+        if m == "clear":
+            c_mut = true
+            return Some([u])
+        if m == "contains":
+            return Some([t, b])
+        if m == "index_of":
+            return Some([t, i])
+        if m == "reversed":
+            return Some([bt])
+        if m == "sorted" and (t.k == "TInt" or t.k == "TFloat" or t.k == "TStr"):
+            return Some([bt])
+        if m == "slice":
+            return Some([i, i, bt])
+        if m == "join" and t.k == "TStr":
+            return Some([ty("TStr"), ty("TStr")])
+        return None
+    if bt.k == "TOption" or bt.k == "TResult":
+        let t = bt.kids[0]
+        if (bt.k == "TOption" and (m == "is_some" or m == "is_none")) or (bt.k == "TResult" and (m == "is_ok" or m == "is_err")):
+            return Some([b])
+        if m == "unwrap":
+            return Some([t])
+        if m == "unwrap_or":
+            return Some([t, t])
+        return None
+    if bt.k == "TMap":
+        let kt = bt.kids[0]
+        let vt = bt.kids[1]
+        if m == "len":
+            return Some([i])
+        if m == "has":
+            return Some([kt, b])
+        if m == "get":
+            return Some([kt, vt, vt])
+        if m == "keys":
+            return Some([tk1("TArray", kt)])
+        if m == "values":
+            return Some([tk1("TArray", vt)])
+        if m == "remove":
+            c_mut = true
+            return Some([kt, u])
+        if m == "clear":
+            c_mut = true
+            return Some([u])
+        return None
+    return None
+
+fn check_method(e: Node) -> Node:
+    let m = e.name
+    let line = e.line
+    let base = e.kids[0]
+    let args = e.kids.slice(1, len(e.kids))
+    let tn = is_type_name(base)
+    if tn != "":
+        let fields = enum_variant(tn, m, line)
+        var types: [Node] = []
+        var names: [Str] = []
+        for f in fields:
+            types.push(f.kids[0])
+            names.push(f.name)
+        if len(types) != len(args):
+            cerr(line, "حالت «" + m + "»: تعداد مقدارهای لازم " + str(len(types)) + "، داده‌شده " + str(len(args)))
+        check_args(m, types, names, args, line)
+        return named("TNamed", tn, 0)
+    let bt = check_expr(base, no_type())
+    if bt.k == "TArray":
+        let t = bt.kids[0]
+        let pred = tfunc([t], ty("TBool"))
+        if m == "map" or m == "filter" or m == "any" or m == "all" or m == "find":
+            if len(args) != 1:
+                cerr(line, "تابع «" + m + "» 1 آرگومان می‌خواهد ولی " + str(len(args)) + " داده شد")
+            if m == "map":
+                let ft = check_expr(args[0].kids[0], tfunc([t], ty("TUnit")))
+                if ft.k == "TFunc" and teq_list(func_params(ft), [t]) and func_ret(ft).k != "TUnit":
+                    return tk1("TArray", func_ret(ft))
+                cerr(line, "آرگومان 1 تابع «" + m + "» باید Fn(" + tname(t) + ") -> ... باشد ولی " + tname(ft) + " است")
+            let ft = check_expr(args[0].kids[0], pred)
+            if not teq(ft, pred):
+                cerr(line, "آرگومان 1 تابع «" + m + "» باید " + tname(pred) + " باشد ولی " + tname(ft) + " است")
+            if m == "filter":
+                return bt
+            if m == "find":
+                return tk1("TOption", t)
+            return ty("TBool")
+        if m == "reduce":
+            if len(args) != 2:
+                cerr(line, "تابع «" + m + "» 2 آرگومان می‌خواهد ولی " + str(len(args)) + " داده شد")
+            let acc = check_expr(args[0].kids[0], no_type())
+            let want = tfunc([acc, t], acc)
+            let ft = check_expr(args[1].kids[0], want)
+            if not teq(ft, want):
+                cerr(line, "آرگومان 2 تابع «" + m + "» باید " + tname(want) + " باشد ولی " + tname(ft) + " است")
+            return acc
+    let key = key_of(bt) + "." + m
+    if c_funcs.has(key):
+        let sig = c_funcs[key]
+        if len(sig.tps) == 0:
+            check_args(m, sig.params.slice(1, len(sig.params)), sig.names.slice(1, len(sig.names)), args, line)
+            return sig.ret
+        return check_generic(m, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, [bt], args, {}, line)
+    if bt.k == "TParam" and c_tparams.has(bt.name):
+        for b in c_tparams[bt.name]:
+            if c_traits.has(b):
+                for mt in c_traits[b]:
+                    if mt.name == m:
+                        let sm = {"Self": bt}
+                        var ps: [Node] = []
+                        for t in mt.kids[0].kids:
+                            ps.push(subst(t, sm))
+                        check_args(m, ps, num_names(len(ps), 1), args, line)
+                        return subst(mt.kids[1], sm)
+    match builtin_method(bt, m):
+        Some(sig):
+            if c_mut:
+                require_mutable_place(base, m, line)
+            let ps = sig.slice(0, len(sig) - 1)
+            check_args(m, ps, num_names(len(ps), 1), args, line)
+            return sig[len(sig) - 1]
+        None:
+            let skip = 0
+    if c_funcs.has(m):
+        let sig = c_funcs[m]
+        if len(sig.tps) > 0 and len(sig.params) > 0 and unify(sig.params[0], bt, {}).ok:
+            return check_generic(m, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, [bt], args, {}, line)
+        if len(sig.params) > 0 and teq(sig.params[0], bt):
+            check_args(m, sig.params.slice(1, len(sig.params)), sig.names.slice(1, len(sig.names)), args, line)
+            return sig.ret
+    if c_builtins.has(m):
+        let b = c_builtins[m]
+        if len(b.params) > 0 and teq(b.params[0], bt):
+            check_args(m, b.params.slice(1, len(b.params)), num_names(len(b.params) - 1, 2), args, line)
+            return b.ret
+    if m == "len" and bt.k == "TStr" and len(args) == 0:
+        return ty("TInt")
+    cerr(line, "نوع " + tname(bt) + " متدی به نام «" + m + "» ندارد")
+    return no_type()

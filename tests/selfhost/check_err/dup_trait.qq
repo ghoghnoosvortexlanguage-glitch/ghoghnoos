@@ -1,0 +1,4 @@
+trait T:
+    fn f(self) -> Int
+trait T:
+    fn g(self) -> Int

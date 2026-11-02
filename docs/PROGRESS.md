@@ -181,3 +181,10 @@
   درون‌یابی رشته، `|>`، `+=` و مانند آن، پارامتر نوع، نام «Type.method» در impl)
 - [x] فرمان تازه‌ی بذر `qoqnoos parse <file>` (فقط تجزیه) برای مقایسه
 - [x] درخت نحو و پیام خطا روی ۱۹۷ فایل .qq مخزن (شامل tests/selfhost/parse_err) برابر بذر؛ درخت محیط ققنوس (۴۸٬۶۹۶ خط) در ۰٫۶۸ ثانیه
+
+## خودمیزبانی — مرحله‌ی ۳: بررسی نوع، ماژول‌ها و ۳۰ زبان به ققنوس (2026-11-02، master)
+- [x] `selfhost/check.qq` (همه‌ی قاعده‌ها: generic با یکسان‌سازی، trait/impl، match کامل، آرگومان نام‌دار، متدها، Option/Result/`?`)،
+  `selfhost/loader.qq` (ماژول‌ها با همان ترتیب و شماره‌ی خط بذر)، `selfhost/report.qq` (fix_lines، `--diag=lines`)،
+  `selfhost/i18n.qq` (کاتالوگ‌ها و تطبیق قالب)، `selfhost/builtins.qq` (جدول امضاها؛ فرمان تازه‌ی بذر `builtins-sig`)
+- [x] `check` روی ۲۶۷ فایل .qq (شامل ۶۵ آزمون هدف‌دار tests/selfhost/check_err) به فارسی، انگلیسی و ژاپنی/`--diag=lines`
+  برابر بذر — `scripts/selfhost-test.sh` (۴۲ ثانیه)

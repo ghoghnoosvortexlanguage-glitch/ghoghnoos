@@ -1,0 +1,162 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler: messages in 30 languages, same matching as the seed.
+# Messages are written in Persian (the base text); tr() finds the Persian template with the longest fixed text that
+# matches, takes its arguments, translates them too and fills the template of the chosen language.
+
+struct Tpl:
+    id: Str
+    pieces: [Str]
+    order: [Int]
+
+global lang_code = "fa"
+global fa_tpls: [Tpl] = []
+global target_msgs: Map[Str, Str] = {}
+global en_msgs: Map[Str, Str] = {}
+
+fn lang_codes() -> [Str]:
+    return ["en", "fa", "ar", "zh-CN", "zh-TW", "ja", "ko", "hi", "es", "fr", "de", "ru", "pt", "it", "tr", "ur", "id", "vi", "th", "pl", "uk", "nl", "sv", "el", "he", "cs", "ro", "hu", "az", "sw"]
+
+fn catalog_dir() -> Str:
+    return join_path(dir_name(arg(0)), "../i18n/compiler")
+
+fn parse_catalog(text: Str) -> Map[Str, Str]:
+    var out: Map[Str, Str] = {}
+    for k in 0..line_count(text):
+        let l = line_at(text, k)
+        let t = trim(l)
+        if t == "" or starts_with(t, "#"):
+            continue
+        let at = find(l, "=", 0)
+        if at < 0:
+            continue
+        out[trim(substr(l, 0, at))] = trim(substr(l, at + 1, len(l) - at - 1))
+    return out
+
+# catalog lines in file order (template order matters for ties)
+fn catalog_pairs(text: Str) -> [[Str]]:
+    var out: [[Str]] = []
+    for k in 0..line_count(text):
+        let l = line_at(text, k)
+        let t = trim(l)
+        if t == "" or starts_with(t, "#"):
+            continue
+        let at = find(l, "=", 0)
+        if at < 0:
+            continue
+        out.push([trim(substr(l, 0, at)), trim(substr(l, at + 1, len(l) - at - 1))])
+    return out
+
+fn split_tpl(id: Str, t: Str) -> Tpl:
+    var pieces = [""]
+    var order: [Int] = []
+    let n = len(t)
+    var i = 0
+    while i < n:
+        let c = char_at(t, i)
+        if c == "{":
+            var j = i + 1
+            while j < n and is_ascii(char_at(t, j)):
+                j += 1
+            if j > i + 1 and j < n and char_at(t, j) == "}":
+                order.push(int(substr(t, i + 1, j - i - 1)))
+                pieces.push("")
+                i = j + 1
+                continue
+        pieces[len(pieces) - 1] = pieces[len(pieces) - 1] + c
+        i += 1
+    return Tpl(id: id, pieces: pieces, order: order)
+
+fn is_ascii(c: Str) -> Bool:
+    let k = char_code(c)
+    return k >= 48 and k <= 57
+
+# canonical code of a supported language, or ""
+fn find_lang(code: Str) -> Str:
+    for c in lang_codes():
+        if lower(c) == lower(code):
+            return c
+    return ""
+
+fn set_lang(code: Str) -> Bool:
+    let c = find_lang(code)
+    if c == "":
+        return false
+    let dir = catalog_dir()
+    fa_tpls.clear()
+    for p in catalog_pairs(read_file(join_path(dir, "fa.txt"))):
+        fa_tpls.push(split_tpl(p[0], p[1]))
+    target_msgs = parse_catalog(read_file(join_path(dir, c + ".txt")))
+    en_msgs = parse_catalog(read_file(join_path(dir, "en.txt")))
+    lang_code = c
+    return true
+
+fn match_tpl(pieces: [Str], msg: Str) -> Option[[Str]]:
+    if len(pieces) == 1:
+        if msg == pieces[0]:
+            let none: [Str] = []
+            return Some(none)
+        return None
+    let first = pieces[0]
+    let last = pieces[len(pieces) - 1]
+    if len(msg) < len(first) + len(last) or not starts_with(msg, first) or not ends_with(msg, last):
+        return None
+    var rest = substr(msg, len(first), len(msg) - len(first) - len(last))
+    var args: [Str] = []
+    for k in 1..len(pieces) - 1:
+        let p = pieces[k]
+        let at = find(rest, p, 0)
+        if at < 0:
+            return None
+        args.push(substr(rest, 0, at))
+        rest = substr(rest, at + len(p), len(rest) - at - len(p))
+    args.push(rest)
+    return Some(args)
+
+fn translate(msg: Str, depth: Int) -> Str:
+    if depth > 6:
+        return msg
+    var best = -1
+    var best_args: [Str] = []
+    var best_score = -1
+    for k in 0..len(fa_tpls):
+        match match_tpl(fa_tpls[k].pieces, msg):
+            Some(a):
+                var score = 0
+                for p in fa_tpls[k].pieces:
+                    score += utf8_len(p)
+                if best < 0 or score > best_score:
+                    best = k
+                    best_args = a
+                    best_score = score
+            None:
+                continue
+    if best < 0:
+        return msg
+    let t = fa_tpls[best]
+    var out = target_msgs.get(t.id, en_msgs.get(t.id, msg))
+    for pos in 0..len(t.order):
+        let a = translate(best_args[pos], depth + 1)
+        out = replace(out, "{" + str(t.order[pos]) + "}", a)
+    return out
+
+# byte length (the seed scores templates by bytes)
+fn utf8_len(s: Str) -> Int:
+    var n = 0
+    for c in s:
+        let k = char_code(c)
+        if k < 128:
+            n += 1
+        elif k < 2048:
+            n += 2
+        elif k < 65536:
+            n += 3
+        else:
+            n += 4
+    return n
+
+fn tr(msg: Str) -> Str:
+    if lang_code == "fa":
+        return msg
+    var out: [Str] = []
+    for k in 0..line_count(msg):
+        out.push(translate(line_at(msg, k), 0))
+    return out.join("\n")

@@ -1,0 +1,6 @@
+let o: Option[Int] = None
+match o:
+    Some(a, b):
+        print(a)
+    None:
+        print(0)

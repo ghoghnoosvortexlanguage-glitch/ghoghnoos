@@ -316,6 +316,14 @@ fn real_main(args: Vec<String>) -> i32 {
         }
         return 0;
     }
+    if cmd == "builtins-sig" {
+        // امضای توابع داخلی (برای کامپایلر خودمیزبان و هم‌خوانی جدولش با بذر)
+        for s in builtins::SIGS {
+            let ps: Vec<String> = s.params.iter().map(|t| t.name()).collect();
+            println!("{} ({}) -> {}", s.en, ps.join(", "), s.ret.name());
+        }
+        return 0;
+    }
     if cmd == "help" || cmd == "--help" || cmd == "-h" {
         usage();
         return 0;

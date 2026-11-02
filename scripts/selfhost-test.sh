@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # زبان ققنوس — مجوز ققنوس (LICENSE). کامپایلر خودمیزبان (selfhost/، به خود ققنوس) در برابر بذر Rust، مرحله‌به‌مرحله.
-# مرحله‌ی ۱: lexer — توکن‌ها؛ مرحله‌ی ۲: parser — درخت نحو؛ با پیام‌های خطا، روی همه‌ی فایل‌های .qq مخزن.
+# مرحله‌ی ۱: lexer (tokens)؛ ۲: parser (parse)؛ ۳: بررسی نوع با ماژول‌ها (check، به فارسی، انگلیسی و قالب --diag=lines)؛
+# خروجی و پیام‌های خطا روی همه‌ی فایل‌های .qq مخزن باید برابر بذر باشد.
 set -u
 cd "$(dirname "$0")/.."
 BIN="$PWD/target/release/qoqnoos"
 TMP="$(mktemp -d)"
 rc=0
 "$BIN" build --native-only selfhost/qq.qq -o "$TMP/qq" > "$TMP/b.log" 2>&1 || { echo "FAIL  selfhost: ساخت"; cat "$TMP/b.log"; exit 1; }
-for stage in tokens parse; do
+# جدول امضای توابع داخلی باید با بذر یکی باشد
+if [ "$("$BIN" builtins-sig)" != "$(sed -n 's/^        "\(.*\)",\{0,1\}$/\1/p' selfhost/builtins.qq)" ]; then
+    echo "FAIL  selfhost/builtins.qq با «qoqnoos builtins-sig» هم‌خوان نیست"; rc=1
+fi
+for stage in tokens parse check "--lang en check" "--lang ja --diag=lines check"; do
     same=0
     for f in $(find tests ide tools selfhost src/codegen -name "*.qq" | sort); do
         a="$("$BIN" $stage "$f" 2>&1; echo "rc=$?")"

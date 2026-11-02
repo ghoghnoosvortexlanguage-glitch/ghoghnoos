@@ -2,6 +2,10 @@
 import lexer
 import ast
 import parser
+import i18n
+import report
+import loader
+import check
 
 fn pad_left(s: Str, w: Int) -> Str:
     var out = s
@@ -9,16 +13,60 @@ fn pad_left(s: Str, w: Int) -> Str:
         out = " " + out
     return out
 
-let cmd = arg(1)
-let file = arg(2)
+# like the seed: options before the file name (--lang, --diag=lines) are taken out
+fn global_args() -> [Str]:
+    let env_lang = env("QQ_LANG")
+    if env_lang != "" and not set_lang(env_lang):
+        set_lang("fa")
+    var out: [Str] = []
+    var i = 0
+    var positional = 0
+    while i < arg_count():
+        let a = arg(i)
+        if positional < 3 and a == "--lang" and i + 1 < arg_count():
+            let code = arg(i + 1)
+            if not set_lang(code):
+                report("زبان «" + code + "» پشتیبانی نمی‌شود؛ زبان‌ها: " + lang_codes().join(" "))
+                exit(2)
+            i += 2
+            continue
+        if positional < 3 and (a == "--native-only" or a == "--bundle"):
+            i += 1
+            continue
+        if positional < 3 and a == "--diag=lines":
+            diag_lines = true
+            i += 1
+            continue
+        out.push(a)
+        positional += 1
+        i += 1
+    return out
+
+let args = global_args()
+var cmd = ""
+if len(args) > 1:
+    cmd = args[1]
+if len(args) < 3:
+    print("usage: qq tokens|parse|check <file.qq>")
+    exit(0)
+let file = args[2]
+if not exists(file) or is_dir(file):
+    var why = "No such file or directory (os error 2)"
+    if is_dir(file):
+        why = "Is a directory (os error 21)"
+    report("نمی‌توان فایل «" + file + "» را خواند: " + why)
+    exit(2)
+let src = read_file(file)
 if cmd == "tokens":
-    let r = lex(read_file(file))
+    let r = lex(src)
     if r.error != "":
-        print_err(r.error)
-        exit(1)
+        compile_fail(r.error)
     for t in r.toks:
         print(pad_left(str(t.line), 4) + "  " + tok_debug(t))
 elif cmd == "parse":
-    print(dbg(parse_source(read_file(file)), 0))
+    print(dbg(parse_source(src), 0))
+elif cmd == "check":
+    check_program(load_program(src, file))
+    print(tr("درست است: خطایی پیدا نشد"))
 else:
-    print("usage: qq tokens|parse <file.qq>")
+    print("usage: qq tokens|parse|check <file.qq>")

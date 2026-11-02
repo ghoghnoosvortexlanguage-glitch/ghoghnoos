@@ -1,0 +1,4 @@
+fn mk[T]() -> [T]:
+    let e: [T] = []
+    return e
+let v = mk()

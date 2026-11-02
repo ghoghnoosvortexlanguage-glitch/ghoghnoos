@@ -1,0 +1,3 @@
+struct P[A]:
+    a: A
+let p: P = P(a: 1)

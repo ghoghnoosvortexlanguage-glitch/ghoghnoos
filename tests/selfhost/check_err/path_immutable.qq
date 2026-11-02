@@ -1,0 +1,4 @@
+struct S:
+    a: Int
+let s = S(a: 1)
+s.a = 2

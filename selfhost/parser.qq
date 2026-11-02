@@ -2,6 +2,7 @@
 # On the first error the message is printed to standard error and the program stops with code 1 (like the seed).
 import lexer
 import ast
+import report
 
 global ptoks: [Token] = []
 global ppos = 0
@@ -28,8 +29,7 @@ fn advance() -> Token:
     return t
 
 fn fail_at(line: Int, msg: Str):
-    print_err("خطا [خط " + str(line) + "]: " + msg)
-    exit(1)
+    compile_fail("خطا [خط " + str(line) + "]: " + msg)
 
 fn pfail(msg: Str):
     fail_at(pline(), msg)
@@ -666,8 +666,7 @@ fn parse_atom() -> Node:
             if t.codes[j]:
                 let r = lex(trim(t.parts[j]))
                 if r.error != "":
-                    print_err(r.error)
-                    exit(1)
+                    compile_fail(r.error)
                 var sub = r.toks
                 for q in 0..len(sub):
                     sub[q].line = line

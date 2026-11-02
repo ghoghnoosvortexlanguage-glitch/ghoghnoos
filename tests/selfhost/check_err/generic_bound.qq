@@ -1,0 +1,5 @@
+trait Show:
+    fn show(self) -> Str
+fn f[T: Show](x: T) -> Str:
+    return x.show()
+print(f(5))

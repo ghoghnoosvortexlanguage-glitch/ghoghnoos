@@ -1,0 +1,5 @@
+fn g() -> Result[Int, Int]:
+    return Ok(1)
+fn f() -> Result[Int, Str]:
+    let v = g()?
+    return Ok(v)
