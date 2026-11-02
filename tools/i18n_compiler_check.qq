@@ -1,0 +1,106 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Checks that every user-facing Persian message in the compiler source has a template in i18n/compiler/fa.txt,
+# so no message is left untranslated in the 30 languages. Run: qoqnoos run tools/i18n_compiler_check.qq
+
+global missing = 0
+global checked = 0
+
+fn is_persian(s: Str) -> Bool:
+    for i in 0..len(s):
+        let c = char_code(char_at(s, i))
+        if c >= 1536 and c <= 1791:
+            return true
+    return false
+
+# Rust literal -> catalog template: unescape, drop surrounding newlines, {} / {:?} -> {1}, {2}, ...
+fn normalize(lit: Str) -> Str:
+    var out = ""
+    var n = 0
+    var i = 0
+    while i < len(lit):
+        let c = char_at(lit, i)
+        if c == "\\" and i + 1 < len(lit):
+            let d = char_at(lit, i + 1)
+            if d == "n":
+                out = out + "\n"
+            else:
+                out = out + d
+            i += 2
+        elif c == "{" and starts_with(substr(lit, i, 4), "{:?}"):
+            n += 1
+            out = out + "{" + str(n) + "}"
+            i += 4
+        elif c == "{" and starts_with(substr(lit, i, 2), "{}"):
+            n += 1
+            out = out + "{" + str(n) + "}"
+            i += 2
+        else:
+            out = out + c
+            i += 1
+    return trim(out)
+
+# Lines that hold names, not messages: built-in signatures and the old Persian keyword table.
+fn skip_line(l: Str) -> Bool:
+    let t = trim(l)
+    if starts_with(t, "//") or contains(t, "i18n-ignore"):
+        return true
+    if starts_with(t, "\"") and contains(t, "\" \"") and contains(t, ") ->"):
+        return true
+    if starts_with(t, "\"") and contains(t, "\" => \"") and ends_with(t, ","):
+        return true
+    return false
+
+fn check_file(path: Str):
+    let text = read_file(path)
+    for r in 0..line_count(text):
+        let l = line_at(text, r)
+        # unit tests contain sample strings, not messages
+        if contains(l, "#[cfg(test)]"):
+            return
+        if not skip_line(l):
+            var i = 0
+            var inside = false
+            var start = 0
+            while i < len(l):
+                let c = char_at(l, i)
+                if inside and c == "\\":
+                    i += 2
+                elif c == "\"":
+                    if inside:
+                        let lit = substr(l, start, i - start)
+                        if is_persian(lit):
+                            checked += 1
+                            let tpl = normalize(lit)
+                            if not dict_has("fav", tpl):
+                                print("missing in fa.txt:", base_name(path) + ":" + str(r + 1), tpl)
+                                missing += 1
+                        inside = false
+                    else:
+                        inside = true
+                        start = i + 1
+                    i += 1
+                elif not inside and c == "/" and char_at(l, i + 1) == "/":
+                    i = len(l)
+                else:
+                    i += 1
+
+let repo = abs_path(join_path(dir_name(abs_path(arg(0))), ".."))
+dict_load("fa", join_path(repo, "i18n/compiler/fa.txt"))
+let keys = dict_keys("fa")
+for k in 0..line_count(keys):
+    dict_set("fav", dict_get("fa", line_at(keys, k)), line_at(keys, k))
+for d in 0..2:
+    let dir = join_path(repo, pick_dir(d))
+    let files = list_dir(dir)
+    for i in 0..line_count(files):
+        let f = line_at(files, i)
+        if ends_with(f, ".rs"):
+            check_file(join_path(dir, f))
+print("messages checked:", checked, "missing:", missing, "catalog keys:", line_count(keys))
+if missing > 0:
+    exit(1)
+
+fn pick_dir(d: Int) -> Str:
+    if d == 0:
+        return "src"
+    return "src/plat"

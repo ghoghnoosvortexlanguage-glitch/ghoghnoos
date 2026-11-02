@@ -565,7 +565,7 @@ fn run_cmd(prog: &str, args: &str, timeout_ms: i64) -> String {
         Ok(c) => c,
         Err(e) => {
             LAST_EXIT.with(|x| *x.borrow_mut() = -1);
-            return format!("اجرای «{}» ناموفق بود: {}", prog, e);
+            return crate::i18n::tr(&format!("اجرای «{}» ناموفق بود: {}", prog, e));
         }
     };
     let mut out_pipe = child.stdout.take().unwrap();
@@ -602,7 +602,8 @@ fn run_cmd(prog: &str, args: &str, timeout_ms: i64) -> String {
     let err = String::from_utf8_lossy(&t2.join().unwrap_or_default()).to_string();
     out.push_str(&err);
     if timed_out {
-        out.push_str(&format!("\nبرنامه بعد از {} میلی‌ثانیه متوقف شد (مهلت تمام شد)", timeout_ms));
+        out.push('\n');
+        out.push_str(&crate::i18n::tr(&format!("برنامه بعد از {} میلی‌ثانیه متوقف شد (مهلت تمام شد)", timeout_ms)));
     }
     LAST_EXIT.with(|x| *x.borrow_mut() = code);
     out

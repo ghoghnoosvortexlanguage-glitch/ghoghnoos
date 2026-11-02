@@ -494,7 +494,7 @@ pub fn with<R>(f: impl FnOnce(&mut Plat) -> R) -> Result<R, String> {
         let mut b = p.borrow_mut();
         match b.as_mut() {
             Some(pl) => Ok(f(pl)),
-            None => Err("هنوز پنجره یا بومی باز نشده است (اول پنجره_باز یا بوم_باز)".to_string()),
+            None => Err("هنوز پنجره یا بومی باز نشده است (اول win_open یا canvas_open)".to_string()),
         }
     })
 }
@@ -533,7 +533,7 @@ pub fn open(title: &str, w: i64, h: i64, window: bool, icon_path: Option<&str>) 
                 p.x = Some(x);
             }
             Err(e) => {
-                eprintln!("هشدار: پنجره باز نشد ({}); بوم بدون پنجره ادامه می‌دهد", e);
+                eprintln!("{}", crate::i18n::tr(&format!("هشدار: پنجره باز نشد ({}); بوم بدون پنجره ادامه می‌دهد", crate::i18n::tr(&e))));
                 ok = false;
             }
         }

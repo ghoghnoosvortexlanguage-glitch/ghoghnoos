@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# زبان ققنوس — مجوز ققنوس (LICENSE)
+# آزمون ترجمه‌ی پیام‌های کامپایلر (۳۰ زبان) و حالت خروجی ماشینی.
+set -u
+cd "$(dirname "$0")/.."
+BIN=./target/release/qoqnoos
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+unset QQ_LANG
+rc=0
+check() { if eval "$2"; then echo "PASS  i18n: $1"; else echo "FAIL  i18n: $1"; rc=1; fi; }
+printf 'print(1 / 0)\n' > "$TMP/div.qq"
+
+check "پیش‌فرض فارسی بدون تغییر" '[ "$("$BIN" check tests/err/undefined.qq 2>&1)" = "خطا [خط 1]: متغیر «y» تعریف نشده است" ]'
+check "انگلیسی با --lang en" '[ "$("$BIN" --lang en check tests/err/undefined.qq 2>&1)" = "error [line 1]: Variable «y» is not defined" ]'
+check "متغیر محیطی QQ_LANG" '[ "$(QQ_LANG=de "$BIN" check tests/err/undefined.qq 2>&1)" = "Fehler [Zeile 1]: Die Variable «y» ist nicht definiert" ]'
+check "ترجمه‌ی تودرتو (انتظار … بود)" '"$BIN" --lang fr check tests/err/missing_return.qq 2>&1 | grep -q "doit renvoyer une valeur Int"'
+check "خروجی ماشینی --diag=lines" '[ "$("$BIN" --lang ja --diag=lines check tests/err/undefined.qq 2>&1)" = "error:1: 変数 «y» は定義されていません" ]'
+check "خطای زمان اجرا (مفسر)" '[ "$("$BIN" --lang es run "$TMP/div.qq" 2>&1)" = "error en tiempo de ejecución [línea 1]: división por cero" ]'
+"$BIN" --lang en build "$TMP/div.qq" -o "$TMP/div" >/dev/null 2>&1
+check "خطای زمان اجرا در فایل اجرایی بومی" '"$TMP/div" 2>&1 | grep -q "runtime error: division by zero"'
+check "زبان ناشناخته رد می‌شود" '! "$BIN" --lang xx check tests/err/undefined.qq >/dev/null 2>&1'
+check "آرگومان‌های برنامه دست نمی‌خورند" '[ "$(printf "print(arg(1))\n" > "$TMP/a.qq"; "$BIN" run "$TMP/a.qq" --lang)" = "--lang" ]'
+ok=0
+for c in en fa ar zh-CN zh-TW ja ko hi es fr de ru pt it tr ur id vi th pl uk nl sv el he cs ro hu az sw; do
+    out="$("$BIN" --lang $c check tests/err/wrong_arg_count.qq 2>&1)"
+    [ -n "$out" ] && [ "$c" = fa -o "$out" != "$("$BIN" check tests/err/wrong_arg_count.qq 2>&1)" ] && ok=$((ok + 1))
+done
+check "هر ۳۰ زبان پیام ترجمه‌شده می‌دهند ($ok/30)" '[ $ok -eq 30 ]'
+check "پوشش: هر پیام کد منبع در کاتالوگ" '"$BIN" run tools/i18n_compiler_check.qq >/dev/null'
+exit $rc

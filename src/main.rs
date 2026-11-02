@@ -4,6 +4,7 @@ mod builtins;
 mod check;
 mod codegen;
 mod elf;
+mod i18n;
 mod interp;
 mod lexer;
 mod parser;
@@ -27,16 +28,81 @@ fn read(path: &str) -> Result<String, String> {
 }
 
 fn usage() {
-    println!("ققنوس (Qoqnoos) {}", VERSION);
+    let t = i18n::tr;
+    println!("Qoqnoos {}", VERSION);
     println!();
-    println!("استفاده:");
-    println!("  qoqnoos run <file.qq>              بررسی نوع و اجرا با مفسر");
-    println!("  qoqnoos build <file.qq> [-o out]   ساخت فایل اجرایی بومی (Linux x86-64)");
-    println!("  qoqnoos check <file.qq>            فقط بررسی نحو و نوع");
-    println!("  qoqnoos tokens <file.qq>           نمایش توکن‌ها");
-    println!("  qoqnoos ast <file.qq>              نمایش درخت نحو");
-    println!("  qoqnoos builtins                   فهرست توابع داخلی");
-    println!("  qoqnoos version                    نمایش نسخه");
+    println!("{}", t("استفاده:"));
+    let rows = [
+        ("qoqnoos run <file.qq>", "بررسی نوع و اجرا با مفسر"),
+        ("qoqnoos build <file.qq> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"),
+        ("qoqnoos check <file.qq>", "فقط بررسی نحو و نوع"),
+        ("qoqnoos tokens <file.qq>", "نمایش توکن‌ها"),
+        ("qoqnoos ast <file.qq>", "نمایش درخت نحو"),
+        ("qoqnoos builtins", "فهرست توابع داخلی"),
+        ("qoqnoos version", "نمایش نسخه"),
+    ];
+    for (c, d) in rows {
+        println!("  {:<34} {}", c, t(d));
+    }
+    println!();
+    println!("{}", t("گزینه‌ها:"));
+    println!("  {:<34} {}", "--lang <code>", t("زبان پیام‌ها: یکی از ۳۰ کد زبان (پیش‌فرض: QQ_LANG یا fa)"));
+    println!("  {:<34} {}", "--diag=lines", t("خطاها به شکل error:LINE: پیام (برای ابزارها و محیط)"));
+    println!("  {}", i18n::codes().join(" "));
+}
+
+thread_local! {
+    static DIAG_LINES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// چاپ خطا: ترجمه به زبان انتخاب‌شده؛ در حالت --diag=lines به شکل «error:LINE: پیام» برای ابزارها
+fn report(e: &str) {
+    if DIAG_LINES.with(|d| d.get()) {
+        // پیشوندهای پیام‌های فارسی کد منبع، فقط برای تشخیص شماره‌ی خط (نه پیام)
+        for (prefix, kind) in [("خطا [خط ", "error"), ("خطای زمان اجرا [خط ", "runtime-error")] { // i18n-ignore
+            if let Some(rest) = e.strip_prefix(prefix) {
+                if let Some((n, inner)) = rest.split_once("]: ") {
+                    eprintln!("{}:{}: {}", kind, n, i18n::tr(inner));
+                    return;
+                }
+            }
+        }
+        eprintln!("error:0: {}", i18n::tr(e));
+    } else {
+        eprintln!("{}", i18n::tr(e));
+    }
+}
+
+/// گزینه‌های سراسری (--lang، --diag=lines) پیش از نام فایل برداشته می‌شوند
+fn take_global_flags(args: Vec<String>) -> Result<Vec<String>, String> {
+    let lang = std::env::var("QQ_LANG").unwrap_or_default();
+    if !lang.is_empty() && !i18n::set_lang(&lang) {
+        i18n::set_lang("fa");
+    }
+    let mut out = Vec::new();
+    let mut i = 0;
+    let mut positional = 0;
+    while i < args.len() {
+        let a = &args[i];
+        // تا رسیدن به نام فایل (آرگومان سوم) گزینه‌ها پذیرفته می‌شوند؛ بعد از آن به برنامه می‌رسند
+        if positional < 3 && a == "--lang" && i + 1 < args.len() {
+            let code = args[i + 1].clone();
+            if !i18n::set_lang(&code) {
+                return Err(format!("زبان «{}» پشتیبانی نمی‌شود؛ زبان‌ها: {}", code, i18n::codes().join(" ")));
+            }
+            i += 2;
+            continue;
+        }
+        if positional < 3 && a == "--diag=lines" {
+            DIAG_LINES.with(|d| d.set(true));
+            i += 1;
+            continue;
+        }
+        out.push(a.clone());
+        positional += 1;
+        i += 1;
+    }
+    Ok(out)
 }
 
 fn output_path(args: &[String]) -> String {
@@ -71,6 +137,13 @@ fn write_exe(path: &str, bytes: &[u8]) -> Result<(), String> {
 }
 
 fn real_main(args: Vec<String>) -> i32 {
+    let args = match take_global_flags(args) {
+        Ok(a) => a,
+        Err(e) => {
+            report(&e);
+            return 2;
+        }
+    };
     if args.len() < 2 {
         usage();
         return 0;
@@ -93,14 +166,14 @@ fn real_main(args: Vec<String>) -> i32 {
         return 0;
     }
     if args.len() < 3 {
-        eprintln!("خطا: مسیر فایل داده نشده است");
+        report("خطا: مسیر فایل داده نشده است");
         usage();
         return 2;
     }
     let src = match read(&args[2]) {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("{}", e);
+            report(&e);
             return 2;
         }
     };
@@ -113,7 +186,7 @@ fn real_main(args: Vec<String>) -> i32 {
                 0
             }
             Err(e) => {
-                eprintln!("{}", e);
+                report(&e);
                 1
             }
         },
@@ -123,17 +196,17 @@ fn real_main(args: Vec<String>) -> i32 {
                 0
             }
             Err(e) => {
-                eprintln!("{}", e);
+                report(&e);
                 1
             }
         },
         "check" => match compile(&src) {
             Ok(_) => {
-                println!("درست است: خطایی پیدا نشد");
+                println!("{}", i18n::tr("درست است: خطایی پیدا نشد"));
                 0
             }
             Err(e) => {
-                eprintln!("{}", e);
+                report(&e);
                 1
             }
         },
@@ -145,12 +218,12 @@ fn real_main(args: Vec<String>) -> i32 {
             } {
                 Ok(()) => 0,
                 Err(e) => {
-                    eprintln!("{}", e);
+                    report(&e);
                     1
                 }
             },
             Err(e) => {
-                eprintln!("{}", e);
+                report(&e);
                 1
             }
         },
@@ -158,7 +231,7 @@ fn real_main(args: Vec<String>) -> i32 {
             let prog = match compile(&src) {
                 Ok(p) => p,
                 Err(e) => {
-                    eprintln!("{}", e);
+                    report(&e);
                     return 1;
                 }
             };
@@ -168,17 +241,17 @@ fn real_main(args: Vec<String>) -> i32 {
                     let bytes = elf::build_elf(&code, &data);
                     match write_exe(&out, &bytes) {
                         Ok(()) => {
-                            println!("ساخته شد: {} ({} بایت)", out, bytes.len());
+                            println!("{}", i18n::tr(&format!("ساخته شد: {} ({} بایت)", out, bytes.len())));
                             0
                         }
                         Err(e) => {
-                            eprintln!("{}", e);
+                            report(&e);
                             1
                         }
                     }
                 }
                 Err(e) => {
-                    eprintln!("{}", e);
+                    report(&e);
                     if e.starts_with(codegen::UNSUP) {
                         3
                     } else {
@@ -188,7 +261,7 @@ fn real_main(args: Vec<String>) -> i32 {
             }
         }
         _ => {
-            eprintln!("دستور ناشناخته: {}", cmd);
+            report(&format!("دستور ناشناخته: {}", cmd));
             usage();
             2
         }

@@ -571,7 +571,7 @@ impl Gen {
 
     fn gen_str_runtime(&mut self) {
         let lf = self.l_fail;
-        let msg_oom = self.intern("خطای زمان اجرا: حافظه‌ی heap تمام شد\n");
+        let msg_oom = self.intern(&format!("{}\n", crate::i18n::tr("خطای زمان اجرا: حافظه‌ی heap تمام شد")));
         let l_oom = self.l_oom;
         self.a.bind(l_oom);
         self.a.mov_rax_data(msg_oom);
@@ -776,8 +776,8 @@ impl Gen {
         self.a.ret();
 
         // خطاها
-        let msg_ovf = self.intern("خطای زمان اجرا: سرریز عدد صحیح\n");
-        let msg_div0 = self.intern("خطای زمان اجرا: تقسیم بر صفر\n");
+        let msg_ovf = self.intern(&format!("{}\n", crate::i18n::tr("خطای زمان اجرا: سرریز عدد صحیح")));
+        let msg_div0 = self.intern(&format!("{}\n", crate::i18n::tr("خطای زمان اجرا: تقسیم بر صفر")));
         let lf = self.l_fail;
 
         let l = self.l_ovf;

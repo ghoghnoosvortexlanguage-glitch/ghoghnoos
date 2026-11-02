@@ -1608,29 +1608,27 @@ fn replace_all():
     mark_dirty()
 
 # ---------------- compiler ----------------
+# The compiler runs with --diag=lines: errors arrive as "error:LINE: message" (message already in the UI language).
 fn record_output(header: Str, text: Str, success: Str, p: Str):
     output = header
-    if trim(text) != "":
-        output = output + "\n" + trim(text)
     problems = ""
     error_count = 0
     warning_count = 0
     for i in 0..line_count(text):
         let l = line_at(text, i)
-        let at = find(l, "[خط ", 0)
-        if starts_with(l, "خطا") or starts_with(l, "error"):
-            error_count += 1
-            var ln = "1"
-            if at >= 0:
-                ln = part(substr(l, at + 4, 12), "]", 0)
-            var msg = l
-            let colon = find(l, "]: ", 0)
-            if colon >= 0:
-                msg = substr(l, colon + 3, len(l))
-            problems = list_add(problems, p + "\t" + ln + "\t" + msg + "\te")
-        elif starts_with(l, "هشدار"):
-            warning_count += 1
-            problems = list_add(problems, p + "\t1\t" + l + "\tw")
+        let kind = part(l, ":", 0)
+        if (kind == "error" or kind == "runtime-error" or kind == "warning") and is_digit(char_at(part(l, ":", 1), 0)):
+            let ln = part(l, ":", 1)
+            let msg = trim(substr(l, len(kind) + len(ln) + 2, len(l)))
+            if kind == "warning":
+                warning_count += 1
+                problems = list_add(problems, p + "\t" + ln + "\t" + msg + "\tw")
+            else:
+                error_count += 1
+                problems = list_add(problems, p + "\t" + str(max(1, int(ln))) + "\t" + msg + "\te")
+            output = output + "\n" + base_name(p) + ":" + ln + ": " + kind + ": " + msg
+        elif trim(l) != "" or i + 1 < line_count(text):
+            output = output + "\n" + l
     if error_count == 0 and exit_code() == 0:
         output = output + "\n✔ " + success
         status_text = ""
@@ -1639,6 +1637,10 @@ fn record_output(header: Str, text: Str, success: Str, p: Str):
         if error_count > 0:
             panel_tab = "problems"
             panel_visible = true
+
+# Arguments for the compiler: messages in the UI language, machine-readable errors.
+fn qq_args(rest: Str) -> Str:
+    return "--lang\n" + lang + "\n--diag=lines\n" + rest
 
 fn run_compiler(job: Str):
     if path == "" or not ends_with(path, ".qq"):
@@ -1650,18 +1652,20 @@ fn run_compiler(job: Str):
     panel_visible = true
     panel_tab = "output"
     if job == "compile":
-        let o = run_cmd(qq, "check\n" + path, 20000)
-        record_output(tf("msg.compiling", "f", name), replace(o, "درست است: خطایی پیدا نشد", ""), t("msg.compile_ok"), path)
+        var o = run_cmd(qq, qq_args("check\n" + path), 20000)
+        if exit_code() == 0:
+            o = ""
+        record_output(tf("msg.compiling", "f", name), o, t("msg.compile_ok"), path)
     elif job == "run":
-        record_output(tf("msg.running", "f", name), run_cmd(qq, "run\n" + path, 10000), t("msg.run_ok"), path)
+        record_output(tf("msg.running", "f", name), run_cmd(qq, qq_args("run\n" + path), 10000), t("msg.run_ok"), path)
     elif job == "build":
         let dir = join_path(root, "build")
         make_dir(dir)
         let stem = substr(name, 0, len(name) - 3)
-        let o = run_cmd(qq, "build\n" + path + "\n-o\n" + join_path(dir, stem), 30000)
+        let o = run_cmd(qq, qq_args("build\n" + path + "\n-o\n" + join_path(dir, stem)), 30000)
         record_output(tf("msg.building", "f", stem), o, tf("msg.build_ok", "f", stem), path)
     else:
-        record_output(tf("msg.debug", "m", job), run_cmd(qq, job + "\n" + path, 20000), t("msg.done"), path)
+        record_output(tf("msg.debug", "m", job), run_cmd(qq, qq_args(job + "\n" + path), 20000), t("msg.done"), path)
 
 fn run_terminal_line():
     let cmd = trim(term_input)
