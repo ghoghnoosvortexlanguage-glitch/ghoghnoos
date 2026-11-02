@@ -47,6 +47,7 @@ sigs! {
     "رقم_است" "is_digit" (S) -> B;
     "حرف_یا_عدد_است" "is_alnum" (S) -> B;
     "چاپ_خطا" "print_err" (S) -> U;
+    "حد_بازگشت" "set_recursion_limit" (I) -> U;
     "رقم_فارسی" "fa_digits" (S) -> S;
     "کمینه" "min" (I, I) -> I;
     "بیشینه" "max" (I, I) -> I;
@@ -135,6 +136,11 @@ thread_local! {
     static CLIP: RefCell<String> = const { RefCell::new(String::new()) };
     static LAST_EXIT: RefCell<i64> = const { RefCell::new(0) };
     static ARGS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+thread_local! {
+    /// حد عمق فراخوانی تابع‌های کاربر و بستارها (D-059)؛ با set_recursion_limit عوض می‌شود
+    pub static RECURSION_LIMIT: std::cell::Cell<usize> = const { std::cell::Cell::new(20_000) };
 }
 
 pub fn set_args(a: Vec<String>) {
@@ -269,6 +275,10 @@ pub fn call(sig: &Sig, v: Vec<Value>) -> Result<Value, String> {
         "upper" => V::Str(s(0).to_uppercase()),
         "repeat" => V::Str(s(0).repeat(n(1).clamp(0, 1 << 20) as usize)),
         "is_letter" => V::Bool(s(0).chars().next().map(|c| c.is_alphabetic() || c == '_' || c == '\u{200c}').unwrap_or(false)),
+        "set_recursion_limit" => {
+            RECURSION_LIMIT.with(|l| l.set(n(0).clamp(1, 100_000_000) as usize));
+            V::Unit
+        }
         "print_err" => {
             use std::io::Write;
             let _ = std::io::stdout().flush();

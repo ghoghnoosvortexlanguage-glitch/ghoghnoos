@@ -26,6 +26,7 @@ const M_MS_TOP: i32 = 72;
 const M_MARKS: i32 = 88;
 pub(super) const M_STACK_LIMIT: i32 = 80;
 pub(super) const M_DEPTH: i32 = 240;
+pub(super) const M_DEPTH_MAX: i32 = 248;
 const M_HEADS: i32 = 96; // + 8 * کلاس (۴ تا ۱۵)
 const M_LARGE: i32 = 232;
 const M_PT: i32 = 4096; // جدول صفحه‌ها: ۸ بایت برای هر صفحه
@@ -47,8 +48,13 @@ impl Gen {
         self.a.jcc(JS, oom);
     }
 
-    /// آغاز برنامه: rbx = rsp اولیه
+    /// آغاز برنامه: پشته‌ی ۱ گیگابایتی (صفحه‌ها فقط هنگام استفاده گرفته می‌شوند، مثل نخ ۱ گیگابایتی مفسر)؛ rbx = بالای آن
     pub(super) fn gen_heap_init(&mut self) {
+        self.mmap(1 << 30);
+        self.a.movi(RCX, 1 << 30);
+        self.a.add(RAX, RCX);
+        self.a.mov(RSP, RAX);
+        self.a.mov(RBX, RAX);
         self.mmap(META_SIZE);
         self.a.mov(R15, RAX);
         self.a.st(R15, M_STACK, RBX);
@@ -67,30 +73,14 @@ impl Gen {
         self.a.st(R15, M_MS_TOP, RAX);
         self.a.movi(RAX, MIN_THRESH);
         self.a.st(R15, M_THRESH, RAX);
-        // مرز پشته: rsp اولیه - (حد پشته‌ی سیستم - ۲۵۶ کیلوبایت)؛ حد نامحدود یا خیلی بزرگ = ۱ گیگابایت
-        self.a.subi(RSP, 16);
-        self.a.movi(RDI, 3); // RLIMIT_STACK
-        self.a.mov(RSI, RSP);
-        self.a.movi(RAX, 97); // getrlimit
-        self.a.syscall();
-        self.a.ld(RCX, RSP, 0);
-        self.a.addi(RSP, 16);
-        let ok = self.a.new_label();
-        let small = self.a.new_label();
-        self.a.test(RAX, RAX);
-        self.a.jcc(JNE, small);
-        self.a.movi(RDX, 1 << 30);
-        self.a.cmp(RCX, RDX);
-        self.a.jcc(JBE, ok);
-        self.a.mov(RCX, RDX);
-        self.a.jmp(ok);
-        self.a.bind(small);
-        self.a.movi(RCX, 8 << 20);
-        self.a.bind(ok);
-        self.a.subi(RCX, 256 << 10);
+        // مرز پشته: ته پشته‌ی ۱ گیگابایتی + ۲۵۶ کیلوبایت
         self.a.mov(RAX, RBX);
+        self.a.movi(RCX, (1 << 30) - (256 << 10));
         self.a.sub(RAX, RCX);
         self.a.st(R15, M_STACK_LIMIT, RAX);
+        // حد عمق فراخوانی (D-059)؛ set_recursion_limit عوضش می‌کند
+        self.a.movi(RAX, 20_000);
+        self.a.st(R15, M_DEPTH_MAX, RAX);
         self.a.mov_data(RAX, 0);
         self.a.st(R15, M_DATA, RAX);
         self.a.raw(&[0x48, 0xB9]); // mov rcx, imm64 (طول بخش داده؛ در پایان پر می‌شود)

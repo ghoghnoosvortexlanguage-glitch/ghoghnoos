@@ -1,0 +1,1105 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 4: the tree interpreter (same output and run-time
+# errors as the seed). Values are copied on assignment (value semantics) like the seed.
+import ast
+import report
+import value
+import builtin_calls
+import builtins
+
+global i_funcs: Map[Str, Node] = {}
+global i_structs: Map[Str, Node] = {}
+global i_enums: Map[Str, Node] = {}
+global i_globals: Map[Str, Val] = {}
+global fr: [Map[Str, Val]] = [{}]
+global depth = 0
+global depth_max = 20000
+global early = false
+global early_val = vunit()
+global ret_val = vunit()
+global lambda_ids = 0
+global prog_args: [Str] = []
+
+# statement results
+global F_NORMAL = 0
+global F_BREAK = 1
+global F_CONTINUE = 2
+global F_RETURN = 3
+
+global bt_names: Map[Str, Bool] = {}
+
+fn is_builtin_name(name: Str) -> Bool:
+    return bt_names.has(name)
+
+fn run_program(p: Node, args: [Str]):
+    prog_args = args
+    for row in builtin_table():
+        bt_names[substr(row, 0, find(row, " (", 0))] = true
+    for f in p.kids[6].kids:
+        i_funcs[f.name] = f
+    for s in p.kids[3].kids:
+        i_structs[s.name] = s
+    for e in p.kids[4].kids:
+        i_enums[e.name] = e
+    for g in p.kids[5].kids:
+        fr = [{}]
+        let v = i_eval(g.kids[1])
+        i_globals[g.name] = v
+    fr = [{}]
+    i_exec_stmts(p.kids[7].kids)
+
+# ---------- variables ----------
+
+fn i_get_var(name: Str) -> Option[Val]:
+    var i = len(fr) - 1
+    while i >= 0:
+        if fr[i].has(name):
+            return Some(fr[i][name])
+        i -= 1
+    if i_globals.has(name):
+        return Some(i_globals[name])
+    return None
+
+fn i_in_frame(name: Str) -> Bool:
+    var i = len(fr) - 1
+    while i >= 0:
+        if fr[i].has(name):
+            return true
+        i -= 1
+    return false
+
+fn i_declare(name: Str, v: Val):
+    fr[len(fr) - 1][name] = v
+
+# set an existing variable (frame first, then globals); false if not found
+fn i_set_var(name: Str, v: Val) -> Bool:
+    var i = len(fr) - 1
+    while i >= 0:
+        if fr[i].has(name):
+            fr[i][name] = v
+            return true
+        i -= 1
+    if i_globals.has(name):
+        i_globals[name] = v
+        return true
+    return false
+
+# ---------- statements ----------
+
+fn i_exec_stmts(stmts: [Node]) -> Int:
+    for s in stmts:
+        let f = i_exec(s)
+        if early:
+            return F_RETURN
+        if f != F_NORMAL:
+            return f
+    return F_NORMAL
+
+fn i_exec_block(stmts: [Node]) -> Int:
+    fr.push({})
+    let r = i_exec_stmts(stmts)
+    fr.pop()
+    return r
+
+# one loop round; -1 = continue looping, otherwise the flow that ends the loop
+fn i_loop_iter(v: Str, x: Val, body: [Node]) -> Int:
+    fr.push({v: x})
+    let r = i_exec_block(body)
+    fr.pop()
+    if early or r == F_RETURN:
+        return F_RETURN
+    if r == F_BREAK:
+        return F_NORMAL
+    return -1
+
+fn i_exec(s: Node) -> Int:
+    let k = s.k
+    if k == "Let":
+        let v = i_eval(s.kids[1])
+        if early:
+            return F_RETURN
+        i_declare(s.name, v)
+        return F_NORMAL
+    if k == "Assign":
+        let v = i_eval(s.kids[0])
+        if early:
+            return F_RETURN
+        if not i_set_var(s.name, v):
+            rt_fail(s.line, "متغیر تعریف نشده")
+        return F_NORMAL
+    if k == "AssignPath":
+        let v = i_eval(s.kids[1])
+        if early:
+            return F_RETURN
+        i_assign_path(s.kids[0], v, s.line)
+        return F_NORMAL
+    if k == "ExprStmt":
+        i_eval(s.kids[0])
+        return F_NORMAL
+    if k == "If":
+        for j in 0..len(s.kids) - 1:
+            let c = i_eval(s.kids[j].kids[0])
+            if early:
+                return F_RETURN
+            if c.i == 1:
+                return i_exec_block(s.kids[j].kids[1].kids)
+        let e = s.kids[len(s.kids) - 1]
+        if e.flag:
+            return i_exec_block(e.kids[0].kids)
+        return F_NORMAL
+    if k == "While":
+        while true:
+            let c = i_eval(s.kids[0])
+            if early:
+                return F_RETURN
+            if c.i != 1:
+                break
+            let r = i_exec_block(s.kids[1].kids)
+            if r == F_BREAK:
+                break
+            if r == F_RETURN:
+                return F_RETURN
+        return F_NORMAL
+    if k == "For":
+        let a = i_eval(s.kids[0])
+        if early:
+            return F_RETURN
+        let b = i_eval(s.kids[1])
+        if early:
+            return F_RETURN
+        var i = a.i
+        while i < b.i:
+            let r = i_loop_iter(s.name, vint(i), s.kids[2].kids)
+            if r >= 0:
+                return r
+            i += 1
+        return F_NORMAL
+    if k == "ForEach":
+        let it = i_eval(s.kids[0])
+        if early:
+            return F_RETURN
+        var items: [Val] = []
+        if it.k == 5:
+            items = it.items
+        elif it.k == 6:
+            items = map_keys(it)
+        elif it.k == 3:
+            for c in it.s:
+                items.push(vstr(c))
+        for x in items:
+            let r = i_loop_iter(s.name, x, s.kids[1].kids)
+            if r >= 0:
+                return r
+        return F_NORMAL
+    if k == "Match":
+        let v = i_eval(s.kids[0])
+        if early:
+            return F_RETURN
+        for j in 1..len(s.kids):
+            let arm = s.kids[j]
+            let p = arm.kids[0]
+            var ok = false
+            var binds: Map[Str, Val] = {}
+            if p.k == "PWild":
+                ok = true
+            elif p.k == "PInt" and v.k == 0:
+                ok = p.num == v.i
+            elif p.k == "PStr" and v.k == 3:
+                ok = p.name == v.s
+            elif p.k == "PBool" and v.k == 2:
+                ok = p.flag == (v.i == 1)
+            elif p.k == "PVariant" and v.k == 8 and p.name == v.s:
+                ok = true
+                for q in 0..len(p.kids):
+                    if q < len(v.items) and p.kids[q].name != "_":
+                        binds[p.kids[q].name] = v.items[q]
+            if ok:
+                fr.push(binds)
+                let r = i_exec_block(arm.kids[1].kids)
+                fr.pop()
+                return r
+        return F_NORMAL
+    if k == "Return":
+        var v = vunit()
+        if s.kids[0].flag:
+            v = i_eval(s.kids[0].kids[0])
+            if early:
+                return F_RETURN
+        ret_val = v
+        return F_RETURN
+    if k == "Break":
+        return F_BREAK
+    if k == "Continue":
+        return F_CONTINUE
+    return F_NORMAL
+
+# ---------- places (assignment into lists, maps and struct fields) ----------
+
+# path of a target: root variable, then steps (field name or evaluated index)
+global p_root = ""
+global p_kinds: [Int] = []
+global p_fields: [Str] = []
+global p_index: [Val] = []
+
+fn i_build_path(e: Node) -> Bool:
+    if e.k == "Var":
+        p_root = e.name
+        p_kinds = []
+        p_fields = []
+        p_index = []
+        return true
+    if e.k == "Field":
+        if not i_build_path(e.kids[0]):
+            return false
+        p_kinds.push(0)
+        p_fields.push(e.name)
+        p_index.push(vunit())
+        return true
+    if e.k == "Index":
+        if not i_build_path(e.kids[0]):
+            return false
+        let saved_root = p_root
+        let sk = p_kinds
+        let sf = p_fields
+        let si = p_index
+        let iv = i_eval(e.kids[1])
+        p_root = saved_root
+        p_kinds = sk
+        p_fields = sf
+        p_index = si
+        if early:
+            return false
+        p_kinds.push(1)
+        p_fields.push("")
+        p_index.push(iv)
+        return true
+    rt_fail(e.line, "نوع‌های ناسازگار (خطای داخلی)")
+    return false
+
+fn i_index_error(line: Int, i: Int, n: Int):
+    rt_fail(line, "اندیس " + str(i) + " بیرون از محدوده است (طول " + str(n) + ")")
+
+fn i_root_value(line: Int) -> Val:
+    match i_get_var(p_root):
+        Some(v):
+            return v
+        None:
+            rt_fail(line, "متغیر تعریف نشده")
+    return vunit()
+
+# value at steps [0, upto) (errors like the seed's navigation)
+fn i_step_into(cur: Val, j: Int, line: Int) -> Val:
+    if p_kinds[j] == 1 and cur.k == 5 and p_index[j].k == 0:
+        let i = p_index[j].i
+        if i < 0 or i >= len(cur.items):
+            i_index_error(line, i, len(cur.items))
+        return cur.items[i]
+    if p_kinds[j] == 1 and cur.k == 6:
+        if not map_has(cur, p_index[j]):
+            rt_fail(line, "کلید " + repr(p_index[j]) + " در Map نیست")
+        return map_get(cur, p_index[j])
+    if p_kinds[j] == 0 and cur.k == 7:
+        let fi = cur.names.index_of(p_fields[j])
+        if fi < 0:
+            rt_fail(line, "متغیر تعریف نشده")
+        return cur.items[fi]
+    rt_fail(line, "نوع‌های ناسازگار (خطای داخلی)")
+    return vunit()
+
+# replace the value at steps [j, n) inside cur with the result of op on the final value
+global p_op = ""
+global p_newval = vunit()
+global p_args: [Val] = []
+global p_result = vunit()
+
+fn i_update(cur: Val, j: Int, line: Int) -> Val:
+    var c = cur
+    if j == len(p_kinds) - 1 and p_op == "set":
+        if p_kinds[j] == 1 and c.k == 5 and p_index[j].k == 0:
+            let i = p_index[j].i
+            if i < 0 or i >= len(c.items):
+                i_index_error(line, i, len(c.items))
+            c.items[i] = p_newval
+            return c
+        if p_kinds[j] == 1 and c.k == 6:
+            return map_set(c, p_index[j], p_newval)
+        if p_kinds[j] == 0 and c.k == 7:
+            let fi = c.names.index_of(p_fields[j])
+            if fi >= 0:
+                c.items[fi] = p_newval
+            return c
+        rt_fail(line, "نوع‌های ناسازگار (خطای داخلی)")
+    if j == len(p_kinds):
+        return i_mutate(c, line)
+    let inner = i_step_into(c, j, line)
+    let changed = i_update(inner, j + 1, line)
+    if p_kinds[j] == 1 and c.k == 5:
+        c.items[p_index[j].i] = changed
+    elif p_kinds[j] == 1 and c.k == 6:
+        c = map_set(c, p_index[j], changed)
+    else:
+        c.items[c.names.index_of(p_fields[j])] = changed
+    return c
+
+fn i_assign_path(target: Node, v: Val, line: Int):
+    if not i_build_path(target):
+        return
+    p_op = "set"
+    p_newval = v
+    let root = i_root_value(line)
+    i_set_var(p_root, i_update(root, 0, line))
+
+# changing list and Map methods, in place on the variable
+fn i_mutate(t: Val, line: Int) -> Val:
+    var c = t
+    let m = p_op
+    if c.k == 5:
+        if m == "push":
+            c.items.push(i_arg_or_unit(0))
+            p_result = vunit()
+        elif m == "pop":
+            if len(c.items) == 0:
+                rt_fail(line, "pop روی فهرست خالی ممکن نیست")
+            p_result = c.items.pop()
+        elif m == "insert":
+            p_result = vunit()
+            if len(p_args) >= 2 and p_args[0].k == 0:
+                let i = p_args[0].i
+                if i < 0 or i > len(c.items):
+                    i_index_error(line, i, len(c.items))
+                c.items.insert(i, p_args[1])
+        elif m == "remove_at":
+            p_result = vunit()
+            if len(p_args) >= 1 and p_args[0].k == 0:
+                let i = p_args[0].i
+                if i < 0 or i >= len(c.items):
+                    i_index_error(line, i, len(c.items))
+                p_result = c.items.remove_at(i)
+        else:
+            c.items.clear()
+            p_result = vunit()
+        return c
+    if c.k == 6:
+        if m == "remove":
+            if len(p_args) > 0:
+                c = map_remove(c, p_args[0])
+        else:
+            c = map_clear(c)
+        p_result = vunit()
+        return c
+    rt_fail(line, "نوع‌های ناسازگار (خطای داخلی)")
+    return c
+
+fn i_arg_or_unit(i: Int) -> Val:
+    if i < len(p_args):
+        return p_args[i]
+    return vunit()
+
+# ---------- expressions ----------
+
+fn i_eval_bool(e: Node) -> Bool:
+    return i_eval(e).i == 1
+
+fn i_enum_named(e: Node) -> Str:
+    if e.k == "Var" and not i_in_frame(e.name) and not i_globals.has(e.name) and i_enums.has(e.name):
+        return e.name
+    return ""
+
+# arguments placed by parameter name (or position); missing ones are Unit
+fn i_ordered(names: [Str], args: [Node]) -> [Val]:
+    var out: [Val] = []
+    var have: [Bool] = []
+    for n in names:
+        out.push(vunit())
+        have.push(false)
+    for pos in 0..len(args):
+        let a = args[pos]
+        var idx = pos
+        if a.flag:
+            idx = names.index_of(a.name)
+            if idx < 0:
+                idx = pos
+        let v = i_eval(a.kids[0])
+        if early:
+            return out
+        if idx < len(out):
+            out[idx] = v
+    return out
+
+fn i_check_overflow(line: Int):
+    rt_fail(line, "سرریز عدد صحیح")
+
+fn i_mul_overflows(a: Int, b: Int) -> Bool:
+    if a == 0 or b == 0:
+        return false
+    let mx = 9223372036854775807
+    let mn = -9223372036854775807 - 1
+    if a == -1:
+        return b == mn
+    if b == -1:
+        return a == mn
+    if a > 0:
+        if b > 0:
+            return a > mx / b
+        return b < mn / a
+    if b > 0:
+        return a < mn / b
+    return b < mx / a
+
+fn i_binop(op: Str, a: Val, b: Val, line: Int) -> Val:
+    let cmps = ["Eq", "Ne", "Lt", "Le", "Gt", "Ge"]
+    if a.k == 0 and b.k == 0:
+        let x = a.i
+        let y = b.i
+        if cmps.contains(op):
+            return vbool(i_cmp_ints(op, x, y))
+        let mx = 9223372036854775807
+        let mn = -9223372036854775807 - 1
+        if op == "Add":
+            if (y > 0 and x > mx - y) or (y < 0 and x < mn - y):
+                i_check_overflow(line)
+            return vint(x + y)
+        if op == "Sub":
+            if (y < 0 and x > mx + y) or (y > 0 and x < mn + y):
+                i_check_overflow(line)
+            return vint(x - y)
+        if op == "Mul":
+            if i_mul_overflows(x, y):
+                i_check_overflow(line)
+            return vint(x * y)
+        if op == "Div":
+            if y == 0:
+                rt_fail(line, "تقسیم بر صفر")
+            if x == mn and y == -1:
+                i_check_overflow(line)
+            return vint(x / y)
+        if op == "Rem":
+            if y == 0:
+                rt_fail(line, "باقی‌مانده‌ی تقسیم بر صفر")
+            if y == -1:
+                return vint(0)
+            return vint(x % y)
+        if op == "BitAnd":
+            return vint(x & y)
+        if op == "BitOr":
+            return vint(x | y)
+        if op == "BitXor":
+            return vint(x ^ y)
+        if op == "Shl" or op == "Shr":
+            if y < 0 or y > 63:
+                rt_fail(line, "مقدار شیفت " + str(y) + " بیرون از بازه‌ی 0 تا 63 است")
+            if op == "Shl":
+                return vint(x << y)
+            return vint(x >> y)
+        rt_fail(line, "عملگر نامعتبر (خطای داخلی)")
+    if a.k == 1 and b.k == 1:
+        let x = a.f
+        let y = b.f
+        if op == "Eq":
+            return vbool(x == y)
+        if op == "Ne":
+            return vbool(x != y)
+        if op == "Lt":
+            return vbool(x < y)
+        if op == "Le":
+            return vbool(x <= y)
+        if op == "Gt":
+            return vbool(x > y)
+        if op == "Ge":
+            return vbool(x >= y)
+        if op == "Add":
+            return vfloat(x + y)
+        if op == "Sub":
+            return vfloat(x - y)
+        if op == "Mul":
+            return vfloat(x * y)
+        if op == "Div":
+            return vfloat(x / y)
+        if op == "Rem":
+            return vfloat(x % y)
+        rt_fail(line, "عملگر نامعتبر (خطای داخلی)")
+    if a.k == 3 and b.k == 3:
+        if op == "Eq":
+            return vbool(a.s == b.s)
+        if op == "Ne":
+            return vbool(a.s != b.s)
+        if op == "Lt":
+            return vbool(a.s < b.s)
+        if op == "Le":
+            return vbool(a.s <= b.s)
+        if op == "Gt":
+            return vbool(a.s > b.s)
+        if op == "Ge":
+            return vbool(a.s >= b.s)
+        if op == "Add":
+            return vstr(a.s + b.s)
+        rt_fail(line, "عملگر نامعتبر (خطای داخلی)")
+    if a.k == 5 and b.k == 5 and op == "Add":
+        return varr(a.items + b.items)
+    if op == "Eq":
+        return vbool(veq(a, b))
+    if op == "Ne":
+        return vbool(not veq(a, b))
+    rt_fail(line, "نوع‌های ناسازگار (خطای داخلی)")
+    return vunit()
+
+fn i_cmp_ints(op: Str, x: Int, y: Int) -> Bool:
+    if op == "Eq":
+        return x == y
+    if op == "Ne":
+        return x != y
+    if op == "Lt":
+        return x < y
+    if op == "Le":
+        return x <= y
+    if op == "Gt":
+        return x > y
+    return x >= y
+
+fn i_eval(e: Node) -> Val:
+    let k = e.k
+    if k == "Int":
+        return vint(e.num)
+    if k == "Float":
+        return vfloat(e.fl)
+    if k == "Bool":
+        return vbool(e.flag)
+    if k == "Str":
+        return vstr(e.name)
+    if k == "Var":
+        match i_get_var(e.name):
+            Some(v):
+                return v
+            None:
+                if e.name == "None":
+                    return vvariant("None", "", vunit())
+                if i_funcs.has(e.name):
+                    var f = mkv(9)
+                    f.s = e.name
+                    return f
+                rt_fail(e.line, "متغیر تعریف نشده")
+    if k == "Lambda":
+        var env: Map[Str, Val] = {}
+        for sc in fr:
+            for name in sc:
+                env[name] = sc[name]
+        lambda_ids += 1
+        var f = mkv(9)
+        f.i = lambda_ids
+        f.ms = env
+        var ps: [Str] = []
+        for p in e.kids[0].kids:
+            ps.push(p.name)
+        f.names = ps
+        f.body = [e.kids[1]]
+        return f
+    if k == "Try":
+        let v = i_eval(e.kids[0])
+        if early:
+            return v
+        if v.k == 8 and (v.s == "Some" or v.s == "Ok"):
+            return v.items[0]
+        early = true
+        early_val = v
+        return v
+    if k == "Unary":
+        let v = i_eval(e.kids[0])
+        if early:
+            return v
+        if e.name == "Neg" and v.k == 0:
+            if v.i == -9223372036854775807 - 1:
+                i_check_overflow(e.line)
+            return vint(0 - v.i)
+        if e.name == "Neg" and v.k == 1:
+            return vfloat(-v.f)
+        if e.name == "BitNot" and v.k == 0:
+            return vint(~v.i)
+        if e.name == "Not" and v.k == 2:
+            return vbool(v.i != 1)
+        rt_fail(e.line, "عملگر یکانی نامعتبر (خطای داخلی)")
+    if k == "Binary":
+        if e.name == "And" or e.name == "Or":
+            let l = i_eval(e.kids[0])
+            if early:
+                return l
+            if e.name == "And" and l.i != 1:
+                return vbool(false)
+            if e.name == "Or" and l.i == 1:
+                return vbool(true)
+            let r = i_eval(e.kids[1])
+            if early:
+                return r
+            return vbool(r.i == 1)
+        let a = i_eval(e.kids[0])
+        if early:
+            return a
+        let b = i_eval(e.kids[1])
+        if early:
+            return b
+        return i_binop(e.name, a, b, e.line)
+    if k == "Array":
+        var xs: [Val] = []
+        for it in e.kids:
+            let v = i_eval(it)
+            if early:
+                return v
+            xs.push(v)
+        return varr(xs)
+    if k == "MapLit":
+        var m = vmap()
+        for p in e.kids:
+            let kv = i_eval(p.kids[0])
+            if early:
+                return kv
+            let vv = i_eval(p.kids[1])
+            if early:
+                return vv
+            m = map_set(m, kv, vv)
+        return m
+    if k == "Index":
+        let b = i_eval(e.kids[0])
+        if early:
+            return b
+        let i = i_eval(e.kids[1])
+        if early:
+            return i
+        if b.k == 5 and i.k == 0:
+            if i.i < 0 or i.i >= len(b.items):
+                i_index_error(e.line, i.i, len(b.items))
+            return b.items[i.i]
+        if b.k == 3 and i.k == 0:
+            let n = len(b.s)
+            if i.i < 0 or i.i >= n:
+                i_index_error(e.line, i.i, n)
+            return vstr(char_at(b.s, i.i))
+        if b.k == 6:
+            if not map_has(b, i):
+                rt_fail(e.line, "کلید " + repr(i) + " در Map نیست")
+            return map_get(b, i)
+        rt_fail(e.line, "نوع‌های ناسازگار (خطای داخلی)")
+    if k == "Field":
+        let en = i_enum_named(e.kids[0])
+        if en != "":
+            return venum(en, e.name, e_names, e_vals)
+        let b = i_eval(e.kids[0])
+        if early:
+            return b
+        if b.k == 7:
+            let fi = b.names.index_of(e.name)
+            if fi < 0:
+                rt_fail(e.line, "متغیر تعریف نشده")
+            return b.items[fi]
+        rt_fail(e.line, "نوع‌های ناسازگار (خطای داخلی)")
+    if k == "Method":
+        return i_eval_method(e)
+    if k == "CallNamed":
+        if i_structs.has(e.name):
+            var names: [Str] = []
+            for f in i_structs[e.name].kids[1].kids:
+                names.push(f.name)
+            let vals = i_ordered(names, e.kids)
+            if early:
+                return vunit()
+            var s = mkv(7)
+            s.s = e.name
+            s.names = names
+            s.items = vals
+            return s
+        if not i_funcs.has(e.name):
+            rt_fail(e.line, "تابع تعریف نشده")
+        var names: [Str] = []
+        for p in i_funcs[e.name].kids[1].kids:
+            names.push(p.name)
+        let vals = i_ordered(names, e.kids)
+        if early:
+            return vunit()
+        return i_call_user(e.name, vals, e.line)
+    if k == "Call":
+        var vals: [Val] = []
+        for a in e.kids:
+            let v = i_eval(a)
+            if early:
+                return v
+            vals.push(v)
+        match i_get_var(e.name):
+            Some(fv):
+                if fv.k == 9:
+                    return i_call_value(fv, vals, e.line)
+            None:
+                let skip = 0
+        if e.name == "Some" or e.name == "Ok" or e.name == "Err":
+            var x = vunit()
+            if len(vals) > 0:
+                x = vals[0]
+            var field = "value"
+            if e.name == "Err":
+                field = "error"
+            return vvariant(e.name, field, x)
+        if i_structs.has(e.name):
+            var names: [Str] = []
+            for f in i_structs[e.name].kids[1].kids:
+                names.push(f.name)
+            var s = mkv(7)
+            s.s = e.name
+            s.names = names.slice(0, len(vals))
+            s.items = vals.slice(0, len(names))
+            return s
+        return i_call_named(e.name, vals, e.line)
+    rt_fail(e.line, "نوع‌های ناسازگار (خطای داخلی)")
+    return vunit()
+
+# text -> Int like the seed (trimmed, optional sign, digits, no overflow), else None
+fn i_parse_int_text(s: Str) -> Option[Int]:
+    let t = trim(s)
+    let n = len(t)
+    var i = 0
+    var neg = false
+    if n > 0 and (char_at(t, 0) == "+" or char_at(t, 0) == "-"):
+        neg = char_at(t, 0) == "-"
+        i = 1
+    if i >= n:
+        return None
+    var v = 0
+    while i < n:
+        let d = char_code(char_at(t, i)) - 48
+        if d < 0 or d > 9:
+            return None
+        if v < -922337203685477580 or (v == -922337203685477580 and d > 8):
+            return None
+        v = v * 10 - d
+        i += 1
+    if neg:
+        return Some(v)
+    if v == -9223372036854775807 - 1:
+        return None
+    return Some(0 - v)
+
+# does the text read as a Float (same grammar as the seed)?
+fn i_float_text_ok(s: Str) -> Bool:
+    let t = trim(s)
+    var i = 0
+    let n = len(t)
+    if n > 0 and (char_at(t, 0) == "+" or char_at(t, 0) == "-"):
+        i = 1
+    let word = lower(substr(t, i, n - i))
+    if word == "inf" or word == "infinity" or word == "nan":
+        return true
+    var digits = 0
+    while i < n and is_ascii_digit(char_at(t, i)):
+        digits += 1
+        i += 1
+    if i < n and char_at(t, i) == ".":
+        i += 1
+        while i < n and is_ascii_digit(char_at(t, i)):
+            digits += 1
+            i += 1
+    if digits == 0:
+        return false
+    if i < n and (char_at(t, i) == "e" or char_at(t, i) == "E"):
+        i += 1
+        if i < n and (char_at(t, i) == "+" or char_at(t, i) == "-"):
+            i += 1
+        var ed = 0
+        while i < n and is_ascii_digit(char_at(t, i)):
+            ed += 1
+            i += 1
+        if ed == 0:
+            return false
+    return i == n
+
+fn i_call_named(name: Str, vals: [Val], line: Int) -> Val:
+    if name == "print":
+        var parts: [Str] = []
+        for v in vals:
+            parts.push(display(v))
+        print(parts.join(" "))
+        return vunit()
+    if name == "len":
+        let v = vals[0]
+        if v.k == 3:
+            return vint(len(v.s))
+        if v.k == 5:
+            return vint(len(v.items))
+        if v.k == 6:
+            return vint(map_len(v))
+        rt_fail(line, "len فقط روی Str")
+    if name == "str":
+        return vstr(display(vals[0]))
+    if name == "int":
+        let v = vals[0]
+        if v.k == 0:
+            return v
+        if v.k == 1:
+            return vint(int(v.f))
+        if v.k == 2:
+            return vint(v.i)
+        if v.k == 3:
+            match i_parse_int_text(v.s):
+                Some(n):
+                    return vint(n)
+                None:
+                    rt_fail(line, "رشته را نمی‌توان به Int تبدیل کرد")
+        rt_fail(line, "تبدیل نامعتبر")
+    if name == "float":
+        let v = vals[0]
+        if v.k == 0:
+            return vfloat(float(v.i))
+        if v.k == 1:
+            return v
+        if v.k == 3:
+            if not i_float_text_ok(v.s):
+                rt_fail(line, "رشته را نمی‌توان به Float تبدیل کرد")
+            return vfloat(float(v.s))
+        rt_fail(line, "تبدیل نامعتبر")
+    if name == "arg":
+        let i = vals[0].i
+        if i < 0 or i >= len(prog_args):
+            return vstr("")
+        return vstr(prog_args[i])
+    if name == "arg_count":
+        return vint(len(prog_args))
+    if name == "set_recursion_limit":
+        depth_max = __limit(vals[0].i)
+        return vunit()
+    if is_builtin_name(name):
+        return call_builtin(name, vals, line)
+    return i_call_user(name, vals, line)
+
+fn __limit(n: Int) -> Int:
+    if n < 1:
+        return 1
+    if n > 100000000:
+        return 100000000
+    return n
+
+fn i_call_user(name: Str, vals: [Val], line: Int) -> Val:
+    if not i_funcs.has(name):
+        rt_fail(line, "تابع تعریف نشده")
+    let f = i_funcs[name]
+    if depth >= depth_max:
+        rt_fail(line, "عمق بازگشت بیش از حد مجاز است (سرریز پشته)")
+    depth += 1
+    let saved = fr
+    var scope: Map[Str, Val] = {}
+    let ps = f.kids[1].kids
+    for j in 0..len(ps):
+        if j < len(vals):
+            scope[ps[j].name] = vals[j]
+    fr = [scope]
+    let r = i_exec_stmts(f.kids[3].kids)
+    fr = saved
+    depth -= 1
+    if early:
+        early = false
+        return early_val
+    if r == F_RETURN:
+        return ret_val
+    return vunit()
+
+fn i_call_value(f: Val, args: [Val], line: Int) -> Val:
+    if f.k != 9:
+        rt_fail(line, "نوع‌های ناسازگار (خطای داخلی)")
+    if f.i == 0:
+        return i_call_user(f.s, args, line)
+    if depth >= depth_max:
+        rt_fail(line, "عمق بازگشت بیش از حد مجاز است (سرریز پشته)")
+    depth += 1
+    let saved = fr
+    var scope = f.ms
+    for j in 0..len(f.names):
+        if j < len(args):
+            scope[f.names[j]] = args[j]
+    fr = [scope]
+    let r = i_eval(f.body[0])
+    fr = saved
+    depth -= 1
+    return r
+
+fn i_eval_method(e: Node) -> Val:
+    let m = e.name
+    let line = e.line
+    let base = e.kids[0]
+    let args = e.kids.slice(1, len(e.kids))
+    let en = i_enum_named(base)
+    if en != "":
+        var names: [Str] = []
+        for v in i_enums[en].kids:
+            if v.name == m:
+                for f in v.kids:
+                    names.push(f.name)
+        let vals = i_ordered(names, args)
+        if early:
+            return vunit()
+        return venum(en, m, names, vals)
+    var vals: [Val] = []
+    for a in args:
+        let v = i_eval(a.kids[0])
+        if early:
+            return v
+        vals.push(v)
+    let recv = i_eval(base)
+    if early:
+        return recv
+    let changing = ["push", "pop", "insert", "remove_at", "clear", "remove"]
+    if changing.contains(m) and (recv.k == 5 or recv.k == 6):
+        if not i_build_path(base):
+            return vunit()
+        p_op = m
+        p_args = vals
+        let root = i_root_value(line)
+        i_set_var(p_root, i_update(root, 0, line))
+        return p_result
+    if recv.k == 5:
+        let xs = recv.items
+        if m == "len":
+            return vint(len(xs))
+        if m == "contains":
+            for x in xs:
+                if veq(x, vals[0]):
+                    return vbool(true)
+            return vbool(false)
+        if m == "index_of":
+            for j in 0..len(xs):
+                if veq(xs[j], vals[0]):
+                    return vint(j)
+            return vint(-1)
+        if m == "reversed":
+            return varr(xs.reversed())
+        if m == "sorted":
+            return varr(i_sort_vals(xs))
+        if m == "slice":
+            let n = len(xs)
+            var a = 0
+            var b = 0
+            if vals[0].k == 0 and vals[1].k == 0:
+                a = i_clamp_i(vals[0].i, 0, n)
+                b = i_clamp_i(vals[1].i, 0, n)
+            if a < b:
+                return varr(xs.slice(a, b))
+            let none: [Val] = []
+            return varr(none)
+        if m == "join":
+            var sep = ""
+            if vals[0].k == 3:
+                sep = vals[0].s
+            var parts: [Str] = []
+            for x in xs:
+                parts.push(display(x))
+            return vstr(parts.join(sep))
+        if m == "map" or m == "filter" or m == "any" or m == "all" or m == "find" or m == "reduce":
+            return i_higher_order(xs, m, vals, line)
+    if recv.k == 8 and (recv.s == "Some" or recv.s == "None" or recv.s == "Ok" or recv.s == "Err"):
+        let good = recv.s == "Some" or recv.s == "Ok"
+        if m == "is_some" or m == "is_ok":
+            return vbool(good)
+        if m == "is_none" or m == "is_err":
+            return vbool(not good)
+        if m == "unwrap_or":
+            if good:
+                return recv.items[0]
+            return vals[0]
+        if m == "unwrap":
+            if good:
+                return recv.items[0]
+            if recv.s == "None":
+                rt_fail(line, "unwrap روی None ممکن نیست")
+            rt_fail(line, "unwrap روی Err: " + display(recv.items[0]))
+    if recv.k == 6:
+        if m == "len":
+            return vint(map_len(recv))
+        if m == "has":
+            return vbool(map_has(recv, vals[0]))
+        if m == "get":
+            if map_has(recv, vals[0]):
+                return map_get(recv, vals[0])
+            return vals[1]
+        if m == "keys":
+            return varr(map_keys(recv))
+        if m == "values":
+            return varr(map_values(recv))
+    let key = value_key(recv) + "." + m
+    if i_funcs.has(key):
+        return i_call_user(key, [recv] + vals, line)
+    return i_call_named(m, [recv] + vals, line)
+
+fn i_clamp_i(v: Int, lo: Int, hi: Int) -> Int:
+    if v < lo:
+        return lo
+    if v > hi:
+        return hi
+    return v
+
+# stable merge sort with the seed's ordering (Int, Float with NaN as equal, Str)
+fn i_val_less(a: Val, b: Val) -> Bool:
+    if a.k == 0 and b.k == 0:
+        return a.i < b.i
+    if a.k == 1 and b.k == 1:
+        return a.f < b.f
+    if a.k == 3 and b.k == 3:
+        return a.s < b.s
+    return false
+
+fn i_sort_vals(xs: [Val]) -> [Val]:
+    if len(xs) < 2:
+        return xs
+    let mid = len(xs) / 2
+    let a = i_sort_vals(xs.slice(0, mid))
+    let b = i_sort_vals(xs.slice(mid, len(xs)))
+    var out: [Val] = []
+    var i = 0
+    var j = 0
+    while i < len(a) and j < len(b):
+        if i_val_less(b[j], a[i]):
+            out.push(b[j])
+            j += 1
+        else:
+            out.push(a[i])
+            i += 1
+    while i < len(a):
+        out.push(a[i])
+        i += 1
+    while j < len(b):
+        out.push(b[j])
+        j += 1
+    return out
+
+fn i_higher_order(xs: [Val], m: Str, vals: [Val], line: Int) -> Val:
+    if m == "reduce":
+        var acc = vunit()
+        var f = vunit()
+        if len(vals) > 0:
+            acc = vals[0]
+        if len(vals) > 1:
+            f = vals[1]
+        for x in xs:
+            acc = i_call_value(f, [acc, x], line)
+            if early:
+                return acc
+        return acc
+    var f = vunit()
+    if len(vals) > 0:
+        f = vals[0]
+    var out: [Val] = []
+    for x in xs:
+        let r = i_call_value(f, [x], line)
+        if early:
+            return r
+        let yes = r.k == 2 and r.i == 1
+        let no = r.k == 2 and r.i == 0
+        if m == "map":
+            out.push(r)
+        elif m == "filter":
+            if yes:
+                out.push(x)
+        elif m == "any" and yes:
+            return vbool(true)
+        elif m == "all" and no:
+            return vbool(false)
+        elif m == "find" and yes:
+            return vvariant("Some", "value", x)
+    if m == "any":
+        return vbool(false)
+    if m == "all":
+        return vbool(true)
+    if m == "find":
+        return vvariant("None", "", vunit())
+    return varr(out)

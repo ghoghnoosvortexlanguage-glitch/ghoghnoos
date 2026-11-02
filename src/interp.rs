@@ -6,7 +6,6 @@ use crate::ast::*;
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
-const MAX_DEPTH: usize = 20_000;
 
 /// کلید Map (فقط نوع‌های قابل مقایسه‌ی دقیق)
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -847,7 +846,7 @@ impl<'a> Interp<'a> {
             Some(f) => f,
             None => return Err(rt(line, "تابع تعریف نشده")),
         };
-        if self.depth >= MAX_DEPTH {
+        if self.depth >= crate::builtins::RECURSION_LIMIT.with(|l| l.get()) {
             return Err(rt(line, "عمق بازگشت بیش از حد مجاز است (سرریز پشته)"));
         }
         self.depth += 1;
@@ -872,7 +871,7 @@ impl<'a> Interp<'a> {
         match &**fv {
             FuncVal::Named(n) => self.call_user(n, args, line),
             FuncVal::Lambda { params, body, env } => {
-                if self.depth >= MAX_DEPTH {
+                if self.depth >= crate::builtins::RECURSION_LIMIT.with(|l| l.get()) {
                     return Err(rt(line, "عمق بازگشت بیش از حد مجاز است (سرریز پشته)"));
                 }
                 self.depth += 1;

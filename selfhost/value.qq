@@ -1,0 +1,278 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted interpreter: run-time values (same display and equality as the seed).
+import ast
+import report
+
+# k: 0 Int, 1 Float, 2 Bool, 3 Str, 4 Unit, 5 Array, 6 Map, 7 Struct, 8 Enum, 9 Func
+# i: Int value, Bool as 0/1, Map key kind (0 Int, 1 Str, 2 Bool, -1 none yet), Func identity (0 = named)
+# s: text, struct name, enum variant or function name; t: enum type name
+# items/names: list items, struct/enum fields, lambda parameters (names); mi/ms/mb: Map by key kind (ms = lambda
+# environment); body: lambda body
+struct Val:
+    k: Int
+    i: Int
+    f: Float
+    s: Str
+    t: Str
+    items: [Val]
+    names: [Str]
+    mi: Map[Int, Val]
+    ms: Map[Str, Val]
+    mb: Map[Bool, Val]
+    body: [Node]
+
+global e_vals: [Val] = []
+global e_names: [Str] = []
+global e_mi: Map[Int, Val] = {}
+global e_ms: Map[Str, Val] = {}
+global e_mb: Map[Bool, Val] = {}
+global e_body: [Node] = []
+global canvas_is_open = false
+global clipboard_local = ""
+
+fn mkv(k: Int) -> Val:
+    return Val(k: k, i: 0, f: 0.0, s: "", t: "", items: e_vals, names: e_names, mi: e_mi, ms: e_ms, mb: e_mb, body: e_body)
+
+fn vint(n: Int) -> Val:
+    var v = mkv(0)
+    v.i = n
+    return v
+
+fn vfloat(x: Float) -> Val:
+    var v = mkv(1)
+    v.f = x
+    return v
+
+fn vbool(b: Bool) -> Val:
+    var v = mkv(2)
+    if b:
+        v.i = 1
+    return v
+
+fn vstr(s: Str) -> Val:
+    var v = mkv(3)
+    v.s = s
+    return v
+
+fn vunit() -> Val:
+    return mkv(4)
+
+fn varr(xs: [Val]) -> Val:
+    var v = mkv(5)
+    v.items = xs
+    return v
+
+fn vmap() -> Val:
+    var v = mkv(6)
+    v.i = -1
+    return v
+
+fn venum(ty: Str, variant: Str, names: [Str], vals: [Val]) -> Val:
+    var v = mkv(8)
+    v.t = ty
+    v.s = variant
+    v.names = names
+    v.items = vals
+    return v
+
+# Some(x) / Ok(x) / Err(x) / None
+fn vvariant(name: Str, field: Str, x: Val) -> Val:
+    var ty = "Result"
+    if name == "Some" or name == "None":
+        ty = "Option"
+    if name == "None":
+        return venum(ty, name, e_names, e_vals)
+    return venum(ty, name, [field], [x])
+
+fn rt_fail(line: Int, msg: Str):
+    compile_fail("خطای زمان اجرا [خط " + str(line) + "]: " + msg)
+
+fn need_canvas(line: Int):
+    if not canvas_is_open:
+        rt_fail(line, "هنوز پنجره یا بومی باز نشده است (اول win_open یا canvas_open)")
+
+fn need_window(line: Int):
+    if not canvas_is_open:
+        rt_fail(line, "پنجره باز نیست")
+
+# ---------- maps ----------
+
+fn map_len(m: Val) -> Int:
+    if m.i == 0:
+        return len(m.mi)
+    if m.i == 1:
+        return len(m.ms)
+    if m.i == 2:
+        return len(m.mb)
+    return 0
+
+fn map_has(m: Val, key: Val) -> Bool:
+    if key.k == 0:
+        return m.i == 0 and m.mi.has(key.i)
+    if key.k == 3:
+        return m.i == 1 and m.ms.has(key.s)
+    if key.k == 2:
+        return m.i == 2 and m.mb.has(key.i == 1)
+    return false
+
+fn map_get(m: Val, key: Val) -> Val:
+    if key.k == 0:
+        return m.mi[key.i]
+    if key.k == 3:
+        return m.ms[key.s]
+    return m.mb[key.i == 1]
+
+fn map_set(m0: Val, key: Val, v: Val) -> Val:
+    var m = m0
+    if key.k == 0:
+        m.i = 0
+        m.mi[key.i] = v
+    elif key.k == 3:
+        m.i = 1
+        m.ms[key.s] = v
+    elif key.k == 2:
+        m.i = 2
+        m.mb[key.i == 1] = v
+    return m
+
+fn map_remove(m0: Val, key: Val) -> Val:
+    var m = m0
+    if map_has(m, key):
+        if key.k == 0:
+            m.mi.remove(key.i)
+        elif key.k == 3:
+            m.ms.remove(key.s)
+        else:
+            m.mb.remove(key.i == 1)
+    return m
+
+fn map_clear(m0: Val) -> Val:
+    var m = m0
+    m.mi = e_mi
+    m.ms = e_ms
+    m.mb = e_mb
+    return m
+
+fn map_keys(m: Val) -> [Val]:
+    var out: [Val] = []
+    if m.i == 0:
+        for k in m.mi:
+            out.push(vint(k))
+    elif m.i == 1:
+        for k in m.ms:
+            out.push(vstr(k))
+    elif m.i == 2:
+        for k in m.mb:
+            out.push(vbool(k))
+    return out
+
+fn map_values(m: Val) -> [Val]:
+    var out: [Val] = []
+    for k in map_keys(m):
+        out.push(map_get(m, k))
+    return out
+
+# ---------- display ----------
+
+fn display(v: Val) -> Str:
+    if v.k == 0:
+        return str(v.i)
+    if v.k == 1:
+        return str(v.f)
+    if v.k == 2:
+        return str(v.i == 1)
+    if v.k == 3:
+        return v.s
+    if v.k == 4:
+        return "()"
+    return repr(v)
+
+fn quote(s: Str) -> Str:
+    let shown = str([s])
+    return substr(shown, 1, len(shown) - 2)
+
+fn fields_text(v: Val) -> Str:
+    var parts: [Str] = []
+    for j in 0..len(v.names):
+        parts.push(v.names[j] + ": " + repr(v.items[j]))
+    return parts.join(", ")
+
+fn repr(v: Val) -> Str:
+    if v.k == 3:
+        return quote(v.s)
+    if v.k == 5:
+        var parts: [Str] = []
+        for x in v.items:
+            parts.push(repr(x))
+        return "[" + parts.join(", ") + "]"
+    if v.k == 6:
+        var parts: [Str] = []
+        for key in map_keys(v):
+            parts.push(repr(key) + ": " + repr(map_get(v, key)))
+        return "{" + parts.join(", ") + "}"
+    if v.k == 7:
+        return v.s + "(" + fields_text(v) + ")"
+    if v.k == 8:
+        if len(v.items) == 0:
+            return v.s
+        if (v.s == "Some" or v.s == "Ok" or v.s == "Err") and len(v.items) == 1:
+            return v.s + "(" + repr(v.items[0]) + ")"
+        return v.s + "(" + fields_text(v) + ")"
+    if v.k == 9:
+        if v.i == 0:
+            return "<fn " + v.s + ">"
+        return "<fn (" + v.names.join(", ") + ")>"
+    return display(v)
+
+# ---------- equality (structural, like the seed) ----------
+
+fn veq(a: Val, b: Val) -> Bool:
+    if a.k != b.k:
+        return false
+    let k = a.k
+    if k == 0 or k == 2:
+        return a.i == b.i
+    if k == 1:
+        return a.f == b.f
+    if k == 3:
+        return a.s == b.s
+    if k == 4:
+        return true
+    if k == 5:
+        return list_eq(a.items, b.items)
+    if k == 6:
+        if map_len(a) != map_len(b):
+            return false
+        if map_len(a) == 0:
+            return true
+        if a.i != b.i:
+            return false
+        let ka = map_keys(a)
+        let kb = map_keys(b)
+        for j in 0..len(ka):
+            if not veq(ka[j], kb[j]) or not veq(map_get(a, ka[j]), map_get(b, kb[j])):
+                return false
+        return true
+    if k == 7:
+        return a.s == b.s and a.names == b.names and list_eq(a.items, b.items)
+    if k == 8:
+        return a.t == b.t and a.s == b.s and a.names == b.names and list_eq(a.items, b.items)
+    if a.i == 0 and b.i == 0:
+        return a.s == b.s
+    return a.i == b.i
+
+fn list_eq(a: [Val], b: [Val]) -> Bool:
+    if len(a) != len(b):
+        return false
+    for j in 0..len(a):
+        if not veq(a[j], b[j]):
+            return false
+    return true
+
+# type key of a value for impl methods
+fn value_key(v: Val) -> Str:
+    let names = ["Int", "Float", "Bool", "Str", "Unit", "Array", "Map", "", "", "Fn"]
+    if v.k == 7:
+        return v.s
+    if v.k == 8:
+        return v.t
+    return names[v.k]

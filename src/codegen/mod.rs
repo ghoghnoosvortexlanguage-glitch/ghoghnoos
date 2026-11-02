@@ -872,7 +872,8 @@ impl Gen {
         let l = self.err_label("عمق بازگشت بیش از حد مجاز است (سرریز پشته)");
         if counted {
             self.a.ld(RCX, R15, gc::M_DEPTH);
-            self.a.cmpi(RCX, 20_000);
+            self.a.ld(RDX, R15, gc::M_DEPTH_MAX);
+            self.a.cmp(RCX, RDX);
             self.a.jcc(JAE, l);
             self.a.addi(RCX, 1);
             self.a.st(R15, gc::M_DEPTH, RCX);
@@ -2043,6 +2044,11 @@ impl Gen {
                     self.a.pop(RDI);
                     self.a.raw(&[0xF3, 0xAB]); // rep stosd
                 }
+                Ok(Type::Unit)
+            }
+            "__set_depth_max" => {
+                self.expr(&args[0], Some(&Type::Int))?;
+                self.a.st(R15, gc::M_DEPTH_MAX, RAX);
                 Ok(Type::Unit)
             }
             "__syscall" => {

@@ -966,6 +966,10 @@ fn is_letter(s: Str) -> Bool:
     let c = __cp_at(s, 0)
     return c == 95 or c == 8204 or __in_ranges_alpha(c)
 
+# maximum depth of user-function and closure calls (default 20000, like the interpreter)
+fn set_recursion_limit(n: Int):
+    __set_depth_max(__clamp(n, 1, 100000000))
+
 # one line on standard error
 fn print_err(s: Str):
     __write_err(s + "\n")

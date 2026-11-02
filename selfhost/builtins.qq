@@ -27,6 +27,7 @@ fn builtin_table() -> [Str]:
         "is_digit (Str) -> Bool",
         "is_alnum (Str) -> Bool",
         "print_err (Str) -> Unit",
+        "set_recursion_limit (Int) -> Unit",
         "fa_digits (Str) -> Str",
         "min (Int, Int) -> Int",
         "max (Int, Int) -> Int",

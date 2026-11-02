@@ -6,6 +6,7 @@ import i18n
 import report
 import loader
 import check
+import interp
 
 fn pad_left(s: Str, w: Int) -> Str:
     var out = s
@@ -42,12 +43,14 @@ fn global_args() -> [Str]:
         i += 1
     return out
 
+# the interpreter below needs more depth than the 20000 calls it allows the programs it runs
+set_recursion_limit(100000000)
 let args = global_args()
 var cmd = ""
 if len(args) > 1:
     cmd = args[1]
 if len(args) < 3:
-    print("usage: qq tokens|parse|check <file.qq>")
+    print("usage: qq tokens|parse|check|run <file.qq>")
     exit(0)
 let file = args[2]
 if not exists(file) or is_dir(file):
@@ -65,8 +68,13 @@ if cmd == "tokens":
         print(pad_left(str(t.line), 4) + "  " + tok_debug(t))
 elif cmd == "parse":
     print(dbg(parse_source(src), 0))
+elif cmd == "run":
+    let prog = load_program(src, file)
+    check_program(prog)
+    # arguments after the file name go to the program; argument 0 is the file path
+    run_program(prog, args.slice(2, len(args)))
 elif cmd == "check":
     check_program(load_program(src, file))
     print(tr("درست است: خطایی پیدا نشد"))
 else:
-    print("usage: qq tokens|parse|check <file.qq>")
+    print("usage: qq tokens|parse|check|run <file.qq>")
