@@ -3,7 +3,7 @@
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
 
-## Compiler messages (150)
+## Compiler messages (205)
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
@@ -11,33 +11,69 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `check.arg_type` | Argument {1} of «{2}» must be {3} but is {4} | Аргумент {1} функции «{2}» должен иметь тип {3}, а имеет тип {4} |  |
 | `check.argc` | Function «{1}»: expected arguments: {2}, given: {3} | Функция «{1}»: ожидается аргументов: {2}, передано: {3} |  |
 | `check.assign_type` | Cannot store a {1} value in a {2} variable | Нельзя сохранить значение {1} в переменной {2} |  |
+| `check.bad_target` | Invalid assignment target | Недопустимая цель присваивания |  |
 | `check.binary_mismatch` | The operand types differ: {1} and {2} (there is no automatic conversion; use int() or float()) | Типы операндов различаются: {1} и {2} (автоматического преобразования нет; используйте int() или float()) |  |
 | `check.break_outside` | break/continue are only allowed inside a loop | break/continue допускаются только внутри цикла |  |
 | `check.builtin_argc` | Built-in function «{1}»: expected arguments: {2}, given: {3} | Встроенная функция «{1}»: ожидается аргументов: {2}, передано: {3} |  |
+| `check.cannot_infer` | Type parameter «{1}» cannot be inferred from the arguments | Параметр типа «{1}» нельзя вывести из аргументов |  |
 | `check.comparison` | comparison | сравнение |  |
 | `check.cond_bool` | The condition must be Bool, not {1} | Условие должно иметь тип Bool, а не {1} |  |
 | `check.decl_mismatch` | The declared type {1} does not match the value type {2} | Объявленный тип {1} не совпадает с типом значения {2} |  |
+| `check.dup_arg` | Argument «{1}» is repeated | Аргумент «{1}» повторяется |  |
+| `check.dup_field` | Field «{1}» is repeated | Поле «{1}» повторяется |  |
 | `check.dup_fn` | Function «{1}» is defined more than once | Функция «{1}» определена более одного раза |  |
 | `check.dup_global` | Global variable «{1}» is defined more than once | Глобальная переменная «{1}» определена более одного раза |  |
 | `check.dup_param` | Parameter «{1}» is repeated | Параметр «{1}» повторяется |  |
+| `check.dup_type` | Type «{1}» is defined more than once | Тип «{1}» определён более одного раза |  |
+| `check.dup_variant` | Variant «{1}» is repeated | Вариант «{1}» повторяется |  |
+| `check.empty_list` | An empty list has no type; write it, e.g. let xs: [Int] = [] | У пустого списка нет типа; укажите его, например let xs: [Int] = [] |  |
+| `check.empty_map` | An empty Map has no type; write it, e.g. {1} | У пустой Map нет типа; укажите его, например {1} |  |
 | `check.float_arg` | float takes one Int/Float/Str argument | float принимает один аргумент Int/Float/Str |  |
 | `check.for_range` | The bounds of a for range must be Int | Границы диапазона for должны иметь тип Int |  |
+| `check.for_type` | A for loop cannot iterate over type {1} | Цикл for не может перебирать тип {1} |  |
 | `check.immutable` | Variable «{1}» is immutable; declare it with var | Переменная «{1}» неизменяемая; объявите её с помощью var |  |
+| `check.impl_missing` | The «{1}» implementation for {2} is missing method «{3}» | В реализации «{1}» для {2} нет метода «{3}» |  |
+| `check.impl_signature` | Method «{1}» in the «{2}» implementation does not match the trait signature | Метод «{1}» в реализации «{2}» не соответствует сигнатуре trait |  |
+| `check.index_type` | The index must be Int, not {1} | Индекс должен иметь тип Int, а не {1} |  |
 | `check.int_arg` | int takes one Int/Float/Bool/Str argument | int принимает один аргумент Int/Float/Bool/Str |  |
+| `check.lambda_type` | The type of parameter «{1}» is unknown; write it, e.g. (x: Int) => x | Тип параметра «{1}» неизвестен; укажите его, например (x: Int) => x |  |
 | `check.len_arg` | len takes exactly one Str argument | len принимает ровно один аргумент Str |  |
 | `check.loop_cond_bool` | The loop condition must be Bool, not {1} | Условие цикла должно иметь тип Bool, а не {1} |  |
+| `check.map_key` | A Map key must be Int, Str or Bool, not {1} | Ключ Map должен иметь тип Int, Str или Bool, а не {1} |  |
+| `check.map_key_type` | The Map key must be {1}, not {2} | Ключ Map должен иметь тип {1}, а не {2} |  |
+| `check.match_missing` | match is not exhaustive; these variants are not covered: {1} | match неполный; не охвачены варианты: {1} |  |
+| `check.match_type` | match is not possible on type {1} | match невозможен для типа {1} |  |
+| `check.match_wild` | match on {1} needs a _ arm | match по {1} требует ветки _ |  |
 | `check.missing_return` | Function «{1}» must return a {2} value on every path | Функция «{1}» должна возвращать значение {2} на всех путях |  |
+| `check.mixed_list` | List elements must have the same type: {1} and {2} | Элементы списка должны иметь один тип: {1} и {2} |  |
+| `check.need_var` | «{1}» can only be used on a mutable variable (var) | «{1}» можно использовать только с изменяемой переменной (var) |  |
+| `check.no_field` | Struct «{1}» has no field named «{2}» | В struct «{1}» нет поля «{2}» |  |
+| `check.no_fields` | Type {1} has no fields | У типа {1} нет полей |  |
+| `check.no_method` | Type {1} has no method named «{2}» | У типа {1} нет метода «{2}» |  |
+| `check.no_variant` | Enum «{1}» has no variant named «{2}» | В enum «{1}» нет варианта «{2}» |  |
+| `check.none_type` | The type of None is unknown; write it, e.g. {1} | Тип None неизвестен; укажите его, например {1} |  |
+| `check.not_callable` | «{1}» is not a function and cannot be called | «{1}» не является функцией, и её нельзя вызвать |  |
+| `check.not_impl` | Type {1} does not implement trait «{2}» | Тип {1} не реализует trait «{2}» |  |
+| `check.not_indexable` | Type {1} cannot be indexed | Тип {1} не поддерживает индексацию |  |
 | `check.op_undefined` | Operator {1} is not defined for type {2} | Оператор {1} не определён для типа {2} |  |
+| `check.pattern_type` | Pattern «{1}» does not fit type {2} | Шаблон «{1}» не подходит к типу {2} |  |
 | `check.print_unit` | A Unit value cannot be printed | Значение Unit нельзя вывести |  |
 | `check.redeclare` | Variable «{1}» is already defined in this scope | Переменная «{1}» уже определена в этой области |  |
 | `check.reserved` | The name «{1}» is reserved for a built-in function | Имя «{1}» зарезервировано для встроенной функции |  |
+| `check.result_type` | The full Result type is unknown; write it, e.g. {1} | Полный тип Result неизвестен; укажите его, например {1} |  |
 | `check.return_outside` | return is not allowed outside a function | return нельзя использовать вне функции |  |
 | `check.return_type` | The function must return {1} but returns {2} | Функция должна возвращать {1}, но возвращает {2} |  |
 | `check.str_arg` | str takes exactly one non-Unit argument | str принимает ровно один аргумент (не Unit) |  |
+| `check.try_ctx` | ? is only allowed inside a function that returns Option or Result | ? допускается только в функции, возвращающей Option или Result |  |
+| `check.try_err` | The error type of ? ({1}) does not match the function's error type ({2}) | Тип ошибки ? ({1}) не совпадает с типом ошибки функции ({2}) |  |
+| `check.try_type` | ? cannot be used on type {1} | ? нельзя применить к типу {1} |  |
+| `check.type_param_count` | Type «{1}»: expected type parameters: {2}, given: {3} | Тип «{1}»: ожидается параметров типа: {2}, передано: {3} |  |
 | `check.unary_type` | The operator cannot be used on type {1} | Оператор нельзя применить к типу {1} |  |
 | `check.undefined_fn` | Function «{1}» is not defined | Функция «{1}» не определена |  |
 | `check.undefined_var` | Variable «{1}» is not defined | Переменная «{1}» не определена |  |
 | `check.unit_var` | A Unit value cannot be stored in a variable | Значение Unit нельзя сохранить в переменной |  |
+| `check.unknown_trait` | Trait «{1}» is not defined | trait «{1}» не определён |  |
+| `check.variant_arity` | Variant «{1}»: expected values: {2}, given: {3} | Вариант «{1}»: ожидается значений: {2}, передано: {3} |  |
 | `err.prefix` | error [line {1}]: {2} | ошибка [строка {1}]: {2} |  |
 | `font.invalid` | Invalid font file | Недопустимый файл шрифта |  |
 | `font.missing_table` | The font has no {1} table | В шрифте нет таблицы {1} |  |
@@ -55,6 +91,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `gen.int_conv` | int() on Float and Str | int() для Float и Str |  |
 | `gen.internal` | Internal code generator error: {1} | Внутренняя ошибка генератора кода: {1} |  |
 | `gen.len_non_str` | len on a non-Str value | len для значения не типа Str |  |
+| `gen.phase03` | struct, enum, match, lists and Map (interpreter only for now) | struct, enum, match, списки и Map (пока только в интерпретаторе) |  |
+| `gen.phase03b` | Option, Result, anonymous functions and \|> (interpreter only for now) | Option, Result, анонимные функции и \|> (пока только в интерпретаторе) |  |
 | `gen.print_type` | printing this type | вывод этого типа |  |
 | `gen.rt_div0` | runtime error: division by zero | ошибка выполнения: деление на ноль |  |
 | `gen.rt_oom` | runtime error: out of heap memory | ошибка выполнения: закончилась память heap |  |
@@ -84,6 +122,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lib.spawn_failed` | Running «{1}» failed: {2} | Не удалось запустить «{1}»: {2} |  |
 | `lib.timeout` | The program was stopped after {1} ms (time limit reached) | Программа остановлена через {1} мс (достигнут лимит времени) |  |
 | `main.built` | Built: {1} ({2} bytes) | Собрано: {1} ({2} байт) |  |
+| `main.module_missing` | Module «{1}» not found (file {2}) | Модуль «{1}» не найден (файл {2}) |  |
+| `main.module_stmt` | Module «{1}» may only contain declarations (fn, struct, enum, global, import) | Модуль «{1}» может содержать только объявления (fn, struct, enum, global, import) |  |
 | `main.no_file` | error: no file path was given | ошибка: не указан путь к файлу |  |
 | `main.ok` | OK: no errors found | OK: ошибок не найдено |  |
 | `main.options` | Options: | Параметры: |  |
@@ -107,16 +147,26 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `parse.bad_expr` | error [line {1}]: invalid expression: {2} | ошибка [строка {1}]: недопустимое выражение: {2} |  |
 | `parse.colon_after_param` | ':' after the parameter name | ':' после имени параметра |  |
 | `parse.end_of_line` | end of line | конец строки |  |
+| `parse.enum_name` | an enum name | имя enum |  |
 | `parse.expected` | Expected {1} but found {2} | Ожидалось {1}, но найдено {2} |  |
+| `parse.field_name` | a field name | имя поля |  |
 | `parse.fn_name` | a function name | имя функции |  |
 | `parse.global_name` | a global variable name | имя глобальной переменной |  |
 | `parse.indent` | an indented block | блок с отступом |  |
 | `parse.loop_var` | a loop variable name | имя переменной цикла |  |
+| `parse.member_name` | a method or field name | имя метода или поля |  |
+| `parse.module_name` | a module name | имя модуля |  |
 | `parse.newline_after_colon` | a new line after ':' | новая строка после ':' |  |
 | `parse.param_name` | a parameter name | имя параметра |  |
+| `parse.pattern` | a pattern | шаблон |  |
+| `parse.pipe_rhs` | The right side of \|> must be a function call | Справа от \|> должен быть вызов функции |  |
+| `parse.struct_name` | a struct name | имя struct |  |
+| `parse.trait_name` | a trait name | имя trait |  |
 | `parse.type_name` | a type name | имя типа |  |
+| `parse.type_param_name` | a type parameter name | имя параметра типа |  |
 | `parse.unknown_type` | Type «{1}» does not exist (Int, Float, Bool, Str, Unit) | Тип «{1}» не существует (Int, Float, Bool, Str, Unit) |  |
 | `parse.var_name` | a variable name | имя переменной |  |
+| `parse.variant_name` | a variant name | имя варианта |  |
 | `plat.closed` | The display connection was closed | Соединение с дисплеем закрыто |  |
 | `plat.connect_failed` | Connecting to display {1} failed: {2} | Не удалось подключиться к дисплею {1}: {2} |  |
 | `plat.no_canvas` | No window or canvas is open yet (call win_open or canvas_open first) | Окно или холст ещё не открыты (сначала вызовите win_open или canvas_open) |  |
@@ -140,8 +190,11 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.div0` | division by zero | деление на ноль |  |
 | `rt.expect_bool` | internal error: expected Bool | внутренняя ошибка: ожидался Bool |  |
 | `rt.expect_int` | internal error: expected Int | внутренняя ошибка: ожидался Int |  |
+| `rt.index` | Index {1} is out of range (length {2}) | Индекс {1} вне диапазона (длина {2}) |  |
 | `rt.len_str` | len only works on Str | len работает только со Str |  |
+| `rt.no_key` | Key {1} is not in the Map | Ключа {1} нет в Map |  |
 | `rt.overflow` | integer overflow | целочисленное переполнение |  |
+| `rt.pop_empty` | pop is not possible on an empty list | pop невозможен для пустого списка |  |
 | `rt.prefix` | runtime error [line {1}]: {2} | ошибка выполнения [строка {1}]: {2} |  |
 | `rt.rem0` | remainder of division by zero | остаток от деления на ноль |  |
 | `rt.stack` | Recursion is too deep (stack overflow) | Слишком глубокая рекурсия (переполнение стека) |  |
@@ -149,6 +202,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.str_to_int` | The string cannot be converted to Int | Строку нельзя преобразовать в Int |  |
 | `rt.undefined_fn` | undefined function | неопределённая функция |  |
 | `rt.undefined_var` | undefined variable | неопределённая переменная |  |
+| `rt.unwrap_err` | unwrap on Err: {1} | unwrap для Err: {1} |  |
+| `rt.unwrap_none` | unwrap is not possible on None | unwrap невозможен для None |  |
 | `zlib.bad_block` | Invalid block type | Недопустимый тип блока |  |
 | `zlib.bad_distance` | Invalid distance | Недопустимое расстояние |  |
 | `zlib.bad_huffman` | Invalid Huffman code | Недопустимый код Хаффмана |  |

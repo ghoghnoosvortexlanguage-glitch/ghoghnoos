@@ -425,7 +425,7 @@ impl Gen {
                 self.a.pop_rax();
                 let l_ovf = self.l_ovf;
                 match t {
-                    Type::Option(_) | Type::Result(_, _) | Type::Func(_, _) => unsup("Option، Result، تابع بی‌نام و |> (فعلاً فقط در مفسر)"),
+                    Type::Param(_) | Type::App(_, _) | Type::Option(_) | Type::Result(_, _) | Type::Func(_, _) => unsup("Option، Result، تابع بی‌نام و |> (فعلاً فقط در مفسر)"),
                     Type::Array(_) | Type::Map(_, _) | Type::Named(_) => unsup("struct، enum، match، فهرست و Map (فعلاً فقط در مفسر)"),
                     Type::Int => match *op {
                         B::Add => {

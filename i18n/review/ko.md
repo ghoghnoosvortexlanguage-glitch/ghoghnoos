@@ -3,7 +3,7 @@
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
 
-## Compiler messages (150)
+## Compiler messages (205)
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
@@ -11,33 +11,69 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `check.arg_type` | Argument {1} of «{2}» must be {3} but is {4} | «{2}»의 인수 {1}은(는) {3}이어야 하지만 {4}입니다 |  |
 | `check.argc` | Function «{1}»: expected arguments: {2}, given: {3} | 함수 «{1}»: 필요한 인수 수: {2}, 지정된 수: {3} |  |
 | `check.assign_type` | Cannot store a {1} value in a {2} variable | {1} 값을 {2} 변수에 저장할 수 없습니다 |  |
+| `check.bad_target` | Invalid assignment target | 잘못된 할당 대상입니다 |  |
 | `check.binary_mismatch` | The operand types differ: {1} and {2} (there is no automatic conversion; use int() or float()) | 피연산자 형식이 다릅니다: {1}과(와) {2} (자동 변환이 없습니다. int() 또는 float()를 사용하세요) |  |
 | `check.break_outside` | break/continue are only allowed inside a loop | break/continue는 루프 안에서만 사용할 수 있습니다 |  |
 | `check.builtin_argc` | Built-in function «{1}»: expected arguments: {2}, given: {3} | 기본 제공 함수 «{1}»: 필요한 인수 수: {2}, 지정된 수: {3} |  |
+| `check.cannot_infer` | Type parameter «{1}» cannot be inferred from the arguments | 인수에서 형식 매개 변수 «{1}»을(를) 유추할 수 없습니다 |  |
 | `check.comparison` | comparison | 비교 |  |
 | `check.cond_bool` | The condition must be Bool, not {1} | 조건은 {1}이(가) 아니라 Bool이어야 합니다 |  |
 | `check.decl_mismatch` | The declared type {1} does not match the value type {2} | 선언된 형식 {1}이(가) 값 형식 {2}과(와) 일치하지 않습니다 |  |
+| `check.dup_arg` | Argument «{1}» is repeated | 인수 «{1}»이(가) 중복됩니다 |  |
+| `check.dup_field` | Field «{1}» is repeated | 필드 «{1}»이(가) 중복됩니다 |  |
 | `check.dup_fn` | Function «{1}» is defined more than once | 함수 «{1}»이(가) 두 번 이상 정의되었습니다 |  |
 | `check.dup_global` | Global variable «{1}» is defined more than once | 전역 변수 «{1}»이(가) 두 번 이상 정의되었습니다 |  |
 | `check.dup_param` | Parameter «{1}» is repeated | 매개 변수 «{1}»이(가) 중복됩니다 |  |
+| `check.dup_type` | Type «{1}» is defined more than once | 형식 «{1}»이(가) 두 번 이상 정의되었습니다 |  |
+| `check.dup_variant` | Variant «{1}» is repeated | 변형 «{1}»이(가) 중복됩니다 |  |
+| `check.empty_list` | An empty list has no type; write it, e.g. let xs: [Int] = [] | 빈 목록에는 형식이 없습니다. 형식을 쓰세요(예: let xs: [Int] = []) |  |
+| `check.empty_map` | An empty Map has no type; write it, e.g. {1} | 빈 Map에는 형식이 없습니다. 형식을 쓰세요(예: {1}) |  |
 | `check.float_arg` | float takes one Int/Float/Str argument | float는 Int/Float/Str 인수 하나를 받습니다 |  |
 | `check.for_range` | The bounds of a for range must be Int | for 범위의 경계는 Int여야 합니다 |  |
+| `check.for_type` | A for loop cannot iterate over type {1} | for 루프로 형식 {1}을(를) 반복할 수 없습니다 |  |
 | `check.immutable` | Variable «{1}» is immutable; declare it with var | 변수 «{1}»은(는) 변경할 수 없습니다. var로 선언하세요 |  |
+| `check.impl_missing` | The «{1}» implementation for {2} is missing method «{3}» | {2}에 대한 «{1}» 구현에 메서드 «{3}»이(가) 없습니다 |  |
+| `check.impl_signature` | Method «{1}» in the «{2}» implementation does not match the trait signature | «{2}» 구현의 메서드 «{1}»이(가) trait 시그니처와 맞지 않습니다 |  |
+| `check.index_type` | The index must be Int, not {1} | 인덱스는 {1}이(가) 아니라 Int여야 합니다 |  |
 | `check.int_arg` | int takes one Int/Float/Bool/Str argument | int는 Int/Float/Bool/Str 인수 하나를 받습니다 |  |
+| `check.lambda_type` | The type of parameter «{1}» is unknown; write it, e.g. (x: Int) => x | 매개 변수 «{1}»의 형식을 알 수 없습니다. 형식을 쓰세요(예: (x: Int) => x) |  |
 | `check.len_arg` | len takes exactly one Str argument | len은 Str 인수 하나만 받습니다 |  |
 | `check.loop_cond_bool` | The loop condition must be Bool, not {1} | 루프 조건은 {1}이(가) 아니라 Bool이어야 합니다 |  |
+| `check.map_key` | A Map key must be Int, Str or Bool, not {1} | Map 키는 {1}이(가) 아니라 Int, Str, Bool 중 하나여야 합니다 |  |
+| `check.map_key_type` | The Map key must be {1}, not {2} | Map 키는 {2}이(가) 아니라 {1}이어야 합니다 |  |
+| `check.match_missing` | match is not exhaustive; these variants are not covered: {1} | match가 완전하지 않습니다. 다음 변형이 처리되지 않았습니다: {1} |  |
+| `check.match_type` | match is not possible on type {1} | 형식 {1}에는 match를 사용할 수 없습니다 |  |
+| `check.match_wild` | match on {1} needs a _ arm | {1}에 대한 match에는 _ 분기가 필요합니다 |  |
 | `check.missing_return` | Function «{1}» must return a {2} value on every path | 함수 «{1}»은(는) 모든 경로에서 {2} 값을 반환해야 합니다 |  |
+| `check.mixed_list` | List elements must have the same type: {1} and {2} | 목록 요소의 형식이 같아야 합니다: {1}, {2} |  |
+| `check.need_var` | «{1}» can only be used on a mutable variable (var) | «{1}»은(는) 변경 가능한 변수(var)에서만 사용할 수 있습니다 |  |
+| `check.no_field` | Struct «{1}» has no field named «{2}» | struct «{1}»에 «{2}»라는 필드가 없습니다 |  |
+| `check.no_fields` | Type {1} has no fields | 형식 {1}에는 필드가 없습니다 |  |
+| `check.no_method` | Type {1} has no method named «{2}» | 형식 {1}에 «{2}»라는 메서드가 없습니다 |  |
+| `check.no_variant` | Enum «{1}» has no variant named «{2}» | enum «{1}»에 «{2}»라는 변형이 없습니다 |  |
+| `check.none_type` | The type of None is unknown; write it, e.g. {1} | None의 형식을 알 수 없습니다. 형식을 쓰세요(예: {1}) |  |
+| `check.not_callable` | «{1}» is not a function and cannot be called | «{1}»은(는) 함수가 아니므로 호출할 수 없습니다 |  |
+| `check.not_impl` | Type {1} does not implement trait «{2}» | 형식 {1}은(는) trait «{2}»을(를) 구현하지 않습니다 |  |
+| `check.not_indexable` | Type {1} cannot be indexed | 형식 {1}은(는) 인덱싱할 수 없습니다 |  |
 | `check.op_undefined` | Operator {1} is not defined for type {2} | 연산자 {1}은(는) 형식 {2}에 대해 정의되지 않았습니다 |  |
+| `check.pattern_type` | Pattern «{1}» does not fit type {2} | 패턴 «{1}»이(가) 형식 {2}과(와) 맞지 않습니다 |  |
 | `check.print_unit` | A Unit value cannot be printed | Unit 값은 출력할 수 없습니다 |  |
 | `check.redeclare` | Variable «{1}» is already defined in this scope | 변수 «{1}»은(는) 이 범위에 이미 정의되어 있습니다 |  |
 | `check.reserved` | The name «{1}» is reserved for a built-in function | 이름 «{1}»은(는) 기본 제공 함수용으로 예약되어 있습니다 |  |
+| `check.result_type` | The full Result type is unknown; write it, e.g. {1} | Result의 전체 형식을 알 수 없습니다. 형식을 쓰세요(예: {1}) |  |
 | `check.return_outside` | return is not allowed outside a function | 함수 밖에서는 return을 사용할 수 없습니다 |  |
 | `check.return_type` | The function must return {1} but returns {2} | 함수는 {1}을(를) 반환해야 하지만 {2}을(를) 반환합니다 |  |
 | `check.str_arg` | str takes exactly one non-Unit argument | str은 Unit이 아닌 인수 하나만 받습니다 |  |
+| `check.try_ctx` | ? is only allowed inside a function that returns Option or Result | ?는 Option 또는 Result를 반환하는 함수 안에서만 사용할 수 있습니다 |  |
+| `check.try_err` | The error type of ? ({1}) does not match the function's error type ({2}) | ?의 오류 형식({1})이 함수의 오류 형식({2})과 맞지 않습니다 |  |
+| `check.try_type` | ? cannot be used on type {1} | 형식 {1}에는 ?를 사용할 수 없습니다 |  |
+| `check.type_param_count` | Type «{1}»: expected type parameters: {2}, given: {3} | 형식 «{1}»: 필요한 형식 매개 변수 수: {2}, 지정된 수: {3} |  |
 | `check.unary_type` | The operator cannot be used on type {1} | 연산자를 형식 {1}에 사용할 수 없습니다 |  |
 | `check.undefined_fn` | Function «{1}» is not defined | 함수 «{1}»이(가) 정의되지 않았습니다 |  |
 | `check.undefined_var` | Variable «{1}» is not defined | 변수 «{1}»이(가) 정의되지 않았습니다 |  |
 | `check.unit_var` | A Unit value cannot be stored in a variable | Unit 값은 변수에 저장할 수 없습니다 |  |
+| `check.unknown_trait` | Trait «{1}» is not defined | trait «{1}»이(가) 정의되지 않았습니다 |  |
+| `check.variant_arity` | Variant «{1}»: expected values: {2}, given: {3} | 변형 «{1}»: 필요한 값 수: {2}, 지정된 수: {3} |  |
 | `err.prefix` | error [line {1}]: {2} | 오류 [{1}줄]: {2} |  |
 | `font.invalid` | Invalid font file | 잘못된 글꼴 파일 |  |
 | `font.missing_table` | The font has no {1} table | 글꼴에 {1} 테이블이 없습니다 |  |
@@ -55,6 +91,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `gen.int_conv` | int() on Float and Str | Float와 Str에 대한 int() |  |
 | `gen.internal` | Internal code generator error: {1} | 코드 생성기 내부 오류: {1} |  |
 | `gen.len_non_str` | len on a non-Str value | Str이 아닌 값에 대한 len |  |
+| `gen.phase03` | struct, enum, match, lists and Map (interpreter only for now) | struct, enum, match, 목록 및 Map(현재 인터프리터 전용) |  |
+| `gen.phase03b` | Option, Result, anonymous functions and \|> (interpreter only for now) | Option, Result, 익명 함수 및 \|>(현재 인터프리터 전용) |  |
 | `gen.print_type` | printing this type | 이 형식 출력 |  |
 | `gen.rt_div0` | runtime error: division by zero | 런타임 오류: 0으로 나누기 |  |
 | `gen.rt_oom` | runtime error: out of heap memory | 런타임 오류: heap 메모리가 부족합니다 |  |
@@ -84,6 +122,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lib.spawn_failed` | Running «{1}» failed: {2} | «{1}» 실행 실패: {2} |  |
 | `lib.timeout` | The program was stopped after {1} ms (time limit reached) | 프로그램이 {1}ms 후에 중지되었습니다(시간 제한 도달) |  |
 | `main.built` | Built: {1} ({2} bytes) | 빌드됨: {1} ({2}바이트) |  |
+| `main.module_missing` | Module «{1}» not found (file {2}) | 모듈 «{1}»을(를) 찾을 수 없습니다(파일 {2}) |  |
+| `main.module_stmt` | Module «{1}» may only contain declarations (fn, struct, enum, global, import) | 모듈 «{1}»에는 선언(fn, struct, enum, global, import)만 있을 수 있습니다 |  |
 | `main.no_file` | error: no file path was given | 오류: 파일 경로가 지정되지 않았습니다 |  |
 | `main.ok` | OK: no errors found | 확인: 오류가 없습니다 |  |
 | `main.options` | Options: | 옵션: |  |
@@ -107,16 +147,26 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `parse.bad_expr` | error [line {1}]: invalid expression: {2} | 오류 [{1}줄]: 잘못된 식: {2} |  |
 | `parse.colon_after_param` | ':' after the parameter name | 매개 변수 이름 뒤의 ':' |  |
 | `parse.end_of_line` | end of line | 줄 끝 |  |
+| `parse.enum_name` | an enum name | enum 이름 |  |
 | `parse.expected` | Expected {1} but found {2} | {1}이(가) 필요하지만 {2}이(가) 있습니다 |  |
+| `parse.field_name` | a field name | 필드 이름 |  |
 | `parse.fn_name` | a function name | 함수 이름 |  |
 | `parse.global_name` | a global variable name | 전역 변수 이름 |  |
 | `parse.indent` | an indented block | 들여쓴 블록 |  |
 | `parse.loop_var` | a loop variable name | 루프 변수 이름 |  |
+| `parse.member_name` | a method or field name | 메서드 또는 필드 이름 |  |
+| `parse.module_name` | a module name | 모듈 이름 |  |
 | `parse.newline_after_colon` | a new line after ':' | ':' 뒤의 새 줄 |  |
 | `parse.param_name` | a parameter name | 매개 변수 이름 |  |
+| `parse.pattern` | a pattern | 패턴 |  |
+| `parse.pipe_rhs` | The right side of \|> must be a function call | \|>의 오른쪽은 함수 호출이어야 합니다 |  |
+| `parse.struct_name` | a struct name | struct 이름 |  |
+| `parse.trait_name` | a trait name | trait 이름 |  |
 | `parse.type_name` | a type name | 형식 이름 |  |
+| `parse.type_param_name` | a type parameter name | 형식 매개 변수 이름 |  |
 | `parse.unknown_type` | Type «{1}» does not exist (Int, Float, Bool, Str, Unit) | 형식 «{1}»이(가) 없습니다 (Int, Float, Bool, Str, Unit) |  |
 | `parse.var_name` | a variable name | 변수 이름 |  |
+| `parse.variant_name` | a variant name | 변형 이름 |  |
 | `plat.closed` | The display connection was closed | 디스플레이 연결이 닫혔습니다 |  |
 | `plat.connect_failed` | Connecting to display {1} failed: {2} | 디스플레이 {1} 연결 실패: {2} |  |
 | `plat.no_canvas` | No window or canvas is open yet (call win_open or canvas_open first) | 아직 창이나 캔버스가 열리지 않았습니다(먼저 win_open 또는 canvas_open을 호출하세요) |  |
@@ -140,8 +190,11 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.div0` | division by zero | 0으로 나누기 |  |
 | `rt.expect_bool` | internal error: expected Bool | 내부 오류: Bool이 필요합니다 |  |
 | `rt.expect_int` | internal error: expected Int | 내부 오류: Int가 필요합니다 |  |
+| `rt.index` | Index {1} is out of range (length {2}) | 인덱스 {1}이(가) 범위를 벗어났습니다(길이 {2}) |  |
 | `rt.len_str` | len only works on Str | len은 Str에만 사용할 수 있습니다 |  |
+| `rt.no_key` | Key {1} is not in the Map | 키 {1}이(가) Map에 없습니다 |  |
 | `rt.overflow` | integer overflow | 정수 오버플로 |  |
+| `rt.pop_empty` | pop is not possible on an empty list | 빈 목록에는 pop을 사용할 수 없습니다 |  |
 | `rt.prefix` | runtime error [line {1}]: {2} | 런타임 오류 [{1}줄]: {2} |  |
 | `rt.rem0` | remainder of division by zero | 0으로 나눈 나머지 |  |
 | `rt.stack` | Recursion is too deep (stack overflow) | 재귀가 너무 깊습니다(스택 오버플로) |  |
@@ -149,6 +202,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.str_to_int` | The string cannot be converted to Int | 문자열을 Int로 변환할 수 없습니다 |  |
 | `rt.undefined_fn` | undefined function | 정의되지 않은 함수 |  |
 | `rt.undefined_var` | undefined variable | 정의되지 않은 변수 |  |
+| `rt.unwrap_err` | unwrap on Err: {1} | Err에 대한 unwrap: {1} |  |
+| `rt.unwrap_none` | unwrap is not possible on None | None에는 unwrap을 사용할 수 없습니다 |  |
 | `zlib.bad_block` | Invalid block type | 잘못된 블록 형식 |  |
 | `zlib.bad_distance` | Invalid distance | 잘못된 거리 |  |
 | `zlib.bad_huffman` | Invalid Huffman code | 잘못된 허프만 코드 |  |

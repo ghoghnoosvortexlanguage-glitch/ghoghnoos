@@ -1,0 +1,5 @@
+struct A:
+    x: Int
+impl Nope for A:
+    fn f(self) -> Int:
+        return 1

@@ -3,7 +3,7 @@
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
 
-## Compiler messages (150)
+## Compiler messages (205)
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
@@ -11,33 +11,69 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `check.arg_type` | Argument {1} of «{2}» must be {3} but is {4} | Argument {1} till «{2}» måste vara {3} men är {4} |  |
 | `check.argc` | Function «{1}»: expected arguments: {2}, given: {3} | Funktionen «{1}»: förväntat antal argument: {2}, angivet: {3} |  |
 | `check.assign_type` | Cannot store a {1} value in a {2} variable | Kan inte lagra ett {1}-värde i en {2}-variabel |  |
+| `check.bad_target` | Invalid assignment target | Ogiltigt tilldelningsmål |  |
 | `check.binary_mismatch` | The operand types differ: {1} and {2} (there is no automatic conversion; use int() or float()) | Operandernas typer skiljer sig: {1} och {2} (ingen automatisk konvertering; använd int() eller float()) |  |
 | `check.break_outside` | break/continue are only allowed inside a loop | break/continue är bara tillåtna i en loop |  |
 | `check.builtin_argc` | Built-in function «{1}»: expected arguments: {2}, given: {3} | Den inbyggda funktionen «{1}»: förväntat antal argument: {2}, angivet: {3} |  |
+| `check.cannot_infer` | Type parameter «{1}» cannot be inferred from the arguments | Typparametern «{1}» kan inte härledas från argumenten |  |
 | `check.comparison` | comparison | jämförelse |  |
 | `check.cond_bool` | The condition must be Bool, not {1} | Villkoret måste vara Bool, inte {1} |  |
 | `check.decl_mismatch` | The declared type {1} does not match the value type {2} | Den deklarerade typen {1} matchar inte värdets typ {2} |  |
+| `check.dup_arg` | Argument «{1}» is repeated | Argumentet «{1}» upprepas |  |
+| `check.dup_field` | Field «{1}» is repeated | Fältet «{1}» upprepas |  |
 | `check.dup_fn` | Function «{1}» is defined more than once | Funktionen «{1}» är definierad mer än en gång |  |
 | `check.dup_global` | Global variable «{1}» is defined more than once | Den globala variabeln «{1}» är definierad mer än en gång |  |
 | `check.dup_param` | Parameter «{1}» is repeated | Parametern «{1}» upprepas |  |
+| `check.dup_type` | Type «{1}» is defined more than once | Typen «{1}» är definierad mer än en gång |  |
+| `check.dup_variant` | Variant «{1}» is repeated | Varianten «{1}» upprepas |  |
+| `check.empty_list` | An empty list has no type; write it, e.g. let xs: [Int] = [] | En tom lista har ingen typ; skriv den, t.ex. let xs: [Int] = [] |  |
+| `check.empty_map` | An empty Map has no type; write it, e.g. {1} | En tom Map har ingen typ; skriv den, t.ex. {1} |  |
 | `check.float_arg` | float takes one Int/Float/Str argument | float tar ett Int/Float/Str-argument |  |
 | `check.for_range` | The bounds of a for range must be Int | Gränserna för ett for-intervall måste vara Int |  |
+| `check.for_type` | A for loop cannot iterate over type {1} | En for-loop kan inte iterera över typen {1} |  |
 | `check.immutable` | Variable «{1}» is immutable; declare it with var | Variabeln «{1}» är oföränderlig; deklarera den med var |  |
+| `check.impl_missing` | The «{1}» implementation for {2} is missing method «{3}» | Implementationen av «{1}» för {2} saknar metoden «{3}» |  |
+| `check.impl_signature` | Method «{1}» in the «{2}» implementation does not match the trait signature | Metoden «{1}» i implementationen av «{2}» matchar inte trait-signaturen |  |
+| `check.index_type` | The index must be Int, not {1} | Indexet måste vara Int, inte {1} |  |
 | `check.int_arg` | int takes one Int/Float/Bool/Str argument | int tar ett Int/Float/Bool/Str-argument |  |
+| `check.lambda_type` | The type of parameter «{1}» is unknown; write it, e.g. (x: Int) => x | Typen för parametern «{1}» är okänd; skriv den, t.ex. (x: Int) => x |  |
 | `check.len_arg` | len takes exactly one Str argument | len tar exakt ett Str-argument |  |
 | `check.loop_cond_bool` | The loop condition must be Bool, not {1} | Loopvillkoret måste vara Bool, inte {1} |  |
+| `check.map_key` | A Map key must be Int, Str or Bool, not {1} | En Map-nyckel måste vara Int, Str eller Bool, inte {1} |  |
+| `check.map_key_type` | The Map key must be {1}, not {2} | Map-nyckeln måste vara {1}, inte {2} |  |
+| `check.match_missing` | match is not exhaustive; these variants are not covered: {1} | match är inte fullständigt; dessa varianter saknas: {1} |  |
+| `check.match_type` | match is not possible on type {1} | match är inte möjligt på typen {1} |  |
+| `check.match_wild` | match on {1} needs a _ arm | match på {1} behöver en _-gren |  |
 | `check.missing_return` | Function «{1}» must return a {2} value on every path | Funktionen «{1}» måste returnera ett {2}-värde på alla vägar |  |
+| `check.mixed_list` | List elements must have the same type: {1} and {2} | Listans element måste ha samma typ: {1} och {2} |  |
+| `check.need_var` | «{1}» can only be used on a mutable variable (var) | «{1}» kan bara användas på en föränderlig variabel (var) |  |
+| `check.no_field` | Struct «{1}» has no field named «{2}» | Struct «{1}» har inget fält som heter «{2}» |  |
+| `check.no_fields` | Type {1} has no fields | Typen {1} har inga fält |  |
+| `check.no_method` | Type {1} has no method named «{2}» | Typen {1} har ingen metod som heter «{2}» |  |
+| `check.no_variant` | Enum «{1}» has no variant named «{2}» | Enum «{1}» har ingen variant som heter «{2}» |  |
+| `check.none_type` | The type of None is unknown; write it, e.g. {1} | Typen för None är okänd; skriv den, t.ex. {1} |  |
+| `check.not_callable` | «{1}» is not a function and cannot be called | «{1}» är ingen funktion och kan inte anropas |  |
+| `check.not_impl` | Type {1} does not implement trait «{2}» | Typen {1} implementerar inte trait «{2}» |  |
+| `check.not_indexable` | Type {1} cannot be indexed | Typen {1} kan inte indexeras |  |
 | `check.op_undefined` | Operator {1} is not defined for type {2} | Operatorn {1} är inte definierad för typen {2} |  |
+| `check.pattern_type` | Pattern «{1}» does not fit type {2} | Mönstret «{1}» passar inte typen {2} |  |
 | `check.print_unit` | A Unit value cannot be printed | Ett Unit-värde kan inte skrivas ut |  |
 | `check.redeclare` | Variable «{1}» is already defined in this scope | Variabeln «{1}» är redan definierad i detta omfång |  |
 | `check.reserved` | The name «{1}» is reserved for a built-in function | Namnet «{1}» är reserverat för en inbyggd funktion |  |
+| `check.result_type` | The full Result type is unknown; write it, e.g. {1} | Den fullständiga Result-typen är okänd; skriv den, t.ex. {1} |  |
 | `check.return_outside` | return is not allowed outside a function | return är inte tillåtet utanför en funktion |  |
 | `check.return_type` | The function must return {1} but returns {2} | Funktionen måste returnera {1} men returnerar {2} |  |
 | `check.str_arg` | str takes exactly one non-Unit argument | str tar exakt ett argument (inte Unit) |  |
+| `check.try_ctx` | ? is only allowed inside a function that returns Option or Result | ? är bara tillåtet i en funktion som returnerar Option eller Result |  |
+| `check.try_err` | The error type of ? ({1}) does not match the function's error type ({2}) | Feltypen för ? ({1}) matchar inte funktionens feltyp ({2}) |  |
+| `check.try_type` | ? cannot be used on type {1} | ? kan inte användas på typen {1} |  |
+| `check.type_param_count` | Type «{1}»: expected type parameters: {2}, given: {3} | Typen «{1}»: förväntat antal typparametrar: {2}, angivet: {3} |  |
 | `check.unary_type` | The operator cannot be used on type {1} | Operatorn kan inte användas med typen {1} |  |
 | `check.undefined_fn` | Function «{1}» is not defined | Funktionen «{1}» är inte definierad |  |
 | `check.undefined_var` | Variable «{1}» is not defined | Variabeln «{1}» är inte definierad |  |
 | `check.unit_var` | A Unit value cannot be stored in a variable | Ett Unit-värde kan inte lagras i en variabel |  |
+| `check.unknown_trait` | Trait «{1}» is not defined | Trait «{1}» är inte definierad |  |
+| `check.variant_arity` | Variant «{1}»: expected values: {2}, given: {3} | Varianten «{1}»: förväntat antal värden: {2}, angivet: {3} |  |
 | `err.prefix` | error [line {1}]: {2} | fel [rad {1}]: {2} |  |
 | `font.invalid` | Invalid font file | Ogiltig typsnittsfil |  |
 | `font.missing_table` | The font has no {1} table | Typsnittet saknar tabellen {1} |  |
@@ -55,6 +91,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `gen.int_conv` | int() on Float and Str | int() på Float och Str |  |
 | `gen.internal` | Internal code generator error: {1} | Internt fel i kodgeneratorn: {1} |  |
 | `gen.len_non_str` | len on a non-Str value | len på ett värde som inte är Str |  |
+| `gen.phase03` | struct, enum, match, lists and Map (interpreter only for now) | struct, enum, match, listor och Map (tills vidare bara i tolken) |  |
+| `gen.phase03b` | Option, Result, anonymous functions and \|> (interpreter only for now) | Option, Result, anonyma funktioner och \|> (tills vidare bara i tolken) |  |
 | `gen.print_type` | printing this type | utskrift av denna typ |  |
 | `gen.rt_div0` | runtime error: division by zero | körningsfel: division med noll |  |
 | `gen.rt_oom` | runtime error: out of heap memory | körningsfel: heap-minnet är slut |  |
@@ -84,6 +122,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lib.spawn_failed` | Running «{1}» failed: {2} | Det gick inte att köra «{1}»: {2} |  |
 | `lib.timeout` | The program was stopped after {1} ms (time limit reached) | Programmet stoppades efter {1} ms (tidsgränsen nåddes) |  |
 | `main.built` | Built: {1} ({2} bytes) | Byggd: {1} ({2} byte) |  |
+| `main.module_missing` | Module «{1}» not found (file {2}) | Modulen «{1}» hittades inte (fil {2}) |  |
+| `main.module_stmt` | Module «{1}» may only contain declarations (fn, struct, enum, global, import) | Modulen «{1}» får bara innehålla deklarationer (fn, struct, enum, global, import) |  |
 | `main.no_file` | error: no file path was given | fel: ingen filsökväg angavs |  |
 | `main.ok` | OK: no errors found | OK: inga fel hittades |  |
 | `main.options` | Options: | Alternativ: |  |
@@ -107,16 +147,26 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `parse.bad_expr` | error [line {1}]: invalid expression: {2} | fel [rad {1}]: ogiltigt uttryck: {2} |  |
 | `parse.colon_after_param` | ':' after the parameter name | ':' efter parameternamnet |  |
 | `parse.end_of_line` | end of line | radslut |  |
+| `parse.enum_name` | an enum name | ett enum-namn |  |
 | `parse.expected` | Expected {1} but found {2} | Förväntade {1} men hittade {2} |  |
+| `parse.field_name` | a field name | ett fältnamn |  |
 | `parse.fn_name` | a function name | ett funktionsnamn |  |
 | `parse.global_name` | a global variable name | ett namn på en global variabel |  |
 | `parse.indent` | an indented block | ett indraget block |  |
 | `parse.loop_var` | a loop variable name | ett namn på loopvariabeln |  |
+| `parse.member_name` | a method or field name | ett metod- eller fältnamn |  |
+| `parse.module_name` | a module name | ett modulnamn |  |
 | `parse.newline_after_colon` | a new line after ':' | en ny rad efter ':' |  |
 | `parse.param_name` | a parameter name | ett parameternamn |  |
+| `parse.pattern` | a pattern | ett mönster |  |
+| `parse.pipe_rhs` | The right side of \|> must be a function call | Högra sidan av \|> måste vara ett funktionsanrop |  |
+| `parse.struct_name` | a struct name | ett struct-namn |  |
+| `parse.trait_name` | a trait name | ett trait-namn |  |
 | `parse.type_name` | a type name | ett typnamn |  |
+| `parse.type_param_name` | a type parameter name | ett typparameternamn |  |
 | `parse.unknown_type` | Type «{1}» does not exist (Int, Float, Bool, Str, Unit) | Typen «{1}» finns inte (Int, Float, Bool, Str, Unit) |  |
 | `parse.var_name` | a variable name | ett variabelnamn |  |
+| `parse.variant_name` | a variant name | ett variantnamn |  |
 | `plat.closed` | The display connection was closed | Anslutningen till skärmen stängdes |  |
 | `plat.connect_failed` | Connecting to display {1} failed: {2} | Anslutningen till skärmen {1} misslyckades: {2} |  |
 | `plat.no_canvas` | No window or canvas is open yet (call win_open or canvas_open first) | Inget fönster eller ingen arbetsyta är öppen ännu (anropa win_open eller canvas_open först) |  |
@@ -140,8 +190,11 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.div0` | division by zero | division med noll |  |
 | `rt.expect_bool` | internal error: expected Bool | internt fel: Bool förväntades |  |
 | `rt.expect_int` | internal error: expected Int | internt fel: Int förväntades |  |
+| `rt.index` | Index {1} is out of range (length {2}) | Index {1} ligger utanför intervallet (längd {2}) |  |
 | `rt.len_str` | len only works on Str | len fungerar bara på Str |  |
+| `rt.no_key` | Key {1} is not in the Map | Nyckeln {1} finns inte i Map |  |
 | `rt.overflow` | integer overflow | heltalsspill |  |
+| `rt.pop_empty` | pop is not possible on an empty list | pop är inte möjligt på en tom lista |  |
 | `rt.prefix` | runtime error [line {1}]: {2} | körningsfel [rad {1}]: {2} |  |
 | `rt.rem0` | remainder of division by zero | rest vid division med noll |  |
 | `rt.stack` | Recursion is too deep (stack overflow) | Rekursionen är för djup (stackspill) |  |
@@ -149,6 +202,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.str_to_int` | The string cannot be converted to Int | Strängen kan inte konverteras till Int |  |
 | `rt.undefined_fn` | undefined function | odefinierad funktion |  |
 | `rt.undefined_var` | undefined variable | odefinierad variabel |  |
+| `rt.unwrap_err` | unwrap on Err: {1} | unwrap på Err: {1} |  |
+| `rt.unwrap_none` | unwrap is not possible on None | unwrap är inte möjligt på None |  |
 | `zlib.bad_block` | Invalid block type | Ogiltig blocktyp |  |
 | `zlib.bad_distance` | Invalid distance | Ogiltigt avstånd |  |
 | `zlib.bad_huffman` | Invalid Huffman code | Ogiltig Huffman-kod |  |

@@ -3,7 +3,7 @@
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
 
-## Compiler messages (150)
+## Compiler messages (205)
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
@@ -11,33 +11,69 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `check.arg_type` | Argument {1} of «{2}» must be {3} but is {4} | «{2}» funksiyasının {1} nömrəli arqumenti: gözlənilən tip {3}, verilən tip {4} |  |
 | `check.argc` | Function «{1}»: expected arguments: {2}, given: {3} | «{1}» funksiyası: gözlənilən arqument sayı: {2}, verilən: {3} |  |
 | `check.assign_type` | Cannot store a {1} value in a {2} variable | {1} dəyəri {2} dəyişənində saxlanıla bilməz |  |
+| `check.bad_target` | Invalid assignment target | Yanlış mənimsətmə hədəfi |  |
 | `check.binary_mismatch` | The operand types differ: {1} and {2} (there is no automatic conversion; use int() or float()) | Operandların tipləri fərqlidir: {1} və {2} (avtomatik çevirmə yoxdur; int() və ya float() istifadə edin) |  |
 | `check.break_outside` | break/continue are only allowed inside a loop | break/continue yalnız dövrün içində icazəlidir |  |
 | `check.builtin_argc` | Built-in function «{1}»: expected arguments: {2}, given: {3} | «{1}» daxili funksiyası: gözlənilən arqument sayı: {2}, verilən: {3} |  |
+| `check.cannot_infer` | Type parameter «{1}» cannot be inferred from the arguments | «{1}» tip parametri arqumentlərdən müəyyən edilə bilmir |  |
 | `check.comparison` | comparison | müqayisə |  |
 | `check.cond_bool` | The condition must be Bool, not {1} | Şərt {1} deyil, Bool olmalıdır |  |
 | `check.decl_mismatch` | The declared type {1} does not match the value type {2} | Elan olunan {1} tipi dəyərin {2} tipinə uyğun gəlmir |  |
+| `check.dup_arg` | Argument «{1}» is repeated | «{1}» arqumenti təkrarlanır |  |
+| `check.dup_field` | Field «{1}» is repeated | «{1}» sahəsi təkrarlanır |  |
 | `check.dup_fn` | Function «{1}» is defined more than once | «{1}» funksiyası bir neçə dəfə təyin olunub |  |
 | `check.dup_global` | Global variable «{1}» is defined more than once | «{1}» qlobal dəyişəni bir neçə dəfə təyin olunub |  |
 | `check.dup_param` | Parameter «{1}» is repeated | «{1}» parametri təkrarlanır |  |
+| `check.dup_type` | Type «{1}» is defined more than once | «{1}» tipi bir neçə dəfə təyin olunub |  |
+| `check.dup_variant` | Variant «{1}» is repeated | «{1}» variantı təkrarlanır |  |
+| `check.empty_list` | An empty list has no type; write it, e.g. let xs: [Int] = [] | Boş siyahının tipi yoxdur; tipi yazın, məsələn let xs: [Int] = [] |  |
+| `check.empty_map` | An empty Map has no type; write it, e.g. {1} | Boş Map-in tipi yoxdur; tipi yazın, məsələn {1} |  |
 | `check.float_arg` | float takes one Int/Float/Str argument | float bir Int/Float/Str arqumenti qəbul edir |  |
 | `check.for_range` | The bounds of a for range must be Int | for aralığının sərhədləri Int olmalıdır |  |
+| `check.for_type` | A for loop cannot iterate over type {1} | for dövrü {1} tipi üzərində gəzə bilməz |  |
 | `check.immutable` | Variable «{1}» is immutable; declare it with var | «{1}» dəyişəni dəyişdirilə bilməz; onu var ilə elan edin |  |
+| `check.impl_missing` | The «{1}» implementation for {2} is missing method «{3}» | {2} üçün «{1}» tətbiqində «{3}» metodu yoxdur |  |
+| `check.impl_signature` | Method «{1}» in the «{2}» implementation does not match the trait signature | «{2}» tətbiqindəki «{1}» metodu trait imzasına uyğun gəlmir |  |
+| `check.index_type` | The index must be Int, not {1} | İndeks {1} deyil, Int olmalıdır |  |
 | `check.int_arg` | int takes one Int/Float/Bool/Str argument | int bir Int/Float/Bool/Str arqumenti qəbul edir |  |
+| `check.lambda_type` | The type of parameter «{1}» is unknown; write it, e.g. (x: Int) => x | «{1}» parametrinin tipi məlum deyil; tipi yazın, məsələn (x: Int) => x |  |
 | `check.len_arg` | len takes exactly one Str argument | len düz bir Str arqumenti qəbul edir |  |
 | `check.loop_cond_bool` | The loop condition must be Bool, not {1} | Dövr şərti {1} deyil, Bool olmalıdır |  |
+| `check.map_key` | A Map key must be Int, Str or Bool, not {1} | Map açarı {1} deyil, Int, Str və ya Bool olmalıdır |  |
+| `check.map_key_type` | The Map key must be {1}, not {2} | Map açarı {2} deyil, {1} olmalıdır |  |
+| `check.match_missing` | match is not exhaustive; these variants are not covered: {1} | match tam deyil; bu variantlar əhatə olunmayıb: {1} |  |
+| `check.match_type` | match is not possible on type {1} | {1} tipi üzərində match mümkün deyil |  |
+| `check.match_wild` | match on {1} needs a _ arm | {1} üzərində match üçün _ qolu lazımdır |  |
 | `check.missing_return` | Function «{1}» must return a {2} value on every path | «{1}» funksiyası bütün yollarda {2} dəyəri qaytarmalıdır |  |
+| `check.mixed_list` | List elements must have the same type: {1} and {2} | Siyahının elementləri eyni tipdə olmalıdır: {1} və {2} |  |
+| `check.need_var` | «{1}» can only be used on a mutable variable (var) | «{1}» yalnız dəyişdirilə bilən dəyişəndə (var) istifadə oluna bilər |  |
+| `check.no_field` | Struct «{1}» has no field named «{2}» | «{1}» struct-ında «{2}» adlı sahə yoxdur |  |
+| `check.no_fields` | Type {1} has no fields | {1} tipinin sahəsi yoxdur |  |
+| `check.no_method` | Type {1} has no method named «{2}» | {1} tipində «{2}» adlı metod yoxdur |  |
+| `check.no_variant` | Enum «{1}» has no variant named «{2}» | «{1}» enum-unda «{2}» adlı variant yoxdur |  |
+| `check.none_type` | The type of None is unknown; write it, e.g. {1} | None-un tipi məlum deyil; tipi yazın, məsələn {1} |  |
+| `check.not_callable` | «{1}» is not a function and cannot be called | «{1}» funksiya deyil və çağırıla bilməz |  |
+| `check.not_impl` | Type {1} does not implement trait «{2}» | {1} tipi «{2}» trait-ini tətbiq etmir |  |
+| `check.not_indexable` | Type {1} cannot be indexed | {1} tipi indekslənə bilməz |  |
 | `check.op_undefined` | Operator {1} is not defined for type {2} | {1} operatoru {2} tipi üçün təyin olunmayıb |  |
+| `check.pattern_type` | Pattern «{1}» does not fit type {2} | «{1}» nümunəsi {2} tipinə uyğun gəlmir |  |
 | `check.print_unit` | A Unit value cannot be printed | Unit dəyəri çap oluna bilməz |  |
 | `check.redeclare` | Variable «{1}» is already defined in this scope | «{1}» dəyişəni bu əhatədə artıq təyin olunub |  |
 | `check.reserved` | The name «{1}» is reserved for a built-in function | «{1}» adı daxili funksiya üçün ayrılıb |  |
+| `check.result_type` | The full Result type is unknown; write it, e.g. {1} | Result-un tam tipi məlum deyil; tipi yazın, məsələn {1} |  |
 | `check.return_outside` | return is not allowed outside a function | return funksiyadan kənarda icazəli deyil |  |
 | `check.return_type` | The function must return {1} but returns {2} | Funksiya {1} qaytarmalıdır, lakin {2} qaytarır |  |
 | `check.str_arg` | str takes exactly one non-Unit argument | str düz bir (Unit olmayan) arqument qəbul edir |  |
+| `check.try_ctx` | ? is only allowed inside a function that returns Option or Result | ? yalnız Option və ya Result qaytaran funksiyanın içində icazəlidir |  |
+| `check.try_err` | The error type of ? ({1}) does not match the function's error type ({2}) | ? xəta tipi ({1}) funksiyanın xəta tipinə ({2}) uyğun gəlmir |  |
+| `check.try_type` | ? cannot be used on type {1} | ? {1} tipi üzərində istifadə oluna bilməz |  |
+| `check.type_param_count` | Type «{1}»: expected type parameters: {2}, given: {3} | «{1}» tipi: gözlənilən tip parametri sayı: {2}, verilən: {3} |  |
 | `check.unary_type` | The operator cannot be used on type {1} | Operator {1} tipi ilə istifadə oluna bilməz |  |
 | `check.undefined_fn` | Function «{1}» is not defined | «{1}» funksiyası təyin olunmayıb |  |
 | `check.undefined_var` | Variable «{1}» is not defined | «{1}» dəyişəni təyin olunmayıb |  |
 | `check.unit_var` | A Unit value cannot be stored in a variable | Unit dəyəri dəyişəndə saxlanıla bilməz |  |
+| `check.unknown_trait` | Trait «{1}» is not defined | «{1}» trait-i təyin olunmayıb |  |
+| `check.variant_arity` | Variant «{1}»: expected values: {2}, given: {3} | «{1}» variantı: gözlənilən dəyər sayı: {2}, verilən: {3} |  |
 | `err.prefix` | error [line {1}]: {2} | xəta [sətir {1}]: {2} |  |
 | `font.invalid` | Invalid font file | Yanlış şrift faylı |  |
 | `font.missing_table` | The font has no {1} table | Şriftdə {1} cədvəli yoxdur |  |
@@ -55,6 +91,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `gen.int_conv` | int() on Float and Str | Float və Str üzərində int() |  |
 | `gen.internal` | Internal code generator error: {1} | Kod generatorunun daxili xətası: {1} |  |
 | `gen.len_non_str` | len on a non-Str value | Str olmayan dəyər üzərində len |  |
+| `gen.phase03` | struct, enum, match, lists and Map (interpreter only for now) | struct, enum, match, siyahılar və Map (hələlik yalnız interpretatorda) |  |
+| `gen.phase03b` | Option, Result, anonymous functions and \|> (interpreter only for now) | Option, Result, adsız funksiyalar və \|> (hələlik yalnız interpretatorda) |  |
 | `gen.print_type` | printing this type | bu tipin çapı |  |
 | `gen.rt_div0` | runtime error: division by zero | icra xətası: sıfıra bölmə |  |
 | `gen.rt_oom` | runtime error: out of heap memory | icra xətası: heap yaddaşı bitdi |  |
@@ -84,6 +122,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lib.spawn_failed` | Running «{1}» failed: {2} | «{1}» işə salına bilmədi: {2} |  |
 | `lib.timeout` | The program was stopped after {1} ms (time limit reached) | Proqram {1} ms sonra dayandırıldı (vaxt limitinə çatıldı) |  |
 | `main.built` | Built: {1} ({2} bytes) | Quruldu: {1} ({2} bayt) |  |
+| `main.module_missing` | Module «{1}» not found (file {2}) | «{1}» modulu tapılmadı (fayl {2}) |  |
+| `main.module_stmt` | Module «{1}» may only contain declarations (fn, struct, enum, global, import) | «{1}» modulu yalnız elanlardan ibarət ola bilər (fn, struct, enum, global, import) |  |
 | `main.no_file` | error: no file path was given | xəta: fayl yolu verilməyib |  |
 | `main.ok` | OK: no errors found | OK: xəta tapılmadı |  |
 | `main.options` | Options: | Seçimlər: |  |
@@ -107,16 +147,26 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `parse.bad_expr` | error [line {1}]: invalid expression: {2} | xəta [sətir {1}]: yanlış ifadə: {2} |  |
 | `parse.colon_after_param` | ':' after the parameter name | parametr adından sonra ':' |  |
 | `parse.end_of_line` | end of line | sətrin sonu |  |
+| `parse.enum_name` | an enum name | enum adı |  |
 | `parse.expected` | Expected {1} but found {2} | {1} gözlənilirdi, lakin {2} tapıldı |  |
+| `parse.field_name` | a field name | sahə adı |  |
 | `parse.fn_name` | a function name | funksiya adı |  |
 | `parse.global_name` | a global variable name | qlobal dəyişən adı |  |
 | `parse.indent` | an indented block | girintili blok |  |
 | `parse.loop_var` | a loop variable name | dövr dəyişəninin adı |  |
+| `parse.member_name` | a method or field name | metod və ya sahə adı |  |
+| `parse.module_name` | a module name | modul adı |  |
 | `parse.newline_after_colon` | a new line after ':' | ':' işarəsindən sonra yeni sətir |  |
 | `parse.param_name` | a parameter name | parametr adı |  |
+| `parse.pattern` | a pattern | nümunə |  |
+| `parse.pipe_rhs` | The right side of \|> must be a function call | \|> işarəsinin sağ tərəfi funksiya çağırışı olmalıdır |  |
+| `parse.struct_name` | a struct name | struct adı |  |
+| `parse.trait_name` | a trait name | trait adı |  |
 | `parse.type_name` | a type name | tip adı |  |
+| `parse.type_param_name` | a type parameter name | tip parametri adı |  |
 | `parse.unknown_type` | Type «{1}» does not exist (Int, Float, Bool, Str, Unit) | «{1}» tipi mövcud deyil (Int, Float, Bool, Str, Unit) |  |
 | `parse.var_name` | a variable name | dəyişən adı |  |
+| `parse.variant_name` | a variant name | variant adı |  |
 | `plat.closed` | The display connection was closed | Ekran bağlantısı bağlandı |  |
 | `plat.connect_failed` | Connecting to display {1} failed: {2} | {1} ekranına qoşulmaq alınmadı: {2} |  |
 | `plat.no_canvas` | No window or canvas is open yet (call win_open or canvas_open first) | Hələ heç bir pəncərə və ya kətan açılmayıb (əvvəlcə win_open və ya canvas_open çağırın) |  |
@@ -140,8 +190,11 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.div0` | division by zero | sıfıra bölmə |  |
 | `rt.expect_bool` | internal error: expected Bool | daxili xəta: Bool gözlənilirdi |  |
 | `rt.expect_int` | internal error: expected Int | daxili xəta: Int gözlənilirdi |  |
+| `rt.index` | Index {1} is out of range (length {2}) | {1} indeksi aralıqdan kənardadır (uzunluq {2}) |  |
 | `rt.len_str` | len only works on Str | len yalnız Str üzərində işləyir |  |
+| `rt.no_key` | Key {1} is not in the Map | {1} açarı Map-də yoxdur |  |
 | `rt.overflow` | integer overflow | tam ədəd daşması |  |
+| `rt.pop_empty` | pop is not possible on an empty list | Boş siyahıda pop mümkün deyil |  |
 | `rt.prefix` | runtime error [line {1}]: {2} | icra xətası [sətir {1}]: {2} |  |
 | `rt.rem0` | remainder of division by zero | sıfıra bölmənin qalığı |  |
 | `rt.stack` | Recursion is too deep (stack overflow) | Rekursiya çox dərindir (stek daşması) |  |
@@ -149,6 +202,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.str_to_int` | The string cannot be converted to Int | Sətir Int tipinə çevrilə bilməz |  |
 | `rt.undefined_fn` | undefined function | təyin olunmamış funksiya |  |
 | `rt.undefined_var` | undefined variable | təyin olunmamış dəyişən |  |
+| `rt.unwrap_err` | unwrap on Err: {1} | Err üzərində unwrap: {1} |  |
+| `rt.unwrap_none` | unwrap is not possible on None | None üzərində unwrap mümkün deyil |  |
 | `zlib.bad_block` | Invalid block type | Yanlış blok tipi |  |
 | `zlib.bad_distance` | Invalid distance | Yanlış məsafə |  |
 | `zlib.bad_huffman` | Invalid Huffman code | Yanlış Huffman kodu |  |

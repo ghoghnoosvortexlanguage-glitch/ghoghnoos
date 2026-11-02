@@ -41,6 +41,8 @@ pub enum Tok {
     Enum,
     Match,
     Import,
+    Trait,
+    Impl,
     Comma,
     Colon,
     Arrow,
@@ -106,6 +108,8 @@ fn keyword(s: &str) -> Option<Tok> {
         "enum" => Tok::Enum,
         "match" => Tok::Match,
         "import" => Tok::Import,
+        "trait" => Tok::Trait,
+        "impl" => Tok::Impl,
         _ => return None,
     })
 }

@@ -24,6 +24,8 @@ pub struct StructVal {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct EnumVal {
+    /// نام نوع (برای یافتن متدهای impl)
+    pub ty: String,
     pub variant: String,
     pub fields: Vec<(String, Value)>,
 }
@@ -64,6 +66,7 @@ use Value as V;
 
 fn variant(name: &str, field: Option<(&str, Value)>) -> Value {
     V::Enum(Rc::new(EnumVal {
+        ty: if matches!(name, "Some" | "None") { "Option".into() } else { "Result".into() },
         variant: name.to_string(),
         fields: field.map(|(n, v)| vec![(n.to_string(), v)]).unwrap_or_default(),
     }))
@@ -651,7 +654,7 @@ impl<'a> Interp<'a> {
             }
             Expr::Field(base, f, line) => {
                 if self.enum_named(base, fr).is_some() {
-                    return Ok(V::Enum(Rc::new(EnumVal { variant: f.clone(), fields: Vec::new() })));
+                    return Ok(V::Enum(Rc::new(EnumVal { ty: self.enum_named(base, fr).map(|e| e.name.clone()).unwrap_or_default(), variant: f.clone(), fields: Vec::new() })));
                 }
                 match self.eval(base, fr)? {
                     V::Struct(s) => match s.fields.iter().find(|(n, _)| n == f) {
@@ -757,7 +760,7 @@ impl<'a> Interp<'a> {
                 .unwrap_or_default();
             let vals = self.ordered(&names, args, fr)?;
             let fields = names.into_iter().zip(vals).collect();
-            return Ok(V::Enum(Rc::new(EnumVal { variant: m.to_string(), fields })));
+            return Ok(V::Enum(Rc::new(EnumVal { ty: ed.name.clone(), variant: m.to_string(), fields })));
         }
         let mut vals = Vec::new();
         for (_, a) in args {
@@ -813,6 +816,13 @@ impl<'a> Interp<'a> {
                     _ => V::Array(Rc::new(map.values().cloned().collect())),
                 });
             }
+        }
+        // متد impl بر اساس نوع واقعی مقدار (توزیع پویا برای T: Trait هم همین است)
+        let key = format!("{}.{}", value_key(&recv), m);
+        if self.funcs.contains_key(key.as_str()) {
+            let mut all = vec![recv];
+            all.extend(vals);
+            return self.call_user(&key, all, line);
         }
         // فراخوانی یکسان: x.f(a) همان f(x, a) است
         let mut all = vec![recv];
@@ -997,5 +1007,21 @@ fn mutate(target: &mut Value, m: &str, vals: Vec<Value>, line: usize) -> Result<
             Ok(V::Unit)
         }
         _ => Err(rt(line, "نوع‌های ناسازگار (خطای داخلی)")),
+    }
+}
+
+/// کلید نوع یک مقدار برای یافتن متد impl
+fn value_key(v: &Value) -> String {
+    match v {
+        V::Int(_) => "Int".into(),
+        V::Float(_) => "Float".into(),
+        V::Bool(_) => "Bool".into(),
+        V::Str(_) => "Str".into(),
+        V::Unit => "Unit".into(),
+        V::Array(_) => "Array".into(),
+        V::Map(_) => "Map".into(),
+        V::Struct(s) => s.name.clone(),
+        V::Enum(e) => e.ty.clone(),
+        V::Func(_) => "Fn".into(),
     }
 }

@@ -1,0 +1,64 @@
+# generics, traits, impl (also on built-in types), bounds, dynamic dispatch through T
+trait Shape:
+    fn area(self) -> Float
+    fn label(self) -> Str
+
+struct Circle:
+    r: Float
+
+struct Rect:
+    w: Float
+    h: Float
+
+impl Shape for Circle:
+    fn area(self) -> Float:
+        return 3.0 * self.r * self.r
+    fn label(self) -> Str:
+        return "circle"
+
+impl Shape for Rect:
+    fn area(self) -> Float:
+        return self.w * self.h
+    fn label(self) -> Str:
+        return "rect \{self.w}x\{self.h}"
+
+trait Show:
+    fn show(self) -> Str
+
+impl Show for Int:
+    fn show(self) -> Str:
+        return "#" + str(self)
+
+impl Rect:
+    fn scaled(self, k: Float) -> Rect:
+        return Rect(w: self.w * k, h: self.h * k)
+
+struct Pair[A, B]:
+    first: A
+    second: B
+
+fn first[T](xs: [T]) -> Option[T]:
+    if len(xs) == 0:
+        return None
+    return Some(xs[0])
+
+fn swap[A, B](p: Pair[A, B]) -> Pair[B, A]:
+    return Pair(first: p.second, second: p.first)
+
+fn describe[T: Shape](s: T) -> Str:
+    return s.label() + " = " + str(s.area())
+
+fn total[T: Shape](xs: [T]) -> Float:
+    return xs.reduce(0.0, (acc, s) => acc + s.area())
+
+fn show_all[T: Show](xs: [T]) -> Str:
+    return xs.map((x) => x.show()).join(" ")
+
+print(first([3, 4]), first(["a"]), first([1]).unwrap_or(0))
+let p = Pair(first: 1, second: "one")
+print(p, swap(p), swap(p).first)
+print(describe(Circle(r: 1.0)), describe(Rect(w: 2.0, h: 3.0)))
+print(total([Rect(w: 1.0, h: 1.0), Rect(w: 2.0, h: 2.0)]), Rect(w: 1.0, h: 2.0).scaled(2.0).area())
+print(5.show(), show_all([1, 2, 3]))
+let e: [Str] = []
+print(e.first())

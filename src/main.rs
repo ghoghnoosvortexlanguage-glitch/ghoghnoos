@@ -24,7 +24,7 @@ thread_local! {
 
 /// «[خط 2000012]» -> «[خط geometry.qq:12]» برای خطاهای درون ماژول‌ها
 fn fix_lines(e: &str) -> String {
-    let marker = "[خط ";
+    let marker = "[خط "; // i18n-ignore
     let mut out = String::new();
     let mut rest = e;
     while let Some(at) = rest.find(marker) {
@@ -51,7 +51,7 @@ fn parse_file(src: &str, index: usize) -> Result<ast::Program, String> {
         }
         // خطاهای lexer/parser ماژول: شماره‌ی خط را با نام فایل نشان بده
         let name = FILES.with(|f| f.borrow().get(index).cloned().unwrap_or_default());
-        e.replacen("[خط ", &format!("[خط {}:", name), 1)
+        e.replacen("[خط ", &format!("[خط {}:", name), 1) // i18n-ignore
     };
     let mut toks = lexer::lex(src).map_err(fix)?;
     for t in &mut toks {
@@ -79,7 +79,8 @@ fn load_program(src: &str, path: &str) -> Result<ast::Program, String> {
         }
         let name = segs.join(".");
         let text = fs::read_to_string(&file).map_err(|_| {
-            fix_lines(&format!("خطا [خط {}]: ماژول «{}» پیدا نشد (فایل {})", line, name, file.display()))
+            let msg = format!("ماژول «{}» پیدا نشد (فایل {})", name, file.display());
+            fix_lines(&format!("خطا [خط {}]: {}", line, msg))
         })?;
         loaded.push(canon);
         let index = FILES.with(|f| {
@@ -95,10 +96,8 @@ fn load_program(src: &str, path: &str) -> Result<ast::Program, String> {
                 ast::Stmt::Expr(_, line) => *line,
                 _ => index * LINE_BASE,
             };
-            return Err(fix_lines(&format!(
-                "خطا [خط {}]: ماژول «{}» فقط می‌تواند تعریف داشته باشد (fn، struct، enum، global، import)",
-                l, name
-            )));
+            let msg = format!("ماژول «{}» فقط می‌تواند تعریف داشته باشد (fn، struct، enum، global، import)", name);
+            return Err(fix_lines(&format!("خطا [خط {}]: {}", l, msg)));
         }
         let mdir = file.parent().map(|p| p.to_path_buf()).unwrap_or_default();
         for (s, l) in &m.imports {

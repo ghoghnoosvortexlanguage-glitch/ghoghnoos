@@ -17,6 +17,10 @@ pub enum Type {
     Result(Box<Type>, Box<Type>),
     /// تابع به‌عنوان مقدار: `Fn(Int, Int) -> Int`
     Func(Vec<Type>, Box<Type>),
+    /// پارامتر نوع درون تابع یا ساختار generic (`T`)
+    Param(String),
+    /// ساختار generic با آرگومان نوع: `Pair[Int, Str]`
+    App(String, Vec<Type>),
 }
 
 impl Type {
@@ -32,6 +36,8 @@ impl Type {
             Type::Named(n) => n.clone(),
             Type::Option(t) => format!("Option[{}]", t.name()),
             Type::Result(t, e) => format!("Result[{}, {}]", t.name(), e.name()),
+            Type::Param(n) => n.clone(),
+            Type::App(n, args) => format!("{}[{}]", n, args.iter().map(|a| a.name()).collect::<Vec<_>>().join(", ")),
             Type::Func(ps, r) => format!(
                 "Fn({}) -> {}",
                 ps.iter().map(|p| p.name()).collect::<Vec<_>>().join(", "),
@@ -210,6 +216,8 @@ pub struct Param {
 #[derive(Debug, Clone)]
 pub struct Func {
     pub name: String,
+    /// پارامترهای نوع با محدودیت‌هایشان: `[T: Shape + Show]`
+    pub type_params: Vec<(String, Vec<String>)>,
     pub params: Vec<Param>,
     pub ret: Type,
     pub body: Vec<Stmt>,
@@ -227,6 +235,7 @@ pub struct Global {
 #[derive(Debug, Clone)]
 pub struct StructDef {
     pub name: String,
+    pub type_params: Vec<String>,
     pub fields: Vec<(String, Type)>,
     pub line: usize,
 }
@@ -239,8 +248,36 @@ pub struct EnumDef {
     pub line: usize,
 }
 
+/// `trait Name:` با امضای متدها (بدون self): (نام، پارامترها، خروجی)
+#[derive(Debug, Clone)]
+pub struct TraitDef {
+    pub name: String,
+    pub methods: Vec<(String, Vec<Type>, Type)>,
+    pub line: usize,
+}
+
+/// `impl [Trait for] Type:`؛ متدها به‌صورت تابع «Type.method» با پارامتر اول self در funcs هستند
+#[derive(Debug, Clone)]
+pub struct ImplDef {
+    pub trait_name: Option<String>,
+    pub target: Type,
+    #[allow(dead_code)]
+    pub methods: Vec<String>,
+    pub line: usize,
+}
+
+/// کلید نوع برای یافتن متدهای impl (`Circle`، `Int`، ...)
+pub fn type_key(t: &Type) -> String {
+    match t {
+        Type::App(n, _) => n.clone(),
+        other => other.name(),
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Program {
+    pub traits: Vec<TraitDef>,
+    pub impls: Vec<ImplDef>,
     /// `import a.b` -> (["a", "b"], خط)
     pub imports: Vec<(Vec<String>, usize)>,
     pub structs: Vec<StructDef>,

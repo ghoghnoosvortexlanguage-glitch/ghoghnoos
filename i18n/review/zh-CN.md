@@ -3,7 +3,7 @@
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
 
-## Compiler messages (150)
+## Compiler messages (205)
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
@@ -11,33 +11,69 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `check.arg_type` | Argument {1} of «{2}» must be {3} but is {4} | «{2}» 的第 {1} 个参数必须是 {3}，但实际是 {4} |  |
 | `check.argc` | Function «{1}»: expected arguments: {2}, given: {3} | 函数 «{1}»: 应有参数个数: {2}，实际: {3} |  |
 | `check.assign_type` | Cannot store a {1} value in a {2} variable | 不能将 {1} 值存储到 {2} 变量中 |  |
+| `check.bad_target` | Invalid assignment target | 无效的赋值目标 |  |
 | `check.binary_mismatch` | The operand types differ: {1} and {2} (there is no automatic conversion; use int() or float()) | 运算符两侧的类型不同: {1} 和 {2}（没有自动转换；请使用 int() 或 float()） |  |
 | `check.break_outside` | break/continue are only allowed inside a loop | break/continue 只能在循环内使用 |  |
 | `check.builtin_argc` | Built-in function «{1}»: expected arguments: {2}, given: {3} | 内置函数 «{1}»: 应有参数个数: {2}，实际: {3} |  |
+| `check.cannot_infer` | Type parameter «{1}» cannot be inferred from the arguments | 无法从参数推断类型参数 «{1}» |  |
 | `check.comparison` | comparison | 比较 |  |
 | `check.cond_bool` | The condition must be Bool, not {1} | 条件必须是 Bool，而不是 {1} |  |
 | `check.decl_mismatch` | The declared type {1} does not match the value type {2} | 声明的类型 {1} 与值的类型 {2} 不匹配 |  |
+| `check.dup_arg` | Argument «{1}» is repeated | 参数 «{1}» 重复 |  |
+| `check.dup_field` | Field «{1}» is repeated | 字段 «{1}» 重复 |  |
 | `check.dup_fn` | Function «{1}» is defined more than once | 函数 «{1}» 被重复定义 |  |
 | `check.dup_global` | Global variable «{1}» is defined more than once | 全局变量 «{1}» 被重复定义 |  |
 | `check.dup_param` | Parameter «{1}» is repeated | 参数 «{1}» 重复 |  |
+| `check.dup_type` | Type «{1}» is defined more than once | 类型 «{1}» 被重复定义 |  |
+| `check.dup_variant` | Variant «{1}» is repeated | 变体 «{1}» 重复 |  |
+| `check.empty_list` | An empty list has no type; write it, e.g. let xs: [Int] = [] | 空列表没有类型；请写出类型，例如 let xs: [Int] = [] |  |
+| `check.empty_map` | An empty Map has no type; write it, e.g. {1} | 空 Map 没有类型；请写出类型，例如 {1} |  |
 | `check.float_arg` | float takes one Int/Float/Str argument | float 接受一个 Int/Float/Str 参数 |  |
 | `check.for_range` | The bounds of a for range must be Int | for 范围的边界必须是 Int |  |
+| `check.for_type` | A for loop cannot iterate over type {1} | for 循环不能遍历类型 {1} |  |
 | `check.immutable` | Variable «{1}» is immutable; declare it with var | 变量 «{1}» 不可变；请使用 var 声明 |  |
+| `check.impl_missing` | The «{1}» implementation for {2} is missing method «{3}» | «{1}» 对 {2} 的实现缺少方法 «{3}» |  |
+| `check.impl_signature` | Method «{1}» in the «{2}» implementation does not match the trait signature | «{2}» 实现中的方法 «{1}» 与 trait 签名不匹配 |  |
+| `check.index_type` | The index must be Int, not {1} | 索引必须是 Int，而不是 {1} |  |
 | `check.int_arg` | int takes one Int/Float/Bool/Str argument | int 接受一个 Int/Float/Bool/Str 参数 |  |
+| `check.lambda_type` | The type of parameter «{1}» is unknown; write it, e.g. (x: Int) => x | 参数 «{1}» 的类型未知；请写出类型，例如 (x: Int) => x |  |
 | `check.len_arg` | len takes exactly one Str argument | len 只接受一个 Str 参数 |  |
 | `check.loop_cond_bool` | The loop condition must be Bool, not {1} | 循环条件必须是 Bool，而不是 {1} |  |
+| `check.map_key` | A Map key must be Int, Str or Bool, not {1} | Map 的键必须是 Int、Str 或 Bool，而不是 {1} |  |
+| `check.map_key_type` | The Map key must be {1}, not {2} | Map 的键必须是 {1}，而不是 {2} |  |
+| `check.match_missing` | match is not exhaustive; these variants are not covered: {1} | match 不完整；以下变体未被覆盖: {1} |  |
+| `check.match_type` | match is not possible on type {1} | 不能对类型 {1} 使用 match |  |
+| `check.match_wild` | match on {1} needs a _ arm | 对 {1} 的 match 需要 _ 分支 |  |
 | `check.missing_return` | Function «{1}» must return a {2} value on every path | 函数 «{1}» 必须在所有路径上返回 {2} 值 |  |
+| `check.mixed_list` | List elements must have the same type: {1} and {2} | 列表元素的类型必须相同: {1} 和 {2} |  |
+| `check.need_var` | «{1}» can only be used on a mutable variable (var) | «{1}» 只能用于可变变量 (var) |  |
+| `check.no_field` | Struct «{1}» has no field named «{2}» | struct «{1}» 没有名为 «{2}» 的字段 |  |
+| `check.no_fields` | Type {1} has no fields | 类型 {1} 没有字段 |  |
+| `check.no_method` | Type {1} has no method named «{2}» | 类型 {1} 没有名为 «{2}» 的方法 |  |
+| `check.no_variant` | Enum «{1}» has no variant named «{2}» | enum «{1}» 没有名为 «{2}» 的变体 |  |
+| `check.none_type` | The type of None is unknown; write it, e.g. {1} | None 的类型未知；请写出类型，例如 {1} |  |
+| `check.not_callable` | «{1}» is not a function and cannot be called | «{1}» 不是函数，无法调用 |  |
+| `check.not_impl` | Type {1} does not implement trait «{2}» | 类型 {1} 没有实现 trait «{2}» |  |
+| `check.not_indexable` | Type {1} cannot be indexed | 类型 {1} 不能被索引 |  |
 | `check.op_undefined` | Operator {1} is not defined for type {2} | 运算符 {1} 未针对类型 {2} 定义 |  |
+| `check.pattern_type` | Pattern «{1}» does not fit type {2} | 模式 «{1}» 与类型 {2} 不匹配 |  |
 | `check.print_unit` | A Unit value cannot be printed | 不能打印 Unit 值 |  |
 | `check.redeclare` | Variable «{1}» is already defined in this scope | 变量 «{1}» 已在此作用域中定义 |  |
 | `check.reserved` | The name «{1}» is reserved for a built-in function | 名称 «{1}» 保留给内置函数 |  |
+| `check.result_type` | The full Result type is unknown; write it, e.g. {1} | Result 的完整类型未知；请写出类型，例如 {1} |  |
 | `check.return_outside` | return is not allowed outside a function | 不允许在函数外使用 return |  |
 | `check.return_type` | The function must return {1} but returns {2} | 函数必须返回 {1}，但返回了 {2} |  |
 | `check.str_arg` | str takes exactly one non-Unit argument | str 只接受一个非 Unit 参数 |  |
+| `check.try_ctx` | ? is only allowed inside a function that returns Option or Result | ? 只能用在返回 Option 或 Result 的函数中 |  |
+| `check.try_err` | The error type of ? ({1}) does not match the function's error type ({2}) | ? 的错误类型 ({1}) 与函数的错误类型 ({2}) 不匹配 |  |
+| `check.try_type` | ? cannot be used on type {1} | 不能对类型 {1} 使用 ? |  |
+| `check.type_param_count` | Type «{1}»: expected type parameters: {2}, given: {3} | 类型 «{1}»: 应有类型参数个数: {2}，实际: {3} |  |
 | `check.unary_type` | The operator cannot be used on type {1} | 该运算符不能用于类型 {1} |  |
 | `check.undefined_fn` | Function «{1}» is not defined | 函数 «{1}» 未定义 |  |
 | `check.undefined_var` | Variable «{1}» is not defined | 变量 «{1}» 未定义 |  |
 | `check.unit_var` | A Unit value cannot be stored in a variable | Unit 值不能存储在变量中 |  |
+| `check.unknown_trait` | Trait «{1}» is not defined | trait «{1}» 未定义 |  |
+| `check.variant_arity` | Variant «{1}»: expected values: {2}, given: {3} | 变体 «{1}»: 应有值的个数: {2}，实际: {3} |  |
 | `err.prefix` | error [line {1}]: {2} | 错误 [第 {1} 行]: {2} |  |
 | `font.invalid` | Invalid font file | 无效的字体文件 |  |
 | `font.missing_table` | The font has no {1} table | 字体没有 {1} 表 |  |
@@ -55,6 +91,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `gen.int_conv` | int() on Float and Str | 对 Float 和 Str 使用 int() |  |
 | `gen.internal` | Internal code generator error: {1} | 代码生成器内部错误: {1} |  |
 | `gen.len_non_str` | len on a non-Str value | 对非 Str 值使用 len |  |
+| `gen.phase03` | struct, enum, match, lists and Map (interpreter only for now) | struct、enum、match、列表和 Map（目前仅限解释器） |  |
+| `gen.phase03b` | Option, Result, anonymous functions and \|> (interpreter only for now) | Option、Result、匿名函数和 \|>（目前仅限解释器） |  |
 | `gen.print_type` | printing this type | 打印此类型 |  |
 | `gen.rt_div0` | runtime error: division by zero | 运行时错误: 除以零 |  |
 | `gen.rt_oom` | runtime error: out of heap memory | 运行时错误: heap 内存不足 |  |
@@ -84,6 +122,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lib.spawn_failed` | Running «{1}» failed: {2} | 运行 «{1}» 失败: {2} |  |
 | `lib.timeout` | The program was stopped after {1} ms (time limit reached) | 程序在 {1} 毫秒后被停止（已到时间限制） |  |
 | `main.built` | Built: {1} ({2} bytes) | 已构建: {1} ({2} 字节) |  |
+| `main.module_missing` | Module «{1}» not found (file {2}) | 找不到模块 «{1}»（文件 {2}） |  |
+| `main.module_stmt` | Module «{1}» may only contain declarations (fn, struct, enum, global, import) | 模块 «{1}» 只能包含声明（fn、struct、enum、global、import） |  |
 | `main.no_file` | error: no file path was given | 错误: 未提供文件路径 |  |
 | `main.ok` | OK: no errors found | 正确: 未发现错误 |  |
 | `main.options` | Options: | 选项: |  |
@@ -107,16 +147,26 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `parse.bad_expr` | error [line {1}]: invalid expression: {2} | 错误 [第 {1} 行]: 无效的表达式: {2} |  |
 | `parse.colon_after_param` | ':' after the parameter name | 参数名后的 ':' |  |
 | `parse.end_of_line` | end of line | 行尾 |  |
+| `parse.enum_name` | an enum name | enum 名 |  |
 | `parse.expected` | Expected {1} but found {2} | 应为 {1}，但找到 {2} |  |
+| `parse.field_name` | a field name | 字段名 |  |
 | `parse.fn_name` | a function name | 函数名 |  |
 | `parse.global_name` | a global variable name | 全局变量名 |  |
 | `parse.indent` | an indented block | 缩进的代码块 |  |
 | `parse.loop_var` | a loop variable name | 循环变量名 |  |
+| `parse.member_name` | a method or field name | 方法或字段名 |  |
+| `parse.module_name` | a module name | 模块名 |  |
 | `parse.newline_after_colon` | a new line after ':' | ':' 后的新行 |  |
 | `parse.param_name` | a parameter name | 参数名 |  |
+| `parse.pattern` | a pattern | 模式 |  |
+| `parse.pipe_rhs` | The right side of \|> must be a function call | \|> 的右侧必须是函数调用 |  |
+| `parse.struct_name` | a struct name | struct 名 |  |
+| `parse.trait_name` | a trait name | trait 名 |  |
 | `parse.type_name` | a type name | 类型名 |  |
+| `parse.type_param_name` | a type parameter name | 类型参数名 |  |
 | `parse.unknown_type` | Type «{1}» does not exist (Int, Float, Bool, Str, Unit) | 类型 «{1}» 不存在 (Int, Float, Bool, Str, Unit) |  |
 | `parse.var_name` | a variable name | 变量名 |  |
+| `parse.variant_name` | a variant name | 变体名 |  |
 | `plat.closed` | The display connection was closed | 显示器连接已关闭 |  |
 | `plat.connect_failed` | Connecting to display {1} failed: {2} | 连接显示器 {1} 失败: {2} |  |
 | `plat.no_canvas` | No window or canvas is open yet (call win_open or canvas_open first) | 尚未打开窗口或画布（请先调用 win_open 或 canvas_open） |  |
@@ -140,8 +190,11 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.div0` | division by zero | 除以零 |  |
 | `rt.expect_bool` | internal error: expected Bool | 内部错误: 应为 Bool |  |
 | `rt.expect_int` | internal error: expected Int | 内部错误: 应为 Int |  |
+| `rt.index` | Index {1} is out of range (length {2}) | 索引 {1} 超出范围（长度 {2}） |  |
 | `rt.len_str` | len only works on Str | len 只能用于 Str |  |
+| `rt.no_key` | Key {1} is not in the Map | 键 {1} 不在 Map 中 |  |
 | `rt.overflow` | integer overflow | 整数溢出 |  |
+| `rt.pop_empty` | pop is not possible on an empty list | 不能对空列表执行 pop |  |
 | `rt.prefix` | runtime error [line {1}]: {2} | 运行时错误 [第 {1} 行]: {2} |  |
 | `rt.rem0` | remainder of division by zero | 对零取余 |  |
 | `rt.stack` | Recursion is too deep (stack overflow) | 递归太深（栈溢出） |  |
@@ -149,6 +202,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.str_to_int` | The string cannot be converted to Int | 无法将字符串转换为 Int |  |
 | `rt.undefined_fn` | undefined function | 未定义的函数 |  |
 | `rt.undefined_var` | undefined variable | 未定义的变量 |  |
+| `rt.unwrap_err` | unwrap on Err: {1} | 对 Err 执行 unwrap: {1} |  |
+| `rt.unwrap_none` | unwrap is not possible on None | 不能对 None 执行 unwrap |  |
 | `zlib.bad_block` | Invalid block type | 无效的块类型 |  |
 | `zlib.bad_distance` | Invalid distance | 无效的距离 |  |
 | `zlib.bad_huffman` | Invalid Huffman code | 无效的哈夫曼码 |  |

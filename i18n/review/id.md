@@ -3,7 +3,7 @@
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
 
-## Compiler messages (150)
+## Compiler messages (205)
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
@@ -11,33 +11,69 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `check.arg_type` | Argument {1} of «{2}» must be {3} but is {4} | Argumen {1} dari «{2}» harus {3} tetapi {4} |  |
 | `check.argc` | Function «{1}»: expected arguments: {2}, given: {3} | Fungsi «{1}»: jumlah argumen yang diharapkan: {2}, diberikan: {3} |  |
 | `check.assign_type` | Cannot store a {1} value in a {2} variable | Tidak dapat menyimpan nilai {1} ke variabel {2} |  |
+| `check.bad_target` | Invalid assignment target | Target penugasan tidak valid |  |
 | `check.binary_mismatch` | The operand types differ: {1} and {2} (there is no automatic conversion; use int() or float()) | Tipe operan berbeda: {1} dan {2} (tidak ada konversi otomatis; gunakan int() atau float()) |  |
 | `check.break_outside` | break/continue are only allowed inside a loop | break/continue hanya diizinkan di dalam perulangan |  |
 | `check.builtin_argc` | Built-in function «{1}»: expected arguments: {2}, given: {3} | Fungsi bawaan «{1}»: jumlah argumen yang diharapkan: {2}, diberikan: {3} |  |
+| `check.cannot_infer` | Type parameter «{1}» cannot be inferred from the arguments | Parameter tipe «{1}» tidak dapat disimpulkan dari argumen |  |
 | `check.comparison` | comparison | perbandingan |  |
 | `check.cond_bool` | The condition must be Bool, not {1} | Kondisi harus Bool, bukan {1} |  |
 | `check.decl_mismatch` | The declared type {1} does not match the value type {2} | Tipe yang dideklarasikan {1} tidak cocok dengan tipe nilai {2} |  |
+| `check.dup_arg` | Argument «{1}» is repeated | Argumen «{1}» berulang |  |
+| `check.dup_field` | Field «{1}» is repeated | Field «{1}» berulang |  |
 | `check.dup_fn` | Function «{1}» is defined more than once | Fungsi «{1}» didefinisikan lebih dari sekali |  |
 | `check.dup_global` | Global variable «{1}» is defined more than once | Variabel global «{1}» didefinisikan lebih dari sekali |  |
 | `check.dup_param` | Parameter «{1}» is repeated | Parameter «{1}» berulang |  |
+| `check.dup_type` | Type «{1}» is defined more than once | Tipe «{1}» didefinisikan lebih dari sekali |  |
+| `check.dup_variant` | Variant «{1}» is repeated | Varian «{1}» berulang |  |
+| `check.empty_list` | An empty list has no type; write it, e.g. let xs: [Int] = [] | Daftar kosong tidak memiliki tipe; tuliskan tipenya, misalnya let xs: [Int] = [] |  |
+| `check.empty_map` | An empty Map has no type; write it, e.g. {1} | Map kosong tidak memiliki tipe; tuliskan tipenya, misalnya {1} |  |
 | `check.float_arg` | float takes one Int/Float/Str argument | float menerima satu argumen Int/Float/Str |  |
 | `check.for_range` | The bounds of a for range must be Int | Batas rentang for harus Int |  |
+| `check.for_type` | A for loop cannot iterate over type {1} | Perulangan for tidak dapat menelusuri tipe {1} |  |
 | `check.immutable` | Variable «{1}» is immutable; declare it with var | Variabel «{1}» tidak dapat diubah; deklarasikan dengan var |  |
+| `check.impl_missing` | The «{1}» implementation for {2} is missing method «{3}» | Implementasi «{1}» untuk {2} tidak memiliki metode «{3}» |  |
+| `check.impl_signature` | Method «{1}» in the «{2}» implementation does not match the trait signature | Metode «{1}» pada implementasi «{2}» tidak cocok dengan tanda tangan trait |  |
+| `check.index_type` | The index must be Int, not {1} | Indeks harus Int, bukan {1} |  |
 | `check.int_arg` | int takes one Int/Float/Bool/Str argument | int menerima satu argumen Int/Float/Bool/Str |  |
+| `check.lambda_type` | The type of parameter «{1}» is unknown; write it, e.g. (x: Int) => x | Tipe parameter «{1}» tidak diketahui; tuliskan tipenya, misalnya (x: Int) => x |  |
 | `check.len_arg` | len takes exactly one Str argument | len menerima tepat satu argumen Str |  |
 | `check.loop_cond_bool` | The loop condition must be Bool, not {1} | Kondisi perulangan harus Bool, bukan {1} |  |
+| `check.map_key` | A Map key must be Int, Str or Bool, not {1} | Kunci Map harus Int, Str, atau Bool, bukan {1} |  |
+| `check.map_key_type` | The Map key must be {1}, not {2} | Kunci Map harus {1}, bukan {2} |  |
+| `check.match_missing` | match is not exhaustive; these variants are not covered: {1} | match tidak lengkap; varian berikut belum ditangani: {1} |  |
+| `check.match_type` | match is not possible on type {1} | match tidak dapat digunakan pada tipe {1} |  |
+| `check.match_wild` | match on {1} needs a _ arm | match pada {1} memerlukan cabang _ |  |
 | `check.missing_return` | Function «{1}» must return a {2} value on every path | Fungsi «{1}» harus mengembalikan nilai {2} di setiap jalur |  |
+| `check.mixed_list` | List elements must have the same type: {1} and {2} | Elemen daftar harus bertipe sama: {1} dan {2} |  |
+| `check.need_var` | «{1}» can only be used on a mutable variable (var) | «{1}» hanya dapat digunakan pada variabel yang dapat diubah (var) |  |
+| `check.no_field` | Struct «{1}» has no field named «{2}» | Struct «{1}» tidak memiliki field bernama «{2}» |  |
+| `check.no_fields` | Type {1} has no fields | Tipe {1} tidak memiliki field |  |
+| `check.no_method` | Type {1} has no method named «{2}» | Tipe {1} tidak memiliki metode bernama «{2}» |  |
+| `check.no_variant` | Enum «{1}» has no variant named «{2}» | Enum «{1}» tidak memiliki varian bernama «{2}» |  |
+| `check.none_type` | The type of None is unknown; write it, e.g. {1} | Tipe None tidak diketahui; tuliskan tipenya, misalnya {1} |  |
+| `check.not_callable` | «{1}» is not a function and cannot be called | «{1}» bukan fungsi dan tidak dapat dipanggil |  |
+| `check.not_impl` | Type {1} does not implement trait «{2}» | Tipe {1} tidak mengimplementasikan trait «{2}» |  |
+| `check.not_indexable` | Type {1} cannot be indexed | Tipe {1} tidak dapat diindeks |  |
 | `check.op_undefined` | Operator {1} is not defined for type {2} | Operator {1} tidak didefinisikan untuk tipe {2} |  |
+| `check.pattern_type` | Pattern «{1}» does not fit type {2} | Pola «{1}» tidak cocok dengan tipe {2} |  |
 | `check.print_unit` | A Unit value cannot be printed | Nilai Unit tidak dapat dicetak |  |
 | `check.redeclare` | Variable «{1}» is already defined in this scope | Variabel «{1}» sudah didefinisikan dalam cakupan ini |  |
 | `check.reserved` | The name «{1}» is reserved for a built-in function | Nama «{1}» dicadangkan untuk fungsi bawaan |  |
+| `check.result_type` | The full Result type is unknown; write it, e.g. {1} | Tipe lengkap Result tidak diketahui; tuliskan tipenya, misalnya {1} |  |
 | `check.return_outside` | return is not allowed outside a function | return tidak diizinkan di luar fungsi |  |
 | `check.return_type` | The function must return {1} but returns {2} | Fungsi harus mengembalikan {1} tetapi mengembalikan {2} |  |
 | `check.str_arg` | str takes exactly one non-Unit argument | str menerima tepat satu argumen (bukan Unit) |  |
+| `check.try_ctx` | ? is only allowed inside a function that returns Option or Result | ? hanya diizinkan di dalam fungsi yang mengembalikan Option atau Result |  |
+| `check.try_err` | The error type of ? ({1}) does not match the function's error type ({2}) | Tipe kesalahan ? ({1}) tidak cocok dengan tipe kesalahan fungsi ({2}) |  |
+| `check.try_type` | ? cannot be used on type {1} | ? tidak dapat digunakan pada tipe {1} |  |
+| `check.type_param_count` | Type «{1}»: expected type parameters: {2}, given: {3} | Tipe «{1}»: jumlah parameter tipe yang diharapkan: {2}, diberikan: {3} |  |
 | `check.unary_type` | The operator cannot be used on type {1} | Operator tidak dapat digunakan pada tipe {1} |  |
 | `check.undefined_fn` | Function «{1}» is not defined | Fungsi «{1}» tidak didefinisikan |  |
 | `check.undefined_var` | Variable «{1}» is not defined | Variabel «{1}» tidak didefinisikan |  |
 | `check.unit_var` | A Unit value cannot be stored in a variable | Nilai Unit tidak dapat disimpan dalam variabel |  |
+| `check.unknown_trait` | Trait «{1}» is not defined | Trait «{1}» tidak didefinisikan |  |
+| `check.variant_arity` | Variant «{1}»: expected values: {2}, given: {3} | Varian «{1}»: jumlah nilai yang diharapkan: {2}, diberikan: {3} |  |
 | `err.prefix` | error [line {1}]: {2} | kesalahan [baris {1}]: {2} |  |
 | `font.invalid` | Invalid font file | File font tidak valid |  |
 | `font.missing_table` | The font has no {1} table | Font tidak memiliki tabel {1} |  |
@@ -55,6 +91,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `gen.int_conv` | int() on Float and Str | int() pada Float dan Str |  |
 | `gen.internal` | Internal code generator error: {1} | Kesalahan internal pembuat kode: {1} |  |
 | `gen.len_non_str` | len on a non-Str value | len pada nilai bukan Str |  |
+| `gen.phase03` | struct, enum, match, lists and Map (interpreter only for now) | struct, enum, match, daftar, dan Map (untuk sementara hanya di interpreter) |  |
+| `gen.phase03b` | Option, Result, anonymous functions and \|> (interpreter only for now) | Option, Result, fungsi anonim, dan \|> (untuk sementara hanya di interpreter) |  |
 | `gen.print_type` | printing this type | mencetak tipe ini |  |
 | `gen.rt_div0` | runtime error: division by zero | kesalahan runtime: pembagian dengan nol |  |
 | `gen.rt_oom` | runtime error: out of heap memory | kesalahan runtime: memori heap habis |  |
@@ -84,6 +122,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lib.spawn_failed` | Running «{1}» failed: {2} | Gagal menjalankan «{1}»: {2} |  |
 | `lib.timeout` | The program was stopped after {1} ms (time limit reached) | Program dihentikan setelah {1} md (batas waktu tercapai) |  |
 | `main.built` | Built: {1} ({2} bytes) | Dibangun: {1} ({2} byte) |  |
+| `main.module_missing` | Module «{1}» not found (file {2}) | Modul «{1}» tidak ditemukan (file {2}) |  |
+| `main.module_stmt` | Module «{1}» may only contain declarations (fn, struct, enum, global, import) | Modul «{1}» hanya boleh berisi deklarasi (fn, struct, enum, global, import) |  |
 | `main.no_file` | error: no file path was given | kesalahan: jalur file tidak diberikan |  |
 | `main.ok` | OK: no errors found | OK: tidak ada kesalahan |  |
 | `main.options` | Options: | Opsi: |  |
@@ -107,16 +147,26 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `parse.bad_expr` | error [line {1}]: invalid expression: {2} | kesalahan [baris {1}]: ekspresi tidak valid: {2} |  |
 | `parse.colon_after_param` | ':' after the parameter name | ':' setelah nama parameter |  |
 | `parse.end_of_line` | end of line | akhir baris |  |
+| `parse.enum_name` | an enum name | nama enum |  |
 | `parse.expected` | Expected {1} but found {2} | Diharapkan {1} tetapi ditemukan {2} |  |
+| `parse.field_name` | a field name | nama field |  |
 | `parse.fn_name` | a function name | nama fungsi |  |
 | `parse.global_name` | a global variable name | nama variabel global |  |
 | `parse.indent` | an indented block | blok berindentasi |  |
 | `parse.loop_var` | a loop variable name | nama variabel perulangan |  |
+| `parse.member_name` | a method or field name | nama metode atau field |  |
+| `parse.module_name` | a module name | nama modul |  |
 | `parse.newline_after_colon` | a new line after ':' | baris baru setelah ':' |  |
 | `parse.param_name` | a parameter name | nama parameter |  |
+| `parse.pattern` | a pattern | pola |  |
+| `parse.pipe_rhs` | The right side of \|> must be a function call | Sisi kanan \|> harus berupa pemanggilan fungsi |  |
+| `parse.struct_name` | a struct name | nama struct |  |
+| `parse.trait_name` | a trait name | nama trait |  |
 | `parse.type_name` | a type name | nama tipe |  |
+| `parse.type_param_name` | a type parameter name | nama parameter tipe |  |
 | `parse.unknown_type` | Type «{1}» does not exist (Int, Float, Bool, Str, Unit) | Tipe «{1}» tidak ada (Int, Float, Bool, Str, Unit) |  |
 | `parse.var_name` | a variable name | nama variabel |  |
+| `parse.variant_name` | a variant name | nama varian |  |
 | `plat.closed` | The display connection was closed | Koneksi tampilan ditutup |  |
 | `plat.connect_failed` | Connecting to display {1} failed: {2} | Gagal terhubung ke tampilan {1}: {2} |  |
 | `plat.no_canvas` | No window or canvas is open yet (call win_open or canvas_open first) | Belum ada jendela atau kanvas yang terbuka (panggil win_open atau canvas_open terlebih dahulu) |  |
@@ -140,8 +190,11 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.div0` | division by zero | pembagian dengan nol |  |
 | `rt.expect_bool` | internal error: expected Bool | kesalahan internal: diharapkan Bool |  |
 | `rt.expect_int` | internal error: expected Int | kesalahan internal: diharapkan Int |  |
+| `rt.index` | Index {1} is out of range (length {2}) | Indeks {1} di luar jangkauan (panjang {2}) |  |
 | `rt.len_str` | len only works on Str | len hanya bekerja pada Str |  |
+| `rt.no_key` | Key {1} is not in the Map | Kunci {1} tidak ada di Map |  |
 | `rt.overflow` | integer overflow | luapan bilangan bulat |  |
+| `rt.pop_empty` | pop is not possible on an empty list | pop tidak dapat dilakukan pada daftar kosong |  |
 | `rt.prefix` | runtime error [line {1}]: {2} | kesalahan runtime [baris {1}]: {2} |  |
 | `rt.rem0` | remainder of division by zero | sisa pembagian dengan nol |  |
 | `rt.stack` | Recursion is too deep (stack overflow) | Rekursi terlalu dalam (luapan tumpukan) |  |
@@ -149,6 +202,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.str_to_int` | The string cannot be converted to Int | String tidak dapat dikonversi ke Int |  |
 | `rt.undefined_fn` | undefined function | fungsi tidak didefinisikan |  |
 | `rt.undefined_var` | undefined variable | variabel tidak didefinisikan |  |
+| `rt.unwrap_err` | unwrap on Err: {1} | unwrap pada Err: {1} |  |
+| `rt.unwrap_none` | unwrap is not possible on None | unwrap tidak dapat dilakukan pada None |  |
 | `zlib.bad_block` | Invalid block type | Tipe blok tidak valid |  |
 | `zlib.bad_distance` | Invalid distance | Jarak tidak valid |  |
 | `zlib.bad_huffman` | Invalid Huffman code | Kode Huffman tidak valid |  |

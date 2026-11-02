@@ -1,0 +1,5 @@
+trait S:
+    fn f(self) -> Int
+fn g[T: S](x: T) -> Int:
+    return x.f()
+print(g(5))

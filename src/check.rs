@@ -4,10 +4,61 @@
 use crate::ast::*;
 use std::collections::HashMap;
 
+#[derive(Clone)]
 struct Sig {
     params: Vec<Type>,
     names: Vec<String>,
     ret: Type,
+    /// پارامترهای نوع و محدودیت‌هایشان (برای تابع generic)
+    tparams: Vec<(String, Vec<String>)>,
+}
+
+type Subst = HashMap<String, Type>;
+
+/// یکسان‌سازی نوع الگو (با Param) با نوع واقعی؛ پارامترهای پیدا شده در m
+fn unify(p: &Type, a: &Type, m: &mut Subst) -> bool {
+    match (p, a) {
+        (Type::Param(n), _) => match m.get(n) {
+            Some(b) => b == a,
+            None => {
+                m.insert(n.clone(), a.clone());
+                true
+            }
+        },
+        (Type::Array(x), Type::Array(y)) | (Type::Option(x), Type::Option(y)) => unify(x, y, m),
+        (Type::Map(k1, v1), Type::Map(k2, v2)) | (Type::Result(k1, v1), Type::Result(k2, v2)) => {
+            unify(k1, k2, m) && unify(v1, v2, m)
+        }
+        (Type::Func(ps, r), Type::Func(qs, s)) => {
+            ps.len() == qs.len() && ps.iter().zip(qs).all(|(x, y)| unify(x, y, m)) && unify(r, s, m)
+        }
+        (Type::App(n1, xs), Type::App(n2, ys)) => n1 == n2 && xs.len() == ys.len() && xs.iter().zip(ys).all(|(x, y)| unify(x, y, m)),
+        _ => p == a,
+    }
+}
+
+fn subst(t: &Type, m: &Subst) -> Type {
+    match t {
+        Type::Param(n) => m.get(n).cloned().unwrap_or_else(|| t.clone()),
+        Type::Array(x) => Type::Array(Box::new(subst(x, m))),
+        Type::Option(x) => Type::Option(Box::new(subst(x, m))),
+        Type::Map(k, v) => Type::Map(Box::new(subst(k, m)), Box::new(subst(v, m))),
+        Type::Result(k, v) => Type::Result(Box::new(subst(k, m)), Box::new(subst(v, m))),
+        Type::Func(ps, r) => Type::Func(ps.iter().map(|p| subst(p, m)).collect(), Box::new(subst(r, m))),
+        Type::App(n, xs) => Type::App(n.clone(), xs.iter().map(|x| subst(x, m)).collect()),
+        other => other.clone(),
+    }
+}
+
+fn has_param(t: &Type) -> bool {
+    match t {
+        Type::Param(_) => true,
+        Type::Array(x) | Type::Option(x) => has_param(x),
+        Type::Map(k, v) | Type::Result(k, v) => has_param(k) || has_param(v),
+        Type::Func(ps, r) => ps.iter().any(has_param) || has_param(r),
+        Type::App(_, xs) => xs.iter().any(has_param),
+        _ => false,
+    }
 }
 
 #[derive(Clone)]
@@ -22,6 +73,12 @@ type MethodSig = (Vec<Type>, Type, bool);
 struct Checker {
     funcs: HashMap<String, Sig>,
     structs: HashMap<String, Vec<(String, Type)>>,
+    struct_tparams: HashMap<String, Vec<String>>,
+    traits: HashMap<String, Vec<(String, Vec<Type>, Type)>>,
+    /// (کلید نوع، رابط) هایی که impl شده‌اند
+    impls: Vec<(String, String)>,
+    /// پارامترهای نوع تابع generic جاری
+    tparams: HashMap<String, Vec<String>>,
     enums: HashMap<String, Vec<(String, Vec<(String, Type)>)>>,
     globals: HashMap<String, VarInfo>,
     scopes: Vec<HashMap<String, VarInfo>>,
@@ -59,6 +116,10 @@ pub fn check_program(p: &Program) -> Result<(), String> {
     let mut c = Checker {
         funcs: HashMap::new(),
         structs: HashMap::new(),
+        struct_tparams: HashMap::new(),
+        traits: HashMap::new(),
+        impls: Vec::new(),
+        tparams: HashMap::new(),
         enums: HashMap::new(),
         globals: HashMap::new(),
         scopes: vec![HashMap::new()],
@@ -71,6 +132,13 @@ pub fn check_program(p: &Program) -> Result<(), String> {
             return err(s.line, format!("نوع «{}» دوباره تعریف شده است", s.name));
         }
         c.structs.insert(s.name.clone(), s.fields.clone());
+        c.struct_tparams.insert(s.name.clone(), s.type_params.clone());
+    }
+    for t in &p.traits {
+        if c.traits.contains_key(&t.name) {
+            return err(t.line, format!("نوع «{}» دوباره تعریف شده است", t.name));
+        }
+        c.traits.insert(t.name.clone(), t.methods.clone());
     }
     for e in &p.enums {
         if Type::from_name(&e.name).is_some() || c.structs.contains_key(&e.name) || c.enums.contains_key(&e.name) {
@@ -80,6 +148,7 @@ pub fn check_program(p: &Program) -> Result<(), String> {
     }
     // ۲. درستی نوع فیلدها و حالت‌ها
     for s in &p.structs {
+        c.tparams = s.type_params.iter().map(|n| (n.clone(), Vec::new())).collect();
         let mut seen = Vec::new();
         for (f, t) in &s.fields {
             if seen.contains(f) {
@@ -89,6 +158,7 @@ pub fn check_program(p: &Program) -> Result<(), String> {
             c.valid_type(t, s.line)?;
         }
     }
+    c.tparams.clear();
     for e in &p.enums {
         let mut seen = Vec::new();
         for (v, fields) in &e.variants {
@@ -109,6 +179,14 @@ pub fn check_program(p: &Program) -> Result<(), String> {
         if c.funcs.contains_key(&f.name) || c.structs.contains_key(&f.name) {
             return err(f.line, format!("تابع «{}» دوباره تعریف شده است", f.name));
         }
+        c.tparams = f.type_params.iter().cloned().collect();
+        for (_, bounds) in &f.type_params {
+            for b in bounds {
+                if !c.traits.contains_key(b) {
+                    return err(f.line, format!("رابط «{}» تعریف نشده است", b));
+                }
+            }
+        }
         for q in &f.params {
             c.valid_type(&q.ty, f.line)?;
         }
@@ -119,8 +197,34 @@ pub fn check_program(p: &Program) -> Result<(), String> {
                 params: f.params.iter().map(|q| q.ty.clone()).collect(),
                 names: f.params.iter().map(|q| q.name.clone()).collect(),
                 ret: f.ret.clone(),
+                tparams: f.type_params.clone(),
             },
         );
+    }
+    c.tparams.clear();
+    // impl ها: رابط موجود و همه‌ی متدها با امضای درست
+    for im in &p.impls {
+        c.valid_type(&im.target, im.line)?;
+        let key = type_key(&im.target);
+        if let Some(tn) = &im.trait_name {
+            let methods = match c.traits.get(tn) {
+                Some(m) => m.clone(),
+                None => return err(im.line, format!("رابط «{}» تعریف نشده است", tn)),
+            };
+            let mut self_m = Subst::new();
+            self_m.insert("Self".into(), im.target.clone());
+            for (mname, params, ret) in &methods {
+                let fname = format!("{}.{}", key, mname);
+                let Some(sig) = c.funcs.get(&fname) else {
+                    return err(im.line, format!("پیاده‌سازی «{}» برای {} متد «{}» را ندارد", tn, im.target.name(), mname));
+                };
+                let want: Vec<Type> = params.iter().map(|t| subst(t, &self_m)).collect();
+                if sig.params.get(1..).map(|p| p.to_vec()) != Some(want) || sig.ret != subst(ret, &self_m) {
+                    return err(im.line, format!("متد «{}» در پیاده‌سازی «{}» با امضای رابط نمی‌خواند", mname, tn));
+                }
+            }
+            c.impls.push((key, tn.clone()));
+        }
     }
     // ۴. متغیرهای سراسری به ترتیب
     for g in &p.globals {
@@ -154,6 +258,26 @@ pub fn check_program(p: &Program) -> Result<(), String> {
 impl Checker {
     fn valid_type(&self, t: &Type, line: usize) -> Result<(), String> {
         match t {
+            Type::Param(n) => {
+                if self.tparams.contains_key(n) || n == "Self" {
+                    Ok(())
+                } else {
+                    err(line, format!("نوع «{}» وجود ندارد (Int, Float, Bool, Str, Unit)", n))
+                }
+            }
+            Type::App(n, args) => {
+                let want = self.struct_tparams.get(n).map(|v| v.len()).unwrap_or(0);
+                if !self.structs.contains_key(n) {
+                    return err(line, format!("نوع «{}» وجود ندارد (Int, Float, Bool, Str, Unit)", n));
+                }
+                if want != args.len() {
+                    return err(line, format!("نوع «{}»: تعداد پارامترهای نوع لازم {}، داده‌شده {}", n, want, args.len()));
+                }
+                for a in args {
+                    self.valid_type(a, line)?;
+                }
+                Ok(())
+            }
             Type::Array(inner) => self.valid_type(inner, line),
             Type::Map(k, v) => {
                 if !matches!(**k, Type::Int | Type::Str | Type::Bool) {
@@ -173,6 +297,10 @@ impl Checker {
                 self.valid_type(r, line)
             }
             Type::Named(n) => {
+                let need = self.struct_tparams.get(n).map(|v| v.len()).unwrap_or(0);
+                if need > 0 {
+                    return err(line, format!("نوع «{}»: تعداد پارامترهای نوع لازم {}، داده‌شده {}", n, need, 0));
+                }
                 if self.structs.contains_key(n) || self.enums.contains_key(n) {
                     Ok(())
                 } else {
@@ -184,6 +312,115 @@ impl Checker {
     }
 
     fn check_func(&mut self, f: &Func) -> Result<(), String> {
+        self.tparams = f.type_params.iter().cloned().collect();
+        let r = self.check_func_body(f);
+        self.tparams.clear();
+        r
+    }
+
+    /// آیا نوع t رابط tr را پیاده کرده است؟ (برای T از محدودیت‌های T)
+    fn implements(&self, t: &Type, tr: &str) -> bool {
+        match t {
+            Type::Param(n) => self.tparams.get(n).map(|b| b.iter().any(|x| x == tr)).unwrap_or(false),
+            other => {
+                let k = type_key(other);
+                self.impls.iter().any(|(a, b)| *a == k && b == tr)
+            }
+        }
+    }
+
+    /// فراخوانی generic: نوع پارامترها از آرگومان‌ها حدس زده و محدودیت‌ها بررسی می‌شوند
+    #[allow(clippy::too_many_arguments)]
+    fn check_generic(
+        &mut self,
+        what: &str,
+        params: &[Type],
+        names: &[String],
+        tparams: &[(String, Vec<String>)],
+        ret: &Type,
+        pre: &[Type],
+        args: &[(Option<String>, Expr)],
+        seed: Subst,
+        line: usize,
+    ) -> Result<Type, String> {
+        if pre.len() + args.len() != params.len() {
+            return err(line, format!("تابع «{}» {} آرگومان می‌خواهد ولی {} داده شد", what, params.len(), pre.len() + args.len()));
+        }
+        let mut m = seed;
+        for (i, t) in pre.iter().enumerate() {
+            if !unify(&params[i], t, &mut m) {
+                return err(line, format!("آرگومان {} تابع «{}» باید {} باشد ولی {} است", i + 1, what, params[i].name(), t.name()));
+            }
+        }
+        // جای هر آرگومان (با نام یا به ترتیب)
+        let mut slots: Vec<(usize, &Expr)> = Vec::new();
+        for (pos, (n, e)) in args.iter().enumerate() {
+            let idx = match n {
+                Some(n) => match names.iter().position(|x| x == n) {
+                    Some(i) => i,
+                    None => return err(line, format!("ساختار «{}» فیلدی به نام «{}» ندارد", what, n)),
+                },
+                None => pre.len() + pos,
+            };
+            if slots.iter().any(|(i, _)| *i == idx) {
+                return err(line, format!("آرگومان «{}» تکراری است", names.get(idx).cloned().unwrap_or_default()));
+            }
+            slots.push((idx, e));
+        }
+        // اول آرگومان‌های عادی، بعد تابع‌های بی‌نام (تا نوع پارامترشان معلوم باشد)
+        for lambdas in [false, true] {
+            for (idx, e) in &slots {
+                if matches!(e, Expr::Lambda(..)) != lambdas {
+                    continue;
+                }
+                let want = subst(&params[*idx], &m);
+                let t = self.check_expr_expect(e, Some(&want))?;
+                if !unify(&params[*idx], &t, &mut m) {
+                    return err(line, format!("آرگومان {} تابع «{}» باید {} باشد ولی {} است", idx + 1, what, want.name(), t.name()));
+                }
+            }
+        }
+        for (tp, bounds) in tparams {
+            let Some(t) = m.get(tp).cloned() else {
+                return err(line, format!("نوع پارامتر «{}» از آرگومان‌ها معلوم نمی‌شود", tp));
+            };
+            for b in bounds {
+                if !self.implements(&t, b) {
+                    return err(line, format!("نوع {} رابط «{}» را پیاده نکرده است", t.name(), b));
+                }
+            }
+        }
+        let r = subst(ret, &m);
+        if has_param(&r) && tparams.iter().any(|(n, _)| !m.contains_key(n)) {
+            return err(line, format!("نوع پارامتر «{}» از آرگومان‌ها معلوم نمی‌شود", tparams[0].0));
+        }
+        Ok(r)
+    }
+
+    /// ساختن struct (generic یا نه)
+    fn construct(&mut self, name: &str, args: &[(Option<String>, Expr)], expect: Option<&Type>, line: usize) -> Result<Type, String> {
+        let fields = self.structs[name].clone();
+        let tps = self.struct_tparams.get(name).cloned().unwrap_or_default();
+        let types: Vec<Type> = fields.iter().map(|(_, t)| t.clone()).collect();
+        let names: Vec<String> = fields.iter().map(|(n, _)| n.clone()).collect();
+        if tps.is_empty() {
+            self.check_args(name, &types, &names, args, line)?;
+            return Ok(Type::Named(name.to_string()));
+        }
+        let mut seed = Subst::new();
+        if let Some(Type::App(n, xs)) = expect {
+            if n == name && xs.len() == tps.len() {
+                for (p, x) in tps.iter().zip(xs) {
+                    seed.insert(p.clone(), x.clone());
+                }
+            }
+        }
+        let ret = Type::App(name.to_string(), tps.iter().map(|p| Type::Param(p.clone())).collect());
+        let tparams: Vec<(String, Vec<String>)> = tps.iter().map(|p| (p.clone(), Vec::new())).collect();
+        self.check_generic(name, &types, &names, &tparams, &ret, &[], args, seed, line)
+    }
+
+    fn check_func_body(&mut self, f: &Func) -> Result<(), String> {
         self.scopes = vec![HashMap::new()];
         for q in &f.params {
             if self.scopes[0].contains_key(&q.name) {
@@ -782,6 +1019,16 @@ impl Checker {
                     return Ok(Type::Named(tn));
                 }
                 let bt = self.check_expr(base)?;
+                if let Type::App(n, xs) = &bt {
+                    let tps = self.struct_tparams.get(n).cloned().unwrap_or_default();
+                    let m: Subst = tps.into_iter().zip(xs.iter().cloned()).collect();
+                    if let Some(fields) = self.structs.get(n) {
+                        return match fields.iter().find(|(x, _)| x == f) {
+                            Some((_, t)) => Ok(subst(t, &m)),
+                            None => err(*line, format!("ساختار «{}» فیلدی به نام «{}» ندارد", n, f)),
+                        };
+                    }
+                }
                 if let Type::Named(n) = &bt {
                     if let Some(fields) = self.structs.get(n) {
                         return match fields.iter().find(|(x, _)| x == f) {
@@ -794,13 +1041,13 @@ impl Checker {
             }
             Expr::Method(base, m, args, line) => self.check_method(base, m, args, *line),
             Expr::CallNamed(name, args, line) => {
-                if let Some(fields) = self.structs.get(name).cloned() {
-                    let types: Vec<Type> = fields.iter().map(|(_, t)| t.clone()).collect();
-                    let names: Vec<String> = fields.iter().map(|(n, _)| n.clone()).collect();
-                    self.check_args(name, &types, &names, args, *line)?;
-                    return Ok(Type::Named(name.clone()));
+                if self.structs.contains_key(name) {
+                    return self.construct(name, args, expect, *line);
                 }
-                match self.funcs.get(name) {
+                match self.funcs.get(name).cloned() {
+                    Some(s) if !s.tparams.is_empty() => {
+                        self.check_generic(name, &s.params, &s.names, &s.tparams, &s.ret, &[], args, Subst::new(), *line)
+                    }
                     Some(s) => {
                         let (p, n, r) = (s.params.clone(), s.names.clone(), s.ret.clone());
                         self.check_args(name, &p, &n, args, *line)?;
@@ -843,20 +1090,19 @@ impl Checker {
                         _ => err(*line, format!("نوع کامل Result معلوم نیست؛ نوعش را بنویسید، مثلاً {}", "let r: Result[Int, Str] = Ok(1)")),
                     };
                 }
-                if let Some(fields) = self.structs.get(name).cloned() {
-                    let types: Vec<Type> = fields.iter().map(|(_, t)| t.clone()).collect();
-                    let names: Vec<String> = fields.iter().map(|(n, _)| n.clone()).collect();
+                if self.structs.contains_key(name) {
                     let named: Vec<(Option<String>, Expr)> = args.iter().map(|a| (None, a.clone())).collect();
-                    self.check_args(name, &types, &names, &named, *line)?;
-                    return Ok(Type::Named(name.clone()));
+                    return self.construct(name, &named, expect, *line);
                 }
                 // تابع کاربر: آرگومان‌ها با نوع پارامترها (تا تابع بی‌نام نوعش را از امضا بگیرد)
                 if !is_builtin(name) {
-                    if let Some(sig) = self.funcs.get(name) {
-                        let (p, n, r) = (sig.params.clone(), sig.names.clone(), sig.ret.clone());
+                    if let Some(sig) = self.funcs.get(name).cloned() {
                         let named: Vec<(Option<String>, Expr)> = args.iter().map(|a| (None, a.clone())).collect();
-                        self.check_args(name, &p, &n, &named, *line)?;
-                        return Ok(r);
+                        if !sig.tparams.is_empty() {
+                            return self.check_generic(name, &sig.params, &sig.names, &sig.tparams, &sig.ret, &[], &named, Subst::new(), *line);
+                        }
+                        self.check_args(name, &sig.params, &sig.names, &named, *line)?;
+                        return Ok(sig.ret);
                     }
                 }
                 let mut ts = Vec::new();
@@ -999,6 +1245,29 @@ impl Checker {
                 _ => {}
             }
         }
+        // متد impl روی نوع (Circle.area، Int.show، ...)
+        let key = format!("{}.{}", type_key(&bt), m);
+        if let Some(sig) = self.funcs.get(&key).cloned() {
+            if sig.tparams.is_empty() {
+                self.check_args(m, &sig.params[1..], &sig.names[1..], args, line)?;
+                return Ok(sig.ret);
+            }
+            return self.check_generic(m, &sig.params, &sig.names, &sig.tparams, &sig.ret, &[bt.clone()], args, Subst::new(), line);
+        }
+        // متد رابط روی پارامتر نوع محدودشده (T: Shape)
+        if let Type::Param(tp) = &bt {
+            let bounds = self.tparams.get(tp).cloned().unwrap_or_default();
+            for b in bounds {
+                if let Some((_, ps, r)) = self.traits.get(&b).and_then(|ms| ms.iter().find(|(n, _, _)| n == m)).cloned() {
+                    let mut sm = Subst::new();
+                    sm.insert("Self".into(), bt.clone());
+                    let ps: Vec<Type> = ps.iter().map(|t| subst(t, &sm)).collect();
+                    let names: Vec<String> = (1..=ps.len()).map(|i| i.to_string()).collect();
+                    self.check_args(m, &ps, &names, args, line)?;
+                    return Ok(subst(&r, &sm));
+                }
+            }
+        }
         if let Some((params, ret, mutating)) = self.builtin_method(&bt, m) {
             if mutating {
                 self.require_mutable_place(base, m, line)?;
@@ -1008,7 +1277,10 @@ impl Checker {
             return Ok(ret);
         }
         // فراخوانی یکسان: x.f(a) همان f(x, a) است (تابع کاربر یا تابع داخلی)
-        if let Some(sig) = self.funcs.get(m) {
+        if let Some(sig) = self.funcs.get(m).cloned() {
+            if !sig.tparams.is_empty() && sig.params.first().map(|p| unify(p, &bt, &mut Subst::new())).unwrap_or(false) {
+                return self.check_generic(m, &sig.params, &sig.names, &sig.tparams, &sig.ret, &[bt.clone()], args, Subst::new(), line);
+            }
             if sig.params.first() == Some(&bt) {
                 let (p, n, r) = (sig.params[1..].to_vec(), sig.names[1..].to_vec(), sig.ret.clone());
                 self.check_args(m, &p, &n, args, line)?;

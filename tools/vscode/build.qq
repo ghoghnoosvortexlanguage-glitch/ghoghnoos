@@ -4,7 +4,7 @@
 #   --install  also installs the .vsix into VS Code with `code --install-extension`.
 # Output: tools/vscode/out/qoqnoos-lang-<version>.vsix
 
-global VERSION = "0.4.0"
+global VERSION = "0.5.0"
 global here = ""
 global repo = ""
 global out = ""
@@ -85,7 +85,7 @@ fn grammar() -> Str:
     s = s + j("    ¤string¤: { ¤name¤: ¤string.quoted.double.qoqnoos¤, ¤begin¤: ¤§¤¤, ¤end¤: ¤§¤¤, ¤patterns¤: [{ ¤name¤: ¤constant.character.escape.qoqnoos¤, ¤match¤: ¤§§§§[nrt0§¤§§§§]¤ }] },\n")
     s = s + j("    ¤number¤: { ¤patterns¤: [{ ¤name¤: ¤constant.numeric.hex.qoqnoos¤, ¤match¤: ¤§§b0[xX][0-9A-Fa-f_]+§§b¤ }, { ¤name¤: ¤constant.numeric.float.qoqnoos¤, ¤match¤: ¤§§b[0-9]+§§.[0-9]+§§b¤ }, { ¤name¤: ¤constant.numeric.integer.qoqnoos¤, ¤match¤: ¤§§b[0-9]+§§b¤ }] },\n")
     s = s + j("    ¤function-def¤: { ¤match¤: ¤§§b(fn)§§s+([A-Za-z_][A-Za-z0-9_]*)¤, ¤captures¤: { ¤1¤: { ¤name¤: ¤storage.type.function.qoqnoos¤ }, ¤2¤: { ¤name¤: ¤entity.name.function.qoqnoos¤ } } },\n")
-    s = s + j("    ¤keyword¤: { ¤patterns¤: [{ ¤name¤: ¤keyword.control.qoqnoos¤, ¤match¤: ¤§§b(if|elif|else|while|for|in|return|break|continue|match)§§b¤ }, { ¤name¤: ¤keyword.operator.logical.qoqnoos¤, ¤match¤: ¤§§b(and|or|not)§§b¤ }, { ¤name¤: ¤storage.type.qoqnoos¤, ¤match¤: ¤§§b(let|var|global|fn|struct|enum)§§b¤ }] },\n")
+    s = s + j("    ¤keyword¤: { ¤patterns¤: [{ ¤name¤: ¤keyword.control.qoqnoos¤, ¤match¤: ¤§§b(if|elif|else|while|for|in|return|break|continue|match)§§b¤ }, { ¤name¤: ¤keyword.operator.logical.qoqnoos¤, ¤match¤: ¤§§b(and|or|not)§§b¤ }, { ¤name¤: ¤storage.type.qoqnoos¤, ¤match¤: ¤§§b(let|var|global|fn|struct|enum|trait|impl|import|self)§§b¤ }] },\n")
     s = s + j("    ¤constant¤: { ¤name¤: ¤constant.language.boolean.qoqnoos¤, ¤match¤: ¤§§b(true|false|None|Some|Ok|Err)§§b¤ },\n")
     s = s + j("    ¤type¤: { ¤name¤: ¤support.type.primitive.qoqnoos¤, ¤match¤: ¤§§b(Int|Float|Bool|Str|Unit|Map|Option|Result|Fn)§§b¤ },\n")
     s = s + j("    ¤builtin¤: { ¤name¤: ¤support.function.builtin.qoqnoos¤, ¤match¤: ¤§§b(" + builtin_alternation() + ")(?=§§s*§§()¤ },\n")
@@ -110,6 +110,9 @@ fn snippets() -> Str:
     s = s + snippet("Print", "print", "print(${0})", "Print values", false)
     s = s + snippet("Function returning Result", "fnr", "fn ${1:name}(${2:x}: ${3:Str}) -> Result[${4:Int}, Str]:\n    ${0:return Ok(1)}", "Function that can fail", false)
     s = s + snippet("Anonymous function", "lam", "(${1:x}) => ${0:x}", "Anonymous function", false)
+    s = s + snippet("Trait", "trait", "trait ${1:Name}:\n    fn ${2:method}(self) -> ${3:Str}", "Define a trait", false)
+    s = s + snippet("Impl", "impl", "impl ${1:Trait} for ${2:Type}:\n    fn ${3:method}(self) -> ${4:Str}:\n        $0", "Implement a trait for a type", false)
+    s = s + snippet("Generic function", "fng", "fn ${1:name}[T](${2:x}: T) -> T:\n    ${0:return x}", "Generic function", false)
     s = s + snippet("Struct", "struct", "struct ${1:Name}:\n    ${2:field}: ${3:Int}", "Define a struct", false)
     s = s + snippet("Enum", "enum", "enum ${1:Name}:\n    ${2:First}\n    ${3:Second}(${4:value}: ${5:Int})", "Define an enum with data", false)
     s = s + snippet("Match", "match", "match ${1:value}:\n    ${2:pattern}:\n        $0\n    _:\n        print(\"other\")", "Match on a value", false)

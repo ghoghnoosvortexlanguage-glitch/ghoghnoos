@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | 1 | نوع‌های ایستا و استنتاج محلی | ML، Rust، Go، Kotlin، Swift | D-027 | ◐ (نوع پایه ✓) |
 | 2 | نوع‌های جبری و تطبیق الگو | Haskell، OCaml، Rust، Scala، Elixir | `enum` و `match` | ✓ مفسر (بومی ○) |
-| 3 | ژنریک و رابط (typeclass) | Haskell، Rust، Swift | براکت، monomorphization | ◐ |
+| 3 | ژنریک و رابط (typeclass) | Haskell، Rust، Swift | `fn f[T: A]`، `struct S[T]`، `trait`/`impl` | ✓ مفسر (بومی ○) |
 | 4 | تابع درجه‌یک، closure، pipeline | Lisp، JS، Python، F# | `(a) => expr`، `|>`، map/filter/reduce ✓ مفسر؛ iterator ○ | ◐ |
 | 5 | تغییرناپذیری پیش‌فرض | Clojure، Haskell، Elm | `let` و `var` | ✓ |
 | 6 | مالکیت بدون GC | Rust، Hylo، Mojo | D-007 و پیشنهاد D-025 | ◐ |
@@ -79,7 +79,7 @@
 | 48 | زبان بلوکی آموزشی (Scratch، Blockly) | ویرایشگر بلوکی در playground که `.qq` تولید می‌کند | ○ |
 | 49 | نشانه‌گذاری و استایل (HTML، CSS، Sass، Less، Tailwind، Bootstrap) | DSL نوع‌دار HTML و CSS، توکن‌های طراحی، کتابخانه‌ی UI (فریم‌ورک‌های CSS «کتابخانه‌اند»، نه زبان) | ○ |
 | 50 | ایمنی: sandbox و مجوزدهی قابلیت | `docs/DEPTH_AND_SAFETY.md` | ○ |
-| 51 | رشته‌ی درون‌یابی‌شده | Python، Kotlin، Swift | `"x = {x}"` | ○ |
+| 51 | رشته‌ی درون‌یابی‌شده | Python، Kotlin، Swift | `"x = \{x}"` | ✓ (مفسر و بومی) |
 | 52 | iterator و generator | Python، Lua، C# | `yield` | ○ |
 | 53 | نوع ساختاری اختیاری | TypeScript، Go | تطبیق شکل برای `trait` | ○ |
 | 54 | مقایسه/ترتیب/چاپ خودکار | Haskell، Rust | `@derive(Eq, Ord, Show)` | ○ |

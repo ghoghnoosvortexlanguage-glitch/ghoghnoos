@@ -3,7 +3,7 @@
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
 
-## Compiler messages (150)
+## Compiler messages (205)
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
@@ -11,33 +11,69 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `check.arg_type` | Argument {1} of «{2}» must be {3} but is {4} | «{2}» の引数 {1} は {3} である必要がありますが {4} です |  |
 | `check.argc` | Function «{1}»: expected arguments: {2}, given: {3} | 関数 «{1}»: 必要な引数の数: {2}、指定された数: {3} |  |
 | `check.assign_type` | Cannot store a {1} value in a {2} variable | {1} 値を {2} 変数に格納できません |  |
+| `check.bad_target` | Invalid assignment target | 無効な代入先です |  |
 | `check.binary_mismatch` | The operand types differ: {1} and {2} (there is no automatic conversion; use int() or float()) | 演算子の両辺の型が異なります: {1} と {2} (自動変換はありません。int() または float() を使用してください) |  |
 | `check.break_outside` | break/continue are only allowed inside a loop | break/continue はループ内でのみ使用できます |  |
 | `check.builtin_argc` | Built-in function «{1}»: expected arguments: {2}, given: {3} | 組み込み関数 «{1}»: 必要な引数の数: {2}、指定された数: {3} |  |
+| `check.cannot_infer` | Type parameter «{1}» cannot be inferred from the arguments | 型パラメーター «{1}» を引数から推論できません |  |
 | `check.comparison` | comparison | 比較 |  |
 | `check.cond_bool` | The condition must be Bool, not {1} | 条件は {1} ではなく Bool である必要があります |  |
 | `check.decl_mismatch` | The declared type {1} does not match the value type {2} | 宣言された型 {1} が値の型 {2} と一致しません |  |
+| `check.dup_arg` | Argument «{1}» is repeated | 引数 «{1}» が重複しています |  |
+| `check.dup_field` | Field «{1}» is repeated | フィールド «{1}» が重複しています |  |
 | `check.dup_fn` | Function «{1}» is defined more than once | 関数 «{1}» が複数回定義されています |  |
 | `check.dup_global` | Global variable «{1}» is defined more than once | グローバル変数 «{1}» が複数回定義されています |  |
 | `check.dup_param` | Parameter «{1}» is repeated | パラメーター «{1}» が重複しています |  |
+| `check.dup_type` | Type «{1}» is defined more than once | 型 «{1}» が複数回定義されています |  |
+| `check.dup_variant` | Variant «{1}» is repeated | バリアント «{1}» が重複しています |  |
+| `check.empty_list` | An empty list has no type; write it, e.g. let xs: [Int] = [] | 空のリストには型がありません。型を書いてください (例: let xs: [Int] = []) |  |
+| `check.empty_map` | An empty Map has no type; write it, e.g. {1} | 空の Map には型がありません。型を書いてください (例: {1}) |  |
 | `check.float_arg` | float takes one Int/Float/Str argument | float は Int/Float/Str 引数を 1 つ受け取ります |  |
 | `check.for_range` | The bounds of a for range must be Int | for 範囲の境界は Int である必要があります |  |
+| `check.for_type` | A for loop cannot iterate over type {1} | for ループで型 {1} を反復処理することはできません |  |
 | `check.immutable` | Variable «{1}» is immutable; declare it with var | 変数 «{1}» は変更できません。var で宣言してください |  |
+| `check.impl_missing` | The «{1}» implementation for {2} is missing method «{3}» | {2} に対する «{1}» の実装にメソッド «{3}» がありません |  |
+| `check.impl_signature` | Method «{1}» in the «{2}» implementation does not match the trait signature | «{2}» の実装のメソッド «{1}» が trait のシグネチャと一致しません |  |
+| `check.index_type` | The index must be Int, not {1} | インデックスは {1} ではなく Int である必要があります |  |
 | `check.int_arg` | int takes one Int/Float/Bool/Str argument | int は Int/Float/Bool/Str 引数を 1 つ受け取ります |  |
+| `check.lambda_type` | The type of parameter «{1}» is unknown; write it, e.g. (x: Int) => x | パラメーター «{1}» の型が不明です。型を書いてください (例: (x: Int) => x) |  |
 | `check.len_arg` | len takes exactly one Str argument | len は Str 引数を 1 つだけ受け取ります |  |
 | `check.loop_cond_bool` | The loop condition must be Bool, not {1} | ループ条件は {1} ではなく Bool である必要があります |  |
+| `check.map_key` | A Map key must be Int, Str or Bool, not {1} | Map のキーは Int、Str、Bool のいずれかである必要があります ({1} は不可) |  |
+| `check.map_key_type` | The Map key must be {1}, not {2} | Map のキーは {2} ではなく {1} である必要があります |  |
+| `check.match_missing` | match is not exhaustive; these variants are not covered: {1} | match が網羅的ではありません。次のバリアントが未対応です: {1} |  |
+| `check.match_type` | match is not possible on type {1} | 型 {1} に match は使用できません |  |
+| `check.match_wild` | match on {1} needs a _ arm | {1} に対する match には _ の分岐が必要です |  |
 | `check.missing_return` | Function «{1}» must return a {2} value on every path | 関数 «{1}» はすべてのパスで {2} 値を返す必要があります |  |
+| `check.mixed_list` | List elements must have the same type: {1} and {2} | リストの要素は同じ型である必要があります: {1} と {2} |  |
+| `check.need_var` | «{1}» can only be used on a mutable variable (var) | «{1}» は変更可能な変数 (var) にのみ使用できます |  |
+| `check.no_field` | Struct «{1}» has no field named «{2}» | struct «{1}» に «{2}» という名前のフィールドはありません |  |
+| `check.no_fields` | Type {1} has no fields | 型 {1} にはフィールドがありません |  |
+| `check.no_method` | Type {1} has no method named «{2}» | 型 {1} に «{2}» という名前のメソッドはありません |  |
+| `check.no_variant` | Enum «{1}» has no variant named «{2}» | enum «{1}» に «{2}» という名前のバリアントはありません |  |
+| `check.none_type` | The type of None is unknown; write it, e.g. {1} | None の型が不明です。型を書いてください (例: {1}) |  |
+| `check.not_callable` | «{1}» is not a function and cannot be called | «{1}» は関数ではないため呼び出せません |  |
+| `check.not_impl` | Type {1} does not implement trait «{2}» | 型 {1} は trait «{2}» を実装していません |  |
+| `check.not_indexable` | Type {1} cannot be indexed | 型 {1} はインデックス参照できません |  |
 | `check.op_undefined` | Operator {1} is not defined for type {2} | 演算子 {1} は型 {2} に対して定義されていません |  |
+| `check.pattern_type` | Pattern «{1}» does not fit type {2} | パターン «{1}» は型 {2} に合いません |  |
 | `check.print_unit` | A Unit value cannot be printed | Unit 値は出力できません |  |
 | `check.redeclare` | Variable «{1}» is already defined in this scope | 変数 «{1}» はこのスコープで既に定義されています |  |
 | `check.reserved` | The name «{1}» is reserved for a built-in function | 名前 «{1}» は組み込み関数用に予約されています |  |
+| `check.result_type` | The full Result type is unknown; write it, e.g. {1} | Result の完全な型が不明です。型を書いてください (例: {1}) |  |
 | `check.return_outside` | return is not allowed outside a function | 関数の外では return を使用できません |  |
 | `check.return_type` | The function must return {1} but returns {2} | 関数は {1} を返す必要がありますが {2} を返しています |  |
 | `check.str_arg` | str takes exactly one non-Unit argument | str は Unit 以外の引数を 1 つだけ受け取ります |  |
+| `check.try_ctx` | ? is only allowed inside a function that returns Option or Result | ? は Option または Result を返す関数の中でのみ使用できます |  |
+| `check.try_err` | The error type of ? ({1}) does not match the function's error type ({2}) | ? のエラー型 ({1}) が関数のエラー型 ({2}) と一致しません |  |
+| `check.try_type` | ? cannot be used on type {1} | 型 {1} に ? は使用できません |  |
+| `check.type_param_count` | Type «{1}»: expected type parameters: {2}, given: {3} | 型 «{1}»: 必要な型パラメーターの数: {2}、指定された数: {3} |  |
 | `check.unary_type` | The operator cannot be used on type {1} | この演算子は型 {1} には使用できません |  |
 | `check.undefined_fn` | Function «{1}» is not defined | 関数 «{1}» は定義されていません |  |
 | `check.undefined_var` | Variable «{1}» is not defined | 変数 «{1}» は定義されていません |  |
 | `check.unit_var` | A Unit value cannot be stored in a variable | Unit 値は変数に格納できません |  |
+| `check.unknown_trait` | Trait «{1}» is not defined | trait «{1}» は定義されていません |  |
+| `check.variant_arity` | Variant «{1}»: expected values: {2}, given: {3} | バリアント «{1}»: 必要な値の数: {2}、指定された数: {3} |  |
 | `err.prefix` | error [line {1}]: {2} | エラー [{1} 行目]: {2} |  |
 | `font.invalid` | Invalid font file | 無効なフォント ファイル |  |
 | `font.missing_table` | The font has no {1} table | フォントに {1} テーブルがありません |  |
@@ -55,6 +91,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `gen.int_conv` | int() on Float and Str | Float と Str に対する int() |  |
 | `gen.internal` | Internal code generator error: {1} | コード ジェネレーターの内部エラー: {1} |  |
 | `gen.len_non_str` | len on a non-Str value | Str 以外の値に対する len |  |
+| `gen.phase03` | struct, enum, match, lists and Map (interpreter only for now) | struct、enum、match、リスト、Map (現在はインタープリターのみ) |  |
+| `gen.phase03b` | Option, Result, anonymous functions and \|> (interpreter only for now) | Option、Result、匿名関数、\|> (現在はインタープリターのみ) |  |
 | `gen.print_type` | printing this type | この型の出力 |  |
 | `gen.rt_div0` | runtime error: division by zero | 実行時エラー: 0 による除算 |  |
 | `gen.rt_oom` | runtime error: out of heap memory | 実行時エラー: heap メモリが不足しています |  |
@@ -84,6 +122,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lib.spawn_failed` | Running «{1}» failed: {2} | «{1}» の実行に失敗しました: {2} |  |
 | `lib.timeout` | The program was stopped after {1} ms (time limit reached) | プログラムは {1} ミリ秒後に停止されました (制限時間に達しました) |  |
 | `main.built` | Built: {1} ({2} bytes) | ビルドしました: {1} ({2} バイト) |  |
+| `main.module_missing` | Module «{1}» not found (file {2}) | モジュール «{1}» が見つかりません (ファイル {2}) |  |
+| `main.module_stmt` | Module «{1}» may only contain declarations (fn, struct, enum, global, import) | モジュール «{1}» には宣言 (fn、struct、enum、global、import) のみ含めることができます |  |
 | `main.no_file` | error: no file path was given | エラー: ファイル パスが指定されていません |  |
 | `main.ok` | OK: no errors found | OK: エラーは見つかりませんでした |  |
 | `main.options` | Options: | オプション: |  |
@@ -107,16 +147,26 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `parse.bad_expr` | error [line {1}]: invalid expression: {2} | エラー [{1} 行目]: 無効な式: {2} |  |
 | `parse.colon_after_param` | ':' after the parameter name | パラメーター名の後の ':' |  |
 | `parse.end_of_line` | end of line | 行末 |  |
+| `parse.enum_name` | an enum name | enum 名 |  |
 | `parse.expected` | Expected {1} but found {2} | {1} が必要ですが {2} が見つかりました |  |
+| `parse.field_name` | a field name | フィールド名 |  |
 | `parse.fn_name` | a function name | 関数名 |  |
 | `parse.global_name` | a global variable name | グローバル変数名 |  |
 | `parse.indent` | an indented block | インデントされたブロック |  |
 | `parse.loop_var` | a loop variable name | ループ変数名 |  |
+| `parse.member_name` | a method or field name | メソッド名またはフィールド名 |  |
+| `parse.module_name` | a module name | モジュール名 |  |
 | `parse.newline_after_colon` | a new line after ':' | ':' の後の改行 |  |
 | `parse.param_name` | a parameter name | パラメーター名 |  |
+| `parse.pattern` | a pattern | パターン |  |
+| `parse.pipe_rhs` | The right side of \|> must be a function call | \|> の右側は関数呼び出しである必要があります |  |
+| `parse.struct_name` | a struct name | struct 名 |  |
+| `parse.trait_name` | a trait name | trait 名 |  |
 | `parse.type_name` | a type name | 型名 |  |
+| `parse.type_param_name` | a type parameter name | 型パラメーター名 |  |
 | `parse.unknown_type` | Type «{1}» does not exist (Int, Float, Bool, Str, Unit) | 型 «{1}» は存在しません (Int, Float, Bool, Str, Unit) |  |
 | `parse.var_name` | a variable name | 変数名 |  |
+| `parse.variant_name` | a variant name | バリアント名 |  |
 | `plat.closed` | The display connection was closed | ディスプレイ接続が閉じられました |  |
 | `plat.connect_failed` | Connecting to display {1} failed: {2} | ディスプレイ {1} への接続に失敗しました: {2} |  |
 | `plat.no_canvas` | No window or canvas is open yet (call win_open or canvas_open first) | ウィンドウまたはキャンバスがまだ開かれていません (先に win_open または canvas_open を呼び出してください) |  |
@@ -140,8 +190,11 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.div0` | division by zero | 0 による除算 |  |
 | `rt.expect_bool` | internal error: expected Bool | 内部エラー: Bool が必要です |  |
 | `rt.expect_int` | internal error: expected Int | 内部エラー: Int が必要です |  |
+| `rt.index` | Index {1} is out of range (length {2}) | インデックス {1} は範囲外です (長さ {2}) |  |
 | `rt.len_str` | len only works on Str | len は Str にのみ使用できます |  |
+| `rt.no_key` | Key {1} is not in the Map | キー {1} は Map にありません |  |
 | `rt.overflow` | integer overflow | 整数オーバーフロー |  |
+| `rt.pop_empty` | pop is not possible on an empty list | 空のリストに pop は使用できません |  |
 | `rt.prefix` | runtime error [line {1}]: {2} | 実行時エラー [{1} 行目]: {2} |  |
 | `rt.rem0` | remainder of division by zero | 0 による剰余 |  |
 | `rt.stack` | Recursion is too deep (stack overflow) | 再帰が深すぎます (スタック オーバーフロー) |  |
@@ -149,6 +202,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.str_to_int` | The string cannot be converted to Int | 文字列を Int に変換できません |  |
 | `rt.undefined_fn` | undefined function | 未定義の関数 |  |
 | `rt.undefined_var` | undefined variable | 未定義の変数 |  |
+| `rt.unwrap_err` | unwrap on Err: {1} | Err に対する unwrap: {1} |  |
+| `rt.unwrap_none` | unwrap is not possible on None | None に unwrap は使用できません |  |
 | `zlib.bad_block` | Invalid block type | 無効なブロック タイプ |  |
 | `zlib.bad_distance` | Invalid distance | 無効な距離 |  |
 | `zlib.bad_huffman` | Invalid Huffman code | 無効なハフマン符号 |  |

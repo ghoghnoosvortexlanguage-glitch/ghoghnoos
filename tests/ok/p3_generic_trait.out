@@ -1,0 +1,6 @@
+Some(3) Some("a") 1
+Pair(first: 1, second: "one") Pair(first: "one", second: 1) one
+circle = 3.0 rect 2.0x3.0 = 6.0
+5.0 8.0
+#5 #1 #2 #3
+None

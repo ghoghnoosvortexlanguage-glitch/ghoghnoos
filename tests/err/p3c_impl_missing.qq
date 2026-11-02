@@ -1,0 +1,7 @@
+trait S:
+    fn f(self) -> Int
+struct A:
+    x: Int
+impl S for A:
+    fn g(self) -> Int:
+        return 1

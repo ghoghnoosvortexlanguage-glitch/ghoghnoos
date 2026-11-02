@@ -103,6 +103,17 @@ impl Parser {
             let r = self.parse_type()?;
             return Ok(Type::Func(ps, Box::new(r)));
         }
+        if name != "Map" && *self.peek() == Tok::LBracket {
+            // Pair[Int, Str]
+            self.advance();
+            let mut args = vec![self.parse_type()?];
+            while *self.peek() == Tok::Comma {
+                self.advance();
+                args.push(self.parse_type()?);
+            }
+            self.expect(Tok::RBracket, "']'")?;
+            return Ok(Type::App(name, args));
+        }
         if name == "Map" && *self.peek() == Tok::LBracket {
             self.advance();
             let k = self.parse_type()?;
@@ -160,12 +171,16 @@ impl Parser {
         let line = self.line();
         self.advance(); // struct
         let name = self.ident("نام ساختار")?;
-        let fields = self.parse_member_block(|p| {
+        let type_params: Vec<String> = self.parse_type_params()?.into_iter().map(|(n, _)| n).collect();
+        let mut fields = self.parse_member_block(|p| {
             let n = p.ident("نام فیلد")?;
             p.expect(Tok::Colon, "':'")?;
             Ok((n, p.parse_type()?))
         })?;
-        Ok(StructDef { name, fields, line })
+        for (_, t) in &mut fields {
+            paramize(t, &type_params);
+        }
+        Ok(StructDef { name, type_params, fields, line })
     }
 
     fn parse_enum(&mut self) -> PResult<EnumDef> {
@@ -184,6 +199,8 @@ impl Parser {
         let mut funcs = Vec::new();
         let mut structs = Vec::new();
         let mut imports = Vec::new();
+        let mut traits = Vec::new();
+        let mut impls = Vec::new();
         let mut enums = Vec::new();
         let mut globals = Vec::new();
         let mut main = Vec::new();
@@ -194,7 +211,13 @@ impl Parser {
             if *self.peek() == Tok::Eof {
                 break;
             }
-            if *self.peek() == Tok::Import {
+            if *self.peek() == Tok::Trait {
+                traits.push(self.parse_trait()?);
+            } else if *self.peek() == Tok::Impl {
+                let (imp, fs) = self.parse_impl()?;
+                impls.push(imp);
+                funcs.extend(fs);
+            } else if *self.peek() == Tok::Import {
                 let line = self.line();
                 self.advance();
                 let mut segs = vec![self.ident("نام ماژول")?];
@@ -229,18 +252,61 @@ impl Parser {
                 main.push(self.parse_stmt()?);
             }
         }
-        Ok(Program { imports, structs, enums, globals, funcs, main })
+        Ok(Program { traits, impls, imports, structs, enums, globals, funcs, main })
+    }
+
+    /// `[T, U: Shape + Show]`
+    fn parse_type_params(&mut self) -> PResult<Vec<(String, Vec<String>)>> {
+        let mut out = Vec::new();
+        if *self.peek() != Tok::LBracket {
+            return Ok(out);
+        }
+        self.advance();
+        loop {
+            let n = self.ident("نام پارامتر نوع")?;
+            let mut bounds = Vec::new();
+            if *self.peek() == Tok::Colon {
+                self.advance();
+                bounds.push(self.ident("نام رابط")?);
+                while *self.peek() == Tok::Plus {
+                    self.advance();
+                    bounds.push(self.ident("نام رابط")?);
+                }
+            }
+            out.push((n, bounds));
+            if *self.peek() == Tok::Comma {
+                self.advance();
+            } else {
+                break;
+            }
+        }
+        self.expect(Tok::RBracket, "']'")?;
+        Ok(out)
     }
 
     fn parse_func(&mut self) -> PResult<Func> {
+        self.parse_func_in(None, true).map(|(f, _)| f)
+    }
+
+    /// تابع؛ در impl/trait پارامتر `self` بدون نوع می‌آید (نوعش `self_ty`). اگر بدنه نداشته باشد (اعلان trait) بدنه خالی است.
+    fn parse_func_in(&mut self, self_ty: Option<&Type>, need_body: bool) -> PResult<(Func, bool)> {
         let line = self.line();
         self.advance(); // fn
         let name = self.ident("نام تابع")?;
+        let type_params = self.parse_type_params()?;
         self.expect(Tok::LParen, "'('")?;
         let mut params = Vec::new();
         if *self.peek() != Tok::RParen {
             loop {
                 let pname = self.ident("نام پارامتر")?;
+                if pname == "self" && self_ty.is_some() && *self.peek() != Tok::Colon {
+                    params.push(Param { name: pname, ty: self_ty.unwrap().clone() });
+                    if *self.peek() == Tok::Comma {
+                        self.advance();
+                        continue;
+                    }
+                    break;
+                }
                 self.expect(Tok::Colon, "':' بعد از نام پارامتر")?;
                 let ty = self.parse_type()?;
                 params.push(Param { name: pname, ty });
@@ -258,8 +324,81 @@ impl Parser {
         } else {
             Type::Unit
         };
-        let body = self.parse_block()?;
-        Ok(Func { name, params, ret, body, line })
+        let has_body = *self.peek() == Tok::Colon;
+        let body = if has_body || need_body { self.parse_block()? } else { Vec::new() };
+        let mut f = Func { name, type_params, params, ret, body, line };
+        let names: Vec<String> = f.type_params.iter().map(|(n, _)| n.clone()).collect();
+        if !names.is_empty() {
+            paramize_func(&mut f, &names);
+        }
+        Ok((f, has_body))
+    }
+
+    fn parse_trait(&mut self) -> PResult<TraitDef> {
+        let line = self.line();
+        self.advance(); // trait
+        let name = self.ident("نام رابط")?;
+        let self_ty = Type::Param("Self".into());
+        let methods = self.parse_member_block(|p| {
+            if *p.peek() != Tok::Fn {
+                return p.fail(format!("انتظار {} بود ولی {:?} دیده شد", "'fn'", p.peek()));
+            }
+            let (f, _) = p.parse_func_in(Some(&self_ty), false)?;
+            let params: Vec<Type> = f.params.iter().filter(|q| q.name != "self").map(|q| q.ty.clone()).collect();
+            Ok((f.name, params, f.ret))
+        })?;
+        Ok(TraitDef { name, methods, line })
+    }
+
+    /// `impl Shape for Circle:` یا `impl Circle:`؛ متدها با نام «Circle.area» برگردانده می‌شوند
+    fn parse_impl(&mut self) -> PResult<(ImplDef, Vec<Func>)> {
+        let line = self.line();
+        self.advance(); // impl
+        let first = self.parse_type()?;
+        let (trait_name, target) = if matches!(self.peek(), Tok::For) {
+            self.advance();
+            let target = self.parse_type()?;
+            match first {
+                Type::Named(n) => (Some(n), target),
+                other => (Some(other.name()), target),
+            }
+        } else {
+            (None, first)
+        };
+        let key = type_key(&target);
+        let tgt = target.clone();
+        let funcs = self.parse_member_block_funcs(&tgt)?;
+        let mut methods = Vec::new();
+        let mut out = Vec::new();
+        for mut f in funcs {
+            methods.push(f.name.clone());
+            f.name = format!("{}.{}", key, f.name);
+            out.push(f);
+        }
+        Ok((ImplDef { trait_name, target, methods, line }, out))
+    }
+
+    fn parse_member_block_funcs(&mut self, target: &Type) -> PResult<Vec<Func>> {
+        self.expect(Tok::Colon, "':'")?;
+        self.expect(Tok::Newline, "خط جدید بعد از ':'")?;
+        self.expect(Tok::Indent, "تورفتگی")?;
+        let mut out = Vec::new();
+        loop {
+            while *self.peek() == Tok::Newline {
+                self.advance();
+            }
+            if matches!(self.peek(), Tok::Dedent | Tok::Eof) {
+                if *self.peek() == Tok::Dedent {
+                    self.advance();
+                }
+                break;
+            }
+            if *self.peek() != Tok::Fn {
+                return self.fail(format!("انتظار {} بود ولی {:?} دیده شد", "'fn'", self.peek()));
+            }
+            out.push(self.parse_func_in(Some(target), true)?.0);
+        }
+        Ok(out)
     }
 
     fn parse_block(&mut self) -> PResult<Vec<Stmt>> {
@@ -776,4 +915,109 @@ impl Parser {
             other => Err(format!("خطا [خط {}]: عبارت نامعتبر: {:?}", line, other)),
         }
     }
+}
+
+/// نام‌های پارامتر نوع را از Named به Param تبدیل می‌کند
+fn paramize(t: &mut Type, names: &[String]) {
+    match t {
+        Type::Named(n) if names.contains(n) => *t = Type::Param(n.clone()),
+        Type::Array(i) | Type::Option(i) => paramize(i, names),
+        Type::Map(k, v) | Type::Result(k, v) => {
+            paramize(k, names);
+            paramize(v, names);
+        }
+        Type::Func(ps, r) => {
+            for p in ps {
+                paramize(p, names);
+            }
+            paramize(r, names);
+        }
+        Type::App(_, args) => {
+            for a in args {
+                paramize(a, names);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn paramize_expr(e: &mut Expr, names: &[String]) {
+    match e {
+        Expr::Lambda(ps, body, _) => {
+            for (_, t) in ps.iter_mut() {
+                if let Some(t) = t {
+                    paramize(t, names);
+                }
+            }
+            paramize_expr(body, names);
+        }
+        Expr::Unary(_, x, _) | Expr::Try(x, _) | Expr::Field(x, _, _) => paramize_expr(x, names),
+        Expr::Binary(_, a, b, _) | Expr::Index(a, b, _) => {
+            paramize_expr(a, names);
+            paramize_expr(b, names);
+        }
+        Expr::Call(_, args, _) | Expr::Array(args, _) => args.iter_mut().for_each(|a| paramize_expr(a, names)),
+        Expr::CallNamed(_, args, _) => args.iter_mut().for_each(|(_, a)| paramize_expr(a, names)),
+        Expr::Method(b, _, args, _) => {
+            paramize_expr(b, names);
+            args.iter_mut().for_each(|(_, a)| paramize_expr(a, names));
+        }
+        Expr::MapLit(ps, _) => ps.iter_mut().for_each(|(k, v)| {
+            paramize_expr(k, names);
+            paramize_expr(v, names);
+        }),
+        _ => {}
+    }
+}
+
+fn paramize_stmts(stmts: &mut [Stmt], names: &[String]) {
+    for s in stmts {
+        match s {
+            Stmt::Let { ty, value, .. } => {
+                if let Some(t) = ty {
+                    paramize(t, names);
+                }
+                paramize_expr(value, names);
+            }
+            Stmt::Assign { value, .. } | Stmt::Expr(value, _) => paramize_expr(value, names),
+            Stmt::AssignPath { target, value, .. } => {
+                paramize_expr(target, names);
+                paramize_expr(value, names);
+            }
+            Stmt::If { branches, else_body, .. } => {
+                for (c, b) in branches {
+                    paramize_expr(c, names);
+                    paramize_stmts(b, names);
+                }
+                if let Some(b) = else_body {
+                    paramize_stmts(b, names);
+                }
+            }
+            Stmt::While { cond, body, .. } => {
+                paramize_expr(cond, names);
+                paramize_stmts(body, names);
+            }
+            Stmt::For { body, .. } => paramize_stmts(body, names),
+            Stmt::ForEach { iter, body, .. } => {
+                paramize_expr(iter, names);
+                paramize_stmts(body, names);
+            }
+            Stmt::Match { subject, arms, .. } => {
+                paramize_expr(subject, names);
+                for a in arms {
+                    paramize_stmts(&mut a.body, names);
+                }
+            }
+            Stmt::Return(Some(e), _) => paramize_expr(e, names),
+            _ => {}
+        }
+    }
+}
+
+fn paramize_func(f: &mut Func, names: &[String]) {
+    for q in &mut f.params {
+        paramize(&mut q.ty, names);
+    }
+    paramize(&mut f.ret, names);
+    paramize_stmts(&mut f.body, names);
 }

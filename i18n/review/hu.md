@@ -3,7 +3,7 @@
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
 
-## Compiler messages (150)
+## Compiler messages (205)
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
@@ -11,33 +11,69 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `check.arg_type` | Argument {1} of «{2}» must be {3} but is {4} | A(z) «{2}» {1}. argumentumának {3} típusúnak kell lennie, de {4} |  |
 | `check.argc` | Function «{1}»: expected arguments: {2}, given: {3} | A(z) «{1}» függvény: várt argumentumszám: {2}, megadott: {3} |  |
 | `check.assign_type` | Cannot store a {1} value in a {2} variable | {1} érték nem tárolható {2} változóban |  |
+| `check.bad_target` | Invalid assignment target | Érvénytelen értékadási cél |  |
 | `check.binary_mismatch` | The operand types differ: {1} and {2} (there is no automatic conversion; use int() or float()) | Az operandusok típusa eltér: {1} és {2} (nincs automatikus átalakítás; használja az int() vagy a float() függvényt) |  |
 | `check.break_outside` | break/continue are only allowed inside a loop | A break/continue csak cikluson belül engedélyezett |  |
 | `check.builtin_argc` | Built-in function «{1}»: expected arguments: {2}, given: {3} | A(z) «{1}» beépített függvény: várt argumentumszám: {2}, megadott: {3} |  |
+| `check.cannot_infer` | Type parameter «{1}» cannot be inferred from the arguments | A(z) «{1}» típusparaméter nem következtethető ki az argumentumokból |  |
 | `check.comparison` | comparison | összehasonlítás |  |
 | `check.cond_bool` | The condition must be Bool, not {1} | A feltételnek Bool típusúnak kell lennie, nem {1} |  |
 | `check.decl_mismatch` | The declared type {1} does not match the value type {2} | A deklarált {1} típus nem egyezik az érték {2} típusával |  |
+| `check.dup_arg` | Argument «{1}» is repeated | A(z) «{1}» argumentum ismétlődik |  |
+| `check.dup_field` | Field «{1}» is repeated | A(z) «{1}» mező ismétlődik |  |
 | `check.dup_fn` | Function «{1}» is defined more than once | A(z) «{1}» függvény többször van definiálva |  |
 | `check.dup_global` | Global variable «{1}» is defined more than once | A(z) «{1}» globális változó többször van definiálva |  |
 | `check.dup_param` | Parameter «{1}» is repeated | A(z) «{1}» paraméter ismétlődik |  |
+| `check.dup_type` | Type «{1}» is defined more than once | A(z) «{1}» típus többször van definiálva |  |
+| `check.dup_variant` | Variant «{1}» is repeated | A(z) «{1}» változat ismétlődik |  |
+| `check.empty_list` | An empty list has no type; write it, e.g. let xs: [Int] = [] | Az üres listának nincs típusa; adja meg, pl. let xs: [Int] = [] |  |
+| `check.empty_map` | An empty Map has no type; write it, e.g. {1} | Az üres Map-nek nincs típusa; adja meg, pl. {1} |  |
 | `check.float_arg` | float takes one Int/Float/Str argument | A float egy Int/Float/Str argumentumot vár |  |
 | `check.for_range` | The bounds of a for range must be Int | A for tartomány határainak Int típusúnak kell lenniük |  |
+| `check.for_type` | A for loop cannot iterate over type {1} | A for ciklus nem tudja bejárni a(z) {1} típust |  |
 | `check.immutable` | Variable «{1}» is immutable; declare it with var | A(z) «{1}» változó nem módosítható; deklarálja var kulcsszóval |  |
+| `check.impl_missing` | The «{1}» implementation for {2} is missing method «{3}» | A(z) «{1}» {2} típusú implementációjából hiányzik a(z) «{3}» metódus |  |
+| `check.impl_signature` | Method «{1}» in the «{2}» implementation does not match the trait signature | A(z) «{2}» implementáció «{1}» metódusa nem egyezik a trait aláírásával |  |
+| `check.index_type` | The index must be Int, not {1} | Az indexnek Int típusúnak kell lennie, nem {1} |  |
 | `check.int_arg` | int takes one Int/Float/Bool/Str argument | Az int egy Int/Float/Bool/Str argumentumot vár |  |
+| `check.lambda_type` | The type of parameter «{1}» is unknown; write it, e.g. (x: Int) => x | A(z) «{1}» paraméter típusa ismeretlen; adja meg, pl. (x: Int) => x |  |
 | `check.len_arg` | len takes exactly one Str argument | A len pontosan egy Str argumentumot vár |  |
 | `check.loop_cond_bool` | The loop condition must be Bool, not {1} | A ciklusfeltételnek Bool típusúnak kell lennie, nem {1} |  |
+| `check.map_key` | A Map key must be Int, Str or Bool, not {1} | A Map kulcsa Int, Str vagy Bool lehet, nem {1} |  |
+| `check.map_key_type` | The Map key must be {1}, not {2} | A Map kulcsának {1} típusúnak kell lennie, nem {2} |  |
+| `check.match_missing` | match is not exhaustive; these variants are not covered: {1} | A match nem teljes; nem kezelt változatok: {1} |  |
+| `check.match_type` | match is not possible on type {1} | A match nem használható a(z) {1} típuson |  |
+| `check.match_wild` | match on {1} needs a _ arm | A(z) {1} típusú match-hez _ ág szükséges |  |
 | `check.missing_return` | Function «{1}» must return a {2} value on every path | A(z) «{1}» függvénynek minden ágon {2} értéket kell visszaadnia |  |
+| `check.mixed_list` | List elements must have the same type: {1} and {2} | A lista elemeinek azonos típusúnak kell lenniük: {1} és {2} |  |
+| `check.need_var` | «{1}» can only be used on a mutable variable (var) | A(z) «{1}» csak módosítható változón (var) használható |  |
+| `check.no_field` | Struct «{1}» has no field named «{2}» | A(z) «{1}» struct nem tartalmaz «{2}» nevű mezőt |  |
+| `check.no_fields` | Type {1} has no fields | A(z) {1} típusnak nincsenek mezői |  |
+| `check.no_method` | Type {1} has no method named «{2}» | A(z) {1} típusnak nincs «{2}» nevű metódusa |  |
+| `check.no_variant` | Enum «{1}» has no variant named «{2}» | A(z) «{1}» enum nem tartalmaz «{2}» nevű változatot |  |
+| `check.none_type` | The type of None is unknown; write it, e.g. {1} | A None típusa ismeretlen; adja meg, pl. {1} |  |
+| `check.not_callable` | «{1}» is not a function and cannot be called | A(z) «{1}» nem függvény, nem hívható meg |  |
+| `check.not_impl` | Type {1} does not implement trait «{2}» | A(z) {1} típus nem implementálja a(z) «{2}» traitet |  |
+| `check.not_indexable` | Type {1} cannot be indexed | A(z) {1} típus nem indexelhető |  |
 | `check.op_undefined` | Operator {1} is not defined for type {2} | A(z) {1} operátor nincs definiálva a(z) {2} típusra |  |
+| `check.pattern_type` | Pattern «{1}» does not fit type {2} | A(z) «{1}» minta nem illik a(z) {2} típushoz |  |
 | `check.print_unit` | A Unit value cannot be printed | Unit érték nem írható ki |  |
 | `check.redeclare` | Variable «{1}» is already defined in this scope | A(z) «{1}» változó már definiálva van ebben a hatókörben |  |
 | `check.reserved` | The name «{1}» is reserved for a built-in function | A(z) «{1}» név egy beépített függvény számára foglalt |  |
+| `check.result_type` | The full Result type is unknown; write it, e.g. {1} | A Result teljes típusa ismeretlen; adja meg, pl. {1} |  |
 | `check.return_outside` | return is not allowed outside a function | A return függvényen kívül nem engedélyezett |  |
 | `check.return_type` | The function must return {1} but returns {2} | A függvénynek {1} értéket kell visszaadnia, de {2} értéket ad vissza |  |
 | `check.str_arg` | str takes exactly one non-Unit argument | A str pontosan egy (nem Unit) argumentumot vár |  |
+| `check.try_ctx` | ? is only allowed inside a function that returns Option or Result | A ? csak Option vagy Result típust visszaadó függvényben használható |  |
+| `check.try_err` | The error type of ? ({1}) does not match the function's error type ({2}) | A ? hibatípusa ({1}) nem egyezik a függvény hibatípusával ({2}) |  |
+| `check.try_type` | ? cannot be used on type {1} | A ? nem használható a(z) {1} típuson |  |
+| `check.type_param_count` | Type «{1}»: expected type parameters: {2}, given: {3} | A(z) «{1}» típus: várt típusparaméterek száma: {2}, megadott: {3} |  |
 | `check.unary_type` | The operator cannot be used on type {1} | Az operátor nem használható a(z) {1} típussal |  |
 | `check.undefined_fn` | Function «{1}» is not defined | A(z) «{1}» függvény nincs definiálva |  |
 | `check.undefined_var` | Variable «{1}» is not defined | A(z) «{1}» változó nincs definiálva |  |
 | `check.unit_var` | A Unit value cannot be stored in a variable | Unit érték nem tárolható változóban |  |
+| `check.unknown_trait` | Trait «{1}» is not defined | A(z) «{1}» trait nincs definiálva |  |
+| `check.variant_arity` | Variant «{1}»: expected values: {2}, given: {3} | A(z) «{1}» változat: várt értékek száma: {2}, megadott: {3} |  |
 | `err.prefix` | error [line {1}]: {2} | hiba [{1}. sor]: {2} |  |
 | `font.invalid` | Invalid font file | Érvénytelen betűtípusfájl |  |
 | `font.missing_table` | The font has no {1} table | A betűtípusnak nincs {1} táblája |  |
@@ -55,6 +91,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `gen.int_conv` | int() on Float and Str | int() Float és Str értéken |  |
 | `gen.internal` | Internal code generator error: {1} | A kódgenerátor belső hibája: {1} |  |
 | `gen.len_non_str` | len on a non-Str value | len nem Str értéken |  |
+| `gen.phase03` | struct, enum, match, lists and Map (interpreter only for now) | struct, enum, match, listák és Map (egyelőre csak az értelmezőben) |  |
+| `gen.phase03b` | Option, Result, anonymous functions and \|> (interpreter only for now) | Option, Result, névtelen függvények és \|> (egyelőre csak az értelmezőben) |  |
 | `gen.print_type` | printing this type | ennek a típusnak a kiírása |  |
 | `gen.rt_div0` | runtime error: division by zero | futási hiba: nullával való osztás |  |
 | `gen.rt_oom` | runtime error: out of heap memory | futási hiba: elfogyott a heap memória |  |
@@ -84,6 +122,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lib.spawn_failed` | Running «{1}» failed: {2} | A(z) «{1}» futtatása sikertelen: {2} |  |
 | `lib.timeout` | The program was stopped after {1} ms (time limit reached) | A program {1} ms után leállt (elérte az időkorlátot) |  |
 | `main.built` | Built: {1} ({2} bytes) | Elkészült: {1} ({2} bájt) |  |
+| `main.module_missing` | Module «{1}» not found (file {2}) | A(z) «{1}» modul nem található (fájl: {2}) |  |
+| `main.module_stmt` | Module «{1}» may only contain declarations (fn, struct, enum, global, import) | A(z) «{1}» modul csak deklarációkat tartalmazhat (fn, struct, enum, global, import) |  |
 | `main.no_file` | error: no file path was given | hiba: nincs megadva fájlútvonal |  |
 | `main.ok` | OK: no errors found | OK: nem található hiba |  |
 | `main.options` | Options: | Beállítások: |  |
@@ -107,16 +147,26 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `parse.bad_expr` | error [line {1}]: invalid expression: {2} | hiba [{1}. sor]: érvénytelen kifejezés: {2} |  |
 | `parse.colon_after_param` | ':' after the parameter name | ':' a paraméternév után |  |
 | `parse.end_of_line` | end of line | sor vége |  |
+| `parse.enum_name` | an enum name | egy enum-név |  |
 | `parse.expected` | Expected {1} but found {2} | A várt elem {1}, de ez található: {2} |  |
+| `parse.field_name` | a field name | egy mezőnév |  |
 | `parse.fn_name` | a function name | egy függvénynév |  |
 | `parse.global_name` | a global variable name | egy globális változónév |  |
 | `parse.indent` | an indented block | egy behúzott blokk |  |
 | `parse.loop_var` | a loop variable name | egy ciklusváltozó-név |  |
+| `parse.member_name` | a method or field name | egy metódus- vagy mezőnév |  |
+| `parse.module_name` | a module name | egy modulnév |  |
 | `parse.newline_after_colon` | a new line after ':' | új sor a ':' után |  |
 | `parse.param_name` | a parameter name | egy paraméternév |  |
+| `parse.pattern` | a pattern | egy minta |  |
+| `parse.pipe_rhs` | The right side of \|> must be a function call | A \|> jobb oldalának függvényhívásnak kell lennie |  |
+| `parse.struct_name` | a struct name | egy struct-név |  |
+| `parse.trait_name` | a trait name | egy trait-név |  |
 | `parse.type_name` | a type name | egy típusnév |  |
+| `parse.type_param_name` | a type parameter name | egy típusparaméter-név |  |
 | `parse.unknown_type` | Type «{1}» does not exist (Int, Float, Bool, Str, Unit) | A(z) «{1}» típus nem létezik (Int, Float, Bool, Str, Unit) |  |
 | `parse.var_name` | a variable name | egy változónév |  |
+| `parse.variant_name` | a variant name | egy változatnév |  |
 | `plat.closed` | The display connection was closed | A kijelzővel való kapcsolat bezárult |  |
 | `plat.connect_failed` | Connecting to display {1} failed: {2} | Nem sikerült csatlakozni a(z) {1} kijelzőhöz: {2} |  |
 | `plat.no_canvas` | No window or canvas is open yet (call win_open or canvas_open first) | Még nincs megnyitva ablak vagy vászon (először hívja meg a win_open vagy a canvas_open függvényt) |  |
@@ -140,8 +190,11 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.div0` | division by zero | nullával való osztás |  |
 | `rt.expect_bool` | internal error: expected Bool | belső hiba: Bool volt várható |  |
 | `rt.expect_int` | internal error: expected Int | belső hiba: Int volt várható |  |
+| `rt.index` | Index {1} is out of range (length {2}) | A(z) {1} index kívül esik a tartományon (hossz: {2}) |  |
 | `rt.len_str` | len only works on Str | a len csak Str értéken működik |  |
+| `rt.no_key` | Key {1} is not in the Map | A(z) {1} kulcs nincs a Map-ben |  |
 | `rt.overflow` | integer overflow | egész szám túlcsordulás |  |
+| `rt.pop_empty` | pop is not possible on an empty list | Üres listán a pop nem lehetséges |  |
 | `rt.prefix` | runtime error [line {1}]: {2} | futási hiba [{1}. sor]: {2} |  |
 | `rt.rem0` | remainder of division by zero | nullával való osztás maradéka |  |
 | `rt.stack` | Recursion is too deep (stack overflow) | A rekurzió túl mély (veremtúlcsordulás) |  |
@@ -149,6 +202,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.str_to_int` | The string cannot be converted to Int | A karakterlánc nem alakítható Int típusúvá |  |
 | `rt.undefined_fn` | undefined function | nem definiált függvény |  |
 | `rt.undefined_var` | undefined variable | nem definiált változó |  |
+| `rt.unwrap_err` | unwrap on Err: {1} | unwrap Err értéken: {1} |  |
+| `rt.unwrap_none` | unwrap is not possible on None | None értéken az unwrap nem lehetséges |  |
 | `zlib.bad_block` | Invalid block type | Érvénytelen blokktípus |  |
 | `zlib.bad_distance` | Invalid distance | Érvénytelen távolság |  |
 | `zlib.bad_huffman` | Invalid Huffman code | Érvénytelen Huffman-kód |  |

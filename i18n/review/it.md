@@ -3,7 +3,7 @@
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
 
-## Compiler messages (150)
+## Compiler messages (205)
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
@@ -11,33 +11,69 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `check.arg_type` | Argument {1} of «{2}» must be {3} but is {4} | L'argomento {1} di «{2}» deve essere {3} ma è {4} |  |
 | `check.argc` | Function «{1}»: expected arguments: {2}, given: {3} | Funzione «{1}»: numero di argomenti previsto: {2}, fornito: {3} |  |
 | `check.assign_type` | Cannot store a {1} value in a {2} variable | Impossibile memorizzare un valore {1} in una variabile {2} |  |
+| `check.bad_target` | Invalid assignment target | Destinazione di assegnazione non valida |  |
 | `check.binary_mismatch` | The operand types differ: {1} and {2} (there is no automatic conversion; use int() or float()) | I tipi degli operandi sono diversi: {1} e {2} (non esiste conversione automatica; usare int() o float()) |  |
 | `check.break_outside` | break/continue are only allowed inside a loop | break/continue sono consentiti solo all'interno di un ciclo |  |
 | `check.builtin_argc` | Built-in function «{1}»: expected arguments: {2}, given: {3} | Funzione predefinita «{1}»: numero di argomenti previsto: {2}, fornito: {3} |  |
+| `check.cannot_infer` | Type parameter «{1}» cannot be inferred from the arguments | Impossibile dedurre il parametro di tipo «{1}» dagli argomenti |  |
 | `check.comparison` | comparison | confronto |  |
 | `check.cond_bool` | The condition must be Bool, not {1} | La condizione deve essere Bool, non {1} |  |
 | `check.decl_mismatch` | The declared type {1} does not match the value type {2} | Il tipo dichiarato {1} non corrisponde al tipo del valore {2} |  |
+| `check.dup_arg` | Argument «{1}» is repeated | L'argomento «{1}» è ripetuto |  |
+| `check.dup_field` | Field «{1}» is repeated | Il campo «{1}» è ripetuto |  |
 | `check.dup_fn` | Function «{1}» is defined more than once | La funzione «{1}» è definita più di una volta |  |
 | `check.dup_global` | Global variable «{1}» is defined more than once | La variabile globale «{1}» è definita più di una volta |  |
 | `check.dup_param` | Parameter «{1}» is repeated | Il parametro «{1}» è ripetuto |  |
+| `check.dup_type` | Type «{1}» is defined more than once | Il tipo «{1}» è definito più di una volta |  |
+| `check.dup_variant` | Variant «{1}» is repeated | La variante «{1}» è ripetuta |  |
+| `check.empty_list` | An empty list has no type; write it, e.g. let xs: [Int] = [] | Una lista vuota non ha tipo; scriverlo, ad es. let xs: [Int] = [] |  |
+| `check.empty_map` | An empty Map has no type; write it, e.g. {1} | Una Map vuota non ha tipo; scriverlo, ad es. {1} |  |
 | `check.float_arg` | float takes one Int/Float/Str argument | float accetta un argomento Int/Float/Str |  |
 | `check.for_range` | The bounds of a for range must be Int | I limiti di un intervallo for devono essere Int |  |
+| `check.for_type` | A for loop cannot iterate over type {1} | Un ciclo for non può scorrere il tipo {1} |  |
 | `check.immutable` | Variable «{1}» is immutable; declare it with var | La variabile «{1}» è immutabile; dichiararla con var |  |
+| `check.impl_missing` | The «{1}» implementation for {2} is missing method «{3}» | All'implementazione di «{1}» per {2} manca il metodo «{3}» |  |
+| `check.impl_signature` | Method «{1}» in the «{2}» implementation does not match the trait signature | Il metodo «{1}» nell'implementazione di «{2}» non corrisponde alla firma del trait |  |
+| `check.index_type` | The index must be Int, not {1} | L'indice deve essere Int, non {1} |  |
 | `check.int_arg` | int takes one Int/Float/Bool/Str argument | int accetta un argomento Int/Float/Bool/Str |  |
+| `check.lambda_type` | The type of parameter «{1}» is unknown; write it, e.g. (x: Int) => x | Il tipo del parametro «{1}» è sconosciuto; scriverlo, ad es. (x: Int) => x |  |
 | `check.len_arg` | len takes exactly one Str argument | len accetta esattamente un argomento Str |  |
 | `check.loop_cond_bool` | The loop condition must be Bool, not {1} | La condizione del ciclo deve essere Bool, non {1} |  |
+| `check.map_key` | A Map key must be Int, Str or Bool, not {1} | La chiave di una Map deve essere Int, Str o Bool, non {1} |  |
+| `check.map_key_type` | The Map key must be {1}, not {2} | La chiave della Map deve essere {1}, non {2} |  |
+| `check.match_missing` | match is not exhaustive; these variants are not covered: {1} | Il match non è esaustivo; varianti non coperte: {1} |  |
+| `check.match_type` | match is not possible on type {1} | match non è possibile sul tipo {1} |  |
+| `check.match_wild` | match on {1} needs a _ arm | Un match su {1} richiede un ramo _ |  |
 | `check.missing_return` | Function «{1}» must return a {2} value on every path | La funzione «{1}» deve restituire un valore {2} in tutti i percorsi |  |
+| `check.mixed_list` | List elements must have the same type: {1} and {2} | Gli elementi della lista devono avere lo stesso tipo: {1} e {2} |  |
+| `check.need_var` | «{1}» can only be used on a mutable variable (var) | «{1}» si può usare solo su una variabile modificabile (var) |  |
+| `check.no_field` | Struct «{1}» has no field named «{2}» | Lo struct «{1}» non ha un campo chiamato «{2}» |  |
+| `check.no_fields` | Type {1} has no fields | Il tipo {1} non ha campi |  |
+| `check.no_method` | Type {1} has no method named «{2}» | Il tipo {1} non ha un metodo chiamato «{2}» |  |
+| `check.no_variant` | Enum «{1}» has no variant named «{2}» | L'enum «{1}» non ha una variante chiamata «{2}» |  |
+| `check.none_type` | The type of None is unknown; write it, e.g. {1} | Il tipo di None è sconosciuto; scriverlo, ad es. {1} |  |
+| `check.not_callable` | «{1}» is not a function and cannot be called | «{1}» non è una funzione e non può essere chiamato |  |
+| `check.not_impl` | Type {1} does not implement trait «{2}» | Il tipo {1} non implementa il trait «{2}» |  |
+| `check.not_indexable` | Type {1} cannot be indexed | Il tipo {1} non è indicizzabile |  |
 | `check.op_undefined` | Operator {1} is not defined for type {2} | L'operatore {1} non è definito per il tipo {2} |  |
+| `check.pattern_type` | Pattern «{1}» does not fit type {2} | Il pattern «{1}» non corrisponde al tipo {2} |  |
 | `check.print_unit` | A Unit value cannot be printed | Un valore Unit non può essere stampato |  |
 | `check.redeclare` | Variable «{1}» is already defined in this scope | La variabile «{1}» è già definita in questo ambito |  |
 | `check.reserved` | The name «{1}» is reserved for a built-in function | Il nome «{1}» è riservato a una funzione predefinita |  |
+| `check.result_type` | The full Result type is unknown; write it, e.g. {1} | Il tipo completo di Result è sconosciuto; scriverlo, ad es. {1} |  |
 | `check.return_outside` | return is not allowed outside a function | return non è consentito fuori da una funzione |  |
 | `check.return_type` | The function must return {1} but returns {2} | La funzione deve restituire {1} ma restituisce {2} |  |
 | `check.str_arg` | str takes exactly one non-Unit argument | str accetta esattamente un argomento (non Unit) |  |
+| `check.try_ctx` | ? is only allowed inside a function that returns Option or Result | ? è consentito solo in una funzione che restituisce Option o Result |  |
+| `check.try_err` | The error type of ? ({1}) does not match the function's error type ({2}) | Il tipo di errore di ? ({1}) non corrisponde a quello della funzione ({2}) |  |
+| `check.try_type` | ? cannot be used on type {1} | ? non può essere usato sul tipo {1} |  |
+| `check.type_param_count` | Type «{1}»: expected type parameters: {2}, given: {3} | Tipo «{1}»: numero di parametri di tipo previsto: {2}, fornito: {3} |  |
 | `check.unary_type` | The operator cannot be used on type {1} | L'operatore non può essere usato con il tipo {1} |  |
 | `check.undefined_fn` | Function «{1}» is not defined | La funzione «{1}» non è definita |  |
 | `check.undefined_var` | Variable «{1}» is not defined | La variabile «{1}» non è definita |  |
 | `check.unit_var` | A Unit value cannot be stored in a variable | Un valore Unit non può essere memorizzato in una variabile |  |
+| `check.unknown_trait` | Trait «{1}» is not defined | Il trait «{1}» non è definito |  |
+| `check.variant_arity` | Variant «{1}»: expected values: {2}, given: {3} | Variante «{1}»: numero di valori previsto: {2}, fornito: {3} |  |
 | `err.prefix` | error [line {1}]: {2} | errore [riga {1}]: {2} |  |
 | `font.invalid` | Invalid font file | File di carattere non valido |  |
 | `font.missing_table` | The font has no {1} table | Il carattere non ha la tabella {1} |  |
@@ -55,6 +91,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `gen.int_conv` | int() on Float and Str | int() su Float e Str |  |
 | `gen.internal` | Internal code generator error: {1} | Errore interno del generatore di codice: {1} |  |
 | `gen.len_non_str` | len on a non-Str value | len su un valore non Str |  |
+| `gen.phase03` | struct, enum, match, lists and Map (interpreter only for now) | struct, enum, match, liste e Map (per ora solo nell'interprete) |  |
+| `gen.phase03b` | Option, Result, anonymous functions and \|> (interpreter only for now) | Option, Result, funzioni anonime e \|> (per ora solo nell'interprete) |  |
 | `gen.print_type` | printing this type | stampa di questo tipo |  |
 | `gen.rt_div0` | runtime error: division by zero | errore di esecuzione: divisione per zero |  |
 | `gen.rt_oom` | runtime error: out of heap memory | errore di esecuzione: memoria heap esaurita |  |
@@ -84,6 +122,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lib.spawn_failed` | Running «{1}» failed: {2} | Esecuzione di «{1}» non riuscita: {2} |  |
 | `lib.timeout` | The program was stopped after {1} ms (time limit reached) | Il programma è stato fermato dopo {1} ms (limite di tempo raggiunto) |  |
 | `main.built` | Built: {1} ({2} bytes) | Compilato: {1} ({2} byte) |  |
+| `main.module_missing` | Module «{1}» not found (file {2}) | Modulo «{1}» non trovato (file {2}) |  |
+| `main.module_stmt` | Module «{1}» may only contain declarations (fn, struct, enum, global, import) | Il modulo «{1}» può contenere solo dichiarazioni (fn, struct, enum, global, import) |  |
 | `main.no_file` | error: no file path was given | errore: nessun percorso di file indicato |  |
 | `main.ok` | OK: no errors found | OK: nessun errore trovato |  |
 | `main.options` | Options: | Opzioni: |  |
@@ -107,16 +147,26 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `parse.bad_expr` | error [line {1}]: invalid expression: {2} | errore [riga {1}]: espressione non valida: {2} |  |
 | `parse.colon_after_param` | ':' after the parameter name | ':' dopo il nome del parametro |  |
 | `parse.end_of_line` | end of line | fine riga |  |
+| `parse.enum_name` | an enum name | un nome di enum |  |
 | `parse.expected` | Expected {1} but found {2} | Era previsto {1} ma è stato trovato {2} |  |
+| `parse.field_name` | a field name | un nome di campo |  |
 | `parse.fn_name` | a function name | un nome di funzione |  |
 | `parse.global_name` | a global variable name | un nome di variabile globale |  |
 | `parse.indent` | an indented block | un blocco rientrato |  |
 | `parse.loop_var` | a loop variable name | un nome di variabile del ciclo |  |
+| `parse.member_name` | a method or field name | un nome di metodo o di campo |  |
+| `parse.module_name` | a module name | un nome di modulo |  |
 | `parse.newline_after_colon` | a new line after ':' | una nuova riga dopo ':' |  |
 | `parse.param_name` | a parameter name | un nome di parametro |  |
+| `parse.pattern` | a pattern | un pattern |  |
+| `parse.pipe_rhs` | The right side of \|> must be a function call | Il lato destro di \|> deve essere una chiamata di funzione |  |
+| `parse.struct_name` | a struct name | un nome di struct |  |
+| `parse.trait_name` | a trait name | un nome di trait |  |
 | `parse.type_name` | a type name | un nome di tipo |  |
+| `parse.type_param_name` | a type parameter name | un nome di parametro di tipo |  |
 | `parse.unknown_type` | Type «{1}» does not exist (Int, Float, Bool, Str, Unit) | Il tipo «{1}» non esiste (Int, Float, Bool, Str, Unit) |  |
 | `parse.var_name` | a variable name | un nome di variabile |  |
+| `parse.variant_name` | a variant name | un nome di variante |  |
 | `plat.closed` | The display connection was closed | La connessione al display è stata chiusa |  |
 | `plat.connect_failed` | Connecting to display {1} failed: {2} | Connessione al display {1} non riuscita: {2} |  |
 | `plat.no_canvas` | No window or canvas is open yet (call win_open or canvas_open first) | Nessuna finestra o area di disegno è ancora aperta (chiamare prima win_open o canvas_open) |  |
@@ -140,8 +190,11 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.div0` | division by zero | divisione per zero |  |
 | `rt.expect_bool` | internal error: expected Bool | errore interno: previsto Bool |  |
 | `rt.expect_int` | internal error: expected Int | errore interno: previsto Int |  |
+| `rt.index` | Index {1} is out of range (length {2}) | L'indice {1} è fuori intervallo (lunghezza {2}) |  |
 | `rt.len_str` | len only works on Str | len funziona solo con Str |  |
+| `rt.no_key` | Key {1} is not in the Map | La chiave {1} non è nella Map |  |
 | `rt.overflow` | integer overflow | overflow di intero |  |
+| `rt.pop_empty` | pop is not possible on an empty list | pop non è possibile su una lista vuota |  |
 | `rt.prefix` | runtime error [line {1}]: {2} | errore di esecuzione [riga {1}]: {2} |  |
 | `rt.rem0` | remainder of division by zero | resto di una divisione per zero |  |
 | `rt.stack` | Recursion is too deep (stack overflow) | La ricorsione è troppo profonda (overflow dello stack) |  |
@@ -149,6 +202,8 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `rt.str_to_int` | The string cannot be converted to Int | La stringa non può essere convertita in Int |  |
 | `rt.undefined_fn` | undefined function | funzione non definita |  |
 | `rt.undefined_var` | undefined variable | variabile non definita |  |
+| `rt.unwrap_err` | unwrap on Err: {1} | unwrap su Err: {1} |  |
+| `rt.unwrap_none` | unwrap is not possible on None | unwrap non è possibile su None |  |
 | `zlib.bad_block` | Invalid block type | Tipo di blocco non valido |  |
 | `zlib.bad_distance` | Invalid distance | Distanza non valida |  |
 | `zlib.bad_huffman` | Invalid Huffman code | Codice di Huffman non valido |  |
