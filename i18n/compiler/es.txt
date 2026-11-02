@@ -147,6 +147,7 @@ main.perm_set=No se pudo establecer el permiso de ejecución: {1}
 main.no_file=error: no se indicó la ruta de un archivo
 main.ok=Correcto: no se encontraron errores
 main.built=Compilado: {1} ({2} bytes)
+main.bundled=Compilado: {1} ({2} bytes, paquete autónomo: runtime de Qoqnoos + programa)
 main.unknown_cmd=Comando desconocido: {1}
 main.thread=No se pudo crear un hilo
 main.unknown_lang=El idioma «{1}» no es compatible; idiomas: {2}

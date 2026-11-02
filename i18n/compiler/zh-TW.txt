@@ -147,6 +147,7 @@ main.perm_set=設定執行權限失敗: {1}
 main.no_file=錯誤: 未提供檔案路徑
 main.ok=正確: 未發現錯誤
 main.built=已建置: {1} ({2} 位元組)
+main.bundled=已建置：{1}（{2} 位元組，自包含套件：Qoqnoos 執行環境 + 程式）
 main.unknown_cmd=未知命令: {1}
 main.thread=無法建立執行緒
 main.unknown_lang=不支援語言 «{1}»；可用語言: {2}

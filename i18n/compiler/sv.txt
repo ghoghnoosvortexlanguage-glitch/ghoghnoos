@@ -147,6 +147,7 @@ main.perm_set=Det gick inte att ange körbehörighet: {1}
 main.no_file=fel: ingen filsökväg angavs
 main.ok=OK: inga fel hittades
 main.built=Byggd: {1} ({2} byte)
+main.bundled=Byggd: {1} ({2} byte, fristående paket: Qoqnoos-körmiljö + program)
 main.unknown_cmd=Okänt kommando: {1}
 main.thread=Kunde inte skapa en tråd
 main.unknown_lang=Språket «{1}» stöds inte; språk: {2}

@@ -147,6 +147,7 @@ main.perm_set=Instellen van de uitvoermachtiging is mislukt: {1}
 main.no_file=fout: geen bestandspad opgegeven
 main.ok=OK: geen fouten gevonden
 main.built=Gebouwd: {1} ({2} bytes)
+main.bundled=Gebouwd: {1} ({2} bytes, zelfstandig pakket: Qoqnoos-runtime + programma)
 main.unknown_cmd=Onbekende opdracht: {1}
 main.thread=Kan geen thread maken
 main.unknown_lang=Taal «{1}» wordt niet ondersteund; talen: {2}

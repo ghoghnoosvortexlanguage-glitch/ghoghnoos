@@ -147,6 +147,7 @@ main.perm_set=Setarea permisiunii de execuție a eșuat: {1}
 main.no_file=eroare: nu s-a dat calea unui fișier
 main.ok=OK: nu s-au găsit erori
 main.built=Construit: {1} ({2} octeți)
+main.bundled=Construit: {1} ({2} octeți, pachet autonom: mediul de rulare Qoqnoos + program)
 main.unknown_cmd=Comandă necunoscută: {1}
 main.thread=Nu s-a putut crea un fir de execuție
 main.unknown_lang=Limba «{1}» nu este acceptată; limbi: {2}

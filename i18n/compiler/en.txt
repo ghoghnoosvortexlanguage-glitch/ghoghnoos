@@ -147,6 +147,7 @@ main.perm_set=Setting the execute permission failed: {1}
 main.no_file=error: no file path was given
 main.ok=OK: no errors found
 main.built=Built: {1} ({2} bytes)
+main.bundled=Built: {1} ({2} bytes, self-contained bundle: Qoqnoos runtime + program)
 main.unknown_cmd=Unknown command: {1}
 main.thread=Could not create a thread
 main.unknown_lang=Language «{1}» is not supported; languages: {2}

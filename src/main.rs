@@ -1,6 +1,7 @@
 mod asm;
 mod ast;
 mod builtins;
+mod bundle;
 mod check;
 mod codegen;
 mod elf;
@@ -78,7 +79,7 @@ fn load_program(src: &str, path: &str) -> Result<ast::Program, String> {
             continue;
         }
         let name = segs.join(".");
-        let text = fs::read_to_string(&file).map_err(|_| {
+        let text = bundle::read_source(&file).map_err(|_| {
             let msg = format!("ماژول «{}» پیدا نشد (فایل {})", name, file.display());
             fix_lines(&format!("خطا [خط {}]: {}", line, msg))
         })?;
@@ -177,7 +178,16 @@ fn report(e: &str) {
     }
 }
 
-/// گزینه‌های سراسری (--lang، --diag=lines) پیش از نام فایل برداشته می‌شوند
+thread_local! {
+    /// گزینه‌های build که پیش از نام فایل آمده‌اند
+    static BUILD_FLAGS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn build_flag(args: &[String], f: &str) -> bool {
+    args.iter().any(|a| a == f) || BUILD_FLAGS.with(|b| b.borrow().iter().any(|a| a == f))
+}
+
+/// گزینه‌های سراسری (--lang، --diag=lines، --native-only، --bundle) پیش از نام فایل برداشته می‌شوند
 fn take_global_flags(args: Vec<String>) -> Result<Vec<String>, String> {
     let lang = std::env::var("QQ_LANG").unwrap_or_default();
     if !lang.is_empty() && !i18n::set_lang(&lang) {
@@ -195,6 +205,11 @@ fn take_global_flags(args: Vec<String>) -> Result<Vec<String>, String> {
                 return Err(format!("زبان «{}» پشتیبانی نمی‌شود؛ زبان‌ها: {}", code, i18n::codes().join(" ")));
             }
             i += 2;
+            continue;
+        }
+        if positional < 3 && (a == "--native-only" || a == "--bundle") {
+            BUILD_FLAGS.with(|f| f.borrow_mut().push(a.clone()));
+            i += 1;
             continue;
         }
         if positional < 3 && a == "--diag=lines" {
@@ -240,7 +255,43 @@ fn write_exe(path: &str, bytes: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
+/// اجرای برنامه‌ی درون بسته‌ی خودبسنده
+fn run_bundled(main: &str, args: &[String]) -> i32 {
+    let lang = std::env::var("QQ_LANG").unwrap_or_default();
+    if !lang.is_empty() {
+        i18n::set_lang(&lang);
+    }
+    let src = match bundle::read_source(std::path::Path::new(main)) {
+        Ok(s) => s,
+        Err(e) => {
+            report(&format!("نمی‌توان فایل «{}» را خواند: {}", main, e));
+            return 2;
+        }
+    };
+    match compile(&src, main) {
+        Ok(p) => {
+            let mut a = vec![main.to_string()];
+            a.extend(args.iter().skip(1).cloned());
+            builtins::set_args(a);
+            match interp::run(&p) {
+                Ok(()) => 0,
+                Err(e) => {
+                    report(&e);
+                    1
+                }
+            }
+        }
+        Err(e) => {
+            report(&e);
+            1
+        }
+    }
+}
+
 fn real_main(args: Vec<String>) -> i32 {
+    if let Some(main) = bundle::detect() {
+        return run_bundled(&main, &args);
+    }
     let args = match take_global_flags(args) {
         Ok(a) => a,
         Err(e) => {
@@ -332,14 +383,40 @@ fn real_main(args: Vec<String>) -> i32 {
             }
         },
         "build" => {
-            let prog = match compile(&src, &args[2]) {
+            let native_only = build_flag(&args, "--native-only");
+            let force_bundle = build_flag(&args, "--bundle");
+            // مسیر کامل برنامه تا بسته از هر پوشه‌ای اجرا شود و arg(0) به منبع اصلی اشاره کند
+            let main_abs = fs::canonicalize(&args[2]).map(|p| p.to_string_lossy().to_string()).unwrap_or(args[2].clone());
+            bundle::start_recording(&main_abs, &src);
+            let prog = match compile(&src, &main_abs) {
                 Ok(p) => p,
                 Err(e) => {
                     report(&e);
                     return 1;
                 }
             };
-            match codegen::generate(&prog) {
+            let files = bundle::take_recording();
+            let native = if force_bundle { Err(format!("{}: --bundle", codegen::UNSUP)) } else { codegen::generate(&prog) };
+            if let Err(e) = &native {
+                if e.starts_with(codegen::UNSUP) && !native_only {
+                    // کامپایل بومی کامل هنوز ممکن نیست: بسته‌ی خودبسنده (runtime ققنوس + برنامه)
+                    let out = output_path(&args);
+                    return match bundle::build(&main_abs, &files).and_then(|b| write_exe(&out, &b).map(|_| b.len())) {
+                        Ok(n) => {
+                            println!(
+                                "{}",
+                                i18n::tr(&format!("ساخته شد: {} ({} بایت، بسته‌ی خودبسنده: runtime ققنوس + برنامه)", out, n))
+                            );
+                            0
+                        }
+                        Err(e) => {
+                            report(&e);
+                            1
+                        }
+                    };
+                }
+            }
+            match native {
                 Ok((code, data)) => {
                     let out = output_path(&args);
                     let bytes = elf::build_elf(&code, &data);

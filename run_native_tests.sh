@@ -11,7 +11,7 @@ skip=0
 for f in tests/ok/*.qq; do
     name="$(basename "${f%.qq}")"
     exp="${f%.qq}.out"
-    "$BIN" build "$f" -o "$TMP/$name" >"$TMP/$name.log" 2>&1
+    "$BIN" build --native-only "$f" -o "$TMP/$name" >"$TMP/$name.log" 2>&1
     rc=$?
     if [ $rc -eq 3 ]; then
         echo "SKIP  $f (ویژگی هنوز در backend بومی نیست)"
@@ -43,7 +43,7 @@ for f in tests/rt_err/*.qq; do
     name="$(basename "${f%.qq}")"
     "$BIN" run "$f" >/dev/null 2>&1
     irc=$?
-    "$BIN" build "$f" -o "$TMP/$name" >"$TMP/$name.log" 2>&1
+    "$BIN" build --native-only "$f" -o "$TMP/$name" >"$TMP/$name.log" 2>&1
     brc=$?
     if [ $brc -ne 0 ]; then
         echo "FAIL  $f (ساخت ناموفق، کد $brc)"

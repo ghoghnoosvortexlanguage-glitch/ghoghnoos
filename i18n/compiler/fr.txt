@@ -147,6 +147,7 @@ main.perm_set=La définition de l'autorisation d'exécution a échoué : {1}
 main.no_file=erreur : aucun chemin de fichier fourni
 main.ok=OK : aucune erreur trouvée
 main.built=Généré : {1} ({2} octets)
+main.bundled=Construit : {1} ({2} octets, paquet autonome : runtime Qoqnoos + programme)
 main.unknown_cmd=Commande inconnue : {1}
 main.thread=Impossible de créer un thread
 main.unknown_lang=La langue «{1}» n'est pas prise en charge ; langues : {2}

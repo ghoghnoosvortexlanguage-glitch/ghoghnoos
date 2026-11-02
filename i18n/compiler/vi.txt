@@ -147,6 +147,7 @@ main.perm_set=Đặt quyền thực thi thất bại: {1}
 main.no_file=lỗi: chưa cung cấp đường dẫn tệp
 main.ok=OK: không tìm thấy lỗi
 main.built=Đã xây dựng: {1} ({2} byte)
+main.bundled=Đã dựng: {1} ({2} byte, gói độc lập: môi trường chạy Qoqnoos + chương trình)
 main.unknown_cmd=Lệnh không xác định: {1}
 main.thread=Không thể tạo luồng
 main.unknown_lang=Ngôn ngữ «{1}» không được hỗ trợ; các ngôn ngữ: {2}

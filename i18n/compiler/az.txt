@@ -147,6 +147,7 @@ main.perm_set=İcra icazəsini təyin etmək alınmadı: {1}
 main.no_file=xəta: fayl yolu verilməyib
 main.ok=OK: xəta tapılmadı
 main.built=Quruldu: {1} ({2} bayt)
+main.bundled=Quruldu: {1} ({2} bayt, müstəqil paket: Qoqnoos icra mühiti + proqram)
 main.unknown_cmd=Naməlum əmr: {1}
 main.thread=Axın yaradıla bilmədi
 main.unknown_lang=«{1}» dili dəstəklənmir; dillər: {2}

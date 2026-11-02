@@ -147,6 +147,7 @@ main.perm_set=Setzen der Ausführungsberechtigung fehlgeschlagen: {1}
 main.no_file=Fehler: kein Dateipfad angegeben
 main.ok=OK: keine Fehler gefunden
 main.built=Erstellt: {1} ({2} Byte)
+main.bundled=Erstellt: {1} ({2} Bytes, eigenständiges Paket: Qoqnoos-Laufzeit + Programm)
 main.unknown_cmd=Unbekannter Befehl: {1}
 main.thread=Thread konnte nicht erstellt werden
 main.unknown_lang=Die Sprache «{1}» wird nicht unterstützt; Sprachen: {2}

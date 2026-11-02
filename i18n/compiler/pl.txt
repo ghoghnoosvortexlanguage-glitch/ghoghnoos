@@ -147,6 +147,7 @@ main.perm_set=Nie udało się ustawić uprawnienia do wykonywania: {1}
 main.no_file=błąd: nie podano ścieżki pliku
 main.ok=OK: nie znaleziono błędów
 main.built=Zbudowano: {1} ({2} bajtów)
+main.bundled=Zbudowano: {1} (bajtów: {2}, samodzielny pakiet: środowisko uruchomieniowe Qoqnoos + program)
 main.unknown_cmd=Nieznane polecenie: {1}
 main.thread=Nie można utworzyć wątku
 main.unknown_lang=Język «{1}» nie jest obsługiwany; języki: {2}

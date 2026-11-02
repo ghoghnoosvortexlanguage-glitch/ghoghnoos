@@ -147,6 +147,7 @@ main.perm_set=Nastavení oprávnění ke spuštění se nezdařilo: {1}
 main.no_file=chyba: nebyla zadána cesta k souboru
 main.ok=OK: nebyly nalezeny žádné chyby
 main.built=Sestaveno: {1} ({2} bajtů)
+main.bundled=Sestaveno: {1} (bajtů: {2}, samostatný balíček: běhové prostředí Qoqnoos + program)
 main.unknown_cmd=Neznámý příkaz: {1}
 main.thread=Vlákno nelze vytvořit
 main.unknown_lang=Jazyk «{1}» není podporován; jazyky: {2}

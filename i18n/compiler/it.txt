@@ -147,6 +147,7 @@ main.perm_set=Impostazione del permesso di esecuzione non riuscita: {1}
 main.no_file=errore: nessun percorso di file indicato
 main.ok=OK: nessun errore trovato
 main.built=Compilato: {1} ({2} byte)
+main.bundled=Compilato: {1} ({2} byte, pacchetto autonomo: runtime di Qoqnoos + programma)
 main.unknown_cmd=Comando sconosciuto: {1}
 main.thread=Impossibile creare un thread
 main.unknown_lang=La lingua «{1}» non è supportata; lingue: {2}

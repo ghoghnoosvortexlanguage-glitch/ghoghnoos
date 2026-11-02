@@ -147,6 +147,7 @@ main.perm_set=Çalıştırma izni ayarlanamadı: {1}
 main.no_file=hata: dosya yolu verilmedi
 main.ok=Tamam: hata bulunamadı
 main.built=Oluşturuldu: {1} ({2} bayt)
+main.bundled=Derlendi: {1} ({2} bayt, bağımsız paket: Qoqnoos çalışma zamanı + program)
 main.unknown_cmd=Bilinmeyen komut: {1}
 main.thread=İş parçacığı oluşturulamadı
 main.unknown_lang=«{1}» dili desteklenmiyor; diller: {2}

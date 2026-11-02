@@ -385,7 +385,8 @@ impl Gen {
                     self.a.load_rax_rbp(off);
                     Ok(t)
                 }
-                None => internal("متغیر پیدا نشد"),
+                // None یا ارجاع به تابع: هنوز بومی نیست
+                None => unsup("Option، Result، تابع بی‌نام و |> (فعلاً فقط در مفسر)"),
             },
             Expr::Unary(op, x, _) => {
                 let t = self.gen_expr(x)?;
@@ -545,7 +546,8 @@ impl Gen {
                 _ => {
                     let info = match self.funcs.get(name) {
                         Some(i) => i.clone(),
-                        None => return internal("تابع پیدا نشد"),
+                        // Some/Ok/Err، متغیر تابعی و مانند این‌ها هنوز بومی نیستند
+                        None => return unsup("Option، Result، تابع بی‌نام و |> (فعلاً فقط در مفسر)"),
                     };
                     for a in args {
                         self.gen_expr(a)?;
