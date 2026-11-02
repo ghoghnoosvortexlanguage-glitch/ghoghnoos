@@ -115,3 +115,12 @@
 - [x] `run_native_tests.sh` حالا متن کامل خطای زمان اجرا را هم با مفسر مقایسه می‌کند: «بومی: موفق 54   ناموفق 0   ردشده 0»
 - حافظه و زمان (`/usr/bin/time`): native_maps ۱٫۴ گیگابایت → ۱۴۰ مگابایت (0.80s → 0.51s)؛ بنچمارک ترکیبی ۱۳۴ → ۸۱ مگابایت
   (0.37s → 0.10s)؛ native_gc: مفسر 1.83s و ۱۷۴ مگابایت، بومی 1.07s و ۳۷۱ مگابایت
+
+## توابع سیستم بومی به خود ققنوس (2026-11-02، شاخه‌ی `native`)
+- [x] read_file، write_file، exists، is_dir، list_dir، make_dir، copy_file، abs_path، base_name، dir_name، join_path، env، home_dir،
+  self_exe، time_ms، sleep_ms، exit، run_cmd، exit_code، dict_*، zip_dir — همه در `prelude.qq` روی syscall (D-060)
+- [x] رفع اشکال: arg(0)/arg_count در کد بومی حالا مثل مفسر (arg(0) = خود برنامه)
+- [x] `scripts/native-sys-test.sh` در CI: موارد مرزی مسیر، فارسی، فایل پنهان، run_cmd با کد ۳ و stderr، برنامه‌ی ناموجود، مهلت،
+  دیکشنری، exit(300)، zip بایت‌به‌بایت برابر (unzip -t سالم) — fa و en
+- نتیجه: `bash scripts/ci.sh` → exit 0
+- **مانده:** لایه‌ی گرافیک و پنجره (۳۰۲۶ خط Rust در src/plat: X11، PNG، TrueType، شکل‌دهی فارسی، bidi) به ققنوس

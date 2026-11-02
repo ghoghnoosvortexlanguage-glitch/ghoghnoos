@@ -252,6 +252,7 @@ pub fn generate(p: &Program) -> R<(Vec<u8>, Vec<u8>)> {
         rt: Rt::default(),
     };
     g.rt_labels();
+    let pre_globals = pre.globals.clone();
     for f in pre.funcs {
         g.prelude.insert(f.name.clone());
         g.funcs.insert(f.name.clone(), f);
@@ -276,7 +277,7 @@ pub fn generate(p: &Program) -> R<(Vec<u8>, Vec<u8>)> {
     g.gen_heap_init();
     g.a.mov_rbp_rsp();
     let pos = g.a.sub_rsp_imm32(0);
-    for gl in &p.globals {
+    for gl in pre_globals.iter().chain(&p.globals) {
         g.line = gl.line;
         // جای سراسری‌ها هم‌تراز ۸ تا جمع‌آوری زباله آن‌ها را ببیند
         while g.data.len() % 8 != 0 {
@@ -1803,22 +1804,14 @@ impl Gen {
                     _ => unsup("float() روی Str"),
                 }
             }
-            "exit" => {
-                self.expr(&args[0], Some(&Type::Int))?;
-                self.a.mov(RDI, RAX);
-                let l = self.rt.exit;
-                self.a.jmp(l);
-                Ok(Type::Unit)
-            }
             "arg_count" => {
                 self.a.mov_data(RAX, self.argv_slot);
                 self.a.ld(RAX, RAX, 0);
                 self.a.ld(RAX, RAX, 0);
-                self.a.subi(RAX, 1);
                 Ok(Type::Int)
             }
             "arg" => {
-                // arg(0) نام برنامه نیست بلکه اولین آرگومان کاربر از دید مفسر هم مسیر برنامه است
+                // arg(0) خود برنامه است (مثل مفسر)، arg(1) اولین آرگومان کاربر
                 self.expr(&args[0], Some(&Type::Int))?;
                 self.a.mov(RSI, RAX);
                 self.a.mov_data(RAX, self.argv_slot);
@@ -1826,10 +1819,9 @@ impl Gen {
                 let empty = self.a.new_label();
                 let done = self.a.new_label();
                 self.a.ld(RCX, RAX, 0);
-                self.a.subi(RCX, 1);
                 self.a.cmp(RSI, RCX);
                 self.a.jcc(JAE, empty);
-                self.a.ldx(RDI, RAX, RSI, 16);
+                self.a.ldx(RDI, RAX, RSI, 8);
                 // طول رشته‌ی C
                 self.a.mov(RSI, RDI);
                 let lp = self.a.new_label();
@@ -1897,6 +1889,99 @@ impl Gen {
                 self.a.addi(RDI, 16);
                 let l = self.rt.str_from;
                 self.a.call(l);
+                Ok(Type::Str)
+            }
+            "__and" | "__or" | "__xor" | "__shl" | "__shr" => {
+                self.expr(&args[0], Some(&Type::Int))?;
+                self.a.push_rax();
+                self.expr(&args[1], Some(&Type::Int))?;
+                self.a.mov(RCX, RAX);
+                self.a.pop_rax();
+                match name {
+                    "__and" => self.a.and(RAX, RCX),
+                    "__or" => self.a.or(RAX, RCX),
+                    "__xor" => self.a.xor(RAX, RCX),
+                    "__shl" => self.a.shl_cl(RAX),
+                    _ => self.a.shr_cl(RAX),
+                }
+                Ok(Type::Int)
+            }
+            "__syscall" => {
+                // (شماره، شش آرگومان)
+                for a in args {
+                    self.expr(a, None)?;
+                    self.a.push_rax();
+                }
+                for r in [R9, R8, R10, RDX, RSI, RDI, RAX] {
+                    self.a.pop(r);
+                }
+                self.a.syscall();
+                Ok(Type::Int)
+            }
+            "__ptr" => {
+                // نشانی بایت‌های رشته
+                self.expr(&args[0], None)?;
+                self.a.addi(RAX, 16);
+                Ok(Type::Int)
+            }
+            "__peek" | "__peekb" => {
+                self.expr(&args[0], Some(&Type::Int))?;
+                if name == "__peek" {
+                    self.a.ld(RAX, RAX, 0);
+                } else {
+                    self.a.ldb(RAX, RAX, 0);
+                }
+                Ok(Type::Int)
+            }
+            "__poke" | "__pokeb" => {
+                self.expr(&args[0], Some(&Type::Int))?;
+                self.a.push_rax();
+                self.expr(&args[1], Some(&Type::Int))?;
+                self.a.pop(RCX);
+                if name == "__poke" {
+                    self.a.st(RCX, 0, RAX);
+                } else {
+                    self.a.stb(RCX, 0, RAX);
+                }
+                Ok(Type::Unit)
+            }
+            "__buf" => {
+                // رشته‌ی n بایتی صفر برای استفاده به‌عنوان بافر خام
+                self.expr(&args[0], Some(&Type::Int))?;
+                self.a.push_rax();
+                self.a.mov(RDI, RAX);
+                let l = self.rt.sb_new;
+                self.a.call(l);
+                self.a.pop(RCX);
+                self.a.st(RAX, 0, RCX);
+                self.a.st(RAX, 8, RCX);
+                Ok(Type::Str)
+            }
+            "__str_at" => {
+                // (نشانی، تعداد بایت) -> رشته‌ی تازه
+                self.expr(&args[0], Some(&Type::Int))?;
+                self.a.push_rax();
+                self.expr(&args[1], Some(&Type::Int))?;
+                self.a.mov(RSI, RAX);
+                self.a.pop(RDI);
+                let l = self.rt.str_from;
+                self.a.call(l);
+                Ok(Type::Str)
+            }
+            "__argv" => {
+                // نشانی [argc][argv...][0][envp...][0]
+                self.a.mov_data(RAX, self.argv_slot);
+                self.a.ld(RAX, RAX, 0);
+                Ok(Type::Int)
+            }
+            "__os_errors" => {
+                let mut t = String::new();
+                for n in 0..134 {
+                    t.push_str(&std::io::Error::from_raw_os_error(n).to_string());
+                    t.push('\n');
+                }
+                let o = self.intern(&t);
+                self.a.mov_data(RAX, o);
                 Ok(Type::Str)
             }
             "__fbits" => {
