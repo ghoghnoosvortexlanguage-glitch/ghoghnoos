@@ -206,3 +206,7 @@ check.type_param_count=النوع «{1}»: عدد معاملات النوع ال
 parse.module_name=اسم وحدة
 parse.trait_name=اسم trait
 parse.type_param_name=اسم معامل نوع
+gen.float_rem=باقي قسمة Float
+gen.fn_compare=مقارنة الدوال
+gen.fn_print=طباعة دالة
+gen.float_of_str=float() على Str

@@ -206,3 +206,7 @@ check.type_param_count=Typ «{1}»: očekávaný počet typových parametrů: {2
 parse.module_name=název modulu
 parse.trait_name=název trait
 parse.type_param_name=název typového parametru
+gen.float_rem=zbytek po dělení Float
+gen.fn_compare=porovnávání funkcí
+gen.fn_print=výpis funkce
+gen.float_of_str=float() na Str

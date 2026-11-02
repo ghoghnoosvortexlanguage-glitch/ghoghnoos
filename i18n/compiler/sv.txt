@@ -206,3 +206,7 @@ check.type_param_count=Typen «{1}»: förväntat antal typparametrar: {2}, angi
 parse.module_name=ett modulnamn
 parse.trait_name=ett trait-namn
 parse.type_param_name=ett typparameternamn
+gen.float_rem=Float-rest
+gen.fn_compare=jämförelse av funktioner
+gen.fn_print=utskrift av funktion
+gen.float_of_str=float() på Str

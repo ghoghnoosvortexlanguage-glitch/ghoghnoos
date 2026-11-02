@@ -206,3 +206,7 @@ check.type_param_count=类型 «{1}»: 应有类型参数个数: {2}，实际: {
 parse.module_name=模块名
 parse.trait_name=trait 名
 parse.type_param_name=类型参数名
+gen.float_rem=Float 取余
+gen.fn_compare=比较函数
+gen.fn_print=打印函数
+gen.float_of_str=对 Str 使用 float()

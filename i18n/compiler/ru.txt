@@ -206,3 +206,7 @@ check.type_param_count=Тип «{1}»: ожидается параметров �
 parse.module_name=имя модуля
 parse.trait_name=имя trait
 parse.type_param_name=имя параметра типа
+gen.float_rem=остаток от деления Float
+gen.fn_compare=сравнение функций
+gen.fn_print=вывод функции
+gen.float_of_str=float() для Str

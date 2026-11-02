@@ -206,3 +206,7 @@ check.type_param_count=نوع «{1}»: تعداد پارامترهای نوع ل
 parse.module_name=نام ماژول
 parse.trait_name=نام رابط
 parse.type_param_name=نام پارامتر نوع
+gen.float_rem=باقی‌مانده‌ی Float
+gen.fn_compare=مقایسه‌ی تابع
+gen.fn_print=چاپ تابع
+gen.float_of_str=float() روی Str

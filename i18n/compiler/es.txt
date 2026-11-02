@@ -206,3 +206,7 @@ check.type_param_count=Tipo «{1}»: parámetros de tipo esperados: {2}, recibid
 parse.module_name=un nombre de módulo
 parse.trait_name=un nombre de trait
 parse.type_param_name=un nombre de parámetro de tipo
+gen.float_rem=resto de Float
+gen.fn_compare=comparar funciones
+gen.fn_print=imprimir una función
+gen.float_of_str=float() sobre Str

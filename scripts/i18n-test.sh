@@ -18,7 +18,7 @@ check "ترجمه‌ی تودرتو (انتظار … بود)" '"$BIN" --lang fr
 check "خروجی ماشینی --diag=lines" '[ "$("$BIN" --lang ja --diag=lines check tests/err/undefined.qq 2>&1)" = "error:1: 変数 «y» は定義されていません" ]'
 check "خطای زمان اجرا (مفسر)" '[ "$("$BIN" --lang es run "$TMP/div.qq" 2>&1)" = "error en tiempo de ejecución [línea 1]: división por cero" ]'
 "$BIN" --lang en build "$TMP/div.qq" -o "$TMP/div" >/dev/null 2>&1
-check "خطای زمان اجرا در فایل اجرایی بومی" '"$TMP/div" 2>&1 | grep -q "runtime error: division by zero"'
+check "خطای زمان اجرا در فایل اجرایی بومی (برابر مفسر)" '[ "$("$TMP/div" 2>&1)" = "runtime error [line 1]: division by zero" ]'
 check "زبان ناشناخته رد می‌شود" '! "$BIN" --lang xx check tests/err/undefined.qq >/dev/null 2>&1'
 check "آرگومان‌های برنامه دست نمی‌خورند" '[ "$(printf "print(arg(1))\n" > "$TMP/a.qq"; "$BIN" run "$TMP/a.qq" --lang)" = "--lang" ]'
 ok=0

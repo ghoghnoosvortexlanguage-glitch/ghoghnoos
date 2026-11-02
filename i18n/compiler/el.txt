@@ -206,3 +206,7 @@ check.type_param_count=Τύπος «{1}»: αναμενόμενο πλήθος �
 parse.module_name=όνομα μονάδας
 parse.trait_name=όνομα trait
 parse.type_param_name=όνομα παραμέτρου τύπου
+gen.float_rem=υπόλοιπο Float
+gen.fn_compare=σύγκριση συναρτήσεων
+gen.fn_print=εκτύπωση συνάρτησης
+gen.float_of_str=float() σε Str

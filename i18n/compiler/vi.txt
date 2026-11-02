@@ -206,3 +206,7 @@ check.type_param_count=Kiểu «{1}»: số tham số kiểu cần: {2}, đã tr
 parse.module_name=tên mô-đun
 parse.trait_name=tên trait
 parse.type_param_name=tên tham số kiểu
+gen.float_rem=phép chia lấy dư Float
+gen.fn_compare=so sánh hàm
+gen.fn_print=in một hàm
+gen.float_of_str=float() trên Str

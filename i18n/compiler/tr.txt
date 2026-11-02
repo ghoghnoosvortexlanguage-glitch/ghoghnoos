@@ -206,3 +206,7 @@ check.type_param_count=«{1}» türü: beklenen tür parametresi sayısı: {2}, 
 parse.module_name=bir modül adı
 parse.trait_name=bir trait adı
 parse.type_param_name=bir tür parametresi adı
+gen.float_rem=Float kalanı
+gen.fn_compare=fonksiyon karşılaştırma
+gen.fn_print=fonksiyon yazdırma
+gen.float_of_str=Str üzerinde float()

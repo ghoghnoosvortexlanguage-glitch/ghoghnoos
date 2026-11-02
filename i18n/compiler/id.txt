@@ -206,3 +206,7 @@ check.type_param_count=Tipe «{1}»: jumlah parameter tipe yang diharapkan: {2},
 parse.module_name=nama modul
 parse.trait_name=nama trait
 parse.type_param_name=nama parameter tipe
+gen.float_rem=sisa bagi Float
+gen.fn_compare=membandingkan fungsi
+gen.fn_print=mencetak fungsi
+gen.float_of_str=float() pada Str

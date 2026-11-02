@@ -206,3 +206,7 @@ check.type_param_count=Type «{1}» : nombre de paramètres de type attendu : {2
 parse.module_name=un nom de module
 parse.trait_name=un nom de trait
 parse.type_param_name=un nom de paramètre de type
+gen.float_rem=reste de Float
+gen.fn_compare=comparaison de fonctions
+gen.fn_print=affichage d'une fonction
+gen.float_of_str=float() sur Str

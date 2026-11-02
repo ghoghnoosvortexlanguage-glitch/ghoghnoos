@@ -206,3 +206,7 @@ check.type_param_count=型別 «{1}»: 應有型別參數個數: {2}，實際: {
 parse.module_name=模組名稱
 parse.trait_name=trait 名稱
 parse.type_param_name=型別參數名稱
+gen.float_rem=Float 取餘
+gen.fn_compare=比較函式
+gen.fn_print=列印函式
+gen.float_of_str=對 Str 使用 float()

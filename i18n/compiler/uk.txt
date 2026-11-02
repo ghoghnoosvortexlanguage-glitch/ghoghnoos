@@ -206,3 +206,7 @@ check.type_param_count=Тип «{1}»: очікувана кількість п�
 parse.module_name=назва модуля
 parse.trait_name=назва trait
 parse.type_param_name=назва параметра типу
+gen.float_rem=остача від ділення Float
+gen.fn_compare=порівняння функцій
+gen.fn_print=виведення функції
+gen.float_of_str=float() для Str

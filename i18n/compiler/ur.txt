@@ -206,3 +206,7 @@ check.type_param_count=قسم «{1}»: متوقع قسم پیرامیٹرز: {2}
 parse.module_name=ماڈیول کا نام
 parse.trait_name=trait کا نام
 parse.type_param_name=قسم پیرامیٹر کا نام
+gen.float_rem=Float باقی
+gen.fn_compare=فنکشن کا موازنہ
+gen.fn_print=فنکشن چھاپنا
+gen.float_of_str=Str پر float()

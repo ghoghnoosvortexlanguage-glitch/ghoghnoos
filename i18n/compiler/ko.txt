@@ -206,3 +206,7 @@ check.type_param_count=형식 «{1}»: 필요한 형식 매개 변수 수: {2}, 
 parse.module_name=모듈 이름
 parse.trait_name=trait 이름
 parse.type_param_name=형식 매개 변수 이름
+gen.float_rem=Float 나머지
+gen.fn_compare=함수 비교
+gen.fn_print=함수 출력
+gen.float_of_str=Str에 대한 float()

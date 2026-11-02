@@ -206,3 +206,7 @@ check.type_param_count=«{1}» tipi: gözlənilən tip parametri sayı: {2}, ver
 parse.module_name=modul adı
 parse.trait_name=trait adı
 parse.type_param_name=tip parametri adı
+gen.float_rem=Float qalığı
+gen.fn_compare=funksiyaların müqayisəsi
+gen.fn_print=funksiyanın çapı
+gen.float_of_str=Str üzərində float()

@@ -206,3 +206,7 @@ check.type_param_count=ชนิด «{1}»: จำนวนพารามิ�
 parse.module_name=ชื่อโมดูล
 parse.trait_name=ชื่อ trait
 parse.type_param_name=ชื่อพารามิเตอร์ชนิด
+gen.float_rem=เศษเหลือของ Float
+gen.fn_compare=การเปรียบเทียบฟังก์ชัน
+gen.fn_print=การพิมพ์ฟังก์ชัน
+gen.float_of_str=float() กับ Str

@@ -206,3 +206,7 @@ check.type_param_count=प्रकार «{1}»: अपेक्षित प�
 parse.module_name=मॉड्यूल का नाम
 parse.trait_name=trait का नाम
 parse.type_param_name=प्रकार पैरामीटर का नाम
+gen.float_rem=Float शेषफल
+gen.fn_compare=फ़ंक्शन की तुलना
+gen.fn_print=फ़ंक्शन छापना
+gen.float_of_str=Str पर float()

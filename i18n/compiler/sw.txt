@@ -206,3 +206,7 @@ check.type_param_count=Aina «{1}»: idadi ya vigezo vya aina inayotarajiwa: {2}
 parse.module_name=jina la moduli
 parse.trait_name=jina la trait
 parse.type_param_name=jina la kigezo cha aina
+gen.float_rem=baki ya Float
+gen.fn_compare=kulinganisha vitendakazi
+gen.fn_print=kuchapisha kitendakazi
+gen.float_of_str=float() kwenye Str

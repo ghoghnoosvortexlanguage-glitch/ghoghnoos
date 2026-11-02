@@ -1,0 +1,59 @@
+# value semantics: every copy is independent, at every depth
+struct Inner:
+    xs: [Int]
+    tag: Str
+
+struct Outer:
+    inner: Inner
+    m: Map[Str, [Int]]
+
+fn mutate(o: Outer) -> Outer:
+    var c = o
+    c.inner.xs.push(99)
+    c.m["k"].push(7)
+    c.inner.tag = "changed"
+    return c
+
+var a = Outer(inner: Inner(xs: [1, 2], tag: "t"), m: {"k": [1]})
+let b = a
+let c = mutate(a)
+a.inner.xs[0] = 100
+print(a)
+print(b)
+print(c)
+var grid = [[0, 0], [0, 0]]
+var row = grid[1]
+row[0] = 5
+grid[0][1] = 3
+let snap = grid
+grid[1][1] = 9
+print(grid, row, snap)
+var xs = [1, 2, 3]
+for x in xs:
+    xs.push(x * 10)
+print(xs)
+var fs: [Fn(Int) -> Int] = []
+var k = 1
+for i in 0..3:
+    fs.push((v: Int) => v + k * i)
+    k = k * 10
+print(fs.map((f) => f(1)))
+var m: Map[Int, Str] = {}
+for i in 0..20:
+    m[(i * 7) % 20] = str(i)
+print(m, m.keys(), len(m))
+m.remove(7)
+m.remove(1000)
+print(m.has(7), m.get(7, "none"), m.values().join(","))
+var bm = {true: 1, false: 0}
+print(bm)
+let words = ["pear", "Apple", "banana", "apple", "Banana", "ق", "آ", ""]
+print(words.sorted(), words.reversed(), words.index_of("ق"), words.slice(-5, 3), words.slice(6, 100))
+print([3.5, -1.0, 2.25].sorted(), [5, 3, 9, 1, 1, -4].sorted())
+var st: [Str] = []
+st.insert(0, "b")
+st.insert(0, "a")
+st.insert(2, "c")
+print(st, st.remove_at(1), st, st.pop(), st)
+st.clear()
+print(st, len(st), st == st, [[1], [2]] == [[1], [2]], [[1], [2]] != [[1], [3]])

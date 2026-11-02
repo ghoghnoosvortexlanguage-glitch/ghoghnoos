@@ -1,0 +1,15 @@
+let samples = ["", "a", "Hello World", "سلام دنیا", "می‌خواهم", "ÄÖÜ ß straße", "ΣΑΣ ΟΔΟΣ", "İstanbul", "ﬁne", "  \t trim me \n ", from_code(0)]
+for s in samples:
+    print([s], upper(s), lower(s), "[" + trim(s) + "]", len(s), is_letter(s), is_digit(s), char_code(s))
+print(["quote\" back\\ nl\n tab\t cr\r", "zwnj" + from_code(8204) + "x", "rlm" + from_code(8207), "fathe" + from_code(1614), "emoji 🎉", from_code(1) + from_code(127) + from_code(160) + from_code(173)])
+let s = "یک دو سه یک"
+print(find(s, "یک", 0), find(s, "یک", 1), find(s, "", 0), substr(s, 3, 2), substr(s, -5, 7), substr(s, 9, 100), char_at(s, 3), char_at(s, 99))
+print(replace(s, "یک", "1"), replace(s, "", "x"), part(s, " ", 1), part(s, " ", 9), part_count(s, " "), part_count("", " "))
+print(starts_with(s, "یک"), ends_with(s, "یک"), contains(s, "دو"), contains(s, ""), repeat("ab", 0), repeat("ق", 3))
+print(from_code(1602), from_code(-5), from_code(55296), from_code(128512), fa_digits("2026-11-02"), min(-1, 1), max(-1, 1), abs(-9223372036854775807 - 1))
+let text = "a\nb\nc"
+print(line_count(text), line_at(text, 2), line_at(text, 5), set_line(text, 1, "B"), insert_line(text, 99, "z"), remove_line(text, 0), remove_line("solo", 0))
+print(int(" 42 "), int("-9223372036854775808"), int("+7"), str(12) + str(true) + str(-0))
+for c in "aق🎉":
+    print(c, len(c))
+print("x" < "y", "abc" < "abd", "ab" < "abc", "ق" > "a", "b" >= "b", "" <= "a")

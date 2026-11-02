@@ -206,3 +206,7 @@ check.type_param_count=Tipul «{1}»: număr de parametri de tip așteptat: {2},
 parse.module_name=un nume de modul
 parse.trait_name=un nume de trait
 parse.type_param_name=un nume de parametru de tip
+gen.float_rem=restul Float
+gen.fn_compare=compararea funcțiilor
+gen.fn_print=afișarea unei funcții
+gen.float_of_str=float() pe Str

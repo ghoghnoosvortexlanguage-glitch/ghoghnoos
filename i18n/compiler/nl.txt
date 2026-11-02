@@ -206,3 +206,7 @@ check.type_param_count=Type «{1}»: verwacht aantal typeparameters: {2}, gegeve
 parse.module_name=een modulenaam
 parse.trait_name=een traitnaam
 parse.type_param_name=een typeparameternaam
+gen.float_rem=Float-rest
+gen.fn_compare=functies vergelijken
+gen.fn_print=een functie afdrukken
+gen.float_of_str=float() op Str

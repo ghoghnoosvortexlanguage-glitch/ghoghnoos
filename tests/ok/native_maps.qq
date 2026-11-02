@@ -1,0 +1,36 @@
+# random map operations: interpreter (BTreeMap) vs native (two-level sorted arrays)
+var seed = 12345
+fn next(s: Int) -> Int:
+    return (s * 1103515245 + 12345) % 2147483648
+
+var mi: Map[Int, Int] = {}
+var ms: Map[Str, [Int]] = {}
+var check = 0
+for step in 0..60000:
+    seed = next(seed)
+    let k = seed % 5000
+    let op = (seed / 5000) % 10
+    if op < 5:
+        mi[k] = step
+        ms["k" + str(k % 997)] = [step, k]
+    elif op < 7:
+        mi.remove(k)
+        ms.remove("k" + str(k % 997))
+    elif op < 9:
+        check += mi.get(k, -1) + len(ms.get("k" + str(k), []))
+        if mi.has(k):
+            mi[k] += 1
+    else:
+        let snap = mi
+        mi[k] = -7
+        check += len(snap) - len(mi)
+    if step % 7919 == 0:
+        print(step, len(mi), len(ms), check)
+var total = 0
+for k in mi:
+    total += k * 3 + mi[k]
+print(total, check, mi.keys().slice(0, 12), ms.keys().slice(0, 8))
+let small = {"b": 2, "a": 1, "c": 3}
+var copy = small
+copy["aa"] = 9
+print(small, copy, small == copy, small == {"c": 3, "a": 1, "b": 2})
