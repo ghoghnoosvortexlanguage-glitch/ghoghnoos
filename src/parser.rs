@@ -183,6 +183,7 @@ impl Parser {
     pub fn parse_program(&mut self) -> PResult<Program> {
         let mut funcs = Vec::new();
         let mut structs = Vec::new();
+        let mut imports = Vec::new();
         let mut enums = Vec::new();
         let mut globals = Vec::new();
         let mut main = Vec::new();
@@ -193,7 +194,17 @@ impl Parser {
             if *self.peek() == Tok::Eof {
                 break;
             }
-            if *self.peek() == Tok::Struct {
+            if *self.peek() == Tok::Import {
+                let line = self.line();
+                self.advance();
+                let mut segs = vec![self.ident("نام ماژول")?];
+                while *self.peek() == Tok::Dot {
+                    self.advance();
+                    segs.push(self.ident("نام ماژول")?);
+                }
+                self.end_stmt()?;
+                imports.push((segs, line));
+            } else if *self.peek() == Tok::Struct {
                 structs.push(self.parse_struct()?);
             } else if *self.peek() == Tok::Enum {
                 enums.push(self.parse_enum()?);
@@ -218,7 +229,7 @@ impl Parser {
                 main.push(self.parse_stmt()?);
             }
         }
-        Ok(Program { structs, enums, globals, funcs, main })
+        Ok(Program { imports, structs, enums, globals, funcs, main })
     }
 
     fn parse_func(&mut self) -> PResult<Func> {

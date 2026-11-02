@@ -40,6 +40,7 @@ pub enum Tok {
     Struct,
     Enum,
     Match,
+    Import,
     Comma,
     Colon,
     Arrow,
@@ -104,6 +105,7 @@ fn keyword(s: &str) -> Option<Tok> {
         "struct" => Tok::Struct,
         "enum" => Tok::Enum,
         "match" => Tok::Match,
+        "import" => Tok::Import,
         _ => return None,
     })
 }

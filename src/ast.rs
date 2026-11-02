@@ -241,6 +241,8 @@ pub struct EnumDef {
 
 #[derive(Debug, Clone)]
 pub struct Program {
+    /// `import a.b` -> (["a", "b"], خط)
+    pub imports: Vec<(Vec<String>, usize)>,
     pub structs: Vec<StructDef>,
     pub enums: Vec<EnumDef>,
     pub globals: Vec<Global>,

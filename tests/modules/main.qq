@@ -1,0 +1,6 @@
+# modules: import geometry (same folder) and lib.text (sub folder)
+import geometry
+import lib.text
+
+let p = Point(x: 3.0, y: 4.0)
+print(dist(p), shout("phoenix"), UNIT)

@@ -1,0 +1,10 @@
+import lib.text
+
+global UNIT = "cm"
+
+struct Point:
+    x: Float
+    y: Float
+
+fn dist(p: Point) -> Float:
+    return p.x * p.x + p.y * p.y

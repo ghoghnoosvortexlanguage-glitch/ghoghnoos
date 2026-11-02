@@ -15,10 +15,108 @@ use std::fs;
 
 const VERSION: &str = "0.3.0 (stage 1.5: native heap and strings)";
 
-fn compile(src: &str) -> Result<ast::Program, String> {
-    let toks = lexer::lex(src)?;
+/// شماره‌ی خط ماژول‌ها: k * LINE_BASE + خط (k = شماره‌ی فایل؛ ۰ فایل اصلی)
+const LINE_BASE: usize = 1_000_000;
+
+thread_local! {
+    static FILES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// «[خط 2000012]» -> «[خط geometry.qq:12]» برای خطاهای درون ماژول‌ها
+fn fix_lines(e: &str) -> String {
+    let marker = "[خط ";
+    let mut out = String::new();
+    let mut rest = e;
+    while let Some(at) = rest.find(marker) {
+        out.push_str(&rest[..at + marker.len()]);
+        rest = &rest[at + marker.len()..];
+        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+        let n: usize = digits.parse().unwrap_or(0);
+        if n >= LINE_BASE {
+            let name = FILES.with(|f| f.borrow().get(n / LINE_BASE).cloned().unwrap_or_default());
+            out.push_str(&format!("{}:{}", name, n % LINE_BASE));
+        } else {
+            out.push_str(&digits);
+        }
+        rest = &rest[digits.len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
+fn parse_file(src: &str, index: usize) -> Result<ast::Program, String> {
+    let fix = |e: String| -> String {
+        if index == 0 {
+            return e;
+        }
+        // خطاهای lexer/parser ماژول: شماره‌ی خط را با نام فایل نشان بده
+        let name = FILES.with(|f| f.borrow().get(index).cloned().unwrap_or_default());
+        e.replacen("[خط ", &format!("[خط {}:", name), 1)
+    };
+    let mut toks = lexer::lex(src).map_err(fix)?;
+    for t in &mut toks {
+        t.line += index * LINE_BASE;
+    }
     let mut p = parser::Parser::new(toks);
-    let prog = p.parse_program()?;
+    p.parse_program().map_err(|e| fix_lines(&e))
+}
+
+/// برنامه‌ی اصلی و همه‌ی ماژول‌های واردشده (هر فایل فقط یک بار)
+fn load_program(src: &str, path: &str) -> Result<ast::Program, String> {
+    use std::path::{Path, PathBuf};
+    let main_path = Path::new(path);
+    FILES.with(|f| *f.borrow_mut() = vec![main_path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()]);
+    let mut prog = parse_file(src, 0)?;
+    let root_dir: PathBuf = main_path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+    let mut loaded = vec![fs::canonicalize(main_path).unwrap_or_else(|_| main_path.to_path_buf())];
+    let mut queue: Vec<(Vec<String>, usize, PathBuf)> =
+        prog.imports.iter().map(|(s, l)| (s.clone(), *l, root_dir.clone())).collect();
+    while let Some((segs, line, dir)) = queue.pop() {
+        let file = dir.join(format!("{}.qq", segs.join("/")));
+        let canon = fs::canonicalize(&file).unwrap_or_else(|_| file.clone());
+        if loaded.contains(&canon) {
+            continue;
+        }
+        let name = segs.join(".");
+        let text = fs::read_to_string(&file).map_err(|_| {
+            fix_lines(&format!("خطا [خط {}]: ماژول «{}» پیدا نشد (فایل {})", line, name, file.display()))
+        })?;
+        loaded.push(canon);
+        let index = FILES.with(|f| {
+            let mut f = f.borrow_mut();
+            let rel = file.strip_prefix(&root_dir).unwrap_or(&file).to_string_lossy().to_string();
+            f.push(rel);
+            f.len() - 1
+        });
+        let m = parse_file(&text, index)?;
+        if let Some(first) = m.main.first() {
+            let l = match first {
+                ast::Stmt::Let { line, .. } | ast::Stmt::Assign { line, .. } | ast::Stmt::If { line, .. } => *line,
+                ast::Stmt::Expr(_, line) => *line,
+                _ => index * LINE_BASE,
+            };
+            return Err(fix_lines(&format!(
+                "خطا [خط {}]: ماژول «{}» فقط می‌تواند تعریف داشته باشد (fn، struct، enum، global، import)",
+                l, name
+            )));
+        }
+        let mdir = file.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+        for (s, l) in &m.imports {
+            queue.push((s.clone(), *l, mdir.clone()));
+        }
+        // سراسری‌های ماژول پیش از سراسری‌های واردکننده مقدار می‌گیرند
+        let mut globals = m.globals;
+        globals.extend(prog.globals);
+        prog.globals = globals;
+        prog.structs.extend(m.structs);
+        prog.enums.extend(m.enums);
+        prog.funcs.extend(m.funcs);
+    }
+    Ok(prog)
+}
+
+fn compile(src: &str, path: &str) -> Result<ast::Program, String> {
+    let prog = load_program(src, path)?;
     check::check_program(&prog)?;
     Ok(prog)
 }
@@ -57,12 +155,19 @@ thread_local! {
 
 /// چاپ خطا: ترجمه به زبان انتخاب‌شده؛ در حالت --diag=lines به شکل «error:LINE: پیام» برای ابزارها
 fn report(e: &str) {
+    let fixed = fix_lines(e);
+    let e = fixed.as_str();
     if DIAG_LINES.with(|d| d.get()) {
         // پیشوندهای پیام‌های فارسی کد منبع، فقط برای تشخیص شماره‌ی خط (نه پیام)
         for (prefix, kind) in [("خطا [خط ", "error"), ("خطای زمان اجرا [خط ", "runtime-error")] { // i18n-ignore
             if let Some(rest) = e.strip_prefix(prefix) {
                 if let Some((n, inner)) = rest.split_once("]: ") {
-                    eprintln!("{}:{}: {}", kind, n, i18n::tr(inner));
+                    if n.contains(':') {
+                        // خطا در ماژول دیگر: خط ۰ برای ابزار، نام فایل کنار پیام
+                        eprintln!("{}:0: {} ({})", kind, i18n::tr(inner), n);
+                    } else {
+                        eprintln!("{}:{}: {}", kind, n, i18n::tr(inner));
+                    }
                     return;
                 }
             }
@@ -190,7 +295,7 @@ fn real_main(args: Vec<String>) -> i32 {
                 1
             }
         },
-        "ast" => match compile(&src) {
+        "ast" => match compile(&src, &args[2]) {
             Ok(p) => {
                 println!("{:#?}", p);
                 0
@@ -200,7 +305,7 @@ fn real_main(args: Vec<String>) -> i32 {
                 1
             }
         },
-        "check" => match compile(&src) {
+        "check" => match compile(&src, &args[2]) {
             Ok(_) => {
                 println!("{}", i18n::tr("درست است: خطایی پیدا نشد"));
                 0
@@ -210,7 +315,7 @@ fn real_main(args: Vec<String>) -> i32 {
                 1
             }
         },
-        "run" => match compile(&src) {
+        "run" => match compile(&src, &args[2]) {
             Ok(p) => match {
                 // آرگومان‌های بعد از نام فایل به برنامه می‌رسند؛ آرگومان ۰ مسیر فایل است
                 builtins::set_args(args[2..].to_vec());
@@ -228,7 +333,7 @@ fn real_main(args: Vec<String>) -> i32 {
             }
         },
         "build" => {
-            let prog = match compile(&src) {
+            let prog = match compile(&src, &args[2]) {
                 Ok(p) => p,
                 Err(e) => {
                     report(&e);

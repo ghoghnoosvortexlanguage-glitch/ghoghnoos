@@ -37,6 +37,29 @@ for f in tests/err/*.qq; do
     fi
 done
 
+# ماژول‌ها: tests/modules/main.qq با خروجی مورد انتظار، و err_*.qq که باید خطا بدهند
+for f in tests/modules/main*.qq; do
+    [ -e "$f" ] || continue
+    if out="$("$BIN" run "$f" 2>&1)" && [ "$out" == "$(cat "${f%.qq}.out")" ]; then
+        echo "PASS  $f"
+        pass=$((pass + 1))
+    else
+        echo "FAIL  $f"
+        echo "$out"
+        fail=$((fail + 1))
+    fi
+done
+for f in tests/modules/err_*.qq; do
+    [ -e "$f" ] || continue
+    if "$BIN" check "$f" >/dev/null 2>&1; then
+        echo "FAIL  $f (باید خطا می‌داد)"
+        fail=$((fail + 1))
+    else
+        echo "PASS  $f (خطا داد، درست است)"
+        pass=$((pass + 1))
+    fi
+done
+
 # خطای زمان اجرا (فقط مفسر): کد خروج غیرصفر و پیام مورد انتظار در stderr
 for f in tests/rt_err_interp/*.qq; do
     [ -e "$f" ] || continue
