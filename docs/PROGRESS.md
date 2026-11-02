@@ -131,3 +131,12 @@
 - [x] `& | ^ ~ << >>` روی Int با تقدم SPEC §۲.۷ (lexer، parser، بررسی نوع، مفسر، کد بومی)؛ شمار شیفت بیرون از ۰..۶۳ خطای زمان اجرا
 - [x] تست‌ها: tests/ok/bitwise (تقدم، اعداد منفی، popcount)، tests/err/bit_bool و bit_float، tests/rt_err/shift_range و
   shift_negative (پیام برابر مفسر)؛ پیام تازه به ۳۰ زبان (316 پیام، 0 کمبود)
+
+## لایه‌ی گرافیک به ققنوس — بخش ۱: بوم و PNG (2026-11-02، master)
+- [x] canvas_open، fill_rect، fill_rrect، stroke_rrect، glow، gradient، fill_circle، draw_line، clip/unclip، canvas_clear،
+  layer_save/restore، win_w/win_h، present و next_event (بی‌پنجره، با QQ_EVENTS)، save_png (RGB و RGBA) در `prelude.qq`
+- [x] حساب float ۳۲ بیتی مفسر دقیقاً شبیه‌سازی می‌شود (ذاتی `__f32`: محاسبه در ۶۴ بیت و گرد کردن به ۳۲ بیت برای + − × ÷ √)
+- [x] `scripts/native-gfx-test.sh` در CI: tests/native_gfx/canvas — بایت‌های PNG بومی و مفسر یکسان
+- [x] رفع اشکال: تابع هم‌نام در prelude بی‌صدا تعریف قبلی را جایگزین می‌کرد (`__u32` و run_cmd گیر می‌کرد)؛ حالا build خطا می‌دهد
+- نتیجه: `bash scripts/ci.sh` → exit 0
+- **مانده:** متن (TrueType/CFF، شکل‌دهی فارسی، bidi)، fill_triangle، تصویر (PNG decode)، پنجره‌ی X11

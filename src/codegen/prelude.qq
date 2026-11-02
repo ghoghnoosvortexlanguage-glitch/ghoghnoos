@@ -1760,3 +1760,421 @@ fn zip_dir(dir: Str, out: Str) -> Bool:
     z = __le(z, 0, 2)
     make_dir(dir_name(out))
     return write_file(out, z)
+
+# ---------------- canvas (software drawing, same pixels as the interpreter) ----------------
+# pixels: 0xAARRGGBB as 4-byte words in a raw buffer. 32-bit float math of the interpreter is reproduced exactly:
+# every + - * / sqrt is computed in 64 bits and rounded to 32 bits with __f32 (exact for these operations).
+
+global __cv_open = false
+global __cw = 0
+global __ch = 0
+global __px = ""
+global __clip = [0, 0, 0, 0]
+global __layers: Map[Int, Str] = {}
+global __layer_w: Map[Int, Int] = {}
+global __layer_h: Map[Int, Int] = {}
+global __events: [Str] = []
+
+fn __i32(x: Int) -> Int:
+    let v = x & 4294967295
+    if v >= 2147483648:
+        return v - 4294967296
+    return v
+
+fn __as_u32(x: Int) -> Int:
+    return x & 4294967295
+
+fn __need_canvas(site: Str):
+    if not __cv_open:
+        __fail(__tr("هنوز پنجره یا بومی باز نشده است (اول win_open یا canvas_open)"), site)
+
+fn __fmin(a: Float, b: Float) -> Float:
+    if b < a:
+        return b
+    return a
+
+fn __fmax(a: Float, b: Float) -> Float:
+    if b > a:
+        return b
+    return a
+
+fn __fabs(a: Float) -> Float:
+    if a < 0.0:
+        return 0.0 - a
+    return a
+
+fn __fclamp(a: Float, lo: Float, hi: Float) -> Float:
+    return __fmin(__fmax(a, lo), hi)
+
+# f32 -> u32 like Rust `as u32` for the values used here (truncation, negatives and NaN -> 0)
+fn __f2u(a: Float) -> Int:
+    if not (a > 0.0):
+        return 0
+    if a >= 4294967295.0:
+        return 4294967295
+    return __f2i_raw(a)
+
+fn __imin(a: Int, b: Int) -> Int:
+    if b < a:
+        return b
+    return a
+
+fn __imax(a: Int, b: Int) -> Int:
+    if b > a:
+        return b
+    return a
+
+fn __canvas_new(w: Int, h: Int):
+    __cw = w
+    __ch = h
+    __px = __buf(w * h * 4)
+    __fill32(__ptr(__px), 0xFF0A0A14, w * h)
+    __clip = [0, 0, w, h]
+
+fn canvas_open(w: Int, h: Int) -> Bool:
+    __canvas_new(__clamp(w, 16, 8192), __clamp(h, 16, 8192))
+    __cv_open = true
+    __layers.clear()
+    __events.clear()
+    let ev = env("QQ_EVENTS")
+    for e in __split(ev, ";"):
+        if __blen(e) > 0:
+            __events.push(e)
+    return true
+
+# is the variable present in the environment (even if empty)?
+fn __map_has_env(name: Str) -> Bool:
+    let base = __argv()
+    var p = base + 8 * (__peek(base) + 2)
+    let key = name + "="
+    while __peek(p) != 0:
+        let e = __peek(p)
+        var ok = true
+        for j in 0..__blen(key):
+            if __peekb(e + j) != __byte(key, j):
+                ok = false
+        if ok:
+            return true
+        p += 8
+    return false
+
+fn win_w(site: Str) -> Int:
+    __need_canvas(site)
+    return __cw
+
+fn win_h(site: Str) -> Int:
+    __need_canvas(site)
+    return __ch
+
+fn next_event(timeout: Int, site: Str) -> Str:
+    if not __cv_open:
+        __fail(__tr("پنجره باز نیست"), site)
+    if len(__events) > 0:
+        return __events.remove_at(0)
+    return "close"
+
+fn present(site: Str):
+    __need_canvas(site)
+
+fn clip(x: Int, y: Int, w: Int, h: Int, site: Str):
+    __need_canvas(site)
+    let x0 = __imax(__i32(x), 0)
+    let y0 = __imax(__i32(y), 0)
+    let x1 = __imin(__i32(__i32(x) + __i32(w)), __cw)
+    let y1 = __imin(__i32(__i32(y) + __i32(h)), __ch)
+    __clip = [x0, y0, __imax(x1, x0), __imax(y1, y0)]
+
+fn unclip(site: Str):
+    __need_canvas(site)
+    __clip = [0, 0, __cw, __ch]
+
+fn canvas_clear(c: Int, site: Str):
+    __need_canvas(site)
+    __fill32(__ptr(__px), __as_u32(c), __cw * __ch)
+
+# blend color c (0xAARRGGBB) with coverage cov (0..255)
+fn __blend(x: Int, y: Int, c: Int, cov: Int):
+    if x < __clip[0] or y < __clip[1] or x >= __clip[2] or y >= __clip[3]:
+        return
+    let a = ((c >> 24) * cov + 127) / 255
+    if a == 0:
+        return
+    let addr = __ptr(__px) + (y * __cw + x) * 4
+    if a >= 255:
+        __poke32(addr, c | 4278190080)
+        return
+    let d = __peek32(addr)
+    let da = d >> 24
+    if da == 255:
+        let r = (((c >> 16) & 255) * a + ((d >> 16) & 255) * (255 - a) + 127) / 255
+        let g = (((c >> 8) & 255) * a + ((d >> 8) & 255) * (255 - a) + 127) / 255
+        let b = ((c & 255) * a + (d & 255) * (255 - a) + 127) / 255
+        __poke32(addr, 4278190080 | (r << 16) | (g << 8) | b)
+        return
+    let oa = a + da * (255 - a) / 255
+    if oa == 0:
+        return
+    let r = (((c >> 16) & 255) * a + ((d >> 16) & 255) * da * (255 - a) / 255) / oa
+    let g = (((c >> 8) & 255) * a + ((d >> 8) & 255) * da * (255 - a) / 255) / oa
+    let b = ((c & 255) * a + (d & 255) * da * (255 - a) / 255) / oa
+    __poke32(addr, (oa << 24) | (r << 16) | (g << 8) | b)
+
+fn __fill_rect(x: Int, y: Int, w: Int, h: Int, c: Int):
+    let x0 = __imax(x, __clip[0])
+    let y0 = __imax(y, __clip[1])
+    let x1 = __imin(__i32(x + w), __clip[2])
+    let y1 = __imin(__i32(y + h), __clip[3])
+    for yy in y0..y1:
+        for xx in x0..x1:
+            __blend(xx, yy, c, 255)
+
+fn fill_rect(x: Int, y: Int, w: Int, h: Int, c: Int, site: Str):
+    __need_canvas(site)
+    __fill_rect(__i32(x), __i32(y), __i32(w), __i32(h), __as_u32(c))
+
+# signed distance to a rounded rectangle (32-bit float steps)
+fn __rr_dist(px: Float, py: Float, x: Float, y: Float, w: Float, h: Float, r: Float) -> Float:
+    let hw = __f32(w / 2.0)
+    let hh = __f32(h / 2.0)
+    let cx = __f32(x + hw)
+    let cy = __f32(y + hh)
+    let qx = __f32(__fabs(__f32(px - cx)) - __f32(hw - r))
+    let qy = __f32(__fabs(__f32(py - cy)) - __f32(hh - r))
+    let ox = __fmax(qx, 0.0)
+    let oy = __fmax(qy, 0.0)
+    let len = __f32(__sqrt(__f32(__f32(ox * ox) + __f32(oy * oy))))
+    return __f32(__f32(len + __fmin(__fmax(qx, qy), 0.0)) - r)
+
+fn __ff(i: Int) -> Float:
+    return __f32(float(i))
+
+fn fill_rrect(x0: Int, y0: Int, w0: Int, h0: Int, r0: Int, c0: Int, site: Str):
+    __need_canvas(site)
+    let x = __i32(x0)
+    let y = __i32(y0)
+    let w = __i32(w0)
+    let h = __i32(h0)
+    let c = __as_u32(c0)
+    let r = __ff(__imax(__imin(__imin(__i32(r0), w / 2), h / 2), 0))
+    for yy in y..y + h:
+        for xx in x..x + w:
+            let d = __rr_dist(__f32(__ff(xx) + 0.5), __f32(__ff(yy) + 0.5), __ff(x), __ff(y), __ff(w), __ff(h), r)
+            let cov = __fclamp(__f32(0.5 - d), 0.0, 1.0)
+            if cov > 0.0:
+                __blend(xx, yy, c, __f2u(__f32(cov * 255.0)))
+
+fn stroke_rrect(x0: Int, y0: Int, w0: Int, h0: Int, r0: Int, t0: Int, c0: Int, site: Str):
+    __need_canvas(site)
+    let x = __i32(x0)
+    let y = __i32(y0)
+    let w = __i32(w0)
+    let h = __i32(h0)
+    let c = __as_u32(c0)
+    let r = __ff(__imax(__imin(__imin(__i32(r0), w / 2), h / 2), 0))
+    let t = __ff(__imax(__i32(t0), 1))
+    for yy in y..y + h:
+        for xx in x..x + w:
+            let d = __rr_dist(__f32(__ff(xx) + 0.5), __f32(__ff(yy) + 0.5), __ff(x), __ff(y), __ff(w), __ff(h), r)
+            let cov = __f32(__fclamp(__f32(0.5 - d), 0.0, 1.0) * __fclamp(__f32(__f32(d + t) + 0.5), 0.0, 1.0))
+            if cov > 0.0:
+                __blend(xx, yy, c, __f2u(__f32(cov * 255.0)))
+
+fn glow(x0: Int, y0: Int, w0: Int, h0: Int, r0: Int, sp0: Int, c0: Int, site: Str):
+    __need_canvas(site)
+    let x = __i32(x0)
+    let y = __i32(y0)
+    let w = __i32(w0)
+    let h = __i32(h0)
+    let spread = __i32(sp0)
+    let c = __as_u32(c0)
+    let r = __ff(__imax(__imin(__imin(__i32(r0), w / 2), h / 2), 0))
+    let s = __ff(__imax(spread, 1))
+    for yy in y - spread..y + h + spread:
+        for xx in x - spread..x + w + spread:
+            let d = __rr_dist(__f32(__ff(xx) + 0.5), __f32(__ff(yy) + 0.5), __ff(x), __ff(y), __ff(w), __ff(h), r)
+            if d <= 0.0 or d >= s:
+                continue
+            let k = __f32(1.0 - __f32(d / s))
+            __blend(xx, yy, c, __f2u(__f32(__f32(k * k) * 255.0)))
+
+fn __lerp(a0: Int, b0: Int, t: Float, sh: Int) -> Int:
+    let a = __ff((a0 >> sh) & 255)
+    let b = __ff((b0 >> sh) & 255)
+    return __f2u(__f32(a + __f32(__f32(b - a) * t))) << sh
+
+fn gradient(x0: Int, y0: Int, w0: Int, h0: Int, c10: Int, c20: Int, vertical: Bool, site: Str):
+    __need_canvas(site)
+    let x = __i32(x0)
+    let y = __i32(y0)
+    let w = __i32(w0)
+    let h = __i32(h0)
+    let c1 = __as_u32(c10)
+    let c2 = __as_u32(c20)
+    var n = w
+    if vertical:
+        n = h
+    n = __imax(n, 1)
+    for k in 0..n:
+        let t = __f32(__ff(k) / __ff(__imax(n - 1, 1)))
+        let c = __lerp(c1, c2, t, 24) | __lerp(c1, c2, t, 16) | __lerp(c1, c2, t, 8) | __lerp(c1, c2, t, 0)
+        if vertical:
+            __fill_rect(x, y + k, w, 1, c)
+        else:
+            __fill_rect(x + k, y, 1, h, c)
+
+fn fill_circle(cx0: Int, cy0: Int, r0: Int, c0: Int, site: Str):
+    __need_canvas(site)
+    let cx = __i32(cx0)
+    let cy = __i32(cy0)
+    let r = __i32(r0)
+    let c = __as_u32(c0)
+    let rf = __ff(r)
+    for yy in cy - r - 1..cy + r + 2:
+        for xx in cx - r - 1..cx + r + 2:
+            let dx = __f32(__f32(__ff(xx) + 0.5) - __ff(cx))
+            let dy = __f32(__f32(__ff(yy) + 0.5) - __ff(cy))
+            let d = __f32(__f32(__sqrt(__f32(__f32(dx * dx) + __f32(dy * dy)))) - rf)
+            let cov = __fclamp(__f32(0.5 - d), 0.0, 1.0)
+            if cov > 0.0:
+                __blend(xx, yy, c, __f2u(__f32(cov * 255.0)))
+
+fn draw_line(x10: Int, y10: Int, x20: Int, y20: Int, t0: Int, c0: Int, site: Str):
+    __need_canvas(site)
+    let x1 = __i32(x10)
+    let y1 = __i32(y10)
+    let x2 = __i32(x20)
+    let y2 = __i32(y20)
+    let t = __i32(t0)
+    let c = __as_u32(c0)
+    let ax = __ff(x1)
+    let ay = __ff(y1)
+    let bx = __ff(x2)
+    let by = __ff(y2)
+    let ht = __f32(__ff(__imax(t, 1)) / 2.0)
+    let minx = __imin(x1, x2) - t - 1
+    let maxx = __imax(x1, x2) + t + 1
+    let miny = __imin(y1, y2) - t - 1
+    let maxy = __imax(y1, y2) + t + 1
+    let dx = __f32(bx - ax)
+    let dy = __f32(by - ay)
+    let l2 = __fmax(__f32(__f32(dx * dx) + __f32(dy * dy)), __f32(0.000001))
+    for yy in miny..maxy + 1:
+        for xx in minx..maxx + 1:
+            let px = __f32(__ff(xx) + 0.5)
+            let py = __f32(__ff(yy) + 0.5)
+            let s = __f32(__f32(__f32(px - ax) * dx) + __f32(__f32(py - ay) * dy))
+            let k = __fclamp(__f32(s / l2), 0.0, 1.0)
+            let qx = __f32(__f32(ax + __f32(dx * k)) - px)
+            let qy = __f32(__f32(ay + __f32(dy * k)) - py)
+            let d = __f32(__f32(__sqrt(__f32(__f32(qx * qx) + __f32(qy * qy)))) - ht)
+            let cov = __fclamp(__f32(0.5 - d), 0.0, 1.0)
+            if cov > 0.0:
+                __blend(xx, yy, c, __f2u(__f32(cov * 255.0)))
+
+fn layer_save(id0: Int, site: Str):
+    __need_canvas(site)
+    let id = __clamp(id0, 0, 15)
+    let n = __cw * __ch * 4
+    let copy = __buf(n)
+    __memcpy(__ptr(copy), __ptr(__px), n)
+    __layers[id] = copy
+    __layer_w[id] = __cw
+    __layer_h[id] = __ch
+
+fn layer_restore(id0: Int, site: Str) -> Bool:
+    __need_canvas(site)
+    let id = __clamp(id0, 0, 15)
+    if not __map_has(__layers, id):
+        return false
+    if __layer_w[id] != __cw or __layer_h[id] != __ch:
+        return false
+    __memcpy(__ptr(__px), __ptr(__layers[id]), __cw * __ch * 4)
+    return true
+
+# ---- PNG writing (stored deflate blocks, like the interpreter) ----
+
+fn __be32(sb: Str, v: Int) -> Str:
+    var out = __sb_byte(sb, (v >> 24) & 255)
+    out = __sb_byte(out, (v >> 16) & 255)
+    out = __sb_byte(out, (v >> 8) & 255)
+    return __sb_byte(out, v & 255)
+
+fn __png_chunk(sb: Str, typ: Str, body: Str) -> Str:
+    var out = __be32(sb, __blen(body))
+    let tb = typ + body
+    out = __sb_add(out, tb)
+    return __be32(out, __crc32(tb))
+
+fn save_png(path: Str, site: Str) -> Bool:
+    __need_canvas(site)
+    let n = __cw * __ch
+    let base = __ptr(__px)
+    var alpha = false
+    for i in 0..n:
+        if (__peek32(base + i * 4) >> 24) != 255:
+            alpha = true
+            break
+    var bpp = 3
+    if alpha:
+        bpp = 4
+    let rawn = (__cw * bpp + 1) * __ch
+    let raw = __buf(rawn)
+    let rp = __ptr(raw)
+    var o = 0
+    for y in 0..__ch:
+        __pokeb(rp + o, 0)
+        o += 1
+        for x in 0..__cw:
+            let p = __peek32(base + (y * __cw + x) * 4)
+            __pokeb(rp + o, (p >> 16) & 255)
+            __pokeb(rp + o + 1, (p >> 8) & 255)
+            __pokeb(rp + o + 2, p & 255)
+            if alpha:
+                __pokeb(rp + o + 3, (p >> 24) & 255)
+            o += bpp
+    # zlib: header, stored blocks of at most 65535 bytes, adler32
+    var z = __sb_new(rawn + rawn / 65535 * 5 + 16)
+    z = __sb_byte(z, 120)
+    z = __sb_byte(z, 1)
+    var at = 0
+    while true:
+        var l = rawn - at
+        if l > 65535:
+            l = 65535
+        let last = at + l >= rawn
+        if last:
+            z = __sb_byte(z, 1)
+        else:
+            z = __sb_byte(z, 0)
+        z = __le(z, l, 2)
+        z = __le(z, 65535 - l, 2)
+        z = __sb_add(z, __str_slice(raw, at, l))
+        at += l
+        if last:
+            break
+    var a = 1
+    var b = 0
+    for i in 0..rawn:
+        a = (a + __peekb(rp + i)) % 65521
+        b = (b + a) % 65521
+    z = __be32(z, (b << 16) | a)
+    var out = __sb_new(rawn + 1024)
+    out = __sb_byte(out, 137)
+    out = __sb_add(out, "PNG\r\n")
+    out = __sb_byte(out, 26)
+    out = __sb_byte(out, 10)
+    var ih = __sb_new(16)
+    ih = __be32(ih, __cw)
+    ih = __be32(ih, __ch)
+    ih = __sb_byte(ih, 8)
+    if alpha:
+        ih = __sb_byte(ih, 6)
+    else:
+        ih = __sb_byte(ih, 2)
+    ih = __sb_byte(ih, 0)
+    ih = __sb_byte(ih, 0)
+    ih = __sb_byte(ih, 0)
+    out = __png_chunk(out, "IHDR", ih)
+    out = __png_chunk(out, "IDAT", z)
+    out = __png_chunk(out, "IEND", "")
+    return write_file(path, out)

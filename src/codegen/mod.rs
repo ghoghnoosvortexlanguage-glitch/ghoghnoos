@@ -253,6 +253,13 @@ pub fn generate(p: &Program) -> R<(Vec<u8>, Vec<u8>)> {
     };
     g.rt_labels();
     let pre_globals = pre.globals.clone();
+    // نام تکراری در prelude بی‌صدا جای تعریف قبلی را می‌گرفت؛ جلویش گرفته می‌شود
+    let mut seen = HashSet::new();
+    for f in &pre.funcs {
+        if !seen.insert(f.name.clone()) {
+            return Err(format!("prelude: {}", crate::i18n::tr(&format!("تابع «{}» دوباره تعریف شده است", f.name))));
+        }
+    }
     for f in pre.funcs {
         g.prelude.insert(f.name.clone());
         g.funcs.insert(f.name.clone(), f);
@@ -1932,6 +1939,50 @@ impl Gen {
                     _ => self.a.shr_cl(RAX),
                 }
                 Ok(Type::Int)
+            }
+            "__f32" | "__sqrt" => {
+                // __f32: گرد کردن به float ۳۲ بیتی (برای شبیه‌سازی دقیق حساب f32)؛ __sqrt: ریشه‌ی دوم
+                self.expr(&args[0], Some(&Type::Float))?;
+                self.a.movq_xr(0, RAX);
+                if name == "__f32" {
+                    self.a.raw(&[0xF2, 0x0F, 0x5A, 0xC0]); // cvtsd2ss xmm0, xmm0
+                    self.a.raw(&[0xF3, 0x0F, 0x5A, 0xC0]); // cvtss2sd xmm0, xmm0
+                } else {
+                    self.a.sd(0x51, 0, 0); // sqrtsd xmm0, xmm0
+                }
+                self.a.movq_rx(RAX, 0);
+                Ok(Type::Float)
+            }
+            "__peek32" => {
+                self.expr(&args[0], Some(&Type::Int))?;
+                self.a.raw(&[0x8B, 0x00]); // mov eax, [rax] (صفرگستر)
+                Ok(Type::Int)
+            }
+            "__poke32" => {
+                self.expr(&args[0], Some(&Type::Int))?;
+                self.a.push_rax();
+                self.expr(&args[1], Some(&Type::Int))?;
+                self.a.pop(RCX);
+                self.a.raw(&[0x89, 0x01]); // mov [rcx], eax
+                Ok(Type::Unit)
+            }
+            "__memcpy" | "__fill32" => {
+                // __memcpy(مقصد، مبدأ، بایت) ؛ __fill32(مقصد، مقدار، تعداد کلمه‌ی ۴ بایتی)
+                for a in args {
+                    self.expr(a, Some(&Type::Int))?;
+                    self.a.push_rax();
+                }
+                self.a.pop(RCX);
+                if name == "__memcpy" {
+                    self.a.pop(RSI);
+                    self.a.pop(RDI);
+                    self.a.rep_movsb();
+                } else {
+                    self.a.pop_rax();
+                    self.a.pop(RDI);
+                    self.a.raw(&[0xF3, 0xAB]); // rep stosd
+                }
+                Ok(Type::Unit)
             }
             "__syscall" => {
                 // (شماره، شش آرگومان)
