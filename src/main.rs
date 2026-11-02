@@ -35,6 +35,7 @@ fn usage() {
     println!("  qoqnoos check <file.qq>            فقط بررسی نحو و نوع");
     println!("  qoqnoos tokens <file.qq>           نمایش توکن‌ها");
     println!("  qoqnoos ast <file.qq>              نمایش درخت نحو");
+    println!("  qoqnoos builtins                   فهرست توابع داخلی");
     println!("  qoqnoos version                    نمایش نسخه");
 }
 
@@ -77,6 +78,14 @@ fn real_main(args: Vec<String>) -> i32 {
     let cmd = args[1].as_str();
     if cmd == "version" || cmd == "--version" {
         println!("qoqnoos {}", VERSION);
+        return 0;
+    }
+    if cmd == "builtins" {
+        // فهرست نام توابع داخلی (برای ابزارها، مثل رنگ‌آمیزی اکستنشن VS Code)
+        println!("print\nlen\nstr\nint\nfloat");
+        for s in builtins::SIGS {
+            println!("{}", s.en);
+        }
         return 0;
     }
     if cmd == "help" || cmd == "--help" || cmd == "-h" {

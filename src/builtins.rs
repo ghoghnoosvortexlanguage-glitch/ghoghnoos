@@ -40,6 +40,8 @@ sigs! {
     "پایان_با" "ends_with" (S, S) -> B;
     "شامل" "contains" (S, S) -> B;
     "پیرایش" "trim" (S) -> S;
+    "حروف_کوچک" "lower" (S) -> S;
+    "حروف_بزرگ" "upper" (S) -> S;
     "تکرار" "repeat" (S, I) -> S;
     "حرف_است" "is_letter" (S) -> B;
     "رقم_است" "is_digit" (S) -> B;
@@ -62,6 +64,7 @@ sigs! {
     "محیط" "env" (S) -> S;
     "زمان_میلی" "time_ms" () -> I;
     "خواب" "sleep_ms" (I) -> U;
+    "خروج" "exit" (I) -> U;
     "نام_فایل" "base_name" (S) -> S;
     "پوشه_والد" "dir_name" (S) -> S;
     "پیوند_مسیر" "join_path" (S, S) -> S;
@@ -106,6 +109,8 @@ sigs! {
     "برش" "clip" (I, I, I, I) -> U;
     "برش_آزاد" "unclip" () -> U;
     "ذخیره_تصویر" "save_png" (S) -> B;
+    "پاک_کردن_بوم" "canvas_clear" (I) -> U;
+    "فشرده_پوشه" "zip_dir" (S, S) -> B;
     "کشیدن_پنجره" "win_drag" () -> U;
     "عرض_صفحه" "screen_w" () -> I;
     "ارتفاع_صفحه" "screen_h" () -> I;
@@ -123,6 +128,8 @@ pub fn find(name: &str) -> Option<&'static Sig> {
 thread_local! {
     static DICTS: RefCell<std::collections::HashMap<String, std::collections::BTreeMap<String, String>>> =
         RefCell::new(std::collections::HashMap::new());
+    /// کش مرز خط‌های آخرین رشته (line_at/line_count روی فایل بزرگ O(۱) می‌شوند)
+    static LINES: RefCell<(String, Vec<(usize, usize)>)> = const { RefCell::new((String::new(), Vec::new())) };
     static CLIP: RefCell<String> = const { RefCell::new(String::new()) };
     static LAST_EXIT: RefCell<i64> = const { RefCell::new(0) };
     static ARGS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
@@ -195,8 +202,35 @@ pub fn call(sig: &Sig, v: Vec<Value>) -> Result<Value, String> {
         "char_at" => V::Str(s(0).chars().nth(n(1).max(0) as usize).map(|c| c.to_string()).unwrap_or_default()),
         "char_code" => V::Int(s(0).chars().next().map(|c| c as i64).unwrap_or(-1)),
         "from_code" => V::Str(char::from_u32(n(0).clamp(0, 0x10ffff) as u32).map(|c| c.to_string()).unwrap_or_default()),
-        "line_at" => V::Str(lines(s(0)).get(n(1).max(0) as usize).map(|x| x.to_string()).unwrap_or_default()),
-        "line_count" => V::Int(lines(s(0)).len() as i64),
+        "line_at" | "line_count" => {
+            let text = s(0);
+            LINES.with(|c| {
+                let mut c = c.borrow_mut();
+                if c.1.is_empty() || c.0 != text {
+                    let mut v = Vec::new();
+                    let mut start = 0;
+                    for (i, b) in text.bytes().enumerate() {
+                        if b == b'\n' {
+                            v.push((start, i));
+                            start = i + 1;
+                        }
+                    }
+                    v.push((start, text.len()));
+                    *c = (text.to_string(), v);
+                }
+                if sig.en == "line_count" {
+                    V::Int(c.1.len() as i64)
+                } else {
+                    let i = n(1);
+                    if i < 0 || i as usize >= c.1.len() {
+                        V::Str(String::new())
+                    } else {
+                        let (a, b) = c.1[i as usize];
+                        V::Str(c.0[a..b].to_string())
+                    }
+                }
+            })
+        }
         "set_line" | "insert_line" | "remove_line" => {
             let mut ls: Vec<String> = lines(s(0)).iter().map(|x| x.to_string()).collect();
             let i = n(1);
@@ -229,6 +263,8 @@ pub fn call(sig: &Sig, v: Vec<Value>) -> Result<Value, String> {
         "ends_with" => V::Bool(s(0).ends_with(s(1))),
         "contains" => V::Bool(s(0).contains(s(1))),
         "trim" => V::Str(s(0).trim().to_string()),
+        "lower" => V::Str(s(0).to_lowercase()),
+        "upper" => V::Str(s(0).to_uppercase()),
         "repeat" => V::Str(s(0).repeat(n(1).clamp(0, 1 << 20) as usize)),
         "is_letter" => V::Bool(s(0).chars().next().map(|c| c.is_alphabetic() || c == '_' || c == '\u{200c}').unwrap_or(false)),
         "is_digit" => V::Bool(s(0).chars().next().map(|c| c.is_ascii_digit() || ('۰'..='۹').contains(&c) || ('٠'..='٩').contains(&c)).unwrap_or(false)),
@@ -268,6 +304,11 @@ pub fn call(sig: &Sig, v: Vec<Value>) -> Result<Value, String> {
         "sleep_ms" => {
             std::thread::sleep(std::time::Duration::from_millis(n(0).clamp(0, 60_000) as u64));
             V::Unit
+        }
+        "exit" => {
+            use std::io::Write;
+            let _ = std::io::stdout().flush();
+            std::process::exit(n(0).clamp(0, 255) as i32)
         }
         "base_name" => V::Str(
             std::path::Path::new(s(0)).file_name().map(|x| x.to_string_lossy().to_string()).unwrap_or_default(),
@@ -441,14 +482,24 @@ pub fn call(sig: &Sig, v: Vec<Value>) -> Result<Value, String> {
         }
         "save_png" => {
             let path = s(0).to_string();
-            V::Bool(plat::with(|p| std::fs::write(&path, plat::png::encode_rgb(p.canvas.w, p.canvas.h, &p.canvas.px)).is_ok())?)
+            // اگر بوم شفافیت دارد PNG با آلفا ذخیره می‌شود
+            V::Bool(plat::with(|p| {
+                let c = &p.canvas;
+                let bytes = if c.px.iter().any(|v| v >> 24 != 255) {
+                    plat::png::encode_rgba(c.w, c.h, &c.px)
+                } else {
+                    plat::png::encode_rgb(c.w, c.h, &c.px)
+                };
+                std::fs::write(&path, bytes).is_ok()
+            })?)
         }
         "screen_w" | "screen_h" => {
             let w = sig.en == "screen_w";
-            V::Int(plat::with(|p| match p.x.as_ref() {
-                Some(x) => if w { x.screen_w as i64 } else { x.screen_h as i64 },
-                None => if w { 1920 } else { 1080 },
-            })?)
+            // قبل از باز شدن پنجره هم کار می‌کند (اتصال کوتاه به نمایشگر)
+            let from_win = plat::with(|p| p.x.as_ref().map(|x| (x.screen_w, x.screen_h))).ok().flatten();
+            let dims = from_win.or_else(|| plat::x11::X11::connect().ok().map(|x| (x.screen_w, x.screen_h)));
+            let (sw, sh) = dims.unwrap_or((1920, 1080));
+            V::Int(if w { sw as i64 } else { sh as i64 })
         }
         "set_cursor" => {
             let name = s(0).to_string();
@@ -476,6 +527,12 @@ pub fn call(sig: &Sig, v: Vec<Value>) -> Result<Value, String> {
                 None => CLIP.with(|c| c.borrow().clone()),
             })
         }
+        "canvas_clear" => {
+            let c = col(0);
+            plat::with(|p| p.canvas.px.iter_mut().for_each(|v| *v = c))?;
+            V::Unit
+        }
+        "zip_dir" => V::Bool(zip_dir(s(0), s(1)).is_ok()),
         "win_drag" | "win_minimize" | "win_maximize" => {
             let w = sig.en;
             plat::with(|p| {
@@ -549,4 +606,78 @@ fn run_cmd(prog: &str, args: &str, timeout_ms: i64) -> String {
     }
     LAST_EXIT.with(|x| *x.borrow_mut() = code);
     out
+}
+
+/// فایل zip بدون فشرده‌سازی (روش stored) از همه‌ی فایل‌های یک پوشه؛ مسیرها نسبی و با «/»
+fn zip_dir(dir: &str, out: &str) -> Result<(), String> {
+    fn walk(base: &std::path::Path, d: &std::path::Path, files: &mut Vec<(String, Vec<u8>)>) -> Result<(), String> {
+        let mut entries: Vec<_> = std::fs::read_dir(d).map_err(|e| e.to_string())?.flatten().collect();
+        entries.sort_by_key(|e| e.file_name());
+        for e in entries {
+            let p = e.path();
+            if p.is_dir() {
+                walk(base, &p, files)?;
+            } else {
+                let rel = p.strip_prefix(base).map_err(|e| e.to_string())?.to_string_lossy().replace('\\', "/");
+                files.push((rel, std::fs::read(&p).map_err(|e| e.to_string())?));
+            }
+        }
+        Ok(())
+    }
+    let base = std::path::Path::new(dir);
+    let mut files = Vec::new();
+    walk(base, base, &mut files)?;
+    let mut z: Vec<u8> = Vec::new();
+    let mut central: Vec<u8> = Vec::new();
+    let le16 = |v: &mut Vec<u8>, x: u16| v.extend_from_slice(&x.to_le_bytes());
+    let le32 = |v: &mut Vec<u8>, x: u32| v.extend_from_slice(&x.to_le_bytes());
+    for (name, data) in &files {
+        let off = z.len() as u32;
+        let crc = plat::png::crc32(data);
+        le32(&mut z, 0x0403_4b50);
+        le16(&mut z, 20);
+        le16(&mut z, 0x0800); // نام‌ها UTF-8
+        le16(&mut z, 0);
+        le16(&mut z, 0);
+        le16(&mut z, 0x21);
+        le32(&mut z, crc);
+        le32(&mut z, data.len() as u32);
+        le32(&mut z, data.len() as u32);
+        le16(&mut z, name.len() as u16);
+        le16(&mut z, 0);
+        z.extend_from_slice(name.as_bytes());
+        z.extend_from_slice(data);
+        le32(&mut central, 0x0201_4b50);
+        le16(&mut central, 20);
+        le16(&mut central, 20);
+        le16(&mut central, 0x0800);
+        le16(&mut central, 0);
+        le16(&mut central, 0);
+        le16(&mut central, 0x21);
+        le32(&mut central, crc);
+        le32(&mut central, data.len() as u32);
+        le32(&mut central, data.len() as u32);
+        le16(&mut central, name.len() as u16);
+        le16(&mut central, 0);
+        le16(&mut central, 0);
+        le16(&mut central, 0);
+        le16(&mut central, 0);
+        le32(&mut central, 0);
+        le32(&mut central, off);
+        central.extend_from_slice(name.as_bytes());
+    }
+    let cd_off = z.len() as u32;
+    z.extend_from_slice(&central);
+    le32(&mut z, 0x0605_4b50);
+    le16(&mut z, 0);
+    le16(&mut z, 0);
+    le16(&mut z, files.len() as u16);
+    le16(&mut z, files.len() as u16);
+    le32(&mut z, central.len() as u32);
+    le32(&mut z, cd_off);
+    le16(&mut z, 0);
+    if let Some(parent) = std::path::Path::new(out).parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    std::fs::write(out, z).map_err(|e| e.to_string())
 }

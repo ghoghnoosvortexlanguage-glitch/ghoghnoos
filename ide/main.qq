@@ -1,63 +1,175 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
 # Qoqnoos IDE ("Qoqnoos Compiler"), written entirely in Qoqnoos.
-# Code is English; the user interface text is Persian.
-# Run:  qoqnoos run ide/main.qq [project-dir] [--snapshot out.png]
+# Layout, metrics and features follow VS Code; the UI is translated into 30 languages (ide/i18n).
+# Run:  qoqnoos run ide/main.qq [project-dir] [--lang CODE] [--snapshot out.png]
 
-# ---------------- colors (0xAARRGGBB) ----------------
-global C_BG1 = 0xFF06061A
-global C_BG2 = 0xFF0E0A2C
-global C_PANEL = 0xF00A0A1E
-global C_PANEL2 = 0xFF111130
-global C_EDGE = 0xFF2F3FA8
-global C_GLOW = 0x603C5CFF
-global C_PURPLE = 0xFF8A5CFF
-global C_ORANGE = 0xFFFF9A2E
-global C_TEXT = 0xFFECECF4
-global C_DIM = 0xFF9494B4
-global C_GREEN = 0xFF2EE06A
-global C_RED = 0xFFFF4747
-global C_YELLOW = 0xFFFFC72E
-global C_CYAN = 0xFF3ED8FF
-global C_BLUE = 0xFF3A86FF
+# ---------------- theme (phoenix dark) ----------------
+global C_TITLE = 0xFF16151F
+global C_ACTIVITY = 0xFF16151F
+global C_SIDE = 0xFF1A1926
+global C_EDITOR = 0xFF1E1D2C
+global C_PANEL = 0xFF1A1926
+global C_TABBAR = 0xFF17161F
+global C_TAB = 0xFF1A1926
+global C_STATUS = 0xFF5B2FC9
+global C_BORDER = 0xFF2B2A3D
+global C_TEXT = 0xFFCCCCDC
+global C_BRIGHT = 0xFFFFFFFF
+global C_DIM = 0xFF8A8AA2
+global C_ACCENT = 0xFFFF9A2E
+global C_FOCUS = 0xFF7B5CFF
+global C_HOVER = 0x18FFFFFF
+global C_ACTIVE_ROW = 0xFF2C2D5A
+global C_SELECTION = 0x703A4FB8
+global C_FIND = 0x80B8721A
+global C_FIND_CUR = 0xC0E6941E
+global C_INPUT = 0xFF26253A
+global C_RED = 0xFFF14C4C
+global C_YELLOW = 0xFFCCA700
+global C_GREEN = 0xFF3FB950
+
+# ---------------- metrics (VS Code defaults) ----------------
+global TITLE_H = 35
+global ACT_W = 48
+global STATUS_H = 22
+global TAB_H = 35
+global CRUMB_H = 22
+global ROW_H = 22
+global UI = 13
+global UI_SMALL = 11
+global MINIMAP_W = 90
+global SCROLL_W = 14
 
 # ---------------- state ----------------
-global win_w = 1440
-global win_h = 880
+global win_w = 1280
+global win_h = 768
 global ide_dir = ""
+global i18n_dir = ""
 global root = ""
+global lang = "en"
+global snapshot_mode = false
 global logo_img = -1
-global art_img = -1
 global regions = ""
 global hovered = ""
+global cursor_shape = ""
+global running = true
+global side_visible = true
+global side_w = 300
+global side_view = "explorer"
+global panel_visible = true
+global panel_h = 230
+global panel_tab = "problems"
+global minimap_on = true
+global code_size = 14
+global line_h = 19
+global open_menu = ""
+global focus = "editor"
+global drag = ""
+global last_click_ms = 0
+global last_click_x = -100
+global last_click_y = -100
+# editor
 global tabs = ""
-global active_tab = 0
 global path = ""
 global buffer = ""
-global modified = false
 global row = 0
 global col = 0
 global top = 0
+global scroll_x = 0
+global sel_on = false
+global sel_row = 0
+global sel_col = 0
+global last_edit_kind = ""
+global last_edit_ms = 0
+# tree, search, terminal, problems
+global expanded = ""
+global tree_scroll = 0
+global tree_y = 0
+global tree_selected = ""
+global search_text = ""
+global search_results = ""
 global output = ""
-global out_tab = 0
+global problems = ""
 global error_count = 0
 global warning_count = 0
-global error_line = -1
+global term_log = ""
+global term_input = ""
 global messages = ""
-global status = "آماده به کار"
-global status_color = 0xFF2EE06A
-global expanded = ""
-global search = ""
-global focus = 0
-global open_menu = ""
-global tree_scroll = 0
-global tree_selected = ""
-global code_size = 20
-global line_h = 34
-global bg_ready = false
-global running = true
-global tree_y = 0
+global status_text = ""
+# find widget
+global find_open = false
+global replace_open = false
+global find_text = ""
+global replace_text = ""
+# quick input
+global qi_mode = ""
+global qi_text = ""
+global qi_sel = 0
+# toast
+global toast_text = ""
+global toast_until = 0
+
+# ---------------- i18n ----------------
+fn t(key: Str) -> Str:
+    if dict_has("tr", key):
+        return dict_get("tr", key)
+    if dict_has("tr_en", key):
+        return dict_get("tr_en", key)
+    return key
+
+fn tf(key: Str, name: Str, value: Str) -> Str:
+    return replace(t(key), "{" + name + "}", value)
+
+fn load_language(code: Str):
+    dict_clear("tr")
+    if dict_load("tr", join_path(i18n_dir, code + ".txt")) > 0:
+        lang = code
+    else:
+        dict_load("tr", join_path(i18n_dir, "en.txt"))
+        lang = "en"
+
+fn language_name(code: Str) -> Str:
+    if dict_has("langs", code):
+        return dict_get("langs", code)
+    return code
+
+# ---------------- settings (~/.config/qoqnoos/settings.txt) ----------------
+fn settings_path() -> Str:
+    if env("QQ_SETTINGS") != "":
+        return env("QQ_SETTINGS")
+    return join_path(home_dir(), ".config/qoqnoos/settings.txt")
+
+fn cfg_int(key: Str, def: Int) -> Int:
+    let v = dict_get("cfg", key)
+    if v == "" or not is_digit(char_at(v, 0)):
+        return def
+    return int(v)
+
+fn save_settings():
+    if snapshot_mode:
+        return
+    dict_set("cfg", "lang", lang)
+    dict_set("cfg", "side_w", str(side_w))
+    dict_set("cfg", "panel_h", str(panel_h))
+    dict_set("cfg", "side_visible", pick_str(side_visible, "1", "0"))
+    dict_set("cfg", "panel_visible", pick_str(panel_visible, "1", "0"))
+    dict_set("cfg", "minimap", pick_str(minimap_on, "1", "0"))
+    dict_set("cfg", "font_size", str(code_size))
+    dict_set("cfg", "win_w", str(win_w))
+    dict_set("cfg", "win_h", str(win_h))
+    dict_save("cfg", settings_path())
 
 # ---------------- small helpers ----------------
+fn pick(c: Bool, a: Int, b: Int) -> Int:
+    if c:
+        return a
+    return b
+
+fn pick_str(c: Bool, a: Str, b: Str) -> Str:
+    if c:
+        return a
+    return b
+
 fn list_has(items: Str, item: Str) -> Bool:
     for i in 0..line_count(items):
         if line_at(items, i) == item:
@@ -77,37 +189,21 @@ fn list_remove(items: Str, item: Str) -> Str:
             result = list_add(result, it)
     return result
 
-fn pick(cond: Bool, a: Int, b: Int) -> Int:
-    if cond:
-        return a
-    return b
+fn list_index(items: Str, item: Str) -> Int:
+    for i in 0..line_count(items):
+        if line_at(items, i) == item:
+            return i
+    return -1
 
-fn pick_str(cond: Bool, a: Str, b: Str) -> Str:
-    if cond:
-        return a
-    return b
+fn has_rtl(l: Str) -> Bool:
+    for i in 0..min(len(l), 40):
+        let c = char_code(char_at(l, i))
+        if c >= 1424 and c <= 1791:
+            return true
+    return false
 
-# Click/hover regions: one line per region, fields separated by Tab
-# (ids themselves contain "|").
-fn region(id: Str, x: Int, y: Int, w: Int, h: Int):
-    regions = regions + id + "\t" + str(x) + "\t" + str(y) + "\t" + str(w) + "\t" + str(h) + "\n"
-
-# The last registered region containing the point wins (drawn on top).
-fn region_at(x: Int, y: Int) -> Str:
-    var found = ""
-    for i in 0..line_count(regions):
-        let r = line_at(regions, i)
-        if r != "":
-            let ax = int(part(r, "\t", 1))
-            let ay = int(part(r, "\t", 2))
-            let aw = int(part(r, "\t", 3))
-            let ah = int(part(r, "\t", 4))
-            if x >= ax and x < ax + aw and y >= ay and y < ay + ah:
-                found = part(r, "\t", 0)
-    return found
-
-fn is_hover(id: Str) -> Bool:
-    return hovered == id
+fn clampi(v: Int, lo: Int, hi: Int) -> Int:
+    return max(lo, min(hi, v))
 
 fn extension(name: Str) -> Str:
     var i = len(name) - 1
@@ -117,659 +213,1496 @@ fn extension(name: Str) -> Str:
         i -= 1
     return ""
 
+fn rel_path(p: Str) -> Str:
+    if starts_with(p, root + "/"):
+        return substr(p, len(root) + 1, len(p))
+    return p
+
 fn message(text: Str):
     messages = list_add(messages, text)
 
-# Lighten a color (for hover/bevel).
-fn lighten(c: Int) -> Int:
-    let a = (c / 16777216) % 256
-    let r = min(255, (c / 65536) % 256 + 40)
-    let g = min(255, (c / 256) % 256 + 40)
-    let b = min(255, c % 256 + 40)
-    return a * 16777216 + r * 65536 + g * 256 + b
+fn toast(text: Str):
+    message(text)
+    toast_text = text
+    toast_until = time_ms() + 4000
+
+# Region registry for clicks and hover: "id\tx\ty\tw\th" per line.
+fn region(id: Str, x: Int, y: Int, w: Int, h: Int):
+    regions = regions + id + "\t" + str(x) + "\t" + str(y) + "\t" + str(w) + "\t" + str(h) + "\n"
+
+fn region_at(x: Int, y: Int) -> Str:
+    var found = ""
+    for i in 0..line_count(regions):
+        let r = line_at(regions, i)
+        if r != "":
+            let ax = int(part(r, "\t", 1))
+            let ay = int(part(r, "\t", 2))
+            if x >= ax and y >= ay and x < ax + int(part(r, "\t", 3)) and y < ay + int(part(r, "\t", 4)):
+                found = part(r, "\t", 0)
+    return found
+
+fn is_hover(id: Str) -> Bool:
+    return hovered == id
+
+# Text vertically centered on yc.
+fn label(s: Str, x: Int, yc: Int, size: Int, color: Int, style: Int) -> Int:
+    return draw_text(s, x, yc - size * 73 / 100, size, color, style)
+
+fn label_right(s: Str, right: Int, yc: Int, size: Int, color: Int, style: Int):
+    label(s, right - text_width(s, size, style), yc, size, color, style)
+
+fn label_center(s: Str, cx: Int, yc: Int, size: Int, color: Int, style: Int):
+    label(s, cx - text_width(s, size, style) / 2, yc, size, color, style)
 
 # ---------------- layout ----------------
-fn left_x() -> Int:
-    return 12
-fn left_w() -> Int:
-    return 330
-fn right_w() -> Int:
-    return 236
-fn right_x() -> Int:
-    return win_w - 12 - right_w()
-fn mid_x() -> Int:
-    return left_x() + left_w() + 12
-fn mid_w() -> Int:
-    return right_x() - 12 - mid_x()
-fn main_y() -> Int:
-    return 226
-fn status_y() -> Int:
-    return win_h - 62
-fn out_h() -> Int:
-    return min(210, (status_y() - main_y()) / 3)
+fn side_x() -> Int:
+    return ACT_W
+fn side_width() -> Int:
+    return pick(side_visible, side_w, 0)
+fn main_x() -> Int:
+    return ACT_W + side_width()
+fn main_w() -> Int:
+    return win_w - main_x()
+fn body_y() -> Int:
+    return TITLE_H
+fn body_h() -> Int:
+    return win_h - TITLE_H - STATUS_H
+fn panel_height() -> Int:
+    return pick(panel_visible, clampi(panel_h, 80, body_h() - 120), 0)
+fn panel_y() -> Int:
+    return body_y() + body_h() - panel_height()
+fn editor_y() -> Int:
+    return body_y()
 fn editor_h() -> Int:
-    return status_y() - 12 - out_h() - 12 - main_y()
-fn out_y() -> Int:
-    return main_y() + editor_h() + 12
-fn text_y0() -> Int:
-    return main_y() + 56
+    return body_h() - panel_height()
+fn code_y() -> Int:
+    return editor_y() + TAB_H + CRUMB_H
+fn code_h() -> Int:
+    return editor_h() - TAB_H - CRUMB_H
 fn gutter_w() -> Int:
-    return 70
-fn text_x() -> Int:
-    return mid_x() + gutter_w() + 24
+    let digits = max(2, len(str(line_count(buffer))))
+    return 18 + digits * code_size * 6 / 10 + 22
+fn code_x() -> Int:
+    return main_x() + gutter_w()
+fn code_w() -> Int:
+    return main_w() - gutter_w() - SCROLL_W - pick(minimap_on, MINIMAP_W, 0)
 fn visible_rows() -> Int:
-    return max(1, (editor_h() - 64) / line_h)
+    return max(1, code_h() / line_h)
 
-# ---------------- panels ----------------
-fn panel(x: Int, y: Int, w: Int, h: Int):
-    glow(x, y, w, h, 14, 16, C_GLOW)
-    fill_rrect(x, y, w, h, 14, C_PANEL)
-    stroke_rrect(x, y, w, h, 14, 2, C_EDGE)
-
-fn panel_header(x: Int, y: Int, w: Int, title: Str, icon_name: Str):
-    gradient(x + 2, y + 2, w - 4, 46, 0xFF1A1A48, 0xFF101030, true)
-    draw_line(x + 2, y + 48, x + w - 2, y + 48, 1, 0xFF2A2A60)
-    icon(icon_name, x + 14, y + 10, 28)
-    draw_text(title, x + 52, y + 9, 19, C_TEXT, 1)
-
-# ---------------- icons (built from basic shapes) ----------------
-fn icon(name: Str, x: Int, y: Int, s: Int):
-    if name == "folder" or name == "folder_purple":
-        let c = pick(name == "folder", 0xFFF7B733, 0xFFA855F7)
-        fill_rrect(x, y + s / 8, s / 2, s / 4, 3, c)
-        fill_rrect(x, y + s / 4, s, s * 3 / 4 - 2, 4, c)
-        fill_rrect(x, y + s * 3 / 8, s, s * 5 / 8 - 2, 4, lighten(c))
-    elif name == "folder_new" or name == "folder_open":
-        icon("folder", x, y, s)
-        fill_circle(x + s - 4, y + s - 6, s / 4, C_GREEN)
-        fill_rect(x + s - 4 - s / 8, y + s - 7, s / 4, 3, 0xFFFFFFFF)
-        if name == "folder_new":
-            fill_rect(x + s - 5, y + s - 6 - s / 8, 3, s / 4, 0xFFFFFFFF)
-    elif name == "save":
-        fill_rrect(x + 2, y + 2, s - 4, s - 4, 4, 0xFF9B5CF6)
-        fill_rect(x + s / 4, y + 2, s / 2, s / 3, 0xFFE9E3FF)
-        fill_rrect(x + s / 4 - 2, y + s / 2 + 2, s / 2 + 4, s / 3, 2, 0xFF3B1E7A)
+# ---------------- icons (drawn from basic shapes) ----------------
+fn icon(name: Str, x: Int, y: Int, s: Int, c: Int):
+    if name == "files":
+        stroke_rrect(x + s / 4, y + 1, s * 5 / 8, s * 3 / 4, 2, 2, c)
+        stroke_rrect(x + 2, y + s / 5, s * 5 / 8, s * 3 / 4, 2, 2, c)
+    elif name == "search":
+        stroke_rrect(x + 2, y + 2, s * 5 / 8, s * 5 / 8, s / 3, 2, c)
+        draw_line(x + s * 5 / 8, y + s * 5 / 8, x + s - 2, y + s - 2, 2, c)
     elif name == "run":
-        fill_triangle(x + 3, y + 1, x + 3, y + s - 1, x + s - 1, y + s / 2, C_GREEN)
-    elif name == "compile":
-        fill_triangle(x + 3, y + 1, x + 3, y + s - 1, x + s - 1, y + s / 2, 0xFF22C55E)
-        fill_triangle(x + 7, y + 7, x + 7, y + s - 7, x + s - 9, y + s / 2, 0xFF86EFAC)
-    elif name == "bug":
-        fill_circle(x + s / 2, y + s / 2 + 2, s / 3, C_RED)
-        fill_circle(x + s / 2, y + s / 5, s / 6, C_RED)
-        draw_line(x + s / 2, y + s / 3, x + s / 2, y + s - 4, 2, 0xFF5A0A0A)
-        draw_line(x + 1, y + s / 2, x + s - 1, y + s / 2, 2, C_RED)
-        draw_line(x + 3, y + s / 4, x + s - 3, y + s * 3 / 4, 2, C_RED)
-        draw_line(x + s - 3, y + s / 4, x + 3, y + s * 3 / 4, 2, C_RED)
-    elif name == "stop":
-        fill_rrect(x + 3, y + 3, s - 6, s - 6, 4, 0xFFB4B4D0)
+        draw_line(x + 4, y + 2, x + 4, y + s - 2, 2, c)
+        draw_line(x + 4, y + 2, x + s - 3, y + s / 2, 2, c)
+        draw_line(x + 4, y + s - 2, x + s - 3, y + s / 2, 2, c)
     elif name == "gear":
         let cx = x + s / 2
         let cy = y + s / 2
         for i in 0..8:
             let dx = int(part("0,7,10,7,0,-7,-10,-7", ",", i))
             let dy = int(part("-10,-7,0,7,10,7,0,-7", ",", i))
-            draw_line(cx, cy, cx + dx * s / 22, cy + dy * s / 22, s / 6, 0xFFC0C0D8)
-        fill_circle(cx, cy, s / 3, 0xFFC0C0D8)
-        fill_circle(cx, cy, s / 7, 0xFF16163A)
-    elif name == "info":
-        fill_circle(x + s / 2, y + s / 2, s / 2, C_BLUE)
-        draw_text("i", x + s / 2 - 3, y + s / 8, s * 2 / 3, 0xFFFFFFFF, 1)
-    elif name == "cube":
-        fill_triangle(x + s / 2, y + 1, x + s - 1, y + s / 4, x + s / 2, y + s / 2, 0xFFC084FC)
-        fill_triangle(x + s / 2, y + 1, x + 1, y + s / 4, x + s / 2, y + s / 2, 0xFFD8B4FE)
-        fill_rect(x + 1, y + s / 4, s / 2 - 1, s * 2 / 3, 0xFF9333EA)
-        fill_rect(x + s / 2, y + s / 4, s / 2 - 1, s * 2 / 3, 0xFF7E22CE)
-    elif name == "braces":
-        draw_text("{}", x, y - 2, s * 3 / 4, C_GREEN, 1)
+            draw_line(cx, cy, cx + dx * s / 24, cy + dy * s / 24, 3, c)
+        fill_circle(cx, cy, s / 3, c)
+        fill_circle(cx, cy, s / 6, C_ACTIVITY)
+    elif name == "globe":
+        stroke_rrect(x + 1, y + 1, s - 2, s - 2, s / 2, 2, c)
+        stroke_rrect(x + s / 3, y + 1, s / 3, s - 2, s / 6, 2, c)
+        draw_line(x + 2, y + s / 2, x + s - 2, y + s / 2, 2, c)
+    elif name == "play":
+        fill_triangle(x + 2, y + 1, x + 2, y + s - 1, x + s - 1, y + s / 2, c)
+    elif name == "close":
+        draw_line(x + 3, y + 3, x + s - 3, y + s - 3, 1, c)
+        draw_line(x + s - 3, y + 3, x + 3, y + s - 3, 1, c)
     elif name == "error":
-        fill_triangle(x + s / 2, y + 1, x, y + s - 2, x + s, y + s - 2, C_RED)
-        fill_rect(x + s / 2 - 1, y + s / 3, 3, s / 3, 0xFFFFFFFF)
-        fill_rect(x + s / 2 - 1, y + s - 7, 3, 3, 0xFFFFFFFF)
+        fill_circle(x + s / 2, y + s / 2, s / 2, c)
+        draw_line(x + s / 3, y + s / 3, x + s * 2 / 3, y + s * 2 / 3, 1, C_EDITOR)
+        draw_line(x + s * 2 / 3, y + s / 3, x + s / 3, y + s * 2 / 3, 1, C_EDITOR)
     elif name == "warning":
-        fill_triangle(x + s / 2, y + 1, x, y + s - 2, x + s, y + s - 2, C_YELLOW)
-        fill_rect(x + s / 2 - 1, y + s / 3, 3, s / 3, 0xFF201000)
-        fill_rect(x + s / 2 - 1, y + s - 7, 3, 3, 0xFF201000)
-    elif name == "wrench":
-        draw_line(x + 4, y + s - 4, x + s - 8, y + 8, s / 5, 0xFF7DA2FF)
-        fill_circle(x + s - 7, y + 7, s / 4, 0xFF7DA2FF)
-        fill_circle(x + s - 4, y + 4, s / 8, C_PANEL2)
-    elif name == "book":
-        fill_rrect(x + 1, y + 4, s / 2 - 1, s - 8, 3, 0xFF93C5FD)
-        fill_rrect(x + s / 2 + 1, y + 4, s / 2 - 2, s - 8, 3, 0xFFBFDBFE)
-        fill_rect(x + s / 2 - 1, y + 4, 2, s - 8, 0xFF1E3A8A)
-    elif name == "star":
-        fill_triangle(x + s / 2, y, x + s * 3 / 10, y + s * 2 / 5, x + s * 7 / 10, y + s * 2 / 5, C_YELLOW)
-        fill_triangle(x, y + s * 2 / 5, x + s, y + s * 2 / 5, x + s / 2, y + s * 7 / 10, C_YELLOW)
-        fill_triangle(x + s / 2, y + s * 6 / 10, x + s / 6, y + s, x + s * 2 / 5, y + s * 2 / 5, C_YELLOW)
-        fill_triangle(x + s / 2, y + s * 6 / 10, x + s * 5 / 6, y + s, x + s * 3 / 5, y + s * 2 / 5, C_YELLOW)
-    elif name == "terminal":
-        fill_rrect(x, y + 2, s, s - 4, 4, C_BLUE)
-        draw_line(x + 5, y + 8, x + 10, y + s / 2, 2, 0xFFFFFFFF)
-        draw_line(x + 10, y + s / 2, x + 5, y + s - 8, 2, 0xFFFFFFFF)
-        fill_rect(x + 13, y + s - 9, s / 3, 2, 0xFFFFFFFF)
-    elif name == "output":
-        draw_line(x + 2, y + 4, x + s / 2, y + s / 2, 3, C_PURPLE)
-        draw_line(x + s / 2, y + s / 2, x + 2, y + s - 4, 3, C_PURPLE)
-        fill_rect(x + s / 2, y + s - 6, s / 2, 3, C_PURPLE)
-    elif name == "search":
-        fill_circle(x + s * 2 / 5, y + s * 2 / 5, s / 3, C_DIM)
-        fill_circle(x + s * 2 / 5, y + s * 2 / 5, s / 3 - 3, C_PANEL2)
-        draw_line(x + s * 3 / 5, y + s * 3 / 5, x + s - 2, y + s - 2, 3, C_DIM)
-    elif name == "qq":
-        fill_rrect(x, y + 2, s + 6, s - 4, 5, 0xFF4338CA)
-        draw_text("qq", x + 4, y + 1, s * 2 / 3, 0xFFFFFFFF, 1)
-    elif name == "doc":
-        fill_rrect(x + 3, y + 1, s - 6, s - 2, 3, 0xFF3B82F6)
-        for i in 0..3:
-            fill_rect(x + 7, y + 7 + i * 5, s - 14, 2, 0xFFDBEAFE)
-    elif name == "header":
-        fill_rrect(x + 1, y + 1, s - 2, s - 2, 4, 0xFF2563EB)
-        draw_text("h", x + s / 3, y, s * 2 / 3, 0xFFFFFFFF, 1)
-    elif name == "file":
-        fill_rrect(x + 3, y + 1, s - 6, s - 2, 3, 0xFF64748B)
-        fill_rect(x + 7, y + 8, s - 14, 2, 0xFFE2E8F0)
-        fill_rect(x + 7, y + 13, s - 14, 2, 0xFFE2E8F0)
-    elif name == "binary":
-        icon("gear", x, y, s)
+        fill_triangle(x + s / 2, y, x, y + s - 1, x + s, y + s - 1, c)
+        fill_rect(x + s / 2 - 1, y + s / 3, 2, s / 3, C_EDITOR)
+    elif name == "new_file":
+        stroke_rrect(x + 2, y + 1, s - 6, s - 2, 2, 1, c)
+        fill_rect(x + s - 6, y + s - 6, 6, 1, c)
+        fill_rect(x + s - 4, y + s - 8, 1, 6, c)
+    elif name == "refresh":
+        stroke_rrect(x + 2, y + 2, s - 4, s - 4, s / 2, 1, c)
+        fill_triangle(x + s - 5, y, x + s, y + 3, x + s - 5, y + 6, c)
+    elif name == "collapse":
+        stroke_rrect(x + 2, y + 2, s - 4, s - 4, 2, 1, c)
+        fill_rect(x + 5, y + s / 2, s - 10, 1, c)
+    elif name == "chevron_right":
+        draw_line(x + s / 3, y + s / 4, x + s * 2 / 3, y + s / 2, 1, c)
+        draw_line(x + s * 2 / 3, y + s / 2, x + s / 3, y + s * 3 / 4, 1, c)
+    elif name == "chevron_down":
+        draw_line(x + s / 4, y + s / 3, x + s / 2, y + s * 2 / 3, 1, c)
+        draw_line(x + s / 2, y + s * 2 / 3, x + s * 3 / 4, y + s / 3, 1, c)
+    elif name == "arrow_up":
+        draw_line(x + s / 2, y + 3, x + s / 2, y + s - 3, 1, c)
+        draw_line(x + s / 2, y + 3, x + 3, y + s / 2, 1, c)
+        draw_line(x + s / 2, y + 3, x + s - 3, y + s / 2, 1, c)
+    elif name == "arrow_down":
+        draw_line(x + s / 2, y + 3, x + s / 2, y + s - 3, 1, c)
+        draw_line(x + s / 2, y + s - 3, x + 3, y + s / 2, 1, c)
+        draw_line(x + s / 2, y + s - 3, x + s - 3, y + s / 2, 1, c)
 
-fn file_icon(name: Str) -> Str:
+fn file_icon(name: Str, x: Int, y: Int):
     let e = extension(name)
     if e == "qq":
-        return "qq"
+        fill_rrect(x, y + 2, 16, 12, 3, 0xFFE8742A)
+        draw_text("qq", x + 2, y, 10, 0xFFFFFFFF, 1)
     elif e == "md" or e == "txt":
-        return "doc"
-    elif e == "h" or e == "hpp":
-        return "header"
-    elif e == "" or e == "out" or e == "bin":
-        return "binary"
-    return "file"
+        fill_rrect(x + 2, y, 12, 16, 2, 0xFF4A8FE7)
+        for i in 0..3:
+            fill_rect(x + 4, y + 4 + i * 4, 8, 1, 0xFFDDEBFF)
+    elif e == "":
+        stroke_rrect(x + 2, y + 1, 12, 14, 2, 1, C_GREEN)
+        fill_rect(x + 5, y + 6, 6, 1, C_GREEN)
+        fill_rect(x + 5, y + 9, 6, 1, C_GREEN)
+    else:
+        stroke_rrect(x + 2, y, 12, 16, 2, 1, C_DIM)
 
-# ---------------- background (drawn once, cached in layer 0) ----------------
-fn draw_background():
-    gradient(0, 0, win_w, win_h, C_BG1, C_BG2, true)
-    # neon light in the corners
-    glow(-200, win_h - 140, 520, 60, 30, 200, 0x403C5CFF)
-    glow(win_w - 360, -60, 520, 40, 20, 180, 0x40A040FF)
-    glow(win_w - 260, win_h - 90, 400, 40, 20, 160, 0x384060FF)
-    for i in 0..6:
-        draw_line(0, win_h - 40 - i * 18, 420 - i * 40, win_h + 10, 2, 0x303C7CFF)
-        draw_line(win_w, 30 + i * 16, win_w - 420 + i * 50, -10, 2, 0x30A060FF)
-    # title bar
-    fill_rrect(10, 6, win_w - 20, 84, 12, 0xC00A0A22)
-    if logo_img >= 0:
-        fill_rrect(14, 8, 128, 80, 10, 0xFF0C0C20)
-        draw_image(logo_img, 18, 12, 120, 68, 255)
-    draw_text("Qoqnoos Compiler", 160, 14, 30, 0xFFFFFFFF, 1)
-    draw_text("Build  •  Compile  •  Run", 162, 56, 17, C_DIM, 0)
-    # panels
-    panel(12, 98, win_w - 24, 46)
-    panel(12, 150, win_w - 24, 66)
-    panel(left_x(), main_y(), left_w(), status_y() - 12 - main_y())
-    panel(mid_x(), main_y(), mid_w(), editor_h())
-    panel(mid_x(), out_y(), mid_w(), out_h())
-    panel(right_x(), main_y(), right_w(), 400)
-    panel(right_x(), main_y() + 412, right_w(), status_y() - 12 - main_y() - 412)
-    panel(12, status_y(), win_w - 24, 52)
-    # phoenix art inside the editor
-    if art_img >= 0:
-        let aw = min(mid_w() * 2 / 5, (editor_h() - 60) * 16 / 9)
-        let ah = aw * 9 / 16
-        let ax = mid_x() + mid_w() - aw - 16
-        let ay = main_y() + 50 + (editor_h() - 50 - ah) / 2
-        draw_image(art_img, ax, ay, aw, ah, 150)
-    # line-number gutter
-    fill_rect(mid_x() + 2, main_y() + 50, gutter_w(), editor_h() - 52, 0x60101028)
-    draw_line(mid_x() + gutter_w() + 2, main_y() + 56, mid_x() + gutter_w() + 2, main_y() + editor_h() - 8, 1, 0xFF2A2A5A)
+# ---------------- title bar, menus, command center ----------------
+fn menu_ids() -> Str:
+    return "file,edit,selection,view,go,run,terminal,help"
 
-# ---------------- title bar, menu, toolbar ----------------
+fn menu_commands(m: Str) -> Str:
+    if m == "file":
+        return "new_file,open_folder,-,save,save_all,-,close_editor,-,exit"
+    elif m == "edit":
+        return "undo,redo,-,cut,copy,paste,-,find,replace,-,toggle_comment"
+    elif m == "selection":
+        return "select_all,-,move_line_up,move_line_down,delete_line"
+    elif m == "view":
+        return "command_palette,-,explorer,search,run_view,-,toggle_sidebar,toggle_panel,toggle_minimap,-,zoom_in,zoom_out,reset_zoom,-,change_language"
+    elif m == "go":
+        return "quick_open,go_to_line"
+    elif m == "run":
+        return "compile,run,build,-,tokens,ast"
+    elif m == "terminal":
+        return "new_terminal,clear_terminal"
+    return "language_guide,samples,settings,install_extension,-,about"
+
+fn keybinding(id: Str) -> Str:
+    let table = "new_file=Ctrl+N,open_folder=Ctrl+O,save=Ctrl+S,close_editor=Ctrl+W,exit=Ctrl+Q,undo=Ctrl+Z,redo=Ctrl+Y,cut=Ctrl+X,copy=Ctrl+C,paste=Ctrl+V,find=Ctrl+F,replace=Ctrl+H,toggle_comment=Ctrl+/,select_all=Ctrl+A,move_line_up=Alt+Up,move_line_down=Alt+Down,delete_line=Ctrl+Shift+K,command_palette=Ctrl+Shift+P,explorer=Ctrl+Shift+E,search=Ctrl+Shift+F,run_view=Ctrl+Shift+D,toggle_sidebar=Ctrl+B,toggle_panel=Ctrl+J,zoom_in=Ctrl+=,zoom_out=Ctrl+-,reset_zoom=Ctrl+0,quick_open=Ctrl+P,go_to_line=Ctrl+G,compile=F7,run=F5,build=Ctrl+Shift+B,new_terminal=Ctrl+`"
+    for i in 0..part_count(table, ","):
+        let kv = part(table, ",", i)
+        if part(kv, "=", 0) == id:
+            return part(kv, "=", 1)
+    return ""
+
 fn draw_title_bar():
-    region("title", 0, 0, win_w - 200, 92)
-    let bx = win_w - 190
+    fill_rect(0, 0, win_w, TITLE_H, C_TITLE)
+    region("title", 0, 0, win_w, TITLE_H)
+    if logo_img >= 0:
+        draw_image(logo_img, 8, 6, 42, 24, 255)
+    var x = 56
+    for i in 0..8:
+        let m = part(menu_ids(), ",", i)
+        let name = t("menu." + m)
+        let w = text_width(name, UI, 0) + 16
+        if open_menu == m or is_hover("menu|" + m):
+            fill_rrect(x, 5, w, 25, 5, 0x22FFFFFF)
+        label(name, x + 8, 17, UI, C_TEXT, 0)
+        region("menu|" + m, x, 5, w, 25)
+        x = x + w
+    # command center
+    let cw = clampi(win_w * 38 / 100, 200, 600)
+    let cx = max(x + 12, (win_w - cw) / 2)
+    let bw = min(cw, win_w - 150 - cx)
+    if bw > 120:
+        fill_rrect(cx, 6, bw, 23, 6, pick(is_hover("command_center"), 0xFF2D2C40, 0xFF242333))
+        stroke_rrect(cx, 6, bw, 23, 6, 1, 0xFF34334A)
+        let name = base_name(root)
+        let tw = text_width(name, 12, 0)
+        icon("search", cx + bw / 2 - tw / 2 - 20, 11, 13, C_DIM)
+        label(name, cx + bw / 2 - tw / 2, 17, 12, C_DIM, 0)
+        region("command_center", cx, 6, bw, 23)
+    # window controls (46 x 35 each)
     for i in 0..3:
         let id = part("btn_min,btn_max,btn_close", ",", i)
-        let x = bx + i * 60
+        let bx = win_w - 138 + i * 46
         if is_hover(id):
-            fill_rrect(x, 16, 52, 52, 10, pick(i == 2, 0xC0D0303A, 0x40FFFFFF))
-        region(id, x, 16, 52, 52)
+            fill_rect(bx, 0, 46, TITLE_H, pick(i == 2, 0xFFE81123, 0x22FFFFFF))
         if i == 0:
-            fill_rect(x + 14, 42, 24, 3, C_TEXT)
+            fill_rect(bx + 18, 17, 10, 1, C_TEXT)
         elif i == 1:
-            stroke_rrect(x + 15, 28, 22, 22, 2, 3, C_TEXT)
+            stroke_rrect(bx + 18, 12, 10, 10, 0, 1, C_TEXT)
         else:
-            draw_line(x + 16, 30, x + 36, 50, 3, C_TEXT)
-            draw_line(x + 36, 30, x + 16, 50, 3, C_TEXT)
+            draw_line(bx + 18, 12, bx + 28, 22, 1, C_TEXT)
+            draw_line(bx + 28, 12, bx + 18, 22, 1, C_TEXT)
+        region(id, bx, 0, 46, TITLE_H)
 
-fn menu_names() -> Str:
-    return "فایل,ویرایش,نما,اجرا,ابزارها,تنظیمات,راهنما"
-
-# Menu items: "label|command" per line.
-fn menu_items(name: Str) -> Str:
-    if name == "فایل":
-        return "جدید|new\nباز کردن پوشه‌ی src|open\nذخیره (Ctrl+S)|save\nخروج|quit"
-    elif name == "ویرایش":
-        return "رفتن به ابتدای فایل|top\nرفتن به انتهای فایل|bottom\nحذف خط جاری|delline"
-    elif name == "نما":
-        return "بزرگ‌تر کردن متن|zoomin\nکوچک‌تر کردن متن|zoomout\nبزرگ کردن پنجره|maximize"
-    elif name == "اجرا":
-        return "کامپایل (F7)|compile\nاجرا (F5)|run\nساخت فایل اجرایی بومی (Ctrl+B)|build"
-    elif name == "ابزارها":
-        return "تحلیل کد|analyze\nنمایش توکن‌ها|tokens\nنمایش درخت نحو|ast"
-    elif name == "تنظیمات":
-        return "متن بزرگ‌تر|zoomin\nمتن کوچک‌تر|zoomout"
-    return "راهنمای زبان|guide\nنمونه کدها|samples\nدرباره‌ی ققنوس|about"
-
-fn draw_menu_bar():
-    var x = 40
-    for i in 0..7:
-        let name = part(menu_names(), ",", i)
-        let w = text_width(name, 19, 0) + 40
-        let id = "menu|" + name
-        if is_hover(id) or open_menu == name:
-            fill_rrect(x, 102, w, 38, 8, 0x30FFFFFF)
-        draw_text(name, x + 20, 106, 19, C_TEXT, pick(i == 0, 1, 0))
-        if open_menu == name or (open_menu == "" and i == 0):
-            fill_rrect(x + 14, 137, w - 28, 3, 2, C_ORANGE)
-        region(id, x, 102, w, 38)
-        x = x + w + 30
-
-fn draw_dropdown():
+fn draw_menu_dropdown():
     if open_menu == "":
         return
-    var x = 40
-    for i in 0..7:
-        let name = part(menu_names(), ",", i)
-        if name == open_menu:
-            let items = menu_items(name)
-            let n = line_count(items)
-            let w = 330
-            let h = n * 40 + 12
-            glow(x, 146, w, h, 10, 20, 0x80000000)
-            fill_rrect(x, 146, w, h, 10, 0xFA12123A)
-            stroke_rrect(x, 146, w, h, 10, 1, C_PURPLE)
+    var x = 56
+    for i in 0..8:
+        let m = part(menu_ids(), ",", i)
+        if m == open_menu:
+            let cmds = menu_commands(m)
+            let n = part_count(cmds, ",")
+            var h = 8
             for k in 0..n:
-                let item = line_at(items, k)
-                let id = "mi|" + part(item, "|", 1)
-                let y = 152 + k * 40
-                if is_hover(id):
-                    fill_rrect(x + 6, y, w - 12, 36, 6, 0x50FFFFFF)
-                draw_text(part(item, "|", 0), x + 18, y + 6, 18, C_TEXT, 0)
-                region(id, x + 6, y, w - 12, 36)
-        x = x + text_width(name, 19, 0) + 70
+                h = h + pick(part(cmds, ",", k) == "-", 9, 26)
+            let w = 320
+            glow(x, TITLE_H, w, h, 6, 12, 0x90000000)
+            fill_rrect(x, TITLE_H, w, h, 6, 0xFF232234)
+            stroke_rrect(x, TITLE_H, w, h, 6, 1, C_BORDER)
+            var y = TITLE_H + 4
+            for k in 0..n:
+                let id = part(cmds, ",", k)
+                if id == "-":
+                    fill_rect(x + 10, y + 4, w - 20, 1, C_BORDER)
+                    y = y + 9
+                else:
+                    if is_hover("cmd|" + id):
+                        fill_rrect(x + 4, y, w - 8, 26, 4, 0xFF3B3DB0)
+                    label(t("cmd." + id), x + 24, y + 13, UI, C_TEXT, 0)
+                    label_right(keybinding(id), x + w - 16, y + 13, 12, C_DIM, 0)
+                    region("cmd|" + id, x + 4, y, w - 8, 26)
+                    y = y + 26
+        x = x + text_width(t("menu." + m), UI, 0) + 16
 
-fn button(id: Str, x: Int, w: Int, label: Str, icon_name: Str, dropdown: Bool):
-    let y = 156
-    let h = 54
-    if is_hover(id):
-        glow(x, y, w, h, 10, 10, 0x406080FF)
-        fill_rrect(x, y, w, h, 10, 0xFF22224E)
-    else:
-        fill_rrect(x, y, w, h, 10, 0xFF15153A)
-    stroke_rrect(x, y, w, h, 10, 1, 0xFF2A2A62)
-    icon(icon_name, x + 14, y + 11, 32)
-    draw_text(label, x + 56, y + 13, 19, C_TEXT, 0)
-    if dropdown:
-        fill_triangle(x + w - 26, y + 24, x + w - 14, y + 24, x + w - 20, y + 31, C_DIM)
-    region(id, x, y, w, h)
+# ---------------- activity bar ----------------
+fn activity_item(id: Str, icon_name: Str, y: Int):
+    let active = side_visible and side_view == id
+    let c = pick(active or is_hover("act|" + id), C_BRIGHT, 0xFF85849C)
+    if active:
+        fill_rect(0, y, 2, 48, C_ACCENT)
+    icon(icon_name, 12, y + 12, 24, c)
+    region("act|" + id, 0, y, ACT_W, 48)
 
-fn draw_toolbar():
-    # widths scale with the window width
-    let b = (win_w - 48) / 10
-    var x = 20
-    button("tool|new", x, b - 8, "جدید", "folder_new", false)
-    x = x + b
-    button("tool|open", x, b - 8, "باز کردن", "folder_open", false)
-    x = x + b
-    button("tool|save", x, b - 8, "ذخیره", "save", false)
-    x = x + b + 6
-    button("tool|compile", x, b + 14, "کامپایل", "compile", true)
-    x = x + b + 22
-    button("tool|run", x, b + 4, "اجرا", "run", true)
-    x = x + b + 12
-    button("tool|debug", x, b + 22, "اشکال‌زدایی", "bug", false)
-    x = x + b + 30
-    button("tool|stop", x, b - 14, "توقف", "stop", false)
-    x = x + b - 6
-    button("tool|settings", x, b + 10, "تنظیمات", "gear", false)
-    button("tool|about", win_w - 20 - (b - 4), b - 4, "درباره", "info", false)
+fn draw_activity_bar():
+    fill_rect(0, TITLE_H, ACT_W, body_h(), C_ACTIVITY)
+    activity_item("explorer", "files", TITLE_H)
+    activity_item("search", "search", TITLE_H + 48)
+    activity_item("run_view", "run", TITLE_H + 96)
+    let by = TITLE_H + body_h() - 96
+    icon("globe", 12, by + 12, 24, pick(is_hover("act|lang"), C_BRIGHT, 0xFF85849C))
+    region("act|lang", 0, by, ACT_W, 48)
+    icon("gear", 12, by + 60, 24, pick(is_hover("act|settings"), C_BRIGHT, 0xFF85849C))
+    region("act|settings", 0, by + 48, ACT_W, 48)
 
-# ---------------- project tree ----------------
-fn tree_visible(y: Int) -> Bool:
-    return y >= main_y() + 54 and y < status_y() - 80
+# ---------------- side bar ----------------
+fn side_header(title: Str):
+    label(title, side_x() + 20, TITLE_H + 17, UI_SMALL, C_TEXT, 0)
+
+fn tree_row_visible(y: Int) -> Bool:
+    return y >= TITLE_H + 56 and y < TITLE_H + body_h() - ROW_H
 
 fn draw_tree(dir: Str, depth: Int):
-    if depth > 5:
+    if depth > 8:
         return
     let entries = list_dir(dir)
     if entries == "":
         return
     for i in 0..line_count(entries):
         let entry = line_at(entries, i)
-        let is_folder = ends_with(entry, "/")
-        let name = pick_str(is_folder, substr(entry, 0, len(entry) - 1), entry)
+        let folder = ends_with(entry, "/")
+        let name = pick_str(folder, substr(entry, 0, len(entry) - 1), entry)
         let full = join_path(dir, name)
-        let x = left_x() + 18 + depth * 26
         let y = tree_y - tree_scroll
-        if tree_visible(y):
+        if tree_row_visible(y):
             let id = "tree|" + full
-            if tree_selected == full or full == path:
-                fill_rrect(x + 14, y, left_w() - (x - left_x()) - 26, 36, 6, 0xFF1E3A8A)
+            if full == path or full == tree_selected:
+                fill_rect(side_x(), y, side_w, ROW_H, pick(full == tree_selected and focus == "tree", C_ACTIVE_ROW, 0xFF262540))
             elif is_hover(id):
-                fill_rrect(x + 14, y, left_w() - (x - left_x()) - 26, 36, 6, 0x30FFFFFF)
-            if is_folder:
-                if list_has(expanded, full):
-                    fill_triangle(x, y + 14, x + 12, y + 14, x + 6, y + 22, C_TEXT)
-                else:
-                    fill_triangle(x + 3, y + 11, x + 3, y + 25, x + 10, y + 18, C_TEXT)
-                icon(pick_str(depth == 1 and name == "src", "folder_purple", "folder"), x + 22, y + 4, 28)
+                fill_rect(side_x(), y, side_w, ROW_H, C_HOVER)
+            let x = side_x() + 8 + depth * 8
+            if folder:
+                icon(pick_str(list_has(expanded, full), "chevron_down", "chevron_right"), x, y + 3, 16, C_TEXT)
             else:
-                icon(file_icon(name), x + 22, y + 6, 24)
-            draw_text(name, x + 60, y + 5, 18, C_TEXT, 0)
-            region(id, left_x() + 4, y, left_w() - 8, 36)
-        tree_y = tree_y + 40
-        if is_folder and list_has(expanded, full):
+                file_icon(name, x + 16, y + 3)
+            label(name, x + pick(folder, 20, 38), y + 11, UI, C_TEXT, 0)
+            region(id, side_x(), y, side_w, ROW_H)
+        tree_y = tree_y + ROW_H
+        if folder and list_has(expanded, full):
             draw_tree(full, depth + 1)
 
-# Flat list of files whose name contains the search text.
-fn draw_search_results(dir: Str, depth: Int):
-    if depth > 5:
-        return
-    let entries = list_dir(dir)
-    for i in 0..line_count(entries):
-        let entry = line_at(entries, i)
-        if entry != "":
-            if ends_with(entry, "/"):
-                draw_search_results(join_path(dir, substr(entry, 0, len(entry) - 1)), depth + 1)
-            elif contains(entry, search):
-                let full = join_path(dir, entry)
-                let y = tree_y - tree_scroll
-                if tree_visible(y):
-                    if is_hover("tree|" + full):
-                        fill_rrect(left_x() + 10, y, left_w() - 20, 36, 6, 0x30FFFFFF)
-                    icon(file_icon(entry), left_x() + 20, y + 6, 24)
-                    draw_text(entry, left_x() + 58, y + 5, 18, C_TEXT, 0)
-                    region("tree|" + full, left_x() + 4, y, left_w() - 8, 36)
-                tree_y = tree_y + 40
-
-fn draw_project_panel():
-    let x = left_x()
-    let y = main_y()
-    panel_header(x, y, left_w(), "مدیریت پروژه", "folder_purple")
-    fill_triangle(x + left_w() - 34, y + 30, x + left_w() - 18, y + 30, x + left_w() - 26, y + 20, C_TEXT)
-    clip(x + 2, y + 52, left_w() - 4, status_y() - 12 - y - 130)
-    tree_y = y + 62
-    if search == "":
-        let ry = tree_y - tree_scroll
-        fill_triangle(x + 14, ry + 14, x + 26, ry + 14, x + 20, ry + 22, C_TEXT)
-        icon("folder", x + 34, ry + 4, 28)
-        draw_text(pick_str(base_name(root) == "sample", "پروژه من", base_name(root)), x + 72, ry + 5, 18, C_TEXT, 1)
-        tree_y = tree_y + 40
-        draw_tree(root, 1)
-    else:
-        draw_search_results(root, 0)
+fn draw_explorer():
+    side_header(t("view.explorer"))
+    # project section header with actions
+    let hy = TITLE_H + 35
+    icon("chevron_down", side_x() + 2, hy + 3, 16, C_TEXT)
+    label(upper(base_name(root)), side_x() + 20, hy + 11, UI_SMALL, C_TEXT, 1)
+    var ax = side_x() + side_w - 26
+    for i in 0..3:
+        let id = part("collapse,refresh,new_file", ",", i)
+        if is_hover("xa|" + id):
+            fill_rrect(ax - 2, hy + 1, 20, 20, 4, C_HOVER)
+        icon(id, ax, hy + 3, 16, C_TEXT)
+        region("xa|" + id, ax - 2, hy + 1, 20, 20)
+        ax = ax - 24
+    clip(side_x(), hy + ROW_H, side_w, body_h() - 35 - ROW_H)
+    tree_y = hy + ROW_H
+    draw_tree(root, 0)
     unclip()
-    region("treepane", x, y + 52, left_w(), status_y() - 12 - y - 130)
-    # search box
-    let sy = status_y() - 12 - 70
-    fill_rrect(x + 14, sy, left_w() - 28, 48, 10, 0xFF08081A)
-    stroke_rrect(x + 14, sy, left_w() - 28, 48, 10, 1, pick(focus == 1, C_PURPLE, 0xFF30306A))
-    icon("search", x + 26, sy + 12, 24)
-    if search == "":
-        draw_text("جستجو در پروژه...", x + 62, sy + 12, 17, 0xFF707090, 0)
-    else:
-        let sw = draw_text(search, x + 62, sy + 12, 17, C_TEXT, 0)
-        if focus == 1:
-            fill_rect(x + 62 + sw + 2, sy + 12, 2, 24, C_ORANGE)
-    region("search", x + 14, sy, left_w() - 28, 48)
+    region("treepane", side_x(), hy + ROW_H, side_w, body_h() - 35 - ROW_H)
 
-# ---------------- editor ----------------
+fn input_box(id: Str, x: Int, y: Int, w: Int, text: Str, placeholder: Str, focused: Bool):
+    fill_rect(x, y, w, 24, C_INPUT)
+    stroke_rrect(x, y, w, 24, 2, 1, pick(focused, C_FOCUS, C_BORDER))
+    clip(x + 4, y, w - 8, 24)
+    if text == "":
+        label(placeholder, x + 6, y + 12, UI, C_DIM, 0)
+        if focused:
+            fill_rect(x + 6, y + 5, 1, 14, C_TEXT)
+    else:
+        let tw = label(text, x + 6, y + 12, UI, C_TEXT, 0)
+        if focused:
+            fill_rect(x + 7 + tw, y + 5, 1, 14, C_TEXT)
+    unclip()
+    region(id, x, y, w, 24)
+
+fn draw_search_view():
+    side_header(t("view.search"))
+    input_box("search_input", side_x() + 12, TITLE_H + 36, side_w - 24, search_text, t("search.placeholder"), focus == "search")
+    var y = TITLE_H + 70
+    if search_results == "":
+        if search_text != "":
+            label(t("search.none"), side_x() + 16, y + 10, UI, C_DIM, 0)
+        return
+    let n = line_count(search_results)
+    var files = 0
+    var last = ""
+    for i in 0..n:
+        let f = part(line_at(search_results, i), "\t", 0)
+        if f != last:
+            files += 1
+            last = f
+    label(replace(tf("search.results", "n", str(n)), "{f}", str(files)), side_x() + 16, y + 8, 12, C_DIM, 0)
+    y = y + 22
+    clip(side_x(), y, side_w, TITLE_H + body_h() - y)
+    last = ""
+    for i in 0..n:
+        let r = line_at(search_results, i)
+        let f = part(r, "\t", 0)
+        if f != last:
+            last = f
+            file_icon(base_name(f), side_x() + 12, y + 3)
+            label(base_name(f), side_x() + 34, y + 11, UI, C_TEXT, 0)
+            label(rel_path(dir_name(f)), side_x() + 40 + text_width(base_name(f), UI, 0), y + 11, 12, C_DIM, 0)
+            y = y + ROW_H
+        let id = "sr|" + str(i)
+        if is_hover(id):
+            fill_rect(side_x(), y, side_w, ROW_H, C_HOVER)
+        label(trim(part(r, "\t", 2)), side_x() + 34, y + 11, UI, C_TEXT, 2)
+        region(id, side_x(), y, side_w, ROW_H)
+        y = y + ROW_H
+    unclip()
+
+fn side_button(id: Str, y: Int, text: Str, icon_name: Str):
+    let x = side_x() + 12
+    let w = side_w - 24
+    fill_rrect(x, y, w, 28, 4, pick(is_hover(id), 0xFF6A40E0, C_STATUS))
+    icon(icon_name, x + 10, y + 7, 14, C_BRIGHT)
+    label(text, x + 32, y + 14, UI, C_BRIGHT, 0)
+    region(id, x, y, w, 28)
+
+fn draw_run_view():
+    side_header(t("view.run"))
+    side_button("cmd|run", TITLE_H + 40, t("cmd.run") + "   F5", "play")
+    side_button("cmd|compile", TITLE_H + 76, t("cmd.compile") + "   F7", "play")
+    side_button("cmd|build", TITLE_H + 112, t("cmd.build") + "   Ctrl+Shift+B", "play")
+    label(t("view.outputs"), side_x() + 20, TITLE_H + 166, UI_SMALL, C_TEXT, 0)
+    let entries = list_dir(join_path(root, "build"))
+    if entries == "":
+        label(t("view.nothing_built"), side_x() + 20, TITLE_H + 192, UI, C_DIM, 0)
+    else:
+        for i in 0..min(20, line_count(entries)):
+            let y = TITLE_H + 180 + i * ROW_H
+            file_icon(line_at(entries, i), side_x() + 16, y + 3)
+            label(line_at(entries, i), side_x() + 38, y + 11, UI, C_TEXT, 0)
+
+fn draw_side_bar():
+    if not side_visible:
+        return
+    fill_rect(side_x(), TITLE_H, side_w, body_h(), C_SIDE)
+    if side_view == "explorer":
+        draw_explorer()
+    elif side_view == "search":
+        draw_search_view()
+    else:
+        draw_run_view()
+    fill_rect(side_x() + side_w - 1, TITLE_H, 1, body_h(), C_BORDER)
+    region("sash_side", side_x() + side_w - 3, TITLE_H, 6, body_h())
+
+# ---------------- editor: tabs and breadcrumbs ----------------
+fn is_dirty(p: Str) -> Bool:
+    return dict_get("dirty", p) == "1"
+
+fn draw_tabs():
+    fill_rect(main_x(), editor_y(), main_w(), TAB_H, C_TABBAR)
+    var x = main_x()
+    if tabs != "":
+        for i in 0..line_count(tabs):
+            let p = line_at(tabs, i)
+            let name = base_name(p)
+            let w = max(100, text_width(name, UI, 0) + 64)
+            let active = p == path
+            fill_rect(x, editor_y(), w, TAB_H, pick(active, C_EDITOR, C_TAB))
+            if active:
+                fill_rect(x, editor_y(), w, 1, C_ACCENT)
+            fill_rect(x + w - 1, editor_y(), 1, TAB_H, C_BORDER)
+            file_icon(name, x + 10, editor_y() + 10)
+            label(name, x + 32, editor_y() + 18, UI, pick(active, C_BRIGHT, C_DIM), 0)
+            region("tab|" + p, x, editor_y(), w - 28, TAB_H)
+            let bx = x + w - 26
+            if is_hover("tabx|" + p):
+                fill_rrect(bx, editor_y() + 9, 18, 18, 4, C_HOVER)
+            if is_dirty(p) and not is_hover("tabx|" + p):
+                fill_circle(bx + 9, editor_y() + 18, 4, C_TEXT)
+            elif active or is_hover("tab|" + p) or is_hover("tabx|" + p):
+                icon("close", bx + 2, editor_y() + 11, 14, C_TEXT)
+            region("tabx|" + p, bx, editor_y() + 9, 18, 18)
+            x = x + w
+    # run button at the right of the tab bar (like VS Code's editor actions)
+    let rx = main_x() + main_w() - 30
+    if is_hover("cmd|run"):
+        fill_rrect(rx - 3, editor_y() + 7, 22, 22, 4, C_HOVER)
+    icon("play", rx + 2, editor_y() + 11, 14, C_GREEN)
+    region("cmd|run", rx - 3, editor_y() + 7, 22, 22)
+
+fn draw_breadcrumbs():
+    let y = editor_y() + TAB_H
+    fill_rect(main_x(), y, main_w(), CRUMB_H, C_EDITOR)
+    if path == "":
+        return
+    let r = rel_path(path)
+    var x = main_x() + 14
+    let n = part_count(r, "/")
+    label(base_name(root), x, y + 11, 12, C_DIM, 0)
+    x = x + text_width(base_name(root), 12, 0) + 4
+    for i in 0..n:
+        icon("chevron_right", x, y + 3, 16, C_DIM)
+        x = x + 16
+        let seg = part(r, "/", i)
+        if i == n - 1:
+            file_icon(seg, x, y + 3)
+            x = x + 20
+        x = x + label(seg, x, y + 11, 12, pick(i == n - 1, C_TEXT, C_DIM), 0) + 4
+
+# ---------------- editor: code area ----------------
 fn is_control_keyword(w: Str) -> Bool:
     return list_has("if\nelif\nelse\nwhile\nfor\nin\nreturn\nbreak\ncontinue\nand\nor\nnot", w)
 
 fn is_decl_keyword(w: Str) -> Bool:
     return list_has("fn\nlet\nvar\nglobal\ntrue\nfalse\nInt\nFloat\nBool\nStr\nUnit", w)
 
-# Draw one code line with syntax colors (a small tokenizer written in Qoqnoos).
+# Syntax colors: a small tokenizer written in Qoqnoos.
 fn draw_code_line(text: Str, x: Int, y: Int):
     let n = len(text)
     var i = 0
     while i < n:
         let c = char_at(text, i)
-        var end = i + 1
-        var color = C_TEXT
+        var e = i + 1
+        var color = 0xFFD4D4E0
         if c == "#":
-            end = n
-            color = 0xFF4ADE80
+            e = n
+            color = 0xFF6A9955
         elif c == "\"":
-            while end < n and char_at(text, end) != "\"":
-                end += 1
-            end = min(n, end + 1)
-            color = 0xFFF4F4F8
+            while e < n and char_at(text, e) != "\"":
+                if char_at(text, e) == "\\":
+                    e += 1
+                e += 1
+            e = min(n, e + 1)
+            color = 0xFFCE9178
         elif is_digit(c):
-            while end < n and (is_digit(char_at(text, end)) or char_at(text, end) == "." or is_letter(char_at(text, end))):
-                end += 1
-            color = 0xFFFFE08A
+            while e < n and (is_digit(char_at(text, e)) or is_letter(char_at(text, e)) or char_at(text, e) == "."):
+                e += 1
+            color = 0xFFB5CEA8
         elif is_letter(c):
-            while end < n and (is_letter(char_at(text, end)) or is_digit(char_at(text, end))):
-                end += 1
-            let word = substr(text, i, end - i)
+            while e < n and (is_letter(char_at(text, e)) or is_digit(char_at(text, e))):
+                e += 1
+            let word = substr(text, i, e - i)
             if is_control_keyword(word):
-                color = C_ORANGE
+                color = 0xFFC586C0
             elif is_decl_keyword(word):
-                color = C_CYAN
-            elif end < n and char_at(text, end) == "(":
-                color = 0xFF38BDF8
-        elif c != " ":
-            color = 0xFFC4B5FD
+                color = 0xFF569CD6
+            elif e < n and char_at(text, e) == "(":
+                color = 0xFFDCDCAA
+            else:
+                color = 0xFF9CDCFE
         if c != " ":
-            draw_text_range(text, x, y, code_size, color, 2, i, end)
-        i = end
+            draw_text_range(text, x, y, code_size, color, 2, i, e)
+        i = e
 
-fn draw_tabs():
-    let y = main_y() + 4
-    var x = mid_x() + 6
-    if tabs != "":
-        for i in 0..line_count(tabs):
-            let name = base_name(line_at(tabs, i))
-            let w = text_width(name, 18, 0) + 110
-            let active = i == active_tab
-            if active:
-                gradient(x, y, w, 44, 0xFF2A2470, 0xFF16163E, true)
-                fill_rect(x, y, w, 3, C_PURPLE)
-            elif is_hover("tab|" + str(i)):
-                fill_rect(x, y, w, 44, 0x20FFFFFF)
-            icon(file_icon(name), x + 12, y + 10, 24)
-            draw_text(name + pick_str(active and modified, " ●", ""), x + 50, y + 9, 18, pick(active, C_TEXT, C_DIM), 0)
-            region("tab|" + str(i), x, y, w - 34, 44)
-            let bx = x + w - 30
-            if is_hover("tabx|" + str(i)):
-                fill_rrect(bx - 4, y + 10, 26, 26, 6, 0x40FFFFFF)
-            draw_line(bx + 2, y + 16, bx + 15, y + 29, 2, C_DIM)
-            draw_line(bx + 15, y + 16, bx + 2, y + 29, 2, C_DIM)
-            region("tabx|" + str(i), bx - 4, y + 10, 26, 26)
-            x = x + w + 4
-    # new-tab button
-    if is_hover("tab_new"):
-        fill_rrect(x + 6, y + 6, 36, 36, 8, 0x30FFFFFF)
-    fill_rect(x + 15, y + 22, 18, 3, C_TEXT)
-    fill_rect(x + 22, y + 15, 3, 18, C_TEXT)
-    region("tab_new", x + 6, y + 6, 36, 36)
+fn sel_start_row() -> Int:
+    if sel_row < row or (sel_row == row and sel_col < col):
+        return sel_row
+    return row
+fn sel_start_col() -> Int:
+    if sel_row < row or (sel_row == row and sel_col < col):
+        return sel_col
+    return col
+fn sel_end_row() -> Int:
+    if sel_row < row or (sel_row == row and sel_col < col):
+        return row
+    return sel_row
+fn sel_end_col() -> Int:
+    if sel_row < row or (sel_row == row and sel_col < col):
+        return col
+    return sel_col
+
+fn line_x(text: Str, c: Int) -> Int:
+    return caret_x(text, c, code_size, 2)
+
+fn problem_on_line(p: Str, ln: Int) -> Bool:
+    for i in 0..line_count(problems):
+        let r = line_at(problems, i)
+        if r != "" and part(r, "\t", 0) == p and int(part(r, "\t", 1)) == ln:
+            return true
+    return false
+
+fn draw_squiggle(x1: Int, x2: Int, y: Int):
+    var x = x1
+    var up = true
+    while x < x2:
+        draw_line(x, y + pick(up, 0, 2), x + 3, y + pick(up, 2, 0), 1, C_RED)
+        x = x + 3
+        up = not up
+
+fn draw_watermark():
+    let cx = main_x() + main_w() / 2
+    let cy = code_y() + code_h() / 2 - 40
+    if logo_img >= 0:
+        let w = min(320, main_w() / 2)
+        draw_image(logo_img, cx - w / 2, cy - w * 9 / 16 / 2 - 50, w, w * 9 / 16, 70)
+    let cmds = "command_palette,quick_open,search,new_terminal,run"
+    for i in 0..5:
+        let id = part(cmds, ",", i)
+        let y = cy + 50 + i * 26
+        label_right(t("cmd." + id), cx - 10, y, UI, C_DIM, 0)
+        var k = keybinding(id)
+        if id == "search":
+            k = "Ctrl+Shift+F"
+        label(k, cx + 10, y, 12, 0xFF6F6E88, 0)
 
 fn draw_editor():
     draw_tabs()
-    let x0 = text_x()
-    let y0 = text_y0()
+    draw_breadcrumbs()
+    fill_rect(main_x(), code_y(), main_w(), code_h(), C_EDITOR)
+    if path == "":
+        draw_watermark()
+        return
     let n = line_count(buffer)
     let rows = visible_rows()
-    clip(mid_x() + 2, main_y() + 50, mid_w() - 4, editor_h() - 52)
-    if path == "":
-        draw_text("فایلی باز نیست؛ از درخت پروژه یک فایل انتخاب کنید یا «جدید» را بزنید.", x0, y0 + 20, 19, C_DIM, 0)
-    else:
-        for k in 0..rows + 1:
-            let ln = top + k
-            if ln < n:
-                let y = y0 + k * line_h
-                if ln == row:
-                    fill_rect(mid_x() + gutter_w() + 4, y - 2, mid_w() - gutter_w() - 8, line_h, 0x18FFFFFF)
-                if ln == error_line:
-                    fill_rect(mid_x() + gutter_w() + 4, y - 2, mid_w() - gutter_w() - 8, line_h, 0x40FF3030)
-                    fill_circle(mid_x() + 14, y + line_h / 2 - 2, 5, C_RED)
-                let num = str(ln + 1)
-                let nw = text_width(num, code_size + 2, 0)
-                draw_text(num, mid_x() + gutter_w() - 12 - nw, y, code_size + 2, pick(ln == row, C_TEXT, 0xFF8080A8), 0)
-                draw_code_line(line_at(buffer, ln), x0, y)
-        # caret
-        if focus == 0 and row >= top and row < top + rows + 1:
-            let cx = x0 + caret_x(line_at(buffer, row), col, code_size, 2)
-            fill_rect(cx - 1, y0 + (row - top) * line_h, 2, line_h - 4, C_ORANGE)
+    let x0 = code_x() - scroll_x
+    let has_sel = sel_on and not (sel_row == row and sel_col == col)
+    let sr = sel_start_row()
+    let er = sel_end_row()
+    let ft = lower(find_text)
+    clip(main_x(), code_y(), main_w() - SCROLL_W - pick(minimap_on, MINIMAP_W, 0), code_h())
+    for k in 0..rows + 1:
+        let ln = top + k
+        if ln < n:
+            let y = code_y() + k * line_h
+            let text = line_at(buffer, ln)
+            if ln == row and not has_sel:
+                stroke_rrect(main_x() + gutter_w() - 4, y, main_w() - gutter_w() - SCROLL_W - pick(minimap_on, MINIMAP_W, 0) + 4, line_h, 0, 1, 0xFF2D2C44)
+            # selection
+            if has_sel and ln >= sr and ln <= er:
+                let a = pick(ln == sr, sel_start_col(), 0)
+                let b = pick(ln == er, sel_end_col(), len(text))
+                let xa = line_x(text, a)
+                var xb = line_x(text, b)
+                if ln < er:
+                    xb = xb + code_size / 2
+                fill_rect(x0 + min(xa, xb), y, max(2, abs(xb - xa)), line_h, C_SELECTION)
+            # find matches
+            if find_open and ft != "":
+                let lt = lower(text)
+                var at = find(lt, ft, 0)
+                while at >= 0:
+                    let xa = line_x(text, at)
+                    let xb = line_x(text, at + len(ft))
+                    let current = ln == row and at + len(ft) == col and has_sel
+                    fill_rect(x0 + min(xa, xb), y, abs(xb - xa), line_h, pick(current, C_FIND_CUR, C_FIND))
+                    at = find(lt, ft, at + max(1, len(ft)))
+            draw_code_line(text, x0, y + 1)
+            if problem_on_line(path, ln + 1):
+                draw_squiggle(x0, x0 + max(20, line_x(text, len(text))), y + line_h - 4)
+    # caret
+    if focus == "editor" and row >= top and row <= top + rows:
+        let cx = x0 + line_x(line_at(buffer, row), col)
+        fill_rect(cx, code_y() + (row - top) * line_h + 1, 2, line_h - 2, C_ACCENT)
     unclip()
-    region("editor", mid_x() + 2, main_y() + 50, mid_w() - 4, editor_h() - 52)
+    # gutter (drawn after the code so horizontal scroll never paints over it)
+    fill_rect(main_x(), code_y(), gutter_w() - 4, code_h(), C_EDITOR)
+    for k in 0..rows + 1:
+        let ln = top + k
+        if ln < n:
+            let y = code_y() + k * line_h
+            label_right(str(ln + 1), main_x() + gutter_w() - 22, y + line_h / 2 + 1, code_size, pick(ln == row, 0xFFC6C6D6, 0xFF6E7681), 2)
+            if problem_on_line(path, ln + 1):
+                icon("error", main_x() + 6, y + 4, 10, C_RED)
+    region("editor", main_x(), code_y(), main_w() - SCROLL_W - pick(minimap_on, MINIMAP_W, 0), code_h())
+    draw_minimap_and_scrollbar()
+    if find_open:
+        draw_find_widget()
 
-# ---------------- output panel ----------------
-fn filter_lines(text: Str, word: Str) -> Str:
-    var result = ""
-    for i in 0..line_count(text):
-        let l = line_at(text, i)
-        if contains(l, word):
-            result = list_add(result, l)
-    return result
+fn draw_minimap_and_scrollbar():
+    let n = line_count(buffer)
+    let sx = main_x() + main_w() - SCROLL_W
+    if minimap_on:
+        let mx = sx - MINIMAP_W
+        fill_rect(mx, code_y(), MINIMAP_W, code_h(), C_EDITOR)
+        let cap = code_h() / 2
+        let first = clampi(top - (cap - visible_rows()) / 2, 0, max(0, n - cap))
+        for i in 0..min(cap, n - first):
+            let text = line_at(buffer, first + i)
+            let ind = len(text) - len(trim(text))
+            let w = min(MINIMAP_W - 8, len(trim(text)))
+            if w > 0:
+                let c = pick(starts_with(trim(text), "#"), 0x906A9955, 0x80A0A0C0)
+                fill_rect(mx + 4 + min(ind, 40), code_y() + i * 2, w, 1, c)
+        let sy = code_y() + (top - first) * 2
+        fill_rect(mx, sy, MINIMAP_W, visible_rows() * 2, pick(is_hover("minimap") or drag == "minimap", 0x30FFFFFF, 0x18FFFFFF))
+        region("minimap", mx, code_y(), MINIMAP_W, code_h())
+    # vertical scrollbar
+    fill_rect(sx, code_y(), SCROLL_W, code_h(), C_EDITOR)
+    fill_rect(sx, code_y(), 1, code_h(), 0xFF26253A)
+    if n > visible_rows():
+        let th = max(20, code_h() * visible_rows() / (n + visible_rows()))
+        let ty = code_y() + (code_h() - th) * top / max(1, n - 1)
+        fill_rect(sx + 3, ty, SCROLL_W - 6, th, pick(is_hover("scrollbar") or drag == "scrollbar", 0x60FFFFFF, 0x30FFFFFF))
+    region("scrollbar", sx, code_y(), SCROLL_W, code_h())
 
-fn draw_output():
-    let x = mid_x()
-    let y = out_y()
-    let labels = "خروجی,خطاها (" + str(error_count) + "),هشدارها (" + str(warning_count) + "),پیام‌ها"
-    let icons = "output,error,warning,info"
-    var tx = x + 4
+fn count_matches() -> Int:
+    if find_text == "":
+        return 0
+    let ft = lower(find_text)
+    var total = 0
+    for i in 0..line_count(buffer):
+        let lt = lower(line_at(buffer, i))
+        var at = find(lt, ft, 0)
+        while at >= 0:
+            total += 1
+            at = find(lt, ft, at + max(1, len(ft)))
+    return total
+
+fn current_match_index() -> Int:
+    if find_text == "" or not sel_on:
+        return 0
+    let ft = lower(find_text)
+    var idx = 0
+    for i in 0..line_count(buffer):
+        let lt = lower(line_at(buffer, i))
+        var at = find(lt, ft, 0)
+        while at >= 0:
+            idx += 1
+            if i == row and at + len(ft) == col:
+                return idx
+            at = find(lt, ft, at + max(1, len(ft)))
+    return 0
+
+fn draw_find_widget():
+    let w = 430
+    let h = pick(replace_open, 66, 36)
+    let x = main_x() + main_w() - SCROLL_W - pick(minimap_on, MINIMAP_W, 0) - w - 10
+    let y = code_y()
+    glow(x, y, w, h, 4, 8, 0x90000000)
+    fill_rect(x, y, w, h, 0xFF252436)
+    fill_rect(x, y, 3, h, C_FOCUS)
+    input_box("find_input", x + 10, y + 6, 220, find_text, t("find.placeholder"), focus == "find")
+    let total = count_matches()
+    var info = t("find.none")
+    if total > 0:
+        info = replace(tf("find.of", "i", str(current_match_index())), "{n}", str(total))
+    label(info, x + 238, y + 18, 12, pick(total == 0 and find_text != "", 0xFFF48771, C_TEXT), 0)
+    let bx = x + w - 84
+    for i in 0..3:
+        let id = part("find_prev,find_next,find_close", ",", i)
+        if is_hover(id):
+            fill_rrect(bx + i * 26, y + 7, 22, 22, 4, C_HOVER)
+        icon(part("arrow_up,arrow_down,close", ",", i), bx + i * 26 + 3, y + 10, 16, C_TEXT)
+        region(id, bx + i * 26, y + 7, 22, 22)
+    if replace_open:
+        input_box("replace_input", x + 10, y + 36, 220, replace_text, t("find.replace_placeholder"), focus == "replace")
+        for i in 0..2:
+            let id = part("replace_one,replace_all", ",", i)
+            let rx = x + 240 + i * 90
+            fill_rrect(rx, y + 37, 84, 22, 3, pick(is_hover(id), 0xFF3A3950, 0xFF2E2D42))
+            label_center(pick_str(i == 0, t("cmd.replace"), t("cmd.replace") + " *"), rx + 42, y + 48, 12, C_TEXT, 0)
+            region(id, rx, y + 37, 84, 22)
+    region("find_widget", x, y, w, h)
+
+# ---------------- panel ----------------
+fn panel_tabs() -> Str:
+    return "problems,output,terminal,messages"
+
+fn draw_panel():
+    if not panel_visible:
+        return
+    let y = panel_y()
+    fill_rect(main_x(), y, main_w(), panel_height(), C_PANEL)
+    fill_rect(main_x(), y, main_w(), 1, C_BORDER)
+    region("sash_panel", main_x(), y - 3, main_w(), 6)
+    var x = main_x() + 12
     for i in 0..4:
-        let label = part(labels, ",", i)
-        let w = text_width(label, 18, 0) + 76
-        if i == out_tab:
-            gradient(tx, y + 4, w, 46, 0xFF2A2470, 0xFF16163E, true)
-            fill_rect(tx, y + 4, w, 3, C_PURPLE)
-        elif is_hover("otab|" + str(i)):
-            fill_rect(tx, y + 4, w, 46, 0x20FFFFFF)
-        icon(part(icons, ",", i), tx + 14, y + 14, 26)
-        draw_text(label, tx + 50, y + 13, 18, C_TEXT, pick(i == out_tab, 1, 0))
-        region("otab|" + str(i), tx, y + 4, w, 46)
-        tx = tx + w + 6
-    draw_line(x + 2, y + 50, x + mid_w() - 2, y + 50, 1, 0xFF2A2A60)
-    var content = output
-    if out_tab == 1:
-        content = filter_lines(output, "خطا")
-    elif out_tab == 2:
-        content = filter_lines(output, "هشدار")
-    elif out_tab == 3:
-        content = messages
-    clip(x + 2, y + 52, mid_w() - 4, out_h() - 54)
-    let n = line_count(content)
-    let fit = (out_h() - 64) / 28
+        let id = part(panel_tabs(), ",", i)
+        var name = t("panel." + id)
+        let w = text_width(name, UI_SMALL, 0)
+        let active = id == panel_tab
+        label(name, x, y + 18, UI_SMALL, pick(active or is_hover("ptab|" + id), C_BRIGHT, C_DIM), 0)
+        if id == "problems" and error_count + warning_count > 0:
+            fill_rrect(x + w + 6, y + 10, 18, 16, 8, 0xFF4D4D6A)
+            label_center(str(error_count + warning_count), x + w + 15, y + 18, 11, C_BRIGHT, 0)
+            region("ptab|" + id, x - 4, y + 4, w + 34, 28)
+        else:
+            region("ptab|" + id, x - 4, y + 4, w + 8, 28)
+        if active:
+            fill_rect(x, y + 30, w, 1, C_BRIGHT)
+        x = x + w + pick(id == "problems" and error_count + warning_count > 0, 46, 24)
+    let cx = main_x() + main_w() - 28
+    if is_hover("panel_close"):
+        fill_rrect(cx - 2, y + 7, 22, 22, 4, C_HOVER)
+    icon("close", cx + 1, y + 10, 16, C_TEXT)
+    region("panel_close", cx - 2, y + 7, 22, 22)
+    let cy = y + 36
+    let ch = panel_height() - 36
+    clip(main_x(), cy, main_w(), ch)
+    if panel_tab == "problems":
+        if problems == "":
+            label(t("problems.none"), main_x() + 20, cy + 12, UI, C_TEXT, 0)
+        else:
+            for i in 0..line_count(problems):
+                let r = line_at(problems, i)
+                let py = cy + i * ROW_H
+                let id = "prob|" + str(i)
+                if is_hover(id):
+                    fill_rect(main_x(), py, main_w(), ROW_H, C_HOVER)
+                let kind = part(r, "\t", 3)
+                icon(pick_str(kind == "w", "warning", "error"), main_x() + 20, py + 5, 12, pick(kind == "w", C_YELLOW, C_RED))
+                let mw = label(part(r, "\t", 2), main_x() + 40, py + 11, UI, C_TEXT, 0)
+                label(base_name(part(r, "\t", 0)) + " [" + part(r, "\t", 1) + "]", main_x() + 52 + mw, py + 11, 12, C_DIM, 0)
+                region(id, main_x(), py, main_w(), ROW_H)
+    elif panel_tab == "terminal":
+        draw_log(term_log + "\n$ " + term_input, cy, ch, true)
+        region("terminal", main_x(), cy, main_w(), ch)
+    elif panel_tab == "messages":
+        draw_log(messages, cy, ch, false)
+    else:
+        draw_log(output, cy, ch, false)
+    unclip()
+
+fn draw_log(text: Str, y: Int, h: Int, caret: Bool):
+    let n = line_count(text)
+    let fit = max(1, (h - 8) / 18)
     let first = max(0, n - fit)
     for k in first..n:
-        let l = line_at(content, k)
-        var color = C_TEXT
+        let l = line_at(text, k)
+        var c = C_TEXT
         if starts_with(l, "✔"):
-            color = C_GREEN
-        elif contains(l, "خطا"):
-            color = 0xFFFF7070
-        elif contains(l, "هشدار"):
-            color = C_YELLOW
-        draw_text(l, x + 22, y + 60 + (k - first) * 28, 18, color, 0)
-    unclip()
-
-# ---------------- right panels ----------------
-fn draw_side_tools():
-    let x = right_x()
-    let y = main_y()
-    panel_header(x, y, right_w(), "ابزارهای کمکی", "wrench")
-    let labels = "مخزن‌ها,تحلیل کد,گزارش خطا,پیکربندی,راهنمای زبان,نمونه کدها"
-    let icons = "cube,braces,error,wrench,book,star"
-    let commands = "repos,analyze,errors,config,guide,samples"
-    for i in 0..6:
-        let yy = y + 62 + i * 54
-        let id = "side|" + part(commands, ",", i)
-        if is_hover(id):
-            fill_rrect(x + 10, yy - 4, right_w() - 20, 48, 8, 0x30FFFFFF)
-        icon(part(icons, ",", i), x + 26, yy + 4, 32)
-        draw_text(part(labels, ",", i), x + 74, yy + 7, 19, C_TEXT, 0)
-        region(id, x + 10, yy - 4, right_w() - 20, 48)
-
-fn draw_build_outputs():
-    let x = right_x()
-    let y = main_y() + 412
-    panel_header(x, y, right_w(), "خروجی‌ها", "terminal")
-    let entries = list_dir(join_path(root, "build"))
-    let fit = (status_y() - 12 - y - 60) / 34
-    if entries == "":
-        draw_text("هنوز چیزی ساخته نشده", x + 20, y + 64, 16, 0xFF707090, 0)
-    else:
-        for i in 0..min(fit, line_count(entries)):
-            icon("binary", x + 18, y + 62 + i * 34, 22)
-            draw_text(line_at(entries, i), x + 50, y + 60 + i * 34, 16, C_TEXT, 0)
+            c = C_GREEN
+        elif contains(l, "خطا") or contains(l, "error"):
+            c = 0xFFF48771
+        # proportional font for right-to-left text, monospace otherwise
+        let w = draw_text(l, main_x() + 20, y + 6 + (k - first) * 18, 13, c, pick(has_rtl(l), 0, 2))
+        if caret and k == n - 1 and focus == "terminal":
+            fill_rect(main_x() + 21 + w, y + 8 + (k - first) * 18, 7, 15, C_TEXT)
 
 # ---------------- status bar ----------------
+fn status_item(id: Str, text: Str, x: Int) -> Int:
+    let w = text_width(text, 12, 0) + 16
+    if is_hover(id):
+        fill_rect(x, win_h - STATUS_H, w, STATUS_H, 0x22FFFFFF)
+    label(text, x + 8, win_h - STATUS_H / 2, 12, C_BRIGHT, 0)
+    region(id, x, win_h - STATUS_H, w, STATUS_H)
+    return w
+
 fn draw_status_bar():
-    let y = status_y()
-    glow(36, y + 18, 16, 16, 8, 8, 0x8022FF66)
-    fill_circle(44, y + 26, 10, status_color)
-    draw_text(status, 66, y + 13, 19, C_TEXT, 0)
-    let info = "UTF-8     |     Ln: " + str(row + 1) + "   Col: " + str(col + 1) + "     |     Linux (LF)"
-    draw_text(info, win_w - 60 - text_width(info, 18, 0), y + 14, 18, C_TEXT, 0)
+    let y = win_h - STATUS_H
+    fill_rect(0, y, win_w, STATUS_H, C_STATUS)
+    # left: problems
+    var x = 6
+    let pw = 56 + text_width(str(error_count) + str(warning_count), 12, 0)
+    if is_hover("st|problems"):
+        fill_rect(x, y, pw, STATUS_H, 0x22FFFFFF)
+    icon("error", x + 6, y + 5, 12, C_BRIGHT)
+    let ew = label(str(error_count), x + 22, y + 11, 12, C_BRIGHT, 0)
+    icon("warning", x + 30 + ew, y + 5, 12, C_BRIGHT)
+    label(str(warning_count), x + 46 + ew, y + 11, 12, C_BRIGHT, 0)
+    region("st|problems", x, y, pw, STATUS_H)
+    x = x + pw + 4
+    if status_text != "":
+        label(status_text, x + 8, y + 11, 12, C_BRIGHT, 0)
+    # right side (laid out right to left)
+    let items = replace(tf("status.ln_col", "l", str(row + 1)), "{c}", str(col + 1)) + "\t" + t("status.spaces") + "\tUTF-8\tLF\tQoqnoos\t" + language_name(lang)
+    let ids = "st|goto\tst|spaces\tst|enc\tst|eol\tst|mode\tst|lang"
+    var widths = 0
+    for i in 0..6:
+        widths = widths + text_width(part(items, "\t", i), 12, 0) + 16
+    var rx = win_w - 10 - widths
+    for i in 0..6:
+        rx = rx + status_item(part(ids, "\t", i), part(items, "\t", i), rx)
+
+# ---------------- quick input (palette, quick open, go to line, language, folder) ----------------
+fn palette_ids() -> Str:
+    return "new_file,open_folder,save,save_all,close_editor,undo,redo,cut,copy,paste,find,replace,toggle_comment,select_all,move_line_up,move_line_down,delete_line,explorer,search,run_view,toggle_sidebar,toggle_panel,toggle_minimap,zoom_in,zoom_out,reset_zoom,maximize,quick_open,go_to_line,compile,run,build,tokens,ast,new_terminal,clear_terminal,language_guide,samples,about,change_language,settings,install_extension,exit"
+
+fn all_files(dir: Str, depth: Int) -> Str:
+    if depth > 6:
+        return ""
+    var out = ""
+    let entries = list_dir(dir)
+    for i in 0..line_count(entries):
+        let e = line_at(entries, i)
+        if e != "":
+            if ends_with(e, "/"):
+                let sub = all_files(join_path(dir, substr(e, 0, len(e) - 1)), depth + 1)
+                if sub != "":
+                    out = list_add(out, sub)
+            else:
+                out = list_add(out, join_path(dir, e))
+    return out
+
+# Items: "label\tvalue\tdetail" per line, already filtered by qi_text.
+fn qi_items() -> Str:
+    var mode = qi_mode
+    var q = lower(qi_text)
+    if mode == "files" and starts_with(qi_text, ">"):
+        mode = "palette"
+        q = lower(trim(substr(qi_text, 1, len(qi_text))))
+    var out = ""
+    if mode == "palette":
+        for i in 0..part_count(palette_ids(), ","):
+            let id = part(palette_ids(), ",", i)
+            let name = t("cmd." + id)
+            if q == "" or contains(lower(name), q) or contains(id, q):
+                out = list_add(out, name + "\t" + id + "\t" + keybinding(id))
+    elif mode == "files":
+        let files = all_files(root, 0)
+        for i in 0..line_count(files):
+            let f = line_at(files, i)
+            if f != "" and (q == "" or contains(lower(base_name(f)), q)):
+                out = list_add(out, base_name(f) + "\t" + f + "\t" + rel_path(dir_name(f)))
+    elif mode == "lang":
+        let codes = dict_keys("langs")
+        for i in 0..line_count(codes):
+            let c = line_at(codes, i)
+            let name = language_name(c)
+            if q == "" or contains(lower(name), q) or contains(lower(c), q):
+                out = list_add(out, name + "\t" + c + "\t" + c + pick_str(c == lang, "  ✓", ""))
+    return out
+
+fn qi_placeholder() -> Str:
+    if qi_mode == "palette":
+        return t("palette.placeholder")
+    elif qi_mode == "files":
+        return t("quickopen.placeholder")
+    elif qi_mode == "line":
+        return tf("goto.placeholder", "n", str(line_count(buffer)))
+    elif qi_mode == "lang":
+        return t("lang.placeholder")
+    return t("folder.placeholder")
+
+fn open_quick_input(mode: Str, text: Str):
+    qi_mode = mode
+    qi_text = text
+    qi_sel = 0
+    open_menu = ""
+    focus = "qi"
+
+fn draw_quick_input():
+    if qi_mode == "":
+        return
+    let w = min(600, win_w - 40)
+    let x = (win_w - w) / 2
+    let y = TITLE_H + 6
+    let items = qi_items()
+    let n = pick(items == "", 0, min(14, line_count(items)))
+    let h = 40 + n * ROW_H + pick(n > 0, 6, 0)
+    glow(x, y, w, h, 6, 14, 0xA0000000)
+    fill_rrect(x, y, w, h, 6, 0xFF242336)
+    stroke_rrect(x, y, w, h, 6, 1, C_BORDER)
+    input_box("qi_input", x + 8, y + 8, w - 16, qi_text, qi_placeholder(), true)
+    for i in 0..n:
+        let r = line_at(items, i)
+        let ry = y + 40 + i * ROW_H
+        if i == qi_sel:
+            fill_rrect(x + 4, ry, w - 8, ROW_H, 3, 0xFF04395E)
+        elif is_hover("qi|" + str(i)):
+            fill_rect(x + 4, ry, w - 8, ROW_H, C_HOVER)
+        var lx = x + 14
+        if qi_mode == "files" and not starts_with(qi_text, ">"):
+            file_icon(part(r, "\t", 0), lx, ry + 3)
+            lx = lx + 22
+        let lw = label(part(r, "\t", 0), lx, ry + 11, UI, C_BRIGHT, 0)
+        if qi_mode == "palette" or starts_with(qi_text, ">"):
+            label_right(part(r, "\t", 2), x + w - 14, ry + 11, 12, C_DIM, 0)
+        else:
+            label(part(r, "\t", 2), lx + lw + 8, ry + 11, 12, C_DIM, 0)
+        region("qi|" + str(i), x + 4, ry, w - 8, ROW_H)
+    region("qi_box", x, y, w, h)
+
+fn accept_quick_input(index: Int):
+    let mode = qi_mode
+    let text = qi_text
+    let items = qi_items()
+    let pick_line = line_at(items, clampi(index, 0, max(0, line_count(items) - 1)))
+    qi_mode = ""
+    focus = "editor"
+    if mode == "line":
+        if text != "" and is_digit(char_at(text, 0)):
+            go_to(int(text) - 1, 0)
+    elif mode == "folder":
+        let p = abs_path(text)
+        if is_dir(p):
+            set_root(p)
+        else:
+            toast(tf("msg.folder_missing", "f", text))
+    elif items != "":
+        let value = part(pick_line, "\t", 1)
+        if mode == "lang":
+            load_language(value)
+            save_settings()
+            toast(tf("msg.language", "l", language_name(value)))
+        elif mode == "files" and not starts_with(text, ">"):
+            open_file(value)
+        else:
+            command(value)
+
+# ---------------- toast ----------------
+fn draw_toast():
+    if toast_text == "" or time_ms() > toast_until:
+        toast_text = ""
+        return
+    let w = min(460, max(260, text_width(toast_text, UI, 0) + 50))
+    let x = win_w - w - 12
+    let y = win_h - STATUS_H - 64
+    glow(x, y, w, 52, 4, 12, 0xA0000000)
+    fill_rrect(x, y, w, 52, 4, 0xFF252436)
+    fill_circle(x + 20, y + 26, 7, 0xFF3794FF)
+    draw_text("i", x + 18, y + 17, 12, C_BRIGHT, 1)
+    clip(x + 36, y, w - 44, 52)
+    label(toast_text, x + 36, y + 26, UI, C_TEXT, 0)
+    unclip()
 
 # ---------------- full redraw ----------------
 fn redraw():
     regions = ""
-    if not bg_ready or not layer_restore(0):
-        draw_background()
-        layer_save(0)
-        bg_ready = true
-    draw_title_bar()
-    draw_menu_bar()
-    draw_toolbar()
-    draw_project_panel()
+    fill_rect(0, 0, win_w, win_h, C_EDITOR)
     draw_editor()
-    draw_output()
-    draw_side_tools()
-    draw_build_outputs()
+    draw_panel()
+    draw_side_bar()
+    draw_activity_bar()
     draw_status_bar()
-    draw_dropdown()
+    draw_title_bar()
+    draw_menu_dropdown()
+    draw_quick_input()
+    draw_toast()
     present()
 
-# ---------------- files and tabs ----------------
-fn save_current():
-    if path != "" and modified:
-        if write_file(path, buffer):
-            modified = false
-            message("ذخیره شد: " + path)
-        else:
-            message("خطا: ذخیره‌ی " + path + " ناموفق بود")
+# ---------------- buffers, tabs, undo ----------------
+fn store_current():
+    if path != "":
+        dict_set("buf", path, buffer)
+        dict_set("view", path, str(row) + "," + str(col) + "," + str(top))
+
+fn mark_dirty():
+    if path != "":
+        dict_set("dirty", path, "1")
 
 fn open_file(p: Str):
-    save_current()
+    store_current()
     if not list_has(tabs, p):
         tabs = list_add(tabs, p)
-    for i in 0..line_count(tabs):
-        if line_at(tabs, i) == p:
-            active_tab = i
     path = p
-    buffer = replace(read_file(p), "\r", "")
-    modified = false
-    row = 0
-    col = 0
-    top = 0
-    error_line = -1
-    focus = 0
+    if dict_has("buf", p):
+        buffer = dict_get("buf", p)
+        let v = dict_get("view", p)
+        row = int(part(v, ",", 0))
+        col = int(part(v, ",", 1))
+        top = int(part(v, ",", 2))
+    else:
+        buffer = replace(read_file(p), "\r", "")
+        row = 0
+        col = 0
+        top = 0
+    sel_on = false
+    scroll_x = 0
+    tree_selected = p
+    focus = "editor"
+    last_edit_kind = ""
 
-fn close_tab(i: Int):
-    let p = line_at(tabs, i)
+fn save_file(p: Str) -> Bool:
     if p == path:
-        save_current()
+        store_current()
+    if not is_dirty(p):
+        return true
+    if write_file(p, dict_get("buf", p)):
+        dict_set("dirty", p, "")
+        message(tf("msg.saved", "f", rel_path(p)))
+        return true
+    toast(tf("msg.save_failed", "f", p))
+    return false
+
+fn save_all():
+    store_current()
+    for i in 0..line_count(tabs):
+        let p = line_at(tabs, i)
+        if p != "":
+            save_file(p)
+
+fn close_tab(p: Str):
+    save_file(p)
+    let i = list_index(tabs, p)
     tabs = list_remove(tabs, p)
-    if tabs == "":
+    dict_set("buf", p, "")
+    if p == path:
         path = ""
         buffer = ""
-        active_tab = 0
+        if tabs != "":
+            open_file(line_at(tabs, clampi(i, 0, line_count(tabs) - 1)))
+
+fn snapshot_state() -> Str:
+    return str(row) + "," + str(col) + "\n" + buffer
+
+fn restore_state(s: Str):
+    let head = line_at(s, 0)
+    row = int(part(head, ",", 0))
+    col = int(part(head, ",", 1))
+    buffer = substr(s, len(head) + 1, len(s))
+    sel_on = false
+    mark_dirty()
+    scroll_to_caret()
+
+fn stack_n(name: Str) -> Int:
+    let v = dict_get(name, path)
+    if v == "":
+        return 0
+    return int(v)
+
+# Snapshot before an edit; consecutive typing within 1.2 s is one undo step.
+fn push_undo(kind: Str):
+    if path == "":
+        return
+    let now = time_ms()
+    if kind == "type" and last_edit_kind == "type" and now - last_edit_ms < 1200:
+        last_edit_ms = now
+        return
+    let n = stack_n("undo_n")
+    dict_set("undo", path + "\t" + str(n), snapshot_state())
+    dict_set("undo_n", path, str(n + 1))
+    dict_set("redo_n", path, "0")
+    last_edit_kind = kind
+    last_edit_ms = now
+
+fn undo():
+    let n = stack_n("undo_n")
+    if n == 0:
+        return
+    let r = stack_n("redo_n")
+    dict_set("redo", path + "\t" + str(r), snapshot_state())
+    dict_set("redo_n", path, str(r + 1))
+    restore_state(dict_get("undo", path + "\t" + str(n - 1)))
+    dict_set("undo_n", path, str(n - 1))
+    last_edit_kind = ""
+
+fn redo():
+    let r = stack_n("redo_n")
+    if r == 0:
+        return
+    let n = stack_n("undo_n")
+    dict_set("undo", path + "\t" + str(n), snapshot_state())
+    dict_set("undo_n", path, str(n + 1))
+    restore_state(dict_get("redo", path + "\t" + str(r - 1)))
+    dict_set("redo_n", path, str(r - 1))
+    last_edit_kind = ""
+
+# ---------------- editing ----------------
+fn current_line() -> Str:
+    return line_at(buffer, row)
+
+fn scroll_to_caret():
+    let rows = visible_rows()
+    if row < top:
+        top = row
+    if row >= top + rows:
+        top = row - rows + 1
+    top = max(0, top)
+    let cx = line_x(current_line(), col)
+    if cx - scroll_x > code_w() - 30:
+        scroll_x = cx - code_w() + 60
+    if cx < scroll_x:
+        scroll_x = max(0, cx - 60)
+
+fn go_to(r: Int, c: Int):
+    row = clampi(r, 0, line_count(buffer) - 1)
+    col = clampi(c, 0, len(current_line()))
+    sel_on = false
+    scroll_to_caret()
+
+fn selected_text() -> Str:
+    let sr = sel_start_row()
+    let sc = sel_start_col()
+    let er = sel_end_row()
+    let ec = sel_end_col()
+    if sr == er:
+        return substr(line_at(buffer, sr), sc, ec - sc)
+    var out = substr(line_at(buffer, sr), sc, len(line_at(buffer, sr)))
+    for r in sr + 1..er:
+        out = out + "\n" + line_at(buffer, r)
+    return out + "\n" + substr(line_at(buffer, er), 0, ec)
+
+fn has_selection() -> Bool:
+    return sel_on and not (sel_row == row and sel_col == col)
+
+fn delete_selection():
+    let sr = sel_start_row()
+    let sc = sel_start_col()
+    let er = sel_end_row()
+    let ec = sel_end_col()
+    let merged = substr(line_at(buffer, sr), 0, sc) + substr(line_at(buffer, er), ec, len(line_at(buffer, er)))
+    for k in 0..er - sr:
+        buffer = remove_line(buffer, sr + 1)
+    buffer = set_line(buffer, sr, merged)
+    row = sr
+    col = sc
+    sel_on = false
+    mark_dirty()
+
+# Insert text that may contain newlines.
+fn insert_text(s: Str):
+    if path == "":
+        return
+    if has_selection():
+        delete_selection()
+    sel_on = false
+    let l = current_line()
+    buffer = set_line(buffer, row, substr(l, 0, col) + s + substr(l, col, len(l)))
+    let n = line_count(s)
+    if n == 1:
+        col = col + len(s)
     else:
-        open_file(line_at(tabs, min(i, line_count(tabs) - 1)))
+        row = row + n - 1
+        col = len(line_at(s, n - 1))
+    mark_dirty()
+    scroll_to_caret()
+
+fn closing_of(c: Str) -> Str:
+    if c == "(":
+        return ")"
+    elif c == "[":
+        return "]"
+    elif c == "{":
+        return "}"
+    elif c == "\"":
+        return "\""
+    return ""
+
+fn type_char(c: Str):
+    if path == "":
+        return
+    push_undo("type")
+    let l = current_line()
+    let next = char_at(l, col)
+    # step over an auto-inserted closing character
+    if (c == ")" or c == "]" or c == "}" or c == "\"") and next == c and not has_selection():
+        col += 1
+        return
+    let close = closing_of(c)
+    if close != "" and not has_selection() and (next == "" or next == " " or next == ")" or next == "]" or next == "}"):
+        insert_text(c + close)
+        col -= 1
+        return
+    insert_text(c)
+
+fn indent_of(l: Str) -> Int:
+    var i = 0
+    while i < len(l) and char_at(l, i) == " ":
+        i += 1
+    return i
+
+fn new_line():
+    push_undo("enter")
+    if has_selection():
+        delete_selection()
+    let l = current_line()
+    var spaces = indent_of(l)
+    if ends_with(trim(substr(l, 0, col)), ":"):
+        spaces += 4
+    insert_text("\n" + repeat(" ", spaces))
+
+fn backspace():
+    push_undo("delete")
+    if has_selection():
+        delete_selection()
+        return
+    let l = current_line()
+    if col > 0:
+        var cut = 1
+        if col >= 4 and trim(substr(l, 0, col)) == "":
+            cut = 4 - (col - 4) % 4
+        # remove an auto-closed pair together
+        if closing_of(char_at(l, col - 1)) != "" and char_at(l, col) == closing_of(char_at(l, col - 1)):
+            buffer = set_line(buffer, row, substr(l, 0, col - 1) + substr(l, col + 1, len(l)))
+        else:
+            buffer = set_line(buffer, row, substr(l, 0, col - cut) + substr(l, col, len(l)))
+        col -= cut
+        mark_dirty()
+    elif row > 0:
+        let prev = line_at(buffer, row - 1)
+        buffer = set_line(buffer, row - 1, prev + l)
+        buffer = remove_line(buffer, row)
+        row -= 1
+        col = len(prev)
+        mark_dirty()
+    scroll_to_caret()
+
+fn delete_forward():
+    push_undo("delete")
+    if has_selection():
+        delete_selection()
+        return
+    let l = current_line()
+    if col < len(l):
+        buffer = set_line(buffer, row, substr(l, 0, col) + substr(l, col + 1, len(l)))
+        mark_dirty()
+    elif row + 1 < line_count(buffer):
+        buffer = set_line(buffer, row, l + line_at(buffer, row + 1))
+        buffer = remove_line(buffer, row + 1)
+        mark_dirty()
+
+# Apply fn to every line of the selection (or the current line).
+fn selected_rows_first() -> Int:
+    return pick(has_selection(), sel_start_row(), row)
+fn selected_rows_last() -> Int:
+    if has_selection():
+        if sel_end_col() == 0 and sel_end_row() > sel_start_row():
+            return sel_end_row() - 1
+        return sel_end_row()
+    return row
+
+fn toggle_comment():
+    push_undo("comment")
+    let a = selected_rows_first()
+    let b = selected_rows_last()
+    var all_commented = true
+    for r in a..b + 1:
+        let tl = trim(line_at(buffer, r))
+        if tl != "" and not starts_with(tl, "#"):
+            all_commented = false
+    for r in a..b + 1:
+        let l = line_at(buffer, r)
+        let ind = indent_of(l)
+        if all_commented:
+            var rest = substr(l, ind + 1, len(l))
+            if starts_with(rest, " "):
+                rest = substr(rest, 1, len(rest))
+            if starts_with(substr(l, ind, len(l)), "#"):
+                buffer = set_line(buffer, r, substr(l, 0, ind) + rest)
+        elif trim(l) != "":
+            buffer = set_line(buffer, r, substr(l, 0, ind) + "# " + substr(l, ind, len(l)))
+    col = min(col, len(current_line()))
+    mark_dirty()
+
+fn indent_lines(outdent: Bool):
+    push_undo("indent")
+    let a = selected_rows_first()
+    let b = selected_rows_last()
+    for r in a..b + 1:
+        let l = line_at(buffer, r)
+        if outdent:
+            buffer = set_line(buffer, r, substr(l, min(4, indent_of(l)), len(l)))
+        else:
+            buffer = set_line(buffer, r, "    " + l)
+    col = min(col, len(current_line()))
+    sel_col = min(sel_col, len(line_at(buffer, sel_row)))
+    mark_dirty()
+
+fn move_line(dir: Int):
+    let other = row + dir
+    if other < 0 or other >= line_count(buffer):
+        return
+    push_undo("move")
+    let a = line_at(buffer, row)
+    buffer = set_line(buffer, row, line_at(buffer, other))
+    buffer = set_line(buffer, other, a)
+    row = other
+    sel_on = false
+    mark_dirty()
+    scroll_to_caret()
+
+fn delete_line():
+    push_undo("delete_line")
+    if line_count(buffer) == 1:
+        buffer = ""
+    else:
+        buffer = remove_line(buffer, row)
+    row = min(row, line_count(buffer) - 1)
+    col = min(col, len(current_line()))
+    sel_on = false
+    mark_dirty()
+
+fn word_char(c: Str) -> Bool:
+    return is_letter(c) or is_digit(c)
+
+fn select_word():
+    let l = current_line()
+    var a = col
+    var b = col
+    while a > 0 and word_char(char_at(l, a - 1)):
+        a -= 1
+    while b < len(l) and word_char(char_at(l, b)):
+        b += 1
+    sel_on = true
+    sel_row = row
+    sel_col = a
+    col = b
+
+fn find_next(backward: Bool):
+    if find_text == "":
+        return
+    let ft = lower(find_text)
+    let n = line_count(buffer)
+    # search from the caret, wrapping around the file
+    for step in 0..n + 1:
+        var r = row + step
+        if backward:
+            r = row - step
+        r = ((r % n) + n) % n
+        let lt = lower(line_at(buffer, r))
+        var best = -1
+        var at = find(lt, ft, 0)
+        while at >= 0:
+            if step == 0 and not backward and at < col:
+                at = find(lt, ft, at + 1)
+            elif step == 0 and backward and at + len(ft) >= col:
+                at = -1
+            else:
+                best = at
+                if not backward:
+                    at = -1
+                else:
+                    at = find(lt, ft, at + 1)
+        if best >= 0:
+            row = r
+            sel_on = true
+            sel_row = r
+            sel_col = best
+            col = best + len(ft)
+            scroll_to_caret()
+            return
+
+fn replace_current():
+    if has_selection() and lower(selected_text()) == lower(find_text):
+        push_undo("replace")
+        insert_text(replace_text)
+    find_next(false)
+
+fn replace_all():
+    if find_text == "":
+        return
+    push_undo("replace")
+    buffer = replace(buffer, find_text, replace_text)
+    sel_on = false
+    col = min(col, len(current_line()))
+    mark_dirty()
+
+# ---------------- compiler ----------------
+fn record_output(header: Str, text: Str, success: Str, p: Str):
+    output = header
+    if trim(text) != "":
+        output = output + "\n" + trim(text)
+    problems = ""
+    error_count = 0
+    warning_count = 0
+    for i in 0..line_count(text):
+        let l = line_at(text, i)
+        let at = find(l, "[خط ", 0)
+        if starts_with(l, "خطا") or starts_with(l, "error"):
+            error_count += 1
+            var ln = "1"
+            if at >= 0:
+                ln = part(substr(l, at + 4, 12), "]", 0)
+            var msg = l
+            let colon = find(l, "]: ", 0)
+            if colon >= 0:
+                msg = substr(l, colon + 3, len(l))
+            problems = list_add(problems, p + "\t" + ln + "\t" + msg + "\te")
+        elif starts_with(l, "هشدار"):
+            warning_count += 1
+            problems = list_add(problems, p + "\t1\t" + l + "\tw")
+    if error_count == 0 and exit_code() == 0:
+        output = output + "\n✔ " + success
+        status_text = ""
+    else:
+        status_text = t("status.errors")
+        if error_count > 0:
+            panel_tab = "problems"
+            panel_visible = true
+
+fn run_compiler(job: Str):
+    if path == "" or not ends_with(path, ".qq"):
+        toast(t("msg.open_qq"))
+        return
+    save_all()
+    let qq = self_exe()
+    let name = base_name(path)
+    panel_visible = true
+    panel_tab = "output"
+    if job == "compile":
+        let o = run_cmd(qq, "check\n" + path, 20000)
+        record_output(tf("msg.compiling", "f", name), replace(o, "درست است: خطایی پیدا نشد", ""), t("msg.compile_ok"), path)
+    elif job == "run":
+        record_output(tf("msg.running", "f", name), run_cmd(qq, "run\n" + path, 10000), t("msg.run_ok"), path)
+    elif job == "build":
+        let dir = join_path(root, "build")
+        make_dir(dir)
+        let stem = substr(name, 0, len(name) - 3)
+        let o = run_cmd(qq, "build\n" + path + "\n-o\n" + join_path(dir, stem), 30000)
+        record_output(tf("msg.building", "f", stem), o, tf("msg.build_ok", "f", stem), path)
+    else:
+        record_output(tf("msg.debug", "m", job), run_cmd(qq, job + "\n" + path, 20000), t("msg.done"), path)
+
+fn run_terminal_line():
+    let cmd = trim(term_input)
+    term_input = ""
+    term_log = term_log + "\n$ " + cmd
+    if cmd == "clear":
+        term_log = ""
+        return
+    if cmd == "":
+        return
+    let out = run_cmd("sh", "-c\ncd \"$0\" && eval \"$1\" 2>&1\n" + root + "\n" + cmd, 10000)
+    if trim(out) != "":
+        term_log = term_log + "\n" + trim(out)
+
+fn run_search():
+    search_results = ""
+    if search_text == "":
+        return
+    let q = lower(search_text)
+    let files = all_files(root, 0)
+    var count = 0
+    for i in 0..line_count(files):
+        let f = line_at(files, i)
+        let e = extension(f)
+        if f != "" and (e == "qq" or e == "md" or e == "txt") and count < 500:
+            let text = read_file(f)
+            for r in 0..line_count(text):
+                let l = line_at(text, r)
+                if contains(lower(l), q) and count < 500:
+                    search_results = list_add(search_results, f + "\t" + str(r) + "\t" + l)
+                    count += 1
+
+fn set_root(p: Str):
+    save_all()
+    root = p
+    tabs = ""
+    path = ""
+    buffer = ""
+    expanded = ""
+    problems = ""
+    search_results = ""
 
 fn new_file():
     let dir = join_path(root, "src")
@@ -779,267 +1712,199 @@ fn new_file():
     while exists(p):
         i += 1
         p = join_path(dir, "program_" + str(i) + ".qq")
-    write_file(p, "# New Qoqnoos program\nprint(\"سلام!\")\n")
+    write_file(p, "# New Qoqnoos program\nprint(\"Hello!\")\n")
     if not list_has(expanded, dir):
         expanded = list_add(expanded, dir)
     open_file(p)
-    message("فایل جدید ساخته شد: " + p)
+    toast(tf("msg.created", "f", rel_path(p)))
 
-# ---------------- compile and run ----------------
-fn record_output(header: Str, text: Str, success: Str):
-    output = header
-    if trim(text) != "":
-        output = output + "\n" + trim(text)
-    error_count = 0
-    warning_count = 0
-    error_line = -1
-    for i in 0..line_count(text):
-        let l = line_at(text, i)
-        if contains(l, "خطا"):
-            error_count += 1
-            let at = find(l, "[خط ", 0)
-            if at >= 0 and error_line < 0:
-                error_line = int(part(substr(l, at + 4, 12), "]", 0)) - 1
-                if error_line >= 0:
-                    row = error_line
-                    col = 0
-                    scroll_to_caret()
-        elif contains(l, "هشدار"):
-            warning_count += 1
-    if error_count == 0 and exit_code() == 0:
-        output = output + "\n✔ " + success
-        status = "آماده به کار"
-        status_color = C_GREEN
+fn install_extension():
+    let builder = join_path(ide_dir, "../tools/vscode/build.qq")
+    let o = run_cmd(self_exe(), "run\n" + builder + "\n--install", 60000)
+    output = trim(o)
+    panel_visible = true
+    panel_tab = "output"
+    if exit_code() == 0:
+        toast(tf("msg.ext_ok", "p", "~/.vscode/extensions"))
     else:
-        status = "خطا در برنامه"
-        status_color = C_RED
-        if error_count > 0:
-            out_tab = 1
-
-fn run_compiler(job: Str):
-    if path == "" or not ends_with(path, ".qq"):
-        message("یک فایل .qq باز کنید")
-        out_tab = 3
-        return
-    save_current()
-    let qq = self_exe()
-    let name = base_name(path)
-    out_tab = 0
-    if job == "compile" or job == "analyze":
-        let o = run_cmd(qq, "check\n" + path, 20000)
-        record_output("کامپایل " + name + " ...", replace(o, "درست است: خطایی پیدا نشد", ""), "کامپایل با موفقیت انجام شد.")
-    elif job == "run":
-        record_output("اجرای " + name + ":", run_cmd(qq, "run\n" + path, 10000), "اجرا با موفقیت تمام شد.")
-    elif job == "build":
-        let dir = join_path(root, "build")
-        make_dir(dir)
-        let stem = substr(name, 0, len(name) - 3)
-        let o = run_cmd(qq, "build\n" + path + "\n-o\n" + join_path(dir, stem), 30000)
-        record_output("ساخت فایل اجرایی بومی " + stem + " ...", o, "فایل اجرایی تولید شد: " + stem)
-    elif job == "tokens" or job == "ast" or job == "debug":
-        let mode = pick_str(job == "ast", "ast", "tokens")
-        record_output("اشکال‌زدایی (" + mode + "):", run_cmd(qq, mode + "\n" + path, 20000), "پایان.")
-
-# ---------------- text editing ----------------
-fn scroll_to_caret():
-    let rows = visible_rows()
-    if row < top:
-        top = row
-    if row >= top + rows:
-        top = row - rows + 1
-    if top < 0:
-        top = 0
-
-fn insert_text(s: Str):
-    if path == "":
-        return
-    let l = line_at(buffer, row)
-    buffer = set_line(buffer, row, substr(l, 0, col) + s + substr(l, col, len(l)))
-    col = col + len(s)
-    modified = true
-    error_line = -1
-
-fn indent_of(l: Str) -> Int:
-    var i = 0
-    while i < len(l) and char_at(l, i) == " ":
-        i += 1
-    return i
-
-# True when the first strong character of the line is Persian/Arabic.
-fn is_rtl(l: Str) -> Bool:
-    for i in 0..len(l):
-        let c = char_code(char_at(l, i))
-        if c >= 1536 and c <= 1791:
-            return true
-        if (c >= 65 and c <= 90) or (c >= 97 and c <= 122):
-            return false
-    return false
-
-fn editor_key(name: Str, mods: Str):
-    let l = line_at(buffer, row)
-    let n = line_count(buffer)
-    if name == "Return":
-        var spaces = indent_of(l)
-        if ends_with(trim(substr(l, 0, col)), ":"):
-            spaces += 4
-        buffer = set_line(buffer, row, substr(l, 0, col))
-        buffer = insert_line(buffer, row + 1, repeat(" ", spaces) + substr(l, col, len(l)))
-        row += 1
-        col = spaces
-        modified = true
-    elif name == "BackSpace":
-        if col > 0:
-            var cut = 1
-            # remove one indentation level at once
-            if col >= 4 and trim(substr(l, 0, col)) == "":
-                cut = 4 - (col - 4) % 4
-            buffer = set_line(buffer, row, substr(l, 0, col - cut) + substr(l, col, len(l)))
-            col -= cut
-            modified = true
-        elif row > 0:
-            let prev = line_at(buffer, row - 1)
-            buffer = set_line(buffer, row - 1, prev + l)
-            buffer = remove_line(buffer, row)
-            row -= 1
-            col = len(prev)
-            modified = true
-    elif name == "Delete":
-        if col < len(l):
-            buffer = set_line(buffer, row, substr(l, 0, col) + substr(l, col + 1, len(l)))
-            modified = true
-        elif row + 1 < n:
-            buffer = set_line(buffer, row, l + line_at(buffer, row + 1))
-            buffer = remove_line(buffer, row + 1)
-            modified = true
-    elif name == "Tab":
-        insert_text("    ")
-    elif name == "Left" or name == "Right":
-        # visual direction: on a right-to-left line "Left" moves forward
-        var forward = name == "Right"
-        if is_rtl(l):
-            forward = name == "Left"
-        if forward:
-            if col < len(l):
-                col += 1
-            elif row + 1 < n:
-                row += 1
-                col = 0
-        else:
-            if col > 0:
-                col -= 1
-            elif row > 0:
-                row -= 1
-                col = len(line_at(buffer, row))
-    elif name == "Up":
-        if row > 0:
-            row -= 1
-            col = min(col, len(line_at(buffer, row)))
-    elif name == "Down":
-        if row + 1 < n:
-            row += 1
-            col = min(col, len(line_at(buffer, row)))
-    elif name == "Home":
-        col = 0
-        if contains(mods, "ctrl"):
-            row = 0
-    elif name == "End":
-        if contains(mods, "ctrl"):
-            row = n - 1
-        col = len(line_at(buffer, row))
-    elif name == "PageUp":
-        row = max(0, row - visible_rows())
-        col = min(col, len(line_at(buffer, row)))
-    elif name == "PageDown":
-        row = min(n - 1, row + visible_rows())
-        col = min(col, len(line_at(buffer, row)))
-    scroll_to_caret()
+        toast(t("msg.ext_fail"))
 
 # ---------------- commands ----------------
-fn command(cmd: Str):
+fn command(id: Str):
     open_menu = ""
-    if cmd == "new":
+    if id == "new_file":
         new_file()
-    elif cmd == "open":
-        let src = join_path(root, "src")
-        if not list_has(expanded, src):
-            expanded = list_add(expanded, src)
-        focus = 0
-        message("پوشه‌ی src باز شد؛ روی یک فایل کلیک کنید")
-    elif cmd == "save":
-        save_current()
-        status = "ذخیره شد"
-        status_color = C_GREEN
-    elif cmd == "quit":
-        save_current()
-        running = false
-    elif cmd == "compile" or cmd == "run" or cmd == "build" or cmd == "analyze" or cmd == "tokens" or cmd == "ast" or cmd == "debug":
-        run_compiler(cmd)
-    elif cmd == "stop":
-        message("برنامه‌ها با مهلت ۱۰ ثانیه اجرا می‌شوند و خودکار متوقف می‌شوند")
-        out_tab = 3
-    elif cmd == "settings" or cmd == "config":
-        message("تنظیمات: اندازه‌ی متن کد = " + str(code_size) + " (Ctrl+= و Ctrl+- برای تغییر)")
-        out_tab = 3
-    elif cmd == "about":
-        message("ققنوس (Qoqnoos) — زبان برنامه‌نویسی؛ این محیط کامل با خود ققنوس نوشته شده است.")
-        out_tab = 3
-    elif cmd == "errors":
-        out_tab = 1
-    elif cmd == "repos":
-        message("مخزن بسته‌ها (قاف) هنوز آماده نیست")
-        out_tab = 3
-    elif cmd == "guide":
-        let guide = join_path(ide_dir, "../docs/SPEC.md")
-        if exists(guide):
-            open_file(abs_path(guide))
-    elif cmd == "samples":
-        let sample = join_path(root, "src/fibonacci.qq")
-        if exists(sample):
-            open_file(sample)
-    elif cmd == "zoomin":
-        code_size = min(36, code_size + 2)
-        line_h = code_size * 17 / 10
-    elif cmd == "zoomout":
-        code_size = max(12, code_size - 2)
-        line_h = code_size * 17 / 10
-    elif cmd == "maximize":
-        win_maximize()
-    elif cmd == "top":
-        row = 0
-        col = 0
-        scroll_to_caret()
-    elif cmd == "bottom":
-        row = line_count(buffer) - 1
-        col = 0
-        scroll_to_caret()
-    elif cmd == "delline":
+    elif id == "open_folder":
+        open_quick_input("folder", root)
+    elif id == "save":
+        save_file(path)
+    elif id == "save_all":
+        save_all()
+    elif id == "close_editor":
         if path != "":
-            buffer = remove_line(buffer, row)
-            row = min(row, line_count(buffer) - 1)
-            col = 0
-            modified = true
+            close_tab(path)
+    elif id == "exit":
+        save_all()
+        save_settings()
+        running = false
+    elif id == "undo":
+        undo()
+    elif id == "redo":
+        redo()
+    elif id == "copy" or id == "cut":
+        if has_selection():
+            clipboard_set(selected_text())
+            if id == "cut":
+                push_undo("cut")
+                delete_selection()
+        elif path != "":
+            clipboard_set(current_line() + "\n")
+            if id == "cut":
+                delete_line()
+    elif id == "paste":
+        push_undo("paste")
+        insert_text(replace(clipboard_get(), "\r", ""))
+    elif id == "find" or id == "replace":
+        find_open = true
+        replace_open = id == "replace"
+        if has_selection() and sel_row == row:
+            find_text = selected_text()
+        focus = pick_str(id == "replace" and find_text != "", "replace", "find")
+    elif id == "toggle_comment":
+        toggle_comment()
+    elif id == "select_all":
+        sel_on = true
+        sel_row = 0
+        sel_col = 0
+        row = line_count(buffer) - 1
+        col = len(current_line())
+    elif id == "move_line_up":
+        move_line(-1)
+    elif id == "move_line_down":
+        move_line(1)
+    elif id == "delete_line":
+        delete_line()
+    elif id == "command_palette":
+        open_quick_input("palette", "")
+    elif id == "explorer" or id == "search" or id == "run_view":
+        if side_visible and side_view == id and id != "search":
+            side_visible = false
+        else:
+            side_visible = true
+            side_view = id
+            if id == "search":
+                focus = "search"
+    elif id == "toggle_sidebar":
+        side_visible = not side_visible
+    elif id == "toggle_panel":
+        panel_visible = not panel_visible
+    elif id == "toggle_minimap":
+        minimap_on = not minimap_on
+    elif id == "zoom_in":
+        code_size = min(32, code_size + 1)
+        line_h = code_size * 135 / 100
+    elif id == "zoom_out":
+        code_size = max(8, code_size - 1)
+        line_h = code_size * 135 / 100
+    elif id == "reset_zoom":
+        code_size = 14
+        line_h = 19
+    elif id == "maximize":
+        win_maximize()
+    elif id == "quick_open":
+        open_quick_input("files", "")
+    elif id == "go_to_line":
+        open_quick_input("line", "")
+    elif id == "compile" or id == "run" or id == "build" or id == "tokens" or id == "ast":
+        run_compiler(id)
+    elif id == "new_terminal":
+        panel_visible = true
+        panel_tab = "terminal"
+        focus = "terminal"
+        if term_log == "":
+            term_log = t("msg.terminal")
+    elif id == "clear_terminal":
+        term_log = ""
+    elif id == "language_guide":
+        let g = abs_path(join_path(ide_dir, "../docs/SPEC.md"))
+        if exists(g):
+            open_file(g)
+    elif id == "samples":
+        let s = join_path(root, "src/fibonacci.qq")
+        if exists(s):
+            open_file(s)
+    elif id == "about":
+        toast(t("msg.about"))
+    elif id == "change_language":
+        open_quick_input("lang", "")
+    elif id == "settings":
+        save_settings()
+        if exists(settings_path()):
+            open_file(settings_path())
+    elif id == "install_extension":
+        install_extension()
+    save_settings_soft()
 
-fn click(x: Int, y: Int):
+# Settings are written when layout options change (cheap: one small file).
+fn save_settings_soft():
+    if not snapshot_mode:
+        save_settings()
+
+# ---------------- mouse ----------------
+fn click(x: Int, y: Int, shift: Bool):
     let r = region_at(x, y)
-    if open_menu != "" and not starts_with(r, "mi|") and not starts_with(r, "menu|"):
+    if open_menu != "" and not starts_with(r, "menu|") and not starts_with(r, "cmd|"):
         open_menu = ""
         return
+    if qi_mode != "" and not starts_with(r, "qi"):
+        qi_mode = ""
+        focus = "editor"
+        return
+    let now = time_ms()
+    let double = now - last_click_ms < 400 and abs(x - last_click_x) < 4 and abs(y - last_click_y) < 4
+    last_click_ms = now
+    last_click_x = x
+    last_click_y = y
     if r == "title":
-        win_drag()
+        if double:
+            win_maximize()
+        else:
+            win_drag()
     elif r == "btn_min":
         win_minimize()
     elif r == "btn_max":
         win_maximize()
     elif r == "btn_close":
-        command("quit")
+        command("exit")
     elif starts_with(r, "menu|"):
-        let name = part(r, "|", 1)
-        open_menu = pick_str(open_menu == name, "", name)
-    elif starts_with(r, "mi|") or starts_with(r, "tool|") or starts_with(r, "side|"):
+        let m = part(r, "|", 1)
+        open_menu = pick_str(open_menu == m, "", m)
+    elif starts_with(r, "cmd|"):
         command(part(r, "|", 1))
+    elif r == "command_center":
+        open_quick_input("files", "")
+    elif starts_with(r, "act|"):
+        let a = part(r, "|", 1)
+        if a == "lang":
+            command("change_language")
+        elif a == "settings":
+            command("command_palette")
+        else:
+            command(a)
+    elif r == "sash_side":
+        drag = "sash_side"
+    elif r == "sash_panel":
+        drag = "sash_panel"
+    elif starts_with(r, "xa|"):
+        let a = part(r, "|", 1)
+        if a == "new_file":
+            new_file()
+        elif a == "collapse":
+            expanded = ""
     elif starts_with(r, "tree|"):
         let p = substr(r, 5, len(r))
         tree_selected = p
+        focus = "tree"
         if is_dir(p):
             if list_has(expanded, p):
                 expanded = list_remove(expanded, p)
@@ -1048,116 +1913,459 @@ fn click(x: Int, y: Int):
         else:
             open_file(p)
     elif starts_with(r, "tabx|"):
-        close_tab(int(part(r, "|", 1)))
+        close_tab(substr(r, 5, len(r)))
     elif starts_with(r, "tab|"):
-        open_file(line_at(tabs, int(part(r, "|", 1))))
-    elif r == "tab_new":
-        new_file()
-    elif starts_with(r, "otab|"):
-        out_tab = int(part(r, "|", 1))
-    elif r == "search":
-        focus = 1
-    elif r == "editor":
-        focus = 0
-        if path != "":
-            row = max(0, min(line_count(buffer) - 1, top + (y - text_y0() + 2) / line_h))
-            col = hit_index(line_at(buffer, row), x - text_x(), code_size, 2)
+        open_file(substr(r, 4, len(r)))
+    elif r == "search_input":
+        focus = "search"
+    elif starts_with(r, "sr|"):
+        let res = line_at(search_results, int(part(r, "|", 1)))
+        open_file(part(res, "\t", 0))
+        go_to(int(part(res, "\t", 1)), 0)
+    elif starts_with(r, "ptab|"):
+        panel_tab = part(r, "|", 1)
+        if panel_tab == "terminal":
+            command("new_terminal")
+    elif r == "panel_close":
+        panel_visible = false
+    elif starts_with(r, "prob|"):
+        let pr = line_at(problems, int(part(r, "|", 1)))
+        open_file(part(pr, "\t", 0))
+        go_to(int(part(pr, "\t", 1)) - 1, 0)
+    elif r == "terminal":
+        focus = "terminal"
+    elif r == "st|problems":
+        panel_visible = true
+        panel_tab = "problems"
+    elif r == "st|lang":
+        command("change_language")
+    elif r == "st|goto":
+        command("go_to_line")
+    elif r == "find_input":
+        focus = "find"
+    elif r == "replace_input":
+        focus = "replace"
+    elif r == "find_next":
+        find_next(false)
+    elif r == "find_prev":
+        find_next(true)
+    elif r == "find_close":
+        find_open = false
+        focus = "editor"
+    elif r == "replace_one":
+        replace_current()
+    elif r == "replace_all":
+        replace_all()
+    elif starts_with(r, "qi|"):
+        accept_quick_input(int(part(r, "|", 1)))
+    elif r == "minimap" or r == "scrollbar":
+        drag = r
+        drag_scroll(y)
+    elif r == "editor" and path != "":
+        focus = "editor"
+        let ln = clampi(top + (y - code_y()) / line_h, 0, line_count(buffer) - 1)
+        let c = hit_index(line_at(buffer, ln), x - code_x() + scroll_x, code_size, 2)
+        if shift:
+            if not sel_on:
+                sel_on = true
+                sel_row = row
+                sel_col = col
+        else:
+            sel_on = true
+            sel_row = ln
+            sel_col = c
+        row = ln
+        col = c
+        if double:
+            select_word()
+        else:
+            drag = "select"
+
+fn drag_scroll(y: Int):
+    let n = line_count(buffer)
+    top = clampi((y - code_y()) * n / max(1, code_h()) - visible_rows() / 2, 0, max(0, n - 1))
+
+fn mouse_move(x: Int, y: Int):
+    if drag == "select":
+        let ln = clampi(top + (y - code_y()) / line_h, 0, line_count(buffer) - 1)
+        row = ln
+        col = hit_index(line_at(buffer, ln), x - code_x() + scroll_x, code_size, 2)
+        if y < code_y() and top > 0:
+            top -= 1
+        if y > code_y() + code_h() and top < line_count(buffer) - 1:
+            top += 1
+    elif drag == "sash_side":
+        side_w = clampi(x - ACT_W, 170, win_w - ACT_W - 300)
+    elif drag == "sash_panel":
+        panel_h = clampi(win_h - STATUS_H - y, 80, body_h() - 120)
+    elif drag == "minimap" or drag == "scrollbar":
+        drag_scroll(y)
+
+fn update_cursor(r: Str):
+    var shape = "default"
+    if r == "editor" or ends_with(r, "_input") or r == "terminal":
+        shape = "text"
+    elif r == "sash_side" or drag == "sash_side":
+        shape = "ew-resize"
+    elif r == "sash_panel" or drag == "sash_panel":
+        shape = "ns-resize"
+    if shape != cursor_shape:
+        cursor_shape = shape
+        set_cursor(shape)
+
+# ---------------- keyboard ----------------
+fn move_caret(name: Str, shift: Bool, ctrl: Bool):
+    if shift and not sel_on:
+        sel_on = true
+        sel_row = row
+        sel_col = col
+    if not shift and has_selection() and (name == "Left" or name == "Right"):
+        if name == "Left":
+            row = sel_start_row()
+            col = sel_start_col()
+        else:
+            let er = sel_end_row()
+            col = sel_end_col()
+            row = er
+        sel_on = false
+        return
+    if not shift:
+        sel_on = false
+    let n = line_count(buffer)
+    let l = current_line()
+    if name == "Left":
+        if col > 0:
+            col -= 1
+            if ctrl:
+                while col > 0 and word_char(char_at(l, col - 1)):
+                    col -= 1
+        elif row > 0:
+            row -= 1
+            col = len(current_line())
+    elif name == "Right":
+        if col < len(l):
+            col += 1
+            if ctrl:
+                while col < len(l) and word_char(char_at(l, col)):
+                    col += 1
+        elif row + 1 < n:
+            row += 1
+            col = 0
+    elif name == "Up":
+        if row > 0:
+            row -= 1
+            col = min(col, len(current_line()))
+    elif name == "Down":
+        if row + 1 < n:
+            row += 1
+            col = min(col, len(current_line()))
+    elif name == "Home":
+        if ctrl:
+            row = 0
+            col = 0
+        else:
+            # VS Code: first non-blank character, then column 0
+            let ind = indent_of(l)
+            col = pick(col == ind, 0, ind)
+    elif name == "End":
+        if ctrl:
+            row = n - 1
+        col = len(current_line())
+    elif name == "PageUp":
+        row = max(0, row - visible_rows())
+        col = min(col, len(current_line()))
+    elif name == "PageDown":
+        row = min(n - 1, row + visible_rows())
+        col = min(col, len(current_line()))
+    scroll_to_caret()
+
+fn edit_field(value: Str, ev: Str) -> Str:
+    if starts_with(ev, "char:"):
+        return value + substr(ev, 5, len(ev))
+    if part(ev, ":", 1) == "BackSpace" and len(value) > 0:
+        return substr(value, 0, len(value) - 1)
+    if part(ev, ":", 1) == "v" and contains(part(ev, ":", 2), "ctrl"):
+        return value + replace(line_at(clipboard_get(), 0), "\r", "")
+    return value
+
+fn global_shortcut(name: Str, mods: Str) -> Bool:
+    let ctrl = contains(mods, "ctrl")
+    let shift = contains(mods, "shift")
+    if (ctrl and shift and name == "p") or name == "F1":
+        command("command_palette")
+    elif ctrl and shift and name == "e":
+        command("explorer")
+    elif ctrl and shift and name == "f":
+        side_visible = true
+        side_view = "search"
+        focus = "search"
+    elif ctrl and shift and name == "d":
+        command("run_view")
+    elif ctrl and shift and name == "b":
+        command("build")
+    elif ctrl and shift and name == "m":
+        panel_visible = true
+        panel_tab = "problems"
+    elif ctrl and shift and name == "u":
+        panel_visible = true
+        panel_tab = "output"
+    elif ctrl and name == "`":
+        command("new_terminal")
+    elif ctrl and name == "p":
+        command("quick_open")
+    elif ctrl and name == "o":
+        command("open_folder")
+    elif ctrl and name == "n":
+        command("new_file")
+    elif ctrl and name == "s":
+        command("save")
+    elif ctrl and name == "w":
+        command("close_editor")
+    elif ctrl and name == "q":
+        command("exit")
+    elif ctrl and name == "b":
+        command("toggle_sidebar")
+    elif ctrl and name == "j":
+        command("toggle_panel")
+    elif ctrl and name == "g":
+        command("go_to_line")
+    elif ctrl and (name == "=" or name == "+"):
+        command("zoom_in")
+    elif ctrl and name == "-":
+        command("zoom_out")
+    elif ctrl and name == "0":
+        command("reset_zoom")
+    elif name == "F5":
+        command("run")
+    elif name == "F7":
+        command("compile")
+    elif name == "F3":
+        find_next(shift)
+    else:
+        return false
+    return true
+
+fn key_event(ev: Str):
+    let name = part(ev, ":", 1)
+    let mods = part(ev, ":", 2)
+    let ctrl = contains(mods, "ctrl")
+    let shift = contains(mods, "shift")
+    let alt = contains(mods, "alt")
+    if name == "Escape":
+        if qi_mode != "":
+            qi_mode = ""
+        elif open_menu != "":
+            open_menu = ""
+        elif find_open:
+            find_open = false
+        else:
+            sel_on = false
+        focus = "editor"
+        return
+    # quick input owns the keyboard while open
+    if qi_mode != "":
+        let n = line_count(qi_items())
+        if name == "Down":
+            qi_sel = min(qi_sel + 1, max(0, n - 1))
+        elif name == "Up":
+            qi_sel = max(0, qi_sel - 1)
+        elif name == "Return":
+            accept_quick_input(qi_sel)
+        else:
+            qi_text = edit_field(qi_text, ev)
+            qi_sel = 0
+        return
+    if global_shortcut(name, mods):
+        return
+    if focus == "find" or focus == "replace":
+        if name == "Return":
+            if focus == "replace":
+                if ctrl and alt:
+                    replace_all()
+                else:
+                    replace_current()
+            else:
+                find_next(shift)
+        elif name == "Tab":
+            focus = pick_str(focus == "find" and replace_open, "replace", "find")
+        elif ctrl and name == "h":
+            replace_open = true
+            focus = "replace"
+        elif focus == "find":
+            find_text = edit_field(find_text, ev)
+        else:
+            replace_text = edit_field(replace_text, ev)
+        return
+    if focus == "search":
+        if name == "Return":
+            run_search()
+        else:
+            search_text = edit_field(search_text, ev)
+        return
+    if focus == "terminal":
+        if name == "Return":
+            run_terminal_line()
+        else:
+            term_input = edit_field(term_input, ev)
+        return
+    if path == "":
+        return
+    if ctrl and name == "z" and shift:
+        redo()
+    elif ctrl and name == "z":
+        undo()
+    elif ctrl and name == "y":
+        redo()
+    elif ctrl and name == "c":
+        command("copy")
+    elif ctrl and name == "x":
+        command("cut")
+    elif ctrl and name == "v":
+        command("paste")
+    elif ctrl and name == "a":
+        command("select_all")
+    elif ctrl and name == "f":
+        command("find")
+    elif ctrl and name == "h":
+        command("replace")
+    elif ctrl and name == "/":
+        toggle_comment()
+    elif ctrl and shift and name == "k":
+        delete_line()
+    elif alt and name == "Up":
+        move_line(-1)
+    elif alt and name == "Down":
+        move_line(1)
+    elif name == "Return":
+        new_line()
+    elif name == "BackSpace":
+        backspace()
+    elif name == "Delete":
+        delete_forward()
+    elif name == "Tab":
+        if shift:
+            indent_lines(true)
+        elif has_selection() and sel_row != row:
+            indent_lines(false)
+        else:
+            push_undo("type")
+            insert_text(repeat(" ", 4 - col % 4))
+    else:
+        move_caret(name, shift, ctrl)
 
 # Returns true when the screen must be redrawn.
 fn handle_event(ev: Str) -> Bool:
     let kind = part(ev, ":", 0)
     if kind == "close":
-        save_current()
-        running = false
+        command("exit")
         return false
     elif kind == "resize":
         win_w = int(part(ev, ":", 1))
         win_h = int(part(ev, ":", 2))
-        bg_ready = false
     elif kind == "move":
-        let r = region_at(int(part(ev, ":", 1)), int(part(ev, ":", 2)))
+        let x = int(part(ev, ":", 1))
+        let y = int(part(ev, ":", 2))
+        if drag != "":
+            mouse_move(x, y)
+            return true
+        let r = region_at(x, y)
+        update_cursor(r)
         if r == hovered:
             return false
         hovered = r
     elif kind == "down":
         if part(ev, ":", 3) != "1":
             return false
-        click(int(part(ev, ":", 1)), int(part(ev, ":", 2)))
+        click(int(part(ev, ":", 1)), int(part(ev, ":", 2)), false)
+    elif kind == "up":
+        if drag == "sash_side" or drag == "sash_panel":
+            save_settings_soft()
+        drag = ""
     elif kind == "wheel":
-        let dir = int(part(ev, ":", 3))
+        let d = int(part(ev, ":", 3))
         let r = region_at(int(part(ev, ":", 1)), int(part(ev, ":", 2)))
-        if r == "editor":
-            top = max(0, min(line_count(buffer) - 1, top + dir * 3))
+        if r == "editor" or r == "minimap" or r == "scrollbar":
+            top = clampi(top + d * 3, 0, max(0, line_count(buffer) - 1))
         elif r == "treepane" or starts_with(r, "tree|"):
-            tree_scroll = max(0, tree_scroll + dir * 40)
+            tree_scroll = max(0, tree_scroll + d * ROW_H * 3)
     elif kind == "char":
-        let ch = substr(ev, 5, len(ev))
-        if focus == 1:
-            search = search + ch
-        else:
-            insert_text(ch)
+        let c = substr(ev, 5, len(ev))
+        if qi_mode != "":
+            qi_text = qi_text + c
+            qi_sel = 0
+        elif focus == "find":
+            find_text = find_text + c
+        elif focus == "replace":
+            replace_text = replace_text + c
+        elif focus == "search":
+            search_text = search_text + c
+        elif focus == "terminal":
+            term_input = term_input + c
+        elif focus == "editor" or focus == "tree":
+            focus = "editor"
+            type_char(c)
     elif kind == "key":
-        let name = part(ev, ":", 1)
-        let mods = part(ev, ":", 2)
-        if contains(mods, "ctrl"):
-            if name == "s":
-                command("save")
-            elif name == "n":
-                command("new")
-            elif name == "b":
-                command("build")
-            elif name == "q":
-                command("quit")
-            elif name == "=" or name == "+":
-                command("zoomin")
-            elif name == "-":
-                command("zoomout")
-            elif name == "Home" or name == "End":
-                editor_key(name, mods)
-        elif name == "F5":
-            command("run")
-        elif name == "F7":
-            command("compile")
-        elif name == "Escape":
-            open_menu = ""
-            focus = 0
-        elif focus == 1:
-            if name == "BackSpace" and len(search) > 0:
-                search = substr(search, 0, len(search) - 1)
-            elif name == "Return":
-                focus = 0
-        elif path != "":
-            editor_key(name, mods)
+        key_event(ev)
     return true
 
 # ---------------- startup ----------------
 ide_dir = dir_name(abs_path(arg(0)))
+i18n_dir = join_path(ide_dir, "i18n")
 root = join_path(ide_dir, "sample")
 var snapshot = ""
+var forced_lang = ""
 var ai = 1
 while ai < arg_count():
     let a = arg(ai)
     if a == "--snapshot":
         snapshot = arg(ai + 1)
         ai += 1
+    elif a == "--lang":
+        forced_lang = arg(ai + 1)
+        ai += 1
     else:
         root = abs_path(a)
     ai += 1
+snapshot_mode = snapshot != ""
+
+dict_load("tr_en", join_path(i18n_dir, "en.txt"))
+dict_load("langs", join_path(i18n_dir, "languages.txt"))
+if not snapshot_mode:
+    dict_load("cfg", settings_path())
+side_w = cfg_int("side_w", 300)
+side_visible = dict_get("cfg", "side_visible") != "0"
+panel_visible = dict_get("cfg", "panel_visible") != "0"
+minimap_on = dict_get("cfg", "minimap") != "0"
+code_size = cfg_int("font_size", 14)
+line_h = code_size * 135 / 100
+var start_lang = dict_get("cfg", "lang")
+if forced_lang != "":
+    start_lang = forced_lang
+if start_lang == "":
+    start_lang = "en"
+load_language(start_lang)
 
 let icon_path = join_path(ide_dir, "../assets/qoqnoos-icon.png")
-if snapshot != "":
+if snapshot_mode:
     canvas_open(win_w, win_h)
-elif not win_open("ققنوس — Qoqnoos Compiler", win_w, win_h, icon_path):
-    print("پنجره باز نشد؛ برای تصویر بدون پنجره از --snapshot out.png استفاده کنید")
+else:
+    # new window: two thirds of the screen, at least 1024 x 768 (VS Code's rule)
+    let sw = screen_w()
+    let sh = screen_h()
+    win_w = cfg_int("win_w", min(sw, max(1024, sw * 2 / 3)))
+    win_h = cfg_int("win_h", min(sh, max(768, sh * 2 / 3)))
+    if not win_open(t("app.title") + " — Qoqnoos", win_w, win_h, icon_path):
+        print("No display; use --snapshot out.png for a picture without a window.")
+        running = false
+panel_h = cfg_int("panel_h", (win_h - TITLE_H - STATUS_H) * 30 / 100)
 logo_img = load_image(icon_path)
-art_img = logo_img
-expanded = list_add(expanded, join_path(root, "src"))
+expanded = join_path(root, "src")
 let first = join_path(root, "src/hello.qq")
 if exists(first):
     open_file(first)
-message("محیط ققنوس آماده است")
+message(t("msg.ready"))
 
-if snapshot != "":
+if snapshot_mode:
     # test mode: replay QQ_EVENTS, then save the picture
     var ev = next_event(0)
     while ev != "close":
@@ -1166,12 +2374,15 @@ if snapshot != "":
         ev = next_event(0)
     redraw()
     if save_png(snapshot):
-        print("تصویر ذخیره شد:", snapshot)
-else:
+        print("snapshot:", snapshot)
+elif running:
     redraw()
     while running:
-        let ev = next_event(1000)
-        if ev == "expose":
+        let ev = next_event(pick(toast_text != "", 300, 1000))
+        if ev == "":
+            if toast_text != "":
+                redraw()
+        elif ev == "expose":
             present()
-        elif ev != "" and handle_event(ev) and running:
+        elif handle_event(ev) and running:
             redraw()

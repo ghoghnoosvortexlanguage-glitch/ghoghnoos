@@ -1,28 +1,62 @@
 #!/usr/bin/env bash
 # زبان ققنوس — مجوز ققنوس (LICENSE)
-# آزمون دود محیط ققنوس: بدون پنجره، با رویدادهای اسکریپتی؛ تصویر و رفتار بررسی می‌شود.
+# آزمون دود محیط ققنوس (چیدمان VS Code): بدون پنجره، با رویدادهای اسکریپتی QQ_EVENTS.
 set -u
 cd "$(dirname "$0")/.."
 BIN=./target/release/qoqnoos
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-cp -r ide/sample "$TMP/proj"
+export QQ_SETTINGS="$TMP/settings.txt"
 rc=0
 check() { if eval "$2"; then echo "PASS  ide: $1"; else echo "FAIL  ide: $1"; rc=1; fi; }
+fresh() {
+    rm -rf "$TMP/proj"; mkdir -p "$TMP/proj/src"
+    printf '# test\nprint("hello")\n' > "$TMP/proj/src/hello.qq"
+    printf 'fn f(n: Int) -> Int:\n    return n * 2\n\nprint(f(21))\n' > "$TMP/proj/src/fibonacci.qq"
+}
+run() { QQ_EVENTS="$1" "$BIN" run ide/main.qq "$TMP/proj" ${2:-} --snapshot "$TMP/s.png" >/dev/null 2>&1; }
 
+fresh
 out="$("$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/a.png" 2>&1)"
-check "رسم اولیه و ذخیره‌ی تصویر" '[ -s "$TMP/a.png" ] && echo "$out" | grep -q "تصویر ذخیره شد"'
-check "اندازه‌ی تصویر 1440x880" '[ "$(od -An -tu1 -j16 -N8 "$TMP/a.png" | tr -s " ")" = " 0 0 5 160 0 0 3 112" ]'
+check "رسم اولیه" '[ -s "$TMP/a.png" ] && echo "$out" | grep -q "snapshot:"'
+check "اندازه‌ی پنجره‌ی تازه 1280x768" '[ "$(od -An -tu1 -j16 -N8 "$TMP/a.png" | tr -s " ")" = " 0 0 5 0 0 0 3 0" ]'
 
-# تایپ در ویرایشگر و ذخیره با Ctrl+S
-QQ_EVENTS="key:End:-;char:#;char:b;key:s:ctrl" "$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/b.png" >/dev/null 2>&1
-check "تایپ و ذخیره" 'head -1 "$TMP/proj/src/hello.qq" | grep -q "language#b$"'
+fresh; run "key:End:-;char:#;char:b;key:s:ctrl"
+check "تایپ و ذخیره (Ctrl+S)" 'head -1 "$TMP/proj/src/hello.qq" | grep -q "# test#b$"'
 
-# ساخت فایل جدید با Ctrl+N
-QQ_EVENTS="key:n:ctrl" "$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/c.png" >/dev/null 2>&1
-check "فایل جدید" '[ -f "$TMP/proj/src/program_1.qq" ]'
+fresh; run "key:End:-;char:x;char:y;key:z:ctrl;key:s:ctrl"
+check "واگرد (Ctrl+Z)" '[ "$(head -1 "$TMP/proj/src/hello.qq")" = "# test" ]'
 
-# ساخت فایل اجرایی بومی (Ctrl+B) و اجرای آن
-QQ_EVENTS="key:b:ctrl" "$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/d.png" >/dev/null 2>&1
-check "ساخت بومی از محیط" '[ -x "$TMP/proj/build/hello" ] && "$TMP/proj/build/hello" | grep -q "سلام جهان"'
+fresh; run "key:Down:-;key:End:-;char:(;key:s:ctrl"
+check "بستن خودکار پرانتز" 'sed -n 2p "$TMP/proj/src/hello.qq" | grep -qF "print(\"hello\")()"'
+
+fresh; run "key:/:ctrl;key:s:ctrl"
+check "توضیح‌گذاری خط (Ctrl+/)" '[ "$(head -1 "$TMP/proj/src/hello.qq")" = "test" ]'
+
+fresh; run "key:Down:-;key:Down:alt;key:s:ctrl"
+check "جابه‌جایی خط (Alt+Down)" '[ "$(sed -n 3p "$TMP/proj/src/hello.qq")" = "print(\"hello\")" ]'
+
+fresh; run "key:h:ctrl;char:h;char:e;char:l;char:l;char:o;key:Tab:-;char:b;char:y;char:e;key:Return:alt+ctrl;key:s:ctrl"
+check "جایگزینی همه (Ctrl+H)" 'grep -q "print(\"bye\")" "$TMP/proj/src/hello.qq"'
+
+fresh; run "key:n:ctrl"
+check "فایل جدید (Ctrl+N)" '[ -f "$TMP/proj/src/program_1.qq" ]'
+
+fresh; run "key:b:ctrl+shift"
+check "ساخت بومی (Ctrl+Shift+B)" '[ -x "$TMP/proj/build/hello" ] && "$TMP/proj/build/hello" | grep -q hello'
+
+fresh; run "key:p:ctrl;char:f;char:i;char:b;key:Return:-;char:#;key:s:ctrl"
+check "رفتن به فایل (Ctrl+P)" 'head -1 "$TMP/proj/src/fibonacci.qq" | grep -q "^#fn"'
+
+fresh; run "key:p:ctrl+shift;char:t;char:o;char:g;char:g;char:l;char:e;char:_;char:c;char:o;char:m;key:Return:-;key:s:ctrl"
+check "فهرست فرمان‌ها (Ctrl+Shift+P)" '[ "$(head -1 "$TMP/proj/src/hello.qq")" = "test" ]'
+
+fresh
+for l in fa ar zh-CN ja ko hi th he ru; do
+    QQ_EVENTS="" "$BIN" run ide/main.qq "$TMP/proj" --lang $l --snapshot "$TMP/l.png" >/dev/null 2>&1 || rc=1
+done
+check "رسم با ۹ زبان نمونه (فارسی، عربی، چینی، ژاپنی، کره‌ای، هندی، تایلندی، عبری، روسی)" '[ $rc -eq 0 ]'
+
+check "کامل بودن ۳۰ فایل ترجمه" '"$BIN" run tools/i18n_check.qq >/dev/null'
+check "ساخت اکستنشن VS Code با ققنوس" '"$BIN" run tools/vscode/build.qq >/dev/null && [ -s tools/vscode/out/qoqnoos-lang-0.2.0.vsix ]'
 exit $rc

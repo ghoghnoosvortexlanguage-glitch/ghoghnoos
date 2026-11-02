@@ -1,0 +1,226 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Builds the Qoqnoos VS Code extension (.vsix). This builder is itself a Qoqnoos program.
+# Run:  qoqnoos run tools/vscode/build.qq [--install]
+#   --install  also installs the .vsix into VS Code with `code --install-extension`.
+# Output: tools/vscode/out/qoqnoos-lang-<version>.vsix
+
+global VERSION = "0.2.0"
+global here = ""
+global repo = ""
+global out = ""
+global ext = ""
+
+# JSON helpers: in the literals below "¤" is a double quote and "§" a backslash,
+# so JSON with regexes stays readable (a regex \b is written §§b).
+fn j(s: Str) -> Str:
+    return replace(replace(s, "§", "\\"), "¤", "\"")
+
+fn json_str(s: Str) -> Str:
+    return "\"" + replace(replace(s, "\\", "\\\\"), "\"", "\\\"") + "\""
+
+fn write(rel: Str, text: Str):
+    let p = join_path(ext, rel)
+    make_dir(dir_name(p))
+    if not write_file(p, text):
+        print("cannot write", p)
+
+# Built-in function names come from the compiler itself, so highlighting never drifts.
+fn builtin_alternation() -> Str:
+    let names = run_cmd(self_exe(), "builtins", 10000)
+    var alt = ""
+    for i in 0..line_count(names):
+        let n = trim(line_at(names, i))
+        if n != "":
+            alt = pick_str(alt == "", n, alt + "|" + n)
+    return alt
+
+fn pick_str(c: Bool, a: Str, b: Str) -> Str:
+    if c:
+        return a
+    return b
+
+fn package_json() -> Str:
+    var s = "{\n"
+    s = s + "  \"name\": \"qoqnoos-lang\",\n"
+    s = s + "  \"displayName\": \"%displayName%\",\n"
+    s = s + "  \"description\": \"%description%\",\n"
+    s = s + "  \"version\": \"" + VERSION + "\",\n"
+    s = s + "  \"publisher\": \"qoqnoos\",\n"
+    s = s + "  \"license\": \"SEE LICENSE IN LICENSE.txt\",\n"
+    s = s + "  \"icon\": \"images/icon.png\",\n"
+    s = s + "  \"engines\": { \"vscode\": \"^1.70.0\" },\n"
+    s = s + "  \"categories\": [\"Programming Languages\", \"Snippets\"],\n"
+    s = s + "  \"contributes\": {\n"
+    s = s + "    \"languages\": [{\n"
+    s = s + "      \"id\": \"qoqnoos\",\n"
+    s = s + "      \"aliases\": [\"Qoqnoos\", \"qoqnoos\", \"qq\"],\n"
+    s = s + "      \"extensions\": [\".qq\"],\n"
+    s = s + "      \"configuration\": \"./language-configuration.json\",\n"
+    s = s + "      \"icon\": { \"light\": \"./images/qq-file.png\", \"dark\": \"./images/qq-file.png\" }\n"
+    s = s + "    }],\n"
+    s = s + "    \"grammars\": [{ \"language\": \"qoqnoos\", \"scopeName\": \"source.qoqnoos\", \"path\": \"./syntaxes/qoqnoos.tmLanguage.json\" }],\n"
+    s = s + "    \"snippets\": [{ \"language\": \"qoqnoos\", \"path\": \"./snippets/qoqnoos.json\" }]\n"
+    s = s + "  }\n}\n"
+    return s
+
+fn language_configuration() -> Str:
+    var s = "{\n"
+    s = s + "  \"comments\": { \"lineComment\": \"#\" },\n"
+    s = s + "  \"brackets\": [[\"(\", \")\"], [\"[\", \"]\"], [\"{\", \"}\"]],\n"
+    s = s + j("  ¤autoClosingPairs¤: [{ ¤open¤: ¤(¤, ¤close¤: ¤)¤ }, { ¤open¤: ¤[¤, ¤close¤: ¤]¤ }, { ¤open¤: ¤{¤, ¤close¤: ¤}¤ }, { ¤open¤: ¤§¤¤, ¤close¤: ¤§¤¤, ¤notIn¤: [¤string¤, ¤comment¤] }],\n")
+    s = s + j("  ¤surroundingPairs¤: [[¤(¤, ¤)¤], [¤[¤, ¤]¤], [¤{¤, ¤}¤], [¤§¤¤, ¤§¤¤]],\n")
+    s = s + j("  ¤indentationRules¤: { ¤increaseIndentPattern¤: ¤^.*:§§s*(#.*)?$¤, ¤decreaseIndentPattern¤: ¤^§§s*(elif|else)§§b.*:§§s*$¤ },\n")
+    s = s + j("  ¤onEnterRules¤: [{ ¤beforeText¤: ¤^.*:§§s*(#.*)?$¤, ¤action¤: { ¤indent¤: ¤indent¤ } }]\n")
+    return s + "}\n"
+
+fn grammar() -> Str:
+    var s = "{\n"
+    s = s + "  \"name\": \"Qoqnoos\",\n  \"scopeName\": \"source.qoqnoos\",\n  \"fileTypes\": [\"qq\"],\n"
+    s = s + "  \"patterns\": [\n"
+    let parts = "comment,string,number,function-def,keyword,constant,type,builtin,call"
+    for i in 0..part_count(parts, ","):
+        s = s + "    { \"include\": \"#" + part(parts, ",", i) + "\" }" + pick_str(i + 1 < part_count(parts, ","), ",\n", "\n")
+    s = s + "  ],\n  \"repository\": {\n"
+    s = s + j("    ¤comment¤: { ¤name¤: ¤comment.line.number-sign.qoqnoos¤, ¤match¤: ¤#.*$¤ },\n")
+    s = s + j("    ¤string¤: { ¤name¤: ¤string.quoted.double.qoqnoos¤, ¤begin¤: ¤§¤¤, ¤end¤: ¤§¤¤, ¤patterns¤: [{ ¤name¤: ¤constant.character.escape.qoqnoos¤, ¤match¤: ¤§§§§[nrt0§¤§§§§]¤ }] },\n")
+    s = s + j("    ¤number¤: { ¤patterns¤: [{ ¤name¤: ¤constant.numeric.hex.qoqnoos¤, ¤match¤: ¤§§b0[xX][0-9A-Fa-f_]+§§b¤ }, { ¤name¤: ¤constant.numeric.float.qoqnoos¤, ¤match¤: ¤§§b[0-9]+§§.[0-9]+§§b¤ }, { ¤name¤: ¤constant.numeric.integer.qoqnoos¤, ¤match¤: ¤§§b[0-9]+§§b¤ }] },\n")
+    s = s + j("    ¤function-def¤: { ¤match¤: ¤§§b(fn)§§s+([A-Za-z_][A-Za-z0-9_]*)¤, ¤captures¤: { ¤1¤: { ¤name¤: ¤storage.type.function.qoqnoos¤ }, ¤2¤: { ¤name¤: ¤entity.name.function.qoqnoos¤ } } },\n")
+    s = s + j("    ¤keyword¤: { ¤patterns¤: [{ ¤name¤: ¤keyword.control.qoqnoos¤, ¤match¤: ¤§§b(if|elif|else|while|for|in|return|break|continue)§§b¤ }, { ¤name¤: ¤keyword.operator.logical.qoqnoos¤, ¤match¤: ¤§§b(and|or|not)§§b¤ }, { ¤name¤: ¤storage.type.qoqnoos¤, ¤match¤: ¤§§b(let|var|global|fn)§§b¤ }] },\n")
+    s = s + j("    ¤constant¤: { ¤name¤: ¤constant.language.boolean.qoqnoos¤, ¤match¤: ¤§§b(true|false)§§b¤ },\n")
+    s = s + j("    ¤type¤: { ¤name¤: ¤support.type.primitive.qoqnoos¤, ¤match¤: ¤§§b(Int|Float|Bool|Str|Unit)§§b¤ },\n")
+    s = s + j("    ¤builtin¤: { ¤name¤: ¤support.function.builtin.qoqnoos¤, ¤match¤: ¤§§b(" + builtin_alternation() + ")(?=§§s*§§()¤ },\n")
+    s = s + j("    ¤call¤: { ¤name¤: ¤entity.name.function.call.qoqnoos¤, ¤match¤: ¤§§b[A-Za-z_][A-Za-z0-9_]*(?=§§s*§§()¤ }\n")
+    return s + "  }\n}\n"
+
+fn snippet(name: Str, prefix: Str, body: Str, desc: Str, last: Bool) -> Str:
+    var s = "  " + json_str(name) + ": {\n    \"prefix\": " + json_str(prefix) + ",\n    \"body\": ["
+    for i in 0..line_count(body):
+        s = s + json_str(line_at(body, i)) + pick_str(i + 1 < line_count(body), ", ", "")
+    s = s + "],\n    \"description\": " + json_str(desc) + "\n  }" + pick_str(last, "\n", ",\n")
+    return s
+
+fn snippets() -> Str:
+    var s = "{\n"
+    s = s + snippet("Function", "fn", "fn ${1:name}(${2:x}: ${3:Int}) -> ${4:Int}:\n    ${0:return x}", "Define a function", false)
+    s = s + snippet("If", "if", "if ${1:condition}:\n    $0", "If statement", false)
+    s = s + snippet("If / else", "ife", "if ${1:condition}:\n    ${2:print(\"yes\")}\nelse:\n    $0", "If-else statement", false)
+    s = s + snippet("For range", "for", "for ${1:i} in ${2:0}..${3:10}:\n    $0", "Loop over a range", false)
+    s = s + snippet("While", "while", "while ${1:condition}:\n    $0", "While loop", false)
+    s = s + snippet("Global", "global", "global ${1:name} = ${0:0}", "Global variable", false)
+    s = s + snippet("Print", "print", "print(${0})", "Print values", false)
+    s = s + snippet("Window loop", "window", "win_open(\"${1:Title}\", 1024, 768, \"\")\nvar running = true\nwhile running:\n    let ev = next_event(1000)\n    if ev == \"close\":\n        running = false\n    $0", "Open a window and handle events", true)
+    return s + "}\n"
+
+# VS Code locale ids differ from our catalog codes for a few languages.
+fn vscode_locale(code: Str) -> Str:
+    if code == "pt":
+        return "pt-br"
+    return lower(code)
+
+fn write_localizations():
+    let dir = join_path(repo, "ide/i18n")
+    dict_load("langs", join_path(dir, "languages.txt"))
+    let codes = dict_keys("langs")
+    for i in 0..line_count(codes):
+        let code = line_at(codes, i)
+        dict_clear("tr")
+        dict_load("tr", join_path(dir, code + ".txt"))
+        let desc = dict_get("tr", "ext.description")
+        let body = "{\n  \"displayName\": \"Qoqnoos\",\n  \"description\": " + json_str(desc) + "\n}\n"
+        if code == "en":
+            write("package.nls.json", body)
+        else:
+            write("package.nls." + vscode_locale(code) + ".json", body)
+
+fn draw_icons():
+    let logo = join_path(repo, "assets/qoqnoos-icon.png")
+    make_dir(join_path(ext, "images"))
+    # 128 x 128 extension icon
+    canvas_open(128, 128)
+    canvas_clear(0)
+    fill_rrect(0, 0, 128, 128, 26, 0xFF17152B)
+    let img = load_image(logo)
+    draw_image(img, 4, 22, 120, 68, 255)
+    draw_text("qq", 47, 88, 26, 0xFFFF9A2E, 1)
+    save_png(join_path(ext, "images/icon.png"))
+    # file icon for .qq files (transparent background)
+    canvas_open(64, 64)
+    canvas_clear(0)
+    let img2 = load_image(logo)
+    draw_image(img2, 0, 14, 64, 36, 255)
+    save_png(join_path(ext, "images/qq-file.png"))
+
+fn readme() -> Str:
+    var s = "# Qoqnoos for VS Code\n\n"
+    s = s + "Language support for **Qoqnoos** (`.qq` files): syntax highlighting, brackets, comments, indentation rules,\n"
+    s = s + "snippets and the phoenix file icon. The extension is generated by `tools/vscode/build.qq`, a Qoqnoos program.\n\n"
+    s = s + "پشتیبانی زبان ققنوس در VS Code: رنگ‌آمیزی کد، پرانتزها، توضیح‌ها، تورفتگی، تکه‌کدها و آیکون ققنوس.\n"
+    return s
+
+fn vsix_manifest() -> Str:
+    var s = "<?xml version='1.0' encoding='utf-8'?>\n"
+    s = s + "<PackageManifest Version='2.0.0' xmlns='http://schemas.microsoft.com/developer/vsx-schema/2011' xmlns:d='http://schemas.microsoft.com/developer/vsx-schema-design/2011'>\n"
+    s = s + "  <Metadata>\n"
+    s = s + "    <Identity Language='en-US' Id='qoqnoos-lang' Version='" + VERSION + "' Publisher='qoqnoos' />\n"
+    s = s + "    <DisplayName>Qoqnoos</DisplayName>\n"
+    s = s + "    <Description xml:space='preserve'>Qoqnoos language support</Description>\n"
+    s = s + "    <Tags>qoqnoos,qq</Tags>\n"
+    s = s + "    <Categories>Programming Languages,Snippets</Categories>\n"
+    s = s + "    <GalleryFlags>Public</GalleryFlags>\n"
+    s = s + "    <Properties>\n"
+    s = s + "      <Property Id='Microsoft.VisualStudio.Code.Engine' Value='^1.70.0' />\n"
+    s = s + "      <Property Id='Microsoft.VisualStudio.Code.ExtensionDependencies' Value='' />\n"
+    s = s + "      <Property Id='Microsoft.VisualStudio.Code.ExtensionPack' Value='' />\n"
+    s = s + "      <Property Id='Microsoft.VisualStudio.Code.ExtensionKind' Value='workspace' />\n"
+    s = s + "      <Property Id='Microsoft.VisualStudio.Code.LocalizedLanguages' Value='' />\n"
+    s = s + "    </Properties>\n"
+    s = s + "    <License>extension/LICENSE.txt</License>\n"
+    s = s + "    <Icon>extension/images/icon.png</Icon>\n"
+    s = s + "  </Metadata>\n"
+    s = s + "  <Installation><InstallationTarget Id='Microsoft.VisualStudio.Code' /></Installation>\n"
+    s = s + "  <Dependencies />\n"
+    s = s + "  <Assets>\n"
+    s = s + "    <Asset Type='Microsoft.VisualStudio.Code.Manifest' Path='extension/package.json' Addressable='true' />\n"
+    s = s + "    <Asset Type='Microsoft.VisualStudio.Services.Content.Details' Path='extension/README.md' Addressable='true' />\n"
+    s = s + "    <Asset Type='Microsoft.VisualStudio.Services.Content.License' Path='extension/LICENSE.txt' Addressable='true' />\n"
+    s = s + "    <Asset Type='Microsoft.VisualStudio.Services.Icons.Default' Path='extension/images/icon.png' Addressable='true' />\n"
+    s = s + "  </Assets>\n</PackageManifest>\n"
+    return s
+
+fn content_types() -> Str:
+    var s = "<?xml version='1.0' encoding='utf-8'?>\n<Types xmlns='http://schemas.openxmlformats.org/package/2006/content-types'>"
+    let exts = ".json=application/json,.md=text/markdown,.png=image/png,.txt=text/plain,.vsixmanifest=text/xml"
+    for i in 0..part_count(exts, ","):
+        let e = part(exts, ",", i)
+        s = s + "<Default Extension='" + part(e, "=", 0) + "' ContentType='" + part(e, "=", 1) + "' />"
+    return s + "</Types>\n"
+
+# ---------------- main ----------------
+here = dir_name(abs_path(arg(0)))
+repo = abs_path(join_path(here, "../.."))
+out = join_path(here, "out")
+let stage = join_path(out, "vsix")
+ext = join_path(stage, "extension")
+make_dir(ext)
+
+write("package.json", package_json())
+write("language-configuration.json", language_configuration())
+write("syntaxes/qoqnoos.tmLanguage.json", grammar())
+write("snippets/qoqnoos.json", snippets())
+write("README.md", readme())
+copy_file(join_path(repo, "LICENSE"), join_path(ext, "LICENSE.txt"))
+write_localizations()
+draw_icons()
+write_file(join_path(stage, "extension.vsixmanifest"), vsix_manifest())
+write_file(join_path(stage, "[Content_Types].xml"), content_types())
+
+let vsix = join_path(out, "qoqnoos-lang-" + VERSION + ".vsix")
+if not zip_dir(stage, vsix):
+    print("packaging failed")
+else:
+    print("built:", vsix)
+    if arg(1) == "--install":
+        let o = run_cmd("code", "--install-extension\n" + vsix + "\n--force", 180000)
+        print(trim(o))
+        if exit_code() != 0:
+            print("install failed (exit code " + str(exit_code()) + ")")

@@ -333,12 +333,34 @@ fn chunk(out: &mut Vec<u8>, typ: &[u8], body: &[u8], t: &[u32; 256]) {
 
 /// PNG ساده (RGB، بلوک‌های ذخیره‌شده‌ی بدون فشرده‌سازی)
 pub fn encode_rgb(w: usize, h: usize, px: &[u32]) -> Vec<u8> {
+    encode(w, h, px, false)
+}
+
+/// PNG با کانال آلفا (RGBA)
+pub fn encode_rgba(w: usize, h: usize, px: &[u32]) -> Vec<u8> {
+    encode(w, h, px, true)
+}
+
+pub fn crc32(data: &[u8]) -> u32 {
     let t = crc_table();
-    let mut raw = Vec::with_capacity((w * 3 + 1) * h);
+    let mut c = 0xffff_ffffu32;
+    for &b in data {
+        c = t[((c ^ b as u32) & 0xff) as usize] ^ (c >> 8);
+    }
+    c ^ 0xffff_ffff
+}
+
+fn encode(w: usize, h: usize, px: &[u32], alpha: bool) -> Vec<u8> {
+    let t = crc_table();
+    let bpp = if alpha { 4 } else { 3 };
+    let mut raw = Vec::with_capacity((w * bpp + 1) * h);
     for y in 0..h {
         raw.push(0);
         for &p in &px[y * w..(y + 1) * w] {
             raw.extend_from_slice(&[(p >> 16) as u8, (p >> 8) as u8, p as u8]);
+            if alpha {
+                raw.push((p >> 24) as u8);
+            }
         }
     }
     let mut z = vec![0x78, 0x01];
@@ -360,7 +382,7 @@ pub fn encode_rgb(w: usize, h: usize, px: &[u32]) -> Vec<u8> {
     let mut ih = Vec::new();
     ih.extend_from_slice(&(w as u32).to_be_bytes());
     ih.extend_from_slice(&(h as u32).to_be_bytes());
-    ih.extend_from_slice(&[8, 2, 0, 0, 0]);
+    ih.extend_from_slice(&[8, if alpha { 6 } else { 2 }, 0, 0, 0]);
     chunk(&mut out, b"IHDR", &ih, &t);
     chunk(&mut out, b"IDAT", &z, &t);
     chunk(&mut out, b"IEND", &[], &t);

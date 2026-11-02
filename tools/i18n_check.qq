@@ -1,0 +1,51 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Checks that every IDE catalog has every key of en.txt with the same {placeholders}.
+# Run: qoqnoos run tools/i18n_check.qq   (exit code 1 on problems)
+
+fn placeholders(s: Str) -> Str:
+    var out = ""
+    var at = find(s, "{", 0)
+    while at >= 0:
+        let e = find(s, "}", at)
+        if e < 0:
+            return out
+        out = out + substr(s, at, e - at + 1)
+        at = find(s, "{", e)
+    return out
+
+# Same set of placeholders; word order may differ between languages.
+fn same_placeholders(a: Str, b: Str) -> Bool:
+    let pa = placeholders(a)
+    let pb = placeholders(b)
+    if len(pa) != len(pb):
+        return false
+    var at = find(pb, "{", 0)
+    while at >= 0:
+        if not contains(pa, substr(pb, at, 3)):
+            return false
+        at = find(pb, "{", at + 1)
+    return true
+
+let dir = join_path(dir_name(abs_path(arg(0))), "../ide/i18n")
+dict_load("en", join_path(dir, "en.txt"))
+dict_load("langs", join_path(dir, "languages.txt"))
+let keys = dict_keys("en")
+let codes = dict_keys("langs")
+var problems = 0
+for i in 0..line_count(codes):
+    let code = line_at(codes, i)
+    dict_clear("tr")
+    if dict_load("tr", join_path(dir, code + ".txt")) < 0:
+        print("missing catalog:", code)
+        problems += 1
+    for k in 0..line_count(keys):
+        let key = line_at(keys, k)
+        if not dict_has("tr", key):
+            print(code, "missing key", key)
+            problems += 1
+        elif not same_placeholders(dict_get("tr", key), dict_get("en", key)):
+            print(code, "placeholder mismatch in", key)
+            problems += 1
+print("languages:", line_count(codes), "keys:", line_count(keys), "problems:", problems)
+if problems > 0:
+    exit(1)

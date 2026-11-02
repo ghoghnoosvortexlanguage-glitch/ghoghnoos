@@ -586,7 +586,7 @@ impl X11 {
                 let mods = if mods.is_empty() { "-".to_string() } else { mods.join("+") };
                 let named = match ks {
                     0xff08 => Some("BackSpace"),
-                    0xff09 => Some("Tab"),
+                    0xff09 | 0xfe20 => Some("Tab"),
                     0xff0d | 0xff8d => Some("Return"),
                     0xff1b => Some("Escape"),
                     0xffff => Some("Delete"),

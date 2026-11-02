@@ -58,11 +58,25 @@ impl Canvas {
             return;
         }
         let d = self.px[i];
-        let mix = |s: u32, d: u32| (s * a + d * (255 - a) + 127) / 255;
+        let da = d >> 24;
+        if da == 255 {
+            let mix = |s: u32, d: u32| (s * a + d * (255 - a) + 127) / 255;
+            let r = mix((c >> 16) & 255, (d >> 16) & 255);
+            let g = mix((c >> 8) & 255, (d >> 8) & 255);
+            let b = mix(c & 255, d & 255);
+            self.px[i] = 0xff00_0000 | r << 16 | g << 8 | b;
+            return;
+        }
+        // مقصد شفاف (بوم آیکون): ترکیب «روی» با آلفای خروجی
+        let oa = a + da * (255 - a) / 255;
+        if oa == 0 {
+            return;
+        }
+        let mix = |s: u32, d: u32| (s * a + d * da * (255 - a) / 255) / oa;
         let r = mix((c >> 16) & 255, (d >> 16) & 255);
         let g = mix((c >> 8) & 255, (d >> 8) & 255);
         let b = mix(c & 255, d & 255);
-        self.px[i] = 0xff00_0000 | r << 16 | g << 8 | b;
+        self.px[i] = oa << 24 | r << 16 | g << 8 | b;
     }
 
     pub fn fill_rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32) {
