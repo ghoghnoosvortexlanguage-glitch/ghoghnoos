@@ -6,7 +6,7 @@ BIN=./target/release/qoqnoos
 pass=0
 fail=0
 
-for f in tests/ok/*.qq; do
+for f in tests/ok/*.qq tests/regress/*.qq; do
     [ -e "$f" ] || continue
     exp="${f%.qq}.out"
     if [ ! -f "$exp" ]; then

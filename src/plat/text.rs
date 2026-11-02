@@ -40,6 +40,10 @@ fn dir_of(c: char) -> Dir {
     if c.is_ascii_digit() || (0x0660..=0x0669).contains(&u) || (0x06F0..=0x06F9).contains(&u) {
         return Dir::N;
     }
+    // جداکننده‌ی اعشار و هزارگان عربی/فارسی (٫ ٬) خنثی‌اند تا درون عدد بمانند
+    if u == 0x066B || u == 0x066C {
+        return Dir::W;
+    }
     if (0x0590..=0x08FF).contains(&u) || (0xFB1D..=0xFDFF).contains(&u) || (0xFE70..=0xFEFF).contains(&u) {
         if joining(c) == Join::T {
             return Dir::W;
@@ -279,9 +283,94 @@ pub fn layout(fonts: &[&Font], s: &str, px: f32) -> Layout {
             *x = Some(v);
         }
     }
+    // جفت پرانتزها (قاعده‌ی N0 دوجهته): پرانتزی که متن هم‌جهت خط را در بر دارد جهت خط را می‌گیرد؛ اگر فقط جهت مخالف
+    // در آن است و پیش از پرانتز هم همان جهت مخالف آمده، جهت مخالف (پس «f(b)» در خط فارسی یکپارچه می‌ماند). عدد اینجا R است.
+    let strong_r = |c: char| -> Option<bool> {
+        match dir_of(c) {
+            Dir::R | Dir::N => Some(true),
+            Dir::L => Some(false),
+            Dir::W => None,
+        }
+    };
+    let mut stack: Vec<(usize, char)> = Vec::new();
+    let mut pairs: Vec<(usize, usize)> = Vec::new();
+    for k in 0..m {
+        let c = chars[items[k].ci];
+        let open = match c {
+            ')' => '(',
+            ']' => '[',
+            '}' => '{',
+            '(' | '[' | '{' => {
+                stack.push((k, c));
+                continue;
+            }
+            _ => continue,
+        };
+        if let Some(p) = stack.iter().rposition(|x| x.1 == open) {
+            pairs.push((stack[p].0, k));
+            stack.truncate(p);
+        }
+    }
+    pairs.sort();
+    for (o, c) in pairs {
+        let mut has_e = false;
+        let mut has_o = false;
+        for it in &items[o + 1..c] {
+            match strong_r(chars[it.ci]) {
+                Some(r) if r == rtl_base => has_e = true,
+                Some(_) => has_o = true,
+                None => {}
+            }
+        }
+        let r = if has_e {
+            rtl_base
+        } else if has_o {
+            let mut ctx = rtl_base;
+            for it in items[..o].iter().rev() {
+                if let Some(r) = strong_r(chars[it.ci]) {
+                    ctx = r;
+                    break;
+                }
+            }
+            ctx
+        } else {
+            continue;
+        };
+        let v = if r { 1 } else if rtl_base { 2 } else { 0 };
+        lv[o] = Some(v);
+        lv[c] = Some(v);
+    }
     let levels: Vec<u8> = lv.iter().map(|x| x.unwrap_or(base)).collect();
     for (g, &l) in items.iter_mut().zip(levels.iter()) {
         g.rtl = l % 2 == 1;
+    }
+    // آینه‌ای شدن به سطح نهایی بستگی دارد (نه فقط جهت خط): پرانتز درون متن چپ‌به‌راست آینه نمی‌شود
+    for k in 0..m {
+        let c = chars[items[k].ci];
+        let mc = mirror(c);
+        if mc == c || items[k].nc != 1 {
+            continue;
+        }
+        let applied = rtl_base && dir_of(c) != Dir::L && dir_of(c) != Dir::N;
+        let want = levels[k] % 2 == 1;
+        if applied == want {
+            continue;
+        }
+        let ch = if want { mc } else { c };
+        for (fi, f) in fonts.iter().enumerate() {
+            let mut g = f.glyph(ch);
+            if g != 0 {
+                if let Some(mp) = f.forms.get(&form[items[k].ci]) {
+                    if let Some(&g2) = mp.get(&g) {
+                        g = g2;
+                    }
+                }
+                items[k].font = fi;
+                items[k].gid = g;
+                items[k].adv = f.advance(g) * (px / f.upem);
+                break;
+            }
+        }
     }
     // ۴. چینش دوباره: از بالاترین سطح تا ۱ بازه‌ها برعکس می‌شوند
     let mut order: Vec<usize> = (0..m).collect();

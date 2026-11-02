@@ -3307,6 +3307,9 @@ fn __join(u: Int) -> Int:
 fn __dir(u: Int) -> Int:
     if (u >= 48 and u <= 57) or (u >= 1632 and u <= 1641) or (u >= 1776 and u <= 1785):
         return 2
+    # Arabic/Persian decimal and thousands separators (٫ ٬) are neutral so they stay inside the number
+    if u == 1643 or u == 1644:
+        return 3
     if (u >= 1424 and u <= 2303) or (u >= 64285 and u <= 65023) or (u >= 65136 and u <= 65279):
         if __join(u) == 4:
             return 3
@@ -3323,6 +3326,15 @@ fn __base_rtl(cs: [Int]) -> Bool:
         if d == 0:
             return false
     return false
+
+# strong direction for bracket pairs: 1 R (numbers too), 0 L, -1 none
+fn __strong_r(c: Int) -> Int:
+    let d = __dir(c)
+    if d == 1 or d == 2:
+        return 1
+    if d == 0:
+        return 0
+    return -1
 
 fn __mirror(c: Int) -> Int:
     let pairs = [40, 41, 41, 40, 91, 93, 93, 91, 123, 125, 125, 123, 60, 62, 62, 60, 171, 187, 187, 171]
@@ -3507,6 +3519,57 @@ fn __text_layout(fonts: [Int], s: Str, px: Float) -> __Layout:
                 v = 0
         for x in s0..j:
             lv[x] = v
+    # bracket pairs (bidi rule N0): a pair enclosing text of the line's direction takes it; one enclosing only the opposite
+    # direction takes that when the text before it is opposite too (numbers count as R here)
+    var stack: [Int] = []
+    var pairs: [Int] = []
+    for q in 0..m:
+        let c = chars[items[q].ci]
+        if c == 40 or c == 91 or c == 123:
+            stack.push(q)
+        elif c == 41 or c == 93 or c == 125:
+            var open = 40
+            if c == 93:
+                open = 91
+            elif c == 125:
+                open = 123
+            var p = len(stack) - 1
+            while p >= 0 and chars[items[stack[p]].ci] != open:
+                p -= 1
+            if p >= 0:
+                pairs.push(stack[p] * 1000000 + q)
+                while len(stack) > p:
+                    stack.pop()
+    for pr in pairs.sorted():
+        let o = pr / 1000000
+        let c = pr % 1000000
+        var has_e = false
+        var has_o = false
+        for q in o + 1..c:
+            let r = __strong_r(chars[items[q].ci])
+            if r >= 0:
+                if (r == 1) == rtl_base:
+                    has_e = true
+                else:
+                    has_o = true
+        var r = rtl_base
+        if not has_e:
+            if not has_o:
+                continue
+            var q = o - 1
+            while q >= 0:
+                let sr = __strong_r(chars[items[q].ci])
+                if sr >= 0:
+                    r = sr == 1
+                    break
+                q -= 1
+        var v = 0
+        if r:
+            v = 1
+        elif rtl_base:
+            v = 2
+        lv[o] = v
+        lv[c] = v
     var maxl = 0
     for x in 0..m:
         if lv[x] < 0:
@@ -3514,6 +3577,26 @@ fn __text_layout(fonts: [Int], s: Str, px: Float) -> __Layout:
         items[x].rtl = lv[x] % 2 == 1
         if lv[x] > maxl:
             maxl = lv[x]
+    # mirroring follows the final level, not only the line direction
+    for x in 0..m:
+        let c = chars[items[x].ci]
+        let mc = __mirror(c)
+        if mc != c and items[x].nc == 1:
+            let d = __dir(c)
+            let applied = rtl_base and d != 0 and d != 2
+            let want = lv[x] % 2 == 1
+            if applied != want:
+                var ch = c
+                if want:
+                    ch = mc
+                for k in 0..len(fonts):
+                    let g0 = __glyph(fonts[k], ch)
+                    if g0 != 0:
+                        let g = __form_of(fonts[k], form[items[x].ci], g0)
+                        items[x].font = k
+                        items[x].gid = g
+                        items[x].adv = __fmul(__advance(fonts[k], g), __fdiv(px, __fonts[fonts[k]].upem))
+                        break
     var order: [Int] = []
     for x in 0..m:
         order.push(x)

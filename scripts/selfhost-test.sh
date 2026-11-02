@@ -22,11 +22,9 @@ for stage in tokens parse check "--lang en check" "--lang ja --diag=lines check"
     echo "selfhost $stage: $same فایل با خروجی یکسان"
 done
 # مرحله‌ی ۴: مفسر — خروجی، خطای زمان اجرا (فارسی و انگلیسی) و کد خروج برابر بذر.
-# native_gc فعلاً کنار گذاشته می‌شود: بدون شمارش دقیق ارجاع در کد بومی، مفسر خودمیزبان روی برنامه‌های پرتغییر کند است.
 for mode in "" "--lang en"; do
     same=0
-    for f in tests/ok/*.qq tests/rt_err/*.qq tests/rt_err_interp/*.qq tests/modules/main.qq; do
-        [ "$f" = "tests/ok/native_gc.qq" ] && continue
+    for f in tests/ok/*.qq tests/regress/*.qq tests/rt_err/*.qq tests/rt_err_interp/*.qq tests/modules/main.qq; do
         a="$(timeout 120 "$BIN" $mode run "$f" 2>&1; echo "rc=$?")"
         b="$(timeout 120 "$TMP/qq" $mode run "$f" 2>&1; echo "rc=$?")"
         if [ "$a" == "$b" ]; then same=$((same + 1)); else echo "FAIL  selfhost $mode run: $f"; rc=1; fi
