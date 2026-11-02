@@ -72,6 +72,7 @@ impl Parser {
 
     pub fn parse_program(&mut self) -> PResult<Program> {
         let mut funcs = Vec::new();
+        let mut globals = Vec::new();
         let mut main = Vec::new();
         loop {
             while *self.peek() == Tok::Newline {
@@ -82,11 +83,26 @@ impl Parser {
             }
             if *self.peek() == Tok::Fn {
                 funcs.push(self.parse_func()?);
+            } else if *self.peek() == Tok::Global {
+                // سراسری نام[: نوع] = مقدار  — همیشه تغییرپذیر و در همه‌ی توابع دیدنی
+                let line = self.line();
+                self.advance();
+                let name = self.ident("نام متغیر سراسری")?;
+                let ty = if *self.peek() == Tok::Colon {
+                    self.advance();
+                    Some(self.parse_type()?)
+                } else {
+                    None
+                };
+                self.expect(Tok::Assign, "'='")?;
+                let value = self.parse_expr()?;
+                self.end_stmt()?;
+                globals.push(Global { name, ty, value, line });
             } else {
                 main.push(self.parse_stmt()?);
             }
         }
-        Ok(Program { funcs, main })
+        Ok(Program { globals, funcs, main })
     }
 
     fn parse_func(&mut self) -> PResult<Func> {

@@ -1,0 +1,7 @@
+# Sample program in the Qoqnoos language
+print("سلام جهان!")
+var age = 25
+if age > 18:
+    print("بزرگسال هستی.")
+else:
+    print("هنوز نوجوانی.")

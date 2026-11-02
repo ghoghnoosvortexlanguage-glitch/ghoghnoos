@@ -1,0 +1,15 @@
+# Globals: visible and mutable in every function
+global counter = 0
+global name = "ققنوس"
+
+fn add(n: Int):
+    counter += n
+
+fn read() -> Int:
+    return counter
+
+for i in 0..5:
+    add(i)
+print(read())
+name = name + "!"
+print(name)

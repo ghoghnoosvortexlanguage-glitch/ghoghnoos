@@ -119,7 +119,16 @@ pub struct Func {
 }
 
 #[derive(Debug, Clone)]
+pub struct Global {
+    pub name: String,
+    pub ty: Option<Type>,
+    pub value: Expr,
+    pub line: usize,
+}
+
+#[derive(Debug, Clone)]
 pub struct Program {
+    pub globals: Vec<Global>,
     pub funcs: Vec<Func>,
     pub main: Vec<Stmt>,
 }

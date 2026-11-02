@@ -13,6 +13,7 @@ struct VarInfo {
 
 struct Checker {
     funcs: HashMap<String, Sig>,
+    globals: HashMap<String, VarInfo>,
     scopes: Vec<HashMap<String, VarInfo>>,
     ret: Option<Type>,
     loops: usize,
@@ -23,7 +24,7 @@ fn err<T>(line: usize, msg: String) -> Result<T, String> {
 }
 
 pub fn is_builtin(name: &str) -> bool {
-    matches!(name, "print" | "چاپ" | "len" | "str" | "int" | "float")
+    matches!(name, "print" | "len" | "str" | "int" | "float") || crate::builtins::find(name).is_some()
 }
 
 fn stmt_returns(s: &Stmt) -> bool {
@@ -44,6 +45,7 @@ fn always_returns(stmts: &[Stmt]) -> bool {
 pub fn check_program(p: &Program) -> Result<(), String> {
     let mut c = Checker {
         funcs: HashMap::new(),
+        globals: HashMap::new(),
         scopes: vec![HashMap::new()],
         ret: None,
         loops: 0,
@@ -62,6 +64,23 @@ pub fn check_program(p: &Program) -> Result<(), String> {
                 ret: f.ret,
             },
         );
+    }
+    // متغیرهای سراسری به ترتیب؛ مقدار اولیه فقط سراسری‌های قبلی و توابع را می‌بیند
+    for g in &p.globals {
+        c.scopes = vec![HashMap::new()];
+        let t = c.check_expr(&g.value)?;
+        if t == Type::Unit {
+            return err(g.line, "مقدار Unit را نمی‌توان در متغیر گذاشت".to_string());
+        }
+        if let Some(a) = g.ty {
+            if a != t {
+                return err(g.line, format!("نوع اعلام‌شده {} با نوع مقدار {} نمی‌خواند", a.name(), t.name()));
+            }
+        }
+        if c.globals.contains_key(&g.name) {
+            return err(g.line, format!("متغیر سراسری «{}» دوباره تعریف شده است", g.name));
+        }
+        c.globals.insert(g.name.clone(), VarInfo { ty: t, mutable: true });
     }
     for f in &p.funcs {
         c.check_func(f)?;
@@ -94,7 +113,7 @@ impl Checker {
     }
 
     fn lookup(&self, name: &str) -> Option<&VarInfo> {
-        self.scopes.iter().rev().find_map(|s| s.get(name))
+        self.scopes.iter().rev().find_map(|s| s.get(name)).or_else(|| self.globals.get(name))
     }
 
     fn check_block(&mut self, stmts: &[Stmt]) -> Result<(), String> {
@@ -300,7 +319,7 @@ impl Checker {
                     ts.push(self.check_expr(a)?);
                 }
                 match name.as_str() {
-                    "print" | "چاپ" => {
+                    "print" => {
                         if ts.iter().any(|t| *t == Type::Unit) {
                             return err(*line, "نمی‌توان مقدار Unit را چاپ کرد".to_string());
                         }
@@ -336,6 +355,24 @@ impl Checker {
                         } else {
                             err(*line, "float یک آرگومان Int/Float/Str می‌گیرد".to_string())
                         }
+                    }
+                    _ if crate::builtins::find(name).is_some() => {
+                        let b = crate::builtins::find(name).unwrap();
+                        if b.params.len() != ts.len() {
+                            return err(
+                                *line,
+                                format!("تابع داخلی «{}» {} آرگومان می‌خواهد ولی {} داده شد", name, b.params.len(), ts.len()),
+                            );
+                        }
+                        for (i, (want, got)) in b.params.iter().zip(ts.iter()).enumerate() {
+                            if want != got {
+                                return err(
+                                    *line,
+                                    format!("آرگومان {} تابع «{}» باید {} باشد ولی {} است", i + 1, name, want.name(), got.name()),
+                                );
+                            }
+                        }
+                        Ok(b.ret)
                     }
                     _ => {
                         let sig = match self.funcs.get(name) {

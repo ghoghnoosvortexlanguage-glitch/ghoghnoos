@@ -1,0 +1,3 @@
+# Persian keywords are not part of the language (D-037)
+اگر true:
+    print("x")

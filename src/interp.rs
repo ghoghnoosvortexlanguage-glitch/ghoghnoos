@@ -134,6 +134,7 @@ fn binop(op: BinOp, a: Value, b: Value, line: usize) -> Result<Value, String> {
 
 struct Interp<'a> {
     funcs: HashMap<&'a str, &'a Func>,
+    globals: HashMap<String, Value>,
     depth: usize,
 }
 
@@ -141,7 +142,13 @@ pub fn run(p: &Program) -> Result<(), String> {
     let mut it = Interp {
         funcs: p.funcs.iter().map(|f| (f.name.as_str(), f)).collect(),
         depth: 0,
+        globals: HashMap::new(),
     };
+    for g in &p.globals {
+        let mut fr = Frame::new();
+        let v = it.eval(&g.value, &mut fr)?;
+        it.globals.insert(g.name.clone(), v);
+    }
     let mut frame = Frame::new();
     it.exec_stmts(&p.main, &mut frame)?;
     Ok(())
@@ -188,8 +195,11 @@ impl<'a> Interp<'a> {
             }
             Stmt::Assign { name, value, line } => {
                 let v = self.eval(value, fr)?;
-                if !fr.set(name, v) {
-                    return Err(rt(*line, "متغیر تعریف نشده"));
+                if !fr.set(name, v.clone()) {
+                    match self.globals.get_mut(name) {
+                        Some(slot) => *slot = v,
+                        None => return Err(rt(*line, "متغیر تعریف نشده")),
+                    }
                 }
                 Ok(Flow::Normal)
             }
@@ -258,7 +268,7 @@ impl<'a> Interp<'a> {
             Expr::Float(f) => Ok(V::Float(*f)),
             Expr::Bool(b) => Ok(V::Bool(*b)),
             Expr::Str(s) => Ok(V::Str(s.clone())),
-            Expr::Var(name, line) => match fr.get(name) {
+            Expr::Var(name, line) => match fr.get(name).or_else(|| self.globals.get(name)) {
                 Some(v) => Ok(v.clone()),
                 None => Err(rt(*line, "متغیر تعریف نشده")),
             },
@@ -297,7 +307,7 @@ impl<'a> Interp<'a> {
                     vals.push(self.eval(a, fr)?);
                 }
                 match name.as_str() {
-                    "print" | "چاپ" => {
+                    "print" => {
                         let parts: Vec<String> = vals.iter().map(|v| v.display()).collect();
                         println!("{}", parts.join(" "));
                         Ok(V::Unit)
@@ -326,7 +336,10 @@ impl<'a> Interp<'a> {
                         },
                         _ => Err(rt(*line, "تبدیل نامعتبر")),
                     },
-                    _ => self.call_user(name, vals, *line),
+                    _ => match crate::builtins::find(name) {
+                        Some(sig) => crate::builtins::call(sig, vals).map_err(|e| rt(*line, &e)),
+                        None => self.call_user(name, vals, *line),
+                    },
                 }
             }
         }

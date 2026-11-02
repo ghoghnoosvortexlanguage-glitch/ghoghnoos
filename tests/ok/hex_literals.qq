@@ -1,0 +1,6 @@
+# Hexadecimal literals (interpreter and native)
+let a = 123
+let b = 45
+print(a + b)
+print(0xFF + 0x1_00)
+print(2 * 21)

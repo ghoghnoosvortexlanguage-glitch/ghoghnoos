@@ -7,6 +7,7 @@ pub enum Tok {
     Fn,
     Let,
     Var,
+    Global,
     Return,
     If,
     Elif,
@@ -63,28 +64,60 @@ fn lex_err<T>(line: usize, msg: &str) -> Result<T, String> {
     Err(format!("خطا [خط {}]: {}", line, msg))
 }
 
-// کلمات کلیدی دوزبانه: انگلیسی و فارسی
+// کلمات کلیدی فقط انگلیسی (D-037)؛ متن رشته‌ها و پیام‌ها می‌تواند فارسی باشد
 fn keyword(s: &str) -> Option<Tok> {
     Some(match s {
-        "fn" | "تابع" => Tok::Fn,
-        "let" | "بگذار" => Tok::Let,
-        "var" | "متغیر" => Tok::Var,
-        "return" | "برگردان" => Tok::Return,
-        "if" | "اگر" => Tok::If,
-        "elif" | "وگرنه_اگر" => Tok::Elif,
-        "else" | "وگرنه" => Tok::Else,
-        "while" | "تا_وقتی" => Tok::While,
-        "for" | "برای" => Tok::For,
-        "in" | "در" => Tok::In,
-        "true" | "درست" => Tok::True,
-        "false" | "نادرست" => Tok::False,
-        "and" | "و" => Tok::And,
-        "or" | "یا" => Tok::Or,
-        "not" | "نه" => Tok::Not,
-        "break" | "بشکن" => Tok::Break,
-        "continue" | "ادامه" => Tok::Continue,
+        "fn" => Tok::Fn,
+        "let" => Tok::Let,
+        "var" => Tok::Var,
+        "global" => Tok::Global,
+        "return" => Tok::Return,
+        "if" => Tok::If,
+        "elif" => Tok::Elif,
+        "else" => Tok::Else,
+        "while" => Tok::While,
+        "for" => Tok::For,
+        "in" => Tok::In,
+        "true" => Tok::True,
+        "false" => Tok::False,
+        "and" => Tok::And,
+        "or" => Tok::Or,
+        "not" => Tok::Not,
+        "break" => Tok::Break,
+        "continue" => Tok::Continue,
         _ => return None,
     })
+}
+
+/// کلمات کلیدی فارسیِ نسخه‌های قبل؛ فقط برای پیام خطای راهنما (D-037)
+fn old_persian_keyword(s: &str) -> Option<&'static str> {
+    Some(match s {
+        "تابع" => "fn",
+        "بگذار" => "let",
+        "متغیر" => "var",
+        "سراسری" => "global",
+        "برگردان" => "return",
+        "اگر" => "if",
+        "وگرنه_اگر" => "elif",
+        "وگرنه" => "else",
+        "تا_وقتی" => "while",
+        "برای" => "for",
+        "درست" => "true",
+        "نادرست" => "false",
+        "بشکن" => "break",
+        "ادامه" => "continue",
+        "چاپ" => "print",
+        _ => return None,
+    })
+}
+
+/// رقم عدد در کد فقط لاتین است (D-037)
+fn ascii_digit(c: char) -> Option<char> {
+    if c.is_ascii_digit() {
+        Some(c)
+    } else {
+        None
+    }
 }
 
 pub fn lex(src: &str) -> Result<Vec<Token>, String> {
@@ -162,20 +195,36 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                     i += 1;
                 }
             }
-            '0'..='9' => {
+            '0' if i + 1 < n && (chars[i + 1] == 'x' || chars[i + 1] == 'X') => {
+                // عدد شانزده‌شانزدهی (مثلاً رنگ 0xFF102030)
+                i += 2;
                 let start = i;
-                while i < n && chars[i].is_ascii_digit() {
+                while i < n && (chars[i].is_ascii_hexdigit() || chars[i] == '_') {
+                    i += 1;
+                }
+                let text: String = chars[start..i].iter().filter(|c| **c != '_').collect();
+                match i64::from_str_radix(&text, 16) {
+                    Ok(v) => toks.push(tk(Tok::Int(v), line)),
+                    Err(_) => return lex_err(line, "عدد شانزده‌شانزدهی نامعتبر"),
+                }
+            }
+            c if ascii_digit(c).is_some() => {
+                let start = i;
+                while i < n && ascii_digit(chars[i]).is_some() {
                     i += 1;
                 }
                 let mut is_float = false;
-                if i + 1 < n && chars[i] == '.' && chars[i + 1].is_ascii_digit() {
+                if i + 1 < n && chars[i] == '.' && ascii_digit(chars[i + 1]).is_some() {
                     is_float = true;
                     i += 1;
-                    while i < n && chars[i].is_ascii_digit() {
+                    while i < n && ascii_digit(chars[i]).is_some() {
                         i += 1;
                     }
                 }
-                let text: String = chars[start..i].iter().collect();
+                let text: String = chars[start..i]
+                    .iter()
+                    .map(|c| ascii_digit(*c).unwrap_or('.'))
+                    .collect();
                 if is_float {
                     match text.parse::<f64>() {
                         Ok(v) => toks.push(tk(Tok::Float(v), line)),
@@ -340,11 +389,20 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                     i += 1;
                 }
                 let word: String = chars[start..i].iter().collect();
+                if let Some(en) = old_persian_keyword(&word) {
+                    return lex_err(
+                        line,
+                        &format!("کلمه‌ی کلیدی «{}» در زبان نیست؛ کد ققنوس انگلیسی است: از «{}» استفاده کنید", word, en),
+                    );
+                }
                 let tok = match keyword(&word) {
                     Some(t) => t,
                     None => Tok::Ident(word),
                 };
                 toks.push(tk(tok, line));
+            }
+            c if ('۰'..='۹').contains(&c) || ('٠'..='٩').contains(&c) => {
+                return lex_err(line, "رقم فارسی/عربی در کد مجاز نیست؛ از رقم لاتین (0-9) استفاده کنید (درون رشته مجاز است)");
             }
             other => {
                 return lex_err(line, &format!("نویسه‌ی ناشناخته: '{}'", other));

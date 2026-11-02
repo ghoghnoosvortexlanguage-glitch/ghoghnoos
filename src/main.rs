@@ -1,11 +1,13 @@
 mod asm;
 mod ast;
+mod builtins;
 mod check;
 mod codegen;
 mod elf;
 mod interp;
 mod lexer;
 mod parser;
+mod plat;
 
 use std::env;
 use std::fs;
@@ -127,7 +129,11 @@ fn real_main(args: Vec<String>) -> i32 {
             }
         },
         "run" => match compile(&src) {
-            Ok(p) => match interp::run(&p) {
+            Ok(p) => match {
+                // آرگومان‌های بعد از نام فایل به برنامه می‌رسند؛ آرگومان ۰ مسیر فایل است
+                builtins::set_args(args[2..].to_vec());
+                interp::run(&p)
+            } {
                 Ok(()) => 0,
                 Err(e) => {
                     eprintln!("{}", e);

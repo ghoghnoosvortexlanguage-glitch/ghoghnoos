@@ -67,6 +67,9 @@ fn check_type_supported(t: Type) -> Result<(), String> {
 }
 
 pub fn generate(p: &Program) -> Result<(Vec<u8>, Vec<u8>), String> {
+    if !p.globals.is_empty() {
+        return unsup("متغیر سراسری (فعلاً فقط در مفسر)");
+    }
     let mut a = Asm::new();
     let l_print_int = a.new_label();
     let l_print_str = a.new_label();
@@ -473,7 +476,7 @@ impl Gen {
                 }
             }
             Expr::Call(name, args, _) => match name.as_str() {
-                "print" | "چاپ" => {
+                "print" => {
                     for (i, a) in args.iter().enumerate() {
                         if i > 0 {
                             let l = self.l_space;
@@ -525,6 +528,9 @@ impl Gen {
                     }
                 }
                 "float" => unsup("تابع float"),
+                _ if crate::builtins::find(name).is_some() => {
+                    unsup(&format!("تابع داخلی «{}» (فعلاً فقط در مفسر)", name))
+                }
                 _ => {
                     let info = match self.funcs.get(name) {
                         Some(i) => i.clone(),

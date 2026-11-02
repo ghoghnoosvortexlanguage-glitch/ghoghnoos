@@ -1,8 +1,9 @@
-تابع مربع(x: Int) -> Int:
-    برگردان x * x
+# English code, Persian text in strings
+fn square(x: Int) -> Int:
+    return x * x
 
-بگذار نتیجه = مربع(7)
-اگر نتیجه > 40:
-    چاپ("بزرگ:", نتیجه)
-وگرنه:
-    چاپ("کوچک")
+let result = square(7)
+if result > 40:
+    print("بزرگ:", result)
+else:
+    print("کوچک")
