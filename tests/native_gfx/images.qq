@@ -1,0 +1,19 @@
+# PNG decoding (compressed, all color types and row filters) and scaled drawing: interpreter vs native
+canvas_open(640, 400)
+# paths relative to the repository root (the test runs from there)
+let dir = "tests/native_gfx"
+let names = ["img/gray.png", "img/gray_alpha.png", "img/palette.png", "img/rgb.png", "../../assets/qoqnoos-icon.png", "../../docs/ide-mockup.png", "img/missing.png"]
+var x = 4
+for nm in names:
+    let id = load_image(join_path(dir, nm))
+    print(nm, id, image_w(id), image_h(id))
+    if id >= 0:
+        draw_image(id, x, 4, 80, 60, 255)
+        draw_image(id, x, 80, 37, 23, 180)
+        draw_image(id, x, 120, 120, 90, 255)
+        x += 90
+draw_image(99, 0, 0, 10, 10, 255)
+clip(100, 250, 200, 100)
+draw_image(4, 0, 220, 640, 180, 200)
+unclip()
+print(save_png(arg(1)))

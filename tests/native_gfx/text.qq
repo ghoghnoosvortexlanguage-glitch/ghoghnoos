@@ -1,0 +1,15 @@
+# text in every script of the interface: interpreter vs native (layout numbers and PNG bytes)
+canvas_open(900, 520)
+let lines = ["سلام دنیا! می‌خواهم کتاب‌ها را بخوانم.", "Hello World — Qoqnoos 2026", "نسخه‌ی 1.25 (پایدار) با «کیفیت» بالا؛ abc def", "لا إله إلا الله، بِسْمِ اللَّهِ", "שלום עולם", "नमस्ते दुनिया, किताब", "สวัสดีชาวโลก", "你好世界 こんにちは", "안녕하세요 세계", "fn main() -> Int:  [x] {y} <z>"]
+var y = 8
+for i in 0..len(lines):
+    let style = i % 3
+    let size = 14 + (i % 4) * 4
+    let w = draw_text(lines[i], 10, y, size, 0xFFFFFFFF, style)
+    print(i, w, text_width(lines[i], size, style), caret_x(lines[i], 3, size, style), hit_index(lines[i], 40, size, style))
+    y += size + 14
+draw_text_range("انتخاب بخشی از متن", 500, 10, 22, 0xFF4EC9B0, 0, 2, 9)
+draw_text("bold سبک ضخیم", 500, 50, 24, 0xC0FFAA00, 1)
+draw_text("mono   هم‌عرض", 500, 90, 18, 0xFFCE9178, 2)
+fill_triangle(600, 200, 700, 330, 520, 300, 0xA0FF00FF)
+print(save_png(arg(1)))

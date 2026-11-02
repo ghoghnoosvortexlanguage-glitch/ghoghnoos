@@ -264,7 +264,7 @@ pub fn generate(p: &Program) -> R<(Vec<u8>, Vec<u8>)> {
         g.prelude.insert(f.name.clone());
         g.funcs.insert(f.name.clone(), f);
     }
-    for s in &p.structs {
+    for s in pre.structs.iter().chain(&p.structs) {
         g.structs.insert(s.name.clone(), s.clone());
     }
     for e in &p.enums {

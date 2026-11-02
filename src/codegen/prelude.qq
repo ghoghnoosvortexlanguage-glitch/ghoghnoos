@@ -2178,3 +2178,1919 @@ fn save_png(path: Str, site: Str) -> Bool:
     out = __png_chunk(out, "IDAT", z)
     out = __png_chunk(out, "IEND", "")
     return write_file(path, out)
+
+# ---------------- fonts: TrueType/OpenType reader and rasterizer (same results as the interpreter) ----------------
+
+struct __Font:
+    d: Str
+    tabs: Map[Str, Int]
+    upem: Float
+    ascent: Float
+    num_hm: Int
+    loca_long: Bool
+    cmap_off: Int
+    cmap_fmt: Int
+    forms: Map[Str, Map[Int, Int]]
+    ligs: Map[Int, [[Int]]]
+    arabic_pref: Bool
+    cff: Int
+
+struct __Bm:
+    w: Int
+    h: Int
+    left: Int
+    top: Int
+    a: Str
+
+global __fonts: [__Font] = []
+global __polys: [[Float]] = []
+
+fn __fadd(a: Float, b: Float) -> Float:
+    return __f32(a + b)
+
+fn __fsub(a: Float, b: Float) -> Float:
+    return __f32(a - b)
+
+fn __fmul(a: Float, b: Float) -> Float:
+    return __f32(a * b)
+
+fn __fdiv(a: Float, b: Float) -> Float:
+    return __f32(a / b)
+
+# largest integer <= x (x finite and moderate)
+fn __floor(x: Float) -> Int:
+    let t = __f2i_raw(x)
+    if float(t) > x:
+        return t - 1
+    return t
+
+fn __ceilf(x: Float) -> Int:
+    let t = __f2i_raw(x)
+    if float(t) < x:
+        return t + 1
+    return t
+
+# round half away from zero (x is a 32-bit float, so x + 0.5 is exact in 64 bits)
+fn __roundf(x: Float) -> Int:
+    if x < 0.0:
+        return 0 - __floor(0.5 - x)
+    return __floor(x + 0.5)
+
+fn __b8(d: Str, i: Int) -> Int:
+    if i < 0 or i >= __blen(d):
+        return 0
+    return __byte(d, i)
+
+fn __b16(d: Str, i: Int) -> Int:
+    if i < 0 or i + 2 > __blen(d):
+        return 0
+    return (__byte(d, i) << 8) | __byte(d, i + 1)
+
+fn __s16(d: Str, i: Int) -> Int:
+    let v = __b16(d, i)
+    if v >= 32768:
+        return v - 65536
+    return v
+
+fn __b32(d: Str, i: Int) -> Int:
+    if i < 0 or i + 4 > __blen(d):
+        return 0
+    return (__byte(d, i) << 24) | (__byte(d, i + 1) << 16) | (__byte(d, i + 2) << 8) | __byte(d, i + 3)
+
+# parse a font file; index in __fonts or -1
+fn __font_parse(d: Str) -> Int:
+    if __blen(d) < 12:
+        return -1
+    var base = 0
+    if __str_slice(d, 0, 4) == "ttcf":
+        base = __b32(d, 12)
+    let n = __b16(d, base + 4)
+    var tabs: Map[Str, Int] = {}
+    var tlen: Map[Str, Int] = {}
+    for k in 0..n:
+        let r = base + 12 + k * 16
+        if r + 4 > __blen(d):
+            return -1
+        let tag = __str_slice(d, r, 4)
+        let off = __b32(d, r + 8)
+        let ln = __b32(d, r + 12)
+        if off + ln <= __blen(d):
+            tabs[tag] = off
+            tlen[tag] = ln
+    for t in ["head", "hhea"]:
+        if not __map_has(tabs, t):
+            return -1
+    let head = tabs["head"]
+    let hhea = tabs["hhea"]
+    var cff = -1
+    if __map_has(tabs, "CFF ") and not __map_has(tabs, "glyf"):
+        cff = __cff_parse(__str_slice(d, tabs["CFF "], tlen["CFF "]))
+    else:
+        if not __map_has(tabs, "glyf") or not __map_has(tabs, "loca"):
+            return -1
+    if not __map_has(tabs, "hmtx") or not __map_has(tabs, "cmap"):
+        return -1
+    let cmap = tabs["cmap"]
+    let nsub = __b16(d, cmap + 2)
+    var best_off = 0
+    var best_fmt = 0
+    var best = 0
+    for k in 0..nsub:
+        let r = cmap + 4 + k * 8
+        let pid = __b16(d, r)
+        let eid = __b16(d, r + 2)
+        let off = cmap + __b32(d, r + 4)
+        let fmt = __b16(d, off)
+        var score = 0
+        if fmt == 12 and ((pid == 3 and eid == 10) or (pid == 0 and (eid == 4 or eid == 6))):
+            score = 3
+        elif fmt == 4 and ((pid == 3 and eid == 1) or (pid == 0 and eid == 3)):
+            score = 2
+        elif fmt == 4 and pid == 0:
+            score = 1
+        if score > best:
+            best = score
+            best_off = off
+            best_fmt = fmt
+    if best == 0:
+        return -1
+    let e1: Map[Str, Map[Int, Int]] = {}
+    let e2: Map[Int, [[Int]]] = {}
+    __fonts.push(__Font(d: d, tabs: tabs, upem: __ff(__b16(d, head + 18)), ascent: __ff(__s16(d, hhea + 4)),
+        num_hm: __b16(d, hhea + 34), loca_long: __s16(d, head + 50) != 0, cmap_off: best_off, cmap_fmt: best_fmt,
+        forms: e1, ligs: e2, arabic_pref: false, cff: cff))
+    let fi = len(__fonts) - 1
+    __read_gsub(fi)
+    return fi
+
+fn __glyph(fi: Int, c: Int) -> Int:
+    let d = __fonts[fi].d
+    let o = __fonts[fi].cmap_off
+    if __fonts[fi].cmap_fmt == 12:
+        var lo = 0
+        var hi = __b32(d, o + 12)
+        while lo < hi:
+            let m = (lo + hi) / 2
+            let r = o + 16 + m * 12
+            let s = __b32(d, r)
+            let e = __b32(d, r + 4)
+            if c < s:
+                hi = m
+            elif c > e:
+                lo = m + 1
+            else:
+                return (__b32(d, r + 8) + (c - s)) & 65535
+        return 0
+    if c > 65535:
+        return 0
+    let segx2 = __b16(d, o + 6)
+    let ends = o + 14
+    let starts = ends + segx2 + 2
+    let deltas = starts + segx2
+    let ranges = deltas + segx2
+    for k in 0..segx2 / 2:
+        let end = __b16(d, ends + k * 2)
+        if c > end:
+            continue
+        let start = __b16(d, starts + k * 2)
+        if c < start:
+            return 0
+        let delta = __b16(d, deltas + k * 2)
+        let ro = __b16(d, ranges + k * 2)
+        if ro == 0:
+            return (c + delta) & 65535
+        let g = __b16(d, ranges + k * 2 + ro + (c - start) * 2)
+        if g == 0:
+            return 0
+        return (g + delta) & 65535
+    return 0
+
+fn __advance(fi: Int, g: Int) -> Float:
+    let hm = __fonts[fi].tabs["hmtx"]
+    var last = __fonts[fi].num_hm - 1
+    if last < 0:
+        last = 0
+    var i = g
+    if i > last:
+        i = last
+    return __ff(__b16(__fonts[fi].d, hm + i * 4))
+
+# transform a point with the matrix m = [a, b, c, d, e, f]
+fn __tfx(m: [Float], x: Float, y: Float) -> Float:
+    return __fadd(__fadd(__fmul(m[0], x), __fmul(m[2], y)), m[4])
+
+fn __tfy(m: [Float], x: Float, y: Float) -> Float:
+    return __fadd(__fadd(__fmul(m[1], x), __fmul(m[3], y)), m[5])
+
+global __pp: [Float] = []
+
+fn __quad(m: [Float], p0x: Float, p0y: Float, cx: Float, cy: Float, p1x: Float, p1y: Float):
+    for i in 1..9:
+        let t = __fdiv(__ff(i), 8.0)
+        let u = __fsub(1.0, t)
+        let x = __fadd(__fadd(__fmul(__fmul(u, u), p0x), __fmul(__fmul(__fmul(2.0, u), t), cx)), __fmul(__fmul(t, t), p1x))
+        let y = __fadd(__fadd(__fmul(__fmul(u, u), p0y), __fmul(__fmul(__fmul(2.0, u), t), cy)), __fmul(__fmul(t, t), p1y))
+        __pp.push(__tfx(m, x, y))
+        __pp.push(__tfy(m, x, y))
+
+# outline of glyph g as closed polygons (flat [x0, y0, x1, y1, ...]) appended to __polys
+fn __outline(fi: Int, g: Int, depth: Int, m: [Float]):
+    if depth > 8:
+        return
+    if __fonts[fi].cff >= 0:
+        let ps = __cff_outline(__fonts[fi].cff, g)
+        for poly in ps:
+            var out: [Float] = []
+            var k = 0
+            while k + 1 < len(poly):
+                out.push(__tfx(m, poly[k], poly[k + 1]))
+                out.push(__tfy(m, poly[k], poly[k + 1]))
+                k += 2
+            __polys.push(out)
+        return
+    let d = __fonts[fi].d
+    let loca = __fonts[fi].tabs["loca"]
+    let glyf = __fonts[fi].tabs["glyf"]
+    var a = 0
+    var b = 0
+    if __fonts[fi].loca_long:
+        a = __b32(d, loca + g * 4)
+        b = __b32(d, loca + g * 4 + 4)
+    else:
+        a = __b16(d, loca + g * 2) * 2
+        b = __b16(d, loca + g * 2 + 2) * 2
+    if b <= a:
+        return
+    let s = glyf + a
+    let nc = __s16(d, s)
+    let dl = __blen(d)
+    if nc >= 0:
+        var ends: [Int] = []
+        for k in 0..nc:
+            ends.push(__b16(d, s + 10 + k * 2))
+        var npts = 0
+        if nc > 0:
+            npts = ends[nc - 1] + 1
+        let ilen = __b16(d, s + 10 + nc * 2)
+        var p = s + 12 + nc * 2 + ilen
+        var flags: [Int] = []
+        while len(flags) < npts and p < dl:
+            let f = __byte(d, p)
+            p += 1
+            flags.push(f)
+            if (f & 8) != 0 and p < dl:
+                let r = __byte(d, p)
+                p += 1
+                for q in 0..r:
+                    flags.push(f)
+        while len(flags) > npts:
+            flags.pop()
+        var xs: [Int] = []
+        var v = 0
+        for f in flags:
+            if (f & 2) != 0:
+                let dx = __b8(d, p)
+                p += 1
+                if (f & 16) != 0:
+                    v += dx
+                else:
+                    v -= dx
+            elif (f & 16) == 0:
+                v += __s16(d, p)
+                p += 2
+            xs.push(v)
+        var ys: [Int] = []
+        v = 0
+        for f in flags:
+            if (f & 4) != 0:
+                let dy = __b8(d, p)
+                p += 1
+                if (f & 32) != 0:
+                    v += dy
+                else:
+                    v -= dy
+            elif (f & 32) == 0:
+                v += __s16(d, p)
+                p += 2
+            ys.push(v)
+        if len(xs) < npts or len(ys) < npts or len(flags) < npts:
+            return
+        var start = 0
+        for end in ends:
+            if end < start or end >= npts:
+                break
+            var px: [Float] = []
+            var py: [Float] = []
+            var pon: [Bool] = []
+            for i in start..end + 1:
+                px.push(__ff(xs[i]))
+                py.push(__ff(ys[i]))
+                pon.push((flags[i] & 1) != 0)
+            start = end + 1
+            let n = len(px)
+            if n < 2:
+                continue
+            var first_on = -1
+            for i in 0..n:
+                if pon[i]:
+                    first_on = i
+                    break
+            var sx = 0.0
+            var sy = 0.0
+            var off0 = 0
+            if first_on >= 0:
+                sx = px[first_on]
+                sy = py[first_on]
+                off0 = first_on
+            else:
+                sx = __fdiv(__fadd(px[0], px[1]), 2.0)
+                sy = __fdiv(__fadd(py[0], py[1]), 2.0)
+            __pp = [__tfx(m, sx, sy), __tfy(m, sx, sy)]
+            var cx = sx
+            var cy = sy
+            var has_ctrl = false
+            var ax = 0.0
+            var ay = 0.0
+            for k in 1..n + 1:
+                let qi = (off0 + k) % n
+                var qx = px[qi]
+                var qy = py[qi]
+                var on = pon[qi]
+                if first_on < 0 and k == n:
+                    qx = sx
+                    qy = sy
+                    on = true
+                if on:
+                    if has_ctrl:
+                        __quad(m, cx, cy, ax, ay, qx, qy)
+                        has_ctrl = false
+                    else:
+                        __pp.push(__tfx(m, qx, qy))
+                        __pp.push(__tfy(m, qx, qy))
+                    cx = qx
+                    cy = qy
+                elif has_ctrl:
+                    let mx = __fdiv(__fadd(ax, qx), 2.0)
+                    let my = __fdiv(__fadd(ay, qy), 2.0)
+                    __quad(m, cx, cy, ax, ay, mx, my)
+                    cx = mx
+                    cy = my
+                    ax = qx
+                    ay = qy
+                else:
+                    has_ctrl = true
+                    ax = qx
+                    ay = qy
+            if has_ctrl:
+                __quad(m, cx, cy, ax, ay, sx, sy)
+            __polys.push(__pp)
+            __pp = []
+    else:
+        var p = s + 10
+        while true:
+            let flags = __b16(d, p)
+            let gi = __b16(d, p + 2)
+            p += 4
+            var dx = 0.0
+            var dy = 0.0
+            if (flags & 1) != 0:
+                dx = __ff(__s16(d, p))
+                dy = __ff(__s16(d, p + 2))
+                p += 4
+            else:
+                var x8 = __byte(d, p)
+                var y8 = __byte(d, p + 1)
+                if x8 >= 128:
+                    x8 -= 256
+                if y8 >= 128:
+                    y8 -= 256
+                dx = __ff(x8)
+                dy = __ff(y8)
+                p += 2
+            var a2 = 1.0
+            var b2 = 0.0
+            var c2 = 0.0
+            var d2 = 1.0
+            if (flags & 8) != 0:
+                a2 = __fdiv(__ff(__s16(d, p)), 16384.0)
+                d2 = a2
+                p += 2
+            elif (flags & 64) != 0:
+                a2 = __fdiv(__ff(__s16(d, p)), 16384.0)
+                d2 = __fdiv(__ff(__s16(d, p + 2)), 16384.0)
+                p += 4
+            elif (flags & 128) != 0:
+                a2 = __fdiv(__ff(__s16(d, p)), 16384.0)
+                b2 = __fdiv(__ff(__s16(d, p + 2)), 16384.0)
+                c2 = __fdiv(__ff(__s16(d, p + 4)), 16384.0)
+                d2 = __fdiv(__ff(__s16(d, p + 6)), 16384.0)
+                p += 8
+            if (flags & 2) == 0:
+                dx = 0.0
+                dy = 0.0
+            let mm = [__fadd(__fmul(m[0], a2), __fmul(m[2], b2)), __fadd(__fmul(m[1], a2), __fmul(m[3], b2)),
+                __fadd(__fmul(m[0], c2), __fmul(m[2], d2)), __fadd(__fmul(m[1], c2), __fmul(m[3], d2)),
+                __fadd(__fadd(__fmul(m[0], dx), __fmul(m[2], dy)), m[4]), __fadd(__fadd(__fmul(m[1], dx), __fmul(m[3], dy)), m[5])]
+            __outline(fi, gi, depth + 1, mm)
+            if (flags & 32) == 0:
+                break
+
+# fill polygons (nonzero rule, 5 sub-rows per pixel, exact horizontal coverage)
+fn __raster_polys(polys: [[Float]]) -> __Bm:
+    var minx = 340282346638528859811704183484516925440.0
+    var miny = 340282346638528859811704183484516925440.0
+    var maxx = -340282346638528859811704183484516925440.0
+    var maxy = -340282346638528859811704183484516925440.0
+    for p in polys:
+        var k = 0
+        while k + 1 < len(p):
+            minx = __fmin(minx, p[k])
+            maxx = __fmax(maxx, p[k])
+            miny = __fmin(miny, p[k + 1])
+            maxy = __fmax(maxy, p[k + 1])
+            k += 2
+    if minx > maxx:
+        return __Bm(w: 0, h: 0, left: 0, top: 0, a: "")
+    let left = __floor(minx)
+    let top = __floor(miny)
+    let w = __imax(__ceilf(maxx) - left + 1, 1)
+    let h = __imax(__ceilf(maxy) - top + 1, 1)
+    let accb = __buf(w * h * 8)
+    let acc = __ptr(accb)
+    let wgt = __f32(0.2)
+    let lf = __ff(left)
+    var xs: [Float] = []
+    var ws: [Int] = []
+    for row in 0..h:
+        for sub in 0..5:
+            let sy = __fadd(__fadd(__ff(top), __ff(row)), __fdiv(__fadd(__ff(sub), 0.5), 5.0))
+            xs.clear()
+            ws.clear()
+            for p in polys:
+                let n = len(p) / 2
+                for i in 0..n:
+                    let x0 = p[i * 2]
+                    let y0 = p[i * 2 + 1]
+                    let j = (i + 1) % n
+                    let x1 = p[j * 2]
+                    let y1 = p[j * 2 + 1]
+                    if (y0 <= sy and y1 > sy) or (y1 <= sy and y0 > sy):
+                        let t = __fdiv(__fsub(sy, y0), __fsub(y1, y0))
+                        let xv = __fsub(__fadd(x0, __fmul(t, __fsub(x1, x0))), lf)
+                        # insertion keeps equal keys in arrival order (stable, like the interpreter's sort)
+                        var at = len(xs)
+                        while at > 0 and xs[at - 1] > xv:
+                            at -= 1
+                        xs.insert(at, xv)
+                        if y1 > y0:
+                            ws.insert(at, 1)
+                        else:
+                            ws.insert(at, -1)
+            var wind = 0
+            let base = row * w
+            for k in 0..len(xs):
+                let prev = wind
+                wind += ws[k]
+                if prev == 0 and wind != 0:
+                    let a = xs[k]
+                    var j = k + 1
+                    var ww = wind
+                    while j < len(xs):
+                        ww += ws[j]
+                        if ww == 0:
+                            break
+                        j += 1
+                    var b = __ff(w)
+                    if j < len(xs):
+                        b = xs[j]
+                    __span(acc + base * 8, w, a, b, wgt)
+    var out = __buf(w * h)
+    for i in 0..w * h:
+        let v = __fadd(__fmul(__fmin(__bitsf(__peek(acc + i * 8)), 1.0), 255.0), 0.5)
+        __pokeb(__ptr(out) + i, __f2u(v))
+    return __Bm(w: w, h: h, left: left, top: top, a: out)
+
+# add coverage of the span [a, b) to a row (raw buffer of 64-bit floats holding 32-bit values)
+fn __acc_add(addr: Int, v: Float):
+    __poke(addr, __fbits(__fadd(__bitsf(__peek(addr)), v)))
+
+fn __span(line: Int, w: Int, a: Float, b: Float, wgt: Float):
+    if b <= a:
+        return
+    let ia = __floor(a)
+    let ib = __floor(b)
+    if ia == ib:
+        if ia >= 0 and ia < w:
+            __acc_add(line + ia * 8, __fmul(__fsub(b, a), wgt))
+        return
+    if ia >= 0 and ia < w:
+        __acc_add(line + ia * 8, __fmul(__fsub(__fadd(__ff(ia), 1.0), a), wgt))
+    for x in __imax(ia + 1, 0)..__imin(ib, w):
+        __acc_add(line + x * 8, wgt)
+    if ib >= 0 and ib < w:
+        __acc_add(line + ib * 8, __fmul(__fsub(b, __ff(ib)), wgt))
+
+fn __raster(fi: Int, g: Int, px: Float) -> __Bm:
+    let s = __fdiv(px, __fonts[fi].upem)
+    __polys.clear()
+    __outline(fi, g, 0, [s, 0.0, 0.0, -s, 0.0, 0.0])
+    let ps = __polys
+    __polys = []
+    return __raster_polys(ps)
+
+fn fill_triangle(x1: Int, y1: Int, x2: Int, y2: Int, x3: Int, y3: Int, c: Int, site: Str):
+    __need_canvas(site)
+    let pts = [__ff(x1), __ff(y1), __ff(x2), __ff(y2), __ff(x3), __ff(y3)]
+    let bm = __raster_polys([pts])
+    __blit(bm, bm.left, bm.top, __as_u32(c))
+
+fn __blit(bm: __Bm, ox: Int, oy: Int, c: Int):
+    let p = __ptr(bm.a)
+    for yy in 0..bm.h:
+        for xx in 0..bm.w:
+            let a = __peekb(p + yy * bm.w + xx)
+            if a > 0:
+                __blend(ox + xx, oy + yy, c, a)
+
+# ---- GSUB: single substitutions (forms) and ligatures ----
+
+fn __coverage(d: Str, o: Int) -> [Int]:
+    let fmt = __b16(d, o)
+    let n = __b16(d, o + 2)
+    var v: [Int] = []
+    if fmt == 1:
+        for i in 0..n:
+            v.push(__b16(d, o + 4 + i * 2))
+    elif fmt == 2:
+        for i in 0..n:
+            let r = o + 4 + i * 6
+            let s = __b16(d, r)
+            let e = __b16(d, r + 2)
+            var g = s
+            while g <= e:
+                v.push(g)
+                if g == 65535:
+                    break
+                g += 1
+    return v
+
+fn __read_gsub(fi: Int):
+    if not __map_has(__fonts[fi].tabs, "GSUB"):
+        return
+    let d = __fonts[fi].d
+    let gs = __fonts[fi].tabs["GSUB"]
+    let feat_list = gs + __b16(d, gs + 6)
+    let lookup_list = gs + __b16(d, gs + 8)
+    let nf = __b16(d, feat_list)
+    let wanted = ["init", "medi", "fina", "isol", "rlig", "liga", "nukt", "akhn", "half", "pres", "abvs", "blws", "psts", "haln", "cjct", "blwf", "pstf"]
+    var forms: Map[Str, Map[Int, Int]] = {}
+    var ligs: Map[Int, [[Int]]] = {}
+    for k in 0..nf:
+        let r = feat_list + 2 + k * 6
+        let tag = __str_slice(d, r, 4)
+        if not wanted.contains(tag):
+            continue
+        let fo = feat_list + __b16(d, r + 4)
+        let cnt = __b16(d, fo + 2)
+        for q in 0..cnt:
+            let li = __b16(d, fo + 4 + q * 2)
+            let lo = lookup_list + __b16(d, lookup_list + 2 + li * 2)
+            var ltype = __b16(d, lo)
+            let nsub = __b16(d, lo + 4)
+            for s in 0..nsub:
+                var so = lo + __b16(d, lo + 6 + s * 2)
+                if ltype == 7:
+                    ltype = __b16(d, so + 2)
+                    so += __b32(d, so + 4)
+                if ltype == 1:
+                    let fmt = __b16(d, so)
+                    let cov = __coverage(d, so + __b16(d, so + 2))
+                    if not __map_has(forms, tag):
+                        let e: Map[Int, Int] = {}
+                        forms[tag] = e
+                    for ci in 0..len(cov):
+                        let g = cov[ci]
+                        var r2 = 0
+                        if fmt == 1:
+                            r2 = (g + __b16(d, so + 4)) & 65535
+                        else:
+                            r2 = __b16(d, so + 6 + ci * 2)
+                        if not forms[tag].has(g):
+                            forms[tag][g] = r2
+                elif ltype == 4:
+                    let cov = __coverage(d, so + __b16(d, so + 2))
+                    for ci in 0..len(cov):
+                        let g = cov[ci]
+                        let set = so + __b16(d, so + 6 + ci * 2)
+                        let nl = __b16(d, set)
+                        for l in 0..nl:
+                            let lg = set + __b16(d, set + 2 + l * 2)
+                            var entry = [__b16(d, lg)]
+                            let cc = __b16(d, lg + 2)
+                            for i in 1..cc:
+                                entry.push(__b16(d, lg + 4 + (i - 1) * 2))
+                            if not __map_has(ligs, g):
+                                let e: [[Int]] = []
+                                ligs[g] = e
+                            ligs[g].push(entry)
+    __fonts[fi].forms = forms
+    __fonts[fi].ligs = ligs
+
+# ---- CFF (Type 2 charstrings) outlines ----
+
+struct __Idx:
+    a: [Int]
+    b: [Int]
+    end: Int
+
+struct __Cff:
+    d: Str
+    cs: __Idx
+    gsubrs: __Idx
+    lsubrs: [__Idx]
+    fdselect: Int
+
+global __cffs: [__Cff] = []
+
+fn __off_at(d: Str, i: Int, size: Int) -> Int:
+    var v = 0
+    for k in 0..size:
+        v = (v << 8) | __b8(d, i + k)
+    return v
+
+fn __read_index(d: Str, at: Int) -> __Idx:
+    let count = __b16(d, at)
+    var a: [Int] = []
+    var b: [Int] = []
+    if count == 0:
+        return __Idx(a: a, b: b, end: at + 2)
+    let osz = __clamp(__b8(d, at + 2), 1, 4)
+    let base = at + 3 + (count + 1) * osz - 1
+    for i in 0..count:
+        a.push(base + __off_at(d, at + 3 + i * osz, osz))
+        b.push(base + __off_at(d, at + 3 + (i + 1) * osz, osz))
+    return __Idx(a: a, b: b, end: base + __off_at(d, at + 3 + count * osz, osz))
+
+# DICT: operators and their operands (as integers; reals are skipped as 0)
+global __dict_ops: [Int] = []
+global __dict_vals: [[Int]] = []
+
+fn __read_dict(d: Str, a: Int, b0: Int):
+    __dict_ops = []
+    __dict_vals = []
+    var ops: [Int] = []
+    var i = a
+    let b = __imin(b0, __blen(d))
+    while i < b:
+        let v = __byte(d, i)
+        if v <= 21:
+            var op = v
+            if v == 12:
+                i += 1
+                op = 1200 + __b8(d, i)
+            __dict_ops.push(op)
+            __dict_vals.push(ops)
+            ops = []
+            i += 1
+        elif v == 28:
+            var x = __b16(d, i + 1)
+            if x >= 32768:
+                x -= 65536
+            ops.push(x)
+            i += 3
+        elif v == 29:
+            var x = __off_at(d, i + 1, 4)
+            if x >= 2147483648:
+                x -= 4294967296
+            ops.push(x)
+            i += 5
+        elif v == 30:
+            i += 1
+            while i < b0:
+                let x = __byte(d, i)
+                i += 1
+                if (x & 15) == 15 or (x >> 4) == 15:
+                    break
+            ops.push(0)
+        elif v >= 32 and v <= 246:
+            ops.push(v - 139)
+            i += 1
+        elif v >= 247 and v <= 250:
+            ops.push((v - 247) * 256 + __b8(d, i + 1) + 108)
+            i += 2
+        elif v >= 251 and v <= 254:
+            ops.push(0 - (v - 251) * 256 - __b8(d, i + 1) - 108)
+            i += 2
+        else:
+            i += 1
+
+fn __dict_get(op: Int) -> [Int]:
+    for k in 0..len(__dict_ops):
+        if __dict_ops[k] == op:
+            return __dict_vals[k]
+    let e: [Int] = []
+    return e
+
+fn __private_subrs(d: Str) -> __Idx:
+    let p = __dict_get(18)
+    if len(p) >= 2:
+        let size = p[0]
+        let off = p[1]
+        __read_dict(d, off, off + size)
+        let s = __dict_get(19)
+        if len(s) > 0:
+            return __read_index(d, off + s[0])
+    let ea: [Int] = []
+    let eb: [Int] = []
+    return __Idx(a: ea, b: eb, end: 0)
+
+fn __cff_parse(d: Str) -> Int:
+    let hdr = __b8(d, 2)
+    let names = __read_index(d, hdr)
+    let tops = __read_index(d, names.end)
+    let strings = __read_index(d, tops.end)
+    let gsubrs = __read_index(d, strings.end)
+    if len(tops.a) == 0:
+        return -1
+    __read_dict(d, tops.a[0], tops.b[0])
+    let top_ops = __dict_ops
+    let top_vals = __dict_vals
+    let csv = __dict_get(17)
+    if len(csv) == 0:
+        return -1
+    let charstrings = __read_index(d, csv[0])
+    var lsubrs: [__Idx] = []
+    var fdselect = -1
+    __dict_ops = top_ops
+    __dict_vals = top_vals
+    let fda = __dict_get(1236)
+    if len(fda) > 0:
+        let fds = __dict_get(1237)
+        if len(fds) > 0:
+            fdselect = fds[0]
+        let fdarray = __read_index(d, fda[0])
+        for k in 0..len(fdarray.a):
+            __read_dict(d, fdarray.a[k], fdarray.b[k])
+            lsubrs.push(__private_subrs(d))
+    else:
+        lsubrs.push(__private_subrs(d))
+    __cffs.push(__Cff(d: d, cs: charstrings, gsubrs: gsubrs, lsubrs: lsubrs, fdselect: fdselect))
+    return len(__cffs) - 1
+
+fn __fd_of(ci: Int, g: Int) -> Int:
+    let at = __cffs[ci].fdselect
+    if at < 0:
+        return 0
+    let d = __cffs[ci].d
+    let fmt = __b8(d, at)
+    if fmt == 0:
+        return __b8(d, at + 1 + g)
+    if fmt == 3:
+        let n = __b16(d, at + 1)
+        for i in 0..n:
+            let r = at + 3 + i * 3
+            let first = __b16(d, r)
+            let next = __b16(d, r + 3)
+            if g >= first and g < next:
+                return __b8(d, r + 2)
+    return 0
+
+# charstring interpreter state
+global __cs_polys: [[Float]] = []
+global __cs_cur: [Float] = []
+global __cs_x = 0.0
+global __cs_y = 0.0
+global __cs_stack: [Float] = []
+global __cs_nstems = 0
+global __cs_wdone = false
+global __cs_depth = 0
+
+fn __cs_arg(i: Int) -> Float:
+    if i < 0 or i >= len(__cs_stack):
+        return 0.0
+    return __cs_stack[i]
+
+fn __cs_width(has: Bool):
+    if not __cs_wdone:
+        if has and len(__cs_stack) > 0:
+            __cs_stack.remove_at(0)
+        __cs_wdone = true
+
+fn __cs_close():
+    if len(__cs_cur) / 2 > 2:
+        __cs_polys.push(__cs_cur)
+    __cs_cur = []
+
+fn __cs_move(dx: Float, dy: Float):
+    __cs_stack.clear()
+    __cs_close()
+    __cs_x = __fadd(__cs_x, dx)
+    __cs_y = __fadd(__cs_y, dy)
+    __cs_cur.push(__cs_x)
+    __cs_cur.push(__cs_y)
+
+fn __cs_line(dx: Float, dy: Float):
+    if len(__cs_cur) == 0:
+        __cs_cur.push(__cs_x)
+        __cs_cur.push(__cs_y)
+    __cs_x = __fadd(__cs_x, dx)
+    __cs_y = __fadd(__cs_y, dy)
+    __cs_cur.push(__cs_x)
+    __cs_cur.push(__cs_y)
+
+fn __cs_curve(a: Float, b: Float, c: Float, d: Float, e: Float, f: Float):
+    if len(__cs_cur) == 0:
+        __cs_cur.push(__cs_x)
+        __cs_cur.push(__cs_y)
+    let p0x = __cs_x
+    let p0y = __cs_y
+    let p1x = __fadd(p0x, a)
+    let p1y = __fadd(p0y, b)
+    let p2x = __fadd(p1x, c)
+    let p2y = __fadd(p1y, d)
+    let p3x = __fadd(p2x, e)
+    let p3y = __fadd(p2y, f)
+    for k in 1..9:
+        let t = __fdiv(__ff(k), 8.0)
+        let u = __fsub(1.0, t)
+        let k0 = __fmul(__fmul(u, u), u)
+        let k1 = __fmul(__fmul(__fmul(3.0, u), u), t)
+        let k2 = __fmul(__fmul(__fmul(3.0, u), t), t)
+        let k3 = __fmul(__fmul(t, t), t)
+        __cs_cur.push(__fadd(__fadd(__fadd(__fmul(k0, p0x), __fmul(k1, p1x)), __fmul(k2, p2x)), __fmul(k3, p3x)))
+        __cs_cur.push(__fadd(__fadd(__fadd(__fmul(k0, p0y), __fmul(k1, p1y)), __fmul(k2, p2y)), __fmul(k3, p3y)))
+    __cs_x = p3x
+    __cs_y = p3y
+
+fn __cs_take() -> [Float]:
+    let s = __cs_stack
+    __cs_stack = []
+    return s
+
+fn __cff_outline(ci: Int, g: Int) -> [[Float]]:
+    let e: [[Float]] = []
+    if g < 0 or g >= len(__cffs[ci].cs.a):
+        return e
+    var fd = __fd_of(ci, g)
+    let nl = len(__cffs[ci].lsubrs)
+    if fd > nl - 1:
+        fd = __imax(nl - 1, 0)
+    __cs_polys = []
+    __cs_cur = []
+    __cs_x = 0.0
+    __cs_y = 0.0
+    __cs_stack = []
+    __cs_nstems = 0
+    __cs_wdone = false
+    __cs_depth = 0
+    __cs_run(ci, __cffs[ci].cs.a[g], __cffs[ci].cs.b[g], fd)
+    __cs_close()
+    let out = __cs_polys
+    __cs_polys = []
+    return out
+
+fn __cs_call(ci: Int, subrs: __Idx, n: Float, fd: Int) -> Bool:
+    let cnt = len(subrs.a)
+    var bias = 32768
+    if cnt < 1240:
+        bias = 107
+    elif cnt < 33900:
+        bias = 1131
+    let idx = __f2i(n) + bias
+    if idx >= 0 and idx < cnt:
+        return __cs_run(ci, subrs.a[idx], subrs.b[idx], fd)
+    return false
+
+# runs a charstring; true = endchar reached
+fn __cs_run(ci: Int, a: Int, b0: Int, fd: Int) -> Bool:
+    __cs_depth += 1
+    if __cs_depth > 12:
+        return true
+    let d = __cffs[ci].d
+    let b = __imin(b0, __blen(d))
+    var i = a
+    while i < b:
+        let v = __byte(d, i)
+        i += 1
+        if v == 28:
+            var x = __b16(d, i)
+            if x >= 32768:
+                x -= 65536
+            __cs_stack.push(__ff(x))
+            i += 2
+        elif v >= 32 and v <= 246:
+            __cs_stack.push(__ff(v - 139))
+        elif v >= 247 and v <= 250:
+            __cs_stack.push(__fadd(__fadd(__fmul(__ff(v - 247), 256.0), __ff(__b8(d, i))), 108.0))
+            i += 1
+        elif v >= 251 and v <= 254:
+            __cs_stack.push(__fsub(__fsub(__fmul(-__ff(v - 251), 256.0), __ff(__b8(d, i))), 108.0))
+            i += 1
+        elif v == 255:
+            var x = __off_at(d, i, 4)
+            if x >= 2147483648:
+                x -= 4294967296
+            __cs_stack.push(__fdiv(__ff(x), 65536.0))
+            i += 4
+        elif v == 1 or v == 3 or v == 18 or v == 23:
+            __cs_width(len(__cs_stack) % 2 == 1)
+            __cs_nstems += len(__cs_stack) / 2
+            __cs_stack.clear()
+        elif v == 19 or v == 20:
+            __cs_width(len(__cs_stack) % 2 == 1)
+            __cs_nstems += len(__cs_stack) / 2
+            __cs_stack.clear()
+            i += (__cs_nstems + 7) / 8
+        elif v == 21:
+            __cs_width(len(__cs_stack) > 2)
+            let n = len(__cs_stack)
+            __cs_move(__cs_arg(n - 2), __cs_arg(n - 1))
+        elif v == 22:
+            __cs_width(len(__cs_stack) > 1)
+            __cs_move(__cs_arg(len(__cs_stack) - 1), 0.0)
+        elif v == 4:
+            __cs_width(len(__cs_stack) > 1)
+            __cs_move(0.0, __cs_arg(len(__cs_stack) - 1))
+        elif v == 5:
+            let s = __cs_take()
+            var k = 0
+            while k + 1 < len(s):
+                __cs_line(s[k], s[k + 1])
+                k += 2
+        elif v == 6 or v == 7:
+            let s = __cs_take()
+            var horiz = v == 6
+            for x in s:
+                if horiz:
+                    __cs_line(x, 0.0)
+                else:
+                    __cs_line(0.0, x)
+                horiz = not horiz
+        elif v == 8:
+            let s = __cs_take()
+            var k = 0
+            while k + 5 < len(s):
+                __cs_curve(s[k], s[k + 1], s[k + 2], s[k + 3], s[k + 4], s[k + 5])
+                k += 6
+        elif v == 24:
+            let s = __cs_take()
+            var nc = 0
+            if len(s) >= 2:
+                nc = (len(s) - 2) / 6
+            for k in 0..nc:
+                __cs_curve(s[k * 6], s[k * 6 + 1], s[k * 6 + 2], s[k * 6 + 3], s[k * 6 + 4], s[k * 6 + 5])
+            if len(s) >= 2:
+                __cs_line(s[len(s) - 2], s[len(s) - 1])
+        elif v == 25:
+            let s = __cs_take()
+            if len(s) >= 6:
+                let nl = (len(s) - 6) / 2
+                for k in 0..nl:
+                    __cs_line(s[k * 2], s[k * 2 + 1])
+                let c = len(s) - 6
+                __cs_curve(s[c], s[c + 1], s[c + 2], s[c + 3], s[c + 4], s[c + 5])
+        elif v == 26 or v == 27:
+            var s = __cs_take()
+            var first = 0.0
+            if len(s) % 4 == 1:
+                first = s.remove_at(0)
+            var k = 0
+            while k + 3 < len(s):
+                var f = 0.0
+                if k == 0:
+                    f = first
+                if v == 26:
+                    __cs_curve(f, s[k], s[k + 1], s[k + 2], 0.0, s[k + 3])
+                else:
+                    __cs_curve(s[k], f, s[k + 1], s[k + 2], s[k + 3], 0.0)
+                k += 4
+        elif v == 30 or v == 31:
+            let s = __cs_take()
+            var horiz = v == 31
+            var k = 0
+            while k + 4 <= len(s):
+                let last = k + 4 == len(s) - 1
+                var extra = 0.0
+                if last:
+                    extra = s[k + 4]
+                if horiz:
+                    __cs_curve(s[k], 0.0, s[k + 1], s[k + 2], extra, s[k + 3])
+                else:
+                    __cs_curve(0.0, s[k], s[k + 1], s[k + 2], s[k + 3], extra)
+                horiz = not horiz
+                if last:
+                    k += 5
+                else:
+                    k += 4
+        elif v == 10 or v == 29:
+            if len(__cs_stack) == 0:
+                continue
+            let n = __cs_stack.pop()
+            var done = false
+            if v == 10:
+                done = __cs_call(ci, __cffs[ci].lsubrs[fd], n, fd)
+            else:
+                done = __cs_call(ci, __cffs[ci].gsubrs, n, fd)
+            if done:
+                __cs_depth -= 1
+                return true
+        elif v == 11:
+            __cs_depth -= 1
+            return false
+        elif v == 14:
+            __cs_depth -= 1
+            return true
+        elif v == 12:
+            let op = __b8(d, i)
+            i += 1
+            let s = __cs_take()
+            if op == 35 and len(s) >= 12:
+                __cs_curve(s[0], s[1], s[2], s[3], s[4], s[5])
+                __cs_curve(s[6], s[7], s[8], s[9], s[10], s[11])
+            elif op == 34 and len(s) >= 7:
+                __cs_curve(s[0], 0.0, s[1], s[2], s[3], 0.0)
+                __cs_curve(s[4], 0.0, s[5], -s[2], s[6], 0.0)
+            elif op == 36 and len(s) >= 9:
+                __cs_curve(s[0], s[1], s[2], s[3], s[4], 0.0)
+                __cs_curve(s[5], 0.0, s[6], s[7], s[8], -__fadd(__fadd(s[1], s[3]), s[7]))
+            elif op == 37 and len(s) >= 11:
+                let dx = __fadd(__fadd(__fadd(__fadd(s[0], s[2]), s[4]), s[6]), s[8])
+                let dy = __fadd(__fadd(__fadd(__fadd(s[1], s[3]), s[5]), s[7]), s[9])
+                __cs_curve(s[0], s[1], s[2], s[3], s[4], s[5])
+                if __fabs(dx) > __fabs(dy):
+                    __cs_curve(s[6], s[7], s[8], s[9], s[10], -dy)
+                else:
+                    __cs_curve(s[6], s[7], s[8], s[9], -dx, s[10])
+        else:
+            __cs_stack.clear()
+    __cs_depth -= 1
+    return false
+
+# ---------------- text layout: joining forms, ligatures, bidi (same as the interpreter) ----------------
+
+struct __PG:
+    font: Int
+    gid: Int
+    x: Float
+    adv: Float
+    ci: Int
+    nc: Int
+    rtl: Bool
+    ink: Bool
+
+struct __Layout:
+    glyphs: [__PG]
+    width: Float
+    rtl_base: Bool
+    nchars: Int
+
+# joining class: 0 none, 1 right, 2 dual, 3 join-causing, 4 transparent (marks)
+fn __join(u: Int) -> Int:
+    if u == 8204:
+        return 0
+    if u == 8205 or u == 1600:
+        return 3
+    if (u >= 1552 and u <= 1562) or (u >= 1611 and u <= 1631) or u == 1648 or (u >= 1750 and u <= 1756) or (u >= 1759 and u <= 1764) or u == 1767 or u == 1768 or (u >= 1770 and u <= 1773):
+        return 4
+    if (u >= 1570 and u <= 1573) or u == 1575 or u == 1577 or (u >= 1583 and u <= 1586) or u == 1608 or (u >= 1649 and u <= 1651) or (u >= 1653 and u <= 1655) or (u >= 1672 and u <= 1689) or u == 1728 or (u >= 1731 and u <= 1739) or u == 1741 or u == 1743 or u == 1746 or u == 1747 or u == 1749:
+        return 1
+    if u == 1568 or u == 1574 or u == 1576 or (u >= 1578 and u <= 1582) or (u >= 1587 and u <= 1599) or (u >= 1601 and u <= 1607) or u == 1609 or u == 1610 or u == 1646 or u == 1647 or (u >= 1656 and u <= 1671) or (u >= 1690 and u <= 1727) or u == 1729 or u == 1730 or u == 1740 or u == 1742 or u == 1744 or u == 1745 or (u >= 1786 and u <= 1788) or u == 1791:
+        return 2
+    return 0
+
+# direction: 0 L, 1 R, 2 number, 3 neutral
+fn __dir(u: Int) -> Int:
+    if (u >= 48 and u <= 57) or (u >= 1632 and u <= 1641) or (u >= 1776 and u <= 1785):
+        return 2
+    if (u >= 1424 and u <= 2303) or (u >= 64285 and u <= 65023) or (u >= 65136 and u <= 65279):
+        if __join(u) == 4:
+            return 3
+        return 1
+    if __in_ranges_alpha(u):
+        return 0
+    return 3
+
+fn __base_rtl(cs: [Int]) -> Bool:
+    for c in cs:
+        let d = __dir(c)
+        if d == 1:
+            return true
+        if d == 0:
+            return false
+    return false
+
+fn __mirror(c: Int) -> Int:
+    let pairs = [40, 41, 41, 40, 91, 93, 93, 91, 123, 125, 125, 123, 60, 62, 62, 60, 171, 187, 187, 171]
+    var k = 0
+    while k < len(pairs):
+        if pairs[k] == c:
+            return pairs[k + 1]
+        k += 2
+    return c
+
+fn __form_of(fi: Int, form: Str, gid: Int) -> Int:
+    if __map_has(__fonts[fi].forms, form):
+        return __fonts[fi].forms[form].get(gid, gid)
+    return gid
+
+fn __is_prebase(c: Int) -> Bool:
+    return c == 2367 or c == 2495 or c == 2503 or c == 2504 or c == 3014 or c == 3015 or c == 3016 or (c >= 3398 and c <= 3400)
+
+fn __is_virama(c: Int) -> Bool:
+    return c == 2381 or c == 2509 or c == 3021 or c == 3405
+
+fn __codepoints(s: Str) -> [Int]:
+    var out: [Int] = []
+    let n = __blen(s)
+    var i = 0
+    while i < n:
+        var c = __cp_at(s, i)
+        if c == 9:
+            c = 32
+        out.push(c)
+        i += __cp_len(__byte(s, i))
+    return out
+
+fn __text_layout(fonts: [Int], s: Str, px: Float) -> __Layout:
+    let chars = __codepoints(s)
+    let n = len(chars)
+    let rtl_base = __base_rtl(chars)
+    var jt: [Int] = []
+    for c in chars:
+        jt.push(__join(c))
+    var form: [Str] = []
+    for i in 0..n:
+        form.push("isol")
+    for i in 0..n:
+        if jt[i] != 2 and jt[i] != 1:
+            continue
+        var p = i
+        var prev_joins = false
+        while p > 0:
+            p -= 1
+            if jt[p] == 4:
+                continue
+            prev_joins = jt[p] == 2 or jt[p] == 3
+            break
+        var q = i + 1
+        var next_joins = false
+        while q < n:
+            if jt[q] == 4:
+                q += 1
+                continue
+            next_joins = jt[q] == 2 or jt[q] == 1 or jt[q] == 3
+            break
+        next_joins = next_joins and jt[i] == 2
+        if prev_joins and next_joins:
+            form[i] = "medi"
+        elif prev_joins:
+            form[i] = "fina"
+        elif next_joins:
+            form[i] = "init"
+    var items: [__PG] = []
+    var i = 0
+    while i < n:
+        let c = chars[i]
+        let d = __dir(c)
+        var cc = c
+        if rtl_base and d != 0 and d != 2:
+            cc = __mirror(c)
+        var fi = 0
+        var gid = 0
+        let arabic = (c >= 1536 and c <= 1791) or (c >= 64336 and c <= 65279) or c == 8204 or c == 8205
+        if arabic:
+            for k in 0..len(fonts):
+                let g = __glyph(fonts[k], cc)
+                if g != 0 and __fonts[fonts[k]].arabic_pref:
+                    fi = k
+                    gid = g
+                    break
+        if gid == 0:
+            for k in 0..len(fonts):
+                let g = __glyph(fonts[k], cc)
+                if g != 0:
+                    fi = k
+                    gid = g
+                    break
+        let f = fonts[fi]
+        gid = __form_of(f, form[i], gid)
+        var nc = 1
+        if __map_has(__fonts[f].ligs, gid):
+            for cand in __fonts[f].ligs[gid]:
+                let ncomp = len(cand) - 1
+                if ncomp == 0 or i + ncomp >= n + 1:
+                    continue
+                var ok = true
+                for k in 0..ncomp:
+                    if i + 1 + k >= n:
+                        ok = false
+                        break
+                    let g = __form_of(f, form[i + 1 + k], __glyph(f, chars[i + 1 + k]))
+                    if g != cand[k + 1]:
+                        ok = false
+                        break
+                if ok:
+                    gid = cand[0]
+                    nc = 1 + ncomp
+                    break
+        let scale = __fdiv(px, __fonts[f].upem)
+        let invisible = (c >= 8203 and c <= 8207) or (c >= 8234 and c <= 8238) or (c >= 8288 and c <= 8292) or (c >= 8294 and c <= 8297) or c == 65279
+        var adv = 0.0
+        if __join(c) != 4 and not invisible:
+            adv = __fmul(__advance(f, gid), scale)
+        items.push(__PG(font: fi, gid: gid, x: 0.0, adv: adv, ci: i, nc: nc, rtl: false, ink: not invisible))
+        i += nc
+    # Indic pre-base vowels move before their consonant cluster
+    var k = 1
+    while k < len(items):
+        if __is_prebase(chars[items[k].ci]):
+            var dst = k - 1
+            while dst >= 2 and __is_virama(chars[items[dst - 1].ci + items[dst - 1].nc - 1]):
+                dst -= 2
+            while dst >= 1 and items[dst - 1].nc >= 2 and __is_virama(chars[items[dst - 1].ci + items[dst - 1].nc - 1]):
+                dst -= 1
+            let g = items.remove_at(k)
+            items.insert(dst, g)
+        k += 1
+    # bidi levels (simplified): R = 1, L and numbers in a right-to-left line = 2, L in a left-to-right line = 0
+    var base = 0
+    var lr = 0
+    if rtl_base:
+        base = 1
+        lr = 2
+    let m = len(items)
+    var lv: [Int] = []
+    for g in items:
+        let d = __dir(chars[g.ci])
+        if d == 1:
+            lv.push(1)
+        elif d == 3:
+            lv.push(-1)
+        else:
+            lv.push(lr)
+    if not rtl_base:
+        var last_r = false
+        for j in 0..m:
+            let d = __dir(chars[items[j].ci])
+            if d == 1:
+                last_r = true
+            elif d == 0:
+                last_r = false
+            elif d == 2 and last_r:
+                lv[j] = 2
+    var j = 0
+    while j < m:
+        if lv[j] >= 0:
+            j += 1
+            continue
+        let s0 = j
+        while j < m and lv[j] < 0:
+            j += 1
+        var before = base
+        if s0 > 0:
+            before = lv[s0 - 1]
+        var after = base
+        if j < m:
+            after = lv[j]
+        var v = base
+        if before % 2 == after % 2:
+            if before % 2 == 1:
+                v = 1
+            elif rtl_base:
+                v = 2
+            else:
+                v = 0
+        for x in s0..j:
+            lv[x] = v
+    var maxl = 0
+    for x in 0..m:
+        if lv[x] < 0:
+            lv[x] = base
+        items[x].rtl = lv[x] % 2 == 1
+        if lv[x] > maxl:
+            maxl = lv[x]
+    var order: [Int] = []
+    for x in 0..m:
+        order.push(x)
+    var l = maxl
+    while l >= 1:
+        var q = 0
+        while q < m:
+            if lv[order[q]] >= l:
+                let s0 = q
+                while q < m and lv[order[q]] >= l:
+                    q += 1
+                var a = s0
+                var b = q - 1
+                while a < b:
+                    let t = order[a]
+                    order[a] = order[b]
+                    order[b] = t
+                    a += 1
+                    b -= 1
+            else:
+                q += 1
+        l -= 1
+    var x = 0.0
+    var glyphs: [__PG] = []
+    for oi in order:
+        var g = items[oi]
+        g.x = x
+        x = __fadd(x, g.adv)
+        glyphs.push(g)
+    # marks sit on the previous logical letter: zero width, at the middle of the base glyph
+    for q in 0..len(glyphs):
+        if glyphs[q].adv == 0.0 and __join(chars[glyphs[q].ci]) == 4:
+            var base_ci = glyphs[q].ci - 1
+            if base_ci < 0:
+                base_ci = 0
+            for b in glyphs:
+                if b.ci == base_ci:
+                    glyphs[q].x = __fadd(b.x, __fdiv(b.adv, 2.0))
+                    break
+    return __Layout(glyphs: glyphs, width: x, rtl_base: rtl_base, nchars: n)
+
+fn __caret(l: __Layout, idx: Int) -> Float:
+    if idx >= l.nchars:
+        if l.rtl_base:
+            return 0.0
+        return l.width
+    for g in l.glyphs:
+        if idx >= g.ci and idx < g.ci + g.nc:
+            let frac = __fdiv(__ff(idx - g.ci), __ff(g.nc))
+            if g.rtl:
+                return __fadd(g.x, __fmul(g.adv, __fsub(1.0, frac)))
+            return __fadd(g.x, __fmul(g.adv, frac))
+    return 0.0
+
+# ---- fonts of the drawing layer (found and loaded on first use) ----
+
+global __fonts_ready = false
+global __styles: [[Int]] = []
+global __gcache: Map[Int, __Bm] = {}
+
+fn __search_font(dir: Str, name: Str, depth: Int) -> Str:
+    if depth > 3:
+        return ""
+    let fd = __syscall(2, __cstr(dir), 589824, 0, 0, 0, 0)
+    if fd < 0:
+        return ""
+    var names: [Str] = []
+    let buf = __buf(65536)
+    while true:
+        let n = __syscall(217, fd, __ptr(buf), 65536, 0, 0, 0)
+        if n <= 0:
+            break
+        var off = 0
+        while off < n:
+            let rec = __ptr(buf) + off
+            var ln = 0
+            while __peekb(rec + 19 + ln) != 0:
+                ln += 1
+            let nm = __str_at(rec + 19, ln)
+            if nm != "." and nm != "..":
+                names.push(nm)
+            off += __peekb(rec + 16) + __peekb(rec + 17) * 256
+    __syscall(3, fd, 0, 0, 0, 0, 0)
+    var subs: [Str] = []
+    for nm in names:
+        let p = join_path(dir, nm)
+        if is_dir(p):
+            subs.push(p)
+        elif nm == name:
+            return p
+    for sd in subs:
+        let r = __search_font(sd, name, depth + 1)
+        if __blen(r) > 0:
+            return r
+    return ""
+
+fn __load_font(names: [Str]) -> Int:
+    var dirs: [Str] = []
+    if __map_has_env("QQ_FONT_DIR"):
+        dirs.push(env("QQ_FONT_DIR"))
+    for d in ["/usr/share/fonts/truetype", "/usr/share/fonts/TTF", "/usr/share/fonts", "/usr/local/share/fonts"]:
+        dirs.push(d)
+    for name in names:
+        for d in dirs:
+            let p = __search_font(d, name, 0)
+            if __blen(p) > 0:
+                match __read(p):
+                    Some(data):
+                        return __font_parse(data)
+                    None:
+                        return -1
+    return -1
+
+fn __pick(v: [Int]) -> [Int]:
+    var out: [Int] = []
+    for x in v:
+        if x >= 0:
+            out.push(x)
+    return out
+
+fn __ensure_fonts():
+    if __fonts_ready:
+        return
+    __fonts_ready = true
+    let fa = __load_font(["Vazirmatn-Regular.ttf", "NotoSansArabic-Regular.ttf", "NotoNaskhArabic-Regular.ttf"])
+    let fa_b = __load_font(["Vazirmatn-Bold.ttf", "NotoSansArabic-Bold.ttf", "NotoNaskhArabic-Bold.ttf"])
+    let la = __load_font(["DejaVuSans.ttf", "NotoSans-Regular.ttf", "LiberationSans-Regular.ttf"])
+    let la_b = __load_font(["DejaVuSans-Bold.ttf", "NotoSans-Bold.ttf", "LiberationSans-Bold.ttf"])
+    let mono = __load_font(["DejaVuSansMono.ttf", "NotoSansMono-Regular.ttf", "LiberationMono-Regular.ttf"])
+    let he = __load_font(["NotoSansHebrew-Regular.ttf"])
+    let hi = __load_font(["NotoSansDevanagari-Regular.ttf"])
+    let hi_b = __load_font(["NotoSansDevanagari-Bold.ttf"])
+    let th = __load_font(["NotoSansThai-Regular.ttf"])
+    let th_b = __load_font(["NotoSansThai-Bold.ttf"])
+    let cjk = __load_font(["DroidSansFallbackFull.ttf", "DroidSansFallback.ttf"])
+    let cjk2 = __load_font(["NotoSansCJK-Regular.ttc", "NotoSansCJKkr-Regular.otf", "NotoSansKR-Regular.otf"])
+    for i in [fa, fa_b]:
+        if i >= 0:
+            __fonts[i].arabic_pref = true
+    __styles = [__pick([la, fa, he, hi, th, cjk, cjk2]), __pick([la_b, fa_b, la, fa, he, hi_b, th_b, hi, th, cjk, cjk2]), __pick([mono, fa, la, he, hi, th, cjk, cjk2])]
+
+# layout with the fonts of a style; glyph.font becomes the global font index
+fn __plat_layout(s: Str, size: Int, style: Int) -> Option[__Layout]:
+    __ensure_fonts()
+    let fs = __styles[__clamp(style, 0, 2)]
+    if len(fs) == 0:
+        return None
+    var order = fs
+    let cs = __codepoints(s)
+    var has_ar = false
+    for c in cs:
+        if c >= 1536 and c <= 1791:
+            has_ar = true
+    if __base_rtl(cs) or has_ar:
+        var first: [Int] = []
+        var rest: [Int] = []
+        for f in fs:
+            if __glyph(f, 1576) != 0:
+                first.push(f)
+            else:
+                rest.push(f)
+        order = first + rest
+        if style == 2:
+            order = fs
+    var l = __text_layout(order, s, __ff(size))
+    for k in 0..len(l.glyphs):
+        l.glyphs[k].font = order[l.glyphs[k].font]
+    return Some(l)
+
+fn __ascent(size: Int, style: Int) -> Float:
+    let fs = __styles[__clamp(style, 0, 2)]
+    if len(fs) > 0:
+        return __fmul(__fdiv(__fonts[fs[0]].ascent, __fonts[fs[0]].upem), __ff(size))
+    return __fmul(__ff(size), __f32(0.8))
+
+fn __draw_text(s: Str, x: Int, y: Int, size: Int, color: Int, style: Int, from: Int, to: Int) -> Int:
+    match __plat_layout(s, size, style):
+        Some(l):
+            let base = __fadd(__fadd(__ff(y), __ascent(size, style)), __fmul(__ff(size), __f32(0.15)))
+            for g in l.glyphs:
+                if g.ci < from or g.ci >= to or not g.ink:
+                    continue
+                let key = (g.font << 48) | (g.gid << 32) | (size & 4294967295)
+                if not __gcache.has(key):
+                    __gcache[key] = __raster(g.font, g.gid, __ff(size))
+                let bm = __gcache[key]
+                __blit(bm, __roundf(__fadd(__ff(x), g.x)) + bm.left, __roundf(base) + bm.top, color)
+            return __roundf(l.width)
+        None:
+            return 0
+    return 0
+
+fn draw_text(s: Str, x: Int, y: Int, size: Int, color: Int, style: Int, site: Str) -> Int:
+    __need_canvas(site)
+    return __draw_text(s, x, y, size, __as_u32(color), style, 0, 9223372036854775807)
+
+fn draw_text_range(s: Str, x: Int, y: Int, size: Int, color: Int, style: Int, a: Int, e: Int, site: Str):
+    __need_canvas(site)
+    __draw_text(s, x, y, size, __as_u32(color), style, __imax(a, 0), __imax(e, 0))
+
+fn text_width(s: Str, size: Int, style: Int, site: Str) -> Int:
+    __need_canvas(site)
+    match __plat_layout(s, size, style):
+        Some(l):
+            return __roundf(l.width)
+        None:
+            return 0
+    return 0
+
+fn caret_x(s: Str, idx: Int, size: Int, style: Int, site: Str) -> Int:
+    __need_canvas(site)
+    match __plat_layout(s, size, style):
+        Some(l):
+            return __roundf(__caret(l, __imax(idx, 0)))
+        None:
+            return 0
+    return 0
+
+fn hit_index(s: Str, x: Int, size: Int, style: Int, site: Str) -> Int:
+    __need_canvas(site)
+    match __plat_layout(s, size, style):
+        Some(l):
+            let fx = __ff(x)
+            var best = 340282346638528859811704183484516925440.0
+            var bi = l.nchars
+            for i in 0..l.nchars + 1:
+                let d = __fabs(__fsub(__caret(l, i), fx))
+                if d < best:
+                    best = d
+                    bi = i
+            return bi
+        None:
+            return 0
+    return 0
+
+# ---------------- images: PNG decoding (inflate, filters, palettes) and scaled drawing ----------------
+
+struct __Img:
+    w: Int
+    h: Int
+    px: Str
+
+global __images: [__Img] = []
+
+# bit reader state
+global __in_d = ""
+global __in_pos = 0
+global __in_bit = 0
+global __in_n = 0
+global __in_err = false
+
+fn __bits(n: Int) -> Int:
+    if n == 0:
+        return 0
+    while __in_n < n:
+        if __in_pos >= __blen(__in_d):
+            __in_err = true
+            return 0
+        __in_bit = __in_bit | (__byte(__in_d, __in_pos) << __in_n)
+        __in_pos += 1
+        __in_n += 8
+    let v = __in_bit & ((1 << n) - 1)
+    __in_bit = __in_bit >> n
+    __in_n -= n
+    return v
+
+# canonical Huffman table: counts per length (16) followed by symbols
+fn __huff(lens: [Int]) -> [Int]:
+    var count: [Int] = []
+    for i in 0..16:
+        count.push(0)
+    for l in lens:
+        count[l] += 1
+    count[0] = 0
+    var offs: [Int] = [0]
+    for i in 1..16:
+        offs.push(offs[i - 1] + count[i - 1])
+    var sym: [Int] = []
+    for i in 0..len(lens):
+        sym.push(0)
+    for s in 0..len(lens):
+        let l = lens[s]
+        if l != 0:
+            sym[offs[l]] = s
+            offs[l] += 1
+    return count + sym
+
+fn __hdecode(h: [Int]) -> Int:
+    var code = 0
+    var first = 0
+    var index = 0
+    for ln in 1..16:
+        code = code | __bits(1)
+        if __in_err:
+            return -1
+        let c = h[ln]
+        if code - c < first:
+            return h[16 + index + (code - first)]
+        index += c
+        first += c
+        first = first << 1
+        code = code << 1
+    __in_err = true
+    return -1
+
+fn __inflate(data: Str) -> Option[Str]:
+    __in_d = data
+    __in_pos = 0
+    __in_bit = 0
+    __in_n = 0
+    __in_err = false
+    var out = __sb_new(__blen(data) * 4 + 64)
+    let lbase = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258]
+    let lext = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0]
+    let dbase = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577]
+    let dext = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]
+    while true:
+        let last = __bits(1)
+        let typ = __bits(2)
+        if __in_err:
+            return None
+        if typ == 0:
+            __in_bit = 0
+            __in_n = 0
+            if __in_pos + 4 > __blen(data):
+                return None
+            let ln = __byte(data, __in_pos) | (__byte(data, __in_pos + 1) << 8)
+            __in_pos += 4
+            if __in_pos + ln > __blen(data):
+                return None
+            out = __sb_add(out, __str_slice(data, __in_pos, ln))
+            __in_pos += ln
+        elif typ == 1 or typ == 2:
+            var lit: [Int] = []
+            var dist: [Int] = []
+            if typ == 1:
+                var l: [Int] = []
+                for i in 0..288:
+                    if i < 144:
+                        l.push(8)
+                    elif i < 256:
+                        l.push(9)
+                    elif i < 280:
+                        l.push(7)
+                    else:
+                        l.push(8)
+                lit = __huff(l)
+                var d5: [Int] = []
+                for i in 0..30:
+                    d5.push(5)
+                dist = __huff(d5)
+            else:
+                let hlit = __bits(5) + 257
+                let hdist = __bits(5) + 1
+                let hclen = __bits(4) + 4
+                let ord = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+                var cl: [Int] = []
+                for i in 0..19:
+                    cl.push(0)
+                for i in 0..hclen:
+                    cl[ord[i]] = __bits(3)
+                let ch = __huff(cl)
+                var lens: [Int] = []
+                for i in 0..hlit + hdist:
+                    lens.push(0)
+                var i = 0
+                while i < hlit + hdist:
+                    let s = __hdecode(ch)
+                    if __in_err:
+                        return None
+                    if s <= 15:
+                        lens[i] = s
+                        i += 1
+                    elif s == 16:
+                        if i == 0:
+                            return None
+                        let p = lens[i - 1]
+                        let rep = 3 + __bits(2)
+                        for r in 0..rep:
+                            if i < len(lens):
+                                lens[i] = p
+                                i += 1
+                    elif s == 17:
+                        i += 3 + __bits(3)
+                    else:
+                        i += 11 + __bits(7)
+                lit = __huff(lens.slice(0, hlit))
+                dist = __huff(lens.slice(hlit, hlit + hdist))
+            while true:
+                let s = __hdecode(lit)
+                if __in_err:
+                    return None
+                if s < 256:
+                    out = __sb_byte(out, s)
+                elif s == 256:
+                    break
+                else:
+                    let k = s - 257
+                    if k >= 29:
+                        return None
+                    let ln = lbase[k] + __bits(lext[k])
+                    let ds = __hdecode(dist)
+                    if __in_err or ds >= 30:
+                        return None
+                    let dd = dbase[ds] + __bits(dext[ds])
+                    let have = __blen(out)
+                    if dd > have:
+                        return None
+                    let start = have - dd
+                    for q in 0..ln:
+                        out = __sb_byte(out, __byte(out, start + q))
+        else:
+            return None
+        if last == 1:
+            return Some(out)
+    return None
+
+fn __png_decode(d: Str) -> Option[__Img]:
+    if __blen(d) < 8:
+        return None
+    let sig = [137, 80, 78, 71, 13, 10, 26, 10]
+    for k in 0..8:
+        if __byte(d, k) != sig[k]:
+            return None
+    var i = 8
+    var w = 0
+    var h = 0
+    var depth = 0
+    var ctype = 0
+    var interlace = 0
+    var idat = __sb_new(65536)
+    var pal: [Int] = []
+    var trns = ""
+    while i + 8 <= __blen(d):
+        let ln = __b32(d, i)
+        let typ = __str_slice(d, i + 4, 4)
+        let bs = i + 8
+        if bs + ln > __blen(d):
+            return None
+        if typ == "IHDR":
+            w = __b32(d, bs)
+            h = __b32(d, bs + 4)
+            depth = __byte(d, bs + 8)
+            ctype = __byte(d, bs + 9)
+            interlace = __byte(d, bs + 12)
+        elif typ == "PLTE":
+            var k = 0
+            while k + 2 < ln:
+                pal.push(4278190080 | (__byte(d, bs + k) << 16) | (__byte(d, bs + k + 1) << 8) | __byte(d, bs + k + 2))
+                k += 3
+        elif typ == "tRNS":
+            trns = __str_slice(d, bs, ln)
+        elif typ == "IDAT":
+            idat = __sb_add(idat, __str_slice(d, bs, ln))
+        elif typ == "IEND":
+            break
+        i = bs + ln + 4
+    if depth != 8 or interlace != 0:
+        return None
+    var bpp = 0
+    if ctype == 0 or ctype == 3:
+        bpp = 1
+    elif ctype == 2:
+        bpp = 3
+    elif ctype == 4:
+        bpp = 2
+    elif ctype == 6:
+        bpp = 4
+    else:
+        return None
+    if __blen(idat) < 2 or w == 0 or h == 0 or w > 16384 or h > 16384:
+        return None
+    match __inflate(__str_slice(idat, 2, __blen(idat) - 2)):
+        Some(raw):
+            let stride = w * bpp
+            if __blen(raw) < (stride + 1) * h:
+                return None
+            var cur = __buf(stride)
+            var prev = __buf(stride)
+            let px = __buf(w * h * 4)
+            let rp = __ptr(raw)
+            for y in 0..h:
+                let row = rp + y * (stride + 1)
+                let f = __peekb(row)
+                let cp = __ptr(cur)
+                let pp = __ptr(prev)
+                for x in 0..stride:
+                    var a = 0
+                    var c = 0
+                    if x >= bpp:
+                        a = __peekb(cp + x - bpp)
+                        c = __peekb(pp + x - bpp)
+                    let bb = __peekb(pp + x)
+                    let r = __peekb(row + x + 1)
+                    var v = 0
+                    if f == 0:
+                        v = r
+                    elif f == 1:
+                        v = r + a
+                    elif f == 2:
+                        v = r + bb
+                    elif f == 3:
+                        v = r + (a + bb) / 2
+                    elif f == 4:
+                        let p = a + bb - c
+                        let pa = abs(p - a)
+                        let pb = abs(p - bb)
+                        let pc = abs(p - c)
+                        if pa <= pb and pa <= pc:
+                            v = r + a
+                        elif pb <= pc:
+                            v = r + bb
+                        else:
+                            v = r + c
+                    else:
+                        return None
+                    __pokeb(cp + x, v & 255)
+                for x in 0..w:
+                    let q = cp + x * bpp
+                    var col = 0
+                    if ctype == 0:
+                        col = 4278190080 | (__peekb(q) * 65793)
+                    elif ctype == 2:
+                        col = 4278190080 | (__peekb(q) << 16) | (__peekb(q + 1) << 8) | __peekb(q + 2)
+                    elif ctype == 3:
+                        let k = __peekb(q)
+                        var base = 4278190080
+                        if k < len(pal):
+                            base = pal[k]
+                        var al = 255
+                        if k < __blen(trns):
+                            al = __byte(trns, k)
+                        col = (al << 24) | (base & 16777215)
+                    elif ctype == 4:
+                        col = (__peekb(q + 1) << 24) | (__peekb(q) * 65793)
+                    else:
+                        col = (__peekb(q + 3) << 24) | (__peekb(q) << 16) | (__peekb(q + 1) << 8) | __peekb(q + 2)
+                    __poke32(__ptr(px) + (y * w + x) * 4, col)
+                let t = cur
+                cur = prev
+                prev = t
+            return Some(__Img(w: w, h: h, px: px))
+        None:
+            return None
+    return None
+
+fn load_image(path: Str, site: Str) -> Int:
+    match __read(path):
+        Some(d):
+            match __png_decode(d):
+                Some(im):
+                    __need_canvas(site)
+                    __images.push(im)
+                    return len(__images) - 1
+                None:
+                    return -1
+        None:
+            return -1
+    return -1
+
+fn image_w(id: Int, site: Str) -> Int:
+    __need_canvas(site)
+    let k = __imax(id, 0)
+    if k < len(__images):
+        return __images[k].w
+    return 0
+
+fn image_h(id: Int, site: Str) -> Int:
+    __need_canvas(site)
+    let k = __imax(id, 0)
+    if k < len(__images):
+        return __images[k].h
+    return 0
+
+# draw with scaling (box average when shrinking, like the interpreter)
+fn draw_image(id: Int, x0: Int, y0: Int, w0: Int, h0: Int, alpha0: Int, site: Str):
+    __need_canvas(site)
+    if id < 0 or id >= len(__images):
+        return
+    let img = __images[id]
+    let x = __i32(x0)
+    let y = __i32(y0)
+    let w = __i32(w0)
+    let h = __i32(h0)
+    let alpha = __clamp(alpha0, 0, 255)
+    if w <= 0 or h <= 0:
+        return
+    let sx = __fdiv(__ff(img.w), __ff(w))
+    let sy = __fdiv(__ff(img.h), __ff(h))
+    let ip = __ptr(img.px)
+    for yy in 0..h:
+        let ty = y + yy
+        if ty < __clip[1] or ty >= __clip[3]:
+            continue
+        let ya = __f2u(__fmul(__ff(yy), sy))
+        let yb = __imin(__imax(__f2u(__fmul(__ff(yy + 1), sy)), ya + 1), img.h)
+        for xx in 0..w:
+            let tx = x + xx
+            if tx < __clip[0] or tx >= __clip[2]:
+                continue
+            let xa = __f2u(__fmul(__ff(xx), sx))
+            let xb = __imin(__imax(__f2u(__fmul(__ff(xx + 1), sx)), xa + 1), img.w)
+            var a = 0
+            var r = 0
+            var g = 0
+            var b = 0
+            var n = 0
+            let step = __imax((xb - xa) * (yb - ya) / 16, 1)
+            var k = 0
+            for py in ya..yb:
+                for qx in xa..xb:
+                    k += 1
+                    if k % step != 0:
+                        continue
+                    let p = __peek32(ip + (py * img.w + qx) * 4)
+                    let pa = p >> 24
+                    a += pa
+                    r += ((p >> 16) & 255) * pa
+                    g += ((p >> 8) & 255) * pa
+                    b += (p & 255) * pa
+                    n += 1
+            if n == 0 or a == 0:
+                continue
+            let c = ((a / n) << 24) | ((r / a) << 16) | ((g / a) << 8) | (b / a)
+            __blend(tx, ty, c, alpha)
