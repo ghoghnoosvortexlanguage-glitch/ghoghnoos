@@ -136,6 +136,8 @@ fn has_param(t: Node) -> Bool:
 fn type_from_name(n: Str) -> Node:
     if n == "Int" or n == "Float" or n == "Bool" or n == "Str" or n == "Unit":
         return ty("T" + n)
+    if starts_with(n, "[") and ends_with(n, "]"):
+        return with_kids("TArray", [type_from_name(substr(n, 1, len(n) - 2))], 0)
     return named("TNamed", n, 0)
 
 fn key_of(t: Node) -> Str:

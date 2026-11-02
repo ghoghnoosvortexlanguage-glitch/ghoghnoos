@@ -1,0 +1,2 @@
+# write_bytes wants a list of Int bytes, not text
+print(write_bytes("x.bin", "abc"))

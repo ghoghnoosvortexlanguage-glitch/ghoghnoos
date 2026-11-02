@@ -61,6 +61,19 @@ fn varr(xs: [Val]) -> Val:
     v.items = xs
     return v
 
+# [Int] arguments and results of built-in functions (read_bytes, write_bytes)
+fn val_ints(v: Val) -> [Int]:
+    var out: [Int] = []
+    for x in v.items:
+        out.push(x.i)
+    return out
+
+fn ints_val(xs: [Int]) -> Val:
+    var items: [Val] = []
+    for x in xs:
+        items.push(vint(x))
+    return varr(items)
+
 fn vmap() -> Val:
     var v = mkv(6)
     v.i = -1

@@ -11,13 +11,30 @@ use Type::{Bool as B, Int as I, Str as S, Unit as U};
 pub struct Sig {
     pub fa: &'static str,
     pub en: &'static str,
-    pub params: &'static [Type],
+    pub params: Vec<Type>,
     pub ret: Type,
+}
+
+/// [Int]: فهرست بایت‌ها (read_bytes/write_bytes)
+#[allow(non_snake_case)]
+fn L() -> Type {
+    Type::Array(Box::new(I))
 }
 
 macro_rules! sigs {
     ($( $fa:literal $en:literal ( $($p:ident),* ) -> $r:ident ;)*) => {
-        pub const SIGS: &[Sig] = &[ $( Sig { fa: $fa, en: $en, params: &[$($p),*], ret: $r } ),* ];
+        pub static SIGS: std::sync::LazyLock<Vec<Sig>> = std::sync::LazyLock::new(|| {
+            vec![ $( Sig { fa: $fa, en: $en, params: vec![$(sig_t!($p)),*], ret: sig_t!($r) } ),* ]
+        });
+    };
+}
+
+macro_rules! sig_t {
+    (L) => {
+        L()
+    };
+    ($t:ident) => {
+        $t
     };
 }
 
@@ -73,6 +90,9 @@ sigs! {
     "پیوند_مسیر" "join_path" (S, S) -> S;
     "مسیر_کامل" "abs_path" (S) -> S;
     "کپی_فایل" "copy_file" (S, S) -> B;
+    "خواندن_بایت" "read_bytes" (S) -> L;
+    "نوشتن_بایت" "write_bytes" (S, L) -> B;
+    "اجرایی_کن" "set_exec" (S) -> B;
     "پوشه_خانه" "home_dir" () -> S;
     // دیکشنری بومی (تا آمدن نوع Map در فاز ۰۳)
     "دیکشنری_بگذار" "dict_set" (S, S, S) -> U;
@@ -122,6 +142,24 @@ sigs! {
     "کلیپ_بگیر" "clipboard_get" () -> S;
     "کوچک_کردن_پنجره" "win_minimize" () -> U;
     "بزرگ_کردن_پنجره" "win_maximize" () -> U;
+}
+
+/// مجوز اجرا برای همه‌ی کسانی که اجازه‌ی خواندن دارند (مثل chmod +x)
+#[cfg(unix)]
+fn set_exec(path: &str) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    match std::fs::metadata(path) {
+        Ok(m) => {
+            let mode = m.permissions().mode();
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode | ((mode & 0o444) >> 2))).is_ok()
+        }
+        Err(_) => false,
+    }
+}
+
+#[cfg(not(unix))]
+fn set_exec(path: &str) -> bool {
+    std::path::Path::new(path).exists()
 }
 
 pub fn find(name: &str) -> Option<&'static Sig> {
@@ -340,6 +378,18 @@ pub fn call(sig: &Sig, v: Vec<Value>) -> Result<Value, String> {
             std::fs::canonicalize(s(0)).map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| s(0).to_string()),
         ),
         "copy_file" => V::Bool(std::fs::copy(s(0), s(1)).is_ok()),
+        "read_bytes" => V::Array(std::rc::Rc::new(
+            std::fs::read(s(0)).unwrap_or_default().into_iter().map(|x| V::Int(x as i64)).collect(),
+        )),
+        "write_bytes" => {
+            // هر عضو یک بایت است (۸ بیت پایین)
+            let bytes: Vec<u8> = match &v[1] {
+                V::Array(xs) => xs.iter().map(|x| if let V::Int(i) = x { *i as u8 } else { 0 }).collect(),
+                _ => Vec::new(),
+            };
+            V::Bool(std::fs::write(s(0), bytes).is_ok())
+        }
+        "set_exec" => V::Bool(set_exec(s(0))),
         "home_dir" => V::Str(std::env::var("HOME").unwrap_or_default()),
         "dict_set" => {
             let (d, k, val) = (s(0).to_string(), s(1).to_string(), s(2).to_string());

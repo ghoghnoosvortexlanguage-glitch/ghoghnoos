@@ -97,6 +97,12 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vstr(abs_path(a[0].s))
     if name == "copy_file":
         return vbool(copy_file(a[0].s, a[1].s))
+    if name == "read_bytes":
+        return ints_val(read_bytes(a[0].s))
+    if name == "write_bytes":
+        return vbool(write_bytes(a[0].s, val_ints(a[1])))
+    if name == "set_exec":
+        return vbool(set_exec(a[0].s))
     if name == "home_dir":
         return vstr(home_dir())
     if name == "dict_set":

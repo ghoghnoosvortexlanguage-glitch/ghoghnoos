@@ -1194,6 +1194,34 @@ fn write_file(path: Str, text: Str) -> Bool:
     __syscall(3, fd, 0, 0, 0, 0, 0)
     return ok
 
+fn read_bytes(path: Str) -> [Int]:
+    var out: [Int] = []
+    match __read(path):
+        Some(t):
+            let n = __blen(t)
+            var i = 0
+            while i < n:
+                out.push(__byte(t, i))
+                i += 1
+        None:
+            return out
+    return out
+
+# each element is one byte (low 8 bits)
+fn write_bytes(path: Str, data: [Int]) -> Bool:
+    var b = __sb_new(len(data))
+    for x in data:
+        b = __sb_byte(b, __and(x, 255))
+    return write_file(path, b)
+
+# execute permission for everyone who may read it (like chmod +x)
+fn set_exec(path: Str) -> Bool:
+    let m = __mode(path, true)
+    if m < 0:
+        return false
+    let mode = __and(m, 4095)
+    return __syscall(90, __cstr(path), __or(mode, __shr(__and(mode, 292), 2)), 0, 0, 0, 0) == 0
+
 fn exists(path: Str) -> Bool:
     return __mode(path, true) >= 0
 

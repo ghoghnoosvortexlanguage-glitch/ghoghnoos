@@ -311,14 +311,14 @@ fn real_main(args: Vec<String>) -> i32 {
     if cmd == "builtins" {
         // فهرست نام توابع داخلی (برای ابزارها، مثل رنگ‌آمیزی اکستنشن VS Code)
         println!("print\nlen\nstr\nint\nfloat");
-        for s in builtins::SIGS {
+        for s in builtins::SIGS.iter() {
             println!("{}", s.en);
         }
         return 0;
     }
     if cmd == "builtins-sig" {
         // امضای توابع داخلی (برای کامپایلر خودمیزبان و هم‌خوانی جدولش با بذر)
-        for s in builtins::SIGS {
+        for s in builtins::SIGS.iter() {
             let ps: Vec<String> = s.params.iter().map(|t| t.name()).collect();
             println!("{} ({}) -> {}", s.en, ps.join(", "), s.ret.name());
         }

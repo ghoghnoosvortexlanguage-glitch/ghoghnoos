@@ -1,0 +1,13 @@
+# raw bytes: write_bytes, read_bytes and set_exec (also the base of the self-hosted ELF writer)
+let p = join_path(dir_name(abs_path(arg(0))), "../../target/bytes_io_test.bin")
+var data: [Int] = []
+for i in 0..300:
+    data.push(i)
+data.push(-1)
+print(write_bytes(p, data))
+let back = read_bytes(p)
+print(len(back), back[0], back[255], back[256], back[299], back[300])
+print(set_exec(p), set_exec(p + ".missing"))
+print(len(read_bytes(p + ".missing")))
+let t = [0x7F, 69, 76, 70]
+print(write_bytes(p, t), read_bytes(p))

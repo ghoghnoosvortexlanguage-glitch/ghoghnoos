@@ -15,6 +15,8 @@ fn conv(t: Str, k: Int) -> Str:
         return "a[" + str(k) + "].f"
     if t == "Bool":
         return "a[" + str(k) + "].i == 1"
+    if t == "[Int]":
+        return "val_ints(a[" + str(k) + "])"
     return "a[" + str(k) + "].i"
 fn wrap(t: Str, call: Str) -> Str:
     if t == "Str":
@@ -25,6 +27,8 @@ fn wrap(t: Str, call: Str) -> Str:
         return "return vbool(" + call + ")"
     if t == "Int":
         return "return vint(" + call + ")"
+    if t == "[Int]":
+        return "return ints_val(" + call + ")"
     return call + "\n        return vunit()"
 for k in 0..line_count(table):
     let row = line_at(table, k)
