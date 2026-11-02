@@ -1,0 +1,9 @@
+# recursion deeper than the language limit (20000 calls), also through a closure
+fn d(n: Int) -> Int:
+    if n == 0:
+        return 0
+    return d(n - 1) + 1
+
+let g = (k: Int) => d(k)
+print(d(19999), g(19998))
+print(d(20000))

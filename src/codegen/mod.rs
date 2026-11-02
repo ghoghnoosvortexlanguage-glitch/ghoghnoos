@@ -14,6 +14,7 @@ use crate::ast::*;
 use crate::elf::{BASE, HEADERS};
 use std::collections::{HashMap, HashSet};
 
+mod gc;
 mod rt;
 mod tables;
 
@@ -204,6 +205,7 @@ struct Gen {
     tables: HashMap<String, (usize, usize)>,
     line: usize,
     argv_slot: usize,
+    data_end_patch: usize,
     rt: Rt,
 }
 
@@ -246,6 +248,7 @@ pub fn generate(p: &Program) -> R<(Vec<u8>, Vec<u8>)> {
         tables: HashMap::new(),
         line: 0,
         argv_slot: 0,
+        data_end_patch: 0,
         rt: Rt::default(),
     };
     g.rt_labels();
@@ -267,6 +270,7 @@ pub fn generate(p: &Program) -> R<(Vec<u8>, Vec<u8>)> {
     // نقطه‌ی شروع: [rsp] = argc، [rsp+8..] = argv
     g.argv_slot = g.data.len();
     g.data.extend_from_slice(&[0; 8]);
+    g.a.mov(RBX, RSP);
     g.a.mov_data(RCX, g.argv_slot);
     g.a.st(RCX, 0, RSP);
     g.gen_heap_init();
@@ -274,6 +278,10 @@ pub fn generate(p: &Program) -> R<(Vec<u8>, Vec<u8>)> {
     let pos = g.a.sub_rsp_imm32(0);
     for gl in &p.globals {
         g.line = gl.line;
+        // جای سراسری‌ها هم‌تراز ۸ تا جمع‌آوری زباله آن‌ها را ببیند
+        while g.data.len() % 8 != 0 {
+            g.data.push(0);
+        }
         let off = g.data.len();
         g.data.extend_from_slice(&[0; 8]);
         let want = gl.ty.as_ref().map(|t| g.res(t));
@@ -308,6 +316,16 @@ impl Gen {
             let f = self.rt.fail;
             self.a.jmp(f);
         }
+        // کد و داده هم‌تراز ۸ (پیمایش ریشه‌های بخش داده کلمه‌به‌کلمه است)
+        while self.a.code.len() % 8 != 0 {
+            self.a.raw(&[0x90]);
+        }
+        while self.data.len() % 8 != 0 {
+            self.data.push(0);
+        }
+        let dl = self.data.len() as u64;
+        let p = self.data_end_patch;
+        self.a.code[p..p + 8].copy_from_slice(&dl.to_le_bytes());
         self.a.finish()?;
         let code_len = self.a.code.len();
         let fixups = self.a.data_fixups.clone();
@@ -530,7 +548,10 @@ impl Gen {
             self.a.push_rax();
         }
         let inst = self.instance(name, &s)?;
+        let counted = !self.prelude.contains(name);
+        self.enter(counted);
         self.a.call(inst.label);
+        self.leave(counted);
         if !f.params.is_empty() {
             self.a.add_rsp_imm32(8 * f.params.len() as u32);
         }
@@ -832,6 +853,29 @@ impl Gen {
                 }
                 None => internal("continue خارج از حلقه"),
             },
+        }
+    }
+
+    /// پیش از فراخوانی: عمق تابع‌های کاربر و بستارها مثل مفسر (حداکثر ۲۰٬۰۰۰) و مرز پشته؛ خطا با خط فراخوانی
+    fn enter(&mut self, counted: bool) {
+        let l = self.err_label("عمق بازگشت بیش از حد مجاز است (سرریز پشته)");
+        if counted {
+            self.a.ld(RCX, R15, gc::M_DEPTH);
+            self.a.cmpi(RCX, 20_000);
+            self.a.jcc(JAE, l);
+            self.a.addi(RCX, 1);
+            self.a.st(R15, gc::M_DEPTH, RCX);
+        }
+        self.a.ld(RCX, R15, gc::M_STACK_LIMIT);
+        self.a.cmp(RSP, RCX);
+        self.a.jcc(JB, l);
+    }
+
+    fn leave(&mut self, counted: bool) {
+        if counted {
+            self.a.ld(RCX, R15, gc::M_DEPTH);
+            self.a.subi(RCX, 1);
+            self.a.st(R15, gc::M_DEPTH, RCX);
         }
     }
 
@@ -1648,7 +1692,9 @@ impl Gen {
                 _ => {}
             }
             self.a.push_rax();
+            self.enter(true);
             self.a.call_mem(RAX, 24);
+            self.leave(true);
             self.a.add_rsp_imm32(8 * (ex.len() as u32 + 1));
             return Ok(*ret);
         }

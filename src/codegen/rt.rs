@@ -1,6 +1,6 @@
 // زبان ققنوس — مجوز ققنوس (LICENSE). روال‌های زمان اجرای backend بومی، نوشته‌شده مستقیم با کد ماشین.
 // قرارداد: آرگومان‌ها در rdi، rsi، rdx (یا rax/rcx برای روال‌های رشته‌ی قدیمی)، نتیجه در rax.
-// هر روال ممکن است rax، rcx، rdx، rsi، rdi و r8 تا r11 را خراب کند. r14/r15 مرز و اشاره‌گر heap هستند.
+// هر روال ممکن است rax، rcx، rdx، rsi، rdi و r8 تا r11 را خراب کند. r15 نشانی فراداده‌ی حافظه است (gc.rs).
 
 use super::*;
 
@@ -42,25 +42,6 @@ impl Gen {
         self.rt = rt;
     }
 
-    /// heap: ناحیه‌ی ۸ گیگابایتی با MAP_NORESERVE (صفحه‌ها فقط هنگام استفاده واقعاً گرفته می‌شوند)
-    pub(super) fn gen_heap_init(&mut self) {
-        self.a.xor(RDI, RDI);
-        self.a.movi(RSI, 1 << 33);
-        self.a.movi(RDX, 3); // READ|WRITE
-        self.a.movi(R10, 0x4022); // PRIVATE|ANONYMOUS|NORESERVE
-        self.a.movi(R8, -1);
-        self.a.xor(R9, R9);
-        self.a.movi(RAX, 9);
-        self.a.syscall();
-        self.a.test(RAX, RAX);
-        let oom = self.rt.oom;
-        self.a.jcc(JS, oom);
-        self.a.mov(R15, RAX);
-        self.a.mov(R14, RAX);
-        self.a.movi(RCX, 1 << 33);
-        self.a.add(R14, RCX);
-    }
-
     /// طول گام (۱ برای فهرست، ۲ برای Map) از پرچم‌های [base+8] در `dst`
     fn stride(&mut self, dst: u8, base: u8) {
         self.a.ld(dst, base, 8);
@@ -76,18 +57,6 @@ impl Gen {
         self.a.bind(rt.exit);
         self.a.movi(RAX, 60);
         self.a.syscall();
-
-        // ---- alloc: rdi = بایت -> rax (صفرشده؛ heap هرگز دوباره استفاده نمی‌شود) ----
-        self.a.bind(rt.alloc);
-        self.a.addi(RDI, 7);
-        self.a.andi(RDI, -8);
-        self.a.mov(RAX, R15);
-        self.a.mov(RDX, R15);
-        self.a.add(RDX, RDI);
-        self.a.cmp(RDX, R14);
-        self.a.jcc(JA, rt.oom);
-        self.a.mov(R15, RDX);
-        self.a.ret();
 
         // ---- obj_new: rdi = n، rsi = mask -> rax = [1][mask][n][0...] ----
         self.a.bind(rt.obj_new);
@@ -850,6 +819,7 @@ impl Gen {
         self.a.ret();
 
         self.rt = rt;
+        self.gen_alloc_gc();
         self.gen_old_runtime();
     }
 
@@ -862,36 +832,34 @@ impl Gen {
         self.a.mov_rax_data(msg_oom);
         self.a.jmp(lf);
 
-        // str_concat: rax = A، rcx = B  ->  rax = رکورد جدید
+        // str_concat: rax = A، rcx = B  ->  rax = رشته‌ی تازه
         let l = self.rt.str_concat;
         self.a.bind(l);
-        self.a.raw(&[0x48, 0x89, 0xC6]); // mov rsi, rax
-        self.a.raw(&[0x48, 0x89, 0xCF]); // mov rdi, rcx
-        self.a.raw(&[0x48, 0x8B, 0x16]); // mov rdx, [rsi]
-        self.a.raw(&[0x4C, 0x8B, 0x07]); // mov r8, [rdi]
-        self.a.raw(&[0x49, 0x89, 0xD1]); // mov r9, rdx
-        self.a.raw(&[0x4D, 0x01, 0xC1]); // add r9, r8
-        self.a.raw(&[0x4D, 0x8D, 0x51, 0x17]); // lea r10, [r9+23]
-        self.a.raw(&[0x49, 0x83, 0xE2, 0xF8]); // and r10, -8
-        self.a.raw(&[0x4C, 0x89, 0xF8]); // mov rax, r15
-        self.a.raw(&[0x4C, 0x01, 0xD0]); // add rax, r10
-        self.a.raw(&[0x4C, 0x39, 0xF0]); // cmp rax, r14
-        self.a.jcc(JA, l_oom);
-        self.a.raw(&[0x4D, 0x89, 0xFB]); // mov r11, r15
-        self.a.raw(&[0x49, 0x89, 0xC7]); // mov r15, rax
-        self.a.raw(&[0x4D, 0x89, 0x0B]); // mov [r11], r9
-        self.a.raw(&[0x48, 0x8B, 0x46, 0x08]); // mov rax, [rsi+8]
-        self.a.raw(&[0x48, 0x03, 0x47, 0x08]); // add rax, [rdi+8]
-        self.a.raw(&[0x49, 0x89, 0x43, 0x08]); // mov [r11+8], rax
-        self.a.raw(&[0x49, 0x89, 0xFA]); // mov r10, rdi
-        self.a.raw(&[0x49, 0x8D, 0x7B, 0x10]); // lea rdi, [r11+16]
-        self.a.raw(&[0x48, 0x83, 0xC6, 0x10]); // add rsi, 16
-        self.a.raw(&[0x48, 0x89, 0xD1]); // mov rcx, rdx
-        self.a.raw(&[0xF3, 0xA4]); // rep movsb
-        self.a.raw(&[0x49, 0x8D, 0x72, 0x10]); // lea rsi, [r10+16]
-        self.a.raw(&[0x4C, 0x89, 0xC1]); // mov rcx, r8
-        self.a.raw(&[0xF3, 0xA4]); // rep movsb
-        self.a.raw(&[0x4C, 0x89, 0xD8]); // mov rax, r11
+        self.a.push(RAX);
+        self.a.push(RCX);
+        self.a.ld(RDI, RAX, 0);
+        self.a.ld(RDX, RCX, 0);
+        self.a.add(RDI, RDX);
+        self.a.addi(RDI, 16);
+        let al = self.rt.alloc;
+        self.a.call(al);
+        self.a.pop(R10); // B
+        self.a.pop(RSI); // A
+        self.a.ld(RCX, RSI, 0);
+        self.a.ld(RDX, R10, 0);
+        self.a.mov(R8, RCX);
+        self.a.add(R8, RDX);
+        self.a.st(RAX, 0, R8);
+        self.a.ld(R8, RSI, 8);
+        self.a.ld(R9, R10, 8);
+        self.a.add(R8, R9);
+        self.a.st(RAX, 8, R8);
+        self.a.lea(RDI, RAX, 16);
+        self.a.addi(RSI, 16);
+        self.a.rep_movsb();
+        self.a.lea(RSI, R10, 16);
+        self.a.mov(RCX, RDX);
+        self.a.rep_movsb();
         self.a.ret();
 
         // str_eq: rax = A، rcx = B  ->  rax = 0 یا 1
@@ -956,14 +924,16 @@ impl Gen {
         self.a.bind(l_nosign);
         self.a.raw(&[0x48, 0x8D, 0x54, 0x24, 0x20]); // lea rdx, [rsp+32]
         self.a.raw(&[0x4C, 0x29, 0xC2]); // sub rdx, r8   (طول)
-        self.a.raw(&[0x4C, 0x89, 0xF8]); // mov rax, r15
-        self.a.raw(&[0x48, 0x83, 0xC0, 0x30]); // add rax, 48
-        self.a.raw(&[0x4C, 0x39, 0xF0]); // cmp rax, r14
-        self.a.jcc(JA, l_oom);
-        self.a.raw(&[0x4D, 0x89, 0xFB]); // mov r11, r15
-        self.a.raw(&[0x49, 0x89, 0xC7]); // mov r15, rax
-        self.a.raw(&[0x49, 0x89, 0x13]); // mov [r11], rdx
-        self.a.raw(&[0x49, 0x89, 0x53, 0x08]); // mov [r11+8], rdx
+        self.a.push(R8);
+        self.a.push(RDX);
+        self.a.movi(RDI, 48);
+        let al = self.rt.alloc;
+        self.a.call(al);
+        self.a.pop(RDX);
+        self.a.pop(R8);
+        self.a.mov(R11, RAX);
+        self.a.st(R11, 0, RDX);
+        self.a.st(R11, 8, RDX);
         self.a.raw(&[0x49, 0x8D, 0x7B, 0x10]); // lea rdi, [r11+16]
         self.a.raw(&[0x4C, 0x89, 0xC6]); // mov rsi, r8
         self.a.raw(&[0x48, 0x89, 0xD1]); // mov rcx, rdx

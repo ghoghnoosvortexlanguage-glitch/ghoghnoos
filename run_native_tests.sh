@@ -39,9 +39,10 @@ for f in tests/ok/*.qq; do
     fi
 done
 
-for f in tests/rt_err/*.qq; do
+# خطای زمان اجرا: پیام کامل (با خط و ترجمه) و کد خروج باید با مفسر یکی باشد
+for f in tests/rt_err/*.qq tests/rt_err_interp/*.qq; do
     name="$(basename "${f%.qq}")"
-    "$BIN" run "$f" >/dev/null 2>&1
+    iout="$("$BIN" run "$f" 2>&1)"
     irc=$?
     "$BIN" build --native-only "$f" -o "$TMP/$name" >"$TMP/$name.log" 2>&1
     brc=$?
@@ -51,13 +52,15 @@ for f in tests/rt_err/*.qq; do
         fail=$((fail + 1))
         continue
     fi
-    "$TMP/$name" >/dev/null 2>&1
+    nout="$("$TMP/$name" 2>&1)"
     nrc=$?
-    if [ $irc -eq 1 ] && [ $nrc -eq 1 ]; then
-        echo "PASS  $f (هر دو با کد ۱ تمام شدند)"
+    if [ $irc -eq 1 ] && [ $nrc -eq 1 ] && [ "$iout" == "$nout" ]; then
+        echo "PASS  $f (پیام و کد خروج برابر مفسر)"
         pass=$((pass + 1))
     else
-        echo "FAIL  $f (مفسر=$irc، بومی=$nrc؛ هر دو باید ۱ باشند)"
+        echo "FAIL  $f (مفسر=$irc، بومی=$nrc)"
+        echo "  مفسر: $iout"
+        echo "  بومی: $nout"
         fail=$((fail + 1))
     fi
 done

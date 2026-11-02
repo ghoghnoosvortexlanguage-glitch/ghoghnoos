@@ -1,0 +1,33 @@
+# collector stress: large live data survives many collections while garbage is produced
+struct Node:
+    name: Str
+    vals: [Int]
+    tag: Option[Str]
+
+global keep: [Node] = []
+
+fn make(i: Int) -> Node:
+    return Node(name: "n" + str(i), vals: [i, i * 2, i * 3], tag: Some("t" + str(i % 7)))
+
+for i in 0..200000:
+    keep.push(make(i))
+var big = ""
+for i in 0..40000:
+    big = big + str(i % 10)
+var m: Map[Str, [Str]] = {}
+for round in 0..30:
+    for i in 0..20000:
+        let k = "k" + str((i * 31 + round) % 5000)
+        let junk = [str(i), str(round), k + k]
+        m[k] = junk
+    let fs = [1, 2, 3].map((x) => x + round)
+    print(round, len(m), fs, m["k" + str(round)])
+var total = 0
+for n in keep:
+    total += n.vals[2] + len(n.name)
+    match n.tag:
+        Some(t):
+            total += len(t)
+        None:
+            total -= 1
+print(total, len(big), keep[123456], keep[len(keep) - 1].name)
