@@ -1,5 +1,7 @@
 # Qoqnoos — Qoqnoos License (LICENSE). Self-hosted Qoqnoos command line (grows stage by stage).
 import lexer
+import ast
+import parser
 
 fn pad_left(s: Str, w: Int) -> Str:
     var out = s
@@ -16,5 +18,7 @@ if cmd == "tokens":
         exit(1)
     for t in r.toks:
         print(pad_left(str(t.line), 4) + "  " + tok_debug(t))
+elif cmd == "parse":
+    print(dbg(parse_source(read_file(file)), 0))
 else:
-    print("usage: qq tokens <file.qq>")
+    print("usage: qq tokens|parse <file.qq>")

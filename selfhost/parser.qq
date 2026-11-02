@@ -1,0 +1,853 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 2: the parser (same tree and errors as the seed).
+# On the first error the message is printed to standard error and the program stops with code 1 (like the seed).
+import lexer
+import ast
+
+global ptoks: [Token] = []
+global ppos = 0
+
+fn peek() -> Token:
+    return ptoks[ppos]
+
+fn pk() -> Str:
+    return ptoks[ppos].kind
+
+fn pk_at(n: Int) -> Str:
+    var i = ppos + n
+    if i > len(ptoks) - 1:
+        i = len(ptoks) - 1
+    return ptoks[i].kind
+
+fn pline() -> Int:
+    return ptoks[ppos].line
+
+fn advance() -> Token:
+    let t = ptoks[ppos]
+    if ppos < len(ptoks) - 1:
+        ppos += 1
+    return t
+
+fn fail_at(line: Int, msg: Str):
+    print_err("خطا [خط " + str(line) + "]: " + msg)
+    exit(1)
+
+fn pfail(msg: Str):
+    fail_at(pline(), msg)
+
+fn expect(kind: Str, what: Str):
+    if pk() == kind:
+        advance()
+    else:
+        pfail("انتظار " + what + " بود ولی " + tok_debug(peek()) + " دیده شد")
+
+fn end_stmt():
+    expect("Newline", "پایان خط")
+
+fn ident(what: Str) -> Str:
+    if pk() == "Ident":
+        return advance().text
+    pfail("انتظار " + what + " بود ولی " + tok_debug(peek()) + " دیده شد")
+    return ""
+
+fn parse_type() -> Node:
+    if pk() == "LBracket":
+        advance()
+        let inner = parse_type()
+        expect("RBracket", "']'")
+        return with_kids("TArray", [inner], 0)
+    let name = ident("نام نوع")
+    if name == "Option" and pk() == "LBracket":
+        advance()
+        let t = parse_type()
+        expect("RBracket", "']'")
+        return with_kids("TOption", [t], 0)
+    if name == "Result" and pk() == "LBracket":
+        advance()
+        let t = parse_type()
+        expect("Comma", "','")
+        let e = parse_type()
+        expect("RBracket", "']'")
+        return with_kids("TResult", [t, e], 0)
+    if name == "Fn" and pk() == "LParen":
+        advance()
+        var ps: [Node] = []
+        if pk() != "RParen":
+            while true:
+                ps.push(parse_type())
+                if pk() == "Comma":
+                    advance()
+                else:
+                    break
+        expect("RParen", "')'")
+        expect("Arrow", "'->'")
+        ps.push(parse_type())
+        return with_kids("TFunc", ps, 0)
+    if name != "Map" and pk() == "LBracket":
+        advance()
+        var args = [parse_type()]
+        while pk() == "Comma":
+            advance()
+            args.push(parse_type())
+        expect("RBracket", "']'")
+        var n = with_kids("TApp", args, 0)
+        n.name = name
+        return n
+    if name == "Map" and pk() == "LBracket":
+        advance()
+        let k = parse_type()
+        expect("Comma", "','")
+        let v = parse_type()
+        expect("RBracket", "']'")
+        return with_kids("TMap", [k, v], 0)
+    if name == "Int" or name == "Float" or name == "Bool" or name == "Str" or name == "Unit":
+        return node("T" + name, 0)
+    return named("TNamed", name, 0)
+
+fn field_list(close: Str) -> [Node]:
+    var fields: [Node] = []
+    if pk() != close:
+        while true:
+            let n = ident("نام فیلد")
+            expect("Colon", "':'")
+            fields.push(with_kids("Field", [parse_type()], 0))
+            fields[len(fields) - 1].name = n
+            if pk() == "Comma":
+                advance()
+            else:
+                break
+    return fields
+
+fn block_start():
+    expect("Colon", "':'")
+    expect("Newline", "خط جدید بعد از ':'")
+    expect("Indent", "تورفتگی")
+
+# true when the member block has ended (consumes the Dedent)
+fn block_done() -> Bool:
+    while pk() == "Newline":
+        advance()
+    if pk() == "Dedent" or pk() == "Eof":
+        if pk() == "Dedent":
+            advance()
+        return true
+    return false
+
+fn parse_struct() -> Node:
+    let line = pline()
+    advance()
+    var n = named("Struct", ident("نام ساختار"), line)
+    let tps = parse_type_params()
+    var tnames: [Str] = []
+    var tp = node("Names", 0)
+    for t in tps.kids:
+        tnames.push(t.name)
+        tp.kids.push(named("Name", t.name, 0))
+    block_start()
+    var fields = node("Fields", 0)
+    while not block_done():
+        let fname = ident("نام فیلد")
+        expect("Colon", "':'")
+        var f = with_kids("Field", [paramize(parse_type(), tnames)], 0)
+        f.name = fname
+        fields.kids.push(f)
+        end_stmt()
+    n.kids = [tp, fields]
+    return n
+
+fn parse_enum() -> Node:
+    let line = pline()
+    advance()
+    var n = named("Enum", ident("نام شمارش"), line)
+    block_start()
+    while not block_done():
+        var v = named("Variant", ident("نام حالت"), 0)
+        if pk() == "LParen":
+            expect("LParen", "'('")
+            v.kids = field_list("RParen")
+            expect("RParen", "')'")
+        n.kids.push(v)
+        end_stmt()
+    return n
+
+fn parse_program() -> Node:
+    var traits = node("L", 0)
+    var impls = node("L", 0)
+    var imports = node("L", 0)
+    var structs = node("L", 0)
+    var enums = node("L", 0)
+    var globals = node("L", 0)
+    var funcs = node("L", 0)
+    var main = node("L", 0)
+    while true:
+        while pk() == "Newline":
+            advance()
+        let k = pk()
+        if k == "Eof":
+            break
+        if k == "Trait":
+            traits.kids.push(parse_trait())
+        elif k == "Impl":
+            let r = parse_impl()
+            impls.kids.push(r.kids[0])
+            for f in r.kids[1].kids:
+                funcs.kids.push(f)
+        elif k == "Import":
+            let line = pline()
+            advance()
+            var segs = node("Import", line)
+            segs.kids.push(named("Name", ident("نام ماژول"), 0))
+            while pk() == "Dot":
+                advance()
+                segs.kids.push(named("Name", ident("نام ماژول"), 0))
+            end_stmt()
+            imports.kids.push(segs)
+        elif k == "Struct":
+            structs.kids.push(parse_struct())
+        elif k == "Enum":
+            enums.kids.push(parse_enum())
+        elif k == "Fn":
+            funcs.kids.push(parse_func_in(node("None", 0), true))
+        elif k == "Global":
+            let line = pline()
+            advance()
+            let name = ident("نام متغیر سراسری")
+            var ty = opt_none()
+            if pk() == "Colon":
+                advance()
+                ty = opt_some(parse_type())
+            expect("Assign", "'='")
+            let value = parse_expr()
+            end_stmt()
+            var g = with_kids("Global", [ty, value], line)
+            g.name = name
+            globals.kids.push(g)
+        else:
+            main.kids.push(parse_stmt())
+    return with_kids("Program", [traits, impls, imports, structs, enums, globals, funcs, main], 0)
+
+# [T, U: Shape + Show] -> TParams with TP(name, bounds as Name nodes)
+fn parse_type_params() -> Node:
+    var out = node("TParams", 0)
+    if pk() != "LBracket":
+        return out
+    advance()
+    while true:
+        var tp = named("TP", ident("نام پارامتر نوع"), 0)
+        if pk() == "Colon":
+            advance()
+            tp.kids.push(named("Name", ident("نام رابط"), 0))
+            while pk() == "Plus":
+                advance()
+                tp.kids.push(named("Name", ident("نام رابط"), 0))
+        out.kids.push(tp)
+        if pk() == "Comma":
+            advance()
+        else:
+            break
+    expect("RBracket", "']'")
+    return out
+
+# function; in impl/trait `self` may have no type (self_ty); without a body when allowed (trait declaration)
+global last_has_body = false
+
+fn parse_func_in(self_ty: Node, need_body: Bool) -> Node:
+    let line = pline()
+    advance()
+    let name = ident("نام تابع")
+    let tps = parse_type_params()
+    expect("LParen", "'('")
+    var params = node("Params", 0)
+    if pk() != "RParen":
+        while true:
+            let pname = ident("نام پارامتر")
+            if pname == "self" and self_ty.k != "None" and pk() != "Colon":
+                var p = with_kids("Param", [self_ty], 0)
+                p.name = pname
+                params.kids.push(p)
+                if pk() == "Comma":
+                    advance()
+                    continue
+                break
+            expect("Colon", "':' بعد از نام پارامتر")
+            var p = with_kids("Param", [parse_type()], 0)
+            p.name = pname
+            params.kids.push(p)
+            if pk() == "Comma":
+                advance()
+            else:
+                break
+    expect("RParen", "')'")
+    var ret = node("TUnit", 0)
+    if pk() == "Arrow":
+        advance()
+        ret = parse_type()
+    let has_body = pk() == "Colon"
+    last_has_body = has_body
+    var body = node("Block", 0)
+    if has_body or need_body:
+        body = parse_block()
+    var f = with_kids("Func", [tps, params, ret, body], line)
+    f.name = name
+    var names: [Str] = []
+    for t in tps.kids:
+        names.push(t.name)
+    if len(names) > 0:
+        for q in 0..len(f.kids[1].kids):
+            f.kids[1].kids[q].kids[0] = paramize(f.kids[1].kids[q].kids[0], names)
+        f.kids[2] = paramize(f.kids[2], names)
+        f.kids[3] = paramize_block(f.kids[3], names)
+    return f
+
+fn parse_trait() -> Node:
+    let line = pline()
+    advance()
+    var t = named("Trait", ident("نام رابط"), line)
+    let self_ty = named("TParam", "Self", 0)
+    block_start()
+    while not block_done():
+        if pk() != "Fn":
+            pfail("انتظار 'fn' بود ولی " + tok_debug(peek()) + " دیده شد")
+        let f = parse_func_in(self_ty, false)
+        var ts = node("Types", 0)
+        for q in f.kids[1].kids:
+            if q.name != "self":
+                ts.kids.push(q.kids[0])
+        var m = with_kids("TMethod", [ts, f.kids[2]], 0)
+        m.name = f.name
+        t.kids.push(m)
+        end_stmt()
+    return t
+
+fn type_key(t: Node) -> Str:
+    if t.k == "TApp":
+        return t.name
+    return tname(t)
+
+# Result node: kids[0] = Impl, kids[1] = list of functions named "Type.method"
+fn parse_impl() -> Node:
+    let line = pline()
+    advance()
+    let first = parse_type()
+    var trait_name = opt_none()
+    var target = first
+    if pk() == "For":
+        advance()
+        target = parse_type()
+        trait_name = node("Opt", 0)
+        trait_name.flag = true
+        if first.k == "TNamed":
+            trait_name.name = first.name
+        else:
+            trait_name.name = tname(first)
+    let key = type_key(target)
+    block_start()
+    var methods = node("Names", 0)
+    var funcs = node("L", 0)
+    while not block_done():
+        if pk() != "Fn":
+            pfail("انتظار 'fn' بود ولی " + tok_debug(peek()) + " دیده شد")
+        var f = parse_func_in(target, true)
+        methods.kids.push(named("Name", f.name, 0))
+        f.name = key + "." + f.name
+        funcs.kids.push(f)
+    let imp = with_kids("Impl", [trait_name, target, methods], line)
+    return with_kids("L", [imp, funcs], 0)
+
+fn parse_block() -> Node:
+    block_start()
+    var b = node("Block", 0)
+    while true:
+        while pk() == "Newline":
+            advance()
+        if pk() == "Dedent":
+            advance()
+            break
+        if pk() == "Eof":
+            break
+        b.kids.push(parse_stmt())
+    return b
+
+fn parse_stmt() -> Node:
+    let line = pline()
+    let k = pk()
+    if k == "Let" or k == "Var":
+        let mutable = k == "Var"
+        advance()
+        let name = ident("نام متغیر")
+        var ty = opt_none()
+        if pk() == "Colon":
+            advance()
+            ty = opt_some(parse_type())
+        expect("Assign", "'='")
+        let value = parse_expr()
+        end_stmt()
+        var s = with_kids("Let", [ty, value], line)
+        s.name = name
+        s.flag = mutable
+        return s
+    if k == "If":
+        advance()
+        let cond = parse_expr()
+        let body = parse_block()
+        var s = with_kids("If", [with_kids("Branch", [cond, body], 0)], line)
+        var else_body = opt_none()
+        while true:
+            if pk() == "Elif":
+                advance()
+                let c = parse_expr()
+                let b = parse_block()
+                s.kids.push(with_kids("Branch", [c, b], 0))
+            elif pk() == "Else":
+                advance()
+                else_body = opt_some(parse_block())
+                break
+            else:
+                break
+        s.kids.push(else_body)
+        return s
+    if k == "While":
+        advance()
+        let cond = parse_expr()
+        let body = parse_block()
+        return with_kids("While", [cond, body], line)
+    if k == "For":
+        advance()
+        let v = ident("نام متغیر حلقه")
+        expect("In", "'in'")
+        let start = parse_expr()
+        if pk() != "DotDot":
+            let body = parse_block()
+            var s = with_kids("ForEach", [start, body], line)
+            s.name = v
+            return s
+        advance()
+        let end = parse_expr()
+        let body = parse_block()
+        var s = with_kids("For", [start, end, body], line)
+        s.name = v
+        return s
+    if k == "Return":
+        advance()
+        var value = opt_none()
+        if pk() != "Newline":
+            value = opt_some(parse_expr())
+        end_stmt()
+        return with_kids("Return", [value], line)
+    if k == "Break" or k == "Continue":
+        advance()
+        end_stmt()
+        return node(k, line)
+    if k == "Match":
+        advance()
+        let subject = parse_expr()
+        var s = with_kids("Match", [subject], line)
+        block_start()
+        while not block_done():
+            let aline = pline()
+            let pat = parse_pattern()
+            let body = parse_block()
+            s.kids.push(with_kids("Arm", [pat, body], aline))
+        return s
+    let e = parse_expr()
+    let ak = pk()
+    if ak == "Assign" or ak == "PlusEq" or ak == "MinusEq" or ak == "StarEq" or ak == "SlashEq":
+        advance()
+        let rhs = parse_expr()
+        end_stmt()
+        var value = rhs
+        let ops = {"PlusEq": "Add", "MinusEq": "Sub", "StarEq": "Mul", "SlashEq": "Div"}
+        if ops.has(ak):
+            value = with_kids("Binary", [e, rhs], line)
+            value.name = ops[ak]
+        if e.k == "Var":
+            var s = with_kids("Assign", [value], line)
+            s.name = e.name
+            return s
+        if e.k == "Field" or e.k == "Index":
+            return with_kids("AssignPath", [e, value], line)
+        pfail("مقصد انتساب نامعتبر است")
+    end_stmt()
+    return with_kids("ExprStmt", [e], line)
+
+fn parse_pattern() -> Node:
+    let t = advance()
+    if t.kind == "Int":
+        var p = node("PInt", 0)
+        p.num = t.ival
+        return p
+    if t.kind == "Minus":
+        let u = advance()
+        if u.kind == "Int":
+            var p = node("PInt", 0)
+            p.num = 0 - u.ival
+            return p
+        pfail("انتظار الگو بود ولی " + tok_debug(u) + " دیده شد")
+    if t.kind == "Str":
+        return named("PStr", t.text, 0)
+    if t.kind == "True" or t.kind == "False":
+        var p = node("PBool", 0)
+        p.flag = t.kind == "True"
+        return p
+    if t.kind == "Ident":
+        if t.text == "_":
+            return node("PWild", 0)
+        var p = named("PVariant", t.text, 0)
+        if pk() == "LParen":
+            advance()
+            if pk() != "RParen":
+                while true:
+                    p.kids.push(named("Name", ident("نام متغیر"), 0))
+                    if pk() == "Comma":
+                        advance()
+                    else:
+                        break
+            expect("RParen", "')'")
+        return p
+    pfail("انتظار الگو بود ولی " + tok_debug(t) + " دیده شد")
+    return node("PWild", 0)
+
+# arguments up to ')': each may be "name: value" -> Arg nodes (flag = named)
+fn parse_args() -> [Node]:
+    var args: [Node] = []
+    if pk() != "RParen":
+        while true:
+            var a = node("Arg", 0)
+            if pk() == "Ident" and pk_at(1) == "Colon":
+                a.name = advance().text
+                advance()
+                a.flag = true
+            a.kids = [parse_expr()]
+            args.push(a)
+            if pk() == "Comma":
+                advance()
+            else:
+                break
+    expect("RParen", "')'")
+    return args
+
+fn parse_expr() -> Node:
+    var left = parse_bin(0)
+    while pk() == "Pipe":
+        let line = pline()
+        advance()
+        let right = parse_bin(0)
+        var arg = node("Arg", 0)
+        arg.kids = [left]
+        if right.k == "Call":
+            var r = right
+            r.kids.insert(0, left)
+            left = r
+        elif right.k == "CallNamed":
+            var r = right
+            r.kids.insert(0, arg)
+            left = r
+        elif right.k == "Var":
+            var r = with_kids("Call", [left], right.line)
+            r.name = right.name
+            left = r
+        elif right.k == "Method":
+            var r = right
+            r.kids.insert(1, arg)
+            left = r
+        else:
+            fail_at(line, "سمت راست |> باید فراخوانی تابع باشد")
+    return left
+
+# binary levels from loose to tight: or, and, not, comparison, |, ^, &, shifts, + -, * / %
+fn parse_bin(level: Int) -> Node:
+    if level == 2:
+        if pk() == "Not":
+            let line = pline()
+            advance()
+            var u = with_kids("Unary", [parse_bin(2)], line)
+            u.name = "Not"
+            return u
+        return parse_bin(3)
+    if level == 3:
+        let left = parse_bin(4)
+        let cmp = {"Eq": "Eq", "Ne": "Ne", "Lt": "Lt", "Le": "Le", "Gt": "Gt", "Ge": "Ge"}
+        if not cmp.has(pk()):
+            return left
+        let line = pline()
+        let op = cmp[advance().kind]
+        var b = with_kids("Binary", [left, parse_bin(4)], line)
+        b.name = op
+        return b
+    if level == 10:
+        return parse_unary()
+    let ops: [Map[Str, Str]] = [{"Or": "Or"}, {"And": "And"}, {}, {}, {"Bar": "BitOr"}, {"Caret": "BitXor"}, {"Amp": "BitAnd"}, {"Shl": "Shl", "Shr": "Shr"}, {"Plus": "Add", "Minus": "Sub"}, {"Star": "Mul", "Slash": "Div", "Percent": "Rem"}]
+    var left = parse_bin(level + 1)
+    while ops[level].has(pk()):
+        let line = pline()
+        let op = ops[level][advance().kind]
+        var b = with_kids("Binary", [left, parse_bin(level + 1)], line)
+        b.name = op
+        left = b
+    return left
+
+fn parse_unary() -> Node:
+    if pk() == "Tilde" or pk() == "Minus":
+        let line = pline()
+        var op = "Neg"
+        if pk() == "Tilde":
+            op = "BitNot"
+        advance()
+        var u = with_kids("Unary", [parse_unary()], line)
+        u.name = op
+        return u
+    return parse_primary()
+
+fn parse_primary() -> Node:
+    var e = parse_atom()
+    while true:
+        let line = pline()
+        let k = pk()
+        if k == "Dot":
+            advance()
+            let name = ident("نام متد یا فیلد")
+            if pk() == "LParen":
+                advance()
+                let args = parse_args()
+                var m = with_kids("Method", [e] + args, line)
+                m.name = name
+                e = m
+            else:
+                var f = with_kids("Field", [e], line)
+                f.name = name
+                e = f
+        elif k == "Question":
+            advance()
+            e = with_kids("Try", [e], line)
+        elif k == "LBracket":
+            advance()
+            let idx = parse_expr()
+            expect("RBracket", "']'")
+            e = with_kids("Index", [e, idx], line)
+        else:
+            return e
+    return e
+
+# is the current '(' the start of a lambda? (matching ')' followed by '=>')
+fn lambda_ahead() -> Bool:
+    var depth = 1
+    var k = 0
+    while true:
+        let t = pk_at(k)
+        if t == "LParen":
+            depth += 1
+        elif t == "RParen":
+            depth -= 1
+            if depth == 0:
+                return pk_at(k + 1) == "FatArrow"
+        elif t == "Eof" or t == "Newline":
+            return false
+        k += 1
+    return false
+
+fn parse_atom() -> Node:
+    let line = pline()
+    let t = advance()
+    let k = t.kind
+    if k == "Int":
+        var n = node("Int", 0)
+        n.num = t.ival
+        return n
+    if k == "Float":
+        var n = node("Float", 0)
+        n.fl = t.fval
+        return n
+    if k == "Str":
+        return named("Str", t.text, 0)
+    if k == "InterpStr":
+        var has = false
+        var acc = node("Str", 0)
+        for j in 0..len(t.parts):
+            var piece = node("Str", 0)
+            if t.codes[j]:
+                let r = lex(trim(t.parts[j]))
+                if r.error != "":
+                    print_err(r.error)
+                    exit(1)
+                var sub = r.toks
+                for q in 0..len(sub):
+                    sub[q].line = line
+                let saved = ptoks
+                let saved_pos = ppos
+                ptoks = sub
+                ppos = 0
+                let e = parse_expr()
+                ptoks = saved
+                ppos = saved_pos
+                piece = with_kids("Call", [e], line)
+                piece.name = "str"
+            elif t.parts[j] == "":
+                continue
+            else:
+                piece = named("Str", t.parts[j], 0)
+            if has:
+                var b = with_kids("Binary", [acc, piece], line)
+                b.name = "Add"
+                acc = b
+            else:
+                acc = piece
+                has = true
+        return acc
+    if k == "True" or k == "False":
+        var n = node("Bool", 0)
+        n.flag = k == "True"
+        return n
+    if k == "Ident":
+        if pk() == "LParen":
+            advance()
+            let args = parse_args()
+            var any_named = false
+            for a in args:
+                if a.flag:
+                    any_named = true
+            if any_named:
+                var c = with_kids("CallNamed", args, line)
+                c.name = t.text
+                return c
+            var c = node("Call", line)
+            c.name = t.text
+            for a in args:
+                c.kids.push(a.kids[0])
+            return c
+        return named("Var", t.text, line)
+    if k == "LParen" and lambda_ahead():
+        var ps = node("Params", 0)
+        if pk() != "RParen":
+            while true:
+                var p = named("LParam", ident("نام پارامتر"), 0)
+                var ty = opt_none()
+                if pk() == "Colon":
+                    advance()
+                    ty = opt_some(parse_type())
+                p.kids = [ty]
+                ps.kids.push(p)
+                if pk() == "Comma":
+                    advance()
+                else:
+                    break
+        expect("RParen", "')'")
+        expect("FatArrow", "'=>'")
+        let body = parse_expr()
+        return with_kids("Lambda", [ps, body], line)
+    if k == "LParen":
+        let e = parse_expr()
+        expect("RParen", "')'")
+        return e
+    if k == "LBracket":
+        var items = node("Array", line)
+        if pk() != "RBracket":
+            while true:
+                items.kids.push(parse_expr())
+                if pk() == "Comma":
+                    advance()
+                    if pk() == "RBracket":
+                        break
+                else:
+                    break
+        expect("RBracket", "']'")
+        return items
+    if k == "LBrace":
+        var m = node("MapLit", line)
+        if pk() != "RBrace":
+            while true:
+                let key = parse_expr()
+                expect("Colon", "':'")
+                let v = parse_expr()
+                m.kids.push(with_kids("Pair", [key, v], 0))
+                if pk() == "Comma":
+                    advance()
+                    if pk() == "RBrace":
+                        break
+                else:
+                    break
+        expect("RBrace", "'}'")
+        return m
+    fail_at(line, "عبارت نامعتبر: " + tok_debug(t))
+    return node("Int", 0)
+
+# ---- type parameters: Named(T) -> Param(T) in generic functions and structs ----
+
+fn paramize(t: Node, names: [Str]) -> Node:
+    var r = t
+    if t.k == "TNamed" and names.contains(t.name):
+        r.k = "TParam"
+        return r
+    if t.k == "TArray" or t.k == "TOption" or t.k == "TMap" or t.k == "TResult" or t.k == "TFunc" or t.k == "TApp":
+        for j in 0..len(r.kids):
+            r.kids[j] = paramize(r.kids[j], names)
+    return r
+
+fn paramize_opt(o: Node, names: [Str]) -> Node:
+    var r = o
+    if r.flag:
+        r.kids[0] = paramize(r.kids[0], names)
+    return r
+
+fn paramize_expr(e: Node, names: [Str]) -> Node:
+    var r = e
+    let k = e.k
+    if k == "Lambda":
+        for j in 0..len(r.kids[0].kids):
+            r.kids[0].kids[j].kids[0] = paramize_opt(r.kids[0].kids[j].kids[0], names)
+        r.kids[1] = paramize_expr(r.kids[1], names)
+    elif k == "Unary" or k == "Try" or k == "Field" or k == "Binary" or k == "Index" or k == "Call" or k == "Array" or k == "Method":
+        for j in 0..len(r.kids):
+            r.kids[j] = paramize_expr(r.kids[j], names)
+    elif k == "CallNamed" or k == "MapLit":
+        for j in 0..len(r.kids):
+            for q in 0..len(r.kids[j].kids):
+                r.kids[j].kids[q] = paramize_expr(r.kids[j].kids[q], names)
+    elif k == "Arg":
+        r.kids[0] = paramize_expr(r.kids[0], names)
+    return r
+
+fn paramize_block(b: Node, names: [Str]) -> Node:
+    var r = b
+    for j in 0..len(r.kids):
+        r.kids[j] = paramize_stmt(r.kids[j], names)
+    return r
+
+fn paramize_stmt(s: Node, names: [Str]) -> Node:
+    var r = s
+    let k = s.k
+    if k == "Let":
+        r.kids[0] = paramize_opt(r.kids[0], names)
+        r.kids[1] = paramize_expr(r.kids[1], names)
+    elif k == "Assign" or k == "ExprStmt":
+        r.kids[0] = paramize_expr(r.kids[0], names)
+    elif k == "AssignPath":
+        r.kids[0] = paramize_expr(r.kids[0], names)
+        r.kids[1] = paramize_expr(r.kids[1], names)
+    elif k == "If":
+        for j in 0..len(r.kids) - 1:
+            r.kids[j].kids[0] = paramize_expr(r.kids[j].kids[0], names)
+            r.kids[j].kids[1] = paramize_block(r.kids[j].kids[1], names)
+        let last = len(r.kids) - 1
+        if r.kids[last].flag:
+            r.kids[last].kids[0] = paramize_block(r.kids[last].kids[0], names)
+    elif k == "While" or k == "ForEach":
+        r.kids[0] = paramize_expr(r.kids[0], names)
+        r.kids[1] = paramize_block(r.kids[1], names)
+    elif k == "For":
+        r.kids[2] = paramize_block(r.kids[2], names)
+    elif k == "Match":
+        r.kids[0] = paramize_expr(r.kids[0], names)
+        for j in 1..len(r.kids):
+            r.kids[j].kids[1] = paramize_block(r.kids[j].kids[1], names)
+    elif k == "Return":
+        if r.kids[0].flag:
+            r.kids[0].kids[0] = paramize_expr(r.kids[0].kids[0], names)
+    return r
+
+fn parse_source(src: Str) -> Node:
+    let r = lex(src)
+    if r.error != "":
+        print_err(r.error)
+        exit(1)
+    ptoks = r.toks
+    ppos = 0
+    return parse_program()

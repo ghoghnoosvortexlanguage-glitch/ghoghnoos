@@ -1,0 +1,267 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler: syntax tree as one uniform node type, and its debug form
+# (identical to the seed's `qoqnoos parse` output).
+import lexer
+
+# k: kind; name: identifier, text or operator; num/fl/flag: literal values; kids: children; line: source line
+struct Node:
+    k: Str
+    name: Str
+    num: Int
+    fl: Float
+    flag: Bool
+    kids: [Node]
+    line: Int
+
+fn node(k: Str, line: Int) -> Node:
+    let none: [Node] = []
+    return Node(k: k, name: "", num: 0, fl: 0.0, flag: false, kids: none, line: line)
+
+fn named(k: Str, name: Str, line: Int) -> Node:
+    var n = node(k, line)
+    n.name = name
+    return n
+
+fn with_kids(k: Str, kids: [Node], line: Int) -> Node:
+    var n = node(k, line)
+    n.kids = kids
+    return n
+
+# optional value: Opt with flag = present
+fn opt_none() -> Node:
+    return node("Opt", 0)
+
+fn opt_some(v: Node) -> Node:
+    var n = with_kids("Opt", [v], 0)
+    n.flag = true
+    return n
+
+# ---------- debug form (Rust pretty debug layout) ----------
+
+fn sp(n: Int) -> Str:
+    return repeat(" ", n)
+
+fn d_struct(name: Str, fields: [Str], vals: [Str], ind: Int) -> Str:
+    var out = name + " {\n"
+    for i in 0..len(fields):
+        out = out + sp(ind + 4) + fields[i] + ": " + vals[i] + ",\n"
+    return out + sp(ind) + "}"
+
+fn d_tuple(name: Str, vals: [Str], ind: Int) -> Str:
+    var out = name + "(\n"
+    for v in vals:
+        out = out + sp(ind + 4) + v + ",\n"
+    return out + sp(ind) + ")"
+
+fn d_list(vals: [Str], ind: Int) -> Str:
+    if len(vals) == 0:
+        return "[]"
+    var out = "[\n"
+    for v in vals:
+        out = out + sp(ind + 4) + v + ",\n"
+    return out + sp(ind) + "]"
+
+fn d_kids(n: Node, ind: Int) -> Str:
+    var vals: [Str] = []
+    for c in n.kids:
+        vals.push(dbg(c, ind + 4))
+    return d_list(vals, ind)
+
+fn d_names(n: Node, ind: Int) -> Str:
+    var vals: [Str] = []
+    for c in n.kids:
+        vals.push(quote_str(c.name))
+    return d_list(vals, ind)
+
+fn d_opt(n: Node, ind: Int) -> Str:
+    if not n.flag:
+        return "None"
+    return d_tuple("Some", [dbg(n.kids[0], ind + 4)], ind)
+
+fn d_opt_name(n: Node, ind: Int) -> Str:
+    if not n.flag:
+        return "None"
+    return d_tuple("Some", [quote_str(n.name)], ind)
+
+fn d_args(n: Node, from: Int, ind: Int) -> Str:
+    var vals: [Str] = []
+    for i in from..len(n.kids):
+        let a = n.kids[i]
+        var nm = "None"
+        if a.flag:
+            nm = d_tuple("Some", [quote_str(a.name)], ind + 8)
+        vals.push(d_tuple("", [nm, dbg(a.kids[0], ind + 8)], ind + 4))
+    return d_list(vals, ind)
+
+fn dbg(n: Node, ind: Int) -> Str:
+    let k = n.k
+    let i4 = ind + 4
+    # ---- types ----
+    if k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TUnit":
+        return substr(k, 1, len(k) - 1)
+    if k == "TArray" or k == "TOption":
+        return d_tuple(substr(k, 1, len(k) - 1), [dbg(n.kids[0], i4)], ind)
+    if k == "TMap" or k == "TResult":
+        return d_tuple(substr(k, 1, len(k) - 1), [dbg(n.kids[0], i4), dbg(n.kids[1], i4)], ind)
+    if k == "TNamed" or k == "TParam":
+        return d_tuple(substr(k, 1, len(k) - 1), [quote_str(n.name)], ind)
+    if k == "TFunc":
+        var ps: [Str] = []
+        for j in 0..len(n.kids) - 1:
+            ps.push(dbg(n.kids[j], i4 + 4))
+        return d_tuple("Func", [d_list(ps, i4), dbg(n.kids[len(n.kids) - 1], i4)], ind)
+    if k == "TApp":
+        return d_tuple("App", [quote_str(n.name), d_kids(n, i4)], ind)
+    # ---- expressions ----
+    if k == "Int":
+        return d_tuple("Int", [str(n.num)], ind)
+    if k == "Float":
+        return d_tuple("Float", [str(n.fl)], ind)
+    if k == "Bool":
+        return d_tuple("Bool", [str(n.flag)], ind)
+    if k == "Str":
+        return d_tuple("Str", [quote_str(n.name)], ind)
+    if k == "Var":
+        return d_tuple("Var", [quote_str(n.name), str(n.line)], ind)
+    if k == "Unary":
+        return d_tuple("Unary", [n.name, dbg(n.kids[0], i4), str(n.line)], ind)
+    if k == "Binary":
+        return d_tuple("Binary", [n.name, dbg(n.kids[0], i4), dbg(n.kids[1], i4), str(n.line)], ind)
+    if k == "Call":
+        return d_tuple("Call", [quote_str(n.name), d_kids(n, i4), str(n.line)], ind)
+    if k == "CallNamed":
+        return d_tuple("CallNamed", [quote_str(n.name), d_args(n, 0, i4), str(n.line)], ind)
+    if k == "Array":
+        return d_tuple("Array", [d_kids(n, i4), str(n.line)], ind)
+    if k == "MapLit":
+        var ps: [Str] = []
+        for p in n.kids:
+            ps.push(d_tuple("", [dbg(p.kids[0], i4 + 8), dbg(p.kids[1], i4 + 8)], i4 + 4))
+        return d_tuple("MapLit", [d_list(ps, i4), str(n.line)], ind)
+    if k == "Index":
+        return d_tuple("Index", [dbg(n.kids[0], i4), dbg(n.kids[1], i4), str(n.line)], ind)
+    if k == "Field":
+        return d_tuple("Field", [dbg(n.kids[0], i4), quote_str(n.name), str(n.line)], ind)
+    if k == "Method":
+        return d_tuple("Method", [dbg(n.kids[0], i4), quote_str(n.name), d_args(n, 1, i4), str(n.line)], ind)
+    if k == "Lambda":
+        var ps: [Str] = []
+        for p in n.kids[0].kids:
+            ps.push(d_tuple("", [quote_str(p.name), d_opt(p.kids[0], i4 + 8)], i4 + 4))
+        return d_tuple("Lambda", [d_list(ps, i4), dbg(n.kids[1], i4), str(n.line)], ind)
+    if k == "Try":
+        return d_tuple("Try", [dbg(n.kids[0], i4), str(n.line)], ind)
+    # ---- statements ----
+    if k == "Let":
+        return d_struct("Let", ["name", "mutable", "ty", "value", "line"], [quote_str(n.name), str(n.flag), d_opt(n.kids[0], i4), dbg(n.kids[1], i4), str(n.line)], ind)
+    if k == "Assign":
+        return d_struct("Assign", ["name", "value", "line"], [quote_str(n.name), dbg(n.kids[0], i4), str(n.line)], ind)
+    if k == "AssignPath":
+        return d_struct("AssignPath", ["target", "value", "line"], [dbg(n.kids[0], i4), dbg(n.kids[1], i4), str(n.line)], ind)
+    if k == "ForEach":
+        return d_struct("ForEach", ["var", "iter", "body", "line"], [quote_str(n.name), dbg(n.kids[0], i4), d_kids(n.kids[1], i4), str(n.line)], ind)
+    if k == "Match":
+        var arms: [Str] = []
+        for j in 1..len(n.kids):
+            let a = n.kids[j]
+            arms.push(d_struct("Arm", ["pat", "body", "line"], [dbg(a.kids[0], i4 + 8), d_kids(a.kids[1], i4 + 8), str(a.line)], i4 + 4))
+        return d_struct("Match", ["subject", "arms", "line"], [dbg(n.kids[0], i4), d_list(arms, i4), str(n.line)], ind)
+    if k == "ExprStmt":
+        return d_tuple("Expr", [dbg(n.kids[0], i4), str(n.line)], ind)
+    if k == "If":
+        var bs: [Str] = []
+        for j in 0..len(n.kids) - 1:
+            let b = n.kids[j]
+            bs.push(d_tuple("", [dbg(b.kids[0], i4 + 8), d_kids(b.kids[1], i4 + 8)], i4 + 4))
+        let e = n.kids[len(n.kids) - 1]
+        var ev = "None"
+        if e.flag:
+            ev = d_tuple("Some", [d_kids(e.kids[0], i4 + 4)], i4)
+        return d_struct("If", ["branches", "else_body", "line"], [d_list(bs, i4), ev, str(n.line)], ind)
+    if k == "While":
+        return d_struct("While", ["cond", "body", "line"], [dbg(n.kids[0], i4), d_kids(n.kids[1], i4), str(n.line)], ind)
+    if k == "For":
+        return d_struct("For", ["var", "start", "end", "body", "line"], [quote_str(n.name), dbg(n.kids[0], i4), dbg(n.kids[1], i4), d_kids(n.kids[2], i4), str(n.line)], ind)
+    if k == "Return":
+        return d_tuple("Return", [d_opt(n.kids[0], i4), str(n.line)], ind)
+    if k == "Break" or k == "Continue":
+        return d_tuple(k, [str(n.line)], ind)
+    # ---- patterns ----
+    if k == "PWild":
+        return "Wild"
+    if k == "PInt":
+        return d_tuple("Int", [str(n.num)], ind)
+    if k == "PStr":
+        return d_tuple("Str", [quote_str(n.name)], ind)
+    if k == "PBool":
+        return d_tuple("Bool", [str(n.flag)], ind)
+    if k == "PVariant":
+        return d_tuple("Variant", [quote_str(n.name), d_names(n, i4)], ind)
+    # ---- definitions ----
+    if k == "Param":
+        return d_struct("Param", ["name", "ty"], [quote_str(n.name), dbg(n.kids[0], i4)], ind)
+    if k == "Func":
+        var tps: [Str] = []
+        for tp in n.kids[0].kids:
+            tps.push(d_tuple("", [quote_str(tp.name), d_names(tp, i4 + 8)], i4 + 4))
+        return d_struct("Func", ["name", "type_params", "params", "ret", "body", "line"], [quote_str(n.name), d_list(tps, i4), d_kids(n.kids[1], i4), dbg(n.kids[2], i4), d_kids(n.kids[3], i4), str(n.line)], ind)
+    if k == "Global":
+        return d_struct("Global", ["name", "ty", "value", "line"], [quote_str(n.name), d_opt(n.kids[0], i4), dbg(n.kids[1], i4), str(n.line)], ind)
+    if k == "Struct":
+        var fs: [Str] = []
+        for f in n.kids[1].kids:
+            fs.push(d_tuple("", [quote_str(f.name), dbg(f.kids[0], i4 + 8)], i4 + 4))
+        return d_struct("StructDef", ["name", "type_params", "fields", "line"], [quote_str(n.name), d_names(n.kids[0], i4), d_list(fs, i4), str(n.line)], ind)
+    if k == "Enum":
+        var vs: [Str] = []
+        for v in n.kids:
+            var fs: [Str] = []
+            for f in v.kids:
+                fs.push(d_tuple("", [quote_str(f.name), dbg(f.kids[0], i4 + 16)], i4 + 12))
+            vs.push(d_tuple("", [quote_str(v.name), d_list(fs, i4 + 8)], i4 + 4))
+        return d_struct("EnumDef", ["name", "variants", "line"], [quote_str(n.name), d_list(vs, i4), str(n.line)], ind)
+    if k == "Trait":
+        var ms: [Str] = []
+        for m in n.kids:
+            var ts: [Str] = []
+            for t in m.kids[0].kids:
+                ts.push(dbg(t, i4 + 12))
+            ms.push(d_tuple("", [quote_str(m.name), d_list(ts, i4 + 8), dbg(m.kids[1], i4 + 8)], i4 + 4))
+        return d_struct("TraitDef", ["name", "methods", "line"], [quote_str(n.name), d_list(ms, i4), str(n.line)], ind)
+    if k == "Impl":
+        return d_struct("ImplDef", ["trait_name", "target", "methods", "line"], [d_opt_name(n.kids[0], i4), dbg(n.kids[1], i4), d_names(n.kids[2], i4), str(n.line)], ind)
+    if k == "Import":
+        return d_tuple("", [d_names(n, i4), str(n.line)], ind)
+    if k == "Program":
+        let names = ["traits", "impls", "imports", "structs", "enums", "globals", "funcs", "main"]
+        var vals: [Str] = []
+        for j in 0..8:
+            vals.push(d_kids(n.kids[j], i4))
+        return d_struct("Program", names, vals, ind)
+    return "?" + k
+
+# type as the seed names it in messages (Type::name)
+fn tname(t: Node) -> Str:
+    let k = t.k
+    if k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TUnit":
+        return substr(k, 1, len(k) - 1)
+    if k == "TArray":
+        return "[" + tname(t.kids[0]) + "]"
+    if k == "TMap":
+        return "Map[" + tname(t.kids[0]) + ", " + tname(t.kids[1]) + "]"
+    if k == "TOption":
+        return "Option[" + tname(t.kids[0]) + "]"
+    if k == "TResult":
+        return "Result[" + tname(t.kids[0]) + ", " + tname(t.kids[1]) + "]"
+    if k == "TNamed" or k == "TParam":
+        return t.name
+    if k == "TApp":
+        var parts: [Str] = []
+        for a in t.kids:
+            parts.push(tname(a))
+        return t.name + "[" + parts.join(", ") + "]"
+    if k == "TFunc":
+        var parts: [Str] = []
+        for j in 0..len(t.kids) - 1:
+            parts.push(tname(t.kids[j]))
+        return "Fn(" + parts.join(", ") + ") -> " + tname(t.kids[len(t.kids) - 1])
+    return "?"

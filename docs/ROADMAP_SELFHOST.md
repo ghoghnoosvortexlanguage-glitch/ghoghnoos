@@ -31,9 +31,9 @@ DSL نوع‌دار برای وب (HTML/CSS)، پیکربندی و ساخت (`bu
 ## وضعیت خودمیزبانی (2026-11-02)
 | مرحله | فایل | آزمون | وضعیت |
 |---|---|---|---|
-| ۱. lexer | `selfhost/lexer.qq` | `scripts/selfhost-test.sh`: توکن‌ها و پیام خطا روی همه‌ی فایل‌های .qq مخزن (۱۸۳ فایل) برابر بذر | ✓ |
-| ۲. parser | `selfhost/parser.qq` | خروجی درخت نحو یکسان | بعدی |
-| ۳. بررسی نوع | `selfhost/check.qq` | پیام‌های خطای tests/err یکسان | |
+| ۱. lexer | `selfhost/lexer.qq` | `scripts/selfhost-test.sh`: توکن‌ها و پیام خطا روی همه‌ی فایل‌های .qq مخزن برابر بذر | ✓ |
+| ۲. parser | `selfhost/ast.qq`، `selfhost/parser.qq` | درخت نحو (`qoqnoos parse`، قالب debug) و پیام خطا روی ۱۹۷ فایل برابر بذر | ✓ |
+| ۳. بررسی نوع | `selfhost/check.qq` | پیام‌های خطای tests/err یکسان | بعدی |
 | ۴. مفسر | `selfhost/interp.qq` | خروجی tests/ok و خطاهای زمان اجرا یکسان | |
 | ۵. backend بومی | `selfhost/codegen/` | فایل اجرایی با خروجی یکسان | |
 | ۶. bootstrap | — | ققنوس ساخته‌شده با خودش = ساخته‌شده با بذر | |

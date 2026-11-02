@@ -345,6 +345,17 @@ fn real_main(args: Vec<String>) -> i32 {
                 1
             }
         },
+        // فقط تجزیه (بدون ماژول و بررسی نوع)؛ برای مقایسه با parser خودمیزبان
+        "parse" => match lexer::lex(&src).and_then(|t| parser::Parser::new(t).parse_program()) {
+            Ok(p) => {
+                println!("{:#?}", p);
+                0
+            }
+            Err(e) => {
+                report(&e);
+                1
+            }
+        },
         "ast" => match compile(&src, &args[2]) {
             Ok(p) => {
                 println!("{:#?}", p);

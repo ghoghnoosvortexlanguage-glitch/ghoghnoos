@@ -1,0 +1,3 @@
+match x:
+    -a:
+        print(1)
