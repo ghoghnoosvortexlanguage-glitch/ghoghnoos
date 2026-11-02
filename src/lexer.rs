@@ -3,6 +3,8 @@ pub enum Tok {
     Int(i64),
     Float(f64),
     Str(String),
+    /// رشته‌ی درون‌یابی‌شده: تکه‌ها (کد؟، متن)؛ `"x = \{x}"`
+    InterpStr(Vec<(bool, String)>),
     Ident(String),
     Fn,
     Let,
@@ -258,6 +260,7 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                 let start_line = line;
                 i += 1;
                 let mut s = String::new();
+                let mut parts: Vec<(bool, String)> = Vec::new();
                 loop {
                     if i >= n || chars[i] == '\n' {
                         return lex_err(start_line, "رشته بسته نشده است");
@@ -271,6 +274,33 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                         i += 1;
                         if i >= n {
                             return lex_err(start_line, "رشته بسته نشده است");
+                        }
+                        if chars[i] == '{' {
+                            // \{ عبارت } : درون‌یابی تا آکولاد بسته‌ی متناظر
+                            let mut depth = 1;
+                            let mut code = String::new();
+                            i += 1;
+                            while i < n && chars[i] != '\n' {
+                                match chars[i] {
+                                    '{' => depth += 1,
+                                    '}' => {
+                                        depth -= 1;
+                                        if depth == 0 {
+                                            break;
+                                        }
+                                    }
+                                    _ => {}
+                                }
+                                code.push(chars[i]);
+                                i += 1;
+                            }
+                            if i >= n || chars[i] != '}' {
+                                return lex_err(start_line, "رشته بسته نشده است");
+                            }
+                            i += 1;
+                            parts.push((false, std::mem::take(&mut s)));
+                            parts.push((true, code));
+                            continue;
                         }
                         match chars[i] {
                             'n' => s.push('\n'),
@@ -289,7 +319,12 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                         i += 1;
                     }
                 }
-                toks.push(tk(Tok::Str(s), start_line));
+                if parts.is_empty() {
+                    toks.push(tk(Tok::Str(s), start_line));
+                } else {
+                    parts.push((false, s));
+                    toks.push(tk(Tok::InterpStr(parts), start_line));
+                }
             }
             '(' => {
                 depth += 1;

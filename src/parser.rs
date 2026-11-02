@@ -655,6 +655,30 @@ impl Parser {
             Tok::Int(v) => Ok(Expr::Int(v)),
             Tok::Float(v) => Ok(Expr::Float(v)),
             Tok::Str(s) => Ok(Expr::Str(s)),
+            Tok::InterpStr(parts) => {
+                // "a \{x} b" -> "a " + str(x) + " b"
+                let mut acc: Option<Expr> = None;
+                for (is_code, text) in parts {
+                    let piece = if is_code {
+                        let mut toks = crate::lexer::lex(text.trim())?;
+                        for t in &mut toks {
+                            t.line = line;
+                        }
+                        let mut sub = Parser::new(toks);
+                        let e = sub.parse_expr()?;
+                        Expr::Call("str".to_string(), vec![e], line)
+                    } else if text.is_empty() {
+                        continue;
+                    } else {
+                        Expr::Str(text)
+                    };
+                    acc = Some(match acc {
+                        None => piece,
+                        Some(a) => Expr::Binary(BinOp::Add, Box::new(a), Box::new(piece), line),
+                    });
+                }
+                Ok(acc.unwrap_or(Expr::Str(String::new())))
+            }
             Tok::True => Ok(Expr::Bool(true)),
             Tok::False => Ok(Expr::Bool(false)),
             Tok::Ident(name) => {

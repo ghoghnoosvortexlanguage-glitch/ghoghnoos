@@ -1,0 +1,5 @@
+# string interpolation with \{expr}; plain braces stay literal
+let name = "Sara"
+let xs = [1, 2, 3]
+print("Hi \{name}, you have \{len(xs)} items: \{xs}, total \{xs.reduce(0, (a, b) => a + b)}")
+print("braces {stay} as text, nested \{ {"k": 1}["k"] + 1 }")
