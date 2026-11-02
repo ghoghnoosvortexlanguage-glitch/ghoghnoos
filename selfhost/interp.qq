@@ -278,8 +278,23 @@ fn i_build_path(e: Node) -> Bool:
 fn i_index_error(line: Int, i: Int, n: Int):
     rt_fail(line, "اندیس " + str(i) + " بیرون از محدوده است (طول " + str(n) + ")")
 
+# the root is taken out of its variable (Unit left behind) so the update below owns it alone and changes it in place
+fn i_take_var(name: Str) -> Option[Val]:
+    var i = len(fr) - 1
+    while i >= 0:
+        if fr[i].has(name):
+            let v = fr[i][name]
+            fr[i][name] = vunit()
+            return Some(v)
+        i -= 1
+    if i_globals.has(name):
+        let v = i_globals[name]
+        i_globals[name] = vunit()
+        return Some(v)
+    return None
+
 fn i_root_value(line: Int) -> Val:
-    match i_get_var(p_root):
+    match i_take_var(p_root):
         Some(v):
             return v
         None:
@@ -331,6 +346,13 @@ fn i_update(cur: Val, j: Int, line: Int) -> Val:
     if j == len(p_kinds):
         return i_mutate(c, line)
     let inner = i_step_into(c, j, line)
+    # the inner value is taken out too (put back below), so it is not shared while it changes
+    if p_kinds[j] == 1 and c.k == 5:
+        c.items[p_index[j].i] = vunit()
+    elif p_kinds[j] == 1 and c.k == 6:
+        c = map_set(c, p_index[j], vunit())
+    else:
+        c.items[c.names.index_of(p_fields[j])] = vunit()
     let changed = i_update(inner, j + 1, line)
     if p_kinds[j] == 1 and c.k == 5:
         c.items[p_index[j].i] = changed
@@ -936,11 +958,13 @@ fn i_eval_method(e: Node) -> Val:
         if early:
             return v
         vals.push(v)
-    let recv = i_eval(base)
+    var recv = i_eval(base)
     if early:
         return recv
     let changing = ["push", "pop", "insert", "remove_at", "clear", "remove"]
     if changing.contains(m) and (recv.k == 5 or recv.k == 6):
+        # this copy of the receiver is let go, so the variable is the value's only holder and changes in place
+        recv = vunit()
         if not i_build_path(base):
             return vunit()
         p_op = m

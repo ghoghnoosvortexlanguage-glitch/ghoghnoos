@@ -32,6 +32,8 @@ impl Gen {
             map_slot: l(),
             map_flush: l(),
             map_flush_any: l(),
+            drop: l(),
+            drop_vals: l(),
             sb_new: l(),
             sb_add: l(),
             sb_byte: l(),
@@ -127,6 +129,8 @@ impl Gen {
         self.a.st(RDX, 32, RAX);
         self.a.movi(RCX, 1);
         self.a.st(RDX, 0, RCX);
+        self.a.movi(RCX, i64::MIN);
+        self.a.or(RSI, RCX);
         self.a.st(RDX, 8, RSI);
         self.a.st(RDX, 24, RDI);
         self.a.mov(RAX, RDX);
@@ -818,9 +822,103 @@ impl Gen {
         self.a.syscall();
         self.a.ret();
 
+        self.gen_drop(&rt);
         self.rt = rt;
         self.gen_alloc_gc();
         self.gen_old_runtime();
+    }
+
+    /// drop: rdi = شیء (یا ۰). یک ارجاع کم می‌شود؛ اگر به صفر برسد ارجاع‌های فرزندان هم کم می‌شوند (حافظه را GC پس می‌گیرد).
+    /// rbx، r12، r13 حفظ می‌شوند؛ بقیه‌ی ثبات‌های فرار خراب می‌شوند.
+    fn gen_drop(&mut self, rt: &Rt) {
+        let dv = rt.drop_vals;
+        let ret0 = self.a.new_label();
+        self.a.bind(rt.drop);
+        self.a.test(RDI, RDI);
+        self.a.jcc(JE, ret0);
+        self.a.ld(RAX, RDI, 0);
+        self.a.subi(RAX, 1);
+        self.a.st(RDI, 0, RAX);
+        self.a.test(RAX, RAX);
+        self.a.jcc(JNE, ret0);
+        self.a.push(RBX);
+        self.a.push(R12);
+        self.a.push(R13);
+        self.a.mov(RBX, RDI);
+        let seq = self.a.new_label();
+        let done = self.a.new_label();
+        self.a.ld(RAX, RBX, 8);
+        self.a.test(RAX, RAX);
+        self.a.jcc(JS, seq);
+        // شیء: کلمه‌هایی که mask آن‌ها را شیء می‌داند
+        self.a.ld(R12, RBX, 16);
+        self.a.xor(R13, R13);
+        let ol = self.a.new_label();
+        let on = self.a.new_label();
+        self.a.bind(ol);
+        self.a.cmp(R13, R12);
+        self.a.jcc(JAE, done);
+        self.a.ld(RAX, RBX, 8);
+        self.a.mov(RCX, R13);
+        self.a.shr_cl(RAX);
+        self.a.andi(RAX, 1);
+        self.a.jcc(JE, on);
+        self.a.ldx(RDI, RBX, R13, 24);
+        self.a.call(rt.drop);
+        self.a.bind(on);
+        self.a.addi(R13, 1);
+        self.a.jmp(ol);
+        // فهرست/Map: مقدارها (اگر شیء‌اند)، و بافر B ی Map
+        self.a.bind(seq);
+        self.a.mov(RDI, RBX);
+        self.a.call(dv);
+        self.a.ld(RAX, RBX, 8);
+        self.a.andi(RAX, 4);
+        self.a.jcc(JE, done);
+        self.a.ld(RDI, RBX, 40);
+        self.a.test(RDI, RDI);
+        self.a.jcc(JE, done);
+        self.a.call(dv);
+        self.a.bind(done);
+        self.a.pop(R13);
+        self.a.pop(R12);
+        self.a.pop(RBX);
+        self.a.bind(ret0);
+        self.a.ret();
+
+        // dv: rdi = فهرست/Map؛ drop روی همه‌ی مقدارها اگر پرچم «عضو شیء است» دارد
+        self.a.bind(dv);
+        self.a.ld(RAX, RDI, 8);
+        self.a.andi(RAX, 1);
+        let dvr = self.a.new_label();
+        self.a.jcc(JE, dvr);
+        self.a.push(RBX);
+        self.a.push(R12);
+        self.a.push(R13);
+        self.a.mov(RBX, RDI);
+        self.a.xor(R13, R13);
+        let vl = self.a.new_label();
+        let vd = self.a.new_label();
+        self.a.bind(vl);
+        self.a.ld(RAX, RBX, 16);
+        self.a.cmp(R13, RAX);
+        self.a.jcc(JAE, vd);
+        self.a.ld(RDX, RBX, 32);
+        self.stride(R8, RBX);
+        self.a.mov(RAX, R13);
+        self.a.imul(RAX, R8);
+        self.a.add(RAX, R8);
+        self.a.subi(RAX, 1);
+        self.a.ldx(RDI, RDX, RAX, 0);
+        self.a.call(rt.drop);
+        self.a.addi(R13, 1);
+        self.a.jmp(vl);
+        self.a.bind(vd);
+        self.a.pop(R13);
+        self.a.pop(R12);
+        self.a.pop(RBX);
+        self.a.bind(dvr);
+        self.a.ret();
     }
 
     /// روال‌های مرحله‌ی ۱: چاپ، اتصال و برابری رشته، تبدیل عدد به رشته، خطا

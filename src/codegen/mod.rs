@@ -15,6 +15,7 @@ use crate::elf::{BASE, HEADERS};
 use std::collections::{HashMap, HashSet};
 
 mod gc;
+mod moves;
 mod rt;
 mod tables;
 
@@ -138,6 +139,10 @@ struct Inst {
 
 struct Frame {
     scopes: Vec<HashMap<String, (i32, Type)>>,
+    /// خانه‌هایی که یک ارجاع شمرده‌شده دارند و هنگام خروج از تابع رها می‌شوند (D-062)
+    owned: Vec<(i32, Type)>,
+    /// جای عدد خانه‌ها در دستور صفر کردن قاب
+    zero_pos: usize,
     nslots: i32,
     loops: Vec<(usize, usize)>,
     epilogue: usize,
@@ -146,7 +151,7 @@ struct Frame {
 
 impl Frame {
     fn new() -> Self {
-        Frame { scopes: vec![HashMap::new()], nslots: 0, loops: Vec::new(), epilogue: 0, ret: Type::Unit }
+        Frame { scopes: vec![HashMap::new()], owned: Vec::new(), zero_pos: 0, nslots: 0, loops: Vec::new(), epilogue: 0, ret: Type::Unit }
     }
 }
 
@@ -177,6 +182,8 @@ struct Rt {
     map_slot: usize,
     map_flush: usize,
     map_flush_any: usize,
+    drop: usize,
+    drop_vals: usize,
     sb_new: usize,
     sb_add: usize,
     sb_byte: usize,
@@ -187,6 +194,10 @@ struct Rt {
 
 struct Gen {
     a: Asm,
+    /// خواندن‌هایی از متغیر که مالکیت را منتقل می‌کنند (moves.rs)
+    moves: HashSet<usize>,
+    /// نشانی کپی‌های موقت عبارت که نشان انتقال گرفته‌اند (با رها شدن کپی پاک می‌شوند)
+    clone_marks: Vec<usize>,
     data: Vec<u8>,
     strs: HashMap<String, usize>,
     structs: HashMap<String, StructDef>,
@@ -244,6 +255,8 @@ pub fn generate(p: &Program, main_path: &str) -> R<(Vec<u8>, Vec<u8>)> {
         f: Frame::new(),
         subst: HashMap::new(),
         adapters: HashMap::new(),
+        moves: HashSet::new(),
+        clone_marks: Vec::new(),
         err_stubs: Vec::new(),
         err_labels: HashMap::new(),
         sites: HashMap::new(),
@@ -287,6 +300,7 @@ pub fn generate(p: &Program, main_path: &str) -> R<(Vec<u8>, Vec<u8>)> {
     g.gen_heap_init();
     g.a.mov_rbp_rsp();
     let pos = g.a.sub_rsp_imm32(0);
+    g.zero_frame();
     for gl in pre_globals.iter().chain(&p.globals) {
         g.line = gl.line;
         // جای سراسری‌ها هم‌تراز ۸ تا جمع‌آوری زباله آن‌ها را ببیند
@@ -305,8 +319,9 @@ pub fn generate(p: &Program, main_path: &str) -> R<(Vec<u8>, Vec<u8>)> {
         g.a.st(RCX, 0, RAX);
         g.globals.insert(gl.name.clone(), (off, t));
     }
+    g.moves = moves::of_body(&[], &p.main);
     g.gen_stmts(&p.main)?;
-    g.a.patch_u32(pos, (g.f.nslots * 8) as u32);
+    g.patch_frame(pos);
     g.a.xor(RDI, RDI);
     let ex = g.rt.exit;
     g.a.jmp(ex);
@@ -511,20 +526,28 @@ impl Gen {
         self.a.push_rbp();
         self.a.mov_rbp_rsp();
         let pos = self.a.sub_rsp_imm32(0);
+        self.zero_frame();
         let n = f.params.len();
+        let mut pslots = Vec::new();
         for (i, (q, t)) in f.params.iter().zip(&inst.params).enumerate() {
-            self.declare(&q.name, 16 + 8 * ((n - 1 - i) as i32), t.clone());
+            let off = 16 + 8 * ((n - 1 - i) as i32);
+            self.declare(&q.name, off, t.clone());
+            pslots.push((off, t.clone()));
         }
         self.f.ret = inst.ret.clone();
         self.f.epilogue = self.a.new_label();
         self.line = f.line;
+        let pnames: Vec<String> = f.params.iter().map(|q| q.name.clone()).collect();
+        let outer_moves = std::mem::replace(&mut self.moves, moves::of_body(&pnames, &f.body));
         let r = self.gen_stmts(&f.body);
+        self.moves = outer_moves;
         let ep = self.f.epilogue;
         self.a.bind(ep);
+        self.drop_frame(&pslots);
         self.a.mov_rsp_rbp();
         self.a.pop_rbp();
         self.a.ret();
-        self.a.patch_u32(pos, (self.f.nslots * 8) as u32);
+        self.patch_frame(pos);
         self.f = old;
         self.subst = old_subst;
         r
@@ -613,7 +636,10 @@ impl Gen {
                     None => t,
                 };
                 let off = self.alloc_slot();
+                // در حلقه همین خانه دوباره پر می‌شود: مقدار دور قبل رها می‌شود
+                self.drop_slot_keep(off, &t);
                 self.a.store_rbp_rax(off);
+                self.own(off, &t);
                 self.declare(name, off, t);
                 Ok(())
             }
@@ -621,7 +647,10 @@ impl Gen {
                 self.set_line(*line);
                 if let Some((off, vt)) = self.lookup(name) {
                     let t = self.value(value, Some(&vt))?;
+                    let m0 = merge(&vt, &t);
+                    self.drop_slot_keep(off, &m0);
                     self.a.store_rbp_rax(off);
+                    self.own(off, &m0);
                     if vt != t {
                         let m = merge(&vt, &t);
                         for sc in self.f.scopes.iter_mut().rev() {
@@ -635,6 +664,13 @@ impl Gen {
                 }
                 if let Some((off, vt)) = self.globals.get(name).cloned() {
                     self.value(value, Some(&vt))?;
+                    if is_obj(&vt) {
+                        self.a.push_rax();
+                        self.a.mov_data(RCX, off);
+                        self.a.ld(RDI, RCX, 0);
+                        self.call_drop();
+                        self.a.pop_rax();
+                    }
                     self.a.mov_data(RCX, off);
                     self.a.st(RCX, 0, RAX);
                     return Ok(());
@@ -646,14 +682,22 @@ impl Gen {
                 let tt = self.peek_type(target);
                 self.value(value, tt.as_ref())?;
                 self.a.push_rax();
-                self.place(target, true)?;
+                let et = self.place(target, true)?;
+                // مقدار قبلی آن خانه رها می‌شود
+                if is_obj(&et) {
+                    self.a.push_rax();
+                    self.a.ld(RDI, RAX, 0);
+                    self.call_drop();
+                    self.a.pop_rax();
+                }
                 self.a.pop(RCX);
                 self.a.st(RAX, 0, RCX);
                 Ok(())
             }
             Stmt::Expr(e, line) => {
                 self.set_line(*line);
-                self.expr(e, None)?;
+                let t = self.expr(e, None)?;
+                self.drop_rax(&t);
                 Ok(())
             }
             Stmt::If { branches, else_body, line } => {
@@ -739,7 +783,10 @@ impl Gen {
                     _ => return internal("نوع‌های ناسازگار (خطای داخلی)"),
                 };
                 let arr = self.alloc_slot();
+                let arr_t = Type::Array(Box::new(et.clone()));
+                self.drop_slot_keep(arr, &arr_t);
                 self.a.store_rbp_rax(arr);
+                self.own(arr, &arr_t);
                 let idx = self.alloc_slot();
                 self.a.xor_eax_eax();
                 self.a.store_rbp_rax(idx);
@@ -756,7 +803,9 @@ impl Gen {
                 self.a.ld(RDX, RCX, 32);
                 self.a.ldx(RAX, RDX, RAX, 0);
                 self.bump(&et);
+                self.drop_slot_keep(var_off, &et);
                 self.a.store_rbp_rax(var_off);
+                self.own(var_off, &et);
                 let mut m = HashMap::new();
                 m.insert(var.clone(), (var_off, et));
                 self.f.scopes.push(m);
@@ -771,13 +820,22 @@ impl Gen {
                 self.a.store_rbp_rax(idx);
                 self.a.jmp(top);
                 self.a.bind(done);
+                // پایان حلقه: فهرست پیمایش رها می‌شود
+                if is_obj(&arr_t) {
+                    self.a.ld(RDI, RBP, arr);
+                    self.call_drop();
+                    self.a.xor(RAX, RAX);
+                    self.a.store_rbp_rax(arr);
+                }
                 Ok(())
             }
             Stmt::Match { subject, arms, line } => {
                 self.set_line(*line);
                 let st = self.expr(subject, None)?;
                 let slot = self.alloc_slot();
+                self.drop_slot_keep(slot, &st);
                 self.a.store_rbp_rax(slot);
+                self.own(slot, &st);
                 let end = self.a.new_label();
                 for arm in arms {
                     self.set_line(arm.line);
@@ -825,7 +883,9 @@ impl Gen {
                                 self.a.ld(RAX, RAX, 32 + 8 * j as i32);
                                 self.bump(&ft);
                                 let off = self.alloc_slot();
+                                self.drop_slot_keep(off, &ft);
                                 self.a.store_rbp_rax(off);
+                                self.own(off, &ft);
                                 scope.insert(b.clone(), (off, ft));
                             }
                         }
@@ -838,6 +898,12 @@ impl Gen {
                     self.a.bind(next);
                 }
                 self.a.bind(end);
+                if is_obj(&st) {
+                    self.a.ld(RDI, RBP, slot);
+                    self.call_drop();
+                    self.a.xor(RAX, RAX);
+                    self.a.store_rbp_rax(slot);
+                }
                 Ok(())
             }
             Stmt::Return(e, line) => {
@@ -893,6 +959,84 @@ impl Gen {
 
     // ---------------- مقدار و شمارش ارجاع ----------------
 
+    /// قاب تازه را صفر می‌کند (تا رها کردن خانه‌های هنوز مقدارنگرفته بی‌اثر باشد)؛ تعداد بعداً پر می‌شود
+    fn zero_frame(&mut self) {
+        self.a.mov(RDI, RSP);
+        self.a.raw(&[0xB9]); // mov ecx, imm32
+        self.f.zero_pos = self.a.code.len();
+        self.a.raw(&[0; 4]);
+        self.a.xor_eax_eax();
+        self.a.raw(&[0xF3, 0x48, 0xAB]); // rep stosq
+    }
+
+    fn patch_frame(&mut self, pos: usize) {
+        self.a.patch_u32(pos, (self.f.nslots * 8) as u32);
+        let z = self.f.zero_pos;
+        self.a.patch_u32(z, self.f.nslots as u32);
+    }
+
+    /// خانه‌ی rbp+off یک ارجاع شمرده‌شده نگه می‌دارد
+    fn own(&mut self, off: i32, t: &Type) {
+        if is_obj(t) && !self.f.owned.iter().any(|x| x.0 == off) {
+            self.f.owned.push((off, t.clone()));
+        }
+    }
+
+    /// rdi = شیء: یک ارجاع کم
+    fn call_drop(&mut self) {
+        let l = self.rt.drop;
+        self.a.call(l);
+    }
+
+    /// مقدار قبلی خانه‌ی rbp+off را رها می‌کند (rax حفظ می‌شود)
+    fn drop_slot_keep(&mut self, off: i32, t: &Type) {
+        if !is_obj(t) {
+            return;
+        }
+        self.a.push_rax();
+        self.a.ld(RDI, RBP, off);
+        self.call_drop();
+        self.a.pop_rax();
+    }
+
+    /// rax = نتیجه (نگه داشته می‌شود)، [rsp] = ارجاعی که باید رها شود و از پشته برداشته شود
+    fn drop_under(&mut self, t: &Type) {
+        if is_obj(t) {
+            self.a.push_rax();
+            self.a.ld(RDI, RSP, 8);
+            self.call_drop();
+            self.a.pop_rax();
+        }
+        self.a.add_rsp_imm32(8);
+    }
+
+    /// rax = شیء موقتی که دیگر لازم نیست
+    fn drop_rax(&mut self, t: &Type) {
+        if is_obj(t) {
+            self.a.mov(RDI, RAX);
+            self.call_drop();
+        }
+    }
+
+    /// پایان تابع: rax (مقدار برگشتی) حفظ و همه‌ی خانه‌های صاحب ارجاع و پارامترها رها می‌شوند
+    fn drop_frame(&mut self, params: &[(i32, Type)]) {
+        let mut all: Vec<(i32, Type)> = self.f.owned.clone();
+        for p in params {
+            if is_obj(&p.1) {
+                all.push(p.clone());
+            }
+        }
+        if all.is_empty() {
+            return;
+        }
+        self.a.push_rax();
+        for (off, _) in all {
+            self.a.ld(RDI, RBP, off);
+            self.call_drop();
+        }
+        self.a.pop_rax();
+    }
+
     /// rc++ روی شیء در rax (اگر نوعش شیء است)
     fn bump(&mut self, t: &Type) {
         if !is_obj(t) {
@@ -905,27 +1049,9 @@ impl Gen {
         self.a.bind(skip);
     }
 
-    /// آیا نتیجه‌ی عبارت ممکن است جای دیگری هم نگه داشته شود؟
-    fn needs_bump(&self, e: &Expr) -> bool {
-        match e {
-            Expr::Var(..) | Expr::Field(..) | Expr::Index(..) | Expr::Method(..) | Expr::Try(..) => true,
-            Expr::Call(n, _, _) => {
-                !(self.funcs.contains_key(n)
-                    || self.structs.contains_key(n)
-                    || matches!(n.as_str(), "Some" | "Ok" | "Err")
-                    || self.lookup(n).is_some())
-            }
-            _ => false,
-        }
-    }
-
     /// مقداری که در جایی ذخیره می‌شود (متغیر، آرگومان، عضو مجموعه، بازگشت)
     fn value(&mut self, e: &Expr, want: Option<&Type>) -> R<Type> {
-        let t = self.expr(e, want)?;
-        if self.needs_bump(e) {
-            self.bump(&t);
-        }
-        Ok(t)
+        self.expr(e, want)
     }
 
     /// rax = نشانی خانه‌ای که مقدار مکان در آن است؛ همه‌ی ظرف‌های مسیر یکتا (کپی هنگام نوشتن) می‌شوند.
@@ -1009,8 +1135,14 @@ impl Gen {
         self.a.cmpi(RDX, 1);
         self.a.jcc(JBE, done);
         self.a.push(RCX);
+        self.a.push_rax();
         self.a.mov(RDI, RAX);
         self.a.call(copy);
+        // نسخه‌ی قدیمی یک صاحب کمتر دارد (هنوز صاحب دیگری دارد، پس صفر نمی‌شود)
+        self.a.pop(RCX);
+        self.a.ld(RDX, RCX, 0);
+        self.a.subi(RDX, 1);
+        self.a.st(RCX, 0, RDX);
         self.a.pop(RCX);
         self.a.st(RCX, 0, RAX);
         self.a.bind(done);
@@ -1168,11 +1300,21 @@ impl Gen {
                 self.set_line(*line);
                 if let Some((off, t)) = self.lookup(name) {
                     self.a.load_rax_rbp(off);
+                    if is_obj(&t) && self.moves.contains(&(e as *const Expr as usize)) {
+                        // آخرین استفاده: ارجاع منتقل می‌شود و خانه خالی می‌ماند
+                        self.a.mov(RCX, RAX);
+                        self.a.xor(RAX, RAX);
+                        self.a.store_rbp_rax(off);
+                        self.a.mov(RAX, RCX);
+                    } else {
+                        self.bump(&t);
+                    }
                     return Ok(t);
                 }
                 if let Some((off, t)) = self.globals.get(name).cloned() {
                     self.a.mov_data(RCX, off);
                     self.a.ld(RAX, RCX, 0);
+                    self.bump(&t);
                     return Ok(t);
                 }
                 if name == "None" {
@@ -1214,7 +1356,13 @@ impl Gen {
             Expr::Call(name, args, line) => {
                 self.set_line(*line);
                 let named: Vec<(Option<String>, Expr)> = args.iter().map(|a| (None, a.clone())).collect();
-                self.call(name, &named, want)
+                let n0 = self.clone_marks.len();
+                for (o, c) in args.iter().zip(&named) {
+                    self.mark_clone(o, &c.1);
+                }
+                let r = self.call(name, &named, want);
+                self.unmark_to(n0);
+                r
             }
             Expr::CallNamed(name, args, line) => {
                 self.set_line(*line);
@@ -1238,7 +1386,7 @@ impl Gen {
                 self.a.pop_rax();
                 self.a.movi(RCX, items.len() as i64);
                 self.a.st(RAX, 16, RCX);
-                self.a.movi(RCX, is_obj(&et) as i64);
+                self.a.movi(RCX, is_obj(&et) as i64 | i64::MIN);
                 self.a.st(RAX, 8, RCX);
                 Ok(Type::Array(Box::new(et)))
             }
@@ -1260,12 +1408,18 @@ impl Gen {
                     self.a.push_rax();
                     // پرچم‌ها با نوع‌های معلوم‌شده
                     self.a.ld(RDI, RSP, 16);
-                    self.a.movi(RCX, flags(&kt, &vt));
+                    self.a.movi(RCX, flags(&kt, &vt) | i64::MIN);
                     self.a.st(RDI, 8, RCX);
                     self.a.ld(RSI, RSP, 8);
                     self.a.movi(RDX, 1);
                     let ms = self.rt.map_slot;
                     self.a.call(ms);
+                    if is_obj(&vt) {
+                        self.a.push_rax();
+                        self.a.ld(RDI, RAX, 0);
+                        self.call_drop();
+                        self.a.pop_rax();
+                    }
                     self.a.pop(RCX);
                     self.a.st(RAX, 0, RCX);
                     self.a.pop(RCX);
@@ -1281,10 +1435,12 @@ impl Gen {
                     Type::Array(et) => {
                         self.expr(ix, Some(&Type::Int))?;
                         self.a.mov(RSI, RAX);
-                        self.a.pop(RDI);
+                        self.a.ld(RDI, RSP, 0);
                         self.index_check(RDI, RSI, false)?;
                         self.a.ld(RDX, RDI, 32);
                         self.a.ldx(RAX, RDX, RSI, 0);
+                        self.bump(&et);
+                        self.drop_under(&Type::Array(et.clone()));
                         Ok(*et)
                     }
                     Type::Map(k, v) => {
@@ -1296,8 +1452,10 @@ impl Gen {
                         let ms = self.rt.map_slot;
                         self.a.call(ms);
                         self.key_check(&k)?;
-                        self.a.add_rsp_imm32(16);
+                        self.a.add_rsp_imm32(8);
                         self.a.ld(RAX, RAX, 0);
+                        self.bump(&v);
+                        self.drop_under(&Type::Map(k.clone(), v.clone()));
                         Ok(*v)
                     }
                     _ => unsup(COMPOSITE),
@@ -1319,7 +1477,10 @@ impl Gen {
                     Some(i) => i,
                     None => return internal("نوع‌های ناسازگار (خطای داخلی)"),
                 };
+                self.a.push_rax();
                 self.a.ld(RAX, RAX, 24 + 8 * i as i32);
+                self.bump(&fs[i].1);
+                self.drop_under(&bt);
                 Ok(fs[i].1.clone())
             }
             Expr::Method(recv, m, args, line) => {
@@ -1342,12 +1503,14 @@ impl Gen {
                 self.a.ld(RCX, RAX, 24);
                 self.a.cmpi(RCX, bad_tag);
                 self.a.jcc(JNE, ok);
-                // None یا Err همان‌طور به فراخواننده برمی‌گردد
-                self.a.incm(RAX, 0);
+                // None یا Err همان‌طور به فراخواننده برمی‌گردد (ارجاع مال ما بود و منتقل می‌شود)
                 let ep = self.f.epilogue;
                 self.a.jmp(ep);
                 self.a.bind(ok);
+                self.a.push_rax();
                 self.a.ld(RAX, RAX, 32);
+                self.bump(&inner);
+                self.drop_under(&t);
                 Ok(inner)
             }
         }
@@ -1755,15 +1918,86 @@ impl Gen {
 
     // ---------------- فراخوانی ----------------
 
+    /// کپی عبارت‌ها نشان «انتقال» اصلشان را می‌گیرند تا موقع رها شدن کپی (unmark_to)
+    fn mark_clone(&mut self, o: &Expr, c: &Expr) {
+        match (o, c) {
+            (Expr::Var(..), Expr::Var(..)) => {
+                if self.moves.contains(&(o as *const Expr as usize)) {
+                    let p = c as *const Expr as usize;
+                    self.moves.insert(p);
+                    self.clone_marks.push(p);
+                }
+            }
+            (Expr::Unary(_, a, _), Expr::Unary(_, b, _))
+            | (Expr::Try(a, _), Expr::Try(b, _))
+            | (Expr::Field(a, _, _), Expr::Field(b, _, _)) => self.mark_clone(a, b),
+            (Expr::Binary(_, a, x, _), Expr::Binary(_, b, y, _)) | (Expr::Index(a, x, _), Expr::Index(b, y, _)) => {
+                self.mark_clone(a, b);
+                self.mark_clone(x, y);
+            }
+            (Expr::Call(_, xs, _), Expr::Call(_, ys, _)) | (Expr::Array(xs, _), Expr::Array(ys, _)) => {
+                for (a, b) in xs.iter().zip(ys) {
+                    self.mark_clone(a, b);
+                }
+            }
+            (Expr::CallNamed(_, xs, _), Expr::CallNamed(_, ys, _)) => {
+                for (a, b) in xs.iter().zip(ys) {
+                    self.mark_clone(&a.1, &b.1);
+                }
+            }
+            (Expr::Method(a, _, xs, _), Expr::Method(b, _, ys, _)) => {
+                self.mark_clone(a, b);
+                for (a, b) in xs.iter().zip(ys) {
+                    self.mark_clone(&a.1, &b.1);
+                }
+            }
+            (Expr::MapLit(xs, _), Expr::MapLit(ys, _)) => {
+                for (a, b) in xs.iter().zip(ys) {
+                    self.mark_clone(&a.0, &b.0);
+                    self.mark_clone(&a.1, &b.1);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn unmark_to(&mut self, n: usize) {
+        for p in self.clone_marks.split_off(n) {
+            self.moves.remove(&p);
+        }
+    }
+
+    fn clone_args(&mut self, args: &[(Option<String>, Expr)]) -> Vec<Expr> {
+        let ex: Vec<Expr> = args.iter().map(|a| a.1.clone()).collect();
+        for (o, c) in args.iter().zip(&ex) {
+            self.mark_clone(&o.1, c);
+        }
+        ex
+    }
+
+    fn clone_refs(&mut self, refs: Vec<&Expr>) -> Vec<Expr> {
+        let ex: Vec<Expr> = refs.iter().map(|e| (*e).clone()).collect();
+        for (o, c) in refs.iter().zip(&ex) {
+            self.mark_clone(o, c);
+        }
+        ex
+    }
+
     fn call(&mut self, name: &str, args: &[(Option<String>, Expr)], want: Option<&Type>) -> R<Type> {
-        let plain = || -> Vec<Expr> { args.iter().map(|a| a.1.clone()).collect() };
+        let n0 = self.clone_marks.len();
+        let r = self.call_in(name, args, want);
+        self.unmark_to(n0);
+        r
+    }
+
+    fn call_in(&mut self, name: &str, args: &[(Option<String>, Expr)], want: Option<&Type>) -> R<Type> {
         // متغیر محلی یا سراسری از نوع تابع
         let local = self.lookup(name);
         let global = if local.is_none() { self.globals.get(name).cloned() } else { None };
         let vt = local.as_ref().map(|x| x.1.clone()).or_else(|| global.as_ref().map(|x| x.1.clone()));
         if let Some(vt) = vt {
             let Type::Func(ps, ret) = vt else { return internal("نوع‌های ناسازگار (خطای داخلی)") };
-            let ex = plain();
+            let ex = self.clone_args(args);
             for (i, a) in ex.iter().enumerate() {
                 let pt = ps.get(i).cloned().unwrap_or_else(unknown);
                 self.value(a, Some(&pt))?;
@@ -1777,6 +2011,7 @@ impl Gen {
                 }
                 _ => {}
             }
+            self.a.incm(RAX, 0);
             self.a.push_rax();
             self.enter(true);
             self.a.call_mem(RAX, 24);
@@ -1807,13 +2042,15 @@ impl Gen {
         if let Some(f) = self.funcs.get(name).cloned() {
             let names: Vec<String> = f.params.iter().map(|p| p.name.clone()).collect();
             let ex: Vec<Expr> = if args.iter().any(|a| a.0.is_some()) {
-                Self::order(&names, args)?.into_iter().cloned().collect()
+                let refs = Self::order(&names, args)?;
+                self.clone_refs(refs)
             } else {
-                plain()
+                self.clone_args(args)
             };
             return self.call_fn(name, &[], &ex, want);
         }
-        self.builtin(name, &plain(), want)
+        let ex = self.clone_args(args);
+        self.builtin(name, &ex, want)
     }
 
     /// تابع داخلی (print، len، str، ... و توابع ذاتی prelude با پیشوند __)
@@ -1847,12 +2084,13 @@ impl Gen {
                 let t = self.expr(&args[0], None)?;
                 match t {
                     Type::Str => self.a.load_rax_rax_8(),
-                    Type::Array(_) => self.a.ld(RAX, RAX, 16),
-                    Type::Map(..) => {
+                    Type::Array(_) | Type::Map(..) => {
                         self.a.mov(RDI, RAX);
-                        let f = self.rt.map_flush;
+                        let f = self.rt.map_flush_any;
                         self.a.call(f);
+                        self.a.push_rax();
                         self.a.ld(RAX, RAX, 16);
+                        self.drop_under(&t);
                     }
                     _ => return internal("نوع‌های ناسازگار (خطای داخلی)"),
                 }
@@ -2182,25 +2420,29 @@ impl Gen {
                 self.a.call(f);
                 self.a.push_rax();
                 self.expr(&args[1], Some(&Type::Int))?;
-                self.a.pop(RCX);
+                self.a.ld(RCX, RSP, 0);
                 self.a.ld(RCX, RCX, 32);
                 self.a.add(RAX, RAX);
                 let off = if name == "__map_key_at" { 0 } else { 8 };
                 self.a.ldx(RAX, RCX, RAX, off);
-                match t {
-                    Type::Map(k, v) => Ok(if name == "__map_key_at" { *k } else { *v }),
-                    _ => internal("نوع‌های ناسازگار (خطای داخلی)"),
-                }
+                let rt = match &t {
+                    Type::Map(k, v) => if name == "__map_key_at" { (**k).clone() } else { (**v).clone() },
+                    _ => return internal("نوع‌های ناسازگار (خطای داخلی)"),
+                };
+                self.bump(&rt);
+                self.drop_under(&t);
+                Ok(rt)
             }
             "__map_has" => {
-                self.expr(&args[0], None)?;
+                let t = self.expr(&args[0], None)?;
                 self.a.push_rax();
                 self.expr(&args[1], None)?;
                 self.a.mov(RSI, RAX);
-                self.a.pop(RDI);
+                self.a.ld(RDI, RSP, 0);
                 let l = self.rt.map_find;
                 self.a.call(l);
                 self.a.mov(RAX, RDX);
+                self.drop_under(&t);
                 Ok(Type::Bool)
             }
             "__new_list" => {
@@ -2242,6 +2484,10 @@ impl Gen {
                     self.a.push_rax();
                 }
                 self.a.call(inst.label);
+                self.a.push_rax();
+                self.a.ld(RDI, RBP, 16);
+                self.call_drop();
+                self.a.pop_rax();
                 self.a.mov_rsp_rbp();
                 self.a.pop_rbp();
                 self.a.ret();
@@ -2345,15 +2591,23 @@ impl Gen {
         self.a.push_rbp();
         self.a.mov_rbp_rsp();
         let pos = self.a.sub_rsp_imm32(0);
+        self.zero_frame();
         let n = params.len();
+        let mut pslots = Vec::new();
         for (i, (p, t)) in params.iter().zip(&pts).enumerate() {
-            self.declare(&p.0, 24 + 8 * (n - 1 - i) as i32, t.clone());
+            let off = 24 + 8 * (n - 1 - i) as i32;
+            self.declare(&p.0, off, t.clone());
+            pslots.push((off, t.clone()));
         }
+        // بستار خودش (آرگومان پنهان) هم ارجاعی است که این تابع رها می‌کند
+        pslots.push((16, Type::Func(vec![], Box::new(Type::Unit))));
         for (j, (cn, _, ct)) in caps.iter().enumerate() {
             self.a.ld(RAX, RBP, 16);
             self.a.ld(RAX, RAX, 40 + 8 * j as i32);
+            self.bump(ct);
             let off = self.alloc_slot();
             self.a.store_rbp_rax(off);
+            self.own(off, ct);
             self.declare(cn, off, ct.clone());
         }
         self.f.epilogue = self.a.new_label();
@@ -2362,13 +2616,17 @@ impl Gen {
             _ => None,
         };
         self.f.ret = want_ret.clone().unwrap_or_else(unknown);
+        let pnames: Vec<String> = params.iter().map(|p| p.0.clone()).collect();
+        let outer_moves = std::mem::replace(&mut self.moves, moves::of_lambda(&pnames, body));
         let r = self.value(body, want_ret.as_ref());
+        self.moves = outer_moves;
         let ep = self.f.epilogue;
         self.a.bind(ep);
+        self.drop_frame(&pslots);
         self.a.mov_rsp_rbp();
         self.a.pop_rbp();
         self.a.ret();
-        self.a.patch_u32(pos, (self.f.nslots * 8) as u32);
+        self.patch_frame(pos);
         self.f = outer;
         self.line = outer_line;
         let rt = r?;
@@ -2404,7 +2662,14 @@ impl Gen {
     // ---------------- متدها ----------------
 
     fn method(&mut self, recv: &Expr, m: &str, args: &[(Option<String>, Expr)], want: Option<&Type>) -> R<Type> {
-        let plain: Vec<Expr> = args.iter().map(|a| a.1.clone()).collect();
+        let n0 = self.clone_marks.len();
+        let r = self.method_in(recv, m, args, want);
+        self.unmark_to(n0);
+        r
+    }
+
+    fn method_in(&mut self, recv: &Expr, m: &str, args: &[(Option<String>, Expr)], want: Option<&Type>) -> R<Type> {
+        let plain: Vec<Expr> = self.clone_args(args);
         // Shape.Circle(r: 2.0)
         if let Expr::Var(n, _) = recv {
             if self.enums.contains_key(n) && !self.is_local_or_global(n) {
@@ -2428,16 +2693,14 @@ impl Gen {
             }
         }
         let t = self.expr(recv, None)?;
-        if self.needs_bump(recv) {
-            self.bump(&t);
-        }
         self.a.push_rax();
         let impl_name = format!("{}.{}", type_key(&t), m);
         if self.funcs.contains_key(&impl_name) {
             let f = self.funcs[&impl_name].clone();
             let names: Vec<String> = f.params.iter().skip(1).map(|p| p.name.clone()).collect();
             let ex: Vec<Expr> = if args.iter().any(|a| a.0.is_some()) {
-                Self::order(&names, args)?.into_iter().cloned().collect()
+                let refs = Self::order(&names, args)?;
+                self.clone_refs(refs)
             } else {
                 plain
             };
@@ -2452,10 +2715,11 @@ impl Gen {
         };
         if let Some(p) = pre {
             if m == "len" {
-                self.a.pop(RDI);
+                self.a.ld(RDI, RSP, 0);
                 let f = self.rt.map_flush_any;
                 self.a.call(f);
                 self.a.ld(RAX, RAX, 16);
+                self.drop_under(&t);
                 return Ok(Type::Int);
             }
             let name = format!("{}{}", p, m);
@@ -2467,10 +2731,11 @@ impl Gen {
                 self.a.push_rax();
                 self.expr(&plain[0], None)?;
                 self.a.mov(RSI, RAX);
-                self.a.pop(RDI);
+                self.a.ld(RDI, RSP, 0);
                 let l = self.rt.map_find;
                 self.a.call(l);
                 self.a.mov(RAX, RDX);
+                self.drop_under(&t);
                 return Ok(Type::Bool);
             }
         }
@@ -2479,7 +2744,8 @@ impl Gen {
             let f = self.funcs[m].clone();
             let names: Vec<String> = f.params.iter().skip(1).map(|p| p.name.clone()).collect();
             let ex: Vec<Expr> = if args.iter().any(|a| a.0.is_some()) {
-                Self::order(&names, args)?.into_iter().cloned().collect()
+                let refs = Self::order(&names, args)?;
+                self.clone_refs(refs)
             } else {
                 plain
             };
@@ -2501,7 +2767,7 @@ impl Gen {
                 self.a.mov(RSI, RAX);
                 self.a.pop(RDI);
                 if is_obj(&vt) {
-                    self.a.movi(RCX, 1);
+                    self.a.movi(RCX, 1 | i64::MIN);
                     self.a.st(RDI, 8, RCX);
                 }
                 self.a.push(RSI);
@@ -2540,7 +2806,7 @@ impl Gen {
                 self.a.ld(RSI, RSP, 8);
                 self.index_check(RDI, RSI, true)?;
                 if is_obj(&vt) {
-                    self.a.movi(RCX, 1);
+                    self.a.movi(RCX, 1 | i64::MIN);
                     self.a.st(RDI, 8, RCX);
                 }
                 let l = self.rt.seq_insert;

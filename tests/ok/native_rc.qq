@@ -1,0 +1,79 @@
+# precise reference counting (D-062): in-place updates never leak into another holder
+struct Box:
+    items: [Int]
+    name: Str
+
+enum Shape:
+    Dot(pts: [Int])
+    Empty
+
+fn grow(xs: [Int]) -> [Int]:
+    var c = xs
+    c.push(len(c))
+    return c
+
+fn first_box(bs: [Box]) -> Box:
+    return bs[0]
+
+fn try_get(m: Map[Str, [Int]], k: Str) -> Option[[Int]]:
+    if m.has(k):
+        return Some(m[k])
+    return None
+
+fn via_try(m: Map[Str, [Int]]) -> Option[Int]:
+    var got = try_get(m, "a")?
+    got.push(5)
+    return Some(len(got))
+
+var a = [1, 2]
+var b = a
+b.push(3)
+var c = grow(b)
+c[0] = 50
+print(a, b, c)
+var boxes = [Box(items: [1], name: "x")]
+var bx = first_box(boxes)
+bx.items.push(2)
+boxes[0].name = "y"
+print(boxes, bx)
+var keep: [[Int]] = []
+for i in 0..4:
+    var row = [i]
+    keep.push(row)
+    row.push(100)
+    keep[i].push(-1)
+    print(row)
+print(keep)
+var m: Map[Str, [Int]] = {"a": [1]}
+let snap = m
+m["a"].push(2)
+print(m, snap, via_try(m), m)
+let s = Shape.Dot(pts: [7])
+var t = s
+match t:
+    Dot(pts):
+        var p = pts
+        p.push(8)
+        print(p)
+    Empty:
+        print("empty")
+print(s, t)
+var base = [1]
+let f = (v: Int) => len(base) + v
+base.push(2)
+print(f(0), base)
+var acc: [[Int]] = []
+var cur = [0]
+for i in 0..5:
+    acc.push(cur)
+    cur.push(i)
+print(acc, cur)
+var big: [Int] = []
+for i in 0..200000:
+    big.push(i)
+var total = 0
+for i in 0..200000:
+    let copy = big
+    total = total + copy[i % 10]
+big[0] = 9
+print(total, big[0], len(big))
