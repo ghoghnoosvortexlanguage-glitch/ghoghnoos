@@ -487,3 +487,145 @@ impl Asm {
         Ok(())
     }
 }
+
+/// اجرای اسکریپت دستورهای tests/selfhost/asm_script.txt؛ خروجی هگز کد و جای‌گیری‌های داده (همان قالب selfhost/asm.qq)
+#[cfg(test)]
+pub fn run_script(script: &str) -> String {
+    let mut a = Asm::new();
+    let mut elf = false;
+    for line in script.lines() {
+        let w: Vec<&str> = line.split_whitespace().collect();
+        if w.is_empty() || w[0].starts_with('#') {
+            continue;
+        }
+        let n = |i: usize| -> i64 { w[i].parse::<i64>().unwrap() };
+        let r = |i: usize| -> u8 { n(i) as u8 };
+        let d = |i: usize| -> i32 { n(i) as i32 };
+        match w[0] {
+            "label" => {
+                a.new_label();
+            }
+            "bind" => a.bind(n(1) as usize),
+            "raw" => a.raw(&w[1..].iter().map(|x| x.parse::<u8>().unwrap()).collect::<Vec<u8>>()),
+            "nop" => a.raw(&[0x90]),
+            "patch_u32" => a.patch_u32(n(1) as usize, n(2) as u32),
+            "jmp" => a.jmp(n(1) as usize),
+            "jcc" => a.jcc(r(1), n(2) as usize),
+            "call" => a.call(n(1) as usize),
+            "ret" => a.ret(),
+            "syscall" => a.syscall(),
+            "push_rax" => a.push_rax(),
+            "pop_rax" => a.pop_rax(),
+            "push_rbp" => a.push_rbp(),
+            "pop_rbp" => a.pop_rbp(),
+            "mov_rbp_rsp" => a.mov_rbp_rsp(),
+            "mov_rsp_rbp" => a.mov_rsp_rbp(),
+            "sub_rsp_imm32" => {
+                a.sub_rsp_imm32(n(1) as u32);
+            }
+            "add_rsp_imm32" => a.add_rsp_imm32(n(1) as u32),
+            "mov_rax_imm64" => a.mov_rax_imm64(n(1) as u64),
+            "mov_rax_data" => a.mov_rax_data(n(1) as usize),
+            "load_rax_rbp" => a.load_rax_rbp(d(1)),
+            "load_rcx_rbp" => a.load_rcx_rbp(d(1)),
+            "store_rbp_rax" => a.store_rbp_rax(d(1)),
+            "mov_rcx_rax" => a.mov_rcx_rax(),
+            "mov_rax_rdx" => a.mov_rax_rdx(),
+            "load_rax_rax_8" => a.load_rax_rax_8(),
+            "add_rax_rcx" => a.add_rax_rcx(),
+            "sub_rax_rcx" => a.sub_rax_rcx(),
+            "imul_rax_rcx" => a.imul_rax_rcx(),
+            "add_rax_1" => a.add_rax_1(),
+            "neg_rax" => a.neg_rax(),
+            "cqo" => a.cqo(),
+            "idiv_rcx" => a.idiv_rcx(),
+            "cmp_rax_rcx" => a.cmp_rax_rcx(),
+            "cmp_rcx_m1" => a.cmp_rcx_m1(),
+            "test_rax_rax" => a.test_rax_rax(),
+            "test_rcx_rcx" => a.test_rcx_rcx(),
+            "xor_eax_eax" => a.xor_eax_eax(),
+            "xor_rax_1" => a.xor_rax_1(),
+            "setcc" => a.setcc(r(1)),
+            "mov" => a.mov(r(1), r(2)),
+            "add" => a.add(r(1), r(2)),
+            "sub" => a.sub(r(1), r(2)),
+            "cmp" => a.cmp(r(1), r(2)),
+            "test" => a.test(r(1), r(2)),
+            "and" => a.and(r(1), r(2)),
+            "or" => a.or(r(1), r(2)),
+            "xor" => a.xor(r(1), r(2)),
+            "imul" => a.imul(r(1), r(2)),
+            "addi" => a.addi(r(1), d(2)),
+            "subi" => a.subi(r(1), d(2)),
+            "cmpi" => a.cmpi(r(1), d(2)),
+            "andi" => a.andi(r(1), d(2)),
+            "movi" => a.movi(r(1), n(2)),
+            "ld" => a.ld(r(1), r(2), d(3)),
+            "st" => a.st(r(1), d(2), r(3)),
+            "ldx" => a.ldx(r(1), r(2), r(3), d(4)),
+            "stx" => a.stx(r(1), r(2), d(3), r(4)),
+            "lea" => a.lea(r(1), r(2), d(3)),
+            "leax" => a.leax(r(1), r(2), r(3), d(4)),
+            "ldb" => a.ldb(r(1), r(2), d(3)),
+            "stb" => a.stb(r(1), d(2), r(3)),
+            "incm" => a.incm(r(1), d(2)),
+            "push" => a.push(r(1)),
+            "pop" => a.pop(r(1)),
+            "call_mem" => a.call_mem(r(1), d(2)),
+            "mov_data" => a.mov_data(r(1), n(2) as usize),
+            "lea_label" => a.lea_label(r(1), n(2) as usize),
+            "shli" => a.shli(r(1), r(2)),
+            "shri" => a.shri(r(1), r(2)),
+            "sari" => a.sari(r(1), r(2)),
+            "shl_cl" => a.shl_cl(r(1)),
+            "sar_cl" => a.sar_cl(r(1)),
+            "shr_cl" => a.shr_cl(r(1)),
+            "rep_movsb" => a.rep_movsb(),
+            "rep_movsq" => a.rep_movsq(),
+            "movq_xr" => a.movq_xr(r(1), r(2)),
+            "movq_rx" => a.movq_rx(r(1), r(2)),
+            "sd" => a.sd(r(1), r(2), r(3)),
+            "ucomisd" => a.ucomisd(r(1), r(2)),
+            "cvtsi2sd" => a.cvtsi2sd(r(1), r(2)),
+            "cvttsd2si" => a.cvttsd2si(r(1), r(2)),
+            "roundsd" => a.roundsd(r(1), r(2), r(3)),
+            "finish" => a.finish().unwrap(),
+            "elf" => elf = true,
+            other => panic!("unknown instruction {}", other),
+        }
+    }
+    let mut out = String::new();
+    for (i, b) in a.code.iter().enumerate() {
+        out.push_str(&format!("{:02x}", b));
+        if i % 32 == 31 {
+            out.push('\n');
+        }
+    }
+    out.push('\n');
+    for (p, o) in &a.data_fixups {
+        out.push_str(&format!("data {} {}\n", p, o));
+    }
+    if elf {
+        // فایل ELF با همین کد و ۵ بایت داده: سرآیندها و طول
+        let f = crate::elf::build_elf(&a.code, &[1, 2, 3, 4, 5]);
+        let h: String = f[..120].iter().map(|b| format!("{:02x}", b)).collect();
+        let tail: String = f[f.len() - 8..].iter().map(|b| format!("{:02x}", b)).collect();
+        out.push_str(&format!("elf {} {} {}\n", f.len(), h, tail));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn script_matches_expected() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/selfhost/");
+        let script = std::fs::read_to_string(format!("{}asm_script.txt", dir)).unwrap();
+        let got = super::run_script(&script);
+        let path = format!("{}asm_expected.txt", dir);
+        if std::env::var("QQ_BLESS").is_ok() {
+            std::fs::write(&path, &got).unwrap();
+        }
+        assert_eq!(got, std::fs::read_to_string(&path).unwrap());
+    }
+}

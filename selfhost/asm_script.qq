@@ -1,0 +1,228 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Runs tests/selfhost/asm_script.txt through selfhost/asm.qq and prints the code
+# as hex plus the data fixups (same format as the seed's src/asm.rs test; must equal tests/selfhost/asm_expected.txt).
+# Run: qoqnoos run selfhost/asm_script.qq tests/selfhost/asm_script.txt
+import asm
+import elf
+
+global want_elf = false
+
+fn hexb(b: Int) -> Str:
+    let d = "0123456789abcdef"
+    return char_at(d, b >> 4) + char_at(d, b & 15)
+
+fn run_line(w: [Str]):
+    let op = w[0]
+    var n: [Int] = []
+    for k in 1..len(w):
+        n.push(int(w[k]))
+    if op == "label":
+        new_label()
+    elif op == "bind":
+        bind(n[0])
+    elif op == "raw":
+        for x in n:
+            b1(x)
+    elif op == "nop":
+        b1(144)
+    elif op == "patch_u32":
+        patch_u32(n[0], n[1])
+    elif op == "jmp":
+        jmp(n[0])
+    elif op == "jcc":
+        jcc(n[0], n[1])
+    elif op == "call":
+        call(n[0])
+    elif op == "ret":
+        ret()
+    elif op == "syscall":
+        syscall()
+    elif op == "push_rax":
+        push_rax()
+    elif op == "pop_rax":
+        pop_rax()
+    elif op == "push_rbp":
+        push_rbp()
+    elif op == "pop_rbp":
+        pop_rbp()
+    elif op == "mov_rbp_rsp":
+        mov_rbp_rsp()
+    elif op == "mov_rsp_rbp":
+        mov_rsp_rbp()
+    elif op == "sub_rsp_imm32":
+        sub_rsp_imm32(n[0])
+    elif op == "add_rsp_imm32":
+        add_rsp_imm32(n[0])
+    elif op == "mov_rax_imm64":
+        mov_rax_imm64(n[0])
+    elif op == "mov_rax_data":
+        mov_rax_data(n[0])
+    elif op == "load_rax_rbp":
+        load_rax_rbp(n[0])
+    elif op == "load_rcx_rbp":
+        load_rcx_rbp(n[0])
+    elif op == "store_rbp_rax":
+        store_rbp_rax(n[0])
+    elif op == "mov_rcx_rax":
+        mov_rcx_rax()
+    elif op == "mov_rax_rdx":
+        mov_rax_rdx()
+    elif op == "load_rax_rax_8":
+        load_rax_rax_8()
+    elif op == "add_rax_rcx":
+        add_rax_rcx()
+    elif op == "sub_rax_rcx":
+        sub_rax_rcx()
+    elif op == "imul_rax_rcx":
+        imul_rax_rcx()
+    elif op == "add_rax_1":
+        add_rax_1()
+    elif op == "neg_rax":
+        neg_rax()
+    elif op == "cqo":
+        cqo()
+    elif op == "idiv_rcx":
+        idiv_rcx()
+    elif op == "cmp_rax_rcx":
+        cmp_rax_rcx()
+    elif op == "cmp_rcx_m1":
+        cmp_rcx_m1()
+    elif op == "test_rax_rax":
+        test_rax_rax()
+    elif op == "test_rcx_rcx":
+        test_rcx_rcx()
+    elif op == "xor_eax_eax":
+        xor_eax_eax()
+    elif op == "xor_rax_1":
+        xor_rax_1()
+    elif op == "setcc":
+        setcc(n[0])
+    elif op == "mov":
+        mov(n[0], n[1])
+    elif op == "add":
+        add(n[0], n[1])
+    elif op == "sub":
+        sub(n[0], n[1])
+    elif op == "cmp":
+        cmp(n[0], n[1])
+    elif op == "test":
+        test(n[0], n[1])
+    elif op == "and":
+        and_r(n[0], n[1])
+    elif op == "or":
+        or_r(n[0], n[1])
+    elif op == "xor":
+        xor(n[0], n[1])
+    elif op == "imul":
+        imul(n[0], n[1])
+    elif op == "addi":
+        addi(n[0], n[1])
+    elif op == "subi":
+        subi(n[0], n[1])
+    elif op == "cmpi":
+        cmpi(n[0], n[1])
+    elif op == "andi":
+        andi(n[0], n[1])
+    elif op == "movi":
+        movi(n[0], n[1])
+    elif op == "ld":
+        ld(n[0], n[1], n[2])
+    elif op == "st":
+        st(n[0], n[1], n[2])
+    elif op == "ldx":
+        ldx(n[0], n[1], n[2], n[3])
+    elif op == "stx":
+        stx(n[0], n[1], n[2], n[3])
+    elif op == "lea":
+        lea(n[0], n[1], n[2])
+    elif op == "leax":
+        leax(n[0], n[1], n[2], n[3])
+    elif op == "ldb":
+        ldb(n[0], n[1], n[2])
+    elif op == "stb":
+        stb(n[0], n[1], n[2])
+    elif op == "incm":
+        incm(n[0], n[1])
+    elif op == "push":
+        push(n[0])
+    elif op == "pop":
+        pop(n[0])
+    elif op == "call_mem":
+        call_mem(n[0], n[1])
+    elif op == "mov_data":
+        mov_data(n[0], n[1])
+    elif op == "lea_label":
+        lea_label(n[0], n[1])
+    elif op == "shli":
+        shli(n[0], n[1])
+    elif op == "shri":
+        shri(n[0], n[1])
+    elif op == "sari":
+        sari(n[0], n[1])
+    elif op == "shl_cl":
+        shl_cl(n[0])
+    elif op == "sar_cl":
+        sar_cl(n[0])
+    elif op == "shr_cl":
+        shr_cl(n[0])
+    elif op == "rep_movsb":
+        rep_movsb()
+    elif op == "rep_movsq":
+        rep_movsq()
+    elif op == "movq_xr":
+        movq_xr(n[0], n[1])
+    elif op == "movq_rx":
+        movq_rx(n[0], n[1])
+    elif op == "sd":
+        sd(n[0], n[1], n[2])
+    elif op == "ucomisd":
+        ucomisd(n[0], n[1])
+    elif op == "cvtsi2sd":
+        cvtsi2sd(n[0], n[1])
+    elif op == "cvttsd2si":
+        cvttsd2si(n[0], n[1])
+    elif op == "roundsd":
+        roundsd(n[0], n[1], n[2])
+    elif op == "elf":
+        want_elf = true
+    elif op == "finish":
+        let e = asm_finish()
+        if e != "":
+            print_err(e)
+            exit(1)
+    else:
+        print_err("unknown instruction " + op)
+        exit(1)
+
+let text = read_file(arg(1))
+for k in 0..line_count(text):
+    let line = trim(line_at(text, k))
+    if line == "" or starts_with(line, "#"):
+        continue
+    var w: [Str] = []
+    for j in 0..part_count(line, " "):
+        let p = part(line, " ", j)
+        if p != "":
+            w.push(p)
+    run_line(w)
+var parts: [Str] = []
+var row = ""
+for i in 0..len(a_code):
+    row = row + hexb(a_code[i])
+    if i % 32 == 31:
+        parts.push(row)
+        row = ""
+parts.push(row)
+var k = 0
+while k < len(a_dfix):
+    parts.push("data " + str(a_dfix[k]) + " " + str(a_dfix[k + 1]))
+    k += 2
+if want_elf:
+    let f = build_elf(a_code, [1, 2, 3, 4, 5])
+    var h = ""
+    for i in 0..120:
+        h = h + hexb(f[i])
+    var t = ""
+    for i in len(f) - 8..len(f):
+        t = t + hexb(f[i])
+    parts.push("elf " + str(len(f)) + " " + h + " " + t)
+print(parts.join("\n"))

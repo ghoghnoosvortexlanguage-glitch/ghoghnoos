@@ -1,0 +1,493 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: the x86-64 instruction encoder (same bytes as the
+# seed's src/asm.rs; tests/selfhost/asm_script.txt is encoded by both and compared). One code buffer per build, kept in
+# globals so instructions are appended in place.
+
+# jump conditions (near form: 0F xx rel32)
+global JO = 128
+global JNS = 137
+global JE = 132
+global JNE = 133
+global JGE = 141
+global JS = 136
+global JA = 135
+global JB = 130
+global JAE = 131
+global JBE = 134
+global JL = 140
+global JLE = 142
+global JG = 143
+global JP = 138
+global JNP = 139
+
+# setcc
+global SETE = 148
+global SETNE = 149
+global SETL = 156
+global SETGE = 157
+global SETLE = 158
+global SETG = 159
+global SETB = 146
+global SETAE = 147
+global SETBE = 150
+global SETA = 151
+global SETNP = 155
+global SETP = 154
+
+# 64-bit registers
+global RAX = 0
+global RCX = 1
+global RDX = 2
+global RBX = 3
+global RSP = 4
+global RBP = 5
+global RSI = 6
+global RDI = 7
+global R8 = 8
+global R9 = 9
+global R10 = 10
+global R11 = 11
+global R12 = 12
+global R13 = 13
+global R14 = 14
+global R15 = 15
+
+global a_code: [Int] = []
+# label -> code position (-1 = not bound yet)
+global a_labels: [Int] = []
+# (position, label) pairs of rel32 jumps, flattened
+global a_rel: [Int] = []
+# (position, data offset) pairs of absolute data addresses, flattened
+global a_dfix: [Int] = []
+
+fn asm_reset():
+    a_code = []
+    a_labels = []
+    a_rel = []
+    a_dfix = []
+
+fn new_label() -> Int:
+    a_labels.push(-1)
+    return len(a_labels) - 1
+
+fn bind(l: Int):
+    a_labels[l] = len(a_code)
+
+fn code_len() -> Int:
+    return len(a_code)
+
+fn b1(x: Int):
+    a_code.push(x & 255)
+
+fn le32(v: Int):
+    a_code.push(v & 255)
+    a_code.push((v >> 8) & 255)
+    a_code.push((v >> 16) & 255)
+    a_code.push((v >> 24) & 255)
+
+fn le64(v: Int):
+    for k in 0..8:
+        a_code.push((v >> (8 * k)) & 255)
+
+fn patch_u32(pos: Int, v: Int):
+    for k in 0..4:
+        a_code[pos + k] = (v >> (8 * k)) & 255
+
+fn patch_u64(pos: Int, v: Int):
+    for k in 0..8:
+        a_code[pos + k] = (v >> (8 * k)) & 255
+
+fn rel32(l: Int):
+    a_rel.push(len(a_code))
+    a_rel.push(l)
+    le32(0)
+
+fn jmp(l: Int):
+    b1(233)
+    rel32(l)
+
+fn jcc(cc: Int, l: Int):
+    b1(15)
+    b1(cc)
+    rel32(l)
+
+fn call(l: Int):
+    b1(232)
+    rel32(l)
+
+fn ret():
+    b1(195)
+
+fn syscall():
+    b1(15)
+    b1(5)
+
+fn push_rax():
+    b1(80)
+
+fn pop_rax():
+    b1(88)
+
+fn push_rbp():
+    b1(85)
+
+fn pop_rbp():
+    b1(93)
+
+fn raw3(a: Int, b: Int, c: Int):
+    b1(a)
+    b1(b)
+    b1(c)
+
+fn raw4(a: Int, b: Int, c: Int, d: Int):
+    raw3(a, b, c)
+    b1(d)
+
+fn mov_rbp_rsp():
+    raw3(72, 137, 229)
+
+fn mov_rsp_rbp():
+    raw3(72, 137, 236)
+
+# sub rsp, imm32; returns where the imm32 is, to be patched later
+fn sub_rsp_imm32(v: Int) -> Int:
+    raw3(72, 129, 236)
+    let pos = len(a_code)
+    le32(v)
+    return pos
+
+fn add_rsp_imm32(v: Int):
+    raw3(72, 129, 196)
+    le32(v)
+
+fn mov_rax_imm64(v: Int):
+    b1(72)
+    b1(184)
+    le64(v)
+
+# mov rax, <absolute data address>; filled in after the final layout
+fn mov_rax_data(off: Int):
+    b1(72)
+    b1(184)
+    a_dfix.push(len(a_code))
+    a_dfix.push(off)
+    le64(0)
+
+fn load_rax_rbp(disp: Int):
+    raw3(72, 139, 133)
+    le32(disp)
+
+fn load_rcx_rbp(disp: Int):
+    raw3(72, 139, 141)
+    le32(disp)
+
+fn store_rbp_rax(disp: Int):
+    raw3(72, 137, 133)
+    le32(disp)
+
+fn mov_rcx_rax():
+    raw3(72, 137, 193)
+
+fn mov_rax_rdx():
+    raw3(72, 137, 208)
+
+# mov rax, [rax+8]
+fn load_rax_rax_8():
+    raw4(72, 139, 64, 8)
+
+fn add_rax_rcx():
+    raw3(72, 1, 200)
+
+fn sub_rax_rcx():
+    raw3(72, 41, 200)
+
+fn imul_rax_rcx():
+    raw4(72, 15, 175, 193)
+
+fn add_rax_1():
+    raw4(72, 131, 192, 1)
+
+fn neg_rax():
+    raw3(72, 247, 216)
+
+fn cqo():
+    b1(72)
+    b1(153)
+
+fn idiv_rcx():
+    raw3(72, 247, 249)
+
+fn cmp_rax_rcx():
+    raw3(72, 57, 200)
+
+fn cmp_rcx_m1():
+    raw4(72, 131, 249, 255)
+
+fn test_rax_rax():
+    raw3(72, 133, 192)
+
+fn test_rcx_rcx():
+    raw3(72, 133, 201)
+
+fn xor_eax_eax():
+    b1(49)
+    b1(192)
+
+fn xor_rax_1():
+    raw4(72, 131, 240, 1)
+
+# setcc al; movzx eax, al
+fn setcc(cc: Int):
+    raw3(15, cc, 192)
+    raw3(15, 182, 192)
+
+# ---- general encoder: REX + ModRM with disp32 (simple and uniform) ----
+
+fn rex(w: Bool, reg: Int, index: Int, base: Int):
+    var b = 64 | (((reg >> 3) & 1) << 2) | (((index >> 3) & 1) << 1) | ((base >> 3) & 1)
+    if w:
+        b = b | 8
+    b1(b)
+
+# ModRM memory [base+disp32]
+fn mem(reg: Int, base: Int, disp: Int):
+    b1(128 | ((reg & 7) << 3) | (base & 7))
+    if base & 7 == 4:
+        b1(36)
+    le32(disp)
+
+# ModRM memory [base+index*8+disp32]
+fn mem_idx(reg: Int, base: Int, index: Int, disp: Int):
+    b1(128 | ((reg & 7) << 3) | 4)
+    b1(192 | ((index & 7) << 3) | (base & 7))
+    le32(disp)
+
+fn rr(op: Int, dst: Int, src: Int):
+    rex(true, src, 0, dst)
+    b1(op)
+    b1(192 | ((src & 7) << 3) | (dst & 7))
+
+fn mov(dst: Int, src: Int):
+    rr(137, dst, src)
+
+fn add(dst: Int, src: Int):
+    rr(1, dst, src)
+
+fn sub(dst: Int, src: Int):
+    rr(41, dst, src)
+
+fn cmp(a: Int, b: Int):
+    rr(57, a, b)
+
+fn test(a: Int, b: Int):
+    rr(133, a, b)
+
+fn and_r(dst: Int, src: Int):
+    rr(33, dst, src)
+
+fn or_r(dst: Int, src: Int):
+    rr(9, dst, src)
+
+fn xor(dst: Int, src: Int):
+    rr(49, dst, src)
+
+# immediate operations: /0 add, /5 sub, /7 cmp, /4 and
+fn ri(ext: Int, dst: Int, v: Int):
+    rex(true, 0, 0, dst)
+    b1(129)
+    b1(192 | (ext << 3) | (dst & 7))
+    le32(v)
+
+fn addi(dst: Int, v: Int):
+    ri(0, dst, v)
+
+fn subi(dst: Int, v: Int):
+    ri(5, dst, v)
+
+fn cmpi(dst: Int, v: Int):
+    ri(7, dst, v)
+
+fn andi(dst: Int, v: Int):
+    ri(4, dst, v)
+
+# mov dst, imm64
+fn movi(dst: Int, v: Int):
+    rex(true, 0, 0, dst)
+    b1(184 + (dst & 7))
+    le64(v)
+
+# mov dst, [base+disp]
+fn ld(dst: Int, base: Int, disp: Int):
+    rex(true, dst, 0, base)
+    b1(139)
+    mem(dst, base, disp)
+
+# mov [base+disp], src
+fn st(base: Int, disp: Int, src: Int):
+    rex(true, src, 0, base)
+    b1(137)
+    mem(src, base, disp)
+
+# mov dst, [base+index*8+disp]
+fn ldx(dst: Int, base: Int, index: Int, disp: Int):
+    rex(true, dst, index, base)
+    b1(139)
+    mem_idx(dst, base, index, disp)
+
+# mov [base+index*8+disp], src
+fn stx(base: Int, index: Int, disp: Int, src: Int):
+    rex(true, src, index, base)
+    b1(137)
+    mem_idx(src, base, index, disp)
+
+fn lea(dst: Int, base: Int, disp: Int):
+    rex(true, dst, 0, base)
+    b1(141)
+    mem(dst, base, disp)
+
+fn leax(dst: Int, base: Int, index: Int, disp: Int):
+    rex(true, dst, index, base)
+    b1(141)
+    mem_idx(dst, base, index, disp)
+
+# movzx dst, byte [base+disp]
+fn ldb(dst: Int, base: Int, disp: Int):
+    rex(true, dst, 0, base)
+    b1(15)
+    b1(182)
+    mem(dst, base, disp)
+
+# mov byte [base+disp], src8
+fn stb(base: Int, disp: Int, src: Int):
+    rex(false, src, 0, base)
+    b1(136)
+    mem(src, base, disp)
+
+# inc qword [base+disp]
+fn incm(base: Int, disp: Int):
+    rex(true, 0, 0, base)
+    b1(255)
+    mem(0, base, disp)
+
+fn push(r: Int):
+    if r >= 8:
+        b1(65)
+    b1(80 + (r & 7))
+
+fn pop(r: Int):
+    if r >= 8:
+        b1(65)
+    b1(88 + (r & 7))
+
+# call qword [base+disp]
+fn call_mem(base: Int, disp: Int):
+    rex(false, 2, 0, base)
+    b1(255)
+    mem(2, base, disp)
+
+# mov dst, <absolute data address>
+fn mov_data(dst: Int, off: Int):
+    rex(true, 0, 0, dst)
+    b1(184 + (dst & 7))
+    a_dfix.push(len(a_code))
+    a_dfix.push(off)
+    le64(0)
+
+# lea dst, [rip+rel32] (address of a code label, for function pointers)
+fn lea_label(dst: Int, l: Int):
+    rex(true, dst, 0, 0)
+    b1(141)
+    b1(5 | ((dst & 7) << 3))
+    rel32(l)
+
+# shl/shr/sar dst, imm8
+fn shli(dst: Int, n: Int):
+    rex(true, 0, 0, dst)
+    raw3(193, 224 | (dst & 7), n)
+
+fn shri(dst: Int, n: Int):
+    rex(true, 0, 0, dst)
+    raw3(193, 232 | (dst & 7), n)
+
+fn sari(dst: Int, n: Int):
+    rex(true, 0, 0, dst)
+    raw3(193, 248 | (dst & 7), n)
+
+# shl/sar/shr dst, cl
+fn shl_cl(dst: Int):
+    rex(true, 0, 0, dst)
+    b1(211)
+    b1(224 | (dst & 7))
+
+fn sar_cl(dst: Int):
+    rex(true, 0, 0, dst)
+    b1(211)
+    b1(248 | (dst & 7))
+
+fn shr_cl(dst: Int):
+    rex(true, 0, 0, dst)
+    b1(211)
+    b1(232 | (dst & 7))
+
+# imul dst, src
+fn imul(dst: Int, src: Int):
+    rex(true, dst, 0, src)
+    raw3(15, 175, 192 | ((dst & 7) << 3) | (src & 7))
+
+fn rep_movsb():
+    b1(243)
+    b1(164)
+
+# rep movsq (rcx words of 8 bytes)
+fn rep_movsq():
+    raw3(243, 72, 165)
+
+# ---- SSE2 for Float: the value travels in a general register as f64 bits ----
+
+# movq xmm, r64
+fn movq_xr(x: Int, r: Int):
+    b1(102)
+    rex(true, x, 0, r)
+    raw3(15, 110, 192 | ((x & 7) << 3) | (r & 7))
+
+# movq r64, xmm
+fn movq_rx(r: Int, x: Int):
+    b1(102)
+    rex(true, x, 0, r)
+    raw3(15, 126, 192 | ((x & 7) << 3) | (r & 7))
+
+# op xmm_a, xmm_b with prefix F2 (add 58, mul 59, sub 5C, div 5E, sqrt 51)
+fn sd(op: Int, a: Int, b: Int):
+    raw4(242, 15, op, 192 | ((a & 7) << 3) | (b & 7))
+
+fn ucomisd(a: Int, b: Int):
+    raw4(102, 15, 46, 192 | ((a & 7) << 3) | (b & 7))
+
+# cvtsi2sd xmm, r64
+fn cvtsi2sd(x: Int, r: Int):
+    b1(242)
+    rex(true, x, 0, r)
+    raw3(15, 42, 192 | ((x & 7) << 3) | (r & 7))
+
+# cvttsd2si r64, xmm
+fn cvttsd2si(r: Int, x: Int):
+    b1(242)
+    rex(true, r, 0, x)
+    raw3(15, 44, 192 | ((r & 7) << 3) | (x & 7))
+
+# roundsd xmm_a, xmm_b, mode (SSE4.1; 3 = toward zero)
+fn roundsd(a: Int, b: Int, mode: Int):
+    raw4(102, 15, 58, 11)
+    b1(192 | ((a & 7) << 3) | (b & 7))
+    b1(mode)
+
+# after every label is bound, fills in the jumps; "" or an error message
+fn asm_finish() -> Str:
+    var k = 0
+    while k < len(a_rel):
+        let pos = a_rel[k]
+        let target = a_labels[a_rel[k + 1]]
+        if target < 0:
+            return "خطای داخلی: برچسب بدون تعریف"
+        patch_u32(pos, target - (pos + 4))
+        k += 2
+    return ""

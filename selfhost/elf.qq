@@ -1,0 +1,42 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: the ELF64 file writer (same bytes as src/elf.rs):
+# one static load segment (read + write + execute) holding headers, code and data.
+
+global ELF_BASE = 4194304
+global ELF_HEADERS = 120
+
+fn le_n(out: [Int], v: Int, n: Int) -> [Int]:
+    var o = out
+    for k in 0..n:
+        o.push((v >> (8 * k)) & 255)
+    return o
+
+fn build_elf(code: [Int], data: [Int]) -> [Int]:
+    let total = ELF_HEADERS + len(code) + len(data)
+    var v = [127, 69, 76, 70, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    v = le_n(v, 2, 2)
+    v = le_n(v, 62, 2)
+    v = le_n(v, 1, 4)
+    v = le_n(v, ELF_BASE + ELF_HEADERS, 8)
+    v = le_n(v, 64, 8)
+    v = le_n(v, 0, 8)
+    v = le_n(v, 0, 4)
+    v = le_n(v, 64, 2)
+    v = le_n(v, 56, 2)
+    v = le_n(v, 1, 2)
+    v = le_n(v, 64, 2)
+    v = le_n(v, 0, 2)
+    v = le_n(v, 0, 2)
+    # program header
+    v = le_n(v, 1, 4)
+    v = le_n(v, 7, 4)
+    v = le_n(v, 0, 8)
+    v = le_n(v, ELF_BASE, 8)
+    v = le_n(v, ELF_BASE, 8)
+    v = le_n(v, total, 8)
+    v = le_n(v, total, 8)
+    v = le_n(v, 4096, 8)
+    for b in code:
+        v.push(b)
+    for b in data:
+        v.push(b)
+    return v

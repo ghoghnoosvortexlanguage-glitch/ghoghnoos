@@ -1,0 +1,1742 @@
+# instruction script shared by the seed (src/asm.rs unit test) and selfhost/asm.qq; output = tests/selfhost/asm_expected.txt
+label 0
+label 1
+label 2
+bind 0
+ret
+syscall
+push_rax
+pop_rax
+push_rbp
+pop_rbp
+mov_rbp_rsp
+mov_rsp_rbp
+mov_rcx_rax
+mov_rax_rdx
+load_rax_rax_8
+add_rax_rcx
+sub_rax_rcx
+imul_rax_rcx
+add_rax_1
+neg_rax
+cqo
+idiv_rcx
+cmp_rax_rcx
+cmp_rcx_m1
+test_rax_rax
+test_rcx_rcx
+xor_eax_eax
+xor_rax_1
+rep_movsb
+rep_movsq
+sub_rsp_imm32 0
+sub_rsp_imm32 4096
+add_rsp_imm32 24
+patch_u32 1 305419896
+mov_rax_imm64 0
+movi 10 0
+mov_rax_imm64 1
+movi 4 1
+mov_rax_imm64 -1
+movi 12 -1
+mov_rax_imm64 9223372036854775807
+movi 1 9223372036854775807
+mov_rax_imm64 -9223372036854775808
+movi 2 -9223372036854775808
+mov_rax_imm64 4886718345
+movi 3 4886718345
+load_rax_rbp 0
+load_rcx_rbp 0
+store_rbp_rax 0
+load_rax_rbp 8
+load_rcx_rbp 8
+store_rbp_rax 8
+load_rax_rbp -8
+load_rcx_rbp -8
+store_rbp_rax -8
+load_rax_rbp 16
+load_rcx_rbp 16
+store_rbp_rax 16
+load_rax_rbp 24
+load_rcx_rbp 24
+store_rbp_rax 24
+load_rax_rbp 40
+load_rcx_rbp 40
+store_rbp_rax 40
+load_rax_rbp -16
+load_rcx_rbp -16
+store_rbp_rax -16
+load_rax_rbp 127
+load_rcx_rbp 127
+store_rbp_rax 127
+load_rax_rbp -128
+load_rcx_rbp -128
+store_rbp_rax -128
+load_rax_rbp 4096
+load_rcx_rbp 4096
+store_rbp_rax 4096
+load_rax_rbp -65536
+load_rcx_rbp -65536
+store_rbp_rax -65536
+load_rax_rbp 2147483647
+load_rcx_rbp 2147483647
+store_rbp_rax 2147483647
+load_rax_rbp -2147483648
+load_rcx_rbp -2147483648
+store_rbp_rax -2147483648
+jcc 128 1
+jcc 132 2
+jcc 133 0
+jcc 141 2
+jcc 143 0
+jcc 138 0
+setcc 148
+setcc 149
+setcc 156
+setcc 159
+setcc 146
+setcc 154
+jmp 1
+call 2
+mov 0 0
+add 0 0
+sub 0 0
+cmp 0 0
+test 0 0
+and 0 0
+or 0 0
+xor 0 0
+imul 0 0
+mov 0 2
+add 0 2
+sub 0 2
+cmp 0 2
+test 0 2
+and 0 2
+or 0 2
+xor 0 2
+imul 0 2
+mov 0 4
+add 0 4
+sub 0 4
+cmp 0 4
+test 0 4
+and 0 4
+or 0 4
+xor 0 4
+imul 0 4
+mov 0 9
+add 0 9
+sub 0 9
+cmp 0 9
+test 0 9
+and 0 9
+or 0 9
+xor 0 9
+imul 0 9
+mov 0 11
+add 0 11
+sub 0 11
+cmp 0 11
+test 0 11
+and 0 11
+or 0 11
+xor 0 11
+imul 0 11
+mov 0 12
+add 0 12
+sub 0 12
+cmp 0 12
+test 0 12
+and 0 12
+or 0 12
+xor 0 12
+imul 0 12
+mov 0 14
+add 0 14
+sub 0 14
+cmp 0 14
+test 0 14
+and 0 14
+or 0 14
+xor 0 14
+imul 0 14
+mov 1 4
+add 1 4
+sub 1 4
+cmp 1 4
+test 1 4
+and 1 4
+or 1 4
+xor 1 4
+imul 1 4
+mov 1 6
+add 1 6
+sub 1 6
+cmp 1 6
+test 1 6
+and 1 6
+or 1 6
+xor 1 6
+imul 1 6
+mov 1 7
+add 1 7
+sub 1 7
+cmp 1 7
+test 1 7
+and 1 7
+or 1 7
+xor 1 7
+imul 1 7
+mov 2 1
+add 2 1
+sub 2 1
+cmp 2 1
+test 2 1
+and 2 1
+or 2 1
+xor 2 1
+imul 2 1
+mov 2 2
+add 2 2
+sub 2 2
+cmp 2 2
+test 2 2
+and 2 2
+or 2 2
+xor 2 2
+imul 2 2
+mov 2 4
+add 2 4
+sub 2 4
+cmp 2 4
+test 2 4
+and 2 4
+or 2 4
+xor 2 4
+imul 2 4
+mov 2 10
+add 2 10
+sub 2 10
+cmp 2 10
+test 2 10
+and 2 10
+or 2 10
+xor 2 10
+imul 2 10
+mov 2 12
+add 2 12
+sub 2 12
+cmp 2 12
+test 2 12
+and 2 12
+or 2 12
+xor 2 12
+imul 2 12
+mov 3 1
+add 3 1
+sub 3 1
+cmp 3 1
+test 3 1
+and 3 1
+or 3 1
+xor 3 1
+imul 3 1
+mov 3 9
+add 3 9
+sub 3 9
+cmp 3 9
+test 3 9
+and 3 9
+or 3 9
+xor 3 9
+imul 3 9
+mov 3 10
+add 3 10
+sub 3 10
+cmp 3 10
+test 3 10
+and 3 10
+or 3 10
+xor 3 10
+imul 3 10
+mov 3 13
+add 3 13
+sub 3 13
+cmp 3 13
+test 3 13
+and 3 13
+or 3 13
+xor 3 13
+imul 3 13
+mov 4 10
+add 4 10
+sub 4 10
+cmp 4 10
+test 4 10
+and 4 10
+or 4 10
+xor 4 10
+imul 4 10
+mov 5 0
+add 5 0
+sub 5 0
+cmp 5 0
+test 5 0
+and 5 0
+or 5 0
+xor 5 0
+imul 5 0
+mov 5 3
+add 5 3
+sub 5 3
+cmp 5 3
+test 5 3
+and 5 3
+or 5 3
+xor 5 3
+imul 5 3
+mov 5 10
+add 5 10
+sub 5 10
+cmp 5 10
+test 5 10
+and 5 10
+or 5 10
+xor 5 10
+imul 5 10
+mov 5 11
+add 5 11
+sub 5 11
+cmp 5 11
+test 5 11
+and 5 11
+or 5 11
+xor 5 11
+imul 5 11
+mov 5 12
+add 5 12
+sub 5 12
+cmp 5 12
+test 5 12
+and 5 12
+or 5 12
+xor 5 12
+imul 5 12
+mov 5 14
+add 5 14
+sub 5 14
+cmp 5 14
+test 5 14
+and 5 14
+or 5 14
+xor 5 14
+imul 5 14
+mov 6 0
+add 6 0
+sub 6 0
+cmp 6 0
+test 6 0
+and 6 0
+or 6 0
+xor 6 0
+imul 6 0
+mov 6 2
+add 6 2
+sub 6 2
+cmp 6 2
+test 6 2
+and 6 2
+or 6 2
+xor 6 2
+imul 6 2
+mov 6 6
+add 6 6
+sub 6 6
+cmp 6 6
+test 6 6
+and 6 6
+or 6 6
+xor 6 6
+imul 6 6
+mov 7 4
+add 7 4
+sub 7 4
+cmp 7 4
+test 7 4
+and 7 4
+or 7 4
+xor 7 4
+imul 7 4
+mov 7 7
+add 7 7
+sub 7 7
+cmp 7 7
+test 7 7
+and 7 7
+or 7 7
+xor 7 7
+imul 7 7
+mov 7 9
+add 7 9
+sub 7 9
+cmp 7 9
+test 7 9
+and 7 9
+or 7 9
+xor 7 9
+imul 7 9
+mov 7 14
+add 7 14
+sub 7 14
+cmp 7 14
+test 7 14
+and 7 14
+or 7 14
+xor 7 14
+imul 7 14
+mov 7 15
+add 7 15
+sub 7 15
+cmp 7 15
+test 7 15
+and 7 15
+or 7 15
+xor 7 15
+imul 7 15
+mov 8 5
+add 8 5
+sub 8 5
+cmp 8 5
+test 8 5
+and 8 5
+or 8 5
+xor 8 5
+imul 8 5
+mov 8 10
+add 8 10
+sub 8 10
+cmp 8 10
+test 8 10
+and 8 10
+or 8 10
+xor 8 10
+imul 8 10
+mov 9 0
+add 9 0
+sub 9 0
+cmp 9 0
+test 9 0
+and 9 0
+or 9 0
+xor 9 0
+imul 9 0
+mov 9 8
+add 9 8
+sub 9 8
+cmp 9 8
+test 9 8
+and 9 8
+or 9 8
+xor 9 8
+imul 9 8
+mov 9 13
+add 9 13
+sub 9 13
+cmp 9 13
+test 9 13
+and 9 13
+or 9 13
+xor 9 13
+imul 9 13
+mov 10 4
+add 10 4
+sub 10 4
+cmp 10 4
+test 10 4
+and 10 4
+or 10 4
+xor 10 4
+imul 10 4
+mov 10 5
+add 10 5
+sub 10 5
+cmp 10 5
+test 10 5
+and 10 5
+or 10 5
+xor 10 5
+imul 10 5
+mov 10 8
+add 10 8
+sub 10 8
+cmp 10 8
+test 10 8
+and 10 8
+or 10 8
+xor 10 8
+imul 10 8
+mov 10 14
+add 10 14
+sub 10 14
+cmp 10 14
+test 10 14
+and 10 14
+or 10 14
+xor 10 14
+imul 10 14
+mov 11 5
+add 11 5
+sub 11 5
+cmp 11 5
+test 11 5
+and 11 5
+or 11 5
+xor 11 5
+imul 11 5
+mov 11 6
+add 11 6
+sub 11 6
+cmp 11 6
+test 11 6
+and 11 6
+or 11 6
+xor 11 6
+imul 11 6
+mov 11 12
+add 11 12
+sub 11 12
+cmp 11 12
+test 11 12
+and 11 12
+or 11 12
+xor 11 12
+imul 11 12
+mov 12 1
+add 12 1
+sub 12 1
+cmp 12 1
+test 12 1
+and 12 1
+or 12 1
+xor 12 1
+imul 12 1
+mov 12 4
+add 12 4
+sub 12 4
+cmp 12 4
+test 12 4
+and 12 4
+or 12 4
+xor 12 4
+imul 12 4
+mov 12 8
+add 12 8
+sub 12 8
+cmp 12 8
+test 12 8
+and 12 8
+or 12 8
+xor 12 8
+imul 12 8
+mov 12 13
+add 12 13
+sub 12 13
+cmp 12 13
+test 12 13
+and 12 13
+or 12 13
+xor 12 13
+imul 12 13
+mov 12 14
+add 12 14
+sub 12 14
+cmp 12 14
+test 12 14
+and 12 14
+or 12 14
+xor 12 14
+imul 12 14
+mov 13 0
+add 13 0
+sub 13 0
+cmp 13 0
+test 13 0
+and 13 0
+or 13 0
+xor 13 0
+imul 13 0
+mov 13 8
+add 13 8
+sub 13 8
+cmp 13 8
+test 13 8
+and 13 8
+or 13 8
+xor 13 8
+imul 13 8
+mov 13 10
+add 13 10
+sub 13 10
+cmp 13 10
+test 13 10
+and 13 10
+or 13 10
+xor 13 10
+imul 13 10
+mov 13 13
+add 13 13
+sub 13 13
+cmp 13 13
+test 13 13
+and 13 13
+or 13 13
+xor 13 13
+imul 13 13
+mov 13 15
+add 13 15
+sub 13 15
+cmp 13 15
+test 13 15
+and 13 15
+or 13 15
+xor 13 15
+imul 13 15
+mov 14 1
+add 14 1
+sub 14 1
+cmp 14 1
+test 14 1
+and 14 1
+or 14 1
+xor 14 1
+imul 14 1
+mov 14 3
+add 14 3
+sub 14 3
+cmp 14 3
+test 14 3
+and 14 3
+or 14 3
+xor 14 3
+imul 14 3
+mov 14 4
+add 14 4
+sub 14 4
+cmp 14 4
+test 14 4
+and 14 4
+or 14 4
+xor 14 4
+imul 14 4
+mov 14 10
+add 14 10
+sub 14 10
+cmp 14 10
+test 14 10
+and 14 10
+or 14 10
+xor 14 10
+imul 14 10
+mov 15 2
+add 15 2
+sub 15 2
+cmp 15 2
+test 15 2
+and 15 2
+or 15 2
+xor 15 2
+imul 15 2
+mov 15 3
+add 15 3
+sub 15 3
+cmp 15 3
+test 15 3
+and 15 3
+or 15 3
+xor 15 3
+imul 15 3
+mov 15 9
+add 15 9
+sub 15 9
+cmp 15 9
+test 15 9
+and 15 9
+or 15 9
+xor 15 9
+imul 15 9
+mov 15 10
+add 15 10
+sub 15 10
+cmp 15 10
+test 15 10
+and 15 10
+or 15 10
+xor 15 10
+imul 15 10
+mov 15 12
+add 15 12
+sub 15 12
+cmp 15 12
+test 15 12
+and 15 12
+or 15 12
+xor 15 12
+imul 15 12
+mov 15 13
+add 15 13
+sub 15 13
+cmp 15 13
+test 15 13
+and 15 13
+or 15 13
+xor 15 13
+imul 15 13
+addi 0 127
+subi 0 -2147483648
+cmpi 0 -2147483648
+andi 0 8
+shli 0 7
+shri 0 31
+sari 0 24
+shl_cl 0
+sar_cl 0
+shr_cl 0
+push 0
+pop 0
+lea_label 0 1
+mov_data 0 345
+addi 1 -2147483648
+subi 1 8
+cmpi 1 -128
+andi 1 127
+shli 1 3
+shri 1 8
+sari 1 56
+shl_cl 1
+sar_cl 1
+shr_cl 1
+push 1
+pop 1
+lea_label 1 1
+mov_data 1 4141
+addi 2 4096
+subi 2 -128
+cmpi 2 16
+andi 2 2147483647
+shli 2 35
+shri 2 57
+sari 2 61
+shl_cl 2
+sar_cl 2
+shr_cl 2
+push 2
+pop 2
+lea_label 2 2
+mov_data 2 2028
+addi 3 2147483647
+subi 3 -128
+cmpi 3 24
+andi 3 -128
+shli 3 25
+shri 3 57
+sari 3 17
+shl_cl 3
+sar_cl 3
+shr_cl 3
+push 3
+pop 3
+lea_label 3 1
+mov_data 3 996
+addi 4 -16
+subi 4 127
+cmpi 4 40
+andi 4 8
+shli 4 30
+shri 4 54
+sari 4 9
+shl_cl 4
+sar_cl 4
+shr_cl 4
+push 4
+pop 4
+lea_label 4 0
+mov_data 4 2480
+addi 5 -2147483648
+subi 5 8
+cmpi 5 -2147483648
+andi 5 -8
+shli 5 46
+shri 5 18
+sari 5 32
+shl_cl 5
+sar_cl 5
+shr_cl 5
+push 5
+pop 5
+lea_label 5 0
+mov_data 5 3831
+addi 6 16
+subi 6 2147483647
+cmpi 6 8
+andi 6 -16
+shli 6 62
+shri 6 20
+sari 6 28
+shl_cl 6
+sar_cl 6
+shr_cl 6
+push 6
+pop 6
+lea_label 6 0
+mov_data 6 3535
+addi 7 -128
+subi 7 -16
+cmpi 7 40
+andi 7 -16
+shli 7 25
+shri 7 45
+sari 7 40
+shl_cl 7
+sar_cl 7
+shr_cl 7
+push 7
+pop 7
+lea_label 7 0
+mov_data 7 2997
+addi 8 0
+subi 8 40
+cmpi 8 -128
+andi 8 127
+shli 8 56
+shri 8 2
+sari 8 49
+shl_cl 8
+sar_cl 8
+shr_cl 8
+push 8
+pop 8
+lea_label 8 1
+mov_data 8 4238
+addi 9 4096
+subi 9 24
+cmpi 9 -128
+andi 9 8
+shli 9 14
+shri 9 29
+sari 9 13
+shl_cl 9
+sar_cl 9
+shr_cl 9
+push 9
+pop 9
+lea_label 9 0
+mov_data 9 2175
+addi 10 24
+subi 10 0
+cmpi 10 -2147483648
+andi 10 -8
+shli 10 34
+shri 10 16
+sari 10 54
+shl_cl 10
+sar_cl 10
+shr_cl 10
+push 10
+pop 10
+lea_label 10 2
+mov_data 10 2118
+addi 11 -16
+subi 11 -8
+cmpi 11 -128
+andi 11 -128
+shli 11 63
+shri 11 41
+sari 11 11
+shl_cl 11
+sar_cl 11
+shr_cl 11
+push 11
+pop 11
+lea_label 11 1
+mov_data 11 471
+addi 12 -2147483648
+subi 12 2147483647
+cmpi 12 -8
+andi 12 -16
+shli 12 9
+shri 12 34
+sari 12 2
+shl_cl 12
+sar_cl 12
+shr_cl 12
+push 12
+pop 12
+lea_label 12 2
+mov_data 12 725
+addi 13 -2147483648
+subi 13 24
+cmpi 13 8
+andi 13 4096
+shli 13 28
+shri 13 8
+sari 13 33
+shl_cl 13
+sar_cl 13
+shr_cl 13
+push 13
+pop 13
+lea_label 13 0
+mov_data 13 3717
+addi 14 0
+subi 14 40
+cmpi 14 -128
+andi 14 -16
+shli 14 34
+shri 14 16
+sari 14 5
+shl_cl 14
+sar_cl 14
+shr_cl 14
+push 14
+pop 14
+lea_label 14 2
+mov_data 14 1953
+addi 15 8
+subi 15 -8
+cmpi 15 24
+andi 15 0
+shli 15 23
+shri 15 25
+sari 15 39
+shl_cl 15
+sar_cl 15
+shr_cl 15
+push 15
+pop 15
+lea_label 15 2
+mov_data 15 2498
+ld 6 0 0
+lea 6 0 0
+ldb 6 0 0
+st 0 0 6
+stb 0 0 6
+incm 0 0
+call_mem 0 0
+ldx 6 0 5 0
+leax 6 0 5 0
+stx 0 5 0 6
+ld 14 0 8
+lea 14 0 8
+ldb 14 0 8
+st 0 8 14
+stb 0 8 14
+incm 0 8
+call_mem 0 8
+ldx 14 0 9 8
+leax 14 0 9 8
+stx 0 9 8 14
+ld 5 0 -24
+lea 5 0 -24
+ldb 5 0 -24
+st 0 -24 5
+stb 0 -24 5
+incm 0 -24
+call_mem 0 -24
+ldx 5 0 5 -24
+leax 5 0 5 -24
+stx 0 5 -24 5
+ld 11 0 300
+lea 11 0 300
+ldb 11 0 300
+st 0 300 11
+stb 0 300 11
+incm 0 300
+call_mem 0 300
+ldx 11 0 13 300
+leax 11 0 13 300
+stx 0 13 300 11
+ld 0 1 0
+lea 0 1 0
+ldb 0 1 0
+st 1 0 0
+stb 1 0 0
+incm 1 0
+call_mem 1 0
+ldx 0 1 5 0
+leax 0 1 5 0
+stx 1 5 0 0
+ld 1 1 8
+lea 1 1 8
+ldb 1 1 8
+st 1 8 1
+stb 1 8 1
+incm 1 8
+call_mem 1 8
+ldx 1 1 0 8
+leax 1 1 0 8
+stx 1 0 8 1
+ld 0 1 -24
+lea 0 1 -24
+ldb 0 1 -24
+st 1 -24 0
+stb 1 -24 0
+incm 1 -24
+call_mem 1 -24
+ldx 0 1 12 -24
+leax 0 1 12 -24
+stx 1 12 -24 0
+ld 6 1 300
+lea 6 1 300
+ldb 6 1 300
+st 1 300 6
+stb 1 300 6
+incm 1 300
+call_mem 1 300
+ldx 6 1 9 300
+leax 6 1 9 300
+stx 1 9 300 6
+ld 15 2 0
+lea 15 2 0
+ldb 15 2 0
+st 2 0 15
+stb 2 0 15
+incm 2 0
+call_mem 2 0
+ldx 15 2 3 0
+leax 15 2 3 0
+stx 2 3 0 15
+ld 14 2 8
+lea 14 2 8
+ldb 14 2 8
+st 2 8 14
+stb 2 8 14
+incm 2 8
+call_mem 2 8
+ldx 14 2 1 8
+leax 14 2 1 8
+stx 2 1 8 14
+ld 13 2 -24
+lea 13 2 -24
+ldb 13 2 -24
+st 2 -24 13
+stb 2 -24 13
+incm 2 -24
+call_mem 2 -24
+ldx 13 2 11 -24
+leax 13 2 11 -24
+stx 2 11 -24 13
+ld 15 2 300
+lea 15 2 300
+ldb 15 2 300
+st 2 300 15
+stb 2 300 15
+incm 2 300
+call_mem 2 300
+ldx 15 2 9 300
+leax 15 2 9 300
+stx 2 9 300 15
+ld 12 3 0
+lea 12 3 0
+ldb 12 3 0
+st 3 0 12
+stb 3 0 12
+incm 3 0
+call_mem 3 0
+ldx 12 3 9 0
+leax 12 3 9 0
+stx 3 9 0 12
+ld 9 3 8
+lea 9 3 8
+ldb 9 3 8
+st 3 8 9
+stb 3 8 9
+incm 3 8
+call_mem 3 8
+ldx 9 3 12 8
+leax 9 3 12 8
+stx 3 12 8 9
+ld 6 3 -24
+lea 6 3 -24
+ldb 6 3 -24
+st 3 -24 6
+stb 3 -24 6
+incm 3 -24
+call_mem 3 -24
+ldx 6 3 3 -24
+leax 6 3 3 -24
+stx 3 3 -24 6
+ld 10 3 300
+lea 10 3 300
+ldb 10 3 300
+st 3 300 10
+stb 3 300 10
+incm 3 300
+call_mem 3 300
+ldx 10 3 3 300
+leax 10 3 3 300
+stx 3 3 300 10
+ld 4 4 0
+lea 4 4 0
+ldb 4 4 0
+st 4 0 4
+stb 4 0 4
+incm 4 0
+call_mem 4 0
+ldx 4 4 7 0
+leax 4 4 7 0
+stx 4 7 0 4
+ld 11 4 8
+lea 11 4 8
+ldb 11 4 8
+st 4 8 11
+stb 4 8 11
+incm 4 8
+call_mem 4 8
+ldx 11 4 0 8
+leax 11 4 0 8
+stx 4 0 8 11
+ld 4 4 -24
+lea 4 4 -24
+ldb 4 4 -24
+st 4 -24 4
+stb 4 -24 4
+incm 4 -24
+call_mem 4 -24
+ldx 4 4 0 -24
+leax 4 4 0 -24
+stx 4 0 -24 4
+ld 2 4 300
+lea 2 4 300
+ldb 2 4 300
+st 4 300 2
+stb 4 300 2
+incm 4 300
+call_mem 4 300
+ldx 2 4 11 300
+leax 2 4 11 300
+stx 4 11 300 2
+ld 8 5 0
+lea 8 5 0
+ldb 8 5 0
+st 5 0 8
+stb 5 0 8
+incm 5 0
+call_mem 5 0
+ldx 8 5 7 0
+leax 8 5 7 0
+stx 5 7 0 8
+ld 5 5 8
+lea 5 5 8
+ldb 5 5 8
+st 5 8 5
+stb 5 8 5
+incm 5 8
+call_mem 5 8
+ldx 5 5 0 8
+leax 5 5 0 8
+stx 5 0 8 5
+ld 2 5 -24
+lea 2 5 -24
+ldb 2 5 -24
+st 5 -24 2
+stb 5 -24 2
+incm 5 -24
+call_mem 5 -24
+ldx 2 5 11 -24
+leax 2 5 11 -24
+stx 5 11 -24 2
+ld 12 5 300
+lea 12 5 300
+ldb 12 5 300
+st 5 300 12
+stb 5 300 12
+incm 5 300
+call_mem 5 300
+ldx 12 5 14 300
+leax 12 5 14 300
+stx 5 14 300 12
+ld 9 6 0
+lea 9 6 0
+ldb 9 6 0
+st 6 0 9
+stb 6 0 9
+incm 6 0
+call_mem 6 0
+ldx 9 6 10 0
+leax 9 6 10 0
+stx 6 10 0 9
+ld 7 6 8
+lea 7 6 8
+ldb 7 6 8
+st 6 8 7
+stb 6 8 7
+incm 6 8
+call_mem 6 8
+ldx 7 6 12 8
+leax 7 6 12 8
+stx 6 12 8 7
+ld 9 6 -24
+lea 9 6 -24
+ldb 9 6 -24
+st 6 -24 9
+stb 6 -24 9
+incm 6 -24
+call_mem 6 -24
+ldx 9 6 0 -24
+leax 9 6 0 -24
+stx 6 0 -24 9
+ld 14 6 300
+lea 14 6 300
+ldb 14 6 300
+st 6 300 14
+stb 6 300 14
+incm 6 300
+call_mem 6 300
+ldx 14 6 2 300
+leax 14 6 2 300
+stx 6 2 300 14
+ld 5 7 0
+lea 5 7 0
+ldb 5 7 0
+st 7 0 5
+stb 7 0 5
+incm 7 0
+call_mem 7 0
+ldx 5 7 5 0
+leax 5 7 5 0
+stx 7 5 0 5
+ld 14 7 8
+lea 14 7 8
+ldb 14 7 8
+st 7 8 14
+stb 7 8 14
+incm 7 8
+call_mem 7 8
+ldx 14 7 0 8
+leax 14 7 0 8
+stx 7 0 8 14
+ld 8 7 -24
+lea 8 7 -24
+ldb 8 7 -24
+st 7 -24 8
+stb 7 -24 8
+incm 7 -24
+call_mem 7 -24
+ldx 8 7 6 -24
+leax 8 7 6 -24
+stx 7 6 -24 8
+ld 10 7 300
+lea 10 7 300
+ldb 10 7 300
+st 7 300 10
+stb 7 300 10
+incm 7 300
+call_mem 7 300
+ldx 10 7 9 300
+leax 10 7 9 300
+stx 7 9 300 10
+ld 10 8 0
+lea 10 8 0
+ldb 10 8 0
+st 8 0 10
+stb 8 0 10
+incm 8 0
+call_mem 8 0
+ldx 10 8 3 0
+leax 10 8 3 0
+stx 8 3 0 10
+ld 1 8 8
+lea 1 8 8
+ldb 1 8 8
+st 8 8 1
+stb 8 8 1
+incm 8 8
+call_mem 8 8
+ldx 1 8 15 8
+leax 1 8 15 8
+stx 8 15 8 1
+ld 9 8 -24
+lea 9 8 -24
+ldb 9 8 -24
+st 8 -24 9
+stb 8 -24 9
+incm 8 -24
+call_mem 8 -24
+ldx 9 8 3 -24
+leax 9 8 3 -24
+stx 8 3 -24 9
+ld 11 8 300
+lea 11 8 300
+ldb 11 8 300
+st 8 300 11
+stb 8 300 11
+incm 8 300
+call_mem 8 300
+ldx 11 8 2 300
+leax 11 8 2 300
+stx 8 2 300 11
+ld 0 9 0
+lea 0 9 0
+ldb 0 9 0
+st 9 0 0
+stb 9 0 0
+incm 9 0
+call_mem 9 0
+ldx 0 9 6 0
+leax 0 9 6 0
+stx 9 6 0 0
+ld 12 9 8
+lea 12 9 8
+ldb 12 9 8
+st 9 8 12
+stb 9 8 12
+incm 9 8
+call_mem 9 8
+ldx 12 9 1 8
+leax 12 9 1 8
+stx 9 1 8 12
+ld 15 9 -24
+lea 15 9 -24
+ldb 15 9 -24
+st 9 -24 15
+stb 9 -24 15
+incm 9 -24
+call_mem 9 -24
+ldx 15 9 5 -24
+leax 15 9 5 -24
+stx 9 5 -24 15
+ld 6 9 300
+lea 6 9 300
+ldb 6 9 300
+st 9 300 6
+stb 9 300 6
+incm 9 300
+call_mem 9 300
+ldx 6 9 3 300
+leax 6 9 3 300
+stx 9 3 300 6
+ld 0 10 0
+lea 0 10 0
+ldb 0 10 0
+st 10 0 0
+stb 10 0 0
+incm 10 0
+call_mem 10 0
+ldx 0 10 1 0
+leax 0 10 1 0
+stx 10 1 0 0
+ld 8 10 8
+lea 8 10 8
+ldb 8 10 8
+st 10 8 8
+stb 10 8 8
+incm 10 8
+call_mem 10 8
+ldx 8 10 14 8
+leax 8 10 14 8
+stx 10 14 8 8
+ld 2 10 -24
+lea 2 10 -24
+ldb 2 10 -24
+st 10 -24 2
+stb 10 -24 2
+incm 10 -24
+call_mem 10 -24
+ldx 2 10 2 -24
+leax 2 10 2 -24
+stx 10 2 -24 2
+ld 12 10 300
+lea 12 10 300
+ldb 12 10 300
+st 10 300 12
+stb 10 300 12
+incm 10 300
+call_mem 10 300
+ldx 12 10 10 300
+leax 12 10 10 300
+stx 10 10 300 12
+ld 1 11 0
+lea 1 11 0
+ldb 1 11 0
+st 11 0 1
+stb 11 0 1
+incm 11 0
+call_mem 11 0
+ldx 1 11 7 0
+leax 1 11 7 0
+stx 11 7 0 1
+ld 0 11 8
+lea 0 11 8
+ldb 0 11 8
+st 11 8 0
+stb 11 8 0
+incm 11 8
+call_mem 11 8
+ldx 0 11 5 8
+leax 0 11 5 8
+stx 11 5 8 0
+ld 9 11 -24
+lea 9 11 -24
+ldb 9 11 -24
+st 11 -24 9
+stb 11 -24 9
+incm 11 -24
+call_mem 11 -24
+ldx 9 11 11 -24
+leax 9 11 11 -24
+stx 11 11 -24 9
+ld 7 11 300
+lea 7 11 300
+ldb 7 11 300
+st 11 300 7
+stb 11 300 7
+incm 11 300
+call_mem 11 300
+ldx 7 11 1 300
+leax 7 11 1 300
+stx 11 1 300 7
+ld 4 12 0
+lea 4 12 0
+ldb 4 12 0
+st 12 0 4
+stb 12 0 4
+incm 12 0
+call_mem 12 0
+ldx 4 12 11 0
+leax 4 12 11 0
+stx 12 11 0 4
+ld 12 12 8
+lea 12 12 8
+ldb 12 12 8
+st 12 8 12
+stb 12 8 12
+incm 12 8
+call_mem 12 8
+ldx 12 12 13 8
+leax 12 12 13 8
+stx 12 13 8 12
+ld 10 12 -24
+lea 10 12 -24
+ldb 10 12 -24
+st 12 -24 10
+stb 12 -24 10
+incm 12 -24
+call_mem 12 -24
+ldx 10 12 12 -24
+leax 10 12 12 -24
+stx 12 12 -24 10
+ld 15 12 300
+lea 15 12 300
+ldb 15 12 300
+st 12 300 15
+stb 12 300 15
+incm 12 300
+call_mem 12 300
+ldx 15 12 2 300
+leax 15 12 2 300
+stx 12 2 300 15
+ld 9 13 0
+lea 9 13 0
+ldb 9 13 0
+st 13 0 9
+stb 13 0 9
+incm 13 0
+call_mem 13 0
+ldx 9 13 12 0
+leax 9 13 12 0
+stx 13 12 0 9
+ld 4 13 8
+lea 4 13 8
+ldb 4 13 8
+st 13 8 4
+stb 13 8 4
+incm 13 8
+call_mem 13 8
+ldx 4 13 0 8
+leax 4 13 0 8
+stx 13 0 8 4
+ld 13 13 -24
+lea 13 13 -24
+ldb 13 13 -24
+st 13 -24 13
+stb 13 -24 13
+incm 13 -24
+call_mem 13 -24
+ldx 13 13 12 -24
+leax 13 13 12 -24
+stx 13 12 -24 13
+ld 4 13 300
+lea 4 13 300
+ldb 4 13 300
+st 13 300 4
+stb 13 300 4
+incm 13 300
+call_mem 13 300
+ldx 4 13 15 300
+leax 4 13 15 300
+stx 13 15 300 4
+ld 0 14 0
+lea 0 14 0
+ldb 0 14 0
+st 14 0 0
+stb 14 0 0
+incm 14 0
+call_mem 14 0
+ldx 0 14 14 0
+leax 0 14 14 0
+stx 14 14 0 0
+ld 7 14 8
+lea 7 14 8
+ldb 7 14 8
+st 14 8 7
+stb 14 8 7
+incm 14 8
+call_mem 14 8
+ldx 7 14 1 8
+leax 7 14 1 8
+stx 14 1 8 7
+ld 0 14 -24
+lea 0 14 -24
+ldb 0 14 -24
+st 14 -24 0
+stb 14 -24 0
+incm 14 -24
+call_mem 14 -24
+ldx 0 14 0 -24
+leax 0 14 0 -24
+stx 14 0 -24 0
+ld 4 14 300
+lea 4 14 300
+ldb 4 14 300
+st 14 300 4
+stb 14 300 4
+incm 14 300
+call_mem 14 300
+ldx 4 14 11 300
+leax 4 14 11 300
+stx 14 11 300 4
+ld 11 15 0
+lea 11 15 0
+ldb 11 15 0
+st 15 0 11
+stb 15 0 11
+incm 15 0
+call_mem 15 0
+ldx 11 15 1 0
+leax 11 15 1 0
+stx 15 1 0 11
+ld 12 15 8
+lea 12 15 8
+ldb 12 15 8
+st 15 8 12
+stb 15 8 12
+incm 15 8
+call_mem 15 8
+ldx 12 15 14 8
+leax 12 15 14 8
+stx 15 14 8 12
+ld 14 15 -24
+lea 14 15 -24
+ldb 14 15 -24
+st 15 -24 14
+stb 15 -24 14
+incm 15 -24
+call_mem 15 -24
+ldx 14 15 9 -24
+leax 14 15 9 -24
+stx 15 9 -24 14
+ld 1 15 300
+lea 1 15 300
+ldb 1 15 300
+st 15 300 1
+stb 15 300 1
+incm 15 300
+call_mem 15 300
+ldx 1 15 11 300
+leax 1 15 11 300
+stx 15 11 300 1
+mov_rax_data 77
+movq_xr 0 0
+movq_rx 0 0
+sd 88 0 7
+sd 89 0 7
+sd 92 0 7
+sd 94 0 7
+sd 81 0 7
+ucomisd 0 7
+cvtsi2sd 0 0
+cvttsd2si 0 0
+roundsd 0 7 3
+movq_xr 1 15
+movq_rx 15 1
+sd 88 1 8
+sd 89 1 8
+sd 92 1 8
+sd 94 1 8
+sd 81 1 8
+ucomisd 1 8
+cvtsi2sd 1 15
+cvttsd2si 15 1
+roundsd 1 8 3
+movq_xr 2 0
+movq_rx 0 2
+sd 88 2 14
+sd 89 2 14
+sd 92 2 14
+sd 94 2 14
+sd 81 2 14
+ucomisd 2 14
+cvtsi2sd 2 0
+cvttsd2si 0 2
+roundsd 2 14 3
+movq_xr 3 2
+movq_rx 2 3
+sd 88 3 2
+sd 89 3 2
+sd 92 3 2
+sd 94 3 2
+sd 81 3 2
+ucomisd 3 2
+cvtsi2sd 3 2
+cvttsd2si 2 3
+roundsd 3 2 3
+movq_xr 4 2
+movq_rx 2 4
+sd 88 4 15
+sd 89 4 15
+sd 92 4 15
+sd 94 4 15
+sd 81 4 15
+ucomisd 4 15
+cvtsi2sd 4 2
+cvttsd2si 2 4
+roundsd 4 15 3
+movq_xr 5 8
+movq_rx 8 5
+sd 88 5 2
+sd 89 5 2
+sd 92 5 2
+sd 94 5 2
+sd 81 5 2
+ucomisd 5 2
+cvtsi2sd 5 8
+cvttsd2si 8 5
+roundsd 5 2 3
+movq_xr 6 8
+movq_rx 8 6
+sd 88 6 7
+sd 89 6 7
+sd 92 6 7
+sd 94 6 7
+sd 81 6 7
+ucomisd 6 7
+cvtsi2sd 6 8
+cvttsd2si 8 6
+roundsd 6 7 3
+movq_xr 7 6
+movq_rx 6 7
+sd 88 7 7
+sd 89 7 7
+sd 92 7 7
+sd 94 7 7
+sd 81 7 7
+ucomisd 7 7
+cvtsi2sd 7 6
+cvttsd2si 6 7
+roundsd 7 7 3
+movq_xr 8 14
+movq_rx 14 8
+sd 88 8 15
+sd 89 8 15
+sd 92 8 15
+sd 94 8 15
+sd 81 8 15
+ucomisd 8 15
+cvtsi2sd 8 14
+cvttsd2si 14 8
+roundsd 8 15 3
+movq_xr 9 12
+movq_rx 12 9
+sd 88 9 2
+sd 89 9 2
+sd 92 9 2
+sd 94 9 2
+sd 81 9 2
+ucomisd 9 2
+cvtsi2sd 9 12
+cvttsd2si 12 9
+roundsd 9 2 3
+movq_xr 10 15
+movq_rx 15 10
+sd 88 10 9
+sd 89 10 9
+sd 92 10 9
+sd 94 10 9
+sd 81 10 9
+ucomisd 10 9
+cvtsi2sd 10 15
+cvttsd2si 15 10
+roundsd 10 9 3
+movq_xr 11 1
+movq_rx 1 11
+sd 88 11 6
+sd 89 11 6
+sd 92 11 6
+sd 94 11 6
+sd 81 11 6
+ucomisd 11 6
+cvtsi2sd 11 1
+cvttsd2si 1 11
+roundsd 11 6 3
+movq_xr 12 2
+movq_rx 2 12
+sd 88 12 4
+sd 89 12 4
+sd 92 12 4
+sd 94 12 4
+sd 81 12 4
+ucomisd 12 4
+cvtsi2sd 12 2
+cvttsd2si 2 12
+roundsd 12 4 3
+movq_xr 13 10
+movq_rx 10 13
+sd 88 13 8
+sd 89 13 8
+sd 92 13 8
+sd 94 13 8
+sd 81 13 8
+ucomisd 13 8
+cvtsi2sd 13 10
+cvttsd2si 10 13
+roundsd 13 8 3
+movq_xr 14 9
+movq_rx 9 14
+sd 88 14 4
+sd 89 14 4
+sd 92 14 4
+sd 94 14 4
+sd 81 14 4
+ucomisd 14 4
+cvtsi2sd 14 9
+cvttsd2si 9 14
+roundsd 14 4 3
+movq_xr 15 0
+movq_rx 0 15
+sd 88 15 15
+sd 89 15 15
+sd 92 15 15
+sd 94 15 15
+sd 81 15 15
+ucomisd 15 15
+cvtsi2sd 15 0
+cvttsd2si 0 15
+roundsd 15 15 3
+raw 144 144 15
+bind 1
+ret
+bind 2
+nop
+finish
+elf

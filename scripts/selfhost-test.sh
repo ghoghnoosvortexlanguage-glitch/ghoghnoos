@@ -12,6 +12,16 @@ rc=0
 if [ "$("$BIN" builtins-sig)" != "$(sed -n 's/^        "\(.*\)",\{0,1\}$/\1/p' selfhost/builtins.qq)" ]; then
     echo "FAIL  selfhost/builtins.qq با «qoqnoos builtins-sig» هم‌خوان نیست"; rc=1
 fi
+# مرحله‌ی ۵ (کدساز بومی): رمزگذار دستورها و نویسنده‌ی ELF به ققنوس، بایت‌به‌بایت برابر src/asm.rs و src/elf.rs
+# (همان اسکریپت را آزمون Rust بذر هم اجرا می‌کند و با asm_expected.txt مقایسه می‌کند)
+"$BIN" build --native-only selfhost/asm_script.qq -o "$TMP/asms" > "$TMP/b2.log" 2>&1 || { echo "FAIL  selfhost asm: ساخت"; cat "$TMP/b2.log"; rc=1; }
+for runner in "$BIN run selfhost/asm_script.qq" "$TMP/asms" "$TMP/qq run selfhost/asm_script.qq"; do
+    if [ "$($runner tests/selfhost/asm_script.txt 2>&1)" == "$(cat tests/selfhost/asm_expected.txt)" ]; then
+        echo "selfhost asm/elf ($(basename "${runner%% *}")): بایت‌ها برابر بذر"
+    else
+        echo "FAIL  selfhost asm/elf: $runner"; rc=1
+    fi
+done
 for stage in tokens parse check "--lang en check" "--lang ja --diag=lines check"; do
     same=0
     for f in $(find tests ide tools selfhost src/codegen -name "*.qq" | sort); do
