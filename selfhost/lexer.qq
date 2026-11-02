@@ -1,0 +1,326 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 1: the lexer (same tokens and errors as the seed).
+
+struct Token:
+    kind: Str
+    line: Int
+    text: Str
+    ival: Int
+    fval: Float
+    parts: [Str]
+    codes: [Bool]
+
+struct LexResult:
+    toks: [Token]
+    error: Str
+
+fn tok(kind: Str, line: Int) -> Token:
+    let ps: [Str] = []
+    let cs: [Bool] = []
+    return Token(kind: kind, line: line, text: "", ival: 0, fval: 0.0, parts: ps, codes: cs)
+
+fn lex_error(line: Int, msg: Str) -> LexResult:
+    let none: [Token] = []
+    return LexResult(toks: none, error: "خطا [خط " + str(line) + "]: " + msg)
+
+fn keyword_kind(w: Str) -> Str:
+    let words = {"fn": "Fn", "let": "Let", "var": "Var", "global": "Global", "return": "Return", "if": "If", "elif": "Elif", "else": "Else", "while": "While", "for": "For", "in": "In", "true": "True", "false": "False", "and": "And", "or": "Or", "not": "Not", "break": "Break", "continue": "Continue", "struct": "Struct", "enum": "Enum", "match": "Match", "import": "Import", "trait": "Trait", "impl": "Impl"}
+    return words.get(w, "")
+
+fn old_persian(w: Str) -> Str:
+    let words = {"تابع": "fn", "بگذار": "let", "متغیر": "var", "سراسری": "global", "برگردان": "return", "اگر": "if", "وگرنه_اگر": "elif", "وگرنه": "else", "تا_وقتی": "while", "برای": "for", "درست": "true", "نادرست": "false", "بشکن": "break", "ادامه": "continue", "چاپ": "print"}
+    return words.get(w, "")
+
+fn is_ascii_digit(c: Str) -> Bool:
+    let k = char_code(c)
+    return k >= 48 and k <= 57
+
+fn is_hex(c: Str) -> Bool:
+    let k = char_code(c)
+    return (k >= 48 and k <= 57) or (k >= 97 and k <= 102) or (k >= 65 and k <= 70)
+
+fn hex_value(text: Str) -> Option[Int]:
+    if len(text) == 0:
+        return None
+    var v = 0
+    for c in text:
+        var d = char_code(c) - 48
+        if d > 9:
+            d = char_code(lower(c)) - 87
+        if v > 576460752303423487:
+            return None
+        v = v * 16 + d
+    return Some(v)
+
+fn dec_value(text: Str) -> Option[Int]:
+    var v = 0
+    for c in text:
+        let d = char_code(c) - 48
+        if v > 922337203685477580 or (v == 922337203685477580 and d > 7):
+            return None
+        v = v * 10 + d
+    return Some(v)
+
+fn lex(src: Str) -> LexResult:
+    var chars: [Str] = []
+    for c in src:
+        chars.push(c)
+    let n = len(chars)
+    var i = 0
+    var line = 1
+    var toks: [Token] = []
+    var indents = [0]
+    var depth = 0
+    var at_line_start = true
+    while i < n:
+        if at_line_start and depth == 0:
+            var width = 0
+            while i < n and chars[i] == " ":
+                width += 1
+                i += 1
+            if i >= n:
+                break
+            let c0 = chars[i]
+            if c0 == "\t":
+                return lex_error(line, "استفاده از Tab مجاز نیست؛ از فاصله استفاده کنید")
+            if c0 == "\r":
+                i += 1
+                continue
+            if c0 == "\n":
+                i += 1
+                line += 1
+                continue
+            if c0 == "#":
+                while i < n and chars[i] != "\n":
+                    i += 1
+                continue
+            let cur = indents[len(indents) - 1]
+            if width > cur:
+                indents.push(width)
+                toks.push(tok("Indent", line))
+            elif width < cur:
+                while width < indents[len(indents) - 1]:
+                    indents.pop()
+                    toks.push(tok("Dedent", line))
+                if width != indents[len(indents) - 1]:
+                    return lex_error(line, "تورفتگی ناسازگار با سطوح قبلی")
+            at_line_start = false
+        let c = chars[i]
+        var next = ""
+        if i + 1 < n:
+            next = chars[i + 1]
+        if c == " " or c == "\r" or c == "\t":
+            i += 1
+        elif c == "\n":
+            i += 1
+            line += 1
+            if depth == 0:
+                toks.push(tok("Newline", line - 1))
+                at_line_start = true
+        elif c == "#":
+            while i < n and chars[i] != "\n":
+                i += 1
+        elif c == "0" and (next == "x" or next == "X"):
+            i += 2
+            var text = ""
+            while i < n and (is_hex(chars[i]) or chars[i] == "_"):
+                if chars[i] != "_":
+                    text = text + chars[i]
+                i += 1
+            match hex_value(text):
+                Some(v):
+                    var t = tok("Int", line)
+                    t.ival = v
+                    toks.push(t)
+                None:
+                    return lex_error(line, "عدد شانزده‌شانزدهی نامعتبر")
+        elif is_ascii_digit(c):
+            var text = ""
+            while i < n and is_ascii_digit(chars[i]):
+                text = text + chars[i]
+                i += 1
+            var is_float = false
+            if i + 1 < n and chars[i] == "." and is_ascii_digit(chars[i + 1]):
+                is_float = true
+                text = text + "."
+                i += 1
+                while i < n and is_ascii_digit(chars[i]):
+                    text = text + chars[i]
+                    i += 1
+            if i < n and (chars[i] == "e" or chars[i] == "E"):
+                var j = i + 1
+                if j < n and (chars[j] == "+" or chars[j] == "-"):
+                    j += 1
+                if j < n and is_ascii_digit(chars[j]):
+                    text = text + "e"
+                    if chars[i + 1] == "-":
+                        text = text + "-"
+                    while j < n and is_ascii_digit(chars[j]):
+                        text = text + chars[j]
+                        j += 1
+                    i = j
+                    is_float = true
+            if is_float:
+                var t = tok("Float", line)
+                t.fval = float(text)
+                toks.push(t)
+            else:
+                match dec_value(text):
+                    Some(v):
+                        var t = tok("Int", line)
+                        t.ival = v
+                        toks.push(t)
+                    None:
+                        return lex_error(line, "عدد صحیح خیلی بزرگ است")
+        elif c == "\"":
+            let start_line = line
+            i += 1
+            var s = ""
+            var parts: [Str] = []
+            var codes: [Bool] = []
+            while true:
+                if i >= n or chars[i] == "\n":
+                    return lex_error(start_line, "رشته بسته نشده است")
+                let ch = chars[i]
+                if ch == "\"":
+                    i += 1
+                    break
+                if ch == "\\":
+                    i += 1
+                    if i >= n:
+                        return lex_error(start_line, "رشته بسته نشده است")
+                    if chars[i] == "{":
+                        var d = 1
+                        var code = ""
+                        i += 1
+                        while i < n and chars[i] != "\n":
+                            if chars[i] == "{":
+                                d += 1
+                            elif chars[i] == "}":
+                                d -= 1
+                                if d == 0:
+                                    break
+                            code = code + chars[i]
+                            i += 1
+                        if i >= n or chars[i] != "}":
+                            return lex_error(start_line, "رشته بسته نشده است")
+                        i += 1
+                        parts.push(s)
+                        codes.push(false)
+                        s = ""
+                        parts.push(code)
+                        codes.push(true)
+                        continue
+                    let e = chars[i]
+                    if e == "n":
+                        s = s + "\n"
+                    elif e == "t":
+                        s = s + "\t"
+                    elif e == "r":
+                        s = s + "\r"
+                    elif e == "\"":
+                        s = s + "\""
+                    elif e == "\\":
+                        s = s + "\\"
+                    elif e == "0":
+                        s = s + "\0"
+                    else:
+                        return lex_error(line, "escape ناشناخته: \\" + e)
+                    i += 1
+                else:
+                    s = s + ch
+                    i += 1
+            if len(parts) == 0:
+                var t = tok("Str", start_line)
+                t.text = s
+                toks.push(t)
+            else:
+                parts.push(s)
+                codes.push(false)
+                var t = tok("InterpStr", start_line)
+                t.parts = parts
+                t.codes = codes
+                toks.push(t)
+        elif c == "(":
+            depth += 1
+            toks.push(tok("LParen", line))
+            i += 1
+        elif c == ")" or c == "]" or c == "}":
+            depth -= 1
+            if depth < 0:
+                return lex_error(line, "پرانتز بسته اضافی")
+            if c == ")":
+                toks.push(tok("RParen", line))
+            elif c == "]":
+                toks.push(tok("RBracket", line))
+            else:
+                toks.push(tok("RBrace", line))
+            i += 1
+        elif c == "[" or c == "{":
+            depth += 1
+            if c == "[":
+                toks.push(tok("LBracket", line))
+            else:
+                toks.push(tok("LBrace", line))
+            i += 1
+        else:
+            let two = c + next
+            let ops2 = {"+=": "PlusEq", "->": "Arrow", "-=": "MinusEq", "*=": "StarEq", "/=": "SlashEq", "|>": "Pipe", "=>": "FatArrow", "==": "Eq", "!=": "Ne", "<<": "Shl", "<=": "Le", ">>": "Shr", ">=": "Ge", "..": "DotDot"}
+            let ops1 = {",": "Comma", ":": "Colon", "+": "Plus", "-": "Minus", "*": "Star", "/": "Slash", "%": "Percent", "|": "Bar", "&": "Amp", "^": "Caret", "~": "Tilde", "?": "Question", "=": "Assign", "<": "Lt", ">": "Gt", ".": "Dot"}
+            if ops2.has(two):
+                toks.push(tok(ops2[two], line))
+                i += 2
+            elif ops1.has(c):
+                toks.push(tok(ops1[c], line))
+                i += 1
+            elif c == "!":
+                return lex_error(line, "نویسه '!' به‌تنهایی مجاز نیست؛ از not یا != استفاده کنید")
+            elif (is_letter(c) and c != from_code(8204)):
+                var word = ""
+                while i < n and (is_alnum(chars[i]) or chars[i] == "_" or chars[i] == from_code(8204)):
+                    word = word + chars[i]
+                    i += 1
+                let en = old_persian(word)
+                if en != "":
+                    return lex_error(line, "کلمه‌ی کلیدی «" + word + "» در زبان نیست؛ کد ققنوس انگلیسی است: از «" + en + "» استفاده کنید")
+                let k = keyword_kind(word)
+                if k != "":
+                    toks.push(tok(k, line))
+                else:
+                    var t = tok("Ident", line)
+                    t.text = word
+                    toks.push(t)
+            elif (char_code(c) >= 1776 and char_code(c) <= 1785) or (char_code(c) >= 1632 and char_code(c) <= 1641):
+                return lex_error(line, "رقم فارسی/عربی در کد مجاز نیست؛ از رقم لاتین (0-9) استفاده کنید (درون رشته مجاز است)")
+            else:
+                return lex_error(line, "نویسه‌ی ناشناخته: '" + c + "'")
+    if depth > 0:
+        return lex_error(line, "پرانتز باز بسته نشده است")
+    if len(toks) > 0 and toks[len(toks) - 1].kind != "Newline":
+        toks.push(tok("Newline", line))
+    while len(indents) > 1:
+        indents.pop()
+        toks.push(tok("Dedent", line))
+    toks.push(tok("Eof", line))
+    return LexResult(toks: toks, error: "")
+
+# token as the seed prints it (debug form)
+fn tok_debug(t: Token) -> Str:
+    if t.kind == "Int":
+        return "Int(" + str(t.ival) + ")"
+    if t.kind == "Float":
+        return "Float(" + str(t.fval) + ")"
+    if t.kind == "Str" or t.kind == "Ident":
+        return t.kind + "(" + quote_str(t.text) + ")"
+    if t.kind == "InterpStr":
+        var out = "InterpStr(["
+        for k in 0..len(t.parts):
+            if k > 0:
+                out = out + ", "
+            out = out + "(" + str(t.codes[k]) + ", " + quote_str(t.parts[k]) + ")"
+        return out + "])"
+    return t.kind
+
+# a string in debug form ("...", escapes like the seed) using the built-in list display
+fn quote_str(s: Str) -> Str:
+    let shown = str([s])
+    return substr(shown, 1, len(shown) - 2)

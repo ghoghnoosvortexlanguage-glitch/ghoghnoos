@@ -1,0 +1,20 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted Qoqnoos command line (grows stage by stage).
+import lexer
+
+fn pad_left(s: Str, w: Int) -> Str:
+    var out = s
+    while len(out) < w:
+        out = " " + out
+    return out
+
+let cmd = arg(1)
+let file = arg(2)
+if cmd == "tokens":
+    let r = lex(read_file(file))
+    if r.error != "":
+        print_err(r.error)
+        exit(1)
+    for t in r.toks:
+        print(pad_left(str(t.line), 4) + "  " + tok_debug(t))
+else:
+    print("usage: qq tokens <file.qq>")

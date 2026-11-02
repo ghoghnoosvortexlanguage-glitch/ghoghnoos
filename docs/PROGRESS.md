@@ -170,3 +170,8 @@
 - [x] `float(Str)` بومی با گرد کردن دقیق (اعداد بزرگ در prelude؛ موارد مرزی زیرنرمال، نیمه‌راه، سرریز؛ ۳۰۰۰ برگشت بی‌خطا)
 - [x] چاپ مقدار تابع (`<fn نام>`، `<fn (x, y)>`) و برابری تابع‌ها مثل مفسر
 - [x] تست‌ها: tests/ok/native_extras، tests/rt_err/float_parse، tests/err/rem_str — «بومی: موفق 59   ناموفق 0   ردشده 0»
+
+## خودمیزبانی — مرحله‌ی ۱: lexer به ققنوس (2026-11-02، master)
+- [x] `selfhost/lexer.qq` و `selfhost/qq.qq` (فرمان `tokens`)؛ توکن‌ها و پیام‌های خطا روی ۱۸۳ فایل .qq مخزن (شامل
+  tests/selfhost/lex_err برای همه‌ی پیام‌های lexer) بایت‌به‌بایت برابر بذر Rust — `scripts/selfhost-test.sh` در CI
+- [x] تابع‌های داخلی تازه: `is_alnum` و `print_err` (مفسر و بومی)

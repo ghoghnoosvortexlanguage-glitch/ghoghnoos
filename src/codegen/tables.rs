@@ -57,6 +57,7 @@ impl Gen {
         let words = match name {
             "alpha" => ranges(|c| c.is_alphabetic()),
             "ws" => ranges(|c| c.is_whitespace()),
+            "alnum" => ranges(|c| c.is_alphanumeric()),
             "esc" => ranges(needs_escape),
             "upper" => case_pairs(true),
             "lower" => case_pairs(false),

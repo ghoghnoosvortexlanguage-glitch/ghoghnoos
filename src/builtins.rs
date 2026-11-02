@@ -45,6 +45,8 @@ sigs! {
     "تکرار" "repeat" (S, I) -> S;
     "حرف_است" "is_letter" (S) -> B;
     "رقم_است" "is_digit" (S) -> B;
+    "حرف_یا_عدد_است" "is_alnum" (S) -> B;
+    "چاپ_خطا" "print_err" (S) -> U;
     "رقم_فارسی" "fa_digits" (S) -> S;
     "کمینه" "min" (I, I) -> I;
     "بیشینه" "max" (I, I) -> I;
@@ -267,6 +269,13 @@ pub fn call(sig: &Sig, v: Vec<Value>) -> Result<Value, String> {
         "upper" => V::Str(s(0).to_uppercase()),
         "repeat" => V::Str(s(0).repeat(n(1).clamp(0, 1 << 20) as usize)),
         "is_letter" => V::Bool(s(0).chars().next().map(|c| c.is_alphabetic() || c == '_' || c == '\u{200c}').unwrap_or(false)),
+        "print_err" => {
+            use std::io::Write;
+            let _ = std::io::stdout().flush();
+            eprintln!("{}", s(0));
+            V::Unit
+        }
+        "is_alnum" => V::Bool(s(0).chars().next().map(|c| c.is_alphanumeric()).unwrap_or(false)),
         "is_digit" => V::Bool(s(0).chars().next().map(|c| c.is_ascii_digit() || ('۰'..='۹').contains(&c) || ('٠'..='٩').contains(&c)).unwrap_or(false)),
         "fa_digits" => V::Str(
             s(0).chars().map(|c| if c.is_ascii_digit() { char::from_u32(c as u32 - 0x30 + 0x06F0).unwrap() } else { c }).collect(),

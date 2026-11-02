@@ -966,6 +966,27 @@ fn is_letter(s: Str) -> Bool:
     let c = __cp_at(s, 0)
     return c == 95 or c == 8204 or __in_ranges_alpha(c)
 
+# one line on standard error
+fn print_err(s: Str):
+    __write_err(s + "\n")
+
+# Unicode letter or number (any script), like the interpreter
+fn is_alnum(s: Str) -> Bool:
+    if __blen(s) == 0:
+        return false
+    let c = __cp_at(s, 0)
+    var lo = 0
+    var hi = __tablen("alnum") / 2
+    while lo < hi:
+        let mid = (lo + hi) / 2
+        if c < __tab("alnum", mid * 2):
+            hi = mid
+        elif c > __tab("alnum", mid * 2 + 1):
+            lo = mid + 1
+        else:
+            return true
+    return false
+
 fn is_digit(s: Str) -> Bool:
     if __blen(s) == 0:
         return false
