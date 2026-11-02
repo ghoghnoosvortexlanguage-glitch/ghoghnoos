@@ -1,2 +1,2 @@
-# float(Str) is not native yet: build falls back to the self-contained bundle
+# float(Str): native now; also used to test the forced self-contained bundle (--bundle)
 print(float("1.5") * 2.0)

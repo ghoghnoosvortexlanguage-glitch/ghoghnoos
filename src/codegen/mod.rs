@@ -1481,7 +1481,25 @@ impl Gen {
                         self.a.setcc(if op == B::Lt { SETA } else { SETAE });
                         Ok(Type::Bool)
                     }
-                    _ => unsup("باقی‌مانده‌ی Float"),
+                    B::Rem => {
+                        // باقی‌مانده‌ی دقیق با fprem در x87 (مثل fmod)
+                        self.a.push(RCX);
+                        self.a.push_rax();
+                        self.a.raw(&[0xDD, 0x44, 0x24, 0x08]); // fld qword [rsp+8]  (y)
+                        self.a.raw(&[0xDD, 0x04, 0x24]); // fld qword [rsp]    (x)
+                        let lp = self.a.new_label();
+                        self.a.bind(lp);
+                        self.a.raw(&[0xD9, 0xF8]); // fprem
+                        self.a.raw(&[0xDF, 0xE0]); // fnstsw ax
+                        self.a.raw(&[0xF6, 0xC4, 0x04]); // test ah, 4 (C2: ناتمام)
+                        self.a.jcc(JNE, lp);
+                        self.a.raw(&[0xDD, 0x1C, 0x24]); // fstp qword [rsp]
+                        self.a.raw(&[0xDD, 0xD8]); // fstp st0
+                        self.a.pop_rax();
+                        self.a.pop(RCX);
+                        Ok(Type::Float)
+                    }
+                    _ => internal("نوع‌های ناسازگار (خطای داخلی)"),
                 }
             }
             Type::Str => match op {
@@ -1535,7 +1553,33 @@ impl Gen {
         let name = match t {
             Type::Array(_) => "__list_eq".to_string(),
             Type::Map(..) => "__map_eq".to_string(),
-            Type::Func(..) => return unsup("مقایسه‌ی تابع"),
+            Type::Func(..) => {
+                // یک شیء (کپی‌های یک بستار) یا دو تابع نام‌دار با یک نام
+                self.a.pop(RCX);
+                self.a.pop_rax();
+                let yes = self.a.new_label();
+                let no = self.a.new_label();
+                let done = self.a.new_label();
+                self.a.cmp(RAX, RCX);
+                self.a.jcc(JE, yes);
+                self.a.ld(RDX, RAX, 8);
+                self.a.ld(RSI, RCX, 8);
+                self.a.and(RDX, RSI);
+                self.a.movi(RSI, 1 << 62);
+                self.a.test(RDX, RSI);
+                self.a.jcc(JE, no);
+                self.a.ld(RDX, RAX, 32);
+                self.a.ld(RSI, RCX, 32);
+                self.a.cmp(RDX, RSI);
+                self.a.jcc(JE, yes);
+                self.a.bind(no);
+                self.a.xor(RAX, RAX);
+                self.a.jmp(done);
+                self.a.bind(yes);
+                self.a.movi(RAX, 1);
+                self.a.bind(done);
+                return Ok(());
+            }
             _ if is_unknown(t) => {
                 self.a.pop(RCX);
                 self.a.pop_rax();
@@ -1582,7 +1626,10 @@ impl Gen {
             Type::Int | Type::Bool | Type::Float | Type::Unit => self.to_display(t),
             Type::Array(_) => self.call_rax("__repr_list", t).map(|_| ()),
             Type::Map(..) => self.call_rax("__repr_map", t).map(|_| ()),
-            Type::Func(..) => unsup("چاپ تابع"),
+            Type::Func(..) => {
+                self.a.ld(RAX, RAX, 32);
+                Ok(())
+            }
             // نوع نامعلوم فقط در کدی می‌آید که اجرا نمی‌شود (مثلاً عضوهای فهرست خالی)
             _ if is_unknown(t) => self.to_display(&Type::Int),
             _ => {
@@ -1838,7 +1885,8 @@ impl Gen {
                         self.a.movq_rx(RAX, 0);
                         Ok(Type::Float)
                     }
-                    _ => unsup("float() روی Str"),
+                    Type::Str => self.call_rax("__parse_float", &t),
+                    _ => internal("نوع‌های ناسازگار (خطای داخلی)"),
                 }
             }
             "arg_count" => {
@@ -2196,12 +2244,16 @@ impl Gen {
                 l
             }
         };
-        self.a.movi(RDI, 1);
-        self.a.xor(RSI, RSI);
+        // بستار: [fn][نمایش «<fn نام>»]؛ بیت ۶۲ سرآیند = تابع نام‌دار (برابری با نام، مثل مفسر)
+        self.a.movi(RDI, 2);
+        self.a.movi(RSI, 1 << 62);
         let on = self.rt.obj_new;
         self.a.call(on);
         self.a.lea_label(RCX, ad);
         self.a.st(RAX, 24, RCX);
+        let d = self.intern(&format!("<fn {}>", name));
+        self.a.mov_data(RCX, d);
+        self.a.st(RAX, 32, RCX);
         Ok(Type::Func(inst.params, Box::new(inst.ret)))
     }
 
@@ -2293,7 +2345,7 @@ impl Gen {
         }
         for (j, (cn, _, ct)) in caps.iter().enumerate() {
             self.a.ld(RAX, RBP, 16);
-            self.a.ld(RAX, RAX, 32 + 8 * j as i32);
+            self.a.ld(RAX, RAX, 40 + 8 * j as i32);
             let off = self.alloc_slot();
             self.a.store_rbp_rax(off);
             self.declare(cn, off, ct.clone());
@@ -2322,19 +2374,23 @@ impl Gen {
             self.a.push_rax();
         }
         let types: Vec<Type> = caps.iter().map(|c| c.2.clone()).collect();
-        let mut all = vec![Type::Int];
+        let mut all = vec![Type::Int, Type::Int];
         all.extend(types);
-        // fn در کلمه‌ی اول؛ گرفته‌ها (push‌شده) از کلمه‌ی دوم
+        // fn در کلمه‌ی اول، نمایش «<fn (پارامترها)>» در دومی، گرفته‌ها (push‌شده) از سومی
         let n_caps = caps.len();
-        self.a.movi(RDI, (n_caps + 1) as i64);
+        self.a.movi(RDI, (n_caps + 2) as i64);
         self.a.movi(RSI, Self::mask_of(&all, 0));
         let on = self.rt.obj_new;
         self.a.call(on);
         self.a.lea_label(RCX, fl);
         self.a.st(RAX, 24, RCX);
+        let names: Vec<String> = params.iter().map(|p| p.0.clone()).collect();
+        let d = self.intern(&format!("<fn ({})>", names.join(", ")));
+        self.a.mov_data(RCX, d);
+        self.a.st(RAX, 32, RCX);
         for j in (0..n_caps).rev() {
             self.a.pop(RCX);
-            self.a.st(RAX, 32 + 8 * j as i32, RCX);
+            self.a.st(RAX, 40 + 8 * j as i32, RCX);
         }
         Ok(Type::Func(pts, Box::new(rt)))
     }

@@ -1,0 +1,24 @@
+# scientific literals, Float %, float(Str) with exact rounding, printing and comparing functions
+fn double(x: Int) -> Int:
+    return x * 2
+
+fn twice(x: Int) -> Int:
+    return x * 2
+
+print(1e3, 2.5e-4, 6E+23, 1e400 > 1e308, 5e-324, 1.5e2 + 0.5)
+let xs = [7.5, -7.5, 1e300, 5e-324, 0.1, -0.0, 1.0 / 0.0, 123456789.123]
+let ys = [2.0, -2.0, 3.3, 1e-300, 0.0, 1.0 / 0.0, -0.37]
+for x in xs:
+    var line = ""
+    for y in ys:
+        line = line + str(x % y) + " "
+    print(line)
+let cases = ["0.1", "2.2250738585072011e-308", "2.4703282292062327e-324", "2.4703282292062328e-324", "1.7976931348623159e308", "9007199254740993", "  12.5  ", "+.5", "-1.", "1E-2", "-0", "-Infinity", "NaN", "1234567890123456789012345678901234567890e-30", "0.1000000000000000055511151231257827021181583404541015625"]
+for c in cases:
+    print(c, float(c))
+let k = 10
+let f = (a: Int, b: Int) => a + b + k
+let f2 = f
+let g: Fn(Int) -> Int = double
+print(f, g, [f], str(g), f(1, 2), g(4))
+print(f == f2, f == ((a: Int, b: Int) => a + b), g == double, double == twice, [g] == [double])

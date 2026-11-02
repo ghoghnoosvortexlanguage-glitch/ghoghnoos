@@ -916,7 +916,7 @@ impl Checker {
                         }),
                     },
                     BinOp::Rem => match a {
-                        Type::Int => Ok(a),
+                        Type::Int | Type::Float => Ok(a),
                         _ => bad("%"),
                     },
                     BinOp::Eq | BinOp::Ne => {

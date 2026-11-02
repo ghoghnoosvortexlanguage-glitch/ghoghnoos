@@ -45,9 +45,13 @@ for f in tests/rt_err_interp/*.qq; do
     fi
     rm -f "$TMP/$name"
 done
-# --native-only باید روی برنامه‌ی غیربومی با کد ۳ شکست بخورد
-"$BIN" build --native-only tests/bundle/float_str.qq -o "$TMP/x" >/dev/null 2>&1
-if [ $? -eq 3 ]; then pass=$((pass + 1)); else echo "FAIL  --native-only"; fail=$((fail + 1)); fi
+# همه‌ی زبان بومی است: --native-only روی هر برنامه‌ی آزمون (و محیط ققنوس) باید موفق شود
+for f in tests/ok/*.qq tests/bundle/*.qq tests/modules/main.qq ide/main.qq; do
+    if "$BIN" build --native-only "$f" -o "$TMP/x" >/dev/null 2>&1; then pass=$((pass + 1)); else echo "FAIL  --native-only $f"; fail=$((fail + 1)); fi
+done
+# --bundle هنوز بسته‌ی خودبسنده می‌سازد و همان خروجی را می‌دهد
+"$BIN" build --bundle tests/bundle/float_str.qq -o "$TMP/fb" >/dev/null 2>&1
+if [ "$(cd / && "$TMP/fb" 2>&1)" == "3.0" ]; then pass=$((pass + 1)); else echo "FAIL  --bundle float_str"; fail=$((fail + 1)); fi
 # محیط ققنوس (بزرگ‌ترین برنامه) به‌صورت یک فایل اجرایی: تصویرش باید با مفسر بایت‌به‌بایت یکی باشد
 mkdir -p "$TMP/proj"
 printf 'print("hi")\n' > "$TMP/proj/a.qq"

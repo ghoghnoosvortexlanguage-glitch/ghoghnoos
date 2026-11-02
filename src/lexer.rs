@@ -253,10 +253,29 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                         i += 1;
                     }
                 }
-                let text: String = chars[start..i]
+                let mut text: String = chars[start..i]
                     .iter()
                     .map(|c| ascii_digit(*c).unwrap_or('.'))
                     .collect();
+                // نماد علمی: 1e3، 2.5e-4، 6E+23 (همیشه Float)
+                if i < n && (chars[i] == 'e' || chars[i] == 'E') {
+                    let mut j = i + 1;
+                    if j < n && (chars[j] == '+' || chars[j] == '-') {
+                        j += 1;
+                    }
+                    if j < n && ascii_digit(chars[j]).is_some() {
+                        text.push('e');
+                        if chars[i + 1] == '-' {
+                            text.push('-');
+                        }
+                        while j < n && ascii_digit(chars[j]).is_some() {
+                            text.push(ascii_digit(chars[j]).unwrap_or('0'));
+                            j += 1;
+                        }
+                        i = j;
+                        is_float = true;
+                    }
+                }
                 if is_float {
                     match text.parse::<f64>() {
                         Ok(v) => toks.push(tk(Tok::Float(v), line)),

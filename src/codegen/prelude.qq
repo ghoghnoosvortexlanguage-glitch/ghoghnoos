@@ -4841,3 +4841,139 @@ fn win_maximize(site: Str):
     let v = __x_atom("_NET_WM_STATE_MAXIMIZED_VERT")
     let h = __x_atom("_NET_WM_STATE_MAXIMIZED_HORZ")
     __x_client_msg(st, [2, v, h, 1, 0])
+
+# ---------------- float(Str): decimal text -> nearest double (round half to even), like the interpreter ----------------
+
+fn __bn_bitlen(a: [Int]) -> Int:
+    if len(a) == 0:
+        return 0
+    var top = a[len(a) - 1]
+    var b = 0
+    while top > 0:
+        b += 1
+        top = top >> 1
+    return (len(a) - 1) * 30 + b
+
+# exact M * 10^e as the nearest double (M > 0)
+fn __dec_to_double(m: [Int], e: Int, nd: Int) -> Float:
+    if e + nd > 310:
+        return 1.0 / 0.0
+    if e + nd <= -324:
+        return 0.0
+    var num = m
+    var den = __bn(1)
+    if e >= 0:
+        num = __bn_pow10(m, e)
+    else:
+        den = __bn_pow10(den, 0 - e)
+    var k = __bn_bitlen(num) - __bn_bitlen(den) - 53
+    if k < -1074:
+        k = -1074
+    var q = 0
+    var rem = __bn(0)
+    var dk = den
+    while true:
+        var nk = num
+        dk = den
+        if k >= 0:
+            dk = __bn_shl(den, k)
+        else:
+            nk = __bn_shl(num, 0 - k)
+        # binary long division: quotient below 2^56
+        q = 0
+        rem = nk
+        var b = 56
+        while b >= 0:
+            let t = __bn_shl(dk, b)
+            if __bn_cmp(t, rem) <= 0:
+                rem = __bn_sub(rem, t)
+                q += 1 << b
+            b -= 1
+        if q >= 9007199254740992:
+            k += 1
+            continue
+        if q < 4503599627370496 and k > -1074:
+            k -= 1
+            continue
+        break
+    let c = __bn_cmp(__bn_mul(rem, 2), dk)
+    if c > 0 or (c == 0 and q % 2 == 1):
+        q += 1
+    if q == 9007199254740992:
+        q = 4503599627370496
+        k += 1
+    if k > 971:
+        return 1.0 / 0.0
+    if q >= 4503599627370496:
+        return __bitsf(((k + 1075) << 52) | (q - 4503599627370496))
+    return __bitsf(q)
+
+fn __parse_float(s: Str, site: Str) -> Float:
+    let t = trim(s)
+    let n = __blen(t)
+    var i = 0
+    var neg = false
+    if n > 0 and (__byte(t, 0) == 43 or __byte(t, 0) == 45):
+        neg = __byte(t, 0) == 45
+        i = 1
+    let word = lower(__str_slice(t, i, n - i))
+    var special = false
+    var v = 0.0
+    if word == "inf" or word == "infinity":
+        special = true
+        v = 1.0 / 0.0
+    elif word == "nan":
+        special = true
+        v = 0.0 / 0.0
+    if special:
+        if neg:
+            return -v
+        return v
+    var m = __bn(0)
+    var nd = 0
+    var digits = 0
+    var frac = 0
+    while i < n and __byte(t, i) >= 48 and __byte(t, i) <= 57:
+        let d = __byte(t, i) - 48
+        if nd > 0 or d > 0:
+            m = __bn_add(__bn_mul(m, 10), __bn(d))
+            nd += 1
+        digits += 1
+        i += 1
+    if i < n and __byte(t, i) == 46:
+        i += 1
+        while i < n and __byte(t, i) >= 48 and __byte(t, i) <= 57:
+            let d = __byte(t, i) - 48
+            if nd > 0 or d > 0:
+                m = __bn_add(__bn_mul(m, 10), __bn(d))
+                nd += 1
+            frac += 1
+            digits += 1
+            i += 1
+    if digits == 0:
+        __fail(__tr("رشته را نمی‌توان به Float تبدیل کرد"), site)
+    var ex = 0
+    if i < n and (__byte(t, i) == 101 or __byte(t, i) == 69):
+        i += 1
+        var eneg = false
+        if i < n and (__byte(t, i) == 43 or __byte(t, i) == 45):
+            eneg = __byte(t, i) == 45
+            i += 1
+        var ed = 0
+        while i < n and __byte(t, i) >= 48 and __byte(t, i) <= 57:
+            if ex < 100000000:
+                ex = ex * 10 + __byte(t, i) - 48
+            ed += 1
+            i += 1
+        if ed == 0:
+            __fail(__tr("رشته را نمی‌توان به Float تبدیل کرد"), site)
+        if eneg:
+            ex = 0 - ex
+    if i != n:
+        __fail(__tr("رشته را نمی‌توان به Float تبدیل کرد"), site)
+    var r = 0.0
+    if nd > 0:
+        r = __dec_to_double(m, ex - frac, nd)
+    if neg:
+        return -r
+    return r

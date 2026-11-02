@@ -228,6 +228,8 @@ fn binop(op: BinOp, a: Value, b: Value, line: usize) -> Result<Value, String> {
                 B::Sub => Ok(V::Float(x - y)),
                 B::Mul => Ok(V::Float(x * y)),
                 B::Div => Ok(V::Float(x / y)),
+                // باقی‌مانده با علامت مقسوم (مثل fmod در C و % در Rust)؛ تقسیم بر صفر NaN
+                B::Rem => Ok(V::Float(x % y)),
                 _ => Err(rt(line, "عملگر نامعتبر (خطای داخلی)")),
             }
         }
