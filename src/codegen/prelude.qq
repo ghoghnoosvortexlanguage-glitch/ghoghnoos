@@ -1,0 +1,1759 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Runtime library of the native backend, written in Qoqnoos itself.
+# Compiled together with every native program (only the functions a program uses are emitted).
+# Intrinsics are emitted directly by the backend: __byte, __blen, __sb_new, __sb_add, __sb_byte, __str_slice,
+# __fbits, __bitsf, __f2i_raw, __tr, __write_err, __exit, __tab, __tablen, __map_key_at, __map_val_at, __map_has,
+# __repr, __display. A last parameter named `site` receives the runtime-error prefix of the calling line.
+
+# ---------------- runtime errors ----------------
+
+fn __fail(msg: Str, site: Str):
+    var out = __sb_new(__blen(site) + __blen(msg) + 1)
+    let n = __blen(site)
+    var i = 0
+    while i < n:
+        let b = __byte(site, i)
+        if b == 2:
+            out = __sb_add(out, msg)
+        else:
+            out = __sb_byte(out, b)
+        i += 1
+    out = __sb_byte(out, 10)
+    __write_err(out)
+    __exit(1)
+
+fn __index_fail(i: Int, n: Int, site: Str):
+    __fail(replace(replace(__tr("اندیس {1} بیرون از محدوده است (طول {2})"), "{1}", str(i)), "{2}", str(n)), site)
+
+fn __key_fail[K](k: K, site: Str):
+    __fail(replace(__tr("کلید {1} در Map نیست"), "{1}", __repr(k)), site)
+
+fn __pop_fail(site: Str):
+    __fail(__tr("pop روی فهرست خالی ممکن نیست"), site)
+
+# ---------------- UTF-8 helpers ----------------
+
+fn __cp_len(b: Int) -> Int:
+    if b < 128:
+        return 1
+    if b >= 240:
+        return 4
+    if b >= 224:
+        return 3
+    if b >= 192:
+        return 2
+    return 1
+
+# code point that starts at byte i
+fn __cp_at(s: Str, i: Int) -> Int:
+    let b = __byte(s, i)
+    if b < 128:
+        return b
+    if b >= 240:
+        return (b - 240) * 262144 + (__byte(s, i + 1) - 128) * 4096 + (__byte(s, i + 2) - 128) * 64 + __byte(s, i + 3) - 128
+    if b >= 224:
+        return (b - 224) * 4096 + (__byte(s, i + 1) - 128) * 64 + __byte(s, i + 2) - 128
+    return (b - 192) * 64 + __byte(s, i + 1) - 128
+
+fn __sb_cp(sb: Str, c: Int) -> Str:
+    var out = sb
+    if c < 128:
+        return __sb_byte(out, c)
+    if c < 2048:
+        out = __sb_byte(out, 192 + c / 64)
+        return __sb_byte(out, 128 + c % 64)
+    if c < 65536:
+        out = __sb_byte(out, 224 + c / 4096)
+        out = __sb_byte(out, 128 + (c / 64) % 64)
+        return __sb_byte(out, 128 + c % 64)
+    out = __sb_byte(out, 240 + c / 262144)
+    out = __sb_byte(out, 128 + (c / 4096) % 64)
+    out = __sb_byte(out, 128 + (c / 64) % 64)
+    return __sb_byte(out, 128 + c % 64)
+
+# byte offset of character index ci (clamped to the end)
+fn __byte_of(s: Str, ci: Int) -> Int:
+    let n = __blen(s)
+    var b = 0
+    var c = 0
+    while b < n and c < ci:
+        b += __cp_len(__byte(s, b))
+        c += 1
+    return b
+
+fn __clamp(i: Int, lo: Int, hi: Int) -> Int:
+    if i < lo:
+        return lo
+    if i > hi:
+        return hi
+    return i
+
+fn __sat_add(a: Int, b: Int) -> Int:
+    if b > 0 and a > 9223372036854775807 - b:
+        return 9223372036854775807
+    if b < 0 and a < -9223372036854775807 - 1 - b:
+        return -9223372036854775807 - 1
+    return a + b
+
+# does `pat` occur in s at byte offset b?
+fn __bytes_at(s: Str, b: Int, pat: Str) -> Bool:
+    let m = __blen(pat)
+    if b + m > __blen(s):
+        return false
+    var j = 0
+    while j < m:
+        if __byte(s, b + j) != __byte(pat, j):
+            return false
+        j += 1
+    return true
+
+# first byte offset >= from where pat occurs, or -1
+fn __bfind(s: Str, pat: Str, from: Int) -> Int:
+    let last = __blen(s) - __blen(pat)
+    var b = from
+    while b <= last:
+        if __bytes_at(s, b, pat):
+            return b
+        b += 1
+    return -1
+
+# binary search in a table of sorted inclusive ranges [start, end, start, end, ...]
+fn __in_ranges_alpha(c: Int) -> Bool:
+    var lo = 0
+    var hi = __tablen("alpha") / 2
+    while lo < hi:
+        let mid = (lo + hi) / 2
+        if c < __tab("alpha", mid * 2):
+            hi = mid
+        elif c > __tab("alpha", mid * 2 + 1):
+            lo = mid + 1
+        else:
+            return true
+    return false
+
+fn __in_ranges_ws(c: Int) -> Bool:
+    var lo = 0
+    var hi = __tablen("ws") / 2
+    while lo < hi:
+        let mid = (lo + hi) / 2
+        if c < __tab("ws", mid * 2):
+            hi = mid
+        elif c > __tab("ws", mid * 2 + 1):
+            lo = mid + 1
+        else:
+            return true
+    return false
+
+fn __in_ranges_esc(c: Int) -> Bool:
+    var lo = 0
+    var hi = __tablen("esc") / 2
+    while lo < hi:
+        let mid = (lo + hi) / 2
+        if c < __tab("esc", mid * 2):
+            hi = mid
+        elif c > __tab("esc", mid * 2 + 1):
+            lo = mid + 1
+        else:
+            return true
+    return false
+
+# ---------------- display of values ----------------
+
+fn __hex(n: Int) -> Str:
+    let digits = "0123456789abcdef"
+    if n < 16:
+        return __str_slice(digits, n, 1)
+    return __hex(n / 16) + __str_slice(digits, n % 16, 1)
+
+# string inside collections: quoted and escaped like the interpreter
+fn __repr_str(s: Str) -> Str:
+    let n = __blen(s)
+    var out = __sb_new(n + 2)
+    out = __sb_byte(out, 34)
+    var i = 0
+    while i < n:
+        let b = __byte(s, i)
+        let k = __cp_len(b)
+        let c = __cp_at(s, i)
+        if c == 34:
+            out = __sb_add(out, "\\\"")
+        elif c == 92:
+            out = __sb_add(out, "\\\\")
+        elif c == 10:
+            out = __sb_add(out, "\\n")
+        elif c == 13:
+            out = __sb_add(out, "\\r")
+        elif c == 9:
+            out = __sb_add(out, "\\t")
+        elif c == 0:
+            out = __sb_add(out, "\\0")
+        elif __in_ranges_esc(c):
+            out = __sb_add(out, "\\u{" + __hex(c) + "}")
+        else:
+            var j = 0
+            while j < k:
+                out = __sb_byte(out, __byte(s, i + j))
+                j += 1
+        i += k
+    return __sb_byte(out, 34)
+
+fn __repr_list[T](xs: [T]) -> Str:
+    var out = __sb_new(16)
+    out = __sb_add(out, "[")
+    for i in 0..len(xs):
+        if i > 0:
+            out = __sb_add(out, ", ")
+        out = __sb_add(out, __repr(xs[i]))
+    return __sb_add(out, "]")
+
+fn __repr_map[K, V](m: Map[K, V]) -> Str:
+    var out = __sb_new(16)
+    out = __sb_add(out, "{")
+    for i in 0..len(m):
+        if i > 0:
+            out = __sb_add(out, ", ")
+        out = __sb_add(out, __repr(__map_key_at(m, i)))
+        out = __sb_add(out, ": ")
+        out = __sb_add(out, __repr(__map_val_at(m, i)))
+    return __sb_add(out, "}")
+
+# ---------------- big integers for exact float printing (limbs base 2^30, little-endian) ----------------
+
+fn __bn(n: Int) -> [Int]:
+    var out: [Int] = []
+    var x = n
+    while x > 0:
+        out.push(x % 1073741824)
+        x = x / 1073741824
+    return out
+
+# multiply by a small factor m (m < 2^31)
+fn __bn_mul(a: [Int], m: Int) -> [Int]:
+    var out: [Int] = []
+    var carry = 0
+    for i in 0..len(a):
+        let v = a[i] * m + carry
+        out.push(v % 1073741824)
+        carry = v / 1073741824
+    while carry > 0:
+        out.push(carry % 1073741824)
+        carry = carry / 1073741824
+    return out
+
+fn __bn_shl(a: [Int], n: Int) -> [Int]:
+    var r = a
+    var k = n
+    while k >= 30:
+        r = __bn_mul(r, 1073741824)
+        k -= 30
+    var p = 1
+    while k > 0:
+        p = p * 2
+        k -= 1
+    return __bn_mul(r, p)
+
+fn __bn_pow10(a: [Int], n: Int) -> [Int]:
+    var r = a
+    var k = n
+    while k >= 9:
+        r = __bn_mul(r, 1000000000)
+        k -= 9
+    var p = 1
+    while k > 0:
+        p = p * 10
+        k -= 1
+    return __bn_mul(r, p)
+
+fn __bn_add(a: [Int], b: [Int]) -> [Int]:
+    var out: [Int] = []
+    var carry = 0
+    var n = len(a)
+    if len(b) > n:
+        n = len(b)
+    for i in 0..n:
+        var v = carry
+        if i < len(a):
+            v += a[i]
+        if i < len(b):
+            v += b[i]
+        out.push(v % 1073741824)
+        carry = v / 1073741824
+    if carry > 0:
+        out.push(carry)
+    return out
+
+# a - b where a >= b
+fn __bn_sub(a: [Int], b: [Int]) -> [Int]:
+    var out: [Int] = []
+    var borrow = 0
+    for i in 0..len(a):
+        var v = a[i] - borrow
+        if i < len(b):
+            v -= b[i]
+        if v < 0:
+            v += 1073741824
+            borrow = 1
+        else:
+            borrow = 0
+        out.push(v)
+    while len(out) > 0 and out[len(out) - 1] == 0:
+        out.pop()
+    return out
+
+fn __bn_cmp(a: [Int], b: [Int]) -> Int:
+    if len(a) != len(b):
+        if len(a) < len(b):
+            return -1
+        return 1
+    var i = len(a) - 1
+    while i >= 0:
+        if a[i] != b[i]:
+            if a[i] < b[i]:
+                return -1
+            return 1
+        i -= 1
+    return 0
+
+# smallest integer >= x
+fn __ceil(x: Float) -> Int:
+    let t = __f2i_raw(x)
+    if float(t) < x:
+        return t + 1
+    return t
+
+# shortest digits that read back as the same double (free-format, round-half-even acceptance);
+# result: the digits, then the decimal exponent k (value = 0.d1d2... * 10^k)
+fn __shortest(mant: Int, e: Int) -> [Int]:
+    let even = mant % 2 == 0
+    let lowest = mant == 4503599627370496 and e > -1074
+    var r = __bn(0)
+    var s = __bn(0)
+    var mp = __bn(0)
+    var mm = __bn(0)
+    if e >= 0:
+        let be = __bn_shl(__bn(1), e)
+        if not lowest:
+            r = __bn_shl(__bn(mant), e + 1)
+            s = __bn(2)
+            mp = be
+            mm = be
+        else:
+            r = __bn_shl(__bn(mant), e + 2)
+            s = __bn(4)
+            mp = __bn_shl(__bn(1), e + 1)
+            mm = be
+    else:
+        if not lowest:
+            r = __bn(mant * 2)
+            s = __bn_shl(__bn(1), 1 - e)
+            mp = __bn(1)
+            mm = __bn(1)
+        else:
+            r = __bn(mant * 4)
+            s = __bn_shl(__bn(1), 2 - e)
+            mp = __bn(2)
+            mm = __bn(1)
+    var bits = 0
+    var m = mant
+    while m > 0:
+        bits += 1
+        m = m / 2
+    var k = __ceil(float(e + bits - 1) * 0.3010299956639812 - 0.0000000001)
+    if k >= 0:
+        s = __bn_pow10(s, k)
+    else:
+        r = __bn_pow10(r, 0 - k)
+        mp = __bn_pow10(mp, 0 - k)
+        mm = __bn_pow10(mm, 0 - k)
+    let hi = __bn_cmp(__bn_add(r, mp), s)
+    if (even and hi >= 0) or ((not even) and hi > 0):
+        k += 1
+    else:
+        r = __bn_mul(r, 10)
+        mp = __bn_mul(mp, 10)
+        mm = __bn_mul(mm, 10)
+    var out: [Int] = []
+    while true:
+        var d = 0
+        while __bn_cmp(r, s) >= 0:
+            r = __bn_sub(r, s)
+            d += 1
+        let c1 = __bn_cmp(r, mm)
+        let c2 = __bn_cmp(__bn_add(r, mp), s)
+        let tc1 = (even and c1 <= 0) or ((not even) and c1 < 0)
+        let tc2 = (even and c2 >= 0) or ((not even) and c2 > 0)
+        if (not tc1) and (not tc2):
+            out.push(d)
+            r = __bn_mul(r, 10)
+            mp = __bn_mul(mp, 10)
+            mm = __bn_mul(mm, 10)
+        else:
+            if tc1 and not tc2:
+                out.push(d)
+            elif tc2 and not tc1:
+                out.push(d + 1)
+            elif __bn_cmp(__bn_mul(r, 2), s) < 0:
+                out.push(d)
+            else:
+                out.push(d + 1)
+            break
+    out.push(k)
+    return out
+
+fn __fmt_float(f: Float) -> Str:
+    if f != f:
+        return "NaN"
+    let bits = __fbits(f)
+    let neg = bits < 0
+    var mag = bits
+    if neg:
+        mag = bits - (-9223372036854775807 - 1)
+    let ex = mag / 4503599627370496
+    let frac = mag % 4503599627370496
+    var sign = ""
+    if neg:
+        sign = "-"
+    if ex == 2047:
+        return sign + "inf"
+    if ex == 0 and frac == 0:
+        return sign + "0.0"
+    var mant = frac
+    var e = -1074
+    if ex > 0:
+        mant = frac + 4503599627370496
+        e = ex - 1075
+    let ds = __shortest(mant, e)
+    let n = len(ds) - 1
+    let k = ds[n]
+    var out = __sb_new(32)
+    out = __sb_add(out, sign)
+    var a = f
+    if a < 0.0:
+        a = 0.0 - a
+    if a < 0.0001 or a >= 10000000000000000.0:
+        out = __sb_byte(out, 48 + ds[0])
+        if n > 1:
+            out = __sb_byte(out, 46)
+            for i in 1..n:
+                out = __sb_byte(out, 48 + ds[i])
+        out = __sb_byte(out, 101)
+        return __sb_add(out, str(k - 1))
+    if k <= 0:
+        out = __sb_add(out, "0.")
+        for i in 0..(0 - k):
+            out = __sb_byte(out, 48)
+        for i in 0..n:
+            out = __sb_byte(out, 48 + ds[i])
+        return out
+    if k < n:
+        for i in 0..k:
+            out = __sb_byte(out, 48 + ds[i])
+        out = __sb_byte(out, 46)
+        for i in k..n:
+            out = __sb_byte(out, 48 + ds[i])
+        return out
+    for i in 0..n:
+        out = __sb_byte(out, 48 + ds[i])
+    for i in n..k:
+        out = __sb_byte(out, 48)
+    return __sb_add(out, ".0")
+
+# ---------------- conversions ----------------
+
+fn __f2i(f: Float) -> Int:
+    if f != f:
+        return 0
+    if f >= 9223372036854775808.0:
+        return 9223372036854775807
+    if f <= -9223372036854775808.0:
+        return -9223372036854775807 - 1
+    return __f2i_raw(f)
+
+fn __parse_int(s: Str, site: Str) -> Int:
+    let t = trim(s)
+    let n = __blen(t)
+    var i = 0
+    var neg = false
+    if n > 0 and (__byte(t, 0) == 43 or __byte(t, 0) == 45):
+        neg = __byte(t, 0) == 45
+        i = 1
+    if i >= n:
+        __fail(__tr("رشته را نمی‌توان به Int تبدیل کرد"), site)
+    var v = 0
+    while i < n:
+        let b = __byte(t, i)
+        if b < 48 or b > 57:
+            __fail(__tr("رشته را نمی‌توان به Int تبدیل کرد"), site)
+        let d = b - 48
+        if v < -922337203685477580 or (v == -922337203685477580 and d > 8):
+            __fail(__tr("رشته را نمی‌توان به Int تبدیل کرد"), site)
+        v = v * 10 - d
+        i += 1
+    if neg:
+        return v
+    if v == -9223372036854775807 - 1:
+        __fail(__tr("رشته را نمی‌توان به Int تبدیل کرد"), site)
+    return 0 - v
+
+# ---------------- lists ----------------
+
+fn __list_eq[T](a: [T], b: [T]) -> Bool:
+    if len(a) != len(b):
+        return false
+    for i in 0..len(a):
+        if a[i] != b[i]:
+            return false
+    return true
+
+fn __list_concat[T](a: [T], b: [T]) -> [T]:
+    var out: [T] = []
+    for i in 0..len(a):
+        out.push(a[i])
+    for i in 0..len(b):
+        out.push(b[i])
+    return out
+
+fn __list_contains[T](xs: [T], x: T) -> Bool:
+    for i in 0..len(xs):
+        if xs[i] == x:
+            return true
+    return false
+
+fn __list_index_of[T](xs: [T], x: T) -> Int:
+    for i in 0..len(xs):
+        if xs[i] == x:
+            return i
+    return -1
+
+fn __list_reversed[T](xs: [T]) -> [T]:
+    var out: [T] = []
+    var i = len(xs) - 1
+    while i >= 0:
+        out.push(xs[i])
+        i -= 1
+    return out
+
+fn __list_slice[T](xs: [T], a: Int, b: Int) -> [T]:
+    let n = len(xs)
+    let x = __clamp(a, 0, n)
+    let y = __clamp(b, 0, n)
+    var out: [T] = []
+    for i in x..y:
+        out.push(xs[i])
+    return out
+
+# stable merge sort
+fn __list_sorted[T](xs: [T]) -> [T]:
+    var a = xs
+    let n = len(a)
+    var width = 1
+    while width < n:
+        var out: [T] = []
+        var lo = 0
+        while lo < n:
+            var mid = lo + width
+            if mid > n:
+                mid = n
+            var hi = lo + 2 * width
+            if hi > n:
+                hi = n
+            var i = lo
+            var j = mid
+            while i < mid and j < hi:
+                if a[j] < a[i]:
+                    out.push(a[j])
+                    j += 1
+                else:
+                    out.push(a[i])
+                    i += 1
+            while i < mid:
+                out.push(a[i])
+                i += 1
+            while j < hi:
+                out.push(a[j])
+                j += 1
+            lo = hi
+        a = out
+        width = width * 2
+    return a
+
+fn __list_join[T](xs: [T], sep: Str) -> Str:
+    var out = __sb_new(16)
+    for i in 0..len(xs):
+        if i > 0:
+            out = __sb_add(out, sep)
+        out = __sb_add(out, __display(xs[i]))
+    return out
+
+fn __list_map[T, U](xs: [T], f: Fn(T) -> U) -> [U]:
+    var out: [U] = []
+    for i in 0..len(xs):
+        out.push(f(xs[i]))
+    return out
+
+fn __list_filter[T](xs: [T], f: Fn(T) -> Bool) -> [T]:
+    var out: [T] = []
+    for i in 0..len(xs):
+        if f(xs[i]):
+            out.push(xs[i])
+    return out
+
+fn __list_reduce[T, A](xs: [T], init: A, f: Fn(A, T) -> A) -> A:
+    var acc = init
+    for i in 0..len(xs):
+        acc = f(acc, xs[i])
+    return acc
+
+fn __list_any[T](xs: [T], f: Fn(T) -> Bool) -> Bool:
+    for i in 0..len(xs):
+        if f(xs[i]):
+            return true
+    return false
+
+fn __list_all[T](xs: [T], f: Fn(T) -> Bool) -> Bool:
+    for i in 0..len(xs):
+        if not f(xs[i]):
+            return false
+    return true
+
+fn __list_find[T](xs: [T], f: Fn(T) -> Bool) -> Option[T]:
+    for i in 0..len(xs):
+        if f(xs[i]):
+            return Some(xs[i])
+    return None
+
+# ---------------- maps ----------------
+
+fn __map_get[K, V](m: Map[K, V], k: K, d: V) -> V:
+    if __map_has(m, k):
+        return m[k]
+    return d
+
+fn __map_keys[K, V](m: Map[K, V]) -> [K]:
+    var out: [K] = []
+    for i in 0..len(m):
+        out.push(__map_key_at(m, i))
+    return out
+
+fn __map_values[K, V](m: Map[K, V]) -> [V]:
+    var out: [V] = []
+    for i in 0..len(m):
+        out.push(__map_val_at(m, i))
+    return out
+
+fn __map_eq[K, V](a: Map[K, V], b: Map[K, V]) -> Bool:
+    if len(a) != len(b):
+        return false
+    for i in 0..len(a):
+        if __map_key_at(a, i) != __map_key_at(b, i):
+            return false
+        if __map_val_at(a, i) != __map_val_at(b, i):
+            return false
+    return true
+
+# ---------------- Option / Result ----------------
+
+fn __opt_is_some[T](o: Option[T]) -> Bool:
+    match o:
+        Some(v):
+            return true
+        None:
+            return false
+    return false
+
+fn __opt_is_none[T](o: Option[T]) -> Bool:
+    return not __opt_is_some(o)
+
+fn __opt_unwrap[T](o: Option[T], site: Str) -> T:
+    match o:
+        Some(v):
+            return v
+        None:
+            __fail(__tr("unwrap روی None ممکن نیست"), site)
+    return __opt_unwrap(o, site)
+
+fn __opt_unwrap_or[T](o: Option[T], d: T) -> T:
+    match o:
+        Some(v):
+            return v
+        None:
+            return d
+    return d
+
+fn __res_is_ok[T, E](r: Result[T, E]) -> Bool:
+    match r:
+        Ok(v):
+            return true
+        Err(e):
+            return false
+    return false
+
+fn __res_is_err[T, E](r: Result[T, E]) -> Bool:
+    return not __res_is_ok(r)
+
+fn __res_unwrap[T, E](r: Result[T, E], site: Str) -> T:
+    match r:
+        Ok(v):
+            return v
+        Err(e):
+            __fail(replace(__tr("unwrap روی Err: {1}"), "{1}", __display(e)), site)
+    return __res_unwrap(r, site)
+
+fn __res_unwrap_or[T, E](r: Result[T, E], d: T) -> T:
+    match r:
+        Ok(v):
+            return v
+        Err(e):
+            return d
+    return d
+
+# ---------------- strings (same names as the built-in functions) ----------------
+
+fn __str_chars(s: Str) -> [Str]:
+    var out: [Str] = []
+    let n = __blen(s)
+    var i = 0
+    while i < n:
+        let k = __cp_len(__byte(s, i))
+        out.push(__str_slice(s, i, k))
+        i += k
+    return out
+
+fn substr(s: Str, start: Int, count: Int) -> Str:
+    let n = len(s)
+    let a = __clamp(start, 0, n)
+    var e = __clamp(__sat_add(start, count), 0, n)
+    if e < a:
+        e = a
+    let ba = __byte_of(s, a)
+    let be = __byte_of(s, e)
+    return __str_slice(s, ba, be - ba)
+
+fn find(s: Str, needle: Str, from: Int) -> Int:
+    let nc = len(needle)
+    let sc = len(s)
+    if nc == 0 or nc > sc:
+        return -1
+    var ci = __clamp(from, 0, sc)
+    var b = __byte_of(s, ci)
+    while ci <= sc - nc:
+        if __bytes_at(s, b, needle):
+            return ci
+        b += __cp_len(__byte(s, b))
+        ci += 1
+    return -1
+
+fn char_at(s: Str, i: Int) -> Str:
+    var k = i
+    if k < 0:
+        k = 0
+    if k >= len(s):
+        return ""
+    let b = __byte_of(s, k)
+    return __str_slice(s, b, __cp_len(__byte(s, b)))
+
+fn char_code(s: Str) -> Int:
+    if __blen(s) == 0:
+        return -1
+    return __cp_at(s, 0)
+
+fn from_code(n: Int) -> Str:
+    let c = __clamp(n, 0, 1114111)
+    if c >= 55296 and c <= 57343:
+        return ""
+    return __sb_cp(__sb_new(4), c)
+
+fn line_count(text: Str) -> Int:
+    var c = 1
+    for i in 0..__blen(text):
+        if __byte(text, i) == 10:
+            c += 1
+    return c
+
+fn __lines(text: Str) -> [Str]:
+    var out: [Str] = []
+    var start = 0
+    let n = __blen(text)
+    for i in 0..n:
+        if __byte(text, i) == 10:
+            out.push(__str_slice(text, start, i - start))
+            start = i + 1
+    out.push(__str_slice(text, start, n - start))
+    return out
+
+fn __join_lines(ls: [Str]) -> Str:
+    var out = __sb_new(64)
+    for i in 0..len(ls):
+        if i > 0:
+            out = __sb_byte(out, 10)
+        out = __sb_add(out, ls[i])
+    return out
+
+fn line_at(text: Str, i: Int) -> Str:
+    let ls = __lines(text)
+    if i < 0 or i >= len(ls):
+        return ""
+    return ls[i]
+
+fn set_line(text: Str, i: Int, line: Str) -> Str:
+    var ls = __lines(text)
+    if i >= 0 and i < len(ls):
+        ls[i] = line
+    return __join_lines(ls)
+
+fn insert_line(text: Str, i: Int, line: Str) -> Str:
+    var ls = __lines(text)
+    ls.insert(__clamp(i, 0, len(ls)), line)
+    return __join_lines(ls)
+
+fn remove_line(text: Str, i: Int) -> Str:
+    var ls = __lines(text)
+    if i >= 0 and i < len(ls) and len(ls) > 1:
+        ls.remove_at(i)
+    return __join_lines(ls)
+
+fn __split(s: Str, sep: Str) -> [Str]:
+    var out: [Str] = []
+    var start = 0
+    while true:
+        let at = __bfind(s, sep, start)
+        if at < 0:
+            break
+        out.push(__str_slice(s, start, at - start))
+        start = at + __blen(sep)
+    out.push(__str_slice(s, start, __blen(s) - start))
+    return out
+
+fn part(s: Str, sep: Str, i: Int) -> Str:
+    if __blen(sep) == 0:
+        return ""
+    let ps = __split(s, sep)
+    var k = i
+    if k < 0:
+        k = 0
+    if k >= len(ps):
+        return ""
+    return ps[k]
+
+fn part_count(s: Str, sep: Str) -> Int:
+    if __blen(sep) == 0 or __blen(s) == 0:
+        return 0
+    return len(__split(s, sep))
+
+fn replace(s: Str, from: Str, to: Str) -> Str:
+    if __blen(from) == 0:
+        return s
+    var out = __sb_new(__blen(s))
+    var start = 0
+    while true:
+        let at = __bfind(s, from, start)
+        if at < 0:
+            break
+        out = __sb_add(out, __str_slice(s, start, at - start))
+        out = __sb_add(out, to)
+        start = at + __blen(from)
+    return __sb_add(out, __str_slice(s, start, __blen(s) - start))
+
+fn starts_with(s: Str, p: Str) -> Bool:
+    return __bytes_at(s, 0, p)
+
+fn ends_with(s: Str, p: Str) -> Bool:
+    let b = __blen(s) - __blen(p)
+    if b < 0:
+        return false
+    return __bytes_at(s, b, p)
+
+fn contains(s: Str, p: Str) -> Bool:
+    return __bfind(s, p, 0) >= 0
+
+fn trim(s: Str) -> Str:
+    let n = __blen(s)
+    var a = 0
+    while a < n and __in_ranges_ws(__cp_at(s, a)):
+        a += __cp_len(__byte(s, a))
+    var b = n
+    while b > a:
+        var p = b - 1
+        while p > a and __byte(s, p) >= 128 and __byte(s, p) < 192:
+            p -= 1
+        if not __in_ranges_ws(__cp_at(s, p)):
+            break
+        b = p
+    return __str_slice(s, a, b - a)
+
+fn repeat(s: Str, n: Int) -> Str:
+    let k = __clamp(n, 0, 1048576)
+    var out = __sb_new(__blen(s) * k)
+    for i in 0..k:
+        out = __sb_add(out, s)
+    return out
+
+fn __case_map(c: Int, up: Bool) -> Int:
+    var lo = 0
+    var hi = 0
+    if up:
+        hi = __tablen("upper") / 2
+    else:
+        hi = __tablen("lower") / 2
+    while lo < hi:
+        let mid = (lo + hi) / 2
+        var k = 0
+        if up:
+            k = __tab("upper", mid * 2)
+        else:
+            k = __tab("lower", mid * 2)
+        if c < k:
+            hi = mid
+        elif c > k:
+            lo = mid + 1
+        elif up:
+            return __tab("upper", mid * 2 + 1)
+        else:
+            return __tab("lower", mid * 2 + 1)
+    return c
+
+# up to three code points packed 21 bits each
+fn __sb_packed(sb: Str, p: Int) -> Str:
+    var out = __sb_cp(sb, p % 2097152)
+    let c2 = (p / 2097152) % 2097152
+    if c2 > 0:
+        out = __sb_cp(out, c2)
+    let c3 = p / 4398046511104
+    if c3 > 0:
+        out = __sb_cp(out, c3)
+    return out
+
+fn __is_cased(c: Int) -> Bool:
+    return __case_map(c, true) != c or __case_map(c, false) != c
+
+fn upper(s: Str) -> Str:
+    let n = __blen(s)
+    var out = __sb_new(n)
+    var i = 0
+    while i < n:
+        out = __sb_packed(out, __case_map(__cp_at(s, i), true))
+        i += __cp_len(__byte(s, i))
+    return out
+
+fn lower(s: Str) -> Str:
+    let n = __blen(s)
+    var out = __sb_new(n)
+    var i = 0
+    var prev_cased = false
+    while i < n:
+        let c = __cp_at(s, i)
+        let k = __cp_len(__byte(s, i))
+        if c == 931:
+            # final sigma: after a cased letter and not before one
+            var next_cased = false
+            if i + k < n:
+                next_cased = __is_cased(__cp_at(s, i + k))
+            if prev_cased and not next_cased:
+                out = __sb_cp(out, 962)
+            else:
+                out = __sb_cp(out, 963)
+        else:
+            out = __sb_packed(out, __case_map(c, false))
+        prev_cased = __is_cased(c)
+        i += k
+    return out
+
+fn is_letter(s: Str) -> Bool:
+    if __blen(s) == 0:
+        return false
+    let c = __cp_at(s, 0)
+    return c == 95 or c == 8204 or __in_ranges_alpha(c)
+
+fn is_digit(s: Str) -> Bool:
+    if __blen(s) == 0:
+        return false
+    let c = __cp_at(s, 0)
+    return (c >= 48 and c <= 57) or (c >= 1776 and c <= 1785) or (c >= 1632 and c <= 1641)
+
+fn fa_digits(s: Str) -> Str:
+    let n = __blen(s)
+    var out = __sb_new(n * 2)
+    for i in 0..n:
+        let b = __byte(s, i)
+        if b >= 48 and b <= 57:
+            out = __sb_cp(out, 1776 + b - 48)
+        else:
+            out = __sb_byte(out, b)
+    return out
+
+fn min(a: Int, b: Int) -> Int:
+    if a < b:
+        return a
+    return b
+
+fn max(a: Int, b: Int) -> Int:
+    if a > b:
+        return a
+    return b
+
+fn abs(a: Int) -> Int:
+    if a == -9223372036854775807 - 1:
+        return 9223372036854775807
+    if a < 0:
+        return 0 - a
+    return a
+
+# ---------------- system (Linux x86-64 system calls only) ----------------
+
+global __last_exit = 0
+global __dicts: Map[Str, Map[Str, Str]] = {}
+
+fn exit(code: Int):
+    __exit(__clamp(code, 0, 255))
+
+fn __cstr(s: Str) -> Int:
+    return __ptr(s + "\0")
+
+fn __u32(addr: Int) -> Int:
+    return __peekb(addr) + __peekb(addr + 1) * 256 + __peekb(addr + 2) * 65536 + __peekb(addr + 3) * 16777216
+
+# mode bits of a path (stat follows symbolic links; lstat does not), or -1
+fn __mode(path: Str, follow: Bool) -> Int:
+    let st = __buf(144)
+    var nr = 6
+    if follow:
+        nr = 4
+    if __syscall(nr, __cstr(path), __ptr(st), 0, 0, 0, 0) != 0:
+        return -1
+    return __u32(__ptr(st) + 24)
+
+fn __kind(mode: Int) -> Int:
+    return (mode / 4096) % 16
+
+# is every byte sequence valid UTF-8?
+fn __utf8_ok(s: Str) -> Bool:
+    let n = __blen(s)
+    var i = 0
+    while i < n:
+        let k = __utf8_len_at(s, i)
+        if k == 0:
+            return false
+        i += k
+    return true
+
+# length of the valid UTF-8 character at byte i, or 0
+fn __utf8_len_at(s: Str, i: Int) -> Int:
+    let n = __blen(s)
+    let b = __byte(s, i)
+    if b < 128:
+        return 1
+    var k = 0
+    var lo = 128
+    var hi = 191
+    if b >= 194 and b <= 223:
+        k = 2
+    elif b >= 224 and b <= 239:
+        k = 3
+        if b == 224:
+            lo = 160
+        if b == 237:
+            hi = 159
+    elif b >= 240 and b <= 244:
+        k = 4
+        if b == 240:
+            lo = 144
+        if b == 244:
+            hi = 143
+    else:
+        return 0
+    if i + k > n:
+        return 0
+    let b1 = __byte(s, i + 1)
+    if b1 < lo or b1 > hi:
+        return 0
+    for j in 2..k:
+        let c = __byte(s, i + j)
+        if c < 128 or c > 191:
+            return 0
+    return k
+
+# invalid UTF-8 -> U+FFFD for each maximal invalid part (like the interpreter's lossy conversion)
+fn __lossy(s: Str) -> Str:
+    if __utf8_ok(s):
+        return s
+    let n = __blen(s)
+    var out = __sb_new(n + 8)
+    var i = 0
+    while i < n:
+        let k = __utf8_len_at(s, i)
+        if k > 0:
+            for j in 0..k:
+                out = __sb_byte(out, __byte(s, i + j))
+            i += k
+        else:
+            # length of the maximal prefix of a valid sequence
+            let b = __byte(s, i)
+            var need = 0
+            var lo = 128
+            var hi = 191
+            if b >= 194 and b <= 223:
+                need = 2
+            elif b >= 224 and b <= 239:
+                need = 3
+                if b == 224:
+                    lo = 160
+                if b == 237:
+                    hi = 159
+            elif b >= 240 and b <= 244:
+                need = 4
+                if b == 240:
+                    lo = 144
+                if b == 244:
+                    hi = 143
+            var used = 1
+            if need > 0:
+                var j = 1
+                var ok = true
+                while ok and j < need and i + j < n:
+                    let c = __byte(s, i + j)
+                    if j == 1:
+                        ok = c >= lo and c <= hi
+                    else:
+                        ok = c >= 128 and c <= 191
+                    if ok:
+                        used += 1
+                    j += 1
+            out = __sb_cp(out, 65533)
+            i += used
+    return out
+
+fn __read(path: Str) -> Option[Str]:
+    let fd = __syscall(2, __cstr(path), 524288, 0, 0, 0, 0)
+    if fd < 0:
+        return None
+    var out = __sb_new(4096)
+    let chunk = __buf(65536)
+    while true:
+        let n = __syscall(0, fd, __ptr(chunk), 65536, 0, 0, 0)
+        if n < 0:
+            __syscall(3, fd, 0, 0, 0, 0, 0)
+            return None
+        if n == 0:
+            break
+        out = __sb_add(out, __str_slice(chunk, 0, n))
+    __syscall(3, fd, 0, 0, 0, 0, 0)
+    return Some(out)
+
+fn read_file(path: Str) -> Str:
+    match __read(path):
+        Some(t):
+            if __utf8_ok(t):
+                return t
+            return ""
+        None:
+            return ""
+    return ""
+
+fn __write_all(fd: Int, text: Str) -> Bool:
+    let n = __blen(text)
+    var off = 0
+    while off < n:
+        let w = __syscall(1, fd, __ptr(text) + off, n - off, 0, 0, 0)
+        if w <= 0:
+            return false
+        off += w
+    return true
+
+fn write_file(path: Str, text: Str) -> Bool:
+    let fd = __syscall(2, __cstr(path), 524865, 438, 0, 0, 0)
+    if fd < 0:
+        return false
+    let ok = __write_all(fd, text)
+    __syscall(3, fd, 0, 0, 0, 0, 0)
+    return ok
+
+fn exists(path: Str) -> Bool:
+    return __mode(path, true) >= 0
+
+fn is_dir(path: Str) -> Bool:
+    let m = __mode(path, true)
+    return m >= 0 and __kind(m) == 4
+
+fn join_path(a: Str, b: Str) -> Str:
+    if starts_with(b, "/"):
+        return b
+    if __blen(a) == 0 or ends_with(a, "/"):
+        return a + b
+    return a + "/" + b
+
+fn list_dir(dir: Str) -> Str:
+    let fd = __syscall(2, __cstr(dir), 589824, 0, 0, 0, 0)
+    if fd < 0:
+        return ""
+    var dirs: [Str] = []
+    var files: [Str] = []
+    let buf = __buf(65536)
+    while true:
+        let n = __syscall(217, fd, __ptr(buf), 65536, 0, 0, 0)
+        if n <= 0:
+            break
+        var off = 0
+        while off < n:
+            let rec = __ptr(buf) + off
+            let reclen = __peekb(rec + 16) + __peekb(rec + 17) * 256
+            var len = 0
+            while __peekb(rec + 19 + len) != 0:
+                len += 1
+            let name = __lossy(__str_at(rec + 19, len))
+            if not starts_with(name, "."):
+                if is_dir(join_path(dir, name)):
+                    dirs.push(name)
+                else:
+                    files.push(name)
+            off += reclen
+    __syscall(3, fd, 0, 0, 0, 0, 0)
+    var out = __sb_new(256)
+    let ds = __list_sorted(dirs)
+    let fs = __list_sorted(files)
+    var first = true
+    for d in ds:
+        if not first:
+            out = __sb_byte(out, 10)
+        out = __sb_add(out, d + "/")
+        first = false
+    for f in fs:
+        if not first:
+            out = __sb_byte(out, 10)
+        out = __sb_add(out, f)
+        first = false
+    return out
+
+# ---- paths with the same rules as the interpreter (Unix) ----
+
+# last byte index of the path without trailing separators and "." components (not the leading root or "./")
+fn __trim_end(p: Str) -> Int:
+    var e = __blen(p)
+    while e > 0:
+        if __byte(p, e - 1) == 47 and e > 1:
+            e -= 1
+        elif __byte(p, e - 1) == 46 and e >= 2 and __byte(p, e - 2) == 47:
+            e -= 1
+        else:
+            break
+    return e
+
+fn __last_start(p: Str, e: Int) -> Int:
+    var i = e
+    while i > 0 and __byte(p, i - 1) != 47:
+        i -= 1
+    return i
+
+fn base_name(p: Str) -> Str:
+    let e = __trim_end(p)
+    if e == 0:
+        return ""
+    let st = __last_start(p, e)
+    let comp = __str_slice(p, st, e - st)
+    if comp == ".." or comp == "/" or comp == "" or (comp == "." and st == 0):
+        return ""
+    return comp
+
+fn dir_name(p: Str) -> Str:
+    let e = __trim_end(p)
+    if e == 0:
+        return ""
+    if e == 1 and __byte(p, 0) == 47:
+        return ""
+    let st = __last_start(p, e)
+    # remove the last component, then trailing separators and "." components
+    var e2 = st
+    while e2 > 1 and __byte(p, e2 - 1) == 47:
+        e2 -= 1
+    var head = __str_slice(p, 0, e2)
+    if e2 == 1 and __byte(p, 0) == 47:
+        return "/"
+    let t = __trim_end(head)
+    if t < e2:
+        head = __str_slice(p, 0, t)
+    return head
+
+fn __getcwd() -> Str:
+    let b = __buf(4096)
+    let n = __syscall(79, __ptr(b), 4096, 0, 0, 0, 0)
+    if n <= 0:
+        return ""
+    return __str_at(__ptr(b), n - 1)
+
+fn __readlink(path: Str) -> Option[Str]:
+    let b = __buf(4096)
+    let n = __syscall(89, __cstr(path), __ptr(b), 4096, 0, 0, 0)
+    if n < 0:
+        return None
+    return Some(__str_at(__ptr(b), n))
+
+fn self_exe() -> Str:
+    return __readlink("/proc/self/exe").unwrap_or("")
+
+# canonical absolute path (symbolic links resolved); unchanged if it cannot be resolved
+fn abs_path(p: Str) -> Str:
+    if __blen(p) == 0:
+        return p
+    var rest = p
+    if not starts_with(p, "/"):
+        rest = __getcwd() + "/" + p
+    var parts: [Str] = []
+    var links = 0
+    var todo = __split(rest, "/")
+    var i = 0
+    while i < len(todo):
+        let c = todo[i]
+        i += 1
+        if c == "" or c == ".":
+            continue
+        if c == "..":
+            if len(parts) > 0:
+                parts.pop()
+            continue
+        let cand = "/" + __join_parts(parts, c)
+        let m = __mode(cand, false)
+        if m < 0:
+            return p
+        if __kind(m) == 10:
+            links += 1
+            if links > 40:
+                return p
+            let target = __readlink(cand).unwrap_or("")
+            var more = todo.slice(i, len(todo))
+            todo = __split(target, "/") + more
+            i = 0
+            if starts_with(target, "/"):
+                parts.clear()
+            continue
+        if __kind(m) != 4 and i < len(todo):
+            var left = false
+            for j in i..len(todo):
+                if todo[j] != "" and todo[j] != ".":
+                    left = true
+            if left:
+                return p
+        parts.push(c)
+    return "/" + __join_parts(parts, "")
+
+fn __join_parts(parts: [Str], last: Str) -> Str:
+    var out = __sb_new(64)
+    for i in 0..len(parts):
+        if i > 0:
+            out = __sb_byte(out, 47)
+        out = __sb_add(out, parts[i])
+    if __blen(last) > 0:
+        if len(parts) > 0:
+            out = __sb_byte(out, 47)
+        out = __sb_add(out, last)
+    return out
+
+fn make_dir(path: Str) -> Bool:
+    if __blen(path) == 0:
+        return true
+    let r = __syscall(83, __cstr(path), 511, 0, 0, 0, 0)
+    if r == 0:
+        return true
+    if r != -2:
+        return is_dir(path)
+    let parent = dir_name(path)
+    if parent == "" and starts_with(path, "/"):
+        return false
+    if not make_dir(parent):
+        return false
+    let r2 = __syscall(83, __cstr(path), 511, 0, 0, 0, 0)
+    return r2 == 0 or is_dir(path)
+
+fn copy_file(src: Str, dst: Str) -> Bool:
+    let m = __mode(src, true)
+    if m < 0 or __kind(m) != 8:
+        return false
+    let perm = m % 4096
+    match __read(src):
+        Some(data):
+            let fd = __syscall(2, __cstr(dst), 524865, perm, 0, 0, 0)
+            if fd < 0:
+                return false
+            var ok = __write_all(fd, data)
+            if __syscall(91, fd, perm, 0, 0, 0, 0) != 0:
+                ok = false
+            __syscall(3, fd, 0, 0, 0, 0, 0)
+            return ok
+        None:
+            return false
+    return false
+
+fn env(name: Str) -> Str:
+    if contains(name, "=") or __blen(name) == 0:
+        return ""
+    let base = __argv()
+    let argc = __peek(base)
+    var p = base + 8 * (argc + 2)
+    let key = name + "="
+    let kn = __blen(key)
+    while __peek(p) != 0:
+        let e = __peek(p)
+        var ok = true
+        var j = 0
+        while ok and j < kn:
+            if __peekb(e + j) != __byte(key, j):
+                ok = false
+            j += 1
+        if ok:
+            var len = 0
+            while __peekb(e + kn + len) != 0:
+                len += 1
+            let v = __str_at(e + kn, len)
+            if __utf8_ok(v):
+                return v
+            return ""
+        p += 8
+    return ""
+
+fn home_dir() -> Str:
+    return env("HOME")
+
+fn time_ms() -> Int:
+    let ts = __buf(16)
+    __syscall(228, 0, __ptr(ts), 0, 0, 0, 0)
+    return __peek(__ptr(ts)) * 1000 + __peek(__ptr(ts) + 8) / 1000000
+
+fn sleep_ms(ms: Int):
+    let t = __clamp(ms, 0, 60000)
+    let ts = __buf(16)
+    __poke(__ptr(ts), t / 1000)
+    __poke(__ptr(ts) + 8, (t % 1000) * 1000000)
+    while __syscall(35, __ptr(ts), __ptr(ts), 0, 0, 0, 0) == -4:
+        continue
+
+fn exit_code() -> Int:
+    return __last_exit
+
+fn __ascii_digits(s: Str) -> Str:
+    var out = __sb_new(__blen(s))
+    let n = __blen(s)
+    var i = 0
+    while i < n:
+        let c = __cp_at(s, i)
+        if c >= 1776 and c <= 1785:
+            out = __sb_byte(out, 48 + c - 1776)
+        elif c >= 1632 and c <= 1641:
+            out = __sb_byte(out, 48 + c - 1632)
+        else:
+            out = __sb_cp(out, c)
+        i += __cp_len(__byte(s, i))
+    return out
+
+# run a program (PATH search like the interpreter); stdout then stderr; exit code in exit_code()
+fn run_cmd(prog: Str, args: Str, timeout_ms: Int) -> Str:
+    let exe = __ascii_digits(prog)
+    var argv: [Str] = [exe + "\0"]
+    for a in __split(args, "\n"):
+        if __blen(a) > 0:
+            argv.push(a + "\0")
+    let vec = __buf(8 * (len(argv) + 1))
+    for i in 0..len(argv):
+        __poke(__ptr(vec) + 8 * i, __ptr(argv[i]))
+    let base = __argv()
+    let envp = base + 8 * (__peek(base) + 2)
+    var cands: [Str] = []
+    if contains(exe, "/"):
+        cands.push(exe + "\0")
+    else:
+        for d in __split(env("PATH"), ":"):
+            cands.push(join_path(d, exe) + "\0")
+    let pipes = __buf(24)
+    let pp = __ptr(pipes)
+    __syscall(293, pp, 524288, 0, 0, 0, 0)
+    __syscall(293, pp + 8, 524288, 0, 0, 0, 0)
+    __syscall(293, pp + 16, 524288, 0, 0, 0, 0)
+    let out_r = __u32(pp)
+    let out_w = __u32(pp + 4)
+    let err_r = __u32(pp + 8)
+    let err_w = __u32(pp + 12)
+    let fail_r = __u32(pp + 16)
+    let fail_w = __u32(pp + 20)
+    let pid = __syscall(57, 0, 0, 0, 0, 0, 0)
+    if pid == 0:
+        let null = __syscall(2, __cstr("/dev/null"), 0, 0, 0, 0, 0)
+        __syscall(33, null, 0, 0, 0, 0, 0)
+        __syscall(33, out_w, 1, 0, 0, 0, 0)
+        __syscall(33, err_w, 2, 0, 0, 0, 0)
+        var errno = 2
+        for c in cands:
+            let r = __syscall(59, __ptr(c), __ptr(vec), envp, 0, 0, 0)
+            if r != -2 or errno == 2:
+                errno = 0 - r
+        let eb = __buf(8)
+        __poke(__ptr(eb), errno)
+        __syscall(1, fail_w, __ptr(eb), 8, 0, 0, 0)
+        __syscall(60, 127, 0, 0, 0, 0, 0)
+    for fd in [out_w, err_w, fail_w]:
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+    let eb = __buf(8)
+    let got = __syscall(0, fail_r, __ptr(eb), 8, 0, 0, 0)
+    __syscall(3, fail_r, 0, 0, 0, 0, 0)
+    if pid < 0 or got == 8:
+        var code = 11
+        if pid >= 0:
+            code = __peek(__ptr(eb))
+            __syscall(61, pid, 0, 0, 0, 0, 0)
+        __syscall(3, out_r, 0, 0, 0, 0, 0)
+        __syscall(3, err_r, 0, 0, 0, 0, 0)
+        __last_exit = -1
+        let msg = replace(replace(__tr("اجرای «{1}» ناموفق بود: {2}"), "{1}", prog), "{2}", line_at(__os_errors(), code))
+        return msg
+    # read both pipes until they close; stop the program after the time limit
+    var out = __sb_new(4096)
+    var err = __sb_new(256)
+    let chunk = __buf(65536)
+    let pfd = __buf(16)
+    let start = time_ms()
+    let limit = __clamp(timeout_ms, 1, 600000)
+    var open_out = true
+    var open_err = true
+    var timed_out = false
+    var reaped = false
+    let st = __buf(8)
+    while open_out or open_err:
+        # pollfd: fd (4 bytes), events = POLLIN (2 bytes), revents (2 bytes); fd -1 = ignored
+        var a = out_r + 4294967296
+        if not open_out:
+            a = 4294967295
+        var b = err_r + 4294967296
+        if not open_err:
+            b = 4294967295
+        __poke(__ptr(pfd), a)
+        __poke(__ptr(pfd) + 8, b)
+        if __syscall(7, __ptr(pfd), 2, 5, 0, 0, 0) > 0:
+            if open_out and __peekb(__ptr(pfd) + 6) != 0:
+                let n = __syscall(0, out_r, __ptr(chunk), 65536, 0, 0, 0)
+                if n <= 0:
+                    open_out = false
+                else:
+                    out = __sb_add(out, __str_slice(chunk, 0, n))
+            if open_err and __peekb(__ptr(pfd) + 14) != 0:
+                let n = __syscall(0, err_r, __ptr(chunk), 65536, 0, 0, 0)
+                if n <= 0:
+                    open_err = false
+                else:
+                    err = __sb_add(err, __str_slice(chunk, 0, n))
+        if not reaped and not timed_out:
+            if __syscall(61, pid, __ptr(st), 1, 0, 0, 0) == pid:
+                reaped = true
+            elif time_ms() - start > limit:
+                __syscall(62, pid, 9, 0, 0, 0, 0)
+                timed_out = true
+    __syscall(3, out_r, 0, 0, 0, 0, 0)
+    __syscall(3, err_r, 0, 0, 0, 0, 0)
+    if not reaped:
+        __syscall(61, pid, __ptr(st), 0, 0, 0, 0)
+    let status = __u32(__ptr(st))
+    var code = -1
+    if status % 128 == 0:
+        code = (status / 256) % 256
+    if timed_out:
+        code = -2
+    __last_exit = code
+    var text = __lossy(out) + __lossy(err)
+    if timed_out:
+        text = text + "\n" + replace(__tr("برنامه بعد از {1} میلی‌ثانیه متوقف شد (مهلت تمام شد)"), "{1}", str(timeout_ms))
+    return text
+
+# ---- named dictionaries (key=value files) ----
+
+fn dict_set(d: Str, k: Str, v: Str):
+    if not __map_has(__dicts, d):
+        let e: Map[Str, Str] = {}
+        __dicts[d] = e
+    __dicts[d][k] = v
+
+fn dict_get(d: Str, k: Str) -> Str:
+    if __map_has(__dicts, d):
+        return __dicts[d].get(k, "")
+    return ""
+
+fn dict_has(d: Str, k: Str) -> Bool:
+    return __map_has(__dicts, d) and __dicts[d].has(k)
+
+fn dict_keys(d: Str) -> Str:
+    if __map_has(__dicts, d):
+        return __dicts[d].keys().join("\n")
+    return ""
+
+fn dict_count(d: Str) -> Int:
+    if __map_has(__dicts, d):
+        return len(__dicts[d])
+    return 0
+
+fn dict_clear(d: Str):
+    __dicts.remove(d)
+
+fn dict_load(name: Str, path: Str) -> Int:
+    match __read(path):
+        Some(raw):
+            if not __utf8_ok(raw):
+                return -1
+            if not __map_has(__dicts, name):
+                let e: Map[Str, Str] = {}
+                __dicts[name] = e
+            var n = 0
+            var lines = __split(raw, "\n")
+            if len(lines) > 0 and lines[len(lines) - 1] == "":
+                lines.pop()
+            for line0 in lines:
+                var line = line0
+                if ends_with(line, "\r"):
+                    line = __str_slice(line, 0, __blen(line) - 1)
+                while starts_with(line, from_code(65279)):
+                    line = __str_slice(line, 3, __blen(line) - 3)
+                let t = trim(line)
+                if __blen(t) == 0 or starts_with(t, "#"):
+                    continue
+                let at = __bfind(line, "=", 0)
+                if at >= 0:
+                    let k = trim(__str_slice(line, 0, at))
+                    let v = trim(__str_slice(line, at + 1, __blen(line) - at - 1))
+                    __dicts[name][k] = replace(v, "\\n", "\n")
+                    n += 1
+            return n
+        None:
+            return -1
+    return -1
+
+fn dict_save(name: Str, path: Str) -> Bool:
+    var text = __sb_new(256)
+    if __map_has(__dicts, name):
+        let d = __dicts[name]
+        for k in d:
+            text = __sb_add(text, k + "=" + replace(d[k], "\n", "\\n") + "\n")
+    make_dir(dir_name(path))
+    return write_file(path, text)
+
+# ---- zip archive of a folder (stored, UTF-8 names), same bytes as the interpreter ----
+
+global __crc_table: [Int] = []
+
+fn __crc32(data: Str) -> Int:
+    if len(__crc_table) == 0:
+        for n in 0..256:
+            var c = n
+            for k in 0..8:
+                if __and(c, 1) == 1:
+                    c = __xor(3988292384, __shr(c, 1))
+                else:
+                    c = __shr(c, 1)
+            __crc_table.push(c)
+    var crc = 4294967295
+    let p = __ptr(data)
+    for i in 0..__blen(data):
+        crc = __xor(__crc_table[__and(__xor(crc, __peekb(p + i)), 255)], __shr(crc, 8))
+    return __xor(crc, 4294967295)
+
+fn __le(sb: Str, v: Int, bytes: Int) -> Str:
+    var out = sb
+    var x = v
+    for i in 0..bytes:
+        out = __sb_byte(out, __and(x, 255))
+        x = __shr(x, 8)
+    return out
+
+# all names in a folder except . and .., sorted
+fn __entries(dir: Str) -> Option[[Str]]:
+    let fd = __syscall(2, __cstr(dir), 589824, 0, 0, 0, 0)
+    if fd < 0:
+        return None
+    var names: [Str] = []
+    let buf = __buf(65536)
+    while true:
+        let n = __syscall(217, fd, __ptr(buf), 65536, 0, 0, 0)
+        if n <= 0:
+            break
+        var off = 0
+        while off < n:
+            let rec = __ptr(buf) + off
+            var len = 0
+            while __peekb(rec + 19 + len) != 0:
+                len += 1
+            let name = __str_at(rec + 19, len)
+            if name != "." and name != "..":
+                names.push(name)
+            off += __peekb(rec + 16) + __peekb(rec + 17) * 256
+    __syscall(3, fd, 0, 0, 0, 0, 0)
+    return Some(__list_sorted(names))
+
+fn __zip_walk(base: Str, rel: Str, files: [Str], datas: [Str]) -> Bool:
+    var dir = base
+    if __blen(rel) > 0:
+        dir = join_path(base, rel)
+    match __entries(dir):
+        Some(names):
+            for nm in names:
+                var r = nm
+                if __blen(rel) > 0:
+                    r = rel + "/" + nm
+                if is_dir(join_path(base, r)):
+                    if not __zip_walk(base, r, files, datas):
+                        return false
+                else:
+                    match __read(join_path(base, r)):
+                        Some(d):
+                            __zip_files.push(r)
+                            __zip_datas.push(d)
+                        None:
+                            return false
+            return true
+        None:
+            return false
+    return false
+
+global __zip_files: [Str] = []
+global __zip_datas: [Str] = []
+
+fn zip_dir(dir: Str, out: Str) -> Bool:
+    __zip_files.clear()
+    __zip_datas.clear()
+    if not __zip_walk(dir, "", __zip_files, __zip_datas):
+        return false
+    var z = __sb_new(65536)
+    var central = __sb_new(4096)
+    for i in 0..len(__zip_files):
+        let name = __zip_files[i]
+        let data = __zip_datas[i]
+        let off = __blen(z)
+        let crc = __crc32(data)
+        let n = __blen(data)
+        z = __le(z, 67324752, 4)
+        z = __le(z, 20, 2)
+        z = __le(z, 2048, 2)
+        z = __le(z, 0, 4)
+        z = __le(z, 33, 2)
+        z = __le(z, crc, 4)
+        z = __le(z, n, 4)
+        z = __le(z, n, 4)
+        z = __le(z, __blen(name), 2)
+        z = __le(z, 0, 2)
+        z = __sb_add(z, name)
+        z = __sb_add(z, data)
+        central = __le(central, 33639248, 4)
+        central = __le(central, 20, 2)
+        central = __le(central, 20, 2)
+        central = __le(central, 2048, 2)
+        central = __le(central, 0, 4)
+        central = __le(central, 33, 2)
+        central = __le(central, crc, 4)
+        central = __le(central, n, 4)
+        central = __le(central, n, 4)
+        central = __le(central, __blen(name), 2)
+        central = __le(central, 0, 8)
+        central = __le(central, 0, 4)
+        central = __le(central, off, 4)
+        central = __sb_add(central, name)
+    let cd = __blen(z)
+    z = __sb_add(z, central)
+    z = __le(z, 101010256, 4)
+    z = __le(z, 0, 4)
+    z = __le(z, len(__zip_files), 2)
+    z = __le(z, len(__zip_files), 2)
+    z = __le(z, __blen(central), 4)
+    z = __le(z, cd, 4)
+    z = __le(z, 0, 2)
+    make_dir(dir_name(out))
+    return write_file(out, z)

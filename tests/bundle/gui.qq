@@ -1,0 +1,2 @@
+# GUI built-ins run through the self-contained bundle (no native code for them yet)
+print(screen_w() > 0)

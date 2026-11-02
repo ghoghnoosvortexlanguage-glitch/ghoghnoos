@@ -442,7 +442,7 @@ impl Plat {
         let Some(l) = self.layout(s, size, style) else { return 0 };
         let base = y as f32 + self.ascent(size, style) + (size as f32 * 0.15);
         for g in &l.glyphs {
-            if g.ci < from || g.ci >= to {
+            if g.ci < from || g.ci >= to || !g.ink {
                 continue;
             }
             let key = (g.font, g.gid, size as u32);

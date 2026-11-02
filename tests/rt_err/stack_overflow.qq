@@ -1,0 +1,5 @@
+# infinite recursion: same message and line as the interpreter
+fn f(n: Int) -> Int:
+    return f(n + 1) + 1
+
+print(f(0))

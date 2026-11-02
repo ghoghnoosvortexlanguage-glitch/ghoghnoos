@@ -56,10 +56,6 @@ impl Type {
             _ => None,
         }
     }
-
-    pub fn is_primitive(&self) -> bool {
-        matches!(self, Type::Int | Type::Float | Type::Bool | Type::Str | Type::Unit)
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

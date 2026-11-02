@@ -89,7 +89,7 @@ dict_load("fa", join_path(repo, "i18n/compiler/fa.txt"))
 let keys = dict_keys("fa")
 for k in 0..line_count(keys):
     dict_set("fav", dict_get("fa", line_at(keys, k)), line_at(keys, k))
-for d in 0..2:
+for d in 0..3:
     let dir = join_path(repo, pick_dir(d))
     let files = list_dir(dir)
     for i in 0..line_count(files):
@@ -103,4 +103,6 @@ if missing > 0:
 fn pick_dir(d: Int) -> Str:
     if d == 0:
         return "src"
+    if d == 1:
+        return "src/codegen"
     return "src/plat"
