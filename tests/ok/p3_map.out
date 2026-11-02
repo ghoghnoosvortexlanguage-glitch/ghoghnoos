@@ -1,0 +1,5 @@
+{"ali": 26, "reza": 41, "sara": 30} 3 26
+true false 0 ["ali", "reza", "sara"] [26, 41, 30]
+ali 26
+reza 41
+{"a": [1, 2]}

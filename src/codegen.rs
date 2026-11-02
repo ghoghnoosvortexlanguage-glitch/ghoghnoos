@@ -59,9 +59,12 @@ fn cc_for(op: BinOp) -> u8 {
     }
 }
 
-fn check_type_supported(t: Type) -> Result<(), String> {
-    if t == Type::Float {
+fn check_type_supported(t: &Type) -> Result<(), String> {
+    if *t == Type::Float {
         return unsup("نوع Float");
+    }
+    if !t.is_primitive() {
+        return unsup("struct، enum، match، فهرست و Map (فعلاً فقط در مفسر)");
     }
     Ok(())
 }
@@ -69,6 +72,9 @@ fn check_type_supported(t: Type) -> Result<(), String> {
 pub fn generate(p: &Program) -> Result<(Vec<u8>, Vec<u8>), String> {
     if !p.globals.is_empty() {
         return unsup("متغیر سراسری (فعلاً فقط در مفسر)");
+    }
+    if !p.structs.is_empty() || !p.enums.is_empty() {
+        return unsup("struct، enum، match، فهرست و Map (فعلاً فقط در مفسر)");
     }
     let mut a = Asm::new();
     let l_print_int = a.new_label();
@@ -110,16 +116,16 @@ pub fn generate(p: &Program) -> Result<(Vec<u8>, Vec<u8>), String> {
 
     for f in &p.funcs {
         for q in &f.params {
-            check_type_supported(q.ty)?;
+            check_type_supported(&q.ty)?;
         }
-        check_type_supported(f.ret)?;
+        check_type_supported(&f.ret)?;
         let l = g.a.new_label();
         g.funcs.insert(
             f.name.clone(),
             FnInfo {
                 label: l,
-                params: f.params.iter().map(|q| q.ty).collect(),
-                ret: f.ret,
+                params: f.params.iter().map(|q| q.ty.clone()).collect(),
+                ret: f.ret.clone(),
             },
         );
     }
@@ -174,7 +180,7 @@ impl Gen {
     }
 
     fn lookup(&self, name: &str) -> Option<(i32, Type)> {
-        self.scopes.iter().rev().find_map(|s| s.get(name).copied())
+        self.scopes.iter().rev().find_map(|s| s.get(name).cloned())
     }
 
     fn gen_func(&mut self, f: &Func) -> Result<(), String> {
@@ -186,7 +192,7 @@ impl Gen {
         let n = f.params.len();
         let mut m = HashMap::new();
         for (i, q) in f.params.iter().enumerate() {
-            m.insert(q.name.clone(), (16 + 8 * ((n - 1 - i) as i32), q.ty));
+            m.insert(q.name.clone(), (16 + 8 * ((n - 1 - i) as i32), q.ty.clone()));
         }
         self.scopes = vec![m];
         self.nslots = 0;
@@ -218,6 +224,7 @@ impl Gen {
 
     fn gen_stmt(&mut self, s: &Stmt) -> Result<(), String> {
         match s {
+            Stmt::AssignPath { .. } | Stmt::ForEach { .. } | Stmt::Match { .. } => unsup("struct، enum، match، فهرست و Map (فعلاً فقط در مفسر)"),
             Stmt::Let { name, value, .. } => {
                 let t = self.gen_expr(value)?;
                 let off = self.alloc_slot();
@@ -357,6 +364,7 @@ impl Gen {
 
     fn gen_expr(&mut self, e: &Expr) -> Result<Type, String> {
         match e {
+            Expr::CallNamed(..) | Expr::Array(..) | Expr::MapLit(..) | Expr::Index(..) | Expr::Field(..) | Expr::Method(..) => unsup("struct، enum، match، فهرست و Map (فعلاً فقط در مفسر)"),
             Expr::Int(v) => {
                 self.a.mov_rax_imm64(*v as u64);
                 Ok(Type::Int)
@@ -416,6 +424,7 @@ impl Gen {
                 self.a.pop_rax();
                 let l_ovf = self.l_ovf;
                 match t {
+                    Type::Array(_) | Type::Map(_, _) | Type::Named(_) => unsup("struct، enum، match، فهرست و Map (فعلاً فقط در مفسر)"),
                     Type::Int => match *op {
                         B::Add => {
                             self.a.add_rax_rcx();

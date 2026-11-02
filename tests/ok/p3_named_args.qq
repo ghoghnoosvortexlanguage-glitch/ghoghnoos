@@ -1,0 +1,6 @@
+# named arguments for functions and method-call syntax on any value
+fn greet(name: Str, greeting: Str) -> Str:
+    return greeting + ", " + name
+
+print(greet(greeting: "Hi", name: "Sara"))
+print("hello".upper(), "a-b".replace("-", "+"))

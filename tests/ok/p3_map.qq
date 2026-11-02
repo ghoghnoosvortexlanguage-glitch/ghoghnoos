@@ -1,0 +1,13 @@
+# Map: literal, get/set, methods, iteration over keys (sorted), nested values
+var ages = {"sara": 30, "ali": 25}
+ages["reza"] = 41
+ages["ali"] += 1
+print(ages, len(ages), ages["ali"])
+print(ages.has("sara"), ages.has("x"), ages.get("x", 0), ages.keys(), ages.values())
+ages.remove("sara")
+for k in ages:
+    print(k, ages[k])
+var index: Map[Str, [Int]] = {}
+index["a"] = [1]
+index["a"].push(2)
+print(index)

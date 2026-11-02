@@ -10,13 +10,13 @@
 | # | قابلیت | منبع ایده | طرح در ققنوس | وضعیت |
 |---|---|---|---|---|
 | 1 | نوع‌های ایستا و استنتاج محلی | ML، Rust، Go، Kotlin، Swift | D-027 | ◐ (نوع پایه ✓) |
-| 2 | نوع‌های جبری و تطبیق الگو | Haskell، OCaml، Rust، Scala، Elixir | `enum` و `match` | ◐ |
+| 2 | نوع‌های جبری و تطبیق الگو | Haskell، OCaml، Rust، Scala، Elixir | `enum` و `match` | ✓ مفسر (بومی ○) |
 | 3 | ژنریک و رابط (typeclass) | Haskell، Rust، Swift | براکت، monomorphization | ◐ |
 | 4 | تابع درجه‌یک، closure، pipeline | Lisp، JS، Python، F# | `(a) => expr`، iterator | ◐ |
 | 5 | تغییرناپذیری پیش‌فرض | Clojure، Haskell، Elm | `let` و `var` | ✓ |
 | 6 | مالکیت بدون GC | Rust، Hylo، Mojo | D-007 و پیشنهاد D-025 | ◐ |
 | 7 | نوع پویا (اختیاری، پله‌ی اسکریپت) | Python، Ruby، JS، Lua | `Dynamic` | ○ |
-| 8 | شی‌گرایی با ترکیب (بدون وراثت پیاده‌سازی) | Java، C#، Smalltalk | `struct` + `trait` | ◐ |
+| 8 | شی‌گرایی با ترکیب (بدون وراثت پیاده‌سازی) | Java، C#، Smalltalk | `struct` + متد بدون کلاس ✓؛ `trait` ○ | ◐ |
 | 9 | ارزیابی تنبل (اختیاری) | Haskell | `Lazy[T]`، iterator | ○ |
 | 10 | فرابرنامه‌نویسی در زمان کامپایل | Lisp، Zig، Rust، Nim، Julia | `comptime`، AST بهداشتی | ◐ |
 | 11 | مقدار در نوع (شکل تنسور) | Idris، Julia، Mojo | `Tensor[f32, 3, 4]` | ◐ |
@@ -35,7 +35,7 @@
 ## پ) داده و متن
 | # | قابلیت | منبع ایده | طرح | وضعیت |
 |---|---|---|---|---|
-| 19 | آرایه و تنسور (برنامه‌نویسی آرایه‌ای) | APL، J، BQN، MATLAB، Julia | عملیات عنصری، broadcasting | ◐ |
+| 19 | آرایه و تنسور (برنامه‌نویسی آرایه‌ای) | APL، J، BQN، MATLAB، Julia | فهرست `[T]` و `Map` ✓؛ تنسور و عملیات عنصری ○ | ◐ |
 | 20 | دیتافریم و آمار | R، Pandas، SAS، Stata | `qq.data` | ○ |
 | 21 | رشته‌ی یونیکد، regex، bidi، فارسی | Perl، Raku، Python | `Str` UTF-8 | ◐ (رشته ✓، توابع رشته ✓، شکل حروف و bidi در qq.ui اولیه ✓) |
 | 22 | دهدهی ثابت و واحدها | COBOL، Ada، F# | `Decimal`، نوع‌های واحد | ○ |

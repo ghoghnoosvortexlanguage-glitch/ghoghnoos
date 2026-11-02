@@ -24,6 +24,14 @@ pub enum Tok {
     Continue,
     LParen,
     RParen,
+    LBracket,
+    RBracket,
+    LBrace,
+    RBrace,
+    Dot,
+    Struct,
+    Enum,
+    Match,
     Comma,
     Colon,
     Arrow,
@@ -85,6 +93,9 @@ fn keyword(s: &str) -> Option<Tok> {
         "not" => Tok::Not,
         "break" => Tok::Break,
         "continue" => Tok::Continue,
+        "struct" => Tok::Struct,
+        "enum" => Tok::Enum,
+        "match" => Tok::Match,
         _ => return None,
     })
 }
@@ -279,12 +290,25 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                 toks.push(tk(Tok::LParen, line));
                 i += 1;
             }
-            ')' => {
+            ')' | ']' | '}' => {
                 depth -= 1;
                 if depth < 0 {
                     return lex_err(line, "پرانتز بسته اضافی");
                 }
-                toks.push(tk(Tok::RParen, line));
+                toks.push(tk(
+                    match c {
+                        ')' => Tok::RParen,
+                        ']' => Tok::RBracket,
+                        _ => Tok::RBrace,
+                    },
+                    line,
+                ));
+                i += 1;
+            }
+            '[' | '{' => {
+                // درون [] و {} مثل () خط جدید پایان دستور نیست
+                depth += 1;
+                toks.push(tk(if c == '[' { Tok::LBracket } else { Tok::LBrace }, line));
                 i += 1;
             }
             ',' => {
@@ -378,7 +402,8 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                     toks.push(tk(Tok::DotDot, line));
                     i += 2;
                 } else {
-                    return lex_err(line, "نقطه‌ی تکی هنوز در زبان تعریف نشده است");
+                    toks.push(tk(Tok::Dot, line));
+                    i += 1;
                 }
             }
             c if c.is_alphabetic() || c == '_' => {

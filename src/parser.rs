@@ -62,16 +62,96 @@ impl Parser {
         }
     }
 
+    /// `Int`، `[T]`، `Map[K, V]` یا نام struct/enum
     fn parse_type(&mut self) -> PResult<Type> {
-        let name = self.ident("نام نوع")?;
-        match Type::from_name(&name) {
-            Some(t) => Ok(t),
-            None => self.fail(format!("نوع «{}» وجود ندارد (Int, Float, Bool, Str, Unit)", name)),
+        if *self.peek() == Tok::LBracket {
+            self.advance();
+            let inner = self.parse_type()?;
+            self.expect(Tok::RBracket, "']'")?;
+            return Ok(Type::Array(Box::new(inner)));
         }
+        let name = self.ident("نام نوع")?;
+        if name == "Map" && *self.peek() == Tok::LBracket {
+            self.advance();
+            let k = self.parse_type()?;
+            self.expect(Tok::Comma, "','")?;
+            let v = self.parse_type()?;
+            self.expect(Tok::RBracket, "']'")?;
+            return Ok(Type::Map(Box::new(k), Box::new(v)));
+        }
+        Ok(Type::from_name(&name).unwrap_or(Type::Named(name)))
+    }
+
+    /// فهرست «نام: نوع» درون پرانتز (برای حالت‌های enum)
+    fn parse_fields_paren(&mut self) -> PResult<Vec<(String, Type)>> {
+        let mut fields = Vec::new();
+        self.expect(Tok::LParen, "'('")?;
+        if *self.peek() != Tok::RParen {
+            loop {
+                let n = self.ident("نام فیلد")?;
+                self.expect(Tok::Colon, "':'")?;
+                fields.push((n, self.parse_type()?));
+                if *self.peek() == Tok::Comma {
+                    self.advance();
+                } else {
+                    break;
+                }
+            }
+        }
+        self.expect(Tok::RParen, "')'")?;
+        Ok(fields)
+    }
+
+    /// بدنه‌ی تورفته‌ی struct یا enum: هر خط یک عضو
+    fn parse_member_block<T>(&mut self, mut item: impl FnMut(&mut Self) -> PResult<T>) -> PResult<Vec<T>> {
+        self.expect(Tok::Colon, "':'")?;
+        self.expect(Tok::Newline, "خط جدید بعد از ':'")?;
+        self.expect(Tok::Indent, "تورفتگی")?;
+        let mut out = Vec::new();
+        loop {
+            while *self.peek() == Tok::Newline {
+                self.advance();
+            }
+            if matches!(self.peek(), Tok::Dedent | Tok::Eof) {
+                if *self.peek() == Tok::Dedent {
+                    self.advance();
+                }
+                break;
+            }
+            out.push(item(self)?);
+            self.end_stmt()?;
+        }
+        Ok(out)
+    }
+
+    fn parse_struct(&mut self) -> PResult<StructDef> {
+        let line = self.line();
+        self.advance(); // struct
+        let name = self.ident("نام ساختار")?;
+        let fields = self.parse_member_block(|p| {
+            let n = p.ident("نام فیلد")?;
+            p.expect(Tok::Colon, "':'")?;
+            Ok((n, p.parse_type()?))
+        })?;
+        Ok(StructDef { name, fields, line })
+    }
+
+    fn parse_enum(&mut self) -> PResult<EnumDef> {
+        let line = self.line();
+        self.advance(); // enum
+        let name = self.ident("نام شمارش")?;
+        let variants = self.parse_member_block(|p| {
+            let n = p.ident("نام حالت")?;
+            let fields = if *p.peek() == Tok::LParen { p.parse_fields_paren()? } else { Vec::new() };
+            Ok((n, fields))
+        })?;
+        Ok(EnumDef { name, variants, line })
     }
 
     pub fn parse_program(&mut self) -> PResult<Program> {
         let mut funcs = Vec::new();
+        let mut structs = Vec::new();
+        let mut enums = Vec::new();
         let mut globals = Vec::new();
         let mut main = Vec::new();
         loop {
@@ -81,7 +161,11 @@ impl Parser {
             if *self.peek() == Tok::Eof {
                 break;
             }
-            if *self.peek() == Tok::Fn {
+            if *self.peek() == Tok::Struct {
+                structs.push(self.parse_struct()?);
+            } else if *self.peek() == Tok::Enum {
+                enums.push(self.parse_enum()?);
+            } else if *self.peek() == Tok::Fn {
                 funcs.push(self.parse_func()?);
             } else if *self.peek() == Tok::Global {
                 // سراسری نام[: نوع] = مقدار  — همیشه تغییرپذیر و در همه‌ی توابع دیدنی
@@ -102,7 +186,7 @@ impl Parser {
                 main.push(self.parse_stmt()?);
             }
         }
-        Ok(Program { globals, funcs, main })
+        Ok(Program { structs, enums, globals, funcs, main })
     }
 
     fn parse_func(&mut self) -> PResult<Func> {
@@ -209,7 +293,12 @@ impl Parser {
                 let var = self.ident("نام متغیر حلقه")?;
                 self.expect(Tok::In, "'in'")?;
                 let start = self.parse_expr()?;
-                self.expect(Tok::DotDot, "'..'")?;
+                if *self.peek() != Tok::DotDot {
+                    // for x in xs:
+                    let body = self.parse_block()?;
+                    return Ok(Stmt::ForEach { var, iter: start, body, line });
+                }
+                self.advance();
                 let end = self.parse_expr()?;
                 let body = self.parse_block()?;
                 Ok(Stmt::For { var, start, end, body, line })
@@ -234,40 +323,122 @@ impl Parser {
                 self.end_stmt()?;
                 Ok(Stmt::Continue(line))
             }
-            Tok::Ident(name)
-                if matches!(
-                    self.peek_at(1),
-                    Tok::Assign | Tok::PlusEq | Tok::MinusEq | Tok::StarEq | Tok::SlashEq
-                ) =>
-            {
-                self.advance(); // نام
-                let op = self.advance();
-                let rhs = self.parse_expr()?;
-                self.end_stmt()?;
-                let bin = match op {
-                    Tok::PlusEq => Some(BinOp::Add),
-                    Tok::MinusEq => Some(BinOp::Sub),
-                    Tok::StarEq => Some(BinOp::Mul),
-                    Tok::SlashEq => Some(BinOp::Div),
-                    _ => None,
-                };
-                let value = match bin {
-                    Some(b) => Expr::Binary(
-                        b,
-                        Box::new(Expr::Var(name.clone(), line)),
-                        Box::new(rhs),
-                        line,
-                    ),
-                    None => rhs,
-                };
-                Ok(Stmt::Assign { name, value, line })
+            Tok::Match => {
+                self.advance();
+                let subject = self.parse_expr()?;
+                let arms = self.parse_member_block_arms()?;
+                Ok(Stmt::Match { subject, arms, line })
             }
             _ => {
                 let e = self.parse_expr()?;
+                // انتساب: x = e، x += e، p.f = e، xs[i] = e
+                if matches!(self.peek(), Tok::Assign | Tok::PlusEq | Tok::MinusEq | Tok::StarEq | Tok::SlashEq) {
+                    let op = self.advance();
+                    let rhs = self.parse_expr()?;
+                    self.end_stmt()?;
+                    let bin = match op {
+                        Tok::PlusEq => Some(BinOp::Add),
+                        Tok::MinusEq => Some(BinOp::Sub),
+                        Tok::StarEq => Some(BinOp::Mul),
+                        Tok::SlashEq => Some(BinOp::Div),
+                        _ => None,
+                    };
+                    let value = match bin {
+                        Some(b) => Expr::Binary(b, Box::new(e.clone()), Box::new(rhs), line),
+                        None => rhs,
+                    };
+                    return match e {
+                        Expr::Var(name, _) => Ok(Stmt::Assign { name, value, line }),
+                        Expr::Field(..) | Expr::Index(..) => Ok(Stmt::AssignPath { target: e, value, line }),
+                        _ => self.fail("مقصد انتساب نامعتبر است".to_string()),
+                    };
+                }
                 self.end_stmt()?;
                 Ok(Stmt::Expr(e, line))
             }
         }
+    }
+
+    /// شاخه‌های match: «الگو:» و بلوک تورفته
+    fn parse_member_block_arms(&mut self) -> PResult<Vec<Arm>> {
+        self.expect(Tok::Colon, "':'")?;
+        self.expect(Tok::Newline, "خط جدید بعد از ':'")?;
+        self.expect(Tok::Indent, "تورفتگی")?;
+        let mut arms = Vec::new();
+        loop {
+            while *self.peek() == Tok::Newline {
+                self.advance();
+            }
+            if matches!(self.peek(), Tok::Dedent | Tok::Eof) {
+                if *self.peek() == Tok::Dedent {
+                    self.advance();
+                }
+                break;
+            }
+            let line = self.line();
+            let pat = self.parse_pattern()?;
+            let body = self.parse_block()?;
+            arms.push(Arm { pat, body, line });
+        }
+        Ok(arms)
+    }
+
+    fn parse_pattern(&mut self) -> PResult<Pattern> {
+        match self.advance() {
+            Tok::Int(v) => Ok(Pattern::Int(v)),
+            Tok::Minus => match self.advance() {
+                Tok::Int(v) => Ok(Pattern::Int(-v)),
+                other => self.fail(format!("انتظار {} بود ولی {:?} دیده شد", "الگو", other)),
+            },
+            Tok::Str(s) => Ok(Pattern::Str(s)),
+            Tok::True => Ok(Pattern::Bool(true)),
+            Tok::False => Ok(Pattern::Bool(false)),
+            Tok::Ident(n) if n == "_" => Ok(Pattern::Wild),
+            Tok::Ident(n) => {
+                let mut binds = Vec::new();
+                if *self.peek() == Tok::LParen {
+                    self.advance();
+                    if *self.peek() != Tok::RParen {
+                        loop {
+                            binds.push(self.ident("نام متغیر")?);
+                            if *self.peek() == Tok::Comma {
+                                self.advance();
+                            } else {
+                                break;
+                            }
+                        }
+                    }
+                    self.expect(Tok::RParen, "')'")?;
+                }
+                Ok(Pattern::Variant(n, binds))
+            }
+            other => self.fail(format!("انتظار {} بود ولی {:?} دیده شد", "الگو", other)),
+        }
+    }
+
+    /// آرگومان‌ها تا ')'؛ هر کدام می‌تواند «نام: مقدار» باشد
+    fn parse_args(&mut self) -> PResult<Vec<(Option<String>, Expr)>> {
+        let mut args = Vec::new();
+        if *self.peek() != Tok::RParen {
+            loop {
+                let named = match (self.peek().clone(), self.peek_at(1).clone()) {
+                    (Tok::Ident(n), Tok::Colon) => {
+                        self.advance();
+                        self.advance();
+                        Some(n)
+                    }
+                    _ => None,
+                };
+                args.push((named, self.parse_expr()?));
+                if *self.peek() == Tok::Comma {
+                    self.advance();
+                } else {
+                    break;
+                }
+            }
+        }
+        self.expect(Tok::RParen, "')'")?;
+        Ok(args)
     }
 
     fn parse_expr(&mut self) -> PResult<Expr> {
@@ -366,7 +537,35 @@ impl Parser {
         self.parse_primary()
     }
 
+    /// عبارت اصلی و پسوندها: `.field`، `.method(...)`، `[index]`
     fn parse_primary(&mut self) -> PResult<Expr> {
+        let mut e = self.parse_atom()?;
+        loop {
+            let line = self.line();
+            match self.peek() {
+                Tok::Dot => {
+                    self.advance();
+                    let name = self.ident("نام متد یا فیلد")?;
+                    if *self.peek() == Tok::LParen {
+                        self.advance();
+                        let args = self.parse_args()?;
+                        e = Expr::Method(Box::new(e), name, args, line);
+                    } else {
+                        e = Expr::Field(Box::new(e), name, line);
+                    }
+                }
+                Tok::LBracket => {
+                    self.advance();
+                    let idx = self.parse_expr()?;
+                    self.expect(Tok::RBracket, "']'")?;
+                    e = Expr::Index(Box::new(e), Box::new(idx), line);
+                }
+                _ => return Ok(e),
+            }
+        }
+    }
+
+    fn parse_atom(&mut self) -> PResult<Expr> {
         let line = self.line();
         match self.advance() {
             Tok::Int(v) => Ok(Expr::Int(v)),
@@ -377,19 +576,12 @@ impl Parser {
             Tok::Ident(name) => {
                 if *self.peek() == Tok::LParen {
                     self.advance();
-                    let mut args = Vec::new();
-                    if *self.peek() != Tok::RParen {
-                        loop {
-                            args.push(self.parse_expr()?);
-                            if *self.peek() == Tok::Comma {
-                                self.advance();
-                            } else {
-                                break;
-                            }
-                        }
+                    let args = self.parse_args()?;
+                    if args.iter().any(|(n, _)| n.is_some()) {
+                        Ok(Expr::CallNamed(name, args, line))
+                    } else {
+                        Ok(Expr::Call(name, args.into_iter().map(|(_, e)| e).collect(), line))
                     }
-                    self.expect(Tok::RParen, "')'")?;
-                    Ok(Expr::Call(name, args, line))
                 } else {
                     Ok(Expr::Var(name, line))
                 }
@@ -398,6 +590,45 @@ impl Parser {
                 let e = self.parse_expr()?;
                 self.expect(Tok::RParen, "')'")?;
                 Ok(e)
+            }
+            Tok::LBracket => {
+                let mut items = Vec::new();
+                if *self.peek() != Tok::RBracket {
+                    loop {
+                        items.push(self.parse_expr()?);
+                        if *self.peek() == Tok::Comma {
+                            self.advance();
+                            if *self.peek() == Tok::RBracket {
+                                break;
+                            }
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                self.expect(Tok::RBracket, "']'")?;
+                Ok(Expr::Array(items, line))
+            }
+            Tok::LBrace => {
+                let mut pairs = Vec::new();
+                if *self.peek() != Tok::RBrace {
+                    loop {
+                        let k = self.parse_expr()?;
+                        self.expect(Tok::Colon, "':'")?;
+                        let v = self.parse_expr()?;
+                        pairs.push((k, v));
+                        if *self.peek() == Tok::Comma {
+                            self.advance();
+                            if *self.peek() == Tok::RBrace {
+                                break;
+                            }
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                self.expect(Tok::RBrace, "'}'")?;
+                Ok(Expr::MapLit(pairs, line))
             }
             other => Err(format!("خطا [خط {}]: عبارت نامعتبر: {:?}", line, other)),
         }

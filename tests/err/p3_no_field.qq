@@ -1,0 +1,3 @@
+struct P:
+    x: Int
+let p = P(y: 1)

@@ -1,0 +1,5 @@
+match 3:
+    "a":
+        print(1)
+    _:
+        print(2)

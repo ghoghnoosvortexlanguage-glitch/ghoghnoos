@@ -1,0 +1,5 @@
+enum E:
+    A(x: Int)
+match E.A(x: 1):
+    A(a, b):
+        print(a)

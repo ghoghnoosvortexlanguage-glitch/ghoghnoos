@@ -1,0 +1,7 @@
+enum E:
+    A
+match E.A:
+    B:
+        print(1)
+    _:
+        print(2)

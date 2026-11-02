@@ -1,0 +1,25 @@
+# Structs, enums, match, lists and maps (phase 03)
+struct Point:
+    x: Float
+    y: Float
+
+enum Shape:
+    Circle(center: Point, r: Float)
+    Rect(w: Float, h: Float)
+    Empty
+
+fn area(s: Shape) -> Float:
+    match s:
+        Circle(_, r):
+            return 3.14159 * r * r
+        Rect(w, h):
+            return w * h
+        Empty:
+            return 0.0
+
+let shapes = [Shape.Circle(center: Point(x: 0.0, y: 0.0), r: 1.5), Shape.Rect(w: 2.0, h: 3.0), Shape.Empty]
+var total: Map[Str, Float] = {}
+for s in shapes:
+    print(s, "→", s.area())
+    total[str(len(total))] = s.area()
+print("areas:", total.values())

@@ -1,0 +1,23 @@
+# struct: named construction, field access, field assignment, value semantics, structural equality
+struct Point:
+    x: Float
+    y: Float
+
+struct Player:
+    name: Str
+    pos: Point
+    score: Int
+
+fn length2(p: Point) -> Float:
+    return p.x * p.x + p.y * p.y
+
+var a = Point(x: 3.0, y: 4.0)
+let b = a
+a.x = 6.0
+print(a, b)
+print(length2(b), b.length2())
+var pl = Player(name: "Sara", pos: Point(1.0, 2.0), score: 0)
+pl.pos.y = 9.5
+pl.score += 10
+print(pl)
+print(Point(x: 1.0, y: 2.0) == Point(y: 2.0, x: 1.0), a == b)

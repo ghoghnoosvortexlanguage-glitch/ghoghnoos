@@ -37,6 +37,23 @@ for f in tests/err/*.qq; do
     fi
 done
 
+# خطای زمان اجرا (فقط مفسر): کد خروج غیرصفر و پیام مورد انتظار در stderr
+for f in tests/rt_err_interp/*.qq; do
+    [ -e "$f" ] || continue
+    exp="$(cat "${f%.qq}.err")"
+    if out="$("$BIN" run "$f" 2>&1)"; then
+        echo "FAIL  $f (باید خطای زمان اجرا می‌داد)"
+        fail=$((fail + 1))
+    elif echo "$out" | grep -qF "$exp"; then
+        echo "PASS  $f (خطای زمان اجرا درست است)"
+        pass=$((pass + 1))
+    else
+        echo "FAIL  $f"
+        echo "$out"
+        fail=$((fail + 1))
+    fi
+done
+
 echo
 echo "موفق: $pass   ناموفق: $fail"
 [ "$fail" -eq 0 ]

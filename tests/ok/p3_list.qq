@@ -1,0 +1,22 @@
+# lists: literal, index, assignment, methods, value semantics, for-each, concat
+var xs = [5, 3, 8]
+xs.push(1)
+xs[0] = 7
+let ys = xs
+xs.insert(1, 4)
+print(xs, ys, len(xs), xs.len())
+print(xs.sorted(), xs.reversed(), xs.contains(8), xs.index_of(8), xs.slice(1, 3))
+print(xs.pop(), xs.remove_at(0), xs)
+var total = 0
+for x in xs:
+    total += x
+print(total)
+var names: [Str] = []
+names.push("b")
+names.push("a")
+print(names.sorted().join(", "), names + ["c"])
+var grid = [[1, 2], [3, 4]]
+grid[1][0] = 30
+print(grid)
+for c in "قق":
+    print(c)

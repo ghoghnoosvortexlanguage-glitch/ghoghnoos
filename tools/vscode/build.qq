@@ -4,7 +4,7 @@
 #   --install  also installs the .vsix into VS Code with `code --install-extension`.
 # Output: tools/vscode/out/qoqnoos-lang-<version>.vsix
 
-global VERSION = "0.2.0"
+global VERSION = "0.3.0"
 global here = ""
 global repo = ""
 global out = ""
@@ -85,9 +85,9 @@ fn grammar() -> Str:
     s = s + j("    ¤string¤: { ¤name¤: ¤string.quoted.double.qoqnoos¤, ¤begin¤: ¤§¤¤, ¤end¤: ¤§¤¤, ¤patterns¤: [{ ¤name¤: ¤constant.character.escape.qoqnoos¤, ¤match¤: ¤§§§§[nrt0§¤§§§§]¤ }] },\n")
     s = s + j("    ¤number¤: { ¤patterns¤: [{ ¤name¤: ¤constant.numeric.hex.qoqnoos¤, ¤match¤: ¤§§b0[xX][0-9A-Fa-f_]+§§b¤ }, { ¤name¤: ¤constant.numeric.float.qoqnoos¤, ¤match¤: ¤§§b[0-9]+§§.[0-9]+§§b¤ }, { ¤name¤: ¤constant.numeric.integer.qoqnoos¤, ¤match¤: ¤§§b[0-9]+§§b¤ }] },\n")
     s = s + j("    ¤function-def¤: { ¤match¤: ¤§§b(fn)§§s+([A-Za-z_][A-Za-z0-9_]*)¤, ¤captures¤: { ¤1¤: { ¤name¤: ¤storage.type.function.qoqnoos¤ }, ¤2¤: { ¤name¤: ¤entity.name.function.qoqnoos¤ } } },\n")
-    s = s + j("    ¤keyword¤: { ¤patterns¤: [{ ¤name¤: ¤keyword.control.qoqnoos¤, ¤match¤: ¤§§b(if|elif|else|while|for|in|return|break|continue)§§b¤ }, { ¤name¤: ¤keyword.operator.logical.qoqnoos¤, ¤match¤: ¤§§b(and|or|not)§§b¤ }, { ¤name¤: ¤storage.type.qoqnoos¤, ¤match¤: ¤§§b(let|var|global|fn)§§b¤ }] },\n")
+    s = s + j("    ¤keyword¤: { ¤patterns¤: [{ ¤name¤: ¤keyword.control.qoqnoos¤, ¤match¤: ¤§§b(if|elif|else|while|for|in|return|break|continue|match)§§b¤ }, { ¤name¤: ¤keyword.operator.logical.qoqnoos¤, ¤match¤: ¤§§b(and|or|not)§§b¤ }, { ¤name¤: ¤storage.type.qoqnoos¤, ¤match¤: ¤§§b(let|var|global|fn|struct|enum)§§b¤ }] },\n")
     s = s + j("    ¤constant¤: { ¤name¤: ¤constant.language.boolean.qoqnoos¤, ¤match¤: ¤§§b(true|false)§§b¤ },\n")
-    s = s + j("    ¤type¤: { ¤name¤: ¤support.type.primitive.qoqnoos¤, ¤match¤: ¤§§b(Int|Float|Bool|Str|Unit)§§b¤ },\n")
+    s = s + j("    ¤type¤: { ¤name¤: ¤support.type.primitive.qoqnoos¤, ¤match¤: ¤§§b(Int|Float|Bool|Str|Unit|Map)§§b¤ },\n")
     s = s + j("    ¤builtin¤: { ¤name¤: ¤support.function.builtin.qoqnoos¤, ¤match¤: ¤§§b(" + builtin_alternation() + ")(?=§§s*§§()¤ },\n")
     s = s + j("    ¤call¤: { ¤name¤: ¤entity.name.function.call.qoqnoos¤, ¤match¤: ¤§§b[A-Za-z_][A-Za-z0-9_]*(?=§§s*§§()¤ }\n")
     return s + "  }\n}\n"
@@ -108,6 +108,9 @@ fn snippets() -> Str:
     s = s + snippet("While", "while", "while ${1:condition}:\n    $0", "While loop", false)
     s = s + snippet("Global", "global", "global ${1:name} = ${0:0}", "Global variable", false)
     s = s + snippet("Print", "print", "print(${0})", "Print values", false)
+    s = s + snippet("Struct", "struct", "struct ${1:Name}:\n    ${2:field}: ${3:Int}", "Define a struct", false)
+    s = s + snippet("Enum", "enum", "enum ${1:Name}:\n    ${2:First}\n    ${3:Second}(${4:value}: ${5:Int})", "Define an enum with data", false)
+    s = s + snippet("Match", "match", "match ${1:value}:\n    ${2:pattern}:\n        $0\n    _:\n        print(\"other\")", "Match on a value", false)
     s = s + snippet("Window loop", "window", "win_open(\"${1:Title}\", 1024, 768, \"\")\nvar running = true\nwhile running:\n    let ev = next_event(1000)\n    if ev == \"close\":\n        running = false\n    $0", "Open a window and handle events", true)
     return s + "}\n"
 

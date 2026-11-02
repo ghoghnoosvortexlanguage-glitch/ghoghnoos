@@ -1,0 +1,40 @@
+# enum with data, exhaustive match, binding, wildcard, match on Int/Str/Bool
+enum Shape:
+    Circle(r: Float)
+    Rect(w: Float, h: Float)
+    Empty
+
+fn area(s: Shape) -> Float:
+    match s:
+        Circle(r):
+            return 3.0 * r * r
+        Rect(w, h):
+            return w * h
+        Empty:
+            return 0.0
+
+fn name(code: Int) -> Str:
+    match code:
+        200:
+            return "ok"
+        404:
+            return "not found"
+        _:
+            return "other"
+
+let shapes = [Shape.Circle(r: 2.0), Shape.Rect(w: 2.0, h: 3.5), Shape.Empty]
+for s in shapes:
+    print(s, area(s))
+print(name(200), name(404), name(-1))
+match "fa":
+    "en":
+        print("English")
+    "fa":
+        print("Persian")
+    _:
+        print("?")
+match true:
+    true:
+        print("yes")
+    false:
+        print("no")

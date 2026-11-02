@@ -1,0 +1,2 @@
+fn f(p: Nope) -> Int:
+    return 1

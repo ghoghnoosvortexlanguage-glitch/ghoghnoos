@@ -1,0 +1,4 @@
+Point(x: 6.0, y: 4.0) Point(x: 3.0, y: 4.0)
+25.0 25.0
+Player(name: "Sara", pos: Point(x: 1.0, y: 9.5), score: 10)
+true false

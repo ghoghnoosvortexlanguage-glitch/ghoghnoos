@@ -1,0 +1,6 @@
+enum E:
+    A
+    B
+match E.A:
+    A:
+        print(1)

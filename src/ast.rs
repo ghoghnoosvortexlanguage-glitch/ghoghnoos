@@ -1,20 +1,29 @@
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Type {
     Int,
     Float,
     Bool,
     Str,
     Unit,
+    /// فهرست `[T]`
+    Array(Box<Type>),
+    /// نگاشت `Map[K, V]`
+    Map(Box<Type>, Box<Type>),
+    /// نوع نام‌دار: struct یا enum (در بررسی نوع حل می‌شود)
+    Named(String),
 }
 
 impl Type {
-    pub fn name(&self) -> &'static str {
+    pub fn name(&self) -> String {
         match self {
-            Type::Int => "Int",
-            Type::Float => "Float",
-            Type::Bool => "Bool",
-            Type::Str => "Str",
-            Type::Unit => "Unit",
+            Type::Int => "Int".into(),
+            Type::Float => "Float".into(),
+            Type::Bool => "Bool".into(),
+            Type::Str => "Str".into(),
+            Type::Unit => "Unit".into(),
+            Type::Array(t) => format!("[{}]", t.name()),
+            Type::Map(k, v) => format!("Map[{}, {}]", k.name(), v.name()),
+            Type::Named(n) => n.clone(),
         }
     }
 
@@ -27,6 +36,10 @@ impl Type {
             "Unit" => Some(Type::Unit),
             _ => None,
         }
+    }
+
+    pub fn is_primitive(&self) -> bool {
+        matches!(self, Type::Int | Type::Float | Type::Bool | Type::Str | Type::Unit)
     }
 }
 
@@ -63,6 +76,54 @@ pub enum Expr {
     Unary(UnOp, Box<Expr>, usize),
     Binary(BinOp, Box<Expr>, Box<Expr>, usize),
     Call(String, Vec<Expr>, usize),
+    /// فراخوانی با آرگومان نام‌دار: `Point(x: 1, y: 2)`
+    CallNamed(String, Vec<(Option<String>, Expr)>, usize),
+    /// `[a, b, c]`
+    Array(Vec<Expr>, usize),
+    /// `{k: v, ...}`
+    MapLit(Vec<(Expr, Expr)>, usize),
+    /// `xs[i]`
+    Index(Box<Expr>, Box<Expr>, usize),
+    /// `p.x` یا `Shape.Empty`
+    Field(Box<Expr>, String, usize),
+    /// `xs.push(1)`، `p.area()`، `Shape.Circle(r: 2.0)`
+    Method(Box<Expr>, String, Vec<(Option<String>, Expr)>, usize),
+}
+
+impl Expr {
+    pub fn line(&self) -> usize {
+        match self {
+            Expr::Int(_) | Expr::Float(_) | Expr::Bool(_) | Expr::Str(_) => 0,
+            Expr::Var(_, l)
+            | Expr::Unary(_, _, l)
+            | Expr::Binary(_, _, _, l)
+            | Expr::Call(_, _, l)
+            | Expr::CallNamed(_, _, l)
+            | Expr::Array(_, l)
+            | Expr::MapLit(_, l)
+            | Expr::Index(_, _, l)
+            | Expr::Field(_, _, l)
+            | Expr::Method(_, _, _, l) => *l,
+        }
+    }
+}
+
+/// الگوی شاخه‌ی match
+#[derive(Debug, Clone)]
+pub enum Pattern {
+    Wild,
+    Int(i64),
+    Str(String),
+    Bool(bool),
+    /// حالت enum با نام متغیرهای داده (`Circle(r)`)
+    Variant(String, Vec<String>),
+}
+
+#[derive(Debug, Clone)]
+pub struct Arm {
+    pub pat: Pattern,
+    pub body: Vec<Stmt>,
+    pub line: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -78,6 +139,24 @@ pub enum Stmt {
     Assign {
         name: String,
         value: Expr,
+        line: usize,
+    },
+    /// انتساب به فیلد یا عضو: `p.x = 1`، `xs[i] = 2`، `m["k"] = 3`
+    AssignPath {
+        target: Expr,
+        value: Expr,
+        line: usize,
+    },
+    /// `for x in xs:` (فهرست، کلیدهای Map، نویسه‌های Str)
+    ForEach {
+        var: String,
+        iter: Expr,
+        body: Vec<Stmt>,
+        line: usize,
+    },
+    Match {
+        subject: Expr,
+        arms: Vec<Arm>,
         line: usize,
     },
     Expr(Expr, usize),
@@ -127,7 +206,24 @@ pub struct Global {
 }
 
 #[derive(Debug, Clone)]
+pub struct StructDef {
+    pub name: String,
+    pub fields: Vec<(String, Type)>,
+    pub line: usize,
+}
+
+#[derive(Debug, Clone)]
+pub struct EnumDef {
+    pub name: String,
+    /// حالت‌ها با فیلدهای داده‌شان
+    pub variants: Vec<(String, Vec<(String, Type)>)>,
+    pub line: usize,
+}
+
+#[derive(Debug, Clone)]
 pub struct Program {
+    pub structs: Vec<StructDef>,
+    pub enums: Vec<EnumDef>,
     pub globals: Vec<Global>,
     pub funcs: Vec<Func>,
     pub main: Vec<Stmt>,
