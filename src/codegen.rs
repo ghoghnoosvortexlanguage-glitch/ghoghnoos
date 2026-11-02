@@ -364,6 +364,7 @@ impl Gen {
 
     fn gen_expr(&mut self, e: &Expr) -> Result<Type, String> {
         match e {
+            Expr::Lambda(..) | Expr::Try(..) => unsup("Option، Result، تابع بی‌نام و |> (فعلاً فقط در مفسر)"),
             Expr::CallNamed(..) | Expr::Array(..) | Expr::MapLit(..) | Expr::Index(..) | Expr::Field(..) | Expr::Method(..) => unsup("struct، enum، match، فهرست و Map (فعلاً فقط در مفسر)"),
             Expr::Int(v) => {
                 self.a.mov_rax_imm64(*v as u64);
@@ -424,6 +425,7 @@ impl Gen {
                 self.a.pop_rax();
                 let l_ovf = self.l_ovf;
                 match t {
+                    Type::Option(_) | Type::Result(_, _) | Type::Func(_, _) => unsup("Option، Result، تابع بی‌نام و |> (فعلاً فقط در مفسر)"),
                     Type::Array(_) | Type::Map(_, _) | Type::Named(_) => unsup("struct، enum، match، فهرست و Map (فعلاً فقط در مفسر)"),
                     Type::Int => match *op {
                         B::Add => {

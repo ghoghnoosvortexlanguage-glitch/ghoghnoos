@@ -12,7 +12,7 @@
 | 1 | نوع‌های ایستا و استنتاج محلی | ML، Rust، Go، Kotlin، Swift | D-027 | ◐ (نوع پایه ✓) |
 | 2 | نوع‌های جبری و تطبیق الگو | Haskell، OCaml، Rust، Scala، Elixir | `enum` و `match` | ✓ مفسر (بومی ○) |
 | 3 | ژنریک و رابط (typeclass) | Haskell، Rust، Swift | براکت، monomorphization | ◐ |
-| 4 | تابع درجه‌یک، closure، pipeline | Lisp، JS، Python، F# | `(a) => expr`، iterator | ◐ |
+| 4 | تابع درجه‌یک، closure، pipeline | Lisp، JS، Python، F# | `(a) => expr`، `|>`، map/filter/reduce ✓ مفسر؛ iterator ○ | ◐ |
 | 5 | تغییرناپذیری پیش‌فرض | Clojure، Haskell، Elm | `let` و `var` | ✓ |
 | 6 | مالکیت بدون GC | Rust، Hylo، Mojo | D-007 و پیشنهاد D-025 | ◐ |
 | 7 | نوع پویا (اختیاری، پله‌ی اسکریپت) | Python، Ruby، JS، Lua | `Dynamic` | ○ |
@@ -84,7 +84,7 @@
 | 53 | نوع ساختاری اختیاری | TypeScript، Go | تطبیق شکل برای `trait` | ○ |
 | 54 | مقایسه/ترتیب/چاپ خودکار | Haskell، Rust | `@derive(Eq, Ord, Show)` | ○ |
 | 55 | بارگذاری داغ کد در توسعه | Erlang، Smalltalk، GDScript | محیط و REPL | ○ |
-| 56 | خطای ساختاریافته و `?` | Rust، Swift | `Result[T, E]` | ○ |
+| 56 | خطای ساختاریافته و `?` | Rust، Swift | `Option`، `Result[T, E]`، `?` | ✓ مفسر (بومی ○) |
 | 57 | بازه و برش | Python، Go | `a[1..3]` | ○ |
 | 58 | تاپل و بازکردن | Python، ML | `let (a, b) = pair` | ○ |
 | 59 | آرگومان نام‌دار و پیش‌فرض | Python، Kotlin، Swift | `f(x: 1)` | ◐ (سازنده‌ی struct) |

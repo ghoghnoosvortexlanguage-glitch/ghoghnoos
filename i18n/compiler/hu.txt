@@ -183,3 +183,14 @@ parse.enum_name=egy enum-név
 parse.variant_name=egy változatnév
 parse.pattern=egy minta
 parse.member_name=egy metódus- vagy mezőnév
+check.none_type=A None típusa ismeretlen; adja meg, pl. {1}
+check.result_type=A Result teljes típusa ismeretlen; adja meg, pl. {1}
+check.try_ctx=A ? csak Option vagy Result típust visszaadó függvényben használható
+check.try_type=A ? nem használható a(z) {1} típuson
+check.try_err=A ? hibatípusa ({1}) nem egyezik a függvény hibatípusával ({2})
+check.lambda_type=A(z) «{1}» paraméter típusa ismeretlen; adja meg, pl. (x: Int) => x
+check.not_callable=A(z) «{1}» nem függvény, nem hívható meg
+parse.pipe_rhs=A |> jobb oldalának függvényhívásnak kell lennie
+rt.unwrap_none=None értéken az unwrap nem lehetséges
+rt.unwrap_err=unwrap Err értéken: {1}
+gen.phase03b=Option, Result, névtelen függvények és |> (egyelőre csak az értelmezőben)

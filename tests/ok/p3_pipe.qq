@@ -1,0 +1,10 @@
+# data pipeline: x |> f(a) is f(x, a)
+fn add(x: Int, y: Int) -> Int:
+    return x + y
+
+fn square(x: Int) -> Int:
+    return x * x
+
+print(3 |> add(4) |> square)
+print("  qoqnoos  " |> trim |> upper)
+print([3, 1, 2] |> len)

@@ -183,3 +183,14 @@ parse.enum_name=un nume de enum
 parse.variant_name=un nume de variantă
 parse.pattern=un model
 parse.member_name=un nume de metodă sau câmp
+check.none_type=Tipul lui None este necunoscut; scrieți-l, de ex. {1}
+check.result_type=Tipul complet al Result este necunoscut; scrieți-l, de ex. {1}
+check.try_ctx=? este permis doar într-o funcție care returnează Option sau Result
+check.try_type=? nu poate fi folosit pe tipul {1}
+check.try_err=Tipul de eroare al ? ({1}) nu corespunde cu tipul de eroare al funcției ({2})
+check.lambda_type=Tipul parametrului «{1}» este necunoscut; scrieți-l, de ex. (x: Int) => x
+check.not_callable=«{1}» nu este o funcție și nu poate fi apelat
+parse.pipe_rhs=Partea dreaptă a |> trebuie să fie un apel de funcție
+rt.unwrap_none=unwrap nu este posibil pe None
+rt.unwrap_err=unwrap pe Err: {1}
+gen.phase03b=Option, Result, funcții anonime și |> (deocamdată doar în interpretor)

@@ -183,3 +183,14 @@ parse.enum_name=enum का नाम
 parse.variant_name=वैरिएंट का नाम
 parse.pattern=पैटर्न
 parse.member_name=मेथड या फ़ील्ड का नाम
+check.none_type=None का प्रकार अज्ञात है; प्रकार लिखें, जैसे {1}
+check.result_type=Result का पूरा प्रकार अज्ञात है; प्रकार लिखें, जैसे {1}
+check.try_ctx=? केवल उस फ़ंक्शन के अंदर मान्य है जो Option या Result लौटाता है
+check.try_type=प्रकार {1} पर ? का उपयोग नहीं हो सकता
+check.try_err=? का त्रुटि प्रकार ({1}) फ़ंक्शन के त्रुटि प्रकार ({2}) से मेल नहीं खाता
+check.lambda_type=पैरामीटर «{1}» का प्रकार अज्ञात है; प्रकार लिखें, जैसे (x: Int) => x
+check.not_callable=«{1}» फ़ंक्शन नहीं है और इसे कॉल नहीं किया जा सकता
+parse.pipe_rhs=|> का दायाँ भाग फ़ंक्शन कॉल होना चाहिए
+rt.unwrap_none=None पर unwrap संभव नहीं है
+rt.unwrap_err=Err पर unwrap: {1}
+gen.phase03b=Option, Result, अनाम फ़ंक्शन और |> (अभी केवल इंटरप्रेटर में)

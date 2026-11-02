@@ -183,3 +183,14 @@ parse.enum_name=ชื่อ enum
 parse.variant_name=ชื่อรูปแบบย่อย
 parse.pattern=แพทเทิร์น
 parse.member_name=ชื่อเมธอดหรือฟิลด์
+check.none_type=ไม่ทราบชนิดของ None ให้ระบุชนิด เช่น {1}
+check.result_type=ไม่ทราบชนิดเต็มของ Result ให้ระบุชนิด เช่น {1}
+check.try_ctx=ใช้ ? ได้เฉพาะในฟังก์ชันที่คืนค่า Option หรือ Result
+check.try_type=ใช้ ? กับชนิด {1} ไม่ได้
+check.try_err=ชนิดข้อผิดพลาดของ ? ({1}) ไม่ตรงกับชนิดข้อผิดพลาดของฟังก์ชัน ({2})
+check.lambda_type=ไม่ทราบชนิดของพารามิเตอร์ «{1}» ให้ระบุชนิด เช่น (x: Int) => x
+check.not_callable=«{1}» ไม่ใช่ฟังก์ชันและเรียกใช้ไม่ได้
+parse.pipe_rhs=ด้านขวาของ |> ต้องเป็นการเรียกฟังก์ชัน
+rt.unwrap_none=ใช้ unwrap กับ None ไม่ได้
+rt.unwrap_err=unwrap บน Err: {1}
+gen.phase03b=Option, Result, ฟังก์ชันไม่ระบุชื่อ และ |> (ตอนนี้ใช้ได้เฉพาะในตัวแปลภาษา)

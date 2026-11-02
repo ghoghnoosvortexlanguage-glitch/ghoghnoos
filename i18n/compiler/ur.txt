@@ -183,3 +183,14 @@ parse.enum_name=enum کا نام
 parse.variant_name=ویریئنٹ کا نام
 parse.pattern=نمونہ
 parse.member_name=میتھڈ یا فیلڈ کا نام
+check.none_type=None کی قسم معلوم نہیں؛ قسم لکھیں، مثلاً {1}
+check.result_type=Result کی مکمل قسم معلوم نہیں؛ قسم لکھیں، مثلاً {1}
+check.try_ctx=? صرف ایسے فنکشن کے اندر جائز ہے جو Option یا Result لوٹاتا ہو
+check.try_type=قسم {1} پر ? استعمال نہیں ہو سکتا
+check.try_err=? کی خرابی کی قسم ({1}) فنکشن کی خرابی کی قسم ({2}) سے مطابقت نہیں رکھتی
+check.lambda_type=پیرامیٹر «{1}» کی قسم معلوم نہیں؛ قسم لکھیں، مثلاً (x: Int) => x
+check.not_callable=«{1}» فنکشن نہیں ہے اور اسے بلایا نہیں جا سکتا
+parse.pipe_rhs=|> کی دائیں جانب فنکشن کال ہونی چاہیے
+rt.unwrap_none=None پر unwrap ممکن نہیں
+rt.unwrap_err=Err پر unwrap: {1}
+gen.phase03b=Option، Result، بے نام فنکشن اور |> (فی الحال صرف مترجم میں)

@@ -183,3 +183,14 @@ parse.enum_name=an enum name
 parse.variant_name=a variant name
 parse.pattern=a pattern
 parse.member_name=a method or field name
+check.none_type=The type of None is unknown; write it, e.g. {1}
+check.result_type=The full Result type is unknown; write it, e.g. {1}
+check.try_ctx=? is only allowed inside a function that returns Option or Result
+check.try_type=? cannot be used on type {1}
+check.try_err=The error type of ? ({1}) does not match the function's error type ({2})
+check.lambda_type=The type of parameter «{1}» is unknown; write it, e.g. (x: Int) => x
+check.not_callable=«{1}» is not a function and cannot be called
+parse.pipe_rhs=The right side of |> must be a function call
+rt.unwrap_none=unwrap is not possible on None
+rt.unwrap_err=unwrap on Err: {1}
+gen.phase03b=Option, Result, anonymous functions and |> (interpreter only for now)

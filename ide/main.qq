@@ -693,7 +693,7 @@ fn is_control_keyword(w: Str) -> Bool:
     return list_has("if\nelif\nelse\nwhile\nfor\nin\nreturn\nbreak\ncontinue\nand\nor\nnot\nmatch", w)
 
 fn is_decl_keyword(w: Str) -> Bool:
-    return list_has("fn\nlet\nvar\nglobal\nstruct\nenum\ntrue\nfalse\nInt\nFloat\nBool\nStr\nUnit\nMap", w)
+    return list_has("fn\nlet\nvar\nglobal\nstruct\nenum\ntrue\nfalse\nInt\nFloat\nBool\nStr\nUnit\nMap\nOption\nResult\nFn\nSome\nNone\nOk\nErr", w)
 
 # Syntax colors: a small tokenizer written in Qoqnoos.
 fn draw_code_line(text: Str, x: Int, y: Int):

@@ -183,3 +183,14 @@ parse.enum_name=نام شمارش
 parse.variant_name=نام حالت
 parse.pattern=الگو
 parse.member_name=نام متد یا فیلد
+check.none_type=نوع None معلوم نیست؛ نوعش را بنویسید، مثلاً {1}
+check.result_type=نوع کامل Result معلوم نیست؛ نوعش را بنویسید، مثلاً {1}
+check.try_ctx=? فقط درون تابعی مجاز است که Option یا Result برمی‌گرداند
+check.try_type=? روی نوع {1} ممکن نیست
+check.try_err=نوع خطای ? ({1}) با نوع خطای تابع ({2}) نمی‌خواند
+check.lambda_type=نوع پارامتر «{1}» معلوم نیست؛ نوعش را بنویسید، مثلاً (x: Int) => x
+check.not_callable=«{1}» تابع نیست و نمی‌توان صدایش زد
+parse.pipe_rhs=سمت راست |> باید فراخوانی تابع باشد
+rt.unwrap_none=unwrap روی None ممکن نیست
+rt.unwrap_err=unwrap روی Err: {1}
+gen.phase03b=Option، Result، تابع بی‌نام و |> (فعلاً فقط در مفسر)

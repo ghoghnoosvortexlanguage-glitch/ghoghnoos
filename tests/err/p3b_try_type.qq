@@ -1,0 +1,3 @@
+fn f(n: Int) -> Option[Int]:
+    let v = n?
+    return Some(v)

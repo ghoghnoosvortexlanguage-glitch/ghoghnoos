@@ -183,3 +183,14 @@ parse.enum_name=nama enum
 parse.variant_name=nama varian
 parse.pattern=pola
 parse.member_name=nama metode atau field
+check.none_type=Tipe None tidak diketahui; tuliskan tipenya, misalnya {1}
+check.result_type=Tipe lengkap Result tidak diketahui; tuliskan tipenya, misalnya {1}
+check.try_ctx=? hanya diizinkan di dalam fungsi yang mengembalikan Option atau Result
+check.try_type=? tidak dapat digunakan pada tipe {1}
+check.try_err=Tipe kesalahan ? ({1}) tidak cocok dengan tipe kesalahan fungsi ({2})
+check.lambda_type=Tipe parameter «{1}» tidak diketahui; tuliskan tipenya, misalnya (x: Int) => x
+check.not_callable=«{1}» bukan fungsi dan tidak dapat dipanggil
+parse.pipe_rhs=Sisi kanan |> harus berupa pemanggilan fungsi
+rt.unwrap_none=unwrap tidak dapat dilakukan pada None
+rt.unwrap_err=unwrap pada Err: {1}
+gen.phase03b=Option, Result, fungsi anonim, dan |> (untuk sementara hanya di interpreter)

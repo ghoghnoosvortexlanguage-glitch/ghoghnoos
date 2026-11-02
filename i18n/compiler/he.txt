@@ -183,3 +183,14 @@ parse.enum_name=שם enum
 parse.variant_name=שם וריאנט
 parse.pattern=תבנית
 parse.member_name=שם מתודה או שדה
+check.none_type=הטיפוס של None אינו ידוע; כתבו אותו, למשל {1}
+check.result_type=הטיפוס המלא של Result אינו ידוע; כתבו אותו, למשל {1}
+check.try_ctx=? מותר רק בתוך פונקציה שמחזירה Option או Result
+check.try_type=אי אפשר להשתמש ב-? על הטיפוס {1}
+check.try_err=טיפוס השגיאה של ? ({1}) אינו תואם לטיפוס השגיאה של הפונקציה ({2})
+check.lambda_type=הטיפוס של הפרמטר «{1}» אינו ידוע; כתבו אותו, למשל (x: Int) => x
+check.not_callable=«{1}» אינו פונקציה ואי אפשר לקרוא לו
+parse.pipe_rhs=הצד הימני של |> חייב להיות קריאה לפונקציה
+rt.unwrap_none=לא ניתן לבצע unwrap על None
+rt.unwrap_err=unwrap על Err: {1}
+gen.phase03b=Option, Result, פונקציות אנונימיות ו-|> (בינתיים רק במפרש)

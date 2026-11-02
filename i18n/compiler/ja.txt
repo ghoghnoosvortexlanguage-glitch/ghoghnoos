@@ -183,3 +183,14 @@ parse.enum_name=enum 名
 parse.variant_name=バリアント名
 parse.pattern=パターン
 parse.member_name=メソッド名またはフィールド名
+check.none_type=None の型が不明です。型を書いてください (例: {1})
+check.result_type=Result の完全な型が不明です。型を書いてください (例: {1})
+check.try_ctx=? は Option または Result を返す関数の中でのみ使用できます
+check.try_type=型 {1} に ? は使用できません
+check.try_err=? のエラー型 ({1}) が関数のエラー型 ({2}) と一致しません
+check.lambda_type=パラメーター «{1}» の型が不明です。型を書いてください (例: (x: Int) => x)
+check.not_callable=«{1}» は関数ではないため呼び出せません
+parse.pipe_rhs=|> の右側は関数呼び出しである必要があります
+rt.unwrap_none=None に unwrap は使用できません
+rt.unwrap_err=Err に対する unwrap: {1}
+gen.phase03b=Option、Result、匿名関数、|> (現在はインタープリターのみ)

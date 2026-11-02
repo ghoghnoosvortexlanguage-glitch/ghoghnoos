@@ -183,3 +183,14 @@ parse.enum_name=bir enum adı
 parse.variant_name=bir varyant adı
 parse.pattern=bir desen
 parse.member_name=bir yöntem veya alan adı
+check.none_type=None'ın türü bilinmiyor; türü yazın, örneğin {1}
+check.result_type=Result'ın tam türü bilinmiyor; türü yazın, örneğin {1}
+check.try_ctx=? yalnızca Option veya Result döndüren bir işlevin içinde kullanılabilir
+check.try_type=? {1} türünde kullanılamaz
+check.try_err=? hata türü ({1}) işlevin hata türüyle ({2}) uyuşmuyor
+check.lambda_type=«{1}» parametresinin türü bilinmiyor; türü yazın, örneğin (x: Int) => x
+check.not_callable=«{1}» bir işlev değil ve çağrılamaz
+parse.pipe_rhs=|> işaretinin sağ tarafı bir işlev çağrısı olmalıdır
+rt.unwrap_none=None üzerinde unwrap yapılamaz
+rt.unwrap_err=Err üzerinde unwrap: {1}
+gen.phase03b=Option, Result, adsız işlevler ve |> (şimdilik yalnızca yorumlayıcıda)

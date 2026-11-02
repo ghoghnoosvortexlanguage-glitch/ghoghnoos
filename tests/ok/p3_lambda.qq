@@ -1,0 +1,18 @@
+# functions as values, anonymous functions with inferred parameter types, closures capture a copy
+fn double(x: Int) -> Int:
+    return x * 2
+
+fn apply(f: Fn(Int) -> Int, x: Int) -> Int:
+    return f(x)
+
+let nums = [1, 2, 3, 4, 5, 6]
+print(nums.map(double))
+print(nums.filter((n) => n % 2 == 0), nums.map((n) => n * n))
+print(nums.reduce(0, (acc, n) => acc + n), nums.any((n) => n > 5), nums.all((n) => n > 0))
+print(nums.find((n) => n > 3), nums.find((n) => n > 9))
+var k = 10
+let add_k = (x: Int) => x + k
+k = 100
+print(add_k(1), apply(add_k, 2), apply((x) => x - 1, 2))
+let words = ["phoenix", "qq", "simorgh"]
+print(words.map((w: Str) => len(w)), words.filter((w) => w.contains("o")))

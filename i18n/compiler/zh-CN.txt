@@ -183,3 +183,14 @@ parse.enum_name=enum 名
 parse.variant_name=变体名
 parse.pattern=模式
 parse.member_name=方法或字段名
+check.none_type=None 的类型未知；请写出类型，例如 {1}
+check.result_type=Result 的完整类型未知；请写出类型，例如 {1}
+check.try_ctx=? 只能用在返回 Option 或 Result 的函数中
+check.try_type=不能对类型 {1} 使用 ?
+check.try_err=? 的错误类型 ({1}) 与函数的错误类型 ({2}) 不匹配
+check.lambda_type=参数 «{1}» 的类型未知；请写出类型，例如 (x: Int) => x
+check.not_callable=«{1}» 不是函数，无法调用
+parse.pipe_rhs=|> 的右侧必须是函数调用
+rt.unwrap_none=不能对 None 执行 unwrap
+rt.unwrap_err=对 Err 执行 unwrap: {1}
+gen.phase03b=Option、Result、匿名函数和 |>（目前仅限解释器）

@@ -183,3 +183,14 @@ parse.enum_name=un nome di enum
 parse.variant_name=un nome di variante
 parse.pattern=un pattern
 parse.member_name=un nome di metodo o di campo
+check.none_type=Il tipo di None è sconosciuto; scriverlo, ad es. {1}
+check.result_type=Il tipo completo di Result è sconosciuto; scriverlo, ad es. {1}
+check.try_ctx=? è consentito solo in una funzione che restituisce Option o Result
+check.try_type=? non può essere usato sul tipo {1}
+check.try_err=Il tipo di errore di ? ({1}) non corrisponde a quello della funzione ({2})
+check.lambda_type=Il tipo del parametro «{1}» è sconosciuto; scriverlo, ad es. (x: Int) => x
+check.not_callable=«{1}» non è una funzione e non può essere chiamato
+parse.pipe_rhs=Il lato destro di |> deve essere una chiamata di funzione
+rt.unwrap_none=unwrap non è possibile su None
+rt.unwrap_err=unwrap su Err: {1}
+gen.phase03b=Option, Result, funzioni anonime e |> (per ora solo nell'interprete)

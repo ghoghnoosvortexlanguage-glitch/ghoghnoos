@@ -183,3 +183,14 @@ parse.enum_name=اسم enum
 parse.variant_name=اسم حالة
 parse.pattern=نمط
 parse.member_name=اسم تابع أو حقل
+check.none_type=نوع None غير معروف؛ اكتبه، مثلاً {1}
+check.result_type=نوع Result الكامل غير معروف؛ اكتبه، مثلاً {1}
+check.try_ctx=لا يُسمح بـ ? إلا داخل دالة تُرجع Option أو Result
+check.try_type=لا يمكن استخدام ? مع النوع {1}
+check.try_err=نوع خطأ ? ({1}) لا يطابق نوع خطأ الدالة ({2})
+check.lambda_type=نوع المعامل «{1}» غير معروف؛ اكتبه، مثلاً (x: Int) => x
+check.not_callable=«{1}» ليست دالة ولا يمكن استدعاؤها
+parse.pipe_rhs=يجب أن يكون الطرف الأيمن من |> استدعاء دالة
+rt.unwrap_none=لا يمكن تنفيذ unwrap على None
+rt.unwrap_err=unwrap على Err: {1}
+gen.phase03b=Option و Result والدوال المجهولة و |> (في المفسر فقط حاليًا)

@@ -183,3 +183,14 @@ parse.enum_name=enum adı
 parse.variant_name=variant adı
 parse.pattern=nümunə
 parse.member_name=metod və ya sahə adı
+check.none_type=None-un tipi məlum deyil; tipi yazın, məsələn {1}
+check.result_type=Result-un tam tipi məlum deyil; tipi yazın, məsələn {1}
+check.try_ctx=? yalnız Option və ya Result qaytaran funksiyanın içində icazəlidir
+check.try_type=? {1} tipi üzərində istifadə oluna bilməz
+check.try_err=? xəta tipi ({1}) funksiyanın xəta tipinə ({2}) uyğun gəlmir
+check.lambda_type=«{1}» parametrinin tipi məlum deyil; tipi yazın, məsələn (x: Int) => x
+check.not_callable=«{1}» funksiya deyil və çağırıla bilməz
+parse.pipe_rhs=|> işarəsinin sağ tərəfi funksiya çağırışı olmalıdır
+rt.unwrap_none=None üzərində unwrap mümkün deyil
+rt.unwrap_err=Err üzərində unwrap: {1}
+gen.phase03b=Option, Result, adsız funksiyalar və |> (hələlik yalnız interpretatorda)

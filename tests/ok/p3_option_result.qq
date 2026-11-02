@@ -1,0 +1,34 @@
+# Option and Result: no null, no exceptions; ? passes None/Err up to the caller
+fn find_age(name: Str) -> Option[Int]:
+    let ages = {"sara": 30, "ali": 25}
+    if ages.has(name):
+        return Some(ages[name])
+    return None
+
+fn parse_pos(s: Str) -> Result[Int, Str]:
+    if s == "":
+        return Err("empty")
+    let n = int(s)
+    if n < 0:
+        return Err("negative: " + s)
+    return Ok(n)
+
+fn sum_two(a: Str, b: Str) -> Result[Int, Str]:
+    let x = parse_pos(a)?
+    let y = parse_pos(b)?
+    return Ok(x + y)
+
+fn older(name: Str) -> Option[Int]:
+    let a = find_age(name)?
+    return Some(a + 1)
+
+print(find_age("sara"), find_age("x"), find_age("x").unwrap_or(0), find_age("ali").is_some())
+print(sum_two("2", "40"), sum_two("2", "-1"), sum_two("", "1").is_err())
+print(older("ali"), older("nobody"))
+match parse_pos("7"):
+    Ok(v):
+        print("ok", v)
+    Err(e):
+        print("error", e)
+let empty: Option[Str] = None
+print(empty)

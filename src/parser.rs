@@ -71,6 +71,38 @@ impl Parser {
             return Ok(Type::Array(Box::new(inner)));
         }
         let name = self.ident("نام نوع")?;
+        if name == "Option" && *self.peek() == Tok::LBracket {
+            self.advance();
+            let t = self.parse_type()?;
+            self.expect(Tok::RBracket, "']'")?;
+            return Ok(Type::Option(Box::new(t)));
+        }
+        if name == "Result" && *self.peek() == Tok::LBracket {
+            self.advance();
+            let t = self.parse_type()?;
+            self.expect(Tok::Comma, "','")?;
+            let e = self.parse_type()?;
+            self.expect(Tok::RBracket, "']'")?;
+            return Ok(Type::Result(Box::new(t), Box::new(e)));
+        }
+        if name == "Fn" && *self.peek() == Tok::LParen {
+            self.advance();
+            let mut ps = Vec::new();
+            if *self.peek() != Tok::RParen {
+                loop {
+                    ps.push(self.parse_type()?);
+                    if *self.peek() == Tok::Comma {
+                        self.advance();
+                    } else {
+                        break;
+                    }
+                }
+            }
+            self.expect(Tok::RParen, "')'")?;
+            self.expect(Tok::Arrow, "'->'")?;
+            let r = self.parse_type()?;
+            return Ok(Type::Func(ps, Box::new(r)));
+        }
         if name == "Map" && *self.peek() == Tok::LBracket {
             self.advance();
             let k = self.parse_type()?;
@@ -442,7 +474,55 @@ impl Parser {
     }
 
     fn parse_expr(&mut self) -> PResult<Expr> {
-        self.parse_or()
+        self.parse_pipe()
+    }
+
+    /// لوله‌ی داده: `x |> f(a)` همان `f(x, a)` است (کمترین تقدم)
+    fn parse_pipe(&mut self) -> PResult<Expr> {
+        let mut left = self.parse_or()?;
+        while *self.peek() == Tok::Pipe {
+            let line = self.line();
+            self.advance();
+            let right = self.parse_or()?;
+            left = match right {
+                Expr::Call(name, mut args, l) => {
+                    args.insert(0, left);
+                    Expr::Call(name, args, l)
+                }
+                Expr::CallNamed(name, mut args, l) => {
+                    args.insert(0, (None, left));
+                    Expr::CallNamed(name, args, l)
+                }
+                Expr::Var(name, l) => Expr::Call(name, vec![left], l),
+                Expr::Method(base, m, mut args, l) => {
+                    // x |> obj.f(a) همان obj.f(x, a)
+                    args.insert(0, (None, left));
+                    Expr::Method(base, m, args, l)
+                }
+                _ => return Err(format!("خطا [خط {}]: {}", line, "سمت راست |> باید فراخوانی تابع باشد")),
+            };
+        }
+        Ok(left)
+    }
+
+    /// آیا پس از '(' جاری یک تابع بی‌نام است؟ (پرانتز متناظر و سپس '=>')
+    fn lambda_ahead(&self) -> bool {
+        let mut depth = 1;
+        let mut k = 0;
+        loop {
+            match self.peek_at(k) {
+                Tok::LParen => depth += 1,
+                Tok::RParen => {
+                    depth -= 1;
+                    if depth == 0 {
+                        return *self.peek_at(k + 1) == Tok::FatArrow;
+                    }
+                }
+                Tok::Eof | Tok::Newline => return false,
+                _ => {}
+            }
+            k += 1;
+        }
     }
 
     fn parse_or(&mut self) -> PResult<Expr> {
@@ -554,6 +634,10 @@ impl Parser {
                         e = Expr::Field(Box::new(e), name, line);
                     }
                 }
+                Tok::Question => {
+                    self.advance();
+                    e = Expr::Try(Box::new(e), line);
+                }
                 Tok::LBracket => {
                     self.advance();
                     let idx = self.parse_expr()?;
@@ -585,6 +669,30 @@ impl Parser {
                 } else {
                     Ok(Expr::Var(name, line))
                 }
+            }
+            Tok::LParen if self.lambda_ahead() => {
+                let mut params = Vec::new();
+                if *self.peek() != Tok::RParen {
+                    loop {
+                        let n = self.ident("نام پارامتر")?;
+                        let t = if *self.peek() == Tok::Colon {
+                            self.advance();
+                            Some(self.parse_type()?)
+                        } else {
+                            None
+                        };
+                        params.push((n, t));
+                        if *self.peek() == Tok::Comma {
+                            self.advance();
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                self.expect(Tok::RParen, "')'")?;
+                self.expect(Tok::FatArrow, "'=>'")?;
+                let body = self.parse_expr()?;
+                Ok(Expr::Lambda(params, Box::new(body), line))
             }
             Tok::LParen => {
                 let e = self.parse_expr()?;

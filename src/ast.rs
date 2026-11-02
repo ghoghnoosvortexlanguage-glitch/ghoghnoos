@@ -11,6 +11,12 @@ pub enum Type {
     Map(Box<Type>, Box<Type>),
     /// نوع نام‌دار: struct یا enum (در بررسی نوع حل می‌شود)
     Named(String),
+    /// مقدار شاید-نبود: `Option[T]` با حالت‌های Some و None
+    Option(Box<Type>),
+    /// نتیجه یا خطا: `Result[T, E]` با حالت‌های Ok و Err
+    Result(Box<Type>, Box<Type>),
+    /// تابع به‌عنوان مقدار: `Fn(Int, Int) -> Int`
+    Func(Vec<Type>, Box<Type>),
 }
 
 impl Type {
@@ -24,6 +30,13 @@ impl Type {
             Type::Array(t) => format!("[{}]", t.name()),
             Type::Map(k, v) => format!("Map[{}, {}]", k.name(), v.name()),
             Type::Named(n) => n.clone(),
+            Type::Option(t) => format!("Option[{}]", t.name()),
+            Type::Result(t, e) => format!("Result[{}, {}]", t.name(), e.name()),
+            Type::Func(ps, r) => format!(
+                "Fn({}) -> {}",
+                ps.iter().map(|p| p.name()).collect::<Vec<_>>().join(", "),
+                r.name()
+            ),
         }
     }
 
@@ -88,6 +101,10 @@ pub enum Expr {
     Field(Box<Expr>, String, usize),
     /// `xs.push(1)`، `p.area()`، `Shape.Circle(r: 2.0)`
     Method(Box<Expr>, String, Vec<(Option<String>, Expr)>, usize),
+    /// تابع بی‌نام: `(x: Int) => x * 2` (نوع پارامتر اگر از بافت معلوم باشد اختیاری است)
+    Lambda(Vec<(String, Option<Type>)>, Box<Expr>, usize),
+    /// پخش خطا: `value?`
+    Try(Box<Expr>, usize),
 }
 
 impl Expr {
@@ -103,7 +120,9 @@ impl Expr {
             | Expr::MapLit(_, l)
             | Expr::Index(_, _, l)
             | Expr::Field(_, _, l)
-            | Expr::Method(_, _, _, l) => *l,
+            | Expr::Method(_, _, _, l)
+            | Expr::Lambda(_, _, l)
+            | Expr::Try(_, l) => *l,
         }
     }
 }

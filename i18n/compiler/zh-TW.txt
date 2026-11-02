@@ -183,3 +183,14 @@ parse.enum_name=enum 名稱
 parse.variant_name=變體名稱
 parse.pattern=模式
 parse.member_name=方法或欄位名稱
+check.none_type=None 的型別未知；請寫出型別，例如 {1}
+check.result_type=Result 的完整型別未知；請寫出型別，例如 {1}
+check.try_ctx=? 只能用於傳回 Option 或 Result 的函式中
+check.try_type=無法對型別 {1} 使用 ?
+check.try_err=? 的錯誤型別 ({1}) 與函式的錯誤型別 ({2}) 不符
+check.lambda_type=參數 «{1}» 的型別未知；請寫出型別，例如 (x: Int) => x
+check.not_callable=«{1}» 不是函式，無法呼叫
+parse.pipe_rhs=|> 的右側必須是函式呼叫
+rt.unwrap_none=無法對 None 執行 unwrap
+rt.unwrap_err=對 Err 執行 unwrap: {1}
+gen.phase03b=Option、Result、匿名函式與 |>（目前僅限直譯器）

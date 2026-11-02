@@ -28,6 +28,25 @@ pub struct EnumVal {
     pub fields: Vec<(String, Value)>,
 }
 
+/// تابع به‌عنوان مقدار: تابع نام‌دار یا تابع بی‌نام با کپی محیطش (معنای مقدار، D-045)
+#[derive(Debug)]
+pub enum FuncVal {
+    Named(String),
+    Lambda { params: Vec<String>, body: Expr, env: Vec<(String, Value)> },
+}
+
+impl PartialEq for FuncVal {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (FuncVal::Named(a), FuncVal::Named(b)) => a == b,
+            _ => std::ptr::eq(self, other),
+        }
+    }
+}
+
+/// نشانه‌ی داخلی برگشت زودهنگام با `?` (هرگز به کاربر نمی‌رسد)
+const EARLY: &str = "\u{1}qq-early-return";
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
     Int(i64),
@@ -39,8 +58,16 @@ pub enum Value {
     Map(Rc<BTreeMap<Key, Value>>),
     Struct(Rc<StructVal>),
     Enum(Rc<EnumVal>),
+    Func(Rc<FuncVal>),
 }
 use Value as V;
+
+fn variant(name: &str, field: Option<(&str, Value)>) -> Value {
+    V::Enum(Rc::new(EnumVal {
+        variant: name.to_string(),
+        fields: field.map(|(n, v)| vec![(n.to_string(), v)]).unwrap_or_default(),
+    }))
+}
 
 fn key_of(v: &Value) -> Key {
     match v {
@@ -83,6 +110,13 @@ impl Value {
             ),
             V::Struct(s) => format!("{}({})", s.name, fields(&s.fields)),
             V::Enum(e) if e.fields.is_empty() => e.variant.clone(),
+            V::Enum(e) if matches!(e.variant.as_str(), "Some" | "Ok" | "Err") && e.fields.len() == 1 => {
+                format!("{}({})", e.variant, e.fields[0].1.repr())
+            }
+            V::Func(f) => match &**f {
+                FuncVal::Named(n) => format!("<fn {}>", n),
+                FuncVal::Lambda { params, .. } => format!("<fn ({})>", params.join(", ")),
+            },
             V::Enum(e) => format!("{}({})", e.variant, fields(&e.fields)),
             other => other.display(),
         }
@@ -254,6 +288,8 @@ struct Interp<'a> {
     enums: HashMap<&'a str, &'a EnumDef>,
     globals: HashMap<String, Value>,
     depth: usize,
+    /// مقدار برگشت زودهنگام `?`
+    early: Option<Value>,
 }
 
 pub fn run(p: &Program) -> Result<(), String> {
@@ -263,6 +299,7 @@ pub fn run(p: &Program) -> Result<(), String> {
         enums: p.enums.iter().map(|e| (e.name.as_str(), e)).collect(),
         globals: HashMap::new(),
         depth: 0,
+        early: None,
     };
     for g in &p.globals {
         let mut fr = Frame::new();
@@ -517,7 +554,31 @@ impl<'a> Interp<'a> {
             Expr::Str(s) => Ok(V::Str(s.clone())),
             Expr::Var(name, line) => match fr.get(name).or_else(|| self.globals.get(name)) {
                 Some(v) => Ok(v.clone()),
+                None if name == "None" => Ok(variant("None", None)),
+                None if self.funcs.contains_key(name.as_str()) => Ok(V::Func(Rc::new(FuncVal::Named(name.clone())))),
                 None => Err(rt(*line, "متغیر تعریف نشده")),
+            },
+            Expr::Lambda(params, body, _) => {
+                // کپی همه‌ی متغیرهای دیدنی (درونی‌ترین برنده است)
+                let mut env: Vec<(String, Value)> = Vec::new();
+                for sc in &fr.scopes {
+                    for (k, v) in sc {
+                        env.retain(|(n, _)| n != k);
+                        env.push((k.clone(), v.clone()));
+                    }
+                }
+                Ok(V::Func(Rc::new(FuncVal::Lambda {
+                    params: params.iter().map(|(n, _)| n.clone()).collect(),
+                    body: (**body).clone(),
+                    env,
+                })))
+            }
+            Expr::Try(inner, _) => match self.eval(inner, fr)? {
+                V::Enum(e) if matches!(e.variant.as_str(), "Some" | "Ok") => Ok(e.fields[0].1.clone()),
+                other => {
+                    self.early = Some(other);
+                    Err(EARLY.to_string())
+                }
             },
             Expr::Unary(op, x, line) => {
                 let v = self.eval(x, fr)?;
@@ -621,6 +682,14 @@ impl<'a> Interp<'a> {
                 for a in args {
                     vals.push(self.eval(a, fr)?);
                 }
+                if let Some(f @ V::Func(_)) = fr.get(name).or_else(|| self.globals.get(name)).cloned() {
+                    return self.call_value(&f, vals, *line);
+                }
+                match name.as_str() {
+                    "Some" | "Ok" => return Ok(variant(name, Some(("value", vals.into_iter().next().unwrap_or(V::Unit))))),
+                    "Err" => return Ok(variant(name, Some(("error", vals.into_iter().next().unwrap_or(V::Unit))))),
+                    _ => {}
+                }
                 if let Some(sd) = self.structs.get(name.as_str()).copied() {
                     let fields = sd.fields.iter().map(|(n, _)| n.clone()).zip(vals).collect();
                     return Ok(V::Struct(Rc::new(StructVal { name: name.clone(), fields })));
@@ -708,6 +777,32 @@ impl<'a> Interp<'a> {
                 return Ok(array_query(xs, m, &vals));
             }
         }
+        if let V::Array(xs) = &recv {
+            if matches!(m, "map" | "filter" | "any" | "all" | "find" | "reduce") {
+                let xs = xs.clone();
+                return self.higher_order(&xs, m, vals, line);
+            }
+        }
+        if let V::Enum(e) = &recv {
+            if matches!(e.variant.as_str(), "Some" | "None" | "Ok" | "Err") {
+                let good = matches!(e.variant.as_str(), "Some" | "Ok");
+                match m {
+                    "is_some" | "is_ok" => return Ok(V::Bool(good)),
+                    "is_none" | "is_err" => return Ok(V::Bool(!good)),
+                    "unwrap_or" => return Ok(if good { e.fields[0].1.clone() } else { vals[0].clone() }),
+                    "unwrap" => {
+                        return if good {
+                            Ok(e.fields[0].1.clone())
+                        } else if e.variant == "None" {
+                            Err(rt(line, "unwrap روی None ممکن نیست"))
+                        } else {
+                            Err(rt(line, &format!("unwrap روی Err: {}", e.fields[0].1.display())))
+                        };
+                    }
+                    _ => {}
+                }
+            }
+        }
         if let V::Map(map) = &recv {
             if is_map_query(m) {
                 return Ok(match m {
@@ -740,10 +835,75 @@ impl<'a> Interp<'a> {
         }
         let r = self.exec_stmts(&f.body, &mut frame);
         self.depth -= 1;
-        match r? {
-            Flow::Return(v) => Ok(v),
-            _ => Ok(V::Unit),
+        match r {
+            Ok(Flow::Return(v)) => Ok(v),
+            Ok(_) => Ok(V::Unit),
+            // ? در همین تابع: مقدار None/Err برگردانده می‌شود
+            Err(e) if e == EARLY => Ok(self.early.take().unwrap_or(V::Unit)),
+            Err(e) => Err(e),
         }
+    }
+
+    /// فراخوانی مقدار تابعی (تابع نام‌دار یا بی‌نام)
+    fn call_value(&mut self, f: &Value, args: Vec<Value>, line: usize) -> Result<Value, String> {
+        let V::Func(fv) = f else { return Err(rt(line, "نوع‌های ناسازگار (خطای داخلی)")) };
+        match &**fv {
+            FuncVal::Named(n) => self.call_user(n, args, line),
+            FuncVal::Lambda { params, body, env } => {
+                if self.depth >= MAX_DEPTH {
+                    return Err(rt(line, "عمق بازگشت بیش از حد مجاز است (سرریز پشته)"));
+                }
+                self.depth += 1;
+                let mut frame = Frame::new();
+                for (n, v) in env {
+                    frame.declare(n.clone(), v.clone());
+                }
+                for (p, v) in params.iter().zip(args) {
+                    frame.declare(p.clone(), v);
+                }
+                let fv2 = fv.clone();
+                let FuncVal::Lambda { body: b, .. } = &*fv2 else { unreachable!() };
+                let _ = body;
+                let r = self.eval(b, &mut frame);
+                self.depth -= 1;
+                r
+            }
+        }
+    }
+
+    fn higher_order(&mut self, xs: &[Value], m: &str, vals: Vec<Value>, line: usize) -> Result<Value, String> {
+        let mut it = vals.into_iter();
+        if m == "reduce" {
+            let mut acc = it.next().unwrap_or(V::Unit);
+            let f = it.next().unwrap_or(V::Unit);
+            for x in xs {
+                acc = self.call_value(&f, vec![acc, x.clone()], line)?;
+            }
+            return Ok(acc);
+        }
+        let f = it.next().unwrap_or(V::Unit);
+        let mut out = Vec::new();
+        for x in xs {
+            let r = self.call_value(&f, vec![x.clone()], line)?;
+            match m {
+                "map" => out.push(r),
+                "filter" => {
+                    if r == V::Bool(true) {
+                        out.push(x.clone());
+                    }
+                }
+                "any" if r == V::Bool(true) => return Ok(V::Bool(true)),
+                "all" if r == V::Bool(false) => return Ok(V::Bool(false)),
+                "find" if r == V::Bool(true) => return Ok(variant("Some", Some(("value", x.clone())))),
+                _ => {}
+            }
+        }
+        Ok(match m {
+            "any" => V::Bool(false),
+            "all" => V::Bool(true),
+            "find" => variant("None", None),
+            _ => V::Array(Rc::new(out)),
+        })
     }
 }
 

@@ -1,0 +1,5 @@
+Some(30) None 0 true
+Ok(42) Err("negative: -1") true
+Some(26) None
+ok 7
+None

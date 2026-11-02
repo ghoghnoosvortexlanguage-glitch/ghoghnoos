@@ -34,7 +34,8 @@ fn err<T>(line: usize, msg: String) -> Result<T, String> {
 }
 
 pub fn is_builtin(name: &str) -> bool {
-    matches!(name, "print" | "len" | "str" | "int" | "float") || crate::builtins::find(name).is_some()
+    matches!(name, "print" | "len" | "str" | "int" | "float" | "Some" | "None" | "Ok" | "Err")
+        || crate::builtins::find(name).is_some()
 }
 
 fn stmt_returns(s: &Stmt) -> bool {
@@ -159,6 +160,17 @@ impl Checker {
                     return err(line, format!("کلید Map باید Int، Str یا Bool باشد، نه {}", k.name()));
                 }
                 self.valid_type(v, line)
+            }
+            Type::Option(t) => self.valid_type(t, line),
+            Type::Result(t, e) => {
+                self.valid_type(t, line)?;
+                self.valid_type(e, line)
+            }
+            Type::Func(ps, r) => {
+                for p in ps {
+                    self.valid_type(p, line)?;
+                }
+                self.valid_type(r, line)
             }
             Type::Named(n) => {
                 if self.structs.contains_key(n) || self.enums.contains_key(n) {
@@ -369,6 +381,14 @@ impl Checker {
         let st = self.check_expr(subject)?;
         let variants = match &st {
             Type::Named(n) if self.enums.contains_key(n) => Some(self.enums[n].clone()),
+            Type::Option(t) => Some(vec![
+                ("Some".to_string(), vec![("value".to_string(), (**t).clone())]),
+                ("None".to_string(), Vec::new()),
+            ]),
+            Type::Result(t, e) => Some(vec![
+                ("Ok".to_string(), vec![("value".to_string(), (**t).clone())]),
+                ("Err".to_string(), vec![("error".to_string(), (**e).clone())]),
+            ]),
             Type::Int | Type::Str | Type::Bool => None,
             other => return err(line, format!("match روی نوع {} ممکن نیست", other.name())),
         };
@@ -471,6 +491,24 @@ impl Checker {
                     _ => return None,
                 })
             }
+            Type::Option(t) => {
+                let t = (**t).clone();
+                Some(match m {
+                    "is_some" | "is_none" => (vec![], Type::Bool, false),
+                    "unwrap" => (vec![], t, false),
+                    "unwrap_or" => (vec![t.clone()], t, false),
+                    _ => return None,
+                })
+            }
+            Type::Result(t, _) => {
+                let t = (**t).clone();
+                Some(match m {
+                    "is_ok" | "is_err" => (vec![], Type::Bool, false),
+                    "unwrap" => (vec![], t, false),
+                    "unwrap_or" => (vec![t.clone()], t, false),
+                    _ => return None,
+                })
+            }
             Type::Map(k, v) => {
                 let (k, v) = ((**k).clone(), (**v).clone());
                 Some(match m {
@@ -548,8 +586,60 @@ impl Checker {
             Expr::Str(_) => Ok(Type::Str),
             Expr::Var(name, line) => match self.lookup(name) {
                 Some(v) => Ok(v.ty.clone()),
+                None if name == "None" => match expect {
+                    Some(t @ Type::Option(_)) => Ok(t.clone()),
+                    _ => err(*line, format!("نوع None معلوم نیست؛ نوعش را بنویسید، مثلاً {}", "let x: Option[Int] = None")),
+                },
+                // نام تابع به‌عنوان مقدار
+                None if self.funcs.contains_key(name) => {
+                    let s = &self.funcs[name];
+                    Ok(Type::Func(s.params.clone(), Box::new(s.ret.clone())))
+                }
                 None => err(*line, format!("متغیر «{}» تعریف نشده است", name)),
             },
+            Expr::Lambda(params, body, line) => {
+                let (eps, eret) = match expect {
+                    Some(Type::Func(ps, r)) if ps.len() == params.len() => (Some(ps.clone()), Some((**r).clone())),
+                    _ => (None, None),
+                };
+                let mut scope = HashMap::new();
+                let mut ptypes = Vec::new();
+                for (i, (n, t)) in params.iter().enumerate() {
+                    let ty = match (t, &eps) {
+                        (Some(t), _) => {
+                            self.valid_type(t, *line)?;
+                            t.clone()
+                        }
+                        (None, Some(ps)) => ps[i].clone(),
+                        (None, None) => {
+                            return err(*line, format!("نوع پارامتر «{}» معلوم نیست؛ نوعش را بنویسید، مثلاً (x: Int) => x", n))
+                        }
+                    };
+                    ptypes.push(ty.clone());
+                    scope.insert(n.clone(), VarInfo { ty, mutable: false });
+                }
+                self.scopes.push(scope);
+                let r = self.check_expr_expect(body, eret.as_ref());
+                self.scopes.pop();
+                Ok(Type::Func(ptypes, Box::new(r?)))
+            }
+            Expr::Try(inner, line) => {
+                let it = self.check_expr(inner)?;
+                let ret = self.ret.clone();
+                match (&it, &ret) {
+                    (Type::Option(t), Some(Type::Option(_))) => Ok((**t).clone()),
+                    (Type::Result(t, e), Some(Type::Result(_, fe))) => {
+                        if e != fe {
+                            return err(*line, format!("نوع خطای ? ({}) با نوع خطای تابع ({}) نمی‌خواند", e.name(), fe.name()));
+                        }
+                        Ok((**t).clone())
+                    }
+                    (Type::Option(_), _) | (Type::Result(_, _), _) => {
+                        err(*line, "? فقط درون تابعی مجاز است که Option یا Result برمی‌گرداند".to_string())
+                    }
+                    _ => err(*line, format!("? روی نوع {} ممکن نیست", it.name())),
+                }
+            }
             Expr::Unary(op, x, line) => {
                 let t = self.check_expr(x)?;
                 match (*op, &t) {
@@ -720,12 +810,54 @@ impl Checker {
                 }
             }
             Expr::Call(name, args, line) => {
+                // متغیری که تابع در آن است
+                if let Some(v) = self.lookup(name).cloned() {
+                    return match &v.ty {
+                        Type::Func(ps, r) => {
+                            let named: Vec<(Option<String>, Expr)> = args.iter().map(|a| (None, a.clone())).collect();
+                            let names: Vec<String> = (1..=ps.len()).map(|i| i.to_string()).collect();
+                            self.check_args(name, ps, &names, &named, *line)?;
+                            Ok((**r).clone())
+                        }
+                        _ => err(*line, format!("«{}» تابع نیست و نمی‌توان صدایش زد", name)),
+                    };
+                }
+                if matches!(name.as_str(), "Some" | "Ok" | "Err") && args.len() == 1 {
+                    return match (name.as_str(), expect) {
+                        ("Some", Some(Type::Option(t))) => {
+                            let a = self.check_expr_expect(&args[0], Some(t))?;
+                            Ok(Type::Option(Box::new(a)))
+                        }
+                        ("Some", _) => {
+                            let a = self.check_expr(&args[0])?;
+                            Ok(Type::Option(Box::new(a)))
+                        }
+                        ("Ok", Some(Type::Result(t, e))) => {
+                            let a = self.check_expr_expect(&args[0], Some(t))?;
+                            Ok(Type::Result(Box::new(a), e.clone()))
+                        }
+                        ("Err", Some(Type::Result(t, e))) => {
+                            let a = self.check_expr_expect(&args[0], Some(e))?;
+                            Ok(Type::Result(t.clone(), Box::new(a)))
+                        }
+                        _ => err(*line, format!("نوع کامل Result معلوم نیست؛ نوعش را بنویسید، مثلاً {}", "let r: Result[Int, Str] = Ok(1)")),
+                    };
+                }
                 if let Some(fields) = self.structs.get(name).cloned() {
                     let types: Vec<Type> = fields.iter().map(|(_, t)| t.clone()).collect();
                     let names: Vec<String> = fields.iter().map(|(n, _)| n.clone()).collect();
                     let named: Vec<(Option<String>, Expr)> = args.iter().map(|a| (None, a.clone())).collect();
                     self.check_args(name, &types, &names, &named, *line)?;
                     return Ok(Type::Named(name.clone()));
+                }
+                // تابع کاربر: آرگومان‌ها با نوع پارامترها (تا تابع بی‌نام نوعش را از امضا بگیرد)
+                if !is_builtin(name) {
+                    if let Some(sig) = self.funcs.get(name) {
+                        let (p, n, r) = (sig.params.clone(), sig.names.clone(), sig.ret.clone());
+                        let named: Vec<(Option<String>, Expr)> = args.iter().map(|a| (None, a.clone())).collect();
+                        self.check_args(name, &p, &n, &named, *line)?;
+                        return Ok(r);
+                    }
                 }
                 let mut ts = Vec::new();
                 for a in args {
@@ -823,6 +955,50 @@ impl Checker {
             return Ok(Type::Named(tn));
         }
         let bt = self.check_expr(base)?;
+        // توابع مرتبه‌بالا روی فهرست: نوع خروجی map از خود تابع داده‌شده می‌آید
+        if let Type::Array(t) = &bt {
+            let t = (**t).clone();
+            let pred = Type::Func(vec![t.clone()], Box::new(Type::Bool));
+            let one = |c: &mut Self, want: Type| -> Result<Type, String> {
+                if args.len() != 1 {
+                    return err(line, format!("تابع «{}» {} آرگومان می‌خواهد ولی {} داده شد", m, 1, args.len()));
+                }
+                c.check_expr_expect(&args[0].1, Some(&want))
+            };
+            match m {
+                "map" => {
+                    let ft = one(self, Type::Func(vec![t.clone()], Box::new(Type::Unit)))?;
+                    return match ft {
+                        Type::Func(ps, r) if ps == vec![t.clone()] && *r != Type::Unit => Ok(Type::Array(r)),
+                        other => err(line, format!("آرگومان {} تابع «{}» باید {} باشد ولی {} است", 1, m, "Fn(".to_string() + &t.name() + ") -> ...", other.name())),
+                    };
+                }
+                "filter" | "any" | "all" | "find" => {
+                    let ft = one(self, pred.clone())?;
+                    if ft != pred {
+                        return err(line, format!("آرگومان {} تابع «{}» باید {} باشد ولی {} است", 1, m, pred.name(), ft.name()));
+                    }
+                    return Ok(match m {
+                        "filter" => bt.clone(),
+                        "find" => Type::Option(Box::new(t)),
+                        _ => Type::Bool,
+                    });
+                }
+                "reduce" => {
+                    if args.len() != 2 {
+                        return err(line, format!("تابع «{}» {} آرگومان می‌خواهد ولی {} داده شد", m, 2, args.len()));
+                    }
+                    let acc = self.check_expr(&args[0].1)?;
+                    let want = Type::Func(vec![acc.clone(), t], Box::new(acc.clone()));
+                    let ft = self.check_expr_expect(&args[1].1, Some(&want))?;
+                    if ft != want {
+                        return err(line, format!("آرگومان {} تابع «{}» باید {} باشد ولی {} است", 2, m, want.name(), ft.name()));
+                    }
+                    return Ok(acc);
+                }
+                _ => {}
+            }
+        }
         if let Some((params, ret, mutating)) = self.builtin_method(&bt, m) {
             if mutating {
                 self.require_mutable_place(base, m, line)?;

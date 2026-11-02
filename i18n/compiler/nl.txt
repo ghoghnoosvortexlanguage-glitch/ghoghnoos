@@ -183,3 +183,14 @@ parse.enum_name=een enum-naam
 parse.variant_name=een variantnaam
 parse.pattern=een patroon
 parse.member_name=een methode- of veldnaam
+check.none_type=Het type van None is onbekend; schrijf het, bijv. {1}
+check.result_type=Het volledige Result-type is onbekend; schrijf het, bijv. {1}
+check.try_ctx=? is alleen toegestaan in een functie die Option of Result teruggeeft
+check.try_type=? kan niet op type {1} worden gebruikt
+check.try_err=Het fouttype van ? ({1}) komt niet overeen met dat van de functie ({2})
+check.lambda_type=Het type van parameter «{1}» is onbekend; schrijf het, bijv. (x: Int) => x
+check.not_callable=«{1}» is geen functie en kan niet worden aangeroepen
+parse.pipe_rhs=De rechterkant van |> moet een functieaanroep zijn
+rt.unwrap_none=unwrap is niet mogelijk op None
+rt.unwrap_err=unwrap op Err: {1}
+gen.phase03b=Option, Result, anonieme functies en |> (voorlopig alleen in de interpreter)

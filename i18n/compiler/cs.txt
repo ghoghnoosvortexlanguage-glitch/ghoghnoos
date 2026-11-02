@@ -183,3 +183,14 @@ parse.enum_name=název enum
 parse.variant_name=název varianty
 parse.pattern=vzor
 parse.member_name=název metody nebo pole
+check.none_type=Typ None není znám; uveďte ho, např. {1}
+check.result_type=Úplný typ Result není znám; uveďte ho, např. {1}
+check.try_ctx=? je povolen jen ve funkci, která vrací Option nebo Result
+check.try_type=? nelze použít na typ {1}
+check.try_err=Typ chyby ? ({1}) neodpovídá typu chyby funkce ({2})
+check.lambda_type=Typ parametru «{1}» není znám; uveďte ho, např. (x: Int) => x
+check.not_callable=«{1}» není funkce a nelze ji volat
+parse.pipe_rhs=Pravá strana |> musí být volání funkce
+rt.unwrap_none=unwrap na None není možný
+rt.unwrap_err=unwrap na Err: {1}
+gen.phase03b=Option, Result, anonymní funkce a |> (zatím jen v interpretu)

@@ -1,0 +1,2 @@
+fn Some(x: Int) -> Int:
+    return x

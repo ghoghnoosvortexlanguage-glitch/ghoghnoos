@@ -183,3 +183,14 @@ parse.enum_name=jina la enum
 parse.variant_name=jina la kibadala
 parse.pattern=kiolezo
 parse.member_name=jina la mbinu au sehemu
+check.none_type=Aina ya None haijulikani; iandike, kwa mfano {1}
+check.result_type=Aina kamili ya Result haijulikani; iandike, kwa mfano {1}
+check.try_ctx=? inaruhusiwa tu ndani ya kitendakazi kinachorudisha Option au Result
+check.try_type=? haiwezi kutumika na aina {1}
+check.try_err=Aina ya hitilafu ya ? ({1}) hailingani na aina ya hitilafu ya kitendakazi ({2})
+check.lambda_type=Aina ya kigezo «{1}» haijulikani; iandike, kwa mfano (x: Int) => x
+check.not_callable=«{1}» si kitendakazi na hakiwezi kuitwa
+parse.pipe_rhs=Upande wa kulia wa |> lazima uwe mwito wa kitendakazi
+rt.unwrap_none=unwrap haiwezekani kwa None
+rt.unwrap_err=unwrap kwa Err: {1}
+gen.phase03b=Option, Result, vitendakazi visivyo na jina na |> (kwa sasa katika kifasiri tu)

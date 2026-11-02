@@ -183,3 +183,14 @@ parse.enum_name=όνομα enum
 parse.variant_name=όνομα παραλλαγής
 parse.pattern=μοτίβο
 parse.member_name=όνομα μεθόδου ή πεδίου
+check.none_type=Ο τύπος του None είναι άγνωστος· γράψτε τον, π.χ. {1}
+check.result_type=Ο πλήρης τύπος του Result είναι άγνωστος· γράψτε τον, π.χ. {1}
+check.try_ctx=Το ? επιτρέπεται μόνο σε συνάρτηση που επιστρέφει Option ή Result
+check.try_type=Το ? δεν μπορεί να χρησιμοποιηθεί στον τύπο {1}
+check.try_err=Ο τύπος σφάλματος του ? ({1}) δεν ταιριάζει με τον τύπο σφάλματος της συνάρτησης ({2})
+check.lambda_type=Ο τύπος της παραμέτρου «{1}» είναι άγνωστος· γράψτε τον, π.χ. (x: Int) => x
+check.not_callable=Το «{1}» δεν είναι συνάρτηση και δεν μπορεί να κληθεί
+parse.pipe_rhs=Η δεξιά πλευρά του |> πρέπει να είναι κλήση συνάρτησης
+rt.unwrap_none=Το unwrap δεν είναι δυνατό σε None
+rt.unwrap_err=unwrap σε Err: {1}
+gen.phase03b=Option, Result, ανώνυμες συναρτήσεις και |> (προς το παρόν μόνο στον διερμηνέα)

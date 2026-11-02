@@ -29,6 +29,12 @@ pub enum Tok {
     LBrace,
     RBrace,
     Dot,
+    /// `=>` در تابع بی‌نام
+    FatArrow,
+    /// `|>` لوله‌ی داده
+    Pipe,
+    /// `?` پخش خطا
+    Question,
     Struct,
     Enum,
     Match,
@@ -362,8 +368,19 @@ pub fn lex(src: &str) -> Result<Vec<Token>, String> {
                 toks.push(tk(Tok::Percent, line));
                 i += 1;
             }
+            '|' if next == Some('>') => {
+                toks.push(tk(Tok::Pipe, line));
+                i += 2;
+            }
+            '?' => {
+                toks.push(tk(Tok::Question, line));
+                i += 1;
+            }
             '=' => {
-                if next == Some('=') {
+                if next == Some('>') {
+                    toks.push(tk(Tok::FatArrow, line));
+                    i += 2;
+                } else if next == Some('=') {
                     toks.push(tk(Tok::Eq, line));
                     i += 2;
                 } else {

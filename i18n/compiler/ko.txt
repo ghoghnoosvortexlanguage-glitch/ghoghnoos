@@ -183,3 +183,14 @@ parse.enum_name=enum 이름
 parse.variant_name=변형 이름
 parse.pattern=패턴
 parse.member_name=메서드 또는 필드 이름
+check.none_type=None의 형식을 알 수 없습니다. 형식을 쓰세요(예: {1})
+check.result_type=Result의 전체 형식을 알 수 없습니다. 형식을 쓰세요(예: {1})
+check.try_ctx=?는 Option 또는 Result를 반환하는 함수 안에서만 사용할 수 있습니다
+check.try_type=형식 {1}에는 ?를 사용할 수 없습니다
+check.try_err=?의 오류 형식({1})이 함수의 오류 형식({2})과 맞지 않습니다
+check.lambda_type=매개 변수 «{1}»의 형식을 알 수 없습니다. 형식을 쓰세요(예: (x: Int) => x)
+check.not_callable=«{1}»은(는) 함수가 아니므로 호출할 수 없습니다
+parse.pipe_rhs=|>의 오른쪽은 함수 호출이어야 합니다
+rt.unwrap_none=None에는 unwrap을 사용할 수 없습니다
+rt.unwrap_err=Err에 대한 unwrap: {1}
+gen.phase03b=Option, Result, 익명 함수 및 |>(현재 인터프리터 전용)
