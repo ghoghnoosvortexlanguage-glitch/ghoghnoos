@@ -1,8 +1,8 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
 # TLS 1.3 key schedule against RFC 8448 section 3 (simple 1-RTT handshake): the x25519 shared secret, handshake and
 # master secrets, handshake/application traffic secrets, both Finished messages, and key/iv expansion
-import qcrypto
-import tls13
+import qq.crypto
+import qq.tls
 
 fn check(name: Str, got: Str, want: Str):
     if got == want:

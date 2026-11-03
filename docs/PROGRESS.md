@@ -386,3 +386,12 @@
 - سبز: run_tests ۱۴۲، native ۷۲، net، tls، selfhost، i18n، package، صفر وابستگی؛ golden «1350 ثبت» (فقط افزوده، صفر حذف)
 - اجرا نشد در این قدم: crypto-test (فقط prelude شبکه عوض شد؛ tls-test بردارها و دست‌دهی زنده را پوشش داد)، ide-chat
 - مانده از G108: رکورد AAAA (با G109 IPv6)
+
+## T10: کتابخانه‌ی `qq.*` و https (G112، G110 بخش زبان) (2026-11-03، master، D-083)
+- زنده: `import qq.web` + `web_request("GET", "https://www.karafzardigital.com/api/health", ...)` → 200 با بررسی کامل گواهی (1.5s با DNS)؛
+  نام ناموجود → `web_error()` «name not found»
+- `./scripts/tls-test.sh` → ۹ PASS (دو آزمون تازه: https با qq.web، و رد گواهی نامعتبر از راه qq.web)
+- `language/tests/ok/std_import.qq` (مفسر = بومی؛ HMAC با openssl فقط برای سنجش برابر)، `language/tests/err/std_missing.qq` (پیام ۳۰ زبان)
+- `./scripts/package-test.sh` → ۹ PASS (تازه: `import qq.crypto` در کامپایلر نصب‌شده بدون درخت منبع)
+- سبز: run_tests ۱۴۴، native ۷۳، selfhost، i18n، crypto (همه مفسر = بومی)، dns، net، صفر وابستگی، golden «1350 ثبت»، docs_check ۰ گمشده
+- راستی‌آزمایی نشده / مانده: محیط ققنوس با https (TLS امروز مسدودکننده است)؛ `http_request("https://")` هم‌نام (T08)؛ RSA، AES-GCM، IPv6

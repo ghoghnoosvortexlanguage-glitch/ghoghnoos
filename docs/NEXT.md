@@ -1,12 +1,13 @@
-# ادامه از این‌جا (به‌روز: 2026-11-03، پس از DNS)
+# ادامه از این‌جا (به‌روز: 2026-11-03، پس از qq.web و https)
 ترک فعال: **T10 — تکمیل HTTPS** (مرحله‌ی M1؛ `prompts/master/tracks/T10-net-tls-https.md`). T00 تمام شد.
 در شروع هر ترک تازه: `prompts/master/OWNER_WISHES.md` کامل خوانده شود (W-01 تا W-25).
 
 قدم بعدی دقیق (T10):
 1. ~~G108 DNS~~ رکورد A انجام شد (D-081، `scripts/dns-test.sh`)؛ AAAA همراه G109 می‌ماند.
-2. **قدم بعدی دقیق — G112 + G110 (طبق D-080، TLS در زبان می‌ماند):** بردن `language/tests/crypto/{qcrypto,tls13,x509}.qq` به runtime/`qq.std`
-   (دو مرحله‌ای bootstrap اگر کامپایلر لازم داشت)؛ `http_request("https://...")` با بررسی کامل گواهی؛ دروازه‌ی M1:
-   `https://www.karafzardigital.com/api/health` → 200، و محیط ققنوس مستقیم با سایت.
+2. ~~G112~~ انجام شد: `import qq.crypto/qq.x509/qq.tls/qq.web` (D-083)؛ https با `web_request` زنده سبز.
+   **قدم بعدی دقیق — G110 بقیه:** TLS غیرمسدود برای محیط ققنوس: در `language/lib/qq/tls.qq` حالت `tls_begin/tls_step` (ماشین حالت
+   دست‌دهی که با `tcp_recv(fd, 0)` پیش می‌رود، مثل `http_begin/http_done`)، بعد `ide/chat.qq` نشانی `https://www.karafzardigital.com`
+   را بپذیرد؛ آزمون با `scripts/ide-chat-test.sh` و سرور آزمون openssl. سپس redirect و سقف بدنه.
 3. G103 RSA (PKCS#1 v1.5، PSS)، G107 AES-GCM و HelloRetryRequest، G111 آزمون‌های منفی بیشتر، G109 IPv6.
 
 همراه هر ترک (پیوسته): T21 (برگه‌ی زبان‌ها)، T22 (سرعت تا سقف سخت‌افزار؛ از M4)، T24 (آذر و آذر بینا بعد از دروازه‌ی G.1).

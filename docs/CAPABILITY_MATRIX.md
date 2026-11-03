@@ -94,7 +94,7 @@
 | 63 | زمان و تقویم (شمسی/میلادی) | — | `qq.time` | ○ |
 | 64 | مشتق خودکار و ریاضی نمادین | JAX، Wolfram، Maple | `grad`، `qq.symbolic` | ○ |
 | 65 | عملگرهای بیتی | C، Rust، Go، Java | `& | ^ ~ << >>` روی Int، شمار شیفت بررسی‌شده | ✓ (مفسر و بومی) |
-| 66 | شبکه: TCP و کلاینت/سرور HTTP | Go، Erlang، Node | `tcp_connect/listen/accept/send/recv/close`، `http_request` (D-071)؛ فقط با system call | ◐ (TCP و UDP روی IPv4، DNS (D-081)، HTTP/1.1 ✓ مفسر و بومی؛ https در runtime، IPv6 ○) |
+| 66 | شبکه: TCP و کلاینت/سرور HTTP | Go، Erlang، Node | `tcp_connect/listen/accept/send/recv/close`، `http_request` (D-071)؛ فقط با system call | ◐ (TCP و UDP روی IPv4، DNS (D-081)، HTTP/1.1، https با `qq.web` و بررسی کامل گواهی (D-083) ✓؛ https غیرمسدود در محیط، IPv6 ○) |
 | 67 | رمزنگاری استاندارد (هش، MAC، AEAD، تبادل کلید) | Go crypto، libsodium (فقط ایده) | SHA-256، HMAC، HKDF، ChaCha20-Poly1305، X25519 (D-075) | ◐ (بردارهای رسمی ✓؛ TLS 1.3 با بررسی گواهی ECDSA ✓ (D-076، D-077)؛ RSA، DNS و https در runtime ○) |
 
 ## تعارض‌ها: اجتماع همه‌ی ویژگی‌ها سازگار نیست

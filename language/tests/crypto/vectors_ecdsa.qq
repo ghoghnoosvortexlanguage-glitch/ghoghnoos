@@ -1,7 +1,7 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
 # ECDSA verification against RFC 6979 A.2.5 (P-256, SHA-256) and A.2.6 (P-384, SHA-384), message "sample";
 # and the error cases: another message, a changed r, s = 0, r >= n
-import qcrypto
+import qq.crypto
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:

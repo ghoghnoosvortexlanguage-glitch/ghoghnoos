@@ -40,6 +40,15 @@ serve TLS_CHACHA20_POLY1305_SHA256
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 other.test 2>&1)"
 check "name mismatch refused" 'echo "$out" | grep -q "certificate is not for other.test"'
 wait $srv 2>/dev/null
+# qq.web: https request with the full checks (G110), and the same request without the test root (must fail)
+serve TLS_CHACHA20_POLY1305_SHA256
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/net/https_client.qq 39445 2>&1)"
+check "qq.web https GET (status 200, TLS 1.3)" 'echo "$out" | grep -q "status: 200" && echo "$out" | grep -q "tls 1.3 page: true"'
+wait $srv 2>/dev/null
+serve TLS_CHACHA20_POLY1305_SHA256
+out="$(timeout 60 "$BIN" run language/tests/net/https_client.qq 39445 2>&1)"
+check "qq.web https with an untrusted certificate: refused" 'echo "$out" | grep -q "status: -1" && echo "$out" | grep -q "error: certificate: no trusted issuer"'
+wait $srv 2>/dev/null
 n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
 check "X.509 chain tests on the saved real chain ($n/10)" '[ "$n" = 10 ]'
 n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"

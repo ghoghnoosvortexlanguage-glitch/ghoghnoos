@@ -1,0 +1,4 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# error: a library module that does not exist
+import qq.nothing_here
+print(1)

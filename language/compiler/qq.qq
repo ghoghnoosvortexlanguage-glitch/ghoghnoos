@@ -105,7 +105,11 @@ fn run_fingerprint(src: Str, main_abs: Str) -> Str:
     var paths = [main_abs]
     let root = dir_name(main_abs)
     for i in 1..len(src_files):
-        paths.push(join_path(root, src_files[i]))
+        # library modules (qq.*) have an absolute path; changing one of them must rebuild the program
+        if starts_with(src_files[i], "/"):
+            paths.push(src_files[i])
+        else:
+            paths.push(join_path(root, src_files[i]))
     let cdir = dir_name(arg(0))
     let files = list_dir(cdir)
     for i in 0..line_count(files):

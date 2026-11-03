@@ -299,6 +299,9 @@
 - `async fn` و `await`: وظایف سبک روی executor کتابخانه‌ی استاندارد.
 
 ## ۹. ماژول و بسته [جزئی]
+- **کتابخانه‌ی زبان (D-083) [پیاده‌شده]:** `import qq.<نام>` از کتابخانه‌ی خود ققنوس (درون کامپایلر). امروز: `qq.crypto` (SHA-256/384/512،
+  HMAC، HKDF، ChaCha20-Poly1305، X25519، ECDSA P-256/P-384)، `qq.x509` (گواهی، زنجیره، ریشه‌های سیستم)، `qq.tls` (کلاینت TLS 1.3)،
+  `qq.web` (`web_request(method, url, headers, body, timeout_ms)` برای `http://` و `https://`؛ `web_status()`، `web_headers()`، `web_error()`).
 - هر فایل یک ماژول است؛ پوشه‌ی دارای `mod.qq` ماژول پوشه‌ای است.
 - `import qq.std.io` و `import qq.std.io as io` و `from qq.std.io import read_file, write_file`.
 - نام‌های `pub` بیرون ماژول دیده می‌شوند، بقیه خصوصی‌اند. وابستگی دوری بین ماژول‌ها خطاست.

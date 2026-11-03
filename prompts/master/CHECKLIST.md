@@ -20,7 +20,7 @@
 - [ ] G101 تجزیه‌ی DER/ASN.1 و X.509 v3 (پسوندها: SAN، basicConstraints، keyUsage، extKeyUsage، nameConstraints)
 - [ ] G102 ECDSA P-256 و P-384 (SEC 1، FIPS 186-5) با بردارهای Wycheproof-مانند از روی مشخصات رسمی (NIST CAVP)
 - [ ] G103 RSA PKCS#1 v1.5 و RSA-PSS (فقط تأیید) با بردارهای NIST؛ عدد بزرگ constant-time
-- [ ] G104 SHA-384 و SHA-512 (FIPS 180-4)
+- [x] G104 SHA-384 و SHA-512 (FIPS 180-4) (2026-11-03, 0ff72f1؛ بردارهای FIPS)
 - [ ] G105 Ed25519 (RFC 8032) — تأیید و امضا
 - [ ] G106 زنجیره‌ی گواهی تا ریشه از فایل‌های CA سیستم (`/etc/ssl/certs`)؛ بررسی زمان، نام میزبان (RFC 6125)، پسوندها
 - [ ] G107 TLS 1.3: CertificateVerify، رمزهای AES-128-GCM و AES-256-GCM (با AES-NI و جایگزین نرم‌افزاری constant-time)، P-256 در key_share، HelloRetryRequest، تکه‌تکه‌شدن رکورد، alert‌ها، KeyUpdate
@@ -28,7 +28,7 @@
 - [ ] G109 IPv6 در TCP
 - [ ] G110 `http_request("https://...")` و محیط ققنوس با سایت واقعی؛ سقف بدنه، redirect، gzip (پس از G704)
 - [ ] G111 آزمون منفی TLS: گواهی منقضی، نام اشتباه، امضای جعلی، زنجیره‌ی ناقص، downgrade — همه باید رد شوند
-- [ ] G112 کتابخانه شود: `language/tests/crypto/*` → `qq.crypto` و `qq.net.tls` (T08)
+- [x] G112 کتابخانه شود: `language/tests/crypto/*` → `qq.crypto` و `qq.net.tls` (T08) (2026-11-03, D-083؛ نام‌ها: qq.crypto، qq.x509، qq.tls، qq.web)
 
 ## ۲. هسته‌ی زبان (T01)
 - [ ] G201 `Char` (scalar یونیکد) و لیترال `'a'`، `'\u{..}'`؛ پیمایش `for c in s`

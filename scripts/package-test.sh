@@ -33,6 +33,8 @@ printf 'let x: Int = "a"\n' > "$TMP/bad.qq"
 bin/qoqnoos --lang ja check "$TMP/bad.qq" > "$TMP/bad.txt" 2>&1
 bin/qoqnoos build examples/hello.qq -o "$TMP/hello" > /dev/null 2>&1 && "$TMP/hello" > "$TMP/built.txt"
 QQ_EVENTS="key:i:alt+ctrl" bin/qoqnoos-ide examples --lang de --snapshot "$TMP/ide.png" > "$TMP/ide.txt" 2>&1
+printf 'import qq.crypto\nprint(hex(sha256(text_bytes("abc"))))\n' > "$TMP/lib.qq"
+bin/qoqnoos run "$TMP/lib.qq" > "$TMP/lib.txt" 2>&1
 EOT
 unshare -rm bash "$TMP/t.sh"
 check "run (کد ماشین) بدون پوشه‌ی منبع" 'grep -q "Hello from Qoqnoos" "$TMP/run.txt"'
@@ -40,4 +42,5 @@ check "interp بدون پوشه‌ی منبع" 'grep -q "first > 10: 15" "$TMP/i
 check "پیام انگلیسی و ژاپنی از داده‌ی درونی" 'grep -q "no errors" "$TMP/check.txt" && grep -q "エラー" "$TMP/bad.txt"'
 check "build و اجرای فایل ساخته‌شده" 'grep -q "Hello from Qoqnoos" "$TMP/built.txt"'
 check "محیط ققنوس از بسته" 'grep -q "snapshot:" "$TMP/ide.txt" && [ -s "$TMP/ide.png" ]'
+check "کتابخانه‌ی qq.* از داده‌ی درونی" 'grep -q "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" "$TMP/lib.txt"'
 exit $rc

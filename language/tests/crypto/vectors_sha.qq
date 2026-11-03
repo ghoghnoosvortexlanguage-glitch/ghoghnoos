@@ -1,6 +1,6 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
 # Official test vectors: SHA-256 (FIPS 180-4 / NIST examples), HMAC-SHA256 (RFC 4231 cases 1, 2, 6), HKDF (RFC 5869 case 1)
-import qcrypto
+import qq.crypto
 
 fn check(name: Str, got: Str, want: Str):
     if got == want:

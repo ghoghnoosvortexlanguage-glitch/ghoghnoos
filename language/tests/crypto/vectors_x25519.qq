@@ -1,6 +1,6 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
 # Official test vectors of RFC 7748: section 5.2 (two scalar/u pairs, 1 and 1000 iterations) and 6.1 (Diffie-Hellman)
-import qcrypto
+import qq.crypto
 
 fn check(name: Str, got: Str, want: Str):
     if got == want:

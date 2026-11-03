@@ -57,14 +57,24 @@ fn load_program(src: Str, path: Str) -> Node:
         let segs = q_segs.pop()
         let line = q_line.pop()
         let dir = q_dir.pop()
-        let file = join_path(dir, segs.join("/") + ".qq")
+        var file = join_path(dir, segs.join("/") + ".qq")
+        # qq.* is the language's own library (D-083): language/lib in the source tree, else the copy built into the compiler
+        let std = len(segs) > 1 and segs[0] == "qq"
+        if std:
+            file = std_lib_path(segs.join("/") + ".qq")
         let canon = abs_path(file)
         if loaded.contains(canon):
             continue
         let name = segs.join(".")
-        if not exists(file) or is_dir(file):
-            compile_fail(fix_lines("خطا [خط " + str(line) + "]: ماژول «" + name + "» پیدا نشد (فایل " + file + ")"))
-        let text = read_file(file)
+        var text = ""
+        if std:
+            text = std_lib_text(segs.join("/") + ".qq")
+            if text == "":
+                compile_fail(fix_lines("خطا [خط " + str(line) + "]: ماژول «" + name + "» پیدا نشد (فایل " + file + ")"))
+        else:
+            if not exists(file) or is_dir(file):
+                compile_fail(fix_lines("خطا [خط " + str(line) + "]: ماژول «" + name + "» پیدا نشد (فایل " + file + ")"))
+            text = read_file(file)
         loaded.push(canon)
         src_files.push(strip_prefix_dir(file, root))
         let index = len(src_files) - 1
@@ -87,3 +97,11 @@ fn load_program(src: Str, path: Str) -> Node:
         prog.kids[4].kids = prog.kids[4].kids + m.kids[4].kids
         prog.kids[6].kids = prog.kids[6].kids + m.kids[6].kids
     return prog
+
+# where a library module lives: language/lib/<rel> next to the compiler's source tree (also when only the built-in copy
+# exists, so messages and the run cache have a stable name)
+fn std_lib_path(rel: Str) -> Str:
+    return abs_path(join_path(dir_name(arg(0)), "../lib/" + rel))
+
+fn std_lib_text(rel: Str) -> Str:
+    return data_text("lib/" + rel)

@@ -1,8 +1,8 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
 # TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection
 # (section 5.2, TLS_CHACHA20_POLY1305_SHA256), handshake messages. Uses qcrypto (D-075).
-import qcrypto
-import x509
+import qq.crypto
+import qq.x509
 
 fn u16(n: Int) -> [Int]:
     return [(n >> 8) & 255, n & 255]

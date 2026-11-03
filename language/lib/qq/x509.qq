@@ -3,7 +3,7 @@
 # (/etc/ssl/certs/ca-certificates.crt), chain building and checking (signatures, validity dates, CA flag, path length),
 # and the server name (subjectAltName dNSName, one leading wildcard label). Signatures: ECDSA P-256/P-384 with
 # SHA-256/SHA-384. RSA signatures are not supported yet: a chain that needs one is refused (never accepted unchecked).
-import qcrypto
+import qq.crypto
 
 # ---------------- DER ----------------
 # element at pos: [tag, content start, content length, end, header start]; tag -1 when malformed
