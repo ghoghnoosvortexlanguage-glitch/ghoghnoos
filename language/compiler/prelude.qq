@@ -765,12 +765,42 @@ fn from_code(n: Int) -> Str:
         return ""
     return __sb_cp(__sb_new(4), c)
 
-fn line_count(text: Str) -> Int:
-    var c = 1
-    for i in 0..__blen(text):
+# where each line of the last text starts (byte offsets): line_at/line_count on the same text (an editor reads it line
+# by line) no longer split the whole text again for every line
+global __lc_text = ""
+global __lc_starts: [Int] = [0]
+# a few recent texts (a program often switches between some texts while reading them line by line)
+global __lc_texts: [Str] = []
+global __lc_all: [[Int]] = []
+global __lc_next = 0
+
+fn __line_starts(text: Str):
+    if __ptr(text) == __ptr(__lc_text) and __blen(text) == __blen(__lc_text):
+        return
+    for k in 0..len(__lc_texts):
+        let t = __lc_texts[k]
+        if __blen(t) == __blen(text) and (__ptr(t) == __ptr(text) or t == text):
+            __lc_text = t
+            __lc_starts = __lc_all[k]
+            return
+    var st: [Int] = [0]
+    let n = __blen(text)
+    for i in 0..n:
         if __byte(text, i) == 10:
-            c += 1
-    return c
+            st.push(i + 1)
+    __lc_text = text
+    __lc_starts = st
+    if len(__lc_texts) < 4:
+        __lc_texts.push(text)
+        __lc_all.push(st)
+    else:
+        __lc_texts[__lc_next] = text
+        __lc_all[__lc_next] = st
+        __lc_next = (__lc_next + 1) % 4
+
+fn line_count(text: Str) -> Int:
+    __line_starts(text)
+    return len(__lc_starts)
 
 fn __lines(text: Str) -> [Str]:
     var out: [Str] = []
@@ -792,10 +822,14 @@ fn __join_lines(ls: [Str]) -> Str:
     return out
 
 fn line_at(text: Str, i: Int) -> Str:
-    let ls = __lines(text)
-    if i < 0 or i >= len(ls):
+    __line_starts(text)
+    if i < 0 or i >= len(__lc_starts):
         return ""
-    return ls[i]
+    let a = __lc_starts[i]
+    var b = __blen(text)
+    if i + 1 < len(__lc_starts):
+        b = __lc_starts[i + 1] - 1
+    return __str_slice(text, a, b - a)
 
 fn set_line(text: Str, i: Int, line: Str) -> Str:
     var ls = __lines(text)
@@ -1997,6 +2031,17 @@ fn __fill_rect(x: Int, y: Int, w: Int, h: Int, c: Int):
     let y0 = __imax(y, __clip[1])
     let x1 = __imin(__i32(x + w), __clip[2])
     let y1 = __imin(__i32(y + h), __clip[3])
+    if x1 <= x0:
+        return
+    let a = ((c >> 24) * 255 + 127) / 255
+    if a == 0:
+        return
+    if a >= 255:
+        # opaque: each row in one go (the same pixels __blend writes)
+        let v = c | 4278190080
+        for yy in y0..y1:
+            __fill32(__ptr(__px) + (yy * __cw + x0) * 4, v, x1 - x0)
+        return
     for yy in y0..y1:
         for xx in x0..x1:
             __blend(xx, yy, c, 255)
@@ -3780,7 +3825,21 @@ fn __ensure_fonts():
     __styles = [__pick([la, fa, he, hi, th, cjk, cjk2]), __pick([la_b, fa_b, la, fa, he, hi_b, th_b, hi, th, cjk, cjk2]), __pick([mono, fa, la, he, hi, th, cjk, cjk2])]
 
 # layout with the fonts of a style; glyph.font becomes the global font index
+# shaped text depends only on (text, size, style) once the fonts are loaded: an interface draws the same labels and
+# lines frame after frame, so the result is kept (at most 4096 entries, then started again)
+global __layout_cache: Map[Str, Option[__Layout]] = {}
+
 fn __plat_layout(s: Str, size: Int, style: Int) -> Option[__Layout]:
+    let key = str(size) + "|" + str(style) + "|" + s
+    if __map_has(__layout_cache, key):
+        return __layout_cache[key]
+    let r = __plat_layout_new(s, size, style)
+    if len(__layout_cache) >= 4096:
+        __layout_cache = {}
+    __layout_cache[key] = r
+    return r
+
+fn __plat_layout_new(s: Str, size: Int, style: Int) -> Option[__Layout]:
     __ensure_fonts()
     let fs = __styles[__clamp(style, 0, 2)]
     if len(fs) == 0:
@@ -4276,6 +4335,24 @@ fn draw_image(id: Int, x0: Int, y0: Int, w0: Int, h0: Int, alpha0: Int, site: St
     let alpha = __clamp(alpha0, 0, 255)
     if w <= 0 or h <= 0:
         return
+    # the colour of every target pixel depends only on (image, w, h): computed once and kept, the same pixels
+    if w < 1048576 and h < 1048576:
+        let key = id * 1099511627776 + w * 1048576 + h
+        if not __map_has(__scaled, key):
+            __scaled[key] = __scale_colors(img, w, h)
+        let cs = __scaled[key]
+        for yy in 0..h:
+            let ty = y + yy
+            if ty < __clip[1] or ty >= __clip[3]:
+                continue
+            for xx in 0..w:
+                let tx = x + xx
+                if tx < __clip[0] or tx >= __clip[2]:
+                    continue
+                let c = cs[yy * w + xx]
+                if c >= 0:
+                    __blend(tx, ty, c, alpha)
+        return
     let sx = __fdiv(__ff(img.w), __ff(w))
     let sy = __fdiv(__ff(img.h), __ff(h))
     let ip = __ptr(img.px)
@@ -4314,6 +4391,45 @@ fn draw_image(id: Int, x0: Int, y0: Int, w0: Int, h0: Int, alpha0: Int, site: St
                 continue
             let c = ((a / n) << 24) | ((r / a) << 16) | ((g / a) << 8) | (b / a)
             __blend(tx, ty, c, alpha)
+
+global __scaled: Map[Int, [Int]] = {}
+
+# draw_image's averaged colours for an image drawn at w x h (-1: nothing to draw there)
+fn __scale_colors(img: __Img, w: Int, h: Int) -> [Int]:
+    var out: [Int] = []
+    let sx = __fdiv(__ff(img.w), __ff(w))
+    let sy = __fdiv(__ff(img.h), __ff(h))
+    let ip = __ptr(img.px)
+    for yy in 0..h:
+        let ya = __f2u(__fmul(__ff(yy), sy))
+        let yb = __imin(__imax(__f2u(__fmul(__ff(yy + 1), sy)), ya + 1), img.h)
+        for xx in 0..w:
+            let xa = __f2u(__fmul(__ff(xx), sx))
+            let xb = __imin(__imax(__f2u(__fmul(__ff(xx + 1), sx)), xa + 1), img.w)
+            var a = 0
+            var r = 0
+            var g = 0
+            var b = 0
+            var n = 0
+            let step = __imax((xb - xa) * (yb - ya) / 16, 1)
+            var k = 0
+            for py in ya..yb:
+                for qx in xa..xb:
+                    k += 1
+                    if k % step != 0:
+                        continue
+                    let p = __peek32(ip + (py * img.w + qx) * 4)
+                    let pa = p >> 24
+                    a += pa
+                    r += ((p >> 16) & 255) * pa
+                    g += ((p >> 8) & 255) * pa
+                    b += (p & 255) * pa
+                    n += 1
+            if n == 0 or a == 0:
+                out.push(-1)
+            else:
+                out.push(((a / n) << 24) | ((r / a) << 16) | ((g / a) << 8) | (b / a))
+    return out
 
 # ---------------- X11 window: protocol client over the unix socket (same requests as the interpreter) ----------------
 
