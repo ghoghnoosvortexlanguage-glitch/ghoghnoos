@@ -1,0 +1,9 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# HTTP client against language/tests/net/server.qq (scripts/net-test.sh starts the server).
+let base = "http://127.0.0.1:" + arg(1)
+print("plain:", http_request("GET", base + "/plain", "", "", 5000), http_status())
+print("chunked:", http_request("GET", base + "/chunked", "", "", 5000), http_status())
+let sent = "{\"q\": \"سلام\", \"n\": 3}"
+print("echo:", http_request("POST", base + "/echo", "Content-Type: application/json\nAuthorization: Bearer test", sent, 5000) == sent, http_status())
+print("type:", contains(lower(http_headers()), "content-type: application/json"))
+print("missing:", http_request("GET", base + "/nothing", "", "", 5000), http_status())

@@ -4,7 +4,7 @@
 #   --install  also installs the .vsix into VS Code with `code --install-extension`.
 # Output: extension/vscode/out/qoqnoos-lang-<version>.vsix
 
-global VERSION = "0.5.0"
+global VERSION = "0.6.0"
 global here = ""
 global repo = ""
 global out = ""

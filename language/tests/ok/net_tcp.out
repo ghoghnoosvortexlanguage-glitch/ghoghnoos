@@ -1,0 +1,17 @@
+connect: true
+accept: true
+send: true
+server got: سلام ققنوس
+
+reply: true
+client got: pong
+nothing yet: true false
+after close: true true
+no second client: -1
+bad host: -1
+bad host 2: -1
+bad port: -1
+closed port: -1
+bad listen: -1
+https: true -1
+no server: true -1

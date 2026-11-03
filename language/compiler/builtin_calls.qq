@@ -10,6 +10,8 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vstr(char_at(a[0].s, a[1].i))
     if name == "char_code":
         return vint(char_code(a[0].s))
+    if name == "byte_len":
+        return vint(byte_len(a[0].s))
     if name == "from_code":
         return vstr(from_code(a[0].i))
     if name == "line_at":
@@ -86,6 +88,27 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vstr(env(a[0].s))
     if name == "time_ms":
         return vint(time_ms())
+    if name == "tcp_connect":
+        return vint(tcp_connect(a[0].s, a[1].i, a[2].i))
+    if name == "tcp_listen":
+        return vint(tcp_listen(a[0].s, a[1].i))
+    if name == "tcp_accept":
+        return vint(tcp_accept(a[0].i, a[1].i))
+    if name == "tcp_send":
+        return vbool(tcp_send(a[0].i, a[1].s))
+    if name == "tcp_recv":
+        return vstr(tcp_recv(a[0].i, a[1].i))
+    if name == "tcp_closed":
+        return vbool(tcp_closed())
+    if name == "tcp_close":
+        tcp_close(a[0].i)
+        return vunit()
+    if name == "http_request":
+        return vstr(http_request(a[0].s, a[1].s, a[2].s, a[3].s, a[4].i))
+    if name == "http_status":
+        return vint(http_status())
+    if name == "http_headers":
+        return vstr(http_headers())
     if name == "sleep_ms":
         sleep_ms(a[0].i)
         return vunit()

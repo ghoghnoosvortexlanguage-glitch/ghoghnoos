@@ -508,6 +508,16 @@ parse	language/tests/native_sys/sys.qq	0dadc80bce51868cfc42f5a97648f7f15e9059bbc
 check	language/tests/native_sys/sys.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/native_sys/sys.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/native_sys/sys.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/net/client.qq	08790df58cd1730e8adc13de29ff7c6f5b21f1efa0e64b0b7afd548f93bde34d
+parse	language/tests/net/client.qq	5e136fc7ccd7d453052c293296977750697951c3a2ca897c4b7515aa37a54426
+check	language/tests/net/client.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/net/client.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/net/client.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/net/server.qq	e573c0d3ae81e75fa7e4bffc4a0fe3a59775e6cd94701daed23816736830c202
+parse	language/tests/net/server.qq	5cd31dea900acf7443987f227fe4a8fef6babbc15062f8c7e48caab5bf6abc37
+check	language/tests/net/server.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/net/server.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/net/server.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
 tokens	language/tests/ok/bitwise.qq	95ae301481844ce8cb5688673dc9e9197b7a733043495d14b9c09861472e0d5d
 parse	language/tests/ok/bitwise.qq	065dc138e1c74abe4480d7675f35bf6e74f1bfdf35941bef64301fe48567745d
 check	language/tests/ok/bitwise.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
@@ -638,6 +648,11 @@ parse	language/tests/ok/nested_loops.qq	fc5cebcb3a7552e6da703f67c7b4c9211402cbb2
 check	language/tests/ok/nested_loops.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/nested_loops.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/nested_loops.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/ok/net_tcp.qq	9587f742eec6937a97f5884cf59952d42975ba26fe69a04959a275238f1037a5
+parse	language/tests/ok/net_tcp.qq	b043801b5fb84d979d72d8ce82416c25fa4f273488f5a62972eb6f5a457853ff
+check	language/tests/ok/net_tcp.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/ok/net_tcp.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/ok/net_tcp.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
 tokens	language/tests/ok/numbers.qq	b7c58a08e1288257520c5617b63fff9daa3e93bd3974ec9faee4b54f22a4137d
 parse	language/tests/ok/numbers.qq	172078619f42c87761360aded1ec87ad60679e85b31686f53aa1af8f210b84c8
 check	language/tests/ok/numbers.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b

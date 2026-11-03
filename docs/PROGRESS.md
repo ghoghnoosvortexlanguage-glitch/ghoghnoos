@@ -286,3 +286,18 @@
 - درستی: تصویر پس از ۲۰۰ رویداد حرکت و پس از ۲۴۰ رویداد تایپ و ذخیره، و فایل ذخیره‌شده، بایت‌به‌بایت برابر پیاده‌سازی قبلی
   (محیط اجراشده با مفسرِ کامپایلر قبلی)؛ `bash scripts/ci.sh` → «همه‌چیز سبز است» (۲۴۷ PASS)
 
+
+## `qoqnoos run` با کد ماشین (2026-11-03، master، D-070)
+- `run` = بررسی نوع + ساخت کد ماشین + `exec`، با نگه‌داری در `~/.cache/qoqnoos/run`؛ مفسر با `qoqnoos interp`
+- native_gc: **14.7s (مفسر) → 1.2s**؛ hello بار دوم (از حافظه): **14ms**؛ ۱۳۲ اجرای run = interp یکسان (`scripts/selfhost-test.sh`)
+- باگی که خودم ساختم و رفع شد: ابزارهایی که `run_cmd(self_exe(), ...)` داشتند زیر `run` خودشان را بی‌پایان اجرا می‌کردند (VS Code
+  هنگ می‌کرد)؛ حالا کامپایلر را صریح پیدا می‌کنند (`QQ_BIN` یا `bin/qoqnoos`) و اجرای خودشان را رد می‌کنند
+
+## شبکه: TCP و HTTP با خود ققنوس (2026-11-03، master، D-071)
+- `tcp_connect/listen/accept/send/recv/closed/close`، `http_request/http_status/http_headers`، `byte_len` — فقط system call
+- `bin/qoqnoos run language/tests/ok/net_tcp.qq` و `interp` → هر دو برابر `net_tcp.out` (اتصال، دو جهت، بستن، ۷ حالت خطا)
+- `./scripts/net-test.sh` → `PASS net http (interp)`، `PASS net http (run)` (سرور HTTP ققنوسی: Content-Length، chunked، POST با بدنه‌ی فارسی، 404)
+- روی سایت واقعی (لبه‌ی محلی): `POST /api/simorgh/v1/chat/completions` بدون کلید → `401` با پیام JSON درست؛ `/api/health` → `200`
+- آزمون‌ها: run_tests ۱۳۵ PASS، native ۶۵ PASS، i18n ۱۲، selfhost همه، golden ۱۲۷۵ (۱۵ تازه)، native-ide/gfx/sys، ide-smoke، صفر وابستگی
+- افزونه‌ی VS Code: **0.6.0** (رنگ‌آمیزی توابع شبکه)
+- **مانده:** TLS (`https://`)، نام دامنه (DNS)، IPv6؛ سرور هم‌زمان (بعد از ریسه‌ها)

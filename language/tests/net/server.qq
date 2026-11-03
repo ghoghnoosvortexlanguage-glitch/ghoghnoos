@@ -1,0 +1,54 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# A small HTTP server for tests: `server.qq <port> <count>` answers <count> requests, then stops (or after 20 s idle).
+#   /plain → body with Content-Length; /chunked → the same body in chunks; /echo → the request body back (JSON type);
+#   anything else → 404.
+let port = int(arg(1))
+let count = int(arg(2))
+let srv = tcp_listen("127.0.0.1", port)
+if srv < 0:
+    print_err("listen failed")
+    exit(1)
+print("ready")
+fn answer(code: Str, kind: Str, body: Str) -> Str:
+    return "HTTP/1.1 " + code + "\r\nContent-Type: " + kind + "\r\nContent-Length: " + str(byte_len(body)) + "\r\nConnection: close\r\n\r\n" + body
+var served = 0
+while served < count:
+    let s = tcp_accept(srv, 20000)
+    if s < 0:
+        break
+    var req = ""
+    while true:
+        let part = tcp_recv(s, 5000)
+        if part == "":
+            break
+        req = req + part
+        let he = find(req, "\r\n\r\n", 0)
+        if he >= 0:
+            let head = lower(substr(req, 0, he))
+            var need = 0
+            let k = find(head, "content-length:", 0)
+            if k >= 0:
+                var e = find(head, "\r\n", k)
+                if e < 0:
+                    e = len(head)
+                need = int(trim(substr(head, k + 15, e - k - 15)))
+            if byte_len(req) - byte_len(substr(req, 0, he)) - 4 >= need:
+                break
+    let first = line_at(req, 0)
+    let path = part(first, " ", 1)
+    let he = find(req, "\r\n\r\n", 0)
+    let body = substr(req, he + 4, len(req) - he - 4)
+    if path == "/plain":
+        tcp_send(s, answer("200 OK", "text/plain", "متن ساده"))
+    elif path == "/chunked":
+        tcp_send(s, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n")
+        tcp_send(s, "6\r\nhello \r\n")
+        tcp_send(s, "A\r\nققنوس\r\n")
+        tcp_send(s, "0\r\n\r\n")
+    elif path == "/echo":
+        tcp_send(s, answer("200 OK", "application/json", body))
+    else:
+        tcp_send(s, answer("404 Not Found", "text/plain", "no"))
+    tcp_close(s)
+    served += 1
+tcp_close(srv)

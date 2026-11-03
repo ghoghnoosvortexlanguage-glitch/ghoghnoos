@@ -754,6 +754,10 @@ fn char_at(s: Str, i: Int) -> Str:
     let b = __byte_of(s, k)
     return __str_slice(s, b, __cp_len(__byte(s, b)))
 
+# length of the text in bytes (UTF-8), e.g. for Content-Length
+fn byte_len(s: Str) -> Int:
+    return __blen(s)
+
 fn char_code(s: Str) -> Int:
     if __blen(s) == 0:
         return -1
@@ -5322,3 +5326,276 @@ fn __parse_float(s: Str, site: Str) -> Float:
     if neg:
         return -r
     return r
+
+# ---------------- network: TCP over IPv4 and an HTTP/1.1 client (system calls only, D-071) ----------------
+# Addresses: a dotted IPv4 address or "localhost" (name lookup comes later). Sockets are non-blocking; every wait goes
+# through poll with the caller's time limit.
+
+# IPv4 address as 4 bytes (most significant first), or -1
+fn __ipv4(host: Str) -> Int:
+    var h = host
+    if h == "localhost" or h == "":
+        h = "127.0.0.1"
+    let parts = __split(h, ".")
+    if len(parts) != 4:
+        return -1
+    var v = 0
+    for p in parts:
+        if __blen(p) == 0 or __blen(p) > 3:
+            return -1
+        var n = 0
+        for i in 0..__blen(p):
+            let b = __byte(p, i)
+            if b < 48 or b > 57:
+                return -1
+            n = n * 10 + b - 48
+        if n > 255:
+            return -1
+        v = v * 256 + n
+    return v
+
+# struct sockaddr_in (16 bytes): family 2, port and address in network byte order
+fn __sockaddr(ip: Int, port: Int) -> Str:
+    let a = __buf(16)
+    let p = __ptr(a)
+    __pokeb(p, 2)
+    __pokeb(p + 2, __and(__shr(port, 8), 255))
+    __pokeb(p + 3, __and(port, 255))
+    __pokeb(p + 4, __and(__shr(ip, 24), 255))
+    __pokeb(p + 5, __and(__shr(ip, 16), 255))
+    __pokeb(p + 6, __and(__shr(ip, 8), 255))
+    __pokeb(p + 7, __and(ip, 255))
+    return a
+
+# waits until fd is readable (events 1) or writable (4); false on time out or error
+fn __wait_fd(fd: Int, events: Int, timeout_ms: Int) -> Bool:
+    let pf = __buf(8)
+    let p = __ptr(pf)
+    __poke32(p, fd)
+    __pokeb(p + 4, events)
+    let r = __syscall(7, p, 1, __imax(timeout_ms, 0), 0, 0, 0)
+    return r > 0
+
+# a connected socket, or -1
+fn tcp_connect(host: Str, port: Int, timeout_ms: Int) -> Int:
+    let ip = __ipv4(host)
+    if ip < 0 or port <= 0 or port > 65535:
+        return -1
+    let fd = __syscall(41, 2, 1 + 2048 + 524288, 0, 0, 0, 0)
+    if fd < 0:
+        return -1
+    let a = __sockaddr(ip, port)
+    let r = __syscall(42, fd, __ptr(a), 16, 0, 0, 0)
+    if r == 0:
+        return fd
+    if r != -115 or not __wait_fd(fd, 4, timeout_ms):
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+        return -1
+    # the result of the connection (SO_ERROR)
+    let ev = __buf(8)
+    let ln = __buf(8)
+    __poke32(__ptr(ln), 4)
+    __syscall(55, fd, 1, 4, __ptr(ev), __ptr(ln), 0)
+    if __peek32(__ptr(ev)) != 0:
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+        return -1
+    return fd
+
+# a listening socket on the port ("" or "0.0.0.0" = every address), or -1
+fn tcp_listen(host: Str, port: Int) -> Int:
+    var ip = 0
+    if host != "" and host != "0.0.0.0":
+        ip = __ipv4(host)
+    if ip < 0 or port < 0 or port > 65535:
+        return -1
+    let fd = __syscall(41, 2, 1 + 2048 + 524288, 0, 0, 0, 0)
+    if fd < 0:
+        return -1
+    let one = __buf(4)
+    __poke32(__ptr(one), 1)
+    __syscall(54, fd, 1, 2, __ptr(one), 4, 0)
+    let a = __sockaddr(ip, port)
+    if __syscall(49, fd, __ptr(a), 16, 0, 0, 0) != 0 or __syscall(50, fd, 64, 0, 0, 0, 0) != 0:
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+        return -1
+    return fd
+
+# the next connection on a listening socket, or -1 when none came in time
+fn tcp_accept(fd: Int, timeout_ms: Int) -> Int:
+    if not __wait_fd(fd, 1, timeout_ms):
+        return -1
+    let c = __syscall(288, fd, 0, 0, 2048 + 524288, 0, 0)
+    if c < 0:
+        return -1
+    return c
+
+# sends all of data (waits while the other side is slow); false when the connection is gone
+fn tcp_send(fd: Int, data: Str) -> Bool:
+    let n = __blen(data)
+    var off = 0
+    while off < n:
+        let w = __syscall(1, fd, __ptr(data) + off, n - off, 0, 0, 0)
+        if w == -11:
+            if not __wait_fd(fd, 4, 30000):
+                return false
+        elif w <= 0:
+            return false
+        else:
+            off += w
+    return true
+
+global __net_closed = false
+
+# what has arrived (up to 64 KB); "" when nothing came in time or the connection was closed (tcp_closed())
+fn tcp_recv(fd: Int, timeout_ms: Int) -> Str:
+    __net_closed = false
+    if not __wait_fd(fd, 1, timeout_ms):
+        return ""
+    let b = __buf(65536)
+    let r = __syscall(0, fd, __ptr(b), 65536, 0, 0, 0)
+    if r <= 0:
+        if r != -11:
+            __net_closed = true
+        return ""
+    return __str_slice(b, 0, r)
+
+fn tcp_closed() -> Bool:
+    return __net_closed
+
+fn tcp_close(fd: Int):
+    if fd >= 0:
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+
+global __http_status = -1
+global __http_headers = ""
+
+# lower-case ASCII copy (header names), byte by byte
+fn __ascii_lower(s: Str) -> Str:
+    var out = __sb_new(__blen(s))
+    for i in 0..__blen(s):
+        let b = __byte(s, i)
+        if b >= 65 and b <= 90:
+            out = __sb_byte(out, b + 32)
+        else:
+            out = __sb_byte(out, b)
+    return out
+
+# value of a header (name in lower case) in a lower-cased head, or ""
+fn __http_hval(head: Str, name: Str) -> Str:
+    let k = __bfind(head, "\r\n" + name + ":", 0)
+    if k < 0:
+        return ""
+    let s = k + 3 + __blen(name)
+    var e = __bfind(head, "\r\n", s)
+    if e < 0:
+        e = __blen(head)
+    return trim(__str_slice(head, s, e - s))
+
+# HTTP/1.1 request to an http:// address; returns the body (bytes as they came). http_status(): the status code
+# (-1: no connection or no answer in time); http_headers(): the answer's header lines. `headers`: extra "Name: value"
+# lines separated by "\n".
+fn http_request(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -> Str:
+    __http_status = -1
+    __http_headers = ""
+    if not starts_with(url, "http://"):
+        return ""
+    let rest = __str_slice(url, 7, __blen(url) - 7)
+    var hostport = rest
+    var path = "/"
+    let slash = __bfind(rest, "/", 0)
+    if slash >= 0:
+        hostport = __str_slice(rest, 0, slash)
+        path = __str_slice(rest, slash, __blen(rest) - slash)
+    var host = hostport
+    var port = 80
+    let colon = __bfind(hostport, ":", 0)
+    if colon >= 0:
+        host = __str_slice(hostport, 0, colon)
+        port = int(__str_slice(hostport, colon + 1, __blen(hostport) - colon - 1))
+    let deadline = time_ms() + timeout_ms
+    let fd = tcp_connect(host, port, timeout_ms)
+    if fd < 0:
+        return ""
+    var req = __sb_new(256 + __blen(body))
+    req = __sb_add(req, method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: qoqnoos\r\n")
+    for h in __split(headers, "\n"):
+        if __blen(h) > 0:
+            req = __sb_add(req, h + "\r\n")
+    if __blen(body) > 0 or method == "POST" or method == "PUT":
+        req = __sb_add(req, "Content-Length: " + str(__blen(body)) + "\r\n")
+    req = __sb_add(req, "\r\n")
+    req = __sb_add(req, body)
+    if not tcp_send(fd, req):
+        tcp_close(fd)
+        return ""
+    var got = __sb_new(65536)
+    while true:
+        let left = deadline - time_ms()
+        if left <= 0:
+            break
+        let part = tcp_recv(fd, left)
+        if __blen(part) == 0:
+            break
+        got = __sb_add(got, part)
+        if __http_complete(got):
+            break
+    tcp_close(fd)
+    return __http_parse(got)
+
+# a whole answer has arrived (by Content-Length or the end of chunked data; otherwise the server closes)
+fn __http_complete(r: Str) -> Bool:
+    let he = __bfind(r, "\r\n\r\n", 0)
+    if he < 0:
+        return false
+    let head = __ascii_lower(__str_slice(r, 0, he))
+    let cl = __http_hval(head, "content-length")
+    if cl != "":
+        return __blen(r) - he - 4 >= int(cl)
+    if __http_hval(head, "transfer-encoding") == "chunked":
+        return __blen(r) >= 5 and __bytes_at(r, __blen(r) - 5, "0\r\n\r\n")
+    return false
+
+fn __hexval(b: Int) -> Int:
+    if b >= 48 and b <= 57:
+        return b - 48
+    if b >= 97 and b <= 102:
+        return b - 87
+    if b >= 65 and b <= 70:
+        return b - 55
+    return -1
+
+fn __http_parse(r: Str) -> Str:
+    let he = __bfind(r, "\r\n\r\n", 0)
+    if he < 0 or __blen(r) < 12 or not __bytes_at(r, 0, "HTTP/"):
+        return ""
+    let head = __str_slice(r, 0, he)
+    let sp = __bfind(head, " ", 0)
+    if sp < 0:
+        return ""
+    __http_status = int(__str_slice(head, sp + 1, 3))
+    __http_headers = replace(head, "\r\n", "\n")
+    let raw = __str_slice(r, he + 4, __blen(r) - he - 4)
+    if __http_hval(__ascii_lower(head), "transfer-encoding") != "chunked":
+        return raw
+    # chunks: hex size (maybe ";ext"), CRLF, data, CRLF ... 0
+    var out = __sb_new(__blen(raw))
+    var p = 0
+    while p < __blen(raw):
+        var n = 0
+        var q = p
+        while q < __blen(raw) and __hexval(__byte(raw, q)) >= 0:
+            n = n * 16 + __hexval(__byte(raw, q))
+            q += 1
+        let crlf = __bfind(raw, "\r\n", q)
+        if n == 0 or crlf < 0:
+            break
+        let take = __imin(n, __blen(raw) - crlf - 2)
+        out = __sb_add(out, __str_slice(raw, crlf + 2, take))
+        p = crlf + 2 + n + 2
+    return out
+
+fn http_status() -> Int:
+    return __http_status
+
+fn http_headers() -> Str:
+    return __http_headers

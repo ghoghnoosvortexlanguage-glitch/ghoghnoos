@@ -1,0 +1,29 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# TCP in one process: a listening socket, a connection to it, both directions, closing; and the error answers.
+let port = 39417
+let srv = tcp_listen("127.0.0.1", port)
+if srv < 0:
+    print("listen failed")
+else:
+    let c = tcp_connect("localhost", port, 2000)
+    print("connect:", c >= 0)
+    let s = tcp_accept(srv, 2000)
+    print("accept:", s >= 0)
+    print("send:", tcp_send(c, "سلام ققنوس\n"))
+    print("server got:", tcp_recv(s, 2000))
+    print("reply:", tcp_send(s, "pong"))
+    print("client got:", tcp_recv(c, 2000))
+    print("nothing yet:", tcp_recv(c, 50) == "", tcp_closed())
+    tcp_close(s)
+    print("after close:", tcp_recv(c, 2000) == "", tcp_closed())
+    tcp_close(c)
+    print("no second client:", tcp_accept(srv, 50))
+    tcp_close(srv)
+# errors: a bad address, a bad port, a closed port, a plain-text-only client
+print("bad host:", tcp_connect("1.2.3", 80, 100))
+print("bad host 2:", tcp_connect("300.1.1.1", 80, 100))
+print("bad port:", tcp_connect("127.0.0.1", 70000, 100))
+print("closed port:", tcp_connect("127.0.0.1", 1, 500))
+print("bad listen:", tcp_listen("x.y", 5000))
+print("https:", http_request("GET", "https://127.0.0.1/", "", "", 100) == "", http_status())
+print("no server:", http_request("GET", "http://127.0.0.1:1/", "", "", 500) == "", http_status())
