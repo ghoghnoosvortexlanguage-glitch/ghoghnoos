@@ -159,3 +159,7 @@ chat.exit_code=Exit code: {n}
 chat.replace_file=Replace the file
 chat.applied=✓ {f} updated
 chat.apply_refused=✗ {f}: outside the project, not written
+chat.listening=Listening...
+chat.hearing=Hearing you...
+chat.heard_nothing=No voice was heard. Press the microphone again and speak.
+chat.mic_failed=The microphone could not be opened: {e}

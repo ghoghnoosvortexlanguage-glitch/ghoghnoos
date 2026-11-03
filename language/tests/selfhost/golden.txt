@@ -553,11 +553,36 @@ parse	language/tests/net/https_client.qq	f2be473b0a6a32f65cb520e386e3c7f8d8314b4
 check	language/tests/net/https_client.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/https_client.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/https_client.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/net/https_proxy.qq	62d9330d3ddbca98904b37abe5e8555d9431799f0aed97e70a39a424e4f8331f
+parse	language/tests/net/https_proxy.qq	c5f6b5e383626cc348ac300e2e7ebfaf032a6a6eaec020751206bc2599601aa3
+check	language/tests/net/https_proxy.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/net/https_proxy.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/net/https_proxy.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/net/https_stall.qq	92e20a21360aa7ca5d35f16ba41df5ea42452d411dfd367973ddffdb785cc9dd
+parse	language/tests/net/https_stall.qq	2b64eb063b876b3124e2bd70ba8dfbc089f6adc037f85f198fb654a4431fba0c
+check	language/tests/net/https_stall.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/net/https_stall.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/net/https_stall.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
 tokens	language/tests/net/https_two.qq	0a6d11a6a00863eb0bfb65a2be63151024120bf21d7330ccf79c5cf78203dd3b
 parse	language/tests/net/https_two.qq	48bc9e10ec3947ba09f20369ff551dafbdec1ff04cd12e8dfae45505a23d2237
 check	language/tests/net/https_two.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/https_two.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/https_two.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/net/make_wav.qq	d338fef6d953c42f5048026febdfc2815bdea950042a8e86616c3c994cd52adc
+parse	language/tests/net/make_wav.qq	e7d9cde007feb032fe825707d6b404a050d18a6020480497cf3684a59cd5e5a1
+check	language/tests/net/make_wav.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/net/make_wav.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/net/make_wav.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/net/proxy_env.qq	add93e4481ba5cb8d1556e6fbec1e4625d1257d1ab5f086ce4f292dc5e35a857
+parse	language/tests/net/proxy_env.qq	a8c42ef7e51803dccbc4376deb3ebf55cfbf3e845596166ff47beb65aa76c2e0
+check	language/tests/net/proxy_env.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/net/proxy_env.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/net/proxy_env.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/net/proxy_mock.qq	47efe51442b51c076cfba78a7d3839a74cc17624c35a3ed3d457bed1b1b511a9
+parse	language/tests/net/proxy_mock.qq	b4f7f3eb2676ace2f131cdae1b64896d375bc3e6cbe9e4024bcc19df18676233
+check	language/tests/net/proxy_mock.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/net/proxy_mock.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/net/proxy_mock.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
 tokens	language/tests/net/server.qq	d273618af0999272f34b34f0316b5ad3a2fc788ec967ac914fa34c4bc504cf8c
 parse	language/tests/net/server.qq	b0d4255fee47817bf5cdabf969ec9812aa99772d22acb63afe83cc82f885f447
 check	language/tests/net/server.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
@@ -568,8 +593,8 @@ parse	language/tests/net/silent_server.qq	1015606c4bc3ed3f8378bd5bed97c310b893f2
 check	language/tests/net/silent_server.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/silent_server.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/silent_server.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/net/simorgh_mock.qq	dc43c74366bae9ed414c78c575eccef212712d25aeb935d33b4515c0f3e8c9d8
-parse	language/tests/net/simorgh_mock.qq	acd00f80794ab9962db76e2a157421e9dac0644f61de78635564d8e700df87fa
+tokens	language/tests/net/simorgh_mock.qq	17bab557b38a2e8b7f90e934045bcad849008a4f82905a2d024d71289810aff7
+parse	language/tests/net/simorgh_mock.qq	cc150f01143e7885a060702119a10f3c8e6d788cfeb5185cccbc0c9fd92eb957
 check	language/tests/net/simorgh_mock.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/simorgh_mock.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/simorgh_mock.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
@@ -578,6 +603,11 @@ parse	language/tests/net/web_client.qq	241cafa4d8f59d8f02c707cb34dd40eb206cad253
 check	language/tests/net/web_client.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/web_client.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/web_client.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/ok/audio_wav.qq	b85830129f5a8161345bb3a99554be159f6b7af012a92e977c042f381e0b9df0
+parse	language/tests/ok/audio_wav.qq	1a00abdf63b23621cd71fdd671092286983924e0ad472c692cabc0bfbbef8903
+check	language/tests/ok/audio_wav.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/ok/audio_wav.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/ok/audio_wav.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
 tokens	language/tests/ok/bitwise.qq	95ae301481844ce8cb5688673dc9e9197b7a733043495d14b9c09861472e0d5d
 parse	language/tests/ok/bitwise.qq	065dc138e1c74abe4480d7675f35bf6e74f1bfdf35941bef64301fe48567745d
 check	language/tests/ok/bitwise.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
@@ -868,6 +898,11 @@ parse	language/tests/regress/0002-bidi-numbers-in-brackets-ltr.qq	46eea11b157c33
 check	language/tests/regress/0002-bidi-numbers-in-brackets-ltr.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/regress/0002-bidi-numbers-in-brackets-ltr.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/regress/0002-bidi-numbers-in-brackets-ltr.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/regress/0003-tcp-send-closed-peer-sigpipe.qq	b01afdba4eb0ca95dec4605b193216f91ade2b973d0c6c03a7cb72a891fe8480
+parse	language/tests/regress/0003-tcp-send-closed-peer-sigpipe.qq	92436bbfb0baae2aa8de3dc635411c97e8fdf94c9b6bdbcef7814ed7592dfdfc
+check	language/tests/regress/0003-tcp-send-closed-peer-sigpipe.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/regress/0003-tcp-send-closed-peer-sigpipe.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/regress/0003-tcp-send-closed-peer-sigpipe.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
 tokens	language/tests/rt_err/depth_limit.qq	292bf92fec05de00eed7fea74d35b821ffe79032bcd23d17813fd88b17e2857d
 parse	language/tests/rt_err/depth_limit.qq	2112cb5cc5d6927beac33971b6b6fdd06faec57ec5c733727f6a659666b4c08a
 check	language/tests/rt_err/depth_limit.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b

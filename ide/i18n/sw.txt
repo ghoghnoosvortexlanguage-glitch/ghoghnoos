@@ -159,3 +159,7 @@ chat.exit_code=Msimbo wa kutoka: {n}
 chat.replace_file=Badilisha faili
 chat.applied=✓ {f} imesasishwa
 chat.apply_refused=✗ {f}: iko nje ya mradi, haikuandikwa
+chat.listening=Ninasikiliza...
+chat.hearing=Ninakusikia...
+chat.heard_nothing=Hakuna sauti iliyosikika. Bonyeza kipaza sauti tena na uzungumze.
+chat.mic_failed=Kipaza sauti hakikuweza kufunguliwa: {e}

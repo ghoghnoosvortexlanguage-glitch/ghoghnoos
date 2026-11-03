@@ -159,3 +159,7 @@ chat.exit_code=Mã thoát: {n}
 chat.replace_file=Thay tệp
 chat.applied=✓ Đã cập nhật {f}
 chat.apply_refused=✗ {f}: nằm ngoài dự án, không ghi
+chat.listening=Đang nghe...
+chat.hearing=Đang nghe bạn...
+chat.heard_nothing=Không nghe thấy giọng nói. Nhấn micrô lần nữa và nói.
+chat.mic_failed=Không mở được micrô: {e}

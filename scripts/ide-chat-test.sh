@@ -83,6 +83,31 @@ fresh
 env -u QQ_CHAT_ASSUME_ONLINE QQ_SIMORGH_KEY=smk_test QQ_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" QQ_SIMORGH_URL="http://127.0.0.1:1" timeout 60 "$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/f.png" > "$TMP/ide.out" 2>&1
 check "آفلاین: تصویر ساخته شد، بدون گیر" '[ -s "$TMP/f.png" ]'
 
+# ۸. صدا (G2908): میکروفون (Ctrl+Alt+M دو بار؛ به‌جای میکروفون یک WAV آزمون) ← گفتار به متن ← پرسش ← پاسخ (کد در
+#    فایل) ← صدای سیمرغ فقط برای متن، بی‌کد. پخش در آزمون خاموش است (QQ_AUDIO_OFF).
+"$BIN" run language/tests/net/make_wav.qq "$TMP/mic.wav" 1000
+"$BIN" run language/tests/net/make_wav.qq "$TMP/short.wav" 100
+fresh; mock 3
+QQ_MIC_FILE="$TMP/mic.wav" QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl;key:m:alt+ctrl"
+mock_done
+check "صدا: گفتار به متن، پرسش، صدای پاسخ به ترتیب" '[ "$(grep -E "^(GET|POST) " "$TMP/log.txt" | tr "\n" "|")" = "POST /api/simorgh/asr?lang=fa|POST /api/simorgh/v1/chat/completions|POST /api/simorgh/tts|" ]'
+check "صدا: فایل WAV کامل فرستاده شد" 'grep -q "^RIFF 32044$" "$TMP/log.txt"'
+check "صدا: متن شنیده‌شده همان پرسش است" 'grep -q "\"role\":\"user\",\"content\":\"سلام سیمرغ\"" "$TMP/log.txt"'
+check "صدا: سیمرغ متن را می‌خواند، نه کد را" 'grep -q "^{\"text\":\"سلام! این کد:\"}$" "$TMP/log.txt" && [ "$(cat "$TMP/proj/src/hello.qq")" = "print(\"from simorgh\")" ]'
+
+# ۹. صدای خیلی کوتاه: هیچ درخواستی نمی‌رود (پیام «صدایی شنیده نشد»)
+fresh; mock 1
+QQ_MIC_FILE="$TMP/short.wav" QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl;key:m:alt+ctrl"
+check "صدای کوتاه: درخواستی نرفت" '[ ! -s "$TMP/log.txt" ] && [ -s "$TMP/s.png" ]'
+"$BIN" run language/tests/net/client.qq $PORT > /dev/null 2>&1
+mock_done
+
+# ۱۰. پرسش تایپی پاسخ صوتی نمی‌گیرد (فقط پرسش صوتی)
+fresh; mock 1
+QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:a;key:Return:-"
+mock_done
+check "پرسش تایپی: بدون درخواست صدا" '! grep -q "^POST /api/simorgh/tts" "$TMP/log.txt" && grep -q "^POST /api/simorgh/v1/chat/completions" "$TMP/log.txt"'
+
 # ۵. بی‌سرور: محیط گیر نمی‌کند و تصویرش ساخته می‌شود
 fresh; srv=""
 start=$(date +%s)

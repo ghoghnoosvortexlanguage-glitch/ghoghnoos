@@ -159,3 +159,7 @@ chat.exit_code=Návratový kód: {n}
 chat.replace_file=Nahradit soubor
 chat.applied=✓ {f} aktualizován
 chat.apply_refused=✗ {f}: mimo projekt, nezapsáno
+chat.listening=Poslouchám...
+chat.hearing=Slyším vás...
+chat.heard_nothing=Nebyl slyšet žádný hlas. Stiskněte znovu mikrofon a mluvte.
+chat.mic_failed=Mikrofon nelze otevřít: {e}

@@ -159,3 +159,7 @@ chat.exit_code=Код виходу: {n}
 chat.replace_file=Замінити файл
 chat.applied=✓ {f} оновлено
 chat.apply_refused=✗ {f}: поза проєктом, не записано
+chat.listening=Слухаю...
+chat.hearing=Чую вас...
+chat.heard_nothing=Голосу не почуто. Натисніть мікрофон ще раз і говоріть.
+chat.mic_failed=Не вдалося відкрити мікрофон: {e}

@@ -159,3 +159,7 @@ chat.exit_code=รหัสออก: {n}
 chat.replace_file=แทนที่ไฟล์
 chat.applied=✓ อัปเดต {f} แล้ว
 chat.apply_refused=✗ {f}: อยู่นอกโปรเจกต์ ไม่ได้เขียน
+chat.listening=กำลังฟัง...
+chat.hearing=กำลังได้ยิน...
+chat.heard_nothing=ไม่ได้ยินเสียง กดไมโครโฟนอีกครั้งแล้วพูด
+chat.mic_failed=เปิดไมโครโฟนไม่ได้: {e}

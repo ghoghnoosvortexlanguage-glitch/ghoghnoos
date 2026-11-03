@@ -159,3 +159,7 @@ chat.exit_code=退出码：{n}
 chat.replace_file=替换文件
 chat.applied=✓ 已更新 {f}
 chat.apply_refused=✗ {f}：在项目之外，未写入
+chat.listening=正在聆听……
+chat.hearing=正在听……
+chat.heard_nothing=没有听到声音。请再次按麦克风并说话。
+chat.mic_failed=无法打开麦克风：{e}

@@ -159,3 +159,7 @@ chat.exit_code=종료 코드: {n}
 chat.replace_file=파일 바꾸기
 chat.applied=✓ {f} 업데이트됨
 chat.apply_refused=✗ {f}: 프로젝트 밖이라 쓰지 않음
+chat.listening=듣고 있습니다...
+chat.hearing=듣는 중...
+chat.heard_nothing=목소리가 들리지 않았습니다. 마이크를 다시 누르고 말하세요.
+chat.mic_failed=마이크를 열 수 없습니다: {e}

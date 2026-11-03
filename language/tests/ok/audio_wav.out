@@ -1,0 +1,10 @@
+wav bytes: 844 head: RIFF WAVE
+read back same: true rate: 22050 channels: 1
+loudness: 1000
+loudness of silence: 0
+not a wav: 0 0
+too short: 0
+float samples refused: 0
+cut file: 100
+u32: [76, 0, 0, 1, 2]
+text: [116, 97, 98, 0]

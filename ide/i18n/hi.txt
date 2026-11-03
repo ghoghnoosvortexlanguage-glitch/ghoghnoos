@@ -159,3 +159,7 @@ chat.exit_code=निकास कोड: {n}
 chat.replace_file=फ़ाइल बदलो
 chat.applied=✓ {f} अपडेट हुई
 chat.apply_refused=✗ {f}: प्रोजेक्ट से बाहर है, नहीं लिखी गई
+chat.listening=सुन रहा हूँ...
+chat.hearing=सुन रहा हूँ...
+chat.heard_nothing=कोई आवाज़ नहीं सुनी गई। माइक्रोफ़ोन फिर दबाएँ और बोलें।
+chat.mic_failed=माइक्रोफ़ोन नहीं खुल सका: {e}

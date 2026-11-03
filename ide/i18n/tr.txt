@@ -159,3 +159,7 @@ chat.exit_code=Çıkış kodu: {n}
 chat.replace_file=Dosyayı değiştir
 chat.applied=✓ {f} güncellendi
 chat.apply_refused=✗ {f}: proje dışında, yazılmadı
+chat.listening=Dinliyorum...
+chat.hearing=Sizi duyuyorum...
+chat.heard_nothing=Ses duyulmadı. Mikrofona tekrar basın ve konuşun.
+chat.mic_failed=Mikrofon açılamadı: {e}

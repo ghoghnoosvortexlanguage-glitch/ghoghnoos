@@ -159,3 +159,7 @@ chat.exit_code=Kilépési kód: {n}
 chat.replace_file=Fájl cseréje
 chat.applied=✓ {f} frissítve
 chat.apply_refused=✗ {f}: a projekten kívül van, nem lett írva
+chat.listening=Hallgatom...
+chat.hearing=Hallom...
+chat.heard_nothing=Nem hallatszott hang. Nyomja meg újra a mikrofont, és beszéljen.
+chat.mic_failed=A mikrofon nem nyitható meg: {e}

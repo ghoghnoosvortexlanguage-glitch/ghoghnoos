@@ -159,3 +159,7 @@ chat.exit_code=קוד יציאה: {n}
 chat.replace_file=החלף את הקובץ
 chat.applied=✓ {f} עודכן
 chat.apply_refused=✗ {f}: מחוץ לפרויקט, לא נכתב
+chat.listening=מקשיב...
+chat.hearing=שומע אתכם...
+chat.heard_nothing=לא נשמע קול. לחצו שוב על המיקרופון ודברו.
+chat.mic_failed=לא ניתן לפתוח את המיקרופון: {e}

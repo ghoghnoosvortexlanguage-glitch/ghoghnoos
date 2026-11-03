@@ -159,3 +159,7 @@ chat.exit_code=Cod de ieșire: {n}
 chat.replace_file=Înlocuiește fișierul
 chat.applied=✓ {f} actualizat
 chat.apply_refused=✗ {f}: în afara proiectului, nescris
+chat.listening=Ascult...
+chat.hearing=Vă aud...
+chat.heard_nothing=Nu s-a auzit nicio voce. Apăsați din nou microfonul și vorbiți.
+chat.mic_failed=Microfonul nu a putut fi deschis: {e}

@@ -159,3 +159,7 @@ chat.exit_code=ایگزٹ کوڈ: {n}
 chat.replace_file=فائل بدل دو
 chat.applied=✓ {f} اپ ڈیٹ ہوئی
 chat.apply_refused=✗ {f}: منصوبے سے باہر ہے، نہیں لکھی گئی
+chat.listening=سن رہا ہوں...
+chat.hearing=آپ کو سن رہا ہوں...
+chat.heard_nothing=کوئی آواز سنائی نہیں دی۔ مائیکروفون دوبارہ دبائیں اور بولیں۔
+chat.mic_failed=مائیکروفون نہیں کھل سکا: {e}

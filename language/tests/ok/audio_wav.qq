@@ -1,0 +1,27 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# qq.audio without a sound device: WAV made and read back, its errors, loudness, and the protocol's tag structures
+import qq.audio
+var b: [Int] = []
+for k in 0..400:
+    let v = ((k * 97) % 2000) - 1000 + 65536
+    b.push(v & 255)
+    b.push((v >> 8) & 255)
+let pcm = bytes_from(b)
+let w = wav_from_pcm(pcm, 22050)
+print("wav bytes:", byte_len(w), "head:", byte_slice(w, 0, 4), byte_slice(w, 8, 4))
+let back = pcm_from_wav(w)
+print("read back same:", back == pcm, "rate:", wav_rate, "channels:", wav_channels)
+print("loudness:", pcm_level(pcm))
+print("loudness of silence:", pcm_level(bytes_from([0, 0, 0, 0])))
+# not a WAV, too short, not 16-bit PCM: nothing
+print("not a wav:", byte_len(pcm_from_wav("hello, this is not sound")), wav_rate)
+print("too short:", byte_len(pcm_from_wav("RIFF")))
+var f = bytes_list(w)
+f[20] = 3
+print("float samples refused:", byte_len(pcm_from_wav(bytes_from(f))))
+# a data chunk longer than the file: only what is there
+let cut = byte_slice(w, 0, 44 + 100)
+print("cut file:", byte_len(pcm_from_wav(cut)))
+# tag structures of the sound server's protocol (u32 big-endian, text with a closing zero)
+print("u32:", ts_u32(258))
+print("text:", ts_str("ab"))

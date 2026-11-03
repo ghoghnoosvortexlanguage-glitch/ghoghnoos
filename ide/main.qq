@@ -2232,6 +2232,11 @@ fn global_shortcut(name: Str, mods: Str) -> Bool:
         focus = "search"
     elif ctrl and contains(mods, "alt") and name == "i":
         command("chat")
+    elif ctrl and contains(mods, "alt") and name == "m":
+        # the microphone of the Simorgh panel (opens the panel first)
+        if not right_visible:
+            command("chat")
+        voice_toggle()
     elif ctrl and shift and name == "d":
         command("run_view")
     elif ctrl and shift and name == "b":
@@ -2540,7 +2545,7 @@ elif running:
         var ev = pending
         pending = ""
         if ev == "":
-            ev = next_event(pick(chat_active(), 100, pick(toast_text != "", 300, 1000)))
+            ev = next_event(pick(voice_speaking or voice_rec, 33, pick(chat_active(), 100, pick(toast_text != "", 300, 1000))))
         # mouse moves queue up while a frame is drawn (dragging a panel edge): only the newest one counts
         if starts_with(ev, "move:"):
             var nxt = next_event(0)

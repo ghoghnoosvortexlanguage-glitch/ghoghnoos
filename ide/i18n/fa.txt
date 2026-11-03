@@ -159,3 +159,7 @@ chat.exit_code=کد خروج: {n}
 chat.replace_file=جایگزینی فایل
 chat.applied=✓ {f} به‌روز شد
 chat.apply_refused=✗ {f}: بیرون از پروژه است، نوشته نشد
+chat.listening=گوش می‌دهم...
+chat.hearing=دارم می‌شنوم...
+chat.heard_nothing=صدایی شنیده نشد. دوباره روی میکروفون بزنید و صحبت کنید.
+chat.mic_failed=میکروفون باز نشد: {e}

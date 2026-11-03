@@ -159,3 +159,7 @@ chat.exit_code=Afsluitcode: {n}
 chat.replace_file=Bestand vervangen
 chat.applied=✓ {f} bijgewerkt
 chat.apply_refused=✗ {f}: buiten het project, niet geschreven
+chat.listening=Ik luister...
+chat.hearing=Ik hoor u...
+chat.heard_nothing=Er was geen stem te horen. Druk opnieuw op de microfoon en spreek.
+chat.mic_failed=De microfoon kon niet worden geopend: {e}

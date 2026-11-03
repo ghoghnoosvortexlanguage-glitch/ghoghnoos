@@ -159,3 +159,7 @@ chat.exit_code=Slutkod: {n}
 chat.replace_file=Ersätt filen
 chat.applied=✓ {f} uppdaterad
 chat.apply_refused=✗ {f}: utanför projektet, skrevs inte
+chat.listening=Lyssnar...
+chat.hearing=Jag hör dig...
+chat.heard_nothing=Ingen röst hördes. Tryck på mikrofonen igen och tala.
+chat.mic_failed=Mikrofonen kunde inte öppnas: {e}

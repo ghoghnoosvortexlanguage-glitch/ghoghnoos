@@ -159,3 +159,7 @@ chat.exit_code=Kode keluar: {n}
 chat.replace_file=Ganti berkas
 chat.applied=✓ {f} diperbarui
 chat.apply_refused=✗ {f}: di luar proyek, tidak ditulis
+chat.listening=Mendengarkan...
+chat.hearing=Mendengar Anda...
+chat.heard_nothing=Tidak ada suara terdengar. Tekan mikrofon lagi dan bicaralah.
+chat.mic_failed=Mikrofon tidak dapat dibuka: {e}

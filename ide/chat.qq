@@ -3,6 +3,7 @@
 # all in one place, through the site's Simorgh API (the owner's key, ~/.config/qoqnoos/settings.txt or QQ_SIMORGH_KEY).
 # Requests never block the window: web_begin (qq.web: http:// and https:// with full certificate checks) starts them and
 # chat_tick (called by the event loop) finishes them.
+import qq.audio
 import qq.json
 import qq.web
 
@@ -69,6 +70,8 @@ fn chat_clear():
     chat_scroll = 0
     chat_stage = ""
     chat_req = -1
+    voice_asked = false
+    voice_quiet()
 
 # the conversation so far as JSON messages (code mode adds the open file as context)
 fn chat_messages(mode: Str) -> Str:
@@ -158,8 +161,9 @@ fn media_dir() -> Str:
 
 # called by the event loop; true when something on screen changed
 fn chat_tick() -> Bool:
+    let voice = voice_tick()
     if not chat_busy():
-        return chat_background()
+        return chat_background() or voice
     chat_dots += 1
     if chat_req < 0:
         # waiting for the next look at a long job
@@ -173,6 +177,15 @@ fn chat_tick() -> Bool:
     let body = web_finish()
     let status = web_status()
     chat_req = -1
+    # voice requests fill no message
+    if chat_stage == "asr":
+        chat_stage = ""
+        voice_heard(body, status)
+        return true
+    if chat_stage == "tts":
+        chat_stage = ""
+        voice_play(body, status)
+        return true
     if chat_slot < 0 or chat_slot >= len(chat_text):
         chat_stage = ""
         return true
@@ -183,6 +196,8 @@ fn chat_tick() -> Bool:
                 Some(j):
                     let text = json_text(json_get(json_get(json_at(json_get(j, "choices"), 0), "message"), "content"))
                     chat_text[chat_slot] = pick_str(text == "", t("chat.empty_answer"), chat_apply_code(text))
+                    if voice_asked and text != "":
+                        voice_say(chat_text[chat_slot])
                 None:
                     chat_text[chat_slot] = t("chat.bad_answer")
         else:
@@ -353,9 +368,24 @@ fn draw_chat_view():
     let split_y = top + chat_char_h
     fill_rect(x0 + 8, split_y, w - 16, 1, pick(is_hover("chat_split") or drag == "chat_split", C_FOCUS, C_BORDER))
     region("chat_split", x0, split_y - 3, w, 7)
-    # the line to type in (speech comes later, G2908)
+    # the speaking mouth over the character's face (G2904)
+    if voice_speaking and chat_av_img >= 0:
+        voice_draw_mouth(x0, top, w)
+    # the line to type in, the microphone (G2908) and send
     let send_w = 30
-    input_box("chat_input", x0 + 12, in_y, w - 24 - send_w - 6, chat_input, t("chat.placeholder.chat"), focus == "chat")
+    let mic_x = x0 + w - 12 - send_w - 6 - send_w
+    var hint = t("chat.placeholder.chat")
+    if voice_rec:
+        hint = t("chat.listening")
+    elif chat_stage == "asr":
+        hint = t("chat.hearing")
+    input_box("chat_input", x0 + 12, in_y, mic_x - 6 - x0 - 12, chat_input, hint, focus == "chat")
+    var mic_bg = pick(is_hover("chat_mic"), 0xFF3A3955, 0xFF2A2940)
+    if voice_rec:
+        mic_bg = C_RED
+    fill_rrect(mic_x, in_y, send_w, 24, 3, mic_bg)
+    voice_draw_mic(mic_x + send_w / 2, in_y + 12)
+    region("chat_mic", mic_x, in_y, send_w, 24)
     let sx = x0 + w - 12 - send_w
     fill_rrect(sx, in_y, send_w, 24, 3, pick(chat_busy(), 0xFF3A3955, pick(is_hover("chat_send"), 0xFF6A40E0, C_STATUS)))
     icon("play", sx + 9, in_y + 6, 12, C_BRIGHT)
@@ -407,7 +437,7 @@ fn chat_img_h(i: Int, text_w: Int) -> Int:
 
 # the text shown for a message (a dots animation while Simorgh works)
 fn chat_shown(i: Int) -> Str:
-    if i == chat_slot and chat_busy():
+    if i == chat_slot and chat_busy() and chat_stage != "tts":
         let dots = substr("...", 0, 1 + (chat_dots / 3) % 3)
         if chat_text[i] == "":
             return t("chat.thinking") + dots
@@ -454,6 +484,8 @@ fn chat_click(r: Str) -> Bool:
         focus = "chat"
     elif r == "chat_send":
         chat_send()
+    elif r == "chat_mic":
+        voice_toggle()
     elif r == "chat_new":
         chat_clear()
     elif r == "chat_key":
@@ -535,7 +567,7 @@ global chat_av_img = -1
 
 # something is running (the event loop then looks ten times a second)
 fn chat_active() -> Bool:
-    return chat_busy() or chat_bg != ""
+    return chat_busy() or chat_bg != "" or voice_rec or voice_speaking
 
 # look again now (panel opened, or a message while not known)
 fn chat_wake():
@@ -551,6 +583,7 @@ fn chat_wake():
         if chat_online == 1 and chat_av_state == "":
             chat_av_state = "none"
             let j = json_of(web_request("GET", chat_base() + "/api/simorgh/avatar", "", "", 15000))
+            voice_read_face(j)
             let v = json_text(json_get(json_get(j, "avatar"), "version"))
             if v != "":
                 let img = web_request("GET", chat_base() + "/api/simorgh/avatar?img=" + v, "", "", 30000)
@@ -599,6 +632,7 @@ fn chat_background() -> Bool:
         chat_next_check = time_ms() + pick(chat_online == 1, 30000, 10000)
         return was != chat_online
     if kind == "avatar":
+        voice_read_face(json_of(body))
         let v = json_text(json_get(json_get(json_of(body), "avatar"), "version"))
         if st != 200 or v == "":
             chat_av_state = "none"
@@ -745,3 +779,232 @@ fn chat_apply_code(answer: Str) -> Str:
     for n in notes:
         text = text + "\n" + n
     return trim(text)
+
+# ---------------- voice (G2908, G2904): speak a question, hear the answer, the mouth moves with the sound ----------------
+# The microphone listens only between two presses of its button (red while listening, at most voice_max_ms); the sound
+# goes to the site's /api/simorgh/asr and comes back as text, which is sent like a typed question. An answer to a spoken
+# question is spoken back (/api/simorgh/tts); while it plays, the mouth on the character opens with the loudness.
+# Tests: QQ_MIC_FILE (a WAV used instead of the microphone), QQ_AUDIO_OFF (nothing is played, only counted).
+global voice_rec = false
+global voice_rec_end_ms = 0
+global voice_level = 0
+global voice_asked = false
+global voice_speaking = false
+global voice_max_ms = 30000
+global voice_played_bytes = 0
+global voice_stop_ms = 0
+
+fn voice_toggle():
+    if voice_rec:
+        voice_stop()
+        return
+    if voice_speaking:
+        voice_quiet()
+        return
+    if chat_busy():
+        return
+    if chat_online == -1:
+        chat_wake()
+    if chat_online != 1:
+        chat_add("simorgh", pick_str(chat_online == 0, t("chat.offline_msg"), t("chat.checking")), chat_mode)
+        chat_wake()
+        return
+    chat_bg_stop()
+    if env("QQ_MIC_FILE") == "":
+        if not audio_rec_begin():
+            chat_add("simorgh", tf("chat.mic_failed", "e", audio_error), chat_mode)
+            return
+    voice_rec = true
+    voice_level = 0
+    voice_rec_end_ms = time_ms() + voice_max_ms
+
+fn voice_stop():
+    voice_rec = false
+    var pcm = ""
+    var rate = audio_rate
+    if env("QQ_MIC_FILE") != "":
+        pcm = pcm_from_wav(read_raw(env("QQ_MIC_FILE")))
+        rate = max(1, wav_rate)
+    else:
+        pcm = audio_rec_end()
+        audio_close()
+    # less than a third of a second: nothing was said
+    if byte_len(pcm) < rate * 2 / 3:
+        chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
+        return
+    chat_stage = "asr"
+    chat_slot = -1
+    chat_req = 1
+    let url = chat_base() + "/api/simorgh/asr?lang=fa"
+    if not web_begin("POST", url, "Content-Type: audio/wav\nAccept: application/json", wav_from_pcm(pcm, rate), 120000):
+        chat_stage = ""
+        chat_req = -1
+        chat_add("simorgh", tf("chat.no_server", "u", chat_base()), chat_mode)
+
+# the text the site heard: sent as the question (spoken, so the answer is spoken too)
+fn voice_heard(body: Str, status: Int):
+    let text = trim(json_text(json_get(json_of(body), "text")))
+    if status != 200:
+        chat_add("simorgh", chat_error(body, status), chat_mode)
+        return
+    if text == "":
+        chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
+        return
+    chat_input = text
+    chat_send()
+    voice_asked = chat_busy()
+
+# what is read aloud: the text without code blocks, at most 1500 letters (the site's limit)
+fn voice_text(s: Str) -> Str:
+    var out = ""
+    var in_code = false
+    for k in 0..part_count(s, "\n"):
+        let line = part(s, "\n", k)
+        if starts_with(trim(line), "```"):
+            in_code = not in_code
+        elif not in_code and not starts_with(line, "✓"):
+            out = out + line + "\n"
+    out = trim(out)
+    if len(out) > 1500:
+        out = substr(out, 0, 1500)
+    return out
+
+fn voice_say(text: Str):
+    voice_asked = false
+    let say = voice_text(text)
+    if say == "":
+        return
+    chat_stage = "tts"
+    chat_req = 1
+    if not web_begin("POST", chat_base() + "/api/simorgh/tts", "Content-Type: application/json", "{\"text\":" + json_quote(say) + "}", 120000):
+        chat_stage = ""
+        chat_req = -1
+
+fn voice_play(body: Str, status: Int):
+    if status != 200:
+        return
+    let pcm = pcm_from_wav(body)
+    if pcm == "":
+        return
+    voice_played_bytes = byte_len(pcm)
+    if env("QQ_AUDIO_OFF") != "":
+        # tests: the mouth moves for as long as the sound would last
+        voice_speaking = true
+        voice_level = 9000
+        voice_stop_ms = time_ms() + byte_len(pcm) * 1000 / max(1, wav_rate * 2 * wav_channels)
+        return
+    if audio_play_begin(pcm, wav_rate, wav_channels):
+        voice_speaking = true
+    else:
+        audio_close()
+
+fn voice_quiet():
+    voice_speaking = false
+    voice_level = 0
+    if audio_playing():
+        audio_close()
+        play_stage = ""
+
+# called by chat_tick: true when something on screen changed
+fn voice_tick() -> Bool:
+    if voice_rec:
+        if env("QQ_MIC_FILE") == "":
+            voice_level = audio_rec_step()
+            if audio_error != "":
+                voice_rec = false
+                audio_rec_end()
+                audio_close()
+                chat_add("simorgh", tf("chat.mic_failed", "e", audio_error), chat_mode)
+                return true
+        if time_ms() >= voice_rec_end_ms:
+            voice_stop()
+        return true
+    if voice_speaking:
+        if env("QQ_AUDIO_OFF") != "":
+            voice_level = pick(time_ms() / 120 % 2 == 0, 9000, 2000)
+            if time_ms() >= voice_stop_ms:
+                voice_speaking = false
+                voice_level = 0
+            return true
+        if audio_play_step() or audio_error != "":
+            voice_speaking = false
+            voice_level = 0
+            audio_close()
+        else:
+            voice_level = play_level
+        return true
+    return false
+
+# the microphone sign (a rounded body on a stand); its light shows the loudness while listening
+fn voice_draw_mic(cx: Int, cy: Int):
+    let c = pick(voice_rec, C_BRIGHT, C_TEXT)
+    fill_rrect(cx - 3, cy - 8, 7, 11, 3, c)
+    fill_rect(cx - 6, cy + 1, 1, 3, c)
+    fill_rect(cx + 6, cy + 1, 1, 3, c)
+    fill_rect(cx - 5, cy + 4, 11, 1, c)
+    fill_rect(cx, cy + 5, 1, 3, c)
+    fill_rect(cx - 3, cy + 8, 7, 1, c)
+    if voice_rec and voice_level > 600:
+        fill_circle(cx + 9, cy - 8, 2, C_GREEN)
+
+# the face points of the character picture (468 points, 0..1), read once from the avatar answer
+global voice_face_x: [Float] = []
+global voice_face_y: [Float] = []
+
+# the jaw moves with the sound: inside a window from the inner upper lip (point 13) down past the chin (152), as wide as
+# the jaw (58, 288, 172, 397), the picture is drawn again a little higher, so the lower lip rises over the open mouth of
+# the photo; loud sound leaves the mouth as open as in the photo, silence closes it (gap = inner lips 13..14)
+global voice_mouth = 0
+
+fn voice_draw_mouth(x0: Int, top: Int, w: Int):
+    if len(voice_face_x) < 400:
+        return
+    var ih = chat_char_h - 8
+    var iw = ih * image_w(chat_av_img) / max(1, image_h(chat_av_img))
+    if iw > w - 16:
+        iw = w - 16
+        ih = iw * image_h(chat_av_img) / max(1, image_w(chat_av_img))
+    let ix = x0 + (w - iw) / 2
+    let iy = top + (chat_char_h - ih) / 2
+    let gap = int((voice_face_y[14] - voice_face_y[13]) * float(ih))
+    if gap < 2:
+        return
+    # 0..100: how open; smoothed so the jaw does not flicker
+    let want = min(100, voice_level * 100 / 9000)
+    voice_mouth = (voice_mouth + want) / 2
+    let shift = gap * (100 - voice_mouth) / 100
+    if shift < 1:
+        return
+    var left = 1.0
+    var right = 0.0
+    for k in [58, 288, 172, 397, 61, 291]:
+        left = fmin(left, voice_face_x[k])
+        right = fmax(right, voice_face_x[k])
+    let cx0 = ix + int(left * float(iw))
+    let cx1 = ix + int(right * float(iw))
+    let cy0 = iy + int(voice_face_y[13] * float(ih)) + 1
+    let cy1 = iy + int(voice_face_y[152] * float(ih)) + gap
+    clip(cx0, cy0, cx1 - cx0, cy1 - cy0)
+    draw_image(chat_av_img, ix, iy - shift, iw, ih, 255)
+    unclip()
+
+fn fmin(a: Float, b: Float) -> Float:
+    if a < b:
+        return a
+    return b
+
+fn fmax(a: Float, b: Float) -> Float:
+    if a > b:
+        return a
+    return b
+
+fn voice_read_face(j: Json):
+    voice_face_x = []
+    voice_face_y = []
+    let face = json_get(json_get(j, "avatar"), "face")
+    var k = 0
+    while k < json_len(face):
+        let p = json_at(face, k)
+        voice_face_x.push(json_num(json_at(p, 0)))
+        voice_face_y.push(json_num(json_at(p, 1)))
+        k += 1

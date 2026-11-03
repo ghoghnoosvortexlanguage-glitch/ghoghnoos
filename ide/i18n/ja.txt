@@ -159,3 +159,7 @@ chat.exit_code=終了コード: {n}
 chat.replace_file=ファイルを置き換え
 chat.applied=✓ {f} を更新しました
 chat.apply_refused=✗ {f}: プロジェクトの外なので書き込みません
+chat.listening=聞いています…
+chat.hearing=聞き取り中…
+chat.heard_nothing=声が聞こえませんでした。もう一度マイクを押して話してください。
+chat.mic_failed=マイクを開けませんでした: {e}

@@ -159,3 +159,7 @@ chat.exit_code=Κωδικός εξόδου: {n}
 chat.replace_file=Αντικατάσταση αρχείου
 chat.applied=✓ ενημερώθηκε το {f}
 chat.apply_refused=✗ {f}: εκτός έργου, δεν γράφτηκε
+chat.listening=Ακούω...
+chat.hearing=Σας ακούω...
+chat.heard_nothing=Δεν ακούστηκε φωνή. Πατήστε ξανά το μικρόφωνο και μιλήστε.
+chat.mic_failed=Το μικρόφωνο δεν άνοιξε: {e}

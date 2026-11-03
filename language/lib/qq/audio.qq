@@ -1,0 +1,473 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# qq.audio (G2908, D-092): sound through the desktop's sound server (PulseAudio protocol, also spoken by PipeWire), on its
+# Unix socket — playing and recording 16-bit mono sound, with nothing but the language. Written from the protocol's
+# public description: packets with a 20-byte header (length, channel, offset, flags) and "tagstruct" payloads.
+#   import qq.audio
+#   audio_play(pcm)              pcm: little-endian 16-bit mono samples at audio_rate (16000) as raw bytes
+#   let pcm = audio_record(1000) record one second
+
+global audio_rate = 16000
+global audio_fd = -1
+global audio_error = ""
+global audio_tag = 0
+global audio_rbuf = ""
+global audio_version = 13
+
+fn be32(v: Int) -> [Int]:
+    return [(v >> 24) & 255, (v >> 16) & 255, (v >> 8) & 255, v & 255]
+
+fn be32_at(b: Str, i: Int) -> Int:
+    return (byte_at(b, i) << 24) | (byte_at(b, i + 1) << 16) | (byte_at(b, i + 2) << 8) | byte_at(b, i + 3)
+
+fn add_all(a: [Int], b: [Int]) -> [Int]:
+    var out = a
+    for x in b:
+        out.push(x)
+    return out
+
+# ---------------- tagstruct values ----------------
+fn ts_u32(v: Int) -> [Int]:
+    return add_all([76], be32(v))
+
+fn ts_u8(v: Int) -> [Int]:
+    return [66, v & 255]
+
+fn ts_bool(b: Bool) -> [Int]:
+    if b:
+        return [49]
+    return [48]
+
+fn ts_str(s: Str) -> [Int]:
+    var out = [116]
+    for i in 0..byte_len(s):
+        out.push(byte_at(s, i))
+    out.push(0)
+    return out
+
+fn ts_null() -> [Int]:
+    return [78]
+
+fn ts_arb(b: [Int]) -> [Int]:
+    return add_all(add_all([120], be32(len(b))), b)
+
+# sample spec: format 3 = signed 16-bit little-endian
+fn ts_spec(channels: Int, rate: Int) -> [Int]:
+    return add_all([97, 3, channels], be32(rate))
+
+fn ts_map_mono() -> [Int]:
+    return [109, 1, 0]
+
+fn ts_volume_full(channels: Int) -> [Int]:
+    var out = [118, channels]
+    for i in 0..channels:
+        out = add_all(out, be32(65536))
+    return out
+
+# properties: key, value pairs (the value is sent with its terminating zero), then a null string
+fn ts_props(keys: [Str], values: [Str]) -> [Int]:
+    var out = [80]
+    for i in 0..len(keys):
+        out = add_all(out, ts_str(keys[i]))
+        var v: [Int] = []
+        for k in 0..byte_len(values[i]):
+            v.push(byte_at(values[i], k))
+        v.push(0)
+        out = add_all(out, ts_u32(len(v)))
+        out = add_all(out, ts_arb(v))
+    out.push(78)
+    return out
+
+# ---------------- packets ----------------
+fn packet(channel: Int, payload: [Int]) -> Str:
+    var h = add_all(be32(len(payload)), be32(channel))
+    h = add_all(h, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    return bytes_from(add_all(h, payload))
+
+fn send_command(cmd: Int, fields: [Int]) -> Int:
+    audio_tag += 1
+    let body = add_all(add_all(ts_u32(cmd), ts_u32(audio_tag)), fields)
+    tcp_send(audio_fd, packet(-1 & 4294967295, body))
+    return audio_tag
+
+# the next whole packet: channel, then its payload (""-payload with channel -2 on time out or close)
+global audio_pkt_channel = -2
+
+fn read_packet(timeout_ms: Int) -> Str:
+    let end = time_ms() + timeout_ms
+    while true:
+        if byte_len(audio_rbuf) >= 20:
+            let n = be32_at(audio_rbuf, 0)
+            if byte_len(audio_rbuf) >= 20 + n:
+                audio_pkt_channel = be32_at(audio_rbuf, 4)
+                let body = byte_slice(audio_rbuf, 20, n)
+                audio_rbuf = byte_slice(audio_rbuf, 20 + n, byte_len(audio_rbuf) - 20 - n)
+                return body
+        let part = tcp_recv(audio_fd, max(0, end - time_ms()))
+        if part == "":
+            audio_pkt_channel = -2
+            return ""
+        audio_rbuf = audio_rbuf + part
+    return ""
+
+# reading tagstruct fields back
+global ts_pos = 0
+
+fn ts_read_u32(b: Str) -> Int:
+    if ts_pos + 5 > byte_len(b) or byte_at(b, ts_pos) != 76:
+        ts_pos = byte_len(b)
+        return -1
+    let v = be32_at(b, ts_pos + 1)
+    ts_pos += 5
+    return v
+
+# the reply to command `tag`: its payload after command and tag ("" and audio_error on error); other packets that
+# arrive meanwhile (requests for data) are handled
+fn wait_reply(tag: Int, timeout_ms: Int) -> Str:
+    let end = time_ms() + timeout_ms
+    while time_ms() < end:
+        let p = read_packet(max(1, end - time_ms()))
+        if audio_pkt_channel == -2:
+            audio_error = "no answer from the sound server"
+            return ""
+        if audio_pkt_channel != 4294967295:
+            on_data(audio_pkt_channel, p)
+            continue
+        ts_pos = 0
+        let cmd = ts_read_u32(p)
+        let t = ts_read_u32(p)
+        if t == tag and cmd == 2:
+            return byte_slice(p, ts_pos, byte_len(p) - ts_pos)
+        if t == tag and cmd == 0:
+            audio_error = "sound server error " + str(ts_read_u32(p))
+            return ""
+        on_command(cmd, p)
+    audio_error = "no answer from the sound server"
+    return ""
+
+# ---------------- connection ----------------
+fn audio_socket() -> Str:
+    var dir = env("XDG_RUNTIME_DIR")
+    if dir == "":
+        dir = "/run/user/1000"
+    if env("PULSE_SERVER") != "" and starts_with(env("PULSE_SERVER"), "unix:"):
+        return byte_slice(env("PULSE_SERVER"), 5, byte_len(env("PULSE_SERVER")) - 5)
+    return join_path(dir, "pulse/native")
+
+fn audio_open() -> Bool:
+    if audio_fd >= 0:
+        return true
+    audio_error = ""
+    audio_rbuf = ""
+    audio_fd = unix_connect(audio_socket())
+    if audio_fd < 0:
+        audio_error = "no sound server at " + audio_socket()
+        return false
+    # the cookie proves we are this user's program (the server may not need it)
+    var cookie: [Int] = []
+    let c = read_raw(join_path(home_dir(), ".config/pulse/cookie"))
+    for i in 0..256:
+        if i < byte_len(c):
+            cookie.push(byte_at(c, i))
+        else:
+            cookie.push(0)
+    let t = send_command(8, add_all(ts_u32(audio_version), ts_arb(cookie)))
+    let r = wait_reply(t, 3000)
+    if audio_error != "":
+        audio_close()
+        return false
+    ts_pos = 0
+    let server_version = ts_read_u32(r) & 65535
+    if server_version < audio_version:
+        audio_version = server_version
+    let t2 = send_command(9, ts_props(["application.name", "application.process.binary"], ["Qoqnoos", "qoqnoos"]))
+    wait_reply(t2, 3000)
+    if audio_error != "":
+        audio_close()
+        return false
+    return true
+
+fn audio_close():
+    if audio_fd >= 0:
+        tcp_close(audio_fd)
+    audio_fd = -1
+    audio_rbuf = ""
+
+# ---------------- streams ----------------
+global play_channel = -1
+global play_credit = 0
+global rec_channel = -1
+global rec_data = ""
+
+# sound data that arrives for the recording stream
+fn on_data(channel: Int, data: Str):
+    if channel == rec_channel:
+        rec_data = rec_data + data
+
+# the server asks for more playback data (REQUEST: channel, byte count)
+fn on_command(cmd: Int, p: Str):
+    if cmd == 61:
+        let ch = ts_read_u32(p)
+        let n = ts_read_u32(p)
+        if ch == play_channel and n > 0:
+            play_credit += n
+
+fn no_flags() -> [Int]:
+    # no_remap, no_remix, fix_format, fix_rate, fix_channels, no_move, variable_rate
+    var out: [Int] = []
+    for i in 0..7:
+        out = add_all(out, ts_bool(false))
+    return out
+
+# ---------------- playing (without waiting: audio_play_begin, then audio_play_step until it returns true) ----------------
+global play_pcm = ""
+global play_sent = 0
+global play_stage = ""
+global play_drain_tag = 0
+global play_level = 0
+
+fn ts_map(channels: Int) -> [Int]:
+    if channels == 2:
+        # front left, front right
+        return [109, 2, 1, 2]
+    return ts_map_mono()
+
+fn audio_play_begin(pcm: Str, rate: Int, channels: Int) -> Bool:
+    if not audio_open():
+        return false
+    var f = add_all(ts_spec(channels, rate), ts_map(channels))
+    f = add_all(f, ts_u32(4294967295))
+    f = add_all(f, ts_null())
+    f = add_all(f, ts_u32(4294967295))
+    f = add_all(f, ts_bool(false))
+    f = add_all(f, ts_u32(4294967295))
+    f = add_all(f, ts_u32(4294967295))
+    f = add_all(f, ts_u32(4294967295))
+    f = add_all(f, ts_u32(0))
+    f = add_all(f, ts_volume_full(channels))
+    f = add_all(f, no_flags())
+    f = add_all(f, ts_bool(false))
+    f = add_all(f, ts_bool(false))
+    f = add_all(f, ts_props(["media.name", "media.role"], ["Simorgh", "phone"]))
+    let t = send_command(3, f)
+    let r = wait_reply(t, 3000)
+    if audio_error != "":
+        return false
+    ts_pos = 0
+    play_channel = ts_read_u32(r)
+    ts_read_u32(r)
+    play_credit = ts_read_u32(r)
+    play_pcm = pcm
+    play_sent = 0
+    play_stage = "send"
+    return true
+
+# sends what the server asked for and reads its messages without waiting; true when everything has been played
+fn audio_play_step() -> Bool:
+    if play_stage == "":
+        return true
+    while true:
+        let p = read_packet(0)
+        if audio_pkt_channel == -2:
+            break
+        if audio_pkt_channel == 4294967295:
+            ts_pos = 0
+            let cmd = ts_read_u32(p)
+            let t = ts_read_u32(p)
+            if play_stage == "drain" and t == play_drain_tag and (cmd == 2 or cmd == 0):
+                let tx = send_command(4, ts_u32(play_channel))
+                wait_reply(tx, 3000)
+                play_channel = -1
+                play_stage = ""
+                play_level = 0
+                return true
+            on_command(cmd, p)
+        else:
+            on_data(audio_pkt_channel, p)
+    if play_stage == "send":
+        let total = byte_len(play_pcm)
+        while play_credit > 0 and play_sent < total:
+            let n = min(play_credit, min(65536, total - play_sent))
+            let chunk = byte_slice(play_pcm, play_sent, n)
+            tcp_send(audio_fd, packet(play_channel, bytes_list(chunk)))
+            play_level = pcm_level(chunk)
+            play_sent += n
+            play_credit -= n
+        if play_sent >= total:
+            play_drain_tag = send_command(12, ts_u32(play_channel))
+            play_stage = "drain"
+    return false
+
+# loudness of some samples (0..32767), for the speaking character
+fn pcm_level(c: Str) -> Int:
+    var peak = 0
+    var i = 0
+    while i + 1 < byte_len(c):
+        var v = byte_at(c, i) | (byte_at(c, i + 1) << 8)
+        if v >= 32768:
+            v = 65536 - v
+        peak = max(peak, v)
+        i += 64
+    return peak
+
+fn audio_playing() -> Bool:
+    return play_stage != ""
+
+# plays raw 16-bit samples and returns when they have been played
+fn audio_play_rate(pcm: Str, rate: Int, channels: Int) -> Bool:
+    if not audio_play_begin(pcm, rate, channels):
+        return false
+    let end = time_ms() + 10000 + byte_len(pcm) * 1000 / (rate * 2 * channels)
+    while not audio_play_step():
+        if time_ms() > end:
+            audio_error = "playing took too long"
+            return false
+        sleep_ms(5)
+    return audio_error == ""
+
+fn audio_play(pcm: Str) -> Bool:
+    return audio_play_rate(pcm, audio_rate, 1)
+
+# ---------------- recording (without waiting: audio_rec_begin, audio_rec_step, audio_rec_end) ----------------
+fn audio_rec_begin() -> Bool:
+    if not audio_open():
+        return false
+    rec_data = ""
+    var f = add_all(ts_spec(1, audio_rate), ts_map_mono())
+    f = add_all(f, ts_u32(4294967295))
+    f = add_all(f, ts_null())
+    f = add_all(f, ts_u32(4294967295))
+    f = add_all(f, ts_bool(false))
+    f = add_all(f, ts_u32(audio_rate / 10 * 2))
+    f = add_all(f, no_flags())
+    f = add_all(f, ts_bool(false))
+    f = add_all(f, ts_bool(false))
+    f = add_all(f, ts_props(["media.name", "media.role"], ["Simorgh", "phone"]))
+    f = add_all(f, ts_u32(4294967295))
+    let t = send_command(5, f)
+    let r = wait_reply(t, 3000)
+    if audio_error != "":
+        return false
+    ts_pos = 0
+    rec_channel = ts_read_u32(r)
+    return true
+
+# reads the sound that has arrived (without waiting); the loudness of the last part, for the microphone light
+fn audio_rec_step() -> Int:
+    let before = byte_len(rec_data)
+    while true:
+        let p = read_packet(0)
+        if audio_pkt_channel == -2:
+            break
+        if audio_pkt_channel == 4294967295:
+            ts_pos = 0
+            let cmd = ts_read_u32(p)
+            ts_read_u32(p)
+            on_command(cmd, p)
+        else:
+            on_data(audio_pkt_channel, p)
+    if byte_len(rec_data) > before:
+        return pcm_level(byte_slice(rec_data, before, byte_len(rec_data) - before))
+    return 0
+
+fn audio_rec_end() -> Str:
+    audio_rec_step()
+    if rec_channel >= 0:
+        let tx = send_command(6, ts_u32(rec_channel))
+        wait_reply(tx, 3000)
+    rec_channel = -1
+    return rec_data
+
+# records ms milliseconds of 16-bit mono sound at audio_rate (raw little-endian bytes)
+fn audio_record(ms: Int) -> Str:
+    if not audio_open():
+        return ""
+    rec_data = ""
+    var f = add_all(ts_spec(1, audio_rate), ts_map_mono())
+    f = add_all(f, ts_u32(4294967295))
+    f = add_all(f, ts_null())
+    f = add_all(f, ts_u32(4294967295))
+    f = add_all(f, ts_bool(false))
+    f = add_all(f, ts_u32(audio_rate / 10 * 2))
+    f = add_all(f, no_flags())
+    f = add_all(f, ts_bool(false))
+    f = add_all(f, ts_bool(false))
+    f = add_all(f, ts_props(["media.name", "media.role"], ["Simorgh", "phone"]))
+    f = add_all(f, ts_u32(4294967295))
+    let t = send_command(5, f)
+    let r = wait_reply(t, 3000)
+    if audio_error != "":
+        return ""
+    ts_pos = 0
+    rec_channel = ts_read_u32(r)
+    let want = ms * audio_rate / 1000 * 2
+    let end = time_ms() + ms + 3000
+    while byte_len(rec_data) < want and time_ms() < end:
+        let p = read_packet(200)
+        if audio_pkt_channel == 4294967295:
+            ts_pos = 0
+            let cmd = ts_read_u32(p)
+            ts_read_u32(p)
+            on_command(cmd, p)
+        elif audio_pkt_channel >= 0:
+            on_data(audio_pkt_channel, p)
+    let tx = send_command(6, ts_u32(rec_channel))
+    wait_reply(tx, 3000)
+    rec_channel = -1
+    return byte_slice(rec_data, 0, min(want, byte_len(rec_data)))
+
+fn bytes_list(s: Str) -> [Int]:
+    var out: [Int] = []
+    for i in 0..byte_len(s):
+        out.push(byte_at(s, i))
+    return out
+
+# ---------------- WAV (RIFF) for the speech services ----------------
+fn le_bytes(v: Int, n: Int) -> [Int]:
+    var out: [Int] = []
+    for i in 0..n:
+        out.push((v >> (8 * i)) & 255)
+    return out
+
+fn wav_from_pcm(pcm: Str, rate: Int) -> Str:
+    let n = byte_len(pcm)
+    var h = bytes_list("RIFF")
+    h = add_all(h, le_bytes(36 + n, 4))
+    h = add_all(h, bytes_list("WAVEfmt "))
+    h = add_all(h, le_bytes(16, 4))
+    h = add_all(h, le_bytes(1, 2))
+    h = add_all(h, le_bytes(1, 2))
+    h = add_all(h, le_bytes(rate, 4))
+    h = add_all(h, le_bytes(rate * 2, 4))
+    h = add_all(h, le_bytes(2, 2))
+    h = add_all(h, le_bytes(16, 2))
+    h = add_all(h, bytes_list("data"))
+    h = add_all(h, le_bytes(n, 4))
+    return bytes_from(h) + pcm
+
+global wav_rate = 0
+global wav_channels = 0
+
+# the samples of a WAV file (16-bit PCM only), with wav_rate and wav_channels set; "" when it is not such a file
+fn pcm_from_wav(w: Str) -> Str:
+    wav_rate = 0
+    wav_channels = 0
+    if byte_len(w) < 12 or byte_slice(w, 0, 4) != "RIFF" or byte_slice(w, 8, 4) != "WAVE":
+        return ""
+    var p = 12
+    var bits = 0
+    while p + 8 <= byte_len(w):
+        let id = byte_slice(w, p, 4)
+        let n = byte_at(w, p + 4) | (byte_at(w, p + 5) << 8) | (byte_at(w, p + 6) << 16) | (byte_at(w, p + 7) << 24)
+        if id == "fmt " and n >= 16:
+            let format = byte_at(w, p + 8) | (byte_at(w, p + 9) << 8)
+            wav_channels = byte_at(w, p + 10) | (byte_at(w, p + 11) << 8)
+            wav_rate = byte_at(w, p + 12) | (byte_at(w, p + 13) << 8) | (byte_at(w, p + 14) << 16) | (byte_at(w, p + 15) << 24)
+            bits = byte_at(w, p + 22) | (byte_at(w, p + 23) << 8)
+            if format != 1 or bits != 16:
+                return ""
+        elif id == "data":
+            if wav_rate == 0:
+                return ""
+            return byte_slice(w, p + 8, min(n, byte_len(w) - p - 8))
+        p += 8 + n + (n % 2)
+    return ""

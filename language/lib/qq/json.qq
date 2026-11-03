@@ -193,6 +193,18 @@ fn json_at(j: Json, i: Int) -> Json:
         return j.items[i]
     return json_null()
 
+# number of items of an array or members of an object (0 otherwise)
+fn json_len(j: Json) -> Int:
+    if j.k == 4 or j.k == 5:
+        return len(j.items)
+    return 0
+
+# value of a number (0.0 otherwise)
+fn json_num(j: Json) -> Float:
+    if j.k == 2:
+        return j.n
+    return 0.0
+
 # text of a string value (numbers and booleans as text, "" otherwise)
 fn json_text(j: Json) -> Str:
     if j.k == 3:
