@@ -188,3 +188,9 @@
   (`pkg_path`). `zip_dir` حالا مجوز فایل یونیکس را نگه می‌دارد (۷۵۵ برای برنامه‌ها). بسته با `language/tools/package.qq` ساخته می‌شود
   و همان ابزار فایل‌ها و `site.json` صفحه‌ی سایت را می‌نویسد؛ متن صفحه در `docs/site/<زبان>.txt`. آزمون: `scripts/package-test.sh`
   (پوشه‌ی منبع در فضای نام جدا با پوشه‌ی خالی پوشانده می‌شود).
+- **D-074 بایت‌ها با SIMD:** فعلاً نوع تازه‌ی Bytes نساختیم: Str همین حالا بایت خام را نگه می‌دارد (read_raw، tcp_recv)؛ توابع
+  `byte_at/byte_count/byte_find/byte_slice/bytes_from` روی بایت کار می‌کنند. کد ماشین: ذاتی‌های `__bcount`، `__bscan`، `__bcountm` با
+  SSE2 (movdqu، pcmpeqb، pand، pmovmskb) و popcnt/bsf، ۱۶ بایت در هر گام و دنباله‌ی بایت‌به‌بایت. `__bfind` (جستجوی داخلی همه‌جا) روی
+  `__bscan` رفت. `__read` اندازه را با fstat می‌گیرد و مستقیم در رشته‌ی نهایی می‌خواند؛ شمار نویسه‌ها با `__bcountm`. آزمون درستی:
+  `language/tests/ok/bytes_simd.qq` (همه‌ی طول‌ها ۰ تا ۶۹ و جای‌ها در برابر حلقه‌ی ساده، مفسر و بومی). بنچمارک:
+  `language/bench/bytes_gbps.qq` روی فایل 1.06GB: شمارش 10.3GB/s، جستجو 10.7GB/s، خواندن فایل 3.5s → 0.9s. نوع Bytes جدا و AVX2 بعداً.

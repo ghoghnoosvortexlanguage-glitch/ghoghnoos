@@ -502,6 +502,50 @@ fn movq_rx(r: Int, x: Int):
     rex(true, x, 0, r)
     raw3(15, 126, 192 | ((x & 7) << 3) | (r & 7))
 
+# ---- SIMD (SSE2 and popcnt/bsf): 16 bytes per instruction for byte searches and counts (D-074) ----
+# movdqu xmm, [base+disp] (unaligned 16-byte load)
+fn movdqu_load(x: Int, base: Int, disp: Int):
+    b1(243)
+    rex(false, x, 0, base)
+    b1(15)
+    b1(111)
+    mem(x, base, disp)
+
+# pcmpeqb xmm1, xmm2: each byte becomes 0xFF where equal, 0 elsewhere
+fn pcmpeqb(x1: Int, x2: Int):
+    b1(102)
+    rex(false, x1, 0, x2)
+    raw3(15, 116, 192 | ((x1 & 7) << 3) | (x2 & 7))
+
+# pmovmskb r32, xmm: bit i = top bit of byte i
+fn pmovmskb(r: Int, x: Int):
+    b1(102)
+    rex(false, r, 0, x)
+    raw3(15, 215, 192 | ((r & 7) << 3) | (x & 7))
+
+# punpcklqdq xmm, xmm (low 8 bytes copied to the high 8: a broadcast after movq)
+fn punpcklqdq(x1: Int, x2: Int):
+    b1(102)
+    rex(false, x1, 0, x2)
+    raw3(15, 108, 192 | ((x1 & 7) << 3) | (x2 & 7))
+
+# pand xmm1, xmm2 (bitwise and of 16 bytes)
+fn pand(x1: Int, x2: Int):
+    b1(102)
+    rex(false, x1, 0, x2)
+    raw3(15, 219, 192 | ((x1 & 7) << 3) | (x2 & 7))
+
+# popcnt r64, r64 (number of set bits)
+fn popcnt(dst: Int, src: Int):
+    b1(243)
+    rex(true, dst, 0, src)
+    raw3(15, 184, 192 | ((dst & 7) << 3) | (src & 7))
+
+# bsf r64, r64 (index of the lowest set bit; src must not be 0)
+fn bsf(dst: Int, src: Int):
+    rex(true, dst, 0, src)
+    raw3(15, 188, 192 | ((dst & 7) << 3) | (src & 7))
+
 # op xmm_a, xmm_b with prefix F2 (add 58, mul 59, sub 5C, div 5E, sqrt 51)
 fn sd(op: Int, a: Int, b: Int):
     raw4(242, 15, op, 192 | ((a & 7) << 3) | (b & 7))

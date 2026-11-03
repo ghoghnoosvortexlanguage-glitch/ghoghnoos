@@ -113,6 +113,106 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
         bind(fin)
         return t_str()
     # ---- prelude intrinsics ----
+    if name == "__bcount" or name == "__bscan" or name == "__bcountm":
+        # (s, byte start, byte count, [mask,] byte value), SSE2: 16 bytes per step (D-074).
+        # __bcount: how many bytes equal the value; __bscan: index (in s) of the first one, or -1;
+        # __bcountm: how many bytes have (byte & mask) == value (e.g. UTF-8 continuation bytes: mask 192, value 128)
+        let scan = name == "__bscan"
+        let masked = name == "__bcountm"
+        gen_expr(args[0], None)
+        push_rax()
+        gen_expr(args[1], Some(t_int()))
+        push_rax()
+        gen_expr(args[2], Some(t_int()))
+        push_rax()
+        var vi = 3
+        if masked:
+            gen_expr(args[3], Some(t_int()))
+            push_rax()
+            vi = 4
+        gen_expr(args[vi], Some(t_int()))
+        andi(RAX, 255)
+        mov(R9, RAX)
+        # the byte in all 16 lanes of xmm1
+        movi(RCX, 72340172838076673)
+        imul(RAX, RCX)
+        movq_xr(1, RAX)
+        punpcklqdq(1, 1)
+        if masked:
+            # the mask in all lanes of xmm2 and in rdi (for the tail)
+            pop(RAX)
+            andi(RAX, 255)
+            mov(RDI, RAX)
+            movi(RCX, 72340172838076673)
+            imul(RAX, RCX)
+            movq_xr(2, RAX)
+            punpcklqdq(2, 2)
+        pop(RDX)
+        pop(RCX)
+        pop(RSI)
+        mov(R11, RCX)
+        add(RSI, RCX)
+        addi(RSI, 16)
+        mov(R10, RSI)
+        movi(R8, 0)
+        let lp = new_label()
+        let tail = new_label()
+        let next = new_label()
+        let done = new_label()
+        let found16 = new_label()
+        let found1 = new_label()
+        let fin = new_label()
+        bind(lp)
+        cmpi(RDX, 16)
+        jcc(JB, tail)
+        movdqu_load(0, RSI, 0)
+        if masked:
+            pand(0, 2)
+        pcmpeqb(0, 1)
+        pmovmskb(RAX, 0)
+        if scan:
+            test(RAX, RAX)
+            jcc(JNE, found16)
+        else:
+            popcnt(RAX, RAX)
+            add(R8, RAX)
+        addi(RSI, 16)
+        subi(RDX, 16)
+        jmp(lp)
+        bind(tail)
+        test(RDX, RDX)
+        jcc(JE, done)
+        ldb(RAX, RSI, 0)
+        if masked:
+            and_r(RAX, RDI)
+        cmp(RAX, R9)
+        jcc(JNE, next)
+        if scan:
+            jmp(found1)
+        else:
+            addi(R8, 1)
+        bind(next)
+        addi(RSI, 1)
+        subi(RDX, 1)
+        jmp(tail)
+        bind(done)
+        if scan:
+            movi(RAX, -1)
+            jmp(fin)
+            bind(found16)
+            bsf(RAX, RAX)
+            add(RAX, RSI)
+            sub(RAX, R10)
+            add(RAX, R11)
+            jmp(fin)
+            bind(found1)
+            mov(RAX, RSI)
+            sub(RAX, R10)
+            add(RAX, R11)
+        else:
+            mov(RAX, R8)
+        bind(fin)
+        return t_int()
     if name == "__byte":
         gen_expr(args[0], None)
         push_rax()

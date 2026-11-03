@@ -318,3 +318,9 @@
 - `./scripts/package-test.sh` → ۸ PASS (مجوز اجرا پس از unzip، بدون کد منبع، run/interp/build/پیام en و ja/محیط ققنوس — همه با پوشه‌ی منبع پوشانده)
 - متن صفحه‌ی سایت به ۸ زبان (fa، en، ar، tr، ru، zh-CN، es، de) در `docs/site/`
 - CI: همه سبز (run_tests ۱۳۵، native ۶۵، i18n، selfhost، golden، gfx/sys/ide بومی، net، ide-smoke، ide-chat، package، صفر وابستگی)
+
+## مرحله‌ی ۲: بایت‌ها با SIMD (2026-11-03، master، D-074)
+- `bin/qoqnoos run language/bench/bytes_gbps.qq ~/.cache/qq-bench-1g.bin` (1,056,960,597 بایت، یک هسته):
+  `byte_count` **10.26 GB/s** (103ms)، `byte_find` **10.67 GB/s** (99ms)، خواندن فایل 906ms (قبلاً 3364ms)؛ شمار خط‌ها برابر `grep -c`
+- درستی: `bytes_simd.qq` → «mismatches: 0» در مفسر و بومی؛ همه‌ی CI سبز (run_tests ۱۳۶، native ۶۶، golden ۱۲۸۵، package، ide-chat، ...)
+- صفحه‌ی سایت زنده است: https://www.karafzardigital.com/qoqnoos (دانلود ۸ مگابایت، Range 206 از لبه‌ی Rust)

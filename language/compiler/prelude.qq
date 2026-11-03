@@ -109,15 +109,57 @@ fn __bytes_at(s: Str, b: Int, pat: Str) -> Bool:
         j += 1
     return true
 
-# first byte offset >= from where pat occurs, or -1
+# first byte offset >= from where pat occurs, or -1 (the first byte is searched 16 bytes at a time, D-074)
 fn __bfind(s: Str, pat: Str, from: Int) -> Int:
-    let last = __blen(s) - __blen(pat)
-    var b = from
-    while b <= last:
-        if __bytes_at(s, b, pat):
-            return b
-        b += 1
+    let n = __blen(s)
+    let m = __blen(pat)
+    var p = __imax(from, 0)
+    if m == 0:
+        if p <= n:
+            return p
+        return -1
+    let first = __byte(pat, 0)
+    while p + m <= n:
+        let k = __bscan(s, p, n - p - m + 1, first)
+        if k < 0:
+            return -1
+        if __bytes_at(s, k, pat):
+            return k
+        p = k + 1
     return -1
+
+# ---------------- bytes (D-074) ----------------
+# A Str also carries raw bytes (read_raw, tcp_recv, http bodies). These functions work on bytes, not characters, and
+# the counting and searching ones look at 16 bytes per machine instruction (SSE2).
+
+# byte i (0..255), or -1 outside the text
+fn byte_at(s: Str, i: Int) -> Int:
+    if i < 0 or i >= __blen(s):
+        return -1
+    return __byte(s, i)
+
+# how many bytes equal b
+fn byte_count(s: Str, b: Int) -> Int:
+    return __bcount(s, 0, __blen(s), b)
+
+# first byte offset >= from where pat occurs, or -1
+fn byte_find(s: Str, pat: Str, from: Int) -> Int:
+    return __bfind(s, pat, from)
+
+# `count` bytes from byte `start` (clamped to the text)
+fn byte_slice(s: Str, start: Int, count: Int) -> Str:
+    let n = __blen(s)
+    let a = __imin(__imax(start, 0), n)
+    let c = __imin(__imax(count, 0), n - a)
+    return __str_slice(s, a, c)
+
+# raw bytes from a list (each value's low 8 bits)
+fn bytes_from(xs: [Int]) -> Str:
+    var out = __sb_new(len(xs))
+    for x in xs:
+        out = __sb_byte(out, __and(x, 255))
+    return out
+
 
 # binary search in a table of sorted inclusive ranges [start, end, start, end, ...]
 fn __in_ranges_alpha(c: Int) -> Bool:
@@ -1191,7 +1233,25 @@ fn __read(path: Str) -> Option[Str]:
     let fd = __syscall(2, __cstr(path), 524288, 0, 0, 0, 0)
     if fd < 0:
         return None
-    var out = __sb_new(4096)
+    # the size first (fstat: st_size at byte 48), then the bytes straight into the final text: no 64 KB copies
+    let st = __buf(144)
+    var size = 0
+    if __syscall(5, fd, __ptr(st), 0, 0, 0, 0) == 0:
+        size = __peek(__ptr(st) + 48)
+    var out = __sb_new(size + 1)
+    var got = 0
+    while got < size:
+        let n = __syscall(0, fd, __ptr(out) + got, size - got, 0, 0, 0)
+        if n < 0:
+            __syscall(3, fd, 0, 0, 0, 0, 0)
+            return None
+        if n == 0:
+            break
+        got += n
+    # length and character count (all bytes minus UTF-8 continuation bytes, 16 at a time)
+    __poke(__ptr(out) - 16, got)
+    __poke(__ptr(out) - 8, got - __bcountm(out, 0, got, 192, 128))
+    # files whose size is not known in advance (/proc, pipes) or that grew: the rest in pieces
     let chunk = __buf(65536)
     while true:
         let n = __syscall(0, fd, __ptr(chunk), 65536, 0, 0, 0)

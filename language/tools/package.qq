@@ -3,7 +3,7 @@
 #   qoqnoos run language/tools/package.qq [SITE_PUBLIC_DIR]
 # Package (dist/qoqnoos-<version>-linux-x86_64[.zip]): bin/qoqnoos (data built in), bin/qoqnoos-ide, lib/ide/i18n,
 # lib/qoqnoos-icon.png, docs/SPEC.md, examples/, extension/*.vsix, editors/qoqnoos.tmLanguage.json, LICENSE, README.txt.
-# Site (SITE_PUBLIC_DIR/qoqnoos/): the zip, the .vsix, the grammar and site.json (version, sizes, texts of the page in
+# Site (SITE_PUBLIC_DIR/downloads/qoqnoos/): the zip, the .vsix, the grammar and site.json (version, sizes, texts of the page in
 # every language of docs/site/*.txt, example code). No source code of the compiler or the IDE is packaged.
 let repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
 var qq = env("QQ_BIN")
@@ -123,7 +123,7 @@ fn zip_dir_named(dir: Str, top: Str, out: Str) -> Bool:
     return ok
 
 if arg(1) != "":
-    let site = join_path(abs_path(arg(1)), "qoqnoos")
+    let site = join_path(abs_path(arg(1)), "downloads/qoqnoos")
     make_dir(site)
     put(zip, join_path(site, name + ".zip"))
     put(vsix, join_path(site, vsix_name))
@@ -146,9 +146,9 @@ if arg(1) != "":
         ol.push(jq(c))
     var j = "{"
     j = j + "\"version\":" + jq(ver)
-    j = j + ",\"package\":{\"file\":" + jq("/qoqnoos/" + name + ".zip") + ",\"name\":" + jq(name) + ",\"size\":" + str(file_size(zip)) + "}"
-    j = j + ",\"vsix\":{\"file\":" + jq("/qoqnoos/" + vsix_name) + ",\"version\":" + jq(ext_ver) + "}"
-    j = j + ",\"grammar\":{\"file\":\"/qoqnoos/qoqnoos.tmLanguage.json\"}"
+    j = j + ",\"package\":{\"file\":" + jq("/downloads/qoqnoos/" + name + ".zip") + ",\"name\":" + jq(name) + ",\"size\":" + str(file_size(zip)) + "}"
+    j = j + ",\"vsix\":{\"file\":" + jq("/downloads/qoqnoos/" + vsix_name) + ",\"version\":" + jq(ext_ver) + "}"
+    j = j + ",\"grammar\":{\"file\":\"/downloads/qoqnoos/qoqnoos.tmLanguage.json\"}"
     j = j + ",\"builtins\":" + str(n_builtins)
     j = j + ",\"messageLanguages\":30"
     j = j + ",\"order\":[" + ol.join(",") + "]"

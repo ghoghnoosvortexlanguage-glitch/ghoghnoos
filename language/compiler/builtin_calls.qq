@@ -12,6 +12,16 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vint(char_code(a[0].s))
     if name == "byte_len":
         return vint(byte_len(a[0].s))
+    if name == "byte_at":
+        return vint(byte_at(a[0].s, a[1].i))
+    if name == "byte_count":
+        return vint(byte_count(a[0].s, a[1].i))
+    if name == "byte_find":
+        return vint(byte_find(a[0].s, a[1].s, a[2].i))
+    if name == "byte_slice":
+        return vstr(byte_slice(a[0].s, a[1].i, a[2].i))
+    if name == "bytes_from":
+        return vstr(bytes_from(val_ints(a[0])))
     if name == "from_code":
         return vstr(from_code(a[0].i))
     if name == "line_at":

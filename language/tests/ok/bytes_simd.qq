@@ -1,0 +1,35 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# byte functions (D-074): counting and searching 16 bytes at a time must equal a simple byte-by-byte loop, at every
+# length and position (the 16-byte steps and the tail)
+fn slow_count(s: Str, b: Int) -> Int:
+    var n = 0
+    for i in 0..byte_len(s):
+        if byte_at(s, i) == b:
+            n += 1
+    return n
+
+fn slow_find(s: Str, pat: Str, from: Int) -> Int:
+    var i = max(from, 0)
+    while i + byte_len(pat) <= byte_len(s):
+        if byte_slice(s, i, byte_len(pat)) == pat:
+            return i
+        i += 1
+    return -1
+
+var bad = 0
+var text = ""
+for n in 0..70:
+    for b in [97, 98, 10, 255]:
+        if byte_count(text, b) != slow_count(text, b):
+            bad += 1
+    for pat in ["a", "ab", "ba", "\n", "aab", "zz"]:
+        for from in [0, 1, 15, 16, 17, 40]:
+            if byte_find(text, pat, from) != slow_find(text, pat, from):
+                bad += 1
+    text = text + substr("ab\nabaab", n % 8, 1)
+print("mismatches:", bad)
+let raw = bytes_from([0, 255, 256, -1, 10, 200])
+print("bytes_from:", byte_len(raw), byte_at(raw, 1), byte_at(raw, 2), byte_at(raw, 3), byte_at(raw, 6))
+print("count 255:", byte_count(raw, 255), "find:", byte_find(raw, bytes_from([10, 200]), 0))
+print("persian:", byte_count("سلام سلام", 32), byte_find("سلام سلام", "سلام", 1), byte_slice("سلام", 2, 4))
+print("edges:", byte_find("abc", "", 2), byte_find("abc", "", 5), byte_find("", "a", 0), byte_slice("abc", -5, 2), byte_slice("abc", 2, 99))

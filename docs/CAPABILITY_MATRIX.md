@@ -29,7 +29,7 @@
 | 14 | ریسه، atomic، کانال | Go، Rust | `spawn`، `Channel` | ◐ |
 | 15 | async/await | JS، C#، Rust | `async` | ◐ |
 | 16 | بازیگر و ناظر (supervision) | Erlang، Elixir، Pony | کتابخانه‌ی `qq.actor` | ○ |
-| 17 | داده‌موازی، SIMD، GPU | CUDA، Futhark، Halide، Triton، Mojo | `@gpu`، `@simd` | ◐ |
+| 17 | داده‌موازی، SIMD، GPU | CUDA، Futhark، Halide، Triton، Mojo | `@gpu`، `@simd` | ◐ (SIMD بایت‌ها با SSE2 ✓، D-074: 10GB/s؛ @simd عمومی و GPU ○) |
 | 18 | واکنشی و جریان داده | Rx، LabVIEW | کتابخانه | ○ |
 
 ## پ) داده و متن
