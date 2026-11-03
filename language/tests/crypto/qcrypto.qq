@@ -1,0 +1,509 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Cryptography for TLS 1.3, written from the standards (D-075): SHA-256 (FIPS 180-4), HMAC (RFC 2104), HKDF (RFC 5869),
+# ChaCha20, Poly1305 and their AEAD (RFC 8439), X25519 (RFC 7748). Bytes are lists of Int (0..255).
+# Integers are 64-bit with checked overflow, so every value is kept small: 32-bit words are masked, big numbers use
+# 26-bit (Poly1305) or 16-bit (X25519) limbs. No branch or index depends on secret data (masks instead of ifs).
+
+global M32 = 4294967295
+
+# ---------------- bytes helpers ----------------
+fn hex(bs: [Int]) -> Str:
+    let d = "0123456789abcdef"
+    var parts: [Str] = []
+    for b in bs:
+        parts.push(char_at(d, b >> 4) + char_at(d, b & 15))
+    return parts.join("")
+
+fn unhex(s: Str) -> [Int]:
+    let d = "0123456789abcdef"
+    var out: [Int] = []
+    var i = 0
+    let t = lower(replace(replace(s, " ", ""), "\n", ""))
+    while i + 1 < len(t):
+        out.push(find(d, char_at(t, i), 0) * 16 + find(d, char_at(t, i + 1), 0))
+        i += 2
+    return out
+
+fn text_bytes(s: Str) -> [Int]:
+    var out: [Int] = []
+    for i in 0..byte_len(s):
+        out.push(byte_at(s, i))
+    return out
+
+fn cat(a: [Int], b: [Int]) -> [Int]:
+    var out: [Int] = []
+    for x in a:
+        out.push(x)
+    for x in b:
+        out.push(x)
+    return out
+
+fn sub_bytes(a: [Int], start: Int, n: Int) -> [Int]:
+    var out: [Int] = []
+    for i in start..start + n:
+        out.push(a[i])
+    return out
+
+# equal in time that does not depend on where they differ
+fn ct_equal(a: [Int], b: [Int]) -> Bool:
+    if len(a) != len(b):
+        return false
+    var d = 0
+    for i in 0..len(a):
+        d = d | (a[i] ^ b[i])
+    return d == 0
+
+# ---------------- SHA-256 (FIPS 180-4) ----------------
+global SHA_K: [Int] = [1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221, 3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580, 3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986, 2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895, 666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037, 2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344, 430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779, 1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298]
+
+fn rotr(x: Int, n: Int) -> Int:
+    return ((x >> n) | (x << (32 - n))) & M32
+
+fn sha256(msg: [Int]) -> [Int]:
+    var h = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225]
+    var m = cat(msg, [128])
+    while len(m) % 64 != 56:
+        m.push(0)
+    let bits = len(msg) * 8
+    for k in 0..8:
+        m.push((bits >> (56 - 8 * k)) & 255)
+    var w: [Int] = []
+    for i in 0..64:
+        w.push(0)
+    var blk = 0
+    while blk < len(m):
+        for t in 0..16:
+            let o = blk + 4 * t
+            w[t] = (m[o] << 24) | (m[o + 1] << 16) | (m[o + 2] << 8) | m[o + 3]
+        for t in 16..64:
+            let x = w[t - 15]
+            let y = w[t - 2]
+            let s0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >> 3)
+            let s1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >> 10)
+            w[t] = (w[t - 16] + s0 + w[t - 7] + s1) & M32
+        var a = h[0]
+        var b = h[1]
+        var c = h[2]
+        var d = h[3]
+        var e = h[4]
+        var f = h[5]
+        var g = h[6]
+        var hh = h[7]
+        for t in 0..64:
+            let S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
+            let ch = (e & f) ^ ((e ^ M32) & g)
+            let t1 = (hh + S1 + ch + SHA_K[t] + w[t]) & M32
+            let S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)
+            let mj = (a & b) ^ (a & c) ^ (b & c)
+            let t2 = (S0 + mj) & M32
+            hh = g
+            g = f
+            f = e
+            e = (d + t1) & M32
+            d = c
+            c = b
+            b = a
+            a = (t1 + t2) & M32
+        h[0] = (h[0] + a) & M32
+        h[1] = (h[1] + b) & M32
+        h[2] = (h[2] + c) & M32
+        h[3] = (h[3] + d) & M32
+        h[4] = (h[4] + e) & M32
+        h[5] = (h[5] + f) & M32
+        h[6] = (h[6] + g) & M32
+        h[7] = (h[7] + hh) & M32
+        blk += 64
+    var out: [Int] = []
+    for x in h:
+        out.push((x >> 24) & 255)
+        out.push((x >> 16) & 255)
+        out.push((x >> 8) & 255)
+        out.push(x & 255)
+    return out
+
+# ---------------- HMAC-SHA256 (RFC 2104) and HKDF (RFC 5869) ----------------
+fn hmac_sha256(key: [Int], msg: [Int]) -> [Int]:
+    var k = key
+    if len(k) > 64:
+        k = sha256(k)
+    var ipad: [Int] = []
+    var opad: [Int] = []
+    for i in 0..64:
+        var b = 0
+        if i < len(k):
+            b = k[i]
+        ipad.push(b ^ 54)
+        opad.push(b ^ 92)
+    return sha256(cat(opad, sha256(cat(ipad, msg))))
+
+fn hkdf_extract(salt: [Int], ikm: [Int]) -> [Int]:
+    var s = salt
+    if len(s) == 0:
+        for i in 0..32:
+            s.push(0)
+    return hmac_sha256(s, ikm)
+
+fn hkdf_expand(prk: [Int], info: [Int], n: Int) -> [Int]:
+    var out: [Int] = []
+    var t: [Int] = []
+    var i = 1
+    while len(out) < n:
+        t = hmac_sha256(prk, cat(cat(t, info), [i]))
+        for b in t:
+            if len(out) < n:
+                out.push(b)
+        i += 1
+    return out
+
+# ---------------- ChaCha20 (RFC 8439 section 2.3, 2.4) ----------------
+fn rotl32(x: Int, n: Int) -> Int:
+    return ((x << n) | (x >> (32 - n))) & M32
+
+fn le32(b: [Int], o: Int) -> Int:
+    return b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)
+
+fn qround(s0: [Int], a: Int, b: Int, c: Int, d: Int) -> [Int]:
+    var s = s0
+    s[a] = (s[a] + s[b]) & M32
+    s[d] = rotl32(s[d] ^ s[a], 16)
+    s[c] = (s[c] + s[d]) & M32
+    s[b] = rotl32(s[b] ^ s[c], 12)
+    s[a] = (s[a] + s[b]) & M32
+    s[d] = rotl32(s[d] ^ s[a], 8)
+    s[c] = (s[c] + s[d]) & M32
+    s[b] = rotl32(s[b] ^ s[c], 7)
+    return s
+
+# one 64-byte key stream block
+fn chacha20_block(key: [Int], counter: Int, nonce: [Int]) -> [Int]:
+    var st = [1634760805, 857760878, 2036477234, 1797285236]
+    for i in 0..8:
+        st.push(le32(key, 4 * i))
+    st.push(counter & M32)
+    for i in 0..3:
+        st.push(le32(nonce, 4 * i))
+    var w: [Int] = []
+    for x in st:
+        w.push(x)
+    for r in 0..10:
+        w = qround(w, 0, 4, 8, 12)
+        w = qround(w, 1, 5, 9, 13)
+        w = qround(w, 2, 6, 10, 14)
+        w = qround(w, 3, 7, 11, 15)
+        w = qround(w, 0, 5, 10, 15)
+        w = qround(w, 1, 6, 11, 12)
+        w = qround(w, 2, 7, 8, 13)
+        w = qround(w, 3, 4, 9, 14)
+    var out: [Int] = []
+    for i in 0..16:
+        let v = (w[i] + st[i]) & M32
+        out.push(v & 255)
+        out.push((v >> 8) & 255)
+        out.push((v >> 16) & 255)
+        out.push((v >> 24) & 255)
+    return out
+
+fn chacha20(key: [Int], counter: Int, nonce: [Int], data: [Int]) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    var c = counter
+    while i < len(data):
+        let ks = chacha20_block(key, c, nonce)
+        var j = 0
+        while j < 64 and i < len(data):
+            out.push(data[i] ^ ks[j])
+            i += 1
+            j += 1
+        c += 1
+    return out
+
+# ---------------- Poly1305 (RFC 8439 section 2.5), five 26-bit limbs ----------------
+fn poly1305(key: [Int], msg: [Int]) -> [Int]:
+    let m26 = 67108863
+    # r with the bits the standard clears ("clamping")
+    let r0 = le32(key, 0) & 67108863
+    let r1 = (le32(key, 3) >> 2) & 67108611
+    let r2 = (le32(key, 6) >> 4) & 67092735
+    let r3 = (le32(key, 9) >> 6) & 66076671
+    let r4 = (le32(key, 12) >> 8) & 1048575
+    let s1 = r1 * 5
+    let s2 = r2 * 5
+    let s3 = r3 * 5
+    let s4 = r4 * 5
+    var h0 = 0
+    var h1 = 0
+    var h2 = 0
+    var h3 = 0
+    var h4 = 0
+    var i = 0
+    while i < len(msg):
+        # the block with a 1 byte after it (17 bytes, short last block padded with zeros)
+        var b: [Int] = []
+        var j = 0
+        while j < 16 and i + j < len(msg):
+            b.push(msg[i + j])
+            j += 1
+        b.push(1)
+        while len(b) < 17:
+            b.push(0)
+        h0 += le32(b, 0) & m26
+        h1 += (le32(b, 3) >> 2) & m26
+        h2 += (le32(b, 6) >> 4) & m26
+        h3 += (le32(b, 9) >> 6) & m26
+        h4 += (le32(b, 12) >> 8) | (b[16] << 24)
+        let d0 = h0 * r0 + h1 * s4 + h2 * s3 + h3 * s2 + h4 * s1
+        var d1 = h0 * r1 + h1 * r0 + h2 * s4 + h3 * s3 + h4 * s2
+        var d2 = h0 * r2 + h1 * r1 + h2 * r0 + h3 * s4 + h4 * s3
+        var d3 = h0 * r3 + h1 * r2 + h2 * r1 + h3 * r0 + h4 * s4
+        var d4 = h0 * r4 + h1 * r3 + h2 * r2 + h3 * r1 + h4 * r0
+        var c = d0 >> 26
+        h0 = d0 & m26
+        d1 += c
+        c = d1 >> 26
+        h1 = d1 & m26
+        d2 += c
+        c = d2 >> 26
+        h2 = d2 & m26
+        d3 += c
+        c = d3 >> 26
+        h3 = d3 & m26
+        d4 += c
+        c = d4 >> 26
+        h4 = d4 & m26
+        h0 += c * 5
+        c = h0 >> 26
+        h0 = h0 & m26
+        h1 += c
+        i += 16
+    # full carry, then h - p chosen without a branch
+    var c = h1 >> 26
+    h1 = h1 & m26
+    h2 += c
+    c = h2 >> 26
+    h2 = h2 & m26
+    h3 += c
+    c = h3 >> 26
+    h3 = h3 & m26
+    h4 += c
+    c = h4 >> 26
+    h4 = h4 & m26
+    h0 += c * 5
+    c = h0 >> 26
+    h0 = h0 & m26
+    h1 += c
+    var g0 = h0 + 5
+    c = g0 >> 26
+    g0 = g0 & m26
+    var g1 = h1 + c
+    c = g1 >> 26
+    g1 = g1 & m26
+    var g2 = h2 + c
+    c = g2 >> 26
+    g2 = g2 & m26
+    var g3 = h3 + c
+    c = g3 >> 26
+    g3 = g3 & m26
+    let g4 = h4 + c - 67108864
+    # g4 negative: h < p, keep h; otherwise take g
+    let keep = (g4 >> 63) & 1
+    let mask_g = keep - 1
+    let mask_h = 0 - keep
+    h0 = (h0 & mask_h) | (g0 & mask_g)
+    h1 = (h1 & mask_h) | (g1 & mask_g)
+    h2 = (h2 & mask_h) | (g2 & mask_g)
+    h3 = (h3 & mask_h) | (g3 & mask_g)
+    h4 = (h4 & mask_h) | (g4 & mask_g & m26)
+    # h + s mod 2^128, as four 32-bit words
+    let w0 = (h0 | (h1 << 26)) & M32
+    let w1 = ((h1 >> 6) | (h2 << 20)) & M32
+    let w2 = ((h2 >> 12) | (h3 << 14)) & M32
+    let w3 = ((h3 >> 18) | (h4 << 8)) & M32
+    var f = w0 + le32(key, 16)
+    var out: [Int] = []
+    for k in 0..4:
+        var w = w0
+        if k == 1:
+            w = w1
+        elif k == 2:
+            w = w2
+        elif k == 3:
+            w = w3
+        if k > 0:
+            f = w + le32(key, 16 + 4 * k) + (f >> 32)
+        let v = f & M32
+        out.push(v & 255)
+        out.push((v >> 8) & 255)
+        out.push((v >> 16) & 255)
+        out.push((v >> 24) & 255)
+    return out
+
+# ---------------- AEAD_CHACHA20_POLY1305 (RFC 8439 section 2.8) ----------------
+fn le64_bytes(n: Int) -> [Int]:
+    var out: [Int] = []
+    for k in 0..8:
+        out.push((n >> (8 * k)) & 255)
+    return out
+
+fn pad16(b: [Int]) -> [Int]:
+    var out = b
+    while len(out) % 16 != 0:
+        out.push(0)
+    return out
+
+fn aead_tag(key: [Int], nonce: [Int], aad: [Int], ct: [Int]) -> [Int]:
+    let otk = sub_bytes(chacha20_block(key, 0, nonce), 0, 32)
+    let mac = cat(cat(pad16(aad), pad16(ct)), cat(le64_bytes(len(aad)), le64_bytes(len(ct))))
+    return poly1305(otk, mac)
+
+# ciphertext followed by the 16-byte tag
+fn aead_seal(key: [Int], nonce: [Int], aad: [Int], plain: [Int]) -> [Int]:
+    let ct = chacha20(key, 1, nonce, plain)
+    return cat(ct, aead_tag(key, nonce, aad, ct))
+
+# the plain text, or None when the tag does not match (nothing is decrypted then)
+fn aead_open(key: [Int], nonce: [Int], aad: [Int], sealed: [Int]) -> Option[[Int]]:
+    if len(sealed) < 16:
+        return None
+    let ct = sub_bytes(sealed, 0, len(sealed) - 16)
+    let tag = sub_bytes(sealed, len(sealed) - 16, 16)
+    if not ct_equal(aead_tag(key, nonce, aad, ct), tag):
+        return None
+    return Some(chacha20(key, 1, nonce, ct))
+
+# ---------------- X25519 (RFC 7748): field 2^255 - 19 in sixteen 16-bit limbs ----------------
+fn fe_zero() -> [Int]:
+    return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+fn fe_one() -> [Int]:
+    return [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# each limb back to 0..65535; what spills over the top comes back as 38 times it at the bottom (2^256 = 38 mod p)
+fn fe_carry(a: [Int]) -> [Int]:
+    var o = a
+    for i in 0..16:
+        let c = o[i] >> 16
+        o[i] = o[i] - c * 65536
+        if i < 15:
+            o[i + 1] = o[i + 1] + c
+        else:
+            o[0] = o[0] + 38 * c
+    return o
+
+fn fe_add(a: [Int], b: [Int]) -> [Int]:
+    var o = fe_zero()
+    for i in 0..16:
+        o[i] = a[i] + b[i]
+    return o
+
+fn fe_sub(a: [Int], b: [Int]) -> [Int]:
+    var o = fe_zero()
+    for i in 0..16:
+        o[i] = a[i] - b[i]
+    return o
+
+fn fe_mul(a: [Int], b: [Int]) -> [Int]:
+    var t: [Int] = []
+    for i in 0..31:
+        t.push(0)
+    for i in 0..16:
+        let ai = a[i]
+        for j in 0..16:
+            t[i + j] = t[i + j] + ai * b[j]
+    var o = fe_zero()
+    for i in 0..15:
+        o[i] = t[i] + 38 * t[i + 16]
+    o[15] = t[15]
+    return fe_carry(fe_carry(o))
+
+# a^(p-2) = 1/a; the exponent is public, so its bits may steer the loop
+fn fe_inv(a: [Int]) -> [Int]:
+    var c = a
+    var i = 253
+    while i >= 0:
+        c = fe_mul(c, c)
+        if i != 2 and i != 4:
+            c = fe_mul(c, a)
+        i -= 1
+    return c
+
+# swap is 0 or 1; both lists are rebuilt the same way either way
+fn fe_select(a: [Int], b: [Int], take_b: Int) -> [Int]:
+    let m = 0 - take_b
+    var o = fe_zero()
+    for i in 0..16:
+        o[i] = a[i] ^ (m & (a[i] ^ b[i]))
+    return o
+
+fn fe_from_bytes(b: [Int]) -> [Int]:
+    var o = fe_zero()
+    for i in 0..16:
+        o[i] = b[2 * i] + b[2 * i + 1] * 256
+    o[15] = o[15] & 32767
+    return o
+
+fn fe_to_bytes(a: [Int]) -> [Int]:
+    var t = fe_carry(fe_carry(fe_carry(a)))
+    # subtract p twice when the value is at least p (chosen by mask)
+    for round in 0..2:
+        var m = fe_zero()
+        m[0] = t[0] - 65517
+        for i in 1..15:
+            m[i] = t[i] - 65535 - ((m[i - 1] >> 16) & 1)
+            m[i - 1] = m[i - 1] & 65535
+        m[15] = t[15] - 32767 - ((m[14] >> 16) & 1)
+        let borrow = (m[15] >> 16) & 1
+        m[14] = m[14] & 65535
+        t = fe_select(t, m, 1 - borrow)
+    var out: [Int] = []
+    for i in 0..16:
+        out.push(t[i] & 255)
+        out.push((t[i] >> 8) & 255)
+    return out
+
+global A24: [Int] = [56129, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# scalar times the point with u-coordinate u (both 32 bytes, little-endian)
+fn x25519(scalar: [Int], u: [Int]) -> [Int]:
+    var k = scalar
+    k[0] = k[0] & 248
+    k[31] = (k[31] & 127) | 64
+    let x1 = fe_from_bytes(u)
+    var x2 = fe_one()
+    var z2 = fe_zero()
+    var x3 = x1
+    var z3 = fe_one()
+    var swap = 0
+    var t = 254
+    while t >= 0:
+        let kt = (k[t >> 3] >> (t & 7)) & 1
+        swap = swap ^ kt
+        let nx2 = fe_select(x2, x3, swap)
+        let nx3 = fe_select(x3, x2, swap)
+        let nz2 = fe_select(z2, z3, swap)
+        let nz3 = fe_select(z3, z2, swap)
+        swap = kt
+        let a = fe_add(nx2, nz2)
+        let aa = fe_mul(a, a)
+        let b = fe_sub(nx2, nz2)
+        let bb = fe_mul(b, b)
+        let e = fe_sub(aa, bb)
+        let c = fe_add(nx3, nz3)
+        let d = fe_sub(nx3, nz3)
+        let da = fe_mul(d, a)
+        let cb = fe_mul(c, b)
+        let s = fe_add(da, cb)
+        x3 = fe_mul(s, s)
+        let df = fe_sub(da, cb)
+        z3 = fe_mul(x1, fe_mul(df, df))
+        x2 = fe_mul(aa, bb)
+        z2 = fe_mul(e, fe_add(aa, fe_mul(A24, e)))
+        t -= 1
+    let fx2 = fe_select(x2, x3, swap)
+    let fz2 = fe_select(z2, z3, swap)
+    return fe_to_bytes(fe_mul(fx2, fe_inv(fz2)))
+
+fn x25519_base(scalar: [Int]) -> [Int]:
+    var nine: [Int] = [9]
+    while len(nine) < 32:
+        nine.push(0)
+    return x25519(scalar, nine)
