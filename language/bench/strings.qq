@@ -1,0 +1,12 @@
+# strings, maps and structs
+struct P:
+    name: Str
+    n: Int
+var m: Map[Str, P] = {}
+for i in 0..200000:
+    let k = "k" + str(i % 5000)
+    m[k] = P(name: k, n: i)
+var sum = 0
+for k in m.keys():
+    sum = sum + m[k].n + len(m[k].name)
+print(len(m), sum)

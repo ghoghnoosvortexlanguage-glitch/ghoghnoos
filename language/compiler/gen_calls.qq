@@ -522,7 +522,7 @@ fn lambda_fn(params: [Node], body: Node, want: Option[Node]) -> Node:
     bind(over)
     # closure object: [fn][captures...]
     for c in caps:
-        load_rax_rbp(c.off)
+        slot_load(RAX, c.off)
         bump(c.t)
         push_rax()
     var all = [t_int(), t_int()]
@@ -904,11 +904,15 @@ fn generate(p: Node, main_path: Str):
         mov_data(RCX, off)
         st(RCX, 0, RAX)
         g_globals[gl.name] = Slot(off: off, t: t)
-    let main = mv_number(p.kids[7]).kids
+    let main = ra_number(mv_number(p.kids[7])).kids
     g_moves = mv_of_body([], main)
+    # the main program never returns, so its registers need no saving
+    let none: [Str] = []
+    ra_select(none, main)
     tp = phase("globals", tp)
     gen_stmts(main)
     patch_frame(pos)
+    g_ra = {}
     xor(RDI, RDI)
     jmp(rl_exit)
     while len(g_pending) > 0:

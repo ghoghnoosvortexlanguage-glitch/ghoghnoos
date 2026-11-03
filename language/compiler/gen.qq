@@ -216,6 +216,100 @@ fn site() -> Int:
     g_sites[g_line] = o
     return o
 
+# ---------------- locals in registers ----------------
+# up to four callee-saved registers (rbx, r12, r13, r14) hold the most used number/string locals of a function; a slot
+# number of 1000 or more means «register (number - 1000)». The runtime keeps these registers (they are pushed by the
+# collector and saved by the routines that use them), and each function saves the ones it uses in its own frame.
+global RA_POOL = [3, 12, 13, 14]
+global g_ra: Map[Str, Int] = {}
+global ra_w: Map[Str, Int] = {}
+global ra_keys: [Str] = []
+global ra_names: [Str] = []
+global ra_extra: [Int] = []
+global ra_next = 0
+
+fn slot_load(dst: Int, off: Int):
+    if off >= 1000:
+        if dst != off - 1000:
+            mov(dst, off - 1000)
+    else:
+        ld(dst, RBP, off)
+
+fn slot_store(off: Int, src: Int):
+    if off >= 1000:
+        if src != off - 1000:
+            mov(off - 1000, src)
+    else:
+        st(RBP, off, src)
+
+fn pow8(d: Int) -> Int:
+    return 1 << (3 * min(d, 5))
+
+# gives every let and for statement a number (in num) so the choice below can name them
+fn ra_number(n: Node) -> Node:
+    var c = n
+    if c.k == "Let" or c.k == "For":
+        ra_next += 1
+        c.num = ra_next
+    for i in 0..len(c.kids):
+        c.kids[i] = ra_number(c.kids[i])
+    return c
+
+fn ra_walk(n: Node, d: Int):
+    let k = n.k
+    var dd = d
+    if k == "While" or k == "For" or k == "ForEach":
+        dd = d + 1
+    if k == "Var" or k == "Assign":
+        ra_w[n.name] = ra_w.get(n.name, 0) + pow8(d)
+    if k == "Let":
+        ra_keys.push("l:" + str(n.num))
+        ra_names.push(n.name)
+        ra_extra.push(0)
+    if k == "For":
+        ra_keys.push("f:" + str(n.num))
+        ra_names.push(n.name)
+        ra_extra.push(pow8(dd))
+        ra_keys.push("e:" + str(n.num))
+        ra_names.push("")
+        ra_extra.push(pow8(dd))
+    if k == "Lambda":
+        return
+    for c in n.kids:
+        ra_walk(c, dd)
+
+# chooses the registers for a body; params: names of the parameters that hold numbers or strings
+fn ra_select(params: [Str], body: [Node]):
+    g_ra = {}
+    ra_w = {}
+    ra_keys = []
+    ra_names = []
+    ra_extra = []
+    for st in body:
+        ra_walk(st, 0)
+    for p in params:
+        ra_keys.push("p:" + p)
+        ra_names.push(p)
+        ra_extra.push(0)
+    var used: [Bool] = []
+    for i in 0..len(ra_keys):
+        used.push(false)
+    var given = 0
+    while given < len(RA_POOL):
+        var best = -1
+        var best_w = 15
+        for i in 0..len(ra_keys):
+            if not used[i]:
+                let w = ra_w.get(ra_names[i], 0) + ra_extra[i]
+                if w > best_w:
+                    best = i
+                    best_w = w
+        if best < 0:
+            break
+        used[best] = true
+        g_ra[ra_keys[best]] = RA_POOL[given]
+        given += 1
+
 fn alloc_slot() -> Int:
     gf.nslots += 1
     return -8 * gf.nslots
@@ -409,10 +503,34 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
     zero_frame()
     let ps = fn_params(f)
     let n = len(ps)
+    let body = ra_number(f.kids[3]).kids
+    var scalar_params: [Str] = []
+    for i in 0..n:
+        if not is_obj(inst.params[i]):
+            scalar_params.push(ps[i].name)
+    ra_select(scalar_params, body)
+    let my_ra = g_ra
+    # the registers this function uses are kept in its frame and given back at the end
+    var saves: [Int] = []
+    for rg in RA_POOL:
+        var uses = false
+        for k in my_ra.keys():
+            if my_ra[k] == rg:
+                uses = true
+        if uses:
+            let so = alloc_slot()
+            st(RBP, so, rg)
+            saves.push(rg)
+            saves.push(so)
     var pslots: [Slot] = []
     for i in 0..n:
         let off = 16 + 8 * (n - 1 - i)
-        g_declare(ps[i].name, off, inst.params[i])
+        let pkey = "p:" + ps[i].name
+        if my_ra.has(pkey) and not is_obj(inst.params[i]):
+            ld(my_ra[pkey], RBP, off)
+            g_declare(ps[i].name, 1000 + my_ra[pkey], inst.params[i])
+        else:
+            g_declare(ps[i].name, off, inst.params[i])
         pslots.push(Slot(off: off, t: inst.params[i]))
     gf.ret = inst.ret
     gf.epilogue = new_label()
@@ -421,11 +539,16 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
     for q in ps:
         pnames.push(q.name)
     let outer_moves = g_moves
-    g_moves = mv_of_body(pnames, f.kids[3].kids)
-    gen_stmts(f.kids[3].kids)
+    g_moves = mv_of_body(pnames, body)
+    gen_stmts(body)
     g_moves = outer_moves
     bind(gf.epilogue)
     drop_frame(pslots)
+    var q = 0
+    while q < len(saves):
+        ld(saves[q], RBP, saves[q + 1])
+        q += 2
+    g_ra = {}
     mov_rsp_rbp()
     pop_rbp()
     ret()
@@ -518,6 +641,11 @@ fn gen_stmt(s: Node):
                 t = merge(w, t)
             None:
                 t = t
+        let rkey = "l:" + str(s.num)
+        if g_ra.has(rkey) and not is_obj(t):
+            mov(g_ra[rkey], RAX)
+            g_declare(s.name, 1000 + g_ra[rkey], t)
+            return
         let off = alloc_slot()
         # in a loop the same slot is filled again: the previous round's value is let go
         drop_slot_keep(off, t)
@@ -532,7 +660,7 @@ fn gen_stmt(s: Node):
                 let t = value(s.kids[0], Some(vt))
                 let m0 = merge(vt, t)
                 drop_slot_keep(sl.off, m0)
-                store_rbp_rax(sl.off)
+                slot_store(sl.off, RAX)
                 own(sl.off, m0)
                 if not teq(vt, t):
                     update_var_type(s.name, merge(vt, t))
@@ -574,10 +702,8 @@ fn gen_stmt(s: Node):
         let end = new_label()
         for j in 0..len(s.kids) - 1:
             let b = s.kids[j]
-            gen_expr(b.kids[0], Some(t_bool()))
-            test_rax_rax()
             let next = new_label()
-            jcc(JE, next)
+            gen_cond_jump(b.kids[0], next, false)
             gen_block(b.kids[1].kids)
             jmp(end)
             bind(next)
@@ -590,9 +716,7 @@ fn gen_stmt(s: Node):
         let top = new_label()
         let end = new_label()
         bind(top)
-        gen_expr(s.kids[0], Some(t_bool()))
-        test_rax_rax()
-        jcc(JE, end)
+        gen_cond_jump(s.kids[0], end, false)
         gf.loops.push(top)
         gf.loops.push(end)
         gen_block(s.kids[1].kids)
@@ -603,18 +727,29 @@ fn gen_stmt(s: Node):
     elif k == "For":
         g_set_line(s.line)
         gen_expr(s.kids[0], Some(t_int()))
-        let var_off = alloc_slot()
-        store_rbp_rax(var_off)
+        var var_off = 0
+        if g_ra.has("f:" + str(s.num)):
+            var_off = 1000 + g_ra["f:" + str(s.num)]
+        else:
+            var_off = alloc_slot()
+        slot_store(var_off, RAX)
         gen_expr(s.kids[1], Some(t_int()))
-        let end_off = alloc_slot()
-        store_rbp_rax(end_off)
+        var end_off = 0
+        if g_ra.has("e:" + str(s.num)):
+            end_off = 1000 + g_ra["e:" + str(s.num)]
+        else:
+            end_off = alloc_slot()
+        slot_store(end_off, RAX)
         let top = new_label()
         let cont = new_label()
         let done = new_label()
         bind(top)
-        load_rax_rbp(var_off)
-        load_rcx_rbp(end_off)
-        cmp_rax_rcx()
+        if var_off >= 1000 and end_off >= 1000:
+            cmp(var_off - 1000, end_off - 1000)
+        else:
+            slot_load(RAX, var_off)
+            slot_load(RCX, end_off)
+            cmp_rax_rcx()
         jcc(JGE, done)
         var m: Map[Str, Slot] = {}
         m[s.name] = Slot(off: var_off, t: t_int())
@@ -626,9 +761,12 @@ fn gen_stmt(s: Node):
         gf.loops.pop()
         gf.scopes.pop()
         bind(cont)
-        load_rax_rbp(var_off)
-        add_rax_1()
-        store_rbp_rax(var_off)
+        if var_off >= 1000:
+            addi(var_off - 1000, 1)
+        else:
+            load_rax_rbp(var_off)
+            add_rax_1()
+            store_rbp_rax(var_off)
         jmp(top)
         bind(done)
     elif k == "ForEach":
@@ -818,6 +956,12 @@ fn zero_frame():
 fn patch_frame(pos: Int):
     patch_u32(pos, gf.nslots * 8)
     patch_u32(gf.zero_pos, gf.nslots)
+    # zeroing only matters for slots that hold a counted reference (they are let go at the end); without any, the
+    # 13 bytes of zeroing are jumped over (rep stosq costs dozens of cycles even for a small frame)
+    if len(gf.owned) == 0:
+        let at = gf.zero_pos - 4
+        a_code[at] = 235
+        a_code[at + 1] = 11
 
 # slot rbp+off holds a counted reference
 fn own(off: Int, t: Node):
@@ -1247,7 +1391,7 @@ fn gen_var(e: Node, want: Option[Node]) -> Node:
     let name = e.name
     match g_lookup(name):
         Some(sl):
-            load_rax_rbp(sl.off)
+            slot_load(RAX, sl.off)
             if is_obj(sl.t) and g_moves.has(e.num):
                 # last use: the reference moves and the slot is left empty
                 mov(RCX, RAX)
@@ -1423,14 +1567,128 @@ fn binary(op: Str, l: Node, r: Node, line: Int) -> Node:
         gen_expr(r, Some(t_bool()))
         bind(end)
         return t_bool()
+    let t = binary_operands(l, r, line)
+    return binary_emit(op, t, line)
+
+# a right operand without side effects or reference counting (a literal, or a variable of a non-object type)
+fn simple_operand(r: Node) -> Bool:
+    if r.k == "Int" or r.k == "Bool" or r.k == "Float":
+        return true
+    if r.k == "Var":
+        match g_lookup(r.name):
+            Some(sl):
+                return not is_obj(sl.t)
+            None:
+                if g_globals.has(r.name):
+                    return not is_obj(g_globals[r.name].t)
+                return false
+    return false
+
+# rcx = the simple operand
+fn load_simple(r: Node) -> Node:
+    if r.k == "Int":
+        movi(RCX, r.num)
+        return t_int()
+    if r.k == "Bool":
+        movi(RCX, bool_int(r.flag))
+        return t_bool()
+    if r.k == "Float":
+        movi(RCX, f64_bits(r.fl))
+        return t_float()
+    g_set_line(r.line)
+    match g_lookup(r.name):
+        Some(sl):
+            slot_load(RCX, sl.off)
+            return sl.t
+        None:
+            g_set_line(r.line)
+    let gs = g_globals[r.name]
+    mov_data(RCX, gs.off)
+    ld(RCX, RCX, 0)
+    return gs.t
+
+# rax = left operand, rcx = right operand; the merged type
+fn binary_operands(l: Node, r: Node, line: Int) -> Node:
     let t1 = gen_expr(l, None)
-    push_rax()
-    let t2 = gen_expr(r, Some(t1))
-    let t = merge(t1, t2)
+    var t2 = unknown()
+    if simple_operand(r):
+        # nothing to keep on the stack while the right side is computed
+        t2 = load_simple(r)
+    else:
+        push_rax()
+        t2 = gen_expr(r, Some(t1))
+        mov_rcx_rax()
+        pop_rax()
     g_set_line(line)
-    mov_rcx_rax()
-    pop_rax()
-    let cmpop = op == "Eq" or op == "Ne" or op == "Lt" or op == "Le" or op == "Gt" or op == "Ge"
+    return merge(t1, t2)
+
+fn is_cmp(op: Str) -> Bool:
+    return op == "Eq" or op == "Ne" or op == "Lt" or op == "Le" or op == "Gt" or op == "Ge"
+
+# conditional jump for a comparison of integers: taken when the comparison is `when`
+fn jcc_for(op: Str, when: Bool) -> Int:
+    if when:
+        if op == "Eq":
+            return JE
+        if op == "Ne":
+            return JNE
+        if op == "Lt":
+            return JL
+        if op == "Le":
+            return JLE
+        if op == "Gt":
+            return JG
+        return JGE
+    if op == "Eq":
+        return JNE
+    if op == "Ne":
+        return JE
+    if op == "Lt":
+        return JGE
+    if op == "Le":
+        return JG
+    if op == "Gt":
+        return JLE
+    return JL
+
+# a condition compiled straight into jumps: goes to `label` when its value is `when` (no Bool is made in between;
+# and/or keep their short-circuit order)
+fn gen_cond_jump(e: Node, label: Int, when: Bool):
+    if e.k == "Unary" and e.name == "Not":
+        g_set_line(e.line)
+        gen_cond_jump(e.kids[0], label, not when)
+        return
+    if e.k == "Binary" and (e.name == "And" or e.name == "Or"):
+        g_set_line(e.line)
+        if (e.name == "And") != when:
+            # and: false if either is false; or: true if either is true
+            gen_cond_jump(e.kids[0], label, when)
+            gen_cond_jump(e.kids[1], label, when)
+        else:
+            let skip = new_label()
+            gen_cond_jump(e.kids[0], skip, not when)
+            gen_cond_jump(e.kids[1], label, when)
+            bind(skip)
+        return
+    if e.k == "Binary" and is_cmp(e.name):
+        g_set_line(e.line)
+        let t = binary_operands(e.kids[0], e.kids[1], e.line)
+        if t.k == "TInt" or t.k == "TBool":
+            cmp_rax_rcx()
+            jcc(jcc_for(e.name, when), label)
+            return
+        binary_emit(e.name, t, e.line)
+    else:
+        gen_expr(e, Some(t_bool()))
+    test_rax_rax()
+    if when:
+        jcc(JNE, label)
+    else:
+        jcc(JE, label)
+
+# rax = a, rcx = b of type t: the operation
+fn binary_emit(op: Str, t: Node, line: Int) -> Node:
+    let cmpop = is_cmp(op)
     if t.k == "TInt" or t.k == "TBool":
         if op == "Add" or op == "Sub" or op == "Mul":
             if op == "Add":
@@ -1809,7 +2067,7 @@ fn call_named(name: Str, args: [Node], want: Option[Node]) -> Node:
             value(ex[i], Some(pt))
             push_rax()
         if is_loc:
-            load_rax_rbp(local_off)
+            slot_load(RAX, local_off)
         else:
             mov_data(RCX, g_globals[name].off)
             ld(RAX, RCX, 0)

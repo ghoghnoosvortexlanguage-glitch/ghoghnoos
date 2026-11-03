@@ -1,0 +1,10 @@
+# lists, indexing and copy-on-write
+var xs: [Int] = []
+for i in 0..2000000:
+    xs.push(i * 7 % 1000)
+var total = 0
+for r in 0..10:
+    for i in 0..len(xs):
+        total = total + xs[i]
+    xs[r] = r
+print(total, len(xs))
