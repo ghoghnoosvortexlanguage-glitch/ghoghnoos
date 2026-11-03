@@ -21,16 +21,29 @@ if ! command -v openssl > /dev/null; then
     echo "SKIP  tls: openssl نیست؛ دست‌دهی زنده راستی‌آزمایی نشد"
     exit $rc
 fi
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/k.pem" -out "$TMP/c.pem" -days 1 -subj "/CN=localhost" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/k.pem" -out "$TMP/c.pem" -days 1 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost" 2>/dev/null
 serve() {
     openssl s_server -accept 39445 -tls1_3 -ciphersuites "$1" -groups X25519 -key "$TMP/k.pem" -cert "$TMP/c.pem" -www -naccept 1 > "$TMP/srv.log" 2>&1 &
     srv=$!
     for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && break; sleep 0.1; done
 }
+# the test server's own certificate is the only trusted root (checking is never switched off)
+serve TLS_CHACHA20_POLY1305_SHA256
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+check "live handshake (certificate + CertificateVerify checked) + HTTP" 'echo "$out" | grep -q "handshake: ok" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
+wait $srv 2>/dev/null
 serve TLS_CHACHA20_POLY1305_SHA256
 out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
-check "live handshake + HTTP over TLS 1.3" 'echo "$out" | grep -q "handshake: ok" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
+check "untrusted certificate refused" 'echo "$out" | grep -q "handshake failed: certificate: no trusted issuer"'
 wait $srv 2>/dev/null
+serve TLS_CHACHA20_POLY1305_SHA256
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 other.test 2>&1)"
+check "name mismatch refused" 'echo "$out" | grep -q "certificate is not for other.test"'
+wait $srv 2>/dev/null
+n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
+check "X.509 chain tests on the saved real chain ($n/10)" '[ "$n" = 10 ]'
+n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"
+check "ECDSA RFC 6979 P-256/P-384 ($n/7)" '[ "$n" = 7 ]'
 serve TLS_AES_128_GCM_SHA256
 out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
 check "server without our cipher: clean failure" 'echo "$out" | grep -q "handshake failed"'

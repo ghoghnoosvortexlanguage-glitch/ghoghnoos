@@ -2,6 +2,7 @@
 # TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection
 # (section 5.2, TLS_CHACHA20_POLY1305_SHA256), handshake messages. Uses qcrypto (D-075).
 import qcrypto
+import x509
 
 fn u16(n: Int) -> [Int]:
     return [(n >> 8) & 255, n & 255]
@@ -78,8 +79,8 @@ fn open_record(key: [Int], iv: [Int], seq: Int, record: [Int]) -> [Int]:
     return none
 
 # ---------------- client (section 4) ----------------
-# One connection at a time (module state). The server's certificate chain is NOT verified yet (D-076): tls_cert_ok()
-# stays false and nothing outside the tests uses this client until certificate checking exists.
+# One connection at a time (module state). The server must prove its name: its chain must reach a trusted root and its
+# CertificateVerify must be signed by the leaf key over the transcript (D-077); there is no way to skip this.
 global tls_fd = -1
 global tls_error = ""
 global tls_rbuf: [Int] = []
@@ -205,6 +206,9 @@ fn tls_connect(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
     let s_iv = traffic_iv(s_hs)
     # encrypted handshake messages until the server's Finished
     var hbuf: [Int] = []
+    var chain_ok = false
+    var proved = false
+    tls_name = sni
     var done = false
     while not done:
         rec = read_record(timeout_ms)
@@ -226,12 +230,36 @@ fn tls_connect(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
             let msg = sub_bytes(hbuf, 0, 4 + mlen)
             hbuf = sub_bytes(hbuf, 4 + mlen, len(hbuf) - 4 - mlen)
             if msg[0] == 20:
+                # the server must have proved its name before its Finished counts
+                if not proved:
+                    return fail("server sent no valid CertificateVerify")
                 let want = finished_data(s_hs, sha256(transcript))
                 if not ct_equal(sub_bytes(msg, 4, mlen), want):
                     return fail("server Finished is wrong")
                 done = true
+            elif msg[0] == 15:
+                # CertificateVerify (section 4.4.3): 64 spaces, the context string, 0, Hash(handshake so far)
+                if not chain_ok:
+                    return fail("CertificateVerify before a valid certificate")
+                let scheme = (msg[4] << 8) | msg[5]
+                let sl = (msg[6] << 8) | msg[7]
+                var content: [Int] = []
+                for k in 0..64:
+                    content.push(32)
+                content = cat(cat(content, text_bytes("TLS 1.3, server CertificateVerify")), [0])
+                content = cat(content, sha256(transcript))
+                var alg = ""
+                if scheme == 1027:
+                    alg = "ecdsa-sha256"
+                elif scheme == 1283:
+                    alg = "ecdsa-sha384"
+                else:
+                    return fail("unsupported signature scheme " + str(scheme))
+                if not check_sig(parse_cert(tls_certs[0]), alg, content, sub_bytes(msg, 8, sl)):
+                    return fail("CertificateVerify signature is wrong")
+                proved = true
             elif msg[0] == 11:
-                # certificate_list entries (kept for the coming check)
+                # certificate_list entries, then the chain check (trusted root, dates, name)
                 let ctx = msg[4]
                 var q = 5 + ctx + 3
                 while q + 3 <= len(msg):
@@ -240,6 +268,11 @@ fn tls_connect(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
                     q += 3 + cl
                     let el = (msg[q] << 8) | msg[q + 1]
                     q += 2 + el
+                if len(trust_roots) == 0:
+                    load_roots(tls_roots_path())
+                if not verify_chain(tls_certs, tls_name, time_ms() / 1000):
+                    return fail("certificate: " + cert_error)
+                chain_ok = true
             transcript = cat(transcript, msg)
     # our Finished, then application keys (from the transcript up to the server's Finished)
     let ms = master_secret(hs)
@@ -301,3 +334,11 @@ fn tls_send_alert():
 
 fn tls_cert_count() -> Int:
     return len(tls_certs)
+
+global tls_name = ""
+
+# trusted roots: QQ_TLS_ROOTS (a PEM file; tests use their own test root) or the system store
+fn tls_roots_path() -> Str:
+    if env("QQ_TLS_ROOTS") != "":
+        return env("QQ_TLS_ROOTS")
+    return "/etc/ssl/certs/ca-certificates.crt"

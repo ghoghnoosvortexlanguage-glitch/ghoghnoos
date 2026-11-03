@@ -507,3 +507,405 @@ fn x25519_base(scalar: [Int]) -> [Int]:
     while len(nine) < 32:
         nine.push(0)
     return x25519(scalar, nine)
+
+# ---------------- SHA-512 / SHA-384 (FIPS 180-4) ----------------
+# 64-bit words as two 32-bit halves (hi, lo): the language's integers check overflow, these sums must wrap
+global SHA512_K: [Int] = []
+
+fn sha512_init_k():
+    if len(SHA512_K) > 0:
+        return
+    let h = "428a2f98d728ae227137449123ef65cdb5c0fbcfec4d3b2fe9b5dba58189dbbc3956c25bf348b53859f111f1b605d019923f82a4af194f9bab1c5ed5da6d8118d807aa98a303024212835b0145706fbe243185be4ee4b28c550c7dc3d5ffb4e272be5d74f27b896f80deb1fe3b1696b19bdc06a725c71235c19bf174cf692694e49b69c19ef14ad2efbe4786384f25e30fc19dc68b8cd5b5240ca1cc77ac9c652de92c6f592b02754a7484aa6ea6e4835cb0a9dcbd41fbd476f988da831153b5983e5152ee66dfaba831c66d2db43210b00327c898fb213fbf597fc7beef0ee4c6e00bf33da88fc2d5a79147930aa72506ca6351e003826f142929670a0e6e7027b70a8546d22ffc2e1b21385c26c9264d2c6dfc5ac42aed53380d139d95b3df650a73548baf63de766a0abb3c77b2a881c2c92e47edaee692722c851482353ba2bfe8a14cf10364a81a664bbc423001c24b8b70d0f89791c76c51a30654be30d192e819d6ef5218d69906245565a910f40e35855771202a106aa07032bbd1b819a4c116b8d2d0c81e376c085141ab532748774cdf8eeb9934b0bcb5e19b48a8391c0cb3c5c95a634ed8aa4ae3418acb5b9cca4f7763e373682e6ff3d6b2b8a3748f82ee5defb2fc78a5636f43172f6084c87814a1f0ab728cc702081a6439ec90befffa23631e28a4506cebde82bde9bef9a3f7b2c67915c67178f2e372532bca273eceea26619cd186b8c721c0c207eada7dd6cde0eb1ef57d4f7fee6ed17806f067aa72176fba0a637dc5a2c898a6113f9804bef90dae1b710b35131c471b28db77f523047d8432caab7b40c724933c9ebe0a15c9bebc431d67c49c100d4c4cc5d4becb3e42b6597f299cfc657e2a5fcb6fab3ad6faec6c44198c4a475817"
+    for i in 0..80:
+        SHA512_K.push(int_hex(substr(h, 16 * i, 8)))
+        SHA512_K.push(int_hex(substr(h, 16 * i + 8, 8)))
+
+fn int_hex(s: Str) -> Int:
+    let d = "0123456789abcdef"
+    var v = 0
+    for c in s:
+        v = v * 16 + find(d, c, 0)
+    return v
+
+# 64-bit right rotation of (hi, lo) by n (0 < n < 64); results as a two-element list
+fn rotr64(hi: Int, lo: Int, n: Int) -> [Int]:
+    if n >= 32:
+        return rotr64(lo, hi, n - 32)
+    if n == 0:
+        return [hi, lo]
+    return [((hi >> n) | (lo << (32 - n))) & M32, ((lo >> n) | (hi << (32 - n))) & M32]
+
+fn shr64(hi: Int, lo: Int, n: Int) -> [Int]:
+    if n >= 32:
+        return [0, hi >> (n - 32)]
+    return [hi >> n, ((lo >> n) | (hi << (32 - n))) & M32]
+
+fn sha512_core(msg: [Int], iv: [Int], out_bytes: Int) -> [Int]:
+    sha512_init_k()
+    var h = iv
+    var m = cat(msg, [128])
+    while len(m) % 128 != 112:
+        m.push(0)
+    for k in 0..8:
+        m.push(0)
+    let bits = len(msg) * 8
+    for k in 0..8:
+        m.push((bits >> (56 - 8 * k)) & 255)
+    var w: [Int] = []
+    for i in 0..160:
+        w.push(0)
+    var blk = 0
+    while blk < len(m):
+        for t in 0..16:
+            let o = blk + 8 * t
+            w[2 * t] = (m[o] << 24) | (m[o + 1] << 16) | (m[o + 2] << 8) | m[o + 3]
+            w[2 * t + 1] = (m[o + 4] << 24) | (m[o + 5] << 16) | (m[o + 6] << 8) | m[o + 7]
+        for t in 16..80:
+            let a = rotr64(w[2 * (t - 15)], w[2 * (t - 15) + 1], 1)
+            let b = rotr64(w[2 * (t - 15)], w[2 * (t - 15) + 1], 8)
+            let c = shr64(w[2 * (t - 15)], w[2 * (t - 15) + 1], 7)
+            let d = rotr64(w[2 * (t - 2)], w[2 * (t - 2) + 1], 19)
+            let e = rotr64(w[2 * (t - 2)], w[2 * (t - 2) + 1], 61)
+            let f = shr64(w[2 * (t - 2)], w[2 * (t - 2) + 1], 6)
+            let s0h = a[0] ^ b[0] ^ c[0]
+            let s0l = a[1] ^ b[1] ^ c[1]
+            let s1h = d[0] ^ e[0] ^ f[0]
+            let s1l = d[1] ^ e[1] ^ f[1]
+            let lo = w[2 * (t - 16) + 1] + s0l + w[2 * (t - 7) + 1] + s1l
+            w[2 * t + 1] = lo & M32
+            w[2 * t] = (w[2 * (t - 16)] + s0h + w[2 * (t - 7)] + s1h + (lo >> 32)) & M32
+        var v = h
+        for t in 0..80:
+            let e1 = rotr64(v[8], v[9], 14)
+            let e2 = rotr64(v[8], v[9], 18)
+            let e3 = rotr64(v[8], v[9], 41)
+            let S1h = e1[0] ^ e2[0] ^ e3[0]
+            let S1l = e1[1] ^ e2[1] ^ e3[1]
+            let chh = (v[8] & v[10]) ^ ((v[8] ^ M32) & v[12])
+            let chl = (v[9] & v[11]) ^ ((v[9] ^ M32) & v[13])
+            let t1l = v[15] + S1l + chl + SHA512_K[2 * t + 1] + w[2 * t + 1]
+            let t1h = (v[14] + S1h + chh + SHA512_K[2 * t] + w[2 * t] + (t1l >> 32)) & M32
+            let a1 = rotr64(v[0], v[1], 28)
+            let a2 = rotr64(v[0], v[1], 34)
+            let a3 = rotr64(v[0], v[1], 39)
+            let S0h = a1[0] ^ a2[0] ^ a3[0]
+            let S0l = a1[1] ^ a2[1] ^ a3[1]
+            let mjh = (v[0] & v[2]) ^ (v[0] & v[4]) ^ (v[2] & v[4])
+            let mjl = (v[1] & v[3]) ^ (v[1] & v[5]) ^ (v[3] & v[5])
+            let t2l = S0l + mjl
+            let t2h = (S0h + mjh + (t2l >> 32)) & M32
+            let t1lm = t1l & M32
+            let t2lm = t2l & M32
+            # shift the eight words down; e = d + t1, a = t1 + t2
+            var nv: [Int] = []
+            let al = t1lm + t2lm
+            nv.push((t1h + t2h + (al >> 32)) & M32)
+            nv.push(al & M32)
+            for k in 0..6:
+                nv.push(v[k])
+            let el = v[7] + t1lm
+            nv.push((v[6] + t1h + (el >> 32)) & M32)
+            nv.push(el & M32)
+            for k in 8..14:
+                nv.push(v[k])
+            v = nv
+        for k in 0..8:
+            let lo = h[2 * k + 1] + v[2 * k + 1]
+            h[2 * k + 1] = lo & M32
+            h[2 * k] = (h[2 * k] + v[2 * k] + (lo >> 32)) & M32
+        blk += 128
+    var out: [Int] = []
+    for x in h:
+        out.push((x >> 24) & 255)
+        out.push((x >> 16) & 255)
+        out.push((x >> 8) & 255)
+        out.push(x & 255)
+    return sub_bytes(out, 0, out_bytes)
+
+fn sha512(msg: [Int]) -> [Int]:
+    return sha512_core(msg, [1779033703, 4089235720, 3144134277, 2227873595, 1013904242, 4271175723, 2773480762, 1595750129, 1359893119, 2917565137, 2600822924, 725511199, 528734635, 4215389547, 1541459225, 327033209], 64)
+
+fn sha384(msg: [Int]) -> [Int]:
+    return sha512_core(msg, [3418070365, 3238371032, 1654270250, 914150663, 2438529370, 812702999, 355462360, 4144912697, 1731405415, 4290775857, 2394180231, 1750603025, 3675008525, 1694076839, 1203062813, 3204075428], 48)
+
+# ---------------- big numbers: little-endian 16-bit limbs, Montgomery multiplication (any odd modulus) ----------------
+# Used for ECDSA signature checks (FIPS 186-4, SEC 1): every input is public, so these need not run in constant time.
+struct Mod:
+    m: [Int]
+    minv: Int
+    r2: [Int]
+    one: [Int]
+
+fn bn_from_bytes(b: [Int], limbs: Int) -> [Int]:
+    var o: [Int] = []
+    for i in 0..limbs:
+        o.push(0)
+    var i = 0
+    var k = len(b) - 1
+    while k >= 0 and i < 2 * limbs:
+        if i % 2 == 0:
+            o[i / 2] = o[i / 2] | b[k]
+        else:
+            o[i / 2] = o[i / 2] | (b[k] << 8)
+        i += 1
+        k -= 1
+    return o
+
+fn bn_to_bytes(a: [Int], n: Int) -> [Int]:
+    var out: [Int] = []
+    var i = n - 1
+    while i >= 0:
+        let limb = a[i / 2]
+        if i % 2 == 0:
+            out.push(limb & 255)
+        else:
+            out.push(limb >> 8)
+        i -= 1
+    return out
+
+fn bn_cmp(a: [Int], b: [Int]) -> Int:
+    var i = len(a) - 1
+    while i >= 0:
+        if a[i] != b[i]:
+            if a[i] > b[i]:
+                return 1
+            return -1
+        i -= 1
+    return 0
+
+fn bn_is_zero(a: [Int]) -> Bool:
+    for x in a:
+        if x != 0:
+            return false
+    return true
+
+fn bn_sub(a: [Int], b: [Int]) -> [Int]:
+    var o = a
+    var borrow = 0
+    for i in 0..len(a):
+        var d = a[i] - b[i] - borrow
+        borrow = 0
+        if d < 0:
+            d += 65536
+            borrow = 1
+        o[i] = d
+    return o
+
+fn mod_add(a: [Int], b: [Int], md: Mod) -> [Int]:
+    var o = a
+    var carry = 0
+    for i in 0..len(a):
+        let s = a[i] + b[i] + carry
+        o[i] = s & 65535
+        carry = s >> 16
+    if carry > 0 or bn_cmp(o, md.m) >= 0:
+        o = bn_sub(o, md.m)
+    return o
+
+fn mod_sub(a: [Int], b: [Int], md: Mod) -> [Int]:
+    if bn_cmp(a, b) >= 0:
+        return bn_sub(a, b)
+    return mod_add(a, bn_sub(md.m, b), md)
+
+# a * b / R mod m (R = 2^(16 * limbs)), word by word
+fn mont_mul(a: [Int], b: [Int], md: Mod) -> [Int]:
+    let n = len(md.m)
+    var t: [Int] = []
+    for i in 0..n + 2:
+        t.push(0)
+    for i in 0..n:
+        let bi = b[i]
+        var c = 0
+        for j in 0..n:
+            let x = t[j] + a[j] * bi + c
+            t[j] = x & 65535
+            c = x >> 16
+        var x = t[n] + c
+        t[n] = x & 65535
+        t[n + 1] = x >> 16
+        let q = (t[0] * md.minv) & 65535
+        x = t[0] + q * md.m[0]
+        c = x >> 16
+        for j in 1..n:
+            x = t[j] + q * md.m[j] + c
+            t[j - 1] = x & 65535
+            c = x >> 16
+        x = t[n] + c
+        t[n - 1] = x & 65535
+        t[n] = t[n + 1] + (x >> 16)
+        t[n + 1] = 0
+    var o = sub_bytes(t, 0, n)
+    if t[n] > 0 or bn_cmp(o, md.m) >= 0:
+        o = bn_sub(o, md.m)
+    return o
+
+fn make_mod(m: [Int]) -> Mod:
+    let n = len(m)
+    # -m^-1 mod 2^16 by Newton steps (m odd)
+    var inv = 1
+    for k in 0..5:
+        inv = (inv * (2 - m[0] * inv)) & 65535
+    let minv = (65536 - inv) & 65535
+    var one: [Int] = []
+    for i in 0..n:
+        one.push(0)
+    one[0] = 1
+    var md = Mod(m: m, minv: minv, r2: one, one: one)
+    # R^2 mod m by doubling 1 (2 * 16 * n) times
+    var r = one
+    for k in 0..32 * n:
+        r = mod_add(r, r, md)
+    md.r2 = r
+    return md
+
+fn to_mont(a: [Int], md: Mod) -> [Int]:
+    return mont_mul(a, md.r2, md)
+
+fn from_mont(a: [Int], md: Mod) -> [Int]:
+    return mont_mul(a, md.one, md)
+
+# a^(m-2) = 1/a for a prime modulus (input and output in Montgomery form)
+fn mont_inv(a: [Int], md: Mod) -> [Int]:
+    var e = md.m
+    var two: [Int] = []
+    for k in 0..len(e):
+        two.push(0)
+    two[0] = 2
+    e = bn_sub(e, two)
+    var r = to_mont(md.one, md)
+    var i = 16 * len(e) - 1
+    while i >= 0:
+        r = mont_mul(r, r, md)
+        if ((e[i / 16] >> (i % 16)) & 1) == 1:
+            r = mont_mul(r, a, md)
+        i -= 1
+    return r
+
+# ---------------- NIST curves y^2 = x^3 - 3x + b (FIPS 186-4), points in Jacobian coordinates (Montgomery form) ----------------
+struct Curve:
+    bytes: Int
+    p: Mod
+    n: Mod
+    gx: [Int]
+    gy: [Int]
+
+fn curve_p256() -> Curve:
+    let p = make_mod(bn_from_bytes(unhex("ffffffff00000001000000000000000000000000ffffffffffffffffffffffff"), 16))
+    let n = make_mod(bn_from_bytes(unhex("ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"), 16))
+    return Curve(bytes: 32, p: p, n: n, gx: bn_from_bytes(unhex("6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296"), 16), gy: bn_from_bytes(unhex("4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5"), 16))
+
+fn curve_p384() -> Curve:
+    let p = make_mod(bn_from_bytes(unhex("fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff"), 24))
+    let n = make_mod(bn_from_bytes(unhex("ffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973"), 24))
+    return Curve(bytes: 48, p: p, n: n, gx: bn_from_bytes(unhex("aa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab7"), 24), gy: bn_from_bytes(unhex("3617de4a96262c6f5d9e98bf9292dc29f8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f"), 24))
+
+# a point is [X, Y, Z] (Z = 0: the point at infinity)
+struct Pt:
+    x: [Int]
+    y: [Int]
+    z: [Int]
+
+fn pt_double(a: Pt, md: Mod) -> Pt:
+    if bn_is_zero(a.z):
+        return a
+    let delta = mont_mul(a.z, a.z, md)
+    let gamma = mont_mul(a.y, a.y, md)
+    let beta = mont_mul(a.x, gamma, md)
+    let t = mont_mul(mod_sub(a.x, delta, md), mod_add(a.x, delta, md), md)
+    let alpha = mod_add(mod_add(t, t, md), t, md)
+    let beta2 = mod_add(beta, beta, md)
+    let beta4 = mod_add(beta2, beta2, md)
+    let beta8 = mod_add(beta4, beta4, md)
+    let x3 = mod_sub(mont_mul(alpha, alpha, md), beta8, md)
+    let yz = mod_add(a.y, a.z, md)
+    let z3 = mod_sub(mod_sub(mont_mul(yz, yz, md), gamma, md), delta, md)
+    let g2 = mont_mul(gamma, gamma, md)
+    var g8 = mod_add(g2, g2, md)
+    g8 = mod_add(g8, g8, md)
+    g8 = mod_add(g8, g8, md)
+    let y3 = mod_sub(mont_mul(alpha, mod_sub(beta4, x3, md), md), g8, md)
+    return Pt(x: x3, y: y3, z: z3)
+
+fn pt_add(a: Pt, b: Pt, md: Mod) -> Pt:
+    if bn_is_zero(a.z):
+        return b
+    if bn_is_zero(b.z):
+        return a
+    let z1z1 = mont_mul(a.z, a.z, md)
+    let z2z2 = mont_mul(b.z, b.z, md)
+    let u1 = mont_mul(a.x, z2z2, md)
+    let u2 = mont_mul(b.x, z1z1, md)
+    let s1 = mont_mul(mont_mul(a.y, b.z, md), z2z2, md)
+    let s2 = mont_mul(mont_mul(b.y, a.z, md), z1z1, md)
+    let h = mod_sub(u2, u1, md)
+    let r0 = mod_sub(s2, s1, md)
+    if bn_is_zero(h):
+        if bn_is_zero(r0):
+            return pt_double(a, md)
+        return Pt(x: md.one, y: md.one, z: zeros_bn(len(md.m)))
+    let h2 = mod_add(h, h, md)
+    let i = mont_mul(h2, h2, md)
+    let j = mont_mul(h, i, md)
+    let r = mod_add(r0, r0, md)
+    let v = mont_mul(u1, i, md)
+    let x3 = mod_sub(mod_sub(mont_mul(r, r, md), j, md), mod_add(v, v, md), md)
+    let s1j = mont_mul(s1, j, md)
+    let y3 = mod_sub(mont_mul(r, mod_sub(v, x3, md), md), mod_add(s1j, s1j, md), md)
+    let zz = mod_add(a.z, b.z, md)
+    let z3 = mont_mul(mod_sub(mod_sub(mont_mul(zz, zz, md), z1z1, md), z2z2, md), h, md)
+    return Pt(x: x3, y: y3, z: z3)
+
+fn zeros_bn(n: Int) -> [Int]:
+    var z: [Int] = []
+    for i in 0..n:
+        z.push(0)
+    return z
+
+fn bit_at(a: [Int], i: Int) -> Int:
+    return (a[i / 16] >> (i % 16)) & 1
+
+# ECDSA signature check (FIPS 186-4 section 6.4.2): hash = message digest, r and s as big-endian bytes, public key x/y
+fn ecdsa_verify(c: Curve, hash: [Int], r_b: [Int], s_b: [Int], qx_b: [Int], qy_b: [Int]) -> Bool:
+    let L = len(c.n.m)
+    let r = bn_from_bytes(r_b, L)
+    let s = bn_from_bytes(s_b, L)
+    if bn_is_zero(r) or bn_is_zero(s) or bn_cmp(r, c.n.m) >= 0 or bn_cmp(s, c.n.m) >= 0:
+        return false
+    if len(r_b) > c.bytes + 1 or len(s_b) > c.bytes + 1:
+        return false
+    # leftmost bits of the hash, as many as the order has (whole bytes for these curves), reduced mod n once
+    var hb = hash
+    if len(hb) > c.bytes:
+        hb = sub_bytes(hb, 0, c.bytes)
+    var e = bn_from_bytes(hb, L)
+    if bn_cmp(e, c.n.m) >= 0:
+        e = bn_sub(e, c.n.m)
+    let w = mont_inv(to_mont(s, c.n), c.n)
+    let u1 = from_mont(mont_mul(to_mont(e, c.n), w, c.n), c.n)
+    let u2 = from_mont(mont_mul(to_mont(r, c.n), w, c.n), c.n)
+    let pm = c.p
+    let one = to_mont(pm.one, pm)
+    let g = Pt(x: to_mont(c.gx, pm), y: to_mont(c.gy, pm), z: one)
+    let q = Pt(x: to_mont(bn_from_bytes(qx_b, L), pm), y: to_mont(bn_from_bytes(qy_b, L), pm), z: one)
+    let gq = pt_add(g, q, pm)
+    var acc = Pt(x: one, y: one, z: zeros_bn(L))
+    var i = 16 * L - 1
+    while i >= 0:
+        acc = pt_double(acc, pm)
+        let b1 = bit_at(u1, i)
+        let b2 = bit_at(u2, i)
+        if b1 == 1 and b2 == 1:
+            acc = pt_add(acc, gq, pm)
+        elif b1 == 1:
+            acc = pt_add(acc, g, pm)
+        elif b2 == 1:
+            acc = pt_add(acc, q, pm)
+        i -= 1
+    if bn_is_zero(acc.z):
+        return false
+    # affine x = X / Z^2, then mod n
+    let zinv = mont_inv(acc.z, pm)
+    var x = from_mont(mont_mul(acc.x, mont_mul(zinv, zinv, pm), pm), pm)
+    if bn_cmp(x, c.n.m) >= 0:
+        x = bn_sub(x, c.n.m)
+    return bn_cmp(x, r) == 0

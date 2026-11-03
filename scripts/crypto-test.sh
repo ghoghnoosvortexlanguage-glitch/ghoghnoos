@@ -6,7 +6,7 @@ set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/qoqnoos
 rc=0
-for v in sha chacha x25519; do
+for v in sha chacha x25519 ecdsa x509; do
     f=language/tests/crypto/vectors_$v.qq
     full="$("$BIN" run "$f" 2>&1)"
     if echo "$full" | grep -q FAIL || ! echo "$full" | grep -q PASS; then

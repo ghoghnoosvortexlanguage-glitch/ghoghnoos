@@ -1,0 +1,49 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# X.509 chain checks on a real chain (www.karafzardigital.com, saved 2026-11-03) with the ISRG Root X2 anchor, at a fixed
+# time; and the refusals: another name, after expiry, a changed byte, a missing intermediate, no trusted root
+import qcrypto
+import x509
+
+fn check(name: Str, got: Bool, want: Bool):
+    if got == want:
+        print("PASS", name)
+    else:
+        print("FAIL", name, cert_error)
+
+fn pem_list(path: Str) -> [[Int]]:
+    let text = read_file(path)
+    var out: [[Int]] = []
+    var p = 0
+    while true:
+        let a = byte_find(text, "-----BEGIN CERTIFICATE-----", p)
+        if a < 0:
+            return out
+        let z = byte_find(text, "-----END CERTIFICATE-----", a)
+        out.push(base64_decode(byte_slice(text, a + 27, z - a - 27)))
+        p = z + 25
+    return out
+
+let here = dir_name(abs_path(arg(0)))
+let chain = pem_list(join_path(here, "data/karafzar-chain.pem"))
+let now = 1793700000
+let leaf = parse_cert(chain[0])
+check("leaf readable, names include the site", leaf.ok and leaf.names.contains("karafzardigital.com") , true)
+check("leaf key is P-256, signed with ecdsa-sha384", leaf.curve == "p256" and leaf.sig_alg == "ecdsa-sha384", true)
+check("no roots loaded: refused", verify_chain(chain, "www.karafzardigital.com", now), false)
+print("roots:", load_roots(join_path(here, "data/isrg-root-x2.pem")))
+# QQ_CRYPTO_QUICK (the interpreter's run): only the checks that end before the P-384 signature work
+let full = env("QQ_CRYPTO_QUICK") == ""
+if full:
+    check("chain to ISRG Root X2", verify_chain(chain, "www.karafzardigital.com", now), true)
+    check("bare domain also named", verify_chain(chain, "karafzardigital.com", now), true)
+check("another name refused", verify_chain(chain, "example.com", now), false)
+check("after expiry refused", verify_chain(chain, "www.karafzardigital.com", leaf.not_after + 1), false)
+var bad = chain
+var l0 = bad[0]
+l0[300] = l0[300] ^ 1
+bad[0] = l0
+if full:
+    check("changed byte in leaf refused", verify_chain(bad, "www.karafzardigital.com", now), false)
+let only_leaf: [[Int]] = [chain[0]]
+check("missing intermediate refused", verify_chain(only_leaf, "www.karafzardigital.com", now), false)
+check("wildcard one label", name_matches("*.example.com", "a.example.com") and not name_matches("*.example.com", "a.b.example.com") and not name_matches("*.example.com", "example.com"), true)

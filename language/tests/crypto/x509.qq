@@ -1,0 +1,334 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): reading certificates, the system trust store
+# (/etc/ssl/certs/ca-certificates.crt), chain building and checking (signatures, validity dates, CA flag, path length),
+# and the server name (subjectAltName dNSName, one leading wildcard label). Signatures: ECDSA P-256/P-384 with
+# SHA-256/SHA-384. RSA signatures are not supported yet: a chain that needs one is refused (never accepted unchecked).
+import qcrypto
+
+# ---------------- DER ----------------
+# element at pos: [tag, content start, content length, end, header start]; tag -1 when malformed
+fn der(b: [Int], pos: Int) -> [Int]:
+    if pos + 2 > len(b):
+        return [-1, 0, 0, 0, 0]
+    let tag = b[pos]
+    var l = b[pos + 1]
+    var p = pos + 2
+    if l >= 128:
+        let k = l - 128
+        if k < 1 or k > 3 or p + k > len(b):
+            return [-1, 0, 0, 0, 0]
+        l = 0
+        for i in 0..k:
+            l = l * 256 + b[p + i]
+        p += k
+    if p + l > len(b):
+        return [-1, 0, 0, 0, 0]
+    return [tag, p, l, p + l, pos]
+
+# the children of a constructed element (each as [tag, start, length, end])
+fn der_children(b: [Int], e: [Int]) -> [[Int]]:
+    var out: [[Int]] = []
+    var p = e[1]
+    while p < e[3]:
+        let c = der(b, p)
+        if c[0] < 0:
+            return out
+        out.push(c)
+        p = c[3]
+    return out
+
+fn der_bytes(b: [Int], e: [Int]) -> [Int]:
+    return sub_bytes(b, e[1], e[2])
+
+# the whole element including its header
+fn der_whole(b: [Int], pos: Int, e: [Int]) -> [Int]:
+    return sub_bytes(b, pos, e[3] - pos)
+
+# ---------------- certificate ----------------
+struct Cert:
+    ok: Bool
+    tbs: [Int]
+    sig_alg: Str
+    sig: [Int]
+    issuer: [Int]
+    subject: [Int]
+    not_before: Int
+    not_after: Int
+    key_alg: Str
+    curve: Str
+    key: [Int]
+    is_ca: Bool
+    path_len: Int
+    names: [Str]
+
+fn bad_cert() -> Cert:
+    let none: [Int] = []
+    let nn: [Str] = []
+    return Cert(ok: false, tbs: none, sig_alg: "", sig: none, issuer: none, subject: none, not_before: 0, not_after: 0, key_alg: "", curve: "", key: none, is_ca: false, path_len: -1, names: nn)
+
+fn oid_name(o: [Int]) -> Str:
+    let h = hex(o)
+    if h == "2a8648ce3d040302":
+        return "ecdsa-sha256"
+    if h == "2a8648ce3d040303":
+        return "ecdsa-sha384"
+    if h == "2a8648ce3d0201":
+        return "ec"
+    if h == "2a8648ce3d030107":
+        return "p256"
+    if h == "2b81040022":
+        return "p384"
+    if h == "2a864886f70d010101":
+        return "rsa"
+    if h == "2a864886f70d01010b":
+        return "rsa-sha256"
+    if h == "2a864886f70d01010c":
+        return "rsa-sha384"
+    if h == "551d13":
+        return "basicConstraints"
+    if h == "551d11":
+        return "subjectAltName"
+    return h
+
+# seconds since 1970 for a UTCTime (YYMMDDHHMMSSZ) or GeneralizedTime (YYYYMMDDHHMMSSZ)
+fn der_time(b: [Int], e: [Int]) -> Int:
+    var t: [Int] = []
+    for i in 0..e[2]:
+        t.push(b[e[1] + i] - 48)
+    var y = 0
+    var p = 0
+    if e[0] == 23:
+        y = t[0] * 10 + t[1]
+        if y < 50:
+            y += 2000
+        else:
+            y += 1900
+        p = 2
+    else:
+        y = t[0] * 1000 + t[1] * 100 + t[2] * 10 + t[3]
+        p = 4
+    let mo = t[p] * 10 + t[p + 1]
+    let d = t[p + 2] * 10 + t[p + 3]
+    let hh = t[p + 4] * 10 + t[p + 5]
+    let mi = t[p + 6] * 10 + t[p + 7]
+    let ss = t[p + 8] * 10 + t[p + 9]
+    # days from 1970-01-01 (civil calendar)
+    var yy = y
+    var m = mo
+    if m <= 2:
+        yy -= 1
+        m += 12
+    let era = yy / 400
+    let yoe = yy - era * 400
+    let doy = (153 * (m - 3) + 2) / 5 + d - 1
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    let days = era * 146097 + doe - 719468
+    return days * 86400 + hh * 3600 + mi * 60 + ss
+
+fn parse_cert(b: [Int]) -> Cert:
+    var c = bad_cert()
+    let top = der(b, 0)
+    if top[0] != 48:
+        return c
+    let parts = der_children(b, top)
+    if len(parts) != 3 or parts[0][0] != 48 or parts[2][0] != 3:
+        return c
+    c.tbs = sub_bytes(b, parts[0][4], parts[0][3] - parts[0][4])
+    let alg = der_children(b, parts[1])
+    if len(alg) < 1:
+        return c
+    c.sig_alg = oid_name(der_bytes(b, alg[0]))
+    let sv = der_bytes(b, parts[2])
+    if len(sv) < 1 or sv[0] != 0:
+        return c
+    c.sig = sub_bytes(sv, 1, len(sv) - 1)
+    let f = der_children(b, parts[0])
+    var i = 0
+    if len(f) > 0 and f[0][0] == 160:
+        i = 1
+    if len(f) < i + 6:
+        return c
+    c.issuer = sub_bytes(b, f[i + 2][4], f[i + 2][3] - f[i + 2][4])
+    let val = der_children(b, f[i + 3])
+    if len(val) != 2:
+        return c
+    c.not_before = der_time(b, val[0])
+    c.not_after = der_time(b, val[1])
+    c.subject = sub_bytes(b, f[i + 4][4], f[i + 4][3] - f[i + 4][4])
+    let spki = der_children(b, f[i + 5])
+    if len(spki) != 2:
+        return c
+    let ka = der_children(b, spki[0])
+    c.key_alg = oid_name(der_bytes(b, ka[0]))
+    if len(ka) > 1 and ka[1][0] == 6:
+        c.curve = oid_name(der_bytes(b, ka[1]))
+    let kb = der_bytes(b, spki[1])
+    c.key = sub_bytes(kb, 1, len(kb) - 1)
+    # extensions [3]
+    var j = i + 6
+    while j < len(f):
+        if f[j][0] == 163:
+            let exts = der_children(b, der(b, f[j][1]))
+            for e in exts:
+                let ef = der_children(b, e)
+                if len(ef) < 2:
+                    continue
+                let name = oid_name(der_bytes(b, ef[0]))
+                let val_e = ef[len(ef) - 1]
+                let inner = der_bytes(b, val_e)
+                if name == "basicConstraints":
+                    let bc = der(inner, 0)
+                    for x in der_children(inner, bc):
+                        if x[0] == 1 and inner[x[1]] != 0:
+                            c.is_ca = true
+                        if x[0] == 2:
+                            c.path_len = inner[x[1]]
+                elif name == "subjectAltName":
+                    let san = der(inner, 0)
+                    for x in der_children(inner, san):
+                        if x[0] == 130:
+                            c.names.push(lower(bytes_from(der_bytes(inner, x))))
+        j += 1
+    c.ok = true
+    return c
+
+# ---------------- signatures ----------------
+# ECDSA signature value (DER SEQUENCE of two INTEGERs) checked with the key of `by` over `msg`
+fn check_sig(by: Cert, alg: Str, msg: [Int], sig: [Int]) -> Bool:
+    if by.key_alg != "ec" or len(by.key) < 1 or by.key[0] != 4:
+        return false
+    var cv = curve_p256()
+    if by.curve == "p384":
+        cv = curve_p384()
+    elif by.curve != "p256":
+        return false
+    if len(by.key) != 1 + 2 * cv.bytes:
+        return false
+    var h: [Int] = []
+    if alg == "ecdsa-sha256":
+        h = sha256(msg)
+    elif alg == "ecdsa-sha384":
+        h = sha384(msg)
+    else:
+        return false
+    let seq = der(sig, 0)
+    if seq[0] != 48:
+        return false
+    let rs = der_children(sig, seq)
+    if len(rs) != 2 or rs[0][0] != 2 or rs[1][0] != 2:
+        return false
+    var r = der_bytes(sig, rs[0])
+    var s = der_bytes(sig, rs[1])
+    while len(r) > 1 and r[0] == 0:
+        r = sub_bytes(r, 1, len(r) - 1)
+    while len(s) > 1 and s[0] == 0:
+        s = sub_bytes(s, 1, len(s) - 1)
+    return ecdsa_verify(cv, h, r, s, sub_bytes(by.key, 1, cv.bytes), sub_bytes(by.key, 1 + cv.bytes, cv.bytes))
+
+# ---------------- trust store ----------------
+global B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+fn base64_decode(s: Str) -> [Int]:
+    var out: [Int] = []
+    var acc = 0
+    var bits = 0
+    for i in 0..byte_len(s):
+        let c = byte_at(s, i)
+        var v = -1
+        if c >= 65 and c <= 90:
+            v = c - 65
+        elif c >= 97 and c <= 122:
+            v = c - 71
+        elif c >= 48 and c <= 57:
+            v = c + 4
+        elif c == 43:
+            v = 62
+        elif c == 47:
+            v = 63
+        if v < 0:
+            continue
+        acc = ((acc << 6) | v) & 16777215
+        bits += 6
+        if bits >= 8:
+            bits -= 8
+            out.push((acc >> bits) & 255)
+    return out
+
+global trust_roots: [Cert] = []
+
+fn load_roots(path: Str) -> Int:
+    let text = read_file(path)
+    var p = 0
+    while true:
+        let a = byte_find(text, "-----BEGIN CERTIFICATE-----", p)
+        if a < 0:
+            break
+        let z = byte_find(text, "-----END CERTIFICATE-----", a)
+        if z < 0:
+            break
+        let c = parse_cert(base64_decode(byte_slice(text, a + 27, z - a - 27)))
+        if c.ok:
+            trust_roots.push(c)
+        p = z + 25
+    return len(trust_roots)
+
+# ---------------- names and chains ----------------
+fn name_matches(pattern: Str, host: Str) -> Bool:
+    let p = lower(pattern)
+    let h = lower(host)
+    if p == h:
+        return true
+    # "*.example.com" covers exactly one leftmost label
+    if starts_with(p, "*.") and contains(h, "."):
+        let rest = substr(h, find(h, ".", 0), len(h) - find(h, ".", 0))
+        return rest == substr(p, 1, len(p) - 1) and find(h, ".", 0) > 0
+    return false
+
+global cert_error = ""
+
+fn cert_fail(msg: Str) -> Bool:
+    cert_error = msg
+    return false
+
+# the server's chain (leaf first) for the name `host` at time `now` (seconds)
+fn verify_chain(chain: [[Int]], host: Str, now: Int) -> Bool:
+    cert_error = ""
+    if len(chain) == 0:
+        return cert_fail("no certificate")
+    var certs: [Cert] = []
+    for raw in chain:
+        let c = parse_cert(raw)
+        if not c.ok:
+            return cert_fail("unreadable certificate")
+        certs.push(c)
+    let leaf = certs[0]
+    var named = false
+    for n in leaf.names:
+        if name_matches(n, host):
+            named = true
+    if not named:
+        return cert_fail("certificate is not for " + host)
+    var cur = leaf
+    var depth = 0
+    while depth < 8:
+        if now < cur.not_before or now > cur.not_after:
+            return cert_fail("certificate outside its validity dates")
+        # a trusted root that issued the current certificate ends the chain
+        for r in trust_roots:
+            if hex(r.subject) == hex(cur.issuer) and check_sig(r, cur.sig_alg, cur.tbs, cur.sig):
+                if now < r.not_before or now > r.not_after:
+                    return cert_fail("root outside its validity dates")
+                return true
+        var next = -1
+        for k in 1..len(certs):
+            if next < 0 and hex(certs[k].subject) == hex(cur.issuer) and check_sig(certs[k], cur.sig_alg, cur.tbs, cur.sig):
+                next = k
+        if next < 0:
+            return cert_fail("no trusted issuer for " + hex(sub_bytes(cur.issuer, 0, 8)) + "… (signature " + cur.sig_alg + ")")
+        cur = certs[next]
+        if not cur.is_ca:
+            return cert_fail("issuer is not a CA")
+        if cur.path_len >= 0 and cur.path_len < depth:
+            return cert_fail("path too long")
+        depth += 1
+    return cert_fail("chain too long")

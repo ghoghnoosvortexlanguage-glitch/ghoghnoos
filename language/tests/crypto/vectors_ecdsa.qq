@@ -1,0 +1,30 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# ECDSA verification against RFC 6979 A.2.5 (P-256, SHA-256) and A.2.6 (P-384, SHA-384), message "sample";
+# and the error cases: another message, a changed r, s = 0, r >= n
+import qcrypto
+
+fn check(name: Str, got: Bool, want: Bool):
+    if got == want:
+        print("PASS", name)
+    else:
+        print("FAIL", name)
+
+let p256 = curve_p256()
+let qx = unhex("60FED4BA255A9D31C961EB74C6356D68C049B8923B61FA6CE669622E60F29FB6")
+let qy = unhex("7903FE1008B8BC99A41AE9E95628BC64F2F1B20C2D7E9F5177A3C294D4462299")
+let r = unhex("EFD48B2AACB6A8FD1140DD9CD45E81D69D2C877B56AAF991C34D0EA84EAF3716")
+let s = unhex("F7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA8")
+check("p256 sha256 sample", ecdsa_verify(p256, sha256(text_bytes("sample")), r, s, qx, qy), true)
+check("p256 other message refused", ecdsa_verify(p256, sha256(text_bytes("samplf")), r, s, qx, qy), false)
+var r2 = r
+r2[31] = r2[31] ^ 1
+check("p256 changed r refused", ecdsa_verify(p256, sha256(text_bytes("sample")), r2, s, qx, qy), false)
+check("p256 s = 0 refused", ecdsa_verify(p256, sha256(text_bytes("sample")), r, unhex("00"), qx, qy), false)
+check("p256 r = n refused", ecdsa_verify(p256, sha256(text_bytes("sample")), unhex("ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"), s, qx, qy), false)
+let p384 = curve_p384()
+let qx3 = unhex("EC3A4E415B4E19A4568618029F427FA5DA9A8BC4AE92E02E06AAE5286B300C64DEF8F0EA9055866064A254515480BC13")
+let qy3 = unhex("8015D9B72D7D57244EA8EF9AC0C621896708A59367F9DFB9F54CA84B3F1C9DB1288B231C3AE0D4FE7344FD2533264720")
+let r3 = unhex("94EDBB92A5ECB8AAD4736E56C691916B3F88140666CE9FA73D64C4EA95AD133C81A648152E44ACF96E36DD1E80FABE46")
+let s3 = unhex("99EF4AEB15F178CEA1FE40DB2603138F130E740A19624526203B6351D0A3A94FA329C145786E679E7B82C71A38628AC8")
+check("p384 sha384 sample", ecdsa_verify(p384, sha384(text_bytes("sample")), r3, s3, qx3, qy3), true)
+check("p384 other message refused", ecdsa_verify(p384, sha384(text_bytes("test")), r3, s3, qx3, qy3), false)
