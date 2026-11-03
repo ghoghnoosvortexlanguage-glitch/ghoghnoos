@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# آزمون بسته‌ی دانلودی (D-073): بسته ساخته و با unzip باز می‌شود؛ سپس در یک فضای نام جدا پوشه‌ی منبع با پوشه‌ی خالی
+# پوشانده می‌شود تا کامپایلر و محیط فقط با داده‌ی درون خودشان و lib بسته کار کنند (مثل رایانه‌ی دیگری).
+set -u
+cd "$(dirname "$0")/.."
+REPO="$PWD"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+rc=0
+check() { if eval "$2"; then echo "PASS  package: $1"; else echo "FAIL  package: $1"; rc=1; fi; }
+./bin/qoqnoos run extension/vscode/build.qq > /dev/null 2>&1
+./bin/qoqnoos run language/tools/package.qq "$TMP/site" > "$TMP/p.out" 2>&1
+check "ساخت بسته و داده‌ی سایت" 'grep -q "^package:" "$TMP/p.out" && [ -s "$TMP/site/qoqnoos/site.json" ]'
+ZIP="$(ls dist/qoqnoos-*-linux-x86_64.zip | head -1)"
+mkdir -p "$TMP/inst" "$TMP/empty" "$TMP/home"
+(cd "$TMP/inst" && unzip -q "$REPO/$ZIP")
+P="$(ls -d "$TMP"/inst/qoqnoos-* | head -1)"
+check "مجوز اجرا پس از unzip" '[ -x "$P/bin/qoqnoos" ] && [ -x "$P/bin/qoqnoos-ide" ]'
+check "بدون کد منبع کامپایلر و محیط" '[ -z "$(find "$P" -name "*.qq" -not -path "*/examples/*")" ]'
+if ! unshare -rm true 2>/dev/null; then
+    echo "SKIP  package: unshare در دسترس نیست (آزمون نصب جدا راستی‌آزمایی نشد)"
+    exit $rc
+fi
+cat > "$TMP/t.sh" <<EOT
+mount --bind "$TMP/empty" "$REPO"
+export HOME="$TMP/home" QQ_SETTINGS="$TMP/home/s.txt"
+cd "$P"
+bin/qoqnoos run examples/hello.qq > "$TMP/run.txt" 2>&1
+bin/qoqnoos interp examples/types.qq > "$TMP/interp.txt" 2>&1
+bin/qoqnoos --lang en check examples/types.qq > "$TMP/check.txt" 2>&1
+printf 'let x: Int = "a"\n' > "$TMP/bad.qq"
+bin/qoqnoos --lang ja check "$TMP/bad.qq" > "$TMP/bad.txt" 2>&1
+bin/qoqnoos build examples/hello.qq -o "$TMP/hello" > /dev/null 2>&1 && "$TMP/hello" > "$TMP/built.txt"
+QQ_EVENTS="key:i:alt+ctrl" bin/qoqnoos-ide examples --lang de --snapshot "$TMP/ide.png" > "$TMP/ide.txt" 2>&1
+EOT
+unshare -rm bash "$TMP/t.sh"
+check "run (کد ماشین) بدون پوشه‌ی منبع" 'grep -q "Hello from Qoqnoos" "$TMP/run.txt"'
+check "interp بدون پوشه‌ی منبع" 'grep -q "first > 10: 15" "$TMP/interp.txt"'
+check "پیام انگلیسی و ژاپنی از داده‌ی درونی" 'grep -q "no errors" "$TMP/check.txt" && grep -q "エラー" "$TMP/bad.txt"'
+check "build و اجرای فایل ساخته‌شده" 'grep -q "Hello from Qoqnoos" "$TMP/built.txt"'
+check "محیط ققنوس از بسته" 'grep -q "snapshot:" "$TMP/ide.txt" && [ -s "$TMP/ide.png" ]'
+exit $rc

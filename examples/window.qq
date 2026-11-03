@@ -1,0 +1,21 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# A window with drawing and mouse input. Close the window (or press Escape) to stop.
+if not win_open("Qoqnoos", 640, 400, ""):
+    print("no display")
+    exit(0)
+var x = 320
+var y = 200
+var going = true
+while going:
+    fill_rect(0, 0, 640, 400, 0xFF1E1D2C)
+    gradient(0, 0, 640, 60, 0xFF5B2FC9, 0xFFFF9A2E, false)
+    draw_text("ققنوس — Qoqnoos", 20, 30, 22, 0xFFFFFFFF, 1)
+    fill_circle(x, y, 30, 0xFFFF9A2E)
+    present()
+    let ev = next_event(1000)
+    let kind = part(ev, ":", 0)
+    if kind == "close" or ev == "key:Escape:-":
+        going = false
+    elif kind == "move":
+        x = int(part(ev, ":", 1))
+        y = int(part(ev, ":", 2))

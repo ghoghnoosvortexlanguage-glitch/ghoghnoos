@@ -31,6 +31,7 @@ docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
    چه شد، چه تست‌هایی سبز است، چه چیزی راستی‌آزمایی نشده، قدم بعدی چیست.
 
 ## دستورهای مهم
+- بسته و صفحه‌ی سایت: `bin/qoqnoos run language/tools/package.qq /home/sadegh/karafzar/public` (بعد rebuild سایت). داده‌ی درونی: `language/compiler/embedded.qq` تولیدی است (build.sh خودش می‌سازد).
 - ساخت (فقط با ققنوس): `bash scripts/build.sh` ← `bin/qoqnoos` و `bin/qoqnoos-ide` (از `language/bootstrap/qoqnoos`، با بررسی نقطه‌ی ثابت).
   بعد از تغییر `language/compiler/`: `bash scripts/build.sh --update-bootstrap`. کامپایلر: `language/compiler/qq.qq`.
 - بخش‌ها (D-066): `language/` (کامپایلر، i18n، tests، tools، bootstrap)، `ide/`، `extension/vscode/`؛ جدول در README.md.

@@ -1,0 +1,6 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# First program. Run: qoqnoos run hello.qq
+let name = "ققنوس"
+print("سلام از", name, "— Hello from Qoqnoos!")
+for i in 1..4:
+    print(i, "×", i, "=", i * i)

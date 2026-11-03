@@ -1,6 +1,19 @@
 # Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler: messages in 30 languages, same matching as the seed.
 # Messages are written in Persian (the base text); tr() finds the Persian template with the longest fixed text that
 # matches, takes its arguments, translates them too and fills the template of the chosen language.
+import embedded
+
+# the compiler's data (runtime library, tables, message catalogs; rel like "compiler/prelude.qq" or "i18n/fa.txt"): the
+# file in the source tree when the compiler runs from it, otherwise the copy built into the compiler (D-073)
+fn data_text(rel: Str) -> Str:
+    let p = join_path(dir_name(arg(0)), "../" + rel)
+    if exists(p):
+        return read_file(p)
+    return embedded_text(rel)
+
+# is the compiler running from its source tree (then its data files are read and fingerprinted)?
+fn data_from_files() -> Bool:
+    return exists(join_path(dir_name(arg(0)), "prelude.qq"))
 
 struct Tpl:
     id: Str
@@ -80,12 +93,11 @@ fn set_lang(code: Str) -> Bool:
     let c = find_lang(code)
     if c == "":
         return false
-    let dir = catalog_dir()
     fa_tpls.clear()
-    for p in catalog_pairs(read_file(join_path(dir, "fa.txt"))):
+    for p in catalog_pairs(data_text("i18n/fa.txt")):
         fa_tpls.push(split_tpl(p[0], p[1]))
-    target_msgs = parse_catalog(read_file(join_path(dir, c + ".txt")))
-    en_msgs = parse_catalog(read_file(join_path(dir, "en.txt")))
+    target_msgs = parse_catalog(data_text("i18n/" + c + ".txt"))
+    en_msgs = parse_catalog(data_text("i18n/en.txt"))
     lang_code = c
     return true
 

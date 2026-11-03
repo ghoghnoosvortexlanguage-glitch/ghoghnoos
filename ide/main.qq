@@ -1769,9 +1769,27 @@ fn new_file():
     open_file(p)
     toast(tf("msg.created", "f", rel_path(p)))
 
+# a file of the IDE: in the source tree (next to ide/main.qq), else in the installed package (bin/.. = package root)
+fn pkg_path(dev_rel: Str, pkg_rel: Str) -> Str:
+    let dev = join_path(ide_dir, dev_rel)
+    if exists(dev):
+        return dev
+    return join_path(dir_name(dir_name(self_exe())), pkg_rel)
+
 fn install_extension():
     let builder = join_path(ide_dir, "../extension/vscode/build.qq")
-    let o = run_cmd(compiler(), "run\n" + builder + "\n--install", 60000)
+    var o = ""
+    if exists(builder):
+        o = run_cmd(compiler(), "run\n" + builder + "\n--install", 60000)
+    else:
+        # installed package: the ready extension file in <package>/extension
+        let ext_dir = join_path(dir_name(dir_name(self_exe())), "extension")
+        var vsix = ""
+        let names = list_dir(ext_dir)
+        for i in 0..line_count(names):
+            if ends_with(line_at(names, i), ".vsix"):
+                vsix = join_path(ext_dir, line_at(names, i))
+        o = run_cmd("code", "--install-extension\n" + vsix, 60000)
     output = trim(o)
     panel_visible = true
     panel_tab = "output"
@@ -1887,7 +1905,7 @@ fn command(id: Str):
     elif id == "clear_terminal":
         term_log = ""
     elif id == "language_guide":
-        let g = abs_path(join_path(ide_dir, "../docs/SPEC.md"))
+        let g = abs_path(pkg_path("../docs/SPEC.md", "docs/SPEC.md"))
         if exists(g):
             open_file(g)
     elif id == "samples":
@@ -2382,8 +2400,10 @@ fn handle_event(ev: Str) -> Bool:
 
 # ---------------- startup ----------------
 ide_dir = dir_name(abs_path(arg(0)))
-i18n_dir = join_path(ide_dir, "i18n")
+i18n_dir = pkg_path("i18n", "lib/ide/i18n")
 root = join_path(ide_dir, "sample")
+if not is_dir(root):
+    root = abs_path(".")
 var snapshot = ""
 var forced_lang = ""
 var ai = 1
@@ -2424,7 +2444,7 @@ if start_lang == "":
         start_lang = "en"
 load_language(start_lang)
 
-let icon_path = join_path(ide_dir, "../assets/qoqnoos-icon.png")
+let icon_path = pkg_path("../assets/qoqnoos-icon.png", "lib/qoqnoos-icon.png")
 if snapshot_mode:
     canvas_open(win_w, win_h)
 else:

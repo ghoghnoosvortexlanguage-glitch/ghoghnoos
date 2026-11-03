@@ -1830,6 +1830,8 @@ fn __zip_walk(base: Str, rel: Str, files: [Str], datas: [Str]) -> Bool:
                         Some(d):
                             __zip_files.push(r)
                             __zip_datas.push(d)
+                            # executable files stay executable after unzip (access X_OK)
+                            __zip_exec.push(__syscall(21, __cstr(join_path(base, r)), 1, 0, 0, 0, 0) == 0)
                         None:
                             return false
             return true
@@ -1839,10 +1841,12 @@ fn __zip_walk(base: Str, rel: Str, files: [Str], datas: [Str]) -> Bool:
 
 global __zip_files: [Str] = []
 global __zip_datas: [Str] = []
+global __zip_exec: [Bool] = []
 
 fn zip_dir(dir: Str, out: Str) -> Bool:
     __zip_files.clear()
     __zip_datas.clear()
+    __zip_exec.clear()
     if not __zip_walk(dir, "", __zip_files, __zip_datas):
         return false
     var z = __sb_new(65536)
@@ -1866,7 +1870,8 @@ fn zip_dir(dir: Str, out: Str) -> Bool:
         z = __sb_add(z, name)
         z = __sb_add(z, data)
         central = __le(central, 33639248, 4)
-        central = __le(central, 20, 2)
+        # made by Unix (3), zip 2.0: the external attributes below carry the file mode
+        central = __le(central, 788, 2)
         central = __le(central, 20, 2)
         central = __le(central, 2048, 2)
         central = __le(central, 0, 4)
@@ -1876,7 +1881,11 @@ fn zip_dir(dir: Str, out: Str) -> Bool:
         central = __le(central, n, 4)
         central = __le(central, __blen(name), 2)
         central = __le(central, 0, 8)
-        central = __le(central, 0, 4)
+        # file mode in the high 16 bits: regular file, 755 for programs, 644 otherwise
+        var mode = 33188
+        if __zip_exec[i]:
+            mode = 33261
+        central = __le(central, mode * 65536, 4)
         central = __le(central, off, 4)
         central = __sb_add(central, name)
     let cd = __blen(z)

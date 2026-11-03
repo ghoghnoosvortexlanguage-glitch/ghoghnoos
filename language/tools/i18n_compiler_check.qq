@@ -114,7 +114,8 @@ let dir = join_path(repo, "language/compiler")
 let files = list_dir(dir)
 for i in 0..line_count(files):
     let f = line_at(files, i)
-    if ends_with(f, ".qq"):
+    # embedded.qq is generated data (the catalogs themselves), not messages of the compiler
+    if ends_with(f, ".qq") and f != "embedded.qq":
         check_file(join_path(dir, f))
 print("messages checked:", checked, "missing:", missing, "catalog keys:", line_count(keys))
 if missing > 0:

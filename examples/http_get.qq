@@ -1,0 +1,12 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# HTTP client written with the language's own networking (no library).
+# Run: qoqnoos run http_get.qq http://127.0.0.1:3000/api/health
+var url = arg(1)
+if url == "":
+    url = "http://127.0.0.1:3000/api/health"
+let body = http_request("GET", url, "", "", 5000)
+if http_status() < 0:
+    print("no answer from", url)
+    exit(1)
+print("status:", http_status())
+print(body)

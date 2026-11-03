@@ -123,7 +123,8 @@ fn run_fingerprint(src: Str, main_abs: Str) -> Str:
             h1 = (h1 * 257 + b) % 1000000007
             h2 = (h2 * 131 + b) % 999999937
         h1 = (h1 * 257 + 10) % 1000000007
-    return lang_code + "-" + QQ_VERSION + "-" + str(n) + "-" + str(h1) + "-" + str(h2)
+    # an installed compiler has no data files: its built-in data has its own mark
+    return lang_code + "-" + QQ_VERSION + "-" + embedded_stamp() + "-" + str(n) + "-" + str(h1) + "-" + str(h2)
 
 # the interpreter below needs more depth than the 20000 calls it allows the programs it runs
 set_recursion_limit(100000000)

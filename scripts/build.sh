@@ -11,6 +11,8 @@ T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 STAGE0=./language/bootstrap/qoqnoos
 [ -x "$STAGE0" ] || { echo "language/bootstrap/qoqnoos پیدا نشد"; exit 1; }
+# the data built into the compiler (D-073), regenerated only when a data file changed
+QQ_BIN="$STAGE0" "$STAGE0" run language/tools/gen_embedded.qq > /dev/null
 "$STAGE0" build language/compiler/qq.qq -o "$T/s1" > /dev/null
 "$T/s1" build language/compiler/qq.qq -o "$T/s2" > /dev/null
 "$T/s2" build language/compiler/qq.qq -o "$T/s3" > /dev/null

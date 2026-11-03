@@ -13,3 +13,4 @@ TRADEMARK.md.bak
 extension/vscode/out/
 ide/sample/build/
 bin/
+dist/

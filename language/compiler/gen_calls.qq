@@ -269,7 +269,7 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
         ld(RAX, RAX, 0)
         return t_int()
     if name == "__os_errors":
-        mov_data(RAX, intern(read_file(join_path(dir_name(arg(0)), "os_errors.txt"))))
+        mov_data(RAX, intern(data_text("compiler/os_errors.txt")))
         return t_str()
     if name == "__fbits":
         gen_expr(args[0], None)
@@ -791,7 +791,7 @@ global g_table_file: Map[Str, [Int]] = {}
 # scripts/selfhost-test.sh checks the file against compute_table
 fn stored_table(name: Str) -> [Int]:
     if len(g_table_file) == 0:
-        let text = read_file(join_path(dir_name(arg(0)), "unicode_tables.txt"))
+        let text = data_text("compiler/unicode_tables.txt")
         for i in 0..line_count(text):
             let l = line_at(text, i)
             if l != "":
@@ -839,11 +839,11 @@ fn table(name: Str) -> [Int]:
 global g_code_out: [Int] = []
 
 fn parse_prelude() -> Node:
-    let path = join_path(dir_name(arg(0)), "prelude.qq")
-    let r = lex(read_file(path))
+    let text = data_text("compiler/prelude.qq")
+    let r = lex(text)
     if r.error != "":
         g_fail("prelude: " + r.error, 1)
-    return parse_source(read_file(path))
+    return parse_source(text)
 
 # main_path: the program's full source path; arg(0) in native code is this (like the interpreter and bundles).
 # Fills g_code_out and g_data.
