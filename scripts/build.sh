@@ -18,10 +18,13 @@ if ! cmp -s "$T/s2" "$T/s3"; then
     echo "نقطه‌ی ثابت برقرار نیست: مرحله‌ی ۲ و ۳ یکی نیستند"
     exit 1
 fi
-cp "$T/s2" bin/qoqnoos
-chmod 755 bin/qoqnoos
-bin/qoqnoos build ide/main.qq -o bin/qoqnoos-ide > /dev/null
-chmod 755 bin/qoqnoos-ide
+# replaced atomically (mv): a compiler or IDE that is running keeps its old file
+cp "$T/s2" bin/qoqnoos.new
+chmod 755 bin/qoqnoos.new
+mv -f bin/qoqnoos.new bin/qoqnoos
+bin/qoqnoos build ide/main.qq -o bin/qoqnoos-ide.new > /dev/null
+chmod 755 bin/qoqnoos-ide.new
+mv -f bin/qoqnoos-ide.new bin/qoqnoos-ide
 if [ "${1:-}" = "--update-bootstrap" ]; then
     cp bin/qoqnoos language/bootstrap/qoqnoos
     echo "language/bootstrap/qoqnoos به‌روز شد"

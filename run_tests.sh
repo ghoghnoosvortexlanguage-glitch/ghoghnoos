@@ -13,7 +13,7 @@ for f in language/tests/ok/*.qq language/tests/regress/*.qq; do
         echo "SKIP  $f (فایل .out ندارد)"
         continue
     fi
-    if out="$("$BIN" run "$f" 2>&1)" && [ "$out" == "$(cat "$exp")" ]; then
+    if out="$("$BIN" interp "$f" 2>&1)" && [ "$out" == "$(cat "$exp")" ]; then
         echo "PASS  $f"
         pass=$((pass + 1))
     else
@@ -40,7 +40,7 @@ done
 # ماژول‌ها: language/tests/modules/main.qq با خروجی مورد انتظار، و err_*.qq که باید خطا بدهند
 for f in language/tests/modules/main*.qq; do
     [ -e "$f" ] || continue
-    if out="$("$BIN" run "$f" 2>&1)" && [ "$out" == "$(cat "${f%.qq}.out")" ]; then
+    if out="$("$BIN" interp "$f" 2>&1)" && [ "$out" == "$(cat "${f%.qq}.out")" ]; then
         echo "PASS  $f"
         pass=$((pass + 1))
     else
@@ -64,7 +64,7 @@ done
 for f in language/tests/rt_err_interp/*.qq; do
     [ -e "$f" ] || continue
     exp="$(cat "${f%.qq}.err")"
-    if out="$("$BIN" run "$f" 2>&1)"; then
+    if out="$("$BIN" interp "$f" 2>&1)"; then
         echo "FAIL  $f (باید خطای زمان اجرا می‌داد)"
         fail=$((fail + 1))
     elif echo "$out" | grep -qF "$exp"; then

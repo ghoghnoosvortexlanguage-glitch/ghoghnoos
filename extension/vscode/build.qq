@@ -26,7 +26,18 @@ fn write(rel: Str, text: Str):
 
 # Built-in function names come from the compiler itself, so highlighting never drifts.
 fn builtin_alternation() -> Str:
-    let names = run_cmd(self_exe(), "builtins", 10000)
+    # the compiler is found explicitly: under `qoqnoos run` self_exe() is this program itself (calling it would start
+    # this builder again and again)
+    var qq = env("QQ_BIN")
+    if qq == "":
+        qq = join_path(repo, "bin/qoqnoos")
+    if abs_path(qq) == abs_path(self_exe()):
+        print("QQ_BIN must name the compiler, not this program")
+        exit(1)
+    let names = run_cmd(qq, "builtins", 10000)
+    if exit_code() != 0:
+        print("could not run " + qq + " builtins")
+        exit(1)
     var alt = ""
     for i in 0..line_count(names):
         let n = trim(line_at(names, i))

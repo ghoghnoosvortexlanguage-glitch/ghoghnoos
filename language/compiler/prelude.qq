@@ -1256,6 +1256,13 @@ fn set_exec(path: Str) -> Bool:
     let mode = __and(m, 4095)
     return __syscall(90, __cstr(path), __or(mode, __shr(__and(mode, 292), 2)), 0, 0, 0, 0) == 0
 
+fn remove_file(path: Str) -> Bool:
+    return __syscall(87, __cstr(path), 0, 0, 0, 0, 0) == 0
+
+# atomic: a program that is running from `to` keeps its old file
+fn rename_file(from: Str, to: Str) -> Bool:
+    return __syscall(82, __cstr(from), __cstr(to), 0, 0, 0, 0) == 0
+
 fn exists(path: Str) -> Bool:
     return __mode(path, true) >= 0
 
@@ -1532,6 +1539,28 @@ fn __ascii_digits(s: Str) -> Str:
     return out
 
 # run a program (PATH search like the interpreter); stdout then stderr; exit code in exit_code()
+# replaces this process with the program (arguments one per line; stdin, stdout and the exit code become the program's);
+# returns false only when the program could not be started
+fn exec(prog: Str, args: Str) -> Bool:
+    let exe = __ascii_digits(prog)
+    var argv: [Str] = [exe + "\0"]
+    if __blen(args) > 0:
+        for a in __split(args, "\n"):
+            argv.push(a + "\0")
+    let vec = __buf(8 * (len(argv) + 1))
+    for i in 0..len(argv):
+        __poke(__ptr(vec) + 8 * i, __ptr(argv[i]))
+    let base = __argv()
+    let envp = base + 8 * (__peek(base) + 2)
+    if contains(exe, "/"):
+        let c = exe + "\0"
+        __syscall(59, __ptr(c), __ptr(vec), envp, 0, 0, 0)
+        return false
+    for d in __split(env("PATH"), ":"):
+        let c = join_path(d, exe) + "\0"
+        __syscall(59, __ptr(c), __ptr(vec), envp, 0, 0, 0)
+    return false
+
 fn run_cmd(prog: Str, args: Str, timeout_ms: Int) -> Str:
     let exe = __ascii_digits(prog)
     var argv: [Str] = [exe + "\0"]

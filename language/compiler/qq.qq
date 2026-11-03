@@ -78,7 +78,7 @@ fn usage():
     print("Qoqnoos " + QQ_VERSION)
     print("")
     print(tr("استفاده:"))
-    let rows = [["qoqnoos run <file.qq>", "بررسی نوع و اجرا با مفسر"], ["qoqnoos build <file.qq> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["qoqnoos check <file.qq>", "فقط بررسی نحو و نوع"], ["qoqnoos tokens <file.qq>", "نمایش توکن‌ها"], ["qoqnoos ast <file.qq>", "نمایش درخت نحو"], ["qoqnoos builtins", "فهرست توابع داخلی"], ["qoqnoos version", "نمایش نسخه"]]
+    let rows = [["qoqnoos run <file.qq>", "بررسی نوع، ساخت کد ماشین و اجرا"], ["qoqnoos interp <file.qq>", "اجرا با مفسر (بدون ساخت کد ماشین)"], ["qoqnoos build <file.qq> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["qoqnoos check <file.qq>", "فقط بررسی نحو و نوع"], ["qoqnoos tokens <file.qq>", "نمایش توکن‌ها"], ["qoqnoos ast <file.qq>", "نمایش درخت نحو"], ["qoqnoos builtins", "فهرست توابع داخلی"], ["qoqnoos version", "نمایش نسخه"]]
     for r in rows:
         print("  " + pad_right(r[0], 34) + " " + tr(r[1]))
     print("")
@@ -86,6 +86,44 @@ fn usage():
     print("  " + pad_right("--lang <code>", 34) + " " + tr("زبان پیام‌ها: یکی از ۳۰ کد زبان (پیش‌فرض: QQ_LANG یا fa)"))
     print("  " + pad_right("--diag=lines", 34) + " " + tr("خطاها به شکل error:LINE: پیام (برای ابزارها و محیط)"))
     print("  " + lang_codes().join(" "))
+
+# where `run` keeps the machine code of a program: ~/.cache/qoqnoos/run/<name>-<hash of its full path>
+fn run_cache_path(main_abs: Str) -> Str:
+    var d = join_path(env("HOME"), ".cache")
+    make_dir(d)
+    d = join_path(d, "qoqnoos")
+    make_dir(d)
+    d = join_path(d, "run")
+    make_dir(d)
+    var name = base_name(main_abs)
+    if ends_with(name, ".qq"):
+        name = substr(name, 0, len(name) - 3)
+    return join_path(d, name + "-" + str(str_hash(utf8_bytes(main_abs))))
+
+# what a built program depends on: its sources (main and modules), the compiler's own sources, the message language
+fn run_fingerprint(src: Str, main_abs: Str) -> Str:
+    var paths = [main_abs]
+    let root = dir_name(main_abs)
+    for i in 1..len(src_files):
+        paths.push(join_path(root, src_files[i]))
+    let cdir = dir_name(arg(0))
+    let files = list_dir(cdir)
+    for i in 0..line_count(files):
+        let f = line_at(files, i)
+        if ends_with(f, ".qq") or ends_with(f, ".txt"):
+            paths.push(join_path(cdir, f))
+    var n = 0
+    var h1 = 7
+    var h2 = 11
+    for p in paths:
+        # the raw bytes (cheaper than decoding the text)
+        let bs = read_bytes(p)
+        n += len(bs) + 1
+        for b in bs:
+            h1 = (h1 * 257 + b) % 1000000007
+            h2 = (h2 * 131 + b) % 999999937
+        h1 = (h1 * 257 + 10) % 1000000007
+    return lang_code + "-" + QQ_VERSION + "-" + str(n) + "-" + str(h1) + "-" + str(h2)
 
 # the interpreter below needs more depth than the 20000 calls it allows the programs it runs
 set_recursion_limit(100000000)
@@ -137,6 +175,28 @@ if cmd == "tokens":
 elif cmd == "parse":
     print(dbg(parse_source(src), 0))
 elif cmd == "run":
+    # type-checked, built to machine code and run in this process's place (D-070): the same output and run-time
+    # errors as the interpreter, many times faster; `qoqnoos interp` keeps the interpreter
+    let main_abs = abs_path(file)
+    let prog = load_program(src, main_abs)
+    let exe = run_cache_path(main_abs)
+    let fp = run_fingerprint(src, main_abs)
+    let rest = args.slice(3, len(args)).join("\n")
+    if exists(exe) and read_file(exe + ".fp") == fp:
+        # nothing changed since the last build (program, modules, compiler, language): run it right away
+        exec(exe, rest)
+    check_program(prog)
+    generate(prog, main_abs)
+    let tmp = exe + "." + str(time_ms()) + ".new"
+    if not write_bytes(tmp, build_elf(a_code, g_data)) or not set_exec(tmp) or not rename_file(tmp, exe):
+        remove_file(tmp)
+        report("نوشتن «" + exe + "» ناموفق بود")
+        exit(1)
+    write_file(exe + ".fp", fp)
+    exec(exe, rest)
+    report("نوشتن «" + exe + "» ناموفق بود")
+    exit(1)
+elif cmd == "interp":
     let prog = load_program(src, file)
     check_program(prog)
     # arguments after the file name go to the program; argument 0 is the file path

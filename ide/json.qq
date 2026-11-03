@@ -1,0 +1,231 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# JSON for the IDE (Simorgh chat): a full reader (objects, arrays, strings with \uXXXX and surrogate pairs, numbers,
+# true/false/null) and safe string quoting for requests.
+
+# k: 0 null, 1 bool, 2 number, 3 string, 4 array, 5 object (keys[i] belongs to items[i])
+struct Json:
+    k: Int
+    b: Bool
+    n: Float
+    s: Str
+    items: [Json]
+    keys: [Str]
+
+fn json_null() -> Json:
+    let no_items: [Json] = []
+    let no_keys: [Str] = []
+    return Json(k: 0, b: false, n: 0.0, s: "", items: no_items, keys: no_keys)
+
+global jp_chars: [Str] = []
+global jp_pos = 0
+global jp_bad = false
+
+fn json_parse(text: Str) -> Option[Json]:
+    var cs: [Str] = []
+    for c in text:
+        cs.push(c)
+    jp_chars = cs
+    jp_pos = 0
+    jp_bad = false
+    let v = jp_value()
+    jp_ws()
+    if jp_bad or jp_pos != len(jp_chars):
+        return None
+    return Some(v)
+
+fn jp_peek() -> Str:
+    if jp_pos < len(jp_chars):
+        return jp_chars[jp_pos]
+    return ""
+
+fn jp_ws():
+    while jp_pos < len(jp_chars):
+        let c = jp_chars[jp_pos]
+        if c == " " or c == "\n" or c == "\r" or c == "\t":
+            jp_pos += 1
+        else:
+            return
+
+fn jp_word(w: Str) -> Bool:
+    for i in 0..len(w):
+        if jp_pos + i >= len(jp_chars) or jp_chars[jp_pos + i] != char_at(w, i):
+            return false
+    jp_pos += len(w)
+    return true
+
+fn jp_value() -> Json:
+    jp_ws()
+    var v = json_null()
+    let c = jp_peek()
+    if c == "{":
+        jp_pos += 1
+        v.k = 5
+        jp_ws()
+        if jp_peek() == "}":
+            jp_pos += 1
+            return v
+        while not jp_bad:
+            jp_ws()
+            if jp_peek() != "\"":
+                jp_bad = true
+                return v
+            let key = jp_string()
+            jp_ws()
+            if jp_peek() != ":":
+                jp_bad = true
+                return v
+            jp_pos += 1
+            v.keys.push(key)
+            v.items.push(jp_value())
+            jp_ws()
+            if jp_peek() == ",":
+                jp_pos += 1
+            elif jp_peek() == "}":
+                jp_pos += 1
+                return v
+            else:
+                jp_bad = true
+        return v
+    if c == "[":
+        jp_pos += 1
+        v.k = 4
+        jp_ws()
+        if jp_peek() == "]":
+            jp_pos += 1
+            return v
+        while not jp_bad:
+            v.items.push(jp_value())
+            jp_ws()
+            if jp_peek() == ",":
+                jp_pos += 1
+            elif jp_peek() == "]":
+                jp_pos += 1
+                return v
+            else:
+                jp_bad = true
+        return v
+    if c == "\"":
+        v.k = 3
+        v.s = jp_string()
+        return v
+    if jp_word("true"):
+        v.k = 1
+        v.b = true
+        return v
+    if jp_word("false"):
+        v.k = 1
+        return v
+    if jp_word("null"):
+        return v
+    var num = ""
+    while jp_pos < len(jp_chars) and contains("+-0123456789.eE", jp_chars[jp_pos]):
+        num = num + jp_chars[jp_pos]
+        jp_pos += 1
+    if num == "":
+        jp_bad = true
+        return v
+    v.k = 2
+    v.n = float(num)
+    return v
+
+fn jp_hex4() -> Int:
+    var n = 0
+    for i in 0..4:
+        if jp_pos >= len(jp_chars):
+            jp_bad = true
+            return 0
+        let k = find("0123456789abcdef", lower(jp_chars[jp_pos]), 0)
+        if k < 0:
+            jp_bad = true
+            return 0
+        n = n * 16 + k
+        jp_pos += 1
+    return n
+
+# at the opening quote; returns the decoded text
+fn jp_string() -> Str:
+    jp_pos += 1
+    var parts: [Str] = []
+    while jp_pos < len(jp_chars):
+        let c = jp_chars[jp_pos]
+        jp_pos += 1
+        if c == "\"":
+            return parts.join("")
+        if c != "\\":
+            parts.push(c)
+            continue
+        if jp_pos >= len(jp_chars):
+            break
+        let e = jp_chars[jp_pos]
+        jp_pos += 1
+        if e == "n":
+            parts.push("\n")
+        elif e == "t":
+            parts.push("\t")
+        elif e == "r":
+            parts.push("\r")
+        elif e == "b" or e == "f":
+            parts.push("")
+        elif e == "u":
+            var cp = jp_hex4()
+            # a surrogate pair is one character
+            if cp >= 55296 and cp <= 56319 and jp_pos + 1 < len(jp_chars) and jp_chars[jp_pos] == "\\" and jp_chars[jp_pos + 1] == "u":
+                jp_pos += 2
+                let lo = jp_hex4()
+                cp = 65536 + (cp - 55296) * 1024 + (lo - 56320)
+            if cp < 55296 or cp > 57343:
+                parts.push(from_code(cp))
+        else:
+            parts.push(e)
+    jp_bad = true
+    return parts.join("")
+
+# member of an object (null when missing or not an object)
+fn json_get(j: Json, key: Str) -> Json:
+    if j.k == 5:
+        for i in 0..len(j.keys):
+            if j.keys[i] == key:
+                return j.items[i]
+    return json_null()
+
+fn json_at(j: Json, i: Int) -> Json:
+    if j.k == 4 and i >= 0 and i < len(j.items):
+        return j.items[i]
+    return json_null()
+
+# text of a string value (numbers and booleans as text, "" otherwise)
+fn json_text(j: Json) -> Str:
+    if j.k == 3:
+        return j.s
+    if j.k == 2:
+        if j.n == float(int(j.n)):
+            return str(int(j.n))
+        return str(j.n)
+    if j.k == 1:
+        if j.b:
+            return "true"
+        return "false"
+    return ""
+
+# a JSON string literal for any text
+fn json_quote(s: Str) -> Str:
+    var parts: [Str] = ["\""]
+    for c in s:
+        let k = char_code(c)
+        if c == "\"":
+            parts.push("\\\"")
+        elif c == "\\":
+            parts.push("\\\\")
+        elif c == "\n":
+            parts.push("\\n")
+        elif c == "\r":
+            parts.push("\\r")
+        elif c == "\t":
+            parts.push("\\t")
+        elif k < 32:
+            let h = "0123456789abcdef"
+            parts.push("\\u00" + char_at(h, k / 16) + char_at(h, k % 16))
+        else:
+            parts.push(c)
+    parts.push("\"")
+    return parts.join("")

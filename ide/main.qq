@@ -1672,19 +1672,8 @@ fn run_compiler(job: Str):
             o = ""
         record_output(tf("msg.compiling", "f", name), o, t("msg.compile_ok"), path)
     elif job == "run":
-        # built to machine code and run (same output and errors as the interpreter, many times faster);
-        # the program goes to ~/.cache/qoqnoos/run, not into the project
-        var cache = join_path(env("HOME"), ".cache")
-        make_dir(cache)
-        cache = join_path(cache, "qoqnoos")
-        make_dir(cache)
-        cache = join_path(cache, "run")
-        make_dir(cache)
-        let exe = join_path(cache, substr(name, 0, len(name) - 3))
-        var o = run_cmd(qq, qq_args("build\n" + path + "\n-o\n" + exe), 30000)
-        if exit_code() == 0:
-            o = run_cmd(exe, "", 10000)
-        record_output(tf("msg.running", "f", name), o, t("msg.run_ok"), path)
+        # `qoqnoos run` builds machine code (kept in ~/.cache/qoqnoos/run while nothing changes) and runs it
+        record_output(tf("msg.running", "f", name), run_cmd(qq, qq_args("run\n" + path), 30000), t("msg.run_ok"), path)
     elif job == "build":
         let dir = join_path(root, "build")
         make_dir(dir)
