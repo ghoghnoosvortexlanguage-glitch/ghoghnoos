@@ -19,6 +19,12 @@ for runner in "$BIN run language/compiler/asm_script.qq" "$TMP/asms"; do
         echo "FAIL  selfhost asm/elf: $runner"; rc=1
     fi
 done
+# جدول‌های Unicode از پیش حساب‌شده (D-068) باید با محاسبه‌ی دوباره از توابع خود زبان یکی باشند
+if "$BIN" unicode-tables | cmp -s - language/compiler/unicode_tables.txt; then
+    echo "selfhost unicode_tables.txt: برابر محاسبه"
+else
+    echo "FAIL  selfhost unicode_tables.txt با «qoqnoos unicode-tables» یکی نیست"; rc=1
+fi
 for mode in "" "--lang en"; do
     n=0
     for f in language/tests/ok/*.qq language/tests/regress/*.qq language/tests/rt_err/*.qq language/tests/rt_err_interp/*.qq language/tests/bundle/*.qq language/tests/modules/main.qq \
