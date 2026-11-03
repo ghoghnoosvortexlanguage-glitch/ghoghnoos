@@ -2,7 +2,7 @@
 # مقایسه‌ی خروجی مفسر و برنامه‌ی بومی برای همه‌ی tests/ok
 set -u
 cd "$(dirname "$0")/.."
-BIN=./target/release/qoqnoos
+BIN=./bin/qoqnoos
 [ -x "$BIN" ] || { echo "باینری ساخته نشده است"; exit 1; }
 same=0
 different=0

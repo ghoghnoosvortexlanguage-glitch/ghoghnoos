@@ -3,7 +3,7 @@
 # آزمون دود محیط ققنوس (چیدمان VS Code): بدون پنجره، با رویدادهای اسکریپتی QQ_EVENTS.
 set -u
 cd "$(dirname "$0")/.."
-BIN=./target/release/qoqnoos
+BIN=./bin/qoqnoos
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 export QQ_SETTINGS="$TMP/settings.txt"

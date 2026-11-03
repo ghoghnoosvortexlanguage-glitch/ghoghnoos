@@ -224,3 +224,16 @@
 - [x] bootstrap: `qq build selfhost/qq.qq` → qq2 برابر qq ساخته‌ی بذر؛ qq2 → qq3 برابر (۲٫۹ مگابایت، 9.1s، ۳۳۱ مگابایت حافظه)
 - زمان ساخت با کامپایلر خودمیزبان: hello 0.67s، محیط ققنوس 5.6s، خود کامپایلر 9.1s (بذر Rust: کمتر از ۱ ثانیه)
 - **راستی‌آزمایی نشده:** مجوز فایل خروجی `qq build` (chmod +x وابسته به umask؛ بذر 755).
+
+## حذف کامل Rust؛ ققنوس فقط با ققنوس (2026-11-02، master، D-065)
+- [x] خط فرمان ققنوس (`selfhost/qq.qq`) همه‌ی فرمان‌های بذر: run، build، check، tokens، parse، ast، version، builtins، builtins-sig، help
+- [x] `bootstrap/qoqnoos` + `scripts/build.sh` (سه مرحله، نقطه‌ی ثابت) ← `bin/qoqnoos` و `bin/qoqnoos-ide`؛ پیوند در `~/.local/bin`
+- [x] پیش از حذف، مرجع‌ها از بذر ثبت شد: `tests/selfhost/golden.txt` (۱۲۵۰ خروجی)؛ `scripts/golden.sh`
+- [x] `src/` (۲۲ فایل Rust)، `Cargo.toml`، `Cargo.lock`، `target/` حذف شد؛ پشتیبان: `_backup/2026-11-02-rust-removal/rust-seed.tar.gz`
+- [x] جایگزین‌ها به ققنوس: `tools/bench_compile.qq` (به‌جای پایتون)، `tools/i18n_check.qq compiler` (به‌جای آزمون Rust)،
+  `tools/i18n_compiler_check.qq` روی منبع ققنوس (۴۱۲ پیام، ۰ گم‌شده)؛ `prelude.qq` به `selfhost/` رفت؛ آزمون بسته‌ی خودبسنده حذف شد
+- [x] باگ: پیام‌های خود run_cmd (اجرا نشد، مهلت) در مفسر ققنوس با --lang ترجمه نمی‌شد (هنگام ساخت ثابت شده بود) — رفع شد
+- [x] محیط ققنوس: کلیک روی فایل/پوشه‌ی درخت کار نمی‌کرد (ترتیب ناحیه‌ها) — رفع شد، آزمون در ide-smoke؛ `qoqnoos` در PATH نبود
+- [x] `bash scripts/ci.sh` → «همه‌چیز سبز است» (۲۴۳ PASS): مفسر ۱۳۲، بومی ۶۲، ترجمه، golden ۱۲۵۰، ساخت ۷۴ برنامه × ۲ زبان،
+  bootstrap، IDE بومی ۱۶، گرافیک ۳، سیستم ۲، IDE دود، صفر وابستگی
+- محدودیت: فایل‌های اجرایی کامپایلر و محیط، prelude/کاتالوگ‌ها/تصویرها را از مسیر مخزن می‌خوانند (کنار مخزن کار می‌کنند)

@@ -2,7 +2,7 @@
 # زبان ققنوس — مجوز ققنوس (LICENSE). توابع سیستم/پرونده در کد بومی در برابر مفسر (هر کدام در پوشه‌ی تازه‌ی خودش).
 set -u
 cd "$(dirname "$0")/.."
-BIN="$PWD/target/release/qoqnoos"
+BIN="$PWD/bin/qoqnoos"
 TMP="$(mktemp -d)"
 rc=0
 for lang in fa en; do

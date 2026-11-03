@@ -3,7 +3,7 @@
 # آزمون ترجمه‌ی پیام‌های کامپایلر (۳۰ زبان) و حالت خروجی ماشینی.
 set -u
 cd "$(dirname "$0")/.."
-BIN=./target/release/qoqnoos
+BIN=./bin/qoqnoos
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 unset QQ_LANG
@@ -27,5 +27,6 @@ for c in en fa ar zh-CN zh-TW ja ko hi es fr de ru pt it tr ur id vi th pl uk nl
     [ -n "$out" ] && [ "$c" = fa -o "$out" != "$("$BIN" check tests/err/wrong_arg_count.qq 2>&1)" ] && ok=$((ok + 1))
 done
 check "هر ۳۰ زبان پیام ترجمه‌شده می‌دهند ($ok/30)" '[ $ok -eq 30 ]'
+check "کامل بودن ۳۰ کاتالوگ پیام کامپایلر (همه‌ی کلیدها و جای‌نگهدارها)" '"$BIN" run tools/i18n_check.qq compiler >/dev/null'
 check "پوشش: هر پیام کد منبع در کاتالوگ" '"$BIN" run tools/i18n_compiler_check.qq >/dev/null'
 exit $rc

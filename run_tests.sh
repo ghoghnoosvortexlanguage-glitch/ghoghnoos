@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -u
 cd "$(dirname "$0")"
-cargo build --release --quiet || { echo "ساخت ناموفق بود"; exit 1; }
-BIN=./target/release/qoqnoos
+[ -x ./bin/qoqnoos ] || bash scripts/build.sh || { echo "ساخت ناموفق بود"; exit 1; }
+BIN=./bin/qoqnoos
 pass=0
 fail=0
 

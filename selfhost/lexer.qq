@@ -27,7 +27,7 @@ fn keyword_kind(w: Str) -> Str:
     return words.get(w, "")
 
 fn old_persian(w: Str) -> Str:
-    let words = {"تابع": "fn", "بگذار": "let", "متغیر": "var", "سراسری": "global", "برگردان": "return", "اگر": "if", "وگرنه_اگر": "elif", "وگرنه": "else", "تا_وقتی": "while", "برای": "for", "درست": "true", "نادرست": "false", "بشکن": "break", "ادامه": "continue", "چاپ": "print"}
+    let words = {"تابع": "fn", "بگذار": "let", "متغیر": "var", "سراسری": "global", "برگردان": "return", "اگر": "if", "وگرنه_اگر": "elif", "وگرنه": "else", "تا_وقتی": "while", "برای": "for", "درست": "true", "نادرست": "false", "بشکن": "break", "ادامه": "continue", "چاپ": "print"}  # i18n-ignore: old Persian keywords (names, not messages)
     return words.get(w, "")
 
 fn is_ascii_digit(c: Str) -> Bool:

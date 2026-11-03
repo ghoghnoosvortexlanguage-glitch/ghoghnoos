@@ -3,7 +3,7 @@
 # Value model: every value is 8 bytes. Int and Bool raw, Float the f64 bits, Str a pointer to [byte length][char count]
 # [bytes]. Composite values are heap objects with a reference count in word 0 and copy-on-write:
 #   object (struct, enum, Option, Result, lambda): [rc][mask][n][w0..wn-1]   list: [rc][flags][len][cap][buf]
-# Generics are compiled per instance; a large part of the runtime is Qoqnoos itself (src/codegen/prelude.qq).
+# Generics are compiled per instance; a large part of the runtime is Qoqnoos itself (selfhost/prelude.qq).
 import ast
 import parser
 import report

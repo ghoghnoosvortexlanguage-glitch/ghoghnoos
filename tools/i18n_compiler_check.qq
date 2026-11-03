@@ -1,9 +1,11 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
-# Checks that every user-facing Persian message in the compiler source has a template in i18n/compiler/fa.txt,
-# so no message is left untranslated in the 30 languages. Run: qoqnoos run tools/i18n_compiler_check.qq
+# Checks that every user-facing Persian message in the compiler source (selfhost/*.qq, written in Qoqnoos) is covered by a
+# template in i18n/compiler/fa.txt, so no message is left untranslated in the 30 languages. Messages are built with +, so
+# every Persian piece of text must be part of some template. Run: qoqnoos run tools/i18n_compiler_check.qq
 
 global missing = 0
 global checked = 0
+global templates: [Str] = []
 
 fn is_persian(s: Str) -> Bool:
     for i in 0..len(s):
@@ -12,10 +14,9 @@ fn is_persian(s: Str) -> Bool:
             return true
     return false
 
-# Rust literal -> catalog template: unescape, drop surrounding newlines, {} / {:?} -> {1}, {2}, ...
-fn normalize(lit: Str) -> Str:
+# Qoqnoos string literal -> plain text (\n, \", \\)
+fn unescape(lit: Str) -> Str:
     var out = ""
-    var n = 0
     var i = 0
     while i < len(lit):
         let c = char_at(lit, i)
@@ -26,83 +27,95 @@ fn normalize(lit: Str) -> Str:
             else:
                 out = out + d
             i += 2
-        elif c == "{" and starts_with(substr(lit, i, 4), "{:?}"):
-            n += 1
-            out = out + "{" + str(n) + "}"
-            i += 4
-        elif c == "{" and starts_with(substr(lit, i, 2), "{}"):
-            n += 1
-            out = out + "{" + str(n) + "}"
-            i += 2
         else:
             out = out + c
             i += 1
-    return trim(out)
+    return out
 
-# Lines that hold names, not messages: built-in signatures and the old Persian keyword table.
-fn skip_line(l: Str) -> Bool:
-    let t = trim(l)
-    if starts_with(t, "//") or contains(t, "i18n-ignore"):
+fn persian_char(c: Str) -> Bool:
+    let u = char_code(c)
+    return (u >= 1536 and u <= 1791) or u == 8204 or c == " " or c == "«" or c == "»"
+
+# the runs of Persian text in a piece (numbers, names and code samples between them are the template's {1}, {2}, ...)
+fn segments(piece: Str) -> [Str]:
+    var out: [Str] = []
+    var cur = ""
+    for c in piece:
+        if persian_char(c):
+            cur = cur + c
+        else:
+            if is_persian(trim(cur)):
+                out.push(trim(cur))
+            cur = ""
+    if is_persian(trim(cur)):
+        out.push(trim(cur))
+    return out
+
+# every Persian run of the piece is inside one and the same template; short terms that are templates of their own
+# (like «الگو», put into another message's {1} and translated on their own) may sit inside
+fn covered(piece: Str) -> Bool:
+    if covered_once(piece):
         return true
-    if starts_with(t, "\"") and contains(t, "\" \"") and contains(t, ") ->"):
-        return true
-    if starts_with(t, "\"") and contains(t, "\" => \"") and ends_with(t, ","):
-        return true
+    var p = piece
+    for t in templates:
+        if len(t) <= 12 and is_persian(t) and contains(p, " " + t + " "):
+            p = replace(p, " " + t + " ", " 1 ")
+    return p != piece and covered_once(p)
+
+fn covered_once(piece: Str) -> Bool:
+    let segs = segments(piece)
+    for t in templates:
+        var all = true
+        for s in segs:
+            if not contains(t, s):
+                all = false
+        if all:
+            return true
     return false
 
 fn check_file(path: Str):
     let text = read_file(path)
     for r in 0..line_count(text):
         let l = line_at(text, r)
-        # unit tests contain sample strings, not messages
-        if contains(l, "#[cfg(test)]"):
-            return
-        if not skip_line(l):
-            var i = 0
-            var inside = false
-            var start = 0
-            while i < len(l):
-                let c = char_at(l, i)
-                if inside and c == "\\":
-                    i += 2
-                elif c == "\"":
-                    if inside:
-                        let lit = substr(l, start, i - start)
-                        if is_persian(lit):
-                            checked += 1
-                            let tpl = normalize(lit)
-                            if not dict_has("fav", tpl):
-                                print("missing in fa.txt:", base_name(path) + ":" + str(r + 1), tpl)
-                                missing += 1
-                        inside = false
-                    else:
-                        inside = true
-                        start = i + 1
-                    i += 1
-                elif not inside and c == "/" and char_at(l, i + 1) == "/":
-                    i = len(l)
+        let t = trim(l)
+        if starts_with(t, "#") or contains(l, "i18n-ignore"):
+            continue
+        var i = 0
+        var inside = false
+        var start = 0
+        while i < len(l):
+            let c = char_at(l, i)
+            if inside and c == "\\":
+                i += 2
+            elif c == "\"":
+                if inside:
+                    let piece = trim(unescape(substr(l, start, i - start)))
+                    if is_persian(piece):
+                        checked += 1
+                        if not covered(piece):
+                            print("missing in fa.txt:", base_name(path) + ":" + str(r + 1), piece)
+                            missing += 1
+                    inside = false
                 else:
-                    i += 1
+                    inside = true
+                    start = i + 1
+                i += 1
+            elif not inside and c == "#":
+                i = len(l)
+            else:
+                i += 1
 
 let repo = abs_path(join_path(dir_name(abs_path(arg(0))), ".."))
 dict_load("fa", join_path(repo, "i18n/compiler/fa.txt"))
 let keys = dict_keys("fa")
 for k in 0..line_count(keys):
-    dict_set("fav", dict_get("fa", line_at(keys, k)), line_at(keys, k))
-for d in 0..3:
-    let dir = join_path(repo, pick_dir(d))
-    let files = list_dir(dir)
-    for i in 0..line_count(files):
-        let f = line_at(files, i)
-        if ends_with(f, ".rs"):
-            check_file(join_path(dir, f))
+    templates.push(dict_get("fa", line_at(keys, k)))
+let dir = join_path(repo, "selfhost")
+let files = list_dir(dir)
+for i in 0..line_count(files):
+    let f = line_at(files, i)
+    if ends_with(f, ".qq"):
+        check_file(join_path(dir, f))
 print("messages checked:", checked, "missing:", missing, "catalog keys:", line_count(keys))
 if missing > 0:
     exit(1)
-
-fn pick_dir(d: Int) -> Str:
-    if d == 0:
-        return "src"
-    if d == 1:
-        return "src/codegen"
-    return "src/plat"

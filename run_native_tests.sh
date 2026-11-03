@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 cd "$(dirname "$0")"
-BIN=./target/release/qoqnoos
+BIN=./bin/qoqnoos
 [ -x "$BIN" ] || { echo "باینری qoqnoos ساخته نشده است"; exit 1; }
 TMP="$(mktemp -d)"
 pass=0

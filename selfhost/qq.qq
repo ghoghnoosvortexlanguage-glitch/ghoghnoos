@@ -66,14 +66,51 @@ fn output_path(args: [Str]) -> Str:
         return src + ".bin"
     return out
 
+global QQ_VERSION = "1.0.0 (self-hosted)"
+
+fn pad_right(s: Str, w: Int) -> Str:
+    var out = s
+    while len(out) < w:
+        out = out + " "
+    return out
+
+fn usage():
+    print("Qoqnoos " + QQ_VERSION)
+    print("")
+    print(tr("استفاده:"))
+    let rows = [["qoqnoos run <file.qq>", "بررسی نوع و اجرا با مفسر"], ["qoqnoos build <file.qq> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["qoqnoos check <file.qq>", "فقط بررسی نحو و نوع"], ["qoqnoos tokens <file.qq>", "نمایش توکن‌ها"], ["qoqnoos ast <file.qq>", "نمایش درخت نحو"], ["qoqnoos builtins", "فهرست توابع داخلی"], ["qoqnoos version", "نمایش نسخه"]]
+    for r in rows:
+        print("  " + pad_right(r[0], 34) + " " + tr(r[1]))
+    print("")
+    print(tr("گزینه‌ها:"))
+    print("  " + pad_right("--lang <code>", 34) + " " + tr("زبان پیام‌ها: یکی از ۳۰ کد زبان (پیش‌فرض: QQ_LANG یا fa)"))
+    print("  " + pad_right("--diag=lines", 34) + " " + tr("خطاها به شکل error:LINE: پیام (برای ابزارها و محیط)"))
+    print("  " + lang_codes().join(" "))
+
 # the interpreter below needs more depth than the 20000 calls it allows the programs it runs
 set_recursion_limit(100000000)
 let args = global_args()
 var cmd = ""
 if len(args) > 1:
     cmd = args[1]
+if cmd == "version" or cmd == "--version":
+    print("qoqnoos " + QQ_VERSION)
+    exit(0)
+if cmd == "builtins":
+    # names of the built-in functions (for tools, like the VS Code extension's highlighting)
+    print("print\nlen\nstr\nint\nfloat")
+    for row in builtin_table():
+        print(substr(row, 0, find(row, " (", 0)))
+    exit(0)
+if cmd == "builtins-sig":
+    for row in builtin_table():
+        print(row)
+    exit(0)
+if len(args) < 2 or cmd == "help" or cmd == "--help" or cmd == "-h":
+    usage()
+    exit(0)
 if len(args) < 3:
-    print("usage: qq tokens|parse|check|run|build <file.qq> [-o out]")
+    usage()
     exit(0)
 let file = args[2]
 if not exists(file) or is_dir(file):
@@ -108,8 +145,14 @@ elif cmd == "build":
         report("نوشتن «" + out + "» ناموفق بود")
         exit(1)
     print(tr("ساخته شد: " + out + " (" + str(len(bytes)) + " بایت)"))
+elif cmd == "ast":
+    let prog = load_program(src, file)
+    check_program(prog)
+    print(dbg(prog, 0))
 elif cmd == "check":
     check_program(load_program(src, file))
     print(tr("درست است: خطایی پیدا نشد"))
 else:
-    print("usage: qq tokens|parse|check|run|build <file.qq> [-o out]")
+    report("دستور ناشناخته: " + cmd)
+    usage()
+    exit(2)

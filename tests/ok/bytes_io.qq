@@ -1,5 +1,5 @@
 # raw bytes: write_bytes, read_bytes and set_exec (also the base of the self-hosted ELF writer)
-let p = join_path(dir_name(abs_path(arg(0))), "../../target/bytes_io_test.bin")
+let p = join_path(dir_name(abs_path(arg(0))), "../../bin/bytes_io_test.bin")
 var data: [Int] = []
 for i in 0..300:
     data.push(i)

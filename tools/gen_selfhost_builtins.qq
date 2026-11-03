@@ -56,6 +56,11 @@ for k in 0..line_count(table):
         out = out + "        canvas_is_open = true\n"
     if name == "next_event":
         out = out + "        need_window(line)\n"
+    if name == "run_cmd":
+        # run_cmd's own messages (could not start, time limit; negative exit code) were translated when the compiler was
+        # built; they follow --lang at run time
+        out = out + "        let r = run_cmd(" + args.join(", ") + ")\n        if exit_code() < 0:\n            return vstr(tr(r))\n        return vstr(r)\n"
+        continue
     out = out + "        " + wrap(ret, name + "(" + args.join(", ") + ")") + "\n"
 out = out + "    return vunit()\n"
 fn part_list(s: Str) -> [Str]:

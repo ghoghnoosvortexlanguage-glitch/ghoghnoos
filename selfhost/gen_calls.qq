@@ -787,7 +787,7 @@ fn table(name: Str) -> [Int]:
 global g_code_out: [Int] = []
 
 fn parse_prelude() -> Node:
-    let path = join_path(dir_name(arg(0)), "../src/codegen/prelude.qq")
+    let path = join_path(dir_name(arg(0)), "prelude.qq")
     let r = lex(read_file(path))
     if r.error != "":
         g_fail("prelude: " + r.error, 1)

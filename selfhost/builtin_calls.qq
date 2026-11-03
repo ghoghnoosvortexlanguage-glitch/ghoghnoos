@@ -72,7 +72,10 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
     if name == "make_dir":
         return vbool(make_dir(a[0].s))
     if name == "run_cmd":
-        return vstr(run_cmd(a[0].s, a[1].s, a[2].i))
+        let r = run_cmd(a[0].s, a[1].s, a[2].i)
+        if exit_code() < 0:
+            return vstr(tr(r))
+        return vstr(r)
     if name == "exit_code":
         return vint(exit_code())
     if name == "self_exe":

@@ -3,7 +3,7 @@
 # برای هر سناریوی رویداد و هر زبان رابط، تصویر، خروجی و پرونده‌های پروژه باید یکی باشند.
 set -u
 cd "$(dirname "$0")/.."
-BIN="$PWD/target/release/qoqnoos"
+BIN="$PWD/bin/qoqnoos"
 TMP="$(mktemp -d)"
 rc=0
 "$BIN" build --native-only ide/main.qq -o "$TMP/qoqnoos-ide" > "$TMP/build.log" 2>&1 || { echo "FAIL  native ide: ساخت"; cat "$TMP/build.log"; exit 1; }

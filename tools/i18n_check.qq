@@ -1,6 +1,7 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
-# Checks that every IDE catalog has every key of en.txt with the same {placeholders}.
-# Run: qoqnoos run tools/i18n_check.qq   (exit code 1 on problems)
+# Checks that every IDE catalog has every key of en.txt with the same {placeholders}; with the argument «compiler», that
+# every compiler message catalog (i18n/compiler, 30 languages) has every key of fa.txt with the same placeholders.
+# Run: qoqnoos run tools/i18n_check.qq [compiler]   (exit code 1 on problems)
 
 fn placeholders(s: Str) -> Str:
     var out = ""
@@ -26,14 +27,29 @@ fn same_placeholders(a: Str, b: Str) -> Bool:
         at = find(pb, "{", at + 1)
     return true
 
-let dir = join_path(dir_name(abs_path(arg(0))), "../ide/i18n")
-dict_load("en", join_path(dir, "en.txt"))
-dict_load("langs", join_path(dir, "languages.txt"))
+let compiler = arg_count() > 1 and arg(1) == "compiler"
+var dir = join_path(dir_name(abs_path(arg(0))), "../ide/i18n")
+var codes = ""
+if compiler:
+    dir = join_path(dir_name(abs_path(arg(0))), "../i18n/compiler")
+    dict_load("en", join_path(dir, "fa.txt"))
+    let files = list_dir(dir)
+    var cs: [Str] = []
+    for i in 0..line_count(files):
+        let f = line_at(files, i)
+        if ends_with(f, ".txt"):
+            cs.push(substr(f, 0, len(f) - 4))
+    codes = cs.join("\n")
+else:
+    dict_load("en", join_path(dir, "en.txt"))
+    dict_load("langs", join_path(dir, "languages.txt"))
+    codes = dict_keys("langs")
 let keys = dict_keys("en")
-let codes = dict_keys("langs")
 var problems = 0
 for i in 0..line_count(codes):
     let code = line_at(codes, i)
+    if code == "":
+        continue
     dict_clear("tr")
     if dict_load("tr", join_path(dir, code + ".txt")) < 0:
         print("missing catalog:", code)
