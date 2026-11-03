@@ -86,7 +86,10 @@ fn chat_messages(mode: Str) -> Str:
         let m = chat_mode_of[i]
         if (m == "chat" or m == "code") and chat_text[i] != "":
             let role = pick_str(chat_role[i] == "user", "user", "assistant")
-            parts.push("{\"role\":\"" + role + "\",\"content\":" + json_quote(chat_text[i]) + "}")
+            var content = chat_text[i]
+            if i == len(chat_text) - 2 and chat_extra != "":
+                content = content + "\n\n" + chat_extra
+            parts.push("{\"role\":\"" + role + "\",\"content\":" + json_quote(content) + "}")
     return "[" + parts.join(",") + "]"
 
 fn chat_send():
@@ -101,6 +104,8 @@ fn chat_send():
         return
     chat_bg_stop()
     chat_input = ""
+    chat_mode = chat_detect(text)
+    chat_extra = chat_context(text)
     chat_add("user", text, chat_mode)
     chat_slot = chat_add("simorgh", "", chat_mode)
     if chat_key() == "":
@@ -177,7 +182,7 @@ fn chat_tick() -> Bool:
             match json_parse(body):
                 Some(j):
                     let text = json_text(json_get(json_get(json_at(json_get(j, "choices"), 0), "message"), "content"))
-                    chat_text[chat_slot] = pick_str(text == "", t("chat.empty_answer"), text)
+                    chat_text[chat_slot] = pick_str(text == "", t("chat.empty_answer"), chat_apply_code(text))
                 None:
                     chat_text[chat_slot] = t("chat.bad_answer")
         else:
@@ -313,40 +318,44 @@ fn chat_button(id: Str, text: Str, x: Int, y: Int) -> Int:
 global chat_x0 = 0
 global chat_w = 380
 
+# height of the character area (the divider under it can be dragged; kept in the settings)
+global chat_char_h = 0
+
 fn draw_chat_view():
     let x0 = chat_x0
     let w = chat_w
     label(t("view.chat"), x0 + 20, TITLE_H + 17, UI_SMALL, C_TEXT, 0)
+    # "new chat" at the right edge, and the online state right next to it (W-28)
     let nw = text_width(t("chat.new"), 12, 0) + 14
-    chat_button("chat_new", t("chat.new"), x0 + w - nw - 12, TITLE_H + 7)
-    # the character, the online state and the code commands
-    var cy = TITLE_H + 36
-    if chat_av_img >= 0:
-        let ih = 150
-        let iw = ih * image_w(chat_av_img) / max(1, image_h(chat_av_img))
-        draw_image(chat_av_img, x0 + (w - iw) / 2, cy, iw, ih, 255)
-        cy += ih + 6
+    let nx = x0 + w - nw - 12
+    chat_button("chat_new", t("chat.new"), nx, TITLE_H + 7)
+    let state = pick_str(chat_online == 1, t("chat.online"), pick_str(chat_online == 0, t("chat.offline"), t("chat.checking")))
+    let sw = text_width(state, 11, 0)
     let dot = pick(chat_online == 1, C_GREEN, pick(chat_online == 0, C_RED, C_YELLOW))
-    fill_circle(x0 + 20, cy + 8, 4, dot)
-    label(pick_str(chat_online == 1, t("chat.online"), pick_str(chat_online == 0, t("chat.offline"), t("chat.checking"))), x0 + 30, cy + 8, 12, C_DIM, 0)
-    cy += 22
-    var ax = x0 + 12
-    for a in ["read", "fix", "debug"]:
-        ax = ax + chat_button("chatact|" + a, t("chat.act." + a), ax, cy) + 6
-    cy += 28
-    # modes
-    var cx = x0 + 12
-    for m in split_text(chat_modes(), ","):
-        let cw = text_width(t("chat.mode." + m), 12, 0) + 16
-        if cx + cw > x0 + w - 8 and cx > x0 + 12:
-            cx = x0 + 12
-            cy += 26
-        cx = cx + chat_chip(m, cx, cy) + 6
-    let top_y = cy + 30
-    # input area at the bottom
+    label(state, nx - 10 - sw, TITLE_H + 17, 11, C_DIM, 0)
+    fill_circle(nx - 18 - sw, TITLE_H + 17, 4, dot)
+    # the character: large, the divider under it sets the size
+    let top = TITLE_H + 34
     let in_y = TITLE_H + body_h() - 62
+    let room = in_y - top
+    if chat_char_h <= 0:
+        chat_char_h = room * 55 / 100
+    chat_char_h = clampi(chat_char_h, 80, max(80, room - 120))
+    if chat_av_img >= 0:
+        var ih = chat_char_h - 8
+        var iw = ih * image_w(chat_av_img) / max(1, image_h(chat_av_img))
+        if iw > w - 16:
+            iw = w - 16
+            ih = iw * image_h(chat_av_img) / max(1, image_w(chat_av_img))
+        draw_image(chat_av_img, x0 + (w - iw) / 2, top + (chat_char_h - ih) / 2, iw, ih, 255)
+    else:
+        label_center(t("chat.simorgh"), x0 + w / 2, top + chat_char_h / 2, 16, C_DIM, 1)
+    let split_y = top + chat_char_h
+    fill_rect(x0 + 8, split_y, w - 16, 1, pick(is_hover("chat_split") or drag == "chat_split", C_FOCUS, C_BORDER))
+    region("chat_split", x0, split_y - 3, w, 7)
+    # the line to type in (speech comes later, G2908)
     let send_w = 30
-    input_box("chat_input", x0 + 12, in_y, w - 24 - send_w - 6, chat_input, t("chat.placeholder." + chat_mode), focus == "chat")
+    input_box("chat_input", x0 + 12, in_y, w - 24 - send_w - 6, chat_input, t("chat.placeholder.chat"), focus == "chat")
     let sx = x0 + w - 12 - send_w
     fill_rrect(sx, in_y, send_w, 24, 3, pick(chat_busy(), 0xFF3A3955, pick(is_hover("chat_send"), 0xFF6A40E0, C_STATUS)))
     icon("play", sx + 9, in_y + 6, 12, C_BRIGHT)
@@ -354,14 +363,13 @@ fn draw_chat_view():
     let key_line = pick_str(chat_key() == "", t("chat.key_missing"), t("chat.key_set"))
     label(key_line + "  ·  " + chat_base(), x0 + 14, in_y + 40, 11, pick(chat_key() == "", C_YELLOW, C_DIM), 0)
     region("chat_key", x0 + 12, in_y + 30, w - 24, 20)
-    # transcript, bottom-anchored
-    let pane_y = top_y
+    # the conversation (text, pictures, films; code goes straight into the project), bottom-anchored
+    let pane_y = split_y + 2
     let pane_h = in_y - 8 - pane_y
-    fill_rect(x0 + 8, pane_y, w - 16, 1, C_BORDER)
     region("chatpane", x0, pane_y, w, pane_h)
     let text_w = w - 40
     if len(chat_text) == 0:
-        var y = pane_y + 16
+        var y = pane_y + 12
         for line in wrap_text(t("chat.welcome"), text_w, UI, 0):
             label(line, x0 + 20, y + 9, UI, C_DIM, 0)
             y += 19
@@ -373,7 +381,7 @@ fn draw_chat_view():
         var h = 24 + len(wrap_cached(chat_shown(i), text_w)) * 19
         if chat_img[i] >= 0:
             h += chat_img_h(i, text_w) + 8
-        if chat_role[i] == "simorgh" and (chat_file[i] != "" or first_code_block(chat_text[i]) != ""):
+        if chat_role[i] == "simorgh" and chat_file[i] != "":
             h += 26
         heights.push(h + 10)
         total += h + 10
@@ -382,7 +390,7 @@ fn draw_chat_view():
     var y = pane_y + pane_h - total + chat_scroll
     if total < pane_h:
         y = pane_y + 8
-    clip(x0, pane_y + 1, w, pane_h)
+    clip(x0, pane_y, w, pane_h)
     for i in 0..len(chat_text):
         let h = heights[i]
         if y + h >= pane_y and y <= pane_y + pane_h:
@@ -410,7 +418,7 @@ fn draw_chat_message(i: Int, x: Int, y: Int, w: Int, text_w: Int):
     let me = chat_role[i] == "user"
     if not me:
         fill_rrect(x, y, w, 2, 1, 0x30FFFFFF)
-    let who = pick_str(me, t("chat.you"), t("chat.simorgh") + "  ·  " + t("chat.mode." + chat_mode_of[i]))
+    let who = pick_str(me, t("chat.you"), t("chat.simorgh"))
     label(who, x + 8, y + 12, 12, pick(me, C_DIM, C_ACCENT), 1)
     var ly = y + 24
     var in_code = false
@@ -435,15 +443,14 @@ fn draw_chat_message(i: Int, x: Int, y: Int, w: Int, text_w: Int):
         ly += ih + 8
     if not me:
         var bx = x + 8
-        if first_code_block(chat_text[i]) != "":
-            bx = bx + chat_button("chatins|" + str(i), t("chat.insert"), bx, ly + 3) + 6
-            bx = bx + chat_button("chatrep|" + str(i), t("chat.replace_file"), bx, ly + 3) + 6
         if chat_file[i] != "":
             chat_button("chatopen|" + str(i), t("chat.open"), bx, ly + 3)
 
 # ---------------- input ----------------
 fn chat_click(r: Str) -> Bool:
-    if r == "chat_input":
+    if r == "chat_split":
+        drag = "chat_split"
+    elif r == "chat_input":
         focus = "chat"
     elif r == "chat_send":
         chat_send()
@@ -480,15 +487,6 @@ fn chat_key_event(ev: Str):
     let name = part(ev, ":", 1)
     if name == "Return":
         chat_send()
-    elif name == "Tab":
-        # next mode (Shift+Tab: previous)
-        let modes = split_text(chat_modes(), ",")
-        var k = 0
-        for i in 0..len(modes):
-            if modes[i] == chat_mode:
-                k = i
-        let step = pick(contains(part(ev, ":", 2), "shift"), len(modes) - 1, 1)
-        chat_mode = modes[(k + step) % len(modes)]
     else:
         chat_input = edit_field(chat_input, ev)
 
@@ -658,3 +656,92 @@ fn chat_replace_file(i: Int):
     sel_on = false
     mark_dirty()
     focus = "editor"
+
+# ---------------- what the request is about (W-29: spoken or typed, no mode buttons) ----------------
+global chat_extra = ""
+
+fn has_any(s: Str, words: [Str]) -> Bool:
+    let l = lower(s)
+    for w in words:
+        if contains(l, w):
+            return true
+    return false
+
+fn chat_detect(text: Str) -> Str:
+    let make = has_any(text, ["بساز", "درست کن", "بکش", "make", "create", "draw", "generate"])
+    if make and has_any(text, ["انیمیشن", "animation", "سه‌بعدی", "سه بعدی", "3d"]):
+        return "animation"
+    if make and has_any(text, ["فیلم", "ویدیو", "ویدئو", "video", "film", "movie"]):
+        return "video"
+    if make and has_any(text, ["عکس", "تصویر", "نقاشی", "image", "picture", "photo"]):
+        return "image"
+    if path != "":
+        return "code"
+    return "chat"
+
+# what the compiler or a run says, added to the request (not shown) when the user asks to fix or debug
+fn chat_context(text: Str) -> Str:
+    if path == "":
+        return ""
+    if has_any(text, ["اصلاح", "تصحیح", "درست کن", "fix", "correct"]):
+        save_file(path)
+        return t("chat.ask.fix") + "\n" + trim(run_cmd(compiler(), qq_args("check\n" + path), 30000))
+    if has_any(text, ["دیباگ", "اشکال", "خطا", "اجرا", "debug", "run", "error"]):
+        save_file(path)
+        let out = run_cmd(compiler(), qq_args("run\n" + path), 20000)
+        return t("chat.ask.debug") + "\n" + tf("chat.exit_code", "n", str(exit_code())) + "\n" + trim(out)
+    return ""
+
+# ---------------- code goes straight into the project (W-29) ----------------
+# Each ``` block of an answer is written to a file of the project: the first line after the fence may name it
+# ("```qq src/main.qq" or "```src/main.qq"), otherwise the open file. The old text is kept in .qoqnoos/history.
+# Paths outside the project folder are refused. The answer shown keeps the words and a line per file.
+fn chat_apply_code(answer: Str) -> Str:
+    var shown: [Str] = []
+    var notes: [Str] = []
+    var p = 0
+    while true:
+        let a = find(answer, "```", p)
+        if a < 0:
+            shown.push(substr(answer, p, len(answer) - p))
+            break
+        shown.push(substr(answer, p, a - p))
+        let nl = find(answer, "\n", a)
+        if nl < 0:
+            break
+        let head = trim(substr(answer, a + 3, nl - a - 3))
+        var b = find(answer, "```", nl + 1)
+        if b < 0:
+            b = len(answer)
+        let code = substr(answer, nl + 1, b - nl - 1)
+        p = min(len(answer), b + 3)
+        var target = ""
+        for w in split_text(replace(head, "\t", " "), " "):
+            if contains(w, "/") or contains(w, "."):
+                target = w
+        if target == "":
+            target = path
+        elif not starts_with(target, "/"):
+            target = join_path(root, target)
+        if target == "":
+            continue
+        let rel = rel_path(target)
+        if contains(target, "..") or not starts_with(abs_path(target), abs_path(root) + "/"):
+            notes.push(tf("chat.apply_refused", "f", target))
+            continue
+        # keep the old text, then write the new one
+        if exists(target):
+            let hist = join_path(root, ".qoqnoos/history")
+            make_dir(hist)
+            write_file(join_path(hist, base_name(target) + "." + str(time_ms())), read_file(target))
+        make_dir(dir_name(target))
+        if write_file(target, code):
+            notes.push(tf("chat.applied", "f", rel))
+            if target == path:
+                push_undo("paste")
+                buffer = code
+                dict_set("dirty", path, "0")
+    var text = trim(shown.join(""))
+    for n in notes:
+        text = text + "\n" + n
+    return trim(text)

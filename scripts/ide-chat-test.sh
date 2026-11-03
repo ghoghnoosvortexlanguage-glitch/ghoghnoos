@@ -48,16 +48,18 @@ QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:س;char:ل;char:ا;char:م;key:
 mock_done
 check "گفتگو: درخواست با پیام کاربر" 'grep -q "^POST /api/simorgh/v1/chat/completions" "$TMP/log.txt" && grep -q "\"role\":\"user\",\"content\":\"سلام\"" "$TMP/log.txt"'
 check "گفتگو: تصویر محیط ساخته شد" '[ -s "$TMP/s.png" ] && grep -q "snapshot:" "$TMP/ide.out"'
+# کد پاسخ مستقیم در فایل پروژه نوشته می‌شود (W-29) و متن قبلی در .qoqnoos/history می‌ماند
+check "کد پاسخ در فایل پروژه، با پشتیبان" '[ "$(cat "$TMP/proj/src/hello.qq")" = "print(\"from simorgh\")" ] && ls "$TMP/proj/.qoqnoos/history/" | grep -q "^hello.qq\."'
 
-# ۲. حالت کد (Tab): فایل باز همراه پیام سیستم می‌رود
+# ۲. فایل باز همراه پیام سیستم می‌رود (بی‌دکمه: فایل باز = درخواست کد)
 fresh; mock 1
-QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;key:Tab:-;char:x;key:Return:-"
+QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:x;key:Return:-"
 mock_done
 check "کد: فایل باز همراه درخواست" 'grep -q "\"role\":\"system\"" "$TMP/log.txt" && grep -q "hello.qq" "$TMP/log.txt" && grep -q "return n \* 2" "$TMP/log.txt"'
 
-# ۳. تصویر (Tab Tab): صف ← در حال ساخت ← آماده ← دریافت از همان سرور و ذخیره در proj/simorgh
+# ۳. «عکس بساز»: صف ← در حال ساخت ← آماده ← دریافت از همان سرور و ذخیره در proj/simorgh
 fresh; mock 4
-QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;key:Tab:-;key:Tab:-;char:ق;key:Return:-"
+QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:ع;char:ک;char:س;char: ;char:ب;char:س;char:ا;char:ز;key:Return:-"
 mock_done
 check "تصویر: چهار درخواست به ترتیب" '[ "$(grep -c "^POST /api/simorgh/v1/images/generations" "$TMP/log.txt")" = 1 ] && [ "$(grep -c "^GET /api/simorgh/v1/jobs/j1?t=tok" "$TMP/log.txt")" = 2 ] && grep -q "^GET /uploads/simorgh/pic.png" "$TMP/log.txt"'
 check "تصویر: فایل ذخیره‌شده بایت‌به‌بایت برابر" 'cmp -s "$PNG" "$TMP/proj/simorgh/pic.png"'

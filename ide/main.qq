@@ -155,6 +155,7 @@ fn save_settings():
     dict_set("cfg", "lang", lang)
     dict_set("cfg", "side_w", str(side_w))
     dict_set("cfg", "right_w", str(right_w))
+    dict_set("cfg", "chat_char_h", str(chat_char_h))
     dict_set("cfg", "right_visible", pick_str(right_visible, "1", "0"))
     dict_set("cfg", "panel_h", str(panel_h))
     dict_set("cfg", "side_visible", pick_str(side_visible, "1", "0"))
@@ -395,7 +396,7 @@ fn menu_commands(m: Str) -> Str:
     elif m == "selection":
         return "select_all,-,move_line_up,move_line_down,delete_line"
     elif m == "view":
-        return "command_palette,-,explorer,search,run_view,chat,-,simorgh_key,simorgh_server,chat_clear,-,toggle_sidebar,toggle_panel,toggle_minimap,-,zoom_in,zoom_out,reset_zoom,-,change_language"
+        return "command_palette,-,explorer,search,run_view,chat,-,simorgh_key,simorgh_server,chat_clear,-,toggle_sidebar,toggle_panel,-,zoom_in,zoom_out,reset_zoom,-,change_language"
     elif m == "go":
         return "quick_open,go_to_line"
     elif m == "run":
@@ -1077,7 +1078,7 @@ fn draw_status_bar():
 
 # ---------------- quick input (palette, quick open, go to line, language, folder) ----------------
 fn palette_ids() -> Str:
-    return "new_file,open_folder,save,save_all,close_editor,undo,redo,cut,copy,paste,find,replace,toggle_comment,select_all,move_line_up,move_line_down,delete_line,explorer,search,run_view,chat,simorgh_key,simorgh_server,chat_clear,toggle_sidebar,toggle_panel,toggle_minimap,zoom_in,zoom_out,reset_zoom,maximize,quick_open,go_to_line,compile,run,build,tokens,ast,new_terminal,clear_terminal,language_guide,samples,about,change_language,settings,install_extension,exit"
+    return "new_file,open_folder,save,save_all,close_editor,undo,redo,cut,copy,paste,find,replace,toggle_comment,select_all,move_line_up,move_line_down,delete_line,explorer,search,run_view,chat,simorgh_key,simorgh_server,chat_clear,toggle_sidebar,toggle_panel,zoom_in,zoom_out,reset_zoom,maximize,quick_open,go_to_line,compile,run,build,tokens,ast,new_terminal,clear_terminal,language_guide,samples,about,change_language,settings,install_extension,exit"
 
 fn all_files(dir: Str, depth: Int) -> Str:
     if depth > 6:
@@ -2124,6 +2125,8 @@ fn mouse_move(x: Int, y: Int):
         side_w = clampi(x - ACT_W, 170, win_w - ACT_W - 300)
     elif drag == "sash_right":
         right_w = clampi(win_w - x, 280, win_w - main_x() - 300)
+    elif drag == "chat_split":
+        chat_char_h = y - (TITLE_H + 34)
     elif drag == "sash_panel":
         panel_h = clampi(win_h - STATUS_H - y, 80, body_h() - 120)
     elif drag == "minimap" or drag == "scrollbar":
@@ -2135,7 +2138,7 @@ fn update_cursor(r: Str):
         shape = "text"
     elif r == "sash_side" or drag == "sash_side" or r == "sash_right" or drag == "sash_right":
         shape = "ew-resize"
-    elif r == "sash_panel" or drag == "sash_panel":
+    elif r == "sash_panel" or drag == "sash_panel" or r == "chat_split" or drag == "chat_split":
         shape = "ns-resize"
     if shape != cursor_shape:
         cursor_shape = shape
@@ -2411,7 +2414,7 @@ fn handle_event(ev: Str) -> Bool:
             return false
         click(int(part(ev, ":", 1)), int(part(ev, ":", 2)), false)
     elif kind == "up":
-        if drag == "sash_side" or drag == "sash_panel" or drag == "sash_right":
+        if drag == "sash_side" or drag == "sash_panel" or drag == "sash_right" or drag == "chat_split":
             save_settings_soft()
         drag = ""
     elif kind == "wheel":
@@ -2473,10 +2476,12 @@ if not snapshot_mode:
     dict_load("cfg", settings_path())
 side_w = cfg_int("side_w", 300)
 right_w = cfg_int("right_w", 380)
+chat_char_h = cfg_int("chat_char_h", 0)
 right_visible = dict_get("cfg", "right_visible") != "0"
 side_visible = dict_get("cfg", "side_visible") != "0"
 panel_visible = dict_get("cfg", "panel_visible") != "0"
-minimap_on = dict_get("cfg", "minimap") != "0"
+# the minimap was removed at the owner's request (W-31)
+minimap_on = false
 code_size = cfg_int("font_size", 14)
 line_h = code_size * 135 / 100
 var start_lang = dict_get("cfg", "lang")
@@ -2529,9 +2534,20 @@ if snapshot_mode:
         print("snapshot:", snapshot)
 elif running:
     redraw()
+    var pending = ""
     while running:
         # while Simorgh works, look at the answer ten times a second (the window keeps responding)
-        let ev = next_event(pick(chat_active(), 100, pick(toast_text != "", 300, 1000)))
+        var ev = pending
+        pending = ""
+        if ev == "":
+            ev = next_event(pick(chat_active(), 100, pick(toast_text != "", 300, 1000)))
+        # mouse moves queue up while a frame is drawn (dragging a panel edge): only the newest one counts
+        if starts_with(ev, "move:"):
+            var nxt = next_event(0)
+            while starts_with(nxt, "move:"):
+                ev = nxt
+                nxt = next_event(0)
+            pending = nxt
         let chat_changed = chat_tick()
         if ev == "":
             if toast_text != "" or chat_changed:
