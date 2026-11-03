@@ -46,6 +46,12 @@ while served < count:
         tcp_send(s, "6\r\nhello \r\n")
         tcp_send(s, "A\r\nققنوس\r\n")
         tcp_send(s, "0\r\n\r\n")
+    elif path == "/tricky":
+        # regression (G110): a chunk whose data ends with "0\r\n"; after its CRLF the buffer ends with "0\r\n\r\n"
+        # although more chunks follow — a client that only looks at the end stops too early
+        tcp_send(s, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n6\r\nabc0\r\n\r\n")
+        sleep_ms(300)
+        tcp_send(s, "5\r\nhello\r\n0\r\n\r\n")
     elif path == "/go":
         tcp_send(s, "HTTP/1.1 302 Found\r\nLocation: /plain\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
     elif path == "/loop":

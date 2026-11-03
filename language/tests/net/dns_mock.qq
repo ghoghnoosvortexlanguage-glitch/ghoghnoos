@@ -1,6 +1,7 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
 # A stand-in DNS server for scripts/dns-test.sh: dns_mock.qq <port> <count>
 #   test.qoqnoos   -> A 10.1.2.3 (answer name compressed to the question)
+#   two.qoqnoos    -> A 127.0.0.2 and A 127.0.0.1
 #   cname.qoqnoos  -> CNAME test.qoqnoos, then A 10.9.8.7
 #   missing.qoqnoos -> "no such name" (rcode 3)
 #   slow.qoqnoos   -> no answer
@@ -74,6 +75,9 @@ while served < count:
         for x in [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 10, 9, 8, 7]:
             a.push(x)
         udp_send(fd, host, pport, reply(q, id, 0, a, 2))
+    elif name == "two.qoqnoos":
+        # two addresses: the first one never answers (scripts/tls-test.sh puts a silent server there)
+        udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 127, 0, 0, 2, 192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 127, 0, 0, 1], 2))
     elif name == "missing.qoqnoos":
         udp_send(fd, host, pport, reply(q, id, 3, [], 0))
     elif name == "spoof.qoqnoos":

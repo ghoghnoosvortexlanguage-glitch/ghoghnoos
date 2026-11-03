@@ -9,6 +9,29 @@ import qq.crypto
 import qq.tls
 
 global web_last_status = -1
+# no new data for this long (ms): the address is treated as stalled and the next one is tried
+global web_stall_ms = 8000
+# addresses that failed or stalled lately (address -> time until which they go last), so the next request starts on one
+# that works
+global web_bad: Map[Str, Int] = {}
+
+fn web_mark_bad(ip: Str):
+    web_bad[ip] = time_ms() + 600000
+
+# the addresses of a name, those that failed in the last 10 minutes moved to the end
+fn web_addresses(host: Str) -> [Str]:
+    var good: [Str] = []
+    var bad: [Str] = []
+    for ip in split_lines(dns_lookup_all(host)):
+        if ip == "":
+            continue
+        if web_bad.has(ip) and web_bad[ip] > time_ms():
+            bad.push(ip)
+        else:
+            good.push(ip)
+    for ip in bad:
+        good.push(ip)
+    return good
 global web_last_headers = ""
 global web_last_error = ""
 
@@ -54,11 +77,9 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
     if colon >= 0:
         host = byte_slice(hostport, 0, colon)
         port = int(byte_slice(hostport, colon + 1, byte_len(hostport) - colon - 1))
-    let ip = dns_lookup(host)
-    if ip == "":
+    let addrs = web_addresses(host)
+    if len(addrs) == 0:
         return web_fail("name not found: " + host)
-    if not tls_connect(ip, port, host, timeout_ms):
-        return web_fail(tls_error)
     var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: qoqnoos\r\n"
     for h in split_lines(headers):
         if byte_len(h) > 0:
@@ -66,25 +87,59 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
     if byte_len(body) > 0 or method == "POST" or method == "PUT":
         req = req + "Content-Length: " + str(byte_len(body)) + "\r\n"
     req = req + "\r\n" + body
+    # each address of the name in turn: a path that fails or stops sending (some routes do) moves to the next one
+    var last_error = ""
+    for ip in addrs:
+        if ip == "":
+            continue
+        let r = https_attempt(ip, port, host, req, timeout_ms)
+        if web_attempt_ok:
+            if web_last_status > 0:
+                web_last_error = ""
+            return r
+        web_mark_bad(ip)
+        last_error = web_last_error
+    return web_fail(last_error)
+
+# one try on one address: the parsed body (web_attempt_ok true), or web_attempt_ok false with web_last_error set when
+# this address did not give a whole answer
+global web_attempt_ok = false
+
+fn https_attempt(ip: Str, port: Int, host: Str, req: Str, timeout_ms: Int) -> Str:
+    web_attempt_ok = false
+    if not tls_connect(ip, port, host, timeout_ms):
+        web_last_error = tls_error
+        return ""
     if not tls_send(req):
         tls_close()
-        return web_fail("send failed")
+        web_last_error = "send failed"
+        return ""
     let end = time_ms() + timeout_ms
     var got = ""
+    var whole = false
     while time_ms() < end:
-        let part = tls_recv(end - time_ms())
+        let part = tls_recv(min(web_stall_ms, max(1, end - time_ms())))
         if part == "":
+            # closed by the server: the answer ends here; nothing for a while: this path stalled
+            whole = tls_closed_flag or tcp_closed()
             break
         got = got + part
         if byte_len(got) > web_max_body:
             tls_close()
+            web_attempt_ok = true
             return web_fail("answer larger than " + str(web_max_body) + " bytes")
         if web_complete(got):
+            whole = true
             break
     let err = tls_error
     tls_close()
     if err != "":
-        return web_fail(err)
+        web_last_error = err
+        return ""
+    if not whole:
+        web_last_error = "answer incomplete (" + ip + " stopped sending)"
+        return ""
+    web_attempt_ok = true
     return web_parse(got)
 
 fn split_lines(s: Str) -> [Str]:
@@ -112,7 +167,31 @@ fn web_complete(r: Str) -> Bool:
     if cl != "":
         return byte_len(r) - he - 4 >= int(cl)
     if header_value(head, "transfer-encoding") == "chunked":
-        return byte_len(r) >= 5 and byte_slice(r, byte_len(r) - 5, 5) == "0\r\n\r\n"
+        return chunks_done(r, he + 4)
+    return false
+
+# complete when the zero-size chunk and the empty line after it have arrived, walking the chunks from the start (data
+# inside a chunk may itself end like the last chunk)
+fn chunks_done(r: Str, p0: Int) -> Bool:
+    var p = p0
+    while true:
+        let crlf = byte_find(r, "\r\n", p)
+        if crlf < 0:
+            return false
+        var n = 0
+        var q = p
+        while q < crlf and hex_digit(byte_at(r, q)) >= 0:
+            n = n * 16 + hex_digit(byte_at(r, q))
+            q += 1
+        if q == p:
+            return false
+        if n == 0:
+            if byte_len(r) >= crlf + 4 and byte_slice(r, crlf + 2, 2) == "\r\n":
+                return true
+            return byte_find(r, "\r\n\r\n", crlf + 2) >= 0
+        p = crlf + 2 + n + 2
+        if p > byte_len(r):
+            return false
     return false
 
 fn hex_digit(b: Int) -> Int:
@@ -159,6 +238,31 @@ global wb_http = -1
 global wb_req = ""
 global wb_got = ""
 global wb_end = 0
+global wb_addrs: [Str] = []
+global wb_ai = 0
+global wb_host = ""
+global wb_port = 443
+global wb_timeout = 0
+global wb_last_data = 0
+
+# the next address of the name, after this one failed or stopped sending; false when there is none
+fn wb_next_address(why: Str) -> Bool:
+    tls_close()
+    if wb_ai < len(wb_addrs):
+        web_mark_bad(wb_addrs[wb_ai])
+    wb_ai += 1
+    while wb_ai < len(wb_addrs) and wb_addrs[wb_ai] == "":
+        wb_ai += 1
+    if wb_ai >= len(wb_addrs):
+        web_last_error = why
+        wb_stage = "over"
+        return false
+    wb_got = ""
+    wb_end = time_ms() + wb_timeout
+    if not tls_begin(wb_addrs[wb_ai], wb_port, wb_host, wb_timeout):
+        return wb_next_address(tls_error)
+    wb_stage = "handshake"
+    return true
 
 fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -> Bool:
     web_last_status = -1
@@ -191,11 +295,16 @@ fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) ->
     if colon >= 0:
         host = byte_slice(hostport, 0, colon)
         port = int(byte_slice(hostport, colon + 1, byte_len(hostport) - colon - 1))
-    let ip = dns_lookup(host)
-    if ip == "":
+    wb_addrs = web_addresses(host)
+    wb_ai = 0
+    wb_host = host
+    wb_port = port
+    wb_timeout = timeout_ms
+    if len(wb_addrs) == 0:
         wb_stage = ""
         web_last_error = "name not found: " + host
         return false
+    let ip = wb_addrs[0]
     var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: qoqnoos\r\n"
     for h in split_lines(headers):
         if byte_len(h) > 0:
@@ -216,35 +325,43 @@ fn web_done() -> Bool:
     if wb_stage == "http":
         return http_done(wb_http)
     if time_ms() > wb_end:
-        web_last_error = "no answer in time"
-        wb_stage = "over"
-        return true
+        if not wb_next_address("no answer in time"):
+            return true
+        return false
     if wb_stage == "handshake":
         if not tls_step(0):
             return false
         if tls_state != 3:
-            web_last_error = tls_error
-            wb_stage = "over"
-            return true
+            if not wb_next_address(tls_error):
+                return true
+            return false
         if not tls_send(wb_req):
-            web_last_error = "send failed"
-            wb_stage = "over"
-            return true
+            if not wb_next_address("send failed"):
+                return true
+            return false
         wb_stage = "answer"
+        wb_last_data = time_ms()
     while true:
         let part = tls_recv(0)
         if part == "":
             break
         wb_got = wb_got + part
+        wb_last_data = time_ms()
         if byte_len(wb_got) > web_max_body:
             web_last_error = "answer larger than " + str(web_max_body) + " bytes"
             wb_stage = "over"
             return true
-    if tls_closed_flag or tls_error != "" or web_complete(wb_got) or tcp_closed():
-        if tls_error != "":
-            web_last_error = tls_error
+    if web_complete(wb_got) or tls_closed_flag or tcp_closed():
         wb_stage = "over"
         return true
+    if tls_error != "":
+        if not wb_next_address(tls_error):
+            return true
+        return false
+    # this path stopped sending: the same request on the next address
+    if time_ms() - wb_last_data > web_stall_ms:
+        if not wb_next_address("answer incomplete (" + wb_addrs[wb_ai] + " stopped sending)"):
+            return true
     return false
 
 fn web_finish() -> Str:
@@ -260,8 +377,9 @@ fn web_finish() -> Str:
         sleep_ms(1)
     tls_close()
     wb_stage = ""
-    if web_last_error != "":
+    if web_last_error != "" and not web_complete(wb_got):
         return ""
+    web_last_error = ""
     return web_parse(wb_got)
 
 # the largest answer accepted (bytes); larger answers end with web_error() "answer larger than ..."

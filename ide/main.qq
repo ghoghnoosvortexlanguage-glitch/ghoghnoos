@@ -57,6 +57,9 @@ global running = true
 global side_visible = true
 global side_w = 300
 global side_view = "explorer"
+# right panel: Simorgh (W-27)
+global right_visible = true
+global right_w = 380
 global panel_visible = true
 global panel_h = 230
 global panel_tab = "problems"
@@ -151,6 +154,8 @@ fn save_settings():
         return
     dict_set("cfg", "lang", lang)
     dict_set("cfg", "side_w", str(side_w))
+    dict_set("cfg", "right_w", str(right_w))
+    dict_set("cfg", "right_visible", pick_str(right_visible, "1", "0"))
     dict_set("cfg", "panel_h", str(panel_h))
     dict_set("cfg", "side_visible", pick_str(side_visible, "1", "0"))
     dict_set("cfg", "panel_visible", pick_str(panel_visible, "1", "0"))
@@ -262,8 +267,12 @@ fn side_width() -> Int:
     return pick(side_visible, side_w, 0)
 fn main_x() -> Int:
     return ACT_W + side_width()
+fn right_width() -> Int:
+    return pick(right_visible, right_w, 0)
+fn right_x() -> Int:
+    return win_w - right_width()
 fn main_w() -> Int:
-    return win_w - main_x()
+    return win_w - main_x() - right_width()
 fn body_y() -> Int:
     return TITLE_H
 fn body_h() -> Int:
@@ -478,7 +487,9 @@ fn draw_menu_dropdown():
 
 # ---------------- activity bar ----------------
 fn activity_item(id: Str, icon_name: Str, y: Int):
-    let active = side_visible and side_view == id
+    var active = side_visible and side_view == id
+    if id == "chat":
+        active = right_visible
     let c = pick(active or is_hover("act|" + id), C_BRIGHT, 0xFF85849C)
     if active:
         fill_rect(0, y, 2, 48, C_ACCENT)
@@ -635,14 +646,24 @@ fn draw_side_bar():
     fill_rect(side_x(), TITLE_H, side_w, body_h(), C_SIDE)
     if side_view == "explorer":
         draw_explorer()
-    elif side_view == "chat":
-        draw_chat_view()
     elif side_view == "search":
         draw_search_view()
     else:
         draw_run_view()
     fill_rect(side_x() + side_w - 1, TITLE_H, 1, body_h(), C_BORDER)
     region("sash_side", side_x() + side_w - 3, TITLE_H, 6, body_h())
+
+# ---------------- right panel: Simorgh (W-27) ----------------
+fn draw_right_panel():
+    if not right_visible:
+        return
+    let x = right_x()
+    fill_rect(x, TITLE_H, right_w, body_h(), C_SIDE)
+    fill_rect(x, TITLE_H, 1, body_h(), C_BORDER)
+    region("sash_right", x - 3, TITLE_H, 6, body_h())
+    chat_x0 = x + 1
+    chat_w = right_w - 1
+    draw_chat_view()
 
 # ---------------- editor: tabs and breadcrumbs ----------------
 fn is_dirty(p: Str) -> Bool:
@@ -1183,8 +1204,7 @@ fn accept_quick_input(index: Int):
         dict_set("cfg", "simorgh_key", trim(text))
         save_settings()
         toast(pick_str(trim(text) == "", t("msg.key_removed"), t("msg.key_saved")))
-        side_visible = true
-        side_view = "chat"
+        right_visible = true
         focus = "chat"
     elif mode == "simorgh_server":
         dict_set("cfg", "simorgh_url", trim(text))
@@ -1224,6 +1244,7 @@ fn redraw():
     draw_editor()
     draw_panel()
     draw_side_bar()
+    draw_right_panel()
     draw_activity_bar()
     draw_status_bar()
     draw_title_bar()
@@ -1869,7 +1890,15 @@ fn command(id: Str):
         delete_line()
     elif id == "command_palette":
         open_quick_input("palette", "")
-    elif id == "explorer" or id == "search" or id == "run_view" or id == "chat":
+    elif id == "chat":
+        if right_visible and focus == "chat":
+            right_visible = false
+            focus = "editor"
+        else:
+            right_visible = true
+            focus = "chat"
+            chat_wake()
+    elif id == "explorer" or id == "search" or id == "run_view":
         if side_visible and side_view == id and id != "search":
             side_visible = false
         else:
@@ -1988,6 +2017,8 @@ fn click(x: Int, y: Int, shift: Bool):
             command(a)
     elif r == "sash_side":
         drag = "sash_side"
+    elif r == "sash_right":
+        drag = "sash_right"
     elif r == "sash_panel":
         drag = "sash_panel"
     elif starts_with(r, "xa|"):
@@ -2091,6 +2122,8 @@ fn mouse_move(x: Int, y: Int):
             top += 1
     elif drag == "sash_side":
         side_w = clampi(x - ACT_W, 170, win_w - ACT_W - 300)
+    elif drag == "sash_right":
+        right_w = clampi(win_w - x, 280, win_w - main_x() - 300)
     elif drag == "sash_panel":
         panel_h = clampi(win_h - STATUS_H - y, 80, body_h() - 120)
     elif drag == "minimap" or drag == "scrollbar":
@@ -2100,7 +2133,7 @@ fn update_cursor(r: Str):
     var shape = "default"
     if r == "editor" or ends_with(r, "_input") or r == "terminal":
         shape = "text"
-    elif r == "sash_side" or drag == "sash_side":
+    elif r == "sash_side" or drag == "sash_side" or r == "sash_right" or drag == "sash_right":
         shape = "ew-resize"
     elif r == "sash_panel" or drag == "sash_panel":
         shape = "ns-resize"
@@ -2378,7 +2411,7 @@ fn handle_event(ev: Str) -> Bool:
             return false
         click(int(part(ev, ":", 1)), int(part(ev, ":", 2)), false)
     elif kind == "up":
-        if drag == "sash_side" or drag == "sash_panel":
+        if drag == "sash_side" or drag == "sash_panel" or drag == "sash_right":
             save_settings_soft()
         drag = ""
     elif kind == "wheel":
@@ -2439,6 +2472,8 @@ dict_load("langs", join_path(i18n_dir, "languages.txt"))
 if not snapshot_mode:
     dict_load("cfg", settings_path())
 side_w = cfg_int("side_w", 300)
+right_w = cfg_int("right_w", 380)
+right_visible = dict_get("cfg", "right_visible") != "0"
 side_visible = dict_get("cfg", "side_visible") != "0"
 panel_visible = dict_get("cfg", "panel_visible") != "0"
 minimap_on = dict_get("cfg", "minimap") != "0"
@@ -2496,7 +2531,7 @@ elif running:
     redraw()
     while running:
         # while Simorgh works, look at the answer ten times a second (the window keeps responding)
-        let ev = next_event(pick(chat_busy(), 100, pick(toast_text != "", 300, 1000)))
+        let ev = next_event(pick(chat_active(), 100, pick(toast_text != "", 300, 1000)))
         let chat_changed = chat_tick()
         if ev == "":
             if toast_text != "" or chat_changed:

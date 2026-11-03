@@ -33,7 +33,7 @@ fn chat_base() -> Str:
     if env("QQ_SIMORGH_URL") != "":
         b = env("QQ_SIMORGH_URL")
     if b == "":
-        b = "http://127.0.0.1:3000"
+        b = "https://www.karafzardigital.com"
     while ends_with(b, "/"):
         b = substr(b, 0, len(b) - 1)
     return b
@@ -93,6 +93,13 @@ fn chat_send():
     let text = trim(chat_input)
     if text == "" or chat_busy():
         return
+    # Simorgh talks only when the site can be reached (W-28)
+    if chat_online != 1:
+        chat_add("user", text, chat_mode)
+        chat_add("simorgh", pick_str(chat_online == 0, t("chat.offline_msg"), t("chat.checking")), chat_mode)
+        chat_wake()
+        return
+    chat_bg_stop()
     chat_input = ""
     chat_add("user", text, chat_mode)
     chat_slot = chat_add("simorgh", "", chat_mode)
@@ -147,7 +154,7 @@ fn media_dir() -> Str:
 # called by the event loop; true when something on screen changed
 fn chat_tick() -> Bool:
     if not chat_busy():
-        return false
+        return chat_background()
     chat_dots += 1
     if chat_req < 0:
         # waiting for the next look at a long job
@@ -302,15 +309,33 @@ fn chat_button(id: Str, text: Str, x: Int, y: Int) -> Int:
     region(id, x, y, w, 20)
     return w
 
+# where the chat is drawn (the right panel sets these)
+global chat_x0 = 0
+global chat_w = 380
+
 fn draw_chat_view():
-    let x0 = side_x()
-    let w = side_w
-    side_header(t("view.chat"))
+    let x0 = chat_x0
+    let w = chat_w
+    label(t("view.chat"), x0 + 20, TITLE_H + 17, UI_SMALL, C_TEXT, 0)
     let nw = text_width(t("chat.new"), 12, 0) + 14
     chat_button("chat_new", t("chat.new"), x0 + w - nw - 12, TITLE_H + 7)
+    # the character, the online state and the code commands
+    var cy = TITLE_H + 36
+    if chat_av_img >= 0:
+        let ih = 150
+        let iw = ih * image_w(chat_av_img) / max(1, image_h(chat_av_img))
+        draw_image(chat_av_img, x0 + (w - iw) / 2, cy, iw, ih, 255)
+        cy += ih + 6
+    let dot = pick(chat_online == 1, C_GREEN, pick(chat_online == 0, C_RED, C_YELLOW))
+    fill_circle(x0 + 20, cy + 8, 4, dot)
+    label(pick_str(chat_online == 1, t("chat.online"), pick_str(chat_online == 0, t("chat.offline"), t("chat.checking"))), x0 + 30, cy + 8, 12, C_DIM, 0)
+    cy += 22
+    var ax = x0 + 12
+    for a in ["read", "fix", "debug"]:
+        ax = ax + chat_button("chatact|" + a, t("chat.act." + a), ax, cy) + 6
+    cy += 28
     # modes
     var cx = x0 + 12
-    var cy = TITLE_H + 36
     for m in split_text(chat_modes(), ","):
         let cw = text_width(t("chat.mode." + m), 12, 0) + 16
         if cx + cw > x0 + w - 8 and cx > x0 + 12:
@@ -412,6 +437,7 @@ fn draw_chat_message(i: Int, x: Int, y: Int, w: Int, text_w: Int):
         var bx = x + 8
         if first_code_block(chat_text[i]) != "":
             bx = bx + chat_button("chatins|" + str(i), t("chat.insert"), bx, ly + 3) + 6
+            bx = bx + chat_button("chatrep|" + str(i), t("chat.replace_file"), bx, ly + 3) + 6
         if chat_file[i] != "":
             chat_button("chatopen|" + str(i), t("chat.open"), bx, ly + 3)
 
@@ -425,6 +451,10 @@ fn chat_click(r: Str) -> Bool:
         chat_clear()
     elif r == "chat_key":
         open_quick_input("simorgh_key", "")
+    elif starts_with(r, "chatact|"):
+        chat_action(part(r, "|", 1))
+    elif starts_with(r, "chatrep|"):
+        chat_replace_file(int(part(r, "|", 1)))
     elif starts_with(r, "chatmode|"):
         chat_mode = part(r, "|", 1)
         focus = "chat"
@@ -494,3 +524,137 @@ fn wrap_cached(s: Str, width: Int) -> [Str]:
     wrap_cache[key] = r
     wrap_cache_n += 1
     return r
+
+# ---------------- online check and the character (W-27, W-28) ----------------
+# chat_online: -1 not known yet, 0 offline, 1 online (the site answered). The character's picture comes from the site's
+# /api/simorgh/avatar (the same talking character as on the site) and is kept in ~/.cache/qoqnoos.
+global chat_online = -1
+global chat_next_check = 0
+global chat_bg = ""
+global chat_av_state = ""
+global chat_av_version = ""
+global chat_av_img = -1
+
+# something is running (the event loop then looks ten times a second)
+fn chat_active() -> Bool:
+    return chat_busy() or chat_bg != ""
+
+# look again now (panel opened, or a message while not known)
+fn chat_wake():
+    if env("QQ_CHAT_ASSUME_ONLINE") != "":
+        chat_online = 1
+        return
+    if snapshot_mode:
+        # pictures for tests replay events at once: look now, waiting
+        chat_bg_stop()
+        web_request("GET", chat_base() + "/api/health", "", "", 8000)
+        chat_online = pick(web_status() > 0, 1, 0)
+        chat_next_check = time_ms() + 30000
+        if chat_online == 1 and chat_av_state == "":
+            chat_av_state = "none"
+            let j = json_of(web_request("GET", chat_base() + "/api/simorgh/avatar", "", "", 15000))
+            let v = json_text(json_get(json_get(j, "avatar"), "version"))
+            if v != "":
+                let img = web_request("GET", chat_base() + "/api/simorgh/avatar?img=" + v, "", "", 30000)
+                let file = join_path(home_dir(), ".cache/qoqnoos/simorgh-avatar-" + v + ".png")
+                make_dir(dir_name(file))
+                if web_status() == 200 and write_file(file, img):
+                    chat_av_img = load_image(file)
+                    chat_av_state = "done"
+        return
+    if chat_bg == "":
+        chat_next_check = 0
+
+fn chat_bg_stop():
+    if chat_bg != "":
+        web_finish()
+        chat_bg = ""
+
+fn chat_background() -> Bool:
+    if env("QQ_CHAT_ASSUME_ONLINE") != "":
+        chat_online = 1
+        return false
+    if chat_bg == "":
+        if not right_visible:
+            return false
+        if time_ms() >= chat_next_check:
+            if web_begin("GET", chat_base() + "/api/health", "", "", 8000):
+                chat_bg = "health"
+            else:
+                chat_online = 0
+                chat_next_check = time_ms() + 10000
+                return true
+        elif chat_online == 1 and chat_av_state == "":
+            if web_begin("GET", chat_base() + "/api/simorgh/avatar", "", "", 15000):
+                chat_bg = "avatar"
+                chat_av_state = "asking"
+        return false
+    if not web_done():
+        return false
+    let body = web_finish()
+    let st = web_status()
+    let kind = chat_bg
+    chat_bg = ""
+    if kind == "health":
+        let was = chat_online
+        chat_online = pick(st > 0, 1, 0)
+        chat_next_check = time_ms() + pick(chat_online == 1, 30000, 10000)
+        return was != chat_online
+    if kind == "avatar":
+        let v = json_text(json_get(json_get(json_of(body), "avatar"), "version"))
+        if st != 200 or v == "":
+            chat_av_state = "none"
+            return false
+        chat_av_version = v
+        let file = join_path(home_dir(), ".cache/qoqnoos/simorgh-avatar-" + v + ".png")
+        if exists(file):
+            chat_av_img = load_image(file)
+            chat_av_state = "done"
+            return true
+        if web_begin("GET", chat_base() + "/api/simorgh/avatar?img=" + v, "", "", 30000):
+            chat_bg = "avatar-img"
+        return false
+    if kind == "avatar-img":
+        chat_av_state = "none"
+        if st == 200 and byte_len(body) > 0:
+            let dir = join_path(home_dir(), ".cache/qoqnoos")
+            make_dir(dir)
+            let file = join_path(dir, "simorgh-avatar-" + chat_av_version + ".png")
+            if write_file(file, body):
+                chat_av_img = load_image(file)
+                if chat_av_img >= 0:
+                    chat_av_state = "done"
+        return true
+    return false
+
+# ---------------- code commands (W-29): read, fix, debug ----------------
+fn chat_action(kind: Str):
+    if path == "" or chat_busy():
+        return
+    save_file(path)
+    chat_mode = "code"
+    var text = ""
+    if kind == "read":
+        text = t("chat.ask.read")
+    elif kind == "fix":
+        let out = run_cmd(compiler(), qq_args("check\n" + path), 30000)
+        text = t("chat.ask.fix") + "\n\n" + trim(out)
+    else:
+        let out = run_cmd(compiler(), qq_args("run\n" + path), 20000)
+        text = t("chat.ask.debug") + "\n\n" + tf("chat.exit_code", "n", str(exit_code())) + "\n" + trim(out)
+    chat_input = text
+    chat_send()
+
+# the whole open file becomes the code of a Simorgh answer (one undo step)
+fn chat_replace_file(i: Int):
+    let code = first_code_block(chat_text[i])
+    if code == "" or path == "":
+        return
+    push_undo("paste")
+    buffer = code
+    row = 0
+    col = 0
+    top = 0
+    sel_on = false
+    mark_dirty()
+    focus = "editor"

@@ -11,6 +11,8 @@ PORT=39431
 PNG=language/tests/native_gfx/img/rgb.png
 export QQ_SETTINGS="$TMP/settings.txt"
 export QQ_CHAT_POLL_MS=50
+# the online check is tested on its own below; the other tests count requests exactly
+export QQ_CHAT_ASSUME_ONLINE=1
 rc=0
 srv=""
 cleanup() {
@@ -67,6 +69,17 @@ check "بی‌کلید: درخواستی نرفت" '[ ! -s "$TMP/log.txt" ]'
 "$BIN" run language/tests/net/client.qq $PORT > /dev/null 2>&1
 mock_done
 check "بی‌کلید: سرور جانشین پاسخ 401 داد" 'grep -q "^GET /plain" "$TMP/log.txt"'
+
+# ۶. بررسی آنلاین بودن (W-28): اول GET /api/health، بعد عکس کاراکتر (این‌جا 404)، بعد پیام
+fresh; mock 3
+env -u QQ_CHAT_ASSUME_ONLINE QQ_SIMORGH_KEY=smk_test QQ_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" QQ_SIMORGH_URL="http://127.0.0.1:$PORT" timeout 60 "$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/o.png" > "$TMP/ide.out" 2>&1
+mock_done
+check "آنلاین: health، کاراکتر، سپس پیام" '[ "$(grep -E "^(GET|POST) " "$TMP/log.txt" | head -3 | tr "\n" "|")" = "GET /api/health|GET /api/simorgh/avatar|POST /api/simorgh/v1/chat/completions|" ]'
+
+# ۷. آفلاین: هیچ پیامی نمی‌رود و محیط گیر نمی‌کند
+fresh
+env -u QQ_CHAT_ASSUME_ONLINE QQ_SIMORGH_KEY=smk_test QQ_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" QQ_SIMORGH_URL="http://127.0.0.1:1" timeout 60 "$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/f.png" > "$TMP/ide.out" 2>&1
+check "آفلاین: تصویر ساخته شد، بدون گیر" '[ -s "$TMP/f.png" ]'
 
 # ۵. بی‌سرور: محیط گیر نمی‌کند و تصویرش ساخته می‌شود
 fresh; srv=""

@@ -5725,7 +5725,31 @@ fn __http_complete(r: Str) -> Bool:
     if cl != "":
         return __blen(r) - he - 4 >= int(cl)
     if __http_hval(head, "transfer-encoding") == "chunked":
-        return __blen(r) >= 5 and __bytes_at(r, __blen(r) - 5, "0\r\n\r\n")
+        return __chunks_done(r, he + 4)
+    return false
+
+# a chunked body (from byte p0) is complete when its zero-size chunk and the empty line after it have arrived; the
+# chunks are walked from the start (data inside a chunk may itself end like the last chunk)
+fn __chunks_done(r: Str, p0: Int) -> Bool:
+    var p = p0
+    while true:
+        let crlf = __bfind(r, "\r\n", p)
+        if crlf < 0:
+            return false
+        var n = 0
+        var q = p
+        while q < crlf and __hexval(__byte(r, q)) >= 0:
+            n = n * 16 + __hexval(__byte(r, q))
+            q += 1
+        if q == p:
+            return false
+        if n == 0:
+            if __blen(r) >= crlf + 4 and __bytes_at(r, crlf + 2, "\r\n"):
+                return true
+            return __bfind(r, "\r\n\r\n", crlf + 2) >= 0
+        p = crlf + 2 + n + 2
+        if p > __blen(r):
+            return false
     return false
 
 fn __hexval(b: Int) -> Int:
@@ -5821,6 +5845,13 @@ fn udp_peer() -> Str:
 # name -> dotted IPv4 address, or "" when it cannot be found. Order: an address as is, /etc/hosts, then DNS (RFC 1035)
 # with the servers of /etc/resolv.conf (QQ_DNS_SERVER="ip:port" replaces them, for tests); 2 s per server, two rounds.
 fn dns_lookup(name: Str) -> Str:
+    return part(__dns_resolve(name), "\n", 0)
+
+# every IPv4 address of a name, one per line ("" when none); a client can try the next one when an address fails
+fn dns_lookup_all(name: Str) -> Str:
+    return __dns_resolve(name)
+
+fn __dns_resolve(name: Str) -> Str:
     if __blen(name) == 0:
         return ""
     if __ipv4(name) >= 0:
@@ -5915,6 +5946,7 @@ fn __dns_ask(server: Str, port: Int, host: Str) -> Str:
         return ""
     let qd = __byte(ans, 4) * 256 + __byte(ans, 5)
     let an = __byte(ans, 6) * 256 + __byte(ans, 7)
+    var addrs: [Str] = []
     var p = 12
     for i in 0..qd:
         p = __dns_skip_name(ans, p) + 4
@@ -5928,11 +5960,11 @@ fn __dns_ask(server: Str, port: Int, host: Str) -> Str:
         p += 10
         if p + rl > __blen(ans):
             return ""
-        # the first A record (a CNAME chain arrives in the same answer)
+        # every A record (a CNAME chain arrives in the same answer)
         if typ == 1 and cls == 1 and rl == 4:
-            return str(__byte(ans, p)) + "." + str(__byte(ans, p + 1)) + "." + str(__byte(ans, p + 2)) + "." + str(__byte(ans, p + 3))
+            addrs.push(str(__byte(ans, p)) + "." + str(__byte(ans, p + 1)) + "." + str(__byte(ans, p + 2)) + "." + str(__byte(ans, p + 3)))
         p += rl
-    return ""
+    return addrs.join("\n")
 
 # position after a (possibly compressed) name, or -1 when malformed
 fn __dns_skip_name(m: Str, start: Int) -> Int:

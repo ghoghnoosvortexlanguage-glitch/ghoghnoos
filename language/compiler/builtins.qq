@@ -68,6 +68,7 @@ fn builtin_table() -> [Str]:
         "udp_recv (Int, Int) -> Str",
         "udp_peer () -> Str",
         "dns_lookup (Str) -> Str",
+        "dns_lookup_all (Str) -> Str",
         "http_status () -> Int",
         "http_headers () -> Str",
         "sleep_ms (Int) -> Unit",

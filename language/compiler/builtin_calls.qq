@@ -131,6 +131,8 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vstr(udp_peer())
     if name == "dns_lookup":
         return vstr(dns_lookup(a[0].s))
+    if name == "dns_lookup_all":
+        return vstr(dns_lookup_all(a[0].s))
     if name == "http_status":
         return vint(http_status())
     if name == "http_headers":

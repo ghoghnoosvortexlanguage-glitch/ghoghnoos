@@ -61,6 +61,19 @@ for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && break; sleep 0.1; done
 out="$(QQ_TLS_ROOTS="$TMP/rc.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
 check "RSA certificate and RSA-PSS CertificateVerify" 'echo "$out" | grep -q "signature scheme: 2052" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
 wait $srv 2>/dev/null
+# a name with two addresses, the first one dead (silent server on 127.0.0.2): qq.web uses the second (G110)
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/tk.pem" -out "$TMP/tc.pem" -days 1 -subj "/CN=two.qoqnoos" -addext "subjectAltName=DNS:two.qoqnoos" 2>/dev/null
+"$BIN" run language/tests/net/dns_mock.qq 39553 50 > "$TMP/dns.log" 2>&1 &
+dns=$!
+"$BIN" run language/tests/net/silent_server.qq 127.0.0.2 39445 20 > "$TMP/silent.log" 2>&1 &
+silent=$!
+openssl s_server -accept 127.0.0.1:39445 -tls1_3 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 -groups X25519 -key "$TMP/tk.pem" -cert "$TMP/tc.pem" -www -naccept 1 > "$TMP/srv.log" 2>&1 &
+srv=$!
+for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && grep -q ready "$TMP/silent.log" && grep -q ready "$TMP/dns.log" && break; sleep 0.1; done
+out="$(QQ_DNS_SERVER=127.0.0.1:39553 QQ_TLS_ROOTS="$TMP/tc.pem" timeout 60 "$BIN" run language/tests/net/https_two.qq 39445 2>&1)"
+check "two addresses, first dead: answer from the second" 'echo "$out" | grep -q "status: 200" && echo "$out" | grep -q "tls 1.3 page: true"'
+kill $dns $silent 2>/dev/null
+wait $srv 2>/dev/null
 n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
 check "X.509 chain tests on the saved real chain ($n/10)" '[ "$n" = 10 ]'
 n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"

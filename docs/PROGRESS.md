@@ -413,3 +413,11 @@
 - `bin/qoqnoos run language/tests/crypto/vectors_rsa.qq` → «PKCS#1 v1.5 matched: 258 wrong: 0»، «PSS matched: 108 wrong: 0» (4.6s)
 - `./scripts/tls-test.sh` → ۱۱ PASS (تازه: گواهی RSA و CertificateVerify با RSA-PSS روی سرور آزمون)
 - زنده با `tls_live.qq`: www.google.com، github.com (ECDSA)، www.microsoft.com، www.apple.com (RSA-PSS، زنجیره‌ی RSA)، سایت خودمان — همه 200
+
+## محیط ققنوس: نشان، سرعت، پنل راست سیمرغ؛ پاسخ ناقص و چند نشانی (2026-11-03، master، D-088 تا D-090)
+- نشان: WM_CLASS هر برنامه + `~/.local/share/applications/qoqnoos-ide.desktop` (دیدن در داک: راستی‌آزمایی چشمی صاحب پروژه)
+- سرعت ارسال تصویر (پنجره‌ی واقعی ۱۶۰۰×۹۰۰): تغییر کوچک ۰٫۹۵ms، کل صفحه ۶٫۳ms، بی‌تغییر ۰٫۸ms (قبلاً هر قاب کل تصویر با حلقه‌ی پیکسلی)
+- پنل راست با کاراکتر سیمرغ از سایت واقعی، آنلاین/آفلاین، بخوان/اصلاح کن/دیباگ: `progress-2026-11-03-5-ide-simorgh-right.png`
+- `scripts/ide-chat-test.sh` → ۱۰ PASS (تازه: آنلاین «health، کاراکتر، پیام» و آفلاین)؛ `scripts/tls-test.sh` → تازه «دو نشانی، اولی مرده»
+- دانلود عکس ۲۷۱KB از سایت با بی‌انتظار: ۴ از ۴ کامل (روی نشانی بد: جابه‌جایی پس از ۸ ثانیه، بلندترین گام ۲۷۵ms)
+- راستی‌آزمایی نشده: دکمه‌های بخوان/اصلاح/دیباگ با مدل واقعی سیمرغ (هنوز در حال آموزش است)؛ دوربین و صدا ساخته نشده‌اند

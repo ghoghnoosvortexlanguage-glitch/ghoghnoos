@@ -1,0 +1,13 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# A server that accepts connections and never says anything (silent_server.qq <host> <port> <seconds>): a dead path
+let srv = tcp_listen(arg(1), int(arg(2)))
+if srv < 0:
+    print_err("listen failed")
+    exit(1)
+print("ready")
+var held: [Int] = []
+let end = time_ms() + int(arg(3)) * 1000
+while time_ms() < end:
+    let c = tcp_accept(srv, 200)
+    if c >= 0:
+        held.push(c)
