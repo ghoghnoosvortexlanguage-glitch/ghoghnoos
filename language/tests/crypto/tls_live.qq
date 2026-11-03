@@ -1,0 +1,29 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Live TLS 1.3 handshake and HTTP request: tls_live.qq <ip> <port> <name> [path]
+# (scripts/tls-test.sh runs it against a local test server; the certificate is not verified yet, D-076)
+import qcrypto
+import tls13
+
+let ip = arg(1)
+let port = int(arg(2))
+let name = arg(3)
+var path = arg(4)
+if path == "":
+    path = "/"
+if not tls_connect(ip, port, name, 10000):
+    print("handshake failed:", tls_error)
+    exit(1)
+print("handshake: ok (TLS 1.3, CHACHA20_POLY1305_SHA256, x25519), certificates:", tls_cert_count())
+tls_send("GET " + path + " HTTP/1.1\r\nHost: " + name + "\r\nConnection: close\r\nUser-Agent: qoqnoos\r\n\r\n")
+var got = ""
+while true:
+    let part = tls_recv(10000)
+    if part == "":
+        break
+    got = got + part
+if tls_error != "":
+    print("error:", tls_error)
+    exit(1)
+print("first line:", line_at(replace(got, "\r", ""), 0))
+print("bytes:", byte_len(got))
+tls_close()

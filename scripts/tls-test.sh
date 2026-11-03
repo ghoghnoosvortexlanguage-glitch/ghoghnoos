@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# آزمون TLS 1.3 (D-076): زمان‌بندی کلید در برابر RFC 8448 (مفسر و بومی)، و دست‌دهی واقعی با سرور آزمون openssl روی همین
+# رایانه (openssl فقط ابزار آزمون است؛ اگر نبود، آن بخش «راستی‌آزمایی نشد»). حالت خطا: سروری که رمز ما را ندارد.
+set -u
+cd "$(dirname "$0")/.."
+BIN=./bin/qoqnoos
+TMP="$(mktemp -d)"
+srv=""
+cleanup() {
+    [ -n "$srv" ] && case "$(ps -o stat= -p $srv 2>/dev/null)" in ""|Z*) ;; *) kill $srv ;; esac
+    rm -rf "$TMP"
+}
+trap cleanup EXIT
+rc=0
+check() { if eval "$2"; then echo "PASS  tls: $1"; else echo "FAIL  tls: $1"; rc=1; fi; }
+n="$("$BIN" run language/tests/crypto/vectors_tls13.qq | grep -c PASS)"
+i="$("$BIN" interp language/tests/crypto/vectors_tls13.qq | grep -c PASS)"
+check "RFC 8448 key schedule ($n/14 native, $i/14 interp)" '[ "$n" = 14 ] && [ "$i" = 14 ]'
+if ! command -v openssl > /dev/null; then
+    echo "SKIP  tls: openssl نیست؛ دست‌دهی زنده راستی‌آزمایی نشد"
+    exit $rc
+fi
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/k.pem" -out "$TMP/c.pem" -days 1 -subj "/CN=localhost" 2>/dev/null
+serve() {
+    openssl s_server -accept 39445 -tls1_3 -ciphersuites "$1" -groups X25519 -key "$TMP/k.pem" -cert "$TMP/c.pem" -www -naccept 1 > "$TMP/srv.log" 2>&1 &
+    srv=$!
+    for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && break; sleep 0.1; done
+}
+serve TLS_CHACHA20_POLY1305_SHA256
+out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+check "live handshake + HTTP over TLS 1.3" 'echo "$out" | grep -q "handshake: ok" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
+wait $srv 2>/dev/null
+serve TLS_AES_128_GCM_SHA256
+out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+check "server without our cipher: clean failure" 'echo "$out" | grep -q "handshake failed"'
+exit $rc

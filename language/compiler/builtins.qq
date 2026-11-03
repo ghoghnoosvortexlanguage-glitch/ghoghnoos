@@ -76,6 +76,7 @@ fn builtin_table() -> [Str]:
         "rename_file (Str, Str) -> Bool",
         "read_bytes (Str) -> [Int]",
         "read_raw (Str) -> Str",
+        "random_bytes (Int) -> Str",
         "write_bytes (Str, [Int]) -> Bool",
         "set_exec (Str) -> Bool",
         "home_dir () -> Str",

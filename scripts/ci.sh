@@ -13,6 +13,7 @@ echo "== آزمون محیط ققنوس بومی =="; ./scripts/native-ide-test.
 echo "== آزمون گرافیک بومی =="; ./scripts/native-gfx-test.sh || rc=1
 echo "== آزمون توابع سیستم بومی =="; ./scripts/native-sys-test.sh || rc=1
 echo "== آزمون رمزنگاری با بردارهای رسمی =="; ./scripts/crypto-test.sh || rc=1
+echo "== آزمون TLS 1.3 =="; ./scripts/tls-test.sh || rc=1
 echo "== آزمون شبکه (سرور و کلاینت ققنوسی) =="; ./scripts/net-test.sh || rc=1
 echo "== آزمون محیط ققنوس =="; ./scripts/ide-smoke.sh || rc=1
 echo "== آزمون گفتگوی سیمرغ در محیط =="; ./scripts/ide-chat-test.sh || rc=1

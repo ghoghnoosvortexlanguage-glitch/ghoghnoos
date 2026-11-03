@@ -1268,6 +1268,23 @@ fn emb_0() -> Str:
     p.push("        out = __sb_add(out, __str_slice(chunk, 0, n))")
     p.push("    __syscall(3, fd, 0, 0, 0, 0, 0)")
     p.push("    return Some(out)")
+    p.push("# n bytes from the operating system's random generator (getrandom; for keys and nonces), \"\" if it fails")
+    p.push("fn random_bytes(n: Int) -> Str:")
+    p.push("    if n <= 0:")
+    p.push("        return \"\"")
+    p.push("    var out = __sb_new(n)")
+    p.push("    var got = 0")
+    p.push("    while got < n:")
+    p.push("        let r = __syscall(318, __ptr(out) + got, n - got, 0, 0, 0, 0)")
+    p.push("        if r == -4:")
+    p.push("            continue")
+    p.push("        if r <= 0:")
+    p.push("            return \"\"")
+    p.push("        got += r")
+    p.push("    __poke(__ptr(out) - 16, n)")
+    p.push("    __poke(__ptr(out) - 8, n - __bcountm(out, 0, n, 192, 128))")
+    p.push("    return out")
+    p.push("")
     p.push("")
     p.push("# the file's bytes exactly as they are (images, archives, network data); \"\" when it cannot be read. read_file is the")
     p.push("# checked one: it gives \"\" for anything that is not UTF-8 text.")
@@ -12460,7 +12477,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "956940488-125161796"
+    return "438645055-781301269"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

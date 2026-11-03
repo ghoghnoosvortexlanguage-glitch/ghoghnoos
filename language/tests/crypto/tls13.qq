@@ -1,0 +1,303 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection
+# (section 5.2, TLS_CHACHA20_POLY1305_SHA256), handshake messages. Uses qcrypto (D-075).
+import qcrypto
+
+fn u16(n: Int) -> [Int]:
+    return [(n >> 8) & 255, n & 255]
+
+fn u24(n: Int) -> [Int]:
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+
+# HKDF-Expand-Label (section 7.1): struct { uint16 length; opaque label<7..255> = "tls13 " + label; opaque context<0..255> }
+fn expand_label(secret: [Int], label: Str, context: [Int], n: Int) -> [Int]:
+    let full = text_bytes("tls13 " + label)
+    var info = u16(n)
+    info.push(len(full))
+    info = cat(info, full)
+    info.push(len(context))
+    info = cat(info, context)
+    return hkdf_expand(secret, info, n)
+
+fn derive_secret(secret: [Int], label: Str, transcript_hash: [Int]) -> [Int]:
+    return expand_label(secret, label, transcript_hash, 32)
+
+fn zeros(n: Int) -> [Int]:
+    var z: [Int] = []
+    for i in 0..n:
+        z.push(0)
+    return z
+
+# handshake secret from the (EC)DHE shared secret (no pre-shared key)
+fn handshake_secret(shared: [Int]) -> [Int]:
+    let early = hkdf_extract([], zeros(32))
+    return hkdf_extract(derive_secret(early, "derived", sha256([])), shared)
+
+fn master_secret(hs: [Int]) -> [Int]:
+    return hkdf_extract(derive_secret(hs, "derived", sha256([])), zeros(32))
+
+# verify_data of a Finished message (section 4.4.4)
+fn finished_data(base_key: [Int], transcript_hash: [Int]) -> [Int]:
+    return hmac_sha256(expand_label(base_key, "finished", [], 32), transcript_hash)
+
+# traffic key and IV for TLS_CHACHA20_POLY1305_SHA256 (32-byte key, 12-byte IV)
+fn traffic_key(secret: [Int]) -> [Int]:
+    return expand_label(secret, "key", [], 32)
+
+fn traffic_iv(secret: [Int]) -> [Int]:
+    return expand_label(secret, "iv", [], 12)
+
+# per-record nonce: the IV xor the 64-bit sequence number, right-aligned (section 5.3)
+fn record_nonce(iv: [Int], seq: Int) -> [Int]:
+    var n = iv
+    for k in 0..8:
+        n[11 - k] = n[11 - k] ^ ((seq >> (8 * k)) & 255)
+    return n
+
+# TLSCiphertext (section 5.2): header 23 03 03 len; inner plain text = content + real type byte
+fn seal_record(key: [Int], iv: [Int], seq: Int, content_type: Int, data: [Int]) -> [Int]:
+    var inner = data
+    inner.push(content_type)
+    let header = cat([23, 3, 3], u16(len(inner) + 16))
+    return cat(header, aead_seal(key, record_nonce(iv, seq), header, inner))
+
+# the inner content and its real type as the last list element, or [] when the record does not authenticate
+fn open_record(key: [Int], iv: [Int], seq: Int, record: [Int]) -> [Int]:
+    let header = sub_bytes(record, 0, 5)
+    match aead_open(key, record_nonce(iv, seq), header, sub_bytes(record, 5, len(record) - 5)):
+        Some(inner):
+            # strip zero padding; the last non-zero byte is the content type
+            var n = len(inner)
+            while n > 0 and inner[n - 1] == 0:
+                n -= 1
+            return sub_bytes(inner, 0, n)
+        None:
+            let none: [Int] = []
+            return none
+    let none: [Int] = []
+    return none
+
+# ---------------- client (section 4) ----------------
+# One connection at a time (module state). The server's certificate chain is NOT verified yet (D-076): tls_cert_ok()
+# stays false and nothing outside the tests uses this client until certificate checking exists.
+global tls_fd = -1
+global tls_error = ""
+global tls_rbuf: [Int] = []
+global tls_c_key: [Int] = []
+global tls_c_iv: [Int] = []
+global tls_s_key: [Int] = []
+global tls_s_iv: [Int] = []
+global tls_c_seq = 0
+global tls_s_seq = 0
+global tls_certs: [[Int]] = []
+global tls_closed_flag = false
+
+fn bytes_of(s: Str) -> [Int]:
+    return text_bytes(s)
+
+fn ext(kind: Int, body: [Int]) -> [Int]:
+    return cat(cat(u16(kind), u16(len(body))), body)
+
+fn client_hello(sni: Str, pub: [Int], random: [Int], session_id: [Int]) -> [Int]:
+    let name = bytes_of(sni)
+    var exts: [Int] = []
+    exts = cat(exts, ext(0, cat(u16(len(name) + 3), cat(cat([0], u16(len(name))), name))))
+    exts = cat(exts, ext(10, cat(u16(2), u16(29))))
+    # signature schemes: ecdsa p256/p384 sha256/384, rsa-pss sha256/384/512, rsa pkcs1 sha256/384 (certificates)
+    let sigs = [4, 3, 5, 3, 8, 4, 8, 5, 8, 6, 4, 1, 5, 1]
+    exts = cat(exts, ext(13, cat(u16(len(sigs)), sigs)))
+    exts = cat(exts, ext(43, [2, 3, 4]))
+    exts = cat(exts, ext(51, cat(u16(36), cat(cat(u16(29), u16(32)), pub))))
+    var body = cat([3, 3], random)
+    body.push(len(session_id))
+    body = cat(body, session_id)
+    body = cat(body, cat(u16(2), [19, 3]))
+    body = cat(body, [1, 0])
+    body = cat(body, cat(u16(len(exts)), exts))
+    return cat(cat([1], u24(len(body))), body)
+
+fn fail(msg: Str) -> Bool:
+    tls_error = msg
+    tcp_close(tls_fd)
+    tls_fd = -1
+    return false
+
+# the next record (type, then payload) from the socket, or [] on time out or close
+fn read_record(timeout_ms: Int) -> [Int]:
+    let end = time_ms() + timeout_ms
+    while true:
+        if len(tls_rbuf) >= 5:
+            let n = (tls_rbuf[3] << 8) | tls_rbuf[4]
+            if len(tls_rbuf) >= 5 + n:
+                let rec = sub_bytes(tls_rbuf, 0, 5 + n)
+                tls_rbuf = sub_bytes(tls_rbuf, 5 + n, len(tls_rbuf) - 5 - n)
+                return rec
+        let left = end - time_ms()
+        if left <= 0:
+            let none: [Int] = []
+            return none
+        let part = tcp_recv(tls_fd, left)
+        if byte_len(part) == 0:
+            let none: [Int] = []
+            return none
+        tls_rbuf = cat(tls_rbuf, bytes_of(part))
+    let none: [Int] = []
+    return none
+
+fn find_ext(exts: [Int], kind: Int) -> [Int]:
+    var p = 0
+    while p + 4 <= len(exts):
+        let k = (exts[p] << 8) | exts[p + 1]
+        let n = (exts[p + 2] << 8) | exts[p + 3]
+        if k == kind:
+            return sub_bytes(exts, p + 4, n)
+        p += 4 + n
+    let none: [Int] = []
+    return none
+
+# handshake with the server at ip:port for the name sni; true when the server proved it holds the handshake keys
+fn tls_connect(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
+    tls_error = ""
+    tls_rbuf = []
+    tls_c_seq = 0
+    tls_s_seq = 0
+    tls_certs = []
+    tls_closed_flag = false
+    tls_fd = tcp_connect(ip, port, timeout_ms)
+    if tls_fd < 0:
+        tls_error = "no connection"
+        return false
+    let priv = bytes_of(random_bytes(32))
+    if len(priv) != 32:
+        return fail("no random bytes")
+    let pub = x25519_base(priv)
+    let ch = client_hello(sni, pub, bytes_of(random_bytes(32)), bytes_of(random_bytes(32)))
+    tcp_send(tls_fd, bytes_from(cat(cat([22, 3, 1], u16(len(ch))), ch)))
+    # ServerHello (plain), skipping a compatibility change_cipher_spec
+    var rec = read_record(timeout_ms)
+    while len(rec) > 0 and rec[0] == 20:
+        rec = read_record(timeout_ms)
+    if len(rec) < 9 or rec[0] != 22 or rec[5] != 2:
+        if len(rec) >= 7 and rec[0] == 21:
+            return fail("alert " + str(rec[6]))
+        return fail("no ServerHello")
+    let sh = sub_bytes(rec, 5, len(rec) - 5)
+    let sid_len = sh[38]
+    var p = 39 + sid_len
+    let suite = (sh[p] << 8) | sh[p + 1]
+    if suite != 4867:
+        return fail("server chose cipher suite " + str(suite))
+    p += 3
+    let ext_len = (sh[p] << 8) | sh[p + 1]
+    let exts = sub_bytes(sh, p + 2, ext_len)
+    let ver = find_ext(exts, 43)
+    if len(ver) != 2 or ver[0] != 3 or ver[1] != 4:
+        return fail("server is not TLS 1.3")
+    let ks = find_ext(exts, 51)
+    if len(ks) != 36 or ((ks[0] << 8) | ks[1]) != 29:
+        return fail("no x25519 key share")
+    let shared = x25519(priv, sub_bytes(ks, 4, 32))
+    var transcript = cat(ch, sh)
+    let hs = handshake_secret(shared)
+    let c_hs = derive_secret(hs, "c hs traffic", sha256(transcript))
+    let s_hs = derive_secret(hs, "s hs traffic", sha256(transcript))
+    let s_key = traffic_key(s_hs)
+    let s_iv = traffic_iv(s_hs)
+    # encrypted handshake messages until the server's Finished
+    var hbuf: [Int] = []
+    var done = false
+    while not done:
+        rec = read_record(timeout_ms)
+        if len(rec) == 0:
+            return fail("handshake cut off")
+        if rec[0] == 20:
+            continue
+        if rec[0] != 23:
+            return fail("unexpected record " + str(rec[0]))
+        let inner = open_record(s_key, s_iv, tls_s_seq, rec)
+        tls_s_seq += 1
+        if len(inner) == 0 or inner[len(inner) - 1] != 22:
+            return fail("handshake record did not authenticate")
+        hbuf = cat(hbuf, sub_bytes(inner, 0, len(inner) - 1))
+        while len(hbuf) >= 4 and not done:
+            let mlen = (hbuf[1] << 16) | (hbuf[2] << 8) | hbuf[3]
+            if len(hbuf) < 4 + mlen:
+                break
+            let msg = sub_bytes(hbuf, 0, 4 + mlen)
+            hbuf = sub_bytes(hbuf, 4 + mlen, len(hbuf) - 4 - mlen)
+            if msg[0] == 20:
+                let want = finished_data(s_hs, sha256(transcript))
+                if not ct_equal(sub_bytes(msg, 4, mlen), want):
+                    return fail("server Finished is wrong")
+                done = true
+            elif msg[0] == 11:
+                # certificate_list entries (kept for the coming check)
+                let ctx = msg[4]
+                var q = 5 + ctx + 3
+                while q + 3 <= len(msg):
+                    let cl = (msg[q] << 16) | (msg[q + 1] << 8) | msg[q + 2]
+                    tls_certs.push(sub_bytes(msg, q + 3, cl))
+                    q += 3 + cl
+                    let el = (msg[q] << 8) | msg[q + 1]
+                    q += 2 + el
+            transcript = cat(transcript, msg)
+    # our Finished, then application keys (from the transcript up to the server's Finished)
+    let ms = master_secret(hs)
+    let h_sfin = sha256(transcript)
+    let c_fin = cat([20, 0, 0, 32], finished_data(c_hs, h_sfin))
+    tcp_send(tls_fd, bytes_from([20, 3, 3, 0, 1, 1]))
+    tcp_send(tls_fd, bytes_from(seal_record(traffic_key(c_hs), traffic_iv(c_hs), 0, 22, c_fin)))
+    let c_ap = derive_secret(ms, "c ap traffic", h_sfin)
+    let s_ap = derive_secret(ms, "s ap traffic", h_sfin)
+    tls_c_key = traffic_key(c_ap)
+    tls_c_iv = traffic_iv(c_ap)
+    tls_s_key = traffic_key(s_ap)
+    tls_s_iv = traffic_iv(s_ap)
+    tls_c_seq = 0
+    tls_s_seq = 0
+    return true
+
+fn tls_send(data: Str) -> Bool:
+    var b = bytes_of(data)
+    var i = 0
+    while i < len(b):
+        let n = min(16384, len(b) - i)
+        if not tcp_send(tls_fd, bytes_from(seal_record(tls_c_key, tls_c_iv, tls_c_seq, 23, sub_bytes(b, i, n)))):
+            return false
+        tls_c_seq += 1
+        i += n
+    return true
+
+# application data that arrived (skips session tickets); "" on time out, close_notify or a bad record (tls_error)
+fn tls_recv(timeout_ms: Int) -> Str:
+    while true:
+        let rec = read_record(timeout_ms)
+        if len(rec) == 0:
+            return ""
+        if rec[0] != 23:
+            continue
+        let inner = open_record(tls_s_key, tls_s_iv, tls_s_seq, rec)
+        tls_s_seq += 1
+        if len(inner) == 0:
+            tls_error = "record did not authenticate"
+            return ""
+        let kind = inner[len(inner) - 1]
+        if kind == 23:
+            return bytes_from(sub_bytes(inner, 0, len(inner) - 1))
+        if kind == 21:
+            tls_closed_flag = true
+            return ""
+    return ""
+
+fn tls_close():
+    if tls_fd >= 0:
+        tls_send_alert()
+        tcp_close(tls_fd)
+    tls_fd = -1
+
+fn tls_send_alert():
+    tcp_send(tls_fd, bytes_from(seal_record(tls_c_key, tls_c_iv, tls_c_seq, 21, [1, 0])))
+    tls_c_seq += 1
+
+fn tls_cert_count() -> Int:
+    return len(tls_certs)

@@ -149,6 +149,8 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return ints_val(read_bytes(a[0].s))
     if name == "read_raw":
         return vstr(read_raw(a[0].s))
+    if name == "random_bytes":
+        return vstr(random_bytes(a[0].i))
     if name == "write_bytes":
         return vbool(write_bytes(a[0].s, val_ints(a[1])))
     if name == "set_exec":

@@ -1263,6 +1263,23 @@ fn __read(path: Str) -> Option[Str]:
         out = __sb_add(out, __str_slice(chunk, 0, n))
     __syscall(3, fd, 0, 0, 0, 0, 0)
     return Some(out)
+# n bytes from the operating system's random generator (getrandom; for keys and nonces), "" if it fails
+fn random_bytes(n: Int) -> Str:
+    if n <= 0:
+        return ""
+    var out = __sb_new(n)
+    var got = 0
+    while got < n:
+        let r = __syscall(318, __ptr(out) + got, n - got, 0, 0, 0, 0)
+        if r == -4:
+            continue
+        if r <= 0:
+            return ""
+        got += r
+    __poke(__ptr(out) - 16, n)
+    __poke(__ptr(out) - 8, n - __bcountm(out, 0, n, 192, 128))
+    return out
+
 
 # the file's bytes exactly as they are (images, archives, network data); "" when it cannot be read. read_file is the
 # checked one: it gives "" for anything that is not UTF-8 text.
