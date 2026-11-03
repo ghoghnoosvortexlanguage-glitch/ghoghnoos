@@ -5474,7 +5474,8 @@ fn __wait_fd(fd: Int, events: Int, timeout_ms: Int) -> Bool:
 
 # a connected socket, or -1
 fn tcp_connect(host: Str, port: Int, timeout_ms: Int) -> Int:
-    let ip = __ipv4(host)
+    # a name is looked up first (DNS, /etc/hosts)
+    let ip = __ipv4(dns_lookup(host))
     if ip < 0 or port <= 0 or port > 65535:
         return -1
     let fd = __syscall(41, 2, 1 + 2048 + 524288, 0, 0, 0, 0)
@@ -5744,3 +5745,178 @@ fn http_status() -> Int:
 
 fn http_headers() -> Str:
     return __http_headers
+
+# ---------------- UDP and DNS (G108, D-081): system calls only ----------------
+# UDP over IPv4. udp_open binds to host:port (port 0 = any free port); udp_send sends one datagram; udp_recv waits up to
+# timeout_ms for one datagram ("" on time out); udp_peer() is "ip:port" of the sender of the last datagram received.
+global __udp_peer = ""
+
+fn udp_open(host: Str, port: Int) -> Int:
+    var ip = 0
+    if host != "" and host != "0.0.0.0":
+        ip = __ipv4(host)
+    if ip < 0 or port < 0 or port > 65535:
+        return -1
+    let fd = __syscall(41, 2, 2 + 2048 + 524288, 0, 0, 0, 0)
+    if fd < 0:
+        return -1
+    let a = __sockaddr(ip, port)
+    if __syscall(49, fd, __ptr(a), 16, 0, 0, 0) != 0:
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+        return -1
+    return fd
+
+fn udp_send(fd: Int, host: Str, port: Int, data: Str) -> Bool:
+    let ip = __ipv4(host)
+    if ip < 0 or port <= 0 or port > 65535:
+        return false
+    let a = __sockaddr(ip, port)
+    return __syscall(44, fd, __ptr(data), __blen(data), 0, __ptr(a), 16) == __blen(data)
+
+fn udp_recv(fd: Int, timeout_ms: Int) -> Str:
+    __udp_peer = ""
+    if not __wait_fd(fd, 1, timeout_ms):
+        return ""
+    let b = __buf(65536)
+    let from = __buf(16)
+    let fl = __buf(8)
+    __poke32(__ptr(fl), 16)
+    let r = __syscall(45, fd, __ptr(b), 65536, 0, __ptr(from), __ptr(fl))
+    if r < 0:
+        return ""
+    let p = __ptr(from)
+    __udp_peer = str(__peekb(p + 4)) + "." + str(__peekb(p + 5)) + "." + str(__peekb(p + 6)) + "." + str(__peekb(p + 7)) + ":" + str(__peekb(p + 2) * 256 + __peekb(p + 3))
+    return __str_slice(b, 0, r)
+
+fn udp_peer() -> Str:
+    return __udp_peer
+
+# name -> dotted IPv4 address, or "" when it cannot be found. Order: an address as is, /etc/hosts, then DNS (RFC 1035)
+# with the servers of /etc/resolv.conf (QQ_DNS_SERVER="ip:port" replaces them, for tests); 2 s per server, two rounds.
+fn dns_lookup(name: Str) -> Str:
+    if __blen(name) == 0:
+        return ""
+    if __ipv4(name) >= 0:
+        if name == "localhost":
+            return "127.0.0.1"
+        return name
+    # digits and dots only, but not a valid address: not a name either
+    var numeric = true
+    for i in 0..__blen(name):
+        let b = __byte(name, i)
+        if b != 46 and (b < 48 or b > 57):
+            numeric = false
+    if numeric:
+        return ""
+    let host = lower(name)
+    let hosts = read_file("/etc/hosts")
+    for line in __split(hosts, "\n"):
+        let l = trim(part(line, "#", 0))
+        if __blen(l) == 0:
+            continue
+        let fields = __dns_fields(l)
+        if len(fields) >= 2 and __ipv4(fields[0]) >= 0:
+            for k in 1..len(fields):
+                if lower(fields[k]) == host:
+                    return fields[0]
+    var servers: [Str] = []
+    if env("QQ_DNS_SERVER") != "":
+        servers.push(env("QQ_DNS_SERVER"))
+    else:
+        for line in __split(read_file("/etc/resolv.conf"), "\n"):
+            let f = __dns_fields(trim(line))
+            if len(f) >= 2 and f[0] == "nameserver" and __ipv4(f[1]) >= 0:
+                servers.push(f[1] + ":53")
+    for round in 0..2:
+        for s in servers:
+            let ip = __dns_ask(part(s, ":", 0), int(part(s, ":", 1)), host)
+            if ip == "-":
+                return ""
+            if ip != "":
+                return ip
+    return ""
+
+fn __dns_fields(l: Str) -> [Str]:
+    var out: [Str] = []
+    for w in __split(replace(l, "\t", " "), " "):
+        if __blen(w) > 0:
+            out.push(w)
+    return out
+
+global __dns_id = 4660
+
+# one question to one server: the address, "-" for "no such name" (stop asking), "" for no answer
+fn __dns_ask(server: Str, port: Int, host: Str) -> Str:
+    let fd = udp_open("", 0)
+    if fd < 0:
+        return ""
+    # an unpredictable id (and a port the system chose at random) make forged answers hard to place
+    let rnd = random_bytes(2)
+    if __blen(rnd) == 2:
+        __dns_id = __byte(rnd, 0) * 256 + __byte(rnd, 1)
+    else:
+        __dns_id = (__dns_id * 1103 + 12345) % 65536
+    var q = __sb_new(64 + __blen(host))
+    q = __sb_byte(q, __dns_id / 256)
+    q = __sb_byte(q, __dns_id % 256)
+    for b in [1, 0, 0, 1, 0, 0, 0, 0, 0, 0]:
+        q = __sb_byte(q, b)
+    for label in __split(host, "."):
+        if __blen(label) == 0 or __blen(label) > 63:
+            __syscall(3, fd, 0, 0, 0, 0, 0)
+            return "-"
+        q = __sb_byte(q, __blen(label))
+        q = __sb_add(q, label)
+    for b in [0, 0, 1, 0, 1]:
+        q = __sb_byte(q, b)
+    var ans = ""
+    if udp_send(fd, server, port, q):
+        let end = time_ms() + 2000
+        while time_ms() < end:
+            let r = udp_recv(fd, end - time_ms())
+            # only the answer to this question from the server asked (id and sender must match)
+            if __blen(r) >= 12 and __byte(r, 0) * 256 + __byte(r, 1) == __dns_id and udp_peer() == server + ":" + str(port):
+                ans = r
+                break
+    __syscall(3, fd, 0, 0, 0, 0, 0)
+    if __blen(ans) < 12:
+        return ""
+    let rcode = __and(__byte(ans, 3), 15)
+    if rcode == 3:
+        return "-"
+    if rcode != 0:
+        return ""
+    let qd = __byte(ans, 4) * 256 + __byte(ans, 5)
+    let an = __byte(ans, 6) * 256 + __byte(ans, 7)
+    var p = 12
+    for i in 0..qd:
+        p = __dns_skip_name(ans, p) + 4
+    for i in 0..an:
+        p = __dns_skip_name(ans, p)
+        if p < 0 or p + 10 > __blen(ans):
+            return ""
+        let typ = __byte(ans, p) * 256 + __byte(ans, p + 1)
+        let cls = __byte(ans, p + 2) * 256 + __byte(ans, p + 3)
+        let rl = __byte(ans, p + 8) * 256 + __byte(ans, p + 9)
+        p += 10
+        if p + rl > __blen(ans):
+            return ""
+        # the first A record (a CNAME chain arrives in the same answer)
+        if typ == 1 and cls == 1 and rl == 4:
+            return str(__byte(ans, p)) + "." + str(__byte(ans, p + 1)) + "." + str(__byte(ans, p + 2)) + "." + str(__byte(ans, p + 3))
+        p += rl
+    return ""
+
+# position after a (possibly compressed) name, or -1 when malformed
+fn __dns_skip_name(m: Str, start: Int) -> Int:
+    var p = start
+    var steps = 0
+    while p < __blen(m) and steps < 128:
+        let l = __byte(m, p)
+        if l == 0:
+            return p + 1
+        if __and(l, 192) == 192:
+            return p + 2
+        p += 1 + l
+        steps += 1
+    return -1

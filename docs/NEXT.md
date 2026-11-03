@@ -1,11 +1,10 @@
-# ادامه از این‌جا (به‌روز: 2026-11-03، پس از هماهنگی با طرح به‌روزشده‌ی صاحب پروژه)
+# ادامه از این‌جا (به‌روز: 2026-11-03، پس از DNS)
 ترک فعال: **T10 — تکمیل HTTPS** (مرحله‌ی M1؛ `prompts/master/tracks/T10-net-tls-https.md`). T00 تمام شد.
 در شروع هر ترک تازه: `prompts/master/OWNER_WISHES.md` کامل خوانده شود (W-01 تا W-25).
 
 قدم بعدی دقیق (T10):
-1. **G108 DNS:** کلاینت UDP در `language/compiler/prelude.qq` (socket با SOCK_DGRAM، sendto/recvfrom با مهلت)، خواندن `/etc/hosts` و
-   `/etc/resolv.conf`، پرس‌وجوی A (RFC 1035)؛ آزمون با سرور DNS جانشین ققنوسی روی 127.0.0.1 و آزمون خطا (نام ناموجود، بی‌پاسخ).
-2. **G112 + G110 (طبق D-080، TLS در زبان می‌ماند):** بردن `language/tests/crypto/{qcrypto,tls13,x509}.qq` به runtime/`qq.std`
+1. ~~G108 DNS~~ رکورد A انجام شد (D-081، `scripts/dns-test.sh`)؛ AAAA همراه G109 می‌ماند.
+2. **قدم بعدی دقیق — G112 + G110 (طبق D-080، TLS در زبان می‌ماند):** بردن `language/tests/crypto/{qcrypto,tls13,x509}.qq` به runtime/`qq.std`
    (دو مرحله‌ای bootstrap اگر کامپایلر لازم داشت)؛ `http_request("https://...")` با بررسی کامل گواهی؛ دروازه‌ی M1:
    `https://www.karafzardigital.com/api/health` → 200، و محیط ققنوس مستقیم با سایت.
 3. G103 RSA (PKCS#1 v1.5، PSS)، G107 AES-GCM و HelloRetryRequest، G111 آزمون‌های منفی بیشتر، G109 IPv6.

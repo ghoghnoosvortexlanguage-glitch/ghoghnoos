@@ -121,6 +121,16 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vbool(http_done(a[0].i))
     if name == "http_finish":
         return vstr(http_finish(a[0].i))
+    if name == "udp_open":
+        return vint(udp_open(a[0].s, a[1].i))
+    if name == "udp_send":
+        return vbool(udp_send(a[0].i, a[1].s, a[2].i, a[3].s))
+    if name == "udp_recv":
+        return vstr(udp_recv(a[0].i, a[1].i))
+    if name == "udp_peer":
+        return vstr(udp_peer())
+    if name == "dns_lookup":
+        return vstr(dns_lookup(a[0].s))
     if name == "http_status":
         return vint(http_status())
     if name == "http_headers":

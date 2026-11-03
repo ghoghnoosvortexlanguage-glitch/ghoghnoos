@@ -377,3 +377,12 @@
 - بررسی خودکار شناسه‌ها: همه‌ی Gxxx نام‌برده در OWNER_WISHES، libraries، tracks، MASTER و ROADMAP در CHECKLIST تعریف شده‌اند؛ تکراری نیست
 - تناقض‌ها: D-079 (۸ بند)؛ تصمیم D-080 (TLS در زبان، آذر رویش می‌سازد)؛ MASTER §۵ و ردیف M1، T24 به‌روز شد
 - پایه‌ی W-10 (فقط سنجش، نه P1): hello بومی 8344 بایت؛ میانه‌ی spawn تا خروج ۳۹۶µs در برابر ۷۷۵µs برای `/bin/true` با همان ابزار
+
+## T10: UDP و DNS (G108 بخش A) (2026-11-03، master، D-081)
+- زنده: `dns_lookup("www.karafzardigital.com")` → 104.21.13.137 (یکی از نشانی‌های Cloudflare سایت؛ getent همان لحظه 172.67.200.84 داد)،
+  نام ناموجود → ""؛ `http_request("http://localhost:3000/api/health")` با نام → 200
+- `./scripts/dns-test.sh` → PASS run و interp (سرور DNS جانشین ققنوسی: A، حروف بزرگ، CNAME، NXDOMAIN، پاسخ جعلی با شناسه‌ی نادرست
+  نادیده گرفته شد، hosts، برچسب نامعتبر)؛ `language/tests/ok/udp_basic.qq` (مفسر = بومی)
+- سبز: run_tests ۱۴۲، native ۷۲، net، tls، selfhost، i18n، package، صفر وابستگی؛ golden «1350 ثبت» (فقط افزوده، صفر حذف)
+- اجرا نشد در این قدم: crypto-test (فقط prelude شبکه عوض شد؛ tls-test بردارها و دست‌دهی زنده را پوشش داد)، ide-chat
+- مانده از G108: رکورد AAAA (با G109 IPv6)

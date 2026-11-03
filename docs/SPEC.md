@@ -374,7 +374,9 @@
   `byte_len(s) -> Int` طول متن به بایت (UTF-8).
   **بایت‌ها (D-074):** `byte_at(s, i)` (۰ تا ۲۵۵ یا -1)، `byte_count(s, b)`، `byte_find(s, pat, from)`، `byte_slice(s, start, count)`،
   `bytes_from([Int])`؛ شمارش و جستجو ۱۶ بایت در هر دستور (SSE2).
-  `random_bytes(n) -> Str`: n بایت از مولد تصادفی سیستم‌عامل (getrandom) برای کلید و nonce. همه‌ی انتظارها با poll و مهلت؛ هیچ تابعی بی‌پایان منتظر نمی‌ماند.
+  `random_bytes(n) -> Str`: n بایت از مولد تصادفی سیستم‌عامل (getrandom) برای کلید و nonce.
+- **UDP و DNS (D-081):** `udp_open(host, port) -> Int`، `udp_send(fd, host, port, data) -> Bool`، `udp_recv(fd, timeout_ms) -> Str`،
+  `udp_peer() -> Str` («ip:port» فرستنده‌ی آخرین بسته)؛ `dns_lookup(name) -> Str` (نشانی IPv4 یا "")؛ `tcp_connect` نام هم می‌پذیرد. همه‌ی انتظارها با poll و مهلت؛ هیچ تابعی بی‌پایان منتظر نمی‌ماند.
 
 ## ۱۳. پایداری و نسخه‌ها [طراحی]
 - نسخه‌ی زبان معنایی است (`major.minor.patch`). **edition** (مثلاً `2027`) تغییرهای ناسازگار را در بسته‌های جدا نگه می‌دارد؛

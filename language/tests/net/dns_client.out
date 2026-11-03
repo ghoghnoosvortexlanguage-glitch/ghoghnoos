@@ -1,0 +1,7 @@
+A: 10.1.2.3
+case: 10.1.2.3
+CNAME: 10.9.8.7
+missing: true
+spoofed answer ignored: true
+hosts file: 127.0.0.1
+bad label: true

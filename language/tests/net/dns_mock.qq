@@ -1,0 +1,81 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# A stand-in DNS server for scripts/dns-test.sh: dns_mock.qq <port> <count>
+#   test.qoqnoos   -> A 10.1.2.3 (answer name compressed to the question)
+#   cname.qoqnoos  -> CNAME test.qoqnoos, then A 10.9.8.7
+#   missing.qoqnoos -> "no such name" (rcode 3)
+#   slow.qoqnoos   -> no answer
+#   spoof.qoqnoos  -> an answer with the wrong id only (the client must ignore it)
+let port = int(arg(1))
+let count = int(arg(2))
+let fd = udp_open("127.0.0.1", port)
+if fd < 0:
+    print_err("udp_open failed")
+    exit(1)
+print("ready")
+fn u16(n: Int) -> [Int]:
+    return [n / 256, n % 256]
+fn name_of(q: Str) -> Str:
+    var p = 12
+    var parts: [Str] = []
+    while p < byte_len(q) and byte_at(q, p) != 0:
+        let l = byte_at(q, p)
+        parts.push(byte_slice(q, p + 1, l))
+        p += 1 + l
+    return parts.join(".")
+fn labels(name: Str) -> [Int]:
+    var out: [Int] = []
+    for l in split_dots(name):
+        out.push(byte_len(l))
+        for i in 0..byte_len(l):
+            out.push(byte_at(l, i))
+    out.push(0)
+    return out
+fn split_dots(s: Str) -> [Str]:
+    var out: [Str] = []
+    for k in 0..part_count(s, "."):
+        out.push(part(s, ".", k))
+    return out
+fn reply(q: Str, id: Int, rcode: Int, answers: [Int], an: Int) -> Str:
+    # header, the question copied, then answers
+    var b: [Int] = []
+    for x in u16(id):
+        b.push(x)
+    b.push(129)
+    b.push(128 + rcode)
+    for x in [0, 1, 0, an, 0, 0, 0, 0]:
+        b.push(x)
+    var p = 12
+    while byte_at(q, p) != 0:
+        p += 1 + byte_at(q, p)
+    for i in 12..p + 5:
+        b.push(byte_at(q, i))
+    for x in answers:
+        b.push(x)
+    return bytes_from(b)
+var served = 0
+while served < count:
+    let q = udp_recv(fd, 20000)
+    if q == "":
+        break
+    let peer = udp_peer()
+    let host = part(peer, ":", 0)
+    let pport = int(part(peer, ":", 1))
+    let id = byte_at(q, 0) * 256 + byte_at(q, 1)
+    let name = name_of(q)
+    if name == "test.qoqnoos":
+        udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 10, 1, 2, 3], 1))
+    elif name == "cname.qoqnoos":
+        var a: [Int] = [192, 12, 0, 5, 0, 1, 0, 0, 0, 60]
+        let target = labels("test.qoqnoos")
+        for x in u16(len(target)):
+            a.push(x)
+        for x in target:
+            a.push(x)
+        for x in [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 10, 9, 8, 7]:
+            a.push(x)
+        udp_send(fd, host, pport, reply(q, id, 0, a, 2))
+    elif name == "missing.qoqnoos":
+        udp_send(fd, host, pport, reply(q, id, 3, [], 0))
+    elif name == "spoof.qoqnoos":
+        udp_send(fd, host, pport, reply(q, (id + 1) % 65536, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 6, 6, 6, 6], 1))
+    served += 1
