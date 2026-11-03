@@ -539,11 +539,12 @@ fn draw_explorer():
         icon(id, ax, hy + 3, 16, C_TEXT)
         region("xa|" + id, ax - 2, hy + 1, 20, 20)
         ax = ax - 24
+    # the pane region comes first so the rows drawn after it win (the last region containing the point is the one hit)
+    region("treepane", side_x(), hy + ROW_H, side_w, body_h() - 35 - ROW_H)
     clip(side_x(), hy + ROW_H, side_w, body_h() - 35 - ROW_H)
     tree_y = hy + ROW_H
     draw_tree(root, 0)
     unclip()
-    region("treepane", side_x(), hy + ROW_H, side_w, body_h() - 35 - ROW_H)
 
 fn input_box(id: Str, x: Int, y: Int, w: Int, text: Str, placeholder: Str, focused: Bool):
     fill_rect(x, y, w, 24, C_INPUT)

@@ -21,6 +21,13 @@ out="$("$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/a.png" 2>&1)"
 check "رسم اولیه" '[ -s "$TMP/a.png" ] && echo "$out" | grep -q "snapshot:"'
 check "اندازه‌ی پنجره‌ی تازه 1280x768" '[ "$(od -An -tu1 -j16 -N8 "$TMP/a.png" | tr -s " ")" = " 0 0 5 0 0 0 3 0" ]'
 
+# موس: کلیک روی پوشه‌ی src بازش می‌کند، کلیک روی ردیف بعدی فایل را باز می‌کند و تایپ در همان فایل ذخیره می‌شود
+# (ناحیه‌ی کلی پنل فایل‌ها پیش‌تر روی ردیف‌ها می‌نشست و کلیک بی‌اثر بود)
+# (پروژه‌ای بدون src/hello.qq تا هیچ فایلی خودکار باز نشود؛ ردیف‌ها: src، a.qq، b.qq)
+fresh; rm -rf "$TMP/proj/src"; mkdir -p "$TMP/proj/src"; printf 'x\n' > "$TMP/proj/a.qq"; printf 'y\n' > "$TMP/proj/b.qq"
+run "move:108:147;down:108:147:1;up:108:147:1;char:#;key:s:ctrl"
+check "موس: باز کردن فایل با کلیک در درخت" '[ "$(head -1 "$TMP/proj/b.qq")" = "#y" ] && [ "$(head -1 "$TMP/proj/a.qq")" = "x" ]'
+
 fresh; run "key:End:-;char:#;char:b;key:s:ctrl"
 check "تایپ و ذخیره (Ctrl+S)" 'head -1 "$TMP/proj/src/hello.qq" | grep -q "# test#b$"'
 
