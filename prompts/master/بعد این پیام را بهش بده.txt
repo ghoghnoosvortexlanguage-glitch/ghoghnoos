@@ -1,14 +1,33 @@
-بعد این پیام را بهش بده (همان «اولین بار» در SESSION_START.md):
+نه، همه‌اش را یکجا کپی نکن. آن متن راهنمای تو بود، نه پیام برای Claude Code. داخلش سه پیام جدا برای سه زمان مختلف هست.
 
-پوشه‌ی prompts/master/ را کامل بخوان: اول MASTER_PROMPT.md، بعد STATE_AUDIT.md، ROADMAP.md، CHECKLIST.md، tracks/T00-hygiene-docs.md، LANGUAGES_LIST.md و tracks/T21-every-language-capability.md (قابلیت کامل تک‌تک ۲۷۲ زبان فهرست من).
-بعد CLAUDE.md و docs/ را طبق MASTER_PROMPT بخوان. سپس:
-۱) طبق CLAUDE_MD_ADDITION.md، با پشتیبان، بخش «طرح اصلی» را به CLAUDE.md اضافه کن.
-۲) docs/NEXT.md را بساز.
-۳) ترک T00 را شروع کن و تا پایانش پیش برو.
+دو نکته‌ی مهم:
+
+همه‌ی کار با یک پیام تمام نمی‌شود. Claude Code در هر نشست مقداری کار می‌کند، تست می‌گیرد، کامیت می‌زند و می‌ایستد، چون حافظه‌ی هر نشست محدود است. کل کار ققنوس ده‌ها تا صدها نشست است. تو فقط هر بار پیام «هر نشست» را دوباره می‌فرستی و Claude Code از جایی که مانده ادامه می‌دهد.
+اجازه‌ها: گاهی Claude Code برای اجرای دستور یا تغییر فایل اجازه می‌خواهد. قبول کن تا کار ادامه پیدا کند.
+الان دقیقاً این کار را بکن
+
+۱. در Terminal خود VS Code، فقط یک بار:
+
+bash
+cd /home/sadegh/karafzar && mv hamegan azar && mv UniversalVision azar-bina
+
+۲. پوشه‌ی qoqnoos-lang را در VS Code باز کن و در پنل Claude Code فقط این را بفرست. نسخه‌ی تازه است و گروه‌های ۲۵ و ۲۶ (فهرست کتابخانه‌ها و HTML) را هم دارد:
+
+طرح اصلی به‌روز شده است. این‌ها را کامل بخوان: prompts/master/OWNER_WISHES.md، prompts/master/LEGACY_PHASES.md، prompts/master/libraries/README.md،
+prompts/master/libraries/COVERAGE_MAP.md، tracks/T22-performance-roofline.md، tracks/T24-ecosystem-azar.md، و بخش‌های تازه‌ی CHECKLIST (۲۲ تا ۲۶)، libraries/LIBRARIES_LIST.md،
+T17 (S9 تا S16) و T03 (G410 تا G417). سپس:
+۱) git status را ببین و تغییرات prompts/master، CLAUDE.md، docs/WORKFLOW.md و language/tools/docs_check.qq را بررسی کن؛ docs_check و ci را اجرا کن و جدا کامیت بزن
+   (پرامپت‌های قدیمی ۰۰ تا ۱۹ عمداً به _backup/2026-11-03-old-prompts/ رفته‌اند).
+۲) اگر چیزی در این افزوده‌ها با کد یا مستندات تناقض دارد، فهرست کن و در DECISIONS ثبت کن.
+۳) docs/NEXT.md را با این افزوده‌ها هماهنگ کن و از همان ترک فعال (T10) ادامه بده.
 در پایان گزارش فارسی طبق بخش ۹ MASTER_PROMPT بده.
 
-این پیام فقط یک بار لازم است. از نشست‌های بعد همین را بفرست:
+۳. وقتی گزارشش را داد و ایستاد، از آن به بعد هر بار فقط این را بفرست:
 
 پروتکل «فراموش نکن» در prompts/master/MASTER_PROMPT.md را اجرا کن: MASTER_PROMPT، CLAUDE.md، docs/NEXT.md و CHECKLIST را بخوان، ترک فعال را از docs/NEXT.md بردار، فایل ترکش را بخوان و از همان قدم بعدی ادامه بده. در پایان نشست NEXT و CHECKLIST و PROGRESS را به‌روز کن و کامیت بزن.
 
-بعد از نشست اول، اشاره به این پوشه داخل CLAUDE.md می‌رود. Claude Code آن فایل را خودکار در هر نشست می‌خواند، پس دیگر مسیر از یادش نمی‌رود.
+اگر گفتگو خیلی طولانی شد، یک گفتگوی تازه در پنل باز کن و همین پیام را بفرست. چیزی از یادش نمی‌رود، چون همه‌چیز در فایل‌ها ثبت می‌شود.
+
+کتابخانه‌ی آذر
+
+فعلاً لازم نیست. هر وقت گزارش‌های Claude Code نشان داد مرحله‌های زبان (M1 تا M5) جلو رفته‌اند، پوشه‌ی azar را در VS Code باز کن و پیام «اولین بار» فایل prompts/master/libraries/azar/START.md را بفرست.

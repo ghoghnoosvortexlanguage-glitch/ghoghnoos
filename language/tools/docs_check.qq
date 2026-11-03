@@ -11,7 +11,7 @@ global planned: [Str] = ["par.toml", "ashiyan.lock", "mod.qq"]
 # ranges of names, not files ("prompts/00 to prompts/19")
 global not_files: [Str] = ["prompts/00", "prompts/19"]
 # files that were removed on purpose and are named only in history logs (PROGRESS, DECISIONS)
-global removed: [Str] = ["scripts/bench-compile.py", "scripts/bundle-test.sh"]
+global removed: [Str] = ["scripts/bench-compile.py", "scripts/bundle-test.sh", "prompts/00-master-context.md"]
 
 fn looks_like_path(t: Str) -> Bool:
     if t == "" or contains(t, " ") or contains(t, "<") or contains(t, "*") or contains(t, "{") or contains(t, "$"):
