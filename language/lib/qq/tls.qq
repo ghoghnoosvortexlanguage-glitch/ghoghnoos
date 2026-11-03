@@ -133,11 +133,8 @@ fn read_record(timeout_ms: Int) -> [Int]:
                 let rec = sub_bytes(tls_rbuf, 0, 5 + n)
                 tls_rbuf = sub_bytes(tls_rbuf, 5 + n, len(tls_rbuf) - 5 - n)
                 return rec
-        let left = end - time_ms()
-        if left <= 0:
-            let none: [Int] = []
-            return none
-        let part = tcp_recv(tls_fd, left)
+        # timeout 0: only what has already arrived
+        let part = tcp_recv(tls_fd, max(0, end - time_ms()))
         if byte_len(part) == 0:
             let none: [Int] = []
             return none
@@ -157,129 +154,204 @@ fn find_ext(exts: [Int], kind: Int) -> [Int]:
     return none
 
 # handshake with the server at ip:port for the name sni; true when the server proved it holds the handshake keys
-fn tls_connect(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
+# handshake state: 0 none, 1 waiting for ServerHello, 2 encrypted handshake, 3 ready, -1 failed (tls_error)
+global tls_state = 0
+global tls_deadline = 0
+global hs_priv: [Int] = []
+global hs_ch: [Int] = []
+global hs_transcript: [Int] = []
+global hs_secret: [Int] = []
+global hs_c: [Int] = []
+global hs_s: [Int] = []
+global hs_s_key: [Int] = []
+global hs_s_iv: [Int] = []
+global hs_buf: [Int] = []
+global hs_chain_ok = false
+global hs_proved = false
+# chains already checked: name|sha256(chain) -> earliest expiry (seconds); the signature over each handshake is still checked
+global tls_verified: Map[Str, Int] = {}
+
+# starts a handshake without waiting for the answer; false when there is no connection
+fn tls_begin(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
     tls_error = ""
     tls_rbuf = []
     tls_c_seq = 0
     tls_s_seq = 0
     tls_certs = []
     tls_closed_flag = false
+    tls_state = 0
+    tls_name = sni
+    hs_buf = []
+    hs_chain_ok = false
+    hs_proved = false
+    tls_deadline = time_ms() + timeout_ms
     tls_fd = tcp_connect(ip, port, timeout_ms)
     if tls_fd < 0:
         tls_error = "no connection"
+        tls_state = -1
         return false
-    let priv = bytes_of(random_bytes(32))
-    if len(priv) != 32:
-        return fail("no random bytes")
-    let pub = x25519_base(priv)
-    let ch = client_hello(sni, pub, bytes_of(random_bytes(32)), bytes_of(random_bytes(32)))
-    tcp_send(tls_fd, bytes_from(cat(cat([22, 3, 1], u16(len(ch))), ch)))
-    # ServerHello (plain), skipping a compatibility change_cipher_spec
-    var rec = read_record(timeout_ms)
-    while len(rec) > 0 and rec[0] == 20:
-        rec = read_record(timeout_ms)
-    if len(rec) < 9 or rec[0] != 22 or rec[5] != 2:
-        if len(rec) >= 7 and rec[0] == 21:
-            return fail("alert " + str(rec[6]))
-        return fail("no ServerHello")
-    let sh = sub_bytes(rec, 5, len(rec) - 5)
+    hs_priv = bytes_of(random_bytes(32))
+    if len(hs_priv) != 32:
+        return step_fail("no random bytes")
+    hs_ch = client_hello(sni, x25519_base(hs_priv), bytes_of(random_bytes(32)), bytes_of(random_bytes(32)))
+    tcp_send(tls_fd, bytes_from(cat(cat([22, 3, 1], u16(len(hs_ch))), hs_ch)))
+    tls_state = 1
+    return true
+
+fn step_fail(msg: Str) -> Bool:
+    fail(msg)
+    tls_state = -1
+    return true
+
+# moves the handshake on with what has arrived (waiting at most wait_ms); true when it has ended: tls_state 3 (ready)
+# or -1 (failed, tls_error)
+fn tls_step(wait_ms: Int) -> Bool:
+    if tls_state == 3 or tls_state == -1:
+        return true
+    if tls_state == 0:
+        return step_fail("no handshake started")
+    while true:
+        if time_ms() > tls_deadline:
+            return step_fail("handshake took too long")
+        let rec = read_record(wait_ms)
+        if len(rec) == 0:
+            if tls_closed_flag or tcp_closed():
+                return step_fail("connection closed during the handshake")
+            return false
+        if rec[0] == 20:
+            continue
+        if tls_state == 1:
+            if rec[0] == 21 and len(rec) >= 7:
+                return step_fail("alert " + str(rec[6]))
+            if len(rec) < 9 or rec[0] != 22 or rec[5] != 2:
+                return step_fail("no ServerHello")
+            let r = server_hello(sub_bytes(rec, 5, len(rec) - 5))
+            if r != "":
+                return step_fail(r)
+            tls_state = 2
+            continue
+        if rec[0] != 23:
+            return step_fail("unexpected record " + str(rec[0]))
+        let inner = open_record(hs_s_key, hs_s_iv, tls_s_seq, rec)
+        tls_s_seq += 1
+        if len(inner) == 0 or inner[len(inner) - 1] != 22:
+            return step_fail("handshake record did not authenticate")
+        hs_buf = cat(hs_buf, sub_bytes(inner, 0, len(inner) - 1))
+        let r = handshake_messages()
+        if r == "done":
+            finish_handshake()
+            return true
+        if r != "":
+            return step_fail(r)
+    return false
+
+# ServerHello (section 4.1.3): our cipher suite, TLS 1.3, an x25519 key share; "" when accepted
+fn server_hello(sh: [Int]) -> Str:
     let sid_len = sh[38]
     var p = 39 + sid_len
     let suite = (sh[p] << 8) | sh[p + 1]
     if suite != 4867:
-        return fail("server chose cipher suite " + str(suite))
+        return "server chose cipher suite " + str(suite)
     p += 3
     let ext_len = (sh[p] << 8) | sh[p + 1]
     let exts = sub_bytes(sh, p + 2, ext_len)
     let ver = find_ext(exts, 43)
     if len(ver) != 2 or ver[0] != 3 or ver[1] != 4:
-        return fail("server is not TLS 1.3")
+        return "server is not TLS 1.3"
     let ks = find_ext(exts, 51)
     if len(ks) != 36 or ((ks[0] << 8) | ks[1]) != 29:
-        return fail("no x25519 key share")
-    let shared = x25519(priv, sub_bytes(ks, 4, 32))
-    var transcript = cat(ch, sh)
-    let hs = handshake_secret(shared)
-    let c_hs = derive_secret(hs, "c hs traffic", sha256(transcript))
-    let s_hs = derive_secret(hs, "s hs traffic", sha256(transcript))
-    let s_key = traffic_key(s_hs)
-    let s_iv = traffic_iv(s_hs)
-    # encrypted handshake messages until the server's Finished
-    var hbuf: [Int] = []
-    var chain_ok = false
-    var proved = false
-    tls_name = sni
-    var done = false
-    while not done:
-        rec = read_record(timeout_ms)
-        if len(rec) == 0:
-            return fail("handshake cut off")
-        if rec[0] == 20:
-            continue
-        if rec[0] != 23:
-            return fail("unexpected record " + str(rec[0]))
-        let inner = open_record(s_key, s_iv, tls_s_seq, rec)
-        tls_s_seq += 1
-        if len(inner) == 0 or inner[len(inner) - 1] != 22:
-            return fail("handshake record did not authenticate")
-        hbuf = cat(hbuf, sub_bytes(inner, 0, len(inner) - 1))
-        while len(hbuf) >= 4 and not done:
-            let mlen = (hbuf[1] << 16) | (hbuf[2] << 8) | hbuf[3]
-            if len(hbuf) < 4 + mlen:
-                break
-            let msg = sub_bytes(hbuf, 0, 4 + mlen)
-            hbuf = sub_bytes(hbuf, 4 + mlen, len(hbuf) - 4 - mlen)
-            if msg[0] == 20:
-                # the server must have proved its name before its Finished counts
-                if not proved:
-                    return fail("server sent no valid CertificateVerify")
-                let want = finished_data(s_hs, sha256(transcript))
-                if not ct_equal(sub_bytes(msg, 4, mlen), want):
-                    return fail("server Finished is wrong")
-                done = true
-            elif msg[0] == 15:
-                # CertificateVerify (section 4.4.3): 64 spaces, the context string, 0, Hash(handshake so far)
-                if not chain_ok:
-                    return fail("CertificateVerify before a valid certificate")
-                let scheme = (msg[4] << 8) | msg[5]
-                let sl = (msg[6] << 8) | msg[7]
-                var content: [Int] = []
-                for k in 0..64:
-                    content.push(32)
-                content = cat(cat(content, text_bytes("TLS 1.3, server CertificateVerify")), [0])
-                content = cat(content, sha256(transcript))
-                var alg = ""
-                if scheme == 1027:
-                    alg = "ecdsa-sha256"
-                elif scheme == 1283:
-                    alg = "ecdsa-sha384"
-                else:
-                    return fail("unsupported signature scheme " + str(scheme))
-                if not check_sig(parse_cert(tls_certs[0]), alg, content, sub_bytes(msg, 8, sl)):
-                    return fail("CertificateVerify signature is wrong")
-                proved = true
-            elif msg[0] == 11:
-                # certificate_list entries, then the chain check (trusted root, dates, name)
-                let ctx = msg[4]
-                var q = 5 + ctx + 3
-                while q + 3 <= len(msg):
-                    let cl = (msg[q] << 16) | (msg[q + 1] << 8) | msg[q + 2]
-                    tls_certs.push(sub_bytes(msg, q + 3, cl))
-                    q += 3 + cl
-                    let el = (msg[q] << 8) | msg[q + 1]
-                    q += 2 + el
-                if len(trust_roots) == 0:
-                    load_roots(tls_roots_path())
-                if not verify_chain(tls_certs, tls_name, time_ms() / 1000):
-                    return fail("certificate: " + cert_error)
-                chain_ok = true
-            transcript = cat(transcript, msg)
-    # our Finished, then application keys (from the transcript up to the server's Finished)
-    let ms = master_secret(hs)
-    let h_sfin = sha256(transcript)
-    let c_fin = cat([20, 0, 0, 32], finished_data(c_hs, h_sfin))
+        return "no x25519 key share"
+    let shared = x25519(hs_priv, sub_bytes(ks, 4, 32))
+    hs_transcript = cat(hs_ch, sh)
+    hs_secret = handshake_secret(shared)
+    hs_c = derive_secret(hs_secret, "c hs traffic", sha256(hs_transcript))
+    hs_s = derive_secret(hs_secret, "s hs traffic", sha256(hs_transcript))
+    hs_s_key = traffic_key(hs_s)
+    hs_s_iv = traffic_iv(hs_s)
+    return ""
+
+# whole handshake messages from hs_buf: "" (need more), "done" (the server's Finished checked) or an error
+fn handshake_messages() -> Str:
+    while len(hs_buf) >= 4:
+        let mlen = (hs_buf[1] << 16) | (hs_buf[2] << 8) | hs_buf[3]
+        if len(hs_buf) < 4 + mlen:
+            return ""
+        let msg = sub_bytes(hs_buf, 0, 4 + mlen)
+        hs_buf = sub_bytes(hs_buf, 4 + mlen, len(hs_buf) - 4 - mlen)
+        if msg[0] == 20:
+            # the server must have proved its name before its Finished counts
+            if not hs_proved:
+                return "server sent no valid CertificateVerify"
+            let want = finished_data(hs_s, sha256(hs_transcript))
+            if not ct_equal(sub_bytes(msg, 4, mlen), want):
+                return "server Finished is wrong"
+            hs_transcript = cat(hs_transcript, msg)
+            return "done"
+        elif msg[0] == 15:
+            # CertificateVerify (section 4.4.3): 64 spaces, the context string, 0, Hash(handshake so far)
+            if not hs_chain_ok:
+                return "CertificateVerify before a valid certificate"
+            let scheme = (msg[4] << 8) | msg[5]
+            let sl = (msg[6] << 8) | msg[7]
+            var content: [Int] = []
+            for k in 0..64:
+                content.push(32)
+            content = cat(cat(content, text_bytes("TLS 1.3, server CertificateVerify")), [0])
+            content = cat(content, sha256(hs_transcript))
+            var alg = ""
+            if scheme == 1027:
+                alg = "ecdsa-sha256"
+            elif scheme == 1283:
+                alg = "ecdsa-sha384"
+            else:
+                return "unsupported signature scheme " + str(scheme)
+            if not check_sig(parse_cert(tls_certs[0]), alg, content, sub_bytes(msg, 8, sl)):
+                return "CertificateVerify signature is wrong"
+            hs_proved = true
+        elif msg[0] == 11:
+            # certificate_list entries, then the chain check (trusted root, dates, name)
+            let ctx = msg[4]
+            var q = 5 + ctx + 3
+            while q + 3 <= len(msg):
+                let cl = (msg[q] << 16) | (msg[q + 1] << 8) | msg[q + 2]
+                tls_certs.push(sub_bytes(msg, q + 3, cl))
+                q += 3 + cl
+                let el = (msg[q] << 8) | msg[q + 1]
+                q += 2 + el
+            let r = check_chain_cached()
+            if r != "":
+                return r
+            hs_chain_ok = true
+        hs_transcript = cat(hs_transcript, msg)
+    return ""
+
+fn check_chain_cached() -> Str:
+    let now = time_ms() / 1000
+    var all: [Int] = []
+    for c in tls_certs:
+        all = cat(all, c)
+    let key = tls_name + "|" + hex(sha256(all))
+    if tls_verified.has(key) and now <= tls_verified[key]:
+        return ""
+    if len(trust_roots) == 0:
+        load_roots(tls_roots_path())
+    if not verify_chain(tls_certs, tls_name, now):
+        return "certificate: " + cert_error
+    var until = 0
+    for c in tls_certs:
+        let pc = parse_cert(c)
+        if until == 0 or pc.not_after < until:
+            until = pc.not_after
+    tls_verified[key] = until
+    return ""
+
+# our Finished, then application keys (from the transcript up to the server's Finished)
+fn finish_handshake():
+    let ms = master_secret(hs_secret)
+    let h_sfin = sha256(hs_transcript)
+    let c_fin = cat([20, 0, 0, 32], finished_data(hs_c, h_sfin))
     tcp_send(tls_fd, bytes_from([20, 3, 3, 0, 1, 1]))
-    tcp_send(tls_fd, bytes_from(seal_record(traffic_key(c_hs), traffic_iv(c_hs), 0, 22, c_fin)))
+    tcp_send(tls_fd, bytes_from(seal_record(traffic_key(hs_c), traffic_iv(hs_c), 0, 22, c_fin)))
     let c_ap = derive_secret(ms, "c ap traffic", h_sfin)
     let s_ap = derive_secret(ms, "s ap traffic", h_sfin)
     tls_c_key = traffic_key(c_ap)
@@ -288,7 +360,16 @@ fn tls_connect(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
     tls_s_iv = traffic_iv(s_ap)
     tls_c_seq = 0
     tls_s_seq = 0
-    return true
+    tls_state = 3
+
+# handshake that waits (the same steps as tls_begin/tls_step); true when the connection is ready
+fn tls_connect(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
+    if not tls_begin(ip, port, sni, timeout_ms):
+        return false
+    while not tls_step(max(1, tls_deadline - time_ms())):
+        if time_ms() > tls_deadline:
+            step_fail("handshake took too long")
+    return tls_state == 3
 
 fn tls_send(data: Str) -> Bool:
     var b = bytes_of(data)

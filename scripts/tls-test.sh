@@ -49,6 +49,10 @@ serve TLS_CHACHA20_POLY1305_SHA256
 out="$(timeout 60 "$BIN" run language/tests/net/https_client.qq 39445 2>&1)"
 check "qq.web https with an untrusted certificate: refused" 'echo "$out" | grep -q "status: -1" && echo "$out" | grep -q "error: certificate: no trusted issuer"'
 wait $srv 2>/dev/null
+serve TLS_CHACHA20_POLY1305_SHA256
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/net/https_async.qq 39445 2>&1)"
+check "qq.web without waiting (web_begin/web_done/web_finish)" 'echo "$out" | grep -q "status: 200" && echo "$out" | grep -q "did other work meanwhile: true"'
+wait $srv 2>/dev/null
 n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
 check "X.509 chain tests on the saved real chain ($n/10)" '[ "$n" = 10 ]'
 n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"

@@ -143,3 +143,113 @@ fn web_parse(r: Str) -> Str:
         parts.push(byte_slice(raw, crlf + 2, n))
         p = crlf + 2 + n + 2
     return parts.join("")
+
+# ---------------- without waiting (windowed programs, the Qoqnoos IDE) ----------------
+# web_begin starts a request and returns at once; web_done reads what has arrived (true when the answer is complete or
+# the request failed); web_finish gives the body (web_status, web_headers, web_error as for web_request).
+# One https request at a time (the TLS connection is module state); http:// requests use the runtime's own handles.
+global wb_stage = ""
+global wb_http = -1
+global wb_req = ""
+global wb_got = ""
+global wb_end = 0
+
+fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -> Bool:
+    web_last_status = -1
+    web_last_headers = ""
+    web_last_error = ""
+    wb_got = ""
+    wb_end = time_ms() + timeout_ms
+    if starts_with(url, "http://"):
+        wb_http = http_begin(method, url, headers, body, timeout_ms)
+        if wb_http < 0:
+            wb_stage = ""
+            web_last_error = "no connection"
+            return false
+        wb_stage = "http"
+        return true
+    if not starts_with(url, "https://"):
+        wb_stage = ""
+        web_last_error = "only http:// and https:// addresses"
+        return false
+    let rest = byte_slice(url, 8, byte_len(url) - 8)
+    var hostport = rest
+    var path = "/"
+    let slash = byte_find(rest, "/", 0)
+    if slash >= 0:
+        hostport = byte_slice(rest, 0, slash)
+        path = byte_slice(rest, slash, byte_len(rest) - slash)
+    var host = hostport
+    var port = 443
+    let colon = byte_find(hostport, ":", 0)
+    if colon >= 0:
+        host = byte_slice(hostport, 0, colon)
+        port = int(byte_slice(hostport, colon + 1, byte_len(hostport) - colon - 1))
+    let ip = dns_lookup(host)
+    if ip == "":
+        wb_stage = ""
+        web_last_error = "name not found: " + host
+        return false
+    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: qoqnoos\r\n"
+    for h in split_lines(headers):
+        if byte_len(h) > 0:
+            req = req + h + "\r\n"
+    if byte_len(body) > 0 or method == "POST" or method == "PUT":
+        req = req + "Content-Length: " + str(byte_len(body)) + "\r\n"
+    wb_req = req + "\r\n" + body
+    if not tls_begin(ip, port, host, timeout_ms):
+        wb_stage = ""
+        web_last_error = tls_error
+        return false
+    wb_stage = "handshake"
+    return true
+
+fn web_done() -> Bool:
+    if wb_stage == "" or wb_stage == "over":
+        return true
+    if wb_stage == "http":
+        return http_done(wb_http)
+    if time_ms() > wb_end:
+        web_last_error = "no answer in time"
+        wb_stage = "over"
+        return true
+    if wb_stage == "handshake":
+        if not tls_step(0):
+            return false
+        if tls_state != 3:
+            web_last_error = tls_error
+            wb_stage = "over"
+            return true
+        if not tls_send(wb_req):
+            web_last_error = "send failed"
+            wb_stage = "over"
+            return true
+        wb_stage = "answer"
+    while true:
+        let part = tls_recv(0)
+        if part == "":
+            break
+        wb_got = wb_got + part
+    if tls_closed_flag or tls_error != "" or web_complete(wb_got) or tcp_closed():
+        if tls_error != "":
+            web_last_error = tls_error
+        wb_stage = "over"
+        return true
+    return false
+
+fn web_finish() -> Str:
+    if wb_stage == "http":
+        let b = http_finish(wb_http)
+        web_last_status = http_status()
+        web_last_headers = http_headers()
+        if web_last_status < 0:
+            web_last_error = "no answer"
+        wb_stage = ""
+        return b
+    while not web_done():
+        sleep_ms(1)
+    tls_close()
+    wb_stage = ""
+    if web_last_error != "":
+        return ""
+    return web_parse(wb_got)

@@ -1,8 +1,10 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
 # Simorgh chat view of the Qoqnoos IDE: conversation, code help (with the open file), image, video and 3D animation,
 # all in one place, through the site's Simorgh API (the owner's key, ~/.config/qoqnoos/settings.txt or QQ_SIMORGH_KEY).
-# Requests never block the window: http_begin starts them and chat_tick (called by the event loop) finishes them.
+# Requests never block the window: web_begin (qq.web: http:// and https:// with full certificate checks) starts them and
+# chat_tick (called by the event loop) finishes them.
 import json
+import qq.web
 
 # transcript: role ("user", "simorgh"), text, mode at the time, picture (image handle or -1), saved media file
 global chat_role: [Str] = []
@@ -110,7 +112,7 @@ fn chat_send():
         url = url + "/api/simorgh/v1/" + kind + "/generations"
         body = "{\"prompt\":" + json_quote(text) + ",\"seconds\":5}"
         chat_stage = "start"
-    chat_req = http_begin("POST", url, chat_headers(), body, limit)
+    chat_req = pick(web_begin("POST", url, chat_headers(), body, limit), 1, -1)
     if chat_req < 0:
         chat_stage = ""
         chat_text[chat_slot] = tf("chat.no_server", "u", chat_base())
@@ -150,14 +152,14 @@ fn chat_tick() -> Bool:
     if chat_req < 0:
         # waiting for the next look at a long job
         if chat_stage == "poll" and time_ms() >= chat_next_ms:
-            chat_req = http_begin("GET", chat_base() + chat_poll, chat_headers(), "", 30000)
+            chat_req = pick(web_begin("GET", chat_base() + chat_poll, chat_headers(), "", 30000), 1, -1)
             if chat_req < 0:
                 chat_next_ms = time_ms() + chat_poll_ms()
         return true
-    if not http_done(chat_req):
+    if not web_done():
         return true
-    let body = http_finish(chat_req)
-    let status = http_status()
+    let body = web_finish()
+    let status = web_status()
     chat_req = -1
     if chat_slot < 0 or chat_slot >= len(chat_text):
         chat_stage = ""
@@ -205,7 +207,7 @@ fn chat_tick() -> Bool:
                         name = "simorgh-" + str(time_ms())
                     chat_fetch_name = name
                     chat_stage = "fetch"
-                    chat_req = http_begin("GET", chat_base() + p, chat_headers(), "", 300000)
+                    chat_req = pick(web_begin("GET", chat_base() + p, chat_headers(), "", 300000), 1, -1)
                     if chat_req < 0:
                         chat_stage = ""
                         chat_text[chat_slot] = chat_text[chat_slot] + "\n" + url

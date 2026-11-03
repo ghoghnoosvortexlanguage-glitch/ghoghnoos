@@ -395,3 +395,10 @@
 - `./scripts/package-test.sh` → ۹ PASS (تازه: `import qq.crypto` در کامپایلر نصب‌شده بدون درخت منبع)
 - سبز: run_tests ۱۴۴، native ۷۳، selfhost، i18n، crypto (همه مفسر = بومی)، dns، net، صفر وابستگی، golden «1350 ثبت»، docs_check ۰ گمشده
 - راستی‌آزمایی نشده / مانده: محیط ققنوس با https (TLS امروز مسدودکننده است)؛ `http_request("https://")` هم‌نام (T08)؛ RSA، AES-GCM، IPv6
+
+## T10: TLS بدون انتظار و محیط ققنوس با https (2026-11-03، master، D-085)
+- زنده: محیط ققنوس با نشانی `https://www.karafzardigital.com` و کلید ساختگی → پاسخ واقعی سرور «Missing or malformed API key» در گفتگو
+  (`progress-2026-11-03-4-ide-https-live.png`)؛ `web_begin/web_done` روی سایت: کل 1457ms، بلندترین گام 256ms؛ بار دوم 767ms و 31ms
+- `./scripts/tls-test.sh` → ۱۰ PASS (تازه: web_begin/web_done/web_finish با سرور آزمون)؛ ide-chat ۸، ide-smoke ۱۶، native-ide ۱۶، net، dns،
+  package ۹ — همه سبز
+- مانده از G110: redirect، gzip، سقف بدنه، `http_request("https://")` هم‌نام (T08)؛ DNS مسدودکننده
