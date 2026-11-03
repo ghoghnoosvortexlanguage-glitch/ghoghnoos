@@ -7,6 +7,7 @@ import report
 import loader
 import check
 import interp
+import gen_calls
 
 fn pad_left(s: Str, w: Int) -> Str:
     var out = s
@@ -43,6 +44,28 @@ fn global_args() -> [Str]:
         i += 1
     return out
 
+# like the seed: -o <file>, otherwise the source path without its extension (or with .bin)
+fn output_path(args: [Str]) -> Str:
+    var i = 3
+    while i < len(args):
+        if args[i] == "-o" and i + 1 < len(args):
+            return args[i + 1]
+        i += 1
+    let src = args[2]
+    let base = base_name(src)
+    let dot = find(base, ".", 1)
+    var last = -1
+    var j = dot
+    while j >= 0:
+        last = j
+        j = find(base, ".", j + 1)
+    var out = src
+    if last > 0:
+        out = substr(src, 0, len(src) - (len(base) - last))
+    if out == src:
+        return src + ".bin"
+    return out
+
 # the interpreter below needs more depth than the 20000 calls it allows the programs it runs
 set_recursion_limit(100000000)
 let args = global_args()
@@ -50,7 +73,7 @@ var cmd = ""
 if len(args) > 1:
     cmd = args[1]
 if len(args) < 3:
-    print("usage: qq tokens|parse|check|run <file.qq>")
+    print("usage: qq tokens|parse|check|run|build <file.qq> [-o out]")
     exit(0)
 let file = args[2]
 if not exists(file) or is_dir(file):
@@ -73,8 +96,20 @@ elif cmd == "run":
     check_program(prog)
     # arguments after the file name go to the program; argument 0 is the file path
     run_program(prog, args.slice(2, len(args)))
+elif cmd == "build":
+    # full path so arg(0) of the program points at its source (like the seed)
+    let main_abs = abs_path(file)
+    let prog = load_program(src, main_abs)
+    check_program(prog)
+    generate(prog, main_abs)
+    let bytes = build_elf(a_code, g_data)
+    let out = output_path(args)
+    if not write_bytes(out, bytes) or not set_exec(out):
+        report("نوشتن «" + out + "» ناموفق بود")
+        exit(1)
+    print(tr("ساخته شد: " + out + " (" + str(len(bytes)) + " بایت)"))
 elif cmd == "check":
     check_program(load_program(src, file))
     print(tr("درست است: خطایی پیدا نشد"))
 else:
-    print("usage: qq tokens|parse|check|run <file.qq>")
+    print("usage: qq tokens|parse|check|run|build <file.qq> [-o out]")

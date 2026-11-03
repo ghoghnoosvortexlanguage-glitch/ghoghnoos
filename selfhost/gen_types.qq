@@ -1,0 +1,136 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: the code generator's view of types (same rules as
+# the seed's src/codegen/mod.rs: merge, apply, erase, unify). Types are the parser's T* nodes; «unknown» is TParam "?".
+import ast
+
+fn t_k(k: Str) -> Node:
+    return node(k, 0)
+
+fn t_int() -> Node:
+    return node("TInt", 0)
+
+fn t_float() -> Node:
+    return node("TFloat", 0)
+
+fn t_bool() -> Node:
+    return node("TBool", 0)
+
+fn t_str() -> Node:
+    return node("TStr", 0)
+
+fn t_unit() -> Node:
+    return node("TUnit", 0)
+
+fn t_arr(x: Node) -> Node:
+    return with_kids("TArray", [x], 0)
+
+fn t_map(k: Node, v: Node) -> Node:
+    return with_kids("TMap", [k, v], 0)
+
+fn t_opt(x: Node) -> Node:
+    return with_kids("TOption", [x], 0)
+
+fn t_res(x: Node, e: Node) -> Node:
+    return with_kids("TResult", [x, e], 0)
+
+fn t_named(n: Str) -> Node:
+    return named("TNamed", n, 0)
+
+fn t_app(n: Str, args: [Node]) -> Node:
+    var t = with_kids("TApp", args, 0)
+    t.name = n
+    return t
+
+# Fn(params) -> ret: the return type is the last kid
+fn t_func(ps: [Node], r: Node) -> Node:
+    var kids = ps
+    kids.push(r)
+    return with_kids("TFunc", kids, 0)
+
+fn t_fparams(t: Node) -> [Node]:
+    return t.kids.slice(0, len(t.kids) - 1)
+
+fn t_fret(t: Node) -> Node:
+    return t.kids[len(t.kids) - 1]
+
+fn unknown() -> Node:
+    return named("TParam", "?", 0)
+
+fn is_unknown(t: Node) -> Bool:
+    return t.k == "TParam" and t.name == "?"
+
+# values that are heap objects with a reference count
+fn is_obj(t: Node) -> Bool:
+    let k = t.k
+    return k == "TArray" or k == "TMap" or k == "TNamed" or k == "TApp" or k == "TOption" or k == "TResult" or k == "TFunc"
+
+# fills the unknown parts of a from b
+fn merge(a: Node, b: Node) -> Node:
+    if is_unknown(a):
+        return b
+    let k = a.k
+    if k != b.k:
+        return a
+    if k == "TArray" or k == "TOption" or k == "TMap" or k == "TResult":
+        var c = a
+        for i in 0..len(a.kids):
+            c.kids[i] = merge(a.kids[i], b.kids[i])
+        return c
+    if (k == "TFunc" and len(a.kids) == len(b.kids)) or (k == "TApp" and a.name == b.name and len(a.kids) == len(b.kids)):
+        var c = a
+        for i in 0..len(a.kids):
+            c.kids[i] = merge(a.kids[i], b.kids[i])
+        return c
+    return a
+
+fn is_compound(k: Str) -> Bool:
+    return k == "TArray" or k == "TMap" or k == "TOption" or k == "TResult" or k == "TFunc" or k == "TApp"
+
+fn apply(t: Node, s: Map[Str, Node]) -> Node:
+    if t.k == "TParam" or t.k == "TNamed":
+        if s.has(t.name):
+            return s[t.name]
+        return t
+    if is_compound(t.k):
+        var c = t
+        for i in 0..len(t.kids):
+            c.kids[i] = apply(t.kids[i], s)
+        return c
+    return t
+
+# type parameters not solved yet become «unknown»
+fn erase(t: Node, tps: [Str]) -> Node:
+    if (t.k == "TParam" or t.k == "TNamed") and tps.contains(t.name):
+        return unknown()
+    if is_compound(t.k):
+        var c = t
+        for i in 0..len(t.kids):
+            c.kids[i] = erase(t.kids[i], tps)
+        return c
+    return t
+
+fn g_unify(p: Node, a: Node, tps: [Str], s: Map[Str, Node]) -> Map[Str, Node]:
+    var out = s
+    if is_unknown(a):
+        return out
+    if (p.k == "TParam" or p.k == "TNamed") and tps.contains(p.name):
+        var cur = unknown()
+        if out.has(p.name):
+            cur = out[p.name]
+        out[p.name] = merge(cur, a)
+        return out
+    if p.k != a.k:
+        return out
+    if p.k == "TArray" or p.k == "TOption" or p.k == "TMap" or p.k == "TResult":
+        for i in 0..len(p.kids):
+            out = g_unify(p.kids[i], a.kids[i], tps, out)
+        return out
+    if p.k == "TFunc":
+        let ps = t_fparams(p)
+        let qs = t_fparams(a)
+        for i in 0..min(len(ps), len(qs)):
+            out = g_unify(ps[i], qs[i], tps, out)
+        return g_unify(t_fret(p), t_fret(a), tps, out)
+    if p.k == "TApp":
+        for i in 0..min(len(p.kids), len(a.kids)):
+            out = g_unify(p.kids[i], a.kids[i], tps, out)
+    return out

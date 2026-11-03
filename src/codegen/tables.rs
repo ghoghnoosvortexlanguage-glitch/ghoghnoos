@@ -72,3 +72,21 @@ impl Gen {
         Ok(t)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    /// متن پیام‌های خطای سیستم که کدساز برای __os_errors در فایل اجرایی می‌گذارد؛ کامپایلر خودمیزبان همین فایل را می‌خواند
+    #[test]
+    fn os_errors_file() {
+        let mut t = String::new();
+        for n in 0..134 {
+            t.push_str(&std::io::Error::from_raw_os_error(n).to_string());
+            t.push('\n');
+        }
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/selfhost/os_errors.txt");
+        if std::env::var("QQ_BLESS").is_ok() {
+            std::fs::write(path, &t).unwrap();
+        }
+        assert_eq!(t, std::fs::read_to_string(path).unwrap());
+    }
+}

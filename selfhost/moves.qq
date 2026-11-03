@@ -1,0 +1,266 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: move on last use (same rules as the seed's
+# src/codegen/moves.rs, D-062). Every Var node of a body gets a number first (mv_number); the analysis returns the numbers
+# of the reads that move their reference instead of counting it. Copies of a node keep its number, as the seed's
+# clone marks do.
+import ast
+
+global mv_next_id = 0
+
+# numbers every Var node (in num)
+fn mv_number(n: Node) -> Node:
+    var c = n
+    if c.k == "Var":
+        mv_next_id += 1
+        c.num = mv_next_id
+    for i in 0..len(c.kids):
+        c.kids[i] = mv_number(c.kids[i])
+    return c
+
+struct MvOcc:
+    id: Int
+    loops: [Int]
+    unit: Int
+    movable: Bool
+
+global mv_loops: [Int] = []
+global mv_next_loop = 0
+global mv_unit = 0
+global mv_in_lambda = 0
+global mv_occ: Map[Str, [MvOcc]] = {}
+global mv_order: [Str] = []
+global mv_decls: Map[Str, [[Int]]] = {}
+global mv_returns: Map[Int, Bool] = {}
+global mv_moves: Map[Int, Bool] = {}
+
+fn mv_reset(params: [Str]):
+    mv_loops = []
+    mv_next_loop = 0
+    mv_unit = 0
+    mv_in_lambda = 0
+    mv_occ = {}
+    mv_order = []
+    mv_decls = {}
+    mv_returns = {}
+    mv_moves = {}
+    for p in params:
+        mv_decl(p)
+
+# the body of a function (parameters + statements)
+fn mv_of_body(params: [Str], body: [Node]) -> Map[Int, Bool]:
+    mv_reset(params)
+    mv_stmts(body)
+    return mv_finish()
+
+# the body of a lambda (one expression)
+fn mv_of_lambda(params: [Str], body: Node) -> Map[Int, Bool]:
+    mv_reset(params)
+    mv_unit += 1
+    mv_expr(body, true)
+    return mv_finish()
+
+fn mv_decl(n: Str):
+    if not mv_decls.has(n):
+        let none: [[Int]] = []
+        mv_decls[n] = none
+    mv_decls[n].push(mv_loops)
+
+fn mv_count_unit(occs: [MvOcc], unit: Int) -> Int:
+    var c = 0
+    for o in occs:
+        if o.unit == unit:
+            c += 1
+    return c
+
+fn mv_finish() -> Map[Int, Bool]:
+    for name in mv_order:
+        let occs = mv_occ[name]
+        for o in occs:
+            if o.movable and mv_returns.has(o.unit) and mv_count_unit(occs, o.unit) == 1:
+                mv_moves[o.id] = true
+    for name in mv_order:
+        let occs = mv_occ[name]
+        if len(occs) == 0:
+            continue
+        let last = occs[len(occs) - 1]
+        if not last.movable or mv_count_unit(occs, last.unit) != 1:
+            continue
+        # a name without a local definition (global, or captured by a lambda) counts as defined at function level
+        var all_same = true
+        if mv_decls.has(name):
+            for d in mv_decls[name]:
+                if d != last.loops:
+                    all_same = false
+        elif len(last.loops) != 0:
+            all_same = false
+        if all_same:
+            mv_moves[last.id] = true
+    return mv_moves
+
+fn mv_stmts(ss: [Node]):
+    for s in ss:
+        mv_stmt(s)
+
+fn mv_loop_body(body: [Node]):
+    mv_next_loop += 1
+    mv_loops.push(mv_next_loop)
+    mv_stmts(body)
+    mv_loops.pop()
+
+fn mv_stmt(s: Node):
+    mv_unit += 1
+    let k = s.k
+    if k == "Let":
+        mv_expr(s.kids[1], true)
+        mv_decl(s.name)
+    elif k == "Assign":
+        # rule 1: x = E where E reads x exactly once (not inside a lambda)
+        mv_count_reads(s.kids[0], s.name, false)
+        if len(mv_found) == 1 and not mv_found_lam[0]:
+            mv_moves[mv_found[0]] = true
+        mv_found = []
+        mv_found_lam = []
+        mv_expr(s.kids[0], true)
+    elif k == "AssignPath":
+        mv_expr(s.kids[1], true)
+        mv_expr(s.kids[0], false)
+    elif k == "ExprStmt":
+        mv_expr(s.kids[0], true)
+    elif k == "Return":
+        mv_returns[mv_unit] = true
+        if s.kids[0].flag:
+            mv_expr(s.kids[0].kids[0], true)
+    elif k == "If":
+        for j in 0..len(s.kids) - 1:
+            let b = s.kids[j]
+            mv_unit += 1
+            mv_expr(b.kids[0], true)
+            mv_stmts(b.kids[1].kids)
+        let e = s.kids[len(s.kids) - 1]
+        if e.flag:
+            mv_stmts(e.kids[0].kids)
+    elif k == "While":
+        mv_next_loop += 1
+        mv_loops.push(mv_next_loop)
+        mv_unit += 1
+        mv_expr(s.kids[0], true)
+        mv_stmts(s.kids[1].kids)
+        mv_loops.pop()
+    elif k == "For":
+        mv_expr(s.kids[0], true)
+        mv_expr(s.kids[1], true)
+        mv_next_loop += 1
+        mv_loops.push(mv_next_loop)
+        mv_decl(s.name)
+        mv_stmts(s.kids[2].kids)
+        mv_loops.pop()
+    elif k == "ForEach":
+        mv_expr(s.kids[0], true)
+        mv_next_loop += 1
+        mv_loops.push(mv_next_loop)
+        mv_decl(s.name)
+        mv_stmts(s.kids[1].kids)
+        mv_loops.pop()
+    elif k == "Match":
+        mv_expr(s.kids[0], true)
+        for j in 1..len(s.kids):
+            let a = s.kids[j]
+            if a.kids[0].k == "PVariant":
+                for b in a.kids[0].kids:
+                    mv_decl(b.name)
+            mv_stmts(a.kids[1].kids)
+
+fn mv_add_occ(n: Str, id: Int, movable: Bool):
+    if not mv_occ.has(n):
+        let none: [MvOcc] = []
+        mv_occ[n] = none
+        mv_order.push(n)
+    mv_occ[n].push(MvOcc(id: id, loops: mv_loops, unit: mv_unit, movable: movable and mv_in_lambda == 0))
+
+# value = false: a place (assignment root or receiver of a changing method), never moved
+fn mv_expr(e: Node, value: Bool):
+    let k = e.k
+    if k == "Var":
+        mv_add_occ(e.name, e.num, value)
+    elif k == "Unary" or k == "Try":
+        mv_expr(e.kids[0], true)
+    elif k == "Binary":
+        mv_expr(e.kids[0], true)
+        mv_expr(e.kids[1], true)
+    elif k == "Call":
+        # calling a function variable reads its slot without moving
+        mv_add_occ(e.name, 0, false)
+        for a in e.kids:
+            mv_expr(a, true)
+    elif k == "CallNamed":
+        mv_add_occ(e.name, 0, false)
+        for a in e.kids:
+            mv_expr(a.kids[0], true)
+    elif k == "Array":
+        for x in e.kids:
+            mv_expr(x, true)
+    elif k == "MapLit":
+        for p in e.kids:
+            mv_expr(p.kids[0], true)
+            mv_expr(p.kids[1], true)
+    elif k == "Index":
+        mv_expr(e.kids[0], value)
+        mv_expr(e.kids[1], true)
+    elif k == "Field":
+        mv_expr(e.kids[0], value)
+    elif k == "Method":
+        # the receiver may be a place (push, remove, ...): never moved
+        mv_expr(e.kids[0], false)
+        for j in 1..len(e.kids):
+            mv_expr(e.kids[j].kids[0], true)
+    elif k == "Lambda":
+        mv_in_lambda += 1
+        mv_expr(e.kids[1], true)
+        mv_in_lambda -= 1
+
+# reads of name n in an expression: (number, inside a lambda?); calls and places get number 0 (not movable)
+global mv_found: [Int] = []
+global mv_found_lam: [Bool] = []
+
+fn mv_count_reads(e: Node, n: Str, lam: Bool):
+    let k = e.k
+    if k == "Var":
+        if e.name == n:
+            mv_found.push(e.num)
+            mv_found_lam.push(lam)
+    elif k == "Unary" or k == "Try" or k == "Field":
+        mv_count_reads(e.kids[0], n, lam)
+    elif k == "Binary" or k == "Index":
+        mv_count_reads(e.kids[0], n, lam)
+        mv_count_reads(e.kids[1], n, lam)
+    elif k == "Call":
+        if e.name == n:
+            mv_found.push(0)
+            mv_found_lam.push(true)
+        for a in e.kids:
+            mv_count_reads(a, n, lam)
+    elif k == "CallNamed":
+        if e.name == n:
+            mv_found.push(0)
+            mv_found_lam.push(true)
+        for a in e.kids:
+            mv_count_reads(a.kids[0], n, lam)
+    elif k == "Array":
+        for x in e.kids:
+            mv_count_reads(x, n, lam)
+    elif k == "MapLit":
+        for p in e.kids:
+            mv_count_reads(p.kids[0], n, lam)
+            mv_count_reads(p.kids[1], n, lam)
+    elif k == "Method":
+        # the receiver may be a place
+        let before = len(mv_found)
+        mv_count_reads(e.kids[0], n, lam)
+        var j = before
+        while j < len(mv_found):
+            mv_found[j] = 0
+            mv_found_lam[j] = true
+            j += 1
+        for j2 in 1..len(e.kids):
+            mv_count_reads(e.kids[j2].kids[0], n, lam)
+    elif k == "Lambda":
+        mv_count_reads(e.kids[1], n, true)

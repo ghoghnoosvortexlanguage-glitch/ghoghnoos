@@ -41,5 +41,25 @@ for mode in "" "--lang en"; do
     done
     echo "selfhost $mode run: $same برنامه با خروجی یکسان"
 done
+# مرحله‌ی ۵: کدساز بومی به ققنوس — فایل اجرایی هر برنامه بایت‌به‌بایت برابر بذر (فارسی و انگلیسی: پیام خطاهای زمان اجرا
+# هنگام ساخت ترجمه می‌شوند)؛ مرحله‌ی ۶: کامپایلر خودمیزبان خودش را می‌سازد و حاصل با ساخته‌ی بذر یکی است
+for mode in "" "--lang en"; do
+    same=0
+    for f in tests/ok/*.qq tests/regress/*.qq tests/rt_err/*.qq tests/rt_err_interp/*.qq tests/bundle/*.qq tests/modules/main.qq \
+        tests/native_gfx/*.qq tests/native_sys/*.qq tools/*.qq ide/main.qq; do
+        "$BIN" $mode build --native-only "$f" -o "$TMP/seed.bin" > /dev/null 2>&1; r1=$?
+        timeout 600 "$TMP/qq" $mode build "$f" -o "$TMP/self.bin" > /dev/null 2>&1; r2=$?
+        if [ $r1 -eq $r2 ] && cmp -s "$TMP/seed.bin" "$TMP/self.bin"; then same=$((same + 1)); else echo "FAIL  selfhost $mode build: $f"; rc=1; fi
+        rm -f "$TMP/seed.bin" "$TMP/self.bin"
+    done
+    echo "selfhost $mode build: $same فایل اجرایی بایت‌به‌بایت برابر بذر"
+done
+"$TMP/qq" build selfhost/qq.qq -o "$TMP/qq2" > /dev/null 2>&1
+"$TMP/qq2" build selfhost/qq.qq -o "$TMP/qq3" > /dev/null 2>&1
+if cmp -s "$TMP/qq" "$TMP/qq2" && cmp -s "$TMP/qq2" "$TMP/qq3"; then
+    echo "selfhost bootstrap: qq (بذر) = qq2 (ساخته‌ی qq) = qq3 (ساخته‌ی qq2)"
+else
+    echo "FAIL  selfhost bootstrap"; rc=1
+fi
 rm -rf "$TMP"
 exit $rc

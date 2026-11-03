@@ -1,0 +1,886 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5 (continued): built-in functions and prelude
+# intrinsics, functions as values, lambdas, methods, list/Map changes, Unicode tables and the entry point `generate`
+# (same bytes as the seed's src/codegen/mod.rs and tables.rs).
+import gen
+
+# built-in functions (print, len, str, ... and the prelude intrinsics starting with __)
+fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
+    if name == "print":
+        # every argument first, then the printing (like the interpreter)
+        for a in args:
+            let t = gen_expr(a, None)
+            to_display(t)
+            push_rax()
+        let n = len(args)
+        for i in 0..n:
+            if i > 0:
+                call(rl_space)
+            ld(RAX, RSP, 8 * (n - 1 - i))
+            call(rl_print_str)
+        if n > 0:
+            add_rsp_imm32(8 * n)
+        call(rl_newline)
+        return t_unit()
+    if name == "len":
+        let t = gen_expr(args[0], None)
+        if t.k == "TStr":
+            load_rax_rax_8()
+        elif t.k == "TArray" or t.k == "TMap":
+            mov(RDI, RAX)
+            call(rl_map_flush_any)
+            push_rax()
+            ld(RAX, RAX, 16)
+            drop_under(t)
+        else:
+            return g_mismatch()
+        return t_int()
+    if name == "str" or name == "__display":
+        to_display(gen_expr(args[0], None))
+        return t_str()
+    if name == "__repr":
+        to_repr(gen_expr(args[0], None))
+        return t_str()
+    if name == "int":
+        let t = gen_expr(args[0], None)
+        if t.k == "TInt" or t.k == "TBool":
+            return t_int()
+        if t.k == "TFloat":
+            return call_rax("__f2i", t)
+        if t.k == "TStr":
+            return call_rax("__parse_int", t)
+        return g_mismatch()
+    if name == "float":
+        let t = gen_expr(args[0], None)
+        if t.k == "TFloat":
+            return t_float()
+        if t.k == "TInt":
+            cvtsi2sd(0, RAX)
+            movq_rx(RAX, 0)
+            return t_float()
+        if t.k == "TStr":
+            return call_rax("__parse_float", t)
+        return g_mismatch()
+    if name == "arg_count":
+        mov_data(RAX, g_argv_slot)
+        ld(RAX, RAX, 0)
+        ld(RAX, RAX, 0)
+        return t_int()
+    if name == "arg":
+        # arg(0) is the program's source path (like the interpreter), arg(1) the first user argument
+        gen_expr(args[0], Some(t_int()))
+        let not0 = new_label()
+        let fin = new_label()
+        test_rax_rax()
+        jcc(JNE, not0)
+        mov_data(RAX, intern(g_main_path))
+        jmp(fin)
+        bind(not0)
+        mov(RSI, RAX)
+        mov_data(RAX, g_argv_slot)
+        ld(RAX, RAX, 0)
+        let empty = new_label()
+        let done = new_label()
+        ld(RCX, RAX, 0)
+        cmp(RSI, RCX)
+        jcc(JAE, empty)
+        ldx(RDI, RAX, RSI, 8)
+        # length of the C string
+        mov(RSI, RDI)
+        let lp = new_label()
+        let end = new_label()
+        bind(lp)
+        ldb(RCX, RSI, 0)
+        test(RCX, RCX)
+        jcc(JE, end)
+        addi(RSI, 1)
+        jmp(lp)
+        bind(end)
+        sub(RSI, RDI)
+        call(rl_str_from)
+        jmp(done)
+        bind(empty)
+        mov_data(RAX, intern(""))
+        bind(done)
+        bind(fin)
+        return t_str()
+    # ---- prelude intrinsics ----
+    if name == "__byte":
+        gen_expr(args[0], None)
+        push_rax()
+        gen_expr(args[1], Some(t_int()))
+        pop(RCX)
+        add(RCX, RAX)
+        ldb(RAX, RCX, 16)
+        return t_int()
+    if name == "__blen":
+        gen_expr(args[0], None)
+        ld(RAX, RAX, 0)
+        return t_int()
+    if name == "__sb_new":
+        gen_expr(args[0], Some(t_int()))
+        mov(RDI, RAX)
+        call(rl_sb_new)
+        return t_str()
+    if name == "__sb_add" or name == "__sb_byte":
+        gen_expr(args[0], None)
+        push_rax()
+        gen_expr(args[1], None)
+        mov(RSI, RAX)
+        pop(RDI)
+        if name == "__sb_add":
+            call(rl_sb_add)
+        else:
+            call(rl_sb_byte)
+        return t_str()
+    if name == "__str_slice":
+        # (s, byte start, byte count)
+        gen_expr(args[0], None)
+        push_rax()
+        gen_expr(args[1], Some(t_int()))
+        push_rax()
+        gen_expr(args[2], Some(t_int()))
+        mov(RSI, RAX)
+        pop(RCX)
+        pop(RDI)
+        add(RDI, RCX)
+        addi(RDI, 16)
+        call(rl_str_from)
+        return t_str()
+    if name == "__and" or name == "__or" or name == "__xor" or name == "__shl" or name == "__shr":
+        gen_expr(args[0], Some(t_int()))
+        push_rax()
+        gen_expr(args[1], Some(t_int()))
+        mov(RCX, RAX)
+        pop_rax()
+        if name == "__and":
+            and_r(RAX, RCX)
+        elif name == "__or":
+            or_r(RAX, RCX)
+        elif name == "__xor":
+            xor(RAX, RCX)
+        elif name == "__shl":
+            shl_cl(RAX)
+        else:
+            shr_cl(RAX)
+        return t_int()
+    if name == "__f32" or name == "__sqrt":
+        # __f32: rounding to a 32-bit float (exact f32 arithmetic); __sqrt: square root
+        gen_expr(args[0], Some(t_float()))
+        movq_xr(0, RAX)
+        if name == "__f32":
+            raw([242, 15, 90, 192])
+            raw([243, 15, 90, 192])
+        else:
+            sd(81, 0, 0)
+        movq_rx(RAX, 0)
+        return t_float()
+    if name == "__peek32":
+        gen_expr(args[0], Some(t_int()))
+        raw([139, 0])
+        return t_int()
+    if name == "__poke32":
+        gen_expr(args[0], Some(t_int()))
+        push_rax()
+        gen_expr(args[1], Some(t_int()))
+        pop(RCX)
+        raw([137, 1])
+        return t_unit()
+    if name == "__memcpy" or name == "__fill32":
+        # __memcpy(destination, source, bytes); __fill32(destination, value, count of 4-byte words)
+        for a in args:
+            gen_expr(a, Some(t_int()))
+            push_rax()
+        pop(RCX)
+        if name == "__memcpy":
+            pop(RSI)
+            pop(RDI)
+            rep_movsb()
+        else:
+            pop_rax()
+            pop(RDI)
+            raw([243, 171])
+        return t_unit()
+    if name == "__set_depth_max":
+        gen_expr(args[0], Some(t_int()))
+        st(R15, M_DEPTH_MAX, RAX)
+        return t_unit()
+    if name == "__syscall":
+        # (number, six arguments)
+        for a in args:
+            gen_expr(a, None)
+            push_rax()
+        for r in [R9, R8, R10, RDX, RSI, RDI, RAX]:
+            pop(r)
+        syscall()
+        return t_int()
+    if name == "__ptr":
+        # address of the string's bytes
+        gen_expr(args[0], None)
+        addi(RAX, 16)
+        return t_int()
+    if name == "__peek" or name == "__peekb":
+        gen_expr(args[0], Some(t_int()))
+        if name == "__peek":
+            ld(RAX, RAX, 0)
+        else:
+            ldb(RAX, RAX, 0)
+        return t_int()
+    if name == "__poke" or name == "__pokeb":
+        gen_expr(args[0], Some(t_int()))
+        push_rax()
+        gen_expr(args[1], Some(t_int()))
+        pop(RCX)
+        if name == "__poke":
+            st(RCX, 0, RAX)
+        else:
+            stb(RCX, 0, RAX)
+        return t_unit()
+    if name == "__buf":
+        # an n-byte zero string used as a raw buffer
+        gen_expr(args[0], Some(t_int()))
+        push_rax()
+        mov(RDI, RAX)
+        call(rl_sb_new)
+        pop(RCX)
+        st(RAX, 0, RCX)
+        st(RAX, 8, RCX)
+        return t_str()
+    if name == "__str_at":
+        # (address, byte count) -> a new string
+        gen_expr(args[0], Some(t_int()))
+        push_rax()
+        gen_expr(args[1], Some(t_int()))
+        mov(RSI, RAX)
+        pop(RDI)
+        call(rl_str_from)
+        return t_str()
+    if name == "__argv":
+        # address of [argc][argv...][0][envp...][0]
+        mov_data(RAX, g_argv_slot)
+        ld(RAX, RAX, 0)
+        return t_int()
+    if name == "__os_errors":
+        mov_data(RAX, intern(read_file(join_path(dir_name(arg(0)), "os_errors.txt"))))
+        return t_str()
+    if name == "__fbits":
+        gen_expr(args[0], None)
+        return t_int()
+    if name == "__bitsf":
+        gen_expr(args[0], None)
+        return t_float()
+    if name == "__f2i_raw":
+        gen_expr(args[0], None)
+        movq_xr(0, RAX)
+        cvttsd2si(RAX, 0)
+        return t_int()
+    if name == "__tr":
+        if args[0].k != "Str":
+            return g_mismatch()
+        mov_data(RAX, intern(tr(args[0].name)))
+        return t_str()
+    if name == "__write_err":
+        gen_expr(args[0], None)
+        call(rl_write_err)
+        return t_unit()
+    if name == "__exit":
+        gen_expr(args[0], None)
+        mov(RDI, RAX)
+        jmp(rl_exit)
+        return t_unit()
+    if name == "__tab" or name == "__tablen":
+        if args[0].k != "Str":
+            return g_mismatch()
+        let tb = table(args[0].name)
+        if name == "__tablen":
+            movi(RAX, tb[1])
+        else:
+            gen_expr(args[1], Some(t_int()))
+            mov_data(RCX, tb[0])
+            ldx(RAX, RCX, RAX, 0)
+        return t_int()
+    if name == "__map_key_at" or name == "__map_val_at":
+        let t = gen_expr(args[0], None)
+        mov(RDI, RAX)
+        call(rl_map_flush)
+        push_rax()
+        gen_expr(args[1], Some(t_int()))
+        ld(RCX, RSP, 0)
+        ld(RCX, RCX, 32)
+        add(RAX, RAX)
+        var off = 8
+        if name == "__map_key_at":
+            off = 0
+        ldx(RAX, RCX, RAX, off)
+        if t.k != "TMap":
+            return g_mismatch()
+        var r = t.kids[1]
+        if name == "__map_key_at":
+            r = t.kids[0]
+        bump(r)
+        drop_under(t)
+        return r
+    if name == "__map_has":
+        let t = gen_expr(args[0], None)
+        push_rax()
+        gen_expr(args[1], None)
+        mov(RSI, RAX)
+        ld(RDI, RSP, 0)
+        call(rl_map_find)
+        mov(RAX, RDX)
+        drop_under(t)
+        return t_bool()
+    if name == "__new_list":
+        var et = unknown()
+        match want_kind(want, "TArray"):
+            Some(w):
+                et = w.kids[0]
+            None:
+                et = et
+        gen_expr(args[0], Some(t_int()))
+        mov(RDI, RAX)
+        movi(RSI, bool_int(is_obj(et)))
+        call(rl_seq_new)
+        return t_arr(et)
+    if g_is_builtin(name):
+        return g_unsup("تابع داخلی «" + name + "» (فعلاً فقط در مفسر)")
+    return g_unsup(FNVAL)
+
+# a named function as a value: a closure object with an adapter function
+fn fn_value(name: Str) -> Node:
+    let f = g_funcs[name]
+    if len(fn_tps(f)) > 0:
+        return g_unsup(FNVAL)
+    let none: Map[Str, Node] = {}
+    let inst = instance(name, none)
+    let n = len(inst.params)
+    var ad = 0
+    if g_adapters.has(name):
+        ad = g_adapters[name]
+    else:
+        let over = new_label()
+        let l = new_label()
+        jmp(over)
+        bind(l)
+        push_rbp()
+        mov_rbp_rsp()
+        for i in 0..n:
+            ld(RAX, RBP, 24 + 8 * (n - 1 - i))
+            push_rax()
+        call(inst.label)
+        push_rax()
+        ld(RDI, RBP, 16)
+        call_drop()
+        pop_rax()
+        mov_rsp_rbp()
+        pop_rbp()
+        ret()
+        bind(over)
+        g_adapters[name] = l
+        ad = l
+    # closure: [fn][display «<fn name>»]; bit 62 of the header = named function (equality by name, like the interpreter)
+    movi(RDI, 2)
+    movi(RSI, 1 << 62)
+    call(rl_obj_new)
+    lea_label(RCX, ad)
+    st(RAX, 24, RCX)
+    mov_data(RCX, intern("<fn " + name + ">"))
+    st(RAX, 32, RCX)
+    return t_func(inst.params, inst.ret)
+
+# names a lambda body uses
+fn names_in(e: Node, out: [Str]) -> [Str]:
+    var o = out
+    let k = e.k
+    if k == "Var":
+        o.push(e.name)
+    elif k == "Unary" or k == "Try" or k == "Field":
+        o = names_in(e.kids[0], o)
+    elif k == "Binary" or k == "Index":
+        o = names_in(e.kids[0], o)
+        o = names_in(e.kids[1], o)
+    elif k == "Call":
+        o.push(e.name)
+        for x in e.kids:
+            o = names_in(x, o)
+    elif k == "CallNamed":
+        o.push(e.name)
+        for x in e.kids:
+            o = names_in(x.kids[0], o)
+    elif k == "Array":
+        for x in e.kids:
+            o = names_in(x, o)
+    elif k == "MapLit":
+        for p in e.kids:
+            o = names_in(p.kids[0], o)
+            o = names_in(p.kids[1], o)
+    elif k == "Method":
+        o = names_in(e.kids[0], o)
+        for j in 1..len(e.kids):
+            o = names_in(e.kids[j].kids[0], o)
+    elif k == "Lambda":
+        o = names_in(e.kids[1], o)
+    return o
+
+struct Cap:
+    name: Str
+    off: Int
+    t: Node
+
+# params: the lambda's parameter nodes (name, kids[0] = Opt type)
+fn lambda_fn(params: [Node], body: Node, want: Option[Node]) -> Node:
+    var wps: [Node] = []
+    match want_kind(want, "TFunc"):
+        Some(w):
+            wps = t_fparams(w)
+        None:
+            wps = wps
+    var pts: [Node] = []
+    for i in 0..len(params):
+        var t = unknown()
+        if params[i].kids[0].flag:
+            t = res(params[i].kids[0].kids[0])
+        elif i < len(wps):
+            t = wps[i]
+        if is_unknown(t):
+            return g_unsup(FNVAL)
+        pts.push(t)
+    # captured variables (the value copied when built, like the interpreter)
+    let none: [Str] = []
+    let names = names_in(body, none)
+    var caps: [Cap] = []
+    var pnames: [Str] = []
+    for p in params:
+        pnames.push(p.name)
+    for n in names:
+        if pnames.contains(n):
+            continue
+        var dup = false
+        for c in caps:
+            if c.name == n:
+                dup = true
+        if dup:
+            continue
+        match g_lookup(n):
+            Some(sl):
+                caps.push(Cap(name: n, off: sl.off, t: sl.t))
+            None:
+                dup = dup
+    # the body is compiled right here (jumped over) so its result type is known
+    let over = new_label()
+    let fl = new_label()
+    jmp(over)
+    bind(fl)
+    let outer = gf
+    gf = new_frame()
+    let outer_line = g_line
+    push_rbp()
+    mov_rbp_rsp()
+    let pos = sub_rsp_imm32(0)
+    zero_frame()
+    let n = len(params)
+    var pslots: [Slot] = []
+    for i in 0..n:
+        let off = 24 + 8 * (n - 1 - i)
+        g_declare(params[i].name, off, pts[i])
+        pslots.push(Slot(off: off, t: pts[i]))
+    # the closure itself (hidden argument) is a reference this function lets go too
+    let nop: [Node] = []
+    pslots.push(Slot(off: 16, t: t_func(nop, t_unit())))
+    for j in 0..len(caps):
+        ld(RAX, RBP, 16)
+        ld(RAX, RAX, 40 + 8 * j)
+        bump(caps[j].t)
+        let off = alloc_slot()
+        store_rbp_rax(off)
+        own(off, caps[j].t)
+        g_declare(caps[j].name, off, caps[j].t)
+    gf.epilogue = new_label()
+    var want_ret: Option[Node] = None
+    match want_kind(want, "TFunc"):
+        Some(w):
+            if not is_unknown(t_fret(w)):
+                want_ret = Some(t_fret(w))
+        None:
+            want_ret = None
+    match want_ret:
+        Some(r):
+            gf.ret = r
+        None:
+            gf.ret = unknown()
+    let outer_moves = g_moves
+    g_moves = mv_of_lambda(pnames, body)
+    let rt0 = value(body, want_ret)
+    g_moves = outer_moves
+    bind(gf.epilogue)
+    drop_frame(pslots)
+    mov_rsp_rbp()
+    pop_rbp()
+    ret()
+    patch_frame(pos)
+    gf = outer
+    g_line = outer_line
+    bind(over)
+    # closure object: [fn][captures...]
+    for c in caps:
+        load_rax_rbp(c.off)
+        bump(c.t)
+        push_rax()
+    var all = [t_int(), t_int()]
+    for c in caps:
+        all.push(c.t)
+    # fn in the first word, the display «<fn (params)>» in the second, captures (pushed) from the third
+    let n_caps = len(caps)
+    movi(RDI, n_caps + 2)
+    movi(RSI, mask_of(all, 0))
+    call(rl_obj_new)
+    lea_label(RCX, fl)
+    st(RAX, 24, RCX)
+    mov_data(RCX, intern("<fn (" + pnames.join(", ") + ")>"))
+    st(RAX, 32, RCX)
+    var j = n_caps - 1
+    while j >= 0:
+        pop(RCX)
+        st(RAX, 40 + 8 * j, RCX)
+        j -= 1
+    return t_func(pts, rt0)
+
+# ---------------- methods ----------------
+
+fn fn_param_names_after_self(f: Node) -> [Str]:
+    var names: [Str] = []
+    let ps = fn_params(f)
+    for i in 1..len(ps):
+        names.push(ps[i].name)
+    return names
+
+# args: argument nodes (flag = named, name, kids[0] = expression)
+fn method(recv: Node, m: Str, args: [Node], want: Option[Node]) -> Node:
+    let plain = plain_exprs(args)
+    # Shape.Circle(r: 2.0)
+    if recv.k == "Var" and g_enums.has(recv.name) and not is_local_or_global(recv.name):
+        return construct_variant(t_named(recv.name), m, args)
+    # changing methods on a place
+    if is_place(recv):
+        match peek_type(recv):
+            Some(rt0):
+                var mutating = false
+                if rt0.k == "TArray":
+                    mutating = m == "push" or m == "pop" or m == "insert" or m == "remove_at" or m == "clear"
+                elif rt0.k == "TMap":
+                    mutating = m == "remove" or m == "clear"
+                let impl_name = type_key(rt0) + "." + m
+                if mutating and not g_funcs.has(impl_name):
+                    let t = place(recv, false)
+                    make_unique(t)
+                    return mutate(t, m, plain)
+            None:
+                g_set_line(0)
+    let t = gen_expr(recv, None)
+    push_rax()
+    let impl_name = type_key(t) + "." + m
+    if g_funcs.has(impl_name):
+        var ex = plain
+        if any_named(args):
+            ex = order(fn_param_names_after_self(g_funcs[impl_name]), args)
+        return call_fn(impl_name, [t], ex, want)
+    var pre = ""
+    if t.k == "TArray":
+        pre = "__list_"
+    elif t.k == "TMap":
+        pre = "__map_"
+    elif t.k == "TOption":
+        pre = "__opt_"
+    elif t.k == "TResult":
+        pre = "__res_"
+    if pre != "":
+        if m == "len":
+            ld(RDI, RSP, 0)
+            call(rl_map_flush_any)
+            ld(RAX, RAX, 16)
+            drop_under(t)
+            return t_int()
+        let name = pre + m
+        if g_funcs.has(name):
+            return call_fn(name, [t], plain, want)
+        if m == "has":
+            pop_rax()
+            push_rax()
+            gen_expr(plain[0], None)
+            mov(RSI, RAX)
+            ld(RDI, RSP, 0)
+            call(rl_map_find)
+            mov(RAX, RDX)
+            drop_under(t)
+            return t_bool()
+    # uniform call: x.f(a) = f(x, a)
+    if g_funcs.has(m):
+        var ex = plain
+        if any_named(args):
+            ex = order(fn_param_names_after_self(g_funcs[m]), args)
+        return call_fn(m, [t], ex, want)
+    if g_is_builtin(m):
+        return g_unsup("تابع داخلی «" + m + "» (فعلاً فقط در مفسر)")
+    return g_mismatch()
+
+# rax = the unique list/Map object
+fn mutate(t: Node, m: Str, args: [Node]) -> Node:
+    if t.k == "TArray" and m == "push":
+        let et = t.kids[0]
+        push_rax()
+        let vt = value(args[0], Some(et))
+        mov(RSI, RAX)
+        pop(RDI)
+        if is_obj(vt):
+            movi(RCX, 1 | I64_MIN)
+            st(RDI, 8, RCX)
+        push(RSI)
+        call(rl_seq_reserve)
+        pop(RSI)
+        # rax = the list
+        ld(RCX, RAX, 16)
+        ld(RDX, RAX, 32)
+        stx(RDX, RCX, 0, RSI)
+        addi(RCX, 1)
+        st(RAX, 16, RCX)
+        return t_unit()
+    if t.k == "TArray" and m == "pop":
+        let ok = new_label()
+        ld(RCX, RAX, 16)
+        test(RCX, RCX)
+        jcc(JNE, ok)
+        let none: [Node] = []
+        call_pushed("__pop_fail", none)
+        bind(ok)
+        subi(RCX, 1)
+        st(RAX, 16, RCX)
+        ld(RDX, RAX, 32)
+        ldx(RAX, RDX, RCX, 0)
+        return t.kids[0]
+    if t.k == "TArray" and m == "insert":
+        let et = t.kids[0]
+        push_rax()
+        gen_expr(args[0], Some(t_int()))
+        push_rax()
+        let vt = value(args[1], Some(et))
+        push_rax()
+        ld(RDI, RSP, 16)
+        ld(RSI, RSP, 8)
+        index_check(RDI, RSI, true)
+        if is_obj(vt):
+            movi(RCX, 1 | I64_MIN)
+            st(RDI, 8, RCX)
+        call(rl_seq_insert)
+        pop(RCX)
+        st(RAX, 0, RCX)
+        add_rsp_imm32(16)
+        return t_unit()
+    if t.k == "TArray" and m == "remove_at":
+        push_rax()
+        gen_expr(args[0], Some(t_int()))
+        mov(RSI, RAX)
+        ld(RDI, RSP, 0)
+        index_check(RDI, RSI, false)
+        ld(RDX, RDI, 32)
+        ldx(RAX, RDX, RSI, 0)
+        push_rax()
+        call(rl_seq_remove)
+        pop_rax()
+        add_rsp_imm32(8)
+        return t.kids[0]
+    if (t.k == "TArray" or t.k == "TMap") and m == "clear":
+        xor(RCX, RCX)
+        st(RAX, 16, RCX)
+        st(RAX, 40, RCX)
+        return t_unit()
+    if t.k == "TMap" and m == "remove":
+        push_rax()
+        gen_expr(args[0], Some(t.kids[0]))
+        mov(RSI, RAX)
+        ld(RDI, RSP, 0)
+        call(rl_map_find)
+        let skip = new_label()
+        test(RDX, RDX)
+        jcc(JE, skip)
+        mov(RSI, RAX)
+        ld(RDI, RSP, 0)
+        call(rl_seq_remove)
+        bind(skip)
+        add_rsp_imm32(8)
+        return t_unit()
+    return g_mismatch()
+
+# ---------------- Unicode tables (same ranges as the seed builds from its std) ----------------
+
+fn cp_ok(cp: Int) -> Bool:
+    return cp < 1114112 and not (cp >= 55296 and cp <= 57343)
+
+fn tab_pred(name: Str, cp: Int) -> Bool:
+    if not cp_ok(cp):
+        return false
+    let c = from_code(cp)
+    if name == "alpha":
+        return is_letter(c) and cp != 95 and cp != 8204
+    if name == "ws":
+        return trim(c) == ""
+    if name == "alnum":
+        return is_alnum(c)
+    # esc: characters a collection's display writes as \u{..} (like the interpreter)
+    return str([c]) != "[\"" + c + "\"]"
+
+fn tab_ranges(name: Str) -> [Int]:
+    var out: [Int] = []
+    var start = -1
+    for cp in 0..1114113:
+        let yes = tab_pred(name, cp)
+        if yes and start < 0:
+            start = cp
+        elif not yes and start >= 0:
+            out.push(start)
+            out.push(cp - 1)
+            start = -1
+    return out
+
+# pairs (character, mapping packed as up to three characters of 21 bits)
+fn case_pairs(up: Bool) -> [Int]:
+    var out: [Int] = []
+    for cp in 0..1114112:
+        if not cp_ok(cp):
+            continue
+        let c = from_code(cp)
+        var m = lower(c)
+        if up:
+            m = upper(c)
+        if m == c:
+            continue
+        var packed = 0
+        var i = 0
+        for x in m:
+            if i < 3:
+                packed = packed | (char_code(x) << (21 * i))
+            i += 1
+        out.push(cp)
+        out.push(packed)
+    return out
+
+# (address in the data part, number of words)
+fn table(name: Str) -> [Int]:
+    if g_tables.has(name):
+        return g_tables[name]
+    var words: [Int] = []
+    if name == "alpha" or name == "ws" or name == "alnum" or name == "esc":
+        words = tab_ranges(name)
+    elif name == "upper":
+        words = case_pairs(true)
+    elif name == "lower":
+        words = case_pairs(false)
+    else:
+        g_mismatch()
+    let off = len(g_data)
+    for w in words:
+        d_u64(w)
+    let t = [off, len(words)]
+    g_tables[name] = t
+    return t
+
+# ---------------- entry point ----------------
+
+global g_code_out: [Int] = []
+
+fn parse_prelude() -> Node:
+    let path = join_path(dir_name(arg(0)), "../src/codegen/prelude.qq")
+    let r = lex(read_file(path))
+    if r.error != "":
+        g_fail("prelude: " + r.error, 1)
+    return parse_source(read_file(path))
+
+# main_path: the program's full source path; arg(0) in native code is this (like the interpreter and bundles).
+# Fills g_code_out and g_data.
+fn generate(p: Node, main_path: Str):
+    let pre = parse_prelude()
+    asm_reset()
+    g_main_path = main_path
+    rt_labels()
+    let pre_globals = pre.kids[5].kids
+    # a duplicate name in the prelude silently replaced the earlier one; it is stopped
+    var seen: Map[Str, Bool] = {}
+    for f in pre.kids[6].kids:
+        if seen.has(f.name):
+            g_fail("prelude: " + tr("تابع «" + f.name + "» دوباره تعریف شده است"), 1)
+        seen[f.name] = true
+    for f in pre.kids[6].kids:
+        g_prelude[f.name] = true
+        g_funcs[f.name] = f
+    for s in pre.kids[3].kids:
+        g_structs[s.name] = s
+    for s in p.kids[3].kids:
+        g_structs[s.name] = s
+    for e in p.kids[4].kids:
+        g_enums[e.name] = e
+    for f in p.kids[6].kids:
+        if g_prelude.has(f.name):
+            g_prelude.remove(f.name)
+        g_funcs[f.name] = f
+    # start: [rsp] = argc, [rsp+8..] = argv
+    g_argv_slot = len(g_data)
+    d_u64(0)
+    mov(RBX, RSP)
+    mov_data(RCX, g_argv_slot)
+    st(RCX, 0, RSP)
+    g_gen_heap_init()
+    mov_rbp_rsp()
+    let pos = sub_rsp_imm32(0)
+    zero_frame()
+    var globals = pre_globals
+    for gl in p.kids[5].kids:
+        globals.push(gl)
+    for gl0 in globals:
+        let gl = mv_number(gl0)
+        g_line = gl.line
+        # globals 8-aligned so the collector sees them
+        d_align8()
+        let off = len(g_data)
+        d_u64(0)
+        var want: Option[Node] = None
+        if gl.kids[0].flag:
+            want = Some(res(gl.kids[0].kids[0]))
+        var t = value(gl.kids[1], want)
+        match want:
+            Some(w):
+                t = merge(w, t)
+            None:
+                t = t
+        mov_data(RCX, off)
+        st(RCX, 0, RAX)
+        g_globals[gl.name] = Slot(off: off, t: t)
+    let main = mv_number(p.kids[7]).kids
+    g_moves = mv_of_body([], main)
+    gen_stmts(main)
+    patch_frame(pos)
+    xor(RDI, RDI)
+    jmp(rl_exit)
+    while len(g_pending) > 0:
+        let pd = g_pending.pop()
+        compile_inst(pd.name, pd.subst, pd.key)
+    g_gen_runtime()
+    g_finish()
+
+fn g_finish():
+    var k = 0
+    while k < len(g_err_stubs):
+        bind(g_err_stubs[k])
+        mov_data(RAX, g_err_stubs[k + 1])
+        jmp(rl_fail)
+        k += 2
+    # code and data 8-aligned (the data part's roots are walked word by word)
+    while code_len() % 8 != 0:
+        raw([144])
+    d_align8()
+    patch_u64(g_data_end_patch, len(g_data))
+    let e = asm_finish()
+    if e != "":
+        g_fail(e, 1)
+    let cl = code_len()
+    var q = 0
+    while q < len(a_dfix):
+        patch_u64(a_dfix[q], ELF_BASE + ELF_HEADERS + cl + a_dfix[q + 1])
+        q += 2

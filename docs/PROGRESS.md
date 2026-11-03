@@ -213,3 +213,14 @@
 - [x] باگ متن (dogfooding، tests/regress/0001): ٫ و ٬ درون عدد، جفت پرانتز N0 و آینه‌شدن بر اساس سطح — بذر و prelude یکسان؛
   tests/regress حالا در مفسر، بومی و خودمیزبان اجرا می‌شود. `bash scripts/ci.sh` → «همه‌چیز سبز است»: مفسر ۱۳۰، بومی ۶۱،
   selfhost ۲۷۳ فایل × ۵ حالت، run ۶۲ برنامه × ۲ زبان، بسته ۵۷
+
+## خودمیزبانی — مرحله‌ی ۵ و ۶: کدساز بومی به ققنوس و bootstrap (2026-11-02، master، D-063، D-064)
+- [x] توابع داخلی `read_bytes`، `write_bytes`، `set_exec` (D-063) در مفسر، کد بومی و مفسر خودمیزبان؛ tests/ok/bytes_io، tests/err/bytes_arg_type
+- [x] `selfhost/asm.qq` و `elf.qq`: اسکریپت ۱۷۴۱ دستوری `tests/selfhost/asm_script.txt` در بذر (آزمون Rust) و در ققنوس (مفسر، بومی،
+  مفسر خودمیزبان) همان بایت‌ها را می‌دهد
+- [x] `selfhost/rt.qq` (روال‌های کد ماشین و جمع‌آوری زباله)، `moves.qq`، `gen_types.qq`، `gen.qq`، `gen_calls.qq`؛ فرمان `qq build`
+- [x] فایل اجرایی ۷۳ برنامه (tests/ok، regress، rt_err، bundle، ماژول‌ها، native_gfx، native_sys، tools، محیط ققنوس) به فارسی و
+  انگلیسی بایت‌به‌بایت برابر `qoqnoos build` بذر
+- [x] bootstrap: `qq build selfhost/qq.qq` → qq2 برابر qq ساخته‌ی بذر؛ qq2 → qq3 برابر (۲٫۹ مگابایت، 9.1s، ۳۳۱ مگابایت حافظه)
+- زمان ساخت با کامپایلر خودمیزبان: hello 0.67s، محیط ققنوس 5.6s، خود کامپایلر 9.1s (بذر Rust: کمتر از ۱ ثانیه)
+- **راستی‌آزمایی نشده:** مجوز فایل خروجی `qq build` (chmod +x وابسته به umask؛ بذر 755).

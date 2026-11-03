@@ -1,0 +1,1823 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: the native code generator (x86-64 machine code
+# straight from the checked tree; the same bytes as the seed's src/codegen/mod.rs, D-057/D-062).
+# Value model: every value is 8 bytes. Int and Bool raw, Float the f64 bits, Str a pointer to [byte length][char count]
+# [bytes]. Composite values are heap objects with a reference count in word 0 and copy-on-write:
+#   object (struct, enum, Option, Result, lambda): [rc][mask][n][w0..wn-1]   list: [rc][flags][len][cap][buf]
+# Generics are compiled per instance; a large part of the runtime is Qoqnoos itself (src/codegen/prelude.qq).
+import ast
+import parser
+import report
+import i18n
+import builtins
+import asm
+import elf
+import rt
+import moves
+import gen_types
+
+global UNSUP = "پشتیبانی‌نشده"
+global COMPOSITE = "struct، enum، match، فهرست و Map (فعلاً فقط در مفسر)"
+global FNVAL = "Option، Result، تابع بی‌نام و |> (فعلاً فقط در مفسر)"
+
+struct Slot:
+    off: Int
+    t: Node
+
+struct Inst:
+    label: Int
+    params: [Node]
+    ret: Node
+
+struct Pending:
+    name: Str
+    subst: Map[Str, Node]
+    key: Str
+
+struct Frame:
+    scopes: [Map[Str, Slot]]
+    owned: [Slot]
+    zero_pos: Int
+    nslots: Int
+    loops: [Int]
+    epilogue: Int
+    ret: Node
+
+fn new_frame() -> Frame:
+    let sc: Map[Str, Slot] = {}
+    let no: [Slot] = []
+    let lp: [Int] = []
+    return Frame(scopes: [sc], owned: no, zero_pos: 0, nslots: 0, loops: lp, epilogue: 0, ret: t_unit())
+
+global gf = new_frame()
+global g_moves: Map[Int, Bool] = {}
+global g_data: [Int] = []
+global g_strs: Map[Str, Int] = {}
+global g_structs: Map[Str, Node] = {}
+global g_enums: Map[Str, Node] = {}
+global g_funcs: Map[Str, Node] = {}
+global g_prelude: Map[Str, Bool] = {}
+global g_insts: Map[Str, Inst] = {}
+global g_pending: [Pending] = []
+global g_globals: Map[Str, Slot] = {}
+global g_subst: Map[Str, Node] = {}
+global g_adapters: Map[Str, Int] = {}
+global g_err_stubs: [Int] = []
+global g_err_labels: Map[Str, Int] = {}
+global g_sites: Map[Int, Int] = {}
+global g_tables: Map[Str, [Int]] = {}
+global g_line = 0
+global g_main_path = ""
+global g_argv_slot = 0
+global g_builtin_names: Map[Str, Bool] = {}
+
+# ---------------- errors (the build stops: like the seed's Err, reported by the caller) ----------------
+
+fn g_fail(msg: Str, code: Int):
+    report(msg)
+    exit(code)
+
+fn g_unsup(what: Str) -> Node:
+    g_fail(UNSUP + ": " + what + " هنوز در backend بومی پشتیبانی نمی‌شود (با دستور run اجرا کنید)", 3)
+    return unknown()
+
+fn g_internal(what: Str) -> Node:
+    g_fail("خطای داخلی کدساز: " + what, 1)
+    return unknown()
+
+fn g_mismatch() -> Node:
+    return g_internal("نوع‌های ناسازگار (خطای داخلی)")
+
+fn g_is_builtin(name: Str) -> Bool:
+    if len(g_builtin_names) == 0:
+        for row in builtin_table():
+            g_builtin_names[substr(row, 0, find(row, " (", 0))] = true
+    return g_builtin_names.has(name)
+
+# ---------------- data ----------------
+
+fn d_byte(b: Int):
+    g_data.push(b & 255)
+
+fn d_u64(v: Int):
+    for k in 0..8:
+        g_data.push((v >> (8 * k)) & 255)
+
+fn d_align8():
+    while len(g_data) % 8 != 0:
+        g_data.push(0)
+
+# UTF-8 bytes of a string
+fn utf8_bytes(s: Str) -> [Int]:
+    var out: [Int] = []
+    for ch in s:
+        let c = char_code(ch)
+        if c < 128:
+            out.push(c)
+        elif c < 2048:
+            out.push(192 | (c >> 6))
+            out.push(128 | (c & 63))
+        elif c < 65536:
+            out.push(224 | (c >> 12))
+            out.push(128 | ((c >> 6) & 63))
+            out.push(128 | (c & 63))
+        else:
+            out.push(240 | (c >> 18))
+            out.push(128 | ((c >> 12) & 63))
+            out.push(128 | ((c >> 6) & 63))
+            out.push(128 | (c & 63))
+    return out
+
+# string in the data part: [byte length: 8][char count: 8][bytes]
+fn intern(s: Str) -> Int:
+    if g_strs.has(s):
+        return g_strs[s]
+    let off = len(g_data)
+    let bs = utf8_bytes(s)
+    d_u64(len(bs))
+    d_u64(len(s))
+    for b in bs:
+        g_data.push(b)
+    g_strs[s] = off
+    return off
+
+# f64 bits of a finite, non-negative literal (scaling by 2 is exact)
+fn f64_bits(x: Float) -> Int:
+    if x == 0.0:
+        return 0
+    # infinity (a literal too large, like 1e400)
+    if x > 1.7976931348623157e308:
+        return 2047 << 52
+    var m = x
+    var e = 0
+    while m >= 2.0:
+        m = m / 2.0
+        e += 1
+    while m < 1.0 and e > -1022:
+        m = m * 2.0
+        e -= 1
+    if m < 1.0:
+        # subnormal: exponent field 0, mantissa = x * 2^1074
+        var y = x
+        for i in 0..1074:
+            y = y * 2.0
+        return int(y)
+    var frac = m - 1.0
+    for i in 0..52:
+        frac = frac * 2.0
+    return ((e + 1023) << 52) | int(frac)
+
+# full text of a run-time error for the current line (translated at build time)
+fn rt_message(line: Int, msg: Str) -> Str:
+    return tr(fix_lines("خطای زمان اجرا [خط " + str(line) + "]: " + msg))
+
+# a label that prints a fixed error message and exits with code 1
+fn err_label(msg: Str) -> Int:
+    let key = str(g_line) + "\n" + msg
+    if g_err_labels.has(key):
+        return g_err_labels[key]
+    let text = rt_message(g_line, msg) + "\n"
+    let off = intern(text)
+    let l = new_label()
+    g_err_stubs.push(l)
+    g_err_stubs.push(off)
+    g_err_labels[key] = l
+    return l
+
+# run-time error prefix of this line with the message place (\u{2}) for prelude functions
+fn site() -> Int:
+    if g_sites.has(g_line):
+        return g_sites[g_line]
+    let o = intern(rt_message(g_line, from_code(2)))
+    g_sites[g_line] = o
+    return o
+
+fn alloc_slot() -> Int:
+    gf.nslots += 1
+    return -8 * gf.nslots
+
+fn g_lookup(name: Str) -> Option[Slot]:
+    var i = len(gf.scopes) - 1
+    while i >= 0:
+        if gf.scopes[i].has(name):
+            return Some(gf.scopes[i][name])
+        i -= 1
+    return None
+
+fn g_declare(name: Str, off: Int, t: Node):
+    gf.scopes[len(gf.scopes) - 1][name] = Slot(off: off, t: t)
+
+fn res(t: Node) -> Node:
+    return apply(t, g_subst)
+
+fn is_local(n: Str) -> Bool:
+    match g_lookup(n):
+        Some(s):
+            return true
+        None:
+            return false
+    return false
+
+fn is_local_or_global(n: Str) -> Bool:
+    return is_local(n) or g_globals.has(n)
+
+fn opt_t(t: Node) -> Option[Node]:
+    return Some(t)
+
+# ---------------- type information ----------------
+
+fn tparam_names(tps: Node) -> [Str]:
+    var out: [Str] = []
+    for x in tps.kids:
+        out.push(x.name)
+    return out
+
+# struct fields (type parameters substituted): kids = fields (name, kids[0] = type), name = struct name
+fn struct_fields(t: Node) -> Option[Node]:
+    var name = ""
+    var args: [Node] = []
+    if t.k == "TNamed":
+        name = t.name
+    elif t.k == "TApp":
+        name = t.name
+        args = t.kids
+    else:
+        return None
+    if not g_structs.has(name):
+        return None
+    let d = g_structs[name]
+    var s: Map[Str, Node] = {}
+    let tps = tparam_names(d.kids[0])
+    for i in 0..min(len(tps), len(args)):
+        s[tps[i]] = args[i]
+    var out = named("SF", name, 0)
+    for f in d.kids[1].kids:
+        var g = f
+        g.kids[0] = apply(f.kids[0], s)
+        out.kids.push(g)
+    return Some(out)
+
+fn field_node(name: Str, t: Node) -> Node:
+    return renamed(with_kids("F", [t], 0), name)
+
+fn renamed(n: Node, name: Str) -> Node:
+    var c = n
+    c.name = name
+    return c
+
+fn variant_node(name: Str, fields: [Node]) -> Node:
+    return renamed(with_kids("V", fields, 0), name)
+
+# variants of an enum, Option or Result: (name, fields); the variant number is the tag
+fn variants(t: Node) -> Option[[Node]]:
+    if t.k == "TOption":
+        let none: [Node] = []
+        return Some([variant_node("None", none), variant_node("Some", [field_node("value", t.kids[0])])])
+    if t.k == "TResult":
+        return Some([variant_node("Ok", [field_node("value", t.kids[0])]), variant_node("Err", [field_node("error", t.kids[1])])])
+    if t.k == "TNamed" and g_enums.has(t.name):
+        return Some(g_enums[t.name].kids)
+    return None
+
+fn mask_of(types: [Node], first: Int) -> Int:
+    var m = 0
+    for i in 0..len(types):
+        if is_obj(types[i]) and i + first < 63:
+            m = m | (1 << (i + first))
+    return m
+
+# static type of place expressions, without generating code
+fn peek_type(e: Node) -> Option[Node]:
+    if e.k == "Var":
+        match g_lookup(e.name):
+            Some(s):
+                return Some(s.t)
+            None:
+                if g_globals.has(e.name):
+                    return Some(g_globals[e.name].t)
+                return None
+    if e.k == "Field":
+        match peek_type(e.kids[0]):
+            Some(bt):
+                match struct_fields(bt):
+                    Some(sf):
+                        for f in sf.kids:
+                            if f.name == e.name:
+                                return Some(f.kids[0])
+                        return None
+                    None:
+                        return None
+            None:
+                return None
+    if e.k == "Index":
+        match peek_type(e.kids[0]):
+            Some(bt):
+                if bt.k == "TArray":
+                    return Some(bt.kids[0])
+                if bt.k == "TMap":
+                    return Some(bt.kids[1])
+                return None
+            None:
+                return None
+    return None
+
+fn is_place(e: Node) -> Bool:
+    if e.k == "Var":
+        return true
+    if e.k == "Field" or e.k == "Index":
+        return is_place(e.kids[0])
+    return false
+
+# ---------------- functions ----------------
+
+fn fn_tps(f: Node) -> [Str]:
+    return tparam_names(f.kids[0])
+
+fn fn_params(f: Node) -> [Node]:
+    return f.kids[1].kids
+
+fn instance(name: Str, subst: Map[Str, Node]) -> Inst:
+    if not g_funcs.has(name):
+        g_internal("تابع پیدا نشد")
+    let f = g_funcs[name]
+    let tps = fn_tps(f)
+    var s: Map[Str, Node] = {}
+    for k in subst.keys():
+        if tps.contains(k):
+            s[k] = subst[k]
+    var params: [Node] = []
+    for p in fn_params(f):
+        params.push(erase(apply(p.kids[0], s), tps))
+    let ret = erase(apply(f.kids[2], s), tps)
+    var key = name
+    if len(tps) > 0:
+        var args: [Str] = []
+        for t in tps:
+            if s.has(t):
+                args.push(tname(s[t]))
+            else:
+                args.push("?")
+        key = name + "[" + args.join(", ") + "]"
+    if g_insts.has(key):
+        return g_insts[key]
+    let label = new_label()
+    let inst = Inst(label: label, params: params, ret: ret)
+    g_insts[key] = inst
+    g_pending.push(Pending(name: name, subst: s, key: key))
+    return inst
+
+fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
+    let f0 = g_funcs[name]
+    # every Var gets a number so the move analysis can name it
+    let f = mv_number(f0)
+    let inst = g_insts[key]
+    let old_subst = g_subst
+    g_subst = subst
+    let old = gf
+    gf = new_frame()
+    bind(inst.label)
+    push_rbp()
+    mov_rbp_rsp()
+    let pos = sub_rsp_imm32(0)
+    zero_frame()
+    let ps = fn_params(f)
+    let n = len(ps)
+    var pslots: [Slot] = []
+    for i in 0..n:
+        let off = 16 + 8 * (n - 1 - i)
+        g_declare(ps[i].name, off, inst.params[i])
+        pslots.push(Slot(off: off, t: inst.params[i]))
+    gf.ret = inst.ret
+    gf.epilogue = new_label()
+    g_line = f.line
+    var pnames: [Str] = []
+    for q in ps:
+        pnames.push(q.name)
+    let outer_moves = g_moves
+    g_moves = mv_of_body(pnames, f.kids[3].kids)
+    gen_stmts(f.kids[3].kids)
+    g_moves = outer_moves
+    bind(gf.epilogue)
+    drop_frame(pslots)
+    mov_rsp_rbp()
+    pop_rbp()
+    ret()
+    patch_frame(pos)
+    gf = old
+    g_subst = old_subst
+
+# call of a Qoqnoos function (user or prelude). pre: types of arguments already pushed
+fn call_fn(name: Str, pre: [Node], args: [Node], want: Option[Node]) -> Node:
+    let f = g_funcs[name]
+    let tps = fn_tps(f)
+    let ps = fn_params(f)
+    var s: Map[Str, Node] = {}
+    for i in 0..min(len(ps), len(pre)):
+        s = g_unify(ps[i].kids[0], pre[i], tps, s)
+    let with_site = g_prelude.has(name) and len(ps) > 0 and ps[len(ps) - 1].name == "site" and len(pre) + len(args) + 1 == len(ps)
+    var extra = 0
+    if with_site:
+        extra = 1
+    if len(pre) + len(args) + extra != len(ps):
+        return g_mismatch()
+    match want:
+        Some(w):
+            s = g_unify(f.kids[2], w, tps, s)
+        None:
+            s = s
+    for j in 0..len(args):
+        let pt = erase(apply(ps[len(pre) + j].kids[0], s), tps)
+        let t = value(args[j], Some(pt))
+        push_rax()
+        s = g_unify(ps[len(pre) + j].kids[0], t, tps, s)
+    if with_site:
+        let o = site()
+        mov_data(RAX, o)
+        push_rax()
+    let inst = instance(name, s)
+    let counted = not g_prelude.has(name)
+    enter(counted)
+    call(inst.label)
+    leave(counted)
+    if len(ps) > 0:
+        add_rsp_imm32(8 * len(ps))
+    return inst.ret
+
+# call of a prelude function with values already pushed
+fn call_pushed(name: Str, types: [Node]) -> Node:
+    let none: [Node] = []
+    return call_fn(name, types, none, None)
+
+# rax becomes the only argument of a prelude function
+fn call_rax(name: Str, t: Node) -> Node:
+    push_rax()
+    return call_pushed(name, [t])
+
+# ---------------- statements ----------------
+
+fn gen_stmts(stmts: [Node]):
+    for s in stmts:
+        gen_stmt(s)
+
+fn gen_block(stmts: [Node]):
+    let sc: Map[Str, Slot] = {}
+    gf.scopes.push(sc)
+    gen_stmts(stmts)
+    gf.scopes.pop()
+
+fn g_set_line(l: Int):
+    if l > 0:
+        g_line = l
+
+fn update_var_type(name: Str, m: Node):
+    var i = len(gf.scopes) - 1
+    while i >= 0:
+        if gf.scopes[i].has(name):
+            let off = gf.scopes[i][name].off
+            gf.scopes[i][name] = Slot(off: off, t: m)
+            return
+        i -= 1
+
+fn gen_stmt(s: Node):
+    let k = s.k
+    if k == "Let":
+        g_set_line(s.line)
+        var want: Option[Node] = None
+        if s.kids[0].flag:
+            want = Some(res(s.kids[0].kids[0]))
+        var t = value(s.kids[1], want)
+        match want:
+            Some(w):
+                t = merge(w, t)
+            None:
+                t = t
+        let off = alloc_slot()
+        # in a loop the same slot is filled again: the previous round's value is let go
+        drop_slot_keep(off, t)
+        store_rbp_rax(off)
+        own(off, t)
+        g_declare(s.name, off, t)
+    elif k == "Assign":
+        g_set_line(s.line)
+        match g_lookup(s.name):
+            Some(sl):
+                let vt = sl.t
+                let t = value(s.kids[0], Some(vt))
+                let m0 = merge(vt, t)
+                drop_slot_keep(sl.off, m0)
+                store_rbp_rax(sl.off)
+                own(sl.off, m0)
+                if not teq(vt, t):
+                    update_var_type(s.name, merge(vt, t))
+                return
+            None:
+                if g_globals.has(s.name):
+                    let gs = g_globals[s.name]
+                    value(s.kids[0], Some(gs.t))
+                    if is_obj(gs.t):
+                        push_rax()
+                        mov_data(RCX, gs.off)
+                        ld(RDI, RCX, 0)
+                        call_drop()
+                        pop_rax()
+                    mov_data(RCX, gs.off)
+                    st(RCX, 0, RAX)
+                    return
+                g_internal("متغیر پیدا نشد")
+    elif k == "AssignPath":
+        g_set_line(s.line)
+        let tt = peek_type(s.kids[0])
+        value(s.kids[1], tt)
+        push_rax()
+        let et = place(s.kids[0], true)
+        # the previous value of that slot is let go
+        if is_obj(et):
+            push_rax()
+            ld(RDI, RAX, 0)
+            call_drop()
+            pop_rax()
+        pop(RCX)
+        st(RAX, 0, RCX)
+    elif k == "ExprStmt":
+        g_set_line(s.line)
+        let t = gen_expr(s.kids[0], None)
+        drop_rax(t)
+    elif k == "If":
+        g_set_line(s.line)
+        let end = new_label()
+        for j in 0..len(s.kids) - 1:
+            let b = s.kids[j]
+            gen_expr(b.kids[0], Some(t_bool()))
+            test_rax_rax()
+            let next = new_label()
+            jcc(JE, next)
+            gen_block(b.kids[1].kids)
+            jmp(end)
+            bind(next)
+        let e = s.kids[len(s.kids) - 1]
+        if e.flag:
+            gen_block(e.kids[0].kids)
+        bind(end)
+    elif k == "While":
+        g_set_line(s.line)
+        let top = new_label()
+        let end = new_label()
+        bind(top)
+        gen_expr(s.kids[0], Some(t_bool()))
+        test_rax_rax()
+        jcc(JE, end)
+        gf.loops.push(top)
+        gf.loops.push(end)
+        gen_block(s.kids[1].kids)
+        gf.loops.pop()
+        gf.loops.pop()
+        jmp(top)
+        bind(end)
+    elif k == "For":
+        g_set_line(s.line)
+        gen_expr(s.kids[0], Some(t_int()))
+        let var_off = alloc_slot()
+        store_rbp_rax(var_off)
+        gen_expr(s.kids[1], Some(t_int()))
+        let end_off = alloc_slot()
+        store_rbp_rax(end_off)
+        let top = new_label()
+        let cont = new_label()
+        let done = new_label()
+        bind(top)
+        load_rax_rbp(var_off)
+        load_rcx_rbp(end_off)
+        cmp_rax_rcx()
+        jcc(JGE, done)
+        var m: Map[Str, Slot] = {}
+        m[s.name] = Slot(off: var_off, t: t_int())
+        gf.scopes.push(m)
+        gf.loops.push(cont)
+        gf.loops.push(done)
+        gen_block(s.kids[2].kids)
+        gf.loops.pop()
+        gf.loops.pop()
+        gf.scopes.pop()
+        bind(cont)
+        load_rax_rbp(var_off)
+        add_rax_1()
+        store_rbp_rax(var_off)
+        jmp(top)
+        bind(done)
+    elif k == "ForEach":
+        gen_for_each(s)
+    elif k == "Match":
+        gen_match(s)
+    elif k == "Return":
+        g_set_line(s.line)
+        if s.kids[0].flag:
+            value(s.kids[0].kids[0], Some(gf.ret))
+        jmp(gf.epilogue)
+    elif k == "Break":
+        if len(gf.loops) == 0:
+            g_internal("break خارج از حلقه")
+        jmp(gf.loops[len(gf.loops) - 1])
+    elif k == "Continue":
+        if len(gf.loops) == 0:
+            g_internal("continue خارج از حلقه")
+        jmp(gf.loops[len(gf.loops) - 2])
+
+fn gen_for_each(s: Node):
+    g_set_line(s.line)
+    let it = value(s.kids[0], None)
+    var et = unknown()
+    if it.k == "TArray":
+        et = it.kids[0]
+    elif it.k == "TMap":
+        et = it.kids[0]
+        call_rax("__map_keys", it)
+    elif it.k == "TStr":
+        call_rax("__str_chars", t_str())
+        et = t_str()
+    else:
+        g_mismatch()
+    let arr = alloc_slot()
+    let arr_t = t_arr(et)
+    drop_slot_keep(arr, arr_t)
+    store_rbp_rax(arr)
+    own(arr, arr_t)
+    let idx = alloc_slot()
+    xor_eax_eax()
+    store_rbp_rax(idx)
+    let var_off = alloc_slot()
+    let top = new_label()
+    let cont = new_label()
+    let done = new_label()
+    bind(top)
+    load_rax_rbp(idx)
+    load_rcx_rbp(arr)
+    ld(RDX, RCX, 16)
+    cmp(RAX, RDX)
+    jcc(JGE, done)
+    ld(RDX, RCX, 32)
+    ldx(RAX, RDX, RAX, 0)
+    bump(et)
+    drop_slot_keep(var_off, et)
+    store_rbp_rax(var_off)
+    own(var_off, et)
+    var m: Map[Str, Slot] = {}
+    m[s.name] = Slot(off: var_off, t: et)
+    gf.scopes.push(m)
+    gf.loops.push(cont)
+    gf.loops.push(done)
+    gen_block(s.kids[1].kids)
+    gf.loops.pop()
+    gf.loops.pop()
+    gf.scopes.pop()
+    bind(cont)
+    load_rax_rbp(idx)
+    add_rax_1()
+    store_rbp_rax(idx)
+    jmp(top)
+    bind(done)
+    # end of the loop: the list walked is let go
+    if is_obj(arr_t):
+        ld(RDI, RBP, arr)
+        call_drop()
+        xor(RAX, RAX)
+        store_rbp_rax(arr)
+
+fn gen_match(s: Node):
+    g_set_line(s.line)
+    let st0 = gen_expr(s.kids[0], None)
+    let slot = alloc_slot()
+    drop_slot_keep(slot, st0)
+    store_rbp_rax(slot)
+    own(slot, st0)
+    let end = new_label()
+    for j in 1..len(s.kids):
+        let arm = s.kids[j]
+        g_set_line(arm.line)
+        let next = new_label()
+        var scope: Map[Str, Slot] = {}
+        let pat = arm.kids[0]
+        if pat.k == "PInt":
+            load_rax_rbp(slot)
+            movi(RCX, pat.num)
+            cmp(RAX, RCX)
+            jcc(JNE, next)
+        elif pat.k == "PBool":
+            load_rax_rbp(slot)
+            var b = 0
+            if pat.flag:
+                b = 1
+            movi(RCX, b)
+            cmp(RAX, RCX)
+            jcc(JNE, next)
+        elif pat.k == "PStr":
+            let o = intern(pat.name)
+            load_rax_rbp(slot)
+            mov_data(RCX, o)
+            call(rl_str_eq)
+            test_rax_rax()
+            jcc(JE, next)
+        elif pat.k == "PVariant":
+            var vs: [Node] = []
+            match variants(st0):
+                Some(v):
+                    vs = v
+                None:
+                    g_mismatch()
+            var tag = -1
+            for q in 0..len(vs):
+                if tag < 0 and vs[q].name == pat.name:
+                    tag = q
+            if tag < 0:
+                g_mismatch()
+            load_rax_rbp(slot)
+            ld(RCX, RAX, 24)
+            cmpi(RCX, tag)
+            jcc(JNE, next)
+            for q in 0..len(pat.kids):
+                var ft = t_unit()
+                if q < len(vs[tag].kids):
+                    ft = vs[tag].kids[q].kids[0]
+                load_rax_rbp(slot)
+                ld(RAX, RAX, 32 + 8 * q)
+                bump(ft)
+                let off = alloc_slot()
+                drop_slot_keep(off, ft)
+                store_rbp_rax(off)
+                own(off, ft)
+                scope[pat.kids[q].name] = Slot(off: off, t: ft)
+        gf.scopes.push(scope)
+        gen_block(arm.kids[1].kids)
+        gf.scopes.pop()
+        jmp(end)
+        bind(next)
+    bind(end)
+    if is_obj(st0):
+        ld(RDI, RBP, slot)
+        call_drop()
+        xor(RAX, RAX)
+        store_rbp_rax(slot)
+
+# before a call: depth of user functions and lambdas like the interpreter (at most 20,000) and the stack bound
+fn enter(counted: Bool):
+    let l = err_label("عمق بازگشت بیش از حد مجاز است (سرریز پشته)")
+    if counted:
+        ld(RCX, R15, M_DEPTH)
+        ld(RDX, R15, M_DEPTH_MAX)
+        cmp(RCX, RDX)
+        jcc(JAE, l)
+        addi(RCX, 1)
+        st(R15, M_DEPTH, RCX)
+    ld(RCX, R15, M_STACK_LIMIT)
+    cmp(RSP, RCX)
+    jcc(JB, l)
+
+fn leave(counted: Bool):
+    if counted:
+        ld(RCX, R15, M_DEPTH)
+        subi(RCX, 1)
+        st(R15, M_DEPTH, RCX)
+
+# ---------------- values and reference counting ----------------
+
+# zeroes the new frame (so dropping a slot that never got a value does nothing); the count is filled in later
+fn zero_frame():
+    mov(RDI, RSP)
+    raw([185])
+    gf.zero_pos = code_len()
+    raw([0, 0, 0, 0])
+    xor_eax_eax()
+    raw([243, 72, 171])
+
+fn patch_frame(pos: Int):
+    patch_u32(pos, gf.nslots * 8)
+    patch_u32(gf.zero_pos, gf.nslots)
+
+# slot rbp+off holds a counted reference
+fn own(off: Int, t: Node):
+    if not is_obj(t):
+        return
+    for x in gf.owned:
+        if x.off == off:
+            return
+    gf.owned.push(Slot(off: off, t: t))
+
+fn call_drop():
+    call(rl_drop)
+
+# lets go the previous value of slot rbp+off (rax kept)
+fn drop_slot_keep(off: Int, t: Node):
+    if not is_obj(t):
+        return
+    push_rax()
+    ld(RDI, RBP, off)
+    call_drop()
+    pop_rax()
+
+# rax = result (kept), [rsp] = a reference to let go and take off the stack
+fn drop_under(t: Node):
+    if is_obj(t):
+        push_rax()
+        ld(RDI, RSP, 8)
+        call_drop()
+        pop_rax()
+    add_rsp_imm32(8)
+
+# rax = a temporary object no longer needed
+fn drop_rax(t: Node):
+    if is_obj(t):
+        mov(RDI, RAX)
+        call_drop()
+
+# end of a function: rax (the result) kept; every owning slot and parameter let go
+fn drop_frame(params: [Slot]):
+    var all = gf.owned
+    for p in params:
+        if is_obj(p.t):
+            all.push(p)
+    if len(all) == 0:
+        return
+    push_rax()
+    for x in all:
+        ld(RDI, RBP, x.off)
+        call_drop()
+    pop_rax()
+
+# rc++ on the object in rax (if its type is an object)
+fn bump(t: Node):
+    if not is_obj(t):
+        return
+    let skip = new_label()
+    test_rax_rax()
+    jcc(JE, skip)
+    incm(RAX, 0)
+    bind(skip)
+
+# a value stored somewhere (variable, argument, element, return)
+fn value(e: Node, want: Option[Node]) -> Node:
+    return gen_expr(e, want)
+
+# rax = address of the slot holding the place's value; every container on the path made unique (copy on write).
+# insert: a missing Map key is created at the last step (for assignment)
+fn place(e: Node, insert: Bool) -> Node:
+    if e.k == "Var":
+        match g_lookup(e.name):
+            Some(sl):
+                lea(RAX, RBP, sl.off)
+                return sl.t
+            None:
+                if g_globals.has(e.name):
+                    let gs = g_globals[e.name]
+                    mov_data(RAX, gs.off)
+                    return gs.t
+                return g_internal("متغیر پیدا نشد")
+    if e.k == "Field":
+        g_set_line(e.line)
+        let bt = place(e.kids[0], false)
+        make_unique(bt)
+        match struct_fields(bt):
+            Some(sf):
+                for i in 0..len(sf.kids):
+                    if sf.kids[i].name == e.name:
+                        lea(RAX, RAX, 24 + 8 * i)
+                        return sf.kids[i].kids[0]
+                return g_mismatch()
+            None:
+                return g_mismatch()
+    if e.k == "Index":
+        g_set_line(e.line)
+        let bt = place(e.kids[0], false)
+        make_unique(bt)
+        push_rax()
+        if bt.k == "TArray":
+            gen_expr(e.kids[1], Some(t_int()))
+            mov(RSI, RAX)
+            pop(RDI)
+            index_check(RDI, RSI, false)
+            ld(RDX, RDI, 32)
+            leax(RAX, RDX, RSI, 0)
+            return bt.kids[0]
+        if bt.k == "TMap":
+            gen_expr(e.kids[1], Some(bt.kids[0]))
+            push_rax()
+            ld(RDI, RSP, 8)
+            ld(RSI, RSP, 0)
+            var ins = 0
+            if insert:
+                ins = 1
+            movi(RDX, ins)
+            call(rl_map_slot)
+            key_check(bt.kids[0])
+            add_rsp_imm32(16)
+            return bt.kids[1]
+        return g_mismatch()
+    return g_mismatch()
+
+# rax = address of a slot; if the object in it is shared it is copied. Out: rax = the unique object
+fn make_unique(t: Node):
+    var copy = 0
+    if t.k == "TArray" or t.k == "TMap":
+        copy = rl_seq_copy
+    elif is_obj(t):
+        copy = rl_obj_copy
+    else:
+        ld(RAX, RAX, 0)
+        return
+    let done = new_label()
+    mov(RCX, RAX)
+    ld(RAX, RCX, 0)
+    ld(RDX, RAX, 0)
+    cmpi(RDX, 1)
+    jcc(JBE, done)
+    push(RCX)
+    push_rax()
+    mov(RDI, RAX)
+    call(copy)
+    # the old copy has one holder less (it still has another, so it does not reach zero)
+    pop(RCX)
+    ld(RDX, RCX, 0)
+    subi(RDX, 1)
+    st(RCX, 0, RDX)
+    pop(RCX)
+    st(RCX, 0, RAX)
+    bind(done)
+
+# bounds check: list in arr, index in idx. incl: index == length allowed too (insert)
+fn index_check(arr: Int, idx: Int, incl: Bool):
+    let ok = new_label()
+    ld(RDX, arr, 16)
+    cmp(idx, RDX)
+    if incl:
+        jcc(JBE, ok)
+    else:
+        jcc(JB, ok)
+    # index and length for the message
+    push(idx)
+    push(RDX)
+    call_pushed("__index_fail", [t_int(), t_int()])
+    bind(ok)
+
+# after map_slot: if rax is zero, the «key not in Map» error (key at [rsp])
+fn key_check(k: Node):
+    let ok = new_label()
+    test_rax_rax()
+    jcc(JNE, ok)
+    ld(RAX, RSP, 0)
+    push_rax()
+    call_pushed("__key_fail", [k])
+    bind(ok)
+
+# ---------------- building objects ----------------
+
+# puts the pushed values in a new object. types: the words after the tag (if any)
+fn build_obj(has_tag: Bool, tag: Int, types: [Node]):
+    var first = 0
+    if has_tag:
+        first = 1
+    let n = len(types) + first
+    movi(RDI, n)
+    movi(RSI, mask_of(types, first))
+    call(rl_obj_new)
+    if has_tag:
+        movi(RCX, tag)
+        st(RAX, 24, RCX)
+    var i = len(types) - 1
+    while i >= 0:
+        pop(RCX)
+        st(RAX, 24 + 8 * (i + first), RCX)
+        i -= 1
+
+# argument nodes (flag = named, name, kids[0] = expression)
+fn arg_node(e: Node) -> Node:
+    return with_kids("Arg", [e], e.line)
+
+fn plain_exprs(args: [Node]) -> [Node]:
+    var out: [Node] = []
+    for a in args:
+        out.push(a.kids[0])
+    return out
+
+fn any_named(args: [Node]) -> Bool:
+    for a in args:
+        if a.flag:
+            return true
+    return false
+
+# named arguments put in the order of the names
+fn order(names: [Str], args: [Node]) -> [Node]:
+    var out: [Node] = []
+    var have: [Bool] = []
+    for n in names:
+        out.push(node("Int", 0))
+        have.push(false)
+    for pos in 0..len(args):
+        var i = pos
+        if args[pos].flag:
+            i = names.index_of(args[pos].name)
+            if i < 0:
+                g_mismatch()
+        if i < len(out):
+            out[i] = args[pos].kids[0]
+            have[i] = true
+    for h in have:
+        if not h:
+            g_mismatch()
+    return out
+
+fn construct_struct(name: Str, args: [Node], want: Option[Node]) -> Node:
+    let d = g_structs[name]
+    let tps = tparam_names(d.kids[0])
+    var names: [Str] = []
+    for f in d.kids[1].kids:
+        names.push(f.name)
+    let exprs = order(names, args)
+    var s: Map[Str, Node] = {}
+    match want:
+        Some(w):
+            if w.k == "TApp":
+                for i in 0..min(len(tps), len(w.kids)):
+                    if not is_unknown(w.kids[i]):
+                        s[tps[i]] = w.kids[i]
+        None:
+            s = s
+    var types: [Node] = []
+    for i in 0..len(exprs):
+        let fty = d.kids[1].kids[i].kids[0]
+        let ft = erase(apply(fty, s), tps)
+        let t = value(exprs[i], Some(ft))
+        s = g_unify(fty, t, tps, s)
+        push_rax()
+        types.push(merge(ft, t))
+    build_obj(false, 0, types)
+    if len(tps) == 0:
+        return t_named(name)
+    var targs: [Node] = []
+    for p in tps:
+        if s.has(p):
+            targs.push(s[p])
+        else:
+            targs.push(unknown())
+    return t_app(name, targs)
+
+fn construct_variant(et: Node, variant: Str, args: [Node]) -> Node:
+    var vs: [Node] = []
+    match variants(et):
+        Some(v):
+            vs = v
+        None:
+            return g_mismatch()
+    var tag = -1
+    for q in 0..len(vs):
+        if tag < 0 and vs[q].name == variant:
+            tag = q
+    if tag < 0:
+        return g_mismatch()
+    var names: [Str] = []
+    for f in vs[tag].kids:
+        names.push(f.name)
+    let exprs = order(names, args)
+    var types: [Node] = []
+    for i in 0..len(exprs):
+        let ft = vs[tag].kids[i].kids[0]
+        let t = value(exprs[i], Some(ft))
+        push_rax()
+        types.push(merge(ft, t))
+    build_obj(true, tag, types)
+    # the full Option/Result type from the value inside
+    if et.k == "TOption" and variant == "Some":
+        return t_opt(merge(et.kids[0], types[0]))
+    if et.k == "TResult" and variant == "Ok":
+        return t_res(merge(et.kids[0], types[0]), et.kids[1])
+    if et.k == "TResult" and variant == "Err":
+        return t_res(et.kids[0], merge(et.kids[1], types[0]))
+    return et
+
+fn new_seq(cap: Int, flags: Int):
+    movi(RDI, cap)
+    movi(RSI, flags)
+    call(rl_seq_new)
+
+fn bool_int(b: Bool) -> Int:
+    if b:
+        return 1
+    return 0
+
+# ---------------- expressions ----------------
+
+fn want_kind(want: Option[Node], k: Str) -> Option[Node]:
+    match want:
+        Some(w):
+            if w.k == k:
+                return Some(w)
+            return None
+        None:
+            return None
+    return None
+
+fn gen_expr(e: Node, want: Option[Node]) -> Node:
+    let k = e.k
+    if k == "Int":
+        mov_rax_imm64(e.num)
+        return t_int()
+    if k == "Float":
+        mov_rax_imm64(f64_bits(e.fl))
+        return t_float()
+    if k == "Bool":
+        mov_rax_imm64(bool_int(e.flag))
+        return t_bool()
+    if k == "Str":
+        mov_rax_data(intern(e.name))
+        return t_str()
+    if k == "Var":
+        return gen_var(e, want)
+    if k == "Unary":
+        g_set_line(e.line)
+        let t = gen_expr(e.kids[0], want)
+        if e.name == "Neg" and t.k == "TInt":
+            neg_rax()
+            jcc(JO, err_label("سرریز عدد صحیح"))
+        elif e.name == "Neg" and t.k == "TFloat":
+            movi(RCX, I64_MIN)
+            xor(RAX, RCX)
+        elif e.name == "Not" and t.k == "TBool":
+            xor_rax_1()
+        elif e.name == "BitNot" and t.k == "TInt":
+            movi(RCX, -1)
+            xor(RAX, RCX)
+        else:
+            g_internal("عملگر یکانی")
+        return t
+    if k == "Binary":
+        return binary(e.name, e.kids[0], e.kids[1], e.line)
+    if k == "Call":
+        g_set_line(e.line)
+        var args: [Node] = []
+        for a in e.kids:
+            args.push(arg_node(a))
+        return call_named(e.name, args, want)
+    if k == "CallNamed":
+        g_set_line(e.line)
+        return call_named(e.name, e.kids, want)
+    if k == "Array":
+        return gen_array(e, want)
+    if k == "MapLit":
+        return gen_maplit(e, want)
+    if k == "Index":
+        return gen_index(e)
+    if k == "Field":
+        g_set_line(e.line)
+        let b = e.kids[0]
+        if b.k == "Var" and g_enums.has(b.name) and not is_local_or_global(b.name):
+            let none: [Node] = []
+            return construct_variant(t_named(b.name), e.name, none)
+        let bt = gen_expr(b, None)
+        match struct_fields(bt):
+            Some(sf):
+                for i in 0..len(sf.kids):
+                    if sf.kids[i].name == e.name:
+                        let ft = sf.kids[i].kids[0]
+                        push_rax()
+                        ld(RAX, RAX, 24 + 8 * i)
+                        bump(ft)
+                        drop_under(bt)
+                        return ft
+                return g_mismatch()
+            None:
+                return g_mismatch()
+    if k == "Method":
+        g_set_line(e.line)
+        return method(e.kids[0], e.name, e.kids.slice(1, len(e.kids)), want)
+    if k == "Lambda":
+        g_set_line(e.line)
+        return lambda_fn(e.kids[0].kids, e.kids[1], want)
+    if k == "Try":
+        g_set_line(e.line)
+        let t = gen_expr(e.kids[0], None)
+        var inner = unknown()
+        var bad_tag = 0
+        if t.k == "TOption":
+            inner = t.kids[0]
+        elif t.k == "TResult":
+            inner = t.kids[0]
+            bad_tag = 1
+        else:
+            return g_mismatch()
+        let ok = new_label()
+        ld(RCX, RAX, 24)
+        cmpi(RCX, bad_tag)
+        jcc(JNE, ok)
+        # None or Err goes back to the caller as it is (our reference moves with it)
+        jmp(gf.epilogue)
+        bind(ok)
+        push_rax()
+        ld(RAX, RAX, 32)
+        bump(inner)
+        drop_under(t)
+        return inner
+    return g_internal("?" + k)
+
+fn gen_var(e: Node, want: Option[Node]) -> Node:
+    g_set_line(e.line)
+    let name = e.name
+    match g_lookup(name):
+        Some(sl):
+            load_rax_rbp(sl.off)
+            if is_obj(sl.t) and g_moves.has(e.num):
+                # last use: the reference moves and the slot is left empty
+                mov(RCX, RAX)
+                xor(RAX, RAX)
+                store_rbp_rax(sl.off)
+                mov(RAX, RCX)
+            else:
+                bump(sl.t)
+            return sl.t
+        None:
+            g_set_line(0)
+    if g_globals.has(name):
+        let gs = g_globals[name]
+        mov_data(RCX, gs.off)
+        ld(RAX, RCX, 0)
+        bump(gs.t)
+        return gs.t
+    if name == "None":
+        var ot = t_opt(unknown())
+        match want_kind(want, "TOption"):
+            Some(w):
+                ot = w
+            None:
+                ot = ot
+        let none: [Node] = []
+        build_obj(true, 0, none)
+        return ot
+    if g_funcs.has(name):
+        return fn_value(name)
+    return g_unsup(FNVAL)
+
+fn gen_array(e: Node, want: Option[Node]) -> Node:
+    g_set_line(e.line)
+    var et = unknown()
+    match want_kind(want, "TArray"):
+        Some(w):
+            et = w.kids[0]
+        None:
+            et = et
+    new_seq(max(len(e.kids), 4), 0)
+    push_rax()
+    for i in 0..len(e.kids):
+        let t = value(e.kids[i], Some(et))
+        et = merge(et, t)
+        ld(RCX, RSP, 0)
+        ld(RCX, RCX, 32)
+        st(RCX, 8 * i, RAX)
+    pop_rax()
+    movi(RCX, len(e.kids))
+    st(RAX, 16, RCX)
+    movi(RCX, bool_int(is_obj(et)) | I64_MIN)
+    st(RAX, 8, RCX)
+    return t_arr(et)
+
+fn map_flags(k: Node, v: Node) -> Int:
+    return 4 | bool_int(is_obj(v)) | (bool_int(k.k == "TStr") << 1)
+
+fn gen_maplit(e: Node, want: Option[Node]) -> Node:
+    g_set_line(e.line)
+    var kt = unknown()
+    var vt = unknown()
+    match want_kind(want, "TMap"):
+        Some(w):
+            kt = w.kids[0]
+            vt = w.kids[1]
+        None:
+            kt = kt
+    new_seq(4, map_flags(kt, vt))
+    push_rax()
+    for p in e.kids:
+        let t = gen_expr(p.kids[0], Some(kt))
+        kt = merge(kt, t)
+        push_rax()
+        let t2 = value(p.kids[1], Some(vt))
+        vt = merge(vt, t2)
+        push_rax()
+        # flags with the types known now
+        ld(RDI, RSP, 16)
+        movi(RCX, map_flags(kt, vt) | I64_MIN)
+        st(RDI, 8, RCX)
+        ld(RSI, RSP, 8)
+        movi(RDX, 1)
+        call(rl_map_slot)
+        if is_obj(vt):
+            push_rax()
+            ld(RDI, RAX, 0)
+            call_drop()
+            pop_rax()
+        pop(RCX)
+        st(RAX, 0, RCX)
+        pop(RCX)
+    pop_rax()
+    return t_map(kt, vt)
+
+fn gen_index(e: Node) -> Node:
+    g_set_line(e.line)
+    let bt = gen_expr(e.kids[0], None)
+    push_rax()
+    if bt.k == "TArray":
+        let et = bt.kids[0]
+        gen_expr(e.kids[1], Some(t_int()))
+        mov(RSI, RAX)
+        ld(RDI, RSP, 0)
+        index_check(RDI, RSI, false)
+        ld(RDX, RDI, 32)
+        ldx(RAX, RDX, RSI, 0)
+        bump(et)
+        drop_under(bt)
+        return et
+    if bt.k == "TMap":
+        gen_expr(e.kids[1], Some(bt.kids[0]))
+        push_rax()
+        ld(RDI, RSP, 8)
+        ld(RSI, RSP, 0)
+        xor(RDX, RDX)
+        call(rl_map_slot)
+        key_check(bt.kids[0])
+        add_rsp_imm32(8)
+        ld(RAX, RAX, 0)
+        bump(bt.kids[1])
+        drop_under(bt)
+        return bt.kids[1]
+    return g_unsup(COMPOSITE)
+
+fn gen_divrem(is_rem: Bool):
+    var m = "تقسیم بر صفر"
+    if is_rem:
+        m = "باقی‌مانده‌ی تقسیم بر صفر"
+    let l_div0 = err_label(m)
+    let l_ovf = err_label("سرریز عدد صحیح")
+    test_rcx_rcx()
+    jcc(JE, l_div0)
+    let neg1 = new_label()
+    let done = new_label()
+    cmp_rcx_m1()
+    jcc(JE, neg1)
+    cqo()
+    idiv_rcx()
+    if is_rem:
+        mov_rax_rdx()
+    jmp(done)
+    bind(neg1)
+    if is_rem:
+        xor_eax_eax()
+    else:
+        neg_rax()
+        jcc(JO, l_ovf)
+    bind(done)
+
+fn cc_for(op: Str) -> Int:
+    if op == "Eq":
+        return SETE
+    if op == "Ne":
+        return SETNE
+    if op == "Lt":
+        return SETL
+    if op == "Le":
+        return SETLE
+    if op == "Gt":
+        return SETG
+    return SETGE
+
+fn binary(op: Str, l: Node, r: Node, line: Int) -> Node:
+    g_set_line(line)
+    if op == "And" or op == "Or":
+        let end = new_label()
+        gen_expr(l, Some(t_bool()))
+        test_rax_rax()
+        if op == "And":
+            jcc(JE, end)
+        else:
+            jcc(JNE, end)
+        gen_expr(r, Some(t_bool()))
+        bind(end)
+        return t_bool()
+    let t1 = gen_expr(l, None)
+    push_rax()
+    let t2 = gen_expr(r, Some(t1))
+    let t = merge(t1, t2)
+    g_set_line(line)
+    mov_rcx_rax()
+    pop_rax()
+    let cmpop = op == "Eq" or op == "Ne" or op == "Lt" or op == "Le" or op == "Gt" or op == "Ge"
+    if t.k == "TInt" or t.k == "TBool":
+        if op == "Add" or op == "Sub" or op == "Mul":
+            if op == "Add":
+                add_rax_rcx()
+            elif op == "Sub":
+                sub_rax_rcx()
+            else:
+                imul_rax_rcx()
+            jcc(JO, err_label("سرریز عدد صحیح"))
+            return t_int()
+        if op == "Div":
+            gen_divrem(false)
+            return t_int()
+        if op == "Rem":
+            gen_divrem(true)
+            return t_int()
+        if op == "BitAnd" or op == "BitOr" or op == "BitXor":
+            if op == "BitAnd":
+                and_r(RAX, RCX)
+            elif op == "BitOr":
+                or_r(RAX, RCX)
+            else:
+                xor(RAX, RCX)
+            return t_int()
+        if op == "Shl" or op == "Shr":
+            # a count outside 0..63: the interpreter's error
+            let ok = new_label()
+            cmpi(RCX, 63)
+            jcc(JBE, ok)
+            push(RCX)
+            call_pushed("__shift_fail", [t_int()])
+            bind(ok)
+            if op == "Shl":
+                shl_cl(RAX)
+            else:
+                sar_cl(RAX)
+            return t_int()
+        if cmpop:
+            cmp_rax_rcx()
+            setcc(cc_for(op))
+            return t_bool()
+        return g_internal("عملگر دودویی Int")
+    if t.k == "TFloat":
+        movq_xr(0, RAX)
+        movq_xr(1, RCX)
+        if op == "Add" or op == "Sub" or op == "Mul" or op == "Div":
+            var code = 94
+            if op == "Add":
+                code = 88
+            elif op == "Sub":
+                code = 92
+            elif op == "Mul":
+                code = 89
+            sd(code, 0, 1)
+            movq_rx(RAX, 0)
+            return t_float()
+        if op == "Eq" or op == "Ne":
+            ucomisd(0, 1)
+            if op == "Eq":
+                raw([15, SETE, 192, 15, SETNP, 193, 32, 200])
+            else:
+                raw([15, SETNE, 192, 15, SETP, 193, 8, 200])
+            raw([15, 182, 192])
+            return t_bool()
+        if op == "Gt" or op == "Ge":
+            ucomisd(0, 1)
+            if op == "Gt":
+                setcc(SETA)
+            else:
+                setcc(SETAE)
+            return t_bool()
+        if op == "Lt" or op == "Le":
+            ucomisd(1, 0)
+            if op == "Lt":
+                setcc(SETA)
+            else:
+                setcc(SETAE)
+            return t_bool()
+        if op == "Rem":
+            # exact remainder with x87 fprem (like fmod)
+            push(RCX)
+            push_rax()
+            raw([221, 68, 36, 8])
+            raw([221, 4, 36])
+            let lp = new_label()
+            bind(lp)
+            raw([217, 248])
+            raw([223, 224])
+            raw([246, 196, 4])
+            jcc(JNE, lp)
+            raw([221, 28, 36])
+            raw([221, 216])
+            pop_rax()
+            pop(RCX)
+            return t_float()
+        return g_mismatch()
+    if t.k == "TStr":
+        if op == "Add":
+            call(rl_str_concat)
+            return t_str()
+        if op == "Eq" or op == "Ne":
+            call(rl_str_eq)
+            if op == "Ne":
+                xor_rax_1()
+            return t_bool()
+        if cmpop:
+            call(rl_str_cmp)
+            xor(RCX, RCX)
+            cmp_rax_rcx()
+            setcc(cc_for(op))
+            return t_bool()
+        return g_mismatch()
+    if t.k == "TArray" and op == "Add":
+        push_rax()
+        push(RCX)
+        return call_pushed("__list_concat", [t, t])
+    if t.k == "TUnit" and cmpop:
+        movi(RAX, bool_int(op == "Eq"))
+        return t_bool()
+    if op == "Eq" or op == "Ne":
+        eq_composite(t)
+        if op == "Ne":
+            xor_rax_1()
+        return t_bool()
+    return g_mismatch()
+
+# rax = a, rcx = b of composite type t  ->  rax = structural equality
+fn eq_composite(t: Node):
+    push_rax()
+    push(RCX)
+    var name = ""
+    if t.k == "TArray":
+        name = "__list_eq"
+    elif t.k == "TMap":
+        name = "__map_eq"
+    elif t.k == "TFunc":
+        # one object (copies of one lambda) or two named functions with one name
+        pop(RCX)
+        pop_rax()
+        let yes = new_label()
+        let no = new_label()
+        let done = new_label()
+        cmp(RAX, RCX)
+        jcc(JE, yes)
+        ld(RDX, RAX, 8)
+        ld(RSI, RCX, 8)
+        and_r(RDX, RSI)
+        movi(RSI, 1 << 62)
+        test(RDX, RSI)
+        jcc(JE, no)
+        ld(RDX, RAX, 32)
+        ld(RSI, RCX, 32)
+        cmp(RDX, RSI)
+        jcc(JE, yes)
+        bind(no)
+        xor(RAX, RAX)
+        jmp(done)
+        bind(yes)
+        movi(RAX, 1)
+        bind(done)
+        return
+    elif is_unknown(t):
+        pop(RCX)
+        pop_rax()
+        cmp_rax_rcx()
+        setcc(SETE)
+        return
+    else:
+        name = synth_eq(t)
+    call_pushed(name, [t, t])
+
+# ---------------- display ----------------
+
+# rax (type t) -> rax the display string (as print)
+fn to_display(t: Node):
+    if t.k == "TStr":
+        return
+    if t.k == "TInt":
+        call(rl_int_to_str)
+        return
+    if t.k == "TBool":
+        call(rl_bool_str)
+        return
+    if t.k == "TFloat":
+        call_rax("__fmt_float", t)
+        return
+    if t.k == "TUnit":
+        mov_data(RAX, intern("()"))
+        return
+    to_repr(t)
+
+# rax -> rax the form inside collections (strings quoted)
+fn to_repr(t: Node):
+    let k = t.k
+    if k == "TStr":
+        call_rax("__repr_str", t)
+    elif k == "TInt" or k == "TBool" or k == "TFloat" or k == "TUnit":
+        to_display(t)
+    elif k == "TArray":
+        call_rax("__repr_list", t)
+    elif k == "TMap":
+        call_rax("__repr_map", t)
+    elif k == "TFunc":
+        ld(RAX, RAX, 32)
+    elif is_unknown(t):
+        # an unknown type only appears in code that never runs (e.g. the elements of an empty list)
+        to_display(t_int())
+    else:
+        call_rax(synth_repr(t), t)
+
+# small tree builders for the synthesized functions
+fn x_str(s: Str) -> Node:
+    return named("Str", s, 0)
+
+fn x_var(n: Str) -> Node:
+    return named("Var", n, 0)
+
+fn x_bin(op: Str, a: Node, b: Node) -> Node:
+    return renamed(with_kids("Binary", [a, b], 0), op)
+
+fn x_field(b: Node, f: Str) -> Node:
+    return renamed(with_kids("Field", [b], 0), f)
+
+fn x_call(f: Str, args: [Node]) -> Node:
+    return renamed(with_kids("Call", args, 0), f)
+
+fn x_bool(b: Bool) -> Node:
+    var n = node("Bool", 0)
+    n.flag = b
+    return n
+
+fn x_ret(e: Node) -> Node:
+    return with_kids("Return", [opt_some(e)], 0)
+
+fn x_arm(pat: Node, body: [Node]) -> Node:
+    return with_kids("Arm", [pat, with_kids("Body", body, 0)], 0)
+
+fn x_pvariant(name: Str, binds: [Str]) -> Node:
+    var p = named("PVariant", name, 0)
+    for b in binds:
+        p.kids.push(named("Name", b, 0))
+    return p
+
+fn x_match(subject: Node, arms: [Node]) -> Node:
+    var kids = [subject]
+    for a in arms:
+        kids.push(a)
+    return with_kids("Match", kids, 0)
+
+fn x_func(name: Str, params: [Node], ret_t: Node, body: [Node]) -> Node:
+    let tps = node("TParams", 0)
+    var f = named("Func", name, g_line)
+    f.kids = [tps, with_kids("Params", params, 0), ret_t, with_kids("Body", body, 0)]
+    return f
+
+fn x_param(name: Str, t: Node) -> Node:
+    return renamed(with_kids("Param", [t], 0), name)
+
+# synthesized display function of a struct/enum (a Qoqnoos tree compiled by this same backend)
+fn synth_repr(t: Node) -> Str:
+    let name = "__repr#" + tname(t)
+    if g_funcs.has(name):
+        return name
+    var body: [Node] = []
+    match struct_fields(t):
+        Some(sf):
+            var e = x_str(sf.name + "(")
+            for i in 0..len(sf.kids):
+                var sep = ""
+                if i > 0:
+                    sep = ", "
+                e = x_bin("Add", e, x_str(sep + sf.kids[i].name + ": "))
+                e = x_bin("Add", e, x_call("__repr", [x_field(x_var("v"), sf.kids[i].name)]))
+            body = [x_ret(x_bin("Add", e, x_str(")")))]
+        None:
+            match variants(t):
+                Some(vs):
+                    var arms: [Node] = []
+                    for v in vs:
+                        var binds: [Str] = []
+                        for i in 0..len(v.kids):
+                            binds.push("a" + str(i))
+                        var e = x_str(v.name)
+                        if len(v.kids) > 0:
+                            let special = (v.name == "Some" or v.name == "Ok" or v.name == "Err") and len(v.kids) == 1
+                            e = x_str(v.name + "(")
+                            for i in 0..len(v.kids):
+                                var sep = ""
+                                if i > 0:
+                                    sep = ", "
+                                if not special:
+                                    e = x_bin("Add", e, x_str(sep + v.kids[i].name + ": "))
+                                e = x_bin("Add", e, x_call("__repr", [x_var(binds[i])]))
+                            e = x_bin("Add", e, x_str(")"))
+                        arms.push(x_arm(x_pvariant(v.name, binds), [x_ret(e)]))
+                    body = [x_match(x_var("v"), arms), x_ret(x_str(""))]
+                None:
+                    g_mismatch()
+    g_funcs[name] = x_func(name, [x_param("v", t)], t_str(), body)
+    g_prelude[name] = true
+    return name
+
+# synthesized structural equality of a struct/enum
+fn synth_eq(t: Node) -> Str:
+    let name = "__eq#" + tname(t)
+    if g_funcs.has(name):
+        return name
+    var body: [Node] = []
+    match struct_fields(t):
+        Some(sf):
+            var e = x_bool(true)
+            var first = true
+            for f in sf.kids:
+                let c = x_bin("Eq", x_field(x_var("a"), f.name), x_field(x_var("b"), f.name))
+                if first:
+                    e = c
+                    first = false
+                else:
+                    e = x_bin("And", e, c)
+            body = [x_ret(e)]
+        None:
+            match variants(t):
+                Some(vs):
+                    var arms: [Node] = []
+                    for v in vs:
+                        var xa: [Str] = []
+                        var ya: [Str] = []
+                        for i in 0..len(v.kids):
+                            xa.push("x" + str(i))
+                            ya.push("y" + str(i))
+                        var e = x_bool(true)
+                        var first = true
+                        for i in 0..len(v.kids):
+                            let c = x_bin("Eq", x_var(xa[i]), x_var(ya[i]))
+                            if first:
+                                e = c
+                                first = false
+                            else:
+                                e = x_bin("And", e, c)
+                        let inner = x_match(x_var("b"), [x_arm(x_pvariant(v.name, ya), [x_ret(e)]), x_arm(node("PWild", 0), [x_ret(x_bool(false))])])
+                        arms.push(x_arm(x_pvariant(v.name, xa), [inner]))
+                    body = [x_match(x_var("a"), arms), x_ret(x_bool(false))]
+                None:
+                    g_mismatch()
+    g_funcs[name] = x_func(name, [x_param("a", t), x_param("b", t)], t_bool(), body)
+    g_prelude[name] = true
+    return name
+
+# ---------------- calls ----------------
+
+fn call_named(name: Str, args: [Node], want: Option[Node]) -> Node:
+    # local or global variable of function type
+    var vt = unknown()
+    var have_vt = false
+    var local_off = 0
+    var is_loc = false
+    match g_lookup(name):
+        Some(sl):
+            vt = sl.t
+            have_vt = true
+            local_off = sl.off
+            is_loc = true
+        None:
+            if g_globals.has(name):
+                vt = g_globals[name].t
+                have_vt = true
+    if have_vt:
+        if vt.k != "TFunc":
+            return g_mismatch()
+        let ps = t_fparams(vt)
+        let ex = plain_exprs(args)
+        for i in 0..len(ex):
+            var pt = unknown()
+            if i < len(ps):
+                pt = ps[i]
+            value(ex[i], Some(pt))
+            push_rax()
+        if is_loc:
+            load_rax_rbp(local_off)
+        else:
+            mov_data(RCX, g_globals[name].off)
+            ld(RAX, RCX, 0)
+        incm(RAX, 0)
+        push_rax()
+        enter(true)
+        call_mem(RAX, 24)
+        leave(true)
+        add_rsp_imm32(8 * (len(ex) + 1))
+        return t_fret(vt)
+    if g_structs.has(name):
+        return construct_struct(name, args, want)
+    if name == "Some":
+        var t = t_opt(unknown())
+        match want_kind(want, "TOption"):
+            Some(w):
+                t = w
+            None:
+                t = t
+        return construct_variant(t, "Some", args)
+    if name == "Ok" or name == "Err":
+        var t = t_res(unknown(), unknown())
+        match want_kind(want, "TResult"):
+            Some(w):
+                t = w
+            None:
+                t = t
+        return construct_variant(t, name, args)
+    if g_funcs.has(name):
+        let f = g_funcs[name]
+        var names: [Str] = []
+        for p in fn_params(f):
+            names.push(p.name)
+        var ex = plain_exprs(args)
+        if any_named(args):
+            ex = order(names, args)
+        let none: [Node] = []
+        return call_fn(name, none, ex, want)
+    return builtin(name, plain_exprs(args), want)

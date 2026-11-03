@@ -133,6 +133,10 @@ fn push_rbp():
 fn pop_rbp():
     b1(93)
 
+fn raw(bs: [Int]):
+    for x in bs:
+        a_code.push(x & 255)
+
 fn raw3(a: Int, b: Int, c: Int):
     b1(a)
     b1(b)
