@@ -11,7 +11,7 @@ rc=0
 check() { if eval "$2"; then echo "PASS  package: $1"; else echo "FAIL  package: $1"; rc=1; fi; }
 ./bin/qoqnoos run extension/vscode/build.qq > /dev/null 2>&1
 ./bin/qoqnoos run language/tools/package.qq "$TMP/site" > "$TMP/p.out" 2>&1
-check "ساخت بسته و داده‌ی سایت" 'grep -q "^package:" "$TMP/p.out" && [ -s "$TMP/site/qoqnoos/site.json" ]'
+check "ساخت بسته و داده‌ی سایت" 'grep -q "^package:" "$TMP/p.out" && [ -s "$TMP/site/downloads/qoqnoos/site.json" ]'
 ZIP="$(ls dist/qoqnoos-*-linux-x86_64.zip | head -1)"
 mkdir -p "$TMP/inst" "$TMP/empty" "$TMP/home"
 (cd "$TMP/inst" && unzip -q "$REPO/$ZIP")
