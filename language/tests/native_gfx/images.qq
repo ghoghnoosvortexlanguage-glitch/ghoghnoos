@@ -1,8 +1,8 @@
 # PNG decoding (compressed, all color types and row filters) and scaled drawing: interpreter vs native
 canvas_open(640, 400)
 # paths relative to the repository root (the test runs from there)
-let dir = "tests/native_gfx"
-let names = ["img/gray.png", "img/gray_alpha.png", "img/palette.png", "img/rgb.png", "../../assets/qoqnoos-icon.png", "../../docs/ide-mockup.png", "img/missing.png"]
+let dir = "language/tests/native_gfx"
+let names = ["img/gray.png", "img/gray_alpha.png", "img/palette.png", "img/rgb.png", "../../../assets/qoqnoos-icon.png", "../../../docs/ide-mockup.png", "img/missing.png"]
 var x = 4
 for nm in names:
     let id = load_image(join_path(dir, nm))

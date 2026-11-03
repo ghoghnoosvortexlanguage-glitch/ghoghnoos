@@ -138,7 +138,10 @@ elif cmd == "build":
     let main_abs = abs_path(file)
     let prog = load_program(src, main_abs)
     check_program(prog)
+    g_map_on = env("QQ_MAP") != ""
     generate(prog, main_abs)
+    if g_map_on:
+        write_file(env("QQ_MAP"), g_map)
     let bytes = build_elf(a_code, g_data)
     let out = output_path(args)
     if not write_bytes(out, bytes) or not set_exec(out):

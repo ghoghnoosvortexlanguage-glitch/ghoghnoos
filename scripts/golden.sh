@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# زبان ققنوس — مجوز ققنوس (LICENSE). خروجی‌های مرجع کامپایلر روی همه‌ی آزمون‌ها (tests/): توکن‌ها، درخت نحو و پیام‌های
+# زبان ققنوس — مجوز ققنوس (LICENSE). خروجی‌های مرجع کامپایلر روی همه‌ی آزمون‌ها (language/tests/): توکن‌ها، درخت نحو و پیام‌های
 # بررسی نوع (فارسی، انگلیسی، ژاپنی با --diag=lines) همراه کد خروج. مرجع از بذر Rust گرفته شد (پیش از حذفش، D-065) و در
-# tests/selfhost/golden.txt به‌صورت چکیده‌ی sha256 نگه داشته می‌شود. فایل آزمون تازه: QQ_BLESS=1 scripts/golden.sh
+# language/tests/selfhost/golden.txt به‌صورت چکیده‌ی sha256 نگه داشته می‌شود. فایل آزمون تازه: QQ_BLESS=1 scripts/golden.sh
 set -u
 cd "$(dirname "$0")/.."
 BIN="${QQ_BIN:-./bin/qoqnoos}"
-G=tests/selfhost/golden.txt
+G=language/tests/selfhost/golden.txt
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-for f in $(find tests -name "*.qq" | sort); do
+for f in $(find language/tests -name "*.qq" | sort); do
     for mode in tokens parse check "--lang en check" "--lang ja --diag=lines check"; do
         h="$( { "$BIN" $mode "$f" 2>&1; echo "rc=$?"; } | sha256sum | cut -c1-64)"
         printf '%s\t%s\t%s\n' "$mode" "$f" "$h"

@@ -64,6 +64,6 @@ for l in fa ar zh-CN ja ko hi th he ru; do
 done
 check "رسم با ۹ زبان نمونه (فارسی، عربی، چینی، ژاپنی، کره‌ای، هندی، تایلندی، عبری، روسی)" '[ $rc -eq 0 ]'
 
-check "کامل بودن ۳۰ فایل ترجمه" '"$BIN" run tools/i18n_check.qq >/dev/null'
-check "ساخت اکستنشن VS Code با ققنوس" '"$BIN" run tools/vscode/build.qq >/dev/null && [ -s tools/vscode/out/qoqnoos-lang-0.2.0.vsix ]'
+check "کامل بودن ۳۰ فایل ترجمه" '"$BIN" run language/tools/i18n_check.qq >/dev/null'
+check "ساخت اکستنشن VS Code با ققنوس" '"$BIN" run extension/vscode/build.qq >/dev/null && [ -s extension/vscode/out/qoqnoos-lang-0.2.0.vsix ]'
 exit $rc

@@ -1,6 +1,6 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
-# Writes review sheets for native speakers: i18n/review/<code>.md, one table per catalog
-# (key | English | translation | reviewer). Run: qoqnoos run tools/i18n_review.qq
+# Writes review sheets for native speakers: ide/review/<code>.md, one table per catalog
+# (key | English | translation | reviewer). Run: qoqnoos run ide/tools/i18n_review.qq
 # A reviewer writes "ok" or the corrected text in the last column; corrections go back into the catalogs.
 
 fn cell(s: Str) -> Str:
@@ -18,8 +18,8 @@ fn sheet(title: Str, en_path: Str, tr_path: Str) -> Str:
         s = s + "| `" + k + "` | " + cell(dict_get("en", k)) + " | " + cell(dict_get("tr", k)) + " |  |\n"
     return s
 
-let repo = abs_path(join_path(dir_name(abs_path(arg(0))), ".."))
-let out = join_path(repo, "i18n/review")
+let repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
+let out = join_path(repo, "ide/review")
 make_dir(out)
 dict_load("langs", join_path(repo, "ide/i18n/languages.txt"))
 let codes = dict_keys("langs")
@@ -30,7 +30,7 @@ for i in 0..line_count(codes):
         var s = "# Qoqnoos translation review — " + dict_get("langs", code) + " (" + code + ")\n\n"
         s = s + "Status: machine-checked (placeholders, script, completeness); **native review pending**.\n"
         s = s + "Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.\n"
-        s = s + sheet("Compiler messages", join_path(repo, "i18n/compiler/en.txt"), join_path(repo, "i18n/compiler/" + code + ".txt"))
+        s = s + sheet("Compiler messages", join_path(repo, "language/i18n/en.txt"), join_path(repo, "language/i18n/" + code + ".txt"))
         s = s + sheet("IDE interface", join_path(repo, "ide/i18n/en.txt"), join_path(repo, "ide/i18n/" + code + ".txt"))
         write_file(join_path(out, code + ".md"), s)
         n += 1

@@ -10,6 +10,6 @@ report.txt
 .rename-backup.tgz
 .policy-backup.tgz
 TRADEMARK.md.bak
-tools/vscode/out/
+extension/vscode/out/
 ide/sample/build/
 bin/

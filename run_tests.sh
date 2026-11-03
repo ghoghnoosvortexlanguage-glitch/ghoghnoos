@@ -6,7 +6,7 @@ BIN=./bin/qoqnoos
 pass=0
 fail=0
 
-for f in tests/ok/*.qq tests/regress/*.qq; do
+for f in language/tests/ok/*.qq language/tests/regress/*.qq; do
     [ -e "$f" ] || continue
     exp="${f%.qq}.out"
     if [ ! -f "$exp" ]; then
@@ -26,7 +26,7 @@ for f in tests/ok/*.qq tests/regress/*.qq; do
     fi
 done
 
-for f in tests/err/*.qq; do
+for f in language/tests/err/*.qq; do
     [ -e "$f" ] || continue
     if "$BIN" check "$f" >/dev/null 2>&1; then
         echo "FAIL  $f (باید خطا می‌داد)"
@@ -37,8 +37,8 @@ for f in tests/err/*.qq; do
     fi
 done
 
-# ماژول‌ها: tests/modules/main.qq با خروجی مورد انتظار، و err_*.qq که باید خطا بدهند
-for f in tests/modules/main*.qq; do
+# ماژول‌ها: language/tests/modules/main.qq با خروجی مورد انتظار، و err_*.qq که باید خطا بدهند
+for f in language/tests/modules/main*.qq; do
     [ -e "$f" ] || continue
     if out="$("$BIN" run "$f" 2>&1)" && [ "$out" == "$(cat "${f%.qq}.out")" ]; then
         echo "PASS  $f"
@@ -49,7 +49,7 @@ for f in tests/modules/main*.qq; do
         fail=$((fail + 1))
     fi
 done
-for f in tests/modules/err_*.qq; do
+for f in language/tests/modules/err_*.qq; do
     [ -e "$f" ] || continue
     if "$BIN" check "$f" >/dev/null 2>&1; then
         echo "FAIL  $f (باید خطا می‌داد)"
@@ -61,7 +61,7 @@ for f in tests/modules/err_*.qq; do
 done
 
 # خطای زمان اجرا (فقط مفسر): کد خروج غیرصفر و پیام مورد انتظار در stderr
-for f in tests/rt_err_interp/*.qq; do
+for f in language/tests/rt_err_interp/*.qq; do
     [ -e "$f" ] || continue
     exp="$(cat "${f%.qq}.err")"
     if out="$("$BIN" run "$f" 2>&1)"; then

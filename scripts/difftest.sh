@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# مقایسه‌ی خروجی مفسر و برنامه‌ی بومی برای همه‌ی tests/ok
+# مقایسه‌ی خروجی مفسر و برنامه‌ی بومی برای همه‌ی language/tests/ok
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/qoqnoos
@@ -7,7 +7,7 @@ BIN=./bin/qoqnoos
 same=0
 different=0
 skipped=0
-for f in tests/ok/*.qq; do
+for f in language/tests/ok/*.qq; do
     [ -e "$f" ] || continue
     name="$(basename "${f%.qq}")"
     exe="/tmp/qoqnoos_dt_$name"

@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # زبان ققنوس — مجوز ققنوس (LICENSE). ساخت کامپایلر و محیط ققنوس فقط با خود ققنوس (D-065): هیچ زبان یا ابزار دیگری لازم نیست.
-#   مرحله‌ی ۰: bootstrap/qoqnoos (کامپایلر ققنوسِ ازپیش‌ساخته در مخزن)
-#   مرحله‌ی ۱ = مرحله‌ی ۰(selfhost/qq.qq)، مرحله‌ی ۲ = مرحله‌ی ۱(همان)، مرحله‌ی ۳ = مرحله‌ی ۲(همان)؛ مرحله‌ی ۲ و ۳ باید
+#   مرحله‌ی ۰: language/bootstrap/qoqnoos (کامپایلر ققنوسِ ازپیش‌ساخته در مخزن)
+#   مرحله‌ی ۱ = مرحله‌ی ۰(language/compiler/qq.qq)، مرحله‌ی ۲ = مرحله‌ی ۱(همان)، مرحله‌ی ۳ = مرحله‌ی ۲(همان)؛ مرحله‌ی ۲ و ۳ باید
 #   بایت‌به‌بایت یکی باشند (نقطه‌ی ثابت). نتیجه: bin/qoqnoos و bin/qoqnoos-ide.
-#   --update-bootstrap: کامپایلر تازه جای bootstrap/qoqnoos را هم می‌گیرد (بعد از تغییر selfhost/).
+#   --update-bootstrap: کامپایلر تازه جای language/bootstrap/qoqnoos را هم می‌گیرد (بعد از تغییر language/compiler/).
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p bin
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
-STAGE0=./bootstrap/qoqnoos
-[ -x "$STAGE0" ] || { echo "bootstrap/qoqnoos پیدا نشد"; exit 1; }
-"$STAGE0" build selfhost/qq.qq -o "$T/s1" > /dev/null
-"$T/s1" build selfhost/qq.qq -o "$T/s2" > /dev/null
-"$T/s2" build selfhost/qq.qq -o "$T/s3" > /dev/null
+STAGE0=./language/bootstrap/qoqnoos
+[ -x "$STAGE0" ] || { echo "language/bootstrap/qoqnoos پیدا نشد"; exit 1; }
+"$STAGE0" build language/compiler/qq.qq -o "$T/s1" > /dev/null
+"$T/s1" build language/compiler/qq.qq -o "$T/s2" > /dev/null
+"$T/s2" build language/compiler/qq.qq -o "$T/s3" > /dev/null
 if ! cmp -s "$T/s2" "$T/s3"; then
     echo "نقطه‌ی ثابت برقرار نیست: مرحله‌ی ۲ و ۳ یکی نیستند"
     exit 1
@@ -23,7 +23,7 @@ chmod 755 bin/qoqnoos
 bin/qoqnoos build ide/main.qq -o bin/qoqnoos-ide > /dev/null
 chmod 755 bin/qoqnoos-ide
 if [ "${1:-}" = "--update-bootstrap" ]; then
-    cp bin/qoqnoos bootstrap/qoqnoos
-    echo "bootstrap/qoqnoos به‌روز شد"
+    cp bin/qoqnoos language/bootstrap/qoqnoos
+    echo "language/bootstrap/qoqnoos به‌روز شد"
 fi
 echo "ساخته شد: bin/qoqnoos ($(stat -c %s bin/qoqnoos) بایت، نقطه‌ی ثابت برقرار) و bin/qoqnoos-ide"

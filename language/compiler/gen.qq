@@ -3,7 +3,7 @@
 # Value model: every value is 8 bytes. Int and Bool raw, Float the f64 bits, Str a pointer to [byte length][char count]
 # [bytes]. Composite values are heap objects with a reference count in word 0 and copy-on-write:
 #   object (struct, enum, Option, Result, lambda): [rc][mask][n][w0..wn-1]   list: [rc][flags][len][cap][buf]
-# Generics are compiled per instance; a large part of the runtime is Qoqnoos itself (selfhost/prelude.qq).
+# Generics are compiled per instance; a large part of the runtime is Qoqnoos itself (language/compiler/prelude.qq).
 import ast
 import parser
 import report
@@ -66,6 +66,8 @@ global g_err_labels: Map[Str, Int] = {}
 global g_sites: Map[Int, Int] = {}
 global g_tables: Map[Str, [Int]] = {}
 global g_line = 0
+global g_map_on = false
+global g_map = ""
 global g_main_path = ""
 global g_argv_slot = 0
 global g_builtin_names: Map[Str, Bool] = {}
@@ -375,6 +377,9 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
     let old = gf
     gf = new_frame()
     bind(inst.label)
+    # profiling aid (QQ_MAP=file): code offset of every compiled function; does not change the output
+    if g_map_on:
+        g_map = g_map + str(code_len()) + " " + key + "\n"
     push_rbp()
     mov_rbp_rsp()
     let pos = sub_rsp_imm32(0)

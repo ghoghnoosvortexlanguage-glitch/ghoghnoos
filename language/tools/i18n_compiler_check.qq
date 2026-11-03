@@ -1,7 +1,7 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
-# Checks that every user-facing Persian message in the compiler source (selfhost/*.qq, written in Qoqnoos) is covered by a
-# template in i18n/compiler/fa.txt, so no message is left untranslated in the 30 languages. Messages are built with +, so
-# every Persian piece of text must be part of some template. Run: qoqnoos run tools/i18n_compiler_check.qq
+# Checks that every user-facing Persian message in the compiler source (language/compiler/*.qq, written in Qoqnoos) is covered by a
+# template in language/i18n/fa.txt, so no message is left untranslated in the 30 languages. Messages are built with +, so
+# every Persian piece of text must be part of some template. Run: qoqnoos run language/tools/i18n_compiler_check.qq
 
 global missing = 0
 global checked = 0
@@ -105,12 +105,12 @@ fn check_file(path: Str):
             else:
                 i += 1
 
-let repo = abs_path(join_path(dir_name(abs_path(arg(0))), ".."))
-dict_load("fa", join_path(repo, "i18n/compiler/fa.txt"))
+let repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
+dict_load("fa", join_path(repo, "language/i18n/fa.txt"))
 let keys = dict_keys("fa")
 for k in 0..line_count(keys):
     templates.push(dict_get("fa", line_at(keys, k)))
-let dir = join_path(repo, "selfhost")
+let dir = join_path(repo, "language/compiler")
 let files = list_dir(dir)
 for i in 0..line_count(files):
     let f = line_at(files, i)

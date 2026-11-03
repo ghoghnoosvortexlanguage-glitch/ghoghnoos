@@ -8,7 +8,7 @@ pass=0
 fail=0
 skip=0
 
-for f in tests/ok/*.qq tests/regress/*.qq; do
+for f in language/tests/ok/*.qq language/tests/regress/*.qq; do
     name="$(basename "${f%.qq}")"
     exp="${f%.qq}.out"
     "$BIN" build --native-only "$f" -o "$TMP/$name" >"$TMP/$name.log" 2>&1
@@ -40,7 +40,7 @@ for f in tests/ok/*.qq tests/regress/*.qq; do
 done
 
 # خطای زمان اجرا: پیام کامل (با خط و ترجمه) و کد خروج باید با مفسر یکی باشد
-for f in tests/rt_err/*.qq tests/rt_err_interp/*.qq; do
+for f in language/tests/rt_err/*.qq language/tests/rt_err_interp/*.qq; do
     name="$(basename "${f%.qq}")"
     iout="$("$BIN" run "$f" 2>&1)"
     irc=$?

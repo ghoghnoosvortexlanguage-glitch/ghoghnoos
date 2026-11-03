@@ -16,7 +16,7 @@ fn lang_codes() -> [Str]:
     return ["en", "fa", "ar", "zh-CN", "zh-TW", "ja", "ko", "hi", "es", "fr", "de", "ru", "pt", "it", "tr", "ur", "id", "vi", "th", "pl", "uk", "nl", "sv", "el", "he", "cs", "ro", "hu", "az", "sw"]
 
 fn catalog_dir() -> Str:
-    return join_path(dir_name(arg(0)), "../i18n/compiler")
+    return join_path(dir_name(arg(0)), "../i18n")
 
 fn parse_catalog(text: Str) -> Map[Str, Str]:
     var out: Map[Str, Str] = {}

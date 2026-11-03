@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 BIN="$PWD/bin/qoqnoos"
 TMP="$(mktemp -d)"
 rc=0
-for f in tests/native_gfx/*.qq; do
+for f in language/tests/native_gfx/*.qq; do
     name="$(basename "${f%.qq}")"
     mkdir -p "$TMP/$name/i" "$TMP/$name/n"
     "$BIN" run "$f" "$TMP/$name/i/a.png" "$TMP/$name/i/b.png" > "$TMP/$name/i.out" 2>&1

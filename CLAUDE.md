@@ -16,9 +16,9 @@ docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
 5. **ادعای سرعت فقط با بنچمارک تکرارپذیر.** هیچ ادعای «سریع‌تر از X» بدون عدد نه.
 6. **هویت**: نام «زبان ققنوس»؛ فرمان `qoqnoos`، پسوند `.qq`، `ashiyan`، `par`، `qaf`، `qq.std`، `qq.*`.
    مجوز ققنوس (LICENSE)؛ هر فایل سورس سرآیند مجوز دارد.
-7. **پیام‌های کاربر (خطا، راهنما) فارسی و واضح**؛ شناسه‌های کد و نام فایل‌ها انگلیسی. هر پیام تازه باید در `i18n/compiler/*.txt` (۳۰ زبان) هم
-   اضافه شود؛ `tools/i18n_compiler_check.qq` و `tools/i18n_check.qq compiler` در CI جلوی پیام ترجمه‌نشده را می‌گیرند (D-044).
-8. **امن‌بودن پیش‌فرض**: ذاتی‌های سطح پایین prelude (`__peek`، `__poke`، `__syscall`، ...) فقط در `selfhost/prelude.qq` و با توضیح.
+7. **پیام‌های کاربر (خطا، راهنما) فارسی و واضح**؛ شناسه‌های کد و نام فایل‌ها انگلیسی. هر پیام تازه باید در `language/i18n/*.txt` (۳۰ زبان) هم
+   اضافه شود؛ `language/tools/i18n_compiler_check.qq` و `language/tools/i18n_check.qq compiler` در CI جلوی پیام ترجمه‌نشده را می‌گیرند (D-044).
+8. **امن‌بودن پیش‌فرض**: ذاتی‌های سطح پایین prelude (`__peek`، `__poke`، `__syscall`، ...) فقط در `language/compiler/prelude.qq` و با توضیح.
 9. **غیرمخرب**: هیچ فایلی از صاحب پروژه را پاک یا بازنویسی نکن بدون پشتیبان. اسکریپت‌ها قابل اجرای مجدد (idempotent) باشند.
 10. **کامیت کوچک و مکرر** با git؛ پیام کامیت واضح. قبل از تغییر بزرگ، شاخه‌ی جدا.
 11. تصمیم مبهم: خودت بهترین گزینه را انتخاب کن، در docs/DECISIONS.md با دلیل ثبت کن و ادامه بده
@@ -31,14 +31,15 @@ docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
    چه شد، چه تست‌هایی سبز است، چه چیزی راستی‌آزمایی نشده، قدم بعدی چیست.
 
 ## دستورهای مهم
-- ساخت (فقط با ققنوس): `bash scripts/build.sh` ← `bin/qoqnoos` و `bin/qoqnoos-ide` (از `bootstrap/qoqnoos`، با بررسی نقطه‌ی ثابت).
-  بعد از تغییر `selfhost/`: `bash scripts/build.sh --update-bootstrap`. کامپایلر: `selfhost/qq.qq`.
+- ساخت (فقط با ققنوس): `bash scripts/build.sh` ← `bin/qoqnoos` و `bin/qoqnoos-ide` (از `language/bootstrap/qoqnoos`، با بررسی نقطه‌ی ثابت).
+  بعد از تغییر `language/compiler/`: `bash scripts/build.sh --update-bootstrap`. کامپایلر: `language/compiler/qq.qq`.
+- بخش‌ها (D-066): `language/` (کامپایلر، i18n، tests، tools، bootstrap)، `ide/`، `extension/vscode/`؛ جدول در README.md.
 - تست مفسر: `./run_tests.sh` ؛ تست بومی: `./run_native_tests.sh` ؛ گزارش یکجا: `./report.sh`
 
 ## قاعده‌ی dogfooding (R-062، R-064 تا R-067)
 - سایت و پروژه‌های صاحب پروژه با خود ققنوس نوشته می‌شوند. هنگام کار روی آن‌ها، هر خطای زبان یا کتابخانه
   را همان لحظه **در ریشه** درست کن، نه با دور زدن در کد سایت.
-- جریان رفع باگ: (۱) تست مینیمال در `tests/regress/` با `scripts/regress-new.sh` بساز و ببین شکست می‌خورد؛
+- جریان رفع باگ: (۱) تست مینیمال در `language/tests/regress/` با `scripts/regress-new.sh` بساز و ببین شکست می‌خورد؛
   (۲) علت ریشه‌ای را در زبان یا کتابخانه اصلاح کن؛ (۳) `scripts/ci.sh` را کامل اجرا کن؛ (۴) کامپایلر را دوباره بساز؛
   (۵) ثبت در `docs/DOGFOOD_LOG.md`؛ (۶) کامیت جدا برای رفع باگ؛ (۷) برگرد به کار سایت.
 - هیچ تست رگرسیونی هرگز حذف نمی‌شود.

@@ -1,7 +1,7 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
 # Checks that every IDE catalog has every key of en.txt with the same {placeholders}; with the argument «compiler», that
-# every compiler message catalog (i18n/compiler, 30 languages) has every key of fa.txt with the same placeholders.
-# Run: qoqnoos run tools/i18n_check.qq [compiler]   (exit code 1 on problems)
+# every compiler message catalog (language/i18n, 30 languages) has every key of fa.txt with the same placeholders.
+# Run: qoqnoos run language/tools/i18n_check.qq [compiler]   (exit code 1 on problems)
 
 fn placeholders(s: Str) -> Str:
     var out = ""
@@ -28,10 +28,10 @@ fn same_placeholders(a: Str, b: Str) -> Bool:
     return true
 
 let compiler = arg_count() > 1 and arg(1) == "compiler"
-var dir = join_path(dir_name(abs_path(arg(0))), "../ide/i18n")
+var dir = join_path(dir_name(abs_path(arg(0))), "../../ide/i18n")
 var codes = ""
 if compiler:
-    dir = join_path(dir_name(abs_path(arg(0))), "../i18n/compiler")
+    dir = join_path(dir_name(abs_path(arg(0))), "../i18n")
     dict_load("en", join_path(dir, "fa.txt"))
     let files = list_dir(dir)
     var cs: [Str] = []

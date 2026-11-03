@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# زبان ققنوس — مجوز ققنوس (LICENSE). کامپایلر ققنوس (selfhost/، نوشته‌شده با خود ققنوس) بعد از کنار رفتن بذر Rust (D-065):
+# زبان ققنوس — مجوز ققنوس (LICENSE). کامپایلر ققنوس (language/compiler/، نوشته‌شده با خود ققنوس) بعد از کنار رفتن بذر Rust (D-065):
 #   - رمزگذار دستورها و نویسنده‌ی ELF در هر سه حالت (مفسر، بومی، مفسرِ درون کامپایلر) بایت‌به‌بایت برابر مرجع
-#     tests/selfhost/asm_expected.txt (مرجع از بذر Rust گرفته شد)
+#     language/tests/selfhost/asm_expected.txt (مرجع از بذر Rust گرفته شد)
 #   - هر برنامه‌ی آزمون، ابزارها، محیط ققنوس و خود کامپایلر بومی ساخته می‌شوند
 #   - کامپایلر ساخته‌شده با خودش همان کامپایلر است (نقطه‌ی ثابت؛ scripts/build.sh هم هر بار بررسی می‌کند)
 # توکن‌ها، درخت نحو و پیام‌های خطا: scripts/golden.sh
@@ -11,9 +11,9 @@ BIN="$PWD/bin/qoqnoos"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 rc=0
-"$BIN" build selfhost/asm_script.qq -o "$TMP/asms" > /dev/null 2>&1 || { echo "FAIL  selfhost asm: ساخت"; rc=1; }
-for runner in "$BIN run selfhost/asm_script.qq" "$TMP/asms"; do
-    if [ "$($runner tests/selfhost/asm_script.txt 2>&1)" == "$(cat tests/selfhost/asm_expected.txt)" ]; then
+"$BIN" build language/compiler/asm_script.qq -o "$TMP/asms" > /dev/null 2>&1 || { echo "FAIL  selfhost asm: ساخت"; rc=1; }
+for runner in "$BIN run language/compiler/asm_script.qq" "$TMP/asms"; do
+    if [ "$($runner language/tests/selfhost/asm_script.txt 2>&1)" == "$(cat language/tests/selfhost/asm_expected.txt)" ]; then
         echo "selfhost asm/elf ($(basename "${runner%% *}")): بایت‌ها برابر مرجع"
     else
         echo "FAIL  selfhost asm/elf: $runner"; rc=1
@@ -21,15 +21,15 @@ for runner in "$BIN run selfhost/asm_script.qq" "$TMP/asms"; do
 done
 for mode in "" "--lang en"; do
     n=0
-    for f in tests/ok/*.qq tests/regress/*.qq tests/rt_err/*.qq tests/rt_err_interp/*.qq tests/bundle/*.qq tests/modules/main.qq \
-        tests/native_gfx/*.qq tests/native_sys/*.qq tools/*.qq ide/main.qq; do
+    for f in language/tests/ok/*.qq language/tests/regress/*.qq language/tests/rt_err/*.qq language/tests/rt_err_interp/*.qq language/tests/bundle/*.qq language/tests/modules/main.qq \
+        language/tests/native_gfx/*.qq language/tests/native_sys/*.qq language/tools/*.qq ide/main.qq; do
         if "$BIN" $mode build "$f" -o "$TMP/a.bin" > /dev/null 2>&1 && [ -x "$TMP/a.bin" ]; then n=$((n + 1)); else echo "FAIL  build $mode $f"; rc=1; fi
         rm -f "$TMP/a.bin"
     done
     echo "selfhost $mode build: $n برنامه بومی ساخته شد"
 done
-"$BIN" build selfhost/qq.qq -o "$TMP/q1" > /dev/null 2>&1
-"$TMP/q1" build selfhost/qq.qq -o "$TMP/q2" > /dev/null 2>&1
+"$BIN" build language/compiler/qq.qq -o "$TMP/q1" > /dev/null 2>&1
+"$TMP/q1" build language/compiler/qq.qq -o "$TMP/q2" > /dev/null 2>&1
 if cmp -s "$BIN" "$TMP/q1" && cmp -s "$TMP/q1" "$TMP/q2"; then
     echo "selfhost bootstrap: bin/qoqnoos = ساخته‌ی خودش = نسل بعد"
 else

@@ -7,9 +7,9 @@ TMP="$(mktemp -d)"
 rc=0
 for lang in fa en; do
     mkdir -p "$TMP/$lang/i" "$TMP/$lang/n"
-    QQ_TEST_VAR=val "$BIN" --lang $lang run tests/native_sys/sys.qq "$TMP/$lang/i" extra > "$TMP/$lang/i.out" 2>&1
+    QQ_TEST_VAR=val "$BIN" --lang $lang run language/tests/native_sys/sys.qq "$TMP/$lang/i" extra > "$TMP/$lang/i.out" 2>&1
     irc=$?
-    "$BIN" --lang $lang build --native-only tests/native_sys/sys.qq -o "$TMP/$lang/sys" > /dev/null 2>&1 || { echo "FAIL  sys ($lang): build"; rc=1; continue; }
+    "$BIN" --lang $lang build --native-only language/tests/native_sys/sys.qq -o "$TMP/$lang/sys" > /dev/null 2>&1 || { echo "FAIL  sys ($lang): build"; rc=1; continue; }
     QQ_TEST_VAR=val "$TMP/$lang/sys" "$TMP/$lang/n" extra > "$TMP/$lang/n.out" 2>&1
     nrc=$?
     sed -i "s#$TMP/$lang/i#ROOT#g" "$TMP/$lang/i.out"
