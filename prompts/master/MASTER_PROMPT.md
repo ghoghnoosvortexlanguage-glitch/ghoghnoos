@@ -123,7 +123,7 @@
 | bootstrap | `language/bootstrap/qoqnoos`، `scripts/build.sh` | سه مرحله با نقطه‌ی ثابت |
 | محیط | `ide/main.qq`، `ide/chat.qq`، `ide/json.qq` | شبیه VS Code، ۳۰ زبان، اجرای بومی، گفتگوی سیمرغ |
 | اکستنشن | `extension/vscode/build.qq` | بخش اعلانی (گرامر، snippet)؛ بدون LSP |
-| رمزنگاری | `language/tests/crypto/` | SHA-256، HMAC، HKDF، ChaCha20-Poly1305، X25519، TLS 1.3 کلاینت؛ X.509/ECDSA نیمه‌کاره (کامیت‌نشده) |
+| رمزنگاری | `language/tests/crypto/` | SHA-256، HMAC، HKDF، ChaCha20-Poly1305، X25519، TLS 1.3 کلاینت با بررسی گواهی X.509 و ECDSA P-256/P-384 (کامیت 0ff72f1، D-077)؛ هنوز ماژول آزمون (D-080) |
 | آزمون‌ها | `scripts/ci.sh` و ۱۸ اسکریپت | مفسر، بومی، golden، selfhost، gfx، sys، net، crypto، tls، ide، package، verify-no-deps |
 
 **ویژگی‌های زبان که امروز کار می‌کنند:** Int (۶۴ بیتی با سرریز بررسی‌شده)، Float، Bool، Str (UTF-8)، Unit، `let`/`var`/`global`،
@@ -146,7 +146,7 @@ trait/impl (روی هر نوع)، محدودیت `T: A + B`، آرگومان ن�
 | مرحله | ترک | چرا این‌جا |
 |---|---|---|
 | M0 | T00 بهداشت مخزن و هم‌گام‌سازی مستندات | مستندات با کد تناقض دارند؛ همه‌ی کارهای بعد به آن تکیه می‌کنند |
-| M1 | T10 تکمیل HTTPS (X.509، ECDSA، RSA، DNS) | کار نیمه‌تمام کامیت‌نشده؛ اول تمامش کن |
+| M1 | T10 تکمیل HTTPS (X.509، ECDSA، RSA، DNS) | X.509 و ECDSA انجام شد (0ff72f1)؛ مانده: DNS، https در runtime، RSA، AES-GCM |
 | M2 | T01 تکمیل هسته‌ی زبان | پایه‌ی همه‌چیز (tuple، برش، Char، اعداد اندازه‌دار، const، pub، iterator، closure کامل، enum generic...) |
 | M3 | T02 مدل حافظه‌ی نهایی + T03 عمق (unsafe، FFI، `@repr`، asm) | امنیت و سرعت؛ نیاز به تصمیم صاحب پروژه (سؤال Q1) |
 | M4 | T04 IR، بهینه‌ساز، سخت‌سازی backend | سرعت اجرا؛ پایه‌ی همه‌ی هدف‌های دیگر |

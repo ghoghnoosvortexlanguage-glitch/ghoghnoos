@@ -368,3 +368,12 @@
 - CI: `bash scripts/ci.sh` → ۲۹۶ PASS؛ تنها شکست‌ها golden نمونه‌های grammar بازنویسی‌شده بود (انتظاری)؛ بعد از ثبت:
   `scripts/golden.sh` → «1335 خروجی برابر مرجع»؛ docs_check «133 paths checked, 0 missing»؛ verify-no-deps سبز
 - راستی‌آزمایی نشده: هیچ (T00 فقط مستندات و آزمون است)؛ T21: زبان‌ها ✓ ۰ از ۲۷۲
+
+## هماهنگی با طرح به‌روزشده‌ی صاحب پروژه (2026-11-03، master)
+- خوانده شد: OWNER_WISHES (W-01 تا W-25)، libraries (README، COVERAGE_MAP، LIBRARIES_LIST B001–B069)، T22، T24، CHECKLIST ۲۲ تا ۲۶،
+  T17 (S9–S16)، T03 (G410–G417)؛ LEGACY_PHASES (۵۷۳ خط) فقط سرفصل‌ها مرور شد (متن پرامپت‌های قدیمی که نشست‌های پیشین کامل خوانده بودند)
+- `bin/qoqnoos run language/tools/docs_check.qq` → «134 paths checked, 0 missing»؛ `bash scripts/ci.sh` → «همه‌چیز سبز است» (۲۹۶ PASS)
+- کامیت جدای تغییرات صاحب پروژه: `9f3e4a9`
+- بررسی خودکار شناسه‌ها: همه‌ی Gxxx نام‌برده در OWNER_WISHES، libraries، tracks، MASTER و ROADMAP در CHECKLIST تعریف شده‌اند؛ تکراری نیست
+- تناقض‌ها: D-079 (۸ بند)؛ تصمیم D-080 (TLS در زبان، آذر رویش می‌سازد)؛ MASTER §۵ و ردیف M1، T24 به‌روز شد
+- پایه‌ی W-10 (فقط سنجش، نه P1): hello بومی 8344 بایت؛ میانه‌ی spawn تا خروج ۳۹۶µs در برابر ۷۷۵µs برای `/bin/true` با همان ابزار
