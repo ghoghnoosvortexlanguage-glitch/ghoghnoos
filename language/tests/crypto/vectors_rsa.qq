@@ -1,0 +1,68 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# RSA signature checks against the Wycheproof test sets (data/wycheproof): PKCS#1 v1.5 (2048 bits, SHA-256) and PSS
+# (2048 bits, SHA-256, MGF1-SHA-256, salt 32). "valid" must verify, "invalid" must not; "acceptable" cases are listed
+# but not counted (the standard leaves them open). QQ_CRYPTO_QUICK: only the first 3 cases of each set (the interpreter is
+# slow for big numbers).
+import qq.crypto
+import qq.json
+
+fn run_set(file: Str, pss: Bool) -> [Int]:
+    let here = dir_name(abs_path(arg(0)))
+    let doc = json_of_text(read_file(join_path(here, "data/wycheproof/" + file)))
+    var good = 0
+    var bad = 0
+    var seen = 0
+    let limit = if_quick(3, 100000)
+    let groups = json_get(doc, "testGroups")
+    for gi in 0..len(groups.items):
+        let g = json_at(groups, gi)
+        let key = json_get(g, "publicKey")
+        let n = unhex(json_text(json_get(key, "modulus")))
+        let e = unhex(json_text(json_get(key, "publicExponent")))
+        var salt = 0
+        if pss:
+            salt = int(json_text(json_get(g, "sLen")))
+        let tests = json_get(g, "tests")
+        for ti in 0..len(tests.items):
+            if seen >= limit:
+                return [good, bad]
+            let t = json_at(tests, ti)
+            let result = json_text(json_get(t, "result"))
+            if result == "acceptable":
+                continue
+            seen += 1
+            let msg = unhex(json_text(json_get(t, "msg")))
+            let sig = unhex(json_text(json_get(t, "sig")))
+            var ok = false
+            if pss:
+                ok = rsa_verify_pss(n, e, "SHA-256", msg, sig, salt)
+            else:
+                ok = rsa_verify_pkcs1(n, e, "SHA-256", msg, sig)
+            if ok == (result == "valid"):
+                good += 1
+            else:
+                bad += 1
+                print("wrong:", file, "tcId", json_text(json_get(t, "tcId")), result)
+    return [good, bad]
+
+fn if_quick(a: Int, b: Int) -> Int:
+    if env("QQ_CRYPTO_QUICK") != "":
+        return a
+    return b
+
+fn json_of_text(s: Str) -> Json:
+    match json_parse(s):
+        Some(j):
+            return j
+        None:
+            return json_null()
+    return json_null()
+
+let p = run_set("rsa_signature_2048_sha256_test.json", false)
+print("PKCS#1 v1.5 matched:", p[0], "wrong:", p[1])
+let q = run_set("rsa_pss_2048_sha256_mgf1_32_test.json", true)
+print("PSS matched:", q[0], "wrong:", q[1])
+if p[1] == 0 and q[1] == 0:
+    print("PASS rsa wycheproof")
+else:
+    print("FAIL rsa wycheproof")

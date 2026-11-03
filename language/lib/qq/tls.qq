@@ -170,6 +170,8 @@ global hs_chain_ok = false
 global hs_proved = false
 # chains already checked: name|sha256(chain) -> earliest expiry (seconds); the signature over each handshake is still checked
 global tls_verified: Map[Str, Int] = {}
+# signature scheme of the last CertificateVerify (1027 ecdsa-p256-sha256, 1283 ecdsa-p384-sha384, 2052-2054 rsa-pss)
+global tls_cv_scheme = 0
 
 # starts a handshake without waiting for the answer; false when there is no connection
 fn tls_begin(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
@@ -292,6 +294,7 @@ fn handshake_messages() -> Str:
             if not hs_chain_ok:
                 return "CertificateVerify before a valid certificate"
             let scheme = (msg[4] << 8) | msg[5]
+            tls_cv_scheme = scheme
             let sl = (msg[6] << 8) | msg[7]
             var content: [Int] = []
             for k in 0..64:
@@ -303,6 +306,12 @@ fn handshake_messages() -> Str:
                 alg = "ecdsa-sha256"
             elif scheme == 1283:
                 alg = "ecdsa-sha384"
+            elif scheme == 2052:
+                alg = "rsa-pss-sha256"
+            elif scheme == 2053:
+                alg = "rsa-pss-sha384"
+            elif scheme == 2054:
+                alg = "rsa-pss-sha512"
             else:
                 return "unsupported signature scheme " + str(scheme)
             if not check_sig(parse_cert(tls_certs[0]), alg, content, sub_bytes(msg, 8, sl)):

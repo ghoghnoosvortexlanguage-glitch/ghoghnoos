@@ -909,3 +909,131 @@ fn ecdsa_verify(c: Curve, hash: [Int], r_b: [Int], s_b: [Int], qx_b: [Int], qy_b
     if bn_cmp(x, c.n.m) >= 0:
         x = bn_sub(x, c.n.m)
     return bn_cmp(x, r) == 0
+
+# ---------------- RSA signature checks (RFC 8017; G103): PKCS#1 v1.5 and PSS ----------------
+# n and e are big-endian bytes of the public key; inputs are public, so plain big-number code is fine here.
+fn strip_zeros(b: [Int]) -> [Int]:
+    var i = 0
+    while i < len(b) - 1 and b[i] == 0:
+        i += 1
+    return sub_bytes(b, i, len(b) - i)
+
+fn hash_by_name(name: Str, msg: [Int]) -> [Int]:
+    if name == "SHA-256":
+        return sha256(msg)
+    if name == "SHA-384":
+        return sha384(msg)
+    if name == "SHA-512":
+        return sha512(msg)
+    let none: [Int] = []
+    return none
+
+# s^e mod n as k bytes (k = length of n), or [] when s is not below n
+fn rsa_public(n_b: [Int], e_b: [Int], sig: [Int]) -> [Int]:
+    let n = strip_zeros(n_b)
+    let k = len(n)
+    let limbs = (k + 1) / 2 + 1
+    let md = make_mod(bn_from_bytes(n, limbs))
+    let s = bn_from_bytes(sig, limbs)
+    if len(sig) > k + 1 or bn_cmp(s, md.m) >= 0:
+        let none: [Int] = []
+        return none
+    let base = to_mont(s, md)
+    var r = to_mont(md.one, md)
+    let e = strip_zeros(e_b)
+    for byte in e:
+        var bit = 7
+        while bit >= 0:
+            r = mont_mul(r, r, md)
+            if ((byte >> bit) & 1) == 1:
+                r = mont_mul(r, base, md)
+            bit -= 1
+    return bn_to_bytes(from_mont(r, md), k)
+
+fn digest_info(hash_name: Str) -> [Int]:
+    if hash_name == "SHA-256":
+        return unhex("3031300d060960864801650304020105000420")
+    if hash_name == "SHA-384":
+        return unhex("3041300d060960864801650304020205000430")
+    if hash_name == "SHA-512":
+        return unhex("3051300d060960864801650304020305000440")
+    let none: [Int] = []
+    return none
+
+# RSASSA-PKCS1-v1_5 (section 8.2.2): the whole expected block is built and compared (no parsing of the signature block)
+fn rsa_verify_pkcs1(n_b: [Int], e_b: [Int], hash_name: Str, msg: [Int], sig: [Int]) -> Bool:
+    let n = strip_zeros(n_b)
+    let k = len(n)
+    if len(sig) != k:
+        return false
+    let em = rsa_public(n, e_b, sig)
+    if len(em) != k:
+        return false
+    let t = cat(digest_info(hash_name), hash_by_name(hash_name, msg))
+    if len(t) < 20 or k < len(t) + 11:
+        return false
+    var want = [0, 1]
+    for i in 0..k - len(t) - 3:
+        want.push(255)
+    want.push(0)
+    want = cat(want, t)
+    return ct_equal(em, want)
+
+fn mgf1(hash_name: Str, seed: [Int], n: Int) -> [Int]:
+    var out: [Int] = []
+    var c = 0
+    while len(out) < n:
+        let h = hash_by_name(hash_name, cat(seed, [(c >> 24) & 255, (c >> 16) & 255, (c >> 8) & 255, c & 255]))
+        for b in h:
+            if len(out) < n:
+                out.push(b)
+        c += 1
+    return out
+
+# RSASSA-PSS (section 8.1.2 and EMSA-PSS-VERIFY 9.1.2) with MGF1 of the same hash and the given salt length
+fn rsa_verify_pss(n_b: [Int], e_b: [Int], hash_name: Str, msg: [Int], sig: [Int], salt_len: Int) -> Bool:
+    let n = strip_zeros(n_b)
+    let k = len(n)
+    if len(sig) != k:
+        return false
+    var top = n[0]
+    var lead = 0
+    while top < 128:
+        top = top * 2
+        lead += 1
+    let mod_bits = 8 * k - lead
+    let em_bits = mod_bits - 1
+    let em_len = (em_bits + 7) / 8
+    let m = rsa_public(n, e_b, sig)
+    if len(m) != k:
+        return false
+    # the message number must fit in em_len bytes
+    for i in 0..k - em_len:
+        if m[i] != 0:
+            return false
+    let em = sub_bytes(m, k - em_len, em_len)
+    let mhash = hash_by_name(hash_name, msg)
+    let h_len = len(mhash)
+    if em_len < h_len + salt_len + 2 or em[em_len - 1] != 188:
+        return false
+    let db_len = em_len - h_len - 1
+    let masked = sub_bytes(em, 0, db_len)
+    let h = sub_bytes(em, db_len, h_len)
+    let zero_bits = 8 * em_len - em_bits
+    let top_mask = (255 << (8 - zero_bits)) & 255
+    if (masked[0] & top_mask) != 0:
+        return false
+    let mask = mgf1(hash_name, h, db_len)
+    var db: [Int] = []
+    for i in 0..db_len:
+        db.push(masked[i] ^ mask[i])
+    db[0] = db[0] & (255 >> zero_bits)
+    let ps_len = em_len - h_len - salt_len - 2
+    for i in 0..ps_len:
+        if db[i] != 0:
+            return false
+    if db[ps_len] != 1:
+        return false
+    let salt = sub_bytes(db, db_len - salt_len, salt_len)
+    let m2 = cat(cat([0, 0, 0, 0, 0, 0, 0, 0], mhash), salt)
+    return ct_equal(hash_by_name(hash_name, m2), h)

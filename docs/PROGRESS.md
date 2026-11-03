@@ -408,3 +408,8 @@
 - `./scripts/net-test.sh` → ۴ PASS (تازه: qq.web در مفسر و بومی: redirect، حلقه‌ی redirect «too many redirects»، سقف بدنه)
 - tls-test، ide-chat، package سبز؛ golden ثبت شد
 - راستی‌آزمایی نشده: رد redirect از https به http (سرور آزمون https که redirect بدهد نداریم؛ منطق در کد است)
+
+## T10: امضای RSA (G103) (2026-11-03، master، D-087)
+- `bin/qoqnoos run language/tests/crypto/vectors_rsa.qq` → «PKCS#1 v1.5 matched: 258 wrong: 0»، «PSS matched: 108 wrong: 0» (4.6s)
+- `./scripts/tls-test.sh` → ۱۱ PASS (تازه: گواهی RSA و CertificateVerify با RSA-PSS روی سرور آزمون)
+- زنده با `tls_live.qq`: www.google.com، github.com (ECDSA)، www.microsoft.com، www.apple.com (RSA-PSS، زنجیره‌ی RSA)، سایت خودمان — همه 200

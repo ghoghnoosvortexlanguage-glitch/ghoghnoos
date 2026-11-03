@@ -272,3 +272,9 @@
   POST، با GET بی‌بدنه ادامه می‌یابند؛ Location نسبی (`/...`) روی همان مبدأ؛ **redirect از https به http رد می‌شود** (پایین آمدن امنیت).
   `web_set_max_body(n)` (پیش‌فرض ۶۴ مگابایت): پاسخ بزرگ‌تر با خطا تمام می‌شود. `web_header(name)` برای سرآیندهای پاسخ.
   زنده: `http://karafzardigital.com/api/health` → 308 Cloudflare → `https://www...` → 200. redirect در `web_begin` (بی‌انتظار) هنوز نیست.
+- **D-087 RSA و qq.json (G103):** تأیید امضای RSA از روی RFC 8017 در `qq.crypto`: توان پیمانه‌ای با همان ضرب مونتگومری (اندام ۱۶ بیتی)،
+  PKCS#1 v1.5 با ساختن کل بلوک مورد انتظار و مقایسه‌ی کامل (بدون تجزیه‌ی بلوک امضا، تا امضاهای BER و دستکاری‌شده رد شوند)،
+  PSS با MGF1. کلید زیر ۲۰۴۸ بیت در گواهی پذیرفته نمی‌شود. `qq.x509`: کلید RSA و الگوریتم‌های `rsa-sha256/384/512`؛ `qq.tls`:
+  CertificateVerify با `rsa_pss_rsae_sha256/384/512`. بردار آزمون: Wycheproof (داده‌ی عمومی، `language/tests/crypto/data/wycheproof/`)
+  — PKCS#1 v1.5 ۲۵۸/۲۵۸ و PSS ۱۰۸/۱۰۸ درست (حالت‌های «acceptable» شمرده نمی‌شوند). زنده: Microsoft و Apple با RSA-PSS و زنجیره‌ی RSA،
+  Google و GitHub با ECDSA — همه HTTP 200. تجزیه‌گر JSON از `ide/` به `qq.json` رفت (یک پیاده‌سازی؛ محیط و آزمون‌ها import می‌کنند).

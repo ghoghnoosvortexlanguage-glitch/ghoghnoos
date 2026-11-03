@@ -1,4 +1,4 @@
-# ادامه از این‌جا (به‌روز: 2026-11-03، پس از https در محیط ققنوس)
+# ادامه از این‌جا (به‌روز: 2026-11-03، پس از RSA)
 ترک فعال: **T10 — تکمیل HTTPS** (مرحله‌ی M1؛ `prompts/master/tracks/T10-net-tls-https.md`). T00 تمام شد.
 در شروع هر ترک تازه: `prompts/master/OWNER_WISHES.md` کامل خوانده شود (W-01 تا W-25).
 
@@ -9,7 +9,10 @@
    ~~redirect و سقف بدنه~~ (D-086). **قدم بعدی دقیق:** DNS غیرمسدود (`dns_begin/dns_done` با udp و
    `udp_recv(fd, 0)`)؛ سپس G103 RSA تا زنجیره‌هایی با ریشه‌ی RSA هم پذیرفته شوند (بسیاری از سایت‌ها)، و G107 AES-GCM (برای سرورهایی که
    ChaCha20 نمی‌دهند).
-3. G103 RSA (PKCS#1 v1.5، PSS)، G107 AES-GCM و HelloRetryRequest، G111 آزمون‌های منفی بیشتر، G109 IPv6.
+3. ~~G103 RSA~~ انجام شد (D-087؛ زنده با Microsoft و Apple). **قدم بعدی دقیق: G107 AES-GCM** (برای سرورهایی که ChaCha20 نمی‌دهند):
+   AES-128/256 از روی FIPS 197 و GCM از روی NIST SP 800-38D، **زمان‌ثابت**: AES-NI (ذاتی‌های تازه‌ی `aesenc/aesenclast/pclmulqdq` در
+   `language/compiler/asm.qq` و `gen_calls.qq`، با cpuid) و جایگزین نرم‌افزاری بی‌جدول (S-box با حساب میدان GF(2^8))؛ بردارهای رسمی
+   (FIPS 197 پیوست C، آزمون‌های GCM و Wycheproof aes_gcm_test.json)؛ سپس TLS_AES_128_GCM_SHA256 در ClientHello. بعد: DNS غیرمسدود، G109 IPv6، HelloRetryRequest.
 
 همراه هر ترک (پیوسته): T21 (برگه‌ی زبان‌ها)، T22 (سرعت تا سقف سخت‌افزار؛ از M4)، T24 (آذر و آذر بینا بعد از دروازه‌ی G.1).
 هم‌پوشانی زبان/آذر: لایه‌های بزرگ در آذر؛ زبان فقط آنچه خودش، محیطش و دروازه‌ی G.1 لازم دارد (T24، D-080).

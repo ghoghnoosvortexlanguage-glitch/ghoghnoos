@@ -19,7 +19,7 @@
 ## ۱. HTTPS کامل (T10)
 - [ ] G101 تجزیه‌ی DER/ASN.1 و X.509 v3 (پسوندها: SAN، basicConstraints، keyUsage، extKeyUsage، nameConstraints)
 - [ ] G102 ECDSA P-256 و P-384 (SEC 1، FIPS 186-5) با بردارهای Wycheproof-مانند از روی مشخصات رسمی (NIST CAVP)
-- [ ] G103 RSA PKCS#1 v1.5 و RSA-PSS (فقط تأیید) با بردارهای NIST؛ عدد بزرگ constant-time
+- [x] G103 RSA PKCS#1 v1.5 و RSA-PSS (فقط تأیید) با بردارهای NIST؛ عدد بزرگ constant-time (2026-11-03, D-087؛ بردار Wycheproof ۲۵۸+۱۰۸؛ تأیید روی داده‌ی عمومی، پس زمان‌ثابت لازم نیست)
 - [x] G104 SHA-384 و SHA-512 (FIPS 180-4) (2026-11-03, 0ff72f1؛ بردارهای FIPS)
 - [ ] G105 Ed25519 (RFC 8032) — تأیید و امضا
 - [ ] G106 زنجیره‌ی گواهی تا ریشه از فایل‌های CA سیستم (`/etc/ssl/certs`)؛ بررسی زمان، نام میزبان (RFC 6125)، پسوندها

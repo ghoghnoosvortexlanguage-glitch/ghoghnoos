@@ -53,6 +53,14 @@ serve TLS_CHACHA20_POLY1305_SHA256
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/net/https_async.qq 39445 2>&1)"
 check "qq.web without waiting (web_begin/web_done/web_finish)" 'echo "$out" | grep -q "status: 200" && echo "$out" | grep -q "did other work meanwhile: true"'
 wait $srv 2>/dev/null
+# an RSA certificate (RSA-PSS CertificateVerify, PKCS#1 v1.5 certificate signature), G103
+openssl req -x509 -newkey rsa:2048 -nodes -keyout "$TMP/rk.pem" -out "$TMP/rc.pem" -days 1 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost" 2>/dev/null
+openssl s_server -accept 39445 -tls1_3 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 -groups X25519 -key "$TMP/rk.pem" -cert "$TMP/rc.pem" -www -naccept 1 > "$TMP/srv.log" 2>&1 &
+srv=$!
+for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && break; sleep 0.1; done
+out="$(QQ_TLS_ROOTS="$TMP/rc.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+check "RSA certificate and RSA-PSS CertificateVerify" 'echo "$out" | grep -q "signature scheme: 2052" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
+wait $srv 2>/dev/null
 n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
 check "X.509 chain tests on the saved real chain ($n/10)" '[ "$n" = 10 ]'
 n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"

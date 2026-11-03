@@ -1,5 +1,5 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
-# JSON for the IDE (Simorgh chat): a full reader (objects, arrays, strings with \uXXXX and surrogate pairs, numbers,
+# qq.json (moved from ide/, D-087): a full JSON reader (objects, arrays, strings with \uXXXX and surrogate pairs, numbers,
 # true/false/null) and safe string quoting for requests.
 
 # k: 0 null, 1 bool, 2 number, 3 string, 4 array, 5 object (keys[i] belongs to items[i])

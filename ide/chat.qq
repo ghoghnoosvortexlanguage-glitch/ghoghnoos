@@ -3,7 +3,7 @@
 # all in one place, through the site's Simorgh API (the owner's key, ~/.config/qoqnoos/settings.txt or QQ_SIMORGH_KEY).
 # Requests never block the window: web_begin (qq.web: http:// and https:// with full certificate checks) starts them and
 # chat_tick (called by the event loop) finishes them.
-import json
+import qq.json
 import qq.web
 
 # transcript: role ("user", "simorgh"), text, mode at the time, picture (image handle or -1), saved media file

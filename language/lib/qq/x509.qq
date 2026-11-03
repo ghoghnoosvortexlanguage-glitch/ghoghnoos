@@ -84,6 +84,8 @@ fn oid_name(o: [Int]) -> Str:
         return "rsa-sha256"
     if h == "2a864886f70d01010c":
         return "rsa-sha384"
+    if h == "2a864886f70d01010d":
+        return "rsa-sha512"
     if h == "551d13":
         return "basicConstraints"
     if h == "551d11":
@@ -195,6 +197,8 @@ fn parse_cert(b: [Int]) -> Cert:
 # ---------------- signatures ----------------
 # ECDSA signature value (DER SEQUENCE of two INTEGERs) checked with the key of `by` over `msg`
 fn check_sig(by: Cert, alg: Str, msg: [Int], sig: [Int]) -> Bool:
+    if by.key_alg == "rsa":
+        return check_rsa_sig(by, alg, msg, sig)
     if by.key_alg != "ec" or len(by.key) < 1 or by.key[0] != 4:
         return false
     var cv = curve_p256()
@@ -224,6 +228,34 @@ fn check_sig(by: Cert, alg: Str, msg: [Int], sig: [Int]) -> Bool:
     while len(s) > 1 and s[0] == 0:
         s = sub_bytes(s, 1, len(s) - 1)
     return ecdsa_verify(cv, h, r, s, sub_bytes(by.key, 1, cv.bytes), sub_bytes(by.key, 1 + cv.bytes, cv.bytes))
+
+# RSA key (RSAPublicKey: SEQUENCE of modulus and exponent) and the signature algorithms of certificates (PKCS#1 v1.5)
+# and of TLS 1.3 CertificateVerify (PSS with MGF1 of the same hash, salt as long as the hash)
+fn check_rsa_sig(by: Cert, alg: Str, msg: [Int], sig: [Int]) -> Bool:
+    let top = der(by.key, 0)
+    if top[0] != 48:
+        return false
+    let parts = der_children(by.key, top)
+    if len(parts) != 2 or parts[0][0] != 2 or parts[1][0] != 2:
+        return false
+    let n = strip_zeros(der_bytes(by.key, parts[0]))
+    let e = strip_zeros(der_bytes(by.key, parts[1]))
+    # keys below 2048 bits are not accepted
+    if len(n) < 256:
+        return false
+    if alg == "rsa-sha256":
+        return rsa_verify_pkcs1(n, e, "SHA-256", msg, sig)
+    if alg == "rsa-sha384":
+        return rsa_verify_pkcs1(n, e, "SHA-384", msg, sig)
+    if alg == "rsa-sha512":
+        return rsa_verify_pkcs1(n, e, "SHA-512", msg, sig)
+    if alg == "rsa-pss-sha256":
+        return rsa_verify_pss(n, e, "SHA-256", msg, sig, 32)
+    if alg == "rsa-pss-sha384":
+        return rsa_verify_pss(n, e, "SHA-384", msg, sig, 48)
+    if alg == "rsa-pss-sha512":
+        return rsa_verify_pss(n, e, "SHA-512", msg, sig, 64)
+    return false
 
 # ---------------- trust store ----------------
 global B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
