@@ -12,6 +12,8 @@ cleanup() {
     rm -rf "$TMP"
 }
 trap cleanup EXIT
+# the system's proxy settings must not change these tests; the proxy has its own tests below
+unset https_proxy HTTPS_PROXY http_proxy HTTP_PROXY no_proxy NO_PROXY
 rc=0
 check() { if eval "$2"; then echo "PASS  tls: $1"; else echo "FAIL  tls: $1"; rc=1; fi; }
 n="$("$BIN" run language/tests/crypto/vectors_tls13.qq | grep -c PASS)"
@@ -74,6 +76,64 @@ out="$(QQ_DNS_SERVER=127.0.0.1:39553 QQ_TLS_ROOTS="$TMP/tc.pem" timeout 60 "$BIN
 check "two addresses, first dead: answer from the second" 'echo "$out" | grep -q "status: 200" && echo "$out" | grep -q "tls 1.3 page: true"'
 kill $dns $silent 2>/dev/null
 wait $srv 2>/dev/null
+# the system proxy (https_proxy, CONNECT): a name no DNS knows is reached only through the stand-in proxy; the TLS
+# checks still run end to end (the proxy only passes bytes). Then: the proxy refuses; no_proxy sends it direct.
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/pk.pem" -out "$TMP/pc.pem" -days 1 -subj "/CN=proxied.qoqnoos" -addext "subjectAltName=DNS:proxied.qoqnoos" 2>/dev/null
+openssl s_server -accept 127.0.0.1:39445 -tls1_3 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 -groups X25519 -key "$TMP/pk.pem" -cert "$TMP/pc.pem" -www -naccept 2 > "$TMP/srv.log" 2>&1 &
+srv=$!
+"$BIN" run language/tests/net/proxy_mock.qq 127.0.0.1 39446 2 39445 ok "$TMP/proxy.log" > "$TMP/proxy.out" 2>&1 &
+prx=$!
+for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && grep -q ready "$TMP/proxy.out" && break; sleep 0.1; done
+out="$(https_proxy=http://127.0.0.1:39446 QQ_TLS_ROOTS="$TMP/pc.pem" timeout 60 "$BIN" run language/tests/net/https_proxy.qq https://proxied.qoqnoos:39445/ 2>&1)"
+check "through the proxy, waiting and without waiting (CONNECT + full TLS checks)" '[ "$(echo "$out" | grep -c "status 200 error:  tls 1.3 page: true")" = 2 ] && echo "$out" | grep -q "other work: true" && [ "$(grep -c "^CONNECT proxied.qoqnoos:39445 HTTP/1.1" "$TMP/proxy.log")" = 2 ]'
+wait $srv $prx 2>/dev/null
+"$BIN" run language/tests/net/proxy_mock.qq 127.0.0.1 39446 2 39445 refuse "$TMP/proxy.log" > "$TMP/proxy.out" 2>&1 &
+prx=$!
+for _ in $(seq 1 50); do grep -q ready "$TMP/proxy.out" && break; sleep 0.1; done
+out="$(https_proxy=http://127.0.0.1:39446 timeout 60 "$BIN" run language/tests/net/https_proxy.qq https://proxied.qoqnoos:39445/ 2>&1)"
+check "the proxy refuses: a clear error, nothing sent around it" '[ "$(echo "$out" | grep -c "status -1 error: the proxy refused: HTTP/1.1 403 Forbidden")" = 2 ]'
+wait $prx 2>/dev/null
+out="$(https_proxy=http://127.0.0.1:39447 no_proxy=.qoqnoos QQ_DNS_SERVER=127.0.0.1:39554 timeout 60 "$BIN" run language/tests/net/https_proxy.qq https://proxied.qoqnoos:39445/ 2>&1)"
+check "no_proxy: the name goes direct (and is not found here)" '[ "$(echo "$out" | grep -c "error: name not found: proxied.qoqnoos")" = 2 ]'
+for m in run interp; do
+    out="$(https_proxy="http://user:secret@proxy.test:8118/" no_proxy=".inside.test, .local" "$BIN" $m language/tests/net/proxy_env.qq 2>&1)"
+    check "proxy choice per name ($m)" '[ "$out" = "$(cat language/tests/net/proxy_env.out)" ]'
+done
+out="$(https_proxy="socks5://127.0.0.1:9050" "$BIN" run language/tests/net/proxy_env.qq 2>&1 | head -1)"
+check "a socks proxy is not spoken: direct" '[ "$out" = "www.example.org -> []" ]'
+# a server that thinks long before its first byte is not a stalled path (stall limit 300 ms, answer after 1.5 s)
+openssl s_server -accept 127.0.0.1:39445 -tls1_3 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 -groups X25519 -key "$TMP/pk.pem" -cert "$TMP/pc.pem" -www -naccept 2 > "$TMP/srv.log" 2>&1 &
+srv=$!
+"$BIN" run language/tests/net/proxy_mock.qq 127.0.0.1 39446 2 39445 slow "$TMP/proxy.log" > "$TMP/proxy.out" 2>&1 &
+prx=$!
+for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && grep -q ready "$TMP/proxy.out" && break; sleep 0.1; done
+out="$(https_proxy=http://127.0.0.1:39446 QQ_TLS_ROOTS="$TMP/pc.pem" timeout 60 "$BIN" run language/tests/net/https_stall.qq GET https://proxied.qoqnoos:39445/ 300 2>&1)"
+check "slow first byte is waited for, not taken as a stall" '[ "$(echo "$out" | grep -c "status 200 error:  tls 1.3 page: true")" = 2 ] && [ "$(grep -c "holding the answer" "$TMP/proxy.log")" = 2 ]'
+wait $srv $prx 2>/dev/null
+# a path that stops in the middle of the answer: GET goes on to the next address. A POST that went out is never sent
+# again: the test server does not answer POST, so it ends at its time limit, and the second address sees no connection.
+# Both addresses are relays with their own log (127.0.0.2 cuts the answer, 127.0.0.1 passes it) to the server on 39447.
+for M in GET POST; do
+    "$BIN" run language/tests/net/dns_mock.qq 39553 50 > "$TMP/dns.log" 2>&1 &
+    dns=$!
+    openssl s_server -accept 127.0.0.1:39447 -tls1_3 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 -groups X25519 -key "$TMP/tk.pem" -cert "$TMP/tc.pem" -www -naccept 3 > "$TMP/srv.log" 2>&1 &
+    srv=$!
+    : > "$TMP/a.log"; : > "$TMP/b.log"
+    "$BIN" run language/tests/net/proxy_mock.qq 127.0.0.2 39445 1 39447 cut "$TMP/a.log" > "$TMP/a.out" 2>&1 &
+    pa=$!
+    "$BIN" run language/tests/net/proxy_mock.qq 127.0.0.1 39445 2 39447 relay "$TMP/b.log" > "$TMP/b.out" 2>&1 &
+    pb=$!
+    for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && grep -q ready "$TMP/a.out" && grep -q ready "$TMP/b.out" && grep -q ready "$TMP/dns.log" && break; sleep 0.1; done
+    if [ $M = GET ]; then
+        out="$(QQ_DNS_SERVER=127.0.0.1:39553 QQ_TLS_ROOTS="$TMP/tc.pem" timeout 60 "$BIN" run language/tests/net/https_stall.qq GET https://two.qoqnoos:39445/ 300 2>&1)"
+        check "stalled in the middle: GET answered by the next address" '[ "$(echo "$out" | grep -c "status 200 error:  tls 1.3 page: true")" = 2 ] && grep -q "went silent" "$TMP/a.log" && [ "$(grep -c relay "$TMP/b.log")" = 2 ]'
+    else
+        out="$(QQ_DNS_SERVER=127.0.0.1:39553 QQ_TLS_ROOTS="$TMP/tc.pem" timeout 60 "$BIN" run language/tests/net/https_stall.qq POST https://two.qoqnoos:39445/ 300 once 3000 2>&1)"
+        check "a POST that went out is not sent again" 'echo "$out" | grep -q "status -1" && grep -q relay "$TMP/a.log" && [ ! -s "$TMP/b.log" ]'
+    fi
+    kill $dns $srv $pa $pb 2>/dev/null
+    wait $srv $pa $pb $dns 2>/dev/null
+done
 n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
 check "X.509 chain tests on the saved real chain ($n/10)" '[ "$n" = 10 ]'
 n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"

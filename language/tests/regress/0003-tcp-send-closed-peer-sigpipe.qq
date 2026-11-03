@@ -1,0 +1,24 @@
+# تست رگرسیون 0003: tcp-send-closed-peer-sigpipe
+# علامت: نوشتن روی اتصالی که طرف دیگر بسته بود کل برنامه را با SIGPIPE می‌کشت (کد خروج ۱۴۱، بی هیچ پیامی)؛
+#   در گفتگوی صوتی محیط ققنوس، فرستادن صدا به سایت همین‌طور قطع شد.
+# علت ریشه‌ای: tcp_send در prelude با write می‌نوشت؛ حالا sendto با MSG_NOSIGNAL، که خطای EPIPE برمی‌گرداند.
+let srv = tcp_listen("127.0.0.1", 39461)
+let c = tcp_connect("127.0.0.1", 39461, 3000)
+let s = tcp_accept(srv, 3000)
+print("connected:", c >= 0 and s >= 0)
+tcp_close(s)
+sleep_ms(50)
+var chunk: [Int] = []
+for k in 0..65536:
+    chunk.push(k % 251)
+let data = bytes_from(chunk)
+# a program may write again after the first error: every later write must fail too, never end the program
+var failed = 0
+for k in 0..40:
+    if not tcp_send(c, data):
+        failed += 1
+    sleep_ms(5)
+print("send failed:", failed > 1)
+print("still running")
+tcp_close(c)
+tcp_close(srv)

@@ -59,6 +59,7 @@ fn builtin_table() -> [Str]:
         "tcp_recv (Int, Int) -> Str",
         "tcp_closed () -> Bool",
         "tcp_close (Int) -> Unit",
+        "unix_connect (Str) -> Int",
         "http_request (Str, Str, Str, Str, Int) -> Str",
         "http_begin (Str, Str, Str, Str, Int) -> Int",
         "http_done (Int) -> Bool",

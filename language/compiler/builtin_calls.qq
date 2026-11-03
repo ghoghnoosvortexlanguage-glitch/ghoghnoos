@@ -113,6 +113,8 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
     if name == "tcp_close":
         tcp_close(a[0].i)
         return vunit()
+    if name == "unix_connect":
+        return vint(unix_connect(a[0].s))
     if name == "http_request":
         return vstr(http_request(a[0].s, a[1].s, a[2].s, a[3].s, a[4].i))
     if name == "http_begin":

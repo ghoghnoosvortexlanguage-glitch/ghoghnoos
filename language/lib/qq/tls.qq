@@ -175,6 +175,15 @@ global tls_cv_scheme = 0
 
 # starts a handshake without waiting for the answer; false when there is no connection
 fn tls_begin(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
+    let fd = tcp_connect(ip, port, timeout_ms)
+    if fd < 0:
+        tls_error = "no connection"
+        tls_state = -1
+        return false
+    return tls_begin_on(fd, sni, timeout_ms)
+
+# the handshake on a connection that is already open (e.g. a tunnel through a proxy); the connection is closed with tls_close
+fn tls_begin_on(fd: Int, sni: Str, timeout_ms: Int) -> Bool:
     tls_error = ""
     tls_rbuf = []
     tls_c_seq = 0
@@ -187,11 +196,7 @@ fn tls_begin(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
     hs_chain_ok = false
     hs_proved = false
     tls_deadline = time_ms() + timeout_ms
-    tls_fd = tcp_connect(ip, port, timeout_ms)
-    if tls_fd < 0:
-        tls_error = "no connection"
-        tls_state = -1
-        return false
+    tls_fd = fd
     hs_priv = bytes_of(random_bytes(32))
     if len(hs_priv) != 32:
         return step_fail("no random bytes")
@@ -375,6 +380,14 @@ fn finish_handshake():
 fn tls_connect(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
     if not tls_begin(ip, port, sni, timeout_ms):
         return false
+    return tls_finish_handshake()
+
+fn tls_connect_on(fd: Int, sni: Str, timeout_ms: Int) -> Bool:
+    if not tls_begin_on(fd, sni, timeout_ms):
+        return false
+    return tls_finish_handshake()
+
+fn tls_finish_handshake() -> Bool:
     while not tls_step(max(1, tls_deadline - time_ms())):
         if time_ms() > tls_deadline:
             step_fail("handshake took too long")

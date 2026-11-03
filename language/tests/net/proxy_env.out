@@ -1,0 +1,7 @@
+www.example.org -> [proxy.test:8118]
+localhost -> []
+127.0.0.1 -> []
+api.inside.test -> []
+inside.test -> []
+outside.test -> [proxy.test:8118]
+host.local -> []

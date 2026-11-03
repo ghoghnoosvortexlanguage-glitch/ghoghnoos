@@ -1,0 +1,18 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# qq.web and slow or stalling paths (https_stall.qq <method> <url> <stall ms> [once [time limit ms]]): one request
+# waiting, then (without "once") one without waiting
+import qq.web
+web_stall_ms = int(arg(3))
+let t0 = time_ms()
+var limit = 15000
+if arg(5) != "":
+    limit = int(arg(5))
+let body = web_request(arg(1), arg(2), "", "", limit)
+print("waiting: status", web_status(), "error:", web_error(), "tls 1.3 page:", contains(body, "TLSv1.3"))
+if arg(4) == "once":
+    exit(0)
+if web_begin(arg(1), arg(2), "", "", 15000):
+    while not web_done():
+        sleep_ms(1)
+let b2 = web_finish()
+print("async: status", web_status(), "error:", web_error(), "tls 1.3 page:", contains(b2, "TLSv1.3"))

@@ -1,0 +1,116 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# A stand-in HTTP proxy and relay for the qq.web tests (scripts/tls-test.sh):
+#   proxy_mock.qq <host> <port> <count> <target port> <mode> <log file>
+# Every connection goes to 127.0.0.1:<target port>. Modes:
+#   ok      CONNECT proxy: whatever name is asked (written to the log), so a name no DNS knows works only through it
+#   refuse  CONNECT proxy that answers 403
+#   slow    CONNECT proxy that holds the first answer to the request for 1.5 s (a server that thinks a long time)
+#   cut     plain relay (no CONNECT) that passes the first part of the answer and then goes silent (a path that stalls)
+#   relay   plain relay (no CONNECT) that passes everything
+# The TLS records are only counted, never read: the client checks the server end to end.
+let host = arg(1)
+let port = int(arg(2))
+let count = int(arg(3))
+let target = int(arg(4))
+let mode = arg(5)
+let plain = mode == "cut" or mode == "relay"
+global logf = arg(6)
+let srv = tcp_listen(host, port)
+if srv < 0:
+    print_err("listen failed")
+    exit(1)
+print("ready")
+global log = ""
+fn note(s: Str):
+    log = log + s + "\n"
+    write_file(logf, log)
+
+# whole TLS records at the start of buf: their types and the length of all of them
+global rec_types: [Int] = []
+global rec_lens: [Int] = []
+fn records(buf: Str) -> Int:
+    rec_types = []
+    rec_lens = []
+    var p = 0
+    while p + 5 <= byte_len(buf):
+        let n = (byte_at(buf, p + 3) << 8) | byte_at(buf, p + 4)
+        if p + 5 + n > byte_len(buf):
+            break
+        rec_types.push(byte_at(buf, p))
+        rec_lens.push(n)
+        p += 5 + n
+    return p
+
+var served = 0
+while served < count:
+    let c = tcp_accept(srv, 30000)
+    if c < 0:
+        break
+    served += 1
+    if not plain:
+        var head = ""
+        while find(head, "\r\n\r\n", 0) < 0:
+            let p = tcp_recv(c, 5000)
+            if p == "":
+                break
+            head = head + p
+        note(line_at(head, 0))
+        if mode == "refuse" or not starts_with(head, "CONNECT "):
+            tcp_send(c, "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
+            tcp_close(c)
+            continue
+    else:
+        note("relay")
+    let u = tcp_connect("127.0.0.1", target, 5000)
+    if u < 0:
+        tcp_send(c, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n")
+        tcp_close(c)
+        continue
+    if not plain:
+        tcp_send(c, "HTTP/1.1 200 Connection established\r\n\r\n")
+    # client records: the second application record is the request (the first is the client's Finished)
+    var cbuf = ""
+    var capp = 0
+    var sbuf = ""
+    var held = false
+    var silent = false
+    var open = true
+    while open:
+        let a = tcp_recv(c, 5)
+        if a != "":
+            tcp_send(u, a)
+            cbuf = cbuf + a
+            let used = records(cbuf)
+            for t in rec_types:
+                if t == 23:
+                    capp += 1
+            cbuf = byte_slice(cbuf, used, byte_len(cbuf) - used)
+        elif tcp_closed():
+            open = false
+        let b = tcp_recv(u, 5)
+        if b != "":
+            sbuf = sbuf + b
+        elif tcp_closed():
+            open = false
+        let whole = records(sbuf)
+        if whole > 0 and not silent:
+            var send_n = whole
+            if capp >= 2 and mode == "slow" and not held:
+                held = true
+                note("holding the answer")
+                sleep_ms(1500)
+            if capp >= 2 and mode == "cut":
+                # pass records up to the first big one (the answer's start), then nothing more
+                var p = 0
+                for k in 0..len(rec_types):
+                    p += 5 + rec_lens[k]
+                    if rec_types[k] == 23 and rec_lens[k] > 300:
+                        silent = true
+                        note("went silent")
+                        break
+                send_n = p
+            tcp_send(c, byte_slice(sbuf, 0, send_n))
+            sbuf = byte_slice(sbuf, whole, byte_len(sbuf) - whole)
+    tcp_close(u)
+    tcp_close(c)
+tcp_close(srv)

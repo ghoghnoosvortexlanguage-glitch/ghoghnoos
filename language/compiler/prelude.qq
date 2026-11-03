@@ -5558,7 +5558,11 @@ fn tcp_send(fd: Int, data: Str) -> Bool:
     let n = __blen(data)
     var off = 0
     while off < n:
-        let w = __syscall(1, fd, __ptr(data) + off, n - off, 0, 0, 0)
+        # sendto with MSG_NOSIGNAL (0x4000): a connection the other side closed gives an error (EPIPE), not SIGPIPE,
+        # which would end the whole program; something that is not a socket (-88 ENOTSOCK) is written as a file
+        var w = __syscall(44, fd, __ptr(data) + off, n - off, 16384, 0, 0)
+        if w == -88:
+            w = __syscall(1, fd, __ptr(data) + off, n - off, 0, 0, 0)
         if w == -11:
             if not __wait_fd(fd, 4, 30000):
                 return false
@@ -5589,6 +5593,22 @@ fn tcp_closed() -> Bool:
 fn tcp_close(fd: Int):
     if fd >= 0:
         __syscall(3, fd, 0, 0, 0, 0, 0)
+
+# a stream connection to a Unix socket (a file path, e.g. the sound server's socket), or -1; then tcp_send, tcp_recv
+# and tcp_close work on it as on a TCP connection
+fn unix_connect(path: Str) -> Int:
+    if __blen(path) == 0 or __blen(path) > 107:
+        return -1
+    let fd = __syscall(41, 1, 1 + 524288, 0, 0, 0, 0)
+    if fd < 0:
+        return -1
+    let sa = __buf(110)
+    __poke32(__ptr(sa), 1)
+    __memcpy(__ptr(sa) + 2, __ptr(path), __blen(path))
+    if __syscall(42, fd, __ptr(sa), 110, 0, 0, 0) != 0:
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+        return -1
+    return fd
 
 global __http_status = -1
 global __http_headers = ""

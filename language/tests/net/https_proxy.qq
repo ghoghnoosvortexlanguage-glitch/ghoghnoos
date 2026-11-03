@@ -1,0 +1,12 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# qq.web through the system proxy (https_proxy): one request waiting, one without waiting (https_proxy.qq <url>)
+import qq.web
+let body = web_request("GET", arg(1), "", "", 15000)
+print("waiting: status", web_status(), "error:", web_error(), "tls 1.3 page:", contains(body, "TLSv1.3"))
+var spins = 0
+if web_begin("GET", arg(1), "", "", 15000):
+    while not web_done():
+        spins += 1
+        sleep_ms(1)
+let b2 = web_finish()
+print("async: status", web_status(), "error:", web_error(), "tls 1.3 page:", contains(b2, "TLSv1.3"), "other work:", spins > 0)
