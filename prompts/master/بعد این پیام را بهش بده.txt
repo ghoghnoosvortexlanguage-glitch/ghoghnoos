@@ -1,0 +1,14 @@
+بعد این پیام را بهش بده (همان «اولین بار» در SESSION_START.md):
+
+پوشه‌ی prompts/master/ را کامل بخوان: اول MASTER_PROMPT.md، بعد STATE_AUDIT.md، ROADMAP.md، CHECKLIST.md، tracks/T00-hygiene-docs.md، LANGUAGES_LIST.md و tracks/T21-every-language-capability.md (قابلیت کامل تک‌تک ۲۷۲ زبان فهرست من).
+بعد CLAUDE.md و docs/ را طبق MASTER_PROMPT بخوان. سپس:
+۱) طبق CLAUDE_MD_ADDITION.md، با پشتیبان، بخش «طرح اصلی» را به CLAUDE.md اضافه کن.
+۲) docs/NEXT.md را بساز.
+۳) ترک T00 را شروع کن و تا پایانش پیش برو.
+در پایان گزارش فارسی طبق بخش ۹ MASTER_PROMPT بده.
+
+این پیام فقط یک بار لازم است. از نشست‌های بعد همین را بفرست:
+
+پروتکل «فراموش نکن» در prompts/master/MASTER_PROMPT.md را اجرا کن: MASTER_PROMPT، CLAUDE.md، docs/NEXT.md و CHECKLIST را بخوان، ترک فعال را از docs/NEXT.md بردار، فایل ترکش را بخوان و از همان قدم بعدی ادامه بده. در پایان نشست NEXT و CHECKLIST و PROGRESS را به‌روز کن و کامیت بزن.
+
+بعد از نشست اول، اشاره به این پوشه داخل CLAUDE.md می‌رود. Claude Code آن فایل را خودکار در هر نشست می‌خواند، پس دیگر مسیر از یادش نمی‌رود.

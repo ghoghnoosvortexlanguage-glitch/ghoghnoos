@@ -14,3 +14,4 @@ extension/vscode/out/
 ide/sample/build/
 bin/
 dist/
+_backup/

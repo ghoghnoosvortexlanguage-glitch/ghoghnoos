@@ -1,15 +1,16 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
 enum Shape:
     Circle(radius: Float)
     Rect(w: Float, h: Float)
     Empty
 
-fn area(s: &Shape) -> Float:
+fn area(s: Shape) -> Float:
     match s:
-        case Circle(r):
+        Circle(r):
             return 3.14159 * r * r
-        case Rect(w, h):
+        Rect(w, h):
             return w * h
-        case Empty:
+        Empty:
             return 0.0
 
-print(area(&Circle(2.0)))
+print(area(Shape.Circle(radius: 2.0)))

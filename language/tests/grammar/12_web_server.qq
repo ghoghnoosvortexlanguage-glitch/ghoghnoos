@@ -1,4 +1,6 @@
-import sg.net.http as http
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# needs: import ... as, async/await, the qq.net.http library (G211, G606, G110)
+import qq.net.http as http
 
 async fn user(req: http.Request) -> http.Response:
     let id = req.param("id")?

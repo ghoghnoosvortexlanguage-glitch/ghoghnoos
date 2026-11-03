@@ -1,0 +1,12 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+trait Describe:
+    fn describe(self) -> Str
+
+impl Describe for Int:
+    fn describe(self) -> Str:
+        return "عدد \{self}"
+
+fn show[T: Describe](x: T):
+    print(x.describe())
+
+show(42)

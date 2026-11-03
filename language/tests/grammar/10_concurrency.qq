@@ -1,3 +1,5 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# needs: spawn and channels (T05: G601, G602)
 let ch = Channel[Int].new(capacity: 8)
 let h = spawn:
     for i in 0..4:

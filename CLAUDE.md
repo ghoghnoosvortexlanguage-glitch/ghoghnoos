@@ -4,6 +4,12 @@
 docs/REQUIREMENTS.md (خواسته‌ها)، docs/PROGRESS.md (وضعیت)، docs/DECISIONS.md (تصمیم‌ها، اگر هست)،
 docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
 
+## طرح اصلی ساخت کامل (همیشه اول این را بخوان)
+- `prompts/master/MASTER_PROMPT.md` قانون کار است: پروتکل «فراموش نکن»، قواعد، پروتکل «قابلیت، نه کپی»، ترتیب کار، Definition of Done.
+- شروع هر نشست: MASTER_PROMPT ← این فایل ← `docs/NEXT.md` ← `prompts/master/CHECKLIST.md` ← فایل ترک فعال در `prompts/master/tracks/`.
+- پایان هر نشست: `scripts/ci.sh`، `docs/PROGRESS.md`، تیک در CHECKLIST (فقط با تست سبز)، بازنویسی `docs/NEXT.md`، کامیت، گزارش فارسی.
+- فایل‌های `prompts/00` تا `prompts/19` تاریخی‌اند و جزئیاتشان در ترک‌های `prompts/master/tracks/` ادغام شده؛ اگر تضاد بود، ترک برنده است.
+
 ## قواعد سخت (نقض‌شان ممنوع)
 1. **فقط ققنوس** (D-065): کامپایلر، مفسر، runtime و ابزارها همه با خود ققنوس نوشته و ساخته می‌شوند؛ هیچ کد Rust/C/Python/JS
    و هیچ وابستگی خارجی در کد محصول (`scripts/verify-no-deps.sh`). بذر Rust حذف شد (پشتیبان: `_backup/2026-11-02-rust-removal/`). کتابخانه‌های

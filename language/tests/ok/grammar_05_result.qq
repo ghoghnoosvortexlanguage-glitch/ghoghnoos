@@ -1,0 +1,17 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+fn to_int(s: Str) -> Result[Int, Str]:
+    if s == "" or not is_digit(char_at(s, 0)):
+        return Err("عدد نیست: " + s)
+    return Ok(int(s))
+
+fn parse_age(s: Str) -> Result[Int, Str]:
+    let n = to_int(s)?
+    if n < 0:
+        return Err("سن منفی")
+    return Ok(n)
+
+match parse_age("30"):
+    Ok(n):
+        print("سن:", n)
+    Err(e):
+        print("خطا:", e)

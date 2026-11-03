@@ -1,15 +1,17 @@
-fn total(items: &Vec[Int]) -> Int:
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# needs: `sink` parameters and use-after-move errors (D-025, G304, G302)
+fn total(items: [Int]) -> Int:
     var s = 0
     for x in items:
         s += x
     return s
 
-fn consume(v: Vec[Int]) -> Int:
-    return v.len()
+fn consume(sink v: [Int]) -> Int:
+    return len(v)
 
-var nums = Vec[Int].new()
+var nums: [Int] = []
 nums.push(1)
 nums.push(2)
-print(total(&nums))
+print(total(nums))
 print(consume(nums))
-# print(nums.len())   # خطا: مقدار منتقل شده است
+# print(len(nums))   # error: the value was moved

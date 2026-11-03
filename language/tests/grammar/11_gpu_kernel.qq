@@ -1,4 +1,6 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# needs: attributes, Tensor with value parameters, inout parameters, GPU target (G213, G702, G1602, G304, G1501)
 @gpu(stage: "compute", workgroup: (64, 1, 1))
-fn relu(input: &Tensor[f32, N], output: &mut Tensor[f32, N]):
+fn relu(input: Tensor[f32, N], inout output: Tensor[f32, N]):
     let i = gpu.global_id.x
     output[i] = max(input[i], 0.0)

@@ -18,7 +18,7 @@ type_decl    = "type" ident [ generics ] "=" type NEWLINE ;
 fn_decl      = [ "comptime" ] [ "async" ] [ "unsafe" ] "fn" ident [ generics ]
                "(" [ params ] ")" [ "->" type ] ( block | NEWLINE ) ;
 params       = param { "," param } ;
-param        = ( "self" | "&" "self" | "&" "mut" "self" )
+param        = [ "inout" | "sink" ] "self"                 (* D-025, D-078: «&self» قدیمی حذف شد *)
              | ident ":" type [ "=" expr ] ;
 generics     = "[" gparam { "," gparam } "]" ;
 gparam       = ident [ ":" bound { "+" bound } ] ;
@@ -56,7 +56,7 @@ assign_stmt  = place ( "=" | "+=" | "-=" | "*=" | "/=" | "%=" ) expr NEWLINE ;
 place        = ident { "." ident | "[" expr "]" } | "*" place ;
 if_stmt      = "if" expr block { "elif" expr block } [ "else" block ] ;
 match_stmt   = "match" expr ":" NEWLINE INDENT case { case } DEDENT ;
-case         = "case" pattern [ "if" expr ] block ;
+case         = pattern [ "if" expr ] block ;          (* بدون کلیدواژه‌ی case، D-078؛ guard «if» طراحی است، G210 *)
 while_stmt   = "while" expr block ;
 for_stmt     = "for" pattern "in" expr block ;
 loop_stmt    = "loop" [ ident ] block ;

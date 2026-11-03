@@ -1,3 +1,5 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# needs: sqrt in the math library (G804)
 # Code is always English (D-037); strings and messages may be Persian.
 struct Point:
     x: Float
