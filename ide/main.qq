@@ -1776,6 +1776,20 @@ fn pkg_path(dev_rel: Str, pkg_rel: Str) -> Str:
         return dev
     return join_path(dir_name(dir_name(self_exe())), pkg_rel)
 
+# the desktop's menu and dock show the Qoqnoos icon only with a .desktop file whose StartupWMClass matches the window's
+# WM_CLASS (the program's own name, set by win_open); written in the user's own folder, only when it changed
+fn install_desktop_entry(icon: Str):
+    let exe = self_exe()
+    let wm = base_name(exe)
+    if not exists(icon) or ends_with(dir_name(exe), "/run"):
+        return
+    let dir = join_path(home_dir(), ".local/share/applications")
+    let file = join_path(dir, wm + ".desktop")
+    let text = "[Desktop Entry]\nType=Application\nName=Qoqnoos\nName[fa]=ققنوس\nComment=Qoqnoos IDE\nExec=" + exe + " %F\nIcon=" + icon + "\nTerminal=false\nCategories=Development;IDE;\nStartupWMClass=" + wm + "\n"
+    if read_file(file) != text:
+        make_dir(dir)
+        write_file(file, text)
+
 fn install_extension():
     let builder = join_path(ide_dir, "../extension/vscode/build.qq")
     var o = ""
@@ -2445,6 +2459,8 @@ if start_lang == "":
 load_language(start_lang)
 
 let icon_path = pkg_path("../assets/qoqnoos-icon.png", "lib/qoqnoos-icon.png")
+if not snapshot_mode:
+    install_desktop_entry(abs_path(icon_path))
 if snapshot_mode:
     canvas_open(win_w, win_h)
 else:

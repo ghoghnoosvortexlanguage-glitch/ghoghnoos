@@ -2045,6 +2045,7 @@ fn __canvas_new(w: Int, h: Int):
     __ch = h
     __px = __buf(w * h * 4)
     __fill32(__ptr(__px), 0xFF0A0A14, w * h)
+    __x_full = true
     __clip = [0, 0, w, h]
 
 global __scripted = false
@@ -2104,6 +2105,7 @@ fn next_event(timeout: Int, site: Str) -> Str:
         let w = int(part(e, ":", 1))
         let h = int(part(e, ":", 2))
         if w == __cw and h == __ch:
+            __x_full = true
             return "expose"
         __canvas_new(w, h)
     return e
@@ -4857,7 +4859,11 @@ fn __x_create_window(title: Str, w: Int, h: Int, icon: [Int]):
     let net_name = __x_atom("_NET_WM_NAME")
     __x_prop_on(win, 39, 31, 8, title)
     __x_prop_on(win, net_name, utf8, 8, title)
-    __x_prop_on(win, 67, 31, 8, "qoqnoos\0Qoqnoos\0")
+    # WM_CLASS = the program's own name (desktops match a window to its .desktop file and icon by it)
+    var wm = base_name(self_exe())
+    if __blen(wm) == 0:
+        wm = "qoqnoos"
+    __x_prop_on(win, 67, 31, 8, wm + "\0" + wm + "\0")
     let prot = __x_atom("WM_PROTOCOLS")
     __x_atom_delete = __x_atom("WM_DELETE_WINDOW")
     __x_prop_on(win, prot, 4, 32, __l32(__x_atom_delete))
@@ -4879,25 +4885,45 @@ fn __x_create_window(title: Str, w: Int, h: Int, icon: [Int]):
     __x_prop_on(win, motif, motif, 32, mb)
     __x_send(8, 0, __l32(win))
 
+# the frame last sent to the window, and whether the next send must be whole (new window, resize, uncovered)
+global __px_prev = ""
+global __x_full = true
+
+# sends the frame to the window: only the band of rows that changed since the last send (found 16 bytes at a time),
+# copied as whole rows (the X server ignores the fourth byte of a 24-bit pixel, so no per-pixel work)
 fn __x_put_image():
     if __x_win == 0 or __cw == 0 or __ch == 0:
         return
     let w = __cw
     let h = __ch
-    let rows = __clamp(__imax(__x_max_req - 64, 0) / (w * 4), 1, h)
-    var y = 0
-    while y < h:
-        let n = __imin(rows, h - y)
-        let body = __buf(20 + n * w * 4)
+    let row = w * 4
+    var y0 = 0
+    var y1 = h
+    if not __x_full and __blen(__px_prev) == __blen(__px):
+        let d = __bdiff(__ptr(__px), __ptr(__px_prev), h * row)
+        if d < 0:
+            return
+        y0 = d / row
+        var y = h - 1
+        while y > y0 and __bdiff(__ptr(__px) + y * row, __ptr(__px_prev) + y * row, row) < 0:
+            y -= 1
+        y1 = y + 1
+    elif __blen(__px_prev) != __blen(__px):
+        __px_prev = __buf(h * row)
+    __x_full = false
+    __memcpy(__ptr(__px_prev) + y0 * row, __ptr(__px) + y0 * row, (y1 - y0) * row)
+    let rows = __clamp(__imax(__x_max_req - 64, 0) / row, 1, h)
+    var y = y0
+    while y < y1:
+        let n = __imin(rows, y1 - y)
+        let body = __buf(20 + n * row)
         let bp = __ptr(body)
         __poke32(bp, __x_win)
         __poke32(bp + 4, __x_gc)
         __poke32(bp + 8, w | (n << 16))
         __poke32(bp + 12, (y & 65535) << 16)
         __poke32(bp + 16, __x_depth << 8)
-        let src = __ptr(__px) + y * w * 4
-        for i in 0..n * w:
-            __poke32(bp + 20 + i * 4, __peek32(src + i * 4) & 16777215)
+        __memcpy(bp + 20, __ptr(__px) + y * row, n * row)
         __x_send(72, 2, body)
         y += n
 
@@ -4997,6 +5023,7 @@ fn __x_translate(e: Str) -> Str:
     if t == 6:
         return "move:" + str(__rds16(e, 24)) + ":" + str(__rds16(e, 26))
     if t == 12:
+        __x_full = true
         return "expose"
     if t == 29:
         __x_clip_owner = false
