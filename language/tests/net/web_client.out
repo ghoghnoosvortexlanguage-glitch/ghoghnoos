@@ -1,0 +1,4 @@
+redirect: متن ساده 200
+loop: true too many redirects
+too big: true answer larger than 1000 bytes
+big ok: 20000 200

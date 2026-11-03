@@ -25,7 +25,7 @@ fn web_fail(msg: Str) -> Str:
     web_last_error = msg
     return ""
 
-fn web_request(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -> Str:
+fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -> Str:
     web_last_status = -1
     web_last_headers = ""
     web_last_error = ""
@@ -35,6 +35,9 @@ fn web_request(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) 
         web_last_headers = http_headers()
         if web_last_status < 0:
             web_last_error = "no answer"
+        if byte_len(b) > web_max_body:
+            web_last_status = -1
+            return web_fail("answer larger than " + str(web_max_body) + " bytes")
         return b
     if not starts_with(url, "https://"):
         return web_fail("only http:// and https:// addresses")
@@ -73,6 +76,9 @@ fn web_request(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) 
         if part == "":
             break
         got = got + part
+        if byte_len(got) > web_max_body:
+            tls_close()
+            return web_fail("answer larger than " + str(web_max_body) + " bytes")
         if web_complete(got):
             break
     let err = tls_error
@@ -230,6 +236,10 @@ fn web_done() -> Bool:
         if part == "":
             break
         wb_got = wb_got + part
+        if byte_len(wb_got) > web_max_body:
+            web_last_error = "answer larger than " + str(web_max_body) + " bytes"
+            wb_stage = "over"
+            return true
     if tls_closed_flag or tls_error != "" or web_complete(wb_got) or tcp_closed():
         if tls_error != "":
             web_last_error = tls_error
@@ -253,3 +263,54 @@ fn web_finish() -> Str:
     if web_last_error != "":
         return ""
     return web_parse(wb_got)
+
+# the largest answer accepted (bytes); larger answers end with web_error() "answer larger than ..."
+global web_max_body = 67108864
+
+fn web_set_max_body(n: Int):
+    web_max_body = n
+
+# value of a header of the last answer ("" when it is not there)
+fn web_header(name: Str) -> Str:
+    let want = lower(name) + ":"
+    for line in split_lines(web_last_headers):
+        if starts_with(lower(line), want):
+            return trim(byte_slice(line, byte_len(want), byte_len(line) - byte_len(want)))
+    return ""
+
+# HTTP/1.1 request that follows redirects (301, 302, 303, 307, 308; at most 5). 303, and 301/302 after a POST, continue
+# with GET and no body (as browsers do); a redirect from https:// to http:// is refused (it would drop the protection).
+fn web_request(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -> Str:
+    var m = method
+    var u = url
+    var b = body
+    var hops = 0
+    while true:
+        let out = web_request_once(m, u, headers, b, timeout_ms)
+        let st = web_last_status
+        if st != 301 and st != 302 and st != 303 and st != 307 and st != 308:
+            return out
+        let loc = web_header("location")
+        if loc == "":
+            return out
+        if hops >= 5:
+            return web_fail("too many redirects")
+        hops += 1
+        var next = loc
+        if starts_with(loc, "/"):
+            # same origin: scheme://host[:port]
+            let s3 = byte_find(u, "://", 0)
+            let p = byte_find(u, "/", s3 + 3)
+            var origin = u
+            if p >= 0:
+                origin = byte_slice(u, 0, p)
+            next = origin + loc
+        elif not starts_with(loc, "http://") and not starts_with(loc, "https://"):
+            return web_fail("unsupported redirect: " + loc)
+        if starts_with(u, "https://") and starts_with(next, "http://"):
+            return web_fail("redirect from https to http refused")
+        if st == 303 or ((st == 301 or st == 302) and m == "POST"):
+            m = "GET"
+            b = ""
+        u = next
+    return ""

@@ -8,7 +8,7 @@ BIN=./bin/qoqnoos
 PORT=39418
 fail=0
 log=$(mktemp)
-"$BIN" run language/tests/net/server.qq $PORT 10 > "$log" 2>&1 &
+"$BIN" run language/tests/net/server.qq $PORT 30 > "$log" 2>&1 &
 srv=$!
 for _ in $(seq 1 100); do
     grep -q ready "$log" && break
@@ -23,8 +23,17 @@ for mode in interp run; do
         echo "$out"
         fail=1
     fi
+    # qq.web: redirect، حلقه‌ی redirect (سقف ۵)، سقف اندازه‌ی بدنه (۱۰ درخواست)
+    out="$("$BIN" $mode language/tests/net/web_client.qq $PORT 2>&1)"
+    if [ "$out" == "$(cat language/tests/net/web_client.out)" ]; then
+        echo "PASS  net qq.web ($mode)"
+    else
+        echo "FAIL  net qq.web ($mode)"
+        echo "$out"
+        fail=1
+    fi
 done
-# سرور بعد از ۱۰ درخواست (۵ از هر کلاینت) خودش تمام می‌شود؛ اگر نشد، فقط همین PID را می‌بندیم
+# سرور بعد از ۳۰ درخواست (۵ + ۱۰ از هر حالت) خودش تمام می‌شود؛ اگر نشد، فقط همین PID را می‌بندیم
 for _ in $(seq 1 50); do
     case "$(ps -o stat= -p $srv 2>/dev/null)" in ""|Z*) break ;; esac
     sleep 0.1

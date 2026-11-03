@@ -6,7 +6,7 @@
 1. ~~G108 DNS~~ رکورد A انجام شد (D-081، `scripts/dns-test.sh`)؛ AAAA همراه G109 می‌ماند.
 2. ~~G112~~ انجام شد: `import qq.crypto/qq.x509/qq.tls/qq.web` (D-083)؛ https با `web_request` زنده سبز.
    ~~TLS بدون انتظار و محیط با https~~ انجام شد (D-085؛ زنده با سایت).
-   **قدم بعدی دقیق:** G110 بقیه: redirect (۳۰۱/۳۰۲/۳۰۷/۳۰۸ با سقف ۵)، سقف اندازه‌ی بدنه، و DNS غیرمسدود (`dns_begin/dns_done` با udp و
+   ~~redirect و سقف بدنه~~ (D-086). **قدم بعدی دقیق:** DNS غیرمسدود (`dns_begin/dns_done` با udp و
    `udp_recv(fd, 0)`)؛ سپس G103 RSA تا زنجیره‌هایی با ریشه‌ی RSA هم پذیرفته شوند (بسیاری از سایت‌ها)، و G107 AES-GCM (برای سرورهایی که
    ChaCha20 نمی‌دهند).
 3. G103 RSA (PKCS#1 v1.5، PSS)، G107 AES-GCM و HelloRetryRequest، G111 آزمون‌های منفی بیشتر، G109 IPv6.

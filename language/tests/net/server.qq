@@ -1,6 +1,7 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
 # A small HTTP server for tests: `server.qq <port> <count>` answers <count> requests, then stops (or after 20 s idle).
 #   /plain → body with Content-Length; /chunked → the same body in chunks; /echo → the request body back (JSON type);
+#   /go → 302 to /plain; /loop → 302 to itself; /big → 20000 bytes;
 #   anything else → 404.
 let port = int(arg(1))
 let count = int(arg(2))
@@ -45,6 +46,15 @@ while served < count:
         tcp_send(s, "6\r\nhello \r\n")
         tcp_send(s, "A\r\nققنوس\r\n")
         tcp_send(s, "0\r\n\r\n")
+    elif path == "/go":
+        tcp_send(s, "HTTP/1.1 302 Found\r\nLocation: /plain\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+    elif path == "/loop":
+        tcp_send(s, "HTTP/1.1 302 Found\r\nLocation: /loop\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+    elif path == "/big":
+        var big = ""
+        for i in 0..2000:
+            big = big + "0123456789"
+        tcp_send(s, answer("200 OK", "text/plain", big))
     elif path == "/echo":
         tcp_send(s, answer("200 OK", "application/json", body))
     else:

@@ -402,3 +402,9 @@
 - `./scripts/tls-test.sh` → ۱۰ PASS (تازه: web_begin/web_done/web_finish با سرور آزمون)؛ ide-chat ۸، ide-smoke ۱۶، native-ide ۱۶، net، dns،
   package ۹ — همه سبز
 - مانده از G110: redirect، gzip، سقف بدنه، `http_request("https://")` هم‌نام (T08)؛ DNS مسدودکننده
+
+## T10: redirect و سقف بدنه (2026-11-03، master، D-086)
+- زنده: `web_request("GET", "http://karafzardigital.com/api/health", ...)` → 200 پس از 308 (curl همان 308 را نشان داد)
+- `./scripts/net-test.sh` → ۴ PASS (تازه: qq.web در مفسر و بومی: redirect، حلقه‌ی redirect «too many redirects»، سقف بدنه)
+- tls-test، ide-chat، package سبز؛ golden ثبت شد
+- راستی‌آزمایی نشده: رد redirect از https به http (سرور آزمون https که redirect بدهد نداریم؛ منطق در کد است)

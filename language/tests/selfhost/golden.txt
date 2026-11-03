@@ -548,8 +548,8 @@ parse	language/tests/net/https_client.qq	f2be473b0a6a32f65cb520e386e3c7f8d8314b4
 check	language/tests/net/https_client.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/https_client.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/https_client.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/net/server.qq	e573c0d3ae81e75fa7e4bffc4a0fe3a59775e6cd94701daed23816736830c202
-parse	language/tests/net/server.qq	5cd31dea900acf7443987f227fe4a8fef6babbc15062f8c7e48caab5bf6abc37
+tokens	language/tests/net/server.qq	86714b75afd8ad50f229da52038e5b60c0966443ee1996f48b5d77f588e4e0fa
+parse	language/tests/net/server.qq	fe4c13a11b378e244e7e26be7f866103e35d5b7f0ac9155e01172a161191617b
 check	language/tests/net/server.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/server.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/server.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
@@ -558,6 +558,11 @@ parse	language/tests/net/simorgh_mock.qq	acd00f80794ab9962db76e2a157421e9dac0644
 check	language/tests/net/simorgh_mock.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/simorgh_mock.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/simorgh_mock.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/net/web_client.qq	ed1653ebe4ee15c9af01e3334211e2f1ab73e80d8f0d22478a9a150e3363e75e
+parse	language/tests/net/web_client.qq	261d78925cf2383db60750aff72f4aeb5cfc2d1b852b564a93ff308cffdb3b05
+check	language/tests/net/web_client.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/net/web_client.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/net/web_client.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
 tokens	language/tests/ok/bitwise.qq	95ae301481844ce8cb5688673dc9e9197b7a733043495d14b9c09861472e0d5d
 parse	language/tests/ok/bitwise.qq	065dc138e1c74abe4480d7675f35bf6e74f1bfdf35941bef64301fe48567745d
 check	language/tests/ok/bitwise.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b

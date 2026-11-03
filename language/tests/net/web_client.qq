@@ -1,0 +1,10 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# qq.web over http against language/tests/net/server.qq: redirects, redirect loop, body size cap (web_client.qq <port>)
+import qq.web
+let base = "http://127.0.0.1:" + arg(1)
+print("redirect:", web_request("GET", base + "/go", "", "", 5000), web_status())
+print("loop:", web_request("GET", base + "/loop", "", "", 5000) == "", web_error())
+web_set_max_body(1000)
+print("too big:", web_request("GET", base + "/big", "", "", 5000) == "", web_error())
+web_set_max_body(67108864)
+print("big ok:", byte_len(web_request("GET", base + "/big", "", "", 5000)), web_status())
