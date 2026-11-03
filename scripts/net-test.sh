@@ -8,7 +8,7 @@ BIN=./bin/qoqnoos
 PORT=39418
 fail=0
 log=$(mktemp)
-"$BIN" run language/tests/net/server.qq $PORT 8 > "$log" 2>&1 &
+"$BIN" run language/tests/net/server.qq $PORT 10 > "$log" 2>&1 &
 srv=$!
 for _ in $(seq 1 100); do
     grep -q ready "$log" && break
@@ -24,7 +24,7 @@ for mode in interp run; do
         fail=1
     fi
 done
-# سرور بعد از ۸ درخواست (۴ از هر کلاینت) خودش تمام می‌شود؛ اگر نشد، فقط همین PID را می‌بندیم
+# سرور بعد از ۱۰ درخواست (۵ از هر کلاینت) خودش تمام می‌شود؛ اگر نشد، فقط همین PID را می‌بندیم
 for _ in $(seq 1 50); do
     case "$(ps -o stat= -p $srv 2>/dev/null)" in ""|Z*) break ;; esac
     sleep 0.1

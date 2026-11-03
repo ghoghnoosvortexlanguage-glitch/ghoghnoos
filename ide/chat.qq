@@ -1,0 +1,494 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Simorgh chat view of the Qoqnoos IDE: conversation, code help (with the open file), image, video and 3D animation,
+# all in one place, through the site's Simorgh API (the owner's key, ~/.config/qoqnoos/settings.txt or QQ_SIMORGH_KEY).
+# Requests never block the window: http_begin starts them and chat_tick (called by the event loop) finishes them.
+import json
+
+# transcript: role ("user", "simorgh"), text, mode at the time, picture (image handle or -1), saved media file
+global chat_role: [Str] = []
+global chat_text: [Str] = []
+global chat_mode_of: [Str] = []
+global chat_img: [Int] = []
+global chat_file: [Str] = []
+global chat_input = ""
+global chat_mode = "chat"
+global chat_scroll = 0
+global chat_max_scroll = 0
+# the request in flight: handle, stage ("answer", "start", "poll", "fetch" or ""), message it fills, job address, next poll
+global chat_req = -1
+global chat_stage = ""
+global chat_slot = -1
+global chat_poll = ""
+global chat_next_ms = 0
+global chat_fetch_name = ""
+global chat_dots = 0
+
+fn chat_modes() -> Str:
+    return "chat,code,image,video,animation"
+
+fn chat_base() -> Str:
+    var b = trim(dict_get("cfg", "simorgh_url"))
+    if env("QQ_SIMORGH_URL") != "":
+        b = env("QQ_SIMORGH_URL")
+    if b == "":
+        b = "http://127.0.0.1:3000"
+    while ends_with(b, "/"):
+        b = substr(b, 0, len(b) - 1)
+    return b
+
+fn chat_key() -> Str:
+    if env("QQ_SIMORGH_KEY") != "":
+        return env("QQ_SIMORGH_KEY")
+    return trim(dict_get("cfg", "simorgh_key"))
+
+fn chat_busy() -> Bool:
+    return chat_stage != ""
+
+fn chat_headers() -> Str:
+    return "Content-Type: application/json\nAccept: application/json\nAuthorization: Bearer " + chat_key()
+
+fn chat_add(role: Str, text: Str, mode: Str) -> Int:
+    chat_role.push(role)
+    chat_text.push(text)
+    chat_mode_of.push(mode)
+    chat_img.push(-1)
+    chat_file.push("")
+    chat_scroll = 0
+    return len(chat_text) - 1
+
+fn chat_clear():
+    let no_s: [Str] = []
+    let no_i: [Int] = []
+    chat_role = no_s
+    chat_text = no_s
+    chat_mode_of = no_s
+    chat_img = no_i
+    chat_file = no_s
+    chat_scroll = 0
+    chat_stage = ""
+    chat_req = -1
+
+# the conversation so far as JSON messages (code mode adds the open file as context)
+fn chat_messages(mode: Str) -> Str:
+    var parts: [Str] = []
+    if mode == "code":
+        var ctx = t("chat.system_code")
+        if path != "":
+            var code = buffer
+            if len(code) > 12000:
+                code = substr(code, 0, 12000)
+            ctx = ctx + "\n\n" + tf("chat.open_file", "f", base_name(path)) + "\n```\n" + code + "\n```"
+        parts.push("{\"role\":\"system\",\"content\":" + json_quote(ctx) + "}")
+    var first = max(0, len(chat_text) - 20)
+    for i in first..len(chat_text) - 1:
+        let m = chat_mode_of[i]
+        if (m == "chat" or m == "code") and chat_text[i] != "":
+            let role = pick_str(chat_role[i] == "user", "user", "assistant")
+            parts.push("{\"role\":\"" + role + "\",\"content\":" + json_quote(chat_text[i]) + "}")
+    return "[" + parts.join(",") + "]"
+
+fn chat_send():
+    let text = trim(chat_input)
+    if text == "" or chat_busy():
+        return
+    chat_input = ""
+    chat_add("user", text, chat_mode)
+    chat_slot = chat_add("simorgh", "", chat_mode)
+    if chat_key() == "":
+        chat_text[chat_slot] = t("chat.need_key")
+        return
+    var url = chat_base()
+    var body = ""
+    var limit = 30000
+    if chat_mode == "chat" or chat_mode == "code":
+        url = url + "/api/simorgh/v1/chat/completions"
+        body = "{\"model\":\"simorgh\",\"messages\":" + chat_messages(chat_mode) + "}"
+        chat_stage = "answer"
+        limit = 180000
+    else:
+        let kind = pick_str(chat_mode == "image", "images", pick_str(chat_mode == "video", "videos", "animations"))
+        url = url + "/api/simorgh/v1/" + kind + "/generations"
+        body = "{\"prompt\":" + json_quote(text) + ",\"seconds\":5}"
+        chat_stage = "start"
+    chat_req = http_begin("POST", url, chat_headers(), body, limit)
+    if chat_req < 0:
+        chat_stage = ""
+        chat_text[chat_slot] = tf("chat.no_server", "u", chat_base())
+
+# text of an error answer ({"error":{"message":...}}), or a general line with the status code
+fn chat_error(body: Str, status: Int) -> Str:
+    let m = json_text(json_get(json_get(json_of(body), "error"), "message"))
+    if m != "":
+        return m
+    if status < 0:
+        return tf("chat.no_server", "u", chat_base())
+    return tf("chat.http_error", "n", str(status))
+
+fn chat_poll_ms() -> Int:
+    if env("QQ_CHAT_POLL_MS") != "":
+        return int(env("QQ_CHAT_POLL_MS"))
+    return 2000
+
+# path part of an address ("https://host/a/b.png?x" -> "/a/b.png?x")
+fn url_path(u: Str) -> Str:
+    let s = find(u, "://", 0)
+    if s < 0:
+        return u
+    let p = find(u, "/", s + 3)
+    if p < 0:
+        return "/"
+    return substr(u, p, len(u) - p)
+
+fn media_dir() -> Str:
+    return join_path(root, "simorgh")
+
+# called by the event loop; true when something on screen changed
+fn chat_tick() -> Bool:
+    if not chat_busy():
+        return false
+    chat_dots += 1
+    if chat_req < 0:
+        # waiting for the next look at a long job
+        if chat_stage == "poll" and time_ms() >= chat_next_ms:
+            chat_req = http_begin("GET", chat_base() + chat_poll, chat_headers(), "", 30000)
+            if chat_req < 0:
+                chat_next_ms = time_ms() + chat_poll_ms()
+        return true
+    if not http_done(chat_req):
+        return true
+    let body = http_finish(chat_req)
+    let status = http_status()
+    chat_req = -1
+    if chat_slot < 0 or chat_slot >= len(chat_text):
+        chat_stage = ""
+        return true
+    if chat_stage == "answer":
+        chat_stage = ""
+        if status == 200:
+            match json_parse(body):
+                Some(j):
+                    let text = json_text(json_get(json_get(json_at(json_get(j, "choices"), 0), "message"), "content"))
+                    chat_text[chat_slot] = pick_str(text == "", t("chat.empty_answer"), text)
+                None:
+                    chat_text[chat_slot] = t("chat.bad_answer")
+        else:
+            chat_text[chat_slot] = chat_error(body, status)
+    elif chat_stage == "start":
+        var poll = ""
+        if status == 202 or status == 200:
+            poll = json_text(json_get(json_of(body), "poll"))
+        if poll == "":
+            chat_stage = ""
+            chat_text[chat_slot] = chat_error(body, status)
+        else:
+            chat_poll = poll
+            chat_stage = "poll"
+            chat_next_ms = time_ms() + chat_poll_ms()
+            chat_text[chat_slot] = t("chat.queued")
+    elif chat_stage == "poll":
+        if status != 200:
+            chat_stage = ""
+            chat_text[chat_slot] = chat_error(body, status)
+            return true
+        match json_parse(body):
+            Some(j):
+                let st = json_text(json_get(j, "status"))
+                let msg = json_text(json_get(j, "message"))
+                var url = json_text(json_get(j, "url"))
+                if chat_mode_of[chat_slot] == "animation" and json_text(json_get(j, "glb")) != "":
+                    url = json_text(json_get(j, "glb"))
+                if st == "succeeded" and url != "":
+                    chat_text[chat_slot] = pick_str(msg == "", t("chat.downloading"), msg)
+                    let p = url_path(url)
+                    var name = base_name(part(p, "?", 0))
+                    if name == "":
+                        name = "simorgh-" + str(time_ms())
+                    chat_fetch_name = name
+                    chat_stage = "fetch"
+                    chat_req = http_begin("GET", chat_base() + p, chat_headers(), "", 300000)
+                    if chat_req < 0:
+                        chat_stage = ""
+                        chat_text[chat_slot] = chat_text[chat_slot] + "\n" + url
+                elif st == "succeeded" or st == "refused":
+                    chat_stage = ""
+                    chat_text[chat_slot] = pick_str(msg == "", t("chat.refused"), msg)
+                else:
+                    chat_text[chat_slot] = t("chat.working") + pick_str(msg == "", "", "\n" + msg)
+                    chat_next_ms = time_ms() + chat_poll_ms()
+            None:
+                chat_stage = ""
+                chat_text[chat_slot] = t("chat.bad_answer")
+    elif chat_stage == "fetch":
+        chat_stage = ""
+        if status != 200 or byte_len(body) == 0:
+            chat_text[chat_slot] = chat_error(body, status)
+            return true
+        make_dir(media_dir())
+        let file = join_path(media_dir(), chat_fetch_name)
+        if not write_file(file, body):
+            chat_text[chat_slot] = tf("chat.save_failed", "f", file)
+            return true
+        chat_file[chat_slot] = file
+        chat_text[chat_slot] = tf("chat.saved", "f", rel_path(file))
+        let ext = lower(extension(file))
+        if ext == "png" or ext == "jpg" or ext == "jpeg":
+            chat_img[chat_slot] = load_image(file)
+    return true
+
+# waits for the request in flight (test pictures: --snapshot replays events, then lets the chat finish)
+fn chat_finish_all(limit_ms: Int):
+    let end = time_ms() + limit_ms
+    while chat_busy() and time_ms() < end:
+        chat_tick()
+        sleep_ms(10)
+
+# the first ``` block of a message, or ""
+fn first_code_block(s: Str) -> Str:
+    let a = find(s, "```", 0)
+    if a < 0:
+        return ""
+    var start = find(s, "\n", a)
+    if start < 0:
+        return ""
+    start += 1
+    let b = find(s, "```", start)
+    if b < 0:
+        return substr(s, start, len(s) - start)
+    return substr(s, start, b - start)
+
+# ---------------- drawing ----------------
+# lines of a text that fit in `width` pixels (words kept whole when they fit)
+fn wrap_text(s: Str, width: Int, size: Int, style: Int) -> [Str]:
+    var out: [Str] = []
+    for para in split_text(s, "\n"):
+        if para == "" or text_width(para, size, style) <= width:
+            out.push(para)
+            continue
+        var cur = ""
+        for w in split_text(para, " "):
+            let next = pick_str(cur == "", w, cur + " " + w)
+            if text_width(next, size, style) <= width:
+                cur = next
+                continue
+            if cur != "":
+                out.push(cur)
+            cur = w
+            # a single word longer than the line: cut it
+            while text_width(cur, size, style) > width and len(cur) > 1:
+                var n = len(cur) - 1
+                while n > 1 and text_width(substr(cur, 0, n), size, style) > width:
+                    n -= 1
+                out.push(substr(cur, 0, n))
+                cur = substr(cur, n, len(cur) - n)
+        out.push(cur)
+    return out
+
+fn chat_chip(m: Str, x: Int, y: Int) -> Int:
+    let name = t("chat.mode." + m)
+    let w = text_width(name, 12, 0) + 16
+    let id = "chatmode|" + m
+    let on = chat_mode == m
+    fill_rrect(x, y, w, 22, 11, pick(on, C_STATUS, pick(is_hover(id), 0xFF33324A, C_INPUT)))
+    label(name, x + 8, y + 11, 12, pick(on, C_BRIGHT, C_TEXT), 0)
+    region(id, x, y, w, 22)
+    return w
+
+fn chat_button(id: Str, text: Str, x: Int, y: Int) -> Int:
+    let w = text_width(text, 12, 0) + 14
+    fill_rrect(x, y, w, 20, 3, pick(is_hover(id), 0xFF3A3955, 0xFF2C2B42))
+    label(text, x + 7, y + 10, 12, C_TEXT, 0)
+    region(id, x, y, w, 20)
+    return w
+
+fn draw_chat_view():
+    let x0 = side_x()
+    let w = side_w
+    side_header(t("view.chat"))
+    let nw = text_width(t("chat.new"), 12, 0) + 14
+    chat_button("chat_new", t("chat.new"), x0 + w - nw - 12, TITLE_H + 7)
+    # modes
+    var cx = x0 + 12
+    var cy = TITLE_H + 36
+    for m in split_text(chat_modes(), ","):
+        let cw = text_width(t("chat.mode." + m), 12, 0) + 16
+        if cx + cw > x0 + w - 8 and cx > x0 + 12:
+            cx = x0 + 12
+            cy += 26
+        cx = cx + chat_chip(m, cx, cy) + 6
+    let top_y = cy + 30
+    # input area at the bottom
+    let in_y = TITLE_H + body_h() - 62
+    let send_w = 30
+    input_box("chat_input", x0 + 12, in_y, w - 24 - send_w - 6, chat_input, t("chat.placeholder." + chat_mode), focus == "chat")
+    let sx = x0 + w - 12 - send_w
+    fill_rrect(sx, in_y, send_w, 24, 3, pick(chat_busy(), 0xFF3A3955, pick(is_hover("chat_send"), 0xFF6A40E0, C_STATUS)))
+    icon("play", sx + 9, in_y + 6, 12, C_BRIGHT)
+    region("chat_send", sx, in_y, send_w, 24)
+    let key_line = pick_str(chat_key() == "", t("chat.key_missing"), t("chat.key_set"))
+    label(key_line + "  ·  " + chat_base(), x0 + 14, in_y + 40, 11, pick(chat_key() == "", C_YELLOW, C_DIM), 0)
+    region("chat_key", x0 + 12, in_y + 30, w - 24, 20)
+    # transcript, bottom-anchored
+    let pane_y = top_y
+    let pane_h = in_y - 8 - pane_y
+    fill_rect(x0 + 8, pane_y, w - 16, 1, C_BORDER)
+    region("chatpane", x0, pane_y, w, pane_h)
+    let text_w = w - 40
+    if len(chat_text) == 0:
+        var y = pane_y + 16
+        for line in wrap_text(t("chat.welcome"), text_w, UI, 0):
+            label(line, x0 + 20, y + 9, UI, C_DIM, 0)
+            y += 19
+        return
+    # heights first
+    var heights: [Int] = []
+    var total = 0
+    for i in 0..len(chat_text):
+        var h = 24 + len(wrap_cached(chat_shown(i), text_w)) * 19
+        if chat_img[i] >= 0:
+            h += chat_img_h(i, text_w) + 8
+        if chat_role[i] == "simorgh" and (chat_file[i] != "" or first_code_block(chat_text[i]) != ""):
+            h += 26
+        heights.push(h + 10)
+        total += h + 10
+    chat_max_scroll = max(0, total - pane_h + 8)
+    chat_scroll = clampi(chat_scroll, 0, chat_max_scroll)
+    var y = pane_y + pane_h - total + chat_scroll
+    if total < pane_h:
+        y = pane_y + 8
+    clip(x0, pane_y + 1, w, pane_h)
+    for i in 0..len(chat_text):
+        let h = heights[i]
+        if y + h >= pane_y and y <= pane_y + pane_h:
+            draw_chat_message(i, x0 + 12, y, w - 24, text_w)
+        y += h
+    unclip()
+
+fn chat_img_h(i: Int, text_w: Int) -> Int:
+    let iw = image_w(chat_img[i])
+    let ih = image_h(chat_img[i])
+    if iw <= 0:
+        return 0
+    return ih * min(iw, text_w) / iw
+
+# the text shown for a message (a dots animation while Simorgh works)
+fn chat_shown(i: Int) -> Str:
+    if i == chat_slot and chat_busy():
+        let dots = substr("...", 0, 1 + (chat_dots / 3) % 3)
+        if chat_text[i] == "":
+            return t("chat.thinking") + dots
+        return chat_text[i] + dots
+    return chat_text[i]
+
+fn draw_chat_message(i: Int, x: Int, y: Int, w: Int, text_w: Int):
+    let me = chat_role[i] == "user"
+    if not me:
+        fill_rrect(x, y, w, 2, 1, 0x30FFFFFF)
+    let who = pick_str(me, t("chat.you"), t("chat.simorgh") + "  ·  " + t("chat.mode." + chat_mode_of[i]))
+    label(who, x + 8, y + 12, 12, pick(me, C_DIM, C_ACCENT), 1)
+    var ly = y + 24
+    var in_code = false
+    for line in wrap_cached(chat_shown(i), text_w):
+        let fence = starts_with(trim(line), "```")
+        if fence:
+            in_code = not in_code
+        if in_code or fence:
+            # code on a dark band; the ``` lines themselves are only the band's edges
+            fill_rect(x + 4, ly, w - 8, 19, 0xFF15141E)
+            if not fence:
+                label(line, x + 10, ly + 9, 12, C_TEXT, 2)
+        elif has_rtl(line):
+            label_right(line, x + w - 8, ly + 9, UI, C_BRIGHT, 0)
+        else:
+            label(line, x + 8, ly + 9, UI, C_BRIGHT, 0)
+        ly += 19
+    if chat_img[i] >= 0:
+        let iw = min(image_w(chat_img[i]), text_w)
+        let ih = chat_img_h(i, text_w)
+        draw_image(chat_img[i], x + 8, ly + 4, iw, ih, 255)
+        ly += ih + 8
+    if not me:
+        var bx = x + 8
+        if first_code_block(chat_text[i]) != "":
+            bx = bx + chat_button("chatins|" + str(i), t("chat.insert"), bx, ly + 3) + 6
+        if chat_file[i] != "":
+            chat_button("chatopen|" + str(i), t("chat.open"), bx, ly + 3)
+
+# ---------------- input ----------------
+fn chat_click(r: Str) -> Bool:
+    if r == "chat_input":
+        focus = "chat"
+    elif r == "chat_send":
+        chat_send()
+    elif r == "chat_new":
+        chat_clear()
+    elif r == "chat_key":
+        open_quick_input("simorgh_key", "")
+    elif starts_with(r, "chatmode|"):
+        chat_mode = part(r, "|", 1)
+        focus = "chat"
+    elif starts_with(r, "chatins|"):
+        let code = first_code_block(chat_text[int(part(r, "|", 1))])
+        if path == "":
+            new_file()
+        focus = "editor"
+        push_undo("paste")
+        insert_text(code)
+    elif starts_with(r, "chatopen|"):
+        let f = chat_file[int(part(r, "|", 1))]
+        let ext = lower(extension(f))
+        if ext == "qq" or ext == "txt" or ext == "json":
+            open_file(f)
+        else:
+            run_cmd("xdg-open", f, 5000)
+    else:
+        return false
+    return true
+
+fn chat_key_event(ev: Str):
+    let name = part(ev, ":", 1)
+    if name == "Return":
+        chat_send()
+    elif name == "Tab":
+        # next mode (Shift+Tab: previous)
+        let modes = split_text(chat_modes(), ",")
+        var k = 0
+        for i in 0..len(modes):
+            if modes[i] == chat_mode:
+                k = i
+        let step = pick(contains(part(ev, ":", 2), "shift"), len(modes) - 1, 1)
+        chat_mode = modes[(k + step) % len(modes)]
+    else:
+        chat_input = edit_field(chat_input, ev)
+
+# ---------------- helpers ----------------
+fn split_text(s: Str, sep: Str) -> [Str]:
+    var out: [Str] = []
+    for k in 0..part_count(s, sep):
+        out.push(part(s, sep, k))
+    return out
+
+# the parsed value, or null when the text is not JSON
+fn json_of(s: Str) -> Json:
+    match json_parse(s):
+        Some(j):
+            return j
+        None:
+            return json_null()
+    return json_null()
+
+global wrap_cache: Map[Str, [Str]] = {}
+global wrap_cache_n = 0
+
+# wrap_text with memory: the transcript is drawn every frame, its texts rarely change
+fn wrap_cached(s: Str, width: Int) -> [Str]:
+    let key = str(width) + "|" + s
+    if wrap_cache.has(key):
+        return wrap_cache[key]
+    if wrap_cache_n > 400:
+        let empty: Map[Str, [Str]] = {}
+        wrap_cache = empty
+        wrap_cache_n = 0
+    let r = wrap_text(s, width, UI, 0)
+    wrap_cache[key] = r
+    wrap_cache_n += 1
+    return r

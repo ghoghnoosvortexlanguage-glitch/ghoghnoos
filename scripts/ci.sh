@@ -14,6 +14,7 @@ echo "== آزمون گرافیک بومی =="; ./scripts/native-gfx-test.sh || r
 echo "== آزمون توابع سیستم بومی =="; ./scripts/native-sys-test.sh || rc=1
 echo "== آزمون شبکه (سرور و کلاینت ققنوسی) =="; ./scripts/net-test.sh || rc=1
 echo "== آزمون محیط ققنوس =="; ./scripts/ide-smoke.sh || rc=1
+echo "== آزمون گفتگوی سیمرغ در محیط =="; ./scripts/ide-chat-test.sh || rc=1
 echo "== بررسی صفر وابستگی =="; ./scripts/verify-no-deps.sh || rc=1
 echo
 [ $rc -eq 0 ] && echo "همه‌چیز سبز است" || echo "خطا وجود دارد (کد $rc)"

@@ -3,3 +3,6 @@ chunked: hello ققنوس 200
 echo: true 200
 type: true
 missing: no 404
+async: بی‌انتظار 200 true
+bad handle: true true -1
+no server: -1

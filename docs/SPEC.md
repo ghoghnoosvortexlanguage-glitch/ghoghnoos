@@ -359,11 +359,15 @@
   عوض نشده‌اند نگه داشته می‌شود) و جای خودش اجرا می‌کند؛ `qoqnoos interp` با مفسر اجرا می‌کند. خروجی و خطاها در هر دو یکی است.
 - **بایت‌های خام (D-063):** `read_bytes(path) -> [Int]` (فهرست خالی اگر خوانده نشد)، `write_bytes(path, data: [Int]) -> Bool`
   (هر عضو یک بایت، ۸ بیت پایین)، `set_exec(path) -> Bool` (مجوز اجرا مثل chmod +x). پایه‌ی نوشتن فایل اجرایی با خود ققنوس.
+  `read_raw(path) -> Str` بایت‌های فایل همان‌طور که هست (تصویر، بایگانی، داده‌ی شبکه)؛ `read_file` نسخه‌ی بررسی‌شده است و برای هر چیزی جز
+  متن UTF-8 "" می‌دهد. `write_file` بایت‌ها را همان‌طور می‌نویسد.
 - **شبکه (D-071):** `tcp_connect(host, port, timeout_ms) -> Int` (سوکت یا -1؛ host نشانی IPv4 یا "localhost")،
   `tcp_listen(host, port) -> Int`، `tcp_accept(fd, timeout_ms) -> Int`، `tcp_send(fd, data) -> Bool` (همه را می‌فرستد)،
   `tcp_recv(fd, timeout_ms) -> Str` (تا ۶۴KB؛ "" یعنی چیزی نرسید یا بسته شد: `tcp_closed()`)، `tcp_close(fd)`.
   `http_request(method, url, headers, body, timeout_ms) -> Str` بدنه‌ی پاسخ را می‌دهد (فقط `http://`؛ headers خط‌به‌خط
   "Name: value"؛ Content-Length و chunked)؛ `http_status()` کد پاسخ (-1 یعنی پاسخی نیامد)، `http_headers()` خط‌های سرآیند.
+  بدون انتظار (برای برنامه‌های پنجره‌دار): `http_begin(...)` همان ورودی‌ها -> شناسه یا -1، `http_done(h) -> Bool` (بدون مکث
+  می‌خواند؛ true وقتی پاسخ کامل شد/بسته شد/وقت تمام شد)، `http_finish(h) -> Str` (بدنه؛ وضعیت مثل http_request).
   `byte_len(s) -> Int` طول متن به بایت (UTF-8). همه‌ی انتظارها با poll و مهلت؛ هیچ تابعی بی‌پایان منتظر نمی‌ماند.
 
 ## ۱۳. پایداری و نسخه‌ها

@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# آزمون گفتگوی سیمرغ در محیط ققنوس: یک سرور جانشین ققنوسی (language/tests/net/simorgh_mock.qq) به‌جای API سایت،
+# و محیط بدون پنجره با رویدادهای اسکریپتی. گفتگو، حالت کد (فایل باز همراه درخواست)، تصویر (صف، پیگیری، دریافت و
+# ذخیره در پوشه‌ی simorgh پروژه)، بی‌کلید (هیچ درخواستی نرود) و بی‌سرور (بدون گیر کردن).
+set -u
+cd "$(dirname "$0")/.."
+BIN=./bin/qoqnoos
+TMP="$(mktemp -d)"
+PORT=39431
+PNG=language/tests/native_gfx/img/rgb.png
+export QQ_SETTINGS="$TMP/settings.txt"
+export QQ_CHAT_POLL_MS=50
+rc=0
+srv=""
+cleanup() {
+    if [ -n "$srv" ]; then
+        case "$(ps -o stat= -p $srv 2>/dev/null)" in ""|Z*) ;; *) kill $srv ;; esac
+        wait $srv 2>/dev/null
+    fi
+    rm -rf "$TMP"
+}
+trap cleanup EXIT
+check() { if eval "$2"; then echo "PASS  ide chat: $1"; else echo "FAIL  ide chat: $1"; rc=1; fi; }
+fresh() {
+    rm -rf "$TMP/proj"; mkdir -p "$TMP/proj/src"
+    printf 'fn double(n: Int) -> Int:\n    return n * 2\n' > "$TMP/proj/src/hello.qq"
+}
+mock() {
+    : > "$TMP/log.txt"
+    "$BIN" run language/tests/net/simorgh_mock.qq $PORT "$1" "$TMP/log.txt" "$PNG" > "$TMP/mock.out" 2>&1 &
+    srv=$!
+    for _ in $(seq 1 100); do grep -q ready "$TMP/mock.out" && break; sleep 0.1; done
+}
+ide() {
+    QQ_EVENTS="$1" QQ_SIMORGH_URL="http://127.0.0.1:$PORT" timeout 60 "$BIN" run ide/main.qq "$TMP/proj" --lang fa --snapshot "$TMP/s.png" > "$TMP/ide.out" 2>&1
+}
+# kill nothing else: wait for the mock to finish by itself
+mock_done() {
+    for _ in $(seq 1 50); do case "$(ps -o stat= -p $srv 2>/dev/null)" in ""|Z*) break ;; esac; sleep 0.1; done
+}
+
+# ۱. گفتگو: Ctrl+Alt+I، نوشتن، Enter → یک درخواست chat/completions با پیام کاربر
+fresh; mock 1
+QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:س;char:ل;char:ا;char:م;key:Return:-"
+mock_done
+check "گفتگو: درخواست با پیام کاربر" 'grep -q "^POST /api/simorgh/v1/chat/completions" "$TMP/log.txt" && grep -q "\"role\":\"user\",\"content\":\"سلام\"" "$TMP/log.txt"'
+check "گفتگو: تصویر محیط ساخته شد" '[ -s "$TMP/s.png" ] && grep -q "snapshot:" "$TMP/ide.out"'
+
+# ۲. حالت کد (Tab): فایل باز همراه پیام سیستم می‌رود
+fresh; mock 1
+QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;key:Tab:-;char:x;key:Return:-"
+mock_done
+check "کد: فایل باز همراه درخواست" 'grep -q "\"role\":\"system\"" "$TMP/log.txt" && grep -q "hello.qq" "$TMP/log.txt" && grep -q "return n \* 2" "$TMP/log.txt"'
+
+# ۳. تصویر (Tab Tab): صف ← در حال ساخت ← آماده ← دریافت از همان سرور و ذخیره در proj/simorgh
+fresh; mock 4
+QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;key:Tab:-;key:Tab:-;char:ق;key:Return:-"
+mock_done
+check "تصویر: چهار درخواست به ترتیب" '[ "$(grep -c "^POST /api/simorgh/v1/images/generations" "$TMP/log.txt")" = 1 ] && [ "$(grep -c "^GET /api/simorgh/v1/jobs/j1?t=tok" "$TMP/log.txt")" = 2 ] && grep -q "^GET /uploads/simorgh/pic.png" "$TMP/log.txt"'
+check "تصویر: فایل ذخیره‌شده بایت‌به‌بایت برابر" 'cmp -s "$PNG" "$TMP/proj/simorgh/pic.png"'
+
+# ۴. بی‌کلید: هیچ درخواستی نمی‌رود (سرور تا مهلتش منتظر نمی‌ماند: یک درخواست بی‌کلید خودمان می‌فرستیم تا تمام شود)
+fresh; mock 1
+QQ_SIMORGH_KEY= ide "key:i:alt+ctrl;char:a;key:Return:-"
+check "بی‌کلید: درخواستی نرفت" '[ ! -s "$TMP/log.txt" ]'
+"$BIN" run language/tests/net/client.qq $PORT > /dev/null 2>&1
+mock_done
+check "بی‌کلید: سرور جانشین پاسخ 401 داد" 'grep -q "^GET /plain" "$TMP/log.txt"'
+
+# ۵. بی‌سرور: محیط گیر نمی‌کند و تصویرش ساخته می‌شود
+fresh; srv=""
+start=$(date +%s)
+QQ_SIMORGH_KEY=smk_test QQ_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" QQ_SIMORGH_URL="http://127.0.0.1:1" timeout 60 "$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/n.png" > "$TMP/ide.out" 2>&1
+check "بی‌سرور: بدون گیر کردن" '[ -s "$TMP/n.png" ] && [ $(( $(date +%s) - start )) -lt 30 ]'
+exit $rc

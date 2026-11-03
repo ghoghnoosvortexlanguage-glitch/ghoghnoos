@@ -1204,6 +1204,16 @@ fn __read(path: Str) -> Option[Str]:
     __syscall(3, fd, 0, 0, 0, 0, 0)
     return Some(out)
 
+# the file's bytes exactly as they are (images, archives, network data); "" when it cannot be read. read_file is the
+# checked one: it gives "" for anything that is not UTF-8 text.
+fn read_raw(path: Str) -> Str:
+    match __read(path):
+        Some(t):
+            return t
+        None:
+            return ""
+    return ""
+
 fn read_file(path: Str) -> Str:
     match __read(path):
         Some(t):
@@ -5491,14 +5501,17 @@ fn __http_hval(head: Str, name: Str) -> Str:
         e = __blen(head)
     return trim(__str_slice(head, s, e - s))
 
-# HTTP/1.1 request to an http:// address; returns the body (bytes as they came). http_status(): the status code
-# (-1: no connection or no answer in time); http_headers(): the answer's header lines. `headers`: extra "Name: value"
-# lines separated by "\n".
-fn http_request(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -> Str:
-    __http_status = -1
-    __http_headers = ""
+# requests in flight: socket -> what has arrived so far, and the moment it must be finished
+global __hq_buf: Map[Str, Str] = {}
+global __hq_end: Map[Str, Int] = {}
+global __hq_over: Map[Str, Bool] = {}
+
+# Starts an HTTP/1.1 request to an http:// address without waiting for the answer (the program keeps drawing and
+# handling events). Returns a handle (>= 0) for http_done / http_finish, or -1 when no connection could be made.
+# `headers`: extra "Name: value" lines separated by "\n".
+fn http_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -> Int:
     if not starts_with(url, "http://"):
-        return ""
+        return -1
     let rest = __str_slice(url, 7, __blen(url) - 7)
     var hostport = rest
     var path = "/"
@@ -5515,7 +5528,7 @@ fn http_request(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int)
     let deadline = time_ms() + timeout_ms
     let fd = tcp_connect(host, port, timeout_ms)
     if fd < 0:
-        return ""
+        return -1
     var req = __sb_new(256 + __blen(body))
     req = __sb_add(req, method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: qoqnoos\r\n")
     for h in __split(headers, "\n"):
@@ -5527,20 +5540,66 @@ fn http_request(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int)
     req = __sb_add(req, body)
     if not tcp_send(fd, req):
         tcp_close(fd)
-        return ""
-    var got = __sb_new(65536)
+        return -1
+    let k = str(fd)
+    __hq_buf[k] = ""
+    __hq_end[k] = deadline
+    __hq_over[k] = false
+    return fd
+
+# Reads what has arrived without waiting; true when the answer is complete (or the server closed, or time ran out).
+fn http_done(h: Int) -> Bool:
+    let k = str(h)
+    if not __map_has(__hq_over, k):
+        return true
+    if __hq_over[k]:
+        return true
+    let old = __hq_buf[k]
+    var got = old
+    var fresh = false
+    var over = false
     while true:
-        let left = deadline - time_ms()
-        if left <= 0:
-            break
-        let part = tcp_recv(fd, left)
+        let part = tcp_recv(h, 0)
         if __blen(part) == 0:
+            over = tcp_closed()
             break
+        # a builder of our own: the stored text is never written in place (it has no room and may be shared)
+        if not fresh:
+            got = __sb_add(__sb_new(__blen(old) + __blen(part) + 65536), old)
+            fresh = true
         got = __sb_add(got, part)
-        if __http_complete(got):
-            break
-    tcp_close(fd)
+    if over or __http_complete(got) or time_ms() >= __hq_end[k]:
+        over = true
+    __hq_buf[k] = got
+    __hq_over[k] = over
+    return over
+
+# Ends the request: waits for the rest (until its time limit), closes the connection and returns the body;
+# http_status() and http_headers() describe the answer (status -1: no answer in time).
+fn http_finish(h: Int) -> Str:
+    __http_status = -1
+    __http_headers = ""
+    let k = str(h)
+    if not __map_has(__hq_over, k):
+        return ""
+    while not http_done(h):
+        __wait_fd(h, 1, __imax(1, __hq_end[k] - time_ms()))
+    let got = __hq_buf[k]
+    __hq_buf.remove(k)
+    __hq_end.remove(k)
+    __hq_over.remove(k)
+    tcp_close(h)
     return __http_parse(got)
+
+# HTTP/1.1 request that waits for the answer; returns the body (bytes as they came). http_status(): the status code
+# (-1: no connection or no answer in time); http_headers(): the answer's header lines.
+fn http_request(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -> Str:
+    __http_status = -1
+    __http_headers = ""
+    let h = http_begin(method, url, headers, body, timeout_ms)
+    if h < 0:
+        return ""
+    return http_finish(h)
 
 # a whole answer has arrived (by Content-Length or the end of chunked data; otherwise the server closes)
 fn __http_complete(r: Str) -> Bool:

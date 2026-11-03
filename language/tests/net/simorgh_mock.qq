@@ -1,0 +1,70 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# A stand-in for the site's Simorgh API, for the IDE chat tests (scripts/ide-chat-test.sh):
+#   simorgh_mock.qq <port> <count> <log file> <png file>
+# chat/completions answers with code; images/generations gives a job that is "running" once, then "succeeded" with an
+# address on another host (the IDE must use only its path); the picture itself is <png file>. Every request is
+# appended to <log file>. A missing or wrong key gets 401 like the real site.
+let port = int(arg(1))
+let count = int(arg(2))
+let log = arg(3)
+let png = read_raw(arg(4))
+let srv = tcp_listen("127.0.0.1", port)
+if srv < 0:
+    print_err("listen failed")
+    exit(1)
+print("ready")
+fn answer(code: Str, kind: Str, body: Str) -> Str:
+    return "HTTP/1.1 " + code + "\r\nContent-Type: " + kind + "\r\nContent-Length: " + str(byte_len(body)) + "\r\nConnection: close\r\n\r\n" + body
+fn json_answer(code: Str, body: Str) -> Str:
+    return answer(code, "application/json", body)
+var polls = 0
+var served = 0
+var all_log = ""
+while served < count:
+    let s = tcp_accept(srv, 20000)
+    if s < 0:
+        break
+    var req = ""
+    while true:
+        let part = tcp_recv(s, 5000)
+        if part == "":
+            break
+        req = req + part
+        let he = find(req, "\r\n\r\n", 0)
+        if he >= 0:
+            let head = lower(substr(req, 0, he))
+            var need = 0
+            let k = find(head, "content-length:", 0)
+            if k >= 0:
+                var e = find(head, "\r\n", k)
+                if e < 0:
+                    e = len(head)
+                need = int(trim(substr(head, k + 15, e - k - 15)))
+            if byte_len(req) - byte_len(substr(req, 0, he)) - 4 >= need:
+                break
+    let first = line_at(req, 0)
+    let method = part(first, " ", 0)
+    let target = part(first, " ", 1)
+    let he = find(req, "\r\n\r\n", 0)
+    let body = substr(req, he + 4, len(req) - he - 4)
+    all_log = all_log + method + " " + target + "\n" + body + "\n----\n"
+    write_file(log, all_log)
+    if not contains(req, "Authorization: Bearer smk_test"):
+        tcp_send(s, json_answer("401 Unauthorized", "{\"error\":{\"message\":\"Invalid API key.\",\"code\":\"invalid_api_key\"}}"))
+    elif target == "/api/simorgh/v1/chat/completions":
+        tcp_send(s, json_answer("200 OK", "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"سلام! این کد:\\n```\\nprint(\\\"from simorgh\\\")\\n```\"}}]}"))
+    elif target == "/api/simorgh/v1/images/generations":
+        tcp_send(s, json_answer("202 Accepted", "{\"id\":\"j1\",\"status\":\"queued\",\"poll\":\"/api/simorgh/v1/jobs/j1?t=tok\"}"))
+    elif target == "/api/simorgh/v1/jobs/j1?t=tok":
+        polls += 1
+        if polls == 1:
+            tcp_send(s, json_answer("200 OK", "{\"id\":\"j1\",\"status\":\"running\",\"message\":\"در حال ساخت\"}"))
+        else:
+            tcp_send(s, json_answer("200 OK", "{\"id\":\"j1\",\"status\":\"succeeded\",\"message\":\"تصویر آماده است\",\"url\":\"https://www.example.invalid/uploads/simorgh/pic.png\"}"))
+    elif target == "/uploads/simorgh/pic.png":
+        tcp_send(s, answer("200 OK", "image/png", png))
+    else:
+        tcp_send(s, json_answer("404 Not Found", "{\"error\":{\"message\":\"Not found.\"}}"))
+    tcp_close(s)
+    served += 1
+tcp_close(srv)

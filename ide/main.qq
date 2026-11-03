@@ -2,6 +2,7 @@
 # Qoqnoos IDE ("Qoqnoos Compiler"), written entirely in Qoqnoos.
 # Layout, metrics and features follow VS Code; the UI is translated into 30 languages (ide/i18n).
 # Run:  qoqnoos run ide/main.qq [project-dir] [--lang CODE] [--snapshot out.png]
+import chat
 
 # ---------------- theme (phoenix dark) ----------------
 global C_TITLE = 0xFF16151F
@@ -342,6 +343,12 @@ fn icon(name: Str, x: Int, y: Int, s: Int, c: Int):
     elif name == "chevron_down":
         draw_line(x + s / 4, y + s / 3, x + s / 2, y + s * 2 / 3, 1, c)
         draw_line(x + s / 2, y + s * 2 / 3, x + s * 3 / 4, y + s / 3, 1, c)
+    elif name == "chat":
+        stroke_rrect(x + 1, y + 2, s - 2, s * 2 / 3, 4, 2, c)
+        fill_triangle(x + s / 4, y + s * 2 / 3, x + s / 4, y + s - 1, x + s / 2, y + s * 2 / 3, c)
+        fill_circle(x + s / 3, y + s / 3 + 1, 2, c)
+        fill_circle(x + s / 2, y + s / 3 + 1, 2, c)
+        fill_circle(x + s * 2 / 3, y + s / 3 + 1, 2, c)
     elif name == "arrow_up":
         draw_line(x + s / 2, y + 3, x + s / 2, y + s - 3, 1, c)
         draw_line(x + s / 2, y + 3, x + 3, y + s / 2, 1, c)
@@ -379,7 +386,7 @@ fn menu_commands(m: Str) -> Str:
     elif m == "selection":
         return "select_all,-,move_line_up,move_line_down,delete_line"
     elif m == "view":
-        return "command_palette,-,explorer,search,run_view,-,toggle_sidebar,toggle_panel,toggle_minimap,-,zoom_in,zoom_out,reset_zoom,-,change_language"
+        return "command_palette,-,explorer,search,run_view,chat,-,simorgh_key,simorgh_server,chat_clear,-,toggle_sidebar,toggle_panel,toggle_minimap,-,zoom_in,zoom_out,reset_zoom,-,change_language"
     elif m == "go":
         return "quick_open,go_to_line"
     elif m == "run":
@@ -389,7 +396,7 @@ fn menu_commands(m: Str) -> Str:
     return "language_guide,samples,settings,install_extension,-,about"
 
 fn keybinding(id: Str) -> Str:
-    let table = "new_file=Ctrl+N,open_folder=Ctrl+O,save=Ctrl+S,close_editor=Ctrl+W,exit=Ctrl+Q,undo=Ctrl+Z,redo=Ctrl+Y,cut=Ctrl+X,copy=Ctrl+C,paste=Ctrl+V,find=Ctrl+F,replace=Ctrl+H,toggle_comment=Ctrl+/,select_all=Ctrl+A,move_line_up=Alt+Up,move_line_down=Alt+Down,delete_line=Ctrl+Shift+K,command_palette=Ctrl+Shift+P,explorer=Ctrl+Shift+E,search=Ctrl+Shift+F,run_view=Ctrl+Shift+D,toggle_sidebar=Ctrl+B,toggle_panel=Ctrl+J,zoom_in=Ctrl+=,zoom_out=Ctrl+-,reset_zoom=Ctrl+0,quick_open=Ctrl+P,go_to_line=Ctrl+G,compile=F7,run=F5,build=Ctrl+Shift+B,new_terminal=Ctrl+`"
+    let table = "new_file=Ctrl+N,open_folder=Ctrl+O,save=Ctrl+S,close_editor=Ctrl+W,exit=Ctrl+Q,undo=Ctrl+Z,redo=Ctrl+Y,cut=Ctrl+X,copy=Ctrl+C,paste=Ctrl+V,find=Ctrl+F,replace=Ctrl+H,toggle_comment=Ctrl+/,select_all=Ctrl+A,move_line_up=Alt+Up,move_line_down=Alt+Down,delete_line=Ctrl+Shift+K,command_palette=Ctrl+Shift+P,explorer=Ctrl+Shift+E,search=Ctrl+Shift+F,run_view=Ctrl+Shift+D,chat=Ctrl+Alt+I,toggle_sidebar=Ctrl+B,toggle_panel=Ctrl+J,zoom_in=Ctrl+=,zoom_out=Ctrl+-,reset_zoom=Ctrl+0,quick_open=Ctrl+P,go_to_line=Ctrl+G,compile=F7,run=F5,build=Ctrl+Shift+B,new_terminal=Ctrl+`"
     for i in 0..part_count(table, ","):
         let kv = part(table, ",", i)
         if part(kv, "=", 0) == id:
@@ -483,6 +490,7 @@ fn draw_activity_bar():
     activity_item("explorer", "files", TITLE_H)
     activity_item("search", "search", TITLE_H + 48)
     activity_item("run_view", "run", TITLE_H + 96)
+    activity_item("chat", "chat", TITLE_H + 144)
     let by = TITLE_H + body_h() - 96
     icon("globe", 12, by + 12, 24, pick(is_hover("act|lang"), C_BRIGHT, 0xFF85849C))
     region("act|lang", 0, by, ACT_W, 48)
@@ -627,6 +635,8 @@ fn draw_side_bar():
     fill_rect(side_x(), TITLE_H, side_w, body_h(), C_SIDE)
     if side_view == "explorer":
         draw_explorer()
+    elif side_view == "chat":
+        draw_chat_view()
     elif side_view == "search":
         draw_search_view()
     else:
@@ -1046,7 +1056,7 @@ fn draw_status_bar():
 
 # ---------------- quick input (palette, quick open, go to line, language, folder) ----------------
 fn palette_ids() -> Str:
-    return "new_file,open_folder,save,save_all,close_editor,undo,redo,cut,copy,paste,find,replace,toggle_comment,select_all,move_line_up,move_line_down,delete_line,explorer,search,run_view,toggle_sidebar,toggle_panel,toggle_minimap,zoom_in,zoom_out,reset_zoom,maximize,quick_open,go_to_line,compile,run,build,tokens,ast,new_terminal,clear_terminal,language_guide,samples,about,change_language,settings,install_extension,exit"
+    return "new_file,open_folder,save,save_all,close_editor,undo,redo,cut,copy,paste,find,replace,toggle_comment,select_all,move_line_up,move_line_down,delete_line,explorer,search,run_view,chat,simorgh_key,simorgh_server,chat_clear,toggle_sidebar,toggle_panel,toggle_minimap,zoom_in,zoom_out,reset_zoom,maximize,quick_open,go_to_line,compile,run,build,tokens,ast,new_terminal,clear_terminal,language_guide,samples,about,change_language,settings,install_extension,exit"
 
 fn all_files(dir: Str, depth: Int) -> Str:
     if depth > 6:
@@ -1102,6 +1112,10 @@ fn qi_placeholder() -> Str:
         return tf("goto.placeholder", "n", str(line_count(buffer)))
     elif qi_mode == "lang":
         return t("lang.placeholder")
+    elif qi_mode == "simorgh_key":
+        return t("simorgh_key.placeholder")
+    elif qi_mode == "simorgh_server":
+        return t("simorgh_server.placeholder")
     return t("folder.placeholder")
 
 fn open_quick_input(mode: Str, text: Str):
@@ -1123,7 +1137,13 @@ fn draw_quick_input():
     glow(x, y, w, h, 6, 14, 0xA0000000)
     fill_rrect(x, y, w, h, 6, 0xFF242336)
     stroke_rrect(x, y, w, h, 6, 1, C_BORDER)
-    input_box("qi_input", x + 8, y + 8, w - 16, qi_text, qi_placeholder(), true)
+    var shown = qi_text
+    if qi_mode == "simorgh_key":
+        # the key is never shown on screen
+        shown = ""
+        for i in 0..len(qi_text):
+            shown = shown + "•"
+    input_box("qi_input", x + 8, y + 8, w - 16, shown, qi_placeholder(), true)
     for i in 0..n:
         let r = line_at(items, i)
         let ry = y + 40 + i * ROW_H
@@ -1159,6 +1179,17 @@ fn accept_quick_input(index: Int):
             set_root(p)
         else:
             toast(tf("msg.folder_missing", "f", text))
+    elif mode == "simorgh_key":
+        dict_set("cfg", "simorgh_key", trim(text))
+        save_settings()
+        toast(pick_str(trim(text) == "", t("msg.key_removed"), t("msg.key_saved")))
+        side_visible = true
+        side_view = "chat"
+        focus = "chat"
+    elif mode == "simorgh_server":
+        dict_set("cfg", "simorgh_url", trim(text))
+        save_settings()
+        toast(tf("msg.server_saved", "u", chat_base()))
     elif items != "":
         let value = part(pick_line, "\t", 1)
         if mode == "lang":
@@ -1806,7 +1837,7 @@ fn command(id: Str):
         delete_line()
     elif id == "command_palette":
         open_quick_input("palette", "")
-    elif id == "explorer" or id == "search" or id == "run_view":
+    elif id == "explorer" or id == "search" or id == "run_view" or id == "chat":
         if side_visible and side_view == id and id != "search":
             side_visible = false
         else:
@@ -1814,6 +1845,16 @@ fn command(id: Str):
             side_view = id
             if id == "search":
                 focus = "search"
+            elif id == "chat":
+                focus = "chat"
+                # the chat needs room: at least 360 pixels
+                side_w = max(side_w, min(360, win_w / 3))
+    elif id == "simorgh_key":
+        open_quick_input("simorgh_key", "")
+    elif id == "simorgh_server":
+        open_quick_input("simorgh_server", chat_base())
+    elif id == "chat_clear":
+        chat_clear()
     elif id == "toggle_sidebar":
         side_visible = not side_visible
     elif id == "toggle_panel":
@@ -1885,6 +1926,8 @@ fn click(x: Int, y: Int, shift: Bool):
     last_click_ms = now
     last_click_x = x
     last_click_y = y
+    if starts_with(r, "chat") and chat_click(r):
+        return
     if r == "title":
         if double:
             win_maximize()
@@ -2119,6 +2162,8 @@ fn global_shortcut(name: Str, mods: Str) -> Bool:
         side_visible = true
         side_view = "search"
         focus = "search"
+    elif ctrl and contains(mods, "alt") and name == "i":
+        command("chat")
     elif ctrl and shift and name == "d":
         command("run_view")
     elif ctrl and shift and name == "b":
@@ -2228,6 +2273,9 @@ fn key_event(ev: Str):
         else:
             term_input = edit_field(term_input, ev)
         return
+    if focus == "chat":
+        chat_key_event(ev)
+        return
     if path == "":
         return
     if ctrl and name == "z" and shift:
@@ -2308,6 +2356,8 @@ fn handle_event(ev: Str) -> Bool:
             top = clampi(top + d * 3, 0, max(0, line_count(buffer) - 1))
         elif r == "treepane" or starts_with(r, "tree|"):
             tree_scroll = max(0, tree_scroll + d * ROW_H * 3)
+        elif starts_with(r, "chat"):
+            chat_scroll = clampi(chat_scroll - d * 57, 0, chat_max_scroll)
     elif kind == "char":
         let c = substr(ev, 5, len(ev))
         if qi_mode != "":
@@ -2321,6 +2371,8 @@ fn handle_event(ev: Str) -> Bool:
             search_text = search_text + c
         elif focus == "terminal":
             term_input = term_input + c
+        elif focus == "chat":
+            chat_input = chat_input + c
         elif focus == "editor" or focus == "tree":
             focus = "editor"
             type_char(c)
@@ -2399,15 +2451,19 @@ if snapshot_mode:
         handle_event(ev)
         redraw()
         ev = next_event(0)
+    # a chat request started by the events finishes before the picture (time limit for tests)
+    chat_finish_all(20000)
     redraw()
     if save_png(snapshot):
         print("snapshot:", snapshot)
 elif running:
     redraw()
     while running:
-        let ev = next_event(pick(toast_text != "", 300, 1000))
+        # while Simorgh works, look at the answer ten times a second (the window keeps responding)
+        let ev = next_event(pick(chat_busy(), 100, pick(toast_text != "", 300, 1000)))
+        let chat_changed = chat_tick()
         if ev == "":
-            if toast_text != "":
+            if toast_text != "" or chat_changed:
                 redraw()
         elif ev == "expose":
             present()

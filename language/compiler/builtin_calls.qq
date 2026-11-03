@@ -105,6 +105,12 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vunit()
     if name == "http_request":
         return vstr(http_request(a[0].s, a[1].s, a[2].s, a[3].s, a[4].i))
+    if name == "http_begin":
+        return vint(http_begin(a[0].s, a[1].s, a[2].s, a[3].s, a[4].i))
+    if name == "http_done":
+        return vbool(http_done(a[0].i))
+    if name == "http_finish":
+        return vstr(http_finish(a[0].i))
     if name == "http_status":
         return vint(http_status())
     if name == "http_headers":
@@ -131,6 +137,8 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vbool(rename_file(a[0].s, a[1].s))
     if name == "read_bytes":
         return ints_val(read_bytes(a[0].s))
+    if name == "read_raw":
+        return vstr(read_raw(a[0].s))
     if name == "write_bytes":
         return vbool(write_bytes(a[0].s, val_ints(a[1])))
     if name == "set_exec":
