@@ -281,11 +281,13 @@ fn list_eq(a: [Val], b: [Val]) -> Bool:
             return false
     return true
 
+# constant tables live in globals (built once, not on every call)
+global vk_names = ["Int", "Float", "Bool", "Str", "Unit", "Array", "Map", "", "", "Fn"]
+
 # type key of a value for impl methods
 fn value_key(v: Val) -> Str:
-    let names = ["Int", "Float", "Bool", "Str", "Unit", "Array", "Map", "", "", "Fn"]
     if v.k == 7:
         return v.s
     if v.k == 8:
         return v.t
-    return names[v.k]
+    return vk_names[v.k]

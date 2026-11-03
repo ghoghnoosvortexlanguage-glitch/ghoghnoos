@@ -3355,14 +3355,27 @@ fn __base_rtl(cs: [Int]) -> Bool:
             return false
     return false
 
-# strong direction for bracket pairs: 1 R (numbers too), 0 L, -1 none
-fn __strong_r(c: Int) -> Int:
-    let d = __dir(c)
-    if d == 1 or d == 2:
+# strong direction of item q for bracket pairs; a number takes the direction of the nearest strong letter before it, or the
+# line's when there is none (bidi rule W7: after L or at the start of a left-to-right line a number is L)
+fn __strong_w7(chars: [Int], items: [__PG], q: Int, rtl_base: Bool) -> Int:
+    let d = __dir(chars[items[q].ci])
+    if d == 1:
         return 1
     if d == 0:
         return 0
-    return -1
+    if d != 2:
+        return -1
+    var p = q - 1
+    while p >= 0:
+        let pd = __dir(chars[items[p].ci])
+        if pd == 0:
+            return 0
+        if pd == 1:
+            return 1
+        p -= 1
+    if rtl_base:
+        return 1
+    return 0
 
 fn __mirror(c: Int) -> Int:
     let pairs = [40, 41, 41, 40, 91, 93, 93, 91, 123, 125, 125, 123, 60, 62, 62, 60, 171, 187, 187, 171]
@@ -3523,31 +3536,7 @@ fn __text_layout(fonts: [Int], s: Str, px: Float) -> __Layout:
                 last_r = false
             elif d == 2 and last_r:
                 lv[j] = 2
-    var j = 0
-    while j < m:
-        if lv[j] >= 0:
-            j += 1
-            continue
-        let s0 = j
-        while j < m and lv[j] < 0:
-            j += 1
-        var before = base
-        if s0 > 0:
-            before = lv[s0 - 1]
-        var after = base
-        if j < m:
-            after = lv[j]
-        var v = base
-        if before % 2 == after % 2:
-            if before % 2 == 1:
-                v = 1
-            elif rtl_base:
-                v = 2
-            else:
-                v = 0
-        for x in s0..j:
-            lv[x] = v
-    # bracket pairs (bidi rule N0): a pair enclosing text of the line's direction takes it; one enclosing only the opposite
+    # bracket pairs (bidi rule N0, before the neutrals N1/N2 so the spaces next to a bracket follow its direction):
     # direction takes that when the text before it is opposite too (numbers count as R here)
     var stack: [Int] = []
     var pairs: [Int] = []
@@ -3574,7 +3563,7 @@ fn __text_layout(fonts: [Int], s: Str, px: Float) -> __Layout:
         var has_e = false
         var has_o = false
         for q in o + 1..c:
-            let r = __strong_r(chars[items[q].ci])
+            let r = __strong_w7(chars, items, q, rtl_base)
             if r >= 0:
                 if (r == 1) == rtl_base:
                     has_e = true
@@ -3586,7 +3575,7 @@ fn __text_layout(fonts: [Int], s: Str, px: Float) -> __Layout:
                 continue
             var q = o - 1
             while q >= 0:
-                let sr = __strong_r(chars[items[q].ci])
+                let sr = __strong_w7(chars, items, q, rtl_base)
                 if sr >= 0:
                     r = sr == 1
                     break
@@ -3598,6 +3587,30 @@ fn __text_layout(fonts: [Int], s: Str, px: Float) -> __Layout:
             v = 2
         lv[o] = v
         lv[c] = v
+    var j = 0
+    while j < m:
+        if lv[j] >= 0:
+            j += 1
+            continue
+        let s0 = j
+        while j < m and lv[j] < 0:
+            j += 1
+        var before = base
+        if s0 > 0:
+            before = lv[s0 - 1]
+        var after = base
+        if j < m:
+            after = lv[j]
+        var v = base
+        if before % 2 == after % 2:
+            if before % 2 == 1:
+                v = 1
+            elif rtl_base:
+                v = 2
+            else:
+                v = 0
+        for x in s0..j:
+            lv[x] = v
     var maxl = 0
     for x in 0..m:
         if lv[x] < 0:
@@ -3910,9 +3923,47 @@ fn __huff(lens: [Int]) -> [Int]:
         if l != 0:
             sym[offs[l]] = s
             offs[l] += 1
-    return count + sym
+    # fast table after the symbols: the next 9 input bits -> symbol * 16 + code length (-1: code longer than 9 bits);
+    # h[0] (unused by the slow decoder) holds the number of symbols so the table can be found
+    var fast: [Int] = __new_list(512)
+    for i in 0..512:
+        fast.push(-1)
+    var next_code: [Int] = [0]
+    var code = 0
+    for l in 1..16:
+        code = (code + count[l - 1]) << 1
+        next_code.push(code)
+    for s in 0..len(lens):
+        let l = lens[s]
+        if l != 0:
+            let c = next_code[l]
+            next_code[l] += 1
+            if l <= 9:
+                # codes are read most significant bit first, one bit at a time from the low end of the input
+                var r = 0
+                for k in 0..l:
+                    r = r | (((c >> (l - 1 - k)) & 1) << k)
+                var i = r
+                while i < 512:
+                    fast[i] = s * 16 + l
+                    i += 1 << l
+    var out = count + sym + fast
+    out[0] = len(lens)
+    return out
 
 fn __hdecode(h: [Int]) -> Int:
+    # fast path: look up the next 9 bits when they are there
+    while __in_n < 9 and __in_pos < __blen(__in_d):
+        __in_bit = __in_bit | (__byte(__in_d, __in_pos) << __in_n)
+        __in_pos += 1
+        __in_n += 8
+    if __in_n >= 9:
+        let e = h[16 + h[0] + (__in_bit & 511)]
+        if e >= 0:
+            let l = e & 15
+            __in_bit = __in_bit >> l
+            __in_n -= l
+            return e >> 4
     var code = 0
     var first = 0
     var index = 0
@@ -4171,10 +4222,23 @@ fn __png_decode(d: Str) -> Option[__Img]:
             return None
     return None
 
+# the last decoded PNG, keyed by its bytes: a program that opens the same picture twice (the window icon and a logo)
+# decodes it once; a changed file has other bytes and is decoded again
+global __png_last_data = ""
+global __png_last: Option[__Img] = None
+
+fn __png_cached(d: Str) -> Option[__Img]:
+    if __blen(d) > 0 and __blen(d) == __blen(__png_last_data) and d == __png_last_data:
+        return __png_last
+    let r = __png_decode(d)
+    __png_last_data = d
+    __png_last = r
+    return r
+
 fn load_image(path: Str, site: Str) -> Int:
     match __read(path):
         Some(d):
-            match __png_decode(d):
+            match __png_cached(d):
                 Some(im):
                     __need_canvas(site)
                     __images.push(im)
@@ -4807,7 +4871,7 @@ fn win_open(title: Str, w0: Int, h0: Int, icon_path: Str) -> Bool:
     if __blen(icon_path) > 0:
         match __read(icon_path):
             Some(d):
-                match __png_decode(d):
+                match __png_cached(d):
                     Some(img):
                         for s in [128, 64, 32]:
                             let hh = __imax(s * img.h / img.w, 1)

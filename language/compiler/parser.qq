@@ -455,10 +455,9 @@ fn parse_stmt() -> Node:
         let rhs = parse_expr()
         end_stmt()
         var value = rhs
-        let ops = {"PlusEq": "Add", "MinusEq": "Sub", "StarEq": "Mul", "SlashEq": "Div"}
-        if ops.has(ak):
+        if p_assign_ops.has(ak):
             value = with_kids("Binary", [e, rhs], line)
-            value.name = ops[ak]
+            value.name = p_assign_ops[ak]
         if e.k == "Var":
             var s = with_kids("Assign", [value], line)
             s.name = e.name
@@ -554,6 +553,11 @@ fn parse_expr() -> Node:
     return left
 
 # binary levels from loose to tight: or, and, not, comparison, |, ^, &, shifts, + -, * / %
+# operator tables live in globals (they were rebuilt for every expression level)
+global p_assign_ops = {"PlusEq": "Add", "MinusEq": "Sub", "StarEq": "Mul", "SlashEq": "Div"}
+global p_cmp_ops = {"Eq": "Eq", "Ne": "Ne", "Lt": "Lt", "Le": "Le", "Gt": "Gt", "Ge": "Ge"}
+global p_bin_ops: [Map[Str, Str]] = [{"Or": "Or"}, {"And": "And"}, {}, {}, {"Bar": "BitOr"}, {"Caret": "BitXor"}, {"Amp": "BitAnd"}, {"Shl": "Shl", "Shr": "Shr"}, {"Plus": "Add", "Minus": "Sub"}, {"Star": "Mul", "Slash": "Div", "Percent": "Rem"}]
+
 fn parse_bin(level: Int) -> Node:
     if level == 2:
         if pk() == "Not":
@@ -565,21 +569,19 @@ fn parse_bin(level: Int) -> Node:
         return parse_bin(3)
     if level == 3:
         let left = parse_bin(4)
-        let cmp = {"Eq": "Eq", "Ne": "Ne", "Lt": "Lt", "Le": "Le", "Gt": "Gt", "Ge": "Ge"}
-        if not cmp.has(pk()):
+        if not p_cmp_ops.has(pk()):
             return left
         let line = pline()
-        let op = cmp[advance().kind]
+        let op = p_cmp_ops[advance().kind]
         var b = with_kids("Binary", [left, parse_bin(4)], line)
         b.name = op
         return b
     if level == 10:
         return parse_unary()
-    let ops: [Map[Str, Str]] = [{"Or": "Or"}, {"And": "And"}, {}, {}, {"Bar": "BitOr"}, {"Caret": "BitXor"}, {"Amp": "BitAnd"}, {"Shl": "Shl", "Shr": "Shr"}, {"Plus": "Add", "Minus": "Sub"}, {"Star": "Mul", "Slash": "Div", "Percent": "Rem"}]
     var left = parse_bin(level + 1)
-    while ops[level].has(pk()):
+    while p_bin_ops[level].has(pk()):
         let line = pline()
-        let op = ops[level][advance().kind]
+        let op = p_bin_ops[level][advance().kind]
         var b = with_kids("Binary", [left, parse_bin(level + 1)], line)
         b.name = op
         left = b

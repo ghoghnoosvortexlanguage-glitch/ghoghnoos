@@ -743,6 +743,11 @@ parse	language/tests/regress/0001-bidi-persian-decimal.qq	cbd266aa29721d7b4dca63
 check	language/tests/regress/0001-bidi-persian-decimal.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/regress/0001-bidi-persian-decimal.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/regress/0001-bidi-persian-decimal.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/regress/0002-bidi-numbers-in-brackets-ltr.qq	b03c13cf17684dc0a1920b33845b039aa2238833d7c3f1bd457156d752106351
+parse	language/tests/regress/0002-bidi-numbers-in-brackets-ltr.qq	46eea11b157c336216408eacd77f87c73c60b2b586dbe0300598b05e1dc06d15
+check	language/tests/regress/0002-bidi-numbers-in-brackets-ltr.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/regress/0002-bidi-numbers-in-brackets-ltr.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/regress/0002-bidi-numbers-in-brackets-ltr.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
 tokens	language/tests/rt_err/depth_limit.qq	292bf92fec05de00eed7fea74d35b821ffe79032bcd23d17813fd88b17e2857d
 parse	language/tests/rt_err/depth_limit.qq	2112cb5cc5d6927beac33971b6b6fdd06faec57ec5c733727f6a659666b4c08a
 check	language/tests/rt_err/depth_limit.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b

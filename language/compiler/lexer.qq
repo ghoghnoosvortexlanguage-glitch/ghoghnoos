@@ -13,22 +13,27 @@ struct LexResult:
     toks: [Token]
     error: Str
 
+# shared empty lists for tokens (each token used to allocate two)
+global tok_no_parts: [Str] = []
+global tok_no_codes: [Bool] = []
+
 fn tok(kind: Str, line: Int) -> Token:
-    let ps: [Str] = []
-    let cs: [Bool] = []
-    return Token(kind: kind, line: line, text: "", ival: 0, fval: 0.0, parts: ps, codes: cs)
+    return Token(kind: kind, line: line, text: "", ival: 0, fval: 0.0, parts: tok_no_parts, codes: tok_no_codes)
 
 fn lex_error(line: Int, msg: Str) -> LexResult:
     let none: [Token] = []
     return LexResult(toks: none, error: "خطا [خط " + str(line) + "]: " + msg)
 
+# keyword tables are built once (they were rebuilt for every word)
+global kw_words = {"fn": "Fn", "let": "Let", "var": "Var", "global": "Global", "return": "Return", "if": "If", "elif": "Elif", "else": "Else", "while": "While", "for": "For", "in": "In", "true": "True", "false": "False", "and": "And", "or": "Or", "not": "Not", "break": "Break", "continue": "Continue", "struct": "Struct", "enum": "Enum", "match": "Match", "import": "Import", "trait": "Trait", "impl": "Impl"}
+
 fn keyword_kind(w: Str) -> Str:
-    let words = {"fn": "Fn", "let": "Let", "var": "Var", "global": "Global", "return": "Return", "if": "If", "elif": "Elif", "else": "Else", "while": "While", "for": "For", "in": "In", "true": "True", "false": "False", "and": "And", "or": "Or", "not": "Not", "break": "Break", "continue": "Continue", "struct": "Struct", "enum": "Enum", "match": "Match", "import": "Import", "trait": "Trait", "impl": "Impl"}
-    return words.get(w, "")
+    return kw_words.get(w, "")
+
+global old_persian_words = {"تابع": "fn", "بگذار": "let", "متغیر": "var", "سراسری": "global", "برگردان": "return", "اگر": "if", "وگرنه_اگر": "elif", "وگرنه": "else", "تا_وقتی": "while", "برای": "for", "درست": "true", "نادرست": "false", "بشکن": "break", "ادامه": "continue", "چاپ": "print"}  # i18n-ignore: old Persian keywords (names, not messages)
 
 fn old_persian(w: Str) -> Str:
-    let words = {"تابع": "fn", "بگذار": "let", "متغیر": "var", "سراسری": "global", "برگردان": "return", "اگر": "if", "وگرنه_اگر": "elif", "وگرنه": "else", "تا_وقتی": "while", "برای": "for", "درست": "true", "نادرست": "false", "بشکن": "break", "ادامه": "continue", "چاپ": "print"}  # i18n-ignore: old Persian keywords (names, not messages)
-    return words.get(w, "")
+    return old_persian_words.get(w, "")
 
 fn is_ascii_digit(c: Str) -> Bool:
     let k = char_code(c)
@@ -59,6 +64,10 @@ fn dec_value(text: Str) -> Option[Int]:
             return None
         v = v * 10 + d
     return Some(v)
+
+global lex_ops2 = {"+=": "PlusEq", "->": "Arrow", "-=": "MinusEq", "*=": "StarEq", "/=": "SlashEq", "|>": "Pipe", "=>": "FatArrow", "==": "Eq", "!=": "Ne", "<<": "Shl", "<=": "Le", ">>": "Shr", ">=": "Ge", "..": "DotDot"}
+global lex_ops1 = {",": "Comma", ":": "Colon", "+": "Plus", "-": "Minus", "*": "Star", "/": "Slash", "%": "Percent", "|": "Bar", "&": "Amp", "^": "Caret", "~": "Tilde", "?": "Question", "=": "Assign", "<": "Lt", ">": "Gt", ".": "Dot"}
+global lex_zwnj = from_code(8204)
 
 fn lex(src: Str) -> LexResult:
     var chars: [Str] = []
@@ -264,22 +273,23 @@ fn lex(src: Str) -> LexResult:
             i += 1
         else:
             let two = c + next
-            let ops2 = {"+=": "PlusEq", "->": "Arrow", "-=": "MinusEq", "*=": "StarEq", "/=": "SlashEq", "|>": "Pipe", "=>": "FatArrow", "==": "Eq", "!=": "Ne", "<<": "Shl", "<=": "Le", ">>": "Shr", ">=": "Ge", "..": "DotDot"}
-            let ops1 = {",": "Comma", ":": "Colon", "+": "Plus", "-": "Minus", "*": "Star", "/": "Slash", "%": "Percent", "|": "Bar", "&": "Amp", "^": "Caret", "~": "Tilde", "?": "Question", "=": "Assign", "<": "Lt", ">": "Gt", ".": "Dot"}
-            if ops2.has(two):
-                toks.push(tok(ops2[two], line))
+            if lex_ops2.has(two):
+                toks.push(tok(lex_ops2[two], line))
                 i += 2
-            elif ops1.has(c):
-                toks.push(tok(ops1[c], line))
+            elif lex_ops1.has(c):
+                toks.push(tok(lex_ops1[c], line))
                 i += 1
             elif c == "!":
                 return lex_error(line, "نویسه '!' به‌تنهایی مجاز نیست؛ از not یا != استفاده کنید")
-            elif (is_letter(c) and c != from_code(8204)):
+            elif (is_letter(c) and c != lex_zwnj):
                 var word = ""
-                while i < n and (is_alnum(chars[i]) or chars[i] == "_" or chars[i] == from_code(8204)):
+                while i < n and (is_alnum(chars[i]) or chars[i] == "_" or chars[i] == lex_zwnj):
                     word = word + chars[i]
                     i += 1
-                let en = old_persian(word)
+                # old Persian keywords can only be non-Latin words
+                var en = ""
+                if char_code(c) > 127:
+                    en = old_persian(word)
                 if en != "":
                     return lex_error(line, "کلمه‌ی کلیدی «" + word + "» در زبان نیست؛ کد ققنوس انگلیسی است: از «" + en + "» استفاده کنید")
                 let k = keyword_kind(word)

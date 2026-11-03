@@ -51,7 +51,6 @@ fn new_frame() -> Frame:
 global gf = new_frame()
 global g_moves: Map[Int, Bool] = {}
 global g_data: [Int] = []
-global g_strs: Map[Str, Int] = {}
 global g_structs: Map[Str, Node] = {}
 global g_enums: Map[Str, Node] = {}
 global g_funcs: Map[Str, Node] = {}
@@ -62,7 +61,8 @@ global g_globals: Map[Str, Slot] = {}
 global g_subst: Map[Str, Node] = {}
 global g_adapters: Map[Str, Int] = {}
 global g_err_stubs: [Int] = []
-global g_err_labels: Map[Str, Int] = {}
+global g_err_labels: Map[Int, Int] = {}
+global g_err_msgs: Map[Str, Int] = {}
 global g_sites: Map[Int, Int] = {}
 global g_tables: Map[Str, [Int]] = {}
 global g_line = 0
@@ -130,16 +130,36 @@ fn utf8_bytes(s: Str) -> [Int]:
     return out
 
 # string in the data part: [byte length: 8][char count: 8][bytes]
+# strings are found by a numeric hash (thousands of keys share long prefixes like the run-time error text, which made a
+# Map with string keys the slowest part of a build); equal strings still share one place, exactly as before
+global g_str_hash: Map[Int, [Int]] = {}
+global g_str_text: [Str] = []
+global g_str_off: [Int] = []
+
+fn str_hash(bs: [Int]) -> Int:
+    var h = len(bs)
+    for b in bs:
+        h = (h * 257 + b) % 1000000007
+    return h
+
 fn intern(s: Str) -> Int:
-    if g_strs.has(s):
-        return g_strs[s]
-    let off = len(g_data)
     let bs = utf8_bytes(s)
+    let h = str_hash(bs)
+    if g_str_hash.has(h):
+        for i in g_str_hash[h]:
+            if g_str_text[i] == s:
+                return g_str_off[i]
+    else:
+        let none: [Int] = []
+        g_str_hash[h] = none
+    let off = len(g_data)
     d_u64(len(bs))
     d_u64(len(s))
     for b in bs:
         g_data.push(b)
-    g_strs[s] = off
+    g_str_hash[h].push(len(g_str_text))
+    g_str_text.push(s)
+    g_str_off.push(off)
     return off
 
 # f64 bits of a finite, non-negative literal (scaling by 2 is exact)
@@ -174,7 +194,10 @@ fn rt_message(line: Int, msg: Str) -> Str:
 
 # a label that prints a fixed error message and exits with code 1
 fn err_label(msg: Str) -> Int:
-    let key = str(g_line) + "\n" + msg
+    # numeric key (line, message number): every call site asks, so a long string key made the lookups dominate builds
+    if not g_err_msgs.has(msg):
+        g_err_msgs[msg] = len(g_err_msgs)
+    let key = g_line * 100000 + g_err_msgs[msg]
     if g_err_labels.has(key):
         return g_err_labels[key]
     let text = rt_message(g_line, msg) + "\n"

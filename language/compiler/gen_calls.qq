@@ -763,18 +763,61 @@ fn case_pairs(up: Bool) -> [Int]:
     return out
 
 # (address in the data part, number of words)
+# computed from the language's own functions (slow: every code point); `qoqnoos unicode-tables` prints them all
+fn compute_table(name: Str) -> [Int]:
+    if name == "alpha" or name == "ws" or name == "alnum" or name == "esc":
+        return tab_ranges(name)
+    if name == "upper":
+        return case_pairs(true)
+    if name == "lower":
+        return case_pairs(false)
+    g_mismatch()
+    let none: [Int] = []
+    return none
+
+global table_names = ["alpha", "ws", "alnum", "esc", "upper", "lower"]
+global g_table_file: Map[Str, [Int]] = {}
+
+# the same tables, precomputed in unicode_tables.txt next to the compiler (one line per table: name and numbers);
+# scripts/selfhost-test.sh checks the file against compute_table
+fn stored_table(name: Str) -> [Int]:
+    if len(g_table_file) == 0:
+        let text = read_file(join_path(dir_name(arg(0)), "unicode_tables.txt"))
+        for i in 0..line_count(text):
+            let l = line_at(text, i)
+            if l != "":
+                # one pass over the line (part() per number would walk it again for each one)
+                var ws: [Int] = []
+                var name = ""
+                var cur = 0
+                var have = false
+                var first = true
+                for c in l:
+                    if c == " ":
+                        if first:
+                            first = false
+                        elif have:
+                            ws.push(cur)
+                        cur = 0
+                        have = false
+                    elif first:
+                        name = name + c
+                    else:
+                        cur = cur * 10 + char_code(c) - 48
+                        have = true
+                if have:
+                    ws.push(cur)
+                g_table_file[name] = ws
+    if g_table_file.has(name):
+        return g_table_file[name]
+    return compute_table(name)
+
 fn table(name: Str) -> [Int]:
     if g_tables.has(name):
         return g_tables[name]
-    var words: [Int] = []
-    if name == "alpha" or name == "ws" or name == "alnum" or name == "esc":
-        words = tab_ranges(name)
-    elif name == "upper":
-        words = case_pairs(true)
-    elif name == "lower":
-        words = case_pairs(false)
-    else:
+    if not table_names.contains(name):
         g_mismatch()
+    let words = stored_table(name)
     let off = len(g_data)
     for w in words:
         d_u64(w)
@@ -795,8 +838,17 @@ fn parse_prelude() -> Node:
 
 # main_path: the program's full source path; arg(0) in native code is this (like the interpreter and bundles).
 # Fills g_code_out and g_data.
+global g_timing = false
+
+fn phase(name: Str, t0: Int) -> Int:
+    if g_timing:
+        print_err("  " + name + " " + str(time_ms() - t0))
+    return time_ms()
+
 fn generate(p: Node, main_path: Str):
+    var tp = time_ms()
     let pre = parse_prelude()
+    tp = phase("parse prelude", tp)
     asm_reset()
     g_main_path = main_path
     rt_labels()
@@ -854,6 +906,7 @@ fn generate(p: Node, main_path: Str):
         g_globals[gl.name] = Slot(off: off, t: t)
     let main = mv_number(p.kids[7]).kids
     g_moves = mv_of_body([], main)
+    tp = phase("globals", tp)
     gen_stmts(main)
     patch_frame(pos)
     xor(RDI, RDI)
@@ -861,8 +914,10 @@ fn generate(p: Node, main_path: Str):
     while len(g_pending) > 0:
         let pd = g_pending.pop()
         compile_inst(pd.name, pd.subst, pd.key)
+    tp = phase("main + functions", tp)
     g_gen_runtime()
     g_finish()
+    tp = phase("runtime + finish", tp)
 
 fn g_finish():
     var k = 0
@@ -879,6 +934,11 @@ fn g_finish():
     let e = asm_finish()
     if e != "":
         g_fail(e, 1)
+    if g_map_on:
+        let rl = [rl_alloc, rl_obj_new, rl_obj_copy, rl_seq_new, rl_seq_copy, rl_seq_reserve, rl_seq_insert, rl_seq_remove, rl_map_find, rl_map_slot, rl_map_flush, rl_map_flush_any, rl_drop, rl_drop_vals, rl_sb_new, rl_sb_add, rl_sb_byte, rl_str_from, rl_str_cmp, rl_str_eq, rl_str_concat, rl_int_to_str]
+        let rn = ["rt:alloc", "rt:obj_new", "rt:obj_copy", "rt:seq_new", "rt:seq_copy", "rt:seq_reserve", "rt:seq_insert", "rt:seq_remove", "rt:map_find", "rt:map_slot", "rt:map_flush", "rt:map_flush_any", "rt:drop", "rt:drop_vals", "rt:sb_new", "rt:sb_add", "rt:sb_byte", "rt:str_from", "rt:str_cmp", "rt:str_eq", "rt:str_concat", "rt:int_to_str"]
+        for i in 0..len(rl):
+            g_map = g_map + str(a_labels[rl[i]]) + " " + rn[i] + "\n"
     let cl = code_len()
     var q = 0
     while q < len(a_dfix):

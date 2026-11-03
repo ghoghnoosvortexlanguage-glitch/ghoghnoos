@@ -102,6 +102,14 @@ if cmd == "builtins":
     for row in builtin_table():
         print(substr(row, 0, find(row, " (", 0)))
     exit(0)
+if cmd == "unicode-tables":
+    # the Unicode tables of the native runtime, computed from scratch (the source of unicode_tables.txt)
+    for name in table_names:
+        var row = name
+        for w in compute_table(name):
+            row = row + " " + str(w)
+        print(row)
+    exit(0)
 if cmd == "builtins-sig":
     for row in builtin_table():
         print(row)
@@ -136,17 +144,32 @@ elif cmd == "run":
 elif cmd == "build":
     # full path so arg(0) of the program points at its source (like the seed)
     let main_abs = abs_path(file)
+    # QQ_TIME=1: milliseconds of every phase on stderr (profiling aid)
+    let timing = env("QQ_TIME") != ""
+    var t0 = time_ms()
     let prog = load_program(src, main_abs)
+    if timing:
+        print_err("load " + str(time_ms() - t0))
+    t0 = time_ms()
     check_program(prog)
+    if timing:
+        print_err("check " + str(time_ms() - t0))
     g_map_on = env("QQ_MAP") != ""
+    g_timing = timing
+    t0 = time_ms()
     generate(prog, main_abs)
+    if timing:
+        print_err("generate " + str(time_ms() - t0))
     if g_map_on:
         write_file(env("QQ_MAP"), g_map)
+    t0 = time_ms()
     let bytes = build_elf(a_code, g_data)
     let out = output_path(args)
     if not write_bytes(out, bytes) or not set_exec(out):
         report("نوشتن «" + out + "» ناموفق بود")
         exit(1)
+    if timing:
+        print_err("elf+write " + str(time_ms() - t0))
     print(tr("ساخته شد: " + out + " (" + str(len(bytes)) + " بایت)"))
 elif cmd == "ast":
     let prog = load_program(src, file)

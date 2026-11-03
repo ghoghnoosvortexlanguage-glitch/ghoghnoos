@@ -467,12 +467,15 @@ fn i_mul_overflows(a: Int, b: Int) -> Bool:
         return a < mn / b
     return b < mx / a
 
+# constant tables live in globals (they were rebuilt for every operator and every method call)
+global i_cmps = ["Eq", "Ne", "Lt", "Le", "Gt", "Ge"]
+global i_changing = ["push", "pop", "insert", "remove_at", "clear", "remove"]
+
 fn i_binop(op: Str, a: Val, b: Val, line: Int) -> Val:
-    let cmps = ["Eq", "Ne", "Lt", "Le", "Gt", "Ge"]
     if a.k == 0 and b.k == 0:
         let x = a.i
         let y = b.i
-        if cmps.contains(op):
+        if i_cmps.contains(op):
             return vbool(i_cmp_ints(op, x, y))
         let mx = 9223372036854775807
         let mn = -9223372036854775807 - 1
@@ -961,8 +964,7 @@ fn i_eval_method(e: Node) -> Val:
     var recv = i_eval(base)
     if early:
         return recv
-    let changing = ["push", "pop", "insert", "remove_at", "clear", "remove"]
-    if changing.contains(m) and (recv.k == 5 or recv.k == 6):
+    if i_changing.contains(m) and (recv.k == 5 or recv.k == 6):
         # this copy of the receiver is let go, so the variable is the value's only holder and changes in place
         recv = vunit()
         if not i_build_path(base):
