@@ -1340,6 +1340,10 @@ fn gen_expr(e: Node, want: Option[Node]) -> Node:
         if b.k == "Var" and g_enums.has(b.name) and not is_local_or_global(b.name):
             let none: [Node] = []
             return construct_variant(t_named(b.name), e.name, none)
+        if borrow_ok(e):
+            let ft0 = gen_borrow(e)
+            bump(ft0)
+            return ft0
         let bt = gen_expr(b, None)
         match struct_fields(bt):
             Some(sf):
@@ -1486,8 +1490,84 @@ fn gen_maplit(e: Node, want: Option[Node]) -> Node:
     pop_rax()
     return t_map(kt, vt)
 
+# ---- borrowed reads: xs[i], p.x, a.b.c, len(xs) on a local variable read the object without counting a
+# reference (the variable keeps it alive meanwhile), so no rc++ and no call of drop for every read. Only a
+# simple index (literal or number/string variable) is allowed in the chain, so nothing can change the object
+# while it is read.
+fn borrow_ok(e: Node) -> Bool:
+    if e.k == "Var":
+        if g_moves.has(e.num):
+            return false
+        match g_lookup(e.name):
+            Some(sl):
+                return is_obj(sl.t)
+            None:
+                return false
+    if e.k == "Field":
+        let b = e.kids[0]
+        if b.k == "Var" and g_enums.has(b.name) and not is_local_or_global(b.name):
+            return false
+        return borrow_ok(b)
+    if e.k == "Index":
+        return simple_operand(e.kids[1]) and borrow_ok(e.kids[0])
+    return false
+
+# rax = the borrowed object (no reference counted); its type
+fn gen_borrow(e: Node) -> Node:
+    g_set_line(e.line)
+    if e.k == "Var":
+        match g_lookup(e.name):
+            Some(sl):
+                slot_load(RAX, sl.off)
+                return sl.t
+            None:
+                return g_mismatch()
+    if e.k == "Field":
+        let bt = gen_borrow(e.kids[0])
+        g_set_line(e.line)
+        match struct_fields(bt):
+            Some(sf):
+                for i in 0..len(sf.kids):
+                    if sf.kids[i].name == e.name:
+                        ld(RAX, RAX, 24 + 8 * i)
+                        return sf.kids[i].kids[0]
+                return g_mismatch()
+            None:
+                return g_mismatch()
+    let bt = gen_borrow(e.kids[0])
+    g_set_line(e.line)
+    return index_into(bt, e.kids[1], true)
+
+# rax = list or map; the element read with index expression ix (a simple one when `simple`); the element is not counted
+fn index_into(bt: Node, ix: Node, simple: Bool) -> Node:
+    if bt.k == "TArray":
+        mov(RDI, RAX)
+        load_simple(ix)
+        mov(RSI, RCX)
+        index_check(RDI, RSI, false)
+        ld(RDX, RDI, 32)
+        ldx(RAX, RDX, RSI, 0)
+        return bt.kids[0]
+    if bt.k == "TMap":
+        push_rax()
+        load_simple(ix)
+        push(RCX)
+        ld(RDI, RSP, 8)
+        ld(RSI, RSP, 0)
+        xor(RDX, RDX)
+        call(rl_map_slot)
+        key_check(bt.kids[0])
+        add_rsp_imm32(16)
+        ld(RAX, RAX, 0)
+        return bt.kids[1]
+    return g_unsup(COMPOSITE)
+
 fn gen_index(e: Node) -> Node:
     g_set_line(e.line)
+    if borrow_ok(e):
+        let et = gen_borrow(e)
+        bump(et)
+        return et
     let bt = gen_expr(e.kids[0], None)
     push_rax()
     if bt.k == "TArray":
@@ -1567,8 +1647,88 @@ fn binary(op: Str, l: Node, r: Node, line: Int) -> Node:
         gen_expr(r, Some(t_bool()))
         bind(end)
         return t_bool()
+    if (op == "Div" or op == "Rem") and r.k == "Int" and r.num >= 1 and r.num < 2147483648:
+        let t1 = gen_expr(l, None)
+        g_set_line(line)
+        if t1.k == "TInt":
+            div_const(op == "Rem", r.num)
+            return t_int()
+        load_simple(r)
+        return binary_emit(op, merge(t1, t_int()), line)
     let t = binary_operands(l, r, line)
     return binary_emit(op, t, line)
+
+# ---- division and remainder of rax by a constant d (1 <= d < 2^31): no idiv, no zero or overflow check needed.
+# Powers of two use shifts with a sign correction; other constants use a multiplication by a «magic» number
+# m = floor(2^(63+l) / d) + 1 (l = ceil(log2 d)): q = ((n + mulhi(m - 2^64, n)) >> (l - 1)) - (n >> 63)
+# (Granlund and Montgomery). Exactness for every 64-bit n: language/tests/ok/native_divconst.qq.
+fn div_const(rem: Bool, d: Int):
+    if d == 1:
+        if rem:
+            xor_eax_eax()
+        return
+    var k = 0
+    while (1 << k) < d:
+        k += 1
+    mov(RSI, RAX)
+    if (1 << k) == d:
+        # t = (n < 0) ? d - 1 : 0
+        mov(RDX, RAX)
+        sari(RDX, 63)
+        shri(RDX, 64 - k)
+        if not rem:
+            add(RAX, RDX)
+            sari(RAX, k)
+            return
+        add(RDX, RAX)
+        movi(RCX, 0 - d)
+        and_r(RDX, RCX)
+        mov(RAX, RSI)
+        sub(RAX, RDX)
+        return
+    movi(RCX, magic_m(d, k))
+    raw([72, 247, 233])
+    add(RDX, RSI)
+    if k > 1:
+        sari(RDX, k - 1)
+    mov(RAX, RSI)
+    sari(RAX, 63)
+    sub(RDX, RAX)
+    if not rem:
+        mov(RAX, RDX)
+        return
+    movi(RCX, d)
+    imul(RDX, RCX)
+    mov(RAX, RSI)
+    sub(RAX, RDX)
+
+# m - 2^64 as a 64-bit pattern, m = floor(2^(63+l) / d) + 1 (long division bit by bit; d < 2^31)
+fn magic_m(d: Int, l: Int) -> Int:
+    var r = 0
+    var bits: [Int] = []
+    for i in 0..64 + l:
+        var b = 0
+        if i == 0:
+            b = 1
+        r = r * 2 + b
+        if r >= d:
+            r -= d
+            bits.push(1)
+        else:
+            bits.push(0)
+    # + 1 on the low 64 bits
+    var j = len(bits) - 1
+    while j >= 0:
+        if bits[j] == 0:
+            bits[j] = 1
+            j = -1
+        else:
+            bits[j] = 0
+            j -= 1
+    var v = 0
+    for i in len(bits) - 64..len(bits):
+        v = (v << 1) | bits[i]
+    return v
 
 # a right operand without side effects or reference counting (a literal, or a variable of a non-object type)
 fn simple_operand(r: Node) -> Bool:

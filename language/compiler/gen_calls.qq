@@ -21,6 +21,15 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
             add_rsp_imm32(8 * n)
         call(rl_newline)
         return t_unit()
+    if name == "len" and borrow_ok(args[0]):
+        let bt = gen_borrow(args[0])
+        if bt.k == "TStr":
+            load_rax_rax_8()
+        else:
+            mov(RDI, RAX)
+            call(rl_map_flush_any)
+            ld(RAX, RAX, 16)
+        return t_int()
     if name == "len":
         let t = gen_expr(args[0], None)
         if t.k == "TStr":
