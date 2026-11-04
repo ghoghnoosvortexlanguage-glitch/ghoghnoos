@@ -115,6 +115,10 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vunit()
     if name == "unix_connect":
         return vint(unix_connect(a[0].s))
+    if name == "aes_hw":
+        return vbool(aes_hw())
+    if name == "aes_ctr_hw":
+        return vstr(aes_ctr_hw(a[0].s, a[1].s, a[2].s))
     if name == "http_request":
         return vstr(http_request(a[0].s, a[1].s, a[2].s, a[3].s, a[4].i))
     if name == "http_begin":

@@ -5623,6 +5623,38 @@ fn tcp_recv(fd: Int, timeout_ms: Int) -> Str:
         return ""
     return __str_slice(b, 0, r)
 
+# ---- AES with the processor's own instructions (AES-NI), D-097 ----
+# aes_hw(): true when the processor has AES-NI. aes_ctr_hw(round keys, counter block, data): counter mode over the whole
+# 16-byte blocks of data (the rest is left to the caller): each block is data xor AES(counter block), the counter being the
+# block's last 4 bytes as a big-endian number. Round keys as qq.crypto's aes_keys gives them (16 * (rounds + 1) bytes,
+# 10, 12 or 14 rounds). "" when it cannot be used (no AES-NI, wrong sizes): the caller keeps its software path.
+global __aes_hw = -1
+
+fn aes_hw() -> Bool:
+    if __aes_hw < 0:
+        __aes_hw = __cpu_aes()
+        if env("QQ_NO_AESNI") != "":
+            # tests: the software path on a machine that has AES-NI
+            __aes_hw = 0
+    return __aes_hw == 1
+
+fn aes_ctr_hw(rk: Str, cb: Str, data: Str) -> Str:
+    let n = __blen(data) / 16
+    let nr = __blen(rk) / 16 - 1
+    if not aes_hw() or __blen(cb) != 16 or n == 0:
+        return ""
+    if (nr != 10 and nr != 12 and nr != 14) or __blen(rk) != 16 * (nr + 1):
+        return ""
+    # the intrinsic writes the counter back into its block: a private copy
+    let c = __buf(16)
+    var i = 0
+    while i < 16:
+        __pokeb(__ptr(c) + i, __byte(cb, i))
+        i += 1
+    let out = __buf(n * 16)
+    __aes_ctr(__ptr(rk), nr, __ptr(c), __ptr(data), __ptr(out), n)
+    return out
+
 fn tcp_closed() -> Bool:
     return __net_closed
 

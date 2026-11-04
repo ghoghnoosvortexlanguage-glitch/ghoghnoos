@@ -511,6 +511,54 @@ fn movdqu_load(x: Int, base: Int, disp: Int):
     b1(111)
     mem(x, base, disp)
 
+# movdqu [base+disp], xmm (unaligned 16-byte store)
+fn movdqu_store(base: Int, disp: Int, x: Int):
+    b1(243)
+    rex(false, x, 0, base)
+    b1(15)
+    b1(127)
+    mem(x, base, disp)
+
+# pxor xmm1, xmm2
+fn pxor(x1: Int, x2: Int):
+    b1(102)
+    rex(false, x1, 0, x2)
+    raw3(15, 239, 192 | ((x1 & 7) << 3) | (x2 & 7))
+
+# AES-NI (D-097): aesenc xmm1, xmm2 (one AES round: ShiftRows, SubBytes, MixColumns, xor round key) and aesenclast
+# (the last round, no MixColumns): 66 0F 38 DC / DD. Constant time in hardware.
+fn aesenc(x1: Int, x2: Int):
+    b1(102)
+    rex(false, x1, 0, x2)
+    raw4(15, 56, 220, 192 | ((x1 & 7) << 3) | (x2 & 7))
+
+fn aesenclast(x1: Int, x2: Int):
+    b1(102)
+    rex(false, x1, 0, x2)
+    raw4(15, 56, 221, 192 | ((x1 & 7) << 3) | (x2 & 7))
+
+# cpuid (eax = leaf): fills eax, ebx, ecx, edx
+fn cpuid():
+    b1(15)
+    b1(162)
+
+# mov r32, dword [base+disp] (upper half cleared) and mov dword [base+disp], r32
+fn ld32(dst: Int, base: Int, disp: Int):
+    rex(false, dst, 0, base)
+    b1(139)
+    mem(dst, base, disp)
+
+fn st32(base: Int, disp: Int, src: Int):
+    rex(false, src, 0, base)
+    b1(137)
+    mem(src, base, disp)
+
+# bswap r32 (byte order of the low 32 bits reversed; upper half cleared)
+fn bswap32(r: Int):
+    rex(false, 0, 0, r)
+    b1(15)
+    b1(200 + (r & 7))
+
 # pcmpeqb xmm1, xmm2: each byte becomes 0xFF where equal, 0 elsewhere
 fn pcmpeqb(x1: Int, x2: Int):
     b1(102)

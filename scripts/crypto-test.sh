@@ -22,4 +22,13 @@ for v in sha chacha x25519 ecdsa x509 rsa aes; do
         echo "FAIL  crypto $v: interp differs"; diff <(echo "$qn") <(echo "$qi") | head; rc=1
     fi
 done
+# AES-GCM goes through the processor's AES instructions when it has them (D-097): the table-free software path is
+# tested too, with the same vectors, and both must agree
+sw="$(QQ_NO_AESNI=1 "$BIN" run language/tests/crypto/vectors_aes.qq 2>&1)"
+hw="$("$BIN" run language/tests/crypto/vectors_aes.qq 2>&1)"
+if [ "$sw" == "$hw" ] && echo "$sw" | grep -q "PASS aes-gcm wycheproof"; then
+    echo "PASS  crypto aes: software path = AES-NI path (all vectors)"
+else
+    echo "FAIL  crypto aes: software and AES-NI paths differ"; diff <(echo "$sw") <(echo "$hw") | head; rc=1
+fi
 exit $rc

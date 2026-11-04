@@ -472,3 +472,11 @@
   به‌کار رفت · اجرا: 27 میلی‌ثانیه».
 - `scripts/ide-smoke.sh` ← ۱۸ PASS (۲ تازه)؛ `ide-chat-test` ۲۴ PASS؛ i18n محیط ۱۷۲ کلید، کامپایلر ۲۱۳ کلید، ۰ مشکل؛ پیام‌های کامپایلر ۴۲۱، ۰ بی‌ترجمه.
 - ساخت: `build.sh --update-bootstrap` 11.5s، نقطه‌ی ثابت برقرار.
+
+## T10: AES-NI (2026-11-04، D-097)
+- ساخت سه‌مرحله‌ای با `build.sh --update-bootstrap`، هر بار نقطه‌ی ثابت برقرار.
+- `aes_ctr_hw` با سه کلید FIPS 197 (128/192/256): 69c4e0d8…، dda97ca4…، 8ea2b7ca… در مفسر و بومی؛ دو بلوک با چرخش شمارنده 0xffffffff←0
+  برابر مسیر نرم‌افزاری؛ کلید با اندازه‌ی نادرست ← "".
+- `vectors_aes.qq` ← ۳۱۶/۳۱۶ با AES-NI و ۳۱۶/۳۱۶ با `QQ_NO_AESNI=1` (خروجی دو مسیر یکسان؛ در crypto-test هم)؛ `vectors_tls13.qq` ۱۸/۱۸؛
+  tls-test: «server with only AES-128-GCM» PASS.
+- سرعت (رکورد ۱۶KB، ۳ ثانیه): AES-128-GCM 5978KB/s (پیش‌تر 144KB/s)؛ ChaCha20-Poly1305 7301KB/s؛ AES-CTR <1ms، GHASH 2ms در هر رکورد.

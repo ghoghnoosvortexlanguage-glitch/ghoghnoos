@@ -1218,11 +1218,30 @@ fn inc32(cb: [Int]) -> [Int]:
     out.push(n & 255)
     return out
 
-# counter mode from cb (GCTR)
+# the counter block moved on by n (its last 4 bytes, big-endian, modulo 2^32)
+fn ctr_add(cb: [Int], n: Int) -> [Int]:
+    var out = sub_bytes(cb, 0, 12)
+    let v = (((cb[12] << 24) | (cb[13] << 16) | (cb[14] << 8) | cb[15]) + n) & M32
+    out.push((v >> 24) & 255)
+    out.push((v >> 16) & 255)
+    out.push((v >> 8) & 255)
+    out.push(v & 255)
+    return out
+
+# counter mode from cb (GCTR). Whole blocks go to the processor's AES instructions when it has them (aes_ctr_hw, D-097:
+# constant time in hardware and much faster); the rest, and machines without AES-NI, use the table-free code below.
 fn gctr(rk: [Int], cb0: [Int], data: [Int]) -> [Int]:
     var out: [Int] = []
     var cb = cb0
     var p = 0
+    let whole = len(data) / 16 * 16
+    if whole > 0 and aes_hw():
+        let hw = aes_ctr_hw(bytes_from(rk), bytes_from(cb0), bytes_from(sub_bytes(data, 0, whole)))
+        if byte_len(hw) == whole:
+            for i in 0..whole:
+                out.push(byte_at(hw, i))
+            p = whole
+            cb = ctr_add(cb0, whole / 16)
     while p < len(data):
         let ks = aes_encrypt_block(rk, cb)
         var k = 0
