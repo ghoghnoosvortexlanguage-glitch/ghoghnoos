@@ -484,3 +484,8 @@
 ## زمان کامپایل به ثانیه (2026-11-04، D-098)
 - محیط: «کامپایل: 0.1311 ثانیه · اجرا: 0.0088 ثانیه»؛ انگلیسی «Compile: 0.1352 s · run: 0.0097 s».
 - ساخت دومرحله‌ای (time_us) نقطه‌ی ثابت برقرار؛ ide-smoke ۱۸، native-ide ۱۶، chat ۲۴، مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵؛ i18n ۰ مشکل.
+
+## T10: TLS_AES_256_GCM_SHA384 (2026-11-04، D-099)
+- `vectors_sha.qq`: HMAC-SHA-384 RFC 4231 #1، #2، #6 PASS در مفسر و بومی؛ `vectors_tls13.qq` ۱۸/۱۸ (مسیر SHA-256 بی‌تغییر).
+- `scripts/tls-test.sh` ← ۲۳ PASS؛ تازه: «server with only AES-256-GCM-SHA384: handshake + HTTP»، «بی‌رمز مشترک (AES-CCM)».
+- زنده: سایت، google، github، microsoft همه 200 (ChaCha20 انتخاب شد).

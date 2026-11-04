@@ -155,6 +155,51 @@ fn hkdf_expand(prk: [Int], info: [Int], n: Int) -> [Int]:
         i += 1
     return out
 
+# ---- the same for SHA-384 (TLS_AES_256_GCM_SHA384): HMAC with a 128-byte block (RFC 2104, RFC 4231), HKDF (RFC 5869)
+fn hmac_sha384(key: [Int], msg: [Int]) -> [Int]:
+    var k = key
+    if len(k) > 128:
+        k = sha384(k)
+    var ipad: [Int] = []
+    var opad: [Int] = []
+    for i in 0..128:
+        var b = 0
+        if i < len(k):
+            b = k[i]
+        ipad.push(b ^ 54)
+        opad.push(b ^ 92)
+    return sha384(cat(opad, sha384(cat(ipad, msg))))
+
+# HMAC and HKDF by hash name ("sha256" or "sha384")
+fn hmac_h(hash: Str, key: [Int], msg: [Int]) -> [Int]:
+    if hash == "sha384":
+        return hmac_sha384(key, msg)
+    return hmac_sha256(key, msg)
+
+fn hash_len(hash: Str) -> Int:
+    if hash == "sha384":
+        return 48
+    return 32
+
+fn hkdf_extract_h(hash: Str, salt: [Int], ikm: [Int]) -> [Int]:
+    var s = salt
+    if len(s) == 0:
+        for i in 0..hash_len(hash):
+            s.push(0)
+    return hmac_h(hash, s, ikm)
+
+fn hkdf_expand_h(hash: Str, prk: [Int], info: [Int], n: Int) -> [Int]:
+    var out: [Int] = []
+    var t: [Int] = []
+    var i = 1
+    while len(out) < n:
+        t = hmac_h(hash, prk, cat(cat(t, info), [i]))
+        for b in t:
+            if len(out) < n:
+                out.push(b)
+        i += 1
+    return out
+
 # ---------------- ChaCha20 (RFC 8439 section 2.3, 2.4) ----------------
 fn rotl32(x: Int, n: Int) -> Int:
     return ((x << n) | (x >> (32 - n))) & M32

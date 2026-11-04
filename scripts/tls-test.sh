@@ -143,7 +143,12 @@ serve TLS_AES_128_GCM_SHA256
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
 check "server with only AES-128-GCM: handshake + HTTP" 'echo "$out" | grep -q "handshake: ok" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
 wait $srv 2>/dev/null
+# a server that has only AES-256-GCM with SHA-384 (the whole key schedule with SHA-384, D-099)
 serve TLS_AES_256_GCM_SHA384
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+check "server with only AES-256-GCM-SHA384: handshake + HTTP" 'echo "$out" | grep -q "handshake: ok" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
+wait $srv 2>/dev/null
+serve TLS_AES_128_CCM_SHA256
 out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
-check "server without our cipher: clean failure" 'echo "$out" | grep -q "handshake failed"'
+check "server without our cipher (AES-CCM only): clean failure" 'echo "$out" | grep -q "handshake failed"'
 exit $rc

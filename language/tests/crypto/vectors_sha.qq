@@ -1,5 +1,5 @@
 # Qoqnoos language — Qoqnoos license (LICENSE)
-# Official test vectors: SHA-256 (FIPS 180-4 / NIST examples), HMAC-SHA256 (RFC 4231 cases 1, 2, 6), HKDF (RFC 5869 case 1)
+# Official test vectors: SHA-256 (FIPS 180-4 / NIST examples), HMAC-SHA256 and HMAC-SHA384 (RFC 4231 cases 1, 2, 6), HKDF (RFC 5869 case 1)
 import qq.crypto
 
 fn check(name: Str, got: Str, want: Str):
@@ -31,6 +31,10 @@ var k6: [Int] = []
 for i in 0..131:
     k6.push(170)
 check("hmac rfc4231 #6 (long key)", hex(hmac_sha256(k6, text_bytes("Test Using Larger Than Block-Size Key - Hash Key First"))), "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54")
+# HMAC-SHA-384 (RFC 4231 cases 1, 2, 6: a 131-byte key is longer than the 128-byte block and is hashed first)
+check("hmac-sha384 rfc4231 #1", hex(hmac_sha384(k1, text_bytes("Hi There"))), "afd03944d84895626b0825f4ab46907f15f9dadbe4101ec682aa034c7cebc59cfaea9ea9076ede7f4af152e8b2fa9cb6")
+check("hmac-sha384 rfc4231 #2", hex(hmac_sha384(text_bytes("Jefe"), text_bytes("what do ya want for nothing?"))), "af45d2e376484031617f78d2b58a6b1b9c7ef464f5a01b47e42ec3736322445e8e2240ca5e69e2c78b3239ecfab21649")
+check("hmac-sha384 rfc4231 #6 (long key)", hex(hmac_sha384(k6, text_bytes("Test Using Larger Than Block-Size Key - Hash Key First"))), "4ece084485813e9088d2c63a041bc5b44f9ef1012a2b588f3cd11f05033ac4c60c2ef6ab4030fe8296248df163f44952")
 let ikm = unhex("0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b")
 let prk = hkdf_extract(unhex("000102030405060708090a0b0c"), ikm)
 check("hkdf rfc5869 #1 prk", hex(prk), "077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5")
