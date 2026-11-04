@@ -85,6 +85,12 @@ while served < count:
         tcp_send(s, answer("200 OK", "audio/wav", wav_tone(22050, 300)))
     elif not contains(req, "Authorization: Bearer smk_test"):
         tcp_send(s, json_answer("401 Unauthorized", "{\"error\":{\"message\":\"Invalid API key.\",\"code\":\"invalid_api_key\"}}"))
+    elif target == "/api/simorgh/v1/chat/completions" and contains(body, "NEWFILE"):
+        # code for a file that is not there yet (the IDE must ask first)
+        tcp_send(s, json_answer("200 OK", "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"فایل تازه:\\n```qq src/extra.qq\\nprint(\\\"extra\\\")\\n```\"}}]}"))
+    elif target == "/api/simorgh/v1/chat/completions" and contains(body, "OUTSIDE"):
+        # code for paths outside the project (the IDE must refuse them)
+        tcp_send(s, json_answer("200 OK", "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"```qq ../outside.qq\\nprint(1)\\n```\\n```qq /tmp/qq-outside-test.qq\\nprint(2)\\n```\"}}]}"))
     elif target == "/api/simorgh/v1/chat/completions":
         tcp_send(s, json_answer("200 OK", "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"سلام! این کد:\\n```\\nprint(\\\"from simorgh\\\")\\n```\"}}]}"))
     elif target == "/api/simorgh/v1/images/generations":

@@ -2529,7 +2529,11 @@ if snapshot_mode:
     # test mode: replay QQ_EVENTS, then save the picture
     var ev = next_event(0)
     while ev != "close":
-        handle_event(ev)
+        if ev == "key:wait:-" or ev == "wait":
+            # test event: let Simorgh's answer arrive before the next events (a reply to her question)
+            chat_finish_all(20000)
+        else:
+            handle_event(ev)
         redraw()
         ev = next_event(0)
     # a chat request started by the events finishes before the picture (time limit for tests)

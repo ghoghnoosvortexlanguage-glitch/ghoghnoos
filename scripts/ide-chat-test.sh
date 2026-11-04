@@ -123,6 +123,29 @@ check "سکوت: بدون درخواست" '[ ! -s "$TMP/log.txt" ] && [ -s "$TMP
 "$BIN" run language/tests/net/client.qq $PORT > /dev/null 2>&1
 mock_done
 
+# ۱۳. فایل تازه فقط با «بله» ساخته می‌شود (G2906): پاسخ کد برای src/extra.qq که هنوز نیست ← پرسش؛ «بله» ← ساخته شد،
+#     بی هیچ درخواست دیگری؛ «نه» ← ساخته نشد
+NEWQ="char:N;char:E;char:W;char:F;char:I;char:L;char:E;key:Return:-"
+fresh; mock 1
+QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;$NEWQ;wait;char:ب;char:ل;char:ه;key:Return:-"
+mock_done
+check "فایل تازه: با «بله» ساخته شد" '[ "$(cat "$TMP/proj/src/extra.qq")" = "print(\"extra\")" ] && [ "$(grep -c "^POST " "$TMP/log.txt")" = 1 ]'
+fresh; mock 1
+QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;$NEWQ;key:Return:-"
+mock_done
+check "فایل تازه: بی پاسخ ساخته نمی‌شود" '[ ! -e "$TMP/proj/src/extra.qq" ]'
+fresh; mock 1
+QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;$NEWQ;wait;char:ن;char:ه;key:Return:-"
+mock_done
+check "فایل تازه: با «نه» ساخته نشد" '[ ! -e "$TMP/proj/src/extra.qq" ]'
+
+# ۱۴. مسیر بیرون از پروژه (../ و مسیر مطلق) هرگز نوشته نمی‌شود، حتی با «بله»
+rm -f /tmp/qq-outside-test.qq
+fresh; mock 1
+QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:O;char:U;char:T;char:S;char:I;char:D;char:E;key:Return:-;wait;char:ب;char:ل;char:ه;key:Return:-"
+mock_done
+check "بیرون از پروژه: نوشته نشد" '[ ! -e "$TMP/outside.qq" ] && [ ! -e /tmp/qq-outside-test.qq ]'
+
 # ۱۰. پرسش تایپی پاسخ صوتی نمی‌گیرد (فقط پرسش صوتی)
 fresh; mock 1
 QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:a;key:Return:-"

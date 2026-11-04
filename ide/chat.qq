@@ -62,6 +62,9 @@ fn chat_add(role: Str, text: Str, mode: Str) -> Int:
 fn chat_clear():
     let no_s: [Str] = []
     let no_i: [Int] = []
+    chat_pend_path = no_s
+    chat_pend_code = no_s
+    chat_pend_msg = -1
     chat_role = no_s
     chat_text = no_s
     chat_mode_of = no_s
@@ -105,6 +108,15 @@ fn chat_send():
         chat_add("simorgh", pick_str(chat_online == 0, t("chat.offline_msg"), t("chat.checking")), chat_mode)
         chat_wake()
         return
+    if len(chat_pend_path) > 0:
+        let yes = chat_is_yes(text)
+        if yes or chat_is_no(text):
+            chat_input = ""
+            chat_add("user", text, chat_mode)
+            chat_pend_answer(yes)
+            return
+        # another question: the files that were waiting are not made
+        chat_pend_drop()
     chat_bg_stop()
     chat_input = ""
     chat_mode = chat_detect(text)
@@ -411,7 +423,7 @@ fn draw_chat_view():
         var h = 24 + len(wrap_cached(chat_shown(i), text_w)) * 19
         if chat_img[i] >= 0:
             h += chat_img_h(i, text_w) + 8
-        if chat_role[i] == "simorgh" and chat_file[i] != "":
+        if chat_role[i] == "simorgh" and (chat_file[i] != "" or chat_pend_ask(i)):
             h += 26
         heights.push(h + 10)
         total += h + 10
@@ -475,6 +487,9 @@ fn draw_chat_message(i: Int, x: Int, y: Int, w: Int, text_w: Int):
         var bx = x + 8
         if chat_file[i] != "":
             chat_button("chatopen|" + str(i), t("chat.open"), bx, ly + 3)
+        elif chat_pend_ask(i):
+            bx += chat_button("chatmake", t("chat.create"), bx, ly + 3) + 6
+            chat_button("chatskip", t("chat.skip"), bx, ly + 3)
 
 # ---------------- input ----------------
 fn chat_click(r: Str) -> Bool:
@@ -485,6 +500,10 @@ fn chat_click(r: Str) -> Bool:
     elif r == "chat_send":
         voice_end_conversation()
         chat_send()
+    elif r == "chatmake":
+        chat_pend_answer(true)
+    elif r == "chatskip":
+        chat_pend_answer(false)
     elif r == "chat_mic":
         voice_toggle()
     elif r == "chat_new":
@@ -765,6 +784,12 @@ fn chat_apply_code(answer: Str) -> Str:
         if contains(target, "..") or not starts_with(abs_path(target), abs_path(root) + "/"):
             notes.push(tf("chat.apply_refused", "f", target))
             continue
+        # a file that is not there yet is made only after the user says yes (G2906)
+        if not exists(target):
+            chat_pend_path.push(target)
+            chat_pend_code.push(code)
+            notes.push(tf("chat.new_file_ask", "f", rel))
+            continue
         # keep the old text, then write the new one
         if exists(target):
             let hist = join_path(root, ".qoqnoos/history")
@@ -777,10 +802,65 @@ fn chat_apply_code(answer: Str) -> Str:
                 push_undo("paste")
                 buffer = code
                 dict_set("dirty", path, "0")
+    if len(chat_pend_path) > 0:
+        # the message that asks (chat_slot: the answer being filled)
+        chat_pend_msg = chat_slot
     var text = trim(shown.join(""))
     for n in notes:
         text = text + "\n" + n
     return trim(text)
+
+# ---------------- new files wait for the user's yes (G2906) ----------------
+global chat_pend_path: [Str] = []
+global chat_pend_code: [Str] = []
+global chat_pend_msg = -1
+
+fn chat_pend_ask(i: Int) -> Bool:
+    return i == chat_pend_msg and len(chat_pend_path) > 0
+
+fn chat_pend_drop():
+    let no_s: [Str] = []
+    chat_pend_path = no_s
+    chat_pend_code = no_s
+    chat_pend_msg = -1
+
+# yes: make the files (each checked again: still inside the project, still not there); no: drop them
+fn chat_pend_answer(yes: Bool):
+    var notes: [Str] = []
+    for k in 0..len(chat_pend_path):
+        let target = chat_pend_path[k]
+        let rel = rel_path(target)
+        if not yes:
+            notes.push(tf("chat.skipped", "f", rel))
+        elif contains(target, "..") or not starts_with(abs_path(target), abs_path(root) + "/") or exists(target):
+            notes.push(tf("chat.apply_refused", "f", rel))
+        else:
+            make_dir(dir_name(target))
+            if write_file(target, chat_pend_code[k]):
+                notes.push(tf("chat.created", "f", rel))
+    chat_pend_drop()
+    chat_add("simorgh", notes.join("\n"), chat_mode)
+
+# short answers, typed or spoken (punctuation and case do not matter)
+fn chat_answer_word(text: Str) -> Str:
+    var w = lower(trim(text))
+    for c in [".", "!", "?", "؟", "،", ","]:
+        w = replace(w, c, "")
+    return trim(w)
+
+fn chat_is_yes(text: Str) -> Bool:
+    let w = chat_answer_word(text)
+    for y in ["بله", "بلی", "آره", "اره", "بساز", "باشه", "حتما", "حتماً", "آری", "yes", "y", "ok", "okay", "sure"]:
+        if w == y or starts_with(w, y + " "):
+            return true
+    return false
+
+fn chat_is_no(text: Str) -> Bool:
+    let w = chat_answer_word(text)
+    for n in ["نه", "نخیر", "لازم نیست", "نساز", "no", "n", "nope"]:
+        if w == n or starts_with(w, n + " "):
+            return true
+    return false
 
 # ---------------- voice (G2908, G2904, G2909): talk with Simorgh ----------------
 # The microphone listens after a press (red, at most voice_max_ms). The end of a sentence is found from silence: once
