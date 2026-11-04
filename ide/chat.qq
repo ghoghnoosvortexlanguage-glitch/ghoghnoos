@@ -71,7 +71,7 @@ fn chat_clear():
     chat_stage = ""
     chat_req = -1
     voice_asked = false
-    voice_quiet()
+    voice_end_conversation()
 
 # the conversation so far as JSON messages (code mode adds the open file as context)
 fn chat_messages(mode: Str) -> Str:
@@ -267,7 +267,7 @@ fn chat_tick() -> Bool:
 # waits for the request in flight (test pictures: --snapshot replays events, then lets the chat finish)
 fn chat_finish_all(limit_ms: Int):
     let end = time_ms() + limit_ms
-    while chat_busy() and time_ms() < end:
+    while (chat_busy() or voice_rec or voice_speaking) and time_ms() < end:
         chat_tick()
         sleep_ms(10)
 
@@ -483,6 +483,7 @@ fn chat_click(r: Str) -> Bool:
     elif r == "chat_input":
         focus = "chat"
     elif r == "chat_send":
+        voice_end_conversation()
         chat_send()
     elif r == "chat_mic":
         voice_toggle()
@@ -518,6 +519,7 @@ fn chat_click(r: Str) -> Bool:
 fn chat_key_event(ev: Str):
     let name = part(ev, ":", 1)
     if name == "Return":
+        voice_end_conversation()
         chat_send()
     else:
         chat_input = edit_field(chat_input, ev)
@@ -780,26 +782,73 @@ fn chat_apply_code(answer: Str) -> Str:
         text = text + "\n" + n
     return trim(text)
 
-# ---------------- voice (G2908, G2904): speak a question, hear the answer, the mouth moves with the sound ----------------
-# The microphone listens only between two presses of its button (red while listening, at most voice_max_ms); the sound
-# goes to the site's /api/simorgh/asr and comes back as text, which is sent like a typed question. An answer to a spoken
-# question is spoken back (/api/simorgh/tts); while it plays, the mouth on the character opens with the loudness.
-# Tests: QQ_MIC_FILE (a WAV used instead of the microphone), QQ_AUDIO_OFF (nothing is played, only counted).
+# ---------------- voice (G2908, G2904, G2909): talk with Simorgh ----------------
+# The microphone listens after a press (red, at most voice_max_ms). The end of a sentence is found from silence: once
+# speech was heard (loudness over voice_loud), voice_end_ms of quiet sends it by itself (a second press sends at once).
+# The sound goes to the site's /api/simorgh/asr; the text comes back and is sent like a typed question. An answer to a
+# spoken question is spoken back (/api/simorgh/tts) while the mouth moves with the loudness. A spoken question starts a
+# conversation (voice_conv): when Simorgh has finished speaking, the microphone opens again by itself. The conversation
+# ends when nothing is said for voice_idle_ms, when the microphone is pressed while she speaks, or when the user types or
+# starts a new chat.
+# Tests: QQ_MIC_FILE (WAV files separated by ":", one per listening, played into the "microphone" at their real speed;
+# when they run out the microphone hears silence), QQ_AUDIO_OFF (nothing is played), QQ_VOICE_IDLE_MS.
 global voice_rec = false
+global voice_rec_start_ms = 0
 global voice_rec_end_ms = 0
 global voice_level = 0
 global voice_asked = false
 global voice_speaking = false
 global voice_max_ms = 30000
+global voice_end_ms = 1200
+# speech = louder than voice_loud and than 2.5 times the room's noise (measured while listening; the first
+# voice_settle_ms are skipped: a microphone clicks when it opens). Measured on the owner's laptop: room noise 900..1750.
+global voice_loud = 2500
+global voice_settle_ms = 400
+global voice_noise = 0
+# something above the noise was heard (perhaps a soft voice): a listening the user started is then not dropped
+global voice_maybe = false
+global voice_heard_any = false
+global voice_last_loud_ms = 0
+global voice_conv = false
+global voice_auto = false
 global voice_played_bytes = 0
 global voice_stop_ms = 0
+# the test microphone: the files still to be "said", the one being said and how much of it has been heard
+global voice_test_files = -1
+global voice_test_pcm = ""
+global voice_test_rate = 16000
+global voice_test_pos = 0
+
+fn voice_idle_ms() -> Int:
+    if env("QQ_VOICE_IDLE_MS") != "":
+        return int(env("QQ_VOICE_IDLE_MS"))
+    return 8000
+
+fn voice_testing() -> Bool:
+    return env("QQ_MIC_FILE") != ""
+
+# the next test file ("" sound when they ran out)
+fn voice_test_next():
+    if voice_test_files < 0:
+        voice_test_files = 0
+    let all = env("QQ_MIC_FILE")
+    voice_test_pcm = ""
+    voice_test_rate = audio_rate
+    voice_test_pos = 0
+    if voice_test_files < part_count(all, ":"):
+        voice_test_pcm = pcm_from_wav(read_raw(part(all, ":", voice_test_files)))
+        voice_test_rate = max(1, wav_rate)
+    voice_test_files += 1
 
 fn voice_toggle():
     if voice_rec:
+        # send what was said so far
         voice_stop()
         return
     if voice_speaking:
+        # quiet, and the conversation ends
         voice_quiet()
+        voice_conv = false
         return
     if chat_busy():
         return
@@ -809,27 +858,60 @@ fn voice_toggle():
         chat_add("simorgh", pick_str(chat_online == 0, t("chat.offline_msg"), t("chat.checking")), chat_mode)
         chat_wake()
         return
+    voice_listen(false)
+
+# opens the microphone (auto: reopened by the conversation, not by a press)
+fn voice_listen(auto: Bool):
     chat_bg_stop()
-    if env("QQ_MIC_FILE") == "":
-        if not audio_rec_begin():
-            chat_add("simorgh", tf("chat.mic_failed", "e", audio_error), chat_mode)
-            return
+    if voice_testing():
+        voice_test_next()
+    elif not audio_rec_begin():
+        voice_conv = false
+        chat_add("simorgh", tf("chat.mic_failed", "e", audio_error), chat_mode)
+        return
     voice_rec = true
+    voice_auto = auto
     voice_level = 0
+    voice_heard_any = false
+    voice_noise = 0
+    voice_maybe = false
+    voice_rec_start_ms = time_ms()
+    voice_last_loud_ms = time_ms()
     voice_rec_end_ms = time_ms() + voice_max_ms
 
-fn voice_stop():
+# what the microphone has taken in (the test microphone: the part of the file "said" so far, all of it after a press)
+fn voice_rec_take(all: Bool) -> Str:
+    if voice_testing():
+        if all:
+            return voice_test_pcm
+        return byte_slice(voice_test_pcm, 0, min(voice_test_pos, byte_len(voice_test_pcm)))
+    let pcm = audio_rec_end()
+    audio_close()
+    return pcm
+
+fn voice_rate() -> Int:
+    if voice_testing():
+        return voice_test_rate
+    return audio_rate
+
+# closes the microphone without sending anything
+fn voice_cancel():
+    if not voice_rec:
+        return
     voice_rec = false
-    var pcm = ""
-    var rate = audio_rate
-    if env("QQ_MIC_FILE") != "":
-        pcm = pcm_from_wav(read_raw(env("QQ_MIC_FILE")))
-        rate = max(1, wav_rate)
-    else:
-        pcm = audio_rec_end()
-        audio_close()
+    voice_level = 0
+    voice_rec_take(false)
+
+fn voice_stop():
+    voice_send(voice_rec_take(true))
+
+fn voice_send(pcm: Str):
+    voice_rec = false
+    voice_level = 0
+    let rate = voice_rate()
     # less than a third of a second: nothing was said
     if byte_len(pcm) < rate * 2 / 3:
+        voice_conv = false
         chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
         return
     chat_stage = "asr"
@@ -839,20 +921,32 @@ fn voice_stop():
     if not web_begin("POST", url, "Content-Type: audio/wav\nAccept: application/json", wav_from_pcm(pcm, rate), 120000):
         chat_stage = ""
         chat_req = -1
+        voice_conv = false
         chat_add("simorgh", tf("chat.no_server", "u", chat_base()), chat_mode)
 
-# the text the site heard: sent as the question (spoken, so the answer is spoken too)
+# the text the site heard: sent as the question (spoken, so the answer is spoken too, and the conversation goes on)
 fn voice_heard(body: Str, status: Int):
     let text = trim(json_text(json_get(json_of(body), "text")))
     if status != 200:
+        voice_conv = false
         chat_add("simorgh", chat_error(body, status), chat_mode)
         return
     if text == "":
+        if voice_conv:
+            # a noise, not words: listen again
+            voice_listen(true)
+            return
         chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
         return
     chat_input = text
     chat_send()
     voice_asked = chat_busy()
+    voice_conv = voice_asked
+
+# the answer could not be spoken: the conversation still goes on
+fn voice_next_turn():
+    if voice_conv and not voice_rec and not voice_speaking and not chat_busy():
+        voice_listen(true)
 
 # what is read aloud: the text without code blocks, at most 1500 letters (the site's limit)
 fn voice_text(s: Str) -> Str:
@@ -873,18 +967,19 @@ fn voice_say(text: Str):
     voice_asked = false
     let say = voice_text(text)
     if say == "":
+        voice_next_turn()
         return
     chat_stage = "tts"
     chat_req = 1
     if not web_begin("POST", chat_base() + "/api/simorgh/tts", "Content-Type: application/json", "{\"text\":" + json_quote(say) + "}", 120000):
         chat_stage = ""
         chat_req = -1
+        voice_next_turn()
 
 fn voice_play(body: Str, status: Int):
-    if status != 200:
-        return
     let pcm = pcm_from_wav(body)
-    if pcm == "":
+    if status != 200 or pcm == "":
+        voice_next_turn()
         return
     voice_played_bytes = byte_len(pcm)
     if env("QQ_AUDIO_OFF") != "":
@@ -897,6 +992,7 @@ fn voice_play(body: Str, status: Int):
         voice_speaking = true
     else:
         audio_close()
+        voice_next_turn()
 
 fn voice_quiet():
     voice_speaking = false
@@ -908,32 +1004,78 @@ fn voice_quiet():
 # called by chat_tick: true when something on screen changed
 fn voice_tick() -> Bool:
     if voice_rec:
-        if env("QQ_MIC_FILE") == "":
+        let now = time_ms()
+        if voice_testing():
+            # the test file is "said" at its real speed; after its end, silence
+            let upto = (now - voice_rec_start_ms) * voice_test_rate / 1000 * 2
+            let n = byte_len(voice_test_pcm)
+            if upto > voice_test_pos and voice_test_pos < n:
+                voice_level = pcm_level(byte_slice(voice_test_pcm, voice_test_pos, min(upto, n) - voice_test_pos))
+            else:
+                voice_level = 0
+            voice_test_pos = max(voice_test_pos, upto)
+        else:
             voice_level = audio_rec_step()
             if audio_error != "":
                 voice_rec = false
+                voice_conv = false
                 audio_rec_end()
                 audio_close()
                 chat_add("simorgh", tf("chat.mic_failed", "e", audio_error), chat_mode)
                 return true
-        if time_ms() >= voice_rec_end_ms:
-            voice_stop()
+        if now - voice_rec_start_ms >= voice_settle_ms and voice_is_speech(voice_level):
+            voice_heard_any = true
+            voice_last_loud_ms = now
+        if voice_heard_any and now - voice_last_loud_ms >= voice_end_ms:
+            # the sentence ended
+            voice_send(voice_rec_take(false))
+        elif not voice_heard_any and now - voice_rec_start_ms >= voice_idle_ms() and (voice_auto or not voice_maybe):
+            # nothing said: listening ends (and with it the conversation)
+            let auto = voice_auto
+            voice_cancel()
+            voice_conv = false
+            if not auto:
+                chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
+        elif now >= voice_rec_end_ms:
+            voice_send(voice_rec_take(false))
         return true
     if voice_speaking:
+        var done = false
         if env("QQ_AUDIO_OFF") != "":
             voice_level = pick(time_ms() / 120 % 2 == 0, 9000, 2000)
-            if time_ms() >= voice_stop_ms:
-                voice_speaking = false
-                voice_level = 0
-            return true
-        if audio_play_step() or audio_error != "":
-            voice_speaking = false
-            voice_level = 0
+            done = time_ms() >= voice_stop_ms
+        elif audio_play_step() or audio_error != "":
+            done = true
             audio_close()
         else:
             voice_level = play_level
+        if done:
+            voice_speaking = false
+            voice_level = 0
+            # her turn is over: the user's turn
+            voice_next_turn()
         return true
     return false
+
+# is this loudness speech? (also follows the room's noise, slowly, from what is clearly not speech)
+fn voice_is_speech(level: Int) -> Bool:
+    if level <= 0:
+        return false
+    if voice_noise == 0:
+        # start from a quiet room and follow the real one (the first sound may already be speech)
+        voice_noise = voice_loud / 3
+    let speech = level >= max(voice_loud, voice_noise * 5 / 2)
+    if level >= voice_noise * 2:
+        voice_maybe = true
+    if not speech and level < voice_noise * 2:
+        voice_noise = (voice_noise * 7 + level) / 8
+    return speech
+
+# the user takes over with the keyboard or a new chat: the conversation ends
+fn voice_end_conversation():
+    voice_conv = false
+    voice_cancel()
+    voice_quiet()
 
 # the microphone sign (a rounded body on a stand); its light shows the loudness while listening
 fn voice_draw_mic(cx: Int, cy: Int):

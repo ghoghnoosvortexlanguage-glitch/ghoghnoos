@@ -568,8 +568,8 @@ parse	language/tests/net/https_two.qq	48bc9e10ec3947ba09f20369ff551dafbdec1ff04c
 check	language/tests/net/https_two.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/https_two.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/https_two.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/net/make_wav.qq	d338fef6d953c42f5048026febdfc2815bdea950042a8e86616c3c994cd52adc
-parse	language/tests/net/make_wav.qq	e7d9cde007feb032fe825707d6b404a050d18a6020480497cf3684a59cd5e5a1
+tokens	language/tests/net/make_wav.qq	9f6cacc336d53d14b8bc215d6d0cd32152e6a5626b50ace633fe79de6061911b
+parse	language/tests/net/make_wav.qq	4495d899d15d22ffde72f6e6bd2c03dc4ecc84b94dbb3f1e9de351a0f1dd8335
 check	language/tests/net/make_wav.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/make_wav.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/make_wav.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c

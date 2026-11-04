@@ -13,6 +13,8 @@ export QQ_SETTINGS="$TMP/settings.txt"
 export QQ_CHAT_POLL_MS=50
 # the online check is tested on its own below; the other tests count requests exactly
 export QQ_CHAT_ASSUME_ONLINE=1
+# a voice conversation ends after this much silence (8 s for people)
+export QQ_VOICE_IDLE_MS=1000
 rc=0
 srv=""
 cleanup() {
@@ -99,6 +101,25 @@ check "صدا: سیمرغ متن را می‌خواند، نه کد را" 'grep 
 fresh; mock 1
 QQ_MIC_FILE="$TMP/short.wav" QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl;key:m:alt+ctrl"
 check "صدای کوتاه: درخواستی نرفت" '[ ! -s "$TMP/log.txt" ] && [ -s "$TMP/s.png" ]'
+"$BIN" run language/tests/net/client.qq $PORT > /dev/null 2>&1
+mock_done
+
+# ۱۱. گفتگوی پیوسته (G2909): یک بار زدن میکروفون؛ پایان جمله از سکوت (بی زدن دوم)؛ پس از سخن سیمرغ میکروفون خودش باز
+#     می‌شود و جمله‌ی دوم هم می‌رود؛ وقتی دیگر چیزی گفته نشد، گفتگو تمام می‌شود
+"$BIN" run language/tests/net/make_wav.qq "$TMP/s1.wav" 700 1600
+"$BIN" run language/tests/net/make_wav.qq "$TMP/s2.wav" 900 1600
+"$BIN" run language/tests/net/make_wav.qq "$TMP/quiet.wav" 0 2000
+fresh; mock 6
+QQ_MIC_FILE="$TMP/s1.wav:$TMP/s2.wav" QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl"
+mock_done
+check "گفتگوی پیوسته: دو نوبت با یک بار زدن" '[ "$(grep -E "^(GET|POST) " "$TMP/log.txt" | tr "\n" "|")" = "POST /api/simorgh/asr?lang=fa|POST /api/simorgh/v1/chat/completions|POST /api/simorgh/tts|POST /api/simorgh/asr?lang=fa|POST /api/simorgh/v1/chat/completions|POST /api/simorgh/tts|" ]'
+# پایان جمله با سکوت: فقط بخش گفته‌شده تا پایان جمله می‌رود، نه همه‌ی سکوت بعدش (۷۰۰ms صدا + ۱۲۰۰ms سکوت ≈ ۱۹۰۰ms ≈ ۶۰KB، نه ۷۲KB)
+check "پایان جمله از سکوت: فقط تا پایان جمله" 'n=$(grep "^RIFF " "$TMP/log.txt" | head -1 | cut -d" " -f2); [ "$n" -gt 50000 ] && [ "$n" -lt 70000 ]'
+
+# ۱۲. سکوت از ابتدا: گوش دادن پس از مهلت تمام می‌شود و درخواستی نمی‌رود
+fresh; mock 1
+QQ_MIC_FILE="$TMP/quiet.wav" QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl"
+check "سکوت: بدون درخواست" '[ ! -s "$TMP/log.txt" ] && [ -s "$TMP/s.png" ]'
 "$BIN" run language/tests/net/client.qq $PORT > /dev/null 2>&1
 mock_done
 
