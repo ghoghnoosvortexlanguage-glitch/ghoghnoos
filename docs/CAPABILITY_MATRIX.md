@@ -95,7 +95,7 @@
 | 64 | مشتق خودکار و ریاضی نمادین | JAX، Wolfram، Maple | `grad`، `qq.symbolic` | ○ |
 | 65 | عملگرهای بیتی | C، Rust، Go، Java | `& | ^ ~ << >>` روی Int، شمار شیفت بررسی‌شده | ✓ (مفسر و بومی) |
 | 66 | شبکه: TCP و کلاینت/سرور HTTP | Go، Erlang، Node | `tcp_connect/listen/accept/send/recv/close`، `http_request` (D-071)؛ فقط با system call | ◐ (TCP و UDP روی IPv4، DNS (D-081)، HTTP/1.1، https با `qq.web` و بررسی کامل گواهی (D-083) ✓؛ https غیرمسدود در محیط، پراکسی سیستم `https_proxy` با CONNECT (D-092) ✓؛ IPv6 ○) |
-| 67 | رمزنگاری استاندارد (هش، MAC، AEAD، تبادل کلید) | Go crypto، libsodium (فقط ایده) | SHA-256، HMAC، HKDF، ChaCha20-Poly1305، X25519 (D-075) | ◐ (بردارهای رسمی ✓؛ TLS 1.3 با بررسی گواهی ECDSA و RSA ✓ (D-076، D-077، D-087)؛ AES-GCM، Ed25519، امضا کردن ○) |
+| 67 | رمزنگاری استاندارد (هش، MAC، AEAD، تبادل کلید) | Go crypto، libsodium (فقط ایده) | SHA-256، HMAC، HKDF، ChaCha20-Poly1305، X25519 (D-075) | ◐ (بردارهای رسمی ✓؛ TLS 1.3 با بررسی گواهی ECDSA و RSA ✓ (D-076، D-077، D-087)؛ AES-128/192/256 و AES-GCM نرم‌افزاری زمان‌ثابت و TLS_AES_128_GCM_SHA256 ✓ (D-095، کند)؛ AES-NI، Ed25519، امضا کردن ○) |
 | 68 | صدا: ضبط و پخش، WAV | Web Audio، PortAudio (فقط ایده) | `qq.audio`: پروتکل بومی سرور صدای سیستم روی سوکت یونیکس، پخش و ضبط بی‌انتظار، `pcm_from_wav`/`wav_from_pcm` (D-092) | ◐ (لینوکس با PulseAudio/PipeWire ✓ زنده؛ ALSA مستقیم، ویندوز WASAPI، مک CoreAudio ○؛ کدک‌های فشرده ○) |
 
 ## تعارض‌ها: اجتماع همه‌ی ویژگی‌ها سازگار نیست

@@ -18,7 +18,7 @@ rc=0
 check() { if eval "$2"; then echo "PASS  tls: $1"; else echo "FAIL  tls: $1"; rc=1; fi; }
 n="$("$BIN" run language/tests/crypto/vectors_tls13.qq | grep -c PASS)"
 i="$("$BIN" interp language/tests/crypto/vectors_tls13.qq | grep -c PASS)"
-check "RFC 8448 key schedule ($n/14 native, $i/14 interp)" '[ "$n" = 14 ] && [ "$i" = 14 ]'
+check "RFC 8448 key schedule and AES-GCM records ($n/18 native, $i/18 interp)" '[ "$n" = 18 ] && [ "$i" = 18 ]'
 if ! command -v openssl > /dev/null; then
     echo "SKIP  tls: openssl نیست؛ دست‌دهی زنده راستی‌آزمایی نشد"
     exit $rc
@@ -138,7 +138,12 @@ n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
 check "X.509 chain tests on the saved real chain ($n/10)" '[ "$n" = 10 ]'
 n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"
 check "ECDSA RFC 6979 P-256/P-384 ($n/7)" '[ "$n" = 7 ]'
+# a server that has only AES-128-GCM (no ChaCha20): the handshake and the page with AES (D-095)
 serve TLS_AES_128_GCM_SHA256
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+check "server with only AES-128-GCM: handshake + HTTP" 'echo "$out" | grep -q "handshake: ok" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
+wait $srv 2>/dev/null
+serve TLS_AES_256_GCM_SHA384
 out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
 check "server without our cipher: clean failure" 'echo "$out" | grep -q "handshake failed"'
 exit $rc

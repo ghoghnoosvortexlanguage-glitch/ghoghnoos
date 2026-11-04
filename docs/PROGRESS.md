@@ -455,3 +455,12 @@
 - `scripts/ide-chat-test.sh` → ۲۴ PASS؛ تازه: «فایل تازه: با «بله» ساخته شد» (بی درخواست دوم)، «بی پاسخ ساخته نمی‌شود»، «با «نه» ساخته نشد»،
   «بیرون از پروژه: نوشته نشد» (`../` و مسیر مطلق، حتی با «بله»؛ آزمونی که در D-091 مانده بود).
 - i18n محیط: ۳۰ زبان، ۱۶۹ کلید، ۰ مشکل.
+
+## T10: AES و AES-GCM زمان‌ثابت؛ TLS_AES_128_GCM_SHA256 (2026-11-04، D-095)
+- `bin/qoqnoos run language/tests/crypto/vectors_aes.qq` → FIPS 197 C.1/C.2/C.3 PASS، Wycheproof «matched: 316 wrong: 0» در 0.68s.
+- مفسر (حالت کوتاه، ۴۰ مورد) = بومی، 2m21s.
+- `vectors_tls13.qq` → ۱۸/۱۸ بومی و مفسر؛ ۴ تازه: رکورد رمزشده‌ی دست‌دهی سرور RFC 8448 (679 بایت) و Finished کلاینت، بستن و باز کردن
+  بایت‌به‌بایت، رکورد دست‌خورده رد.
+- `scripts/tls-test.sh`: «server with only AES-128-GCM: handshake + HTTP» (openssl فقط با این رمز) PASS؛ «بی‌رمز مشترک» حالا با
+  TLS_AES_256_GCM_SHA384 PASS.
+- سرعت (همین لپ‌تاپ، 3 ثانیه، رکورد 16KB): AES-128-GCM 144KB/s؛ ChaCha20-Poly1305 6198KB/s.

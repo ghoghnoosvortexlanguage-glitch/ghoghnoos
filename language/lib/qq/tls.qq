@@ -41,12 +41,45 @@ fn master_secret(hs: [Int]) -> [Int]:
 fn finished_data(base_key: [Int], transcript_hash: [Int]) -> [Int]:
     return hmac_sha256(expand_label(base_key, "finished", [], 32), transcript_hash)
 
-# traffic key and IV for TLS_CHACHA20_POLY1305_SHA256 (32-byte key, 12-byte IV)
+# the cipher suite the server chose: TLS_CHACHA20_POLY1305_SHA256 (0x1303, offered first: fast and constant time
+# here) or TLS_AES_128_GCM_SHA256 (0x1301, for servers without ChaCha20; D-095). Both use SHA-256 and a 12-byte IV.
+global tls_suite = 4867
+
+# traffic key (32 bytes for ChaCha20, 16 for AES-128) and IV
 fn traffic_key(secret: [Int]) -> [Int]:
+    if tls_suite == 4865:
+        return expand_label(secret, "key", [], 16)
     return expand_label(secret, "key", [], 32)
 
 fn traffic_iv(secret: [Int]) -> [Int]:
     return expand_label(secret, "iv", [], 12)
+
+# AES round keys of the keys in use (two directions), so each record does not expand its key again
+global tls_rk_for: [Str] = []
+global tls_rk: [[Int]] = []
+
+fn tls_round_keys(key: [Int]) -> [Int]:
+    let id = hex(key)
+    for k in 0..len(tls_rk_for):
+        if tls_rk_for[k] == id:
+            return tls_rk[k]
+    if len(tls_rk_for) >= 4:
+        tls_rk_for = []
+        tls_rk = []
+    let rk = aes_keys(key)
+    tls_rk_for.push(id)
+    tls_rk.push(rk)
+    return rk
+
+fn record_seal(key: [Int], nonce: [Int], aad: [Int], plain: [Int]) -> [Int]:
+    if tls_suite == 4865:
+        return aes_gcm_seal_rk(tls_round_keys(key), nonce, aad, plain)
+    return aead_seal(key, nonce, aad, plain)
+
+fn record_open(key: [Int], nonce: [Int], aad: [Int], sealed: [Int]) -> Option[[Int]]:
+    if tls_suite == 4865:
+        return aes_gcm_open_rk(tls_round_keys(key), nonce, aad, sealed)
+    return aead_open(key, nonce, aad, sealed)
 
 # per-record nonce: the IV xor the 64-bit sequence number, right-aligned (section 5.3)
 fn record_nonce(iv: [Int], seq: Int) -> [Int]:
@@ -60,12 +93,12 @@ fn seal_record(key: [Int], iv: [Int], seq: Int, content_type: Int, data: [Int]) 
     var inner = data
     inner.push(content_type)
     let header = cat([23, 3, 3], u16(len(inner) + 16))
-    return cat(header, aead_seal(key, record_nonce(iv, seq), header, inner))
+    return cat(header, record_seal(key, record_nonce(iv, seq), header, inner))
 
 # the inner content and its real type as the last list element, or [] when the record does not authenticate
 fn open_record(key: [Int], iv: [Int], seq: Int, record: [Int]) -> [Int]:
     let header = sub_bytes(record, 0, 5)
-    match aead_open(key, record_nonce(iv, seq), header, sub_bytes(record, 5, len(record) - 5)):
+    match record_open(key, record_nonce(iv, seq), header, sub_bytes(record, 5, len(record) - 5)):
         Some(inner):
             # strip zero padding; the last non-zero byte is the content type
             var n = len(inner)
@@ -112,7 +145,7 @@ fn client_hello(sni: Str, pub: [Int], random: [Int], session_id: [Int]) -> [Int]
     var body = cat([3, 3], random)
     body.push(len(session_id))
     body = cat(body, session_id)
-    body = cat(body, cat(u16(2), [19, 3]))
+    body = cat(body, cat(u16(4), [19, 3, 19, 1]))
     body = cat(body, [1, 0])
     body = cat(body, cat(u16(len(exts)), exts))
     return cat(cat([1], u24(len(body))), body)
@@ -257,8 +290,9 @@ fn server_hello(sh: [Int]) -> Str:
     let sid_len = sh[38]
     var p = 39 + sid_len
     let suite = (sh[p] << 8) | sh[p + 1]
-    if suite != 4867:
+    if suite != 4867 and suite != 4865:
         return "server chose cipher suite " + str(suite)
+    tls_suite = suite
     p += 3
     let ext_len = (sh[p] << 8) | sh[p + 1]
     let exts = sub_bytes(sh, p + 2, ext_len)

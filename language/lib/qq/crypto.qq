@@ -1037,3 +1037,231 @@ fn rsa_verify_pss(n_b: [Int], e_b: [Int], hash_name: Str, msg: [Int], sig: [Int]
     let salt = sub_bytes(db, db_len - salt_len, salt_len)
     let m2 = cat(cat([0, 0, 0, 0, 0, 0, 0, 0], mhash), salt)
     return ct_equal(hash_by_name(hash_name, m2), h)
+
+# ---------------- AES (FIPS 197) and GCM (NIST SP 800-38D), G107 ----------------
+# Constant time and without tables: no step looks anything up by a secret value and no branch depends on one. The S-box
+# is computed each time as the affine map of the inverse in GF(2^8) (x^254, by fixed square-and-multiply), every
+# multiplication in GF(2^8) and GF(2^128) runs a fixed number of steps with masks (0 - bit) instead of ifs. Slower than
+# a table, but a table indexed by key bytes leaks them through the cache; the fast path is AES-NI (planned, D-095).
+# Bytes are [Int] 0..255 like the rest of this module.
+
+# multiply in GF(2^8) with the AES polynomial x^8 + x^4 + x^3 + x + 1, 8 fixed steps
+fn gf8_mul(a0: Int, b: Int) -> Int:
+    var a = a0
+    var r = 0
+    for i in 0..8:
+        r = r ^ (a & (0 - ((b >> i) & 1)))
+        a = ((a << 1) ^ (27 & (0 - ((a >> 7) & 1)))) & 255
+    return r
+
+fn gf8_inv(x: Int) -> Int:
+    # x^254 = x^(2+4+...+128); 0 stays 0 as the standard wants
+    var sq = x
+    var r = 1
+    for i in 0..7:
+        sq = gf8_mul(sq, sq)
+        r = gf8_mul(r, sq)
+    return r
+
+fn rotl8(x: Int, n: Int) -> Int:
+    return ((x << n) | (x >> (8 - n))) & 255
+
+fn aes_sbox(x: Int) -> Int:
+    let b = gf8_inv(x)
+    return b ^ rotl8(b, 1) ^ rotl8(b, 2) ^ rotl8(b, 3) ^ rotl8(b, 4) ^ 99
+
+fn xtime(a: Int) -> Int:
+    return ((a << 1) ^ (27 & (0 - ((a >> 7) & 1)))) & 255
+
+# the round keys of a 16, 24 or 32 byte key: 16 * (rounds + 1) bytes; [] for another length
+fn aes_keys(key: [Int]) -> [Int]:
+    let nk = len(key) / 4
+    if len(key) != 16 and len(key) != 24 and len(key) != 32:
+        return []
+    let nr = nk + 6
+    var w: [Int] = []
+    for b in key:
+        w.push(b)
+    var rcon = 1
+    var i = nk
+    while i < 4 * (nr + 1):
+        var t0 = w[4 * i - 4]
+        var t1 = w[4 * i - 3]
+        var t2 = w[4 * i - 2]
+        var t3 = w[4 * i - 1]
+        if i % nk == 0:
+            let r0 = aes_sbox(t1) ^ rcon
+            let r1 = aes_sbox(t2)
+            let r2 = aes_sbox(t3)
+            let r3 = aes_sbox(t0)
+            t0 = r0
+            t1 = r1
+            t2 = r2
+            t3 = r3
+            rcon = xtime(rcon)
+        elif nk > 6 and i % nk == 4:
+            t0 = aes_sbox(t0)
+            t1 = aes_sbox(t1)
+            t2 = aes_sbox(t2)
+            t3 = aes_sbox(t3)
+        w.push(w[4 * (i - nk)] ^ t0)
+        w.push(w[4 * (i - nk) + 1] ^ t1)
+        w.push(w[4 * (i - nk) + 2] ^ t2)
+        w.push(w[4 * (i - nk) + 3] ^ t3)
+        i += 1
+    return w
+
+# one 16-byte block encrypted with round keys from aes_keys
+fn aes_encrypt_block(rk: [Int], block: [Int]) -> [Int]:
+    let nr = len(rk) / 16 - 1
+    var s: [Int] = []
+    for k in 0..16:
+        s.push(block[k] ^ rk[k])
+    for round in 1..nr + 1:
+        # SubBytes and ShiftRows together: byte (row r, column c) comes from column c + r
+        var t: [Int] = []
+        for c in 0..4:
+            for r in 0..4:
+                t.push(aes_sbox(s[r + 4 * ((c + r) % 4)]))
+        if round < nr:
+            # MixColumns
+            var m: [Int] = []
+            for c in 0..4:
+                let a0 = t[4 * c]
+                let a1 = t[4 * c + 1]
+                let a2 = t[4 * c + 2]
+                let a3 = t[4 * c + 3]
+                m.push(xtime(a0) ^ (xtime(a1) ^ a1) ^ a2 ^ a3)
+                m.push(a0 ^ xtime(a1) ^ (xtime(a2) ^ a2) ^ a3)
+                m.push(a0 ^ a1 ^ xtime(a2) ^ (xtime(a3) ^ a3))
+                m.push((xtime(a0) ^ a0) ^ a1 ^ a2 ^ xtime(a3))
+            t = m
+        s = []
+        for k in 0..16:
+            s.push(t[k] ^ rk[16 * round + k])
+    return s
+
+# ---- GHASH: multiply in GF(2^128) (SP 800-38D algorithm 1), 128 fixed steps on four 32-bit limbs, most significant first
+fn gf128_mul(x: [Int], y: [Int]) -> [Int]:
+    var z0 = 0
+    var z1 = 0
+    var z2 = 0
+    var z3 = 0
+    var v0 = y[0]
+    var v1 = y[1]
+    var v2 = y[2]
+    var v3 = y[3]
+    for i in 0..128:
+        let m = 0 - ((x[i / 32] >> (31 - i % 32)) & 1)
+        z0 = z0 ^ (v0 & m)
+        z1 = z1 ^ (v1 & m)
+        z2 = z2 ^ (v2 & m)
+        z3 = z3 ^ (v3 & m)
+        let lsb = 0 - (v3 & 1)
+        v3 = ((v3 >> 1) | ((v2 & 1) << 31)) & M32
+        v2 = ((v2 >> 1) | ((v1 & 1) << 31)) & M32
+        v1 = ((v1 >> 1) | ((v0 & 1) << 31)) & M32
+        v0 = (v0 >> 1) ^ (3774873600 & lsb)
+    return [z0, z1, z2, z3]
+
+fn limbs_of(b: [Int], o: Int) -> [Int]:
+    var out: [Int] = []
+    for k in 0..4:
+        out.push((b[o + 4 * k] << 24) | (b[o + 4 * k + 1] << 16) | (b[o + 4 * k + 2] << 8) | b[o + 4 * k + 3])
+    return out
+
+fn bytes_of_limbs(l: [Int]) -> [Int]:
+    var out: [Int] = []
+    for v in l:
+        out.push((v >> 24) & 255)
+        out.push((v >> 16) & 255)
+        out.push((v >> 8) & 255)
+        out.push(v & 255)
+    return out
+
+# GHASH over data padded with zeros to whole blocks, continuing from y
+fn ghash_add(h: [Int], y0: [Int], data: [Int]) -> [Int]:
+    var y = y0
+    var p = 0
+    while p < len(data):
+        var blk: [Int] = []
+        for k in 0..16:
+            if p + k < len(data):
+                blk.push(data[p + k])
+            else:
+                blk.push(0)
+        let x = limbs_of(blk, 0)
+        y = gf128_mul([y[0] ^ x[0], y[1] ^ x[1], y[2] ^ x[2], y[3] ^ x[3]], h)
+        p += 16
+    return y
+
+fn be64_bytes(n: Int) -> [Int]:
+    var out: [Int] = []
+    for k in 0..8:
+        out.push((n >> (8 * (7 - k))) & 255)
+    return out
+
+# the counter block J0 (SP 800-38D 7.1 step 2)
+fn gcm_j0(h: [Int], iv: [Int]) -> [Int]:
+    if len(iv) == 12:
+        return cat(iv, [0, 0, 0, 1])
+    var y = ghash_add(h, [0, 0, 0, 0], iv)
+    y = ghash_add(h, y, cat([0, 0, 0, 0, 0, 0, 0, 0], be64_bytes(len(iv) * 8)))
+    return bytes_of_limbs(y)
+
+fn inc32(cb: [Int]) -> [Int]:
+    var out = sub_bytes(cb, 0, 12)
+    let n = (((cb[12] << 24) | (cb[13] << 16) | (cb[14] << 8) | cb[15]) + 1) & M32
+    out.push((n >> 24) & 255)
+    out.push((n >> 16) & 255)
+    out.push((n >> 8) & 255)
+    out.push(n & 255)
+    return out
+
+# counter mode from cb (GCTR)
+fn gctr(rk: [Int], cb0: [Int], data: [Int]) -> [Int]:
+    var out: [Int] = []
+    var cb = cb0
+    var p = 0
+    while p < len(data):
+        let ks = aes_encrypt_block(rk, cb)
+        var k = 0
+        while k < 16 and p + k < len(data):
+            out.push(data[p + k] ^ ks[k])
+            k += 1
+        cb = inc32(cb)
+        p += 16
+    return out
+
+fn gcm_tag(rk: [Int], h: [Int], j0: [Int], aad: [Int], ct: [Int]) -> [Int]:
+    var y = ghash_add(h, [0, 0, 0, 0], aad)
+    y = ghash_add(h, y, ct)
+    y = ghash_add(h, y, cat(be64_bytes(len(aad) * 8), be64_bytes(len(ct) * 8)))
+    return gctr(rk, j0, bytes_of_limbs(y))
+
+# AES-GCM with a 16-byte tag: ciphertext followed by the tag; [] when the key or nonce cannot be used (empty nonce)
+fn aes_gcm_seal_rk(rk: [Int], iv: [Int], aad: [Int], plain: [Int]) -> [Int]:
+    if len(rk) == 0 or len(iv) == 0:
+        return []
+    let h = limbs_of(aes_encrypt_block(rk, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), 0)
+    let j0 = gcm_j0(h, iv)
+    let ct = gctr(rk, inc32(j0), plain)
+    return cat(ct, gcm_tag(rk, h, j0, aad, ct))
+
+# the plain text when the tag is right (compared in constant time), None otherwise
+fn aes_gcm_open_rk(rk: [Int], iv: [Int], aad: [Int], sealed: [Int]) -> Option[[Int]]:
+    if len(rk) == 0 or len(iv) == 0 or len(sealed) < 16:
+        return None
+    let n = len(sealed) - 16
+    let ct = sub_bytes(sealed, 0, n)
+    let h = limbs_of(aes_encrypt_block(rk, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), 0)
+    let j0 = gcm_j0(h, iv)
+    if not ct_equal(gcm_tag(rk, h, j0, aad, ct), sub_bytes(sealed, n, 16)):
+        return None
+    return Some(gctr(rk, inc32(j0), ct))
+
+fn aes_gcm_seal(key: [Int], iv: [Int], aad: [Int], plain: [Int]) -> [Int]:
+    return aes_gcm_seal_rk(aes_keys(key), iv, aad, plain)
+
+fn aes_gcm_open(key: [Int], iv: [Int], aad: [Int], sealed: [Int]) -> Option[[Int]]:
+    return aes_gcm_open_rk(aes_keys(key), iv, aad, sealed)

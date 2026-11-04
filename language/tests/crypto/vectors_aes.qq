@@ -1,0 +1,72 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# AES (FIPS 197 appendix C: AES-128, AES-192, AES-256) and AES-GCM against the Wycheproof set aes_gcm_test.json
+# (data/wycheproof: 316 cases, keys of 128/192/256 bits, nonces of 0..2056 bits). "valid": sealing gives exactly the
+# ciphertext and tag, and opening gives the message back; "invalid": opening must fail (and sealing with an unusable
+# nonce gives nothing). QQ_CRYPTO_QUICK: the first 40 cases (the interpreter is slow).
+import qq.crypto
+import qq.json
+
+fn check(name: Str, got: Str, want: Str):
+    if got == want:
+        print("PASS", name)
+    else:
+        print("FAIL", name, got)
+
+fn if_quick(a: Int, b: Int) -> Int:
+    if env("QQ_CRYPTO_QUICK") != "":
+        return a
+    return b
+
+let pt = unhex("00112233445566778899aabbccddeeff")
+check("FIPS 197 C.1 AES-128", hex(aes_encrypt_block(aes_keys(unhex("000102030405060708090a0b0c0d0e0f")), pt)), "69c4e0d86a7b0430d8cdb78070b4c55a")
+check("FIPS 197 C.2 AES-192", hex(aes_encrypt_block(aes_keys(unhex("000102030405060708090a0b0c0d0e0f1011121314151617")), pt)), "dda97ca4864cdfe06eaf70a0ec0d7191")
+check("FIPS 197 C.3 AES-256", hex(aes_encrypt_block(aes_keys(unhex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")), pt)), "8ea2b7ca516745bfeafc49904b496089")
+check("a key of 20 bytes is refused", str(len(aes_keys(unhex("0001020304050607080900010203040506070809")))), "0")
+
+let here = dir_name(abs_path(arg(0)))
+var doc = json_null()
+match json_parse(read_file(join_path(here, "data/wycheproof/aes_gcm_test.json"))):
+    Some(j):
+        doc = j
+    None:
+        print("FAIL aes-gcm: test file not readable")
+var good = 0
+var bad = 0
+var seen = 0
+let limit = if_quick(40, 100000)
+let groups = json_get(doc, "testGroups")
+for gi in 0..json_len(groups):
+    let g = json_at(groups, gi)
+    let tests = json_get(g, "tests")
+    for ti in 0..json_len(tests):
+        if seen >= limit:
+            break
+        seen += 1
+        let t = json_at(tests, ti)
+        let key = unhex(json_text(json_get(t, "key")))
+        let iv = unhex(json_text(json_get(t, "iv")))
+        let aad = unhex(json_text(json_get(t, "aad")))
+        let msg = unhex(json_text(json_get(t, "msg")))
+        let sealed = cat(unhex(json_text(json_get(t, "ct"))), unhex(json_text(json_get(t, "tag"))))
+        let result = json_text(json_get(t, "result"))
+        var ok = false
+        var opened = false
+        match aes_gcm_open(key, iv, aad, sealed):
+            Some(p):
+                opened = hex(p) == hex(msg)
+            None:
+                opened = false
+        if result == "valid":
+            ok = opened and hex(aes_gcm_seal(key, iv, aad, msg)) == hex(sealed)
+        else:
+            ok = not opened
+        if ok:
+            good += 1
+        else:
+            bad += 1
+            print("wrong: tcId", json_text(json_get(t, "tcId")), result, json_text(json_get(t, "comment")))
+print("AES-GCM matched:", good, "wrong:", bad)
+if bad == 0 and good > 0:
+    print("PASS aes-gcm wycheproof")
+else:
+    print("FAIL aes-gcm wycheproof")
