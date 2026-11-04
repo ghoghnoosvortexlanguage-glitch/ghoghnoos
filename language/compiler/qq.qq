@@ -43,7 +43,7 @@ fn global_args() -> [Str]:
             i += 1
             continue
         if positional < 3 and a == "--time-file" and i + 1 < arg_count():
-            # `run`: how long the compile took is written there before the program starts (the IDE shows it)
+            # `run`: how long the compile took (microseconds) is written there before the program starts (the IDE shows it)
             time_file = arg(i + 1)
             i += 2
             continue
@@ -192,7 +192,7 @@ elif cmd == "run":
     # type-checked, built to machine code and run in this process's place (D-070): the same output and run-time
     # errors as the interpreter, many times faster; `qoqnoos interp` keeps the interpreter
     let main_abs = abs_path(file)
-    run_t0 = time_ms()
+    run_t0 = time_us()
     let prog = load_program(src, main_abs)
     let exe = run_cache_path(main_abs)
     let fp = run_fingerprint(src, main_abs)
@@ -200,7 +200,7 @@ elif cmd == "run":
     if exists(exe) and read_file(exe + ".fp") == fp:
         # nothing changed since the last build (program, modules, compiler, language): run it right away
         if time_file != "":
-            write_file(time_file, "cached " + str(time_ms() - run_t0))
+            write_file(time_file, "cached " + str(time_us() - run_t0))
         exec(exe, rest)
     check_program(prog)
     generate(prog, main_abs)
@@ -211,7 +211,7 @@ elif cmd == "run":
         exit(1)
     write_file(exe + ".fp", fp)
     if time_file != "":
-        write_file(time_file, "compiled " + str(time_ms() - run_t0))
+        write_file(time_file, "compiled " + str(time_us() - run_t0))
     exec(exe, rest)
     report("نوشتن «" + exe + "» ناموفق بود")
     exit(1)

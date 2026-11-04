@@ -52,6 +52,7 @@ fn builtin_table() -> [Str]:
         "arg_count () -> Int",
         "env (Str) -> Str",
         "time_ms () -> Int",
+        "time_us () -> Int",
         "tcp_connect (Str, Int, Int) -> Int",
         "tcp_listen (Str, Int) -> Int",
         "tcp_accept (Int, Int) -> Int",

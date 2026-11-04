@@ -1603,6 +1603,12 @@ fn time_ms() -> Int:
     __syscall(228, 0, __ptr(ts), 0, 0, 0, 0)
     return __peek(__ptr(ts)) * 1000 + __peek(__ptr(ts) + 8) / 1000000
 
+# microseconds of a steady clock (CLOCK_MONOTONIC: not moved when the date is set) - for measuring how long things take
+fn time_us() -> Int:
+    let ts = __buf(16)
+    __syscall(228, 1, __ptr(ts), 0, 0, 0, 0)
+    return __peek(__ptr(ts)) * 1000000 + __peek(__ptr(ts) + 8) / 1000
+
 fn sleep_ms(ms: Int):
     let t = __clamp(ms, 0, 60000)
     let ts = __buf(16)

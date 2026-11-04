@@ -480,3 +480,7 @@
 - `vectors_aes.qq` ← ۳۱۶/۳۱۶ با AES-NI و ۳۱۶/۳۱۶ با `QQ_NO_AESNI=1` (خروجی دو مسیر یکسان؛ در crypto-test هم)؛ `vectors_tls13.qq` ۱۸/۱۸؛
   tls-test: «server with only AES-128-GCM» PASS.
 - سرعت (رکورد ۱۶KB، ۳ ثانیه): AES-128-GCM 5978KB/s (پیش‌تر 144KB/s)؛ ChaCha20-Poly1305 7301KB/s؛ AES-CTR <1ms، GHASH 2ms در هر رکورد.
+
+## زمان کامپایل به ثانیه (2026-11-04، D-098)
+- محیط: «کامپایل: 0.1311 ثانیه · اجرا: 0.0088 ثانیه»؛ انگلیسی «Compile: 0.1352 s · run: 0.0097 s».
+- ساخت دومرحله‌ای (time_us) نقطه‌ی ثابت برقرار؛ ide-smoke ۱۸، native-ide ۱۶، chat ۲۴، مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵؛ i18n ۰ مشکل.

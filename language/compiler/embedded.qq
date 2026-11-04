@@ -1608,6 +1608,12 @@ fn emb_0() -> Str:
     p.push("    __syscall(228, 0, __ptr(ts), 0, 0, 0, 0)")
     p.push("    return __peek(__ptr(ts)) * 1000 + __peek(__ptr(ts) + 8) / 1000000")
     p.push("")
+    p.push("# microseconds of a steady clock (CLOCK_MONOTONIC: not moved when the date is set) - for measuring how long things take")
+    p.push("fn time_us() -> Int:")
+    p.push("    let ts = __buf(16)")
+    p.push("    __syscall(228, 1, __ptr(ts), 0, 0, 0, 0)")
+    p.push("    return __peek(__ptr(ts)) * 1000000 + __peek(__ptr(ts) + 8) / 1000")
+    p.push("")
     p.push("fn sleep_ms(ms: Int):")
     p.push("    let t = __clamp(ms, 0, 60000)")
     p.push("    let ts = __buf(16)")
@@ -16321,7 +16327,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "882047949-300642901"
+    return "548868958-174178258"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
