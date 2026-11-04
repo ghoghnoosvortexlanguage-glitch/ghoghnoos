@@ -212,3 +212,4 @@ gen.fn_compare=kulinganisha vitendakazi
 gen.fn_print=kuchapisha kitendakazi
 gen.float_of_str=float() kwenye Str
 rt.shift_range=kiasi cha kuhamisha {1} kiko nje ya kipindi cha 0 hadi 63
+main.u_timefile=run: muda wa kukusanya huandikwa katika faili hili (kwa IDE)

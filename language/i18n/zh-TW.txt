@@ -212,3 +212,4 @@ gen.fn_compare=比較函式
 gen.fn_print=列印函式
 gen.float_of_str=對 Str 使用 float()
 rt.shift_range=位移量 {1} 超出 0 到 63 的範圍
+main.u_timefile=run: 將編譯時間寫入此檔案（供 IDE 使用）

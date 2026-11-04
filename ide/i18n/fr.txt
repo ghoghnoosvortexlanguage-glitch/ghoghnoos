@@ -168,3 +168,6 @@ chat.create=Créer
 chat.skip=Non
 chat.created=✓ {f} créé
 chat.skipped=— {f} non créé
+msg.compile_time=Temps de compilation : {ms} ms
+msg.run_times=Compilation : {c} ms · exécution : {r} ms
+msg.run_cached=Inchangé, compilation précédente réutilisée · exécution : {r} ms

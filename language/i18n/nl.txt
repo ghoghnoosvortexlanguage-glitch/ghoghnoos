@@ -212,3 +212,4 @@ gen.fn_compare=functies vergelijken
 gen.fn_print=een functie afdrukken
 gen.float_of_str=float() op Str
 rt.shift_range=verschuiving {1} valt buiten het bereik 0 tot 63
+main.u_timefile=run: de compileertijd wordt naar dit bestand geschreven (voor de IDE)

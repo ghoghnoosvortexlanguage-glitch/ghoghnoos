@@ -168,3 +168,6 @@ chat.create=作成
 chat.skip=いいえ
 chat.created=✓ {f} を作成しました
 chat.skipped=— {f} は作成しませんでした
+msg.compile_time=コンパイル時間: {ms} ms
+msg.run_times=コンパイル: {c} ms · 実行: {r} ms
+msg.run_cached=変更なし、前回のビルドを再利用 · 実行: {r} ms

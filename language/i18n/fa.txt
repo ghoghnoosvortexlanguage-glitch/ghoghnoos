@@ -212,3 +212,4 @@ gen.fn_compare=مقایسه‌ی تابع
 gen.fn_print=چاپ تابع
 gen.float_of_str=float() روی Str
 rt.shift_range=مقدار شیفت {1} بیرون از بازه‌ی 0 تا 63 است
+main.u_timefile=run: زمان کامپایل در این فایل نوشته می‌شود (برای محیط)

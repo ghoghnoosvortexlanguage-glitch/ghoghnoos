@@ -212,3 +212,4 @@ gen.fn_compare=فنکشن کا موازنہ
 gen.fn_print=فنکشن چھاپنا
 gen.float_of_str=Str پر float()
 rt.shift_range=شفٹ کی مقدار {1} صفر سے 63 کی حد سے باہر ہے
+main.u_timefile=run: کمپائل کا وقت اس فائل میں لکھا جاتا ہے (IDE کے لیے)

@@ -15,7 +15,10 @@ fn pad_left(s: Str, w: Int) -> Str:
         out = " " + out
     return out
 
-# like the seed: options before the file name (--lang, --diag=lines) are taken out
+global time_file = ""
+global run_t0 = 0
+
+# like the seed: options before the file name (--lang, --diag=lines, --time-file) are taken out
 fn global_args() -> [Str]:
     let env_lang = env("QQ_LANG")
     if env_lang != "" and not set_lang(env_lang):
@@ -38,6 +41,11 @@ fn global_args() -> [Str]:
         if positional < 3 and a == "--diag=lines":
             diag_lines = true
             i += 1
+            continue
+        if positional < 3 and a == "--time-file" and i + 1 < arg_count():
+            # `run`: how long the compile took is written there before the program starts (the IDE shows it)
+            time_file = arg(i + 1)
+            i += 2
             continue
         out.push(a)
         positional += 1
@@ -84,6 +92,7 @@ fn usage():
     print("")
     print(tr("گزینه‌ها:"))
     print("  " + pad_right("--lang <code>", 34) + " " + tr("زبان پیام‌ها: یکی از ۳۰ کد زبان (پیش‌فرض: QQ_LANG یا fa)"))
+    print("  " + pad_right("--time-file <file>", 34) + " " + tr("run: زمان کامپایل در این فایل نوشته می‌شود (برای محیط)"))
     print("  " + pad_right("--diag=lines", 34) + " " + tr("خطاها به شکل error:LINE: پیام (برای ابزارها و محیط)"))
     print("  " + lang_codes().join(" "))
 
@@ -183,12 +192,15 @@ elif cmd == "run":
     # type-checked, built to machine code and run in this process's place (D-070): the same output and run-time
     # errors as the interpreter, many times faster; `qoqnoos interp` keeps the interpreter
     let main_abs = abs_path(file)
+    run_t0 = time_ms()
     let prog = load_program(src, main_abs)
     let exe = run_cache_path(main_abs)
     let fp = run_fingerprint(src, main_abs)
     let rest = args.slice(3, len(args)).join("\n")
     if exists(exe) and read_file(exe + ".fp") == fp:
         # nothing changed since the last build (program, modules, compiler, language): run it right away
+        if time_file != "":
+            write_file(time_file, "cached " + str(time_ms() - run_t0))
         exec(exe, rest)
     check_program(prog)
     generate(prog, main_abs)
@@ -198,6 +210,8 @@ elif cmd == "run":
         report("نوشتن «" + exe + "» ناموفق بود")
         exit(1)
     write_file(exe + ".fp", fp)
+    if time_file != "":
+        write_file(time_file, "compiled " + str(time_ms() - run_t0))
     exec(exe, rest)
     report("نوشتن «" + exe + "» ناموفق بود")
     exit(1)

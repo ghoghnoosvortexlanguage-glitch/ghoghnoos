@@ -168,3 +168,6 @@ chat.create=Creează
 chat.skip=Nu
 chat.created=✓ {f} creat
 chat.skipped=— {f} nu a fost creat
+msg.compile_time=Timp de compilare: {ms} ms
+msg.run_times=Compilare: {c} ms · rulare: {r} ms
+msg.run_cached=Neschimbat, s-a refolosit compilarea anterioară · rulare: {r} ms

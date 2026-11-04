@@ -168,3 +168,6 @@ chat.create=Oluştur
 chat.skip=Hayır
 chat.created=✓ {f} oluşturuldu
 chat.skipped=— {f} oluşturulmadı
+msg.compile_time=Derleme süresi: {ms} ms
+msg.run_times=Derleme: {c} ms · çalıştırma: {r} ms
+msg.run_cached=Değişiklik yok, önceki derleme kullanıldı · çalıştırma: {r} ms

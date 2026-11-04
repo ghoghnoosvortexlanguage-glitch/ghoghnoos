@@ -212,3 +212,4 @@ gen.fn_compare=مقارنة الدوال
 gen.fn_print=طباعة دالة
 gen.float_of_str=float() على Str
 rt.shift_range=مقدار الإزاحة {1} خارج النطاق من 0 إلى 63
+main.u_timefile=run: يُكتب زمن الترجمة في هذا الملف (للبيئة)

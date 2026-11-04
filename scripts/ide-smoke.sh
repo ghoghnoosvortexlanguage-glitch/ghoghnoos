@@ -66,4 +66,14 @@ check "رسم با ۹ زبان نمونه (فارسی، عربی، چینی، ژ
 
 check "کامل بودن ۳۰ فایل ترجمه" '"$BIN" run language/tools/i18n_check.qq >/dev/null'
 check "ساخت اکستنشن VS Code با ققنوس" '"$BIN" run extension/vscode/build.qq >/dev/null && [ -s extension/vscode/out/qoqnoos-lang-0.2.0.vsix ]'
+# زمان کامپایل (درخواست صاحب پروژه): `run --time-file` بار اول «compiled <ms>» و بار دوم بی‌تغییر «cached <ms>» می‌نویسد؛ خروجی برنامه
+# همان می‌ماند؛ محیط پس از F5 فایل زمانش را پاک می‌کند
+printf 'print("t1")\n' > "$TMP/timed.qq"
+o1="$(HOME="$TMP" "$BIN" --time-file "$TMP/t1.txt" run "$TMP/timed.qq" 2>&1)"
+o2="$(HOME="$TMP" "$BIN" --time-file "$TMP/t2.txt" run "$TMP/timed.qq" 2>&1)"
+check "زمان کامپایل: compiled سپس cached" '[ "$o1" = "t1" ] && [ "$o2" = "t1" ] && grep -qE "^compiled [0-9]+$" "$TMP/t1.txt" && grep -qE "^cached [0-9]+$" "$TMP/t2.txt"'
+mkdir -p "$TMP/home"
+HOME="$TMP/home" QQ_EVENTS="key:F5:-" timeout 60 "$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/r.png" > /dev/null 2>&1
+check "زمان کامپایل: محیط فایل زمان را پاک کرد" '[ -s "$TMP/r.png" ] && [ -z "$(ls "$TMP/home/.cache/qoqnoos" 2>/dev/null | grep ide-run-time)" ]'
+
 exit $rc

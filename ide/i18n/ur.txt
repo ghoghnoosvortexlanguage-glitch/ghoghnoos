@@ -168,3 +168,6 @@ chat.create=بنائیں
 chat.skip=نہیں
 chat.created=✓ {f} بن گئی
 chat.skipped=— {f} نہیں بنی
+msg.compile_time=کمپائل کا وقت: {ms} ملی سیکنڈ
+msg.run_times=کمپائل: {c} ملی سیکنڈ · چلانا: {r} ملی سیکنڈ
+msg.run_cached=کوئی تبدیلی نہیں، پچھلا بلڈ استعمال ہوا · چلانا: {r} ملی سیکنڈ

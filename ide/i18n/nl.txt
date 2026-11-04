@@ -168,3 +168,6 @@ chat.create=Aanmaken
 chat.skip=Nee
 chat.created=✓ {f} aangemaakt
 chat.skipped=— {f} niet aangemaakt
+msg.compile_time=Compileertijd: {ms} ms
+msg.run_times=Compileren: {c} ms · uitvoeren: {r} ms
+msg.run_cached=Ongewijzigd, vorige build hergebruikt · uitvoeren: {r} ms

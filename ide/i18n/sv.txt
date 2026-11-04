@@ -168,3 +168,6 @@ chat.create=Skapa
 chat.skip=Nej
 chat.created=✓ {f} skapad
 chat.skipped=— {f} skapades inte
+msg.compile_time=Kompileringstid: {ms} ms
+msg.run_times=Kompilering: {c} ms · körning: {r} ms
+msg.run_cached=Oförändrat, tidigare bygge återanvänt · körning: {r} ms

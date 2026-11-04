@@ -168,3 +168,6 @@ chat.create=बनाएँ
 chat.skip=नहीं
 chat.created=✓ {f} बनाई गई
 chat.skipped=— {f} नहीं बनाई गई
+msg.compile_time=संकलन समय: {ms} ms
+msg.run_times=संकलन: {c} ms · चलाना: {r} ms
+msg.run_cached=कोई बदलाव नहीं, पिछला बिल्ड उपयोग हुआ · चलाना: {r} ms

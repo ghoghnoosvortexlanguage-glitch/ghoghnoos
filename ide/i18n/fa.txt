@@ -168,3 +168,6 @@ chat.create=ساختن
 chat.skip=نه
 chat.created=✓ {f} ساخته شد
 chat.skipped=— {f} ساخته نشد
+msg.compile_time=زمان کامپایل: {ms} میلی‌ثانیه
+msg.run_times=کامپایل: {c} میلی‌ثانیه · اجرا: {r} میلی‌ثانیه
+msg.run_cached=بی‌تغییر، کامپایل قبلی به‌کار رفت · اجرا: {r} میلی‌ثانیه

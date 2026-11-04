@@ -168,3 +168,6 @@ chat.create=Создать
 chat.skip=Нет
 chat.created=✓ {f} создан
 chat.skipped=— {f} не создан
+msg.compile_time=Время компиляции: {ms} мс
+msg.run_times=Компиляция: {c} мс · запуск: {r} мс
+msg.run_cached=Без изменений, использована прежняя сборка · запуск: {r} мс

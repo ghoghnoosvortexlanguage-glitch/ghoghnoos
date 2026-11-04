@@ -4784,23 +4784,54 @@ fn __x_connect() -> Str:
     __x_clip_owner = false
     __x_cursor_font = 0
     __x_cursors.clear()
-    # keyboard map
+    __x_max_kc = max_kc
+    if not __x_load_keymap():
+        return __x_err
+    __x_xkb_use()
+    return ""
+
+global __x_max_kc = 255
+
+# the keyboard map (GetKeyboardMapping): every keysym of every key, groups side by side (two columns per group)
+fn __x_load_keymap() -> Bool:
     var kb = __sb_new(4)
     kb = __sb_byte(kb, __x_min_kc)
-    kb = __sb_byte(kb, max_kc - __x_min_kc + 1)
+    kb = __sb_byte(kb, __x_max_kc - __x_min_kc + 1)
     kb = __sb_byte(kb, 0)
     kb = __sb_byte(kb, 0)
     __x_send(101, 0, kb)
     let rep = __x_reply()
     if __blen(rep) == 0:
-        return __x_err
+        return false
     __x_kpk = __byte(rep, 1)
     __x_keymap.clear()
     var k = 32
     while k + 3 < __blen(rep):
         __x_keymap.push(__rd32(rep, k))
         k += 4
-    return ""
+    return true
+
+# Keyboard layouts (Persian next to English): a client that does not announce XKB only learns the active layout group
+# through a Mode_switch modifier, which many systems (GNOME, XWayland) do not have — such a client always types the
+# first layout. After XkbUseExtension (XKEYBOARD minor 0, version 1.0) the server puts the group in bits 13-14 of every
+# key event's state, which __x_keysym reads. Without the extension nothing changes.
+fn __x_xkb_use():
+    let name = "XKEYBOARD"
+    var b = __sb_new(4 + __blen(name))
+    b = __le(b, __blen(name), 2)
+    b = __le(b, 0, 2)
+    b = __sb_add(b, name)
+    __x_send(98, 0, b)
+    let r = __x_reply()
+    if __blen(r) < 12 or __byte(r, 8) == 0:
+        __x_err = ""
+        return
+    var u = __sb_new(4)
+    u = __le(u, 1, 2)
+    u = __le(u, 0, 2)
+    __x_send(__byte(r, 9), 0, u)
+    __x_reply()
+    __x_err = ""
 
 fn __x_close():
     if __x_fd >= 0:
@@ -4970,6 +5001,11 @@ fn __x_ks(base: Int, c: Int) -> Int:
 
 fn __x_translate(e: Str) -> Str:
     let t = __byte(e, 0) & 127
+    if t == 34:
+        # MappingNotify: the keyboard map changed (a layout was added or changed)
+        if __byte(e, 4) == 1:
+            __x_load_keymap()
+        return ""
     if t == 2:
         let state = __rd16(e, 28)
         let ks = __x_keysym(__byte(e, 1), state)

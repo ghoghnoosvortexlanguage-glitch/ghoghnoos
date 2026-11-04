@@ -212,3 +212,4 @@ gen.fn_compare=함수 비교
 gen.fn_print=함수 출력
 gen.float_of_str=Str에 대한 float()
 rt.shift_range=시프트 양 {1}이(가) 0~63 범위를 벗어났습니다
+main.u_timefile=run: 컴파일 시간을 이 파일에 기록 (IDE용)

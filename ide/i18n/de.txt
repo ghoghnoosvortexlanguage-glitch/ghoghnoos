@@ -168,3 +168,6 @@ chat.create=Anlegen
 chat.skip=Nein
 chat.created=✓ {f} angelegt
 chat.skipped=— {f} nicht angelegt
+msg.compile_time=Übersetzungszeit: {ms} ms
+msg.run_times=Übersetzen: {c} ms · Ausführen: {r} ms
+msg.run_cached=Unverändert, vorheriger Build wiederverwendet · Ausführen: {r} ms

@@ -212,3 +212,4 @@ gen.fn_compare=comparaison de fonctions
 gen.fn_print=affichage d'une fonction
 gen.float_of_str=float() sur Str
 rt.shift_range=le décalage {1} est hors de l'intervalle 0 à 63
+main.u_timefile=run : le temps de compilation est écrit dans ce fichier (pour l'IDE)

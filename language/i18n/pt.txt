@@ -212,3 +212,4 @@ gen.fn_compare=comparar funções
 gen.fn_print=imprimir uma função
 gen.float_of_str=float() em Str
 rt.shift_range=a quantidade de deslocamento {1} está fora do intervalo de 0 a 63
+main.u_timefile=run: o tempo de compilação é gravado neste arquivo (para o IDE)

@@ -212,3 +212,4 @@ gen.fn_compare=függvények összehasonlítása
 gen.fn_print=függvény kiírása
 gen.float_of_str=float() Str-en
 rt.shift_range=a(z) {1} léptetési érték a 0–63 tartományon kívül esik
+main.u_timefile=run: a fordítási idő ebbe a fájlba kerül (az IDE számára)

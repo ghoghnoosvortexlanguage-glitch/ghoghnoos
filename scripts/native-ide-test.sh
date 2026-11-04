@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 BIN="$PWD/bin/qoqnoos"
 TMP="$(mktemp -d)"
 rc=0
+# compile and run times differ between the two runs: shown as a fixed number here
+export QQ_IDE_FIXED_MS=7
 "$BIN" build --native-only ide/main.qq -o "$TMP/qoqnoos-ide" > "$TMP/build.log" 2>&1 || { echo "FAIL  native ide: ساخت"; cat "$TMP/build.log"; exit 1; }
 # کامپایلر کنار فایل اجرایی محیط پیدا می‌شود (بدون QQ_BIN)
 ln -s "$BIN" "$TMP/qoqnoos"

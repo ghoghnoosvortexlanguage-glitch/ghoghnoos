@@ -464,3 +464,11 @@
 - `scripts/tls-test.sh`: «server with only AES-128-GCM: handshake + HTTP» (openssl فقط با این رمز) PASS؛ «بی‌رمز مشترک» حالا با
   TLS_AES_256_GCM_SHA384 PASS.
 - سرعت (همین لپ‌تاپ، 3 ثانیه، رکورد 16KB): AES-128-GCM 144KB/s؛ ChaCha20-Poly1305 6198KB/s.
+
+## نوشتن فارسی در پنجره‌ها؛ زمان کامپایل در خروجی (2026-11-04، D-096)
+- XKB: strace پنجره‌ی آزمون ← QueryExtension «XKEYBOARD» present=1 opcode 135؛ UseExtension پاسخ supported=1، 1.0. راستی‌آزمایی نشده: تایپ
+  واقعی فارسی با صفحه‌کلید صاحب پروژه.
+- `--time-file`: اجرای اول «compiled 132»، دوم «cached 21»؛ در محیط: «کامپایل: 134 میلی‌ثانیه · اجرا: 10 میلی‌ثانیه» و «بی‌تغییر، کامپایل قبلی
+  به‌کار رفت · اجرا: 27 میلی‌ثانیه».
+- `scripts/ide-smoke.sh` ← ۱۸ PASS (۲ تازه)؛ `ide-chat-test` ۲۴ PASS؛ i18n محیط ۱۷۲ کلید، کامپایلر ۲۱۳ کلید، ۰ مشکل؛ پیام‌های کامپایلر ۴۲۱، ۰ بی‌ترجمه.
+- ساخت: `build.sh --update-bootstrap` 11.5s، نقطه‌ی ثابت برقرار.

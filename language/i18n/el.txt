@@ -212,3 +212,4 @@ gen.fn_compare=σύγκριση συναρτήσεων
 gen.fn_print=εκτύπωση συνάρτησης
 gen.float_of_str=float() σε Str
 rt.shift_range=η ποσότητα ολίσθησης {1} είναι εκτός του εύρους 0 έως 63
+main.u_timefile=run: ο χρόνος μεταγλώττισης γράφεται σε αυτό το αρχείο (για το IDE)
