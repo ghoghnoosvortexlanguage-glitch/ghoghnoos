@@ -51,7 +51,7 @@ STATE_AUDIT.md را از نو بساز: همه‌ی ویژگی‌های CHECKLIS
 تناقض‌های تازه‌ی مستندات و کد را فهرست کن، و ROADMAP را اگر لازم است به‌روز کن (تغییر را در DECISIONS ثبت کن).
 ```
 
-## ۷. کتابخانه‌ی آذر (پیش از اولین بار: `cd /home/sadegh/karafzar && mv hamegan azar && mv UniversalVision azar-bina`) (`/home/sadegh/karafzar/azar`)
+## ۷. کتابخانه‌ی آذر (`/home/sadegh/karafzar/azar`؛ تغییر نام پوشه‌ها انجام شده)
 در همان پوشه Claude Code را باز کن و پیام «اولین بار» فایل `prompts/master/libraries/azar/START.md` را بده. ترتیب: اول زبان (این مخزن) تا دروازه‌ی G.1 آذر PASS شود.
 
 ## ۸. آذر بینا (`/home/sadegh/karafzar/azar-bina`)

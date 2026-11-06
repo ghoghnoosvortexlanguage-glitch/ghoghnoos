@@ -1,0 +1,62 @@
+# Qoqnoos — Qoqnoos License (LICENSE). Plan check (D-101): every repository path written inside backticks in the master plan
+# (prompts/master/*.md, tracks, libraries top level, owner) must exist, so a session is never sent to a file that is gone.
+# Not part of scripts/ci.sh on purpose: the plan names files that are planned and not written yet (list "planned" below);
+# the folders of the two library repositories are not scanned (their paths are relative to those repositories).
+# Run: qoqnoos run language/tools/plan_check.qq        one line per missing path; exit code 1 when something is missing
+global repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
+
+# folders of the plan that are scanned (only *.md files directly inside)
+global folders: [Str] = ["prompts/master", "prompts/master/tracks", "prompts/master/libraries", "prompts/master/owner"]
+# names that are planned (design) and not files yet
+global planned: [Str] = ["par.toml", "ashiyan.lock", "mod.qq", "docs/MACHINE.md", "docs/THREAT_MODEL.md", "docs/SITE_REQUIREMENTS.md", "docs/parity"]
+# ranges and old names that are history, not files
+global not_files: [Str] = ["prompts/00", "prompts/19"]
+global removed: [Str] = ["scripts/bench-compile.py", "scripts/bundle-test.sh", "prompts/00-master-context.md", "language/tests/crypto/qcrypto.qq", "language/tests/crypto/tls13.qq", "language/tests/crypto/x509.qq", "ide/json.qq", "scripts/docs-check.sh"]
+
+fn looks_like_path(t: Str) -> Bool:
+    if t == "" or contains(t, " ") or contains(t, "<") or contains(t, "*") or contains(t, "{") or contains(t, "$"):
+        return false
+    if starts_with(t, "~") or starts_with(t, "/") or starts_with(t, "-") or contains(t, "://") or contains(t, "=") or contains(t, "(") or contains(t, "|"):
+        return false
+    if starts_with(t, "qq.") or starts_with(t, "."):
+        return false
+    for top in ["language/", "ide/", "extension/", "docs/", "scripts/", "examples/", "prompts/", "assets/"]:
+        if starts_with(t, top):
+            return true
+    return false
+
+global missing = 0
+global checked = 0
+fn check_file(path: Str, name: Str):
+    let text = read_file(path)
+    var p = 0
+    while true:
+        let a = byte_find(text, "`", p)
+        if a < 0:
+            return
+        let b = byte_find(text, "`", a + 1)
+        if b < 0:
+            return
+        let t = byte_slice(text, a + 1, b - a - 1)
+        p = b + 1
+        if not looks_like_path(t):
+            continue
+        var f = part(part(t, ":", 0), "#", 0)
+        while ends_with(f, ".") or ends_with(f, ",") or ends_with(f, "/"):
+            f = substr(f, 0, len(f) - 1)
+        if planned.contains(f) or planned.contains(base_name(f)) or not_files.contains(f) or removed.contains(f):
+            continue
+        checked += 1
+        if not exists(join_path(repo, f)):
+            print(name + ": " + f)
+            missing += 1
+
+for folder in folders:
+    let entries = list_dir(join_path(repo, folder))
+    for i in 0..line_count(entries):
+        let f = line_at(entries, i)
+        if ends_with(f, ".md"):
+            check_file(join_path(repo, folder + "/" + f), folder + "/" + f)
+print("plan_check:", checked, "paths checked,", missing, "missing")
+if missing > 0:
+    exit(1)

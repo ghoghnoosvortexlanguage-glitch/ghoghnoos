@@ -489,3 +489,11 @@
 - `vectors_sha.qq`: HMAC-SHA-384 RFC 4231 #1، #2، #6 PASS در مفسر و بومی؛ `vectors_tls13.qq` ۱۸/۱۸ (مسیر SHA-256 بی‌تغییر).
 - `scripts/tls-test.sh` ← ۲۳ PASS؛ تازه: «server with only AES-256-GCM-SHA384: handshake + HTTP»، «بی‌رمز مشترک (AES-CCM)».
 - زنده: سایت، google، github، microsoft همه 200 (ChaCha20 انتخاب شد).
+
+## هماهنگی مستندات با طرح اصلی (2026-11-05، D-100 و D-101)
+- `bash scripts/ci.sh` ← «همه‌چیز سبز است»: مفسر 146/146، بومی 75/75، golden 1415، selfhost 89 برنامه و نقطه‌ی ثابت،
+  TLS همه PASS (شامل AES-128 و AES-256-GCM)، docs_check «163 paths checked, 0 missing»، صفر وابستگی.
+- کامیت‌ها: 2c7662a (D-100، NEXT)، 13d3dd1 (بازتولید embedded.qq).
+- اعمال D-100 (D-101): جدول S9 تا S16، MASTER بخش ۱ و ۵، عنوان T17، README کتابخانه‌ها، G2604، هشدار تاریخی LEGACY_PHASES.
+  ابزار تازه‌ی اطلاع‌رسانی `language/tools/plan_check.qq` (مسیرهای طرح اصلی؛ خارج از CI) نوشته شد و **هنوز اجرا نشده**.
+- راستی‌آزمایی نشده: `bin/qoqnoos run language/tools/plan_check.qq` و docs_check پس از اصلاحات D-101.
