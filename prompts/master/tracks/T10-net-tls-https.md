@@ -27,6 +27,34 @@ TCP IPv4، HTTP/1.1 کلاینت (همگام و غیرمسدود)، TLS 1.3 کل
     زنجیره‌ی ناقص، کلید ضعیف — همه با پیام فارسی رد شوند.
 12. **G112** انتقال به کتابخانه: `qq.crypto.*` و `qq.net.{tcp,udp,dns,tls,http}`.
 
+## طرح فنی PCLMULQDQ برای GHASH (D-103؛ قدم بعدی دقیق T10 بعد از AES-NI)
+هدف: گلوگاه AES-GCM (۲ms در هر ۱۶KB) با ضرب بدون حمل و زمان‌ثابت در سخت‌افزار. این طرح از روی مقاله‌ی اینتل
+«Carry-Less Multiplication and Its Usage for Computing the GCM Mode» (Gueron، Kounavis) نوشته شده و **هنوز آزموده نشده**؛
+ملاک درستی فقط بردارهای رسمی است (آزمون GCM در NIST SP 800-38D، Wycheproof)، نه این متن.
+
+**کدگذاری دستورها در `language/compiler/asm.qq`** (همه با پیشوند `66`، REX با `rex(false, x1, 0, x2)` مثل `aesenc`):
+- `pclmulqdq xmm1, xmm2, imm8`: `66 0F 3A 44 /r ib` (imm بیت ۰: نیمه‌ی بالای/پایین منبع ۱، بیت ۴: مقصد)
+- `pshufb xmm1, xmm2`: `66 0F 38 00 /r` (معکوس‌کردن بایت‌ها با ماسک `0F 0E 0D … 00`)
+- `psrld xmm, imm8`: `66 0F 72 /2 ib`، `pslld xmm, imm8`: `66 0F 72 /6 ib`، `psrldq xmm, imm8`: `66 0F 73 /3 ib`، `pslldq xmm, imm8`: `66 0F 73 /7 ib`، `por`: `66 0F EB /r`
+آزمون انکودر: بایت‌ها را با `objdump -d` مقایسه کن (فقط برای تست)، و به `language/tests/selfhost/asm_script.txt` اضافه کن.
+
+**گام‌های تابع `ghash_mul(a, b)`** (هر دو ورودی پیش از آن با pshufb معکوس می‌شوند، خروجی بعد از آن دوباره):
+1. `t3 = clmul(a,b,0x00)`، `t4 = clmul(a,b,0x10)`، `t5 = clmul(a,b,0x01)`، `t6 = clmul(a,b,0x11)`؛ `t4 ^= t5`؛ `t5 = t4 << 64` (pslldq 8)؛
+   `t4 = t4 >> 64` (psrldq 8)؛ `t3 ^= t5`؛ `t6 ^= t4` (ضرب ۲۵۶بیتی در `t6:t3`).
+2. شیفت به چپ ۱ بیت برای جبران بازتاب بیتی: `t7 = t3 >> 31` (psrld)، `t8 = t6 >> 31`، `t3 <<= 1` (pslld)، `t6 <<= 1`،
+   `t9 = t7 >> 96` (psrldq 12)، `t8 <<= 32` (pslldq 4)، `t7 <<= 32`، `t3 |= t7`، `t6 |= t8`، `t6 |= t9`.
+3. کاهش با چندجمله‌ای x^128+x^7+x^2+x+1: `t7 = t3 << 31`، `t8 = t3 << 30`، `t9 = t3 << 25`، `t7 ^= t8 ^ t9`،
+   `t8 = t7 >> 32` (psrldq 4)، `t7 <<= 96` (pslldq 12)، `t3 ^= t7`، `t2 = (t3 >> 1) ^ (t3 >> 2) ^ (t3 >> 7) ^ t8`، `t3 ^= t2`، `t6 ^= t3` ← نتیجه `t6`.
+
+**کجا وصل می‌شود:** ذاتی تازه در `language/compiler/gen_calls.qq` مثل `aes_ctr_hw` (همان سبک: رشته‌های بایتی؛ پیشنهاد امضا:
+`ghash_hw (Str, Str, Str) -> Str` = H، حالت قبلی Y، داده به مضرب ۱۶ بایت)، و در جدول `language/compiler/builtins.qq` (و `builtin_calls.qq` از راه
+`language/tools/gen_selfhost_builtins.qq`، دستی ویرایش نشود)؛ جایگزین نرم‌افزاری زمان‌ثابت در `qq.crypto` باقی می‌ماند، و مسیر سخت‌افزاری فقط با
+`aes_hw()` (با cpuid شامل بیت PCLMULQDQ: leaf 1، ecx بیت ۱) فعال می‌شود. این تغییرها سه‌مرحله‌ای بوت‌استرپ است
+(مثل aes_ctr_hw، D-097).
+**آزمون:** همه‌ی بردارهای `scripts/crypto-test.sh` در هر دو مسیر («software path = AES-NI path») و به‌علاوه ۱۰۰۰ ورودی تصادفی
+با طول‌های مختلف (صفر تا ۱۶هزار بایت، داده‌ی ناهم‌تراز) که خروجی مسیر نرم‌افزاری و سخت‌افزاری باید یکسان باشد؛ بنچمارک قبل و بعد
+(هدف: کمتر از ۰٫۲ms در هر ۱۶KB).
+
 ## معیار پایان
 `scripts/tls-test.sh` شامل آزمون‌های منفی سبز؛ `bin/qoqnoos run` نمونه‌ای که `https://www.karafzardigital.com/api/health` را با بررسی کامل گواهی می‌گیرد → 200؛
 CAPABILITY_MATRIX ردیف ۶۶ و ۶۷ ✓.
