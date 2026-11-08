@@ -398,3 +398,11 @@
 - **D-103 طرح فنی PCLMULQDQ (2026-11-05):** قدم بعدی دقیق T10 (GHASH) بدون اجرای کد نوشته نشد؛ در این نشست ابزار اجرا نبود،
   پس به جای تغییر کامپایلر بدون آزمون، کدگذاری دستورها، گام‌های ضرب و کاهش، نقطه‌ی اتصال و آزمون در
   `prompts/master/tracks/T10-net-tls-https.md` نوشته شد. ملاک درستی فقط بردارهای رسمی است؛ کدگذاری‌ها از دفترچه‌ی اینتل و باید با objdump سنجیده شوند.
+- **D-104 GHASH سخت‌افزاری با PCLMULQDQ (2026-11-08):** ذاتی‌های `__cpu_clmul` و `__ghash` در `language/compiler/gen_calls.qq`، کدگذارهای `pclmulqdq`،
+  `pshufb`، `movdqa`، `por`، `psrld/pslld/psrldq/pslldq` در `language/compiler/asm.qq`، تابع `ghash_hw` در پیش‌فرض‌های زبان، و `ghash_add` در
+  `language/lib/qq/crypto.qq` با `aes_hw()` آن را صدا می‌زند (جایگزین نرم‌افزاری بی‌جدول می‌ماند؛ `QQ_NO_AESNI` هر دو مسیر AES و
+  GHASH را خاموش می‌کند). **درس بوت‌استرپ:** جدول builtin در خود باینریِ کامپایلر نوشته می‌شود، پس سه ساختِ
+  جدا لازم است: (۱) ذاتی و پیش‌فرض ← `--update-bootstrap`، (۲) ورودی جدول `builtins.qq` ← `--update-bootstrap`، (۳) فراخوانی
+  در `builtin_calls.qq` و `crypto.qq`. اگر هر سه یک‌جا وارد شوند، ساخت با «تابع تعریف نشده» می‌شکند (همان خطایی که رخ داد).
+  **آزمون:** `scripts/crypto-test.sh` و `scripts/tls-test.sh` همه PASS («software path = AES-NI path» با همه‌ی بردارها، TLS 18/18)،
+  ساخت با نقطه‌ی ثابت. **انجام نشده:** اندازه‌گیری سرعت، آزمون ۱۰۰۰ ورودی تصادفی، بررسی کدگذاری با objdump، اجرای کل `scripts/ci.sh`.

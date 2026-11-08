@@ -5661,6 +5661,32 @@ fn aes_ctr_hw(rk: Str, cb: Str, data: Str) -> Str:
     __aes_ctr(__ptr(rk), nr, __ptr(c), __ptr(data), __ptr(out), n)
     return out
 
+# ---- GHASH with PCLMULQDQ (D-103) ----
+# ghash_hw(h, y, data): for every whole 16-byte block b of data, y = (y xor b) * h in GF(2^128) (NIST SP 800-38D); h and y are
+# 16 bytes (as the GCM standard writes them, most significant byte first); returns the new y. "" when it cannot be used (no
+# PCLMULQDQ, wrong sizes, no whole block): the caller keeps its software path. QQ_NO_AESNI also turns this path off (tests).
+global __clmul_hw = -1
+
+fn __clmul_ok() -> Bool:
+    if __clmul_hw < 0:
+        __clmul_hw = __cpu_clmul()
+        if env("QQ_NO_AESNI") != "":
+            __clmul_hw = 0
+    return __clmul_hw == 1
+
+fn ghash_hw(h: Str, y: Str, data: Str) -> Str:
+    let n = __blen(data) / 16
+    if not __clmul_ok() or __blen(h) != 16 or __blen(y) != 16 or n == 0:
+        return ""
+    # the intrinsic writes y back: a private copy
+    let yb = __buf(16)
+    var i = 0
+    while i < 16:
+        __pokeb(__ptr(yb) + i, __byte(y, i))
+        i += 1
+    __ghash(__ptr(h), __ptr(yb), __ptr(data), n)
+    return yb
+
 fn tcp_closed() -> Bool:
     return __net_closed
 

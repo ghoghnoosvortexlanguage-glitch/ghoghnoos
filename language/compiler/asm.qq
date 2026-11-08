@@ -537,6 +537,51 @@ fn aesenclast(x1: Int, x2: Int):
     rex(false, x1, 0, x2)
     raw4(15, 56, 221, 192 | ((x1 & 7) << 3) | (x2 & 7))
 
+# PCLMULQDQ (D-103, GHASH): pclmulqdq xmm1, xmm2, imm8 = 66 0F 3A 44 /r ib. imm bit 0 picks the low (0) or high (1) quadword
+# of xmm1, bit 4 that of xmm2; the 128-bit carry-less product goes to xmm1.
+fn pclmulqdq(x1: Int, x2: Int, imm: Int):
+    b1(102)
+    rex(false, x1, 0, x2)
+    raw4(15, 58, 68, 192 | ((x1 & 7) << 3) | (x2 & 7))
+    b1(imm)
+
+# pshufb xmm1, xmm2 (SSSE3): 66 0F 38 00 /r; byte i of the result = byte (xmm2[i] & 15) of xmm1 (bit 7 set gives 0)
+fn pshufb(x1: Int, x2: Int):
+    b1(102)
+    rex(false, x1, 0, x2)
+    raw4(15, 56, 0, 192 | ((x1 & 7) << 3) | (x2 & 7))
+
+# movdqa xmm1, xmm2 (register copy): 66 0F 6F /r
+fn movdqa(x1: Int, x2: Int):
+    b1(102)
+    rex(false, x1, 0, x2)
+    raw3(15, 111, 192 | ((x1 & 7) << 3) | (x2 & 7))
+
+# por xmm1, xmm2: 66 0F EB /r
+fn por(x1: Int, x2: Int):
+    b1(102)
+    rex(false, x1, 0, x2)
+    raw3(15, 235, 192 | ((x1 & 7) << 3) | (x2 & 7))
+
+# shifts of an xmm register by an immediate: 66 0F 72 /2 psrld, /6 pslld (each 32-bit lane); 66 0F 73 /3 psrldq, /7 pslldq
+# (the whole register, n in bytes)
+fn xshift(op: Int, ext: Int, x: Int, n: Int):
+    b1(102)
+    rex(false, 0, 0, x)
+    raw4(15, op, 192 | (ext << 3) | (x & 7), n)
+
+fn psrld(x: Int, n: Int):
+    xshift(114, 2, x, n)
+
+fn pslld(x: Int, n: Int):
+    xshift(114, 6, x, n)
+
+fn psrldq(x: Int, n: Int):
+    xshift(115, 3, x, n)
+
+fn pslldq(x: Int, n: Int):
+    xshift(115, 7, x, n)
+
 # cpuid (eax = leaf): fills eax, ebx, ecx, edx
 fn cpuid():
     b1(15)

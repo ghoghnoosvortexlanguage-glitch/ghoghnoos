@@ -1224,8 +1224,17 @@ fn bytes_of_limbs(l: [Int]) -> [Int]:
         out.push(v & 255)
     return out
 
-# GHASH over data padded with zeros to whole blocks, continuing from y
+# GHASH over data padded with zeros to whole blocks, continuing from y. With PCLMULQDQ (ghash_hw, D-103) all blocks are done in
+# hardware (carry-less multiplication, no secret-dependent branch or index); otherwise, or when ghash_hw gives "" (no PCLMULQDQ,
+# QQ_NO_AESNI set), the table-free software code below runs. Both must give the same bytes (scripts/crypto-test.sh).
 fn ghash_add(h: [Int], y0: [Int], data: [Int]) -> [Int]:
+    if len(data) > 0 and aes_hw():
+        let r = ghash_hw(bytes_from(bytes_of_limbs(h)), bytes_from(bytes_of_limbs(y0)), bytes_from(pad16(data)))
+        if byte_len(r) == 16:
+            var rb: [Int] = []
+            for i in 0..16:
+                rb.push(byte_at(r, i))
+            return limbs_of(rb, 0)
     var y = y0
     var p = 0
     while p < len(data):

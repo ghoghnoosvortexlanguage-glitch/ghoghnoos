@@ -63,6 +63,7 @@ fn builtin_table() -> [Str]:
         "unix_connect (Str) -> Int",
         "aes_hw () -> Bool",
         "aes_ctr_hw (Str, Str, Str) -> Str",
+        "ghash_hw (Str, Str, Str) -> Str",
         "http_request (Str, Str, Str, Str, Int) -> Str",
         "http_begin (Str, Str, Str, Str, Int) -> Int",
         "http_done (Int) -> Bool",
