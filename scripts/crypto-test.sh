@@ -22,6 +22,14 @@ for v in sha chacha x25519 ecdsa x509 rsa aes; do
         echo "FAIL  crypto $v: interp differs"; diff <(echo "$qn") <(echo "$qi") | head; rc=1
     fi
 done
+fuzz_output="$(timeout 60s "$BIN" run language/tests/crypto/fuzz_x509.qq 2>&1)"
+if echo "$fuzz_output" | grep -q '^FAIL' || ! echo "$fuzz_output" | grep -q '^PASS x509 parser fuzz'; then
+    echo "FAIL  crypto x509 parser fuzz"
+    echo "$fuzz_output"
+    rc=1
+else
+    echo "$fuzz_output"
+fi
 # AES-GCM goes through the processor's AES instructions when it has them (D-097): the table-free software path is
 # tested too, with the same vectors, and both must agree
 sw="$(QQ_NO_AESNI=1 "$BIN" run language/tests/crypto/vectors_aes.qq 2>&1)"
@@ -31,4 +39,34 @@ if [ "$sw" == "$hw" ] && echo "$sw" | grep -q "PASS aes-gcm wycheproof"; then
 else
     echo "FAIL  crypto aes: software and AES-NI paths differ"; diff <(echo "$sw") <(echo "$hw") | head; rc=1
 fi
+# the same with random inputs (D-104): GHASH by PCLMULQDQ and by software, AES by AES-NI and by software, must print the same lines
+sw="$(QQ_NO_AESNI=1 "$BIN" run language/tests/crypto/random_gcm.qq 2>&1)"
+hw="$("$BIN" run language/tests/crypto/random_gcm.qq 2>&1)"
+if [ "$sw" == "$hw" ] && echo "$hw" | grep -q "round-trip failures 0"; then
+    echo "PASS  crypto aes: random inputs, software path = hardware path ($(echo "$hw" | head -1))"
+else
+    echo "FAIL  crypto aes: random inputs differ"; diff <(echo "$sw") <(echo "$hw") | head; rc=1
+fi
+# ECDH on P-256 (G107): native only, the interpreter is far too slow for 256-step ladders; every line must be PASS
+full="$("$BIN" run language/tests/crypto/vectors_p256.qq 2>&1)"
+if echo "$full" | grep -q FAIL || ! echo "$full" | grep -q PASS; then
+    echo "FAIL  crypto p256 (native)"; echo "$full" | grep -v PASS; rc=1
+else
+    echo "PASS  crypto p256: $(echo "$full" | grep -c PASS) checks (native)"
+fi
+run_p256_vectors() {
+    local name="$1" file="$2" expected="$3"
+    local output
+    output="$("$BIN" run "$file" 2>&1)"
+    if echo "$output" | grep -q FAIL || ! echo "$output" | grep -Fq "$expected"; then
+        echo "FAIL  crypto $name (native)"
+        echo "$output" | grep -v PASS
+        rc=1
+    else
+        echo "PASS  crypto $name (native)"
+    fi
+}
+run_p256_vectors "NIST CAVS 14.1 P-256 CDH" language/tests/crypto/vectors_p256_cavp.qq "all 25 NIST CAVP P-256 CDH cases"
+run_p256_vectors "Wycheproof P-256 valid ECDH (330 cases)" language/tests/crypto/vectors_p256_wycheproof.qq "all 330 Wycheproof valid P-256 ECDH cases"
+run_p256_vectors "Wycheproof P-256 invalid-curve attacks (16 cases)" language/tests/crypto/vectors_p256_wycheproof_invalid.qq "all 16 Wycheproof invalid-curve attacks rejected"
 exit $rc

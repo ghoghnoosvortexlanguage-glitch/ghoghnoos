@@ -3,6 +3,7 @@
 # (section 5.2, TLS_CHACHA20_POLY1305_SHA256), handshake messages. Uses qcrypto (D-075).
 import qq.crypto
 import qq.x509
+import qq.p256
 
 fn u16(n: Int) -> [Int]:
     return [(n >> 8) & 255, n & 255]
@@ -141,8 +142,13 @@ global tls_s_key: [Int] = []
 global tls_s_iv: [Int] = []
 global tls_c_seq = 0
 global tls_s_seq = 0
+global tls_c_secret: [Int] = []
+global tls_s_secret: [Int] = []
 global tls_certs: [[Int]] = []
 global tls_closed_flag = false
+global tls_alert_sent = false
+global tls_update_requested = false
+global tls_app_hs_buf: [Int] = []
 
 fn bytes_of(s: Str) -> [Int]:
     return text_bytes(s)
@@ -151,15 +157,22 @@ fn ext(kind: Int, body: [Int]) -> [Int]:
     return cat(cat(u16(kind), u16(len(body))), body)
 
 fn client_hello(sni: Str, pub: [Int], random: [Int], session_id: [Int]) -> [Int]:
+    let no_cookie: [Int] = []
+    return client_hello_g(sni, 29, pub, random, session_id, no_cookie)
+
+# group 29 (x25519, 32-byte key) or 23 (secp256r1, 65-byte key); cookie: [] or the one of a HelloRetryRequest (section 4.2.2)
+fn client_hello_g(sni: Str, group: Int, pub: [Int], random: [Int], session_id: [Int], cookie: [Int]) -> [Int]:
     let name = bytes_of(sni)
     var exts: [Int] = []
     exts = cat(exts, ext(0, cat(u16(len(name) + 3), cat(cat([0], u16(len(name))), name))))
-    exts = cat(exts, ext(10, cat(u16(2), u16(29))))
+    exts = cat(exts, ext(10, cat(u16(4), cat(u16(29), u16(23)))))
     # signature schemes: ecdsa p256/p384 sha256/384, rsa-pss sha256/384/512, rsa pkcs1 sha256/384 (certificates)
     let sigs = [4, 3, 5, 3, 8, 4, 8, 5, 8, 6, 4, 1, 5, 1]
     exts = cat(exts, ext(13, cat(u16(len(sigs)), sigs)))
     exts = cat(exts, ext(43, [2, 3, 4]))
-    exts = cat(exts, ext(51, cat(u16(36), cat(cat(u16(29), u16(32)), pub))))
+    exts = cat(exts, ext(51, cat(u16(len(pub) + 4), cat(cat(u16(group), u16(len(pub))), pub))))
+    if len(cookie) > 0:
+        exts = cat(exts, ext(44, cat(u16(len(cookie)), cookie)))
     var body = cat([3, 3], random)
     body.push(len(session_id))
     body = cat(body, session_id)
@@ -209,6 +222,13 @@ fn find_ext(exts: [Int], kind: Int) -> [Int]:
 global tls_state = 0
 global tls_deadline = 0
 global hs_priv: [Int] = []
+# the group of the key share we sent (29 or 23), whether a HelloRetryRequest was already answered, and what the second
+# ClientHello must repeat (name, random, session id)
+global hs_group = 29
+global hs_hrr = false
+global hs_sni = ""
+global hs_random: [Int] = []
+global hs_sid: [Int] = []
 global hs_ch: [Int] = []
 global hs_transcript: [Int] = []
 global hs_secret: [Int] = []
@@ -226,12 +246,15 @@ global tls_cv_scheme = 0
 
 # starts a handshake without waiting for the answer; false when there is no connection
 fn tls_begin(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
-    let fd = tcp_connect(ip, port, timeout_ms)
+    return tls_begin_with_timeouts(ip, port, sni, timeout_ms, timeout_ms)
+
+fn tls_begin_with_timeouts(ip: Str, port: Int, sni: Str, connect_timeout_ms: Int, handshake_timeout_ms: Int) -> Bool:
+    let fd = tcp_connect(ip, port, connect_timeout_ms)
     if fd < 0:
         tls_error = "no connection"
         tls_state = -1
         return false
-    return tls_begin_on(fd, sni, timeout_ms)
+    return tls_begin_on(fd, sni, handshake_timeout_ms)
 
 # the handshake on a connection that is already open (e.g. a tunnel through a proxy); the connection is closed with tls_close
 fn tls_begin_on(fd: Int, sni: Str, timeout_ms: Int) -> Bool:
@@ -239,8 +262,13 @@ fn tls_begin_on(fd: Int, sni: Str, timeout_ms: Int) -> Bool:
     tls_rbuf = []
     tls_c_seq = 0
     tls_s_seq = 0
+    tls_c_secret = []
+    tls_s_secret = []
     tls_certs = []
     tls_closed_flag = false
+    tls_alert_sent = false
+    tls_update_requested = false
+    tls_app_hs_buf = []
     tls_state = 0
     tls_name = sni
     hs_buf = []
@@ -251,7 +279,15 @@ fn tls_begin_on(fd: Int, sni: Str, timeout_ms: Int) -> Bool:
     hs_priv = bytes_of(random_bytes(32))
     if len(hs_priv) != 32:
         return step_fail("no random bytes")
-    hs_ch = client_hello(sni, x25519_base(hs_priv), bytes_of(random_bytes(32)), bytes_of(random_bytes(32)))
+    hs_group = 29
+    hs_hrr = false
+    hs_sni = sni
+    hs_random = bytes_of(random_bytes(32))
+    hs_sid = bytes_of(random_bytes(32))
+    if len(hs_random) != 32 or len(hs_sid) != 32:
+        return step_fail("no random bytes")
+    let no_cookie: [Int] = []
+    hs_ch = client_hello_g(sni, 29, x25519_base(hs_priv), hs_random, hs_sid, no_cookie)
     tcp_send(tls_fd, bytes_from(cat(cat([22, 3, 1], u16(len(hs_ch))), hs_ch)))
     tls_state = 1
     return true
@@ -279,11 +315,19 @@ fn tls_step(wait_ms: Int) -> Bool:
         if rec[0] == 20:
             continue
         if tls_state == 1:
-            if rec[0] == 21 and len(rec) >= 7:
-                return step_fail("alert " + str(rec[6]))
+            if rec[0] == 21:
+                if len(rec) != 7 or rec[3] != 0 or rec[4] != 2:
+                    return step_fail("malformed TLS alert")
+                let alert = sub_bytes(rec, 5, 2)
+                if alert[1] == 0:
+                    return step_fail("close_notify during handshake")
+                return step_fail("TLS alert " + str(alert[1]))
             if len(rec) < 9 or rec[0] != 22 or rec[5] != 2:
                 return step_fail("no ServerHello")
             let r = server_hello(sub_bytes(rec, 5, len(rec) - 5))
+            if r == "retry":
+                # a HelloRetryRequest was answered with a second ClientHello; the real ServerHello is still to come
+                continue
             if r != "":
                 return step_fail(r)
             tls_state = 2
@@ -292,8 +336,18 @@ fn tls_step(wait_ms: Int) -> Bool:
             return step_fail("unexpected record " + str(rec[0]))
         let inner = open_record(hs_s_key, hs_s_iv, tls_s_seq, rec)
         tls_s_seq += 1
-        if len(inner) == 0 or inner[len(inner) - 1] != 22:
+        if len(inner) == 0:
             return step_fail("handshake record did not authenticate")
+        let kind = inner[len(inner) - 1]
+        if kind == 21:
+            let alert = sub_bytes(inner, 0, len(inner) - 1)
+            if len(alert) != 2:
+                return step_fail("malformed TLS alert")
+            if alert[1] == 0:
+                return step_fail("close_notify during handshake")
+            return step_fail("TLS alert " + str(alert[1]))
+        if kind != 22:
+            return step_fail("unexpected handshake record content")
         hs_buf = cat(hs_buf, sub_bytes(inner, 0, len(inner) - 1))
         let r = handshake_messages()
         if r == "done":
@@ -305,22 +359,49 @@ fn tls_step(wait_ms: Int) -> Bool:
 
 # ServerHello (section 4.1.3): our cipher suite, TLS 1.3, an x25519 key share; "" when accepted
 fn server_hello(sh: [Int]) -> Str:
+    if len(sh) < 39:
+        return "short ServerHello"
     let sid_len = sh[38]
     var p = 39 + sid_len
+    if sid_len > 32:
+        return "bad ServerHello session id"
+    if p + 5 > len(sh):
+        return "short ServerHello"
+    if sid_len != len(hs_sid) or not ct_equal(sub_bytes(sh, 39, sid_len), hs_sid):
+        return "ServerHello legacy session id mismatch"
     let suite = (sh[p] << 8) | sh[p + 1]
     if suite != 4867 and suite != 4865 and suite != 4866:
         return "server chose cipher suite " + str(suite)
+    if hs_hrr and suite != tls_suite:
+        return "server changed the cipher suite after HelloRetryRequest"
     tls_suite = suite
     p += 3
     let ext_len = (sh[p] << 8) | sh[p + 1]
+    if p + 2 + ext_len != len(sh):
+        return "bad ServerHello extensions"
     let exts = sub_bytes(sh, p + 2, ext_len)
     let ver = find_ext(exts, 43)
     if len(ver) != 2 or ver[0] != 3 or ver[1] != 4:
         return "server is not TLS 1.3"
+    # the random of a HelloRetryRequest is SHA-256("HelloRetryRequest") (section 4.1.3)
+    if ct_equal(sub_bytes(sh, 6, 32), sha256(text_bytes("HelloRetryRequest"))):
+        return hello_retry(sh, exts)
     let ks = find_ext(exts, 51)
-    if len(ks) != 36 or ((ks[0] << 8) | ks[1]) != 29:
-        return "no x25519 key share"
-    let shared = x25519(hs_priv, sub_bytes(ks, 4, 32))
+    if len(ks) < 4:
+        return "no key share"
+    let group = (ks[0] << 8) | ks[1]
+    let klen = (ks[2] << 8) | ks[3]
+    if group != hs_group or klen != len(ks) - 4:
+        return "server key share is not the group we sent"
+    var shared: [Int] = []
+    if group == 29:
+        if klen != 32:
+            return "bad x25519 key share"
+        shared = x25519(hs_priv, sub_bytes(ks, 4, 32))
+    else:
+        shared = p256_shared(hs_priv, sub_bytes(ks, 4, klen))
+        if len(shared) != 32:
+            return "invalid P-256 key share"
     hs_transcript = cat(hs_ch, sh)
     hs_secret = handshake_secret(shared)
     hs_c = derive_secret(hs_secret, "c hs traffic", tls_hash(hs_transcript))
@@ -328,6 +409,41 @@ fn server_hello(sh: [Int]) -> Str:
     hs_s_key = traffic_key(hs_s)
     hs_s_iv = traffic_iv(hs_s)
     return ""
+
+# a random P-256 scalar in 1..n-1 (rejection; a retry has chance about 2^-32), or [] without random bytes
+fn p256_new_key() -> [Int]:
+    let c = curve_p256()
+    for i in 0..16:
+        let k = bytes_of(random_bytes(32))
+        if p256_scalar_ok(k, c):
+            return k
+    let none: [Int] = []
+    return none
+
+# HelloRetryRequest (section 4.1.4): only a request for secp256r1 (23) is followed, once. The transcript (section 4.4.1) becomes
+# message_hash(ClientHello1) || HelloRetryRequest || ClientHello2, so hs_ch takes that whole prefix and the code after
+# ServerHello (hs_transcript = hs_ch || ServerHello) needs no other change. Returns "retry", or an error text.
+fn hello_retry(hrr: [Int], exts: [Int]) -> Str:
+    if hs_hrr:
+        return "second HelloRetryRequest"
+    let sel = find_ext(exts, 51)
+    if len(sel) != 2 or ((sel[0] << 8) | sel[1]) != 23:
+        return "HelloRetryRequest for a group we do not support"
+    var cookie: [Int] = []
+    let ce = find_ext(exts, 44)
+    if len(ce) > 2:
+        cookie = sub_bytes(ce, 2, len(ce) - 2)
+    let key = p256_new_key()
+    if len(key) != 32:
+        return "no random bytes"
+    hs_priv = key
+    hs_group = 23
+    hs_hrr = true
+    let h1 = tls_hash(hs_ch)
+    let ch2 = client_hello_g(hs_sni, 23, p256_pub(key), hs_random, hs_sid, cookie)
+    hs_ch = cat(cat(cat([254, 0, 0, len(h1)], h1), hrr), ch2)
+    tcp_send(tls_fd, bytes_from(cat(cat([22, 3, 3], u16(len(ch2))), ch2)))
+    return "retry"
 
 # whole handshake messages from hs_buf: "" (need more), "done" (the server's Finished checked) or an error
 fn handshake_messages() -> Str:
@@ -422,17 +538,83 @@ fn finish_handshake():
     tcp_send(tls_fd, bytes_from(seal_record(traffic_key(hs_c), traffic_iv(hs_c), 0, 22, c_fin)))
     let c_ap = derive_secret(ms, "c ap traffic", h_sfin)
     let s_ap = derive_secret(ms, "s ap traffic", h_sfin)
-    tls_c_key = traffic_key(c_ap)
-    tls_c_iv = traffic_iv(c_ap)
-    tls_s_key = traffic_key(s_ap)
-    tls_s_iv = traffic_iv(s_ap)
+    tls_c_secret = c_ap
+    tls_s_secret = s_ap
+    tls_c_key = traffic_key(tls_c_secret)
+    tls_c_iv = traffic_iv(tls_c_secret)
+    tls_s_key = traffic_key(tls_s_secret)
+    tls_s_iv = traffic_iv(tls_s_secret)
     tls_c_seq = 0
     tls_s_seq = 0
     tls_state = 3
 
+# KeyUpdate changes only the sending or receiving application traffic secret (RFC 8446 sections 4.6.3 and 7.2).
+fn tls_traffic_update(secret: [Int]) -> [Int]:
+    return expand_label(secret, "traffic upd", [], hash_len(tls_hash_name()))
+
+fn tls_key_update(request_peer: Bool) -> Bool:
+    if tls_state != 3:
+        tls_error = "TLS connection is not ready"
+        return false
+    if tls_update_requested:
+        tls_error = "a TLS KeyUpdate response is still pending"
+        return false
+    var request = 0
+    if request_peer:
+        request = 1
+    let msg = [24, 0, 0, 1, request]
+    let rec = seal_record(tls_c_key, tls_c_iv, tls_c_seq, 22, msg)
+    if not tcp_send(tls_fd, bytes_from(rec)):
+        tls_error = "failed to send TLS KeyUpdate"
+        return false
+    tls_c_seq += 1
+    tls_c_secret = tls_traffic_update(tls_c_secret)
+    tls_c_key = traffic_key(tls_c_secret)
+    tls_c_iv = traffic_iv(tls_c_secret)
+    tls_c_seq = 0
+    tls_update_requested = request_peer
+    return true
+
+fn tls_post_handshake(data: [Int]) -> Bool:
+    tls_app_hs_buf = cat(tls_app_hs_buf, data)
+    while len(tls_app_hs_buf) >= 4:
+        let n = (tls_app_hs_buf[1] << 16) | (tls_app_hs_buf[2] << 8) | tls_app_hs_buf[3]
+        if len(tls_app_hs_buf) < 4 + n:
+            return true
+        let msg = sub_bytes(tls_app_hs_buf, 0, 4 + n)
+        tls_app_hs_buf = sub_bytes(tls_app_hs_buf, 4 + n, len(tls_app_hs_buf) - 4 - n)
+        if msg[0] == 4:
+            continue
+        if msg[0] != 24 or n != 1 or msg[4] > 1:
+            tls_error = "invalid TLS post-handshake message"
+            fail(tls_error)
+            tls_state = -1
+            return false
+        let requested = msg[4] == 1
+        tls_update_requested = false
+        tls_s_secret = tls_traffic_update(tls_s_secret)
+        tls_s_key = traffic_key(tls_s_secret)
+        tls_s_iv = traffic_iv(tls_s_secret)
+        tls_s_seq = 0
+        if requested and not tls_key_update(false):
+            fail(tls_error)
+            tls_state = -1
+            return false
+    return true
+
+fn tls_alert_error(alert: [Int]) -> Str:
+    if len(alert) != 2:
+        return "malformed TLS alert"
+    if alert[1] == 0:
+        return "close_notify"
+    return "TLS alert " + str(alert[1])
+
 # handshake that waits (the same steps as tls_begin/tls_step); true when the connection is ready
 fn tls_connect(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
-    if not tls_begin(ip, port, sni, timeout_ms):
+    return tls_connect_with_timeouts(ip, port, sni, timeout_ms, timeout_ms)
+
+fn tls_connect_with_timeouts(ip: Str, port: Int, sni: Str, connect_timeout_ms: Int, handshake_timeout_ms: Int) -> Bool:
+    if not tls_begin_with_timeouts(ip, port, sni, connect_timeout_ms, handshake_timeout_ms):
         return false
     return tls_finish_handshake()
 
@@ -463,31 +645,68 @@ fn tls_recv(timeout_ms: Int) -> Str:
     while true:
         let rec = read_record(timeout_ms)
         if len(rec) == 0:
+            if tcp_closed() and not tls_closed_flag:
+                tls_error = "connection closed without close_notify"
+                fail(tls_error)
+                tls_state = -1
             return ""
         if rec[0] != 23:
-            continue
+            tls_error = "unexpected TLS record type " + str(rec[0])
+            fail(tls_error)
+            tls_state = -1
+            return ""
         let inner = open_record(tls_s_key, tls_s_iv, tls_s_seq, rec)
         tls_s_seq += 1
         if len(inner) == 0:
             tls_error = "record did not authenticate"
+            fail(tls_error)
+            tls_state = -1
             return ""
         let kind = inner[len(inner) - 1]
         if kind == 23:
             return bytes_from(sub_bytes(inner, 0, len(inner) - 1))
         if kind == 21:
-            tls_closed_flag = true
+            let alert = sub_bytes(inner, 0, len(inner) - 1)
+            let message = tls_alert_error(alert)
+            if message == "close_notify":
+                if not tls_send_alert():
+                    fail(tls_error)
+                    tls_state = -1
+                    return ""
+                tls_closed_flag = true
+                tcp_close(tls_fd)
+                tls_fd = -1
+                return ""
+            tls_error = message
+            fail(tls_error)
+            tls_state = -1
             return ""
+        if kind == 22:
+            if not tls_post_handshake(sub_bytes(inner, 0, len(inner) - 1)):
+                return ""
+            continue
+        tls_error = "unexpected TLS content type " + str(kind)
+        fail(tls_error)
+        tls_state = -1
+        return ""
     return ""
 
 fn tls_close():
     if tls_fd >= 0:
-        tls_send_alert()
+        if tls_state == 3 and not tls_alert_sent:
+            tls_send_alert()
         tcp_close(tls_fd)
     tls_fd = -1
 
-fn tls_send_alert():
-    tcp_send(tls_fd, bytes_from(seal_record(tls_c_key, tls_c_iv, tls_c_seq, 21, [1, 0])))
+fn tls_send_alert() -> Bool:
+    if tls_fd < 0 or tls_state != 3 or tls_alert_sent:
+        return true
+    if not tcp_send(tls_fd, bytes_from(seal_record(tls_c_key, tls_c_iv, tls_c_seq, 21, [1, 0]))):
+        tls_error = "failed to send TLS close_notify"
+        return false
     tls_c_seq += 1
+    tls_alert_sent = true
+    return true
 
 fn tls_cert_count() -> Int:
     return len(tls_certs)

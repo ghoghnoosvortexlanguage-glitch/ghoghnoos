@@ -139,6 +139,21 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vstr(udp_recv(a[0].i, a[1].i))
     if name == "udp_peer":
         return vstr(udp_peer())
+    if name == "camera_open":
+        return vint(camera_open(a[0].s))
+    if name == "camera_frame":
+        return vstr(camera_frame(a[0].i, a[1].i))
+    if name == "camera_width":
+        return vint(camera_width(a[0].i))
+    if name == "camera_height":
+        return vint(camera_height(a[0].i))
+    if name == "camera_name":
+        return vstr(camera_name(a[0].i))
+    if name == "camera_close":
+        camera_close(a[0].i)
+        return vunit()
+    if name == "yuyv_to_rgb":
+        return vstr(yuyv_to_rgb(a[0].s, a[1].i, a[2].i))
     if name == "dns_lookup":
         return vstr(dns_lookup(a[0].s))
     if name == "dns_lookup_all":

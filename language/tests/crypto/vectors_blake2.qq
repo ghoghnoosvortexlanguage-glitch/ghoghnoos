@@ -1,0 +1,79 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# NOT COMPILED AND NOT TESTED YET. Tests of qq.blake2 with the vectors of RFC 7693, copied exactly from its text:
+# Appendix A (BLAKE2b-512 of "abc"), Appendix B (BLAKE2s-256 of "abc") and the grand hashes of the self-test module of
+# Appendix E (keyed and unkeyed hashes of deterministic data, for every digest size and several message lengths).
+import qq.crypto
+import qq.blake2
+
+fn check(name: Str, got: Bool, want: Bool):
+    if got == want:
+        print("PASS", name)
+    else:
+        print("FAIL", name)
+
+fn same(a: [Int], b: [Int]) -> Bool:
+    if len(a) != len(b):
+        return false
+    for i in 0..len(a):
+        if a[i] != b[i]:
+            return false
+    return true
+
+# the deterministic sequence of the RFC's selftest_seq (a Fibonacci generator seeded with 0xDEAD4BAD * seed)
+fn selftest_seq(n: Int, seed: Int) -> [Int]:
+    var out: [Int] = []
+    var a = (0xDEAD4BAD * seed) & 4294967295
+    var b = 1
+    for i in 0..n:
+        let t = (a + b) & 4294967295
+        a = b
+        b = t
+        out.push((t >> 24) & 255)
+    return out
+
+# hash of the hashes of all (digest size, message length) pairs, unkeyed and keyed; the hash over them is 32 bytes
+fn grand_b2b() -> [Int]:
+    let mdl = [20, 32, 48, 64]
+    let inl = [0, 3, 128, 129, 255, 1024]
+    let nokey: [Int] = []
+    var acc: [Int] = []
+    for i in 0..4:
+        let outlen = mdl[i]
+        for j in 0..6:
+            let inlen = inl[j]
+            let data = selftest_seq(inlen, inlen)
+            acc = cat(acc, blake2b(data, nokey, outlen))
+            let key = selftest_seq(outlen, outlen)
+            acc = cat(acc, blake2b(data, key, outlen))
+    return blake2b(acc, nokey, 32)
+
+fn grand_b2s() -> [Int]:
+    let mdl = [16, 20, 28, 32]
+    let inl = [0, 3, 64, 65, 255, 1024]
+    let nokey: [Int] = []
+    var acc: [Int] = []
+    for i in 0..4:
+        let outlen = mdl[i]
+        for j in 0..6:
+            let inlen = inl[j]
+            let data = selftest_seq(inlen, inlen)
+            acc = cat(acc, blake2s(data, nokey, outlen))
+            let key = selftest_seq(outlen, outlen)
+            acc = cat(acc, blake2s(data, key, outlen))
+    return blake2s(acc, nokey, 32)
+
+let nokey: [Int] = []
+# Appendix A and B
+let abc_b = unhex("ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923")
+check("rfc7693 A blake2b-512 abc", same(blake2b(text_bytes("abc"), nokey, 64), abc_b), true)
+let abc_s = unhex("508c5e8c327c14e2e1a72ba34eeb452f37458b209ed63a294d999b4c86675982")
+check("rfc7693 B blake2s-256 abc", same(blake2s(text_bytes("abc"), nokey, 32), abc_s), true)
+# Appendix E: the grand hashes
+check("rfc7693 E blake2b self-test", same(grand_b2b(), unhex("c23a7800d98123bd10f506c61e29da5603d763b8bbad2e737f5e765a7bccd475")), true)
+check("rfc7693 E blake2s self-test", same(grand_b2s(), unhex("6a411f08ce25adcdfb02aba641451cec53c598b24f4fc787fbdc88797f4c1dfe")), true)
+# sizes that must be refused
+check("blake2b refuses digest size 0", len(blake2b(text_bytes("abc"), nokey, 0)) == 0, true)
+check("blake2b refuses digest size 65", len(blake2b(text_bytes("abc"), nokey, 65)) == 0, true)
+check("blake2b refuses a key of 65 bytes", len(blake2b(text_bytes("abc"), selftest_seq(65, 1), 32)) == 0, true)
+check("blake2s refuses digest size 33", len(blake2s(text_bytes("abc"), nokey, 33)) == 0, true)
+check("blake2s refuses a key of 33 bytes", len(blake2s(text_bytes("abc"), selftest_seq(33, 1), 32)) == 0, true)

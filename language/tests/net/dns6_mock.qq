@@ -1,0 +1,60 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# IPv6-only DNS mock for G109; answers ipv6.qoqnoos with AAAA ::1 and returns NODATA for other types.
+let port = int(arg(1))
+let count = int(arg(2))
+let fd = udp_open("::1", port)
+if fd < 0:
+    print_err("IPv6 DNS listen failed")
+    exit(1)
+print("ready")
+fn name_of(q: Str) -> Str:
+    var p = 12
+    var parts: [Str] = []
+    while p < byte_len(q) and byte_at(q, p) != 0:
+        let n = byte_at(q, p)
+        parts.push(byte_slice(q, p + 1, n))
+        p += 1 + n
+    return parts.join(".")
+fn type_of(q: Str) -> Int:
+    var p = 12
+    while p < byte_len(q) and byte_at(q, p) != 0:
+        p += 1 + byte_at(q, p)
+    if p + 4 > byte_len(q):
+        return 0
+    return byte_at(q, p + 1) * 256 + byte_at(q, p + 2)
+fn response(q: Str, answer: Bool) -> Str:
+    var out: [Int] = [byte_at(q, 0), byte_at(q, 1), 129, 128, 0, 1, 0, 0, 0, 0, 0, 0]
+    if answer:
+        out[6] = 0
+        out[7] = 1
+    var p = 12
+    while p < byte_len(q):
+        let b = byte_at(q, p)
+        out.push(b)
+        p += 1
+        if b == 0:
+            break
+        p += b
+        for i in p - b..p:
+            out.push(byte_at(q, i))
+    for i in p..byte_len(q):
+        out.push(byte_at(q, i))
+    if answer:
+        for b in [192, 12, 0, 28, 0, 1, 0, 0, 0, 60, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]:
+            out.push(b)
+    return bytes_from(out)
+var served = 0
+while served < count:
+    let q = udp_recv(fd, 1000)
+    if q == "":
+        continue
+    let peer = udp_peer()
+    let close = byte_find(peer, "]", 0)
+    if close < 0 or close + 2 >= byte_len(peer):
+        continue
+    let host = byte_slice(peer, 1, close - 1)
+    let client_port = int(byte_slice(peer, close + 2, byte_len(peer) - close - 2))
+    let answer = name_of(q) == "ipv6.qoqnoos" and type_of(q) == 28
+    udp_send(fd, host, client_port, response(q, answer))
+    served += 1
+tcp_close(fd)

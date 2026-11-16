@@ -1,0 +1,35 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Verify DNS name constraints on an actual certificate chain.
+import qq.x509
+
+fn pem_list(path: Str) -> [[Int]]:
+    let text = read_file(path)
+    var out: [[Int]] = []
+    var p = 0
+    while true:
+        let a = byte_find(text, "-----BEGIN CERTIFICATE-----", p)
+        if a < 0:
+            return out
+        let z = byte_find(text, "-----END CERTIFICATE-----", a)
+        if z < 0:
+            return []
+        out.push(base64_decode(byte_slice(text, a + 27, z - a - 27)))
+        p = z + 25
+    return out
+
+let chain = pem_list(arg(1))
+if len(chain) != 2:
+    print("FAIL expected leaf and intermediate certificates")
+    exit(1)
+if load_roots(arg(2)) != 1:
+    print("FAIL trusted root certificate missing")
+    exit(1)
+let expected = arg(4) == "allow"
+let got = verify_chain(chain, arg(3), time_ms() / 1000)
+if got != expected:
+    print("FAIL name constraints result", cert_error)
+    exit(1)
+if got:
+    print("PASS permitted DNS name accepted")
+else:
+    print("PASS disallowed DNS name rejected")

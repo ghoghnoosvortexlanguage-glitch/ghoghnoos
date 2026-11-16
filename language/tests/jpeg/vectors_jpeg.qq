@@ -1,0 +1,94 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# NOT COMPILED AND NOT TESTED YET. Tests of qq.jpeg: the pieces derived here (zigzag, cosines), the default tables, two tiny
+# pictures whose entropy-coded data is worked out by hand from the standard Huffman tables, and files that must be refused.
+import qq.crypto
+import qq.jpeg
+
+fn check(name: Str, got: Bool, want: Bool):
+    if got == want:
+        print("PASS", name)
+    else:
+        print("FAIL", name)
+
+fn same(a: [Int], b: [Int]) -> Bool:
+    if len(a) != len(b):
+        return false
+    for i in 0..len(a):
+        if a[i] != b[i]:
+            return false
+    return true
+
+fn ones(n: Int) -> [Int]:
+    var z: [Int] = []
+    for i in 0..n:
+        z.push(1)
+    return z
+
+fn all_of(v: Int, n: Int) -> [Int]:
+    var z: [Int] = []
+    for i in 0..n:
+        z.push(v)
+    return z
+
+# a grey 8 x 8 picture with one block, the two standard tables left out of the file. q0: first quantizer value, data: the scan bytes
+fn tiny(q0: Int, data: Int) -> Str:
+    var f: [Int] = [255, 216]
+    # DQT: length 67, table 0, 64 values
+    f = cat(f, [255, 219, 0, 67, 0, q0])
+    f = cat(f, ones(63))
+    # SOF0: 8-bit, 8 x 8, one component (id 1, sampling 1x1, quantizer 0)
+    f = cat(f, [255, 192, 0, 11, 8, 0, 8, 0, 8, 1, 1, 17, 0])
+    # SOS: one component (id 1, tables 0 and 0), spectral 0..63, approximation 0
+    f = cat(f, [255, 218, 0, 8, 1, 1, 0, 0, 63, 0])
+    f = cat(f, [data])
+    f = cat(f, [255, 217])
+    return bytes_from(f)
+
+# the pieces derived here
+let z = jpg_zigzag()
+check("zigzag has 64 entries", len(z) == 64, true)
+check("zigzag starts 0 1 8 16 9 2", same(sub_bytes(z, 0, 6), [0, 1, 8, 16, 9, 2]), true)
+check("zigzag around the middle 3 10 17 24", same(sub_bytes(z, 6, 4), [3, 10, 17, 24]), true)
+check("zigzag ends 61 54 47 55 62 63", same(sub_bytes(z, 58, 6), [61, 54, 47, 55, 62, 63]), true)
+var seen = all_of(0, 64)
+for p in z:
+    seen[p] = 1
+var cnt = 0
+for s in seen:
+    cnt += s
+check("zigzag visits every position once", cnt == 64, true)
+# cos(pi / 4) squared is 1 / 2 (the numbers are times 2^20), cos(0) is 1, cos(pi / 2) is about 0
+let c4 = jpg_cos_k(4)
+let half = c4 * c4 / 1048576
+check("cos(pi/4)^2 = 1/2", half > 524288 - 64 and half < 524288 + 64, true)
+check("cos(0) = 1", jpg_cos_k(0) == 1048576, true)
+let c8 = jpg_cos_k(8)
+check("cos(pi/2) = 0", c8 > -64 and c8 < 64, true)
+check("default Huffman tables are consistent", jpeg_default_tables_ok(), true)
+
+# a flat grey picture: DC difference 0 is the code 00, end of block is 1010, padded with ones: 00101011 = 0x2B
+let a = jpeg_decode(tiny(1, 43))
+check("tiny grey 8x8 size", a.width == 8 and a.height == 8, true)
+check("tiny grey 8x8 pixels are all 128", len(text_bytes(a.rgb)) == 192 and same(text_bytes(a.rgb), all_of(128, 192)), true)
+
+# DC category 1 is the code 010, with the extra bit 1 the difference is +1; end of block 1010: 0101 1010 = 0x5A.
+# quantizer 80: coefficient 80, and the DC term gives 80 / 8 = 10 on every sample: 138
+let b = jpeg_decode(tiny(80, 90))
+check("tiny DC picture size", b.width == 8 and b.height == 8, true)
+check("tiny DC picture pixels are all 138", len(text_bytes(b.rgb)) == 192 and same(text_bytes(b.rgb), all_of(138, 192)), true)
+
+# files that must be refused: not a JPEG, too short, a progressive frame (marker C2), a cut file
+check("garbage is refused", jpeg_decode("hello world").width == 0, true)
+check("empty is refused", jpeg_decode("").width == 0, true)
+let prog = bytes_from([255, 216, 255, 194, 0, 11, 8, 0, 8, 0, 8, 1, 1, 17, 0, 255, 217])
+check("progressive is refused", jpeg_decode(prog).width == 0, true)
+let whole = text_bytes(tiny(1, 43))
+check("a cut file is refused", jpeg_decode(bytes_from(sub_bytes(whole, 0, 40))).width == 0, true)
+
+# camera_picture: a JPEG frame (MJPEG) and a YUYV frame, and the frames that give nothing
+let pj = camera_picture(tiny(80, 90), 8, 8)
+check("camera_picture of a JPEG frame", pj.width == 8 and pj.height == 8 and same(text_bytes(pj.rgb), all_of(138, 192)), true)
+let py = camera_picture(bytes_from([235, 128, 235, 128]), 2, 1)
+check("camera_picture of a YUYV frame", py.width == 2 and py.height == 1 and same(text_bytes(py.rgb), all_of(255, 6)), true)
+check("camera_picture of an empty frame gives nothing", camera_picture("", 2, 1).width == 0, true)
+check("camera_picture of a short YUYV frame gives nothing", camera_picture(bytes_from([16, 128, 16, 128]), 4, 4).width == 0, true)

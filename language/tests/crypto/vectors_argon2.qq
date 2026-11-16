@@ -1,0 +1,69 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# NOT COMPILED AND NOT TESTED YET. Tests of qq.argon2 with the vectors of RFC 9106 section 5, copied exactly from its text:
+# the pre-hashing digest (H0) and the tag of Argon2d, Argon2i and Argon2id (32 KiB, 3 passes, 4 lanes, 32-byte tag, password
+# 32 x 01, salt 16 x 02, secret 8 x 03, associated data 12 x 04), and for Argon2id also the first words of block 0 and the last
+# words of block 31 after the last pass, as the RFC prints them.
+import qq.crypto
+import qq.blake2
+import qq.argon2
+
+fn check(name: Str, got: Bool, want: Bool):
+    if got == want:
+        print("PASS", name)
+    else:
+        print("FAIL", name)
+
+fn same(a: [Int], b: [Int]) -> Bool:
+    if len(a) != len(b):
+        return false
+    for i in 0..len(a):
+        if a[i] != b[i]:
+            return false
+    return true
+
+fn rep(v: Int, n: Int) -> [Int]:
+    var z: [Int] = []
+    for i in 0..n:
+        z.push(v)
+    return z
+
+fn be32(x: Int) -> [Int]:
+    return [(x >> 24) & 255, (x >> 16) & 255, (x >> 8) & 255, x & 255]
+
+# word k of a block as the 8 bytes the RFC prints (most significant first): the high half, then the low half
+fn word_bytes(blk: [Int], k: Int) -> [Int]:
+    return cat(be32(blk[2 * k + 1]), be32(blk[2 * k]))
+
+let pw = rep(1, 32)
+let salt = rep(2, 16)
+let secret = rep(3, 8)
+let ad = rep(4, 12)
+
+# 5.1 Argon2d, 5.2 Argon2i, 5.3 Argon2id: the pre-hashing digest
+check("rfc9106 5.1 argon2d pre-hashing digest", same(argon2_h0(pw, salt, 4, 32, 32, 3, secret, ad, 0), unhex("b8819791a0359660bb7709c85fa48f04d5d82c05c5f215ccdb885491717cf757082c28b951be381410b5fc2eb7274033b9fdc7ae672bcaac5d179097a4af3109")), true)
+check("rfc9106 5.2 argon2i pre-hashing digest", same(argon2_h0(pw, salt, 4, 32, 32, 3, secret, ad, 1), unhex("c46065815276a0b3e731731c902f1fd80cf776907fbb7b6a5ca72e7b56011feeca446c86dd75b9469a5e6879dec4b72d0863fb939b982e5f397cc7d164fddaa9")), true)
+check("rfc9106 5.3 argon2id pre-hashing digest", same(argon2_h0(pw, salt, 4, 32, 32, 3, secret, ad, 2), unhex("2889de487eb42ae500c0007ed9252f1069eadec40d5765b485de6dc2437a67b8546a2f0acc1a0882db8fcf74714b472e94df421a5da1112ffa11434370a1e997")), true)
+
+# the tags
+check("rfc9106 5.1 argon2d tag", same(argon2(pw, salt, 4, 32, 32, 3, secret, ad, 0), unhex("512b391b6f1162975371d30919734294f868e3be3984f3c1a13a4db9fabe4acb")), true)
+check("rfc9106 5.2 argon2i tag", same(argon2(pw, salt, 4, 32, 32, 3, secret, ad, 1), unhex("c814d9d1dc7f37aa13f0d77f2494bda1c8de6b016dd388d29952a4c4672b6ce8")), true)
+let mem = argon2_memory(pw, salt, 4, 32, 32, 3, secret, ad, 2)
+check("rfc9106 5.3 argon2id memory is 32 blocks", len(mem) == 32, true)
+check("rfc9106 5.3 argon2id tag", same(argon2_tag(mem, 4, 32), unhex("0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659")), true)
+
+# 5.3 after pass 2: block 0, words 0 to 3, and block 31, words 124 to 127
+check("rfc9106 5.3 block 0 word 0", same(word_bytes(mem[0], 0), unhex("942363968ce597a4")), true)
+check("rfc9106 5.3 block 0 word 1", same(word_bytes(mem[0], 1), unhex("a22448c0bdad5760")), true)
+check("rfc9106 5.3 block 0 word 2", same(word_bytes(mem[0], 2), unhex("a5f80662b6fa8748")), true)
+check("rfc9106 5.3 block 0 word 3", same(word_bytes(mem[0], 3), unhex("a0f9b9ce392f719f")), true)
+check("rfc9106 5.3 block 31 word 124", same(word_bytes(mem[31], 124), unhex("d723359b485f509b")), true)
+check("rfc9106 5.3 block 31 word 125", same(word_bytes(mem[31], 125), unhex("cb78824f42375111")), true)
+check("rfc9106 5.3 block 31 word 126", same(word_bytes(mem[31], 126), unhex("35bc8cc6e83b1875")), true)
+check("rfc9106 5.3 block 31 word 127", same(word_bytes(mem[31], 127), unhex("0b012846a40f346a")), true)
+
+# parameters that must be refused (section 3.1)
+check("argon2 refuses 0 lanes", len(argon2id(pw, salt, 0, 32, 32, 3)) == 0, true)
+check("argon2 refuses memory below 8 KiB per lane", len(argon2id(pw, salt, 4, 32, 31, 3)) == 0, true)
+check("argon2 refuses a tag below 4 bytes", len(argon2id(pw, salt, 4, 3, 32, 3)) == 0, true)
+check("argon2 refuses 0 passes", len(argon2id(pw, salt, 4, 32, 32, 0)) == 0, true)
+check("argon2 refuses an unknown type", len(argon2(pw, salt, 4, 32, 32, 3, secret, ad, 3)) == 0, true)

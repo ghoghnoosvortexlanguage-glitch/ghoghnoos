@@ -1,0 +1,98 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Deterministic bounded mutation smoke-fuzz for DER/X.509 parsing.
+import qq.x509
+
+fn pem_list(path: Str) -> [[Int]]:
+    let text = read_file(path)
+    var out: [[Int]] = []
+    var p = 0
+    while true:
+        let a = byte_find(text, "-----BEGIN CERTIFICATE-----", p)
+        if a < 0:
+            return out
+        let z = byte_find(text, "-----END CERTIFICATE-----", a)
+        if z < 0:
+            return out
+        out.push(base64_decode(byte_slice(text, a + 27, z - a - 27)))
+        p = z + 25
+    return out
+
+fn next_state(state: Int) -> Int:
+    var value = state
+    value = value ^ (value << 13)
+    value = value ^ (value >> 17)
+    value = value ^ (value << 5)
+    return value & 2147483647
+
+fn probe(raw: [Int]) -> [Int]:
+    let cert = parse_cert(raw)
+    if not cert.ok:
+        return [1, 0]
+    if not der_tree_valid(raw, 0, len(raw), 0):
+        return [0, 1]
+    if len(cert.tbs) == 0 or cert.key_alg == "" or cert.not_before > cert.not_after:
+        return [0, 1]
+    if cert.has_name_constraints and not cert.is_ca:
+        return [0, 1]
+    return [1, 1]
+
+let here = dir_name(abs_path(arg(0)))
+var seeds = pem_list(join_path(here, "data/karafzar-chain.pem"))
+for root in pem_list(join_path(here, "data/isrg-root-x2.pem")):
+    seeds.push(root)
+
+var state = 1732584193
+var cases = 0
+var accepted = 0
+var failures = 0
+
+for seed in seeds:
+    var size = 0
+    while size <= len(seed):
+        let result = probe(sub_bytes(seed, 0, size))
+        cases += 1
+        accepted += result[1]
+        if result[0] == 0:
+            failures += 1
+        size += 1
+    for i in 0..len(seed):
+        var changed = seed
+        changed[i] = changed[i] ^ (1 << (i % 8))
+        let result = probe(changed)
+        cases += 1
+        accepted += result[1]
+        if result[0] == 0:
+            failures += 1
+    for round in 0..128:
+        var changed = seed
+        state = next_state(state)
+        let mutation_count = state % 4 + 1
+        for mutation in 0..mutation_count:
+            state = next_state(state)
+            let index = state % len(changed)
+            state = next_state(state)
+            let mask = state % 255 + 1
+            changed[index] = changed[index] ^ mask
+        let result = probe(changed)
+        cases += 1
+        accepted += result[1]
+        if result[0] == 0:
+            failures += 1
+
+for round in 0..256:
+    state = next_state(state)
+    let count = state % 2049
+    var raw: [Int] = []
+    for i in 0..count:
+        state = next_state(state)
+        raw.push(state & 255)
+    let result = probe(raw)
+    cases += 1
+    accepted += result[1]
+    if result[0] == 0:
+        failures += 1
+
+if failures == 0:
+    print("PASS x509 parser fuzz", cases, "inputs", accepted, "accepted")
+else:
+    print("FAIL x509 parser fuzz", cases, "inputs", failures, "invariant failures")

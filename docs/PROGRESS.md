@@ -497,3 +497,67 @@
 - اعمال D-100 (D-101): جدول S9 تا S16، MASTER بخش ۱ و ۵، عنوان T17، README کتابخانه‌ها، G2604، هشدار تاریخی LEGACY_PHASES.
   ابزار تازه‌ی اطلاع‌رسانی `language/tools/plan_check.qq` (مسیرهای طرح اصلی؛ خارج از CI) نوشته شد و **هنوز اجرا نشده**.
 - راستی‌آزمایی نشده: `bin/qoqnoos run language/tools/plan_check.qq` و docs_check پس از اصلاحات D-101.
+
+## T10: بررسی session id در ServerHello و بردارهای P-256 (2026-11-13)
+- `bash scripts/p256-check.sh` پیش از اصلاح session id سبز شد؛ شامل ساخت سه‌مرحله‌ای، بردارهای RFC 6979 و RFC 5903 §8.1، مقایسه‌ی ladder با double-and-add برای ۲۵ اسکالر، آزمون‌های ورودی نامعتبر، `crypto-test.sh`، `tls-test.sh` و CI.
+- `language/lib/qq/tls.qq`: در `server_hello`، `legacy_session_id_echo` با شناسه‌ی ClientHello به‌صورت ثابت‌زمان مقایسه می‌شود؛ طول حداکثر ۳۲، کوتاهی پیام و طول extension نیز بررسی می‌شود.
+- `language/tests/crypto/vectors_tls13.qq`: چهار آزمون رگرسیون برای شناسه‌ی نابرابر، طول بیش از ۳۲، فیلد ناقص و شناسه‌ی خالیِ برابر. `scripts/tls-test.sh`: ۲۲/۲۲ بردار در مفسر و بومی و همه‌ی آزمون‌های زنده PASS.
+- `QQ_BLESS=1 bash scripts/golden.sh`: ۱۴۵۵ خروجی مرجع ثبت شد؛ نسخه‌ی قبلی در `_backup/2026-11-13-tls-session-id/language/tests/selfhost/golden.txt` نگه‌داری شد.
+- `bash scripts/ci.sh`: «همه‌چیز سبز است»؛ مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵، selfhost شامل ۱۵۲ اجرای تفاضلی و ۹۰ برنامه‌ی بومی، رمزنگاری P-256 شانزده بررسی، TLS سبز، docs_check برابر ۲۱۸ مسیر بدون مورد گمشده، plan_check برابر ۱۳۱ مسیر بدون مورد گمشده و بررسی صفر وابستگی سبز. پس از افزودن همین گزارش‌ها: `./bin/qoqnoos run language/tools/docs_check.qq` برابر ۲۲۳ مسیر بدون مورد گمشده و `./bin/qoqnoos run language/tools/plan_check.qq` برابر ۱۳۱ مسیر بدون مورد گمشده.
+- پشتیبان پیش از ویرایش فایل‌های TLS، آزمون و مستندات: `_backup/2026-11-13-tls-session-id/`. G107 کامل نیست؛ CAVP/Wycheproof، KeyUpdate و alert کامل هنوز مانده‌اند.
+
+## T10: Wycheproof، KeyUpdate و بستن TLS تمیز (2026-11-13)
+- `vectors_p256.qq`: RFC 5903 §8.1 همراه Wycheproof tcIdهای 1، 3–5 و 332–334؛ tcId 1 پس از تطبیق دقیق نقطه‌ی عمومی با فایل رسمی اصلاح شد. ۲۳ بررسی P-256 بومی سبز.
+- `tls.qq`: مشتق‌سازی traffic secret جدید با label استاندارد `traffic upd`، چرخش کلید/IV و reset شمارنده‌ی هر جهت؛ مدیریت پیام KeyUpdate تکه‌تکه و پاسخ به درخواست همتا.
+- `tls_recv`: مدیریت `close_notify` و fatal alert، رد محتوای TLS نامعتبر، و گزارش قطع TCP بدون `close_notify`. `qq.web` ناهمگام خطای TLS را پیش از پذیرش پاسخ ناقص منتشر می‌کند.
+- `vectors_tls13.qq`: ۳۰/۳۰ بررسی در مفسر و بومی، شامل بردار مستقل traffic-update، alertهای malformed/fatal و پیام KeyUpdate تکه‌تکه.
+- `tls-test.sh`: آزمون زنده با OpenSSL محلی؛ KeyUpdate با/بی‌درخواست، چرخش کلید در هر دو جهت و دریافت `close_notify`؛ سایر آزمون‌های TLS/HTTPS نیز سبز.
+- `bash scripts/p256-check.sh`: ساخت، ۲۳ آزمون P-256، crypto، TLS و CI کامل سبز؛ در اجرای CI `docs_check` برابر ۲۲۳ و `plan_check` برابر ۱۳۱ مسیر بود. پس از افزودن همین گزارش‌ها، بررسی مستقل نهایی به‌ترتیب ۲۲۳ و ۱۳۳ مسیر را بدون مورد گمشده یافت.
+- NIST CAVP ECC CDH هنوز آزموده نشده است (دریافت منبع در این محیط HTTP 503 بود)؛ بنابراین G107 و تکمیل کل T10 را تمام‌شده علامت نزن.
+- golden پیش از بازتولید به `_backup/2026-11-13-tls-keyupdate/language/tests/selfhost/golden.txt` پشتیبان‌گیری شد؛ اکنون ۱۴۶۰ خروجی ثبت شده است.
+
+## T10: تکمیل بردارهای P-256، Wycheproof و آزمون‌های زنده‌ی TLS (2026-11-14)
+- `vectors_p256_cavp.qq`: هر ۲۵ رکورد P-256 از NIST CAVS 14.1 ECC CDH (COUNT 0..24) روی کد بومی PASS؛ داده‌ی تعبیه‌شده بایت‌به‌بایت با فایل منبع مقایسه شد. این آزمون، گواهی رسمی NIST نیست.
+- `vectors_p256_wycheproof.qq`: تمام ۳۳۰ مورد `valid` از Wycheproof ECDH/secp256r1؛ هر رکورد (tcId، scalar، نقطه، راز مشترک) بایت‌به‌بایت با JSON منبع تطبیق داده شد و ۳۳۰/۳۳۰ PASS.
+- `vectors_p256_wycheproof_invalid.qq`: ۱۶ مورد InvalidCurveAttack، tcId 332–347، از ورودی نقطه‌ی خام P-256 رد شدند؛ تطبیق نقطه‌ها با JSON منبع دقیق بود. این دامنه فقط موارد قابل‌آزمون از API نقطه‌ی SEC1 را شامل می‌شود، نه مواردی که نامعتبر بودنشان فقط به پارامتر منحنی/ترتیب داخل SPKI وابسته است.
+- `scripts/crypto-test.sh` این سه فایل را اجرا و خروجی شکست را به exit code غیرصفر تبدیل می‌کند؛ `scripts/p256-check.sh` از همین مسیر استفاده می‌کند.
+- `bash -n scripts/crypto-test.sh scripts/p256-check.sh scripts/tls-test.sh` سبز.
+- `bash scripts/p256-check.sh` با exit code ۰: ساخت سه‌مرحله‌ای و نقطه‌ی ثابت برقرار؛ P-256؛ رمزنگاری شامل ۲۵ CAVS و ۳۳۰/۱۶ Wycheproof؛ TLS شامل ۳۰/۳۰ در مفسر و بومی، handshake/HTTP، KeyUpdate دوطرفه، پاسخ به KeyUpdate نامعتبر با fatal alert، و `close_notify`؛ سپس CI کامل.
+- CI: در زمان اجرای `p256-check`، `docs_check` برابر ۲۲۳ مسیر و `plan_check` برابر ۱۳۳ مسیر بودند؛ پس از تکمیل همین گزارش‌ها، اجرای نهایی آن‌ها به‌ترتیب ۲۲۶ و ۱۳۸ مسیر را بدون مورد گمشده یافت. بررسی وابستگی‌ها پاک؛ پیام نهایی CI «همه‌چیز سبز است». آزمون نصب جداگانه‌ی package اجرا نشد، چون `unshare` در محیط موجود نبود.
+- golden پس از پشتیبان‌گیری در `_backup/2026-11-14-g107-wycheproof/language/tests/selfhost/golden.txt`، به ۱۴۸۰ خروجی ثبت شد.
+- G107 تکمیل شد؛ T10 ادامه دارد و گام بعد ممیزی بخش‌های مانده‌ی G108 (DNS، پاسخ بزرگ/TCP، timeout/retry و TTL) پیش از G109 است.
+
+## T10: DNS روی IPv6 و TCP IPv6 (G108/G109، 2026-11-14)
+- DNS A/AAAA، UDP روی IPv4/IPv6، nameserverهای IPv6 در `resolv.conf`، NODATA در برابر timeout، cache TTL و fallback پاسخ بریده‌شده به TCP پوشش داده شد. TCP/UDP IPv6، `sockaddr_in6`، listener و authority براکت‌دار نیز به runtime وصل شدند.
+- `qq.web` از پاسخ‌های A/AAAA استفاده می‌کند و گواهی/SNI را با نام میزبان اصلی بررسی می‌کند. ترتیب آدرس‌ها IPv6-first و interleave است؛ اتصال نامزد اول حداکثر ۲۵۰ms فرصت می‌گیرد و سپس تلاش‌ها ترتیبی‌اند، نه race هم‌زمان کامل RFC 8305.
+- `bash scripts/build.sh` با نقطه‌ی ثابت bootstrap موفق شد. `dns-test.sh`، `net-test.sh` و `ipv6-test.sh` سبز شدند؛ شبکه و DNS/HTTP IPv6 در مفسر و بومی، و TLS روی IPv6 با بررسی نام میزبان نیز آزموده شدند.
+- `bash scripts/tls-test.sh` با exit code صفر: ۳۰/۳۰ بردار TLS در مفسر و بومی، TLS زنده، HTTP(S)، IPv6/AAAA، fallback چندآدرسی، آزمون‌های منفی گواهی، proxy، KeyUpdate، HRR و cipher suites سبز.
+- اصلاح harness: سرور IPv6 این تست فقط یک درخواست HTTPS می‌پذیرد؛ `-naccept 2` باعث می‌شد `wait` بی‌پایان بماند، بااین‌که آزمون قبلاً PASS چاپ کرده بود. مقدار به ۱ اصلاح شد.
+- پیش از به‌روزرسانی golden، نسخه‌ی قبلی در `_backup/2026-11-14-g109-golden/golden.txt` نگه‌داری شد؛ اکنون ۱۵۰۵ خروجی مرجع ثبت شده است (شامل تست‌های تازه و فایل‌های تغییریافته‌ی worktree).
+- `docs_check` برابر ۲۲۵ مسیر و `plan_check` برابر ۱۴۲ مسیر بدون مورد گمشده. `bash scripts/ci.sh` پس از ثبت golden سبز شد: مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵، selfhost، crypto، TLS، DNS، شبکه، محیط، package، docs و plan همگی PASS. آزمون نصب جداگانه‌ی package به‌علت نبودن `unshare` SKIP ماند.
+- محدودیت‌های باقیمانده‌ی parser: IPv6 zone ID و نشانی IPv4-mapped پشتیبانی نمی‌شوند؛ T10 همچنان به موارد باز G101/G102/G105/G106/G110/G111 نیاز دارد.
+
+## T10: سخت‌گیری DER و آزمون‌های منفی X.509 (G101/G111، 2026-11-14)
+- پیش از ویرایش runtime/test، کپی‌های قبلی در `_backup/2026-11-14-g101-der/` و پیش از به‌روزرسانی تازه‌ی golden/runtime در `_backup/2026-11-14-g101-followup/` ذخیره شدند.
+- `qq.x509`: parser اکنون طول‌های DER کانونی، مصرف کامل درخت، INTEGER/BOOLEAN/BIT STRING/NULL/OID، ترتیب کانونی SET، انتهای دقیق گواهی، ترتیب فیلدهای اصلی، serial، زمان UTC/GeneralizedTime و یکسان‌بودن الگوریتم امضای TBS/بیرونی را بررسی می‌کند. SAN، basicConstraints، KU و EKU پردازش می‌شوند؛ RSA با کمتر از ۲۰۴۸ بیت رد می‌شود؛ EKU سرور روی leaf و issuer اعمال و critical ناشناخته fail-closed رد می‌شود.
+- `vectors_x509.qq`: اکنون ۵۶ بررسی در مفسر و بومی دارد، شامل DER بدشکل/SET-order، نسخه و فیلدهای اختیاری TBSCertificate، ساختار Name و شرط SAN بحرانی برای subject خالی، critical/default extension، نحو DNS SAN/wildcard، pathLen، KU/EKU و قواعد مرز DNS subtree. `tls-test.sh`: critical ناشناخته، nameConstraints غیرcritical، nameConstraints دارای IP/maximum (خارج از پشتیبانی)، EKU فقط codeSigning و RSA-1024 رد می‌شوند؛ همه‌ی آزمون‌های TLS زنده PASS.
+- `bash scripts/build.sh` نقطه‌ی ثابت bootstrap را حفظ کرد؛ `bash -n scripts/tls-test.sh` و `git diff --check` سبز؛ golden پس از پشتیبان‌گیری و راستی‌آزمایی ۱۵۴۰ خروجی دارد؛ آخرین `docs_check` برابر ۲۲۶ و `plan_check` برابر ۱۴۲ مسیر را بدون مورد گمشده یافتند.
+- G101/G106 همچنان بازند: DNS nameConstraints پیاده شده و آزمون زنده‌ی زنجیره آن را برای ریشه و میانی اعمال می‌کند؛ GeneralName غیر-DNS و maximum/minimum غیرصفر رد می‌شوند. mutation smoke-fuzz قطعی با ۸۸۲۷ ورودی اضافه شده، اما fuzz هدایت‌شده/طولانی‌مدت و ممیزی کامل قواعد Name/extension باقی‌اند. G111 نیز تا پیام خطای فارسی و آزمون‌های منفی تکمیلی کامل نیست.
+- `bash scripts/ci.sh` پس از افزودن آزمون‌ها exit code صفر داد: مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵، selfhost، golden ۱۵۴۰، X.509 native/interp (۴۶ بررسی)، AES، P-256، TLS، DNS، شبکه، محیط، package، docs_check (۲۲۶ مسیر)، plan_check (۱۴۲ مسیر) و وابستگی‌ها سبز. آزمون نصب جداگانه‌ی package فقط به‌دلیل نبود `unshare` SKIP شد.
+- G101/G106/G111 و کل T10 را کامل اعلام نکن؛ ادامه از nameConstraints کامل، قواعد باقیمانده‌ی RFC 5280 و fuzz است.
+
+## T10: mutation smoke-fuzz برای DER/X.509 (G101، 2026-11-14)
+- `language/tests/crypto/fuzz_x509.qq` یک corpus قطعی از گواهی‌های leaf/intermediate/root می‌گیرد و تمام prefixها، تغییر تک‌بایتی، ۳۸۴ تغییر چندبایتی و ۲۵۶ ورودی بایتی تصادفی را به `parse_cert` می‌دهد؛ invariantهای نتیجه‌ی پذیرفته‌شده بررسی می‌شوند.
+- `scripts/crypto-test.sh` آن را با مهلت ۶۰ ثانیه اجرا می‌کند؛ پس از enforce کردن قواعد SET و TBSCertificate، `timeout 60s ./bin/qoqnoos run language/tests/crypto/fuzz_x509.qq` خروجی `PASS x509 parser fuzz 8827 inputs 3288 accepted` داد. `bash scripts/crypto-test.sh` و CI کامل سبز شدند؛ golden (۱۵۴۰ خروجی)، docs_check (۲۲۶ مسیر) و plan_check (۱۴۲ مسیر) برابر شدند.
+- این آزمون، fuzz هدایت‌شده با coverage و آزمون طولانی‌مدت نیست؛ G101 باز می‌ماند. `x509.qq` نیز به‌روزرسانی شد تا توضیح بالای فایل با پشتیبانی DNS nameConstraints مطابق باشد.
+
+## T10: اعمال pathLenConstraint ریشه (G106، 2026-11-14)
+- `verify_chain` اکنون pathLenConstraint ریشه‌ی مورد اعتماد را نیز با تعداد CAهای میانی پایین‌دست می‌سنجد؛ پیش‌تر فقط محدودیت CAهای میانی بررسی می‌شد.
+- `x509_reject_root_pathlen.qq` به همراه زنجیره‌ی آزمون موقت OpenSSL (ریشه با pathLen=0، یک CA میانی و leaf) در `tls-test.sh` افزوده شد؛ زنجیره‌ی نقض‌کننده رد می‌شود.
+- `bash scripts/build.sh`، `bash -n scripts/tls-test.sh`، `git diff --check` و کل `bash scripts/tls-test.sh` سبز شدند.
+- این فقط یک بخش از G106 است؛ nameConstraints، قواعد کامل زنجیره و آزمون fuzz همچنان باز هستند.
+
+## T10: آزمون عدم downgrade TLS (G111، 2026-11-14)
+- آزمون زنده‌ی TLS 1.2-only با OpenSSL افزوده شد؛ کلاینت TLS 1.3 به‌درستی با alert شماره‌ی 70 (`protocol_version`) اتصال را رد می‌کند.
+- ابتدا آزمون دستی در همان shell سرور/کلاینت `handshake failed: TLS alert 70` داد؛ سپس `bash scripts/tls-test.sh` کامل پس از افزودن harness با exit code صفر اجرا شد، از جمله آزمون downgrade و بقیه‌ی TLS/X.509.
+- G111 تا پیام‌های خطای فارسی و تکمیل آزمون‌های منفی باز می‌ماند.

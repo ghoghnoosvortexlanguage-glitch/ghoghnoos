@@ -1,0 +1,141 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Tests of p256.qq (ECDH on P-256):
+#   1. the private key of RFC 6979 A.2.5 gives the public key already used by vectors_ecdsa.qq (an official pair)
+#   2. the constant-time ladder equals the plain double-and-add of qq.crypto (whose group law the ECDSA vectors check)
+#      for edge scalars (1, 2, 3, n-1, n-2) and 20 scalars derived by SHA-256
+#   3. both sides of an exchange get the same secret
+#   4. invalid input is refused: scalar 0, scalar n, wrong length, wrong prefix, x = p, a point off the curve
+# Additional P-256 ECDH test cases are copied from C2SP Wycheproof:
+# https://github.com/C2SP/wycheproof/blob/main/testvectors_v1/ecdh_secp256r1_test.json
+import qq.crypto
+import qq.p256
+
+fn check(name: Str, got: Bool, want: Bool):
+    if got == want:
+        print("PASS", name)
+    else:
+        print("FAIL", name)
+
+fn same(a: [Int], b: [Int]) -> Bool:
+    return len(a) == len(b) and hex(a) == hex(b)
+
+fn zeros_bn_bytes(n: Int) -> [Int]:
+    var z: [Int] = []
+    for i in 0..n:
+        z.push(0)
+    return z
+
+# reference: plain double and add with the variable-time code of qq.crypto (public inputs only); x || y as 64 bytes
+fn ref_xy(k: [Int]) -> [Int]:
+    let c = curve_p256()
+    let pm = c.p
+    let one = to_mont(pm.one, pm)
+    let g = Pt(x: to_mont(c.gx, pm), y: to_mont(c.gy, pm), z: one)
+    var acc = Pt(x: one, y: one, z: zeros_bn(16))
+    let kl = bn_from_bytes(k, 16)
+    var i = 255
+    while i >= 0:
+        acc = pt_double(acc, pm)
+        if bit_at(kl, i) == 1:
+            acc = pt_add(acc, g, pm)
+        i -= 1
+    let zinv = mont_inv(acc.z, pm)
+    let zinv2 = mont_mul(zinv, zinv, pm)
+    let zinv3 = mont_mul(zinv2, zinv, pm)
+    let x = from_mont(mont_mul(acc.x, zinv2, pm), pm)
+    let y = from_mont(mont_mul(acc.y, zinv3, pm), pm)
+    return cat(bn_to_bytes(x, 32), bn_to_bytes(y, 32))
+
+fn pad32(b: [Int]) -> [Int]:
+    var o = b
+    while len(o) < 32:
+        o = cat([0], o)
+    return o
+
+# 1. RFC 6979 A.2.5: private key x and public key U = (Ux, Uy); the public key is the one of vectors_ecdsa.qq
+let d6979 = unhex("C9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721")
+let u6979 = cat([4], cat(unhex("60FED4BA255A9D31C961EB74C6356D68C049B8923B61FA6CE669622E60F29FB6"), unhex("7903FE1008B8BC99A41AE9E95628BC64F2F1B20C2D7E9F5177A3C294D4462299")))
+check("rfc6979 A.2.5 public key", same(p256_pub(d6979), u6979), true)
+
+# 1b. RFC 5903 section 8.1 (256-bit random ECP group), copied exactly from the RFC text: both public keys and the shared secret
+let i5903 = unhex("C88F01F510D9AC3F70A292DAA2316DE544E9AAB8AFE84049C62A9C57862D1433")
+let gi5903 = cat([4], cat(unhex("DAD0B65394221CF9B051E1FECA5787D098DFE637FC90B9EF945D0C3772581180"), unhex("5271A0461CDB8252D61F1C456FA3E59AB1F45B33ACCF5F58389E0577B8990BB3")))
+let r5903 = unhex("C6EF9C5D78AE012A011164ACB397CE2088685D8F06BF9BE0B283AB46476BEE53")
+let gr5903 = cat([4], cat(unhex("D12DFB5289C8D4F81208B70270398C342296970A0BCCB74C736FC7554494BF63"), unhex("56FBF3CA366CC23E8157854C13C58D6AAC23F046ADA30F8353E74F33039872AB")))
+let girx5903 = unhex("D6840F6B42F6EDAFD13116E0E12565202FEF8E9ECE7DCE03812464D04B9442DE")
+check("rfc5903 8.1 initiator public key", same(p256_pub(i5903), gi5903), true)
+check("rfc5903 8.1 responder public key", same(p256_pub(r5903), gr5903), true)
+check("rfc5903 8.1 shared secret, initiator side", same(p256_shared(i5903, gr5903), girx5903), true)
+check("rfc5903 8.1 shared secret, responder side", same(p256_shared(r5903, gi5903), girx5903), true)
+
+# Wycheproof ECDH/secp256r1 test cases 1, 3, 4 and 5. The public field is the
+# uncompressed point payload from each test's X.509 SubjectPublicKeyInfo.
+let wy_private_1 = unhex("0612465c89a023ab17855b0a6bcebfd3febb53aef84138647b5352e02c10c346")
+let wy_peer_1 = unhex("0462d5bd3372af75fe85a040715d0f502428e07046868b0bfdfa61d731afe44f26ac333a93a9e70a81cd5a95b5bf8d13990eb741c8c38872b4a07d275a014e30cf")
+check("wycheproof ECDH P-256 tcId 1", same(p256_shared(wy_private_1, wy_peer_1), unhex("53020d908b0219328b658b525f26780e3ae12bcd952bb25a93bc0895e1714285")), true)
+
+let wy_private_edge = unhex("0a0d622a47e48f6bc1038ace438c6f528aa00ad2bd1da5f13ee46bf5f633d71a")
+let wy_peer_3 = unhex("0458fd4168a87795603e2b04390285bdca6e57de6027fe211dd9d25e2212d29e62080d36bd224d7405509295eed02a17150e03b314f96da37445b0d1d29377d12c")
+let wy_peer_4 = unhex("04a1ecc24bf0d0053d23f5fd80ddf1735a1925039dc1176c581a7e795163c8b9ba2cb5a4e4d5109f4527575e3137b83d79a9bcb3faeff90d2aca2bed71bb523e7e")
+let wy_peer_5 = unhex("041b0e7437c33d379929430d3ec10df59bed7fe2a1d950c5791e1e9ddeef1f4d70fbdb0e3bbce63a27f27838c685207f2ccaf689d25eb622744db1168ac92619e8")
+check("wycheproof ECDH P-256 tcId 3 (zero shared x)", same(p256_shared(wy_private_edge, wy_peer_3), zeros_bn_bytes(32)), true)
+check("wycheproof ECDH P-256 tcId 4 (shared x = p - 3)", same(p256_shared(wy_private_edge, wy_peer_4), unhex("ffffffff00000001000000000000000000000000fffffffffffffffffffffffc")), true)
+check("wycheproof ECDH P-256 tcId 5 (shared x = 2^16)", same(p256_shared(wy_private_edge, wy_peer_5), unhex("0000000000000000000000000000000000000000000000000000000000010000")), true)
+
+let wy_private_invalid = unhex("7e4aa54f714bf01df85c50269bea3a86721f84afe74f7b41ea58abcf3474e88d")
+check("wycheproof ECDH P-256 tcId 332 (invalid point 0,0)", len(p256_shared(wy_private_invalid, cat([4], zeros_bn_bytes(64)))) == 0, true)
+check("wycheproof ECDH P-256 tcId 333 (invalid point 0,1)", len(p256_shared(wy_private_invalid, cat(cat([4], zeros_bn_bytes(32)), cat(zeros_bn_bytes(31), [1])))) == 0, true)
+let wy_p_minus_1 = unhex("ffffffff00000001000000000000000000000000fffffffffffffffffffffffe")
+check("wycheproof ECDH P-256 tcId 334 (invalid point p-1,0)", len(p256_shared(wy_private_invalid, cat(cat([4], wy_p_minus_1), zeros_bn_bytes(32)))) == 0, true)
+
+# 2. ladder against double-and-add
+let n_bytes = unhex("ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551")
+var scalars: [[Int]] = []
+scalars.push(pad32([1]))
+scalars.push(pad32([2]))
+scalars.push(pad32([3]))
+var nm1 = n_bytes
+nm1[31] = nm1[31] - 1
+scalars.push(nm1)
+var nm2 = n_bytes
+nm2[31] = nm2[31] - 2
+scalars.push(nm2)
+for i in 0..20:
+    var s = sha256(text_bytes("p256 test " + str(i)))
+    # keep it below n: the top byte of n is ff, so clearing the top bit of the hash is enough
+    s[0] = s[0] & 127
+    scalars.push(s)
+var good = 0
+var bad = 0
+for s in scalars:
+    let pub = p256_pub(s)
+    if len(pub) == 65 and pub[0] == 4 and same(sub_bytes(pub, 1, 64), ref_xy(s)):
+        good += 1
+    else:
+        bad += 1
+print("ladder = double and add matched: " + str(good) + " wrong: " + str(bad))
+check("ladder = double and add (" + str(good + bad) + " scalars)", bad == 0 and good > 0, true)
+
+# 3. both sides get the same secret
+let a = sha256(text_bytes("alice"))
+let b = sha256(text_bytes("bob"))
+let sa = p256_shared(a, p256_pub(b))
+let sb = p256_shared(b, p256_pub(a))
+check("dh both sides equal", len(sa) == 32 and same(sa, sb), true)
+
+# 4. refusals
+check("scalar 0 refused", len(p256_pub(pad32([0]))) == 0, true)
+check("scalar n refused", len(p256_pub(n_bytes)) == 0, true)
+check("scalar of wrong length refused", len(p256_pub([1, 2, 3])) == 0, true)
+let peer = p256_pub(b)
+check("good peer accepted", len(p256_shared(a, peer)) == 32, true)
+check("short peer refused", len(p256_shared(a, sub_bytes(peer, 0, 64))) == 0, true)
+var wrong_prefix = peer
+wrong_prefix[0] = 2
+check("compressed prefix refused", len(p256_shared(a, wrong_prefix)) == 0, true)
+var off_curve = peer
+off_curve[64] = off_curve[64] ^ 1
+check("point off the curve refused", len(p256_shared(a, off_curve)) == 0, true)
+let p_bytes = unhex("ffffffff00000001000000000000000000000000ffffffffffffffffffffffff")
+check("x = p refused", len(p256_shared(a, cat(cat([4], p_bytes), sub_bytes(peer, 33, 32)))) == 0, true)
+check("point at (0, 0) refused", len(p256_shared(a, cat([4], zeros_bn_bytes(64)))) == 0, true)

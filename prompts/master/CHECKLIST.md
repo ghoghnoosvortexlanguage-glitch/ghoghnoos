@@ -17,17 +17,17 @@
 - [x] G009 تصمیم درباره‌ی ۱۳ نمونه‌ی `tests/grammar/` (Q4): بازنویسی به نحو امروز/آینده و ثبت هر کدام با ویژگی‌ای که منتظرش است (2026-11-03, af17b48)
 
 ## ۱. HTTPS کامل (T10)
-- [ ] G101 تجزیه‌ی DER/ASN.1 و X.509 v3 (پسوندها: SAN، basicConstraints، keyUsage، extKeyUsage، nameConstraints)
+- [ ] G101 تجزیه‌ی DER/ASN.1 و X.509 v3 (پسوندها: SAN، basicConstraints، keyUsage، extKeyUsage، nameConstraints؛ DNS nameConstraints شامل permitted/excluded و مرز نام آزموده شده؛ ترتیب کانونی DER SET، نسخه و فیلدهای اختیاری TBSCertificate، قواعد critical/default extension، ساختار Name و الزام SAN بحرانی برای subject خالی بررسی می‌شوند؛ نحو dNSName در SAN و wildcard تک‌برچسبی بررسی می‌شود؛ GeneralNameهای غیر-DNS در nameConstraints و maximum/minimum پشتیبانی نمی‌شوند و fail-closed رد می‌شوند؛ آزمون mutation قطعی ۸۸۲۷ ورودی دارد، اما قواعد کامل Name/extension و fuzz هدایت‌شده/طولانی‌مدت هنوز مانده‌اند)
 - [ ] G102 ECDSA P-256 و P-384 (SEC 1، FIPS 186-5) با بردارهای Wycheproof-مانند از روی مشخصات رسمی (NIST CAVP)
 - [x] G103 RSA PKCS#1 v1.5 و RSA-PSS (فقط تأیید) با بردارهای NIST؛ عدد بزرگ constant-time (2026-11-03, D-087؛ بردار Wycheproof ۲۵۸+۱۰۸؛ تأیید روی داده‌ی عمومی، پس زمان‌ثابت لازم نیست)
 - [x] G104 SHA-384 و SHA-512 (FIPS 180-4) (2026-11-03, 0ff72f1؛ بردارهای FIPS)
 - [ ] G105 Ed25519 (RFC 8032) — تأیید و امضا
-- [ ] G106 زنجیره‌ی گواهی تا ریشه از فایل‌های CA سیستم (`/etc/ssl/certs`)؛ بررسی زمان، نام میزبان (RFC 6125)، پسوندها
-- [ ] G107 TLS 1.3: CertificateVerify، رمزهای AES-128-GCM و AES-256-GCM (با AES-NI و جایگزین نرم‌افزاری constant-time)، P-256 در key_share، HelloRetryRequest، تکه‌تکه‌شدن رکورد، alert‌ها، KeyUpdate
-- [ ] G108 DNS: کلاینت UDP (RFC 1035)، `/etc/resolv.conf`، `/etc/hosts`، A و AAAA، مهلت و تلاش دوباره
-- [ ] G109 IPv6 در TCP
+- [ ] G106 زنجیره‌ی گواهی تا ریشه از فایل‌های CA سیستم (`/etc/ssl/certs`)؛ بررسی زمان، نام میزبان (RFC 6125)، پسوندها (pathLenConstraint ریشه/میانی و DNS nameConstraints آزموده و اعمال می‌شوند؛ GeneralNameهای دیگر در NC فعلاً رد می‌شوند)
+- [x] G107 TLS 1.3: CertificateVerify، AES-128/256-GCM، P-256/HRR، KeyUpdate و close_notify/fatal alert؛ ۲۵ بردار NIST CAVS 14.1، ۳۳۰ مورد معتبر و ۱۶ حمله‌ی منحنی نامعتبر Wycheproof، آزمون زنده‌ی alert (2026-11-14؛ تست‌ها سبز، کامیت به‌دلیل worktree ازپیش‌تغییریافته انجام نشد)
+- [x] G108 DNS: کلاینت UDP (RFC 1035)، `/etc/resolv.conf`، `/etc/hosts`، A و AAAA، مهلت و تلاش دوباره (2026-11-14؛ `dns-test.sh` و `ipv6-test.sh` در مفسر و بومی)
+- [x] G109 IPv6 در TCP؛ انتخاب سبک آدرس‌های A/AAAA با مهلت اتصال کوتاه برای نامزد اول و fallback ترتیبی (2026-11-14؛ آزمون HTTP/TLS محلی)
 - [ ] G110 `http_request("https://...")` و محیط ققنوس با سایت واقعی؛ سقف بدنه، redirect، gzip (پس از G704)
-- [ ] G111 آزمون منفی TLS: گواهی منقضی، نام اشتباه، امضای جعلی، زنجیره‌ی ناقص، downgrade — همه باید رد شوند
+- [ ] G111 آزمون منفی TLS: انقضا، نام اشتباه، امضای خراب، زنجیره‌ی ناقص، CA ناشناس، کلید RSA ضعیف، critical ناشناخته، nameConstraints پیاده‌نشده، EKU نامناسب، نقض pathLen ریشه و رد TLS 1.2 در برابر کلاینت TLS 1.3 اکنون آزموده‌اند؛ پیام خطای فارسی و آزمون‌های منفی تکمیلی هنوز مانده
 - [x] G112 کتابخانه شود: `language/tests/crypto/*` → `qq.crypto` و `qq.net.tls` (T08) (2026-11-03, D-083؛ نام‌ها: qq.crypto، qq.x509، qq.tls، qq.web)
 
 ## ۲. هسته‌ی زبان (T01)
@@ -335,6 +335,10 @@
 - [ ] G2807 ققنوس در مرورگر: WASM با دسترسی DOM، رویداد و Canvas/WebGPU (با G908، G1406)
 - [ ] G2808 ساخت سایت کامل با ققنوس (سمت سرور و مرورگر)، دسترس‌پذیری و RTL — با G2506
 - [ ] G2809 قابلیت‌های همه‌ی فریم‌ورک‌های B024–B051 `libraries/LIBRARIES_LIST.md` روی همین پایه
+
+## ۲۸. سایت و ققنوس ذره‌ای (W-32، `tracks/T25-site-and-particles.md`؛ پرامپت‌های اصلی در `/home/sadegh/karafzar/disin/`)
+- [ ] G3001–G3011 مسیر الف: ققنوس ذره‌ای روی سایت فعلی (فهرست و تغییر نام، ParticleEngine، AvatarField، لود، GlyphSampler/TextAssembler، حالت‌ها، کیفیت و دسترس‌پذیری، تست، انتقال بعدی به ققنوس/آذر) — جزئیات هر کدام در T25. **پیش از شروع G3001/G3002 از صاحب پروژه بپرس:** نام کاراکتر «سیمرغ» (W-27) عوض شود یا نه (T25 بند ۴)
+- [ ] G3020–G3028 مسیر ب: بازسازی سایت فقط با ققنوس (فاز ۰ تا ۴، طراحی، افسانه و نبردها، ۳۰ زبان، انتقال strangler، امنیت) — جزئیات در T25، پس از M1، M2، M5، M9
 
 ## ۲۷. محیط ققنوس: کاراکتر سیمرغ، دوربین، صدا، سرعت (W-26 تا W-31)
 - [x] G2901 نشان ققنوس در داک/نوار: WM_CLASS هر برنامه + فایل .desktop (D-088) (2026-11-03, 9eaf41c؛ دیدن چشمی: صاحب پروژه)

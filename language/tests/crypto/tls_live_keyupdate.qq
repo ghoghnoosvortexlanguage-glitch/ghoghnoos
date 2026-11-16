@@ -1,0 +1,36 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Live TLS 1.3 KeyUpdate; scripts/tls-test.sh runs this only against local OpenSSL test servers.
+import qq.crypto
+import qq.tls
+
+let ip = arg(1)
+let port = int(arg(2))
+let name = arg(3)
+let request_peer = arg(4) == "request"
+if not tls_connect(ip, port, name, 10000):
+    print("handshake failed:", tls_error)
+    exit(1)
+if not tls_key_update(request_peer):
+    print("KeyUpdate failed:", tls_error)
+    exit(1)
+if not tls_send("GET / HTTP/1.1\r\nHost: " + name + "\r\nConnection: close\r\nUser-Agent: qoqnoos\r\n\r\n"):
+    print("request failed:", tls_error)
+    exit(1)
+var got = ""
+while true:
+    let part = tls_recv(10000)
+    if part == "":
+        break
+    got = got + part
+if tls_error != "":
+    print("TLS receive failed:", tls_error)
+    exit(1)
+if not tls_closed_flag:
+    print("peer closed without close_notify")
+    exit(1)
+let first_line = line_at(replace(got, "\r", ""), 0)
+if first_line != "HTTP/1.0 200 ok":
+    print("KeyUpdate HTTP failed:", first_line)
+    exit(1)
+print("KeyUpdate:", request_peer, "HTTP:", first_line, "close_notify: true")
+tls_close()

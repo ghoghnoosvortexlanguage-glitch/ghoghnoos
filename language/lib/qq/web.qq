@@ -40,8 +40,14 @@ fn web_proxy(host: Str) -> Str:
     let sl = byte_find(p, "/", 0)
     if sl >= 0:
         p = byte_slice(p, 0, sl)
-    if byte_find(p, ":", 0) < 0:
-        p = p + ":80"
+    let proxy_authority = web_authority(p, 80)
+    if proxy_authority == "":
+        return ""
+    let proxy_parts = split_text_by(proxy_authority, "\n")
+    if contains(proxy_parts[0], ":"):
+        p = "[" + proxy_parts[0] + "]:" + proxy_parts[1]
+    else:
+        p = proxy_parts[0] + ":" + proxy_parts[1]
     let h = lower(host)
     for e in split_text_by(web_env2("no_proxy", "NO_PROXY"), ","):
         var n = lower(trim(e))
@@ -49,6 +55,8 @@ fn web_proxy(host: Str) -> Str:
             return ""
         if starts_with(n, "."):
             n = byte_slice(n, 1, byte_len(n) - 1)
+        if starts_with(n, "[") and ends_with(n, "]"):
+            n = byte_slice(n, 1, byte_len(n) - 2)
         if n != "" and (h == n or ends_with(h, "." + n)):
             return ""
     return p
@@ -79,17 +87,22 @@ fn web_tunnel(proxy: Str, host: Str, port: Int, timeout_ms: Int) -> Int:
     return -1
 
 fn web_tunnel_begin(proxy: Str, host: Str, port: Int, timeout_ms: Int) -> Int:
-    let c = byte_find(proxy, ":", 0)
-    var pip = byte_slice(proxy, 0, c)
+    let authority = web_authority(proxy, 80)
+    if authority == "":
+        web_last_error = "invalid proxy address"
+        return -1
+    let proxy_parts = split_text_by(authority, "\n")
+    var pip = proxy_parts[0]
     if pip == "localhost":
         pip = "127.0.0.1"
-    elif not is_ip4(pip):
-        pip = dns_lookup(pip)
-    let fd = tcp_connect(pip, int(byte_slice(proxy, c + 1, byte_len(proxy) - c - 1)), timeout_ms)
+    let fd = tcp_connect(pip, int(proxy_parts[1]), timeout_ms)
     if fd < 0:
         web_last_error = "no connection to the proxy " + proxy
         return -1
-    let target = host + ":" + str(port)
+    var target_host = host
+    if contains(host, ":"):
+        target_host = "[" + host + "]"
+    let target = target_host + ":" + str(port)
     if not tcp_send(fd, "CONNECT " + target + " HTTP/1.1\r\nHost: " + target + "\r\nUser-Agent: qoqnoos\r\n\r\n"):
         tcp_close(fd)
         web_last_error = "no connection to the proxy " + proxy
@@ -115,6 +128,48 @@ fn is_ip4(s: Str) -> Bool:
         if c != "." and (c < "0" or c > "9"):
             return false
     return true
+
+fn web_authority(authority: Str, default_port: Int) -> Str:
+    if authority == "":
+        return ""
+    var host = authority
+    var port_text = ""
+    if starts_with(authority, "["):
+        let close = byte_find(authority, "]", 1)
+        if close < 0:
+            return ""
+        host = byte_slice(authority, 1, close - 1)
+        if not contains(host, ":"):
+            return ""
+        let tail = byte_slice(authority, close + 1, byte_len(authority) - close - 1)
+        if tail != "":
+            if not starts_with(tail, ":"):
+                return ""
+            port_text = byte_slice(tail, 1, byte_len(tail) - 1)
+    else:
+        let colon = byte_find(authority, ":", 0)
+        if colon >= 0:
+            if byte_find(authority, ":", colon + 1) >= 0:
+                return ""
+            host = byte_slice(authority, 0, colon)
+            port_text = byte_slice(authority, colon + 1, byte_len(authority) - colon - 1)
+    if host == "":
+        return ""
+    var port = default_port
+    if port_text != "":
+        port = 0
+        for i in 0..byte_len(port_text):
+            let digit = byte_at(port_text, i)
+            if digit < 48 or digit > 57:
+                return ""
+            port = port * 10 + digit - 48
+            if port > 65535:
+                return ""
+        if port < 1:
+            return ""
+    elif byte_at(authority, byte_len(authority) - 1) == 58:
+        return ""
+    return host + "\n" + str(port)
 
 fn web_may_repeat(req: Str) -> Bool:
     return starts_with(req, "GET ") or starts_with(req, "HEAD ")
@@ -178,12 +233,12 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
     if slash >= 0:
         hostport = byte_slice(rest, 0, slash)
         path = byte_slice(rest, slash, byte_len(rest) - slash)
-    var host = hostport
-    var port = 443
-    let colon = byte_find(hostport, ":", 0)
-    if colon >= 0:
-        host = byte_slice(hostport, 0, colon)
-        port = int(byte_slice(hostport, colon + 1, byte_len(hostport) - colon - 1))
+    let authority = web_authority(hostport, 443)
+    if authority == "":
+        return web_fail("invalid address")
+    let authority_parts = split_text_by(authority, "\n")
+    let host = authority_parts[0]
+    let port = int(authority_parts[1])
     let proxy = web_proxy(host)
     var addrs: [Str] = [host]
     if proxy == "":
@@ -199,13 +254,17 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
     req = req + "\r\n" + body
     # each address of the name in turn: a path that fails or stops sending (some routes do) moves to the next one
     var last_error = ""
-    for ip in addrs:
+    for i in 0..len(addrs):
+        let ip = addrs[i]
         if ip == "":
             continue
         var via = ip
         if proxy != "":
             via = "proxy:" + proxy
-        let r = https_attempt(via, port, host, req, timeout_ms)
+        var connect_timeout = timeout_ms
+        if i == 0 and len(addrs) > 1:
+            connect_timeout = min(timeout_ms, 250)
+        let r = https_attempt(via, port, host, req, timeout_ms, connect_timeout)
         if web_attempt_ok:
             if web_last_status > 0:
                 web_last_error = ""
@@ -221,7 +280,7 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
 # this address did not give a whole answer
 global web_attempt_ok = false
 
-fn https_attempt(ip: Str, port: Int, host: Str, req: Str, timeout_ms: Int) -> Str:
+fn https_attempt(ip: Str, port: Int, host: Str, req: Str, timeout_ms: Int, connect_timeout_ms: Int) -> Str:
     web_attempt_ok = false
     web_req_sent = false
     if starts_with(ip, "proxy:"):
@@ -231,7 +290,7 @@ fn https_attempt(ip: Str, port: Int, host: Str, req: Str, timeout_ms: Int) -> St
         if not tls_connect_on(fd, host, timeout_ms):
             web_last_error = tls_error
             return ""
-    elif not tls_connect(ip, port, host, timeout_ms):
+    elif not tls_connect_with_timeouts(ip, port, host, connect_timeout_ms, timeout_ms):
         web_last_error = tls_error
         return ""
     if not tls_send(req):
@@ -380,7 +439,10 @@ global wb_phead = ""
 # starts the connection to the current address (or through the proxy); false when it could not even start
 fn wb_start() -> Bool:
     if wb_proxy == "":
-        return tls_begin(wb_addrs[wb_ai], wb_port, wb_host, wb_timeout)
+        var connect_timeout = wb_timeout
+        if wb_ai == 0 and len(wb_addrs) > 1:
+            connect_timeout = min(wb_timeout, 250)
+        return tls_begin_with_timeouts(wb_addrs[wb_ai], wb_port, wb_host, connect_timeout, wb_timeout)
     wb_pfd = web_tunnel_begin(wb_proxy, wb_host, wb_port, wb_timeout)
     if wb_pfd < 0:
         tls_error = web_last_error
@@ -441,12 +503,14 @@ fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) ->
     if slash >= 0:
         hostport = byte_slice(rest, 0, slash)
         path = byte_slice(rest, slash, byte_len(rest) - slash)
-    var host = hostport
-    var port = 443
-    let colon = byte_find(hostport, ":", 0)
-    if colon >= 0:
-        host = byte_slice(hostport, 0, colon)
-        port = int(byte_slice(hostport, colon + 1, byte_len(hostport) - colon - 1))
+    let authority = web_authority(hostport, 443)
+    if authority == "":
+        wb_stage = ""
+        web_last_error = "invalid address"
+        return false
+    let authority_parts = split_text_by(authority, "\n")
+    let host = authority_parts[0]
+    let port = int(authority_parts[1])
     wb_proxy = web_proxy(host)
     wb_addrs = [host]
     if wb_proxy == "":
@@ -529,13 +593,16 @@ fn web_done() -> Bool:
             web_last_error = "answer larger than " + str(web_max_body) + " bytes"
             wb_stage = "over"
             return true
-    if web_complete(wb_got) or tls_closed_flag or tcp_closed():
+    if web_complete(wb_got) or tls_closed_flag:
         wb_stage = "over"
         return true
     if tls_error != "":
         if not wb_next_address(tls_error):
             return true
         return false
+    if tcp_closed():
+        wb_stage = "over"
+        return true
     # this path stopped sending in the middle of the answer: the same request on the next address
     if wb_got != "" and time_ms() - wb_last_data > web_stall_ms:
         if not wb_next_address("answer incomplete (" + wb_addrs[wb_ai] + " stopped sending)"):

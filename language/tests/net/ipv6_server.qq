@@ -1,0 +1,20 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# IPv6-only HTTP server for scripts/ipv6-test.sh.
+let port = int(arg(1))
+let count = int(arg(2))
+let listener = tcp_listen("::1", port)
+if listener < 0:
+    print_err("IPv6 listen failed")
+    exit(1)
+print("ready")
+var served = 0
+while served < count:
+    let fd = tcp_accept(listener, 10000)
+    if fd < 0:
+        break
+    tcp_recv(fd, 2000)
+    let body = "ipv6"
+    tcp_send(fd, "HTTP/1.1 200 OK\r\nContent-Length: " + str(byte_len(body)) + "\r\nConnection: close\r\n\r\n" + body)
+    tcp_close(fd)
+    served += 1
+tcp_close(listener)

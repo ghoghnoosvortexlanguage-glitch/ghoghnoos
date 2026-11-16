@@ -1,0 +1,33 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# A trusted root with pathLenConstraint=0 must not issue through an intermediate CA.
+import qq.x509
+
+fn pem_list(path: Str) -> [[Int]]:
+    let text = read_file(path)
+    var out: [[Int]] = []
+    var p = 0
+    while true:
+        let a = byte_find(text, "-----BEGIN CERTIFICATE-----", p)
+        if a < 0:
+            return out
+        let z = byte_find(text, "-----END CERTIFICATE-----", a)
+        if z < 0:
+            return []
+        out.push(base64_decode(byte_slice(text, a + 27, z - a - 27)))
+        p = z + 25
+    return out
+
+let chain = pem_list(arg(1))
+if len(chain) != 2:
+    print("FAIL expected leaf and intermediate certificates")
+    exit(1)
+if load_roots(arg(2)) != 1:
+    print("FAIL trusted root certificate missing")
+    exit(1)
+if verify_chain(chain, "leaf.qoqnoos", 1794700000):
+    print("FAIL root path length constraint accepted an intermediate CA")
+    exit(1)
+if cert_error != "root path length constraint exceeded":
+    print("FAIL unexpected path length validation result", cert_error)
+    exit(1)
+print("PASS root path length constraint rejects an intermediate CA")

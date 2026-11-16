@@ -41,4 +41,7 @@ done
 case "$(ps -o stat= -p $srv 2>/dev/null)" in ""|Z*) ;; *) kill $srv; echo "FAIL  net server did not stop by itself"; fail=1 ;; esac
 wait $srv 2>/dev/null
 rm -f "$log"
+if ! bash scripts/ipv6-test.sh; then
+    fail=1
+fi
 exit $fail

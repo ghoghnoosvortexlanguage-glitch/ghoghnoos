@@ -1,0 +1,64 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Tests of the camera calls (camera_open, camera_frame, camera_width, camera_height, camera_name, camera_close, yuyv_to_rgb).
+# Without a camera only the checks that need none run. The live part (a real /dev/video0) runs only when QQ_CAMERA_LIVE=1,
+# because a camera is never turned on by default.
+import qq.crypto
+import qq.jpeg
+
+fn check(name: Str, got: Bool, want: Bool):
+    if got == want:
+        print("PASS", name)
+    else:
+        print("FAIL", name)
+
+fn same(a: [Int], b: [Int]) -> Bool:
+    if len(a) != len(b):
+        return false
+    for i in 0..len(a):
+        if a[i] != b[i]:
+            return false
+    return true
+
+# no camera needed
+check("camera_open of a missing device is -1", camera_open("/dev/video-does-not-exist") == -1, true)
+check("camera_open of a file that is no camera is -1", camera_open("/etc/hostname") == -1, true)
+check("camera_open of an empty name is -1", camera_open("") == -1, true)
+check("camera_frame of a bad handle is empty", camera_frame(-1, 0) == "", true)
+check("camera_frame of a handle that is no camera is empty", camera_frame(0, 0) == "", true)
+check("camera_width of a bad handle is 0", camera_width(-1) == 0, true)
+check("camera_height of a bad handle is 0", camera_height(-1) == 0, true)
+check("camera_name of a bad handle is empty", camera_name(-1) == "", true)
+camera_close(-1)
+check("camera_close of a bad handle does nothing", true, true)
+
+# YUYV to RGB, BT.601 limited range: black, white, mid gray, red, and the cases that give nothing
+check("yuyv black", same(text_bytes(yuyv_to_rgb(bytes_from([16, 128, 16, 128]), 2, 1)), [0, 0, 0, 0, 0, 0]), true)
+check("yuyv white", same(text_bytes(yuyv_to_rgb(bytes_from([235, 128, 235, 128]), 2, 1)), [255, 255, 255, 255, 255, 255]), true)
+check("yuyv mid gray", same(text_bytes(yuyv_to_rgb(bytes_from([126, 128, 126, 128]), 2, 1)), [128, 128, 128, 128, 128, 128]), true)
+check("yuyv red", same(text_bytes(yuyv_to_rgb(bytes_from([81, 90, 81, 240]), 2, 1)), [255, 0, 0, 255, 0, 0]), true)
+check("yuyv two rows", len(text_bytes(yuyv_to_rgb(bytes_from([16, 128, 16, 128, 235, 128, 235, 128]), 2, 2))) == 12, true)
+check("yuyv short frame gives nothing", yuyv_to_rgb(bytes_from([16, 128]), 2, 1) == "", true)
+check("yuyv odd width gives nothing", yuyv_to_rgb(bytes_from([16, 128, 16, 128]), 1, 2) == "", true)
+
+# a real camera, only on request
+if env("QQ_CAMERA_LIVE") == "1":
+    let cam = camera_open("/dev/video0")
+    if cam < 0:
+        print("SKIP no usable camera at /dev/video0")
+    else:
+        print("camera: " + camera_name(cam) + " " + str(camera_width(cam)) + "x" + str(camera_height(cam)))
+        var frame = ""
+        var tries = 0
+        while frame == "" and tries < 20:
+            frame = camera_frame(cam, 500)
+            tries += 1
+        check("live: a picture arrived", frame != "", true)
+        # YUYV frames have 2 bytes per pixel, MJPEG frames are JPEG files; camera_picture gives RGB for both
+        let pic = camera_picture(frame, camera_width(cam), camera_height(cam))
+        check("live: a picture can be made from the frame", pic.width > 0, true)
+        check("live: the RGB picture has 3 bytes per pixel", len(text_bytes(pic.rgb)) == pic.width * pic.height * 3, true)
+        # a second and a third picture: the buffers are handed back and reused
+        check("live: a second picture arrived", camera_frame(cam, 1000) != "", true)
+        check("live: a third picture arrived", camera_frame(cam, 1000) != "", true)
+        camera_close(cam)
+        check("live: after close no picture", camera_frame(cam, 0) == "", true)

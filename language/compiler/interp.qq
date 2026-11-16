@@ -832,6 +832,9 @@ fn i_float_text_ok(s: Str) -> Bool:
     return i == n
 
 fn i_call_named(name: Str, vals: [Val], line: Int) -> Val:
+    # DNS policy lives in the shared Qoqnoos prelude; only the socket operations it uses are host built-ins.
+    if (name == "dns_lookup" or name == "dns_lookup_all") and i_funcs.has(name):
+        return i_call_user(name, vals, line)
     if name == "print":
         var parts: [Str] = []
         for v in vals:

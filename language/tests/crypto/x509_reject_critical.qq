@@ -1,0 +1,18 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# A certificate with an unsupported critical extension must not be accepted by the parser.
+import qq.x509
+
+let pem = read_file(arg(1))
+let start = byte_find(pem, "-----BEGIN CERTIFICATE-----", 0)
+if start < 0:
+    print("FAIL unsupported critical extension certificate missing")
+    exit(1)
+let end_pos = byte_find(pem, "-----END CERTIFICATE-----", start)
+if end_pos < 0:
+    print("FAIL unsupported critical extension certificate missing")
+    exit(1)
+let cert = parse_cert(base64_decode(byte_slice(pem, start + 27, end_pos - start - 27)))
+if cert.ok:
+    print("FAIL unsupported critical extension accepted")
+    exit(1)
+print("PASS unsupported critical extension refused")

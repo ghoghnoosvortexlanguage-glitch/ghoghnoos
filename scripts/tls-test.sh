@@ -18,14 +18,59 @@ rc=0
 check() { if eval "$2"; then echo "PASS  tls: $1"; else echo "FAIL  tls: $1"; rc=1; fi; }
 n="$("$BIN" run language/tests/crypto/vectors_tls13.qq | grep -c PASS)"
 i="$("$BIN" interp language/tests/crypto/vectors_tls13.qq | grep -c PASS)"
-check "RFC 8448 key schedule and AES-GCM records ($n/18 native, $i/18 interp)" '[ "$n" = 18 ] && [ "$i" = 18 ]'
+check "RFC 8448 key schedule, AES-GCM records, ServerHello session id, KeyUpdate, and alerts ($n/30 native, $i/30 interp)" '[ "$n" = 30 ] && [ "$i" = 30 ]'
 if ! command -v openssl > /dev/null; then
     echo "SKIP  tls: openssl نیست؛ دست‌دهی زنده راستی‌آزمایی نشد"
     exit $rc
 fi
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/k.pem" -out "$TMP/c.pem" -days 1 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/uk.pem" -out "$TMP/uc.pem" -days 1 -subj "/CN=unknown.qoqnoos" -addext "subjectAltName=DNS:unknown.qoqnoos" -addext "1.2.3.4=critical,DER:05:00" 2>/dev/null
+out="$("$BIN" run language/tests/crypto/x509_reject_critical.qq "$TMP/uc.pem" 2>&1)"
+check "X.509 rejects an unsupported critical extension" 'echo "$out" | grep -q "PASS unsupported critical extension refused"'
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nck.pem" -out "$TMP/ncc.pem" -days 1 -subj "/CN=constrained.qoqnoos" -addext "subjectAltName=DNS:constrained.qoqnoos" -addext "2.5.29.30=DER:3011300f300d820b6578616d706c652e636f6d" 2>/dev/null
+out="$("$BIN" run language/tests/crypto/x509_reject_nameconstraints.qq "$TMP/ncc.pem" 2>&1)"
+check "X.509 rejects noncritical nameConstraints" 'echo "$out" | grep -q "PASS unsupported name constraints refused"'
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ncip.pem" -out "$TMP/ncip.pem.crt" -days 1 -subj "/CN=unsupported-IP-constraint.qoqnoos" -addext "basicConstraints=critical,CA:TRUE" -addext "nameConstraints=critical,permitted;DNS:.example.com,permitted;IP:192.0.2.0/255.255.255.0" 2>/dev/null
+out="$("$BIN" run language/tests/crypto/x509_reject_nameconstraints.qq "$TMP/ncip.pem.crt" 2>&1)"
+check "X.509 fails closed on unsupported IP nameConstraints" 'echo "$out" | grep -q "PASS unsupported name constraints refused"'
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ek.pem" -out "$TMP/ec.pem" -days 1 -subj "/CN=signing-only.qoqnoos" -addext "basicConstraints=critical,CA:FALSE" -addext "subjectAltName=DNS:signing-only.qoqnoos" -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=codeSigning" 2>/dev/null
+out="$("$BIN" run language/tests/crypto/x509_reject_eku.qq "$TMP/ec.pem" 2>&1)"
+check "X.509 rejects a codeSigning-only certificate for TLS server authentication" 'echo "$out" | grep -q "PASS codeSigning EKU refused for TLS server authentication"'
+mkdir -p "$TMP/ca"
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/root.key" -out "$TMP/ca/root.pem" -days 1 -subj "/CN=Qoqnoos pathlen root" -addext "basicConstraints=critical,CA:TRUE,pathlen:0" -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/intermediate.key" -out "$TMP/ca/intermediate.csr" -subj "/CN=Qoqnoos pathlen intermediate" 2>/dev/null
+printf 'basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n' > "$TMP/ca/intermediate.ext"
+openssl x509 -req -in "$TMP/ca/intermediate.csr" -CA "$TMP/ca/root.pem" -CAkey "$TMP/ca/root.key" -CAcreateserial -out "$TMP/ca/intermediate.pem" -days 1 -extfile "$TMP/ca/intermediate.ext" 2>/dev/null
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/leaf.key" -out "$TMP/ca/leaf.csr" -subj "/CN=leaf.qoqnoos" 2>/dev/null
+printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nsubjectAltName=DNS:leaf.qoqnoos\n' > "$TMP/ca/leaf.ext"
+openssl x509 -req -in "$TMP/ca/leaf.csr" -CA "$TMP/ca/intermediate.pem" -CAkey "$TMP/ca/intermediate.key" -CAcreateserial -out "$TMP/ca/leaf.pem" -days 1 -extfile "$TMP/ca/leaf.ext" 2>/dev/null
+cat "$TMP/ca/leaf.pem" "$TMP/ca/intermediate.pem" > "$TMP/ca/chain.pem"
+out="$("$BIN" run language/tests/crypto/x509_reject_root_pathlen.qq "$TMP/ca/chain.pem" "$TMP/ca/root.pem" 2>&1)"
+check "X.509 enforces root pathLenConstraint" 'echo "$out" | grep -q "PASS root path length constraint rejects an intermediate CA"'
+mkdir -p "$TMP/nc"
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nc/root.key" -out "$TMP/nc/root.pem" -days 1 -subj "/CN=Qoqnoos name constraints root" -addext "basicConstraints=critical,CA:TRUE,pathlen:1" -addext "keyUsage=critical,keyCertSign,cRLSign" -addext "nameConstraints=critical,permitted;DNS:.example.com,permitted;DNS:.example.org" 2>/dev/null
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nc/intermediate.key" -out "$TMP/nc/intermediate.csr" -subj "/CN=Qoqnoos constrained intermediate" 2>/dev/null
+printf 'basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\nnameConstraints=critical,permitted;DNS:.example.com,permitted;DNS:.example.org,excluded;DNS:bad.example.com\n' > "$TMP/nc/intermediate.ext"
+openssl x509 -req -in "$TMP/nc/intermediate.csr" -CA "$TMP/nc/root.pem" -CAkey "$TMP/nc/root.key" -CAcreateserial -out "$TMP/nc/intermediate.pem" -days 1 -extfile "$TMP/nc/intermediate.ext" 2>/dev/null
+for host in www.example.com www.example.org example.com bad.example.com www.example.net wild.example.com; do
+    openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nc/leaf.key" -out "$TMP/nc/leaf.csr" -subj "/CN=$host" 2>/dev/null
+    san="$host"
+    if [ "$host" = "wild.example.com" ]; then san="*.example.com"; fi
+    printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nsubjectAltName=DNS:%s\n' "$san" > "$TMP/nc/leaf.ext"
+    openssl x509 -req -in "$TMP/nc/leaf.csr" -CA "$TMP/nc/intermediate.pem" -CAkey "$TMP/nc/intermediate.key" -CAcreateserial -out "$TMP/nc/leaf.pem" -days 1 -extfile "$TMP/nc/leaf.ext" 2>/dev/null
+    cat "$TMP/nc/leaf.pem" "$TMP/nc/intermediate.pem" > "$TMP/nc/chain.pem"
+    expected=reject
+    if [ "$host" = "www.example.com" ] || [ "$host" = "www.example.org" ]; then expected=allow; fi
+    out="$("$BIN" run language/tests/crypto/x509_nameconstraints.qq "$TMP/nc/chain.pem" "$TMP/nc/root.pem" "$host" "$expected" 2>&1)"
+    check "X.509 DNS nameConstraints ($host)" 'echo "$out" | grep -q "PASS .* DNS name "'
+done
+openssl req -x509 -newkey rsa:1024 -nodes -keyout "$TMP/wk.pem" -out "$TMP/wc.pem" -days 1 -subj "/CN=weak.qoqnoos" -addext "subjectAltName=DNS:weak.qoqnoos" 2>/dev/null
+out="$("$BIN" run language/tests/crypto/x509_reject_weak.qq "$TMP/wc.pem" 2>&1)"
+check "X.509 rejects an RSA key below 2048 bits" 'echo "$out" | grep -q "PASS weak RSA key refused"'
 serve() {
-    openssl s_server -accept 39445 -tls1_3 -ciphersuites "$1" -groups X25519 -key "$TMP/k.pem" -cert "$TMP/c.pem" -www -naccept 1 > "$TMP/srv.log" 2>&1 &
+    local trace=()
+    if [ "${3:-}" = "msg" ]; then trace=(-msg); fi
+    openssl s_server -accept 39445 -tls1_3 -ciphersuites "$1" -groups "${2:-X25519}" "${trace[@]}" -key "$TMP/k.pem" -cert "$TMP/c.pem" -www -naccept 1 > "$TMP/srv.log" 2>&1 &
     srv=$!
     for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && break; sleep 0.1; done
 }
@@ -33,6 +78,25 @@ serve() {
 serve TLS_CHACHA20_POLY1305_SHA256
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
 check "live handshake (certificate + CertificateVerify checked) + HTTP" 'echo "$out" | grep -q "handshake: ok" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
+wait $srv 2>/dev/null
+# The client only supports TLS 1.3; a TLS 1.2-only peer must be rejected with protocol_version.
+openssl s_server -accept 39445 -tls1_2 -cipher ECDHE-ECDSA-AES128-GCM-SHA256 -groups X25519 -key "$TMP/k.pem" -cert "$TMP/c.pem" -www -naccept 1 > "$TMP/srv.log" 2>&1 &
+srv=$!
+for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && break; sleep 0.1; done
+out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+check "TLS 1.2 downgrade rejected with protocol_version" 'echo "$out" | grep -q "handshake failed: TLS alert 70"'
+wait $srv 2>/dev/null
+serve TLS_CHACHA20_POLY1305_SHA256 X25519 msg
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live_keyupdate.qq 127.0.0.1 39445 localhost request 2>&1)"
+check "live KeyUpdate request and peer response, then HTTP with rotated keys and close_notify" 'echo "$out" | grep -q "KeyUpdate: true HTTP: HTTP/1.0 200 ok close_notify: true" && grep -q "<<< TLS 1.3, Alert \[length 0002\], warning close_notify" "$TMP/srv.log"'
+wait $srv 2>/dev/null
+serve TLS_CHACHA20_POLY1305_SHA256
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live_invalid_keyupdate.qq 127.0.0.1 39445 localhost 2>&1)"
+check "malformed encrypted KeyUpdate is rejected with a peer fatal alert" 'echo "$out" | grep -q "peer fatal alert: TLS alert "'
+wait $srv 2>/dev/null
+serve TLS_CHACHA20_POLY1305_SHA256
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live_keyupdate.qq 127.0.0.1 39445 localhost no-request 2>&1)"
+check "live KeyUpdate without peer request, then HTTP with rotated keys and close_notify" 'echo "$out" | grep -q "KeyUpdate: false HTTP: HTTP/1.0 200 ok close_notify: true"'
 wait $srv 2>/dev/null
 serve TLS_CHACHA20_POLY1305_SHA256
 out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
@@ -76,6 +140,18 @@ out="$(QQ_DNS_SERVER=127.0.0.1:39553 QQ_TLS_ROOTS="$TMP/tc.pem" timeout 60 "$BIN
 check "two addresses, first dead: answer from the second" 'echo "$out" | grep -q "status: 200" && echo "$out" | grep -q "tls 1.3 page: true"'
 kill $dns $silent 2>/dev/null
 wait $srv 2>/dev/null
+# an AAAA-only hostname reaches an IPv6-only TLS server; certificate validation uses the DNS name, not the address
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/v6k.pem" -out "$TMP/v6c.pem" -days 1 -subj "/CN=ipv6.qoqnoos" -addext "subjectAltName=DNS:ipv6.qoqnoos" 2>/dev/null
+"$BIN" run language/tests/net/dns6_mock.qq 39555 2 > "$TMP/dns6.log" 2>&1 &
+dns=$!
+openssl s_server -6 -accept 39448 -tls1_3 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 -groups X25519 -key "$TMP/v6k.pem" -cert "$TMP/v6c.pem" -www -naccept 1 > "$TMP/v6srv.log" 2>&1 &
+srv=$!
+for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/v6srv.log" && grep -q ready "$TMP/dns6.log" && break; sleep 0.1; done
+out="$(QQ_DNS_SERVER="[::1]:39555" QQ_TLS_ROOTS="$TMP/v6c.pem" timeout 120 "$BIN" run language/tests/net/https_ipv6.qq 39448 2>&1)"
+check "HTTPS over IPv6 with AAAA and hostname verification" 'echo "$out" | grep -q "status: 200" && echo "$out" | grep -q "tls 1.3 page: true"'
+wait $srv 2>/dev/null
+kill $dns 2>/dev/null
+wait $dns 2>/dev/null
 # the system proxy (https_proxy, CONNECT): a name no DNS knows is reached only through the stand-in proxy; the TLS
 # checks still run end to end (the proxy only passes bytes). Then: the proxy refuses; no_proxy sends it direct.
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/pk.pem" -out "$TMP/pc.pem" -days 1 -subj "/CN=proxied.qoqnoos" -addext "subjectAltName=DNS:proxied.qoqnoos" 2>/dev/null
@@ -135,7 +211,7 @@ for M in GET POST; do
     wait $srv $pa $pb $dns 2>/dev/null
 done
 n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
-check "X.509 chain tests on the saved real chain ($n/10)" '[ "$n" = 10 ]'
+check "X.509 chain tests on the saved real chain ($n/56)" '[ "$n" = 56 ]'
 n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"
 check "ECDSA RFC 6979 P-256/P-384 ($n/7)" '[ "$n" = 7 ]'
 # a server that has only AES-128-GCM (no ChaCha20): the handshake and the page with AES (D-095)
@@ -150,5 +226,24 @@ check "server with only AES-256-GCM-SHA384: handshake + HTTP" 'echo "$out" | gre
 wait $srv 2>/dev/null
 serve TLS_AES_128_CCM_SHA256
 out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
-check "server without our cipher (AES-CCM only): clean failure" 'echo "$out" | grep -q "handshake failed"'
+check "server without our cipher (AES-CCM only): fatal TLS alert" 'echo "$out" | grep -q "handshake failed: TLS alert "'
+wait $srv 2>/dev/null
+# G107: a server with only P-256 must answer our x25519 key share with a HelloRetryRequest; the handshake then goes on with
+# a P-256 key share (transcript of RFC 8446 4.4.1), for each of the three suites
+for s in TLS_CHACHA20_POLY1305_SHA256 TLS_AES_128_GCM_SHA256 TLS_AES_256_GCM_SHA384; do
+    serve $s P-256
+    out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 120 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+    check "HelloRetryRequest to P-256 ($s): handshake + HTTP" 'echo "$out" | grep -q "handshake: ok" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
+    wait $srv 2>/dev/null
+done
+# a server with only X25519 (no HelloRetryRequest): the old path, unchanged
+serve TLS_CHACHA20_POLY1305_SHA256 X25519
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+check "server with only X25519: handshake + HTTP, no retry" 'echo "$out" | grep -q "handshake: ok" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
+wait $srv 2>/dev/null
+# a server whose only group we do not offer (P-384): a clean failure, not a hang
+serve TLS_CHACHA20_POLY1305_SHA256 P-384
+out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+check "server with only P-384: clean failure" 'echo "$out" | grep -q "handshake failed"'
+wait $srv 2>/dev/null
 exit $rc

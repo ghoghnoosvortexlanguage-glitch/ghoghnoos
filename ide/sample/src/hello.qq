@@ -1,1 +1,36 @@
-print ("sadegh")
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Structs, enums, match, lists, maps, Option and functions as values.
+struct Point:
+    x: Float
+    y: Float
+
+enum Shape:
+    Circle(r: Float)
+    Rect(w: Float, h: Float)
+
+fn area(s: Shape) -> Float:
+    match s:
+        Circle(r):
+            return 3.14159 * r * r
+        Rect(w, h):
+            return w * h
+
+fn first_big(xs: [Int]) -> Option[Int]:
+    for x in xs:
+        if x > 10:
+            return Some(x)
+    return None
+
+let p = Point(x: 3.0, y: 4.0)
+print("point:", p.x, p.y)
+print("areas:", area(Shape.Circle(r: 1.0)), area(Shape.Rect(w: 2.0, h: 5.0)))
+let nums = [4, 8, 15, 16, 23, 42]
+print("doubled:", nums.map((n) => n * 2))
+var ages: Map[Str, Int] = {"Sara": 31}
+ages["Reza"] = 28
+print("ages:", ages.keys().len(), ages["Reza"])
+match first_big(nums):
+    Some(v):
+        print("first > 10:", v)
+    None:
+        print("none")

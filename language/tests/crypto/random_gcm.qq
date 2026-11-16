@@ -1,0 +1,51 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# Random AES-GCM inputs (D-104): a fixed generator gives the same keys, nonces, headers and messages on every machine, every case
+# is sealed and opened again, and a digest of all sealed bytes is printed. scripts/crypto-test.sh runs this with and without the
+# processor's AES/PCLMULQDQ instructions (QQ_NO_AESNI=1): both runs must print exactly the same lines.
+# QQ_CRYPTO_QUICK: fewer cases (the interpreter is slow).
+import qq.crypto
+
+global rng = 12345
+
+fn rnd() -> Int:
+    rng = (rng * 1103515245 + 12345) & 2147483647
+    return (rng >> 8) & 255
+
+fn rnd_bytes(n: Int) -> [Int]:
+    var out: [Int] = []
+    for i in 0..n:
+        out.push(rnd())
+    return out
+
+# 0..top, both ends possible
+fn rnd_len(top: Int) -> Int:
+    return ((rnd() << 8) | rnd()) % (top + 1)
+
+var cases = 300
+if env("QQ_CRYPTO_QUICK") != "":
+    cases = 20
+var acc: [Int] = []
+var failures = 0
+for t in 0..cases:
+    var klen = 16
+    if t % 3 == 1:
+        klen = 24
+    elif t % 3 == 2:
+        klen = 32
+    var ivlen = 12
+    if t % 5 == 0:
+        ivlen = 1 + rnd_len(40)
+    let key = rnd_bytes(klen)
+    let iv = rnd_bytes(ivlen)
+    let aad = rnd_bytes(rnd_len(70))
+    let plain = rnd_bytes(rnd_len(600))
+    let sealed = aes_gcm_seal(key, iv, aad, plain)
+    match aes_gcm_open(key, iv, aad, sealed):
+        Some(p):
+            if not ct_equal(p, plain):
+                failures += 1
+        None:
+            failures += 1
+    acc = sha256(cat(acc, sealed))
+print("random gcm cases", cases, "round-trip failures", failures)
+print("random gcm digest", hex(acc))

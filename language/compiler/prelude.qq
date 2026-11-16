@@ -5492,9 +5492,164 @@ fn __parse_float(s: Str, site: Str) -> Float:
         return -r
     return r
 
-# ---------------- network: TCP over IPv4 and an HTTP/1.1 client (system calls only, D-071) ----------------
-# Addresses: a dotted IPv4 address or "localhost" (name lookup comes later). Sockets are non-blocking; every wait goes
-# through poll with the caller's time limit.
+# ---------------- network: TCP over IPv4/IPv6 and an HTTP/1.1 client (system calls only, D-071/G109) ----------------
+# Sockets are non-blocking; every wait goes through poll with the caller's time limit.
+
+fn __net_hex_value(b: Int) -> Int:
+    if b >= 48 and b <= 57:
+        return b - 48
+    if b >= 65 and b <= 70:
+        return b - 55
+    if b >= 97 and b <= 102:
+        return b - 87
+    return -1
+
+fn __net_hex_word(n0: Int) -> Str:
+    var n = n0
+    var out = ""
+    while n > 0:
+        let d = n % 16
+        var c = 48 + d
+        if d >= 10:
+            c = 87 + d
+        out = bytes_from([c]) + out
+        n = n / 16
+    if out == "":
+        return "0"
+    return out
+
+fn __ipv6_groups(text: Str) -> [Int]:
+    var out: [Int] = []
+    if text == "":
+        return out
+    var start = 0
+    var i = 0
+    while i <= __blen(text):
+        if i == __blen(text) or __byte(text, i) == 58:
+            let size = i - start
+            if size < 1 or size > 4:
+                return [-1]
+            var value = 0
+            for j in start..i:
+                let digit = __net_hex_value(__byte(text, j))
+                if digit < 0:
+                    return [-1]
+                value = value * 16 + digit
+            out.push(value)
+            start = i + 1
+        i += 1
+    return out
+
+# Returns the 16 network-order address bytes, or "" for an invalid literal. Scoped addresses are not accepted here.
+fn __ipv6(host: Str) -> Str:
+    let n = __blen(host)
+    if n < 2 or __bfind(host, "%", 0) >= 0:
+        return ""
+    let compression = __bfind(host, "::", 0)
+    if compression >= 0 and __bfind(host, "::", compression + 2) >= 0:
+        return ""
+    var left: [Int] = []
+    var right: [Int] = []
+    if compression >= 0:
+        left = __ipv6_groups(__str_slice(host, 0, compression))
+        right = __ipv6_groups(__str_slice(host, compression + 2, n - compression - 2))
+        if (len(left) > 0 and left[0] < 0) or (len(right) > 0 and right[0] < 0):
+            return ""
+        if len(left) + len(right) >= 8:
+            return ""
+    else:
+        left = __ipv6_groups(host)
+        if len(left) != 8 or left[0] < 0:
+            return ""
+    let zeros = 8 - len(left) - len(right)
+    var out = __sb_new(16)
+    for value in left:
+        out = __sb_byte(out, value / 256)
+        out = __sb_byte(out, value % 256)
+    for i in 0..zeros:
+        out = __sb_byte(out, 0)
+        out = __sb_byte(out, 0)
+    for value in right:
+        out = __sb_byte(out, value / 256)
+        out = __sb_byte(out, value % 256)
+    return out
+
+fn __ipv6_text(bytes: Str, offset: Int) -> Str:
+    if offset < 0 or offset + 16 > __blen(bytes):
+        return ""
+    var parts: [Str] = []
+    for i in 0..8:
+        parts.push(__net_hex_word(__byte(bytes, offset + i * 2) * 256 + __byte(bytes, offset + i * 2 + 1)))
+    var best_start = -1
+    var best_len = 0
+    var i = 0
+    while i < 8:
+        if parts[i] == "0":
+            var end = i + 1
+            while end < 8 and parts[end] == "0":
+                end += 1
+            if end - i > best_len:
+                best_start = i
+                best_len = end - i
+            i = end
+        else:
+            i += 1
+    if best_len < 2:
+        return parts.join(":")
+    var left: [Str] = []
+    var right: [Str] = []
+    for j in 0..best_start:
+        left.push(parts[j])
+    for j in best_start + best_len..8:
+        right.push(parts[j])
+    if len(left) == 0:
+        return "::" + right.join(":")
+    if len(right) == 0:
+        return left.join(":") + "::"
+    return left.join(":") + "::" + right.join(":")
+
+# Parses an HTTP authority, including bracketed IPv6, into "host\nport"; "" means invalid.
+fn __net_authority(authority: Str, default_port: Int) -> Str:
+    if authority == "" or default_port < 1 or default_port > 65535:
+        return ""
+    var host = authority
+    var port_text = ""
+    if starts_with(authority, "["):
+        let close = __bfind(authority, "]", 1)
+        if close < 0:
+            return ""
+        host = __str_slice(authority, 1, close - 1)
+        let tail = __str_slice(authority, close + 1, __blen(authority) - close - 1)
+        if tail != "":
+            if not starts_with(tail, ":"):
+                return ""
+            port_text = __str_slice(tail, 1, __blen(tail) - 1)
+        if __ipv6(host) == "":
+            return ""
+    else:
+        let colon = __bfind(authority, ":", 0)
+        if colon >= 0:
+            if __bfind(authority, ":", colon + 1) >= 0:
+                return ""
+            host = __str_slice(authority, 0, colon)
+            port_text = __str_slice(authority, colon + 1, __blen(authority) - colon - 1)
+        if __ipv4(host) < 0 and not __dns_valid_name(__dns_ascii_lower(host)):
+            return ""
+    var port = default_port
+    if port_text != "":
+        port = 0
+        for i in 0..__blen(port_text):
+            let digit = __byte(port_text, i)
+            if digit < 48 or digit > 57:
+                return ""
+            port = port * 10 + digit - 48
+            if port > 65535:
+                return ""
+        if port < 1:
+            return ""
+    elif __blen(authority) > 0 and __byte(authority, __blen(authority) - 1) == 58:
+        return ""
+    return host + "\n" + str(port)
 
 # IPv4 address as 4 bytes (most significant first), or -1
 fn __ipv4(host: Str) -> Int:
@@ -5532,6 +5687,18 @@ fn __sockaddr(ip: Int, port: Int) -> Str:
     __pokeb(p + 7, __and(ip, 255))
     return a
 
+# struct sockaddr_in6 (28 bytes): family 10, network-order port and address, zero flowinfo/scope id
+fn __sockaddr6(ip: Str, port: Int) -> Str:
+    if __blen(ip) != 16:
+        return ""
+    let a = __buf(28)
+    let p = __ptr(a)
+    __pokeb(p, 10)
+    __pokeb(p + 2, __and(__shr(port, 8), 255))
+    __pokeb(p + 3, __and(port, 255))
+    __memcpy(p + 8, __ptr(ip), 16)
+    return a
+
 # waits until fd is readable (events 1) or writable (4); false on time out or error
 fn __wait_fd(fd: Int, events: Int, timeout_ms: Int) -> Bool:
     let pf = __buf(8)
@@ -5542,16 +5709,22 @@ fn __wait_fd(fd: Int, events: Int, timeout_ms: Int) -> Bool:
     return r > 0
 
 # a connected socket, or -1
-fn tcp_connect(host: Str, port: Int, timeout_ms: Int) -> Int:
-    # a name is looked up first (DNS, /etc/hosts)
-    let ip = __ipv4(dns_lookup(host))
-    if ip < 0 or port <= 0 or port > 65535:
+fn __tcp_connect_ip(host: Str, port: Int, timeout_ms: Int) -> Int:
+    let ip6 = __ipv6(host)
+    let ip4 = __ipv4(host)
+    if (ip4 < 0 and ip6 == "") or port <= 0 or port > 65535:
         return -1
-    let fd = __syscall(41, 2, 1 + 2048 + 524288, 0, 0, 0, 0)
+    var family = 2
+    var address = __sockaddr(ip4, port)
+    var address_len = 16
+    if ip6 != "":
+        family = 10
+        address = __sockaddr6(ip6, port)
+        address_len = 28
+    let fd = __syscall(41, family, 1 + 2048 + 524288, 0, 0, 0, 0)
     if fd < 0:
         return -1
-    let a = __sockaddr(ip, port)
-    let r = __syscall(42, fd, __ptr(a), 16, 0, 0, 0)
+    let r = __syscall(42, fd, __ptr(address), address_len, 0, 0, 0)
     if r == 0:
         return fd
     if r != -115 or not __wait_fd(fd, 4, timeout_ms):
@@ -5567,21 +5740,54 @@ fn tcp_connect(host: Str, port: Int, timeout_ms: Int) -> Int:
         return -1
     return fd
 
+# A name's IPv6 and IPv4 answers are interleaved by dns_lookup_all. The first address gets a short
+# connection window when another address is available, so an unreachable family cannot consume the whole timeout.
+fn tcp_connect(host: Str, port: Int, timeout_ms: Int) -> Int:
+    if __ipv4(host) >= 0 or __ipv6(host) != "":
+        return __tcp_connect_ip(host, port, timeout_ms)
+    let addresses = __split(dns_lookup_all(host), "\n")
+    if len(addresses) == 0 or addresses[0] == "":
+        return -1
+    let deadline = time_us() / 1000 + __imax(timeout_ms, 0)
+    for i in 0..len(addresses):
+        if addresses[i] == "":
+            continue
+        let remaining = deadline - time_us() / 1000
+        if remaining <= 0:
+            break
+        var wait = remaining
+        if i == 0 and len(addresses) > 1:
+            wait = __imin(wait, 250)
+        let fd = __tcp_connect_ip(addresses[i], port, wait)
+        if fd >= 0:
+            return fd
+    return -1
+
 # a listening socket on the port ("" or "0.0.0.0" = every address), or -1
 fn tcp_listen(host: Str, port: Int) -> Int:
-    var ip = 0
-    if host != "" and host != "0.0.0.0":
-        ip = __ipv4(host)
-    if ip < 0 or port < 0 or port > 65535:
+    var ip4 = 0
+    var ip6 = ""
+    if host != "" and host != "0.0.0.0" and host != "::":
+        ip4 = __ipv4(host)
+        ip6 = __ipv6(host)
+    if (ip4 < 0 and ip6 == "") or port < 0 or port > 65535:
         return -1
-    let fd = __syscall(41, 2, 1 + 2048 + 524288, 0, 0, 0, 0)
+    var family = 2
+    var a = __sockaddr(ip4, port)
+    var address_len = 16
+    if ip6 != "" or host == "::":
+        family = 10
+        if ip6 == "":
+            ip6 = __buf(16)
+        a = __sockaddr6(ip6, port)
+        address_len = 28
+    let fd = __syscall(41, family, 1 + 2048 + 524288, 0, 0, 0, 0)
     if fd < 0:
         return -1
     let one = __buf(4)
     __poke32(__ptr(one), 1)
     __syscall(54, fd, 1, 2, __ptr(one), 4, 0)
-    let a = __sockaddr(ip, port)
-    if __syscall(49, fd, __ptr(a), 16, 0, 0, 0) != 0 or __syscall(50, fd, 64, 0, 0, 0, 0) != 0:
+    if __syscall(49, fd, __ptr(a), address_len, 0, 0, 0) != 0 or __syscall(50, fd, 64, 0, 0, 0, 0) != 0:
         __syscall(3, fd, 0, 0, 0, 0, 0)
         return -1
     return fd
@@ -5710,6 +5916,252 @@ fn unix_connect(path: Str) -> Int:
         return -1
     return fd
 
+# ---------------- camera (Linux, V4L2) ----------------
+# Four calls are enough: camera_open("/dev/video0") gives a handle (>= 0) or -1; camera_frame(handle, timeout_ms) gives one
+# picture as bytes ("" when none came in time); camera_width / camera_height give its size; camera_close(handle) stops
+# the camera. The picture is YUYV (2 bytes per pixel, rows from the top); yuyv_to_rgb(frame, w, h) turns it into RGB bytes
+# (3 per pixel). The camera is never opened by a program unless the program says so, and a picture never leaves the program.
+# V4L2 requests are numbered (direction << 30) | (size << 16) | ('V' << 8) | number; the sizes and offsets below are the
+# ones of the kernel's videodev2.h on 64-bit Linux (check them with `grep -n VIDIOC_QUERYCAP /usr/include/linux/videodev2.h`).
+global __cam_w: Map[Str, Int] = {}
+global __cam_h: Map[Str, Int] = {}
+global __cam_n: Map[Str, Int] = {}
+global __cam_name: Map[Str, Str] = {}
+global __cam_addr: Map[Str, Int] = {}
+global __cam_size: Map[Str, Int] = {}
+
+fn __cam_ioctl(fd: Int, dir: Int, size: Int, nr: Int, arg: Int) -> Int:
+    let req = dir * 1073741824 + size * 65536 + 86 * 256 + nr
+    var r = __syscall(16, fd, req, arg, 0, 0, 0)
+    var tries = 0
+    # a signal can interrupt the call (EINTR = -4): once more
+    while r == -4 and tries < 10:
+        r = __syscall(16, fd, req, arg, 0, 0, 0)
+        tries += 1
+    return r
+
+# a zeroed buffer of n bytes (n a multiple of 8)
+fn __cam_buf(n: Int) -> Str:
+    let b = __buf(n)
+    var i = 0
+    while i < n:
+        __poke(__ptr(b) + i, 0)
+        i += 8
+    return b
+
+fn camera_close(h: Int):
+    if h >= 0:
+        let k = str(h)
+        if __map_has(__cam_n, k):
+            # stop the stream (type 1 = video capture), then give back the mapped pictures
+            let t = __cam_buf(8)
+            __poke32(__ptr(t), 1)
+            __cam_ioctl(h, 1, 4, 19, __ptr(t))
+            let n = __cam_n[k]
+            var i = 0
+            while i < n:
+                let key = k + ":" + str(i)
+                __syscall(11, __cam_addr[key], __cam_size[key], 0, 0, 0, 0)
+                __cam_addr.remove(key)
+                __cam_size.remove(key)
+                i += 1
+            __cam_n.remove(k)
+            __cam_w.remove(k)
+            __cam_h.remove(k)
+            __cam_name.remove(k)
+        __syscall(3, h, 0, 0, 0, 0, 0)
+
+# VIDIOC_S_FMT (read + write, 208 bytes, number 5): type at 0 (1 = video capture); the picture format at 8: width, height,
+# pixel format, field (1 = none). Returns the pixel format the driver agreed to (0 when the request failed) and keeps the size it
+# gave in the camera's tables.
+fn __cam_set_format(fd: Int, want: Int) -> Int:
+    let fmt = __cam_buf(208)
+    __poke32(__ptr(fmt), 1)
+    __poke32(__ptr(fmt) + 8, 640)
+    __poke32(__ptr(fmt) + 12, 480)
+    __poke32(__ptr(fmt) + 16, want)
+    __poke32(__ptr(fmt) + 20, 1)
+    if __cam_ioctl(fd, 3, 208, 5, __ptr(fmt)) != 0:
+        return 0
+    let k = str(fd)
+    __cam_w[k] = __peek32(__ptr(fmt) + 8)
+    __cam_h[k] = __peek32(__ptr(fmt) + 12)
+    return __peek32(__ptr(fmt) + 16)
+
+# opens the camera at `path`, asks for 640 x 480 in YUYV (or MJPEG when the camera has no YUYV) and starts it; -1 when it
+# cannot be done (no such device, not a camera, neither format). A picture from camera_frame is YUYV bytes or, for MJPEG,
+# a JPEG file (it starts with the bytes 255 216); qq.jpeg's camera_picture handles both.
+fn camera_open(path: Str) -> Int:
+    if __blen(path) == 0:
+        return -1
+    # O_RDWR | O_NONBLOCK | O_CLOEXEC
+    let fd = __syscall(2, __cstr(path), 526338, 0, 0, 0, 0)
+    if fd < 0:
+        return -1
+    # VIDIOC_QUERYCAP (read, 104 bytes, number 0): capabilities at 84, device_caps at 88 (valid when bit 31 of 84 is set)
+    let cap = __cam_buf(104)
+    if __cam_ioctl(fd, 2, 104, 0, __ptr(cap)) != 0:
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+        return -1
+    var caps = __peek32(__ptr(cap) + 84)
+    if (caps & 2147483648) != 0:
+        caps = __peek32(__ptr(cap) + 88)
+    # V4L2_CAP_VIDEO_CAPTURE = 1, V4L2_CAP_STREAMING = 67108864
+    if (caps & 1) == 0 or (caps & 67108864) == 0:
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+        return -1
+    var nlen = 0
+    while nlen < 32 and __peekb(__ptr(cap) + 16 + nlen) != 0:
+        nlen += 1
+    let k = str(fd)
+    __cam_name[k] = __lossy(__str_at(__ptr(cap) + 16, nlen))
+    # VIDIOC_S_FMT asks for 640 x 480 in YUYV; a driver that has no YUYV hands back the format it has, and MJPEG ('MJPG') is
+    # accepted too (the pictures are then JPEG files: camera_frame gives their bytes, qq.jpeg decodes them)
+    let yuyv = 1448695129
+    let mjpg = 1196444237
+    var got = __cam_set_format(fd, yuyv)
+    if got != yuyv and got != mjpg:
+        got = __cam_set_format(fd, mjpg)
+    if got != yuyv and got != mjpg:
+        __cam_name.remove(k)
+        __cam_w.remove(k)
+        __cam_h.remove(k)
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+        return -1
+    # VIDIOC_REQBUFS (read + write, 20 bytes, number 8): count at 0, type at 4, memory at 8 (1 = mmap)
+    let req = __cam_buf(24)
+    __poke32(__ptr(req), 4)
+    __poke32(__ptr(req) + 4, 1)
+    __poke32(__ptr(req) + 8, 1)
+    if __cam_ioctl(fd, 3, 20, 8, __ptr(req)) != 0 or __peek32(__ptr(req)) < 2:
+        __cam_close_failed(fd)
+        return -1
+    let count = __peek32(__ptr(req))
+    # every picture buffer: VIDIOC_QUERYBUF (read + write, 88 bytes, number 9; index at 0, type at 4, memory at 60,
+    # offset at 64, length at 72), then mmap it, then VIDIOC_QBUF (number 15) to hand it to the driver
+    __cam_n[k] = 0
+    let qb = __cam_buf(88)
+    var i = 0
+    while i < count:
+        __poke32(__ptr(qb), i)
+        __poke32(__ptr(qb) + 4, 1)
+        __poke32(__ptr(qb) + 60, 1)
+        if __cam_ioctl(fd, 3, 88, 9, __ptr(qb)) != 0:
+            camera_close(fd)
+            return -1
+        let blen = __peek32(__ptr(qb) + 72)
+        let boff = __peek32(__ptr(qb) + 64)
+        # mmap(0, length, PROT_READ, MAP_SHARED, fd, offset)
+        let a = __syscall(9, 0, blen, 1, 1, fd, boff)
+        if a < 0:
+            camera_close(fd)
+            return -1
+        let key = k + ":" + str(i)
+        __cam_addr[key] = a
+        __cam_size[key] = blen
+        __cam_n[k] = i + 1
+        if __cam_ioctl(fd, 3, 88, 15, __ptr(qb)) != 0:
+            camera_close(fd)
+            return -1
+        i += 1
+    # VIDIOC_STREAMON (write, 4 bytes, number 18) with the type (1 = video capture)
+    let t = __cam_buf(8)
+    __poke32(__ptr(t), 1)
+    if __cam_ioctl(fd, 1, 4, 18, __ptr(t)) != 0:
+        camera_close(fd)
+        return -1
+    return fd
+
+# before any picture buffer exists: only the file and the maps made so far
+fn __cam_close_failed(fd: Int):
+    let k = str(fd)
+    __cam_name.remove(k)
+    __cam_w.remove(k)
+    __cam_h.remove(k)
+    __syscall(3, fd, 0, 0, 0, 0, 0)
+
+fn camera_width(h: Int) -> Int:
+    let k = str(h)
+    if __map_has(__cam_w, k):
+        return __cam_w[k]
+    return 0
+
+fn camera_height(h: Int) -> Int:
+    let k = str(h)
+    if __map_has(__cam_h, k):
+        return __cam_h[k]
+    return 0
+
+fn camera_name(h: Int) -> Str:
+    let k = str(h)
+    if __map_has(__cam_name, k):
+        return __cam_name[k]
+    return ""
+
+# one picture (YUYV bytes), waiting at most timeout_ms for it; "" when none came (or the handle is not a camera)
+fn camera_frame(h: Int, timeout_ms: Int) -> Str:
+    let k = str(h)
+    if h < 0 or not __map_has(__cam_n, k):
+        return ""
+    __wait_fd(h, 1, __imax(0, timeout_ms))
+    # VIDIOC_DQBUF (number 17): the driver fills index at 0 and the used size at 8
+    let qb = __cam_buf(88)
+    __poke32(__ptr(qb) + 4, 1)
+    __poke32(__ptr(qb) + 60, 1)
+    if __cam_ioctl(h, 3, 88, 17, __ptr(qb)) != 0:
+        return ""
+    let i = __peek32(__ptr(qb))
+    let used = __peek32(__ptr(qb) + 8)
+    var frame = ""
+    if i < __cam_n[k]:
+        let key = k + ":" + str(i)
+        if used > 0 and used <= __cam_size[key]:
+            # a private copy (the same way random_bytes builds its bytes): the driver reuses the buffer
+            var out = __sb_new(used)
+            __memcpy(__ptr(out), __cam_addr[key], used)
+            __poke(__ptr(out) - 16, used)
+            __poke(__ptr(out) - 8, used - __bcountm(out, 0, used, 192, 128))
+            frame = out
+    # hand the buffer back to the driver
+    __cam_ioctl(h, 3, 88, 15, __ptr(qb))
+    return frame
+
+# 0..255 from a value scaled by 256 (negative or too large values are cut)
+fn __cam_clip(v: Int) -> Int:
+    if v <= 0:
+        return 0
+    let s = v / 256
+    if s > 255:
+        return 255
+    return s
+
+# YUYV (two pixels in 4 bytes: Y0 U Y1 V) to RGB bytes, rows from the top. BT.601 limited range, in integers:
+# R = 1.164 (Y - 16) + 1.596 V', G = 1.164 (Y - 16) - 0.392 U' - 0.813 V', B = 1.164 (Y - 16) + 2.017 U' (U' = U - 128,
+# V' = V - 128), each factor times 256 and rounded: 298, 409, 100, 208, 516; the +128 rounds to the nearest.
+# "" when the frame is too short or the width is odd.
+fn yuyv_to_rgb(frame: Str, w: Int, h: Int) -> Str:
+    let n = w * h
+    if w <= 0 or h <= 0 or w % 2 != 0 or __blen(frame) < n * 2:
+        return ""
+    var out = __sb_new(n * 3)
+    var i = 0
+    while i < n * 2:
+        let y0 = 298 * (__byte(frame, i) - 16)
+        let d = __byte(frame, i + 1) - 128
+        let y1 = 298 * (__byte(frame, i + 2) - 16)
+        let e = __byte(frame, i + 3) - 128
+        let rv = 409 * e + 128
+        let gv = 128 - 100 * d - 208 * e
+        let bv = 516 * d + 128
+        out = __sb_byte(out, __cam_clip(y0 + rv))
+        out = __sb_byte(out, __cam_clip(y0 + gv))
+        out = __sb_byte(out, __cam_clip(y0 + bv))
+        out = __sb_byte(out, __cam_clip(y1 + rv))
+        out = __sb_byte(out, __cam_clip(y1 + gv))
+        out = __sb_byte(out, __cam_clip(y1 + bv))
+        i += 4
+    return out
+
 global __http_status = -1
 global __http_headers = ""
 
@@ -5753,12 +6205,12 @@ fn http_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -
     if slash >= 0:
         hostport = __str_slice(rest, 0, slash)
         path = __str_slice(rest, slash, __blen(rest) - slash)
-    var host = hostport
-    var port = 80
-    let colon = __bfind(hostport, ":", 0)
-    if colon >= 0:
-        host = __str_slice(hostport, 0, colon)
-        port = int(__str_slice(hostport, colon + 1, __blen(hostport) - colon - 1))
+    let authority = __net_authority(hostport, 80)
+    if authority == "":
+        return -1
+    let fields = __split(authority, "\n")
+    let host = fields[0]
+    let port = int(fields[1])
     let deadline = time_ms() + timeout_ms
     let fd = tcp_connect(host, port, timeout_ms)
     if fd < 0:
@@ -5917,101 +6369,191 @@ fn http_status() -> Int:
 fn http_headers() -> Str:
     return __http_headers
 
-# ---------------- UDP and DNS (G108, D-081): system calls only ----------------
-# UDP over IPv4. udp_open binds to host:port (port 0 = any free port); udp_send sends one datagram; udp_recv waits up to
-# timeout_ms for one datagram ("" on time out); udp_peer() is "ip:port" of the sender of the last datagram received.
+# ---------------- UDP and DNS (G108/G109): system calls only ----------------
+# UDP works over IPv4 and IPv6. udp_peer() formats IPv6 peers as "[address]:port".
 global __udp_peer = ""
 
 fn udp_open(host: Str, port: Int) -> Int:
-    var ip = 0
-    if host != "" and host != "0.0.0.0":
-        ip = __ipv4(host)
-    if ip < 0 or port < 0 or port > 65535:
+    var ip4 = 0
+    var ip6 = ""
+    if host != "" and host != "0.0.0.0" and host != "::":
+        ip4 = __ipv4(host)
+        ip6 = __ipv6(host)
+    if (ip4 < 0 and ip6 == "") or port < 0 or port > 65535:
         return -1
-    let fd = __syscall(41, 2, 2 + 2048 + 524288, 0, 0, 0, 0)
+    var family = 2
+    var a = __sockaddr(ip4, port)
+    var address_len = 16
+    if ip6 != "" or host == "::":
+        family = 10
+        if ip6 == "":
+            ip6 = __buf(16)
+        a = __sockaddr6(ip6, port)
+        address_len = 28
+    let fd = __syscall(41, family, 2 + 2048 + 524288, 0, 0, 0, 0)
     if fd < 0:
         return -1
-    let a = __sockaddr(ip, port)
-    if __syscall(49, fd, __ptr(a), 16, 0, 0, 0) != 0:
+    if __syscall(49, fd, __ptr(a), address_len, 0, 0, 0) != 0:
         __syscall(3, fd, 0, 0, 0, 0, 0)
         return -1
     return fd
 
 fn udp_send(fd: Int, host: Str, port: Int, data: Str) -> Bool:
-    let ip = __ipv4(host)
-    if ip < 0 or port <= 0 or port > 65535:
+    let ip6 = __ipv6(host)
+    let ip4 = __ipv4(host)
+    if (ip4 < 0 and ip6 == "") or port <= 0 or port > 65535:
         return false
-    let a = __sockaddr(ip, port)
-    return __syscall(44, fd, __ptr(data), __blen(data), 0, __ptr(a), 16) == __blen(data)
+    var a = __sockaddr(ip4, port)
+    var address_len = 16
+    if ip6 != "":
+        a = __sockaddr6(ip6, port)
+        address_len = 28
+    return __syscall(44, fd, __ptr(data), __blen(data), 0, __ptr(a), address_len) == __blen(data)
 
 fn udp_recv(fd: Int, timeout_ms: Int) -> Str:
     __udp_peer = ""
     if not __wait_fd(fd, 1, timeout_ms):
         return ""
     let b = __buf(65536)
-    let from = __buf(16)
+    let from = __buf(28)
     let fl = __buf(8)
-    __poke32(__ptr(fl), 16)
+    __poke32(__ptr(fl), 28)
     let r = __syscall(45, fd, __ptr(b), 65536, 0, __ptr(from), __ptr(fl))
     if r < 0:
         return ""
     let p = __ptr(from)
-    __udp_peer = str(__peekb(p + 4)) + "." + str(__peekb(p + 5)) + "." + str(__peekb(p + 6)) + "." + str(__peekb(p + 7)) + ":" + str(__peekb(p + 2) * 256 + __peekb(p + 3))
+    let port = __peekb(p + 2) * 256 + __peekb(p + 3)
+    if __peekb(p) == 10:
+        __udp_peer = "[" + __ipv6_text(from, 8) + "]:" + str(port)
+    elif __peekb(p) == 2:
+        __udp_peer = str(__peekb(p + 4)) + "." + str(__peekb(p + 5)) + "." + str(__peekb(p + 6)) + "." + str(__peekb(p + 7)) + ":" + str(port)
+    else:
+        return ""
     return __str_slice(b, 0, r)
 
 fn udp_peer() -> Str:
     return __udp_peer
 
-# name -> dotted IPv4 address, or "" when it cannot be found. Order: an address as is, /etc/hosts, then DNS (RFC 1035)
-# with the servers of /etc/resolv.conf (QQ_DNS_SERVER="ip:port" replaces them, for tests); 2 s per server, two rounds.
+# name -> first IPv4 address, or "" when no A record is available
 fn dns_lookup(name: Str) -> Str:
-    return part(__dns_resolve(name), "\n", 0)
+    let answer = __dns_resolve_type(name, 1)
+    if answer == "-":
+        return ""
+    return part(answer, "\n", 0)
 
-# every IPv4 address of a name, one per line ("" when none); a client can try the next one when an address fails
+# every IPv6 and IPv4 address of a name, interleaved IPv6-first, one per line
 fn dns_lookup_all(name: Str) -> Str:
-    return __dns_resolve(name)
+    var raw6 = __dns_resolve_type(name, 28)
+    var raw4 = __dns_resolve_type(name, 1)
+    if raw6 == "-":
+        raw6 = ""
+    if raw4 == "-":
+        raw4 = ""
+    let v6 = __split(raw6, "\n")
+    let v4 = __split(raw4, "\n")
+    var out: [Str] = []
+    var i = 0
+    while i < len(v6) or i < len(v4):
+        if i < len(v6) and v6[i] != "":
+            out.push(v6[i])
+        if i < len(v4) and v4[i] != "":
+            out.push(v4[i])
+        i += 1
+    return out.join("\n")
 
-fn __dns_resolve(name: Str) -> Str:
+struct __DnsName:
+    value: Str
+    next: Int
+
+struct __DnsRecord:
+    owner: Str
+    typ: Int
+    value: Str
+    ttl: Int
+
+global __dns_cache: Map[Str, Str] = {}
+global __dns_cache_until: Map[Str, Int] = {}
+global __dns_ttl = 0
+
+fn __dns_resolve_type(name: Str, qtype: Int) -> Str:
     if __blen(name) == 0:
         return ""
-    if __ipv4(name) >= 0:
-        if name == "localhost":
-            return "127.0.0.1"
-        return name
+    var host = __dns_ascii_lower(trim(name))
+    if ends_with(host, "."):
+        host = __str_slice(host, 0, __blen(host) - 1)
+    if qtype != 1 and qtype != 28:
+        return ""
+    if __ipv4(host) >= 0:
+        if qtype == 1:
+            if host == "localhost":
+                return "127.0.0.1"
+            return host
+        return ""
+    if __ipv6(host) != "":
+        if qtype == 28:
+            return host
+        return ""
+    if not __dns_valid_name(host):
+        return ""
     # digits and dots only, but not a valid address: not a name either
     var numeric = true
-    for i in 0..__blen(name):
-        let b = __byte(name, i)
+    for i in 0..__blen(host):
+        let b = __byte(host, i)
         if b != 46 and (b < 48 or b > 57):
             numeric = false
     if numeric:
         return ""
-    let host = lower(name)
     let hosts = read_file("/etc/hosts")
     for line in __split(hosts, "\n"):
         let l = trim(part(line, "#", 0))
         if __blen(l) == 0:
             continue
         let fields = __dns_fields(l)
-        if len(fields) >= 2 and __ipv4(fields[0]) >= 0:
+        if len(fields) >= 2 and ((__ipv4(fields[0]) >= 0 and qtype == 1) or (__ipv6(fields[0]) != "" and qtype == 28)):
             for k in 1..len(fields):
                 if lower(fields[k]) == host:
                     return fields[0]
+    let cache_key = host + "|" + str(qtype)
+    let now = time_us() / 1000
+    if __dns_cache.has(cache_key):
+        if __dns_cache_until.get(cache_key, 0) > now:
+            return __dns_cache[cache_key]
+        __dns_cache.remove(cache_key)
+        __dns_cache_until.remove(cache_key)
     var servers: [Str] = []
+    var timeout = 2000
+    var attempts = 2
     if env("QQ_DNS_SERVER") != "":
         servers.push(env("QQ_DNS_SERVER"))
     else:
         for line in __split(read_file("/etc/resolv.conf"), "\n"):
             let f = __dns_fields(trim(line))
-            if len(f) >= 2 and f[0] == "nameserver" and __ipv4(f[1]) >= 0:
-                servers.push(f[1] + ":53")
-    for round in 0..2:
+            if len(f) >= 2 and f[0] == "nameserver" and (__ipv4(f[1]) >= 0 or __ipv6(f[1]) != ""):
+                if __ipv6(f[1]) != "":
+                    servers.push("[" + f[1] + "]:53")
+                else:
+                    servers.push(f[1] + ":53")
+            elif len(f) >= 2 and f[0] == "options":
+                for i in 1..len(f):
+                    timeout = __dns_option(f[i], "timeout", timeout, 30000)
+                    attempts = __dns_option(f[i], "attempts", attempts, 5)
+    for round in 0..attempts:
         for s in servers:
-            let ip = __dns_ask(part(s, ":", 0), int(part(s, ":", 1)), host)
-            if ip == "-":
-                return ""
-            if ip != "":
-                return ip
+            let endpoint = __net_authority(s, 53)
+            if endpoint == "":
+                continue
+            let ep = __split(endpoint, "\n")
+            let answer = __dns_ask(ep[0], int(ep[1]), host, qtype, timeout)
+            if answer == "-":
+                return "-"
+            if answer != "":
+                if __dns_ttl > 0:
+                    if len(__dns_cache) >= 256:
+                        __dns_cache.clear()
+                        __dns_cache_until.clear()
+                    __dns_cache[cache_key] = answer
+                    __dns_cache_until[cache_key] = time_us() / 1000 + __dns_ttl * 1000
+                return answer
     return ""
 
 fn __dns_fields(l: Str) -> [Str]:
@@ -6021,22 +6563,75 @@ fn __dns_fields(l: Str) -> [Str]:
             out.push(w)
     return out
 
-global __dns_id = 4660
+fn __dns_option(word: Str, option: Str, current: Int, maximum: Int) -> Int:
+    let prefix = option + ":"
+    if not starts_with(word, prefix):
+        return current
+    let raw = __str_slice(word, __blen(prefix), __blen(word) - __blen(prefix))
+    if __blen(raw) == 0:
+        return current
+    var n = 0
+    for i in 0..__blen(raw):
+        let b = __byte(raw, i)
+        if b < 48 or b > 57:
+            return current
+        if n <= maximum:
+            n = n * 10 + b - 48
+        if n > maximum:
+            n = maximum
+    if n < 1:
+        return current
+    return n
 
-# one question to one server: the address, "-" for "no such name" (stop asking), "" for no answer
-fn __dns_ask(server: Str, port: Int, host: Str) -> Str:
-    let fd = udp_open("", 0)
+fn __dns_ascii_lower(s: Str) -> Str:
+    var out = __sb_new(__blen(s))
+    for i in 0..__blen(s):
+        let b = __byte(s, i)
+        if b >= 65 and b <= 90:
+            out = __sb_byte(out, b + 32)
+        else:
+            out = __sb_byte(out, b)
+    return out
+
+fn __dns_valid_name(host: Str) -> Bool:
+    if __blen(host) == 0 or __blen(host) > 253:
+        return false
+    for label in __split(host, "."):
+        let n = __blen(label)
+        if n == 0 or n > 63 or __byte(label, 0) == 45 or __byte(label, n - 1) == 45:
+            return false
+        for i in 0..n:
+            let b = __byte(label, i)
+            if not ((b >= 48 and b <= 57) or (b >= 97 and b <= 122) or b == 45):
+                return false
+    return true
+
+fn __dns_u16(m: Str, p: Int) -> Int:
+    return __byte(m, p) * 256 + __byte(m, p + 1)
+
+fn __dns_u32(m: Str, p: Int) -> Int:
+    return __byte(m, p) * 16777216 + __byte(m, p + 1) * 65536 + __byte(m, p + 2) * 256 + __byte(m, p + 3)
+
+# one question to one server: the addresses, "-" for "no such name" (stop asking), "" for no answer
+fn __dns_ask(server: Str, port: Int, host: Str, qtype: Int, timeout: Int) -> Str:
+    if (__ipv4(server) < 0 and __ipv6(server) == "") or port <= 0 or port > 65535:
+        return ""
+    var fd = -1
+    if __ipv6(server) != "":
+        fd = udp_open("::", 0)
+    else:
+        fd = udp_open("", 0)
     if fd < 0:
         return ""
     # an unpredictable id (and a port the system chose at random) make forged answers hard to place
     let rnd = random_bytes(2)
-    if __blen(rnd) == 2:
-        __dns_id = __byte(rnd, 0) * 256 + __byte(rnd, 1)
-    else:
-        __dns_id = (__dns_id * 1103 + 12345) % 65536
+    if __blen(rnd) != 2:
+        __syscall(3, fd, 0, 0, 0, 0, 0)
+        return ""
+    let id = __byte(rnd, 0) * 256 + __byte(rnd, 1)
     var q = __sb_new(64 + __blen(host))
-    q = __sb_byte(q, __dns_id / 256)
-    q = __sb_byte(q, __dns_id % 256)
+    q = __sb_byte(q, id / 256)
+    q = __sb_byte(q, id % 256)
     for b in [1, 0, 0, 1, 0, 0, 0, 0, 0, 0]:
         q = __sb_byte(q, b)
     for label in __split(host, "."):
@@ -6045,57 +6640,200 @@ fn __dns_ask(server: Str, port: Int, host: Str) -> Str:
             return "-"
         q = __sb_byte(q, __blen(label))
         q = __sb_add(q, label)
-    for b in [0, 0, 1, 0, 1]:
+    for b in [0, qtype / 256, qtype % 256, 0, 1]:
         q = __sb_byte(q, b)
     var ans = ""
     if udp_send(fd, server, port, q):
-        let end = time_ms() + 2000
-        while time_ms() < end:
-            let r = udp_recv(fd, end - time_ms())
+        let end = time_us() / 1000 + timeout
+        while time_us() / 1000 < end:
+            let r = udp_recv(fd, max(1, end - time_us() / 1000))
             # only the answer to this question from the server asked (id and sender must match)
-            if __blen(r) >= 12 and __byte(r, 0) * 256 + __byte(r, 1) == __dns_id and udp_peer() == server + ":" + str(port):
+            var peer = server + ":" + str(port)
+            if __ipv6(server) != "":
+                peer = "[" + server + "]:" + str(port)
+            if __blen(r) >= 12 and __dns_u16(r, 0) == id and udp_peer() == peer:
                 ans = r
                 break
     __syscall(3, fd, 0, 0, 0, 0, 0)
     if __blen(ans) < 12:
         return ""
-    let rcode = __and(__byte(ans, 3), 15)
-    if rcode == 3:
-        return "-"
-    if rcode != 0:
+    let flags = __byte(ans, 2)
+    if (flags & 128) == 0 or (flags & 120) != 0:
         return ""
-    let qd = __byte(ans, 4) * 256 + __byte(ans, 5)
-    let an = __byte(ans, 6) * 256 + __byte(ans, 7)
-    var addrs: [Str] = []
-    var p = 12
-    for i in 0..qd:
-        p = __dns_skip_name(ans, p) + 4
-    for i in 0..an:
-        p = __dns_skip_name(ans, p)
-        if p < 0 or p + 10 > __blen(ans):
-            return ""
-        let typ = __byte(ans, p) * 256 + __byte(ans, p + 1)
-        let cls = __byte(ans, p + 2) * 256 + __byte(ans, p + 3)
-        let rl = __byte(ans, p + 8) * 256 + __byte(ans, p + 9)
-        p += 10
-        if p + rl > __blen(ans):
-            return ""
-        # every A record (a CNAME chain arrives in the same answer)
-        if typ == 1 and cls == 1 and rl == 4:
-            addrs.push(str(__byte(ans, p)) + "." + str(__byte(ans, p + 1)) + "." + str(__byte(ans, p + 2)) + "." + str(__byte(ans, p + 3)))
-        p += rl
-    return addrs.join("\n")
+    if (flags & 2) != 0:
+        return __dns_tcp_ask(server, port, q, id, host, qtype, timeout)
+    return __dns_parse_response(ans, id, host, qtype)
 
-# position after a (possibly compressed) name, or -1 when malformed
-fn __dns_skip_name(m: Str, start: Int) -> Int:
+fn __dns_tcp_ask(server: Str, port: Int, query: Str, id: Int, host: Str, qtype: Int, timeout: Int) -> Str:
+    if __blen(query) > 65535:
+        return ""
+    let fd = tcp_connect(server, port, timeout)
+    if fd < 0:
+        return ""
+    let frame = bytes_from([__blen(query) / 256, __blen(query) % 256]) + query
+    if not tcp_send(fd, frame):
+        tcp_close(fd)
+        return ""
+    let end = time_us() / 1000 + timeout
+    var received = ""
+    var expected = -1
+    while time_us() / 1000 < end:
+        let chunk = tcp_recv(fd, max(1, end - time_us() / 1000))
+        if __blen(chunk) == 0:
+            if tcp_closed():
+                break
+        else:
+            received = received + chunk
+            if expected < 0 and __blen(received) >= 2:
+                expected = 2 + __dns_u16(received, 0)
+            if expected >= 2 and __blen(received) >= expected:
+                break
+    tcp_close(fd)
+    if expected < 14 or __blen(received) < expected:
+        return ""
+    let ans = __str_slice(received, 2, expected - 2)
+    if __dns_u16(ans, 0) != id:
+        return ""
+    return __dns_parse_response(ans, id, host, qtype)
+
+fn __dns_parse_response(ans: Str, id: Int, host: Str, qtype: Int) -> Str:
+    let n = __blen(ans)
+    if n < 12 or __dns_u16(ans, 0) != id:
+        return ""
+    let flags = __byte(ans, 2)
+    if (flags & 128) == 0 or (flags & 120) != 0 or (flags & 2) != 0:
+        return ""
+    let qd = __dns_u16(ans, 4)
+    let an = __dns_u16(ans, 6)
+    if qd != 1 or an > 256:
+        return ""
+    match __dns_read_name(ans, 12):
+        Some(question):
+            if question.value != host or question.next + 4 > n:
+                return ""
+            if __dns_u16(ans, question.next) != qtype or __dns_u16(ans, question.next + 2) != 1:
+                return ""
+            let rcode = __byte(ans, 3) & 15
+            if rcode == 3:
+                return "-"
+            if rcode != 0:
+                return ""
+            var records: [__DnsRecord] = []
+            var p = question.next + 4
+            for i in 0..an:
+                match __dns_read_name(ans, p):
+                    Some(owner):
+                        p = owner.next
+                        if p + 10 > n:
+                            return ""
+                        let typ = __dns_u16(ans, p)
+                        let cls = __dns_u16(ans, p + 2)
+                        let ttl = __dns_u32(ans, p + 4)
+                        let rdlen = __dns_u16(ans, p + 8)
+                        let data = p + 10
+                        let finish = data + rdlen
+                        if finish > n:
+                            return ""
+                        var value = ""
+                        if cls == 1 and typ == qtype and qtype == 1:
+                            if rdlen != 4:
+                                return ""
+                            value = str(__byte(ans, data)) + "." + str(__byte(ans, data + 1)) + "." + str(__byte(ans, data + 2)) + "." + str(__byte(ans, data + 3))
+                        elif cls == 1 and typ == qtype and qtype == 28:
+                            if rdlen != 16:
+                                return ""
+                            value = __ipv6_text(ans, data)
+                        elif cls == 1 and typ == 5:
+                            match __dns_read_name(ans, data):
+                                Some(target):
+                                    if target.next != finish:
+                                        return ""
+                                    value = target.value
+                                None:
+                                    return ""
+                        if ttl > 86400:
+                            ttl = 86400
+                        records.push(__DnsRecord(owner: owner.value, typ: typ, value: value, ttl: ttl))
+                        p = finish
+                    None:
+                        return ""
+            var current = host
+            var visited = [host]
+            var chain_ttl = 86400
+            for depth in 0..17:
+                var addresses: [Str] = []
+                var address_ttl = 86400
+                for record in records:
+                    if record.owner == current and record.typ == qtype and record.value != "":
+                        if not addresses.contains(record.value):
+                            addresses.push(record.value)
+                        address_ttl = min(address_ttl, record.ttl)
+                if len(addresses) > 0:
+                    __dns_ttl = min(chain_ttl, address_ttl)
+                    return addresses.join("\n")
+                var target = ""
+                for record in records:
+                    if record.owner == current and record.typ == 5 and record.value != "":
+                        if target != "" and target != record.value:
+                            return ""
+                        target = record.value
+                        chain_ttl = min(chain_ttl, record.ttl)
+                if target == "":
+                    return "-"
+                if not __dns_valid_name(target) or visited.contains(target):
+                    return ""
+                current = target
+                visited.push(target)
+            return ""
+        None:
+            return ""
+    return ""
+
+# decode and bounds-check a possibly compressed wire name
+fn __dns_read_name(m: Str, start: Int) -> Option[__DnsName]:
+    let n = __blen(m)
     var p = start
+    var next = -1
+    var wire_len = 0
     var steps = 0
-    while p < __blen(m) and steps < 128:
-        let l = __byte(m, p)
-        if l == 0:
-            return p + 1
-        if __and(l, 192) == 192:
-            return p + 2
-        p += 1 + l
+    var value = ""
+    var pointers: Map[Int, Bool] = {}
+    while steps < 128:
+        if p < 0 or p >= n:
+            return None
+        let length = __byte(m, p)
+        if length == 0:
+            if next < 0:
+                next = p + 1
+            return Some(__DnsName(value: value, next: next))
+        if (length & 192) == 192:
+            if p + 1 >= n:
+                return None
+            let target = ((length & 63) << 8) | __byte(m, p + 1)
+            if target >= n or pointers.has(target):
+                return None
+            pointers[target] = true
+            if next < 0:
+                next = p + 2
+            p = target
+        elif (length & 192) != 0 or length > 63 or p + 1 + length > n:
+            return None
+        else:
+            wire_len += length + 1
+            if wire_len > 255:
+                return None
+            if value != "":
+                value = value + "."
+            value = value + __dns_ascii_lower(__str_slice(m, p + 1, length))
+            p += 1 + length
         steps += 1
+    return None
+
+# kept for code that only needs the original wire offset; malformed names return -1
+fn __dns_skip_name(m: Str, start: Int) -> Int:
+    match __dns_read_name(m, start):
+        Some(name):
+            return name.next
+        None:
+            return -1
     return -1

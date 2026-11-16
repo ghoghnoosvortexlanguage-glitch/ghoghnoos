@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Qoqnoos language — Qoqnoos license (LICENSE)
-# آزمون DNS (G108، D-081): سرور DNS جانشین ققنوسی روی 127.0.0.1 و کلاینت با مفسر و کد ماشین (خروجی برابر language/tests/net/dns_client.out):
-# رکورد A، حروف بزرگ، زنجیره‌ی CNAME، «چنین نامی نیست»، پاسخ جعلی با شناسه‌ی نادرست (باید نادیده گرفته شود)، فایل hosts، نام نامعتبر.
+# آزمون DNS (G108، D-081): سرور جانشین روی UDP/TCP و کلاینت با مفسر و کد ماشین.
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/qoqnoos
@@ -24,6 +23,12 @@ for mode in run interp; do
         echo "PASS  dns ($mode)"
     else
         echo "FAIL  dns ($mode)"; echo "$out"; rc=1
+    fi
+    extended="$(QQ_DNS_SERVER="127.0.0.1:$PORT" timeout 120 "$BIN" $mode language/tests/net/dns_extended_client.qq 2>&1)"
+    if [ "$extended" == "$(cat language/tests/net/dns_extended_client.out)" ]; then
+        echo "PASS  dns extended ($mode)"
+    else
+        echo "FAIL  dns extended ($mode)"; echo "$extended"; rc=1
     fi
     kill $srv 2>/dev/null; wait $srv 2>/dev/null; srv=""
 done

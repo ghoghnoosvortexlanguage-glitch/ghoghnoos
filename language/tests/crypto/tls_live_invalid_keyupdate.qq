@@ -1,0 +1,17 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# An invalid KeyUpdate request must cause and report a peer fatal alert.
+import qq.crypto
+import qq.tls
+
+if not tls_connect(arg(1), int(arg(2)), arg(3), 10000):
+    print("handshake failed:", tls_error)
+    exit(1)
+let invalid = seal_record(tls_c_key, tls_c_iv, tls_c_seq, 22, [24, 0, 0, 1, 2])
+if not tcp_send(tls_fd, bytes_from(invalid)):
+    print("failed to send malformed KeyUpdate")
+    exit(1)
+let response = tls_recv(10000)
+if tls_error == "" or not starts_with(tls_error, "TLS alert "):
+    print("expected peer fatal alert, got:", tls_error, response)
+    exit(1)
+print("peer fatal alert:", tls_error)

@@ -1,0 +1,21 @@
+# Qoqnoos language — Qoqnoos license (LICENSE)
+# A certificate restricted to code signing must not be used for TLS server authentication.
+import qq.x509
+
+let pem = read_file(arg(1))
+let start = byte_find(pem, "-----BEGIN CERTIFICATE-----", 0)
+if start < 0:
+    print("FAIL EKU certificate missing")
+    exit(1)
+let end_pos = byte_find(pem, "-----END CERTIFICATE-----", start)
+if end_pos < 0:
+    print("FAIL EKU certificate missing")
+    exit(1)
+let cert = parse_cert(base64_decode(byte_slice(pem, start + 27, end_pos - start - 27)))
+if not cert.ok:
+    print("FAIL valid EKU certificate rejected by parser")
+    exit(1)
+if cert_allows_server_auth(cert):
+    print("FAIL codeSigning EKU accepted for TLS server authentication")
+    exit(1)
+print("PASS codeSigning EKU refused for TLS server authentication")

@@ -1,0 +1,6 @@
+truncated UDP -> TCP: 203.0.113.77
+truncated answer: true
+bad compression pointer: true
+retry: 10.9.8.7
+TTL cache and expiry: true
+zero TTL is not cached: true

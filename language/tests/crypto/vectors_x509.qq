@@ -23,12 +23,74 @@ fn pem_list(path: Str) -> [[Int]]:
         p = z + 25
     return out
 
+fn eku_cert(present: Bool, purposes: [Str]) -> Cert:
+    let no_bytes: [Int] = []
+    let no_names: [Str] = []
+    return Cert(ok: true, tbs: no_bytes, sig_alg: "", sig: no_bytes, issuer: no_bytes, subject: no_bytes, not_before: 0, not_after: 0, key_alg: "", curve: "", key: no_bytes, is_ca: false, path_len: -1, names: no_names, has_name_constraints: false, permitted_dns: no_names, excluded_dns: no_names, has_key_usage: false, key_usage: no_bytes, has_ext_key_usage: present, ext_key_usage: purposes)
+
 let here = dir_name(abs_path(arg(0)))
 let chain = pem_list(join_path(here, "data/karafzar-chain.pem"))
 let now = 1793700000
+check("DER accepts an empty minimal sequence", der_tree_valid([48, 0], 0, 2, 0), true)
+check("DER accepts lexicographically sorted SET elements", der_tree_valid([49, 6, 2, 1, 0, 2, 1, 1], 0, 8, 0), true)
+check("DER rejects out-of-order SET elements", not der_tree_valid([49, 6, 2, 1, 1, 2, 1, 0], 0, 8, 0), true)
+check("DER rejects indefinite length", der([48, 128, 0, 0], 0)[0] < 0, true)
+check("DER rejects overlong short length", der([48, 129, 1, 0], 0)[0] < 0, true)
+check("DER rejects truncated nested element", not der_tree_valid([48, 3, 48, 2, 2], 0, 5, 0), true)
+check("DER rejects noncanonical INTEGER", not der_tree_valid([2, 2, 0, 1], 0, 4, 0), true)
+check("DER rejects noncanonical BOOLEAN", not der_tree_valid([1, 1, 1], 0, 3, 0), true)
+check("DER rejects nonzero BIT STRING padding", not der_tree_valid([3, 2, 1, 1], 0, 4, 0), true)
+check("DER rejects unterminated OID component", not der_tree_valid([6, 1, 128], 0, 3, 0), true)
+let optional_ids = [129, 1, 0, 130, 1, 0]
+check("X.509 v2 accepts ordered unique identifiers", valid_tbs_optional_fields(optional_ids, [der(optional_ids, 0), der(optional_ids, 3)], 0, 1), true)
+check("X.509 v2 rejects reversed unique identifiers", not valid_tbs_optional_fields(optional_ids, [der(optional_ids, 3), der(optional_ids, 0)], 0, 1), true)
+check("X.509 v1 rejects unique identifiers", not valid_tbs_optional_fields(optional_ids, [der(optional_ids, 0)], 0, 0), true)
+let optional_ext = [163, 2, 48, 0]
+check("X.509 v3 accepts the extensions field", valid_tbs_optional_fields(optional_ext, [der(optional_ext, 0)], 0, 2), true)
+check("X.509 v2 rejects the extensions field", not valid_tbs_optional_fields(optional_ext, [der(optional_ext, 0)], 0, 1), true)
+check("X.509 rejects unknown TBS optional fields", not valid_tbs_optional_fields([131, 0], [der([131, 0], 0)], 0, 2), true)
+let valid_name = [48, 12, 49, 10, 48, 8, 6, 3, 85, 4, 3, 12, 1, 97]
+check("X.509 accepts a structurally valid distinguished name", valid_x509_name(valid_name, der(valid_name, 0)), true)
+check("X.509 permits an empty subject name only for later SAN validation", valid_x509_name([48, 0], der([48, 0], 0)), true)
+check("X.509 rejects an empty issuer name", not valid_x509_issuer_name([48, 0], der([48, 0], 0)), true)
+check("X.509 rejects an empty relative distinguished name", not valid_x509_name([48, 2, 49, 0], der([48, 2, 49, 0], 0)), true)
+check("X.509 rejects a distinguished-name attribute with an empty OID", not valid_x509_name([48, 6, 49, 4, 48, 2, 6, 0], der([48, 6, 49, 4, 48, 2, 6, 0], 0)), true)
+check("X.509 rejects an empty subject unless SAN is critical", not valid_subject_san(true, false), true)
+check("X.509 accepts an empty subject with critical SAN", valid_subject_san(true, true), true)
+let dns_subtree = [48, 13, 130, 11, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109]
+check("X.509 accepts a DNS subtree without explicit default bounds", valid_dns_subtree(dns_subtree, der(dns_subtree, 0)), true)
+let dns_subtree_min_zero = [48, 16, 130, 11, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 128, 1, 0]
+check("X.509 rejects an explicitly encoded default minimum", not valid_dns_subtree(dns_subtree_min_zero, der(dns_subtree_min_zero, 0)), true)
+let dns_subtree_max = [48, 16, 130, 11, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 129, 1, 1]
+check("X.509 rejects an unsupported maximum bound", not valid_dns_subtree(dns_subtree_max, der(dns_subtree_max, 0)), true)
+check("DNS SAN accepts a valid hostname", valid_dns_name("www.example.com"), true)
+check("DNS SAN accepts one leftmost wildcard", valid_dns_name("*.example.com"), true)
+check("DNS SAN rejects wildcard outside the leftmost label", not valid_dns_name("www.*.example.com"), true)
+check("DNS SAN rejects multiple wildcards", not valid_dns_name("*.*.example.com"), true)
+check("DNS SAN rejects empty labels", not valid_dns_name("www..example.com"), true)
+check("DNS SAN rejects oversized labels", not valid_dns_name("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijkl.example"), true)
+check("certificate rejects trailing bytes", parse_cert(cat(chain[0], [0])).ok, false)
 let leaf = parse_cert(chain[0])
 check("leaf readable, names include the site", leaf.ok and leaf.names.contains("karafzardigital.com") , true)
 check("leaf key is P-256, signed with ecdsa-sha384", leaf.curve == "p256" and leaf.sig_alg == "ecdsa-sha384", true)
+check("leaf key usage permits TLS server authentication", cert_allows_server_auth(leaf), true)
+check("no EKU does not restrict TLS server authentication", cert_eku_allows_server_auth(eku_cert(false, [])), true)
+check("serverAuth EKU permits TLS server authentication", cert_eku_allows_server_auth(eku_cert(true, ["2b06010505070301"])), true)
+check("codeSigning EKU excludes TLS server authentication", cert_eku_allows_server_auth(eku_cert(true, ["2b06010505070303"])), false)
+let dns_nc = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: true, path_len: -1, names: [], has_name_constraints: true, permitted_dns: [".example.com"], excluded_dns: ["bad.example.com"], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [])
+let good_dns = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: false, path_len: -1, names: ["www.example.com"], has_name_constraints: false, permitted_dns: [], excluded_dns: [], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [])
+let apex_dns = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: false, path_len: -1, names: ["example.com"], has_name_constraints: false, permitted_dns: [], excluded_dns: [], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [])
+let excluded_dns = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: false, path_len: -1, names: ["bad.example.com"], has_name_constraints: false, permitted_dns: [], excluded_dns: [], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [])
+check("permitted DNS subtree accepts descendant", name_constraints_allow(dns_nc, [good_dns]), true)
+check("leading-dot DNS subtree excludes the apex", name_constraints_allow(dns_nc, [apex_dns]), false)
+check("excluded DNS subtree takes precedence", name_constraints_allow(dns_nc, [excluded_dns]), false)
+check("DNS subtree boundary rejects a suffix collision", not dns_in_subtree("notexample.com", "example.com"), true)
+check("DNS subtree without a leading dot includes the apex", dns_in_subtree("example.com", "example.com"), true)
+check("DNS subtree without a leading dot includes descendants", dns_in_subtree("www.example.com", "example.com"), true)
+check("DNS constraint rejects an unrelated suffix", not dns_in_subtree("example.org", "example.com"), true)
+let intermediate = parse_cert(chain[1])
+check("intermediate key usage permits certificate signing", intermediate.ok and intermediate.is_ca and cert_usage(intermediate, 5), true)
+check("intermediate path length constraint is parsed", intermediate.path_len == 0, true)
 check("no roots loaded: refused", verify_chain(chain, "www.karafzardigital.com", now), false)
 print("roots:", load_roots(join_path(here, "data/isrg-root-x2.pem")))
 # QQ_CRYPTO_QUICK (the interpreter's run): only the checks that end before the P-384 signature work
