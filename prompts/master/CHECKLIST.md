@@ -151,7 +151,7 @@
 ## ۱۱. رمزنگاری کامل (T11)
 - [ ] G1101 AES (FIPS 197) با AES-NI + نرم‌افزاری bitsliced constant-time؛ GCM (SP 800-38D)
 - [ ] G1102 SHA-3/SHAKE (FIPS 202)، BLAKE2/3 (از روی مشخصات)
-- [ ] G1103 Argon2id (RFC 9106)، PBKDF2، scrypt
+- [x] G1103 Argon2id (RFC 9106)، PBKDF2، scrypt (انجام شد 2026-11-13: D-108 و D-111؛ بردارهای رسمی RFC 7914 و RFC 9106 سبز، `scripts/kdf-test.sh` و `scripts/argon2-test.sh` در `ci.sh`)
 - [ ] G1104 ML-KEM و ML-DSA (FIPS 203، 204) پساکوانتومی
 - [ ] G1105 اندازه‌گیری constant-time (آزمون آماری زمان، مثل روش dudect از روی مقاله) در CI
 - [ ] G1106 نوع `Secret[T]` (S2): بدون چاپ، مقایسه‌ی ثابت‌زمان، پاک‌سازی حافظه

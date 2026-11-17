@@ -516,6 +516,16 @@
 - NIST CAVP ECC CDH هنوز آزموده نشده است (دریافت منبع در این محیط HTTP 503 بود)؛ بنابراین G107 و تکمیل کل T10 را تمام‌شده علامت نزن.
 - golden پیش از بازتولید به `_backup/2026-11-13-tls-keyupdate/language/tests/selfhost/golden.txt` پشتیبان‌گیری شد؛ اکنون ۱۴۶۰ خروجی ثبت شده است.
 
+## G2907، G1102، G1103: دوربین، JPEG، BLAKE2، Argon2 و KDF (2026-11-11 تا 2026-11-13)
+- [x] دوربین (V4L2، فقط `__syscall` در prelude): `camera_open`، `camera_frame`، `camera_width`، `camera_height`، `camera_name`، `camera_close`، `yuyv_to_rgb` در `language/compiler/prelude.qq`، `builtins.qq` و `builtin_calls.qq` (D-106)؛ MJPG هم پذیرفته می‌شود و `camera_picture` در `qq.jpeg` هر دو فرمت را به RGB می‌دهد (D-109).
+  دستور: `bash scripts/camera-build.sh` (دو گام با `--update-bootstrap`)؛ خروجی: «ساخته شد: bin/qoqnoos (5615896 بایت، نقطه‌ی ثابت برقرار)»؛ `bash scripts/camera-test.sh` ← `PASS  camera: 16 checks` (بدون باز کردن دوربین).
+- [x] رمزگشای JPEG پایه `language/lib/qq/jpeg.qq` (D-107): `bash scripts/jpeg-test.sh` ← `PASS  jpeg: 21 checks`.
+- [x] `language/lib/qq/kdf.qq` (D-108): PBKDF2-HMAC-SHA256 و scrypt؛ `bash scripts/kdf-test.sh` ← `PASS  kdf: 11 checks (native)` با بردارهای RFC 7914.
+- [x] `language/lib/qq/blake2.qq` (D-110): BLAKE2b و BLAKE2s؛ `bash scripts/blake2-test.sh` ← `PASS  blake2: 9 checks (native)` با بردارهای RFC 7693 (نمونه‌ی «abc» و خودآزمون پیوست E).
+- [x] `language/lib/qq/argon2.qq` (D-111): Argon2d/i/id؛ `bash scripts/argon2-test.sh` ← `PASS  argon2: 20 checks (native)` با بردارهای RFC 9106 بخش ۵ (سه تگ و کلمه‌های حافظه).
+- هر پنج آزمون در `scripts/ci.sh` هم اجرا می‌شوند؛ آخرین `scripts/ci.sh` همه را PASS داد و تنها خط ناسبز golden فایل `language/tests/crypto/vectors_x509.qq` بود که به‌دست جلسه‌ی دیگر عوض شده و باید پس از بازبینی `git diff` دوباره ثبت شود.
+- انجام نشده: آزمون با دوربین واقعی (`QQ_CAMERA_LIVE=1 bash scripts/camera-test.sh`) و دوربین فقط-MJPEG؛ پنل دوربین در محیط ققنوس؛ مسیر AC و رنگ سه‌مؤلفه‌ای JPEG با فریم واقعی؛ SHA-3/SHAKE و BLAKE3 (بقیه‌ی G1102)؛ سرعت Argon2 با حافظه‌ی بزرگ؛ اندازه‌گیری هزینه‌ی کامپایل (D-026).
+
 ## T10: تکمیل بردارهای P-256، Wycheproof و آزمون‌های زنده‌ی TLS (2026-11-14)
 - `vectors_p256_cavp.qq`: هر ۲۵ رکورد P-256 از NIST CAVS 14.1 ECC CDH (COUNT 0..24) روی کد بومی PASS؛ داده‌ی تعبیه‌شده بایت‌به‌بایت با فایل منبع مقایسه شد. این آزمون، گواهی رسمی NIST نیست.
 - `vectors_p256_wycheproof.qq`: تمام ۳۳۰ مورد `valid` از Wycheproof ECDH/secp256r1؛ هر رکورد (tcId، scalar، نقطه، راز مشترک) بایت‌به‌بایت با JSON منبع تطبیق داده شد و ۳۳۰/۳۳۰ PASS.
