@@ -1,4 +1,4 @@
-# محیط توسعه‌ی ققنوس (Qoqnoos Compiler)
+# محیط توسعه‌ی ققنوس (GhOGhNOOS Compiler)
 
 ![محیط به انگلیسی](ide-screenshot.png)
 ![محیط به فارسی با ابزار یافتن](ide-screenshot-fa.png)
@@ -28,7 +28,7 @@
 - **Find/Replace:** Ctrl+F و Ctrl+H، شمارش «i از n»، F3، جایگزینی یکی/همه.
 - **Quick Input:** Command Palette (Ctrl+Shift+P/F1)، Go to File (Ctrl+P، با «>» به فرمان‌ها می‌رود)، Go to Line (Ctrl+G)، انتخاب زبان، Open Folder.
 - **پنل:** Problems (کلیک = رفتن به خط)، Output، Terminal (فرمان‌های shell در پوشه‌ی پروژه)، Messages.
-- **نوار وضعیت:** تعداد خطا/هشدار، سطر و ستون، Spaces، UTF-8، LF، Qoqnoos، زبان نمایش (کلیک = تغییر).
+- **نوار وضعیت:** تعداد خطا/هشدار، سطر و ستون، Spaces، UTF-8، LF، GhOGhNOOS، زبان نمایش (کلیک = تغییر).
 - **اعلان:** پیام کوتاه گوشه‌ی پایین برای ۴ ثانیه.
 - **کامپایل/اجرا/ساخت:** F7، F5، Ctrl+Shift+B (فایل اجرایی بومی در `build/`). کامپایلر با زبان رابط (`--lang`) و `--diag=lines` اجرا می‌شود، پس پیام‌های خطا هم به همان زبان‌اند.
 

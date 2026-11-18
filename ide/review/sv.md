@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Svenska (sv)
+# GhOGhNOOS translation review — Svenska (sv)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Indraget matchar ingen yttre nivå |  |
 | `lex.int_too_big` | Integer literal is too large | Heltalet är för stort |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Persiska/arabiska siffror är inte tillåtna i kod; använd 0-9 (tillåtna i strängar) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» är inget nyckelord; Qoqnoos-kod skrivs på engelska: använd «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» är inget nyckelord; GhOGhNOOS-kod skrivs på engelska: använd «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Tabbar är inte tillåtna; använd blanksteg |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Oavslutad parentes |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Okänt tecken: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Qoqnoos-kompilator |  |
+| `app.title` | GhOGhNOOS Compiler | GhOGhNOOS-kompilator |  |
 | `cmd.about` | About | Om |  |
 | `cmd.ast` | Show Syntax Tree | Visa syntaxträd |  |
 | `cmd.build` | Build Native Executable | Bygg inbyggd körbar fil |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Öppna en fil från utforskaren eller tryck Ctrl+N för att skapa en. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Fäll ihop mappar i utforskaren |  |
 | `explorer.refresh` | Refresh Explorer | Uppdatera utforskaren |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Stöd för språket Qoqnoos: syntaxmarkering, kodsnuttar, parenteser och filikoner. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | Stöd för språket GhOGhNOOS: syntaxmarkering, kodsnuttar, parenteser och filikoner. |  |
 | `find.none` | No results | Inga resultat |  |
 | `find.of` | {i} of {n} | {i} av {n} |  |
 | `find.placeholder` | Find | Sök |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Markering |  |
 | `menu.terminal` | Terminal | Terminal |  |
 | `menu.view` | View | Visa |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos är ett programmeringsspråk. Denna IDE är helt skriven i Qoqnoos. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS är ett programmeringsspråk. Denna IDE är helt skriven i GhOGhNOOS. |  |
 | `msg.build_ok` | Executable created: {f} | Körbar fil skapad: {f} |  |
 | `msg.building` | Building native executable {f}... | Bygger inbyggd körbar fil {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Kompileringen lyckades. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Mappen hittades inte: {f} |  |
 | `msg.language` | Display language: {l} | Visningsspråk: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Öppna en .qq-fil först. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Qoqnoos IDE är klar. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | GhOGhNOOS IDE är klar. |  |
 | `msg.run_ok` | Program finished successfully. | Programmet avslutades utan fel. |  |
 | `msg.running` | Running {f}: | Kör {f}: |  |
 | `msg.save_failed` | Could not save {f} | Kunde inte spara {f} |  |

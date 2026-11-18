@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # qq.audio without a sound device: WAV made and read back, its errors, loudness, and the protocol's tag structures
 import qq.audio
 var b: [Int] = []

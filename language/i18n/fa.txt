@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — فارسی (متن مبنا: همان متن کد منبع)
+# GhOGhNOOS compiler messages — فارسی (متن مبنا: همان متن کد منبع)
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=استفاده از Tab مجاز نیست؛ از فاصله استفاده کنید
 lex.indent=تورفتگی ناسازگار با سطوح قبلی

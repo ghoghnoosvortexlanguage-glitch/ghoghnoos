@@ -1,4 +1,4 @@
-# Qoqnoos IDE — فارسی
+# GhOGhNOOS IDE — فارسی
 app.title=کامپایلر ققنوس
 menu.file=فایل
 menu.edit=ویرایش

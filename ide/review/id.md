@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Bahasa Indonesia (id)
+# GhOGhNOOS translation review — Bahasa Indonesia (id)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Indentasi tidak cocok dengan tingkat luar mana pun |  |
 | `lex.int_too_big` | Integer literal is too large | Literal bilangan bulat terlalu besar |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Angka Persia/Arab tidak diizinkan dalam kode; gunakan 0-9 (boleh di dalam string) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» bukan kata kunci; kode Qoqnoos ditulis dalam bahasa Inggris: gunakan «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» bukan kata kunci; kode GhOGhNOOS ditulis dalam bahasa Inggris: gunakan «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Tab tidak diizinkan; gunakan spasi |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Kurung tidak ditutup |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Karakter tidak dikenal: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Kompiler Qoqnoos |  |
+| `app.title` | GhOGhNOOS Compiler | Kompiler GhOGhNOOS |  |
 | `cmd.about` | About | Tentang |  |
 | `cmd.ast` | Show Syntax Tree | Tampilkan Pohon Sintaks |  |
 | `cmd.build` | Build Native Executable | Bangun Executable Native |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Buka file dari Penjelajah atau tekan Ctrl+N untuk membuat file. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Ciutkan Folder di Penjelajah |  |
 | `explorer.refresh` | Refresh Explorer | Segarkan Penjelajah |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Dukungan bahasa Qoqnoos: penyorotan sintaks, cuplikan, tanda kurung, dan ikon file. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | Dukungan bahasa GhOGhNOOS: penyorotan sintaks, cuplikan, tanda kurung, dan ikon file. |  |
 | `find.none` | No results | Tidak ada hasil |  |
 | `find.of` | {i} of {n} | {i} dari {n} |  |
 | `find.placeholder` | Find | Cari |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Pilihan |  |
 | `menu.terminal` | Terminal | Terminal |  |
 | `menu.view` | View | Tampilan |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos adalah bahasa pemrograman. IDE ini sepenuhnya ditulis dengan Qoqnoos. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS adalah bahasa pemrograman. IDE ini sepenuhnya ditulis dengan GhOGhNOOS. |  |
 | `msg.build_ok` | Executable created: {f} | Executable dibuat: {f} |  |
 | `msg.building` | Building native executable {f}... | Membangun executable native {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Kompilasi berhasil. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Folder tidak ditemukan: {f} |  |
 | `msg.language` | Display language: {l} | Bahasa tampilan: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Buka file .qq terlebih dahulu. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | IDE Qoqnoos siap. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | IDE GhOGhNOOS siap. |  |
 | `msg.run_ok` | Program finished successfully. | Program selesai dengan sukses. |  |
 | `msg.running` | Running {f}: | Menjalankan {f}: |  |
 | `msg.save_failed` | Could not save {f} | Tidak dapat menyimpan {f} |  |

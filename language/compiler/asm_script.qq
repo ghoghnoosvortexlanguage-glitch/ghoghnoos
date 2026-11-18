@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Runs language/tests/selfhost/asm_script.txt through asm.qq and prints the code
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Runs language/tests/selfhost/asm_script.txt through asm.qq and prints the code
 # as hex plus the data fixups (same format as the seed's src/asm.rs test; must equal language/tests/selfhost/asm_expected.txt).
 # Run: qoqnoos run language/compiler/asm_script.qq language/tests/selfhost/asm_script.txt
 import asm

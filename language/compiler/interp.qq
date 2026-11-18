@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 4: the tree interpreter (same output and run-time
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 4: the tree interpreter (same output and run-time
 # errors as the seed). Values are copied on assignment (value semantics) like the seed.
 import ast
 import report
@@ -832,7 +832,7 @@ fn i_float_text_ok(s: Str) -> Bool:
     return i == n
 
 fn i_call_named(name: Str, vals: [Val], line: Int) -> Val:
-    # DNS policy lives in the shared Qoqnoos prelude; only the socket operations it uses are host built-ins.
+    # DNS policy lives in the shared GhOGhNOOS prelude; only the socket operations it uses are host built-ins.
     if (name == "dns_lookup" or name == "dns_lookup_all") and i_funcs.has(name):
         return i_call_user(name, vals, line)
     if name == "print":

@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # the language library (import qq.*, D-083): the same module for the interpreter and machine code
 import qq.crypto
 print(hex(sha256(text_bytes("abc"))))

@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Polski
+# GhOGhNOOS compiler messages — Polski
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Tabulatory są niedozwolone; użyj spacji
 lex.indent=Wcięcie nie pasuje do żadnego zewnętrznego poziomu
@@ -10,7 +10,7 @@ lex.bad_escape=Nieznana sekwencja ucieczki: \{1}
 lex.extra_paren=Nieoczekiwany nawias zamykający
 lex.bang=Samodzielny '!' jest niedozwolony; użyj not lub !=
 lex.dot=Pojedyncza '.' nie należy jeszcze do języka
-lex.persian_kw=«{1}» nie jest słowem kluczowym; kod Qoqnoos pisze się po angielsku: użyj «{2}»
+lex.persian_kw=«{1}» nie jest słowem kluczowym; kod GhOGhNOOS pisze się po angielsku: użyj «{2}»
 lex.persian_digit=Cyfry perskie/arabskie są niedozwolone w kodzie; użyj 0-9 (dozwolone w ciągach)
 lex.unknown_char=Nieznany znak: '{1}'
 lex.unclosed_paren=Niezamknięty nawias
@@ -148,7 +148,7 @@ main.perm_set=Nie udało się ustawić uprawnienia do wykonywania: {1}
 main.no_file=błąd: nie podano ścieżki pliku
 main.ok=OK: nie znaleziono błędów
 main.built=Zbudowano: {1} ({2} bajtów)
-main.bundled=Zbudowano: {1} (bajtów: {2}, samodzielny pakiet: środowisko uruchomieniowe Qoqnoos + program)
+main.bundled=Zbudowano: {1} (bajtów: {2}, samodzielny pakiet: środowisko uruchomieniowe GhOGhNOOS + program)
 main.unknown_cmd=Nieznane polecenie: {1}
 main.thread=Nie można utworzyć wątku
 main.unknown_lang=Język «{1}» nie jest obsługiwany; języki: {2}

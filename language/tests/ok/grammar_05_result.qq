@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 fn to_int(s: Str) -> Result[Int, Str]:
     if s == "" or not is_digit(char_at(s, 0)):
         return Err("عدد نیست: " + s)

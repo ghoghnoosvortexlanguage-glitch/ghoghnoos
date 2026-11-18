@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Deterministic bounded mutation smoke-fuzz for DER/X.509 parsing.
 import qq.x509
 

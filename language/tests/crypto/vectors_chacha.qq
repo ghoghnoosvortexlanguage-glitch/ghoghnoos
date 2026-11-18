@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Official test vectors of RFC 8439: ChaCha20 block (2.3.2) and encryption (2.4.2), Poly1305 (2.5.2), AEAD (2.8.2),
 # and the error case: a changed byte or tag is refused
 import qq.crypto

@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # which proxy qq.web uses for a name (run with https_proxy and no_proxy set by scripts/tls-test.sh)
 import qq.web
 for h in ["www.example.org", "localhost", "127.0.0.1", "api.inside.test", "inside.test", "outside.test", "host.local"]:

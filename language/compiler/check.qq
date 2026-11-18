@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 3: the type checker (same rules and messages as
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 3: the type checker (same rules and messages as
 # the seed). The first error is reported and the program stops with code 1.
 import ast
 import report

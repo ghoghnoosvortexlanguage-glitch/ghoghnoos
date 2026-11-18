@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A small HTTP server for tests: `server.qq <port> <count>` answers <count> requests, then stops (or after 20 s idle).
 #   /plain → body with Content-Length; /chunked → the same body in chunks; /echo → the request body back (JSON type);
 #   /go → 302 to /plain; /loop → 302 to itself; /big → 20000 bytes;

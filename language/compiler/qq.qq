@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted Qoqnoos command line (grows stage by stage).
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted GhOGhNOOS command line (grows stage by stage).
 import lexer
 import ast
 import parser
@@ -83,7 +83,7 @@ fn pad_right(s: Str, w: Int) -> Str:
     return out
 
 fn usage():
-    print("Qoqnoos " + QQ_VERSION)
+    print("GhOGhNOOS " + QQ_VERSION)
     print("")
     print(tr("استفاده:"))
     let rows = [["qoqnoos run <file.qq>", "بررسی نوع، ساخت کد ماشین و اجرا"], ["qoqnoos interp <file.qq>", "اجرا با مفسر (بدون ساخت کد ماشین)"], ["qoqnoos build <file.qq> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["qoqnoos check <file.qq>", "فقط بررسی نحو و نوع"], ["qoqnoos tokens <file.qq>", "نمایش توکن‌ها"], ["qoqnoos ast <file.qq>", "نمایش درخت نحو"], ["qoqnoos builtins", "فهرست توابع داخلی"], ["qoqnoos version", "نمایش نسخه"]]

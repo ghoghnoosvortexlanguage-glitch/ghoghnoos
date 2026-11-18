@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Čeština (cs)
+# GhOGhNOOS translation review — Čeština (cs)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Odsazení neodpovídá žádné vnější úrovni |  |
 | `lex.int_too_big` | Integer literal is too large | Celočíselný literál je příliš velký |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Perské/arabské číslice nejsou v kódu povoleny; použijte 0-9 (v řetězcích jsou povoleny) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» není klíčové slovo; kód Qoqnoos se píše anglicky: použijte «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» není klíčové slovo; kód GhOGhNOOS se píše anglicky: použijte «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Tabulátory nejsou povoleny; použijte mezery |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Neuzavřená závorka |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Neznámý znak: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Kompilátor Qoqnoos |  |
+| `app.title` | GhOGhNOOS Compiler | Kompilátor GhOGhNOOS |  |
 | `cmd.about` | About | O aplikaci |  |
 | `cmd.ast` | Show Syntax Tree | Zobrazit syntaktický strom |  |
 | `cmd.build` | Build Native Executable | Sestavit nativní spustitelný soubor |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Otevřete soubor z průzkumníka nebo stiskněte Ctrl+N pro nový soubor. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Sbalit složky v průzkumníku |  |
 | `explorer.refresh` | Refresh Explorer | Aktualizovat průzkumník |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Podpora jazyka Qoqnoos: zvýraznění syntaxe, fragmenty kódu, závorky a ikony souborů. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | Podpora jazyka GhOGhNOOS: zvýraznění syntaxe, fragmenty kódu, závorky a ikony souborů. |  |
 | `find.none` | No results | Žádné výsledky |  |
 | `find.of` | {i} of {n} | {i} z {n} |  |
 | `find.placeholder` | Find | Najít |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Výběr |  |
 | `menu.terminal` | Terminal | Terminál |  |
 | `menu.view` | View | Zobrazit |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos je programovací jazyk. Toto IDE je celé napsané v jazyce Qoqnoos. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS je programovací jazyk. Toto IDE je celé napsané v jazyce GhOGhNOOS. |  |
 | `msg.build_ok` | Executable created: {f} | Spustitelný soubor vytvořen: {f} |  |
 | `msg.building` | Building native executable {f}... | Sestavuje se nativní spustitelný soubor {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Kompilace byla úspěšně dokončena. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Složka nenalezena: {f} |  |
 | `msg.language` | Display language: {l} | Jazyk zobrazení: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Nejprve otevřete soubor .qq. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | IDE Qoqnoos je připraveno. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | IDE GhOGhNOOS je připraveno. |  |
 | `msg.run_ok` | Program finished successfully. | Program byl úspěšně dokončen. |  |
 | `msg.running` | Running {f}: | Spouští se {f}: |  |
 | `msg.save_failed` | Could not save {f} | Soubor {f} nelze uložit |  |

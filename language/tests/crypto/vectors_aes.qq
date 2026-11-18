@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # AES (FIPS 197 appendix C: AES-128, AES-192, AES-256) and AES-GCM against the Wycheproof set aes_gcm_test.json
 # (data/wycheproof: 316 cases, keys of 128/192/256 bits, nonces of 0..2056 bits). "valid": sealing gives exactly the
 # ciphertext and tag, and opening gives the message back; "invalid": opening must fail (and sealing with an unusable

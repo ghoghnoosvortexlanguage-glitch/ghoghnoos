@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Live TLS 1.3 KeyUpdate; scripts/tls-test.sh runs this only against local OpenSSL test servers.
 import qq.crypto
 import qq.tls

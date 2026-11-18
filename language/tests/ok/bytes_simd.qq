@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # byte functions (D-074): counting and searching 16 bytes at a time must equal a simple byte-by-byte loop, at every
 # length and position (the 16-byte steps and the tail)
 fn slow_count(s: Str, b: Int) -> Int:

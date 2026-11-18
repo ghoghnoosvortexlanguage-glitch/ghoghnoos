@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: the native runtime routines written directly as
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 5: the native runtime routines written directly as
 # machine code (same bytes as the seed's src/codegen/rt.rs and gc.rs: allocator with size classes, conservative
 # mark-and-sweep collector, lists and two-level maps, string builder, reference-count drop, printing, errors).
 # Convention: arguments in rdi, rsi, rdx (or rax/rcx for the older string routines), result in rax; r15 = memory metadata.

@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — 简体中文
+# GhOGhNOOS compiler messages — 简体中文
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=不允许使用制表符；请使用空格
 lex.indent=缩进与外层任何级别都不匹配
@@ -10,7 +10,7 @@ lex.bad_escape=未知的转义序列: \{1}
 lex.extra_paren=多余的右括号
 lex.bang=不允许单独使用 '!'；请使用 not 或 !=
 lex.dot=单独的 '.' 尚不是语言的一部分
-lex.persian_kw=«{1}» 不是关键字；Qoqnoos 代码使用英文编写：请使用 «{2}»
+lex.persian_kw=«{1}» 不是关键字；GhOGhNOOS 代码使用英文编写：请使用 «{2}»
 lex.persian_digit=代码中不允许使用波斯/阿拉伯数字；请使用 0-9（字符串中可以使用）
 lex.unknown_char=未知字符: '{1}'
 lex.unclosed_paren=括号未闭合
@@ -148,7 +148,7 @@ main.perm_set=设置执行权限失败: {1}
 main.no_file=错误: 未提供文件路径
 main.ok=正确: 未发现错误
 main.built=已构建: {1} ({2} 字节)
-main.bundled=已构建：{1}（{2} 字节，自包含包：Qoqnoos 运行时 + 程序）
+main.bundled=已构建：{1}（{2} 字节，自包含包：GhOGhNOOS 运行时 + 程序）
 main.unknown_cmd=未知命令: {1}
 main.thread=无法创建线程
 main.unknown_lang=不支持语言 «{1}»；可用语言: {2}

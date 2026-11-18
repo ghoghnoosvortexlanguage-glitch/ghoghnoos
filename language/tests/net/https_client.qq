@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # qq.web over https against the local test server of scripts/tls-test.sh: https_client.qq <port>
 import qq.web
 let body = web_request("GET", "https://localhost:" + arg(1) + "/", "", "", 15000)

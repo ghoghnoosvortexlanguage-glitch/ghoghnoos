@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Official test vectors: SHA-256 (FIPS 180-4 / NIST examples), HMAC-SHA256 and HMAC-SHA384 (RFC 4231 cases 1, 2, 6), HKDF (RFC 5869 case 1)
 import qq.crypto
 

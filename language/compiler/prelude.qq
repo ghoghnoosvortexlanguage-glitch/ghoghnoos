@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Runtime library of the native backend, written in Qoqnoos itself.
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Runtime library of the native backend, written in GhOGhNOOS itself.
 # Compiled together with every native program (only the functions a program uses are emitted).
 # Intrinsics are emitted directly by the backend: __byte, __blen, __sb_new, __sb_add, __sb_byte, __str_slice,
 # __fbits, __bitsf, __f2i_raw, __tr, __write_err, __exit, __tab, __tablen, __map_key_at, __map_val_at, __map_has,

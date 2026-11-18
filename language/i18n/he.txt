@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — עברית
+# GhOGhNOOS compiler messages — עברית
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=טאבים אינם מותרים; השתמשו ברווחים
 lex.indent=ההזחה אינה תואמת לאף רמה חיצונית
@@ -148,7 +148,7 @@ main.perm_set=הגדרת הרשאת ההרצה נכשלה: {1}
 main.no_file=שגיאה: לא ניתן נתיב קובץ
 main.ok=תקין: לא נמצאו שגיאות
 main.built=נבנה: {1} ({2} בתים)
-main.bundled=נבנה: {1} ({2} בתים, חבילה עצמאית: סביבת הריצה של Qoqnoos + התוכנית)
+main.bundled=נבנה: {1} ({2} בתים, חבילה עצמאית: סביבת הריצה של GhOGhNOOS + התוכנית)
 main.unknown_cmd=פקודה לא מוכרת: {1}
 main.thread=לא ניתן ליצור תהליכון
 main.unknown_lang=השפה «{1}» אינה נתמכת; שפות: {2}

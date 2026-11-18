@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A trusted root with pathLenConstraint=0 must not issue through an intermediate CA.
 import qq.x509
 

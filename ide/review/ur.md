@@ -1,4 +1,4 @@
-# Qoqnoos translation review — اردو (ur)
+# GhOGhNOOS translation review — اردو (ur)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | حاشیہ کسی بیرونی سطح سے مطابقت نہیں رکھتا |  |
 | `lex.int_too_big` | Integer literal is too large | صحیح عدد بہت بڑا ہے |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | کوڈ میں فارسی/عربی ہندسوں کی اجازت نہیں؛ 0-9 استعمال کریں (اسٹرنگ کے اندر ٹھیک ہیں) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» کلیدی لفظ نہیں؛ ققنوس کا کوڈ انگریزی میں لکھا جاتا ہے: «{2}» استعمال کریں |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» کلیدی لفظ نہیں؛ ققنوس کا کوڈ انگریزی میں لکھا جاتا ہے: «{2}» استعمال کریں |  |
 | `lex.tab` | Tabs are not allowed; use spaces | ٹیب کی اجازت نہیں؛ اسپیس استعمال کریں |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | کھلا قوس بند نہیں ہوا |  |
 | `lex.unknown_char` | Unknown character: '{1}' | نامعلوم حرف: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | ققنوس کمپائلر |  |
+| `app.title` | GhOGhNOOS Compiler | ققنوس کمپائلر |  |
 | `cmd.about` | About | تعارف |  |
 | `cmd.ast` | Show Syntax Tree | نحوی درخت دکھائیں |  |
 | `cmd.build` | Build Native Executable | مقامی قابل عمل فائل بنائیں |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | ایکسپلورر سے فائل کھولیں یا نئی فائل کے لیے Ctrl+N دبائیں۔ |  |
 | `explorer.collapse` | Collapse Folders in Explorer | ایکسپلورر میں فولڈر بند کریں |  |
 | `explorer.refresh` | Refresh Explorer | ایکسپلورر تازہ کریں |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | ققنوس زبان کی معاونت: کوڈ کی رنگت، ٹکڑے، قوسین اور فائل آئیکن۔ |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | ققنوس زبان کی معاونت: کوڈ کی رنگت، ٹکڑے، قوسین اور فائل آئیکن۔ |  |
 | `find.none` | No results | کوئی نتیجہ نہیں |  |
 | `find.of` | {i} of {n} | {n} میں سے {i} |  |
 | `find.placeholder` | Find | تلاش |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | انتخاب |  |
 | `menu.terminal` | Terminal | ٹرمینل |  |
 | `menu.view` | View | منظر |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | ققنوس ایک پروگرامنگ زبان ہے۔ یہ IDE مکمل طور پر ققنوس میں لکھا گیا ہے۔ |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | ققنوس ایک پروگرامنگ زبان ہے۔ یہ IDE مکمل طور پر ققنوس میں لکھا گیا ہے۔ |  |
 | `msg.build_ok` | Executable created: {f} | قابل عمل فائل بن گئی: {f} |  |
 | `msg.building` | Building native executable {f}... | مقامی قابل عمل فائل {f} بن رہی ہے... |  |
 | `msg.compile_ok` | Compilation finished successfully. | کمپائل کامیابی سے مکمل ہوا۔ |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | فولڈر نہیں ملا: {f} |  |
 | `msg.language` | Display language: {l} | ڈسپلے زبان: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | پہلے ایک .qq فائل کھولیں۔ |  |
-| `msg.ready` | Qoqnoos IDE is ready. | ققنوس IDE تیار ہے۔ |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | ققنوس IDE تیار ہے۔ |  |
 | `msg.run_ok` | Program finished successfully. | پروگرام کامیابی سے مکمل ہوا۔ |  |
 | `msg.running` | Running {f}: | {f} چل رہا ہے: |  |
 | `msg.save_failed` | Could not save {f} | {f} محفوظ نہیں ہو سکا |  |

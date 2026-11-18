@@ -1,5 +1,5 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
-# Qoqnoos IDE ("Qoqnoos Compiler"), written entirely in Qoqnoos.
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# GhOGhNOOS IDE ("GhOGhNOOS Compiler"), written entirely in GhOGhNOOS.
 # Layout, metrics and features follow VS Code; the UI is translated into 30 languages (ide/i18n).
 # Run:  qoqnoos run ide/main.qq [project-dir] [--lang CODE] [--snapshot out.png]
 import chat
@@ -728,7 +728,7 @@ fn is_control_keyword(w: Str) -> Bool:
 fn is_decl_keyword(w: Str) -> Bool:
     return list_has("fn\nlet\nvar\nglobal\nstruct\nenum\ntrait\nimpl\nimport\nself\ntrue\nfalse\nInt\nFloat\nBool\nStr\nUnit\nMap\nOption\nResult\nFn\nSome\nNone\nOk\nErr", w)
 
-# Syntax colors: a small tokenizer written in Qoqnoos.
+# Syntax colors: a small tokenizer written in GhOGhNOOS.
 fn draw_code_line(text: Str, x: Int, y: Int):
     let n = len(text)
     var i = 0
@@ -1067,7 +1067,7 @@ fn draw_status_bar():
     if status_text != "":
         label(status_text, x + 8, y + 11, 12, C_BRIGHT, 0)
     # right side (laid out right to left)
-    let items = replace(tf("status.ln_col", "l", str(row + 1)), "{c}", str(col + 1)) + "\t" + t("status.spaces") + "\tUTF-8\tLF\tQoqnoos\t" + language_name(lang)
+    let items = replace(tf("status.ln_col", "l", str(row + 1)), "{c}", str(col + 1)) + "\t" + t("status.spaces") + "\tUTF-8\tLF\tGhOGhNOOS\t" + language_name(lang)
     let ids = "st|goto\tst|spaces\tst|enc\tst|eol\tst|mode\tst|lang"
     var widths = 0
     for i in 0..6:
@@ -1696,7 +1696,7 @@ fn record_output(header: Str, text: Str, success: Str, p: Str):
 fn qq_args(rest: Str) -> Str:
     return "--lang\n" + lang + "\n--diag=lines\n" + rest
 
-# the Qoqnoos compiler: QQ_BIN, this program when it is the compiler (run by the interpreter),
+# the GhOGhNOOS compiler: QQ_BIN, this program when it is the compiler (run by the interpreter),
 # a qoqnoos next to this program (native build of the environment), otherwise qoqnoos from PATH
 fn compiler() -> Str:
     let forced = env("QQ_BIN")
@@ -1817,7 +1817,7 @@ fn new_file():
     while exists(p):
         i += 1
         p = join_path(dir, "program_" + str(i) + ".qq")
-    write_file(p, "# New Qoqnoos program\nprint(\"Hello!\")\n")
+    write_file(p, "# New GhOGhNOOS program\nprint(\"Hello!\")\n")
     if not list_has(expanded, dir):
         expanded = list_add(expanded, dir)
     open_file(p)
@@ -1830,7 +1830,7 @@ fn pkg_path(dev_rel: Str, pkg_rel: Str) -> Str:
         return dev
     return join_path(dir_name(dir_name(self_exe())), pkg_rel)
 
-# the desktop's menu and dock show the Qoqnoos icon only with a .desktop file whose StartupWMClass matches the window's
+# the desktop's menu and dock show the GhOGhNOOS icon only with a .desktop file whose StartupWMClass matches the window's
 # WM_CLASS (the program's own name, set by win_open); written in the user's own folder, only when it changed
 fn install_desktop_entry(icon: Str):
     let exe = self_exe()
@@ -1839,7 +1839,7 @@ fn install_desktop_entry(icon: Str):
         return
     let dir = join_path(home_dir(), ".local/share/applications")
     let file = join_path(dir, wm + ".desktop")
-    let text = "[Desktop Entry]\nType=Application\nName=Qoqnoos\nName[fa]=ققنوس\nComment=Qoqnoos IDE\nExec=" + exe + " %F\nIcon=" + icon + "\nTerminal=false\nCategories=Development;IDE;\nStartupWMClass=" + wm + "\n"
+    let text = "[Desktop Entry]\nType=Application\nName=GhOGhNOOS\nName[fa]=ققنوس\nComment=GhOGhNOOS IDE\nExec=" + exe + " %F\nIcon=" + icon + "\nTerminal=false\nCategories=Development;IDE;\nStartupWMClass=" + wm + "\n"
     if read_file(file) != text:
         make_dir(dir)
         write_file(file, text)
@@ -2546,7 +2546,7 @@ else:
     let sh = screen_h()
     win_w = cfg_int("win_w", min(sw, max(1024, sw * 2 / 3)))
     win_h = cfg_int("win_h", min(sh, max(768, sh * 2 / 3)))
-    if not win_open(t("app.title") + " — Qoqnoos", win_w, win_h, icon_path):
+    if not win_open(t("app.title") + " — GhOGhNOOS", win_w, win_h, icon_path):
         print("No display; use --snapshot out.png for a picture without a window.")
         running = false
 panel_h = cfg_int("panel_h", (win_h - TITLE_H - STATUS_H) * 30 / 100)

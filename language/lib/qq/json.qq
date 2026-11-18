@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # qq.json (moved from ide/, D-087): a full JSON reader (objects, arrays, strings with \uXXXX and surrogate pairs, numbers,
 # true/false/null) and safe string quoting for requests.
 

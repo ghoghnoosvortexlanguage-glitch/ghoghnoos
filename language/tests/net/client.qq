@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # HTTP client against language/tests/net/server.qq (scripts/net-test.sh starts the server).
 let base = "http://127.0.0.1:" + arg(1)
 print("plain:", http_request("GET", base + "/plain", "", "", 5000), http_status())

@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Structs, enums, match, lists, maps, Option and functions as values.
 struct Point:
     x: Float

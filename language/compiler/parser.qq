@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 2: the parser (same tree and errors as the seed).
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 2: the parser (same tree and errors as the seed).
 # On the first error the message is printed to standard error and the program stops with code 1 (like the seed).
 import lexer
 import ast

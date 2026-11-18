@@ -1,4 +1,4 @@
-# Qoqnoos translation review — हिन्दी (hi)
+# GhOGhNOOS translation review — हिन्दी (hi)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | इंडेंटेशन किसी बाहरी स्तर से मेल नहीं खाता |  |
 | `lex.int_too_big` | Integer literal is too large | पूर्णांक बहुत बड़ा है |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | कोड में फ़ारसी/अरबी अंकों की अनुमति नहीं है; 0-9 का उपयोग करें (स्ट्रिंग के अंदर ठीक हैं) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» कीवर्ड नहीं है; Qoqnoos कोड अंग्रेज़ी में लिखा जाता है: «{2}» का उपयोग करें |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» कीवर्ड नहीं है; GhOGhNOOS कोड अंग्रेज़ी में लिखा जाता है: «{2}» का उपयोग करें |  |
 | `lex.tab` | Tabs are not allowed; use spaces | टैब की अनुमति नहीं है; स्पेस का उपयोग करें |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | खुला कोष्ठक बंद नहीं हुआ |  |
 | `lex.unknown_char` | Unknown character: '{1}' | अज्ञात वर्ण: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Qoqnoos कंपाइलर |  |
+| `app.title` | GhOGhNOOS Compiler | GhOGhNOOS कंपाइलर |  |
 | `cmd.about` | About | परिचय |  |
 | `cmd.ast` | Show Syntax Tree | सिंटैक्स ट्री दिखाएँ |  |
 | `cmd.build` | Build Native Executable | नेटिव निष्पादन योग्य फ़ाइल बनाएँ |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | एक्सप्लोरर से फ़ाइल खोलें या नई फ़ाइल के लिए Ctrl+N दबाएँ। |  |
 | `explorer.collapse` | Collapse Folders in Explorer | एक्सप्लोरर में फ़ोल्डर संक्षिप्त करें |  |
 | `explorer.refresh` | Refresh Explorer | एक्सप्लोरर रीफ़्रेश करें |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Qoqnoos भाषा समर्थन: सिंटैक्स हाइलाइटिंग, स्निपेट, कोष्ठक और फ़ाइल आइकन। |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | GhOGhNOOS भाषा समर्थन: सिंटैक्स हाइलाइटिंग, स्निपेट, कोष्ठक और फ़ाइल आइकन। |  |
 | `find.none` | No results | कोई परिणाम नहीं |  |
 | `find.of` | {i} of {n} | {n} में से {i} |  |
 | `find.placeholder` | Find | खोजें |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | चयन |  |
 | `menu.terminal` | Terminal | टर्मिनल |  |
 | `menu.view` | View | देखें |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos एक प्रोग्रामिंग भाषा है। यह IDE पूरी तरह Qoqnoos में लिखा गया है। |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS एक प्रोग्रामिंग भाषा है। यह IDE पूरी तरह GhOGhNOOS में लिखा गया है। |  |
 | `msg.build_ok` | Executable created: {f} | निष्पादन योग्य फ़ाइल बनी: {f} |  |
 | `msg.building` | Building native executable {f}... | नेटिव निष्पादन योग्य फ़ाइल {f} बन रही है... |  |
 | `msg.compile_ok` | Compilation finished successfully. | कंपाइल सफलतापूर्वक पूरा हुआ। |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | फ़ोल्डर नहीं मिला: {f} |  |
 | `msg.language` | Display language: {l} | प्रदर्शन भाषा: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | पहले एक .qq फ़ाइल खोलें। |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Qoqnoos IDE तैयार है। |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | GhOGhNOOS IDE तैयार है। |  |
 | `msg.run_ok` | Program finished successfully. | प्रोग्राम सफलतापूर्वक समाप्त हुआ। |  |
 | `msg.running` | Running {f}: | {f} चल रहा है: |  |
 | `msg.save_failed` | Could not save {f} | {f} सहेजा नहीं जा सका |  |

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tests of qq.jpeg (baseline JPEG decoder). Needs a build that knows the library: bash scripts/build.sh first.
 #   bash scripts/jpeg-test.sh
 set -u

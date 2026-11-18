@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Signatures of the built-in functions, same table as the seed
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Signatures of the built-in functions, same table as the seed
 # (`qoqnoos builtins-sig`; scripts/selfhost-test.sh keeps the two in step).
 
 fn builtin_table() -> [Str]:

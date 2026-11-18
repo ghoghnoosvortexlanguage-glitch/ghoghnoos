@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # needs: comptime functions and const (G205, G701)
 comptime fn fibonacci(n: Int) -> Int:
     if n < 2:

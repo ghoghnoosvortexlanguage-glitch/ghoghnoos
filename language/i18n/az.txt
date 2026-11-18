@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Azərbaycan dili
+# GhOGhNOOS compiler messages — Azərbaycan dili
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Tab simvoluna icazə verilmir; boşluqdan istifadə edin
 lex.indent=Girinti heç bir xarici səviyyəyə uyğun gəlmir
@@ -10,7 +10,7 @@ lex.bad_escape=Naməlum escape ardıcıllığı: \{1}
 lex.extra_paren=Gözlənilməz bağlayan mötərizə
 lex.bang=Tək '!' icazəli deyil; not və ya != istifadə edin
 lex.dot=Tək '.' hələ dilin bir hissəsi deyil
-lex.persian_kw=«{1}» açar söz deyil; Qoqnoos kodu ingiliscə yazılır: «{2}» istifadə edin
+lex.persian_kw=«{1}» açar söz deyil; GhOGhNOOS kodu ingiliscə yazılır: «{2}» istifadə edin
 lex.persian_digit=Kodda fars/ərəb rəqəmlərinə icazə verilmir; 0-9 istifadə edin (sətirlərin içində olar)
 lex.unknown_char=Naməlum simvol: '{1}'
 lex.unclosed_paren=Bağlanmamış mötərizə
@@ -148,7 +148,7 @@ main.perm_set=İcra icazəsini təyin etmək alınmadı: {1}
 main.no_file=xəta: fayl yolu verilməyib
 main.ok=OK: xəta tapılmadı
 main.built=Quruldu: {1} ({2} bayt)
-main.bundled=Quruldu: {1} ({2} bayt, müstəqil paket: Qoqnoos icra mühiti + proqram)
+main.bundled=Quruldu: {1} ({2} bayt, müstəqil paket: GhOGhNOOS icra mühiti + proqram)
 main.unknown_cmd=Naməlum əmr: {1}
 main.thread=Axın yaradıla bilmədi
 main.unknown_lang=«{1}» dili dəstəklənmir; dillər: {2}

@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — English
+# GhOGhNOOS compiler messages — English
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Tabs are not allowed; use spaces
 lex.indent=Indentation does not match any outer level
@@ -10,7 +10,7 @@ lex.bad_escape=Unknown escape sequence: \{1}
 lex.extra_paren=Unexpected closing parenthesis
 lex.bang='!' alone is not allowed; use not or !=
 lex.dot=A single '.' is not part of the language yet
-lex.persian_kw=«{1}» is not a keyword; Qoqnoos code is written in English: use «{2}»
+lex.persian_kw=«{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}»
 lex.persian_digit=Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings)
 lex.unknown_char=Unknown character: '{1}'
 lex.unclosed_paren=Unclosed parenthesis
@@ -148,7 +148,7 @@ main.perm_set=Setting the execute permission failed: {1}
 main.no_file=error: no file path was given
 main.ok=OK: no errors found
 main.built=Built: {1} ({2} bytes)
-main.bundled=Built: {1} ({2} bytes, self-contained bundle: Qoqnoos runtime + program)
+main.bundled=Built: {1} ({2} bytes, self-contained bundle: GhOGhNOOS runtime + program)
 main.unknown_cmd=Unknown command: {1}
 main.thread=Could not create a thread
 main.unknown_lang=Language «{1}» is not supported; languages: {2}

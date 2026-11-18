@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # TCP in one process: a listening socket, a connection to it, both directions, closing; and the error answers.
 let port = 39417
 let srv = tcp_listen("127.0.0.1", port)

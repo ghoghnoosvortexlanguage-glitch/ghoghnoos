@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # IPv6-only HTTP server for scripts/ipv6-test.sh.
 let port = int(arg(1))
 let count = int(arg(2))

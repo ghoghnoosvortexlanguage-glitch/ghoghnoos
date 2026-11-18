@@ -1,6 +1,6 @@
 # text in every script of the interface: interpreter vs native (layout numbers and PNG bytes)
 canvas_open(900, 520)
-let lines = ["سلام دنیا! می‌خواهم کتاب‌ها را بخوانم.", "Hello World — Qoqnoos 2026", "نسخه‌ی 1.25 (پایدار) با «کیفیت» بالا؛ abc def", "لا إله إلا الله، بِسْمِ اللَّهِ", "שלום עולם", "नमस्ते दुनिया, किताब", "สวัสดีชาวโลก", "你好世界 こんにちは", "안녕하세요 세계", "fn main() -> Int:  [x] {y} <z>"]
+let lines = ["سلام دنیا! می‌خواهم کتاب‌ها را بخوانم.", "Hello World — GhOGhNOOS 2026", "نسخه‌ی 1.25 (پایدار) با «کیفیت» بالا؛ abc def", "لا إله إلا الله، بِسْمِ اللَّهِ", "שלום עולם", "नमस्ते दुनिया, किताब", "สวัสดีชาวโลก", "你好世界 こんにちは", "안녕하세요 세계", "fn main() -> Int:  [x] {y} <z>"]
 var y = 8
 for i in 0..len(lines):
     let style = i % 3

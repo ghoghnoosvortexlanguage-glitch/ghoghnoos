@@ -1,4 +1,4 @@
-# Qoqnoos IDE — اردو
+# GhOGhNOOS IDE — اردو
 app.title=ققنوس کمپائلر
 menu.file=فائل
 menu.edit=ترمیم

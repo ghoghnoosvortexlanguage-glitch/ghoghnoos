@@ -1,4 +1,4 @@
-# Qoqnoos translation review — العربية (ar)
+# GhOGhNOOS translation review — العربية (ar)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | المسافة البادئة لا تطابق أي مستوى سابق |  |
 | `lex.int_too_big` | Integer literal is too large | العدد الصحيح كبير جدًا |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | الأرقام الفارسية/العربية غير مسموحة في الشيفرة؛ استخدم 0-9 (مسموحة داخل النصوص) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» ليست كلمة مفتاحية؛ شيفرة ققنوس مكتوبة بالإنجليزية: استخدم «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» ليست كلمة مفتاحية؛ شيفرة ققنوس مكتوبة بالإنجليزية: استخدم «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | علامات الجدولة غير مسموحة؛ استخدم المسافات |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | قوس مفتوح غير مغلق |  |
 | `lex.unknown_char` | Unknown character: '{1}' | محرف غير معروف: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | مترجم ققنوس |  |
+| `app.title` | GhOGhNOOS Compiler | مترجم ققنوس |  |
 | `cmd.about` | About | حول |  |
 | `cmd.ast` | Show Syntax Tree | عرض شجرة البناء |  |
 | `cmd.build` | Build Native Executable | بناء ملف تنفيذي أصلي |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | افتح ملفًا من المستكشف أو اضغط Ctrl+N لإنشاء ملف. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | طي المجلدات في المستكشف |  |
 | `explorer.refresh` | Refresh Explorer | تحديث المستكشف |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | دعم لغة ققنوس: تلوين الشيفرة والمقتطفات والأقواس وأيقونات الملفات. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | دعم لغة ققنوس: تلوين الشيفرة والمقتطفات والأقواس وأيقونات الملفات. |  |
 | `find.none` | No results | لا توجد نتائج |  |
 | `find.of` | {i} of {n} | {i} من {n} |  |
 | `find.placeholder` | Find | بحث |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | تحديد |  |
 | `menu.terminal` | Terminal | الطرفية |  |
 | `menu.view` | View | عرض |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | ققنوس لغة برمجة. هذه البيئة مكتوبة بالكامل بلغة ققنوس. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | ققنوس لغة برمجة. هذه البيئة مكتوبة بالكامل بلغة ققنوس. |  |
 | `msg.build_ok` | Executable created: {f} | تم إنشاء الملف التنفيذي: {f} |  |
 | `msg.building` | Building native executable {f}... | جارٍ بناء الملف التنفيذي الأصلي {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | اكتملت الترجمة بنجاح. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | المجلد غير موجود: {f} |  |
 | `msg.language` | Display language: {l} | لغة العرض: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | افتح ملف .qq أولاً. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | بيئة ققنوس جاهزة. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | بيئة ققنوس جاهزة. |  |
 | `msg.run_ok` | Program finished successfully. | انتهى البرنامج بنجاح. |  |
 | `msg.running` | Running {f}: | تشغيل {f}: |  |
 | `msg.save_failed` | Could not save {f} | تعذر حفظ {f} |  |

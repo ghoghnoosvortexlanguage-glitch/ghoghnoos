@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Italiano
+# GhOGhNOOS compiler messages — Italiano
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Le tabulazioni non sono consentite; usare gli spazi
 lex.indent=Il rientro non corrisponde ad alcun livello esterno
@@ -10,7 +10,7 @@ lex.bad_escape=Sequenza di escape sconosciuta: \{1}
 lex.extra_paren=Parentesi di chiusura inattesa
 lex.bang='!' da solo non è consentito; usare not o !=
 lex.dot=Un '.' isolato non fa ancora parte del linguaggio
-lex.persian_kw=«{1}» non è una parola chiave; il codice Qoqnoos si scrive in inglese: usare «{2}»
+lex.persian_kw=«{1}» non è una parola chiave; il codice GhOGhNOOS si scrive in inglese: usare «{2}»
 lex.persian_digit=Le cifre persiane/arabe non sono consentite nel codice; usare 0-9 (consentite nelle stringhe)
 lex.unknown_char=Carattere sconosciuto: '{1}'
 lex.unclosed_paren=Parentesi non chiusa
@@ -148,7 +148,7 @@ main.perm_set=Impostazione del permesso di esecuzione non riuscita: {1}
 main.no_file=errore: nessun percorso di file indicato
 main.ok=OK: nessun errore trovato
 main.built=Compilato: {1} ({2} byte)
-main.bundled=Compilato: {1} ({2} byte, pacchetto autonomo: runtime di Qoqnoos + programma)
+main.bundled=Compilato: {1} ({2} byte, pacchetto autonomo: runtime di GhOGhNOOS + programma)
 main.unknown_cmd=Comando sconosciuto: {1}
 main.thread=Impossibile creare un thread
 main.unknown_lang=La lingua «{1}» non è supportata; lingue: {2}

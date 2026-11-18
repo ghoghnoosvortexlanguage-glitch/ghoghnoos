@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 print("سلام، ققنوس!")
 let name = "دنیا"
 print("سلام \{name}")

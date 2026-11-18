@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # G109: IPv6 sockets, bracketed HTTP authority and DNS AAAA lookup on both backends.
 set -u
 cd "$(dirname "$0")/.."

@@ -1,4 +1,4 @@
-# Qoqnoos language — DNS retry, TCP fallback, bounds validation and TTL cache
+# GhOGhNOOS language — DNS retry, TCP fallback, bounds validation and TTL cache
 print("truncated UDP -> TCP:", dns_lookup("truncated.qoqnoos"))
 print("truncated answer:", dns_lookup("malformed.qoqnoos") == "")
 print("bad compression pointer:", dns_lookup("badpointer.qoqnoos") == "")

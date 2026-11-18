@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler: messages in 30 languages, same matching as the seed.
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler: messages in 30 languages, same matching as the seed.
 # Messages are written in Persian (the base text); tr() finds the Persian template with the longest fixed text that
 # matches, takes its arguments, translates them too and fills the template of the chosen language.
 import embedded

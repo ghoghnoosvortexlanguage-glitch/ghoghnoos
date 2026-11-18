@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Camera (G2907): the build in the two steps the compiler needs (see D-104: the seed compiler must know a function before the
 # compiler's own source may call it).
 #   step 1: prelude.qq has the camera functions and builtins.qq lists them  -> build, and the result becomes the new seed

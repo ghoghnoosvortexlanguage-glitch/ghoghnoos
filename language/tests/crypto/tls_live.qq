@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Live TLS 1.3 handshake and HTTP request: tls_live.qq <ip> <port> <name> [path]
 # (scripts/tls-test.sh runs it against a local test server; the certificate is not verified yet, D-076)
 import qq.crypto

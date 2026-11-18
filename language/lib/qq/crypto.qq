@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Cryptography for TLS 1.3, written from the standards (D-075): SHA-256 (FIPS 180-4), HMAC (RFC 2104), HKDF (RFC 5869),
 # ChaCha20, Poly1305 and their AEAD (RFC 8439), X25519 (RFC 7748). Bytes are lists of Int (0..255).
 # Integers are 64-bit with checked overflow, so every value is kept small: 32-bit words are masked, big numbers use

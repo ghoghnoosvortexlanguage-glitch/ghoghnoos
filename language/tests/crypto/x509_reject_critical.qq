@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A certificate with an unsupported critical extension must not be accepted by the parser.
 import qq.x509
 

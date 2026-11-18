@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: the code generator's view of types (same rules as
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 5: the code generator's view of types (same rules as
 # the seed's src/codegen/mod.rs: merge, apply, erase, unify). Types are the parser's T* nodes; «unknown» is TParam "?".
 import ast
 

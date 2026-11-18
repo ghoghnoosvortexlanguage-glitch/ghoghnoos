@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Kiswahili (sw)
+# GhOGhNOOS translation review — Kiswahili (sw)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Ujongezaji haulingani na kiwango chochote cha nje |  |
 | `lex.int_too_big` | Integer literal is too large | Nambari kamili ni kubwa mno |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Tarakimu za Kiajemi/Kiarabu haziruhusiwi katika msimbo; tumia 0-9 (zinaruhusiwa ndani ya mifuatano) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» si neno msingi; msimbo wa Qoqnoos huandikwa kwa Kiingereza: tumia «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» si neno msingi; msimbo wa GhOGhNOOS huandikwa kwa Kiingereza: tumia «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Vibonye vya Tab haviruhusiwi; tumia nafasi |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Mabano hayajafungwa |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Herufi isiyojulikana: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Kikusanyaji cha Qoqnoos |  |
+| `app.title` | GhOGhNOOS Compiler | Kikusanyaji cha GhOGhNOOS |  |
 | `cmd.about` | About | Kuhusu |  |
 | `cmd.ast` | Show Syntax Tree | Onyesha Mti wa Sintaksia |  |
 | `cmd.build` | Build Native Executable | Jenga Faili Tekelezi Asili |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Fungua faili kutoka Kichunguzi au bonyeza Ctrl+N kuunda mpya. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Kunja Folda katika Kichunguzi |  |
 | `explorer.refresh` | Refresh Explorer | Onyesha Upya Kichunguzi |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Msaada wa lugha ya Qoqnoos: uangaziaji wa sintaksia, vijisehemu vya msimbo, mabano na aikoni za faili. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | Msaada wa lugha ya GhOGhNOOS: uangaziaji wa sintaksia, vijisehemu vya msimbo, mabano na aikoni za faili. |  |
 | `find.none` | No results | Hakuna matokeo |  |
 | `find.of` | {i} of {n} | {i} kati ya {n} |  |
 | `find.placeholder` | Find | Tafuta |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Uteuzi |  |
 | `menu.terminal` | Terminal | Kituo |  |
 | `menu.view` | View | Mwonekano |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos ni lugha ya programu. IDE hii imeandikwa kikamilifu kwa Qoqnoos. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS ni lugha ya programu. IDE hii imeandikwa kikamilifu kwa GhOGhNOOS. |  |
 | `msg.build_ok` | Executable created: {f} | Faili tekelezi imeundwa: {f} |  |
 | `msg.building` | Building native executable {f}... | Inajenga faili tekelezi asili {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Ukusanyaji umekamilika kwa mafanikio. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Folda haikupatikana: {f} |  |
 | `msg.language` | Display language: {l} | Lugha ya kuonyesha: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Fungua faili la .qq kwanza. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | IDE ya Qoqnoos iko tayari. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | IDE ya GhOGhNOOS iko tayari. |  |
 | `msg.run_ok` | Program finished successfully. | Programu imemaliza kwa mafanikio. |  |
 | `msg.running` | Running {f}: | Inaendesha {f}: |  |
 | `msg.save_failed` | Could not save {f} | Imeshindwa kuhifadhi {f} |  |

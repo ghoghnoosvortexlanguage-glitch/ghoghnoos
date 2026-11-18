@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tests of the camera calls (camera_open, camera_frame, camera_width, camera_height, camera_name, camera_close, yuyv_to_rgb).
 # Without a camera only the checks that need none run. The live part (a real /dev/video0) runs only when QQ_CAMERA_LIVE=1,
 # because a camera is never turned on by default.

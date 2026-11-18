@@ -1,5 +1,5 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
-# Simorgh chat view of the Qoqnoos IDE: conversation, code help (with the open file), image, video and 3D animation,
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Simorgh chat view of the GhOGhNOOS IDE: conversation, code help (with the open file), image, video and 3D animation,
 # all in one place, through the site's Simorgh API (the owner's key, ~/.config/qoqnoos/settings.txt or QQ_SIMORGH_KEY).
 # Requests never block the window: web_begin (qq.web: http:// and https:// with full certificate checks) starts them and
 # chat_tick (called by the event loop) finishes them.

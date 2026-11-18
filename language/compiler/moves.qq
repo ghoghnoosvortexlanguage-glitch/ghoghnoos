@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: move on last use (same rules as the seed's
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 5: move on last use (same rules as the seed's
 # src/codegen/moves.rs, D-062). Every Var node of a body gets a number first (mv_number); the analysis returns the numbers
 # of the reads that move their reference instead of counting it. Copies of a node keep its number, as the seed's
 # clone marks do.

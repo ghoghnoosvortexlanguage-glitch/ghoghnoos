@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — اردو
+# GhOGhNOOS compiler messages — اردو
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=ٹیب کی اجازت نہیں؛ اسپیس استعمال کریں
 lex.indent=حاشیہ کسی بیرونی سطح سے مطابقت نہیں رکھتا
@@ -148,7 +148,7 @@ main.perm_set=عمل درآمد کی اجازت مقرر کرنا ناکام: {1
 main.no_file=خرابی: فائل کا راستہ نہیں دیا گیا
 main.ok=درست: کوئی خرابی نہیں ملی
 main.built=بن گیا: {1} ({2} بائٹ)
-main.bundled=بن گیا: {1} ({2} بائٹ، خود مکتفی بنڈل: Qoqnoos رن ٹائم + پروگرام)
+main.bundled=بن گیا: {1} ({2} بائٹ، خود مکتفی بنڈل: GhOGhNOOS رن ٹائم + پروگرام)
 main.unknown_cmd=نامعلوم کمانڈ: {1}
 main.thread=تھریڈ نہیں بنایا جا سکا
 main.unknown_lang=زبان «{1}» معاون نہیں؛ زبانیں: {2}

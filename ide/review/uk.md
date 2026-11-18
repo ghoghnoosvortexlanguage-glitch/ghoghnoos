@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Українська (uk)
+# GhOGhNOOS translation review — Українська (uk)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Відступ не відповідає жодному зовнішньому рівню |  |
 | `lex.int_too_big` | Integer literal is too large | Цілочисловий літерал завеликий |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Перські/арабські цифри в коді не дозволені; використовуйте 0-9 (у рядках можна) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» не є ключовим словом; код Qoqnoos пишеться англійською: використовуйте «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» не є ключовим словом; код GhOGhNOOS пишеться англійською: використовуйте «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Табуляція не дозволена; використовуйте пробіли |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Незакрита дужка |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Невідомий символ: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Компілятор Qoqnoos |  |
+| `app.title` | GhOGhNOOS Compiler | Компілятор GhOGhNOOS |  |
 | `cmd.about` | About | Про програму |  |
 | `cmd.ast` | Show Syntax Tree | Показати синтаксичне дерево |  |
 | `cmd.build` | Build Native Executable | Зібрати виконуваний файл |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Відкрийте файл у провіднику або натисніть Ctrl+N, щоб створити новий. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Згорнути папки в провіднику |  |
 | `explorer.refresh` | Refresh Explorer | Оновити провідник |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Підтримка мови Qoqnoos: підсвічування синтаксису, фрагменти коду, дужки та значки файлів. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | Підтримка мови GhOGhNOOS: підсвічування синтаксису, фрагменти коду, дужки та значки файлів. |  |
 | `find.none` | No results | Немає результатів |  |
 | `find.of` | {i} of {n} | {i} з {n} |  |
 | `find.placeholder` | Find | Знайти |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Виділення |  |
 | `menu.terminal` | Terminal | Термінал |  |
 | `menu.view` | View | Вигляд |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos — мова програмування. Це середовище повністю написане на Qoqnoos. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS — мова програмування. Це середовище повністю написане на GhOGhNOOS. |  |
 | `msg.build_ok` | Executable created: {f} | Виконуваний файл створено: {f} |  |
 | `msg.building` | Building native executable {f}... | Збирання виконуваного файлу {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Компіляцію успішно завершено. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Папку не знайдено: {f} |  |
 | `msg.language` | Display language: {l} | Мова інтерфейсу: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Спочатку відкрийте файл .qq. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Середовище Qoqnoos готове. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | Середовище GhOGhNOOS готове. |  |
 | `msg.run_ok` | Program finished successfully. | Програму успішно завершено. |  |
 | `msg.running` | Running {f}: | Виконання {f}: |  |
 | `msg.save_failed` | Could not save {f} | Не вдалося зберегти {f} |  |

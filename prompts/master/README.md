@@ -8,7 +8,7 @@
 cd /home/sadegh/karafzar/qoqnoos-lang
 mkdir -p prompts/master
 unzip qoqnoos-master-prompt.zip -d prompts/master
-git add prompts/master && git commit -m "prompts: master plan for completing Qoqnoos"
+git add prompts/master && git commit -m "prompts: master plan for completing GhOGhNOOS"
 claude
 ```
 بعد پیام «۱. اولین بار» را از `SESSION_START.md` کپی کن و به Claude Code بده.

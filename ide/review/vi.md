@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Tiếng Việt (vi)
+# GhOGhNOOS translation review — Tiếng Việt (vi)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Thụt lề không khớp với cấp bên ngoài nào |  |
 | `lex.int_too_big` | Integer literal is too large | Hằng số nguyên quá lớn |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Không cho phép chữ số Ba Tư/Ả Rập trong mã; hãy dùng 0-9 (được phép trong chuỗi) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» không phải từ khóa; mã Qoqnoos được viết bằng tiếng Anh: hãy dùng «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» không phải từ khóa; mã GhOGhNOOS được viết bằng tiếng Anh: hãy dùng «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Không cho phép ký tự tab; hãy dùng dấu cách |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Dấu ngoặc chưa được đóng |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Ký tự không xác định: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Trình biên dịch Qoqnoos |  |
+| `app.title` | GhOGhNOOS Compiler | Trình biên dịch GhOGhNOOS |  |
 | `cmd.about` | About | Giới thiệu |  |
 | `cmd.ast` | Show Syntax Tree | Hiển thị cây cú pháp |  |
 | `cmd.build` | Build Native Executable | Xây dựng tệp thực thi gốc |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Mở một tệp từ trình khám phá hoặc nhấn Ctrl+N để tạo tệp. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Thu gọn thư mục trong trình khám phá |  |
 | `explorer.refresh` | Refresh Explorer | Làm mới trình khám phá |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Hỗ trợ ngôn ngữ Qoqnoos: tô sáng cú pháp, đoạn mã, dấu ngoặc và biểu tượng tệp. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | Hỗ trợ ngôn ngữ GhOGhNOOS: tô sáng cú pháp, đoạn mã, dấu ngoặc và biểu tượng tệp. |  |
 | `find.none` | No results | Không có kết quả |  |
 | `find.of` | {i} of {n} | {i} trên {n} |  |
 | `find.placeholder` | Find | Tìm |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Vùng chọn |  |
 | `menu.terminal` | Terminal | Terminal |  |
 | `menu.view` | View | Xem |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos là một ngôn ngữ lập trình. IDE này được viết hoàn toàn bằng Qoqnoos. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS là một ngôn ngữ lập trình. IDE này được viết hoàn toàn bằng GhOGhNOOS. |  |
 | `msg.build_ok` | Executable created: {f} | Đã tạo tệp thực thi: {f} |  |
 | `msg.building` | Building native executable {f}... | Đang xây dựng tệp thực thi gốc {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Biên dịch thành công. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Không tìm thấy thư mục: {f} |  |
 | `msg.language` | Display language: {l} | Ngôn ngữ hiển thị: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Hãy mở một tệp .qq trước. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | IDE Qoqnoos đã sẵn sàng. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | IDE GhOGhNOOS đã sẵn sàng. |  |
 | `msg.run_ok` | Program finished successfully. | Chương trình kết thúc thành công. |  |
 | `msg.running` | Running {f}: | Đang chạy {f}: |  |
 | `msg.save_failed` | Could not save {f} | Không thể lưu {f} |  |

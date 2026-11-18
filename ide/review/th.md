@@ -1,4 +1,4 @@
-# Qoqnoos translation review — ไทย (th)
+# GhOGhNOOS translation review — ไทย (th)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | การเยื้องไม่ตรงกับระดับภายนอกใดเลย |  |
 | `lex.int_too_big` | Integer literal is too large | ค่าจำนวนเต็มใหญ่เกินไป |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | ไม่อนุญาตให้ใช้ตัวเลขเปอร์เซีย/อาหรับในโค้ด ให้ใช้ 0-9 (ใช้ในสตริงได้) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» ไม่ใช่คีย์เวิร์ด โค้ด Qoqnoos เขียนเป็นภาษาอังกฤษ: ให้ใช้ «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» ไม่ใช่คีย์เวิร์ด โค้ด GhOGhNOOS เขียนเป็นภาษาอังกฤษ: ให้ใช้ «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | ไม่อนุญาตให้ใช้แท็บ ให้ใช้ช่องว่าง |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | วงเล็บเปิดไม่ได้ปิด |  |
 | `lex.unknown_char` | Unknown character: '{1}' | อักขระที่ไม่รู้จัก: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | คอมไพเลอร์ Qoqnoos |  |
+| `app.title` | GhOGhNOOS Compiler | คอมไพเลอร์ GhOGhNOOS |  |
 | `cmd.about` | About | เกี่ยวกับ |  |
 | `cmd.ast` | Show Syntax Tree | แสดงต้นไม้ไวยากรณ์ |  |
 | `cmd.build` | Build Native Executable | สร้างไฟล์ปฏิบัติการเนทีฟ |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | เปิดไฟล์จากตัวสำรวจ หรือกด Ctrl+N เพื่อสร้างไฟล์ |  |
 | `explorer.collapse` | Collapse Folders in Explorer | ยุบโฟลเดอร์ในตัวสำรวจ |  |
 | `explorer.refresh` | Refresh Explorer | รีเฟรชตัวสำรวจ |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | การรองรับภาษา Qoqnoos: ไฮไลต์ไวยากรณ์ สนิปเป็ต วงเล็บ และไอคอนไฟล์ |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | การรองรับภาษา GhOGhNOOS: ไฮไลต์ไวยากรณ์ สนิปเป็ต วงเล็บ และไอคอนไฟล์ |  |
 | `find.none` | No results | ไม่มีผลลัพธ์ |  |
 | `find.of` | {i} of {n} | {i} จาก {n} |  |
 | `find.placeholder` | Find | ค้นหา |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | การเลือก |  |
 | `menu.terminal` | Terminal | เทอร์มินัล |  |
 | `menu.view` | View | มุมมอง |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos เป็นภาษาโปรแกรม IDE นี้เขียนด้วย Qoqnoos ทั้งหมด |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS เป็นภาษาโปรแกรม IDE นี้เขียนด้วย GhOGhNOOS ทั้งหมด |  |
 | `msg.build_ok` | Executable created: {f} | สร้างไฟล์ปฏิบัติการแล้ว: {f} |  |
 | `msg.building` | Building native executable {f}... | กำลังสร้างไฟล์ปฏิบัติการเนทีฟ {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | คอมไพล์สำเร็จ |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | ไม่พบโฟลเดอร์: {f} |  |
 | `msg.language` | Display language: {l} | ภาษาที่แสดง: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | เปิดไฟล์ .qq ก่อน |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Qoqnoos IDE พร้อมใช้งาน |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | GhOGhNOOS IDE พร้อมใช้งาน |  |
 | `msg.run_ok` | Program finished successfully. | โปรแกรมทำงานเสร็จสมบูรณ์ |  |
 | `msg.running` | Running {f}: | กำลังเรียกใช้ {f}: |  |
 | `msg.save_failed` | Could not save {f} | ไม่สามารถบันทึก {f} |  |

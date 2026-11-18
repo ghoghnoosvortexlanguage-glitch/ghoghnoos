@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Magyar
+# GhOGhNOOS compiler messages — Magyar
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=A tabulátor nem engedélyezett; használjon szóközöket
 lex.indent=A behúzás egyik külső szinttel sem egyezik
@@ -10,7 +10,7 @@ lex.bad_escape=Ismeretlen escape-sorozat: \{1}
 lex.extra_paren=Váratlan záró zárójel
 lex.bang=Az önálló '!' nem engedélyezett; használja a not vagy a != operátort
 lex.dot=Az önálló '.' még nem része a nyelvnek
-lex.persian_kw=A(z) «{1}» nem kulcsszó; a Qoqnoos-kód angolul íródik: használja ezt: «{2}»
+lex.persian_kw=A(z) «{1}» nem kulcsszó; a GhOGhNOOS-kód angolul íródik: használja ezt: «{2}»
 lex.persian_digit=A perzsa/arab számjegyek nem engedélyezettek a kódban; használja a 0-9 számjegyeket (karakterláncban megengedett)
 lex.unknown_char=Ismeretlen karakter: '{1}'
 lex.unclosed_paren=Lezáratlan zárójel
@@ -148,7 +148,7 @@ main.perm_set=A futtatási engedély beállítása sikertelen: {1}
 main.no_file=hiba: nincs megadva fájlútvonal
 main.ok=OK: nem található hiba
 main.built=Elkészült: {1} ({2} bájt)
-main.bundled=Elkészült: {1} ({2} bájt, önálló csomag: Qoqnoos futtatókörnyezet + program)
+main.bundled=Elkészült: {1} ({2} bájt, önálló csomag: GhOGhNOOS futtatókörnyezet + program)
 main.unknown_cmd=Ismeretlen parancs: {1}
 main.thread=Nem sikerült szálat létrehozni
 main.unknown_lang=A(z) «{1}» nyelv nem támogatott; nyelvek: {2}

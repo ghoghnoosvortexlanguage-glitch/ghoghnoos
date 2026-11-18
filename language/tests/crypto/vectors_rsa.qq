@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # RSA signature checks against the Wycheproof test sets (data/wycheproof): PKCS#1 v1.5 (2048 bits, SHA-256) and PSS
 # (2048 bits, SHA-256, MGF1-SHA-256, salt 32). "valid" must verify, "invalid" must not; "acceptable" cases are listed
 # but not counted (the standard leaves them open). QQ_CRYPTO_QUICK: only the first 3 cases of each set (the interpreter is

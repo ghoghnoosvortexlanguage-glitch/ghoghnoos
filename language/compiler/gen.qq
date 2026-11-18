@@ -1,9 +1,9 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: the native code generator (x86-64 machine code
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 5: the native code generator (x86-64 machine code
 # straight from the checked tree; the same bytes as the seed's src/codegen/mod.rs, D-057/D-062).
 # Value model: every value is 8 bytes. Int and Bool raw, Float the f64 bits, Str a pointer to [byte length][char count]
 # [bytes]. Composite values are heap objects with a reference count in word 0 and copy-on-write:
 #   object (struct, enum, Option, Result, lambda): [rc][mask][n][w0..wn-1]   list: [rc][flags][len][cap][buf]
-# Generics are compiled per instance; a large part of the runtime is Qoqnoos itself (language/compiler/prelude.qq).
+# Generics are compiled per instance; a large part of the runtime is GhOGhNOOS itself (language/compiler/prelude.qq).
 import ast
 import parser
 import report
@@ -556,7 +556,7 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
     gf = old
     g_subst = old_subst
 
-# call of a Qoqnoos function (user or prelude). pre: types of arguments already pushed
+# call of a GhOGhNOOS function (user or prelude). pre: types of arguments already pushed
 fn call_fn(name: Str, pre: [Node], args: [Node], want: Option[Node]) -> Node:
     let f = g_funcs[name]
     let tps = fn_tps(f)
@@ -2107,7 +2107,7 @@ fn x_func(name: Str, params: [Node], ret_t: Node, body: [Node]) -> Node:
 fn x_param(name: Str, t: Node) -> Node:
     return renamed(with_kids("Param", [t], 0), name)
 
-# synthesized display function of a struct/enum (a Qoqnoos tree compiled by this same backend)
+# synthesized display function of a struct/enum (a GhOGhNOOS tree compiled by this same backend)
 fn synth_repr(t: Node) -> Str:
     let name = "__repr#" + tname(t)
     if g_funcs.has(name):

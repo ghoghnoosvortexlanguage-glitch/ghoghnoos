@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,
 # chain signatures and dates, DNS SAN, basicConstraints, keyUsage, extendedKeyUsage and DNS nameConstraints.
 # Unsupported critical extensions and unsupported name-constraint forms are rejected. Signatures: ECDSA P-256/P-384

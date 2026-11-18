@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tests of qq.blake2 (BLAKE2b, BLAKE2s) with the vectors of RFC 7693. Native only.
 #   bash scripts/blake2-test.sh
 set -u

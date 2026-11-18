@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — العربية
+# GhOGhNOOS compiler messages — العربية
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=علامات الجدولة غير مسموحة؛ استخدم المسافات
 lex.indent=المسافة البادئة لا تطابق أي مستوى سابق

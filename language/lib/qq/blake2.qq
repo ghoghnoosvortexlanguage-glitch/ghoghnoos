@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tested 2026-11-13 (D-110): bash scripts/blake2-test.sh, 9 checks green with the vectors of RFC 7693 (also run by scripts/ci.sh).
 # BLAKE2b and BLAKE2s (RFC 7693), written from the algorithm description of the RFC (parameter block, IV, SIGMA, the G mixing
 # function and the compression function F, section 3), with the keyed mode. The tests are the RFC's own: the "abc" examples of

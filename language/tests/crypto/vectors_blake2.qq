@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # NOT COMPILED AND NOT TESTED YET. Tests of qq.blake2 with the vectors of RFC 7693, copied exactly from its text:
 # Appendix A (BLAKE2b-512 of "abc"), Appendix B (BLAKE2s-256 of "abc") and the grand hashes of the self-test module of
 # Appendix E (keyed and unkeyed hashes of deterministic data, for every digest size and several message lengths).

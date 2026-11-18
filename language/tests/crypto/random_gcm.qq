@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Random AES-GCM inputs (D-104): a fixed generator gives the same keys, nonces, headers and messages on every machine, every case
 # is sealed and opened again, and a digest of all sealed bytes is printed. scripts/crypto-test.sh runs this with and without the
 # processor's AES/PCLMULQDQ instructions (QQ_NO_AESNI=1): both runs must print exactly the same lines.

@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Svenska
+# GhOGhNOOS compiler messages — Svenska
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Tabbar är inte tillåtna; använd blanksteg
 lex.indent=Indraget matchar ingen yttre nivå
@@ -10,7 +10,7 @@ lex.bad_escape=Okänd escapesekvens: \{1}
 lex.extra_paren=Oväntad avslutande parentes
 lex.bang='!' ensamt är inte tillåtet; använd not eller !=
 lex.dot=En ensam '.' ingår ännu inte i språket
-lex.persian_kw=«{1}» är inget nyckelord; Qoqnoos-kod skrivs på engelska: använd «{2}»
+lex.persian_kw=«{1}» är inget nyckelord; GhOGhNOOS-kod skrivs på engelska: använd «{2}»
 lex.persian_digit=Persiska/arabiska siffror är inte tillåtna i kod; använd 0-9 (tillåtna i strängar)
 lex.unknown_char=Okänt tecken: '{1}'
 lex.unclosed_paren=Oavslutad parentes
@@ -148,7 +148,7 @@ main.perm_set=Det gick inte att ange körbehörighet: {1}
 main.no_file=fel: ingen filsökväg angavs
 main.ok=OK: inga fel hittades
 main.built=Byggd: {1} ({2} byte)
-main.bundled=Byggd: {1} ({2} byte, fristående paket: Qoqnoos-körmiljö + program)
+main.bundled=Byggd: {1} ({2} byte, fristående paket: GhOGhNOOS-körmiljö + program)
 main.unknown_cmd=Okänt kommando: {1}
 main.thread=Kunde inte skapa en tråd
 main.unknown_lang=Språket «{1}» stöds inte; språk: {2}

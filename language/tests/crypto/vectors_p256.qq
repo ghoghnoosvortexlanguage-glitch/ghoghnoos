@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tests of p256.qq (ECDH on P-256):
 #   1. the private key of RFC 6979 A.2.5 gives the public key already used by vectors_ecdsa.qq (an official pair)
 #   2. the constant-time ladder equals the plain double-and-add of qq.crypto (whose group law the ECDSA vectors check)

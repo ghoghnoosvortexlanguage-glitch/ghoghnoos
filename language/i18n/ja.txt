@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — 日本語
+# GhOGhNOOS compiler messages — 日本語
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=タブは使用できません。スペースを使用してください
 lex.indent=インデントが外側のどのレベルとも一致しません
@@ -10,7 +10,7 @@ lex.bad_escape=不明なエスケープ シーケンス: \{1}
 lex.extra_paren=余分な閉じかっこがあります
 lex.bang='!' 単独は使用できません。not または != を使用してください
 lex.dot=単独の '.' はまだ言語の一部ではありません
-lex.persian_kw=«{1}» はキーワードではありません。Qoqnoos のコードは英語で書きます: «{2}» を使用してください
+lex.persian_kw=«{1}» はキーワードではありません。GhOGhNOOS のコードは英語で書きます: «{2}» を使用してください
 lex.persian_digit=コードではペルシア語/アラビア語の数字は使用できません。0-9 を使用してください (文字列内では使用可)
 lex.unknown_char=不明な文字: '{1}'
 lex.unclosed_paren=かっこが閉じられていません
@@ -148,7 +148,7 @@ main.perm_set=実行権限の設定に失敗しました: {1}
 main.no_file=エラー: ファイル パスが指定されていません
 main.ok=OK: エラーは見つかりませんでした
 main.built=ビルドしました: {1} ({2} バイト)
-main.bundled=ビルド完了: {1}（{2} バイト、自己完結バンドル: Qoqnoos ランタイム + プログラム）
+main.bundled=ビルド完了: {1}（{2} バイト、自己完結バンドル: GhOGhNOOS ランタイム + プログラム）
 main.unknown_cmd=不明なコマンド: {1}
 main.thread=スレッドを作成できませんでした
 main.unknown_lang=言語 «{1}» はサポートされていません。言語: {2}

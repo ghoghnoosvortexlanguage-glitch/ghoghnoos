@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted interpreter: run-time values (same display and equality as the seed).
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted interpreter: run-time values (same display and equality as the seed).
 import ast
 import report
 

@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Tiếng Việt
+# GhOGhNOOS compiler messages — Tiếng Việt
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Không cho phép ký tự tab; hãy dùng dấu cách
 lex.indent=Thụt lề không khớp với cấp bên ngoài nào
@@ -10,7 +10,7 @@ lex.bad_escape=Chuỗi thoát không xác định: \{1}
 lex.extra_paren=Dấu ngoặc đóng không mong đợi
 lex.bang=Không cho phép '!' đứng riêng; hãy dùng not hoặc !=
 lex.dot=Dấu '.' đứng riêng chưa thuộc ngôn ngữ
-lex.persian_kw=«{1}» không phải từ khóa; mã Qoqnoos được viết bằng tiếng Anh: hãy dùng «{2}»
+lex.persian_kw=«{1}» không phải từ khóa; mã GhOGhNOOS được viết bằng tiếng Anh: hãy dùng «{2}»
 lex.persian_digit=Không cho phép chữ số Ba Tư/Ả Rập trong mã; hãy dùng 0-9 (được phép trong chuỗi)
 lex.unknown_char=Ký tự không xác định: '{1}'
 lex.unclosed_paren=Dấu ngoặc chưa được đóng
@@ -148,7 +148,7 @@ main.perm_set=Đặt quyền thực thi thất bại: {1}
 main.no_file=lỗi: chưa cung cấp đường dẫn tệp
 main.ok=OK: không tìm thấy lỗi
 main.built=Đã xây dựng: {1} ({2} byte)
-main.bundled=Đã dựng: {1} ({2} byte, gói độc lập: môi trường chạy Qoqnoos + chương trình)
+main.bundled=Đã dựng: {1} ({2} byte, gói độc lập: môi trường chạy GhOGhNOOS + chương trình)
 main.unknown_cmd=Lệnh không xác định: {1}
 main.thread=Không thể tạo luồng
 main.unknown_lang=Ngôn ngữ «{1}» không được hỗ trợ; các ngôn ngữ: {2}

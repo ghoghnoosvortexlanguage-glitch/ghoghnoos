@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Plan check (D-101): every repository path written inside backticks in the master plan
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Plan check (D-101): every repository path written inside backticks in the master plan
 # (prompts/master/*.md, tracks, libraries top level, owner) must exist, so a session is never sent to a file that is gone.
 # Not part of scripts/ci.sh on purpose: the plan names files that are planned and not written yet (list "planned" below);
 # the folders of the two library repositories are not scanned (their paths are relative to those repositories).

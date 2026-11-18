@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # a test WAV used instead of the microphone (make_wav.qq <file> <ms of tone> [<ms of silence after it>]): 16 kHz mono
 import qq.audio
 var b: [Int] = []

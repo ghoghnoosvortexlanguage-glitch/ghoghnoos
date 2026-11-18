@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Ελληνικά (el)
+# GhOGhNOOS translation review — Ελληνικά (el)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Η εσοχή δεν ταιριάζει με κανένα εξωτερικό επίπεδο |  |
 | `lex.int_too_big` | Integer literal is too large | Ο ακέραιος είναι πολύ μεγάλος |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Τα περσικά/αραβικά ψηφία δεν επιτρέπονται στον κώδικα· χρησιμοποιήστε 0-9 (επιτρέπονται σε συμβολοσειρές) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | Το «{1}» δεν είναι λέξη-κλειδί· ο κώδικας Qoqnoos γράφεται στα αγγλικά: χρησιμοποιήστε «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | Το «{1}» δεν είναι λέξη-κλειδί· ο κώδικας GhOGhNOOS γράφεται στα αγγλικά: χρησιμοποιήστε «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Τα tab δεν επιτρέπονται· χρησιμοποιήστε κενά |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Παρένθεση που δεν κλείνει |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Άγνωστος χαρακτήρας: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Μεταγλωττιστής Qoqnoos |  |
+| `app.title` | GhOGhNOOS Compiler | Μεταγλωττιστής GhOGhNOOS |  |
 | `cmd.about` | About | Πληροφορίες |  |
 | `cmd.ast` | Show Syntax Tree | Εμφάνιση συντακτικού δέντρου |  |
 | `cmd.build` | Build Native Executable | Δόμηση εγγενούς εκτελέσιμου |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Ανοίξτε ένα αρχείο από την εξερεύνηση ή πατήστε Ctrl+N για νέο. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Σύμπτυξη φακέλων στην εξερεύνηση |  |
 | `explorer.refresh` | Refresh Explorer | Ανανέωση εξερεύνησης |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Υποστήριξη γλώσσας Qoqnoos: επισήμανση σύνταξης, αποσπάσματα, αγκύλες και εικονίδια αρχείων. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | Υποστήριξη γλώσσας GhOGhNOOS: επισήμανση σύνταξης, αποσπάσματα, αγκύλες και εικονίδια αρχείων. |  |
 | `find.none` | No results | Κανένα αποτέλεσμα |  |
 | `find.of` | {i} of {n} | {i} από {n} |  |
 | `find.placeholder` | Find | Εύρεση |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Επιλογή |  |
 | `menu.terminal` | Terminal | Τερματικό |  |
 | `menu.view` | View | Προβολή |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Η Qoqnoos είναι γλώσσα προγραμματισμού. Αυτό το IDE είναι γραμμένο εξ ολοκλήρου σε Qoqnoos. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | Η GhOGhNOOS είναι γλώσσα προγραμματισμού. Αυτό το IDE είναι γραμμένο εξ ολοκλήρου σε GhOGhNOOS. |  |
 | `msg.build_ok` | Executable created: {f} | Δημιουργήθηκε εκτελέσιμο: {f} |  |
 | `msg.building` | Building native executable {f}... | Δόμηση εγγενούς εκτελέσιμου {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Η μεταγλώττιση ολοκληρώθηκε με επιτυχία. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Ο φάκελος δεν βρέθηκε: {f} |  |
 | `msg.language` | Display language: {l} | Γλώσσα εμφάνισης: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Ανοίξτε πρώτα ένα αρχείο .qq. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Το IDE Qoqnoos είναι έτοιμο. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | Το IDE GhOGhNOOS είναι έτοιμο. |  |
 | `msg.run_ok` | Program finished successfully. | Το πρόγραμμα ολοκληρώθηκε με επιτυχία. |  |
 | `msg.running` | Running {f}: | Εκτέλεση {f}: |  |
 | `msg.save_failed` | Could not save {f} | Δεν ήταν δυνατή η αποθήκευση του {f} |  |

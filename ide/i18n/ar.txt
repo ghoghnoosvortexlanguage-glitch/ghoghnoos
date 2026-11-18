@@ -1,4 +1,4 @@
-# Qoqnoos IDE — العربية
+# GhOGhNOOS IDE — العربية
 app.title=مترجم ققنوس
 menu.file=ملف
 menu.edit=تحرير

@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Deutsch
+# GhOGhNOOS compiler messages — Deutsch
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Tabulatoren sind nicht erlaubt; verwenden Sie Leerzeichen
 lex.indent=Die Einrückung passt zu keiner äußeren Ebene
@@ -10,7 +10,7 @@ lex.bad_escape=Unbekannte Escapesequenz: \{1}
 lex.extra_paren=Unerwartete schließende Klammer
 lex.bang='!' allein ist nicht erlaubt; verwenden Sie not oder !=
 lex.dot=Ein einzelner '.' gehört noch nicht zur Sprache
-lex.persian_kw=«{1}» ist kein Schlüsselwort; Qoqnoos-Code wird auf Englisch geschrieben: verwenden Sie «{2}»
+lex.persian_kw=«{1}» ist kein Schlüsselwort; GhOGhNOOS-Code wird auf Englisch geschrieben: verwenden Sie «{2}»
 lex.persian_digit=Persische/arabische Ziffern sind im Code nicht erlaubt; verwenden Sie 0-9 (in Zeichenfolgen erlaubt)
 lex.unknown_char=Unbekanntes Zeichen: '{1}'
 lex.unclosed_paren=Nicht geschlossene Klammer
@@ -148,7 +148,7 @@ main.perm_set=Setzen der Ausführungsberechtigung fehlgeschlagen: {1}
 main.no_file=Fehler: kein Dateipfad angegeben
 main.ok=OK: keine Fehler gefunden
 main.built=Erstellt: {1} ({2} Byte)
-main.bundled=Erstellt: {1} ({2} Bytes, eigenständiges Paket: Qoqnoos-Laufzeit + Programm)
+main.bundled=Erstellt: {1} ({2} Bytes, eigenständiges Paket: GhOGhNOOS-Laufzeit + Programm)
 main.unknown_cmd=Unbekannter Befehl: {1}
 main.thread=Thread konnte nicht erstellt werden
 main.unknown_lang=Die Sprache «{1}» wird nicht unterstützt; Sprachen: {2}

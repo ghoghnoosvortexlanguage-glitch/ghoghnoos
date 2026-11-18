@@ -1,4 +1,4 @@
-# Qoqnoos IDE — עברית
+# GhOGhNOOS IDE — עברית
 app.title=מהדר קוקנוס
 menu.file=קובץ
 menu.edit=עריכה
@@ -139,7 +139,7 @@ chat.key_missing=אין מפתח — לחצו להגדרה
 chat.insert=הוספה לעורך
 chat.open=פתיחה
 chat.open_file=קובץ פתוח: {f}
-chat.system_code=אתה עוזר התכנות של סימורג בסביבת Qoqnoos. ענה בקצרה. שים כל קובץ ששונה או חדש בבלוק ``` נפרד, שהשורה הראשונה בו אחרי ``` היא נתיב הקובץ בפרויקט.
+chat.system_code=אתה עוזר התכנות של סימורג בסביבת GhOGhNOOS. ענה בקצרה. שים כל קובץ ששונה או חדש בבלוק ``` נפרד, שהשורה הראשונה בו אחרי ``` היא נתיב הקובץ בפרויקט.
 simorgh_key.placeholder=מפתח API של סימורג (smk_...); ריק מוחק
 simorgh_server.placeholder=כתובת האתר, למשל http://127.0.0.1:3000
 msg.key_saved=מפתח סימורג נשמר.

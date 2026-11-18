@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # qq.web over http against language/tests/net/server.qq: redirects, redirect loop, body size cap (web_client.qq <port>)
 import qq.web
 let base = "http://127.0.0.1:" + arg(1)

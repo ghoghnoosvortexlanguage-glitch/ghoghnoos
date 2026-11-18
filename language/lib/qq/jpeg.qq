@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tested 2026-11-11 (D-107): bash scripts/jpeg-test.sh, 17 checks green. The AC coefficients and the 3-component colour path are only exercised by a real picture.
 # Baseline JPEG decoder (sequential DCT, 8-bit, Huffman coding, one interleaved scan, 1 or 3 components), for the pictures of a
 # camera that sends MJPEG. Written from the structure of the standard (markers, canonical Huffman codes, zigzag order,

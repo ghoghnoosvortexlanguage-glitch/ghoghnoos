@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tested 2026-11-11 (D-108): bash scripts/kdf-test.sh, 11 checks green with the vectors of RFC 7914 (not the N = 16384 one; QQ_KDF_FULL=1 runs it).
 # Password-based key derivation (G1103): PBKDF2 with HMAC-SHA-256 (RFC 8018 / 2898) and scrypt (RFC 7914), written from the
 # algorithm descriptions of those RFCs; the test vectors of RFC 7914 (copied exactly from its text) are in

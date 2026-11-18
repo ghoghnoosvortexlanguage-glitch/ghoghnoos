@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A stand-in DNS server for scripts/dns-test.sh: dns_mock.qq <port> <count>
 #   test.qoqnoos   -> A 10.1.2.3 (answer name compressed to the question)
 #   two.qoqnoos    -> A 127.0.0.2 and A 127.0.0.1

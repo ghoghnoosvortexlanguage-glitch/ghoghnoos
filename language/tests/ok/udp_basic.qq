@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # UDP in one process: two sockets, a datagram each way, the sender's address, time out, and the error answers
 let a = udp_open("127.0.0.1", 39554)
 let b = udp_open("127.0.0.1", 0)

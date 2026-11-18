@@ -1,4 +1,4 @@
-# Qoqnoos translation review — 한국어 (ko)
+# GhOGhNOOS translation review — 한국어 (ko)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | 들여쓰기가 바깥 수준과 일치하지 않습니다 |  |
 | `lex.int_too_big` | Integer literal is too large | 정수 리터럴이 너무 큽니다 |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | 코드에서는 페르시아어/아랍어 숫자를 사용할 수 없습니다. 0-9를 사용하세요(문자열 안에서는 가능) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}»은(는) 키워드가 아닙니다. Qoqnoos 코드는 영어로 작성합니다: «{2}»을(를) 사용하세요 |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}»은(는) 키워드가 아닙니다. GhOGhNOOS 코드는 영어로 작성합니다: «{2}»을(를) 사용하세요 |  |
 | `lex.tab` | Tabs are not allowed; use spaces | 탭은 사용할 수 없습니다. 공백을 사용하세요 |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | 괄호가 닫히지 않았습니다 |  |
 | `lex.unknown_char` | Unknown character: '{1}' | 알 수 없는 문자: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Qoqnoos 컴파일러 |  |
+| `app.title` | GhOGhNOOS Compiler | GhOGhNOOS 컴파일러 |  |
 | `cmd.about` | About | 정보 |  |
 | `cmd.ast` | Show Syntax Tree | 구문 트리 표시 |  |
 | `cmd.build` | Build Native Executable | 네이티브 실행 파일 빌드 |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | 탐색기에서 파일을 열거나 Ctrl+N을 눌러 새로 만드세요. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | 탐색기에서 폴더 축소 |  |
 | `explorer.refresh` | Refresh Explorer | 탐색기 새로 고침 |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Qoqnoos 언어 지원: 구문 강조, 코드 조각, 괄호 및 파일 아이콘. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | GhOGhNOOS 언어 지원: 구문 강조, 코드 조각, 괄호 및 파일 아이콘. |  |
 | `find.none` | No results | 결과 없음 |  |
 | `find.of` | {i} of {n} | {n}개 중 {i}번째 |  |
 | `find.placeholder` | Find | 찾기 |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | 선택 영역 |  |
 | `menu.terminal` | Terminal | 터미널 |  |
 | `menu.view` | View | 보기 |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos는 프로그래밍 언어입니다. 이 IDE는 전부 Qoqnoos로 작성되었습니다. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS는 프로그래밍 언어입니다. 이 IDE는 전부 GhOGhNOOS로 작성되었습니다. |  |
 | `msg.build_ok` | Executable created: {f} | 실행 파일이 생성됨: {f} |  |
 | `msg.building` | Building native executable {f}... | 네이티브 실행 파일 {f} 빌드 중... |  |
 | `msg.compile_ok` | Compilation finished successfully. | 컴파일이 완료되었습니다. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | 폴더를 찾을 수 없음: {f} |  |
 | `msg.language` | Display language: {l} | 표시 언어: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | 먼저 .qq 파일을 여세요. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Qoqnoos IDE가 준비되었습니다. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | GhOGhNOOS IDE가 준비되었습니다. |  |
 | `msg.run_ok` | Program finished successfully. | 프로그램이 정상적으로 종료되었습니다. |  |
 | `msg.running` | Running {f}: | {f} 실행 중: |  |
 | `msg.save_failed` | Could not save {f} | {f}을(를) 저장할 수 없습니다 |  |

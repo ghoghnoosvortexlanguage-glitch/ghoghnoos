@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # qq.audio (G2908, D-092): sound through the desktop's sound server (PulseAudio protocol, also spoken by PipeWire), on its
 # Unix socket — playing and recording 16-bit mono sound, with nothing but the language. Written from the protocol's
 # public description: packets with a 20-byte header (length, channel, offset, flags) and "tagstruct" payloads.
@@ -179,7 +179,7 @@ fn audio_open() -> Bool:
     let server_version = ts_read_u32(r) & 65535
     if server_version < audio_version:
         audio_version = server_version
-    let t2 = send_command(9, ts_props(["application.name", "application.process.binary"], ["Qoqnoos", "qoqnoos"]))
+    let t2 = send_command(9, ts_props(["application.name", "application.process.binary"], ["GhOGhNOOS", "qoqnoos"]))
     wait_reply(t2, 3000)
     if audio_error != "":
         audio_close()

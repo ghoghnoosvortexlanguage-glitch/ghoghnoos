@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Wycheproof ECDH/secp256r1 invalid-curve attack vectors, tcId 332..347.
 # Source: https://github.com/C2SP/wycheproof/blob/main/testvectors_v1/ecdh_secp256r1_test.json
 import qq.crypto

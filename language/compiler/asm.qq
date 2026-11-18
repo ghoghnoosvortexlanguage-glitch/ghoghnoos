@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: the x86-64 instruction encoder (same bytes as the
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 5: the x86-64 instruction encoder (same bytes as the
 # seed's src/asm.rs; language/tests/selfhost/asm_script.txt is encoded by both and compared). One code buffer per build, kept in
 # globals so instructions are appended in place.
 

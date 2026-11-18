@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # qq.web through the system proxy (https_proxy): one request waiting, one without waiting (https_proxy.qq <url>)
 import qq.web
 let body = web_request("GET", arg(1), "", "", 15000)

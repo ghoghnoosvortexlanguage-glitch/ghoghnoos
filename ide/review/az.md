@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Azərbaycan dili (az)
+# GhOGhNOOS translation review — Azərbaycan dili (az)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Girinti heç bir xarici səviyyəyə uyğun gəlmir |  |
 | `lex.int_too_big` | Integer literal is too large | Tam ədəd çox böyükdür |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Kodda fars/ərəb rəqəmlərinə icazə verilmir; 0-9 istifadə edin (sətirlərin içində olar) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» açar söz deyil; Qoqnoos kodu ingiliscə yazılır: «{2}» istifadə edin |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» açar söz deyil; GhOGhNOOS kodu ingiliscə yazılır: «{2}» istifadə edin |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Tab simvoluna icazə verilmir; boşluqdan istifadə edin |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Bağlanmamış mötərizə |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Naməlum simvol: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Qoqnoos Kompilyatoru |  |
+| `app.title` | GhOGhNOOS Compiler | GhOGhNOOS Kompilyatoru |  |
 | `cmd.about` | About | Haqqında |  |
 | `cmd.ast` | Show Syntax Tree | Sintaksis ağacını göstər |  |
 | `cmd.build` | Build Native Executable | Yerli icra faylı qur |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Bələdçidən fayl açın və ya yeni fayl üçün Ctrl+N basın. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Bələdçidə qovluqları yığ |  |
 | `explorer.refresh` | Refresh Explorer | Bələdçini yenilə |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Qoqnoos dil dəstəyi: sintaksis vurğulama, kod parçaları, mötərizələr və fayl ikonları. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | GhOGhNOOS dil dəstəyi: sintaksis vurğulama, kod parçaları, mötərizələr və fayl ikonları. |  |
 | `find.none` | No results | Nəticə yoxdur |  |
 | `find.of` | {i} of {n} | {i} / {n} |  |
 | `find.placeholder` | Find | Tap |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Seçim |  |
 | `menu.terminal` | Terminal | Terminal |  |
 | `menu.view` | View | Görünüş |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos proqramlaşdırma dilidir. Bu IDE tamamilə Qoqnoos ilə yazılıb. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS proqramlaşdırma dilidir. Bu IDE tamamilə GhOGhNOOS ilə yazılıb. |  |
 | `msg.build_ok` | Executable created: {f} | İcra faylı yaradıldı: {f} |  |
 | `msg.building` | Building native executable {f}... | Yerli icra faylı {f} qurulur... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Kompilyasiya uğurla başa çatdı. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Qovluq tapılmadı: {f} |  |
 | `msg.language` | Display language: {l} | Ekran dili: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Əvvəlcə .qq faylı açın. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Qoqnoos IDE hazırdır. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | GhOGhNOOS IDE hazırdır. |  |
 | `msg.run_ok` | Program finished successfully. | Proqram uğurla başa çatdı. |  |
 | `msg.running` | Running {f}: | {f} işə salınır: |  |
 | `msg.save_failed` | Could not save {f} | {f} saxlanıla bilmədi |  |

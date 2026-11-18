@@ -1,4 +1,4 @@
-# Qoqnoos translation review — עברית (he)
+# GhOGhNOOS translation review — עברית (he)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | ההזחה אינה תואמת לאף רמה חיצונית |  |
 | `lex.int_too_big` | Integer literal is too large | המספר השלם גדול מדי |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | ספרות פרסיות/ערביות אינן מותרות בקוד; השתמשו ב-0-9 (מותרות בתוך מחרוזות) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» אינה מילת מפתח; קוד קוקנוס נכתב באנגלית: השתמשו ב-«{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» אינה מילת מפתח; קוד קוקנוס נכתב באנגלית: השתמשו ב-«{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | טאבים אינם מותרים; השתמשו ברווחים |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | סוגר פותח לא נסגר |  |
 | `lex.unknown_char` | Unknown character: '{1}' | תו לא מוכר: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | מהדר קוקנוס |  |
+| `app.title` | GhOGhNOOS Compiler | מהדר קוקנוס |  |
 | `cmd.about` | About | אודות |  |
 | `cmd.ast` | Show Syntax Tree | הצג עץ תחביר |  |
 | `cmd.build` | Build Native Executable | בנה קובץ הרצה מקורי |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | פתח קובץ מהסייר או לחץ Ctrl+N כדי ליצור קובץ. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | כווץ תיקיות בסייר |  |
 | `explorer.refresh` | Refresh Explorer | רענן סייר |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | תמיכה בשפת קוקנוס: הדגשת תחביר, קטעי קוד, סוגריים וסמלי קבצים. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | תמיכה בשפת קוקנוס: הדגשת תחביר, קטעי קוד, סוגריים וסמלי קבצים. |  |
 | `find.none` | No results | אין תוצאות |  |
 | `find.of` | {i} of {n} | {i} מתוך {n} |  |
 | `find.placeholder` | Find | חיפוש |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | בחירה |  |
 | `menu.terminal` | Terminal | מסוף |  |
 | `menu.view` | View | תצוגה |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | קוקנוס היא שפת תכנות. סביבה זו נכתבה כולה בקוקנוס. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | קוקנוס היא שפת תכנות. סביבה זו נכתבה כולה בקוקנוס. |  |
 | `msg.build_ok` | Executable created: {f} | נוצר קובץ הרצה: {f} |  |
 | `msg.building` | Building native executable {f}... | בונה קובץ הרצה מקורי {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | ההידור הסתיים בהצלחה. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | התיקייה לא נמצאה: {f} |  |
 | `msg.language` | Display language: {l} | שפת תצוגה: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | פתח קודם קובץ .qq. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | סביבת קוקנוס מוכנה. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | סביבת קוקנוס מוכנה. |  |
 | `msg.run_ok` | Program finished successfully. | התוכנית הסתיימה בהצלחה. |  |
 | `msg.running` | Running {f}: | מריץ את {f}: |  |
 | `msg.save_failed` | Could not save {f} | לא ניתן לשמור את {f} |  |

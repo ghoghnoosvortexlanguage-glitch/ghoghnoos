@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5 (continued): built-in functions and prelude
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 5 (continued): built-in functions and prelude
 # intrinsics, functions as values, lambdas, methods, list/Map changes, Unicode tables and the entry point `generate`
 # (same bytes as the seed's src/codegen/mod.rs and tables.rs).
 import gen

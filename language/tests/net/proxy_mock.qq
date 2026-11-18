@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A stand-in HTTP proxy and relay for the qq.web tests (scripts/tls-test.sh):
 #   proxy_mock.qq <host> <port> <count> <target port> <mode> <log file>
 # Every connection goes to 127.0.0.1:<target port>. Modes:

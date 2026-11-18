@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # HTTPS over an AAAA-only name, with the original DNS hostname retained for TLS verification.
 import qq.web
 let body = web_request("GET", "https://ipv6.qoqnoos:" + arg(1) + "/", "", "", 60000)

@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 5: the ELF64 file writer (same bytes as src/elf.rs):
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 5: the ELF64 file writer (same bytes as src/elf.rs):
 # one static load segment (read + write + execute) holding headers, code and data.
 
 global ELF_BASE = 4194304

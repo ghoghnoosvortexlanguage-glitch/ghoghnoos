@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # An invalid KeyUpdate request must cause and report a peer fatal alert.
 import qq.crypto
 import qq.tls

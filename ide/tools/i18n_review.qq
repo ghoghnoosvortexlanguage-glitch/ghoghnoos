@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Writes review sheets for native speakers: ide/review/<code>.md, one table per catalog
 # (key | English | translation | reviewer). Run: qoqnoos run ide/tools/i18n_review.qq
 # A reviewer writes "ok" or the corrected text in the last column; corrections go back into the catalogs.
@@ -27,7 +27,7 @@ var n = 0
 for i in 0..line_count(codes):
     let code = line_at(codes, i)
     if code != "en":
-        var s = "# Qoqnoos translation review — " + dict_get("langs", code) + " (" + code + ")\n\n"
+        var s = "# GhOGhNOOS translation review — " + dict_get("langs", code) + " (" + code + ")\n\n"
         s = s + "Status: machine-checked (placeholders, script, completeness); **native review pending**.\n"
         s = s + "Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.\n"
         s = s + sheet("Compiler messages", join_path(repo, "language/i18n/en.txt"), join_path(repo, "language/i18n/" + code + ".txt"))

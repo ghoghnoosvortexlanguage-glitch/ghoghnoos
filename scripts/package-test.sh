@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # آزمون بسته‌ی دانلودی (D-073): بسته ساخته و با unzip باز می‌شود؛ سپس در یک فضای نام جدا پوشه‌ی منبع با پوشه‌ی خالی
 # پوشانده می‌شود تا کامپایلر و محیط فقط با داده‌ی درون خودشان و lib بسته کار کنند (مثل رایانه‌ی دیگری).
 set -u
@@ -37,10 +37,10 @@ printf 'import qq.crypto\nprint(hex(sha256(text_bytes("abc"))))\n' > "$TMP/lib.q
 bin/qoqnoos run "$TMP/lib.qq" > "$TMP/lib.txt" 2>&1
 EOT
 unshare -rm bash "$TMP/t.sh"
-check "run (کد ماشین) بدون پوشه‌ی منبع" 'grep -q "Hello from Qoqnoos" "$TMP/run.txt"'
+check "run (کد ماشین) بدون پوشه‌ی منبع" 'grep -q "Hello from GhOGhNOOS" "$TMP/run.txt"'
 check "interp بدون پوشه‌ی منبع" 'grep -q "first > 10: 15" "$TMP/interp.txt"'
 check "پیام انگلیسی و ژاپنی از داده‌ی درونی" 'grep -q "no errors" "$TMP/check.txt" && grep -q "エラー" "$TMP/bad.txt"'
-check "build و اجرای فایل ساخته‌شده" 'grep -q "Hello from Qoqnoos" "$TMP/built.txt"'
+check "build و اجرای فایل ساخته‌شده" 'grep -q "Hello from GhOGhNOOS" "$TMP/built.txt"'
 check "محیط ققنوس از بسته" 'grep -q "snapshot:" "$TMP/ide.txt" && [ -s "$TMP/ide.png" ]'
 check "کتابخانه‌ی qq.* از داده‌ی درونی" 'grep -q "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" "$TMP/lib.txt"'
 exit $rc

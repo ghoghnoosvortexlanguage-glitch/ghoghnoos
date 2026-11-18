@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # آزمون گفتگوی سیمرغ در محیط ققنوس: یک سرور جانشین ققنوسی (language/tests/net/simorgh_mock.qq) به‌جای API سایت،
 # و محیط بدون پنجره با رویدادهای اسکریپتی. گفتگو، حالت کد (فایل باز همراه درخواست)، تصویر (صف، پیگیری، دریافت و
 # ذخیره در پوشه‌ی simorgh پروژه)، بی‌کلید (هیچ درخواستی نرود) و بی‌سرور (بدون گیر کردن).

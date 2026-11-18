@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A stand-in for the site's Simorgh API, for the IDE chat tests (scripts/ide-chat-test.sh):
 #   simorgh_mock.qq <port> <count> <log file> <png file> [<avatar json file> <avatar png file>]
 # chat/completions answers with code; images/generations gives a job that is "running" once, then "succeeded" with an

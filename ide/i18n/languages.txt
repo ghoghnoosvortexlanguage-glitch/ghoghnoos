@@ -1,4 +1,4 @@
-# code=native name (display languages of the Qoqnoos IDE)
+# code=native name (display languages of the GhOGhNOOS IDE)
 en=English
 fa=فارسی
 ar=العربية

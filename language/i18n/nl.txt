@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Nederlands
+# GhOGhNOOS compiler messages — Nederlands
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Tabs zijn niet toegestaan; gebruik spaties
 lex.indent=De inspringing komt met geen enkel buitenniveau overeen
@@ -10,7 +10,7 @@ lex.bad_escape=Onbekende escapereeks: \{1}
 lex.extra_paren=Onverwacht sluithaakje
 lex.bang='!' alleen is niet toegestaan; gebruik not of !=
 lex.dot=Een losse '.' hoort nog niet bij de taal
-lex.persian_kw=«{1}» is geen trefwoord; Qoqnoos-code wordt in het Engels geschreven: gebruik «{2}»
+lex.persian_kw=«{1}» is geen trefwoord; GhOGhNOOS-code wordt in het Engels geschreven: gebruik «{2}»
 lex.persian_digit=Perzische/Arabische cijfers zijn niet toegestaan in code; gebruik 0-9 (toegestaan in tekenreeksen)
 lex.unknown_char=Onbekend teken: '{1}'
 lex.unclosed_paren=Niet-gesloten haakje
@@ -148,7 +148,7 @@ main.perm_set=Instellen van de uitvoermachtiging is mislukt: {1}
 main.no_file=fout: geen bestandspad opgegeven
 main.ok=OK: geen fouten gevonden
 main.built=Gebouwd: {1} ({2} bytes)
-main.bundled=Gebouwd: {1} ({2} bytes, zelfstandig pakket: Qoqnoos-runtime + programma)
+main.bundled=Gebouwd: {1} ({2} bytes, zelfstandig pakket: GhOGhNOOS-runtime + programma)
 main.unknown_cmd=Onbekende opdracht: {1}
 main.thread=Kan geen thread maken
 main.unknown_lang=Taal «{1}» wordt niet ondersteund; talen: {2}

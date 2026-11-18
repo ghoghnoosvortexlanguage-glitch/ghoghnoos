@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # IPv6-only DNS mock for G109; answers ipv6.qoqnoos with AAAA ::1 and returns NODATA for other types.
 let port = int(arg(1))
 let count = int(arg(2))

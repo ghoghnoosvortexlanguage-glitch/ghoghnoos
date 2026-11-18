@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Română
+# GhOGhNOOS compiler messages — Română
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Tabulatoarele nu sunt permise; folosiți spații
 lex.indent=Indentarea nu corespunde niciunui nivel exterior
@@ -10,7 +10,7 @@ lex.bad_escape=Secvență de escape necunoscută: \{1}
 lex.extra_paren=Paranteză de închidere neașteptată
 lex.bang='!' singur nu este permis; folosiți not sau !=
 lex.dot=Un '.' izolat nu face încă parte din limbaj
-lex.persian_kw=«{1}» nu este un cuvânt cheie; codul Qoqnoos se scrie în engleză: folosiți «{2}»
+lex.persian_kw=«{1}» nu este un cuvânt cheie; codul GhOGhNOOS se scrie în engleză: folosiți «{2}»
 lex.persian_digit=Cifrele persane/arabe nu sunt permise în cod; folosiți 0-9 (sunt permise în șiruri)
 lex.unknown_char=Caracter necunoscut: '{1}'
 lex.unclosed_paren=Paranteză neînchisă
@@ -148,7 +148,7 @@ main.perm_set=Setarea permisiunii de execuție a eșuat: {1}
 main.no_file=eroare: nu s-a dat calea unui fișier
 main.ok=OK: nu s-au găsit erori
 main.built=Construit: {1} ({2} octeți)
-main.bundled=Construit: {1} ({2} octeți, pachet autonom: mediul de rulare Qoqnoos + program)
+main.bundled=Construit: {1} ({2} octeți, pachet autonom: mediul de rulare GhOGhNOOS + program)
 main.unknown_cmd=Comandă necunoscută: {1}
 main.thread=Nu s-a putut crea un fir de execuție
 main.unknown_lang=Limba «{1}» nu este acceptată; limbi: {2}

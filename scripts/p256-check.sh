@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # G107: ساخت و آزمون ECDH روی P-256 و HelloRetryRequest (qq.p256 + tls.qq). هر گام که شکست بخورد، همان‌جا می‌ایستد.
 #   bash scripts/p256-check.sh
 set -u

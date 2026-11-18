@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A server that accepts connections and never says anything (silent_server.qq <host> <port> <seconds>): a dead path
 let srv = tcp_listen(arg(1), int(arg(2)))
 if srv < 0:

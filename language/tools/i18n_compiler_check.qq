@@ -1,5 +1,5 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
-# Checks that every user-facing Persian message in the compiler source (language/compiler/*.qq, written in Qoqnoos) is covered by a
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Checks that every user-facing Persian message in the compiler source (language/compiler/*.qq, written in GhOGhNOOS) is covered by a
 # template in language/i18n/fa.txt, so no message is left untranslated in the 30 languages. Messages are built with +, so
 # every Persian piece of text must be part of some template. Run: qoqnoos run language/tools/i18n_compiler_check.qq
 
@@ -14,7 +14,7 @@ fn is_persian(s: Str) -> Bool:
             return true
     return false
 
-# Qoqnoos string literal -> plain text (\n, \", \\)
+# GhOGhNOOS string literal -> plain text (\n, \", \\)
 fn unescape(lit: Str) -> Str:
     var out = ""
     var i = 0

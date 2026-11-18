@@ -1,4 +1,4 @@
-# Qoqnoos translation review — 日本語 (ja)
+# GhOGhNOOS translation review — 日本語 (ja)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | インデントが外側のどのレベルとも一致しません |  |
 | `lex.int_too_big` | Integer literal is too large | 整数リテラルが大きすぎます |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | コードではペルシア語/アラビア語の数字は使用できません。0-9 を使用してください (文字列内では使用可) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» はキーワードではありません。Qoqnoos のコードは英語で書きます: «{2}» を使用してください |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» はキーワードではありません。GhOGhNOOS のコードは英語で書きます: «{2}» を使用してください |  |
 | `lex.tab` | Tabs are not allowed; use spaces | タブは使用できません。スペースを使用してください |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | かっこが閉じられていません |  |
 | `lex.unknown_char` | Unknown character: '{1}' | 不明な文字: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Qoqnoos コンパイラ |  |
+| `app.title` | GhOGhNOOS Compiler | GhOGhNOOS コンパイラ |  |
 | `cmd.about` | About | バージョン情報 |  |
 | `cmd.ast` | Show Syntax Tree | 構文ツリーを表示 |  |
 | `cmd.build` | Build Native Executable | ネイティブ実行ファイルをビルド |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | エクスプローラーからファイルを開くか、Ctrl+N で新規作成します。 |  |
 | `explorer.collapse` | Collapse Folders in Explorer | エクスプローラーのフォルダーを折りたたむ |  |
 | `explorer.refresh` | Refresh Explorer | エクスプローラーを最新の情報に更新 |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Qoqnoos 言語サポート: 構文ハイライト、スニペット、かっこ、ファイル アイコン。 |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | GhOGhNOOS 言語サポート: 構文ハイライト、スニペット、かっこ、ファイル アイコン。 |  |
 | `find.none` | No results | 結果なし |  |
 | `find.of` | {i} of {n} | {n} 件中 {i} 件目 |  |
 | `find.placeholder` | Find | 検索 |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | 選択 |  |
 | `menu.terminal` | Terminal | ターミナル |  |
 | `menu.view` | View | 表示 |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos はプログラミング言語です。この IDE はすべて Qoqnoos で書かれています。 |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS はプログラミング言語です。この IDE はすべて GhOGhNOOS で書かれています。 |  |
 | `msg.build_ok` | Executable created: {f} | 実行ファイルを作成しました: {f} |  |
 | `msg.building` | Building native executable {f}... | ネイティブ実行ファイル {f} をビルドしています... |  |
 | `msg.compile_ok` | Compilation finished successfully. | コンパイルが正常に完了しました。 |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | フォルダーが見つかりません: {f} |  |
 | `msg.language` | Display language: {l} | 表示言語: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | まず .qq ファイルを開いてください。 |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Qoqnoos IDE の準備ができました。 |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | GhOGhNOOS IDE の準備ができました。 |  |
 | `msg.run_ok` | Program finished successfully. | プログラムが正常に終了しました。 |  |
 | `msg.running` | Running {f}: | {f} を実行中: |  |
 | `msg.save_failed` | Could not save {f} | {f} を保存できませんでした |  |

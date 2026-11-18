@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # needs: `sink` parameters and use-after-move errors (D-025, G304, G302)
 fn total(items: [Int]) -> Int:
     var s = 0

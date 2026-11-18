@@ -1,0 +1,60 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# NOT COMPILED AND NOT TESTED YET. Tests of qq.sha3 (FIPS 202). The expected values are the published results of the NIST
+# examples as listed on https://di-mgt.com.au/sha_testvectors.html (SHA3-256 and SHA3-384 of the empty message, SHA3-512 of "abc"),
+# on the cryptohives FIPS 202 page (SHA3-256 of "abc", SHAKE128 of the empty message) and in the README of the keccakf1600
+# package (SHAKE128 and SHAKE256 of "test", 16 bytes). They are third-party listings of the NIST values, not the NIST PDF
+# itself: when a NIST text can be fetched, copy these from it. The last checks are consistency checks (squeezing past the rate,
+# prefix property of the XOFs, lengths), not official vectors.
+import qq.crypto
+import qq.sha3
+
+fn check(name: Str, got: Bool, want: Bool):
+    if got == want:
+        print("PASS", name)
+    else:
+        print("FAIL", name)
+
+fn same(a: [Int], b: [Int]) -> Bool:
+    if len(a) != len(b):
+        return false
+    for i in 0..len(a):
+        if a[i] != b[i]:
+            return false
+    return true
+
+let nothing: [Int] = []
+let abc = text_bytes("abc")
+
+check("sha3-256 of the empty message", same(sha3_256(nothing), unhex("a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a")), true)
+check("sha3-256 of abc", same(sha3_256(abc), unhex("3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532")), true)
+check("sha3-384 of the empty message", same(sha3_384(nothing), unhex("0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004")), true)
+check("sha3-512 of abc", same(sha3_512(abc), unhex("b751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f0")), true)
+check("shake128 of the empty message (32 bytes)", same(shake128(nothing, 32), unhex("7f9c2ba4e88f827d616045507605853ed73b8093f6efbc88eb1a6eacfa66ef26")), true)
+check("shake128 of test (16 bytes)", same(shake128(text_bytes("test"), 16), unhex("d3b0aa9cd8b7255622cebc631e867d40")), true)
+check("shake256 of test (16 bytes)", same(shake256(text_bytes("test"), 16), unhex("b54ff7255705a71ee2925e4a3e30e41a")), true)
+
+# consistency: the sizes, and squeezing past the rate (168 bytes for shake128, 136 for shake256) keeps the first bytes
+check("sha3-224 has 28 bytes", len(sha3_224(abc)) == 28, true)
+check("sha3-256 has 32 bytes", len(sha3_256(abc)) == 32, true)
+check("sha3-384 has 48 bytes", len(sha3_384(abc)) == 48, true)
+check("sha3-512 has 64 bytes", len(sha3_512(abc)) == 64, true)
+let long128 = shake128(abc, 400)
+check("shake128 gives 400 bytes", len(long128) == 400, true)
+check("shake128 prefix property across the rate", same(sub_bytes(long128, 0, 32), shake128(abc, 32)), true)
+let long256 = shake256(abc, 400)
+check("shake256 gives 400 bytes", len(long256) == 400, true)
+check("shake256 prefix property across the rate", same(sub_bytes(long256, 0, 64), shake256(abc, 64)), true)
+check("shake with zero length is empty", len(shake128(abc, 0)) == 0, true)
+check("shake with a negative length is refused", len(shake256(abc, -1)) == 0, true)
+# a message that fills exactly one rate block and one that is one byte short of it (the suffix and the closing bit meet in a byte)
+var full: [Int] = []
+for i in 0..136:
+    full.push(i & 255)
+var short: [Int] = []
+for i in 0..135:
+    short.push(i & 255)
+check("sha3-256 of a full rate block differs from the one of a block one byte short", same(sha3_256(full), sha3_256(short)), false)
+check("sha3-256 is deterministic", same(sha3_256(full), sha3_256(full)), true)
+check("the first round constant is 1", same(sub_bytes(k3_round_constants(), 0, 2), [1, 0]), true)
+let rho_table = k3_rho()
+check("lane (0,0) is not rotated, lane (1,0) is rotated by 1", rho_table[0] == 0 and rho_table[1] == 1, true)

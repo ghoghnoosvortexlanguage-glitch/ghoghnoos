@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler: the main program and all imported modules, each file
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler: the main program and all imported modules, each file
 # once (same order and rules as the seed). Module lines are k * 1000000 + line (k = file number; 0 = main file).
 import lexer
 import ast

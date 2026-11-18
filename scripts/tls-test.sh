@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # آزمون TLS 1.3 (D-076): زمان‌بندی کلید در برابر RFC 8448 (مفسر و بومی)، و دست‌دهی واقعی با سرور آزمون openssl روی همین
 # رایانه (openssl فقط ابزار آزمون است؛ اگر نبود، آن بخش «راستی‌آزمایی نشد»). حالت خطا: سروری که رمز ما را ندارد.
 set -u
@@ -37,8 +37,8 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyou
 out="$("$BIN" run language/tests/crypto/x509_reject_eku.qq "$TMP/ec.pem" 2>&1)"
 check "X.509 rejects a codeSigning-only certificate for TLS server authentication" 'echo "$out" | grep -q "PASS codeSigning EKU refused for TLS server authentication"'
 mkdir -p "$TMP/ca"
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/root.key" -out "$TMP/ca/root.pem" -days 1 -subj "/CN=Qoqnoos pathlen root" -addext "basicConstraints=critical,CA:TRUE,pathlen:0" -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null
-openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/intermediate.key" -out "$TMP/ca/intermediate.csr" -subj "/CN=Qoqnoos pathlen intermediate" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/root.key" -out "$TMP/ca/root.pem" -days 1 -subj "/CN=GhOGhNOOS pathlen root" -addext "basicConstraints=critical,CA:TRUE,pathlen:0" -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/intermediate.key" -out "$TMP/ca/intermediate.csr" -subj "/CN=GhOGhNOOS pathlen intermediate" 2>/dev/null
 printf 'basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n' > "$TMP/ca/intermediate.ext"
 openssl x509 -req -in "$TMP/ca/intermediate.csr" -CA "$TMP/ca/root.pem" -CAkey "$TMP/ca/root.key" -CAcreateserial -out "$TMP/ca/intermediate.pem" -days 1 -extfile "$TMP/ca/intermediate.ext" 2>/dev/null
 openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/leaf.key" -out "$TMP/ca/leaf.csr" -subj "/CN=leaf.qoqnoos" 2>/dev/null
@@ -48,8 +48,8 @@ cat "$TMP/ca/leaf.pem" "$TMP/ca/intermediate.pem" > "$TMP/ca/chain.pem"
 out="$("$BIN" run language/tests/crypto/x509_reject_root_pathlen.qq "$TMP/ca/chain.pem" "$TMP/ca/root.pem" 2>&1)"
 check "X.509 enforces root pathLenConstraint" 'echo "$out" | grep -q "PASS root path length constraint rejects an intermediate CA"'
 mkdir -p "$TMP/nc"
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nc/root.key" -out "$TMP/nc/root.pem" -days 1 -subj "/CN=Qoqnoos name constraints root" -addext "basicConstraints=critical,CA:TRUE,pathlen:1" -addext "keyUsage=critical,keyCertSign,cRLSign" -addext "nameConstraints=critical,permitted;DNS:.example.com,permitted;DNS:.example.org" 2>/dev/null
-openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nc/intermediate.key" -out "$TMP/nc/intermediate.csr" -subj "/CN=Qoqnoos constrained intermediate" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nc/root.key" -out "$TMP/nc/root.pem" -days 1 -subj "/CN=GhOGhNOOS name constraints root" -addext "basicConstraints=critical,CA:TRUE,pathlen:1" -addext "keyUsage=critical,keyCertSign,cRLSign" -addext "nameConstraints=critical,permitted;DNS:.example.com,permitted;DNS:.example.org" 2>/dev/null
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nc/intermediate.key" -out "$TMP/nc/intermediate.csr" -subj "/CN=GhOGhNOOS constrained intermediate" 2>/dev/null
 printf 'basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\nnameConstraints=critical,permitted;DNS:.example.com,permitted;DNS:.example.org,excluded;DNS:bad.example.com\n' > "$TMP/nc/intermediate.ext"
 openssl x509 -req -in "$TMP/nc/intermediate.csr" -CA "$TMP/nc/root.pem" -CAkey "$TMP/nc/root.key" -CAcreateserial -out "$TMP/nc/intermediate.pem" -days 1 -extfile "$TMP/nc/intermediate.ext" 2>/dev/null
 for host in www.example.com www.example.org example.com bad.example.com www.example.net wild.example.com; do

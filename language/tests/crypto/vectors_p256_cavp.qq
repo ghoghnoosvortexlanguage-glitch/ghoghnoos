@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # NIST CAVS 14.1 ECC CDH PrimitiveTest, P-256, COUNT 0..24.
 # Source: https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/components/ecccdhtestvectors.zip
 # Each record concatenates dIUT, QCAVSx, QCAVSy, QIUTx, QIUTy, and ZIUT (32 bytes each).

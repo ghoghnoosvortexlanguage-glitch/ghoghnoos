@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # needs: extern, raw pointers, unsafe, sized integers, attributes (T03: G401, G404, G202, G213)
 extern "C":
     fn strlen(s: *Char) -> usize

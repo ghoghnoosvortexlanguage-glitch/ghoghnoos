@@ -1,4 +1,4 @@
-# Qoqnoos translation review — 繁體中文 (zh-TW)
+# GhOGhNOOS translation review — 繁體中文 (zh-TW)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | 縮排與外層任何層級都不相符 |  |
 | `lex.int_too_big` | Integer literal is too large | 整數常值太大 |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | 程式碼中不允許使用波斯/阿拉伯數字；請使用 0-9（字串中可以使用） |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» 不是關鍵字；Qoqnoos 程式碼以英文撰寫：請使用 «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» 不是關鍵字；GhOGhNOOS 程式碼以英文撰寫：請使用 «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | 不允許使用定位字元；請使用空格 |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | 括號未閉合 |  |
 | `lex.unknown_char` | Unknown character: '{1}' | 未知字元: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Qoqnoos 編譯器 |  |
+| `app.title` | GhOGhNOOS Compiler | GhOGhNOOS 編譯器 |  |
 | `cmd.about` | About | 關於 |  |
 | `cmd.ast` | Show Syntax Tree | 顯示語法樹 |  |
 | `cmd.build` | Build Native Executable | 建置原生可執行檔 |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | 從檔案總管開啟檔案，或按 Ctrl+N 建立檔案。 |  |
 | `explorer.collapse` | Collapse Folders in Explorer | 摺疊檔案總管中的資料夾 |  |
 | `explorer.refresh` | Refresh Explorer | 重新整理檔案總管 |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Qoqnoos 語言支援：語法醒目提示、程式碼片段、括號配對與檔案圖示。 |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | GhOGhNOOS 語言支援：語法醒目提示、程式碼片段、括號配對與檔案圖示。 |  |
 | `find.none` | No results | 沒有結果 |  |
 | `find.of` | {i} of {n} | 第 {i} 項，共 {n} 項 |  |
 | `find.placeholder` | Find | 尋找 |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | 選取項目 |  |
 | `menu.terminal` | Terminal | 終端機 |  |
 | `menu.view` | View | 檢視 |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos 是一種程式語言。此 IDE 完全以 Qoqnoos 撰寫。 |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS 是一種程式語言。此 IDE 完全以 GhOGhNOOS 撰寫。 |  |
 | `msg.build_ok` | Executable created: {f} | 已建立可執行檔: {f} |  |
 | `msg.building` | Building native executable {f}... | 正在建置原生可執行檔 {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | 編譯成功完成。 |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | 找不到資料夾: {f} |  |
 | `msg.language` | Display language: {l} | 顯示語言: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | 請先開啟 .qq 檔案。 |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Qoqnoos IDE 已就緒。 |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | GhOGhNOOS IDE 已就緒。 |  |
 | `msg.run_ok` | Program finished successfully. | 程式成功結束。 |  |
 | `msg.running` | Running {f}: | 正在執行 {f}: |  |
 | `msg.save_failed` | Could not save {f} | 無法儲存 {f} |  |

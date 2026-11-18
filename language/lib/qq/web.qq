@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # qq.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses qq.tls: TLS 1.3 with the
 # server's certificate chain checked against the system roots (QQ_TLS_ROOTS for tests), its name and its
 # CertificateVerify signature (D-077); there is no way to switch the checks off.
@@ -416,7 +416,7 @@ fn web_parse(r: Str) -> Str:
         p = crlf + 2 + n + 2
     return parts.join("")
 
-# ---------------- without waiting (windowed programs, the Qoqnoos IDE) ----------------
+# ---------------- without waiting (windowed programs, the GhOGhNOOS IDE) ----------------
 # web_begin starts a request and returns at once; web_done reads what has arrived (true when the answer is complete or
 # the request failed); web_finish gives the body (web_status, web_headers, web_error as for web_request).
 # One https request at a time (the TLS connection is module state); http:// requests use the runtime's own handles.

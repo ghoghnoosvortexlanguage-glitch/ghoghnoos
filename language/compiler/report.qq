@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler: error reporting like the seed
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler: error reporting like the seed
 # (module lines "file:line", translation, --diag=lines machine format).
 import i18n
 

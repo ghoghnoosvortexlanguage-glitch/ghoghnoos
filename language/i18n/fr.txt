@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Français
+# GhOGhNOOS compiler messages — Français
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Les tabulations ne sont pas autorisées ; utilisez des espaces
 lex.indent=L'indentation ne correspond à aucun niveau englobant
@@ -10,7 +10,7 @@ lex.bad_escape=Séquence d'échappement inconnue : \{1}
 lex.extra_paren=Parenthèse fermante inattendue
 lex.bang='!' seul n'est pas autorisé ; utilisez not ou !=
 lex.dot=Un '.' isolé ne fait pas encore partie du langage
-lex.persian_kw=«{1}» n'est pas un mot-clé ; le code Qoqnoos s'écrit en anglais : utilisez «{2}»
+lex.persian_kw=«{1}» n'est pas un mot-clé ; le code GhOGhNOOS s'écrit en anglais : utilisez «{2}»
 lex.persian_digit=Les chiffres persans/arabes ne sont pas autorisés dans le code ; utilisez 0-9 (autorisés dans les chaînes)
 lex.unknown_char=Caractère inconnu : '{1}'
 lex.unclosed_paren=Parenthèse non fermée
@@ -148,7 +148,7 @@ main.perm_set=La définition de l'autorisation d'exécution a échoué : {1}
 main.no_file=erreur : aucun chemin de fichier fourni
 main.ok=OK : aucune erreur trouvée
 main.built=Généré : {1} ({2} octets)
-main.bundled=Construit : {1} ({2} octets, paquet autonome : runtime Qoqnoos + programme)
+main.bundled=Construit : {1} ({2} octets, paquet autonome : runtime GhOGhNOOS + programme)
 main.unknown_cmd=Commande inconnue : {1}
 main.thread=Impossible de créer un thread
 main.unknown_lang=La langue «{1}» n'est pas prise en charge ; langues : {2}

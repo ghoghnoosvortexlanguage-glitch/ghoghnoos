@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # qq.web and slow or stalling paths (https_stall.qq <method> <url> <stall ms> [once [time limit ms]]): one request
 # waiting, then (without "once") one without waiting
 import qq.web

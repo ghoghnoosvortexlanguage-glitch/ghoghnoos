@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Polski (pl)
+# GhOGhNOOS translation review — Polski (pl)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Wcięcie nie pasuje do żadnego zewnętrznego poziomu |  |
 | `lex.int_too_big` | Integer literal is too large | Literał całkowity jest za duży |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Cyfry perskie/arabskie są niedozwolone w kodzie; użyj 0-9 (dozwolone w ciągach) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» nie jest słowem kluczowym; kod Qoqnoos pisze się po angielsku: użyj «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» nie jest słowem kluczowym; kod GhOGhNOOS pisze się po angielsku: użyj «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Tabulatory są niedozwolone; użyj spacji |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Niezamknięty nawias |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Nieznany znak: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Kompilator Qoqnoos |  |
+| `app.title` | GhOGhNOOS Compiler | Kompilator GhOGhNOOS |  |
 | `cmd.about` | About | Informacje |  |
 | `cmd.ast` | Show Syntax Tree | Pokaż drzewo składni |  |
 | `cmd.build` | Build Native Executable | Zbuduj natywny plik wykonywalny |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Otwórz plik z eksploratora lub naciśnij Ctrl+N, aby utworzyć nowy. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Zwiń foldery w eksploratorze |  |
 | `explorer.refresh` | Refresh Explorer | Odśwież eksplorator |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Obsługa języka Qoqnoos: wyróżnianie składni, fragmenty kodu, nawiasy i ikony plików. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | Obsługa języka GhOGhNOOS: wyróżnianie składni, fragmenty kodu, nawiasy i ikony plików. |  |
 | `find.none` | No results | Brak wyników |  |
 | `find.of` | {i} of {n} | {i} z {n} |  |
 | `find.placeholder` | Find | Znajdź |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Zaznaczenie |  |
 | `menu.terminal` | Terminal | Terminal |  |
 | `menu.view` | View | Widok |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos to język programowania. To środowisko zostało w całości napisane w Qoqnoos. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS to język programowania. To środowisko zostało w całości napisane w GhOGhNOOS. |  |
 | `msg.build_ok` | Executable created: {f} | Utworzono plik wykonywalny: {f} |  |
 | `msg.building` | Building native executable {f}... | Budowanie natywnego pliku wykonywalnego {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Kompilacja zakończona pomyślnie. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Nie znaleziono folderu: {f} |  |
 | `msg.language` | Display language: {l} | Język wyświetlania: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Najpierw otwórz plik .qq. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Środowisko Qoqnoos jest gotowe. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | Środowisko GhOGhNOOS jest gotowe. |  |
 | `msg.run_ok` | Program finished successfully. | Program zakończył się pomyślnie. |  |
 | `msg.running` | Running {f}: | Uruchamianie {f}: |  |
 | `msg.save_failed` | Could not save {f} | Nie można zapisać {f} |  |

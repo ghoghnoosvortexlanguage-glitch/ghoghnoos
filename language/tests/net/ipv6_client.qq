@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Literal and DNS-resolved IPv6 HTTP requests.
 let port = arg(1)
 let literal = http_request("GET", "http://[::1]:" + port + "/", "", "", 3000)

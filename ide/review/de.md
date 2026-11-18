@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Deutsch (de)
+# GhOGhNOOS translation review — Deutsch (de)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Die Einrückung passt zu keiner äußeren Ebene |  |
 | `lex.int_too_big` | Integer literal is too large | Das Ganzzahlliteral ist zu groß |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Persische/arabische Ziffern sind im Code nicht erlaubt; verwenden Sie 0-9 (in Zeichenfolgen erlaubt) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» ist kein Schlüsselwort; Qoqnoos-Code wird auf Englisch geschrieben: verwenden Sie «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» ist kein Schlüsselwort; GhOGhNOOS-Code wird auf Englisch geschrieben: verwenden Sie «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Tabulatoren sind nicht erlaubt; verwenden Sie Leerzeichen |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Nicht geschlossene Klammer |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Unbekanntes Zeichen: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Qoqnoos-Compiler |  |
+| `app.title` | GhOGhNOOS Compiler | GhOGhNOOS-Compiler |  |
 | `cmd.about` | About | Info |  |
 | `cmd.ast` | Show Syntax Tree | Syntaxbaum anzeigen |  |
 | `cmd.build` | Build Native Executable | Native ausführbare Datei erstellen |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Öffnen Sie eine Datei im Explorer oder drücken Sie Strg+N für eine neue Datei. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Ordner im Explorer zuklappen |  |
 | `explorer.refresh` | Refresh Explorer | Explorer aktualisieren |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Unterstützung für die Sprache Qoqnoos: Syntaxhervorhebung, Codeausschnitte, Klammern und Dateisymbole. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | Unterstützung für die Sprache GhOGhNOOS: Syntaxhervorhebung, Codeausschnitte, Klammern und Dateisymbole. |  |
 | `find.none` | No results | Keine Ergebnisse |  |
 | `find.of` | {i} of {n} | {i} von {n} |  |
 | `find.placeholder` | Find | Suchen |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Auswahl |  |
 | `menu.terminal` | Terminal | Terminal |  |
 | `menu.view` | View | Anzeigen |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos ist eine Programmiersprache. Diese IDE ist vollständig in Qoqnoos geschrieben. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS ist eine Programmiersprache. Diese IDE ist vollständig in GhOGhNOOS geschrieben. |  |
 | `msg.build_ok` | Executable created: {f} | Ausführbare Datei erstellt: {f} |  |
 | `msg.building` | Building native executable {f}... | Native ausführbare Datei {f} wird erstellt... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Kompilierung erfolgreich abgeschlossen. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Ordner nicht gefunden: {f} |  |
 | `msg.language` | Display language: {l} | Anzeigesprache: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Öffnen Sie zuerst eine .qq-Datei. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | Die Qoqnoos-IDE ist bereit. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | Die GhOGhNOOS-IDE ist bereit. |  |
 | `msg.run_ok` | Program finished successfully. | Programm erfolgreich beendet. |  |
 | `msg.running` | Running {f}: | {f} wird ausgeführt: |  |
 | `msg.save_failed` | Could not save {f} | {f} konnte nicht gespeichert werden |  |

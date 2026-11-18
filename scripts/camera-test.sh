@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tests of the camera calls. Without a camera only the checks that need none run.
 #   bash scripts/camera-test.sh                      (no camera is opened)
 #   QQ_CAMERA_LIVE=1 bash scripts/camera-test.sh     (opens /dev/video0: your camera light will turn on)

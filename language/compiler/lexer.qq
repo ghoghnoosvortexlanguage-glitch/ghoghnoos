@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Self-hosted compiler, stage 1: the lexer (same tokens and errors as the seed).
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 1: the lexer (same tokens and errors as the seed).
 
 struct Token:
     kind: Str

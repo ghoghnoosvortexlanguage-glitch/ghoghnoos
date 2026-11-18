@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — 繁體中文
+# GhOGhNOOS compiler messages — 繁體中文
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=不允許使用定位字元；請使用空格
 lex.indent=縮排與外層任何層級都不相符
@@ -10,7 +10,7 @@ lex.bad_escape=未知的逸出序列: \{1}
 lex.extra_paren=多餘的右括號
 lex.bang=不允許單獨使用 '!'；請使用 not 或 !=
 lex.dot=單獨的 '.' 尚不是語言的一部分
-lex.persian_kw=«{1}» 不是關鍵字；Qoqnoos 程式碼以英文撰寫：請使用 «{2}»
+lex.persian_kw=«{1}» 不是關鍵字；GhOGhNOOS 程式碼以英文撰寫：請使用 «{2}»
 lex.persian_digit=程式碼中不允許使用波斯/阿拉伯數字；請使用 0-9（字串中可以使用）
 lex.unknown_char=未知字元: '{1}'
 lex.unclosed_paren=括號未閉合
@@ -148,7 +148,7 @@ main.perm_set=設定執行權限失敗: {1}
 main.no_file=錯誤: 未提供檔案路徑
 main.ok=正確: 未發現錯誤
 main.built=已建置: {1} ({2} 位元組)
-main.bundled=已建置：{1}（{2} 位元組，自包含套件：Qoqnoos 執行環境 + 程式）
+main.bundled=已建置：{1}（{2} 位元組，自包含套件：GhOGhNOOS 執行環境 + 程式）
 main.unknown_cmd=未知命令: {1}
 main.thread=無法建立執行緒
 main.unknown_lang=不支援語言 «{1}»；可用語言: {2}

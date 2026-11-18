@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Română (ro)
+# GhOGhNOOS translation review — Română (ro)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | Indentarea nu corespunde niciunui nivel exterior |  |
 | `lex.int_too_big` | Integer literal is too large | Literalul întreg este prea mare |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | Cifrele persane/arabe nu sunt permise în cod; folosiți 0-9 (sunt permise în șiruri) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | «{1}» nu este un cuvânt cheie; codul Qoqnoos se scrie în engleză: folosiți «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | «{1}» nu este un cuvânt cheie; codul GhOGhNOOS se scrie în engleză: folosiți «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | Tabulatoarele nu sunt permise; folosiți spații |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Paranteză neînchisă |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Caracter necunoscut: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Compilator Qoqnoos |  |
+| `app.title` | GhOGhNOOS Compiler | Compilator GhOGhNOOS |  |
 | `cmd.about` | About | Despre |  |
 | `cmd.ast` | Show Syntax Tree | Afișare arbore sintactic |  |
 | `cmd.build` | Build Native Executable | Construire executabil nativ |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Deschideți un fișier din explorator sau apăsați Ctrl+N pentru unul nou. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Restrângere foldere în explorator |  |
 | `explorer.refresh` | Refresh Explorer | Reîmprospătare explorator |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Suport pentru limbajul Qoqnoos: evidențierea sintaxei, fragmente, paranteze și pictograme de fișiere. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | Suport pentru limbajul GhOGhNOOS: evidențierea sintaxei, fragmente, paranteze și pictograme de fișiere. |  |
 | `find.none` | No results | Niciun rezultat |  |
 | `find.of` | {i} of {n} | {i} din {n} |  |
 | `find.placeholder` | Find | Căutare |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Selecție |  |
 | `menu.terminal` | Terminal | Terminal |  |
 | `menu.view` | View | Vizualizare |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | Qoqnoos este un limbaj de programare. Acest IDE este scris în întregime în Qoqnoos. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | GhOGhNOOS este un limbaj de programare. Acest IDE este scris în întregime în GhOGhNOOS. |  |
 | `msg.build_ok` | Executable created: {f} | Executabil creat: {f} |  |
 | `msg.building` | Building native executable {f}... | Se construiește executabilul nativ {f}... |  |
 | `msg.compile_ok` | Compilation finished successfully. | Compilarea s-a încheiat cu succes. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | Folderul nu a fost găsit: {f} |  |
 | `msg.language` | Display language: {l} | Limbă de afișare: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Deschideți mai întâi un fișier .qq. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | IDE-ul Qoqnoos este gata. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | IDE-ul GhOGhNOOS este gata. |  |
 | `msg.run_ok` | Program finished successfully. | Programul s-a încheiat cu succes. |  |
 | `msg.running` | Running {f}: | Se rulează {f}: |  |
 | `msg.save_failed` | Could not save {f} | Nu s-a putut salva {f} |  |

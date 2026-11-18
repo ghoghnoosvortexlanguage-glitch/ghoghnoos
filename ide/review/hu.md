@@ -1,4 +1,4 @@
-# Qoqnoos translation review — Magyar (hu)
+# GhOGhNOOS translation review — Magyar (hu)
 
 Status: machine-checked (placeholders, script, completeness); **native review pending**.
 Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, Int, print, run) in English.
@@ -113,7 +113,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `lex.indent` | Indentation does not match any outer level | A behúzás egyik külső szinttel sem egyezik |  |
 | `lex.int_too_big` | Integer literal is too large | Az egész szám literál túl nagy |  |
 | `lex.persian_digit` | Persian/Arabic digits are not allowed in code; use 0-9 (they are fine inside strings) | A perzsa/arab számjegyek nem engedélyezettek a kódban; használja a 0-9 számjegyeket (karakterláncban megengedett) |  |
-| `lex.persian_kw` | «{1}» is not a keyword; Qoqnoos code is written in English: use «{2}» | A(z) «{1}» nem kulcsszó; a Qoqnoos-kód angolul íródik: használja ezt: «{2}» |  |
+| `lex.persian_kw` | «{1}» is not a keyword; GhOGhNOOS code is written in English: use «{2}» | A(z) «{1}» nem kulcsszó; a GhOGhNOOS-kód angolul íródik: használja ezt: «{2}» |  |
 | `lex.tab` | Tabs are not allowed; use spaces | A tabulátor nem engedélyezett; használjon szóközöket |  |
 | `lex.unclosed_paren` | Unclosed parenthesis | Lezáratlan zárójel |  |
 | `lex.unknown_char` | Unknown character: '{1}' | Ismeretlen karakter: '{1}' |  |
@@ -217,7 +217,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 
 | key | English | translation | reviewer: ok / fix |
 |---|---|---|---|
-| `app.title` | Qoqnoos Compiler | Qoqnoos fordító |  |
+| `app.title` | GhOGhNOOS Compiler | GhOGhNOOS fordító |  |
 | `cmd.about` | About | Névjegy |  |
 | `cmd.ast` | Show Syntax Tree | Szintaxisfa megjelenítése |  |
 | `cmd.build` | Build Native Executable | Natív futtatható fájl összeállítása |  |
@@ -265,7 +265,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `editor.empty` | Open a file from the Explorer or press Ctrl+N to create one. | Nyisson meg egy fájlt a fájlkezelőből, vagy nyomja meg a Ctrl+N billentyűt. |  |
 | `explorer.collapse` | Collapse Folders in Explorer | Mappák összecsukása a fájlkezelőben |  |
 | `explorer.refresh` | Refresh Explorer | Fájlkezelő frissítése |  |
-| `ext.description` | Qoqnoos language support: syntax highlighting, snippets, brackets and file icons. | Qoqnoos nyelvi támogatás: szintaxiskiemelés, kódrészletek, zárójelek és fájlikonok. |  |
+| `ext.description` | GhOGhNOOS language support: syntax highlighting, snippets, brackets and file icons. | GhOGhNOOS nyelvi támogatás: szintaxiskiemelés, kódrészletek, zárójelek és fájlikonok. |  |
 | `find.none` | No results | Nincs találat |  |
 | `find.of` | {i} of {n} | {i}/{n} |  |
 | `find.placeholder` | Find | Keresés |  |
@@ -281,7 +281,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `menu.selection` | Selection | Kijelölés |  |
 | `menu.terminal` | Terminal | Terminál |  |
 | `menu.view` | View | Nézet |  |
-| `msg.about` | Qoqnoos is a programming language. This IDE is written entirely in Qoqnoos. | A Qoqnoos egy programozási nyelv. Ez az IDE teljes egészében Qoqnoos nyelven készült. |  |
+| `msg.about` | GhOGhNOOS is a programming language. This IDE is written entirely in GhOGhNOOS. | A GhOGhNOOS egy programozási nyelv. Ez az IDE teljes egészében GhOGhNOOS nyelven készült. |  |
 | `msg.build_ok` | Executable created: {f} | Futtatható fájl létrehozva: {f} |  |
 | `msg.building` | Building native executable {f}... | A(z) {f} natív futtatható fájl összeállítása... |  |
 | `msg.compile_ok` | Compilation finished successfully. | A fordítás sikeresen befejeződött. |  |
@@ -294,7 +294,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.folder_missing` | Folder not found: {f} | A mappa nem található: {f} |  |
 | `msg.language` | Display language: {l} | Megjelenítési nyelv: {l} |  |
 | `msg.open_qq` | Open a .qq file first. | Először nyisson meg egy .qq fájlt. |  |
-| `msg.ready` | Qoqnoos IDE is ready. | A Qoqnoos IDE készen áll. |  |
+| `msg.ready` | GhOGhNOOS IDE is ready. | A GhOGhNOOS IDE készen áll. |  |
 | `msg.run_ok` | Program finished successfully. | A program sikeresen befejeződött. |  |
 | `msg.running` | Running {f}: | {f} futtatása: |  |
 | `msg.save_failed` | Could not save {f} | Nem sikerült menteni: {f} |  |

@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — 한국어
+# GhOGhNOOS compiler messages — 한국어
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=탭은 사용할 수 없습니다. 공백을 사용하세요
 lex.indent=들여쓰기가 바깥 수준과 일치하지 않습니다
@@ -10,7 +10,7 @@ lex.bad_escape=알 수 없는 이스케이프 시퀀스: \{1}
 lex.extra_paren=예기치 않은 닫는 괄호
 lex.bang='!'만 단독으로 사용할 수 없습니다. not 또는 !=를 사용하세요
 lex.dot=단독 '.'은 아직 언어에 포함되지 않습니다
-lex.persian_kw=«{1}»은(는) 키워드가 아닙니다. Qoqnoos 코드는 영어로 작성합니다: «{2}»을(를) 사용하세요
+lex.persian_kw=«{1}»은(는) 키워드가 아닙니다. GhOGhNOOS 코드는 영어로 작성합니다: «{2}»을(를) 사용하세요
 lex.persian_digit=코드에서는 페르시아어/아랍어 숫자를 사용할 수 없습니다. 0-9를 사용하세요(문자열 안에서는 가능)
 lex.unknown_char=알 수 없는 문자: '{1}'
 lex.unclosed_paren=괄호가 닫히지 않았습니다
@@ -148,7 +148,7 @@ main.perm_set=실행 권한 설정 실패: {1}
 main.no_file=오류: 파일 경로가 지정되지 않았습니다
 main.ok=확인: 오류가 없습니다
 main.built=빌드됨: {1} ({2}바이트)
-main.bundled=빌드됨: {1} ({2} 바이트, 독립 실행 번들: Qoqnoos 런타임 + 프로그램)
+main.bundled=빌드됨: {1} ({2} 바이트, 독립 실행 번들: GhOGhNOOS 런타임 + 프로그램)
 main.unknown_cmd=알 수 없는 명령: {1}
 main.thread=스레드를 만들 수 없습니다
 main.unknown_lang=언어 «{1}»은(는) 지원되지 않습니다. 언어: {2}

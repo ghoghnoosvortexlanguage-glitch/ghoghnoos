@@ -1,4 +1,4 @@
-# Qoqnoos compiler messages — Türkçe
+# GhOGhNOOS compiler messages — Türkçe
 # key=template; {1}, {2}... are arguments (any order)
 lex.tab=Sekme karakterine izin verilmez; boşluk kullanın
 lex.indent=Girinti hiçbir dış düzeyle eşleşmiyor
@@ -10,7 +10,7 @@ lex.bad_escape=Bilinmeyen kaçış dizisi: \{1}
 lex.extra_paren=Beklenmeyen kapanış parantezi
 lex.bang=Tek başına '!' kullanılamaz; not veya != kullanın
 lex.dot=Tek başına '.' henüz dilin parçası değil
-lex.persian_kw=«{1}» bir anahtar sözcük değil; Qoqnoos kodu İngilizce yazılır: «{2}» kullanın
+lex.persian_kw=«{1}» bir anahtar sözcük değil; GhOGhNOOS kodu İngilizce yazılır: «{2}» kullanın
 lex.persian_digit=Kodda Farsça/Arapça rakamlara izin verilmez; 0-9 kullanın (dizelerin içinde serbest)
 lex.unknown_char=Bilinmeyen karakter: '{1}'
 lex.unclosed_paren=Kapatılmamış parantez
@@ -148,7 +148,7 @@ main.perm_set=Çalıştırma izni ayarlanamadı: {1}
 main.no_file=hata: dosya yolu verilmedi
 main.ok=Tamam: hata bulunamadı
 main.built=Oluşturuldu: {1} ({2} bayt)
-main.bundled=Derlendi: {1} ({2} bayt, bağımsız paket: Qoqnoos çalışma zamanı + program)
+main.bundled=Derlendi: {1} ({2} bayt, bağımsız paket: GhOGhNOOS çalışma zamanı + program)
 main.unknown_cmd=Bilinmeyen komut: {1}
 main.thread=İş parçacığı oluşturulamadı
 main.unknown_lang=«{1}» dili desteklenmiyor; diller: {2}

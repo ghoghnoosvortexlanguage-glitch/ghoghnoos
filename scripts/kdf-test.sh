@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tests of qq.kdf (PBKDF2-HMAC-SHA256, scrypt) with the vectors of RFC 7914. Native only (the interpreter is far too slow).
 #   bash scripts/kdf-test.sh                    (without the 128 MB vector N = 16384)
 #   QQ_KDF_FULL=1 bash scripts/kdf-test.sh      (with it)

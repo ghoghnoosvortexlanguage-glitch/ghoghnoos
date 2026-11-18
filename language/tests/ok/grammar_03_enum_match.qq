@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 enum Shape:
     Circle(radius: Float)
     Rect(w: Float, h: Float)

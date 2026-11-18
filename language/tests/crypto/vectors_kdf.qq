@@ -1,4 +1,4 @@
-# Qoqnoos language — Qoqnoos license (LICENSE)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # NOT COMPILED AND NOT TESTED YET. Tests of qq.kdf with the vectors of RFC 7914 (sections 8 to 12), copied exactly from the RFC text.
 # Slow vectors: scrypt N = 16384 only when QQ_KDF_FULL=1 (about 128 MB of numbers); N = 1048576 is left out (1 GiB).
 import qq.crypto

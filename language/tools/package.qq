@@ -1,4 +1,4 @@
-# Qoqnoos — Qoqnoos License (LICENSE). Makes the download package of the language (D-073) and, when given the site's
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Makes the download package of the language (D-073) and, when given the site's
 # public folder, puts the package and the page data there:
 #   qoqnoos run language/tools/package.qq [SITE_PUBLIC_DIR]
 # Package (dist/qoqnoos-<version>-linux-x86_64[.zip]): bin/qoqnoos (data built in), bin/qoqnoos-ide, lib/ide/i18n,
@@ -84,7 +84,7 @@ put(vsix, join_path(dist, "extension/" + vsix_name))
 put(grammar, join_path(dist, "editors/qoqnoos.tmLanguage.json"))
 put(join_path(repo, "LICENSE"), join_path(dist, "LICENSE"))
 var readme: [Str] = []
-readme.push("زبان برنامه‌نویسی ققنوس " + ver + " — Qoqnoos programming language " + ver)
+readme.push("زبان برنامه‌نویسی ققنوس " + ver + " — GhOGhNOOS programming language " + ver)
 readme.push("")
 readme.push("نصب / Install (Linux x86-64):")
 readme.push("    unzip " + name + ".zip -d ~/.local/share")
@@ -95,7 +95,7 @@ readme.push("اجرا / Run:")
 readme.push("    qoqnoos run examples/hello.qq        # کد ماشین / native code")
 readme.push("    qoqnoos build examples/hello.qq -o hello")
 readme.push("    qoqnoos --lang en check examples/types.qq")
-readme.push("    qoqnoos-ide ~/my-project            # محیط ققنوس / the Qoqnoos IDE")
+readme.push("    qoqnoos-ide ~/my-project            # محیط ققنوس / the GhOGhNOOS IDE")
 readme.push("")
 readme.push("VS Code / VSCodium:   code --install-extension extension/" + vsix_name)
 readme.push("ویرایشگرهای دیگر / other editors: editors/qoqnoos.tmLanguage.json (TextMate grammar)")
