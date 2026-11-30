@@ -11,6 +11,9 @@ export QQ_IDE_FIXED_MS=7
 "$BIN" build --native-only ide/main.qq -o "$TMP/ghoghnoos-ide" > "$TMP/build.log" 2>&1 || { echo "FAIL  native ide: ساخت"; cat "$TMP/build.log"; exit 1; }
 # کامپایلر کنار فایل اجرایی محیط پیدا می‌شود (بدون QQ_BIN)
 ln -s "$BIN" "$TMP/ghoghnoos"
+# `run` executes the environment from its cache, so the compiler is found by the documented
+# fallback, ghoghnoos from PATH; give both modes the same one as production has.
+export PATH="$TMP:$PATH"
 one() { # events lang
     for m in i n; do
         rm -rf "$TMP/proj" "$TMP/set.txt"; mkdir -p "$TMP/proj/src"
