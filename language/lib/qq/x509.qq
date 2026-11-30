@@ -807,59 +807,59 @@ fn cert_fail(msg: Str) -> Bool:
 fn verify_chain(chain: [[Int]], host: Str, now: Int) -> Bool:
     cert_error = ""
     if len(chain) == 0:
-        return cert_fail("no certificate")
+        return cert_fail("گواهی‌ای فرستاده نشد")
     var certs: [Cert] = []
     for raw in chain:
         let c = parse_cert(raw)
         if not c.ok:
-            return cert_fail("unreadable certificate")
+            return cert_fail("گواهی خوانا نیست")
         certs.push(c)
     let leaf = certs[0]
     if not cert_allows_server_auth(leaf):
-        return cert_fail("certificate key usage does not permit TLS server authentication")
+        return cert_fail("کاربرد کلید گواهی احراز هویت سرور TLS را مجاز نمی‌داند")
     var named = false
     for n in leaf.names:
         if name_matches(n, host):
             named = true
     if not named:
-        return cert_fail("certificate is not for " + host)
+        return cert_fail("گواهی برای " + host + " صادر نشده است")
     var cur = leaf
     var below: [Cert] = [leaf]
     var depth = 0
     while depth < 8:
         if now < cur.not_before or now > cur.not_after:
-            return cert_fail("certificate outside its validity dates")
+            return cert_fail("گواهی بیرون از بازهٔ اعتبار است")
         # a trusted root that issued the current certificate ends the chain
         for r in trust_roots:
             if hex(r.subject) == hex(cur.issuer) and check_sig(r, cur.sig_alg, cur.tbs, cur.sig):
                 if now < r.not_before or now > r.not_after:
-                    return cert_fail("root outside its validity dates")
+                    return cert_fail("گواهی ریشه بیرون از بازهٔ اعتبار است")
                 if not r.is_ca or (r.has_key_usage and not cert_usage(r, 5)):
-                    return cert_fail("root is not permitted to sign certificates")
+                    return cert_fail("گواهی ریشه اجازهٔ امضای گواهی ندارد")
                 if not cert_eku_allows_server_auth(r):
-                    return cert_fail("root extended key usage excludes TLS server authentication")
+                    return cert_fail("کاربرد توسعه‌یافتهٔ کلید ریشه احراز هویت سرور TLS را استثنا می‌کند")
                 if r.path_len >= 0 and r.path_len < depth:
-                    return cert_fail("root path length constraint exceeded")
+                    return cert_fail("محدودیت طول مسیر گواهی ریشه نقض شد")
                 if not name_constraints_allow(r, below):
-                    return cert_fail("root name constraints exclude certificate DNS name")
+                    return cert_fail("محدودیت نام ریشه نام DNS گواهی را استثنا می‌کند")
                 return true
         var next = -1
         for k in 1..len(certs):
             if next < 0 and hex(certs[k].subject) == hex(cur.issuer) and check_sig(certs[k], cur.sig_alg, cur.tbs, cur.sig):
                 next = k
         if next < 0:
-            return cert_fail("no trusted issuer for " + hex(sub_bytes(cur.issuer, 0, 8)) + "… (signature " + cur.sig_alg + ")")
+            return cert_fail("صادرکنندهٔ مورد اعتماد یافت نشد برای " + hex(sub_bytes(cur.issuer, 0, 8)) + "… (امضا " + cur.sig_alg + ")")
         cur = certs[next]
         if not cur.is_ca:
-            return cert_fail("issuer is not a CA")
+            return cert_fail("صادرکننده CA نیست")
         if cur.has_key_usage and not cert_usage(cur, 5):
-            return cert_fail("issuer key usage does not permit certificate signing")
+            return cert_fail("کاربرد کلید صادرکننده امضای گواهی را مجاز نمی‌داند")
         if not cert_eku_allows_server_auth(cur):
-            return cert_fail("issuer extended key usage excludes TLS server authentication")
+            return cert_fail("کاربرد توسعه‌یافتهٔ کلید صادرکننده احراز هویت سرور TLS را استثنا می‌کند")
         if cur.path_len >= 0 and cur.path_len < depth:
-            return cert_fail("path too long")
+            return cert_fail("مسیر گواهی بیش از حد طولانی است")
         if not name_constraints_allow(cur, below):
-            return cert_fail("issuer name constraints exclude certificate DNS name")
+            return cert_fail("محدودیت نام صادرکننده نام DNS گواهی را استثنا می‌کند")
         below.push(cur)
         depth += 1
-    return cert_fail("chain too long")
+    return cert_fail("زنجیرهٔ گواهی بیش از حد طولانی است")

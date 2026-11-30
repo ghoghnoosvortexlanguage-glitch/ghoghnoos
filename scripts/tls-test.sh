@@ -24,6 +24,12 @@ if ! command -v openssl > /dev/null; then
     exit $rc
 fi
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/k.pem" -out "$TMP/c.pem" -days 1 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost" 2>/dev/null
+# an expired self-signed server certificate, when openssl can date a certificate (G111)
+EXPIRED_OK=""
+if openssl req -help 2>&1 | grep -q -- '-not_before'; then
+    EXPIRED_OK=1
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/expired.key" -out "$TMP/expired.pem" -not_before 20200101000000Z -not_after 20200201000000Z -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost" 2>/dev/null
+fi
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/uk.pem" -out "$TMP/uc.pem" -days 1 -subj "/CN=unknown.ghoghnoos" -addext "subjectAltName=DNS:unknown.ghoghnoos" -addext "1.2.3.4=critical,DER:05:00" 2>/dev/null
 out="$("$BIN" run language/tests/crypto/x509_reject_critical.qq "$TMP/uc.pem" 2>&1)"
 check "X.509 rejects an unsupported critical extension" 'echo "$out" | grep -q "PASS unsupported critical extension refused"'
@@ -84,7 +90,7 @@ openssl s_server -accept 39445 -tls1_2 -cipher ECDHE-ECDSA-AES128-GCM-SHA256 -gr
 srv=$!
 for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && break; sleep 0.1; done
 out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
-check "TLS 1.2 downgrade rejected with protocol_version" 'echo "$out" | grep -q "handshake failed: TLS alert 70"'
+check "TLS 1.2 downgrade rejected with protocol_version" 'echo "$out" | grep -q "handshake failed: هشدار TLS 70"'
 wait $srv 2>/dev/null
 serve TLS_CHACHA20_POLY1305_SHA256 X25519 msg
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live_keyupdate.qq 127.0.0.1 39445 localhost request 2>&1)"
@@ -92,7 +98,7 @@ check "live KeyUpdate request and peer response, then HTTP with rotated keys and
 wait $srv 2>/dev/null
 serve TLS_CHACHA20_POLY1305_SHA256
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live_invalid_keyupdate.qq 127.0.0.1 39445 localhost 2>&1)"
-check "malformed encrypted KeyUpdate is rejected with a peer fatal alert" 'echo "$out" | grep -q "peer fatal alert: TLS alert "'
+check "malformed encrypted KeyUpdate is rejected with a peer fatal alert" 'echo "$out" | grep -q "peer fatal alert: هشدار TLS "'
 wait $srv 2>/dev/null
 serve TLS_CHACHA20_POLY1305_SHA256
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live_keyupdate.qq 127.0.0.1 39445 localhost no-request 2>&1)"
@@ -100,12 +106,22 @@ check "live KeyUpdate without peer request, then HTTP with rotated keys and clos
 wait $srv 2>/dev/null
 serve TLS_CHACHA20_POLY1305_SHA256
 out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
-check "untrusted certificate refused" 'echo "$out" | grep -q "handshake failed: certificate: no trusted issuer"'
+check "untrusted certificate refused" 'echo "$out" | grep -q "handshake failed: گواهی: صادرکنندهٔ مورد اعتماد یافت نشد"'
 wait $srv 2>/dev/null
 serve TLS_CHACHA20_POLY1305_SHA256
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 other.test 2>&1)"
-check "name mismatch refused" 'echo "$out" | grep -q "certificate is not for other.test"'
+check "name mismatch refused" 'echo "$out" | grep -q "گواهی برای other.test صادر نشده است"'
 wait $srv 2>/dev/null
+if [ -n "$EXPIRED_OK" ]; then
+    openssl s_server -accept 39445 -tls1_3 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 -groups X25519 -key "$TMP/expired.key" -cert "$TMP/expired.pem" -www -naccept 1 > "$TMP/srv.log" 2>&1 &
+    srv=$!
+    for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && break; sleep 0.1; done
+    out="$(QQ_TLS_ROOTS="$TMP/expired.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
+    check "expired certificate refused with a Persian reason" 'echo "$out" | grep -q "handshake failed: گواهی: گواهی بیرون از بازهٔ اعتبار است"'
+    wait $srv 2>/dev/null
+else
+    echo "SKIP  tls: openssl بدون -not_before؛ آزمون گواهی منقضی راستی‌آزمایی نشد"
+fi
 # qq.web: https request with the full checks (G110), and the same request without the test root (must fail)
 serve TLS_CHACHA20_POLY1305_SHA256
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/net/https_client.qq 39445 2>&1)"
@@ -113,7 +129,7 @@ check "qq.web https GET (status 200, TLS 1.3)" 'echo "$out" | grep -q "status: 2
 wait $srv 2>/dev/null
 serve TLS_CHACHA20_POLY1305_SHA256
 out="$(timeout 60 "$BIN" run language/tests/net/https_client.qq 39445 2>&1)"
-check "qq.web https with an untrusted certificate: refused" 'echo "$out" | grep -q "status: -1" && echo "$out" | grep -q "error: certificate: no trusted issuer"'
+check "qq.web https with an untrusted certificate: refused" 'echo "$out" | grep -q "status: -1" && echo "$out" | grep -q "error: گواهی: صادرکنندهٔ مورد اعتماد یافت نشد"'
 wait $srv 2>/dev/null
 serve TLS_CHACHA20_POLY1305_SHA256
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/net/https_async.qq 39445 2>&1)"
@@ -226,7 +242,7 @@ check "server with only AES-256-GCM-SHA384: handshake + HTTP" 'echo "$out" | gre
 wait $srv 2>/dev/null
 serve TLS_AES_128_CCM_SHA256
 out="$(timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"
-check "server without our cipher (AES-CCM only): fatal TLS alert" 'echo "$out" | grep -q "handshake failed: TLS alert "'
+check "server without our cipher (AES-CCM only): fatal TLS alert" 'echo "$out" | grep -q "handshake failed: هشدار TLS "'
 wait $srv 2>/dev/null
 # G107: a server with only P-256 must answer our x25519 key share with a HelloRetryRequest; the handshake then goes on with
 # a P-256 key share (transcript of RFC 8446 4.4.1), for each of the three suites

@@ -27,7 +27,7 @@ if load_roots(arg(2)) != 1:
 if verify_chain(chain, "leaf.ghoghnoos", time_ms() / 1000):
     print("FAIL root path length constraint accepted an intermediate CA")
     exit(1)
-if cert_error != "root path length constraint exceeded":
+if cert_error != "محدودیت طول مسیر گواهی ریشه نقض شد":
     print("FAIL unexpected path length validation result", cert_error)
     exit(1)
 print("PASS root path length constraint rejects an intermediate CA")

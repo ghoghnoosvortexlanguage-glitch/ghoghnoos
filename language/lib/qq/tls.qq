@@ -251,7 +251,7 @@ fn tls_begin(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
 fn tls_begin_with_timeouts(ip: Str, port: Int, sni: Str, connect_timeout_ms: Int, handshake_timeout_ms: Int) -> Bool:
     let fd = tcp_connect(ip, port, connect_timeout_ms)
     if fd < 0:
-        tls_error = "no connection"
+        tls_error = "اتصالی برقرار نشد"
         tls_state = -1
         return false
     return tls_begin_on(fd, sni, handshake_timeout_ms)
@@ -278,14 +278,14 @@ fn tls_begin_on(fd: Int, sni: Str, timeout_ms: Int) -> Bool:
     tls_fd = fd
     hs_priv = bytes_of(random_bytes(32))
     if len(hs_priv) != 32:
-        return step_fail("no random bytes")
+        return step_fail("بایت تصادفی در دسترس نیست")
     hs_group = 29
     hs_hrr = false
     hs_sni = sni
     hs_random = bytes_of(random_bytes(32))
     hs_sid = bytes_of(random_bytes(32))
     if len(hs_random) != 32 or len(hs_sid) != 32:
-        return step_fail("no random bytes")
+        return step_fail("بایت تصادفی در دسترس نیست")
     let no_cookie: [Int] = []
     hs_ch = client_hello_g(sni, 29, x25519_base(hs_priv), hs_random, hs_sid, no_cookie)
     tcp_send(tls_fd, bytes_from(cat(cat([22, 3, 1], u16(len(hs_ch))), hs_ch)))
@@ -303,27 +303,27 @@ fn tls_step(wait_ms: Int) -> Bool:
     if tls_state == 3 or tls_state == -1:
         return true
     if tls_state == 0:
-        return step_fail("no handshake started")
+        return step_fail("دست‌دهی آغاز نشده است")
     while true:
         if time_ms() > tls_deadline:
-            return step_fail("handshake took too long")
+            return step_fail("دست‌دهی بیش از حد طول کشید")
         let rec = read_record(wait_ms)
         if len(rec) == 0:
             if tls_closed_flag or tcp_closed():
-                return step_fail("connection closed during the handshake")
+                return step_fail("اتصال در میانهٔ دست‌دهی بسته شد")
             return false
         if rec[0] == 20:
             continue
         if tls_state == 1:
             if rec[0] == 21:
                 if len(rec) != 7 or rec[3] != 0 or rec[4] != 2:
-                    return step_fail("malformed TLS alert")
+                    return step_fail("alert بدشکل TLS")
                 let alert = sub_bytes(rec, 5, 2)
                 if alert[1] == 0:
-                    return step_fail("close_notify during handshake")
-                return step_fail("TLS alert " + str(alert[1]))
+                    return step_fail("close_notify در میانهٔ دست‌دهی رسید")
+                return step_fail("هشدار TLS " + str(alert[1]))
             if len(rec) < 9 or rec[0] != 22 or rec[5] != 2:
-                return step_fail("no ServerHello")
+                return step_fail("ServerHello نیامد")
             let r = server_hello(sub_bytes(rec, 5, len(rec) - 5))
             if r == "retry":
                 # a HelloRetryRequest was answered with a second ClientHello; the real ServerHello is still to come
@@ -333,21 +333,21 @@ fn tls_step(wait_ms: Int) -> Bool:
             tls_state = 2
             continue
         if rec[0] != 23:
-            return step_fail("unexpected record " + str(rec[0]))
+            return step_fail("رکورد غیرمنتظره " + str(rec[0]))
         let inner = open_record(hs_s_key, hs_s_iv, tls_s_seq, rec)
         tls_s_seq += 1
         if len(inner) == 0:
-            return step_fail("handshake record did not authenticate")
+            return step_fail("رکورد دست‌دهی تأیید نشد")
         let kind = inner[len(inner) - 1]
         if kind == 21:
             let alert = sub_bytes(inner, 0, len(inner) - 1)
             if len(alert) != 2:
-                return step_fail("malformed TLS alert")
+                return step_fail("alert بدشکل TLS")
             if alert[1] == 0:
-                return step_fail("close_notify during handshake")
-            return step_fail("TLS alert " + str(alert[1]))
+                return step_fail("close_notify در میانهٔ دست‌دهی رسید")
+            return step_fail("هشدار TLS " + str(alert[1]))
         if kind != 22:
-            return step_fail("unexpected handshake record content")
+            return step_fail("محتوای رکورد دست‌دهی غیرمنتظره است")
         hs_buf = cat(hs_buf, sub_bytes(inner, 0, len(inner) - 1))
         let r = handshake_messages()
         if r == "done":
@@ -360,48 +360,48 @@ fn tls_step(wait_ms: Int) -> Bool:
 # ServerHello (section 4.1.3): our cipher suite, TLS 1.3, an x25519 key share; "" when accepted
 fn server_hello(sh: [Int]) -> Str:
     if len(sh) < 39:
-        return "short ServerHello"
+        return "ServerHello کوتاه است"
     let sid_len = sh[38]
     var p = 39 + sid_len
     if sid_len > 32:
-        return "bad ServerHello session id"
+        return "شناسهٔ نشست ServerHello نامعتبر است"
     if p + 5 > len(sh):
-        return "short ServerHello"
+        return "ServerHello کوتاه است"
     if sid_len != len(hs_sid) or not ct_equal(sub_bytes(sh, 39, sid_len), hs_sid):
-        return "ServerHello legacy session id mismatch"
+        return "شناسهٔ نشست قدیمی ServerHello نمی‌خواند"
     let suite = (sh[p] << 8) | sh[p + 1]
     if suite != 4867 and suite != 4865 and suite != 4866:
-        return "server chose cipher suite " + str(suite)
+        return "سرور بستهٔ رمز " + str(suite) + " را برگزید"
     if hs_hrr and suite != tls_suite:
-        return "server changed the cipher suite after HelloRetryRequest"
+        return "سرور پس از HelloRetryRequest بستهٔ رمز را عوض کرد"
     tls_suite = suite
     p += 3
     let ext_len = (sh[p] << 8) | sh[p + 1]
     if p + 2 + ext_len != len(sh):
-        return "bad ServerHello extensions"
+        return "افزونه‌های ServerHello نامعتبرند"
     let exts = sub_bytes(sh, p + 2, ext_len)
     let ver = find_ext(exts, 43)
     if len(ver) != 2 or ver[0] != 3 or ver[1] != 4:
-        return "server is not TLS 1.3"
+        return "سرور TLS 1.3 نیست"
     # the random of a HelloRetryRequest is SHA-256("HelloRetryRequest") (section 4.1.3)
     if ct_equal(sub_bytes(sh, 6, 32), sha256(text_bytes("HelloRetryRequest"))):
         return hello_retry(sh, exts)
     let ks = find_ext(exts, 51)
     if len(ks) < 4:
-        return "no key share"
+        return "key_share در ServerHello نیست"
     let group = (ks[0] << 8) | ks[1]
     let klen = (ks[2] << 8) | ks[3]
     if group != hs_group or klen != len(ks) - 4:
-        return "server key share is not the group we sent"
+        return "key_share سرور از گروهی که فرستادیم نیست"
     var shared: [Int] = []
     if group == 29:
         if klen != 32:
-            return "bad x25519 key share"
+            return "key_share x25519 نامعتبر است"
         shared = x25519(hs_priv, sub_bytes(ks, 4, 32))
     else:
         shared = p256_shared(hs_priv, sub_bytes(ks, 4, klen))
         if len(shared) != 32:
-            return "invalid P-256 key share"
+            return "key_share مربوط به P-256 نامعتبر است"
     hs_transcript = cat(hs_ch, sh)
     hs_secret = handshake_secret(shared)
     hs_c = derive_secret(hs_secret, "c hs traffic", tls_hash(hs_transcript))
@@ -425,17 +425,17 @@ fn p256_new_key() -> [Int]:
 # ServerHello (hs_transcript = hs_ch || ServerHello) needs no other change. Returns "retry", or an error text.
 fn hello_retry(hrr: [Int], exts: [Int]) -> Str:
     if hs_hrr:
-        return "second HelloRetryRequest"
+        return "HelloRetryRequest دوم"
     let sel = find_ext(exts, 51)
     if len(sel) != 2 or ((sel[0] << 8) | sel[1]) != 23:
-        return "HelloRetryRequest for a group we do not support"
+        return "HelloRetryRequest برای گروهی که پشتیبانی نمی‌کنیم"
     var cookie: [Int] = []
     let ce = find_ext(exts, 44)
     if len(ce) > 2:
         cookie = sub_bytes(ce, 2, len(ce) - 2)
     let key = p256_new_key()
     if len(key) != 32:
-        return "no random bytes"
+        return "بایت تصادفی در دسترس نیست"
     hs_priv = key
     hs_group = 23
     hs_hrr = true
@@ -456,16 +456,16 @@ fn handshake_messages() -> Str:
         if msg[0] == 20:
             # the server must have proved its name before its Finished counts
             if not hs_proved:
-                return "server sent no valid CertificateVerify"
+                return "سرور CertificateVerify معتبر نفرستاد"
             let want = finished_data(hs_s, tls_hash(hs_transcript))
             if not ct_equal(sub_bytes(msg, 4, mlen), want):
-                return "server Finished is wrong"
+                return "Finished سرور نادرست است"
             hs_transcript = cat(hs_transcript, msg)
             return "done"
         elif msg[0] == 15:
             # CertificateVerify (section 4.4.3): 64 spaces, the context string, 0, Hash(handshake so far)
             if not hs_chain_ok:
-                return "CertificateVerify before a valid certificate"
+                return "CertificateVerify پیش از گواهی معتبر"
             let scheme = (msg[4] << 8) | msg[5]
             tls_cv_scheme = scheme
             let sl = (msg[6] << 8) | msg[7]
@@ -486,9 +486,9 @@ fn handshake_messages() -> Str:
             elif scheme == 2054:
                 alg = "rsa-pss-sha512"
             else:
-                return "unsupported signature scheme " + str(scheme)
+                return "طرح امضای پشتیبانی‌نشده " + str(scheme)
             if not check_sig(parse_cert(tls_certs[0]), alg, content, sub_bytes(msg, 8, sl)):
-                return "CertificateVerify signature is wrong"
+                return "امضای CertificateVerify نادرست است"
             hs_proved = true
         elif msg[0] == 11:
             # certificate_list entries, then the chain check (trusted root, dates, name)
@@ -518,7 +518,7 @@ fn check_chain_cached() -> Str:
     if len(trust_roots) == 0:
         load_roots(tls_roots_path())
     if not verify_chain(tls_certs, tls_name, now):
-        return "certificate: " + cert_error
+        return "گواهی: " + cert_error
     var until = 0
     for c in tls_certs:
         let pc = parse_cert(c)
@@ -554,10 +554,10 @@ fn tls_traffic_update(secret: [Int]) -> [Int]:
 
 fn tls_key_update(request_peer: Bool) -> Bool:
     if tls_state != 3:
-        tls_error = "TLS connection is not ready"
+        tls_error = "اتصال TLS آماده نیست"
         return false
     if tls_update_requested:
-        tls_error = "a TLS KeyUpdate response is still pending"
+        tls_error = "پاسخ KeyUpdate هنوز در راه است"
         return false
     var request = 0
     if request_peer:
@@ -565,7 +565,7 @@ fn tls_key_update(request_peer: Bool) -> Bool:
     let msg = [24, 0, 0, 1, request]
     let rec = seal_record(tls_c_key, tls_c_iv, tls_c_seq, 22, msg)
     if not tcp_send(tls_fd, bytes_from(rec)):
-        tls_error = "failed to send TLS KeyUpdate"
+        tls_error = "فرستادن KeyUpdate ناموفق بود"
         return false
     tls_c_seq += 1
     tls_c_secret = tls_traffic_update(tls_c_secret)
@@ -586,7 +586,7 @@ fn tls_post_handshake(data: [Int]) -> Bool:
         if msg[0] == 4:
             continue
         if msg[0] != 24 or n != 1 or msg[4] > 1:
-            tls_error = "invalid TLS post-handshake message"
+            tls_error = "پیام post-handshake نامعتبر TLS"
             fail(tls_error)
             tls_state = -1
             return false
@@ -604,10 +604,10 @@ fn tls_post_handshake(data: [Int]) -> Bool:
 
 fn tls_alert_error(alert: [Int]) -> Str:
     if len(alert) != 2:
-        return "malformed TLS alert"
+        return "alert بدشکل TLS"
     if alert[1] == 0:
         return "close_notify"
-    return "TLS alert " + str(alert[1])
+    return "هشدار TLS " + str(alert[1])
 
 # handshake that waits (the same steps as tls_begin/tls_step); true when the connection is ready
 fn tls_connect(ip: Str, port: Int, sni: Str, timeout_ms: Int) -> Bool:
@@ -626,7 +626,7 @@ fn tls_connect_on(fd: Int, sni: Str, timeout_ms: Int) -> Bool:
 fn tls_finish_handshake() -> Bool:
     while not tls_step(max(1, tls_deadline - time_ms())):
         if time_ms() > tls_deadline:
-            step_fail("handshake took too long")
+            step_fail("دست‌دهی بیش از حد طول کشید")
     return tls_state == 3
 
 fn tls_send(data: Str) -> Bool:
@@ -646,19 +646,19 @@ fn tls_recv(timeout_ms: Int) -> Str:
         let rec = read_record(timeout_ms)
         if len(rec) == 0:
             if tcp_closed() and not tls_closed_flag:
-                tls_error = "connection closed without close_notify"
+                tls_error = "اتصال بدون close_notify بسته شد"
                 fail(tls_error)
                 tls_state = -1
             return ""
         if rec[0] != 23:
-            tls_error = "unexpected TLS record type " + str(rec[0])
+            tls_error = "نوع رکورد TLS غیرمنتظره " + str(rec[0])
             fail(tls_error)
             tls_state = -1
             return ""
         let inner = open_record(tls_s_key, tls_s_iv, tls_s_seq, rec)
         tls_s_seq += 1
         if len(inner) == 0:
-            tls_error = "record did not authenticate"
+            tls_error = "رکورد تأیید نشد"
             fail(tls_error)
             tls_state = -1
             return ""
@@ -685,7 +685,7 @@ fn tls_recv(timeout_ms: Int) -> Str:
             if not tls_post_handshake(sub_bytes(inner, 0, len(inner) - 1)):
                 return ""
             continue
-        tls_error = "unexpected TLS content type " + str(kind)
+        tls_error = "نوع محتوای TLS غیرمنتظره " + str(kind)
         fail(tls_error)
         tls_state = -1
         return ""
@@ -702,7 +702,7 @@ fn tls_send_alert() -> Bool:
     if tls_fd < 0 or tls_state != 3 or tls_alert_sent:
         return true
     if not tcp_send(tls_fd, bytes_from(seal_record(tls_c_key, tls_c_iv, tls_c_seq, 21, [1, 0]))):
-        tls_error = "failed to send TLS close_notify"
+        tls_error = "فرستادن close_notify ناموفق بود"
         return false
     tls_c_seq += 1
     tls_alert_sent = true
