@@ -4904,7 +4904,7 @@ fn emb_0() -> Str:
     p.push("    # WM_CLASS = the program's own name (desktops match a window to its .desktop file and icon by it)")
     p.push("    var wm = base_name(self_exe())")
     p.push("    if __blen(wm) == 0:")
-    p.push("        wm = \"qoqnoos\"")
+    p.push("        wm = \"ghoghnoos\"")
     p.push("    __x_prop_on(win, 67, 31, 8, wm + \"\\0\" + wm + \"\\0\")")
     p.push("    let prot = __x_atom(\"WM_PROTOCOLS\")")
     p.push("    __x_atom_delete = __x_atom(\"WM_DELETE_WINDOW\")")
@@ -6221,7 +6221,7 @@ fn emb_0() -> Str:
     p.push("    if fd < 0:")
     p.push("        return -1")
     p.push("    var req = __sb_new(256 + __blen(body))")
-    p.push("    req = __sb_add(req, method + \" \" + path + \" HTTP/1.1\\r\\nHost: \" + hostport + \"\\r\\nConnection: close\\r\\nUser-Agent: qoqnoos\\r\\n\")")
+    p.push("    req = __sb_add(req, method + \" \" + path + \" HTTP/1.1\\r\\nHost: \" + hostport + \"\\r\\nConnection: close\\r\\nUser-Agent: ghoghnoos\\r\\n\")")
     p.push("    for h in __split(headers, \"\\n\"):")
     p.push("        if __blen(h) > 0:")
     p.push("            req = __sb_add(req, h + \"\\r\\n\")")
@@ -14067,7 +14067,7 @@ fn emb_34() -> Str:
     p.push("    let server_version = ts_read_u32(r) & 65535")
     p.push("    if server_version < audio_version:")
     p.push("        audio_version = server_version")
-    p.push("    let t2 = send_command(9, ts_props([\"application.name\", \"application.process.binary\"], [\"GhOGhNOOS\", \"qoqnoos\"]))")
+    p.push("    let t2 = send_command(9, ts_props([\"application.name\", \"application.process.binary\"], [\"GhOGhNOOS\", \"ghoghnoos\"]))")
     p.push("    wait_reply(t2, 3000)")
     p.push("    if audio_error != \"\":")
     p.push("        audio_close()")
@@ -18302,7 +18302,7 @@ fn emb_43() -> Str:
     p.push("    if contains(host, \":\"):")
     p.push("        target_host = \"[\" + host + \"]\"")
     p.push("    let target = target_host + \":\" + str(port)")
-    p.push("    if not tcp_send(fd, \"CONNECT \" + target + \" HTTP/1.1\\r\\nHost: \" + target + \"\\r\\nUser-Agent: qoqnoos\\r\\n\\r\\n\"):")
+    p.push("    if not tcp_send(fd, \"CONNECT \" + target + \" HTTP/1.1\\r\\nHost: \" + target + \"\\r\\nUser-Agent: ghoghnoos\\r\\n\\r\\n\"):")
     p.push("        tcp_close(fd)")
     p.push("        web_last_error = \"no connection to the proxy \" + proxy")
     p.push("        return -1")
@@ -18444,7 +18444,7 @@ fn emb_43() -> Str:
     p.push("        addrs = web_addresses(host)")
     p.push("    if len(addrs) == 0:")
     p.push("        return web_fail(\"name not found: \" + host)")
-    p.push("    var req = method + \" \" + path + \" HTTP/1.1\\r\\nHost: \" + hostport + \"\\r\\nConnection: close\\r\\nUser-Agent: qoqnoos\\r\\n\"")
+    p.push("    var req = method + \" \" + path + \" HTTP/1.1\\r\\nHost: \" + hostport + \"\\r\\nConnection: close\\r\\nUser-Agent: ghoghnoos\\r\\n\"")
     p.push("    for h in split_lines(headers):")
     p.push("        if byte_len(h) > 0:")
     p.push("            req = req + h + \"\\r\\n\"")
@@ -18723,7 +18723,7 @@ fn emb_43() -> Str:
     p.push("        web_last_error = \"name not found: \" + host")
     p.push("        return false")
     p.push("    let ip = wb_addrs[0]")
-    p.push("    var req = method + \" \" + path + \" HTTP/1.1\\r\\nHost: \" + hostport + \"\\r\\nConnection: close\\r\\nUser-Agent: qoqnoos\\r\\n\"")
+    p.push("    var req = method + \" \" + path + \" HTTP/1.1\\r\\nHost: \" + hostport + \"\\r\\nConnection: close\\r\\nUser-Agent: ghoghnoos\\r\\n\"")
     p.push("    for h in split_lines(headers):")
     p.push("        if byte_len(h) > 0:")
     p.push("            req = req + h + \"\\r\\n\"")
@@ -19754,7 +19754,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "36535238-450147547"
+    return "935552728-522977969"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

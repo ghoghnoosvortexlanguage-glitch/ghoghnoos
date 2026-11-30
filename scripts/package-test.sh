@@ -9,14 +9,14 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 rc=0
 check() { if eval "$2"; then echo "PASS  package: $1"; else echo "FAIL  package: $1"; rc=1; fi; }
-./bin/qoqnoos run extension/vscode/build.qq > /dev/null 2>&1
-./bin/qoqnoos run language/tools/package.qq "$TMP/site" > "$TMP/p.out" 2>&1
-check "ساخت بسته و داده‌ی سایت" 'grep -q "^package:" "$TMP/p.out" && [ -s "$TMP/site/downloads/qoqnoos/site.json" ]'
-ZIP="$(ls dist/qoqnoos-*-linux-x86_64.zip | head -1)"
+./bin/ghoghnoos run extension/vscode/build.qq > /dev/null 2>&1
+./bin/ghoghnoos run language/tools/package.qq "$TMP/site" > "$TMP/p.out" 2>&1
+check "ساخت بسته و داده‌ی سایت" 'grep -q "^package:" "$TMP/p.out" && [ -s "$TMP/site/downloads/ghoghnoos/site.json" ]'
+ZIP="$(ls dist/ghoghnoos-*-linux-x86_64.zip | head -1)"
 mkdir -p "$TMP/inst" "$TMP/empty" "$TMP/home"
 (cd "$TMP/inst" && unzip -q "$REPO/$ZIP")
-P="$(ls -d "$TMP"/inst/qoqnoos-* | head -1)"
-check "مجوز اجرا پس از unzip" '[ -x "$P/bin/qoqnoos" ] && [ -x "$P/bin/qoqnoos-ide" ]'
+P="$(ls -d "$TMP"/inst/ghoghnoos-* | head -1)"
+check "مجوز اجرا پس از unzip" '[ -x "$P/bin/ghoghnoos" ] && [ -x "$P/bin/ghoghnoos-ide" ]'
 check "بدون کد منبع کامپایلر و محیط" '[ -z "$(find "$P" -name "*.qq" -not -path "*/examples/*")" ]'
 if ! unshare -rm true 2>/dev/null; then
     echo "SKIP  package: unshare در دسترس نیست (آزمون نصب جدا راستی‌آزمایی نشد)"
@@ -26,15 +26,15 @@ cat > "$TMP/t.sh" <<EOT
 mount --bind "$TMP/empty" "$REPO"
 export HOME="$TMP/home" QQ_SETTINGS="$TMP/home/s.txt"
 cd "$P"
-bin/qoqnoos run examples/hello.qq > "$TMP/run.txt" 2>&1
-bin/qoqnoos interp examples/types.qq > "$TMP/interp.txt" 2>&1
-bin/qoqnoos --lang en check examples/types.qq > "$TMP/check.txt" 2>&1
+bin/ghoghnoos run examples/hello.qq > "$TMP/run.txt" 2>&1
+bin/ghoghnoos interp examples/types.qq > "$TMP/interp.txt" 2>&1
+bin/ghoghnoos --lang en check examples/types.qq > "$TMP/check.txt" 2>&1
 printf 'let x: Int = "a"\n' > "$TMP/bad.qq"
-bin/qoqnoos --lang ja check "$TMP/bad.qq" > "$TMP/bad.txt" 2>&1
-bin/qoqnoos build examples/hello.qq -o "$TMP/hello" > /dev/null 2>&1 && "$TMP/hello" > "$TMP/built.txt"
-QQ_EVENTS="key:i:alt+ctrl" bin/qoqnoos-ide examples --lang de --snapshot "$TMP/ide.png" > "$TMP/ide.txt" 2>&1
+bin/ghoghnoos --lang ja check "$TMP/bad.qq" > "$TMP/bad.txt" 2>&1
+bin/ghoghnoos build examples/hello.qq -o "$TMP/hello" > /dev/null 2>&1 && "$TMP/hello" > "$TMP/built.txt"
+QQ_EVENTS="key:i:alt+ctrl" bin/ghoghnoos-ide examples --lang de --snapshot "$TMP/ide.png" > "$TMP/ide.txt" 2>&1
 printf 'import qq.crypto\nprint(hex(sha256(text_bytes("abc"))))\n' > "$TMP/lib.qq"
-bin/qoqnoos run "$TMP/lib.qq" > "$TMP/lib.txt" 2>&1
+bin/ghoghnoos run "$TMP/lib.qq" > "$TMP/lib.txt" 2>&1
 EOT
 unshare -rm bash "$TMP/t.sh"
 check "run (کد ماشین) بدون پوشه‌ی منبع" 'grep -q "Hello from GhOGhNOOS" "$TMP/run.txt"'

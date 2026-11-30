@@ -1105,7 +1105,7 @@ fn case_pairs(up: Bool) -> [Int]:
     return out
 
 # (address in the data part, number of words)
-# computed from the language's own functions (slow: every code point); `qoqnoos unicode-tables` prints them all
+# computed from the language's own functions (slow: every code point); `ghoghnoos unicode-tables` prints them all
 fn compute_table(name: Str) -> [Int]:
     if name == "alpha" or name == "ws" or name == "alnum" or name == "esc":
         return tab_ranges(name)

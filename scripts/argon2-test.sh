@@ -4,7 +4,7 @@
 #   bash scripts/argon2-test.sh
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 out="$("$BIN" run language/tests/crypto/vectors_argon2.qq 2>&1)"
 echo "$out"
 if echo "$out" | grep -q FAIL || ! echo "$out" | grep -q PASS || echo "$out" | grep -q "^خطا"; then

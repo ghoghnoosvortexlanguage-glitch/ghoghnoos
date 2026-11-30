@@ -1,7 +1,7 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Checks that every IDE catalog has every key of en.txt with the same {placeholders}; with the argument «compiler», that
 # every compiler message catalog (language/i18n, 30 languages) has every key of fa.txt with the same placeholders.
-# Run: qoqnoos run language/tools/i18n_check.qq [compiler]   (exit code 1 on problems)
+# Run: ghoghnoos run language/tools/i18n_check.qq [compiler]   (exit code 1 on problems)
 
 fn placeholders(s: Str) -> Str:
     var out = ""

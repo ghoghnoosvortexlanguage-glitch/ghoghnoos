@@ -1,8 +1,8 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Compile-speed benchmark of the GhOGhNOOS compiler on large synthetic programs (the real baseline, D-026).
-# Run: qoqnoos run language/tools/bench_compile.qq [sizes, e.g. 1000,10000,100000]
+# Run: ghoghnoos run language/tools/bench_compile.qq [sizes, e.g. 1000,10000,100000]
 let repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
-let qq = join_path(repo, "bin/qoqnoos")
+let qq = join_path(repo, "bin/ghoghnoos")
 let lines_per_func = 7
 
 fn gen(n_lines: Int) -> Str:

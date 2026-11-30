@@ -1,4 +1,4 @@
 # decoding a large PNG (1671 x 941) with the native runtime
 canvas_open(10, 10)
-let img = load_image(join_path(dir_name(arg(0)), "../../assets/qoqnoos-icon.png"))
+let img = load_image(join_path(dir_name(arg(0)), "../../assets/ghoghnoos-icon.png"))
 print(image_w(img), image_h(img))

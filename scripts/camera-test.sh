@@ -5,7 +5,7 @@
 #   QQ_CAMERA_LIVE=1 bash scripts/camera-test.sh     (opens /dev/video0: your camera light will turn on)
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 out="$("$BIN" run language/tests/camera/vectors_camera.qq 2>&1)"
 echo "$out"
 if echo "$out" | grep -q FAIL || ! echo "$out" | grep -q PASS; then

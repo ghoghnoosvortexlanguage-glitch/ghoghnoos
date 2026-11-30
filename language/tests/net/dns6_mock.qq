@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# IPv6-only DNS mock for G109; answers ipv6.qoqnoos with AAAA ::1 and returns NODATA for other types.
+# IPv6-only DNS mock for G109; answers ipv6.ghoghnoos with AAAA ::1 and returns NODATA for other types.
 let port = int(arg(1))
 let count = int(arg(2))
 let fd = udp_open("::1", port)
@@ -54,7 +54,7 @@ while served < count:
         continue
     let host = byte_slice(peer, 1, close - 1)
     let client_port = int(byte_slice(peer, close + 2, byte_len(peer) - close - 2))
-    let answer = name_of(q) == "ipv6.qoqnoos" and type_of(q) == 28
+    let answer = name_of(q) == "ipv6.ghoghnoos" and type_of(q) == 28
     udp_send(fd, host, client_port, response(q, answer))
     served += 1
 tcp_close(fd)

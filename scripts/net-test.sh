@@ -4,7 +4,7 @@
 # هر دو باید دقیقاً language/tests/net/client.out را بدهند.
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 PORT=39418
 fail=0
 log=$(mktemp)

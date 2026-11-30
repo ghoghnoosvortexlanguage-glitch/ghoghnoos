@@ -4,7 +4,7 @@
 # رایانه (openssl فقط ابزار آزمون است؛ اگر نبود، آن بخش «راستی‌آزمایی نشد»). حالت خطا: سروری که رمز ما را ندارد.
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 TMP="$(mktemp -d)"
 srv=""
 cleanup() {
@@ -24,16 +24,16 @@ if ! command -v openssl > /dev/null; then
     exit $rc
 fi
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/k.pem" -out "$TMP/c.pem" -days 1 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost" 2>/dev/null
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/uk.pem" -out "$TMP/uc.pem" -days 1 -subj "/CN=unknown.qoqnoos" -addext "subjectAltName=DNS:unknown.qoqnoos" -addext "1.2.3.4=critical,DER:05:00" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/uk.pem" -out "$TMP/uc.pem" -days 1 -subj "/CN=unknown.ghoghnoos" -addext "subjectAltName=DNS:unknown.ghoghnoos" -addext "1.2.3.4=critical,DER:05:00" 2>/dev/null
 out="$("$BIN" run language/tests/crypto/x509_reject_critical.qq "$TMP/uc.pem" 2>&1)"
 check "X.509 rejects an unsupported critical extension" 'echo "$out" | grep -q "PASS unsupported critical extension refused"'
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nck.pem" -out "$TMP/ncc.pem" -days 1 -subj "/CN=constrained.qoqnoos" -addext "subjectAltName=DNS:constrained.qoqnoos" -addext "2.5.29.30=DER:3011300f300d820b6578616d706c652e636f6d" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nck.pem" -out "$TMP/ncc.pem" -days 1 -subj "/CN=constrained.ghoghnoos" -addext "subjectAltName=DNS:constrained.ghoghnoos" -addext "2.5.29.30=DER:3011300f300d820b6578616d706c652e636f6d" 2>/dev/null
 out="$("$BIN" run language/tests/crypto/x509_reject_nameconstraints.qq "$TMP/ncc.pem" 2>&1)"
 check "X.509 rejects noncritical nameConstraints" 'echo "$out" | grep -q "PASS unsupported name constraints refused"'
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ncip.pem" -out "$TMP/ncip.pem.crt" -days 1 -subj "/CN=unsupported-IP-constraint.qoqnoos" -addext "basicConstraints=critical,CA:TRUE" -addext "nameConstraints=critical,permitted;DNS:.example.com,permitted;IP:192.0.2.0/255.255.255.0" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ncip.pem" -out "$TMP/ncip.pem.crt" -days 1 -subj "/CN=unsupported-IP-constraint.ghoghnoos" -addext "basicConstraints=critical,CA:TRUE" -addext "nameConstraints=critical,permitted;DNS:.example.com,permitted;IP:192.0.2.0/255.255.255.0" 2>/dev/null
 out="$("$BIN" run language/tests/crypto/x509_reject_nameconstraints.qq "$TMP/ncip.pem.crt" 2>&1)"
 check "X.509 fails closed on unsupported IP nameConstraints" 'echo "$out" | grep -q "PASS unsupported name constraints refused"'
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ek.pem" -out "$TMP/ec.pem" -days 1 -subj "/CN=signing-only.qoqnoos" -addext "basicConstraints=critical,CA:FALSE" -addext "subjectAltName=DNS:signing-only.qoqnoos" -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=codeSigning" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ek.pem" -out "$TMP/ec.pem" -days 1 -subj "/CN=signing-only.ghoghnoos" -addext "basicConstraints=critical,CA:FALSE" -addext "subjectAltName=DNS:signing-only.ghoghnoos" -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=codeSigning" 2>/dev/null
 out="$("$BIN" run language/tests/crypto/x509_reject_eku.qq "$TMP/ec.pem" 2>&1)"
 check "X.509 rejects a codeSigning-only certificate for TLS server authentication" 'echo "$out" | grep -q "PASS codeSigning EKU refused for TLS server authentication"'
 mkdir -p "$TMP/ca"
@@ -41,8 +41,8 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyou
 openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/intermediate.key" -out "$TMP/ca/intermediate.csr" -subj "/CN=GhOGhNOOS pathlen intermediate" 2>/dev/null
 printf 'basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n' > "$TMP/ca/intermediate.ext"
 openssl x509 -req -in "$TMP/ca/intermediate.csr" -CA "$TMP/ca/root.pem" -CAkey "$TMP/ca/root.key" -CAcreateserial -out "$TMP/ca/intermediate.pem" -days 1 -extfile "$TMP/ca/intermediate.ext" 2>/dev/null
-openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/leaf.key" -out "$TMP/ca/leaf.csr" -subj "/CN=leaf.qoqnoos" 2>/dev/null
-printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nsubjectAltName=DNS:leaf.qoqnoos\n' > "$TMP/ca/leaf.ext"
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ca/leaf.key" -out "$TMP/ca/leaf.csr" -subj "/CN=leaf.ghoghnoos" 2>/dev/null
+printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nsubjectAltName=DNS:leaf.ghoghnoos\n' > "$TMP/ca/leaf.ext"
 openssl x509 -req -in "$TMP/ca/leaf.csr" -CA "$TMP/ca/intermediate.pem" -CAkey "$TMP/ca/intermediate.key" -CAcreateserial -out "$TMP/ca/leaf.pem" -days 1 -extfile "$TMP/ca/leaf.ext" 2>/dev/null
 cat "$TMP/ca/leaf.pem" "$TMP/ca/intermediate.pem" > "$TMP/ca/chain.pem"
 out="$("$BIN" run language/tests/crypto/x509_reject_root_pathlen.qq "$TMP/ca/chain.pem" "$TMP/ca/root.pem" 2>&1)"
@@ -64,7 +64,7 @@ for host in www.example.com www.example.org example.com bad.example.com www.exam
     out="$("$BIN" run language/tests/crypto/x509_nameconstraints.qq "$TMP/nc/chain.pem" "$TMP/nc/root.pem" "$host" "$expected" 2>&1)"
     check "X.509 DNS nameConstraints ($host)" 'echo "$out" | grep -q "PASS .* DNS name "'
 done
-openssl req -x509 -newkey rsa:1024 -nodes -keyout "$TMP/wk.pem" -out "$TMP/wc.pem" -days 1 -subj "/CN=weak.qoqnoos" -addext "subjectAltName=DNS:weak.qoqnoos" 2>/dev/null
+openssl req -x509 -newkey rsa:1024 -nodes -keyout "$TMP/wk.pem" -out "$TMP/wc.pem" -days 1 -subj "/CN=weak.ghoghnoos" -addext "subjectAltName=DNS:weak.ghoghnoos" 2>/dev/null
 out="$("$BIN" run language/tests/crypto/x509_reject_weak.qq "$TMP/wc.pem" 2>&1)"
 check "X.509 rejects an RSA key below 2048 bits" 'echo "$out" | grep -q "PASS weak RSA key refused"'
 serve() {
@@ -128,7 +128,7 @@ out="$(QQ_TLS_ROOTS="$TMP/rc.pem" timeout 60 "$BIN" run language/tests/crypto/tl
 check "RSA certificate and RSA-PSS CertificateVerify" 'echo "$out" | grep -q "signature scheme: 2052" && echo "$out" | grep -q "first line: HTTP/1.0 200 ok"'
 wait $srv 2>/dev/null
 # a name with two addresses, the first one dead (silent server on 127.0.0.2): qq.web uses the second (G110)
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/tk.pem" -out "$TMP/tc.pem" -days 1 -subj "/CN=two.qoqnoos" -addext "subjectAltName=DNS:two.qoqnoos" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/tk.pem" -out "$TMP/tc.pem" -days 1 -subj "/CN=two.ghoghnoos" -addext "subjectAltName=DNS:two.ghoghnoos" 2>/dev/null
 "$BIN" run language/tests/net/dns_mock.qq 39553 50 > "$TMP/dns.log" 2>&1 &
 dns=$!
 "$BIN" run language/tests/net/silent_server.qq 127.0.0.2 39445 20 > "$TMP/silent.log" 2>&1 &
@@ -141,7 +141,7 @@ check "two addresses, first dead: answer from the second" 'echo "$out" | grep -q
 kill $dns $silent 2>/dev/null
 wait $srv 2>/dev/null
 # an AAAA-only hostname reaches an IPv6-only TLS server; certificate validation uses the DNS name, not the address
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/v6k.pem" -out "$TMP/v6c.pem" -days 1 -subj "/CN=ipv6.qoqnoos" -addext "subjectAltName=DNS:ipv6.qoqnoos" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/v6k.pem" -out "$TMP/v6c.pem" -days 1 -subj "/CN=ipv6.ghoghnoos" -addext "subjectAltName=DNS:ipv6.ghoghnoos" 2>/dev/null
 "$BIN" run language/tests/net/dns6_mock.qq 39555 2 > "$TMP/dns6.log" 2>&1 &
 dns=$!
 openssl s_server -6 -accept 39448 -tls1_3 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 -groups X25519 -key "$TMP/v6k.pem" -cert "$TMP/v6c.pem" -www -naccept 1 > "$TMP/v6srv.log" 2>&1 &
@@ -154,23 +154,23 @@ kill $dns 2>/dev/null
 wait $dns 2>/dev/null
 # the system proxy (https_proxy, CONNECT): a name no DNS knows is reached only through the stand-in proxy; the TLS
 # checks still run end to end (the proxy only passes bytes). Then: the proxy refuses; no_proxy sends it direct.
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/pk.pem" -out "$TMP/pc.pem" -days 1 -subj "/CN=proxied.qoqnoos" -addext "subjectAltName=DNS:proxied.qoqnoos" 2>/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/pk.pem" -out "$TMP/pc.pem" -days 1 -subj "/CN=proxied.ghoghnoos" -addext "subjectAltName=DNS:proxied.ghoghnoos" 2>/dev/null
 openssl s_server -accept 127.0.0.1:39445 -tls1_3 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 -groups X25519 -key "$TMP/pk.pem" -cert "$TMP/pc.pem" -www -naccept 2 > "$TMP/srv.log" 2>&1 &
 srv=$!
 "$BIN" run language/tests/net/proxy_mock.qq 127.0.0.1 39446 2 39445 ok "$TMP/proxy.log" > "$TMP/proxy.out" 2>&1 &
 prx=$!
 for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && grep -q ready "$TMP/proxy.out" && break; sleep 0.1; done
-out="$(https_proxy=http://127.0.0.1:39446 QQ_TLS_ROOTS="$TMP/pc.pem" timeout 60 "$BIN" run language/tests/net/https_proxy.qq https://proxied.qoqnoos:39445/ 2>&1)"
-check "through the proxy, waiting and without waiting (CONNECT + full TLS checks)" '[ "$(echo "$out" | grep -c "status 200 error:  tls 1.3 page: true")" = 2 ] && echo "$out" | grep -q "other work: true" && [ "$(grep -c "^CONNECT proxied.qoqnoos:39445 HTTP/1.1" "$TMP/proxy.log")" = 2 ]'
+out="$(https_proxy=http://127.0.0.1:39446 QQ_TLS_ROOTS="$TMP/pc.pem" timeout 60 "$BIN" run language/tests/net/https_proxy.qq https://proxied.ghoghnoos:39445/ 2>&1)"
+check "through the proxy, waiting and without waiting (CONNECT + full TLS checks)" '[ "$(echo "$out" | grep -c "status 200 error:  tls 1.3 page: true")" = 2 ] && echo "$out" | grep -q "other work: true" && [ "$(grep -c "^CONNECT proxied.ghoghnoos:39445 HTTP/1.1" "$TMP/proxy.log")" = 2 ]'
 wait $srv $prx 2>/dev/null
 "$BIN" run language/tests/net/proxy_mock.qq 127.0.0.1 39446 2 39445 refuse "$TMP/proxy.log" > "$TMP/proxy.out" 2>&1 &
 prx=$!
 for _ in $(seq 1 50); do grep -q ready "$TMP/proxy.out" && break; sleep 0.1; done
-out="$(https_proxy=http://127.0.0.1:39446 timeout 60 "$BIN" run language/tests/net/https_proxy.qq https://proxied.qoqnoos:39445/ 2>&1)"
+out="$(https_proxy=http://127.0.0.1:39446 timeout 60 "$BIN" run language/tests/net/https_proxy.qq https://proxied.ghoghnoos:39445/ 2>&1)"
 check "the proxy refuses: a clear error, nothing sent around it" '[ "$(echo "$out" | grep -c "status -1 error: the proxy refused: HTTP/1.1 403 Forbidden")" = 2 ]'
 wait $prx 2>/dev/null
-out="$(https_proxy=http://127.0.0.1:39447 no_proxy=.qoqnoos QQ_DNS_SERVER=127.0.0.1:39554 timeout 60 "$BIN" run language/tests/net/https_proxy.qq https://proxied.qoqnoos:39445/ 2>&1)"
-check "no_proxy: the name goes direct (and is not found here)" '[ "$(echo "$out" | grep -c "error: name not found: proxied.qoqnoos")" = 2 ]'
+out="$(https_proxy=http://127.0.0.1:39447 no_proxy=.ghoghnoos QQ_DNS_SERVER=127.0.0.1:39554 timeout 60 "$BIN" run language/tests/net/https_proxy.qq https://proxied.ghoghnoos:39445/ 2>&1)"
+check "no_proxy: the name goes direct (and is not found here)" '[ "$(echo "$out" | grep -c "error: name not found: proxied.ghoghnoos")" = 2 ]'
 for m in run interp; do
     out="$(https_proxy="http://user:secret@proxy.test:8118/" no_proxy=".inside.test, .local" "$BIN" $m language/tests/net/proxy_env.qq 2>&1)"
     check "proxy choice per name ($m)" '[ "$out" = "$(cat language/tests/net/proxy_env.out)" ]'
@@ -183,7 +183,7 @@ srv=$!
 "$BIN" run language/tests/net/proxy_mock.qq 127.0.0.1 39446 2 39445 slow "$TMP/proxy.log" > "$TMP/proxy.out" 2>&1 &
 prx=$!
 for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && grep -q ready "$TMP/proxy.out" && break; sleep 0.1; done
-out="$(https_proxy=http://127.0.0.1:39446 QQ_TLS_ROOTS="$TMP/pc.pem" timeout 60 "$BIN" run language/tests/net/https_stall.qq GET https://proxied.qoqnoos:39445/ 300 2>&1)"
+out="$(https_proxy=http://127.0.0.1:39446 QQ_TLS_ROOTS="$TMP/pc.pem" timeout 60 "$BIN" run language/tests/net/https_stall.qq GET https://proxied.ghoghnoos:39445/ 300 2>&1)"
 check "slow first byte is waited for, not taken as a stall" '[ "$(echo "$out" | grep -c "status 200 error:  tls 1.3 page: true")" = 2 ] && [ "$(grep -c "holding the answer" "$TMP/proxy.log")" = 2 ]'
 wait $srv $prx 2>/dev/null
 # a path that stops in the middle of the answer: GET goes on to the next address. A POST that went out is never sent
@@ -201,10 +201,10 @@ for M in GET POST; do
     pb=$!
     for _ in $(seq 1 50); do grep -q ACCEPT "$TMP/srv.log" && grep -q ready "$TMP/a.out" && grep -q ready "$TMP/b.out" && grep -q ready "$TMP/dns.log" && break; sleep 0.1; done
     if [ $M = GET ]; then
-        out="$(QQ_DNS_SERVER=127.0.0.1:39553 QQ_TLS_ROOTS="$TMP/tc.pem" timeout 60 "$BIN" run language/tests/net/https_stall.qq GET https://two.qoqnoos:39445/ 300 2>&1)"
+        out="$(QQ_DNS_SERVER=127.0.0.1:39553 QQ_TLS_ROOTS="$TMP/tc.pem" timeout 60 "$BIN" run language/tests/net/https_stall.qq GET https://two.ghoghnoos:39445/ 300 2>&1)"
         check "stalled in the middle: GET answered by the next address" '[ "$(echo "$out" | grep -c "status 200 error:  tls 1.3 page: true")" = 2 ] && grep -q "went silent" "$TMP/a.log" && [ "$(grep -c relay "$TMP/b.log")" = 2 ]'
     else
-        out="$(QQ_DNS_SERVER=127.0.0.1:39553 QQ_TLS_ROOTS="$TMP/tc.pem" timeout 60 "$BIN" run language/tests/net/https_stall.qq POST https://two.qoqnoos:39445/ 300 once 3000 2>&1)"
+        out="$(QQ_DNS_SERVER=127.0.0.1:39553 QQ_TLS_ROOTS="$TMP/tc.pem" timeout 60 "$BIN" run language/tests/net/https_stall.qq POST https://two.ghoghnoos:39445/ 300 once 3000 2>&1)"
         check "a POST that went out is not sent again" 'echo "$out" | grep -q "status -1" && grep -q relay "$TMP/a.log" && [ ! -s "$TMP/b.log" ]'
     fi
     kill $dns $srv $pa $pb 2>/dev/null

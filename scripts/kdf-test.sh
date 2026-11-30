@@ -5,7 +5,7 @@
 #   QQ_KDF_FULL=1 bash scripts/kdf-test.sh      (with it)
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 out="$("$BIN" run language/tests/crypto/vectors_kdf.qq 2>&1)"
 echo "$out"
 if echo "$out" | grep -q FAIL || ! echo "$out" | grep -q PASS || echo "$out" | grep -q "^خطا"; then

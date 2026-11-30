@@ -1,7 +1,7 @@
 # GhOGhNOOS — GhOGhNOOS License (LICENSE). Generates language/compiler/embedded.qq: the compiler's data (runtime library,
 # Unicode tables, system error texts, the 30 message catalogs) built into the compiler itself, so an installed compiler
 # is one file and needs no source tree (D-073). In the source tree the compiler still reads the files (data_text).
-# Run: qoqnoos run language/tools/gen_embedded.qq     (scripts/build.sh runs it before building)
+# Run: ghoghnoos run language/tools/gen_embedded.qq     (scripts/build.sh runs it before building)
 # The text is kept as one short literal per line (a single huge literal would be slow to read).
 let repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
 let lang_dir = join_path(repo, "language")

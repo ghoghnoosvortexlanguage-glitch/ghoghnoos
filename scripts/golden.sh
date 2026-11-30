@@ -4,7 +4,7 @@
 # language/tests/selfhost/golden.txt به‌صورت چکیده‌ی sha256 نگه داشته می‌شود. فایل آزمون تازه: QQ_BLESS=1 scripts/golden.sh
 set -u
 cd "$(dirname "$0")/.."
-BIN="${QQ_BIN:-./bin/qoqnoos}"
+BIN="${QQ_BIN:-./bin/ghoghnoos}"
 G=language/tests/selfhost/golden.txt
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

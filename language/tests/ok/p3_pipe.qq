@@ -6,5 +6,5 @@ fn square(x: Int) -> Int:
     return x * x
 
 print(3 |> add(4) |> square)
-print("  qoqnoos  " |> trim |> upper)
+print("  ghoghnoos  " |> trim |> upper)
 print([3, 1, 2] |> len)

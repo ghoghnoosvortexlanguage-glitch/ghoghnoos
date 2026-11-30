@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Simorgh chat view of the GhOGhNOOS IDE: conversation, code help (with the open file), image, video and 3D animation,
-# all in one place, through the site's Simorgh API (the owner's key, ~/.config/qoqnoos/settings.txt or QQ_SIMORGH_KEY).
+# all in one place, through the site's Simorgh API (the owner's key, ~/.config/ghoghnoos/settings.txt or QQ_SIMORGH_KEY).
 # Requests never block the window: web_begin (qq.web: http:// and https:// with full certificate checks) starts them and
 # chat_tick (called by the event loop) finishes them.
 import qq.audio
@@ -578,7 +578,7 @@ fn wrap_cached(s: Str, width: Int) -> [Str]:
 
 # ---------------- online check and the character (W-27, W-28) ----------------
 # chat_online: -1 not known yet, 0 offline, 1 online (the site answered). The character's picture comes from the site's
-# /api/simorgh/avatar (the same talking character as on the site) and is kept in ~/.cache/qoqnoos.
+# /api/simorgh/avatar (the same talking character as on the site) and is kept in ~/.cache/ghoghnoos.
 global chat_online = -1
 global chat_next_check = 0
 global chat_bg = ""
@@ -608,7 +608,7 @@ fn chat_wake():
             let v = json_text(json_get(json_get(j, "avatar"), "version"))
             if v != "":
                 let img = web_request("GET", chat_base() + "/api/simorgh/avatar?img=" + v, "", "", 30000)
-                let file = join_path(home_dir(), ".cache/qoqnoos/simorgh-avatar-" + v + ".png")
+                let file = join_path(home_dir(), ".cache/ghoghnoos/simorgh-avatar-" + v + ".png")
                 make_dir(dir_name(file))
                 if web_status() == 200 and write_file(file, img):
                     chat_av_img = load_image(file)
@@ -659,7 +659,7 @@ fn chat_background() -> Bool:
             chat_av_state = "none"
             return false
         chat_av_version = v
-        let file = join_path(home_dir(), ".cache/qoqnoos/simorgh-avatar-" + v + ".png")
+        let file = join_path(home_dir(), ".cache/ghoghnoos/simorgh-avatar-" + v + ".png")
         if exists(file):
             chat_av_img = load_image(file)
             chat_av_state = "done"
@@ -670,7 +670,7 @@ fn chat_background() -> Bool:
     if kind == "avatar-img":
         chat_av_state = "none"
         if st == 200 and byte_len(body) > 0:
-            let dir = join_path(home_dir(), ".cache/qoqnoos")
+            let dir = join_path(home_dir(), ".cache/ghoghnoos")
             make_dir(dir)
             let file = join_path(dir, "simorgh-avatar-" + chat_av_version + ".png")
             if write_file(file, body):
@@ -749,7 +749,7 @@ fn chat_context(text: Str) -> Str:
 
 # ---------------- code goes straight into the project (W-29) ----------------
 # Each ``` block of an answer is written to a file of the project: the first line after the fence may name it
-# ("```qq src/main.qq" or "```src/main.qq"), otherwise the open file. The old text is kept in .qoqnoos/history.
+# ("```qq src/main.qq" or "```src/main.qq"), otherwise the open file. The old text is kept in .ghoghnoos/history.
 # Paths outside the project folder are refused. The answer shown keeps the words and a line per file.
 fn chat_apply_code(answer: Str) -> Str:
     var shown: [Str] = []
@@ -792,7 +792,7 @@ fn chat_apply_code(answer: Str) -> Str:
             continue
         # keep the old text, then write the new one
         if exists(target):
-            let hist = join_path(root, ".qoqnoos/history")
+            let hist = join_path(root, ".ghoghnoos/history")
             make_dir(hist)
             write_file(join_path(hist, base_name(target) + "." + str(time_ms())), read_file(target))
         make_dir(dir_name(target))

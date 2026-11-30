@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -u
 cd "$(dirname "$0")"
-[ -x ./bin/qoqnoos ] || bash scripts/build.sh || { echo "ساخت ناموفق بود"; exit 1; }
-BIN=./bin/qoqnoos
+[ -x ./bin/ghoghnoos ] || bash scripts/build.sh || { echo "ساخت ناموفق بود"; exit 1; }
+BIN=./bin/ghoghnoos
 pass=0
 fail=0
 

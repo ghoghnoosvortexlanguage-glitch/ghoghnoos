@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Writes review sheets for native speakers: ide/review/<code>.md, one table per catalog
-# (key | English | translation | reviewer). Run: qoqnoos run ide/tools/i18n_review.qq
+# (key | English | translation | reviewer). Run: ghoghnoos run ide/tools/i18n_review.qq
 # A reviewer writes "ok" or the corrected text in the last column; corrections go back into the catalogs.
 
 fn cell(s: Str) -> Str:

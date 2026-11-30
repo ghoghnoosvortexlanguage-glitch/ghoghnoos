@@ -3,7 +3,7 @@
 # آزمون DNS (G108، D-081): سرور جانشین روی UDP/TCP و کلاینت با مفسر و کد ماشین.
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 PORT=39553
 TMP="$(mktemp -d)"
 srv=""

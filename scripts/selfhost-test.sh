@@ -7,7 +7,7 @@
 # توکن‌ها، درخت نحو و پیام‌های خطا: scripts/golden.sh
 set -u
 cd "$(dirname "$0")/.."
-BIN="$PWD/bin/qoqnoos"
+BIN="$PWD/bin/ghoghnoos"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 rc=0
@@ -33,7 +33,7 @@ echo "selfhost run = interp: $same اجرا"
 if "$BIN" unicode-tables | cmp -s - language/compiler/unicode_tables.txt; then
     echo "selfhost unicode_tables.txt: برابر محاسبه"
 else
-    echo "FAIL  selfhost unicode_tables.txt با «qoqnoos unicode-tables» یکی نیست"; rc=1
+    echo "FAIL  selfhost unicode_tables.txt با «ghoghnoos unicode-tables» یکی نیست"; rc=1
 fi
 for mode in "" "--lang en"; do
     n=0
@@ -47,7 +47,7 @@ done
 "$BIN" build language/compiler/qq.qq -o "$TMP/q1" > /dev/null 2>&1
 "$TMP/q1" build language/compiler/qq.qq -o "$TMP/q2" > /dev/null 2>&1
 if cmp -s "$BIN" "$TMP/q1" && cmp -s "$TMP/q1" "$TMP/q2"; then
-    echo "selfhost bootstrap: bin/qoqnoos = ساخته‌ی خودش = نسل بعد"
+    echo "selfhost bootstrap: bin/ghoghnoos = ساخته‌ی خودش = نسل بعد"
 else
     echo "FAIL  selfhost bootstrap"; rc=1
 fi

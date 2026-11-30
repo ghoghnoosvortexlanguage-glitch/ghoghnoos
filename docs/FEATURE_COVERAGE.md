@@ -16,7 +16,7 @@
 | پایگاه داده و پرس‌وجو | SQL، GraphQL، Cypher، SPARQL، LINQ، Datalog | موتور SQL تعبیه‌شده، پرس‌وجوی نوع‌دار در زبان (مثل LINQ) با بررسی زمان‌کامپایل، کلاینت پروتکل‌های دیتابیس، کتابخانه‌ی Datalog | PL/SQL و T-SQL زبان‌های خود دیتابیس هستند و جایگزین نمی‌شوند |
 | علمی و ریاضی | R، MATLAB، Julia، SAS، Stata، Octave | کتابخانه‌ی عددی، دیتافریم، آمار، نمودار، نوع‌های واحد اندازه‌گیری | کتابخانه‌های تخصصی بسیار بزرگ |
 | بازی | C++، C#، Lua، GDScript، GML، Verse | کتابخانه‌ی بازی (ECS)، حالت اسکریپت با بارگذاری مجدد داغ، شیدر هم‌زبان | موتورها (مثل UE5) از راه اتصال |
-| اسکریپت و اتوماسیون | Bash، PowerShell، Perl، AWK، Tcl | حالت اسکریپت (`qoqnoos run`)، API پردازه و pipe، regex، پردازش خط‌به‌خط | با سینتکس shell سازگار نیست |
+| اسکریپت و اتوماسیون | Bash، PowerShell، Perl، AWK، Tcl | حالت اسکریپت (`ghoghnoos run`)، API پردازه و pipe، regex، پردازش خط‌به‌خط | با سینتکس shell سازگار نیست |
 | تابعی | Haskell، OCaml، Clojure، Erlang، Elixir، F# | نوع‌های جبری، تطبیق الگو، closure، تغییرناپذیری پیش‌فرض، رابط‌ها؛ بازیگرها (actor) با `spawn` و کانال و ناظر | نوع‌های وابسته‌ی کامل (Idris، Agda) فعلاً خارج از برنامه |
 | منطقی | Prolog، Datalog، miniKanren، CLIPS | کتابخانه‌ی `qq.logic` (یکسان‌سازی، عقب‌گرد، قاعده) | سینتکس بومی Prolog نیست (با ماکرو می‌شود افزود) |
 | تاریخی | COBOL، BASIC، Pascal، Smalltalk، APL، Forth، Lisp | کلمات خوانا و فارسی (حس BASIC)، REPL، عملیات آرایه‌ای (APL)، AST به‌عنوان داده در comptime (Lisp)، نوع اعشاری `Decimal` (COBOL) | سازگاری سورس نداریم |

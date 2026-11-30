@@ -3,7 +3,7 @@
 # آزمون ترجمه‌ی پیام‌های کامپایلر (۳۰ زبان) و حالت خروجی ماشینی.
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 unset QQ_LANG

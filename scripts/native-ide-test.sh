@@ -3,14 +3,14 @@
 # برای هر سناریوی رویداد و هر زبان رابط، تصویر، خروجی و پرونده‌های پروژه باید یکی باشند.
 set -u
 cd "$(dirname "$0")/.."
-BIN="$PWD/bin/qoqnoos"
+BIN="$PWD/bin/ghoghnoos"
 TMP="$(mktemp -d)"
 rc=0
 # compile and run times differ between the two runs: shown as a fixed number here
 export QQ_IDE_FIXED_MS=7
-"$BIN" build --native-only ide/main.qq -o "$TMP/qoqnoos-ide" > "$TMP/build.log" 2>&1 || { echo "FAIL  native ide: ساخت"; cat "$TMP/build.log"; exit 1; }
+"$BIN" build --native-only ide/main.qq -o "$TMP/ghoghnoos-ide" > "$TMP/build.log" 2>&1 || { echo "FAIL  native ide: ساخت"; cat "$TMP/build.log"; exit 1; }
 # کامپایلر کنار فایل اجرایی محیط پیدا می‌شود (بدون QQ_BIN)
-ln -s "$BIN" "$TMP/qoqnoos"
+ln -s "$BIN" "$TMP/ghoghnoos"
 one() { # events lang
     for m in i n; do
         rm -rf "$TMP/proj" "$TMP/set.txt"; mkdir -p "$TMP/proj/src"
@@ -19,7 +19,7 @@ one() { # events lang
         if [ $m = i ]; then
             QQ_SETTINGS="$TMP/set.txt" QQ_EVENTS="$1" "$BIN" run ide/main.qq "$TMP/proj" --lang "$2" --snapshot "$TMP/$m.png" > "$TMP/$m.out" 2>&1
         else
-            QQ_SETTINGS="$TMP/set.txt" QQ_EVENTS="$1" "$TMP/qoqnoos-ide" "$TMP/proj" --lang "$2" --snapshot "$TMP/$m.png" > "$TMP/$m.out" 2>&1
+            QQ_SETTINGS="$TMP/set.txt" QQ_EVENTS="$1" "$TMP/ghoghnoos-ide" "$TMP/proj" --lang "$2" --snapshot "$TMP/$m.png" > "$TMP/$m.out" 2>&1
         fi
         echo "rc=$?" >> "$TMP/$m.out"
         sed -i "s#$TMP/$m.png#S#g" "$TMP/$m.out"

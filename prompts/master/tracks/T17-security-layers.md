@@ -9,7 +9,7 @@
 | G1106 | S2 | `Secret[T]` (با T11) |
 | G1701 | S3 | **قابلیت و اثر:** هر تابع مجموعه‌ی قابلیت‌هایش (`fs.read`، `fs.write`، `net`، `process`، `unsafe`، `ffi`، `asm`، `syscall`، `time`، `rand`) را دارد؛ استنتاج محلی درون بدنه و اعلام صریح در مرز `pub` (برای سرعت کامپایل و خوانایی — تصمیم ثبت)؛ `par.toml` سقف قابلیت بسته را دارد و آشیان بسته‌ای که از سقفش فراتر رود را رد می‌کند. پیام‌های آموزشی. این مهم‌ترین برتری امنیتی است (حمله‌ی زنجیره‌ی تأمین) |
 | G509 | S5 | W^X، PIE، canary، CET، صفحه‌ی نگهبان (T04) |
-| G1703 | S6 | `qoqnoos run --sandbox` و API `qq.os.sandbox`: seccomp-bpf (فیلتر تولیدی خودمان) + Landlock؛ اجرای افزونه‌های محیط ققنوس در sandbox؛ نگاشت از قابلیت‌های S3 به سیاست sandbox |
+| G1703 | S6 | `ghoghnoos run --sandbox` و API `qq.os.sandbox`: seccomp-bpf (فیلتر تولیدی خودمان) + Landlock؛ اجرای افزونه‌های محیط ققنوس در sandbox؛ نگاشت از قابلیت‌های S3 به سیاست sandbox |
 | G1704 | S7 | بیلد تکرارپذیر (G911)، SBOM خودکار از `ashiyan.lock`، امضای بسته و انتشار با Ed25519، لاگ شفافیت |
 | G1705 | S8 | fuzzer پوشش‌محور با ابزاردهی کدساز (شمارنده‌ی لبه)، corpus در مخزن، اجرای کوتاه در CI و بلند دستی: lexer، parser، checker، interp، TLS، HTTP، DNS، PNG، JPEG، zip، JSON، XML، TOML، regex |
 | G1706 | فرایند | `docs/THREAT_MODEL.md`، `SECURITY.md` (گزارش آسیب‌پذیری)، فهرست ریسک‌های شناخته‌شده |

@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Throughput of the byte functions (D-074): count a byte and find a pattern in a big file already in memory.
-# Run: qoqnoos run language/bench/bytes_gbps.qq FILE   (the file's bytes are read once, then timed several times)
+# Run: ghoghnoos run language/bench/bytes_gbps.qq FILE   (the file's bytes are read once, then timed several times)
 let path = arg(1)
 let t0 = time_ms()
 let data = read_raw(path)

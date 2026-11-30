@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Builds the GhOGhNOOS VS Code extension (.vsix). This builder is itself a GhOGhNOOS program.
-# Run:  qoqnoos run extension/vscode/build.qq [--install]
+# Run:  ghoghnoos run extension/vscode/build.qq [--install]
 #   --install  also installs the .vsix into VS Code with `code --install-extension`.
 # Output: extension/vscode/out/qoqnoos-lang-<version>.vsix
 
@@ -26,11 +26,11 @@ fn write(rel: Str, text: Str):
 
 # Built-in function names come from the compiler itself, so highlighting never drifts.
 fn builtin_alternation() -> Str:
-    # the compiler is found explicitly: under `qoqnoos run` self_exe() is this program itself (calling it would start
+    # the compiler is found explicitly: under `ghoghnoos run` self_exe() is this program itself (calling it would start
     # this builder again and again)
     var qq = env("QQ_BIN")
     if qq == "":
-        qq = join_path(repo, "bin/qoqnoos")
+        qq = join_path(repo, "bin/ghoghnoos")
     if abs_path(qq) == abs_path(self_exe()):
         print("QQ_BIN must name the compiler, not this program")
         exit(1)
@@ -56,21 +56,21 @@ fn package_json() -> Str:
     s = s + "  \"displayName\": \"%displayName%\",\n"
     s = s + "  \"description\": \"%description%\",\n"
     s = s + "  \"version\": \"" + VERSION + "\",\n"
-    s = s + "  \"publisher\": \"qoqnoos\",\n"
+    s = s + "  \"publisher\": \"ghoghnoos\",\n"
     s = s + "  \"license\": \"SEE LICENSE IN LICENSE.txt\",\n"
     s = s + "  \"icon\": \"images/icon.png\",\n"
     s = s + "  \"engines\": { \"vscode\": \"^1.70.0\" },\n"
     s = s + "  \"categories\": [\"Programming Languages\", \"Snippets\"],\n"
     s = s + "  \"contributes\": {\n"
     s = s + "    \"languages\": [{\n"
-    s = s + "      \"id\": \"qoqnoos\",\n"
-    s = s + "      \"aliases\": [\"GhOGhNOOS\", \"qoqnoos\", \"qq\"],\n"
+    s = s + "      \"id\": \"ghoghnoos\",\n"
+    s = s + "      \"aliases\": [\"GhOGhNOOS\", \"ghoghnoos\", \"qq\"],\n"
     s = s + "      \"extensions\": [\".qq\"],\n"
     s = s + "      \"configuration\": \"./language-configuration.json\",\n"
     s = s + "      \"icon\": { \"light\": \"./images/qq-file.png\", \"dark\": \"./images/qq-file.png\" }\n"
     s = s + "    }],\n"
-    s = s + "    \"grammars\": [{ \"language\": \"qoqnoos\", \"scopeName\": \"source.qoqnoos\", \"path\": \"./syntaxes/qoqnoos.tmLanguage.json\" }],\n"
-    s = s + "    \"snippets\": [{ \"language\": \"qoqnoos\", \"path\": \"./snippets/qoqnoos.json\" }]\n"
+    s = s + "    \"grammars\": [{ \"language\": \"ghoghnoos\", \"scopeName\": \"source.ghoghnoos\", \"path\": \"./syntaxes/ghoghnoos.tmLanguage.json\" }],\n"
+    s = s + "    \"snippets\": [{ \"language\": \"ghoghnoos\", \"path\": \"./snippets/ghoghnoos.json\" }]\n"
     s = s + "  }\n}\n"
     return s
 
@@ -86,21 +86,21 @@ fn language_configuration() -> Str:
 
 fn grammar() -> Str:
     var s = "{\n"
-    s = s + "  \"name\": \"GhOGhNOOS\",\n  \"scopeName\": \"source.qoqnoos\",\n  \"fileTypes\": [\"qq\"],\n"
+    s = s + "  \"name\": \"GhOGhNOOS\",\n  \"scopeName\": \"source.ghoghnoos\",\n  \"fileTypes\": [\"qq\"],\n"
     s = s + "  \"patterns\": [\n"
     let parts = "comment,string,number,function-def,keyword,constant,type,builtin,call"
     for i in 0..part_count(parts, ","):
         s = s + "    { \"include\": \"#" + part(parts, ",", i) + "\" }" + pick_str(i + 1 < part_count(parts, ","), ",\n", "\n")
     s = s + "  ],\n  \"repository\": {\n"
-    s = s + j("    ¤comment¤: { ¤name¤: ¤comment.line.number-sign.qoqnoos¤, ¤match¤: ¤#.*$¤ },\n")
-    s = s + j("    ¤string¤: { ¤name¤: ¤string.quoted.double.qoqnoos¤, ¤begin¤: ¤§¤¤, ¤end¤: ¤§¤¤, ¤patterns¤: [{ ¤name¤: ¤constant.character.escape.qoqnoos¤, ¤match¤: ¤§§§§[nrt0§¤§§§§]¤ }] },\n")
-    s = s + j("    ¤number¤: { ¤patterns¤: [{ ¤name¤: ¤constant.numeric.hex.qoqnoos¤, ¤match¤: ¤§§b0[xX][0-9A-Fa-f_]+§§b¤ }, { ¤name¤: ¤constant.numeric.float.qoqnoos¤, ¤match¤: ¤§§b[0-9]+§§.[0-9]+§§b¤ }, { ¤name¤: ¤constant.numeric.integer.qoqnoos¤, ¤match¤: ¤§§b[0-9]+§§b¤ }] },\n")
-    s = s + j("    ¤function-def¤: { ¤match¤: ¤§§b(fn)§§s+([A-Za-z_][A-Za-z0-9_]*)¤, ¤captures¤: { ¤1¤: { ¤name¤: ¤storage.type.function.qoqnoos¤ }, ¤2¤: { ¤name¤: ¤entity.name.function.qoqnoos¤ } } },\n")
-    s = s + j("    ¤keyword¤: { ¤patterns¤: [{ ¤name¤: ¤keyword.control.qoqnoos¤, ¤match¤: ¤§§b(if|elif|else|while|for|in|return|break|continue|match)§§b¤ }, { ¤name¤: ¤keyword.operator.logical.qoqnoos¤, ¤match¤: ¤§§b(and|or|not)§§b¤ }, { ¤name¤: ¤storage.type.qoqnoos¤, ¤match¤: ¤§§b(let|var|global|fn|struct|enum|trait|impl|import|self)§§b¤ }] },\n")
-    s = s + j("    ¤constant¤: { ¤name¤: ¤constant.language.boolean.qoqnoos¤, ¤match¤: ¤§§b(true|false|None|Some|Ok|Err)§§b¤ },\n")
-    s = s + j("    ¤type¤: { ¤name¤: ¤support.type.primitive.qoqnoos¤, ¤match¤: ¤§§b(Int|Float|Bool|Str|Unit|Map|Option|Result|Fn)§§b¤ },\n")
-    s = s + j("    ¤builtin¤: { ¤name¤: ¤support.function.builtin.qoqnoos¤, ¤match¤: ¤§§b(" + builtin_alternation() + ")(?=§§s*§§()¤ },\n")
-    s = s + j("    ¤call¤: { ¤name¤: ¤entity.name.function.call.qoqnoos¤, ¤match¤: ¤§§b[A-Za-z_][A-Za-z0-9_]*(?=§§s*§§()¤ }\n")
+    s = s + j("    ¤comment¤: { ¤name¤: ¤comment.line.number-sign.ghoghnoos¤, ¤match¤: ¤#.*$¤ },\n")
+    s = s + j("    ¤string¤: { ¤name¤: ¤string.quoted.double.ghoghnoos¤, ¤begin¤: ¤§¤¤, ¤end¤: ¤§¤¤, ¤patterns¤: [{ ¤name¤: ¤constant.character.escape.ghoghnoos¤, ¤match¤: ¤§§§§[nrt0§¤§§§§]¤ }] },\n")
+    s = s + j("    ¤number¤: { ¤patterns¤: [{ ¤name¤: ¤constant.numeric.hex.ghoghnoos¤, ¤match¤: ¤§§b0[xX][0-9A-Fa-f_]+§§b¤ }, { ¤name¤: ¤constant.numeric.float.ghoghnoos¤, ¤match¤: ¤§§b[0-9]+§§.[0-9]+§§b¤ }, { ¤name¤: ¤constant.numeric.integer.ghoghnoos¤, ¤match¤: ¤§§b[0-9]+§§b¤ }] },\n")
+    s = s + j("    ¤function-def¤: { ¤match¤: ¤§§b(fn)§§s+([A-Za-z_][A-Za-z0-9_]*)¤, ¤captures¤: { ¤1¤: { ¤name¤: ¤storage.type.function.ghoghnoos¤ }, ¤2¤: { ¤name¤: ¤entity.name.function.ghoghnoos¤ } } },\n")
+    s = s + j("    ¤keyword¤: { ¤patterns¤: [{ ¤name¤: ¤keyword.control.ghoghnoos¤, ¤match¤: ¤§§b(if|elif|else|while|for|in|return|break|continue|match)§§b¤ }, { ¤name¤: ¤keyword.operator.logical.ghoghnoos¤, ¤match¤: ¤§§b(and|or|not)§§b¤ }, { ¤name¤: ¤storage.type.ghoghnoos¤, ¤match¤: ¤§§b(let|var|global|fn|struct|enum|trait|impl|import|self)§§b¤ }] },\n")
+    s = s + j("    ¤constant¤: { ¤name¤: ¤constant.language.boolean.ghoghnoos¤, ¤match¤: ¤§§b(true|false|None|Some|Ok|Err)§§b¤ },\n")
+    s = s + j("    ¤type¤: { ¤name¤: ¤support.type.primitive.ghoghnoos¤, ¤match¤: ¤§§b(Int|Float|Bool|Str|Unit|Map|Option|Result|Fn)§§b¤ },\n")
+    s = s + j("    ¤builtin¤: { ¤name¤: ¤support.function.builtin.ghoghnoos¤, ¤match¤: ¤§§b(" + builtin_alternation() + ")(?=§§s*§§()¤ },\n")
+    s = s + j("    ¤call¤: { ¤name¤: ¤entity.name.function.call.ghoghnoos¤, ¤match¤: ¤§§b[A-Za-z_][A-Za-z0-9_]*(?=§§s*§§()¤ }\n")
     return s + "  }\n}\n"
 
 fn snippet(name: Str, prefix: Str, body: Str, desc: Str, last: Bool) -> Str:
@@ -152,7 +152,7 @@ fn write_localizations():
             write("package.nls." + vscode_locale(code) + ".json", body)
 
 fn draw_icons():
-    let logo = join_path(repo, "assets/qoqnoos-icon.png")
+    let logo = join_path(repo, "assets/ghoghnoos-icon.png")
     make_dir(join_path(ext, "images"))
     # 128 x 128 extension icon
     canvas_open(128, 128)
@@ -180,10 +180,10 @@ fn vsix_manifest() -> Str:
     var s = "<?xml version='1.0' encoding='utf-8'?>\n"
     s = s + "<PackageManifest Version='2.0.0' xmlns='http://schemas.microsoft.com/developer/vsx-schema/2011' xmlns:d='http://schemas.microsoft.com/developer/vsx-schema-design/2011'>\n"
     s = s + "  <Metadata>\n"
-    s = s + "    <Identity Language='en-US' Id='qoqnoos-lang' Version='" + VERSION + "' Publisher='qoqnoos' />\n"
+    s = s + "    <Identity Language='en-US' Id='qoqnoos-lang' Version='" + VERSION + "' Publisher='ghoghnoos' />\n"
     s = s + "    <DisplayName>GhOGhNOOS</DisplayName>\n"
     s = s + "    <Description xml:space='preserve'>GhOGhNOOS language support</Description>\n"
-    s = s + "    <Tags>qoqnoos,qq</Tags>\n"
+    s = s + "    <Tags>ghoghnoos,qq</Tags>\n"
     s = s + "    <Categories>Programming Languages,Snippets</Categories>\n"
     s = s + "    <GalleryFlags>Public</GalleryFlags>\n"
     s = s + "    <Properties>\n"
@@ -224,8 +224,8 @@ make_dir(ext)
 
 write("package.json", package_json())
 write("language-configuration.json", language_configuration())
-write("syntaxes/qoqnoos.tmLanguage.json", grammar())
-write("snippets/qoqnoos.json", snippets())
+write("syntaxes/ghoghnoos.tmLanguage.json", grammar())
+write("snippets/ghoghnoos.json", snippets())
 write("README.md", readme())
 copy_file(join_path(repo, "LICENSE"), join_path(ext, "LICENSE.txt"))
 write_localizations()

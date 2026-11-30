@@ -86,7 +86,7 @@ fn usage():
     print("GhOGhNOOS " + QQ_VERSION)
     print("")
     print(tr("استفاده:"))
-    let rows = [["qoqnoos run <file.qq>", "بررسی نوع، ساخت کد ماشین و اجرا"], ["qoqnoos interp <file.qq>", "اجرا با مفسر (بدون ساخت کد ماشین)"], ["qoqnoos build <file.qq> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["qoqnoos check <file.qq>", "فقط بررسی نحو و نوع"], ["qoqnoos tokens <file.qq>", "نمایش توکن‌ها"], ["qoqnoos ast <file.qq>", "نمایش درخت نحو"], ["qoqnoos builtins", "فهرست توابع داخلی"], ["qoqnoos version", "نمایش نسخه"]]
+    let rows = [["ghoghnoos run <file.qq>", "بررسی نوع، ساخت کد ماشین و اجرا"], ["ghoghnoos interp <file.qq>", "اجرا با مفسر (بدون ساخت کد ماشین)"], ["ghoghnoos build <file.qq> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["ghoghnoos check <file.qq>", "فقط بررسی نحو و نوع"], ["ghoghnoos tokens <file.qq>", "نمایش توکن‌ها"], ["ghoghnoos ast <file.qq>", "نمایش درخت نحو"], ["ghoghnoos builtins", "فهرست توابع داخلی"], ["ghoghnoos version", "نمایش نسخه"]]
     for r in rows:
         print("  " + pad_right(r[0], 34) + " " + tr(r[1]))
     print("")
@@ -96,11 +96,11 @@ fn usage():
     print("  " + pad_right("--diag=lines", 34) + " " + tr("خطاها به شکل error:LINE: پیام (برای ابزارها و محیط)"))
     print("  " + lang_codes().join(" "))
 
-# where `run` keeps the machine code of a program: ~/.cache/qoqnoos/run/<name>-<hash of its full path>
+# where `run` keeps the machine code of a program: ~/.cache/ghoghnoos/run/<name>-<hash of its full path>
 fn run_cache_path(main_abs: Str) -> Str:
     var d = join_path(env("HOME"), ".cache")
     make_dir(d)
-    d = join_path(d, "qoqnoos")
+    d = join_path(d, "ghoghnoos")
     make_dir(d)
     d = join_path(d, "run")
     make_dir(d)
@@ -146,7 +146,7 @@ var cmd = ""
 if len(args) > 1:
     cmd = args[1]
 if cmd == "version" or cmd == "--version":
-    print("qoqnoos " + QQ_VERSION)
+    print("ghoghnoos " + QQ_VERSION)
     exit(0)
 if cmd == "builtins":
     # names of the built-in functions (for tools, like the VS Code extension's highlighting)
@@ -190,7 +190,7 @@ elif cmd == "parse":
     print(dbg(parse_source(src), 0))
 elif cmd == "run":
     # type-checked, built to machine code and run in this process's place (D-070): the same output and run-time
-    # errors as the interpreter, many times faster; `qoqnoos interp` keeps the interpreter
+    # errors as the interpreter, many times faster; `ghoghnoos interp` keeps the interpreter
     let main_abs = abs_path(file)
     run_t0 = time_us()
     let prog = load_program(src, main_abs)

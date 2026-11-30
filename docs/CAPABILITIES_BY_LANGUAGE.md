@@ -9,7 +9,7 @@
 ## ۱. زبان‌های عمومی (Python، Java، JavaScript، TypeScript، C، C++، C#، Go، Rust، Swift، Kotlin، PHP، Ruby، Dart، Objective-C، Scala، Perl، Lua، R، Julia، MATLAB، Visual Basic، Delphi، Groovy، Elixir، Erlang، Clojure، F#، OCaml، Haskell)
 | قابلیت | از کجا آمده (فقط ایده) | طراحی ققنوس | محور | وضعیت |
 |---|---|---|---|---|
-| خوانایی و شروع سریع، اسکریپت بدون تشریفات | Python، Ruby، Lua | دستور سطح بالا در فایل، تورفتگی، `qoqnoos run` | 46 | ✓ |
+| خوانایی و شروع سریع، اسکریپت بدون تشریفات | Python، Ruby، Lua | دستور سطح بالا در فایل، تورفتگی، `ghoghnoos run` | 46 | ✓ |
 | نوع ایستا با استنتاج محلی | Kotlin، Swift، Go، TypeScript | `let x = 5`؛ نوع تابع صریح | 1 | ✓ |
 | ایمنی null | Kotlin، Swift، Rust | null وجود ندارد؛ `Option[T]` | 2 | ○ |
 | ساختار داده‌ی نام‌دار | C، Go، Swift | `struct` با فیلد نوع‌دار، سازنده‌ی نام‌دار `Point(x: 1, y: 2)` | 8 | ◐ فاز ۰۳ |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # زبان ققنوس — مجوز ققنوس (LICENSE). بنچمارک کد بومی: هر برنامه ساخته و ۳ بار اجرا می‌شود؛ کمترین زمان چاپ می‌شود (D-026).
 cd "$(dirname "$0")/../.."
-BIN="${QQ_BIN:-./bin/qoqnoos}"
+BIN="${QQ_BIN:-./bin/ghoghnoos}"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 for f in language/bench/*.qq; do

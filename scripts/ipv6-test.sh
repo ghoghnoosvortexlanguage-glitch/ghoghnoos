@@ -3,7 +3,7 @@
 # G109: IPv6 sockets, bracketed HTTP authority and DNS AAAA lookup on both backends.
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 TMP="$(mktemp -d)"
 dns=""
 srv=""

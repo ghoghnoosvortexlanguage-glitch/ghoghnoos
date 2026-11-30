@@ -1,14 +1,14 @@
 # GhOGhNOOS — GhOGhNOOS License (LICENSE). Makes the download package of the language (D-073) and, when given the site's
 # public folder, puts the package and the page data there:
-#   qoqnoos run language/tools/package.qq [SITE_PUBLIC_DIR]
-# Package (dist/qoqnoos-<version>-linux-x86_64[.zip]): bin/qoqnoos (data built in), bin/qoqnoos-ide, lib/ide/i18n,
-# lib/qoqnoos-icon.png, docs/SPEC.md, examples/, extension/*.vsix, editors/qoqnoos.tmLanguage.json, LICENSE, README.txt.
-# Site (SITE_PUBLIC_DIR/downloads/qoqnoos/): the zip, the .vsix, the grammar and site.json (version, sizes, texts of the page in
+#   ghoghnoos run language/tools/package.qq [SITE_PUBLIC_DIR]
+# Package (dist/ghoghnoos-<version>-linux-x86_64[.zip]): bin/ghoghnoos (data built in), bin/ghoghnoos-ide, lib/ide/i18n,
+# lib/ghoghnoos-icon.png, docs/SPEC.md, examples/, extension/*.vsix, editors/ghoghnoos.tmLanguage.json, LICENSE, README.txt.
+# Site (SITE_PUBLIC_DIR/downloads/ghoghnoos/): the zip, the .vsix, the grammar and site.json (version, sizes, texts of the page in
 # every language of docs/site/*.txt, example code). No source code of the compiler or the IDE is packaged.
 let repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
 var qq = env("QQ_BIN")
 if qq == "":
-    qq = join_path(repo, "bin/qoqnoos")
+    qq = join_path(repo, "bin/ghoghnoos")
 if abs_path(qq) == abs_path(self_exe()):
     print_err("QQ_BIN must name the compiler, not this program")
     exit(1)
@@ -57,23 +57,23 @@ for i in 0..line_count(eb):
         ext_ver = part(l, "\"", 1)
 let vsix_name = "qoqnoos-lang-" + ext_ver + ".vsix"
 let vsix = join_path(repo, "extension/vscode/out/" + vsix_name)
-let grammar = join_path(repo, "extension/vscode/out/vsix/extension/syntaxes/qoqnoos.tmLanguage.json")
+let grammar = join_path(repo, "extension/vscode/out/vsix/extension/syntaxes/ghoghnoos.tmLanguage.json")
 if not exists(vsix) or not exists(grammar):
-    fail("build the extension first: qoqnoos run extension/vscode/build.qq")
+    fail("build the extension first: ghoghnoos run extension/vscode/build.qq")
 
-let name = "qoqnoos-" + ver + "-linux-x86_64"
+let name = "ghoghnoos-" + ver + "-linux-x86_64"
 let dist = join_path(repo, "dist/" + name)
 make_dir(dist)
-put(join_path(repo, "bin/qoqnoos"), join_path(dist, "bin/qoqnoos"))
-put(join_path(repo, "bin/qoqnoos-ide"), join_path(dist, "bin/qoqnoos-ide"))
-set_exec(join_path(dist, "bin/qoqnoos"))
-set_exec(join_path(dist, "bin/qoqnoos-ide"))
+put(join_path(repo, "bin/ghoghnoos"), join_path(dist, "bin/ghoghnoos"))
+put(join_path(repo, "bin/ghoghnoos-ide"), join_path(dist, "bin/ghoghnoos-ide"))
+set_exec(join_path(dist, "bin/ghoghnoos"))
+set_exec(join_path(dist, "bin/ghoghnoos-ide"))
 let cats = list_dir(join_path(repo, "ide/i18n"))
 for i in 0..line_count(cats):
     let f = line_at(cats, i)
     if ends_with(f, ".txt"):
         put(join_path(repo, "ide/i18n/" + f), join_path(dist, "lib/ide/i18n/" + f))
-put(join_path(repo, "assets/qoqnoos-icon.png"), join_path(dist, "lib/qoqnoos-icon.png"))
+put(join_path(repo, "assets/ghoghnoos-icon.png"), join_path(dist, "lib/ghoghnoos-icon.png"))
 put(join_path(repo, "docs/SPEC.md"), join_path(dist, "docs/SPEC.md"))
 let exs = list_dir(join_path(repo, "examples"))
 for i in 0..line_count(exs):
@@ -81,24 +81,24 @@ for i in 0..line_count(exs):
     if ends_with(f, ".qq"):
         put(join_path(repo, "examples/" + f), join_path(dist, "examples/" + f))
 put(vsix, join_path(dist, "extension/" + vsix_name))
-put(grammar, join_path(dist, "editors/qoqnoos.tmLanguage.json"))
+put(grammar, join_path(dist, "editors/ghoghnoos.tmLanguage.json"))
 put(join_path(repo, "LICENSE"), join_path(dist, "LICENSE"))
 var readme: [Str] = []
 readme.push("زبان برنامه‌نویسی ققنوس " + ver + " — GhOGhNOOS programming language " + ver)
 readme.push("")
 readme.push("نصب / Install (Linux x86-64):")
 readme.push("    unzip " + name + ".zip -d ~/.local/share")
-readme.push("    ln -sf ~/.local/share/" + name + "/bin/qoqnoos ~/.local/bin/qoqnoos")
-readme.push("    ln -sf ~/.local/share/" + name + "/bin/qoqnoos-ide ~/.local/bin/qoqnoos-ide")
+readme.push("    ln -sf ~/.local/share/" + name + "/bin/ghoghnoos ~/.local/bin/ghoghnoos")
+readme.push("    ln -sf ~/.local/share/" + name + "/bin/ghoghnoos-ide ~/.local/bin/ghoghnoos-ide")
 readme.push("")
 readme.push("اجرا / Run:")
-readme.push("    qoqnoos run examples/hello.qq        # کد ماشین / native code")
-readme.push("    qoqnoos build examples/hello.qq -o hello")
-readme.push("    qoqnoos --lang en check examples/types.qq")
-readme.push("    qoqnoos-ide ~/my-project            # محیط ققنوس / the GhOGhNOOS IDE")
+readme.push("    ghoghnoos run examples/hello.qq        # کد ماشین / native code")
+readme.push("    ghoghnoos build examples/hello.qq -o hello")
+readme.push("    ghoghnoos --lang en check examples/types.qq")
+readme.push("    ghoghnoos-ide ~/my-project            # محیط ققنوس / the GhOGhNOOS IDE")
 readme.push("")
 readme.push("VS Code / VSCodium:   code --install-extension extension/" + vsix_name)
-readme.push("ویرایشگرهای دیگر / other editors: editors/qoqnoos.tmLanguage.json (TextMate grammar)")
+readme.push("ویرایشگرهای دیگر / other editors: editors/ghoghnoos.tmLanguage.json (TextMate grammar)")
 readme.push("مشخصات زبان / language specification: docs/SPEC.md")
 readme.push("مجوز / license: LICENSE (استفاده‌ی رایگان، بدون حق تغییر / free to use, no right to modify)")
 if not write_file(join_path(dist, "README.txt"), readme.join("\n") + "\n"):
@@ -123,11 +123,11 @@ fn zip_dir_named(dir: Str, top: Str, out: Str) -> Bool:
     return ok
 
 if arg(1) != "":
-    let site = join_path(abs_path(arg(1)), "downloads/qoqnoos")
+    let site = join_path(abs_path(arg(1)), "downloads/ghoghnoos")
     make_dir(site)
     put(zip, join_path(site, name + ".zip"))
     put(vsix, join_path(site, vsix_name))
-    put(grammar, join_path(site, "qoqnoos.tmLanguage.json"))
+    put(grammar, join_path(site, "ghoghnoos.tmLanguage.json"))
     let order = ["fa", "en", "ar", "tr", "ru", "zh-CN", "es", "de"]
     var texts: [Str] = []
     for code in order:
@@ -146,9 +146,9 @@ if arg(1) != "":
         ol.push(jq(c))
     var j = "{"
     j = j + "\"version\":" + jq(ver)
-    j = j + ",\"package\":{\"file\":" + jq("/downloads/qoqnoos/" + name + ".zip") + ",\"name\":" + jq(name) + ",\"size\":" + str(file_size(zip)) + "}"
-    j = j + ",\"vsix\":{\"file\":" + jq("/downloads/qoqnoos/" + vsix_name) + ",\"version\":" + jq(ext_ver) + "}"
-    j = j + ",\"grammar\":{\"file\":\"/downloads/qoqnoos/qoqnoos.tmLanguage.json\"}"
+    j = j + ",\"package\":{\"file\":" + jq("/downloads/ghoghnoos/" + name + ".zip") + ",\"name\":" + jq(name) + ",\"size\":" + str(file_size(zip)) + "}"
+    j = j + ",\"vsix\":{\"file\":" + jq("/downloads/ghoghnoos/" + vsix_name) + ",\"version\":" + jq(ext_ver) + "}"
+    j = j + ",\"grammar\":{\"file\":\"/downloads/ghoghnoos/ghoghnoos.tmLanguage.json\"}"
     j = j + ",\"builtins\":" + str(n_builtins)
     j = j + ",\"messageLanguages\":30"
     j = j + ",\"order\":[" + ol.join(",") + "]"

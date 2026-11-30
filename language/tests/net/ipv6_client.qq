@@ -3,6 +3,6 @@
 let port = arg(1)
 let literal = http_request("GET", "http://[::1]:" + port + "/", "", "", 3000)
 print("literal:", literal, http_status())
-print("AAAA:", dns_lookup_all("ipv6.qoqnoos"))
-let named = http_request("GET", "http://ipv6.qoqnoos:" + port + "/", "", "", 3000)
+print("AAAA:", dns_lookup_all("ipv6.ghoghnoos"))
+let named = http_request("GET", "http://ipv6.ghoghnoos:" + port + "/", "", "", 3000)
 print("DNS TCP:", named, http_status())

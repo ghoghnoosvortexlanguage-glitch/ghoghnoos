@@ -4,7 +4,7 @@
 #   bash scripts/p256-check.sh
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 step() {
     local name="$1"; shift
     echo "== $name"

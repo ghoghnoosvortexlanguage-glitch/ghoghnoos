@@ -5,7 +5,7 @@
 # ذخیره در پوشه‌ی simorgh پروژه)، بی‌کلید (هیچ درخواستی نرود) و بی‌سرور (بدون گیر کردن).
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 TMP="$(mktemp -d)"
 PORT=39431
 PNG=language/tests/native_gfx/img/rgb.png
@@ -50,8 +50,8 @@ QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:س;char:ل;char:ا;char:م;key:
 mock_done
 check "گفتگو: درخواست با پیام کاربر" 'grep -q "^POST /api/simorgh/v1/chat/completions" "$TMP/log.txt" && grep -q "\"role\":\"user\",\"content\":\"سلام\"" "$TMP/log.txt"'
 check "گفتگو: تصویر محیط ساخته شد" '[ -s "$TMP/s.png" ] && grep -q "snapshot:" "$TMP/ide.out"'
-# کد پاسخ مستقیم در فایل پروژه نوشته می‌شود (W-29) و متن قبلی در .qoqnoos/history می‌ماند
-check "کد پاسخ در فایل پروژه، با پشتیبان" '[ "$(cat "$TMP/proj/src/hello.qq")" = "print(\"from simorgh\")" ] && ls "$TMP/proj/.qoqnoos/history/" | grep -q "^hello.qq\."'
+# کد پاسخ مستقیم در فایل پروژه نوشته می‌شود (W-29) و متن قبلی در .ghoghnoos/history می‌ماند
+check "کد پاسخ در فایل پروژه، با پشتیبان" '[ "$(cat "$TMP/proj/src/hello.qq")" = "print(\"from simorgh\")" ] && ls "$TMP/proj/.ghoghnoos/history/" | grep -q "^hello.qq\."'
 
 # ۲. فایل باز همراه پیام سیستم می‌رود (بی‌دکمه: فایل باز = درخواست کد)
 fresh; mock 1

@@ -108,4 +108,4 @@
 
 | # | خواسته | کجا اجرا می‌شود | معیار سنجش |
 |---|---|---|---|
-| W-32 | همه‌ی پرامپت‌های `/home/sadegh/karafzar/disin` انجام شود: ققنوس ذره‌ای (`qoqnoos-particles-prompt.md`)، بازسازی سایت با ققنوس (`qoqnoos-site-rebuild-prompt.md`)، افسانه‌ی ققنوس (`phoenix-legend.md`) | `tracks/T25-site-and-particles.md`، CHECKLIST گروه ۲۸ (G3001–G3028) | هر شناسه با تست و عدد اندازه‌گیری‌شده |
+| W-32 | همه‌ی پرامپت‌های `/home/sadegh/karafzar/disin` انجام شود: ققنوس ذره‌ای (`ghoghnoos-particles-prompt.md`)، بازسازی سایت با ققنوس (`qoqnoos-site-rebuild-prompt.md`)، افسانه‌ی ققنوس (`phoenix-legend.md`) | `tracks/T25-site-and-particles.md`، CHECKLIST گروه ۲۸ (G3001–G3028) | هر شناسه با تست و عدد اندازه‌گیری‌شده |

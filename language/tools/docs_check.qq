@@ -1,7 +1,7 @@
 # GhOGhNOOS — GhOGhNOOS License (LICENSE). Documentation check (G008, T00): every file path written inside backticks in
 # docs/*.md and CLAUDE.md must exist in the repository, so the documents never send a reader (or the next session) to a
 # file that is gone. Historical documents and design-only names are listed as exceptions below.
-# Run: qoqnoos run language/tools/docs_check.qq        exit code 1 and one line per missing path when something is wrong
+# Run: ghoghnoos run language/tools/docs_check.qq        exit code 1 and one line per missing path when something is wrong
 global repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
 
 # documents that describe the past on purpose (their paths are history)

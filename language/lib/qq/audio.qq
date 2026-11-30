@@ -179,7 +179,7 @@ fn audio_open() -> Bool:
     let server_version = ts_read_u32(r) & 65535
     if server_version < audio_version:
         audio_version = server_version
-    let t2 = send_command(9, ts_props(["application.name", "application.process.binary"], ["GhOGhNOOS", "qoqnoos"]))
+    let t2 = send_command(9, ts_props(["application.name", "application.process.binary"], ["GhOGhNOOS", "ghoghnoos"]))
     wait_reply(t2, 3000)
     if audio_error != "":
         audio_close()

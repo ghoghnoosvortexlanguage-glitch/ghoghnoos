@@ -71,10 +71,10 @@
 ## ج) ابزار و عملیات
 | # | قابلیت | طرح | وضعیت |
 |---|---|---|---|
-| 43 | REPL و نوت‌بوک | `qoqnoos repl`، playground | ○ |
+| 43 | REPL و نوت‌بوک | `ghoghnoos repl`، playground | ○ |
 | 44 | پکیج‌منیجر و بیلد تکرارپذیر | `ashiyan` | ○ |
 | 45 | زبان‌های بیلد و پیکربندی (Make، CMake، Bazel، Gradle، Docker، Terraform، Nix، CUE، Jsonnet، Dhall) | **یک فایل `build.qq` نوع‌دار و DSL پیکربندی نوع‌دار به‌جای ده‌ها زبان** | ○ |
-| 46 | اسکریپت و پوسته (Bash، PowerShell، AWK) | حالت اسکریپت، API پردازه | ◐ (`qoqnoos run` با کش ۱۴ms، `run_cmd`، `exec`، فایل و پوشه ✓؛ shebang و حالت تعاملی ○) |
+| 46 | اسکریپت و پوسته (Bash، PowerShell، AWK) | حالت اسکریپت، API پردازه | ◐ (`ghoghnoos run` با کش ۱۴ms، `run_cmd`، `exec`، فایل و پوشه ✓؛ shebang و حالت تعاملی ○) |
 | 47 | مستندسازی (Markdown، AsciiDoc، reST) | کامنت مستند و `.qq.md` ادبی | ○ |
 | 48 | زبان بلوکی آموزشی (Scratch، Blockly) | ویرایشگر بلوکی در playground که `.qq` تولید می‌کند | ○ |
 | 49 | نشانه‌گذاری و استایل (HTML، CSS، Sass، Less، Tailwind، Bootstrap) | DSL نوع‌دار HTML و CSS، توکن‌های طراحی، کتابخانه‌ی UI (فریم‌ورک‌های CSS «کتابخانه‌اند»، نه زبان) | ○ |

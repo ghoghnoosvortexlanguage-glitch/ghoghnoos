@@ -3,7 +3,7 @@
 # آزمون دود محیط ققنوس (چیدمان VS Code): بدون پنجره، با رویدادهای اسکریپتی QQ_EVENTS.
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 export QQ_SETTINGS="$TMP/settings.txt"
@@ -74,6 +74,6 @@ o2="$(HOME="$TMP" "$BIN" --time-file "$TMP/t2.txt" run "$TMP/timed.qq" 2>&1)"
 check "زمان کامپایل: compiled سپس cached" '[ "$o1" = "t1" ] && [ "$o2" = "t1" ] && grep -qE "^compiled [0-9]+$" "$TMP/t1.txt" && grep -qE "^cached [0-9]+$" "$TMP/t2.txt"'
 mkdir -p "$TMP/home"
 HOME="$TMP/home" QQ_EVENTS="key:F5:-" timeout 60 "$BIN" run ide/main.qq "$TMP/proj" --snapshot "$TMP/r.png" > /dev/null 2>&1
-check "زمان کامپایل: محیط فایل زمان را پاک کرد" '[ -s "$TMP/r.png" ] && [ -z "$(ls "$TMP/home/.cache/qoqnoos" 2>/dev/null | grep ide-run-time)" ]'
+check "زمان کامپایل: محیط فایل زمان را پاک کرد" '[ -s "$TMP/r.png" ] && [ -z "$(ls "$TMP/home/.cache/ghoghnoos" 2>/dev/null | grep ide-run-time)" ]'
 
 exit $rc

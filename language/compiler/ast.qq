@@ -1,5 +1,5 @@
 # GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler: syntax tree as one uniform node type, and its debug form
-# (identical to the seed's `qoqnoos parse` output).
+# (identical to the seed's `ghoghnoos parse` output).
 import lexer
 
 # k: kind; name: identifier, text or operator; num/fl/flag: literal values; kids: children; line: source line

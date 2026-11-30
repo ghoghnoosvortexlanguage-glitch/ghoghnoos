@@ -4,8 +4,8 @@
 ![محیط به فارسی با ابزار یافتن](ide-screenshot-fa.png)
 
 - **کد:** `ide/main.qq`، کامل به زبان ققنوس (کد انگلیسی). رابط به **۳۰ زبان** (`ide/i18n/*.txt`، فهرست: `ide/i18n/languages.txt`).
-- **اجرا:** `qoqnoos run ide/main.qq [پوشه‌ی پروژه] [--lang CODE]`. بدون پنجره: `... --snapshot out.png` با رویدادهای `QQ_EVENTS`.
-- **تنظیمات:** `~/.config/qoqnoos/settings.txt` (زبان، اندازه‌ی متن، عرض نوار کناری، ارتفاع پنل، اندازه‌ی پنجره). متغیر `QQ_SETTINGS` مسیر دیگری می‌دهد.
+- **اجرا:** `ghoghnoos run ide/main.qq [پوشه‌ی پروژه] [--lang CODE]`. بدون پنجره: `... --snapshot out.png` با رویدادهای `QQ_EVENTS`.
+- **تنظیمات:** `~/.config/ghoghnoos/settings.txt` (زبان، اندازه‌ی متن، عرض نوار کناری، ارتفاع پنل، اندازه‌ی پنجره). متغیر `QQ_SETTINGS` مسیر دیگری می‌دهد.
 - **آزمون:** `scripts/ide-smoke.sh` (۱۵ آزمون، در `scripts/ci.sh`).
 
 ## اندازه‌ها (مثل VS Code)
@@ -33,10 +33,10 @@
 - **کامپایل/اجرا/ساخت:** F7، F5، Ctrl+Shift+B (فایل اجرایی بومی در `build/`). کامپایلر با زبان رابط (`--lang`) و `--diag=lines` اجرا می‌شود، پس پیام‌های خطا هم به همان زبان‌اند.
 
 ## اکستنشن VS Code (ساخته‌شده با ققنوس)
-`qoqnoos run tools/vscode/build.qq [--install]` یک `.vsix` می‌سازد: گرامر رنگ‌آمیزی (فهرست توابع داخلی از `qoqnoos builtins`)،
+`ghoghnoos run tools/vscode/build.qq [--install]` یک `.vsix` می‌سازد: گرامر رنگ‌آمیزی (فهرست توابع داخلی از `ghoghnoos builtins`)،
 تنظیمات زبان (توضیح `#`، پرانتزها، تورفتگی بعد از `:`)، ۸ snippet، آیکون ققنوس برای فایل‌های `.qq`، و نام/توضیح به ۳۰ زبان.
 بسته‌بندی zip و آیکون‌ها با توابع داخلی ققنوس ساخته می‌شوند؛ هیچ ابزار Node لازم نیست. نصب روی این سیستم انجام و تأیید شد
-(`code --list-extensions` → `qoqnoos.qoqnoos-lang@0.2.0`). حذف: `code --uninstall-extension qoqnoos.qoqnoos-lang`.
+(`code --list-extensions` → `ghoghnoos.qoqnoos-lang@0.2.0`). حذف: `code --uninstall-extension ghoghnoos.qoqnoos-lang`.
 
 ![آیکون اکستنشن](vscode-extension-icon.png)
 

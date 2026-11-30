@@ -1,11 +1,11 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A stand-in DNS server for scripts/dns-test.sh: dns_mock.qq <port> <count>
-#   test.qoqnoos   -> A 10.1.2.3 (answer name compressed to the question)
-#   two.qoqnoos    -> A 127.0.0.2 and A 127.0.0.1
-#   cname.qoqnoos  -> CNAME test.qoqnoos, then A 10.9.8.7
-#   missing.qoqnoos -> "no such name" (rcode 3)
-#   slow.qoqnoos   -> no answer
-#   spoof.qoqnoos  -> an answer with the wrong id only (the client must ignore it)
+#   test.ghoghnoos   -> A 10.1.2.3 (answer name compressed to the question)
+#   two.ghoghnoos    -> A 127.0.0.2 and A 127.0.0.1
+#   cname.ghoghnoos  -> CNAME test.ghoghnoos, then A 10.9.8.7
+#   missing.ghoghnoos -> "no such name" (rcode 3)
+#   slow.ghoghnoos   -> no answer
+#   spoof.ghoghnoos  -> an answer with the wrong id only (the client must ignore it)
 let port = int(arg(1))
 let count = int(arg(2))
 let fd = udp_open("127.0.0.1", port)
@@ -100,17 +100,17 @@ while served < count:
     let pport = int(part(peer, ":", 1))
     let id = byte_at(q, 0) * 256 + byte_at(q, 1)
     let name = name_of(q)
-    if type_of(q) == 28 and name == "ipv6.qoqnoos":
+    if type_of(q) == 28 and name == "ipv6.ghoghnoos":
         udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 28, 0, 1, 0, 0, 0, 60, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], 1, false))
-    elif type_of(q) == 28 and name == "two.qoqnoos":
+    elif type_of(q) == 28 and name == "two.ghoghnoos":
         udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 28, 0, 1, 0, 0, 0, 60, 0, 16, 32, 1, 13, 184, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], 1, false))
-    elif type_of(q) == 28 or name == "ipv6.qoqnoos":
+    elif type_of(q) == 28 or name == "ipv6.ghoghnoos":
         udp_send(fd, host, pport, reply(q, id, 0, [], 0, false))
-    elif name == "test.qoqnoos":
+    elif name == "test.ghoghnoos":
         udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 10, 1, 2, 3], 1, false))
-    elif name == "cname.qoqnoos":
+    elif name == "cname.ghoghnoos":
         var a: [Int] = [192, 12, 0, 5, 0, 1, 0, 0, 0, 60]
-        let target = labels("test.qoqnoos")
+        let target = labels("test.ghoghnoos")
         for x in u16(len(target)):
             a.push(x)
         for x in target:
@@ -120,32 +120,32 @@ while served < count:
         for x in [0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 10, 9, 8, 7]:
             a.push(x)
         udp_send(fd, host, pport, reply(q, id, 0, a, 2, false))
-    elif name == "two.qoqnoos":
+    elif name == "two.ghoghnoos":
         # two addresses: the first one never answers (scripts/tls-test.sh puts a silent server there)
         udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 127, 0, 0, 2, 192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 127, 0, 0, 1], 2, false))
-    elif name == "missing.qoqnoos":
+    elif name == "missing.ghoghnoos":
         udp_send(fd, host, pport, reply(q, id, 3, [], 0, false))
-    elif name == "spoof.qoqnoos":
+    elif name == "spoof.ghoghnoos":
         udp_send(fd, host, pport, reply(q, (id + 1) % 65536, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 6, 6, 6, 6], 1, false))
-    elif name == "truncated.qoqnoos":
+    elif name == "truncated.ghoghnoos":
         udp_send(fd, host, pport, reply(q, id, 0, [], 0, true))
-    elif name == "malformed.qoqnoos":
+    elif name == "malformed.ghoghnoos":
         udp_send(fd, host, pport, reply(q, id, 0, [], 1, false))
-    elif name == "badpointer.qoqnoos":
+    elif name == "badpointer.ghoghnoos":
         udp_send(fd, host, pport, reply(q, id, 0, [192, 255, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 10, 1, 2, 3], 1, false))
-    elif name == "cache.qoqnoos":
+    elif name == "cache.ghoghnoos":
         cache_queries += 1
         if cache_queries == 1:
             udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 1, 0, 4, 10, 1, 2, 3], 1, false))
         else:
             udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 10, 9, 8, 7], 1, false))
-    elif name == "zero.qoqnoos":
+    elif name == "zero.ghoghnoos":
         zero_queries += 1
         if zero_queries == 1:
             udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 0, 0, 4, 10, 1, 2, 3], 1, false))
         else:
             udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 10, 9, 8, 7], 1, false))
-    elif name == "retry.qoqnoos":
+    elif name == "retry.ghoghnoos":
         retry_queries += 1
         if retry_queries > 1:
             udp_send(fd, host, pport, reply(q, id, 0, [192, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 10, 9, 8, 7], 1, false))

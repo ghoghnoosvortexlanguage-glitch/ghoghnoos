@@ -2,7 +2,7 @@
 # زبان ققنوس — مجوز ققنوس (LICENSE). گرافیک بومی (prelude به ققنوس) در برابر مفسر: خروجی و بایت‌های PNG باید یکی باشد.
 set -u
 cd "$(dirname "$0")/.."
-BIN="$PWD/bin/qoqnoos"
+BIN="$PWD/bin/ghoghnoos"
 TMP="$(mktemp -d)"
 rc=0
 for f in language/tests/native_gfx/*.qq; do

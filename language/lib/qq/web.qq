@@ -103,7 +103,7 @@ fn web_tunnel_begin(proxy: Str, host: Str, port: Int, timeout_ms: Int) -> Int:
     if contains(host, ":"):
         target_host = "[" + host + "]"
     let target = target_host + ":" + str(port)
-    if not tcp_send(fd, "CONNECT " + target + " HTTP/1.1\r\nHost: " + target + "\r\nUser-Agent: qoqnoos\r\n\r\n"):
+    if not tcp_send(fd, "CONNECT " + target + " HTTP/1.1\r\nHost: " + target + "\r\nUser-Agent: ghoghnoos\r\n\r\n"):
         tcp_close(fd)
         web_last_error = "no connection to the proxy " + proxy
         return -1
@@ -245,7 +245,7 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
         addrs = web_addresses(host)
     if len(addrs) == 0:
         return web_fail("name not found: " + host)
-    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: qoqnoos\r\n"
+    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: ghoghnoos\r\n"
     for h in split_lines(headers):
         if byte_len(h) > 0:
             req = req + h + "\r\n"
@@ -524,7 +524,7 @@ fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) ->
         web_last_error = "name not found: " + host
         return false
     let ip = wb_addrs[0]
-    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: qoqnoos\r\n"
+    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: ghoghnoos\r\n"
     for h in split_lines(headers):
         if byte_len(h) > 0:
             req = req + h + "\r\n"

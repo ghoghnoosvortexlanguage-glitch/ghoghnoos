@@ -1,7 +1,7 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # GhOGhNOOS IDE ("GhOGhNOOS Compiler"), written entirely in GhOGhNOOS.
 # Layout, metrics and features follow VS Code; the UI is translated into 30 languages (ide/i18n).
-# Run:  qoqnoos run ide/main.qq [project-dir] [--lang CODE] [--snapshot out.png]
+# Run:  ghoghnoos run ide/main.qq [project-dir] [--lang CODE] [--snapshot out.png]
 import chat
 
 # ---------------- theme (phoenix dark) ----------------
@@ -137,11 +137,11 @@ fn language_name(code: Str) -> Str:
         return dict_get("langs", code)
     return code
 
-# ---------------- settings (~/.config/qoqnoos/settings.txt) ----------------
+# ---------------- settings (~/.config/ghoghnoos/settings.txt) ----------------
 fn settings_path() -> Str:
     if env("QQ_SETTINGS") != "":
         return env("QQ_SETTINGS")
-    return join_path(home_dir(), ".config/qoqnoos/settings.txt")
+    return join_path(home_dir(), ".config/ghoghnoos/settings.txt")
 
 fn cfg_int(key: Str, def: Int) -> Int:
     let v = dict_get("cfg", key)
@@ -1697,18 +1697,18 @@ fn qq_args(rest: Str) -> Str:
     return "--lang\n" + lang + "\n--diag=lines\n" + rest
 
 # the GhOGhNOOS compiler: QQ_BIN, this program when it is the compiler (run by the interpreter),
-# a qoqnoos next to this program (native build of the environment), otherwise qoqnoos from PATH
+# a ghoghnoos next to this program (native build of the environment), otherwise ghoghnoos from PATH
 fn compiler() -> Str:
     let forced = env("QQ_BIN")
     if forced != "":
         return forced
     let me = self_exe()
-    if base_name(me) == "qoqnoos":
+    if base_name(me) == "ghoghnoos":
         return me
-    let near = join_path(dir_name(me), "qoqnoos")
+    let near = join_path(dir_name(me), "ghoghnoos")
     if exists(near):
         return near
-    return "qoqnoos"
+    return "ghoghnoos"
 
 # a time for the output panel in seconds with decimals (owner: "0.001", "0.0001"): 4 decimals from a millisecond up,
 # 6 (microseconds) below, trailing zeros dropped. QQ_IDE_FIXED_MS: always that text (tests compare pictures of two runs)
@@ -1743,9 +1743,9 @@ fn run_compiler(job: Str):
         record_output(tf("msg.compiling", "f", name), o, t("msg.compile_ok"), path)
         output = output + "\n" + tf("msg.compile_time", "s", shown_secs(us))
     elif job == "run":
-        # `qoqnoos run` builds machine code (kept in ~/.cache/qoqnoos/run while nothing changes) and runs it; the
+        # `ghoghnoos run` builds machine code (kept in ~/.cache/ghoghnoos/run while nothing changes) and runs it; the
         # compiler writes how long the compile took to a file before the program starts
-        let tf_path = join_path(home_dir(), ".cache/qoqnoos/ide-run-time-" + str(time_ms()))
+        let tf_path = join_path(home_dir(), ".cache/ghoghnoos/ide-run-time-" + str(time_ms()))
         make_dir(dir_name(tf_path))
         let o = run_cmd(qq, "--time-file\n" + tf_path + "\n" + qq_args("run\n" + path), 30000)
         let total = time_us() - t0
@@ -2535,7 +2535,7 @@ if start_lang == "":
         start_lang = "en"
 load_language(start_lang)
 
-let icon_path = pkg_path("../assets/qoqnoos-icon.png", "lib/qoqnoos-icon.png")
+let icon_path = pkg_path("../assets/ghoghnoos-icon.png", "lib/ghoghnoos-icon.png")
 if not snapshot_mode:
     install_desktop_entry(abs_path(icon_path))
 if snapshot_mode:

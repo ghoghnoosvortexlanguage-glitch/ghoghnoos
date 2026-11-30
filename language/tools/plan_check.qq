@@ -2,7 +2,7 @@
 # (prompts/master/*.md, tracks, libraries top level, owner) must exist, so a session is never sent to a file that is gone.
 # Not part of scripts/ci.sh on purpose: the plan names files that are planned and not written yet (list "planned" below);
 # the folders of the two library repositories are not scanned (their paths are relative to those repositories).
-# Run: qoqnoos run language/tools/plan_check.qq        one line per missing path; exit code 1 when something is missing
+# Run: ghoghnoos run language/tools/plan_check.qq        one line per missing path; exit code 1 when something is missing
 global repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
 
 # folders of the plan that are scanned (only *.md files directly inside)

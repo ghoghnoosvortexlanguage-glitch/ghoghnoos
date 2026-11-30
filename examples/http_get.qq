@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # HTTP client written with the language's own networking (no library).
-# Run: qoqnoos run http_get.qq http://127.0.0.1:3000/api/health
+# Run: ghoghnoos run http_get.qq http://127.0.0.1:3000/api/health
 var url = arg(1)
 if url == "":
     url = "http://127.0.0.1:3000/api/health"

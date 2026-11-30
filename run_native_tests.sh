@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -u
 cd "$(dirname "$0")"
-BIN=./bin/qoqnoos
-[ -x "$BIN" ] || { echo "باینری qoqnoos ساخته نشده است"; exit 1; }
+BIN=./bin/ghoghnoos
+[ -x "$BIN" ] || { echo "باینری ghoghnoos ساخته نشده است"; exit 1; }
 TMP="$(mktemp -d)"
 pass=0
 fail=0

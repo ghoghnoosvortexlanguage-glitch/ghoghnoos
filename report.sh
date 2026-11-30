@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 {
     echo "=== محیط ==="
     uname -srm
-    ./language/bootstrap/qoqnoos version 2>&1
+    ./language/bootstrap/ghoghnoos version 2>&1
     echo
     bash scripts/ci.sh 2>&1
 } > report.txt 2>&1

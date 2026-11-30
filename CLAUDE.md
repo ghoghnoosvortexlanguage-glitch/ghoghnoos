@@ -20,7 +20,7 @@ docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
 3. **هر ویژگی تست دارد**: تست مثبت، تست خطا، و تست تفاضلی (مفسر در برابر کد بومی باید خروجی یکسان بدهند).
 4. **رمزنگاری**: فقط الگوریتم‌های استاندارد، با بردارهای تست رسمی، constant-time. هیچ الگوریتم جدیدی ابداع نکن.
 5. **ادعای سرعت فقط با بنچمارک تکرارپذیر.** هیچ ادعای «سریع‌تر از X» بدون عدد نه.
-6. **هویت**: نام «زبان ققنوس». **نام لاتین فقط `GhOGhNOOS` (نمایشی) و `ghoghnoos` (فنی، همه حرف کوچک)** است؛ املای قدیمی «Qoq‑noos/qoq‑noos» (در این سطر عمداً با خط‌تیره‌ی نشکن نوشته شده) اشتباه است و در هیچ فایل جدیدی نوشته نمی‌شود (docs/IDENTITY.md، D-112). سرتیتر هر فایل: `# GhOGhNOOS language — GhOGhNOOS license (LICENSE)`. فرمان (تا پایان تبدیل مرحله‌ی دوم هنوز با املای قدیمی بدون خط‌تیره‌ی `qoq‑noos`)، پسوند `.qq`، `ashiyan`، `par`، `qaf`، `qq.std`، `qq.*`.
+6. **هویت**: نام «زبان ققنوس». **نام لاتین فقط `GhOGhNOOS` (نمایشی) و `ghoghnoos` (فنی، همه حرف کوچک)** است؛ املای قدیمی «Qoq‑noos/qoq‑noos» (در این سطر عمداً با خط‌تیره‌ی نشکن نوشته شده) اشتباه است و در هیچ فایل جدیدی نوشته نمی‌شود (docs/IDENTITY.md، D-112). سرتیتر هر فایل: `# GhOGhNOOS language — GhOGhNOOS license (LICENSE)`. فرمان `ghoghnoos` (از ۲۰۲۶-۱۱-۳۰؛ باینری فرمان با املای قدیمی بازنشسته شد)، پسوند `.qq`، `ashiyan`، `par`، `qaf`، `qq.std`، `qq.*`. نام پوشه‌ی مخزن (`qoqnoos-lang`) تا مرحله‌ی سوم تبدیل مانده است.
    مجوز ققنوس (LICENSE)؛ هر فایل سورس سرآیند مجوز دارد.
 7. **پیام‌های کاربر (خطا، راهنما) فارسی و واضح**؛ شناسه‌های کد و نام فایل‌ها انگلیسی. هر پیام تازه باید در `language/i18n/*.txt` (۳۰ زبان) هم
    اضافه شود؛ `language/tools/i18n_compiler_check.qq` و `language/tools/i18n_check.qq compiler` در CI جلوی پیام ترجمه‌نشده را می‌گیرند (D-044).
@@ -37,8 +37,8 @@ docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
    چه شد، چه تست‌هایی سبز است، چه چیزی راستی‌آزمایی نشده، قدم بعدی چیست.
 
 ## دستورهای مهم
-- بسته و صفحه‌ی سایت: `bin/qoqnoos run language/tools/package.qq /home/sadegh/karafzar/public` (بعد rebuild سایت). داده‌ی درونی: `language/compiler/embedded.qq` تولیدی است (build.sh خودش می‌سازد).
-- ساخت (فقط با ققنوس): `bash scripts/build.sh` ← `bin/qoqnoos` و `bin/qoqnoos-ide` (از `language/bootstrap/qoqnoos`، با بررسی نقطه‌ی ثابت).
+- بسته و صفحه‌ی سایت: `bin/ghoghnoos run language/tools/package.qq /home/sadegh/karafzar/public` (بعد rebuild سایت). داده‌ی درونی: `language/compiler/embedded.qq` تولیدی است (build.sh خودش می‌سازد).
+- ساخت (فقط با ققنوس): `bash scripts/build.sh` ← `bin/ghoghnoos` و `bin/ghoghnoos-ide` (از `language/bootstrap/ghoghnoos`، با بررسی نقطه‌ی ثابت).
   بعد از تغییر `language/compiler/`: `bash scripts/build.sh --update-bootstrap`. کامپایلر: `language/compiler/qq.qq`.
 - بخش‌ها (D-066): `language/` (کامپایلر، i18n، tests، tools، bootstrap)، `ide/`، `extension/vscode/`؛ جدول در README.md.
 - تست مفسر: `./run_tests.sh` ؛ تست بومی: `./run_native_tests.sh` ؛ گزارش یکجا: `./report.sh`
@@ -57,6 +57,6 @@ docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
 - مجوز: استفاده‌ی رایگان برای همه، **بدون حق تغییر** (LICENSE، docs/LICENSE_POLICY.md). مخزن عمومی فقط برای مستندات، مشخصات، نمونه‌ها و آزمون‌های سازگاری است؛
   هر جا در prompts/ از «کد باز» نوشته شده، همین‌طور تفسیر شود. سورس خصوصی است مگر صاحب پروژه تصمیم دیگری بگیرد (D-031).
 - **قابلیت، نه کپی:** از هیچ پروژه یا زبان دیگر کد کپی نکن. قبل از افزودن هر ویژگی، `docs/CAPABILITY_MATRIX.md` را ببین و ردیفش را به‌روز کن.
-- هر ویژگی جدید **هزینه‌ی کامپایلش** را اعلام کند (D-026) و با `bin/qoqnoos run language/tools/bench_compile.qq` اندازه‌گیری شود.
-- **`self_exe()` زیر `qoqnoos run` خود برنامه است، نه کامپایلر**: ابزارها کامپایلر را با `QQ_BIN` یا `bin/qoqnoos` پیدا کنند (D-070).
+- هر ویژگی جدید **هزینه‌ی کامپایلش** را اعلام کند (D-026) و با `bin/ghoghnoos run language/tools/bench_compile.qq` اندازه‌گیری شود.
+- **`self_exe()` زیر `ghoghnoos run` خود برنامه است، نه کامپایلر**: ابزارها کامپایلر را با `QQ_BIN` یا `bin/ghoghnoos` پیدا کنند (D-070).
 - ایمنی چندلایه و عمق: `docs/DEPTH_AND_SAFETY.md`. هر لایه‌ی جدید با مدل تهدید و تست همراه باشد.

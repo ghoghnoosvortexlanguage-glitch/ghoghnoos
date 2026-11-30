@@ -13,7 +13,7 @@ if not tls_connect(ip, port, name, 10000):
 if not tls_key_update(request_peer):
     print("KeyUpdate failed:", tls_error)
     exit(1)
-if not tls_send("GET / HTTP/1.1\r\nHost: " + name + "\r\nConnection: close\r\nUser-Agent: qoqnoos\r\n\r\n"):
+if not tls_send("GET / HTTP/1.1\r\nHost: " + name + "\r\nConnection: close\r\nUser-Agent: ghoghnoos\r\n\r\n"):
     print("request failed:", tls_error)
     exit(1)
 var got = ""

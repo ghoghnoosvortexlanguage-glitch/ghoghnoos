@@ -6,14 +6,14 @@ runtime، جمع‌آوری زباله، گرافیک و پنجره، محیط �
 ## ساخت و اجرا (Linux x86-64)
 
 ```bash
-bash scripts/build.sh            # bin/qoqnoos و bin/qoqnoos-ide، فقط با ققنوس (از bootstrap/qoqnoos)
-bin/qoqnoos run برنامه.qq        # بررسی نوع و اجرا
-bin/qoqnoos build برنامه.qq      # فایل اجرایی بومی
-bin/qoqnoos-ide [پوشه‌ی پروژه]    # محیط ققنوس
+bash scripts/build.sh            # bin/ghoghnoos و bin/ghoghnoos-ide، فقط با ققنوس (از bootstrap/ghoghnoos)
+bin/ghoghnoos run برنامه.qq        # بررسی نوع و اجرا
+bin/ghoghnoos build برنامه.qq      # فایل اجرایی بومی
+bin/ghoghnoos-ide [پوشه‌ی پروژه]    # محیط ققنوس
 bash scripts/ci.sh               # همه‌ی آزمون‌ها
 ```
 
-- `language/bootstrap/qoqnoos` کامپایلر ققنوسِ ازپیش‌ساخته است؛ ساخت هر بار بررسی می‌کند کامپایلر ساخته‌شده با خودش همان باشد.
+- `language/bootstrap/ghoghnoos` کامپایلر ققنوسِ ازپیش‌ساخته است؛ ساخت هر بار بررسی می‌کند کامپایلر ساخته‌شده با خودش همان باشد.
   بعد از تغییر کامپایلر: `bash scripts/build.sh --update-bootstrap`.
 
 ## بخش‌ها

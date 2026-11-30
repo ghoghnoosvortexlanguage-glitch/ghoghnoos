@@ -51,8 +51,8 @@
 - [x] رابط به ۳۰ زبان، ۱۰۴ کلید؛ `tools/i18n_check.qq`: «languages: 30 keys: 104 problems: 0»
 - [x] لایه‌ی پلتفرم: کلیپ‌بورد X11، نشانگر، اندازه‌ی صفحه، کمینه‌ی پنجره، CFF/TTC، شکل‌دهی هندی، بوم شفاف، PNG با آلفا، zip
 - [x] توابع داخلی جدید: `dict_*`، `clipboard_*`، `set_cursor`، `screen_w/h`، `lower/upper`، `copy_file`، `home_dir`، `zip_dir`، `canvas_clear`، `exit`
-- [x] فرمان `qoqnoos builtins`
-- [x] اکستنشن VS Code با `tools/vscode/build.qq` ساخته و با `code --install-extension` نصب شد: `qoqnoos.qoqnoos-lang@0.2.0`
+- [x] فرمان `ghoghnoos builtins`
+- [x] اکستنشن VS Code با `tools/vscode/build.qq` ساخته و با `code --install-extension` نصب شد: `ghoghnoos.qoqnoos-lang@0.2.0`
 - نتیجه‌ی `scripts/ci.sh`: مفسر ۵۲ از ۵۲؛ بومی ۲۸ سبز و ۳ ردشده؛ تست واحد ۲ از ۲؛ آزمون محیط ۱۵ از ۱۵؛ صفر وابستگی سبز.
 - **راستی‌آزمایی‌نشده:** تایپ واقعی با صفحه‌کلید فارسی در پنجره، کلیپ‌بورد با برنامه‌های دیگر، کشیدن sash با موس واقعی، ظاهر اکستنشن داخل VS Code (فقط نصب تأیید شد).
 - بعدی: پیام‌های کامپایلر به ۳۰ زبان (`docs/ROADMAP_SELFHOST.md`).
@@ -162,8 +162,8 @@
   پرونده‌هایش با مفسر یکسان است — `scripts/native-ide-test.sh` در CI
 - [x] آزمون کوتاه پنجره‌ی واقعی روی نمایشگر :0 (مفسر و بومی یکسان: اندازه پس از کمینه‌ی ۲۷۰ مدیر پنجره، clipboard، اندازه‌ی صفحه)
 - [x] arg(0) در کد بومی = مسیر کامل منبع برنامه (مثل بسته؛ مفسر همان مسیر نوشته‌شده را می‌دهد)؛ self_exe() همان فایل اجرایی
-- [x] محیط ققنوس کامپایلر را با `compiler()` پیدا می‌کند: QQ_BIN، خودش اگر qoqnoos است، qoqnoos کنار فایل اجرایی، PATH
-  (پشتیبان: _backup/2026-11-02-qoqnoos-native-ide/main.qq)
+- [x] محیط ققنوس کامپایلر را با `compiler()` پیدا می‌کند: QQ_BIN، خودش اگر ghoghnoos است، ghoghnoos کنار فایل اجرایی، PATH
+  (پشتیبان: _backup/2026-11-02-ghoghnoos-native-ide/main.qq)
 - نتیجه: `bash scripts/ci.sh` → exit 0
 
 ## آخرین فاصله‌های مفسر و کد بومی (2026-11-02، master)
@@ -181,7 +181,7 @@
 ## خودمیزبانی — مرحله‌ی ۲: parser به ققنوس (2026-11-02، master)
 - [x] `selfhost/ast.qq` (گره‌ی یکسان برای همه‌ی درخت + چاپ با همان قالب `{:#?}` بذر) و `selfhost/parser.qq` (همه‌ی تبدیل‌ها:
   درون‌یابی رشته، `|>`، `+=` و مانند آن، پارامتر نوع، نام «Type.method» در impl)
-- [x] فرمان تازه‌ی بذر `qoqnoos parse <file>` (فقط تجزیه) برای مقایسه
+- [x] فرمان تازه‌ی بذر `ghoghnoos parse <file>` (فقط تجزیه) برای مقایسه
 - [x] درخت نحو و پیام خطا روی ۱۹۷ فایل .qq مخزن (شامل tests/selfhost/parse_err) برابر بذر؛ درخت محیط ققنوس (۴۸٬۶۹۶ خط) در ۰٫۶۸ ثانیه
 
 ## خودمیزبانی — مرحله‌ی ۳: بررسی نوع، ماژول‌ها و ۳۰ زبان به ققنوس (2026-11-02، master)
@@ -222,20 +222,20 @@
   مفسر خودمیزبان) همان بایت‌ها را می‌دهد
 - [x] `selfhost/rt.qq` (روال‌های کد ماشین و جمع‌آوری زباله)، `moves.qq`، `gen_types.qq`، `gen.qq`، `gen_calls.qq`؛ فرمان `qq build`
 - [x] فایل اجرایی ۷۳ برنامه (tests/ok، regress، rt_err، bundle، ماژول‌ها، native_gfx، native_sys، tools، محیط ققنوس) به فارسی و
-  انگلیسی بایت‌به‌بایت برابر `qoqnoos build` بذر
+  انگلیسی بایت‌به‌بایت برابر `ghoghnoos build` بذر
 - [x] bootstrap: `qq build selfhost/qq.qq` → qq2 برابر qq ساخته‌ی بذر؛ qq2 → qq3 برابر (۲٫۹ مگابایت، 9.1s، ۳۳۱ مگابایت حافظه)
 - زمان ساخت با کامپایلر خودمیزبان: hello 0.67s، محیط ققنوس 5.6s، خود کامپایلر 9.1s (بذر Rust: کمتر از ۱ ثانیه)
 - **راستی‌آزمایی نشده:** مجوز فایل خروجی `qq build` (chmod +x وابسته به umask؛ بذر 755).
 
 ## حذف کامل Rust؛ ققنوس فقط با ققنوس (2026-11-02، master، D-065)
 - [x] خط فرمان ققنوس (`selfhost/qq.qq`) همه‌ی فرمان‌های بذر: run، build، check، tokens، parse، ast، version، builtins، builtins-sig، help
-- [x] `bootstrap/qoqnoos` + `scripts/build.sh` (سه مرحله، نقطه‌ی ثابت) ← `bin/qoqnoos` و `bin/qoqnoos-ide`؛ پیوند در `~/.local/bin`
+- [x] `bootstrap/ghoghnoos` + `scripts/build.sh` (سه مرحله، نقطه‌ی ثابت) ← `bin/ghoghnoos` و `bin/ghoghnoos-ide`؛ پیوند در `~/.local/bin`
 - [x] پیش از حذف، مرجع‌ها از بذر ثبت شد: `tests/selfhost/golden.txt` (۱۲۵۰ خروجی)؛ `scripts/golden.sh`
 - [x] `src/` (۲۲ فایل Rust)، `Cargo.toml`، `Cargo.lock`، `target/` حذف شد؛ پشتیبان: `_backup/2026-11-02-rust-removal/rust-seed.tar.gz`
 - [x] جایگزین‌ها به ققنوس: `tools/bench_compile.qq` (به‌جای پایتون)، `tools/i18n_check.qq compiler` (به‌جای آزمون Rust)،
   `tools/i18n_compiler_check.qq` روی منبع ققنوس (۴۱۲ پیام، ۰ گم‌شده)؛ `prelude.qq` به `selfhost/` رفت؛ آزمون بسته‌ی خودبسنده حذف شد
 - [x] باگ: پیام‌های خود run_cmd (اجرا نشد، مهلت) در مفسر ققنوس با --lang ترجمه نمی‌شد (هنگام ساخت ثابت شده بود) — رفع شد
-- [x] محیط ققنوس: کلیک روی فایل/پوشه‌ی درخت کار نمی‌کرد (ترتیب ناحیه‌ها) — رفع شد، آزمون در ide-smoke؛ `qoqnoos` در PATH نبود
+- [x] محیط ققنوس: کلیک روی فایل/پوشه‌ی درخت کار نمی‌کرد (ترتیب ناحیه‌ها) — رفع شد، آزمون در ide-smoke؛ `ghoghnoos` در PATH نبود
 - [x] `bash scripts/ci.sh` → «همه‌چیز سبز است» (۲۴۳ PASS): مفسر ۱۳۲، بومی ۶۲، ترجمه، golden ۱۲۵۰، ساخت ۷۴ برنامه × ۲ زبان،
   bootstrap، IDE بومی ۱۶، گرافیک ۳، سیستم ۲، IDE دود، صفر وابستگی
 - محدودیت: فایل‌های اجرایی کامپایلر و محیط، prelude/کاتالوگ‌ها/تصویرها را از مسیر مخزن می‌خوانند (کنار مخزن کار می‌کنند)
@@ -278,7 +278,7 @@
 - آزمون تازه: native_divconst (تقسیم و باقی‌مانده بر ۲۸ ثابت، ۹۰۰ مقدار شامل کرانه‌ها، برابر مفسر)
 - `bash scripts/ci.sh` → «همه‌چیز سبز است» (۲۴۷ PASS، golden ۱۲۶۰)
 - **مانده:** فراخوانی با آرگومان روی پشته و بررسی عمق در هر فراخوانی، بدون inline؛ شمارش ارجاع رشته‌ها نیست ولی برای اشیا هست؛
-  مفسر (`qoqnoos run`) هنوز کند است (native_gc 12.4s)
+  مفسر (`ghoghnoos run`) هنوز کند است (native_gc 12.4s)
 
 ## محیط ققنوس روان شد (2026-11-03، master)
 - هزینه‌ی هر فریم با فایل ۱۲۰۰ خطی (۲۰۰ رویداد اسکریپتی، بدون پنجره): **124ms → 9ms** (حرکت)، تایپ 8ms؛ زیر مرز ۱۶ms (۶۰ فریم)
@@ -289,15 +289,15 @@
   (محیط اجراشده با مفسرِ کامپایلر قبلی)؛ `bash scripts/ci.sh` → «همه‌چیز سبز است» (۲۴۷ PASS)
 
 
-## `qoqnoos run` با کد ماشین (2026-11-03، master، D-070)
-- `run` = بررسی نوع + ساخت کد ماشین + `exec`، با نگه‌داری در `~/.cache/qoqnoos/run`؛ مفسر با `qoqnoos interp`
+## `ghoghnoos run` با کد ماشین (2026-11-03، master، D-070)
+- `run` = بررسی نوع + ساخت کد ماشین + `exec`، با نگه‌داری در `~/.cache/ghoghnoos/run`؛ مفسر با `ghoghnoos interp`
 - native_gc: **14.7s (مفسر) → 1.2s**؛ hello بار دوم (از حافظه): **14ms**؛ ۱۳۲ اجرای run = interp یکسان (`scripts/selfhost-test.sh`)
 - باگی که خودم ساختم و رفع شد: ابزارهایی که `run_cmd(self_exe(), ...)` داشتند زیر `run` خودشان را بی‌پایان اجرا می‌کردند (VS Code
-  هنگ می‌کرد)؛ حالا کامپایلر را صریح پیدا می‌کنند (`QQ_BIN` یا `bin/qoqnoos`) و اجرای خودشان را رد می‌کنند
+  هنگ می‌کرد)؛ حالا کامپایلر را صریح پیدا می‌کنند (`QQ_BIN` یا `bin/ghoghnoos`) و اجرای خودشان را رد می‌کنند
 
 ## شبکه: TCP و HTTP با خود ققنوس (2026-11-03، master، D-071)
 - `tcp_connect/listen/accept/send/recv/closed/close`، `http_request/http_status/http_headers`، `byte_len` — فقط system call
-- `bin/qoqnoos run language/tests/ok/net_tcp.qq` و `interp` → هر دو برابر `net_tcp.out` (اتصال، دو جهت، بستن، ۷ حالت خطا)
+- `bin/ghoghnoos run language/tests/ok/net_tcp.qq` و `interp` → هر دو برابر `net_tcp.out` (اتصال، دو جهت، بستن، ۷ حالت خطا)
 - `./scripts/net-test.sh` → `PASS net http (interp)`، `PASS net http (run)` (سرور HTTP ققنوسی: Content-Length، chunked، POST با بدنه‌ی فارسی، 404)
 - روی سایت واقعی (لبه‌ی محلی): `POST /api/simorgh/v1/chat/completions` بدون کلید → `401` با پیام JSON درست؛ `/api/health` → `200`
 - آزمون‌ها: run_tests ۱۳۵ PASS، native ۶۵ PASS، i18n ۱۲، selfhost همه، golden ۱۲۷۵ (۱۵ تازه)، native-ide/gfx/sys، ide-smoke، صفر وابستگی
@@ -322,10 +322,10 @@
 - CI: همه سبز (run_tests ۱۳۵، native ۶۵، i18n، selfhost، golden، gfx/sys/ide بومی، net، ide-smoke، ide-chat، package، صفر وابستگی)
 
 ## مرحله‌ی ۲: بایت‌ها با SIMD (2026-11-03، master، D-074)
-- `bin/qoqnoos run language/bench/bytes_gbps.qq ~/.cache/qq-bench-1g.bin` (1,056,960,597 بایت، یک هسته):
+- `bin/ghoghnoos run language/bench/bytes_gbps.qq ~/.cache/qq-bench-1g.bin` (1,056,960,597 بایت، یک هسته):
   `byte_count` **10.26 GB/s** (103ms)، `byte_find` **10.67 GB/s** (99ms)، خواندن فایل 906ms (قبلاً 3364ms)؛ شمار خط‌ها برابر `grep -c`
 - درستی: `bytes_simd.qq` → «mismatches: 0» در مفسر و بومی؛ همه‌ی CI سبز (run_tests ۱۳۶، native ۶۶، golden ۱۲۸۵، package، ide-chat، ...)
-- صفحه‌ی سایت زنده است: https://www.karafzardigital.com/qoqnoos (دانلود ۸ مگابایت، Range 206 از لبه‌ی Rust)
+- صفحه‌ی سایت زنده است: https://www.karafzardigital.com/ghoghnoos (دانلود ۸ مگابایت، Range 206 از لبه‌ی Rust)
 
 ## رمزنگاری پایه‌ی TLS (2026-11-03، master، D-075)
 - `./scripts/crypto-test.sh` → SHA/HMAC/HKDF ۱۱ بردار، ChaCha20/Poly1305/AEAD ۸، X25519 ۸ (با ۱۰۰۰ تکرار) — همه PASS؛ مفسر = بومی
@@ -353,7 +353,7 @@
 - G002: به `_backup/root-2026-11/` منتقل شد (حذف نشد): `.path-migration-backup.tgz`، `.policy-backup.tgz`، `.rename-backup.tgz`،
   `CLAUDE.md.bak2`، `TRADEMARK.md.bak`، `report.sh.bak`؛ `_backup/` به `.gitignore`
 - G003: `docs/REQUIREMENTS.md` بخش ۱۴ (جدول بندهای جایگزین‌شده؛ R-011 دست نخورد، تناقضش ثبت شد — Q1)
-- G004: `docs/SPEC.md` برچسب [پیاده‌شده/جزئی/طراحی] برای هر بخش (با اجرای واقعی `bin/qoqnoos check` روی ۲۴ نمونه‌ی کوچک)؛ لیترال‌ها
+- G004: `docs/SPEC.md` برچسب [پیاده‌شده/جزئی/طراحی] برای هر بخش (با اجرای واقعی `bin/ghoghnoos check` روی ۲۴ نمونه‌ی کوچک)؛ لیترال‌ها
   دقیق شد (`0b`، `0o`، `1_000`، پسوند، `\u{}`، رشته‌ی خام: طراحی)؛ درون‌یابی `\{}`؛ §۱۴ از نو؛ D-002، D-004، D-005 (بخش case) جایگزین‌شده،
   D-008 با برچسب تناقض Q1؛ `docs/GRAMMAR.ebnf` (پارامتر و case)
 - G005: فهرست فازهای بالای همین فایل با وضعیت واقعی
@@ -372,7 +372,7 @@
 ## هماهنگی با طرح به‌روزشده‌ی صاحب پروژه (2026-11-03، master)
 - خوانده شد: OWNER_WISHES (W-01 تا W-25)، libraries (README، COVERAGE_MAP، LIBRARIES_LIST B001–B069)، T22، T24، CHECKLIST ۲۲ تا ۲۶،
   T17 (S9–S16)، T03 (G410–G417)؛ LEGACY_PHASES (۵۷۳ خط) فقط سرفصل‌ها مرور شد (متن پرامپت‌های قدیمی که نشست‌های پیشین کامل خوانده بودند)
-- `bin/qoqnoos run language/tools/docs_check.qq` → «134 paths checked, 0 missing»؛ `bash scripts/ci.sh` → «همه‌چیز سبز است» (۲۹۶ PASS)
+- `bin/ghoghnoos run language/tools/docs_check.qq` → «134 paths checked, 0 missing»؛ `bash scripts/ci.sh` → «همه‌چیز سبز است» (۲۹۶ PASS)
 - کامیت جدای تغییرات صاحب پروژه: `9f3e4a9`
 - بررسی خودکار شناسه‌ها: همه‌ی Gxxx نام‌برده در OWNER_WISHES، libraries، tracks، MASTER و ROADMAP در CHECKLIST تعریف شده‌اند؛ تکراری نیست
 - تناقض‌ها: D-079 (۸ بند)؛ تصمیم D-080 (TLS در زبان، آذر رویش می‌سازد)؛ MASTER §۵ و ردیف M1، T24 به‌روز شد
@@ -410,12 +410,12 @@
 - راستی‌آزمایی نشده: رد redirect از https به http (سرور آزمون https که redirect بدهد نداریم؛ منطق در کد است)
 
 ## T10: امضای RSA (G103) (2026-11-03، master، D-087)
-- `bin/qoqnoos run language/tests/crypto/vectors_rsa.qq` → «PKCS#1 v1.5 matched: 258 wrong: 0»، «PSS matched: 108 wrong: 0» (4.6s)
+- `bin/ghoghnoos run language/tests/crypto/vectors_rsa.qq` → «PKCS#1 v1.5 matched: 258 wrong: 0»، «PSS matched: 108 wrong: 0» (4.6s)
 - `./scripts/tls-test.sh` → ۱۱ PASS (تازه: گواهی RSA و CertificateVerify با RSA-PSS روی سرور آزمون)
 - زنده با `tls_live.qq`: www.google.com، github.com (ECDSA)، www.microsoft.com، www.apple.com (RSA-PSS، زنجیره‌ی RSA)، سایت خودمان — همه 200
 
 ## محیط ققنوس: نشان، سرعت، پنل راست سیمرغ؛ پاسخ ناقص و چند نشانی (2026-11-03، master، D-088 تا D-090)
-- نشان: WM_CLASS هر برنامه + `~/.local/share/applications/qoqnoos-ide.desktop` (دیدن در داک: راستی‌آزمایی چشمی صاحب پروژه)
+- نشان: WM_CLASS هر برنامه + `~/.local/share/applications/ghoghnoos-ide.desktop` (دیدن در داک: راستی‌آزمایی چشمی صاحب پروژه)
 - سرعت ارسال تصویر (پنجره‌ی واقعی ۱۶۰۰×۹۰۰): تغییر کوچک ۰٫۹۵ms، کل صفحه ۶٫۳ms، بی‌تغییر ۰٫۸ms (قبلاً هر قاب کل تصویر با حلقه‌ی پیکسلی)
 - پنل راست با کاراکتر سیمرغ از سایت واقعی، آنلاین/آفلاین، بخوان/اصلاح کن/دیباگ: `progress-2026-11-03-5-ide-simorgh-right.png`
 - `scripts/ide-chat-test.sh` → ۱۰ PASS (تازه: آنلاین «health، کاراکتر، پیام» و آفلاین)؛ `scripts/tls-test.sh` → تازه «دو نشانی، اولی مرده»
@@ -457,7 +457,7 @@
 - i18n محیط: ۳۰ زبان، ۱۶۹ کلید، ۰ مشکل.
 
 ## T10: AES و AES-GCM زمان‌ثابت؛ TLS_AES_128_GCM_SHA256 (2026-11-04، D-095)
-- `bin/qoqnoos run language/tests/crypto/vectors_aes.qq` → FIPS 197 C.1/C.2/C.3 PASS، Wycheproof «matched: 316 wrong: 0» در 0.68s.
+- `bin/ghoghnoos run language/tests/crypto/vectors_aes.qq` → FIPS 197 C.1/C.2/C.3 PASS، Wycheproof «matched: 316 wrong: 0» در 0.68s.
 - مفسر (حالت کوتاه، ۴۰ مورد) = بومی، 2m21s.
 - `vectors_tls13.qq` → ۱۸/۱۸ بومی و مفسر؛ ۴ تازه: رکورد رمزشده‌ی دست‌دهی سرور RFC 8448 (679 بایت) و Finished کلاینت، بستن و باز کردن
   بایت‌به‌بایت، رکورد دست‌خورده رد.
@@ -496,14 +496,14 @@
 - کامیت‌ها: 2c7662a (D-100، NEXT)، 13d3dd1 (بازتولید embedded.qq).
 - اعمال D-100 (D-101): جدول S9 تا S16، MASTER بخش ۱ و ۵، عنوان T17، README کتابخانه‌ها، G2604، هشدار تاریخی LEGACY_PHASES.
   ابزار تازه‌ی اطلاع‌رسانی `language/tools/plan_check.qq` (مسیرهای طرح اصلی؛ خارج از CI) نوشته شد و **هنوز اجرا نشده**.
-- راستی‌آزمایی نشده: `bin/qoqnoos run language/tools/plan_check.qq` و docs_check پس از اصلاحات D-101.
+- راستی‌آزمایی نشده: `bin/ghoghnoos run language/tools/plan_check.qq` و docs_check پس از اصلاحات D-101.
 
 ## T10: بررسی session id در ServerHello و بردارهای P-256 (2026-11-13)
 - `bash scripts/p256-check.sh` پیش از اصلاح session id سبز شد؛ شامل ساخت سه‌مرحله‌ای، بردارهای RFC 6979 و RFC 5903 §8.1، مقایسه‌ی ladder با double-and-add برای ۲۵ اسکالر، آزمون‌های ورودی نامعتبر، `crypto-test.sh`، `tls-test.sh` و CI.
 - `language/lib/qq/tls.qq`: در `server_hello`، `legacy_session_id_echo` با شناسه‌ی ClientHello به‌صورت ثابت‌زمان مقایسه می‌شود؛ طول حداکثر ۳۲، کوتاهی پیام و طول extension نیز بررسی می‌شود.
 - `language/tests/crypto/vectors_tls13.qq`: چهار آزمون رگرسیون برای شناسه‌ی نابرابر، طول بیش از ۳۲، فیلد ناقص و شناسه‌ی خالیِ برابر. `scripts/tls-test.sh`: ۲۲/۲۲ بردار در مفسر و بومی و همه‌ی آزمون‌های زنده PASS.
 - `QQ_BLESS=1 bash scripts/golden.sh`: ۱۴۵۵ خروجی مرجع ثبت شد؛ نسخه‌ی قبلی در `_backup/2026-11-13-tls-session-id/language/tests/selfhost/golden.txt` نگه‌داری شد.
-- `bash scripts/ci.sh`: «همه‌چیز سبز است»؛ مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵، selfhost شامل ۱۵۲ اجرای تفاضلی و ۹۰ برنامه‌ی بومی، رمزنگاری P-256 شانزده بررسی، TLS سبز، docs_check برابر ۲۱۸ مسیر بدون مورد گمشده، plan_check برابر ۱۳۱ مسیر بدون مورد گمشده و بررسی صفر وابستگی سبز. پس از افزودن همین گزارش‌ها: `./bin/qoqnoos run language/tools/docs_check.qq` برابر ۲۲۳ مسیر بدون مورد گمشده و `./bin/qoqnoos run language/tools/plan_check.qq` برابر ۱۳۱ مسیر بدون مورد گمشده.
+- `bash scripts/ci.sh`: «همه‌چیز سبز است»؛ مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵، selfhost شامل ۱۵۲ اجرای تفاضلی و ۹۰ برنامه‌ی بومی، رمزنگاری P-256 شانزده بررسی، TLS سبز، docs_check برابر ۲۱۸ مسیر بدون مورد گمشده، plan_check برابر ۱۳۱ مسیر بدون مورد گمشده و بررسی صفر وابستگی سبز. پس از افزودن همین گزارش‌ها: `./bin/ghoghnoos run language/tools/docs_check.qq` برابر ۲۲۳ مسیر بدون مورد گمشده و `./bin/ghoghnoos run language/tools/plan_check.qq` برابر ۱۳۱ مسیر بدون مورد گمشده.
 - پشتیبان پیش از ویرایش فایل‌های TLS، آزمون و مستندات: `_backup/2026-11-13-tls-session-id/`. G107 کامل نیست؛ CAVP/Wycheproof، KeyUpdate و alert کامل هنوز مانده‌اند.
 
 ## T10: Wycheproof، KeyUpdate و بستن TLS تمیز (2026-11-13)
@@ -518,7 +518,7 @@
 
 ## G2907، G1102، G1103: دوربین، JPEG، BLAKE2، Argon2 و KDF (2026-11-11 تا 2026-11-13)
 - [x] دوربین (V4L2، فقط `__syscall` در prelude): `camera_open`، `camera_frame`، `camera_width`، `camera_height`، `camera_name`، `camera_close`، `yuyv_to_rgb` در `language/compiler/prelude.qq`، `builtins.qq` و `builtin_calls.qq` (D-106)؛ MJPG هم پذیرفته می‌شود و `camera_picture` در `qq.jpeg` هر دو فرمت را به RGB می‌دهد (D-109).
-  دستور: `bash scripts/camera-build.sh` (دو گام با `--update-bootstrap`)؛ خروجی: «ساخته شد: bin/qoqnoos (5615896 بایت، نقطه‌ی ثابت برقرار)»؛ `bash scripts/camera-test.sh` ← `PASS  camera: 16 checks` (بدون باز کردن دوربین).
+  دستور: `bash scripts/camera-build.sh` (دو گام با `--update-bootstrap`)؛ خروجی: «ساخته شد: bin/ghoghnoos (5615896 بایت، نقطه‌ی ثابت برقرار)»؛ `bash scripts/camera-test.sh` ← `PASS  camera: 16 checks` (بدون باز کردن دوربین).
 - [x] رمزگشای JPEG پایه `language/lib/qq/jpeg.qq` (D-107): `bash scripts/jpeg-test.sh` ← `PASS  jpeg: 21 checks`.
 - [x] `language/lib/qq/kdf.qq` (D-108): PBKDF2-HMAC-SHA256 و scrypt؛ `bash scripts/kdf-test.sh` ← `PASS  kdf: 11 checks (native)` با بردارهای RFC 7914.
 - [x] `language/lib/qq/blake2.qq` (D-110): BLAKE2b و BLAKE2s؛ `bash scripts/blake2-test.sh` ← `PASS  blake2: 9 checks (native)` با بردارهای RFC 7693 (نمونه‌ی «abc» و خودآزمون پیوست E).
@@ -558,7 +558,7 @@
 
 ## T10: mutation smoke-fuzz برای DER/X.509 (G101، 2026-11-14)
 - `language/tests/crypto/fuzz_x509.qq` یک corpus قطعی از گواهی‌های leaf/intermediate/root می‌گیرد و تمام prefixها، تغییر تک‌بایتی، ۳۸۴ تغییر چندبایتی و ۲۵۶ ورودی بایتی تصادفی را به `parse_cert` می‌دهد؛ invariantهای نتیجه‌ی پذیرفته‌شده بررسی می‌شوند.
-- `scripts/crypto-test.sh` آن را با مهلت ۶۰ ثانیه اجرا می‌کند؛ پس از enforce کردن قواعد SET و TBSCertificate، `timeout 60s ./bin/qoqnoos run language/tests/crypto/fuzz_x509.qq` خروجی `PASS x509 parser fuzz 8827 inputs 3288 accepted` داد. `bash scripts/crypto-test.sh` و CI کامل سبز شدند؛ golden (۱۵۴۰ خروجی)، docs_check (۲۲۶ مسیر) و plan_check (۱۴۲ مسیر) برابر شدند.
+- `scripts/crypto-test.sh` آن را با مهلت ۶۰ ثانیه اجرا می‌کند؛ پس از enforce کردن قواعد SET و TBSCertificate، `timeout 60s ./bin/ghoghnoos run language/tests/crypto/fuzz_x509.qq` خروجی `PASS x509 parser fuzz 8827 inputs 3288 accepted` داد. `bash scripts/crypto-test.sh` و CI کامل سبز شدند؛ golden (۱۵۴۰ خروجی)، docs_check (۲۲۶ مسیر) و plan_check (۱۴۲ مسیر) برابر شدند.
 - این آزمون، fuzz هدایت‌شده با coverage و آزمون طولانی‌مدت نیست؛ G101 باز می‌ماند. `x509.qq` نیز به‌روزرسانی شد تا توضیح بالای فایل با پشتیبانی DNS nameConstraints مطابق باشد.
 
 ## T10: اعمال pathLenConstraint ریشه (G106، 2026-11-14)
@@ -571,3 +571,15 @@
 - آزمون زنده‌ی TLS 1.2-only با OpenSSL افزوده شد؛ کلاینت TLS 1.3 به‌درستی با alert شماره‌ی 70 (`protocol_version`) اتصال را رد می‌کند.
 - ابتدا آزمون دستی در همان shell سرور/کلاینت `handshake failed: TLS alert 70` داد؛ سپس `bash scripts/tls-test.sh` کامل پس از افزودن harness با exit code صفر اجرا شد، از جمله آزمون downgrade و بقیه‌ی TLS/X.509.
 - G111 تا پیام‌های خطای فارسی و تکمیل آزمون‌های منفی باز می‌ماند.
+
+## تبدیل نام لاتین، مرحله‌ی ۲: `qoqnoos` ← `ghoghnoos` (D-112، 2026-11-30)
+
+- پیش از شروع، کار کامیت‌نشده‌ی نشست قبل (سند هویت D-112 و اصلاح آزمون pathLen با زمان زنده) در کامیت `52af6be` روشن شد تا درخت تمیز باشد.
+- `bash scripts/rename-latin-name.sh 1`: بدون تغییر — مرحله‌ی ۱ از قبل کامل بود؛ جز `LICENSE`/`NOTICE`/`TRADEMARK.md` (تصمیم صاحب پروژه) و خود اسکریپت، هیچ املای نمایشی قدیمی نمانده است.
+- `bash scripts/rename-latin-name.sh 2`: ۱۱۶ فایل فهرست و ۱۱۰ فایل تغییر کرد (‎+۴۱۴/−۴۱۴ سطر، فقط جایگزینی نام) به‌همراه دو تغییرنام: نماد پوشه‌ی assets (از املای قدیمی به ghoghnoos) و باینری بوت‌استرپ (`language/bootstrap/ghoghnoos`). `qoqnoos-lang` و `qoqnoos-site` عمداً ماندند (مرحله‌ی ۳، تصمیم صاحب پروژه).
+- `bash scripts/build.sh --update-bootstrap`: «language/bootstrap/ghoghnoos به‌روز شد» و «ساخته شد: bin/ghoghnoos (5851480 بایت، نقطه‌ی ثابت برقرار)»؛ exit code صفر.
+- آزمون دستی: `./bin/ghoghnoos run` روی نمونه‌ی فارسی خروجی درست داد؛ `version` → «ghoghnoos 1.0.0 (self-hosted)»؛ پیام استفاده → «GhOGhNOOS 1.0.0».
+- `QQ_BLESS=1 bash scripts/golden.sh`: ۱۵۴۵ خروجی ثبت شد، exit code صفر؛ تنها ۲۴ سطر (هش‌های tokens/parse دوازده آزمون) عوض شد، چون رشتهٔ نام در آن آزمون‌ها بود.
+- `docs_check`: «241 paths checked, 0 missing»؛ `plan_check`: «146 paths checked, 0 missing» (دو مسیر قدیمی در NEXT و CLAUDE اصلاح شد).
+- مفسر روی `vectors_x509` حدود ۴ دقیقه طول می‌کشد؛ با باینری قبلی هم همان‌قدر است، پس رگرسیون نیست.
+- `bash scripts/ci.sh`: همه‌ی مراحل PASS (ساخت با نقطه‌ی ثابت، بردارهای رمزنگاری، TLS، شبکه، IDE، سیمرغ، بسته‌ی دانلودی). تنها شکست، `docs_check` روی دو سطر همین بخش بود که مسیرهای قدیمی را کد نوشته بود؛ متن اصلاح شد و docs_check دوباره سبز است. «package: unshare» طبق معمول SKIP شد.

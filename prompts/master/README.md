@@ -7,7 +7,7 @@
 ```bash
 cd /home/sadegh/karafzar/qoqnoos-lang
 mkdir -p prompts/master
-unzip qoqnoos-master-prompt.zip -d prompts/master
+unzip ghoghnoos-master-prompt.zip -d prompts/master
 git add prompts/master && git commit -m "prompts: master plan for completing GhOGhNOOS"
 claude
 ```

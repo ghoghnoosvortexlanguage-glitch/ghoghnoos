@@ -4,7 +4,7 @@
 # X25519 (RFC 7748)، AES (FIPS 197) و AES-GCM (Wycheproof، D-095). کد بومی همه‌ی بردارها (با میلیون a و ۱۰۰۰ تکرار)؛ مفسر در حالت کوتاه و خروجی‌اش برابر کد بومی همان حالت.
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 rc=0
 for v in sha chacha x25519 ecdsa x509 rsa aes; do
     f=language/tests/crypto/vectors_$v.qq

@@ -4,7 +4,7 @@
 #   bash scripts/jpeg-test.sh
 set -u
 cd "$(dirname "$0")/.."
-BIN=./bin/qoqnoos
+BIN=./bin/ghoghnoos
 out="$("$BIN" run language/tests/jpeg/vectors_jpeg.qq 2>&1)"
 echo "$out"
 if echo "$out" | grep -q FAIL || ! echo "$out" | grep -q PASS; then

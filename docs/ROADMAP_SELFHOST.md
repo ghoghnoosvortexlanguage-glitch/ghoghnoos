@@ -13,7 +13,7 @@
 | 3 | اکستنشن VS Code ساخته‌شده با برنامه‌ی ققنوس (`tools/vscode/build.qq`) | ✓ بخش اعلانی (گرامر، snippet، آیکون، ۳۰ زبان) | — |
 | 4 | پیام‌های کامپایلر به ۳۰ زبان: کاتالوگ `i18n/compiler/<code>.txt` با کلید پیام، گزینه‌ی `--lang` و `QQ_LANG`، خروجی ماشینی `--diag=json` برای محیط و LSP | ✓ انجام شد (D-044) | — |
 | 5 | فاز ۰۳: struct، enum/match، آرایه و Map، generic، ماژول | در برنامه | چند هفته |
-| 6 | LSP به ققنوس (`qoqnoos lsp` روی stdio): تشخیص خطا، تکمیل، hover، رفتن به تعریف | بعد از ۵ | ۱ تا ۲ هفته |
+| 6 | LSP به ققنوس (`ghoghnoos lsp` روی stdio): تشخیص خطا، تکمیل، hover، رفتن به تعریف | بعد از ۵ | ۱ تا ۲ هفته |
 | 7 | backend جاوااسکریپت/WebAssembly (فاز ۰۵) تا کلاینت LSP اکستنشن هم از کد ققنوس ساخته شود (VS Code برای LSP کلاینت JS لازم دارد) | بعد از ۵ | ۲ تا ۳ هفته |
 | 8 | خودمیزبانی (فاز ۰۷): lexer → parser → checker → interp → codegen به ققنوس، هر مرحله با آزمون تفاضلی در برابر بذر Rust | بعد از ۵ | ۲ تا ۳ ماه |
 | 9 | انتقال اولیه‌های `src/plat` (فونت، PNG، X11) به `qq.ui` نوشته‌شده با ققنوس | بعد از ۸ | چند هفته |
@@ -35,7 +35,7 @@ DSL نوع‌دار برای وب (HTML/CSS)، پیکربندی و ساخت (`bu
 | مرحله | فایل | آزمون | وضعیت |
 |---|---|---|---|
 | ۱. lexer | `selfhost/lexer.qq` | `scripts/selfhost-test.sh`: توکن‌ها و پیام خطا روی همه‌ی فایل‌های .qq مخزن برابر بذر | ✓ |
-| ۲. parser | `selfhost/ast.qq`، `selfhost/parser.qq` | درخت نحو (`qoqnoos parse`، قالب debug) و پیام خطا روی ۱۹۷ فایل برابر بذر | ✓ |
+| ۲. parser | `selfhost/ast.qq`، `selfhost/parser.qq` | درخت نحو (`ghoghnoos parse`، قالب debug) و پیام خطا روی ۱۹۷ فایل برابر بذر | ✓ |
 | ۳. بررسی نوع + ماژول + ۳۰ زبان | `selfhost/check.qq`، `loader.qq`، `report.qq`، `i18n.qq`، `builtins.qq` | `check` روی ۲۶۷ فایل (۱۷۸ خطا) به فارسی، انگلیسی و `--diag=lines` برابر بذر | ✓ |
 | ۴. مفسر | `selfhost/interp.qq`، `value.qq`، `builtin_calls.qq` (ساخته‌شده با `tools/gen_selfhost_builtins.qq`) | ۵۹ برنامه (tests/ok، خطاهای زمان اجرا، ماژول‌ها) به فارسی و انگلیسی برابر بذر | ✓ (native_gc کند است، پایین) |
 | ۵. backend بومی | `selfhost/asm.qq`، `elf.qq`، `rt.qq`، `moves.qq`، `gen_types.qq`، `gen.qq`، `gen_calls.qq` | فایل اجرایی هر برنامه (۷۳ برنامه شامل محیط ققنوس، به فارسی و انگلیسی) بایت‌به‌بایت برابر بذر | ✓ |
