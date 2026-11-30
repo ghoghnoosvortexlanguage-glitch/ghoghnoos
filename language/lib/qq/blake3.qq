@@ -245,3 +245,129 @@ fn blake3_derive_key(context: Str, material: [Int]) -> [Int]:
     let ctx = text_bytes(context)
     let k = b3_output(b3_root_record(ctx, B3_IV, b3_derive_ctx()), 32)
     return b3_output(b3_root_record(material, b3_key_words(k), b3_derive_mat()), 32)
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# BLAKE3 streaming (update/final over many pieces): the state keeps the flags, the number of finished chunks, the
+# chaining value, the tree stack and the 1024-byte chunk buffer. The state is a plain [Int] with this layout, so it can
+# be stored and passed around like any other value:
+#   0: flags   1: finished chunks   2: stack entries
+#   3..10: chaining value (8 words)   11..11+8*stack-1: the stack, oldest subtree first
+#   11+8*stack: buffer length   after it: the buffered bytes
+# Every update returns a new state; the result of final is the same as the one-shot blake3/blake3_xof of the joined
+# input (checked in language/tests/crypto/vectors_blake3.qq against the official vectors, split at odd offsets).
+
+fn b3h_stack_off() -> Int:
+    return 11
+
+fn b3h_buflen_off(h: [Int]) -> Int:
+    return b3h_stack_off() + 8 * h[2]
+
+fn b3h_buf_off(h: [Int]) -> Int:
+    return b3h_buflen_off(h) + 1
+
+fn b3h_cv(h: [Int]) -> [Int]:
+    var cv: [Int] = []
+    for i in 0..8:
+        cv.push(h[3 + i])
+    return cv
+
+fn b3h_stack(h: [Int]) -> [Int]:
+    return sub_bytes(h, b3h_stack_off(), 8 * h[2])
+
+fn b3h_buf(h: [Int]) -> [Int]:
+    return sub_bytes(h, b3h_buf_off(h), h[b3h_buflen_off(h)])
+
+fn b3h_make(flags: Int, counter: Int, cv: [Int], stack: [Int], buf: [Int]) -> [Int]:
+    var h: [Int] = [flags, counter, len(stack) / 8]
+    for i in 0..8:
+        h.push(cv[i])
+    for i in 0..len(stack):
+        h.push(stack[i])
+    h.push(len(buf))
+    for i in 0..len(buf):
+        h.push(buf[i])
+    return h
+
+# the chaining value of a parent node over two child chaining values
+fn b3_parent_cv(flags: Int, cv: [Int], left: [Int], right: [Int]) -> [Int]:
+    var blk: [Int] = []
+    for i in 0..8:
+        blk.push(left[i])
+    for i in 0..8:
+        blk.push(right[i])
+    let w = b3_compress(cv, blk, 0, 0, 64, flags | b3_parent())
+    var out: [Int] = []
+    for i in 0..8:
+        out.push(w[i])
+    return out
+
+# a fresh streaming state (the plain hash)
+fn blake3_hasher() -> [Int]:
+    return b3h_make(0, 0, B3_IV, [], [])
+
+# a fresh streaming state for the keyed hash, key of 32 bytes
+fn blake3_hasher_keyed(key: [Int]) -> [Int]:
+    return b3h_make(b3_keyed(), 0, b3_key_words(key), [], [])
+
+# a fresh streaming state for derive_key: the context string is hashed once here, the material comes with update
+fn blake3_hasher_derive(context: Str) -> [Int]:
+    let k = b3_output(b3_root_record(text_bytes(context), B3_IV, b3_derive_ctx()), 32)
+    return b3h_make(b3_derive_mat(), 0, b3_key_words(k), [], [])
+
+# add one finished chunk: the counter grows and every time it is even the last two subtrees merge into their parent
+fn b3h_push_cv(h: [Int], cv: [Int]) -> [Int]:
+    var stack = b3h_stack(h)
+    for i in 0..8:
+        stack.push(cv[i])
+    var n = h[1] + 1
+    var m = n
+    while m % 2 == 0:
+        let len0 = len(stack)
+        let right = sub_bytes(stack, len0 - 8, 8)
+        let left = sub_bytes(stack, len0 - 16, 8)
+        stack = sub_bytes(stack, 0, len0 - 16)
+        let p = b3_parent_cv(h[0], b3h_cv(h), left, right)
+        for i in 0..8:
+            stack.push(p[i])
+        m = m / 2
+    return b3h_make(h[0], n, b3h_cv(h), stack, b3h_buf(h))
+
+# add a piece of the input; the chunk is only finished when more bytes arrive after a full 1024-byte buffer
+fn blake3_hasher_update(h: [Int], data: [Int]) -> [Int]:
+    var st = h
+    var buf = b3h_buf(st)
+    var pos = 0
+    while pos < len(data):
+        if len(buf) == 1024:
+            let cv = b3_chunk_cv(buf, 0, 1024, st[1], b3h_cv(st), st[0])
+            st = b3h_push_cv(st, cv)
+            buf = []
+        var take = 1024 - len(buf)
+        if len(data) - pos < take:
+            take = len(data) - pos
+        for q in 0..take:
+            buf.push(data[pos + q])
+        pos = pos + take
+    return b3h_make(st[0], st[1], b3h_cv(st), b3h_stack(st), buf)
+
+# the root output of n bytes (the first 32 are the hash); no update may follow it
+fn blake3_hasher_final(h: [Int], n: Int) -> [Int]:
+    let buf = b3h_buf(h)
+    var rec: [Int] = []
+    if h[1] == 0:
+        rec = b3_root_record(buf, b3h_cv(h), h[0])
+    else:
+        var right = b3_chunk_cv(buf, 0, len(buf), h[1], b3h_cv(h), h[0])
+        var stack = b3h_stack(h)
+        while len(stack) > 8:
+            let top = sub_bytes(stack, len(stack) - 8, 8)
+            stack = sub_bytes(stack, 0, len(stack) - 8)
+            right = b3_parent_cv(h[0], b3h_cv(h), top, right)
+        for i in 0..8:
+            rec.push(b3h_cv(h)[i])
+        for i in 0..8:
+            rec.push(stack[i])
+        for i in 0..8:
+            rec.push(right[i])
+        rec.push(64)
+        rec.push(h[0] | b3_parent())
+    return b3_output(rec, n)

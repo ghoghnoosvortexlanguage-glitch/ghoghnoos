@@ -64,6 +64,48 @@ if len(blake3_xof(abc, 0)) != 0:
 else:
     print("PASS blake3 xof: 0 bytes")
 
+# the streaming form (update/final), split at odd offsets, must produce the official bytes too
+let stream_limit = if_quick(129, 4097)
+for ci in 0..json_len(cases):
+    let c = json_at(cases, ci)
+    let n = int(json_num(json_get(c, "input_len")))
+    if n <= stream_limit:
+        var data: [Int] = []
+        for i in 0..n:
+            data.push(i % 251)
+        let k1 = n / 3
+        let k2 = (2 * n) / 3
+        var h = blake3_hasher()
+        h = blake3_hasher_update(h, sub_bytes(data, 0, k1))
+        h = blake3_hasher_update(h, sub_bytes(data, k1, k2 - k1))
+        h = blake3_hasher_update(h, sub_bytes(data, k2, n - k2))
+        check("blake3 stream len=" + str(n), blake3_hasher_final(h, 32), json_text(json_get(c, "hash")))
+        var hk = blake3_hasher_keyed(key)
+        hk = blake3_hasher_update(hk, sub_bytes(data, 0, k1))
+        hk = blake3_hasher_update(hk, sub_bytes(data, k1, n - k1))
+        check("blake3 stream keyed len=" + str(n), blake3_hasher_final(hk, 32), json_text(json_get(c, "keyed_hash")))
+        var hd = blake3_hasher_derive(ctx)
+        hd = blake3_hasher_update(hd, sub_bytes(data, 0, k2))
+        hd = blake3_hasher_update(hd, sub_bytes(data, k2, n - k2))
+        check("blake3 stream derive_key len=" + str(n), blake3_hasher_final(hd, 32), json_text(json_get(c, "derive_key")))
+
+# one byte at a time, and the extended output of the stream
+let lengths: [Int] = [0, 1, 63, 64, 65, 1023, 1024, 1025]
+for li in 0..len(lengths):
+    let n = lengths[li]
+    var data: [Int] = []
+    for i in 0..n:
+        data.push(i % 251)
+    var hb = blake3_hasher()
+    for i in 0..n:
+        hb = blake3_hasher_update(hb, sub_bytes(data, i, 1))
+    check("blake3 stream byte-by-byte len=" + str(n), blake3_hasher_final(hb, 32), hex(blake3(data)))
+    if hex(blake3_hasher_final(hb, 100)) != hex(blake3_xof(data, 100)):
+        failures += 1
+        print("FAIL blake3 stream xof len=" + str(n))
+    else:
+        print("PASS blake3 stream xof len=" + str(n))
+
 if failures > 0:
     print("FAIL blake3:", failures, "checks")
 else:
