@@ -1,0 +1,70 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Official test vectors of BLAKE3, byte for byte: the file blake3_test_vectors.json next to this file is
+# BLAKE3-team/BLAKE3, test_vectors/test_vectors.json (sha256 dcb91ea8accc77e6d6e632af7cdc1a99a9f3ae78cf648da595c7d064db32f624), read as is.
+# Every case of the file is checked: the hash, the keyed hash (the file's key) and derive_key with the file's context
+# string. The input of each case is the official pattern: b[i] = i % 251.
+import qq.crypto
+import qq.json
+import qq.blake3
+
+fn if_quick(a: Int, b: Int) -> Int:
+    if env("QQ_CRYPTO_QUICK") != "":
+        return a
+    return b
+
+global failures = 0
+
+fn check(name: Str, got: [Int], want: Str):
+    let head = byte_slice(want, 0, len(got) * 2)
+    if hex(got) == head:
+        print("PASS", name)
+    else:
+        failures += 1
+        print("FAIL", name)
+        print("  got ", hex(got))
+        print("  want", head)
+
+let here = dir_name(abs_path(arg(0)))
+var doc = json_null()
+match json_parse(read_file(join_path(here, "blake3_test_vectors.json"))):
+    Some(j):
+        doc = j
+    None:
+        print("FAIL blake3: test vector file is not readable")
+        failures += 1
+
+let key = text_bytes(json_text(json_get(doc, "key")))
+let ctx = json_text(json_get(doc, "context_string"))
+let cases = json_get(doc, "cases")
+let longest = if_quick(129, 1 << 30)
+for ci in 0..json_len(cases):
+    let c = json_at(cases, ci)
+    let n = int(json_num(json_get(c, "input_len")))
+    if n <= longest:
+        var data: [Int] = []
+        for i in 0..n:
+            data.push(i % 251)
+        check("blake3 len=" + str(n), blake3(data), json_text(json_get(c, "hash")))
+        check("blake3 keyed len=" + str(n), blake3_keyed(key, data), json_text(json_get(c, "keyed_hash")))
+        check("blake3 derive_key len=" + str(n), blake3_derive_key(ctx, data), json_text(json_get(c, "derive_key")))
+
+# the extended output starts with the hash, and its length is exactly what was asked
+let abc = text_bytes("abc")
+let x32 = blake3(abc)
+let x100 = blake3_xof(abc, 100)
+check("blake3 xof: the first 32 bytes are the hash", sub_bytes(x100, 0, 32), hex(x32))
+if len(x100) != 100:
+    failures += 1
+    print("FAIL blake3 xof: length", len(x100), "instead of 100")
+else:
+    print("PASS blake3 xof: 100 bytes")
+if len(blake3_xof(abc, 0)) != 0:
+    failures += 1
+    print("FAIL blake3 xof: empty output is not empty")
+else:
+    print("PASS blake3 xof: 0 bytes")
+
+if failures > 0:
+    print("FAIL blake3:", failures, "checks")
+else:
+    print("PASS blake3: all checks")

@@ -14609,6 +14609,258 @@ fn emb_35() -> Str:
 fn emb_36() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
+    p.push("# BLAKE3 (hash of 32 bytes, extended output of any length, keyed hash and derive_key), written from the algorithm")
+    p.push("# description of the BLAKE3 paper (the compression function, the message permutation, the chunk tree and the flags) and")
+    p.push("# checked against the official test vectors of the BLAKE3 repository, byte for byte:")
+    p.push("# language/tests/crypto/blake3_test_vectors.json (BLAKE3-team/BLAKE3, test_vectors/test_vectors.json) is read by")
+    p.push("# language/tests/crypto/vectors_blake3.qq. Every word is 32 bits and masked after each addition; the chunk counter and")
+    p.push("# the output block counter are 64-bit, kept as a low and a high half.")
+    p.push("import qq.crypto")
+    p.push("")
+    p.push("# the IV is the same as the first eight words of SHA-256")
+    p.push("global B3_IV: [Int] = [0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A, 0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19]")
+    p.push("")
+    p.push("# MSG_PERMUTATION: the message word order after each round")
+    p.push("global B3_PERM: [Int] = [2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8]")
+    p.push("")
+    p.push("# flags of the compression function")
+    p.push("fn b3_chunk_start() -> Int:")
+    p.push("    return 1")
+    p.push("")
+    p.push("fn b3_chunk_end() -> Int:")
+    p.push("    return 2")
+    p.push("")
+    p.push("fn b3_parent() -> Int:")
+    p.push("    return 4")
+    p.push("")
+    p.push("fn b3_root() -> Int:")
+    p.push("    return 8")
+    p.push("")
+    p.push("fn b3_keyed() -> Int:")
+    p.push("    return 16")
+    p.push("")
+    p.push("fn b3_derive_ctx() -> Int:")
+    p.push("    return 32")
+    p.push("")
+    p.push("fn b3_derive_mat() -> Int:")
+    p.push("    return 64")
+    p.push("")
+    p.push("# a 32-bit word as four little-endian bytes")
+    p.push("fn b3_bytes32(w: Int) -> [Int]:")
+    p.push("    return [w & 255, (w >> 8) & 255, (w >> 16) & 255, (w >> 24) & 255]")
+    p.push("")
+    p.push("# eight 32-bit words of a 32-byte key, little-endian")
+    p.push("fn b3_key_words(key: [Int]) -> [Int]:")
+    p.push("    var w: [Int] = []")
+    p.push("    for i in 0..8:")
+    p.push("        w.push(le32(key, i * 4))")
+    p.push("    return w")
+    p.push("")
+    p.push("# the G mixing function on the 16-word state")
+    p.push("fn b3_g(s0: [Int], a: Int, b: Int, c: Int, d: Int, mx: Int, my: Int) -> [Int]:")
+    p.push("    var s = s0")
+    p.push("    s[a] = (s[a] + s[b] + mx) & M32")
+    p.push("    s[d] = rotr(s[d] ^ s[a], 16)")
+    p.push("    s[c] = (s[c] + s[d]) & M32")
+    p.push("    s[b] = rotr(s[b] ^ s[c], 12)")
+    p.push("    s[a] = (s[a] + s[b] + my) & M32")
+    p.push("    s[d] = rotr(s[d] ^ s[a], 8)")
+    p.push("    s[c] = (s[c] + s[d]) & M32")
+    p.push("    s[b] = rotr(s[b] ^ s[c], 7)")
+    p.push("    return s")
+    p.push("")
+    p.push("# the compression function: cv (8 words), block (16 words), the 64-bit counter, the block length and the flags;")
+    p.push("# the result is the 16 words of the output in the order of the spec (v[0..7] ^ v[8..15], then v[8..15] ^ cv[0..7])")
+    p.push("fn b3_compress(cv: [Int], blk: [Int], c_lo: Int, c_hi: Int, blen: Int, flags: Int) -> [Int]:")
+    p.push("    var s = cv")
+    p.push("    for i in 0..4:")
+    p.push("        s.push(B3_IV[i])")
+    p.push("    s.push(c_lo)")
+    p.push("    s.push(c_hi)")
+    p.push("    s.push(blen)")
+    p.push("    s.push(flags)")
+    p.push("    var m = blk")
+    p.push("    for r in 0..7:")
+    p.push("        s = b3_g(s, 0, 4, 8, 12, m[0], m[1])")
+    p.push("        s = b3_g(s, 1, 5, 9, 13, m[2], m[3])")
+    p.push("        s = b3_g(s, 2, 6, 10, 14, m[4], m[5])")
+    p.push("        s = b3_g(s, 3, 7, 11, 15, m[6], m[7])")
+    p.push("        s = b3_g(s, 0, 5, 10, 15, m[8], m[9])")
+    p.push("        s = b3_g(s, 1, 6, 11, 12, m[10], m[11])")
+    p.push("        s = b3_g(s, 2, 7, 8, 13, m[12], m[13])")
+    p.push("        s = b3_g(s, 3, 4, 9, 14, m[14], m[15])")
+    p.push("        var p: [Int] = []")
+    p.push("        for i in 0..16:")
+    p.push("            p.push(m[B3_PERM[i]])")
+    p.push("        m = p")
+    p.push("    var out: [Int] = []")
+    p.push("    for i in 0..8:")
+    p.push("        out.push(s[i] ^ s[i + 8])")
+    p.push("    for i in 0..8:")
+    p.push("        out.push(s[i + 8] ^ cv[i])")
+    p.push("    return out")
+    p.push("")
+    p.push("# one 64-byte block of the input, zero-padded past the end")
+    p.push("fn b3_block(data: [Int], off: Int) -> [Int]:")
+    p.push("    var blk: [Int] = []")
+    p.push("    for w in 0..16:")
+    p.push("        var v = 0")
+    p.push("        for k in 0..4:")
+    p.push("            let p = off + w * 4 + k")
+    p.push("            if p < len(data):")
+    p.push("                v = v | (data[p] << (8 * k))")
+    p.push("        blk.push(v)")
+    p.push("    return blk")
+    p.push("")
+    p.push("# the number of blocks of a chunk of n bytes (an empty chunk still has one block)")
+    p.push("fn b3_blocks(n: Int) -> Int:")
+    p.push("    var nb = (n + 63) / 64")
+    p.push("    if nb < 1:")
+    p.push("        nb = 1")
+    p.push("    return nb")
+    p.push("")
+    p.push("# the chaining value of one chunk (at most 1024 bytes, starting at off)")
+    p.push("fn b3_chunk_cv(data: [Int], off: Int, end: Int, counter: Int, cv: [Int], base: Int) -> [Int]:")
+    p.push("    let n = end - off")
+    p.push("    let nb = b3_blocks(n)")
+    p.push("    var cur = cv")
+    p.push("    for bi in 0..nb:")
+    p.push("        var blen = n - bi * 64")
+    p.push("        if blen > 64:")
+    p.push("            blen = 64")
+    p.push("        if blen < 0:")
+    p.push("            blen = 0")
+    p.push("        var flags = base")
+    p.push("        if bi == 0:")
+    p.push("            flags = flags | b3_chunk_start()")
+    p.push("        if bi == nb - 1:")
+    p.push("            flags = flags | b3_chunk_end()")
+    p.push("        let w = b3_compress(cur, b3_block(data, off + bi * 64), counter & M32, counter >> 32, blen, flags)")
+    p.push("        var c: [Int] = []")
+    p.push("        for i in 0..8:")
+    p.push("            c.push(w[i])")
+    p.push("        cur = c")
+    p.push("    return cur")
+    p.push("")
+    p.push("# the chaining value of a subtree (one chunk or more), by the same left/right split as the spec:")
+    p.push("# the left side takes the largest power of two number of chunks below the total")
+    p.push("fn b3_subtree_cv(data: [Int], off: Int, end: Int, counter: Int, cv: [Int], base: Int) -> [Int]:")
+    p.push("    if end - off <= 1024:")
+    p.push("        return b3_chunk_cv(data, off, end, counter, cv, base)")
+    p.push("    let total = ((end - off) + 1023) / 1024")
+    p.push("    var left = 1")
+    p.push("    while left * 2 < total:")
+    p.push("        left = left * 2")
+    p.push("    let mid = off + left * 1024")
+    p.push("    let lc = b3_subtree_cv(data, off, mid, counter, cv, base)")
+    p.push("    let rc = b3_subtree_cv(data, mid, end, counter + left, cv, base)")
+    p.push("    var blk: [Int] = []")
+    p.push("    for i in 0..8:")
+    p.push("        blk.push(lc[i])")
+    p.push("    for i in 0..8:")
+    p.push("        blk.push(rc[i])")
+    p.push("    let w = b3_compress(cv, blk, 0, 0, 64, base | b3_parent())")
+    p.push("    var out: [Int] = []")
+    p.push("    for i in 0..8:")
+    p.push("        out.push(w[i])")
+    p.push("    return out")
+    p.push("")
+    p.push("# the root node as a 26-word record: cv (8), the words of the last block (16), its length, its flags. The root of a")
+    p.push("# single chunk is the chunk itself; otherwise it is the parent of the two top subtrees")
+    p.push("fn b3_root_record(data: [Int], cv: [Int], base: Int) -> [Int]:")
+    p.push("    var rec: [Int] = []")
+    p.push("    if len(data) <= 1024:")
+    p.push("        let n = len(data)")
+    p.push("        let nb = b3_blocks(n)")
+    p.push("        var cur = cv")
+    p.push("        for bi in 0..nb:")
+    p.push("            var blen = n - bi * 64")
+    p.push("            if blen > 64:")
+    p.push("                blen = 64")
+    p.push("            if blen < 0:")
+    p.push("                blen = 0")
+    p.push("            var flags = base")
+    p.push("            if bi == 0:")
+    p.push("                flags = flags | b3_chunk_start()")
+    p.push("            if bi == nb - 1:")
+    p.push("                flags = flags | b3_chunk_end()")
+    p.push("                rec = []")
+    p.push("                for i in 0..8:")
+    p.push("                    rec.push(cur[i])")
+    p.push("                for i in 0..16:")
+    p.push("                    rec.push(b3_block(data, bi * 64)[i])")
+    p.push("                rec.push(blen)")
+    p.push("                rec.push(flags)")
+    p.push("            else:")
+    p.push("                let w = b3_compress(cur, b3_block(data, bi * 64), 0, 0, blen, flags)")
+    p.push("                var c: [Int] = []")
+    p.push("                for i in 0..8:")
+    p.push("                    c.push(w[i])")
+    p.push("                cur = c")
+    p.push("        return rec")
+    p.push("    let total = (len(data) + 1023) / 1024")
+    p.push("    var left = 1")
+    p.push("    while left * 2 < total:")
+    p.push("        left = left * 2")
+    p.push("    let mid = left * 1024")
+    p.push("    let lc = b3_subtree_cv(data, 0, mid, 0, cv, base)")
+    p.push("    let rc = b3_subtree_cv(data, mid, len(data), left, cv, base)")
+    p.push("    for i in 0..8:")
+    p.push("        rec.push(cv[i])")
+    p.push("    for i in 0..8:")
+    p.push("        rec.push(lc[i])")
+    p.push("    for i in 0..8:")
+    p.push("        rec.push(rc[i])")
+    p.push("    rec.push(64)")
+    p.push("    rec.push(base | b3_parent())")
+    p.push("    return rec")
+    p.push("")
+    p.push("# the root output, n bytes: the first block with counter 0, then one block per 64 bytes with the block counter raised")
+    p.push("fn b3_output(rec: [Int], n: Int) -> [Int]:")
+    p.push("    var cv: [Int] = []")
+    p.push("    var blk: [Int] = []")
+    p.push("    for i in 0..8:")
+    p.push("        cv.push(rec[i])")
+    p.push("    for i in 0..16:")
+    p.push("        blk.push(rec[8 + i])")
+    p.push("    let blen = rec[24]")
+    p.push("    let flags = rec[25] | b3_root()")
+    p.push("    var out: [Int] = []")
+    p.push("    let nb = (n + 63) / 64")
+    p.push("    for bi in 0..nb:")
+    p.push("        let w = b3_compress(cv, blk, bi & M32, bi >> 32, blen, flags)")
+    p.push("        for i in 0..16:")
+    p.push("            let bs = b3_bytes32(w[i])")
+    p.push("            for k in 0..4:")
+    p.push("                out.push(bs[k])")
+    p.push("    return sub_bytes(out, 0, n)")
+    p.push("")
+    p.push("# the BLAKE3 hash of data, 32 bytes")
+    p.push("fn blake3(data: [Int]) -> [Int]:")
+    p.push("    return b3_output(b3_root_record(data, B3_IV, 0), 32)")
+    p.push("")
+    p.push("# the extended output of data, n bytes (the first 32 are the hash)")
+    p.push("fn blake3_xof(data: [Int], n: Int) -> [Int]:")
+    p.push("    return b3_output(b3_root_record(data, B3_IV, 0), n)")
+    p.push("")
+    p.push("# the keyed hash, key of 32 bytes, 32 bytes out (or n bytes with blake3_keyed_xof)")
+    p.push("fn blake3_keyed_xof(key: [Int], data: [Int], n: Int) -> [Int]:")
+    p.push("    return b3_output(b3_root_record(data, b3_key_words(key), b3_keyed()), n)")
+    p.push("")
+    p.push("fn blake3_keyed(key: [Int], data: [Int]) -> [Int]:")
+    p.push("    return blake3_keyed_xof(key, data, 32)")
+    p.push("")
+    p.push("# derive_key: the context string is hashed first (DERIVE_KEY_CONTEXT), then the material with that key (DERIVE_KEY_MATERIAL)")
+    p.push("fn blake3_derive_key(context: Str, material: [Int]) -> [Int]:")
+    p.push("    let ctx = text_bytes(context)")
+    p.push("    let k = b3_output(b3_root_record(ctx, B3_IV, b3_derive_ctx()), 32)")
+    p.push("    return b3_output(b3_root_record(material, b3_key_words(k), b3_derive_mat()), 32)")
+    p.push("")
+    return p.join("\n")
+
+fn emb_37() -> Str:
+    var p: [Str] = []
+    p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Cryptography for TLS 1.3, written from the standards (D-075): SHA-256 (FIPS 180-4), HMAC (RFC 2104), HKDF (RFC 5869),")
     p.push("# ChaCha20, Poly1305 and their AEAD (RFC 8439), X25519 (RFC 7748). Bytes are lists of Int (0..255).")
     p.push("# Integers are 64-bit with checked overflow, so every value is kept small: 32-bit words are masked, big numbers use")
@@ -15951,7 +16203,7 @@ fn emb_36() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_37() -> Str:
+fn emb_38() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11 (D-107): bash scripts/jpeg-test.sh, 17 checks green. The AC coefficients and the 3-component colour path are only exercised by a real picture.")
@@ -16565,7 +16817,7 @@ fn emb_37() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_38() -> Str:
+fn emb_39() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.json (moved from ide/, D-087): a full JSON reader (objects, arrays, strings with \\uXXXX and surrogate pairs, numbers,")
@@ -16813,7 +17065,7 @@ fn emb_38() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_39() -> Str:
+fn emb_40() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11 (D-108): bash scripts/kdf-test.sh, 11 checks green with the vectors of RFC 7914 (not the N = 16384 one; QQ_KDF_FULL=1 runs it).")
@@ -16972,7 +17224,7 @@ fn emb_39() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_40() -> Str:
+fn emb_41() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11: RFC 6979 and RFC 5903 vectors, the ladder against qq.crypto's double-and-add, refusal of bad input; scripts/p256-check.sh and scripts/ci.sh green (D-105).")
@@ -17276,7 +17528,7 @@ fn emb_40() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_41() -> Str:
+fn emb_42() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# NOT COMPILED AND NOT TESTED YET (written 2026-11-17 without being able to run the compiler). Run: bash scripts/sha3-test.sh")
@@ -17470,7 +17722,7 @@ fn emb_41() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_42() -> Str:
+fn emb_43() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection")
@@ -18195,7 +18447,7 @@ fn emb_42() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_43() -> Str:
+fn emb_44() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses qq.tls: TLS 1.3 with the")
@@ -18879,7 +19131,7 @@ fn emb_43() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_44() -> Str:
+fn emb_45() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -19750,11 +20002,11 @@ fn emb_44() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/crypto.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/p256.qq", "lib/qq/sha3.qq", "lib/qq/tls.qq", "lib/qq/web.qq", "lib/qq/x509.qq"]
+    return ["compiler/prelude.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/crypto.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/p256.qq", "lib/qq/sha3.qq", "lib/qq/tls.qq", "lib/qq/web.qq", "lib/qq/x509.qq"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "935552728-522977969"
+    return "734014364-505374142"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -19830,22 +20082,24 @@ fn embedded_text(name: Str) -> Str:
         return emb_34()
     if name == "lib/qq/blake2.qq":
         return emb_35()
-    if name == "lib/qq/crypto.qq":
+    if name == "lib/qq/blake3.qq":
         return emb_36()
-    if name == "lib/qq/jpeg.qq":
+    if name == "lib/qq/crypto.qq":
         return emb_37()
-    if name == "lib/qq/json.qq":
+    if name == "lib/qq/jpeg.qq":
         return emb_38()
-    if name == "lib/qq/kdf.qq":
+    if name == "lib/qq/json.qq":
         return emb_39()
-    if name == "lib/qq/p256.qq":
+    if name == "lib/qq/kdf.qq":
         return emb_40()
-    if name == "lib/qq/sha3.qq":
+    if name == "lib/qq/p256.qq":
         return emb_41()
-    if name == "lib/qq/tls.qq":
+    if name == "lib/qq/sha3.qq":
         return emb_42()
-    if name == "lib/qq/web.qq":
+    if name == "lib/qq/tls.qq":
         return emb_43()
-    if name == "lib/qq/x509.qq":
+    if name == "lib/qq/web.qq":
         return emb_44()
+    if name == "lib/qq/x509.qq":
+        return emb_45()
     return ""

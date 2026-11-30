@@ -13,7 +13,7 @@ echo "== آزمون محیط ققنوس بومی =="; ./scripts/native-ide-test.
 echo "== آزمون گرافیک بومی =="; ./scripts/native-gfx-test.sh || rc=1
 echo "== آزمون توابع سیستم بومی =="; ./scripts/native-sys-test.sh || rc=1
 echo "== آزمون رمزنگاری با بردارهای رسمی =="; ./scripts/crypto-test.sh || rc=1
-echo "== آزمون BLAKE2، Argon2، KDF و SHA-3 (RFC 7693، 9106، 7914، FIPS 202) =="; bash ./scripts/blake2-test.sh || rc=1; bash ./scripts/argon2-test.sh || rc=1; bash ./scripts/kdf-test.sh || rc=1; bash ./scripts/sha3-test.sh || rc=1
+echo "== آزمون BLAKE2، BLAKE3، Argon2، KDF و SHA-3 (RFC 7693، 9106، 7914، FIPS 202، بردارهای رسمی BLAKE3) =="; bash ./scripts/blake2-test.sh || rc=1; bash ./scripts/blake3-test.sh || rc=1; bash ./scripts/argon2-test.sh || rc=1; bash ./scripts/kdf-test.sh || rc=1; bash ./scripts/sha3-test.sh || rc=1
 echo "== آزمون دوربین (بدون باز کردن دوربین) و JPEG =="; bash ./scripts/camera-test.sh || rc=1; bash ./scripts/jpeg-test.sh || rc=1
 echo "== آزمون TLS 1.3 =="; ./scripts/tls-test.sh || rc=1
 echo "== آزمون DNS =="; ./scripts/dns-test.sh || rc=1

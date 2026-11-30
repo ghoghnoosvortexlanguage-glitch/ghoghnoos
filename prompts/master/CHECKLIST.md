@@ -150,7 +150,7 @@
 
 ## ۱۱. رمزنگاری کامل (T11)
 - [ ] G1101 AES (FIPS 197) با AES-NI + نرم‌افزاری bitsliced constant-time؛ GCM (SP 800-38D)
-- [ ] G1102 SHA-3/SHAKE (FIPS 202)، BLAKE2/3 (از روی مشخصات) — SHA-3/SHAKE، BLAKE2 و BLAKE3 (D-113) پیاده و با بردارهای رسمی سنجیده شده‌اند؛ تنها آزمون دائمی BLAKE3 در `ci.sh` مانده (منتظر اجازه‌ی افزودن فایل آزمون).
+- [x] G1102 SHA-3/SHAKE (FIPS 202)، BLAKE2/3 (از روی مشخصات) — هر سه با بردارهای رسمی و در `ci.sh`: SHA-3 (`sha3-test.sh`)، BLAKE2 (`blake2-test.sh`)، BLAKE3 (`blake3-test.sh`، هر ۳۵ بردار رسمی hash/keyed_hash/derive_key + خروجی گسترده، D-113).
 - [x] G1103 Argon2id (RFC 9106)، PBKDF2، scrypt (انجام شد 2026-11-13: D-108 و D-111؛ بردارهای رسمی RFC 7914 و RFC 9106 سبز، `scripts/kdf-test.sh` و `scripts/argon2-test.sh` در `ci.sh`)
 - [ ] G1104 ML-KEM و ML-DSA (FIPS 203، 204) پساکوانتومی
 - [ ] G1105 اندازه‌گیری constant-time (آزمون آماری زمان، مثل روش dudect از روی مقاله) در CI
