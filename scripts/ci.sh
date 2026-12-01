@@ -23,6 +23,7 @@ echo "== آزمون گفتگوی سیمرغ در محیط =="; ./scripts/ide-cha
 echo "== آزمون بسته‌ی دانلودی =="; ./scripts/package-test.sh || rc=1
 echo "== مستندات: مسیرهای ذکرشده وجود دارند =="; ./bin/ghoghnoos run language/tools/docs_check.qq || rc=1
 echo "== طرح اصلی: مسیرهای ذکرشده وجود دارند =="; ./bin/ghoghnoos run language/tools/plan_check.qq || rc=1
+echo "== آموزش: نمونه‌های docs/TUTORIAL.md با کد واقعی برابرند =="; ./scripts/tutorial-check.sh || rc=1
 echo "== بررسی صفر وابستگی =="; ./scripts/verify-no-deps.sh || rc=1
 echo
 [ $rc -eq 0 ] && echo "همه‌چیز سبز است" || echo "خطا وجود دارد (کد $rc)"
