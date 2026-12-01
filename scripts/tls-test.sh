@@ -229,7 +229,7 @@ done
 n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
 check "X.509 chain tests on the saved real chain ($n/111)" '[ "$n" = 111 ]'
 n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"
-check "ECDSA RFC 6979 P-256/P-384 ($n/7)" '[ "$n" = 7 ]'
+check "ECDSA RFC 6979 + Wycheproof P-256/P-384 ($n/51)" '[ "$n" = 51 ]'
 # a server that has only AES-128-GCM (no ChaCha20): the handshake and the page with AES (D-095)
 serve TLS_AES_128_GCM_SHA256
 out="$(QQ_TLS_ROOTS="$TMP/c.pem" timeout 60 "$BIN" run language/tests/crypto/tls_live.qq 127.0.0.1 39445 localhost 2>&1)"

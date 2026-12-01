@@ -642,3 +642,10 @@
 - `scripts/tls-test.sh`: انتظار شمارش زنجیرهٔ واقعی از ۱۰۶ به ۱۱۱ به‌روز شد (همان ۵ بررسی تازهٔ G106)؛ اجرای کامل `bash scripts/tls-test.sh` → ۴۶ PASS، ۰ FAIL، rc=0.
 - باقی‌مانده برای بعد: در شمارش pathLenConstraint گواهی خودگواه (self-issued) مستثنا نمی‌شود؛ و `Str.len()` همان خطای داخلی کدساز را می‌دهد.
 
+## G102 — بردارهای Wycheproof برای ECDSA P-256/P-384 (2026-12-01)
+- `language/tests/crypto/vectors_ecdsa.qq`: ۴۴ بردار منتخب از Wycheproof (C2SP، `testvectors_v1`): `ecdsa_secp256r1_sha256_test.json` و `ecdsa_secp384r1_sha384_test.json`؛ کلاس‌ها: ValidSignature، EdgeCasePublicKey، SpecialCaseHash، ArithmeticError، RangeCheck، PointDuplication، InvalidSignature.
+- `r` و `s` هر مورد از امضای DER همان بردار جدا شده‌اند؛ کلاس‌های صرفاً DER (BerEncodedSignature، InvalidEncoding، MissingZero، ModifiedSignature) عمداً نیامده‌اند، چون آن‌ها را خوانندهٔ DER در مسیر گواهی/TLS می‌سنجد نه `ecdsa_verify`.
+- نتیجه: ۵۱/۵۱ PASS (۷ بردار RFC 6979 + ۴۴ Wycheproof)، `bash scripts/tls-test.sh` → ۴۶ PASS / ۰ FAIL.
+- چون تأیید امضای ECDSA در مفسر دقیقه‌ها طول می‌کشد، بردارها فقط در اجرای کامل بومی می‌آیند (`QQ_CRYPTO_QUICK` خالی)؛ اجرای سریع مفسر همان ۷ بردار RFC 6979 را می‌بیند.
+- بررسی جانبی: `check_ec` در `x509.qq` برای `MissingZero` سخت‌گیر نیست (s با بیت بالا و بدون صفر پیشرو را می‌پذیرد)؛ امنیت را نمی‌شکند ولی با DER سخت‌گیرانهٔ RFC 5280 یکی نیست.
+
