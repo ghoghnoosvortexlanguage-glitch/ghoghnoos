@@ -7,10 +7,12 @@
 fn derive_fail(line: Int, msg: Str):
     compile_fail("خطا [خط " + str(line) + "]: " + msg)
 
-global derive_traits = {"Eq": true, "Ord": true, "Hash": true, "Show": true, "Clone": true, "Default": true, "Serialize": true, "Deserialize": true}
-
 fn trait_ok(name: Str) -> Bool:
-    return derive_traits.has(name)
+    return name == "Eq" or name == "Ord" or name == "Hash" or name == "Show" or name == "Clone" or name == "Default" or name == "Serialize" or name == "Deserialize"
+
+# the accepted traits, for messages
+fn trait_list() -> Str:
+    return "Eq، Ord، Hash، Show، Clone، Default، Serialize، Deserialize"
 
 # a type node's shape: int, float, bool, str, unit, named, other
 fn shape_of(t: Node) -> Str:
@@ -35,14 +37,14 @@ fn derive_check(s: Node) -> [Str]:
         return out
     for a in s.kids[2].kids:
         if a.name != "derive":
-            derive_fail(a.line, "ویژگی «@" + a.name + "» شناخته نشده است؛ ویژگی‌های مجاز: @derive(...)")
+            derive_fail(a.line, "@derive پذیرفته نشد؛ ویژگی‌های مجاز: " + trait_list())
         if len(a.kids) == 0:
-            derive_fail(a.line, "@derive بدون نام trait؛ نمونه: @derive(Eq, Show)")
+            derive_fail(a.line, "@derive پذیرفته نشد؛ ویژگی‌های مجاز: " + trait_list())
         for t in a.kids:
             if not trait_ok(t.name):
-                derive_fail(a.line, "trait «" + t.name + "» در @derive نیست؛ مجاز: Eq، Ord، Hash، Show، Clone، Default، Serialize، Deserialize")
+                derive_fail(a.line, "@derive پذیرفته نشد؛ ویژگی‌های مجاز: " + trait_list())
             if out.contains(t.name):
-                derive_fail(a.line, "trait «" + t.name + "» در @derive دوبار آمده است")
+                derive_fail(a.line, "رابط «" + t.name + "» در @derive دوبار آمده است")
             out.push(t.name)
     return out
 
@@ -53,7 +55,7 @@ fn has(traits: [Str], t: Str) -> Bool:
 fn field_shape(s: Node, f: Node, tr: Str) -> Str:
     let sh = shape_of(f.kids[0])
     if sh == "other":
-        derive_fail(s.line, "فیلد «" + f.name + "» در @derive(" + tr + ") نوع پشتیبانی‌نشده دارد؛ آرایه، نقشه، Optional و نوع تابع را جدا impl کنید")
+        derive_fail(s.line, "فیلد «" + f.name + "» در @derive(" + tr + ") نوع پشتیبانی‌نشده دارد؛ جدا impl کنید")
     return sh
 
 fn zero_of(s: Node, f: Node, tr: Str) -> Str:
@@ -70,7 +72,7 @@ fn zero_of(s: Node, f: Node, tr: Str) -> Str:
         return "()"
     if sh == "named":
         return f.kids[0].name + "_default()"
-    derive_fail(s.line, "فیلد «" + f.name + "» در @derive(" + tr + ") نوع پشتیبانی‌نشده دارد؛ آرایه، نقشه، Optional و نوع تابع را جدا impl کنید")
+    derive_fail(s.line, "فیلد «" + f.name + "» در @derive(" + tr + ") نوع پشتیبانی‌نشده دارد؛ جدا impl کنید")
     return "0"
 
 fn eq_part(s: Node, f: Node) -> Str:
@@ -133,7 +135,7 @@ fn from_step(s: Node, f: Node, idx: Int) -> Str:
         return "json_text(" + v + ") == \"true\""
     if sh == "str":
         return "json_text(" + v + ")"
-    derive_fail(s.line, "فیلد «" + f.name + "» در @derive(Deserialize) نوع ساختاری دارد؛ برای نسخهٔ بعد مانده است")
+    derive_fail(s.line, "فیلد «" + f.name + "» در @derive(Deserialize) نوع پشتیبانی‌نشده دارد؛ جدا impl کنید")
     return "json_text(" + v + ")"
 
 fn pad(n: Int) -> Str:
