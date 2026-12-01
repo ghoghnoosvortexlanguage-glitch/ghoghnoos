@@ -92,6 +92,143 @@ for round in 0..256:
     if result[0] == 0:
         failures += 1
 
+fn hex_bytes(bs: [Int]) -> Str:
+    let digits = "0123456789abcdef"
+    var out = ""
+    for b in bs:
+        out = out + char_at(digits, b >> 4) + char_at(digits, b & 15)
+    return out
+
+# ---- name-constraint matching fuzz (G101): all five GeneralName forms, random text and structure ----
+let alphabet = "abcdefghijklmnopqrstuvwxyz0123456789.-@:/"
+let label_alpha = "abcdefghijklmnopqrstuvwxyz0123456789"
+let kinds = [2, 3, 5, 7, 8]
+let none: [Str] = []
+var nc_cases = 0
+var nc_failures = 0
+
+for round in 0..512:
+    state = next_state(state)
+    let kind = kinds[state % 5]
+    state = next_state(state)
+    let vlen = state % 24
+    var value = ""
+    for j in 0..vlen:
+        state = next_state(state)
+        value = value + char_at(alphabet, state % 42)
+    state = next_state(state)
+    let clen = state % 24
+    var rule = ""
+    for j in 0..clen:
+        state = next_state(state)
+        rule = rule + char_at(alphabet, state % 42)
+    var direct = false
+    if kind == 2:
+        direct = email_in_subtree(value, rule)
+    elif kind == 3:
+        direct = dns_in_subtree(value, rule)
+    elif kind == 5:
+        direct = dn_in_subtree(value, rule)
+    elif kind == 7:
+        direct = uri_in_subtree(value, rule)
+    else:
+        direct = ip_in_subtree(value, rule)
+    nc_cases += 1
+    if general_in_subtree(kind, value, rule) != direct:
+        nc_failures += 1
+    # a form with no constraint is unrestricted
+    nc_cases += 1
+    if not names_in_subtrees(value, none, none, kind):
+        nc_failures += 1
+
+for round in 0..128:
+    state = next_state(state)
+    let label_len = state % 8 + 1
+    var label = ""
+    for j in 0..label_len:
+        state = next_state(state)
+        label = label + char_at(label_alpha, state % 36)
+    let host = label + ".example.com"
+    let name_cases = [host]
+    # excluded wins over permitted, and both match by DNS name here
+    nc_cases += 1
+    if names_in_subtrees(host, name_cases, none, 3):
+        nc_failures += 1
+    nc_cases += 1
+    if not names_in_subtrees(host, none, ["example.com"], 3):
+        nc_failures += 1
+    nc_cases += 1
+    if names_in_subtrees(host, none, [label + ".other.com"], 3):
+        nc_failures += 1
+    let mailbox = "u@" + host
+    let mail_cases = [mailbox]
+    nc_cases += 1
+    if names_in_subtrees(mailbox, mail_cases, none, 2):
+        nc_failures += 1
+    nc_cases += 1
+    if not names_in_subtrees(mailbox, none, [".example.com"], 2):
+        nc_failures += 1
+    nc_cases += 1
+    if names_in_subtrees("v@evil.example.net", none, [".example.com"], 2):
+        nc_failures += 1
+    let uri = "https://" + host + "/x"
+    let uri_cases = [uri]
+    nc_cases += 1
+    if names_in_subtrees(uri, uri_cases, none, 7):
+        nc_failures += 1
+    nc_cases += 1
+    if not names_in_subtrees(uri, none, [".example.com"], 7):
+        nc_failures += 1
+    nc_cases += 1
+    if names_in_subtrees("https://evil.example.net/x", none, [".example.com"], 7):
+        nc_failures += 1
+
+# an address built inside the masked bytes matches; flipping a bit the mask keeps must not
+for round in 0..128:
+    var net: [Int] = []
+    var mask: [Int] = []
+    var addr: [Int] = []
+    var flipped: [Int] = []
+    for i in 0..4:
+        state = next_state(state)
+        let nb = state & 255
+        state = next_state(state)
+        var mb = state & 255
+        if i == 0 and mb == 0:
+            mb = 255
+        state = next_state(state)
+        let rb = state & 255
+        net.push(nb)
+        mask.push(mb)
+        addr.push(nb ^ (rb & (255 - mb)))
+        flipped.push(nb ^ (rb & (255 - mb)) ^ mb)
+    let net_s = hex_bytes(net)
+    let mask_s = hex_bytes(mask)
+    let range = net_s + "/" + mask_s
+    nc_cases += 1
+    if not ip_in_subtree(hex_bytes(addr), range):
+        nc_failures += 1
+    nc_cases += 1
+    if ip_in_subtree(hex_bytes(flipped), range):
+        nc_failures += 1
+
+# the subtree parser answers with a known kind or refuses, whatever the bytes
+for round in 0..256:
+    state = next_state(state)
+    let body_len = state % 24
+    var body: [Int] = []
+    for i in 0..body_len:
+        state = next_state(state)
+        body.push(state & 255)
+    let seq = cat([48, len(body)], body)
+    let kind = general_subtree_kind(seq, der(seq, 0))
+    nc_cases += 1
+    if kind != 0 and kind != 2 and kind != 3 and kind != 5 and kind != 7 and kind != 8:
+        nc_failures += 1
+
+cases += nc_cases
+failures += nc_failures
+
 if failures == 0:
     print("PASS x509 parser fuzz", cases, "inputs", accepted, "accepted")
 else:

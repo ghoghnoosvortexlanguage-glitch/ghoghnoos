@@ -26,7 +26,32 @@ fn pem_list(path: Str) -> [[Int]]:
 fn eku_cert(present: Bool, purposes: [Str]) -> Cert:
     let no_bytes: [Int] = []
     let no_names: [Str] = []
-    return Cert(ok: true, tbs: no_bytes, sig_alg: "", sig: no_bytes, issuer: no_bytes, subject: no_bytes, not_before: 0, not_after: 0, key_alg: "", curve: "", key: no_bytes, is_ca: false, path_len: -1, names: no_names, has_name_constraints: false, permitted_dns: no_names, excluded_dns: no_names, has_key_usage: false, key_usage: no_bytes, has_ext_key_usage: present, ext_key_usage: purposes)
+    return Cert(ok: true, tbs: no_bytes, sig_alg: "", sig: no_bytes, issuer: no_bytes, subject: no_bytes, not_before: 0, not_after: 0, key_alg: "", curve: "", key: no_bytes, is_ca: false, path_len: -1, names: no_names, has_name_constraints: false, permitted_dns: no_names, excluded_dns: no_names, has_key_usage: false, key_usage: no_bytes, has_ext_key_usage: present, ext_key_usage: purposes, emails: no_names, uris: no_names, ips: no_names, dir_names: no_names, permitted_email: no_names, excluded_email: no_names, permitted_uri: no_names, excluded_uri: no_names, permitted_ip: no_names, excluded_ip: no_names, permitted_dir: no_names, excluded_dir: no_names)
+
+fn ascii_bytes(s: Str) -> [Int]:
+    var out: [Int] = []
+    for i in 0..byte_len(s):
+        out.push(byte_at(s, i))
+    return out
+
+fn tlv(tag: Int, body: [Int]) -> [Int]:
+    return cat([tag, len(body)], body)
+
+# GeneralSubtree ::= SEQUENCE { base GeneralName } with no explicit bounds
+fn general_subtree(tag: Int, text: Str) -> [Int]:
+    return tlv(48, tlv(tag, ascii_bytes(text)))
+
+# a CA certificate carrying nameConstraints; every list is a set of nameConstraints values for one name form
+fn nc_cert(permit_dns: [Str], deny_dns: [Str], permit_email: [Str], deny_email: [Str], permit_uri: [Str], deny_uri: [Str], permit_ip: [Str], deny_ip: [Str], permit_dir: [Str], deny_dir: [Str]) -> Cert:
+    let no_bytes: [Int] = []
+    let no_names: [Str] = []
+    return Cert(ok: true, tbs: no_bytes, sig_alg: "", sig: no_bytes, issuer: no_bytes, subject: no_bytes, not_before: 0, not_after: 0, key_alg: "", curve: "", key: no_bytes, is_ca: true, path_len: -1, names: no_names, has_name_constraints: true, permitted_dns: permit_dns, excluded_dns: deny_dns, has_key_usage: false, key_usage: no_bytes, has_ext_key_usage: false, ext_key_usage: no_names, emails: no_names, uris: no_names, ips: no_names, dir_names: no_names, permitted_email: permit_email, excluded_email: deny_email, permitted_uri: permit_uri, excluded_uri: deny_uri, permitted_ip: permit_ip, excluded_ip: deny_ip, permitted_dir: permit_dir, excluded_dir: deny_dir)
+
+# a subject certificate carrying the subjectAltName values under test
+fn san_cert(names: [Str], emails: [Str], uris: [Str], ips: [Str], dir_names: [Str]) -> Cert:
+    let no_bytes: [Int] = []
+    let no_names: [Str] = []
+    return Cert(ok: true, tbs: no_bytes, sig_alg: "", sig: no_bytes, issuer: no_bytes, subject: no_bytes, not_before: 0, not_after: 0, key_alg: "", curve: "", key: no_bytes, is_ca: false, path_len: -1, names: names, has_name_constraints: false, permitted_dns: no_names, excluded_dns: no_names, has_key_usage: false, key_usage: no_bytes, has_ext_key_usage: false, ext_key_usage: no_names, emails: emails, uris: uris, ips: ips, dir_names: dir_names, permitted_email: no_names, excluded_email: no_names, permitted_uri: no_names, excluded_uri: no_names, permitted_ip: no_names, excluded_ip: no_names, permitted_dir: no_names, excluded_dir: no_names)
 
 let here = dir_name(abs_path(arg(0)))
 let chain = pem_list(join_path(here, "data/karafzar-chain.pem"))
@@ -77,10 +102,10 @@ check("leaf key usage permits TLS server authentication", cert_allows_server_aut
 check("no EKU does not restrict TLS server authentication", cert_eku_allows_server_auth(eku_cert(false, [])), true)
 check("serverAuth EKU permits TLS server authentication", cert_eku_allows_server_auth(eku_cert(true, ["2b06010505070301"])), true)
 check("codeSigning EKU excludes TLS server authentication", cert_eku_allows_server_auth(eku_cert(true, ["2b06010505070303"])), false)
-let dns_nc = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: true, path_len: -1, names: [], has_name_constraints: true, permitted_dns: [".example.com"], excluded_dns: ["bad.example.com"], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [])
-let good_dns = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: false, path_len: -1, names: ["www.example.com"], has_name_constraints: false, permitted_dns: [], excluded_dns: [], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [])
-let apex_dns = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: false, path_len: -1, names: ["example.com"], has_name_constraints: false, permitted_dns: [], excluded_dns: [], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [])
-let excluded_dns = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: false, path_len: -1, names: ["bad.example.com"], has_name_constraints: false, permitted_dns: [], excluded_dns: [], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [])
+let dns_nc = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: true, path_len: -1, names: [], has_name_constraints: true, permitted_dns: [".example.com"], excluded_dns: ["bad.example.com"], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [], emails: [], uris: [], ips: [], dir_names: [], permitted_email: [], excluded_email: [], permitted_uri: [], excluded_uri: [], permitted_ip: [], excluded_ip: [], permitted_dir: [], excluded_dir: [])
+let good_dns = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: false, path_len: -1, names: ["www.example.com"], has_name_constraints: false, permitted_dns: [], excluded_dns: [], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [], emails: [], uris: [], ips: [], dir_names: [], permitted_email: [], excluded_email: [], permitted_uri: [], excluded_uri: [], permitted_ip: [], excluded_ip: [], permitted_dir: [], excluded_dir: [])
+let apex_dns = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: false, path_len: -1, names: ["example.com"], has_name_constraints: false, permitted_dns: [], excluded_dns: [], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [], emails: [], uris: [], ips: [], dir_names: [], permitted_email: [], excluded_email: [], permitted_uri: [], excluded_uri: [], permitted_ip: [], excluded_ip: [], permitted_dir: [], excluded_dir: [])
+let excluded_dns = Cert(ok: true, tbs: [], sig_alg: "", sig: [], issuer: [], subject: [], not_before: 0, not_after: 0, key_alg: "", curve: "", key: [], is_ca: false, path_len: -1, names: ["bad.example.com"], has_name_constraints: false, permitted_dns: [], excluded_dns: [], has_key_usage: false, key_usage: [], has_ext_key_usage: false, ext_key_usage: [], emails: [], uris: [], ips: [], dir_names: [], permitted_email: [], excluded_email: [], permitted_uri: [], excluded_uri: [], permitted_ip: [], excluded_ip: [], permitted_dir: [], excluded_dir: [])
 check("permitted DNS subtree accepts descendant", name_constraints_allow(dns_nc, [good_dns]), true)
 check("leading-dot DNS subtree excludes the apex", name_constraints_allow(dns_nc, [apex_dns]), false)
 check("excluded DNS subtree takes precedence", name_constraints_allow(dns_nc, [excluded_dns]), false)
@@ -88,6 +113,84 @@ check("DNS subtree boundary rejects a suffix collision", not dns_in_subtree("not
 check("DNS subtree without a leading dot includes the apex", dns_in_subtree("example.com", "example.com"), true)
 check("DNS subtree without a leading dot includes descendants", dns_in_subtree("www.example.com", "example.com"), true)
 check("DNS constraint rejects an unrelated suffix", not dns_in_subtree("example.org", "example.com"), true)
+
+# ---------------- GeneralName name constraints, the forms beyond DNS (RFC 5280 §4.2.1.10) ----------------
+# rfc822Name: a whole mailbox, .example.com for the domain, example.com for that host only
+check("mail subtree accepts the same mailbox ignoring case", email_in_subtree("A@B.com", "a@b.com"), true)
+check("mail subtree holding a mailbox rejects another one on that host", not email_in_subtree("c@b.com", "a@b.com"), true)
+check("mail subtree with a leading dot accepts a subdomain mailbox", email_in_subtree("u@mail.example.com", ".example.com"), true)
+check("mail subtree with a leading dot excludes the apex", not email_in_subtree("u@example.com", ".example.com"), true)
+check("mail subtree naming a host accepts that host", email_in_subtree("u@example.com", "example.com"), true)
+check("mail subtree naming a host rejects a subdomain", not email_in_subtree("u@mail.example.com", "example.com"), true)
+check("mail subtree rejects a value that is not a mailbox", not email_in_subtree("not-a-mailbox", "example.com"), true)
+
+# uniformResourceIdentifier: only the authority's host counts, path/query/fragment are ignored
+check("URI subtree compares the host and ignores path and query", uri_in_subtree("https://example.com/a?b#c", "https://example.com"), true)
+check("URI subtree ignores userinfo and port", uri_in_subtree("https://u:p@example.com:8443/x", "https://example.com"), true)
+check("URI subtree with a leading dot accepts a subdomain", uri_in_subtree("https://a.example.com/x", ".example.com"), true)
+check("URI subtree with a leading dot excludes the apex", not uri_in_subtree("https://example.com/", ".example.com"), true)
+check("URI subtree rejects another host", not uri_in_subtree("https://evil.example.net/", ".example.com"), true)
+check("URI subtree rejects a relative reference", not uri_in_subtree("/a/b", ".example.com"), true)
+
+# iPAddress: the SAN value is the bare address in hex, a constraint is network/mask in hex
+check("IPv4 subtree accepts an address inside the mask", ip_in_subtree("0a000101", "0a000000/ffff0000"), true)
+check("IPv4 subtree rejects an address outside the mask", not ip_in_subtree("0b000101", "0a000000/ffff0000"), true)
+check("IPv4 subtree with a full mask accepts its one address", ip_in_subtree("0a000101", "0a000101/ffffffff"), true)
+check("IPv4 subtree with a full mask rejects the neighbour", not ip_in_subtree("0a000102", "0a000101/ffffffff"), true)
+check("IPv4 subtree rejects an address of another width", not ip_in_subtree("0a0001", "0a000000/ffff0000"), true)
+let v6_net = "20010db8000000000000000000000000"
+let v6_mask = "ffffffffffffffff0000000000000000"
+check("IPv6 subtree accepts an address inside the prefix", ip_in_subtree("20010db8000000000000000000000001", v6_net + "/" + v6_mask), true)
+check("IPv6 subtree rejects an address with another prefix", not ip_in_subtree("20010dc8000000000000000000000001", v6_net + "/" + v6_mask), true)
+check("IPv6 subtree rejects an IPv4 address", not ip_in_subtree("0a000101", v6_net + "/" + v6_mask), true)
+
+# directoryName: RDN encodings joined with "|", so a subtree is a whole-RDN prefix
+check("directoryName subtree accepts itself", dn_in_subtree("aa|bb", "aa|bb"), true)
+check("directoryName subtree accepts a deeper name", dn_in_subtree("aa|bb|cc", "aa|bb"), true)
+check("directoryName subtree rejects a shared prefix inside one RDN", not dn_in_subtree("aa|bbcc", "aa|bb"), true)
+check("directoryName subtree rejects the parent of the subtree", not dn_in_subtree("aa", "aa|bb"), true)
+
+# the same rules through the chain check, form by form
+let mail_ca = nc_cert([], [], [".example.com"], ["bad.example.com"], [], [], [], [], [], [])
+check("permitted mail subtree accepts a mailbox in the domain", name_constraints_allow(mail_ca, [san_cert([], ["u@mail.example.com"], [], [], [])]), true)
+check("excluded mail subtree wins over the permitted one", name_constraints_allow(mail_ca, [san_cert([], ["u@bad.example.com"], [], [], [])]), false)
+check("mailbox outside every permitted subtree is refused", name_constraints_allow(mail_ca, [san_cert([], ["u@elsewhere.com"], [], [], [])]), false)
+check("a mail constraint does not restrict DNS names", name_constraints_allow(mail_ca, [san_cert(["www.elsewhere.com"], [], [], [], [])]), true)
+check("a DNS-only constraint does not restrict mailboxes", name_constraints_allow(dns_nc, [san_cert([], ["u@elsewhere.com"], [], [], [])]), true)
+let uri_ca = nc_cert([], [], [], [], [".example.com"], [], [], [], [], [])
+check("permitted URI subtree accepts a host in the domain", name_constraints_allow(uri_ca, [san_cert([], [], ["https://a.example.com/x"], [], [])]), true)
+check("URI outside every permitted subtree is refused", name_constraints_allow(uri_ca, [san_cert([], [], ["https://evil.example.net/"], [], [])]), false)
+let ip_ca = nc_cert([], [], [], [], [], [], ["0a000000/ffff0000"], [], [], [])
+check("permitted IP subtree accepts an address in the network", name_constraints_allow(ip_ca, [san_cert([], [], [], ["0a001234"], [])]), true)
+check("address outside every permitted IP subtree is refused", name_constraints_allow(ip_ca, [san_cert([], [], [], ["0b000001"], [])]), false)
+let dir_ca = nc_cert([], [], [], [], [], [], [], [], ["aa|bb"], [])
+check("permitted directoryName subtree accepts a deeper name", name_constraints_allow(dir_ca, [san_cert([], [], [], [], ["aa|bb|cc"])]), true)
+check("directoryName outside every permitted subtree is refused", name_constraints_allow(dir_ca, [san_cert([], [], [], [], ["aa|bc"])]), false)
+check("a wildcard DNS name is refused under name constraints", name_constraints_allow(dns_nc, [san_cert(["*.example.com"], [], [], [], [])]), false)
+check("every certificate below the constraint is checked", name_constraints_allow(dns_nc, [good_dns, excluded_dns]), false)
+
+# the parser gates on the name form and on the DER shape of the subtree
+let email_subtree = general_subtree(129, "u@example.com")
+check("nameConstraints parses an rfc822Name subtree", general_subtree_kind(email_subtree, der(email_subtree, 0)) == 2, true)
+let mail_domain_subtree = general_subtree(129, ".example.com")
+check("nameConstraints parses a mail-domain subtree", general_subtree_kind(mail_domain_subtree, der(mail_domain_subtree, 0)) == 2, true)
+let uri_subtree = general_subtree(134, "https://example.com")
+check("nameConstraints parses a URI subtree", general_subtree_kind(uri_subtree, der(uri_subtree, 0)) == 7, true)
+let dir_subtree = tlv(48, tlv(164, valid_name))
+check("nameConstraints parses a directoryName subtree", general_subtree_kind(dir_subtree, der(dir_subtree, 0)) == 5, true)
+let ip4_subtree = [48, 10, 135, 8, 10, 0, 0, 0, 255, 255, 0, 0]
+check("nameConstraints parses an IPv4 subtree", general_subtree_kind(ip4_subtree, der(ip4_subtree, 0)) == 8, true)
+check("nameConstraints rejects an IP subtree with host bits set", general_subtree_kind([48, 10, 135, 8, 10, 0, 0, 1, 255, 255, 0, 0], der([48, 10, 135, 8, 10, 0, 0, 1, 255, 255, 0, 0], 0)) != 8, true)
+check("nameConstraints rejects an IP subtree of an odd width", general_subtree_kind([48, 6, 135, 4, 10, 0, 0, 0], der([48, 6, 135, 4, 10, 0, 0, 0], 0)) != 8, true)
+check("nameConstraints rejects a mailbox subtree with two at-signs", general_subtree_kind(general_subtree(129, "a@b@c.com"), der(general_subtree(129, "a@b@c.com"), 0)) != 2, true)
+let two_name_subtree = tlv(48, cat(tlv(129, ascii_bytes("u@example.com")), tlv(130, ascii_bytes("example.com"))))
+check("nameConstraints rejects a subtree holding two names", general_subtree_kind(two_name_subtree, der(two_name_subtree, 0)) != 2, true)
+let other_subtree = [48, 5, 160, 3, 48, 1, 0]
+check("nameConstraints refuses an otherName subtree", general_subtree_kind(other_subtree, der(other_subtree, 0)) == 0, true)
+let rid_subtree = [48, 5, 136, 3, 42, 3, 4]
+check("nameConstraints refuses a registeredID subtree", general_subtree_kind(rid_subtree, der(rid_subtree, 0)) == 0, true)
+let non_ia5_subtree = [48, 9, 130, 7, 101, 195, 120, 46, 99, 111, 109]
+check("nameConstraints refuses a non-IA5 dNSName subtree", general_subtree_kind(non_ia5_subtree, der(non_ia5_subtree, 0)) == 0, true)
 let intermediate = parse_cert(chain[1])
 check("intermediate key usage permits certificate signing", intermediate.ok and intermediate.is_ca and cert_usage(intermediate, 5), true)
 check("intermediate path length constraint is parsed", intermediate.path_len == 0, true)

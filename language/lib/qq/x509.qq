@@ -284,9 +284,21 @@ struct Cert:
     is_ca: Bool
     path_len: Int
     names: [Str]
+    emails: [Str]
+    uris: [Str]
+    ips: [Str]
+    dir_names: [Str]
     has_name_constraints: Bool
     permitted_dns: [Str]
     excluded_dns: [Str]
+    permitted_email: [Str]
+    excluded_email: [Str]
+    permitted_uri: [Str]
+    excluded_uri: [Str]
+    permitted_ip: [Str]
+    excluded_ip: [Str]
+    permitted_dir: [Str]
+    excluded_dir: [Str]
     has_key_usage: Bool
     key_usage: [Int]
     has_ext_key_usage: Bool
@@ -296,7 +308,7 @@ fn bad_cert() -> Cert:
     let none: [Int] = []
     let nn: [Str] = []
     let ns: [Str] = []
-    return Cert(ok: false, tbs: none, sig_alg: "", sig: none, issuer: none, subject: none, not_before: 0, not_after: 0, key_alg: "", curve: "", key: none, is_ca: false, path_len: -1, names: nn, has_name_constraints: false, permitted_dns: ns, excluded_dns: ns, has_key_usage: false, key_usage: none, has_ext_key_usage: false, ext_key_usage: ns)
+    return Cert(ok: false, tbs: none, sig_alg: "", sig: none, issuer: none, subject: none, not_before: 0, not_after: 0, key_alg: "", curve: "", key: none, is_ca: false, path_len: -1, names: nn, emails: nn, uris: nn, ips: nn, dir_names: nn, has_name_constraints: false, permitted_dns: ns, excluded_dns: ns, permitted_email: ns, excluded_email: ns, permitted_uri: ns, excluded_uri: ns, permitted_ip: ns, excluded_ip: ns, permitted_dir: ns, excluded_dir: ns, has_key_usage: false, key_usage: none, has_ext_key_usage: false, ext_key_usage: ns)
 
 fn valid_dns_constraint(value: Str) -> Bool:
     var name = lower(value)
@@ -342,6 +354,298 @@ fn dns_in_subtree(name: Str, constraint: Str) -> Bool:
     let offset = byte_len(host) - byte_len(base)
     return byte_at(host, offset - 1) == 46 and substr(host, offset, byte_len(base)) == base
 
+# ---------------- GeneralName (RFC 5280 §4.2.1.6) ----------------
+# the CHOICE alternative of a GeneralName element: 1 otherName, 2 rfc822Name, 3 dNSName, 4 x400Address,
+# 5 directoryName, 6 ediPartyName, 7 uniformResourceIdentifier, 8 iPAddress, 9 registeredID; 0 = none of them
+fn general_name_kind(e: [Int]) -> Int:
+    if e[0] == 160:
+        return 1
+    if e[0] == 129:
+        return 2
+    if e[0] == 130:
+        return 3
+    if e[0] == 163:
+        return 4
+    if e[0] == 164:
+        return 5
+    if e[0] == 165:
+        return 6
+    if e[0] == 134:
+        return 7
+    if e[0] == 135:
+        return 8
+    if e[0] == 136:
+        return 9
+    return 0
+
+fn valid_ia5(b: [Int], e: [Int]) -> Bool:
+    if e[2] == 0:
+        return false
+    for i in 0..e[2]:
+        if b[e[1] + i] == 0 or b[e[1] + i] > 127:
+            return false
+    return true
+
+# local@example.com, the only form RFC 5280 allows for an rfc822Name value
+fn valid_mailbox(value: Str) -> Bool:
+    let at = find(value, "@", 0)
+    if at <= 0 or at + 1 >= byte_len(value) or find(value, "@", at + 1) >= 0:
+        return false
+    for i in 0..at:
+        let c = byte_at(value, i)
+        if c <= 32 or c >= 127:
+            return false
+        if c == 34 or c == 40 or c == 41 or c == 44 or c == 58 or c == 59 or c == 60 or c == 62 or c == 64 or c == 91 or c == 92 or c == 93:
+            return false
+    if byte_at(value, 0) == 46 or byte_at(value, at - 1) == 46 or contains(substr(value, 0, at), ".."):
+        return false
+    return valid_dns_constraint(lower(substr(value, at + 1, byte_len(value) - at - 1)))
+
+fn valid_scheme(value: Str, stop: Int) -> Bool:
+    let first = byte_at(value, 0)
+    if not ((first >= 97 and first <= 122) or (first >= 65 and first <= 90)):
+        return false
+    for i in 0..stop:
+        let c = byte_at(value, i)
+        if not ((c >= 97 and c <= 122) or (c >= 65 and c <= 90) or (c >= 48 and c <= 57) or c == 43 or c == 45 or c == 46):
+            return false
+    return true
+
+# the authority's host of an absolute URI, "" when the URI has no authority; userinfo and port are dropped
+# and an IP literal keeps its brackets
+fn uri_host(value: Str) -> Str:
+    let colon = find(value, ":", 0)
+    if colon <= 0 or byte_len(value) < colon + 4:
+        return ""
+    if byte_at(value, colon + 1) != 47 or byte_at(value, colon + 2) != 47:
+        return ""
+    var stop = byte_len(value)
+    var seen_break = false
+    for i in colon + 3..byte_len(value):
+        let c = byte_at(value, i)
+        if not seen_break and (c == 47 or c == 63 or c == 35):
+            stop = i
+            seen_break = true
+    var start = colon + 3
+    for i in colon + 3..stop:
+        if byte_at(value, i) == 64:
+            start = i + 1
+    if start >= stop:
+        return ""
+    if byte_at(value, start) == 91:
+        var close = start
+        while close < stop and byte_at(value, close) != 93:
+            close += 1
+        if close >= stop:
+            return ""
+        return substr(value, start, close - start + 1)
+    var end = stop
+    var scanning = true
+    var i = start
+    while i < stop and scanning:
+        if byte_at(value, i) == 58:
+            end = i
+            scanning = false
+        i += 1
+    return substr(value, start, end - start)
+
+fn valid_uri(value: Str) -> Bool:
+    if byte_len(value) == 0 or byte_len(value) > 2048:
+        return false
+    for i in 0..byte_len(value):
+        let c = byte_at(value, i)
+        if c <= 32 or c >= 127:
+            return false
+    let colon = find(value, ":", 0)
+    if colon <= 0 or colon + 1 >= byte_len(value) or not valid_scheme(value, colon):
+        return false
+    if byte_len(value) < colon + 4 or byte_at(value, colon + 1) != 47 or byte_at(value, colon + 2) != 47:
+        return true
+    let host = uri_host(value)
+    if byte_len(host) == 0:
+        return false
+    if byte_at(host, 0) == 91:
+        if byte_len(host) < 3 or byte_at(host, byte_len(host) - 1) != 93:
+            return false
+        for i in 1..byte_len(host) - 1:
+            let c = byte_at(host, i)
+            if not ((c >= 48 and c <= 57) or (c >= 97 and c <= 102) or (c >= 65 and c <= 70) or c == 58 or c == 46):
+                return false
+        return true
+    return valid_dns_constraint(lower(host))
+
+fn valid_directory_string(b: [Int], e: [Int]) -> Bool:
+    let choices = der_children(b, e)
+    if len(choices) != 1:
+        return false
+    let tag = choices[0][0]
+    return tag == 12 or tag == 19 or tag == 20 or tag == 22 or tag == 26 or tag == 28 or tag == 30
+
+fn valid_other_name(b: [Int], e: [Int]) -> Bool:
+    let fields = der_children(b, e)
+    if len(fields) != 2 or fields[0][0] != 6 or fields[1][0] != 160:
+        return false
+    return len(der_children(b, fields[1])) == 1
+
+fn valid_edi_party_name(b: [Int], e: [Int]) -> Bool:
+    let fields = der_children(b, e)
+    if len(fields) == 2:
+        return fields[0][0] == 160 and fields[1][0] == 161 and valid_directory_string(b, fields[0]) and valid_directory_string(b, fields[1])
+    return len(fields) == 1 and fields[0][0] == 161 and valid_directory_string(b, fields[0])
+
+fn hex_nibble(c: Int) -> Int:
+    if c >= 48 and c <= 57:
+        return c - 48
+    if c >= 97 and c <= 102:
+        return c - 87
+    return -1
+
+fn hex_byte_at(s: Str, i: Int) -> Int:
+    if 2 * i + 1 >= byte_len(s):
+        return -1
+    let hi = hex_nibble(byte_at(s, 2 * i))
+    let lo = hex_nibble(byte_at(s, 2 * i + 1))
+    if hi < 0 or lo < 0:
+        return -1
+    return hi * 16 + lo
+
+# an iPAddress constraint holds the address and a mask (4+4 or 16+16 octets) and the host bits are zero;
+# an iPAddress of a subjectAltName holds the bare address (4 or 16 octets)
+fn ip_subtree_well_formed(b: [Int], e: [Int]) -> Bool:
+    if e[2] != 8 and e[2] != 32:
+        return false
+    let half = e[2] / 2
+    for i in 0..half:
+        if (b[e[1] + i] & (b[e[1] + half + i] ^ 255)) != 0:
+            return false
+    return true
+
+fn ip_in_subtree(address: Str, constraint: Str) -> Bool:
+    let slash = find(constraint, "/", 0)
+    if slash <= 0:
+        return false
+    let network = substr(constraint, 0, slash)
+    let mask = substr(constraint, slash + 1, byte_len(constraint) - slash - 1)
+    if byte_len(address) != 8 and byte_len(address) != 32:
+        return false
+    if byte_len(network) != byte_len(address) or byte_len(mask) != byte_len(network):
+        return false
+    for i in 0..byte_len(mask) / 2:
+        let a = hex_byte_at(address, i)
+        let n = hex_byte_at(network, i)
+        let m = hex_byte_at(mask, i)
+        if a < 0 or n < 0 or m < 0 or ((a ^ n) & m) != 0:
+            return false
+    return true
+
+# rfc822Name constraint: user@host is one mailbox, .example.com is any mailbox in that domain and
+# example.com is any mailbox at that host only (RFC 5280 §4.2.1.10)
+fn email_in_subtree(mailbox: Str, constraint: Str) -> Bool:
+    let value = lower(mailbox)
+    let rule = lower(constraint)
+    if contains(rule, "@"):
+        return value == rule
+    let at = find(value, "@", 0)
+    if at <= 0:
+        return false
+    let host = substr(value, at + 1, byte_len(value) - at - 1)
+    if starts_with(rule, "."):
+        return dns_in_subtree(host, rule)
+    return host == rule
+
+# the same host/domain rule applied to the host of a uniformResourceIdentifier; RFC 5280 writes a URI
+# constraint as a bare domain (".example.com"), so a constraint with no scheme is read as the host itself
+fn uri_in_subtree(uri: Str, constraint: Str) -> Bool:
+    let host = lower(uri_host(uri))
+    var rule = lower(uri_host(constraint))
+    if byte_len(rule) == 0:
+        rule = lower(constraint)
+    if byte_len(host) == 0 or byte_len(rule) == 0:
+        return false
+    if byte_at(rule, 0) == 91:
+        return host == rule
+    if starts_with(rule, "."):
+        return dns_in_subtree(host, rule)
+    return host == rule
+
+# a Name as its RDN encodings joined with "|": a directoryName subtree is then a prefix test on whole RDNs
+fn name_key(b: [Int], name_e: [Int]) -> Str:
+    var key = ""
+    for rdn in der_children(b, name_e):
+        if byte_len(key) > 0:
+            key = key + "|"
+        key = key + hex(sub_bytes(b, rdn[4], rdn[3] - rdn[4]))
+    return key
+
+fn dn_in_subtree(name: Str, constraint: Str) -> Bool:
+    return name == constraint or starts_with(name, constraint + "|")
+
+fn general_in_subtree(kind: Int, value: Str, constraint: Str) -> Bool:
+    if kind == 2:
+        return email_in_subtree(value, constraint)
+    if kind == 3:
+        return dns_in_subtree(value, constraint)
+    if kind == 5:
+        return dn_in_subtree(value, constraint)
+    if kind == 7:
+        return uri_in_subtree(value, constraint)
+    if kind == 8:
+        return ip_in_subtree(value, constraint)
+    return false
+
+fn names_in_subtrees(value: Str, excluded: [Str], permitted: [Str], kind: Int) -> Bool:
+    for subtree in excluded:
+        if general_in_subtree(kind, value, subtree):
+            return false
+    if len(permitted) == 0:
+        return true
+    for subtree in permitted:
+        if general_in_subtree(kind, value, subtree):
+            return true
+    return false
+
+# GeneralSubtree of nameConstraints: SEQUENCE { base GeneralName, minimum [0] DEFAULT 0, maximum [1] }.
+# An explicit maximum or a non-default minimum is refused, and so is a name form whose constraint
+# semantics RFC 5280 leaves undefined (otherName, x400Address, ediPartyName, registeredID).
+fn general_subtree_kind(b: [Int], subtree: [Int]) -> Int:
+    if subtree[0] != 48:
+        return 0
+    let fields = der_children(b, subtree)
+    if len(fields) != 1:
+        return 0
+    let kind = general_name_kind(fields[0])
+    if kind == 2:
+        if not valid_ia5(b, fields[0]):
+            return 0
+        let value = bytes_from(der_bytes(b, fields[0]))
+        if contains(value, "@"):
+            if not valid_mailbox(value):
+                return 0
+            return 2
+        if not valid_dns_constraint(lower(value)):
+            return 0
+        return 2
+    if kind == 3:
+        if not valid_ia5(b, fields[0]) or not valid_dns_constraint(lower(bytes_from(der_bytes(b, fields[0])))):
+            return 0
+        return 3
+    if kind == 5:
+        let names = der_children(b, fields[0])
+        if len(names) != 1 or names[0][0] != 48 or not valid_x509_issuer_name(b, names[0]):
+            return 0
+        return 5
+    if kind == 7:
+        if not valid_ia5(b, fields[0]) or not valid_uri(bytes_from(der_bytes(b, fields[0]))):
+            return 0
+        return 7
+    if kind == 8:
+        if not ip_subtree_well_formed(b, fields[0]):
+            return 0
+        return 8
+    return 0
+
+# name constraints apply per name form: an excluded subtree of the form wins, and when the issuer has
+# permitted subtrees of a form that the subject names, every such name must fall in one of them
 fn name_constraints_allow(issuer: Cert, below: [Cert]) -> Bool:
     if not issuer.has_name_constraints:
         return true
@@ -349,16 +653,20 @@ fn name_constraints_allow(issuer: Cert, below: [Cert]) -> Bool:
         for name in c.names:
             if contains(name, "*"):
                 return false
-            for excluded in issuer.excluded_dns:
-                if dns_in_subtree(name, excluded):
-                    return false
-            if len(issuer.permitted_dns) > 0:
-                var permitted = false
-                for subtree in issuer.permitted_dns:
-                    if dns_in_subtree(name, subtree):
-                        permitted = true
-                if not permitted:
-                    return false
+            if not names_in_subtrees(name, issuer.excluded_dns, issuer.permitted_dns, 3):
+                return false
+        for email in c.emails:
+            if not names_in_subtrees(email, issuer.excluded_email, issuer.permitted_email, 2):
+                return false
+        for uri in c.uris:
+            if not names_in_subtrees(uri, issuer.excluded_uri, issuer.permitted_uri, 7):
+                return false
+        for ip in c.ips:
+            if not names_in_subtrees(ip, issuer.excluded_ip, issuer.permitted_ip, 8):
+                return false
+        for dn in c.dir_names:
+            if not names_in_subtrees(dn, issuer.excluded_dir, issuer.permitted_dir, 5):
+                return false
     return true
 
 fn oid_name(o: [Int]) -> Str:
@@ -511,6 +819,8 @@ fn parse_cert(b: [Int]) -> Cert:
     c.subject = sub_bytes(b, f[i + 4][4], f[i + 4][3] - f[i + 4][4])
     let subject_rdns = der_children(b, f[i + 4])
     let subject_is_empty = len(subject_rdns) == 0
+    if not subject_is_empty:
+        c.dir_names.push(name_key(b, f[i + 4]))
     let spki = der_children(b, f[i + 5])
     if len(spki) != 2 or spki[0][0] != 48 or spki[1][0] != 3:
         return c
@@ -614,14 +924,41 @@ fn parse_cert(b: [Int]) -> Cert:
                         if len(subtrees) == 0:
                             return bad_cert()
                         for subtree in subtrees:
-                            if not valid_dns_subtree(inner, subtree):
+                            let kind = general_subtree_kind(inner, subtree)
+                            if kind == 0:
                                 return bad_cert()
-                            let fields = der_children(inner, subtree)
-                            let constraint = lower(bytes_from(der_bytes(inner, fields[0])))
-                            if group[0] == 160:
-                                c.permitted_dns.push(constraint)
+                            let base = der_children(inner, subtree)[0]
+                            var key = ""
+                            if kind == 5:
+                                key = name_key(inner, der_children(inner, base)[0])
+                            elif kind == 8:
+                                key = hex(der_bytes(inner, base))
+                            elif kind == 3:
+                                key = lower(bytes_from(der_bytes(inner, base)))
                             else:
-                                c.excluded_dns.push(constraint)
+                                key = bytes_from(der_bytes(inner, base))
+                            if group[0] == 160:
+                                if kind == 3:
+                                    c.permitted_dns.push(key)
+                                elif kind == 2:
+                                    c.permitted_email.push(key)
+                                elif kind == 7:
+                                    c.permitted_uri.push(key)
+                                elif kind == 8:
+                                    c.permitted_ip.push(key)
+                                else:
+                                    c.permitted_dir.push(key)
+                            else:
+                                if kind == 3:
+                                    c.excluded_dns.push(key)
+                                elif kind == 2:
+                                    c.excluded_email.push(key)
+                                elif kind == 7:
+                                    c.excluded_uri.push(key)
+                                elif kind == 8:
+                                    c.excluded_ip.push(key)
+                                else:
+                                    c.excluded_dir.push(key)
                     c.has_name_constraints = true
                 if critical and name != "basicConstraints" and name != "subjectAltName" and name != "keyUsage" and name != "extendedKeyUsage" and name != "nameConstraints":
                     return bad_cert()
@@ -655,16 +992,53 @@ fn parse_cert(b: [Int]) -> Cert:
                     if len(general_names) == 0:
                         return bad_cert()
                     for x in general_names:
-                        if x[0] == 130:
-                            if x[2] == 0:
+                        let kind = general_name_kind(x)
+                        if kind == 1:
+                            if not valid_other_name(inner, x):
                                 return bad_cert()
-                            for n in 0..x[2]:
-                                if inner[x[1] + n] == 0 or inner[x[1] + n] > 127:
-                                    return bad_cert()
+                        elif kind == 2:
+                            if not valid_ia5(inner, x):
+                                return bad_cert()
+                            let mailbox = bytes_from(der_bytes(inner, x))
+                            if not valid_mailbox(mailbox):
+                                return bad_cert()
+                            c.emails.push(lower(mailbox))
+                        elif kind == 3:
+                            if not valid_ia5(inner, x):
+                                return bad_cert()
                             let dns_name = lower(bytes_from(der_bytes(inner, x)))
                             if not valid_dns_name(dns_name):
                                 return bad_cert()
                             c.names.push(dns_name)
+                        elif kind == 4:
+                            if len(der_children(inner, x)) == 0:
+                                return bad_cert()
+                        elif kind == 5:
+                            let dir = der_children(inner, x)
+                            if len(dir) != 1 or dir[0][0] != 48 or not valid_x509_name(inner, dir[0]):
+                                return bad_cert()
+                            let key = name_key(inner, dir[0])
+                            if byte_len(key) > 0:
+                                c.dir_names.push(key)
+                        elif kind == 6:
+                            if not valid_edi_party_name(inner, x):
+                                return bad_cert()
+                        elif kind == 7:
+                            if not valid_ia5(inner, x):
+                                return bad_cert()
+                            let uri = bytes_from(der_bytes(inner, x))
+                            if not valid_uri(uri):
+                                return bad_cert()
+                            c.uris.push(uri)
+                        elif kind == 8:
+                            if x[2] != 4 and x[2] != 16:
+                                return bad_cert()
+                            c.ips.push(hex(der_bytes(inner, x)))
+                        elif kind == 9:
+                            if x[2] == 0:
+                                return bad_cert()
+                        else:
+                            return bad_cert()
         j += 1
     if not valid_subject_san(subject_is_empty, critical_subject_alt_name):
         return bad_cert()
