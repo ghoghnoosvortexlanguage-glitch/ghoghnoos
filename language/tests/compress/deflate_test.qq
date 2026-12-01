@@ -1,0 +1,138 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Tests of qq.deflate: round trips of deflate, gzip (RFC 1952) and zlib (RFC 1950) at every level, the
+# known CRC-32 and Adler-32 answers, streams produced by the system gzip and zlib (a cross check that the
+# decoder is not only the mirror of this encoder) and the rejections of damaged input.
+import qq.deflate
+
+global pass = 0
+global fail = 0
+
+fn check(name: Str, ok: Bool):
+    if ok:
+        pass += 1
+        print("PASS " + name)
+    else:
+        fail += 1
+        print("FAIL " + name)
+
+fn same(a: Str, b: Str) -> Bool:
+    if byte_len(a) != byte_len(b):
+        return false
+    var i = 0
+    while i < byte_len(a):
+        if byte_at(a, i) != byte_at(b, i):
+            return false
+        i += 1
+    return true
+
+fn ints(s: Str) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < byte_len(s):
+        out.push(byte_at(s, i))
+        i += 1
+    return out
+
+fn hex32(n: Int) -> Str:
+    let digits = "0123456789abcdef"
+    var s = ""
+    var i = 7
+    while i >= 0:
+        s = s + byte_slice(digits, (n / pow2(4 * i)) % 16, 1)
+        i -= 1
+    return s
+
+fn pow2(e: Int) -> Int:
+    var v = 1
+    var i = 0
+    while i < e:
+        v = v * 2
+        i += 1
+    return v
+
+# ---- known answers of the two checksums (RFC 1952 section 8, RFC 1950 section 9) ----
+check("crc32 of 123456789", hex32(crc32("123456789")) == "cbf43926")
+check("adler32 of Wikipedia", hex32(adler32("Wikipedia")) == "11e60398")
+
+# ---- round trips over every level: 0 stored, 1-2 fixed, 3-9 dynamic ----
+var texts: [Str] = [
+    "",
+    "a",
+    "aaaa",
+    "abcabcabcabcabcabcabcabc",
+    "the quick brown fox jumps over the lazy dog; the quick brown fox jumps over the lazy dog",
+]
+var big = ""
+var i = 0
+while i < 900:
+    big = big + "line " + str(i) + " of the sample, the quick brown fox\n"
+    i += 1
+texts.push(big)
+
+var lv = 0
+while lv <= 9:
+    var t = 0
+    while t < len(texts):
+        let data = texts[t]
+        match deflate_decompress(deflate_compress(data, lv)):
+            Some(out):
+                check("deflate level " + str(lv) + " text " + str(t), same(out, data))
+            None:
+                check("deflate level " + str(lv) + " text " + str(t) + " (" + df_error + ")", false)
+        match gunzip(gzip(data, lv)):
+            Some(out):
+                check("gzip level " + str(lv) + " text " + str(t), same(out, data))
+            None:
+                check("gzip level " + str(lv) + " text " + str(t) + " (" + df_error + ")", false)
+        match zlib_decompress(zlib_compress(data, lv)):
+            Some(out):
+                check("zlib level " + str(lv) + " text " + str(t), same(out, data))
+            None:
+                check("zlib level " + str(lv) + " text " + str(t) + " (" + df_error + ")", false)
+        t += 1
+    lv += 1
+
+# ---- streams written by the system gzip -9 -n and gzip -1 -n, and by zlib -6 ----
+let plain = "the quick brown fox jumps over the lazy dog\n"
+let sys_g9 = bytes_from([31, 139, 8, 0, 0, 0, 0, 0, 2, 3, 43, 201, 72, 85, 40, 44, 205, 76, 206, 86, 72, 42, 202, 47, 207, 83, 72, 203, 175, 80, 200, 42, 205, 45, 40, 86, 200, 47, 75, 45, 82, 40, 1, 74, 231, 36, 86, 85, 42, 164, 228, 167, 115, 1, 0, 191, 222, 195, 40, 44, 0, 0, 0])
+let sys_g1 = bytes_from([31, 139, 8, 0, 0, 0, 0, 0, 4, 3, 75, 76, 74, 78, 196, 141, 0, 129, 252, 177, 72, 30, 0, 0, 0])
+let sys_g1_plain = "abcabcabcabcabcabcabcabcabcabc"
+let sys_z6 = bytes_from([120, 156, 43, 201, 72, 85, 40, 44, 205, 76, 206, 86, 72, 42, 202, 47, 207, 83, 72, 203, 175, 80, 200, 42, 205, 45, 40, 86, 200, 47, 75, 45, 82, 40, 1, 74, 231, 36, 86, 85, 42, 164, 228, 167, 115, 1, 0, 113, 64, 16, 4])
+
+match gunzip(sys_g9):
+    Some(out):
+        check("system gzip -9 stream", same(out, plain))
+    None:
+        check("system gzip -9 stream (" + df_error + ")", false)
+match gunzip(sys_g1):
+    Some(out):
+        check("system gzip -1 stream", same(out, sys_g1_plain))
+    None:
+        check("system gzip -1 stream (" + df_error + ")", false)
+match zlib_decompress(sys_z6):
+    Some(out):
+        check("system zlib -6 stream", same(out, plain))
+    None:
+        check("system zlib -6 stream (" + df_error + ")", false)
+
+# ---- damaged input must be refused, not decoded ----
+let good = ints(gzip("hello hello hello", 6))
+var cut: [Int] = []
+i = 0
+while i < len(good) - 6:
+    cut.push(good[i])
+    i += 1
+check("truncated gzip refused", gunzip(bytes_from(cut)) == None)
+var bad_crc: [Int] = good
+bad_crc[len(bad_crc) - 6] = (bad_crc[len(bad_crc) - 6] + 1) % 256
+check("gzip with a broken CRC refused", gunzip(bytes_from(bad_crc)) == None)
+check("plain text is not a gzip stream", gunzip("not compressed at all") == None)
+var zbad = ints(zlib_compress("hello hello hello", 6))
+zbad[len(zbad) - 1] = (zbad[len(zbad) - 1] + 1) % 256
+check("zlib with a broken Adler refused", zlib_decompress(bytes_from(zbad)) == None)
+check("empty input is refused", gunzip("") == None)
+
+if fail == 0:
+    print("deflate: " + str(pass) + " checks passed")
+else:
+    print("FAIL deflate: " + str(fail) + " of " + str(pass + fail) + " checks failed")

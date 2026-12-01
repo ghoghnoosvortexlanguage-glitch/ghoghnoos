@@ -6,6 +6,7 @@
 #   let body = web_request("GET", "https://www.karafzardigital.com/api/health", "", "", 10000)
 #   web_status() -> code (-1: no answer), web_headers() -> header lines, web_error() -> why it failed
 import qq.crypto
+import qq.deflate
 import qq.tls
 
 global web_last_status = -1
@@ -215,15 +216,19 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
     web_last_headers = ""
     web_last_error = ""
     if starts_with(url, "http://"):
-        let b = http_request(method, url, headers, body, timeout_ms)
+        var hdrs = headers
+        if byte_find(lower(hdrs), "accept-encoding", 0) < 0:
+            hdrs = hdrs + "Accept-Encoding: gzip\r\n"
+        let b = http_request(method, url, hdrs, body, timeout_ms)
         web_last_status = http_status()
         web_last_headers = http_headers()
         if web_last_status < 0:
             web_last_error = "no answer"
-        if byte_len(b) > web_max_body:
+        let out = web_decode_body(b, web_last_headers)
+        if byte_len(out) > web_max_body:
             web_last_status = -1
             return web_fail("answer larger than " + str(web_max_body) + " bytes")
-        return b
+        return out
     if not starts_with(url, "https://"):
         return web_fail("only http:// and https:// addresses")
     let rest = byte_slice(url, 8, byte_len(url) - 8)
@@ -249,6 +254,8 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
     for h in split_lines(headers):
         if byte_len(h) > 0:
             req = req + h + "\r\n"
+    if byte_find(lower(headers), "accept-encoding", 0) < 0:
+        req = req + "Accept-Encoding: gzip\r\n"
     if byte_len(body) > 0 or method == "POST" or method == "PUT":
         req = req + "Content-Length: " + str(byte_len(body)) + "\r\n"
     req = req + "\r\n" + body
@@ -400,7 +407,7 @@ fn web_parse(r: Str) -> Str:
     web_last_headers = replace(head, "\r\n", "\n")
     let raw = byte_slice(r, he + 4, byte_len(r) - he - 4)
     if header_value(lower(head), "transfer-encoding") != "chunked":
-        return raw
+        return web_decode_body(raw, lower(head))
     var parts: [Str] = []
     var p = 0
     while p < byte_len(raw):
@@ -414,7 +421,24 @@ fn web_parse(r: Str) -> Str:
             break
         parts.push(byte_slice(raw, crlf + 2, n))
         p = crlf + 2 + n + 2
-    return parts.join("")
+    return web_decode_body(parts.join(""), lower(head))
+
+# a body sent with Content-Encoding: gzip (we ask for it with Accept-Encoding) is unpacked here, so the caller
+# always sees plain bytes; the cap on the size applies to the unpacked answer
+fn web_decode_body(body: Str, head_text: Str) -> Str:
+    let hl = replace(lower(head_text), "\n", "\r\n")
+    let ce = trim(header_value(hl, "content-encoding"))
+    if ce == "" or ce == "identity" or byte_len(body) == 0:
+        return body
+    if ce != "gzip" and ce != "x-gzip":
+        return web_fail("content-encoding not supported: " + ce)
+    match gunzip(body):
+        Some(out):
+            if byte_len(out) > web_max_body:
+                return web_fail("answer larger than " + str(web_max_body) + " bytes")
+            return out
+        None:
+            return web_fail("broken gzip answer: " + df_error)
 
 # ---------------- without waiting (windowed programs, the GhOGhNOOS IDE) ----------------
 # web_begin starts a request and returns at once; web_done reads what has arrived (true when the answer is complete or
@@ -528,6 +552,8 @@ fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) ->
     for h in split_lines(headers):
         if byte_len(h) > 0:
             req = req + h + "\r\n"
+    if byte_find(lower(headers), "accept-encoding", 0) < 0:
+        req = req + "Accept-Encoding: gzip\r\n"
     if byte_len(body) > 0 or method == "POST" or method == "PUT":
         req = req + "Content-Length: " + str(byte_len(body)) + "\r\n"
     wb_req = req + "\r\n" + body

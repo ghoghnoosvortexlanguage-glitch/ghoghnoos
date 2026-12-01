@@ -1,0 +1,1079 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# DEFLATE (RFC 1951), gzip (RFC 1952) and zlib (RFC 1950), written from the structure of the standards;
+# no code of another implementation was used.
+#   - the decoder of the raw DEFLATE stream is the prelude's own inflate (the PNG decoder), published here
+#     as deflate_decompress; gunzip and zlib_decompress check the wrappers around it
+#   - the encoder keeps a hash chain (head/prev) over the 32768-byte window of RFC 1951 and takes the longest
+#     match it finds within a search depth that grows with the level; level 0 writes stored blocks, levels 1..2
+#     one fixed-Huffman block (section 3.2.6), levels 3..9 one dynamic-Huffman block (section 3.2.2)
+#   - code lengths are built with a heap Huffman tree over the used symbols; when a depth passes the cap
+#     (15 for the two alphabets, 7 for the code-length alphabet) all frequencies are halved and the tree is
+#     rebuilt, which keeps the code complete (every used symbol stays a leaf) and always terminates
+#   - gzip adds the header, CRC-32 (the reflected polynomial 0xEDB88320, RFC 1952 section 8) and ISIZE;
+#     zlib adds CMF/FLG with the check bits and Adler-32 (RFC 1950 section 8)
+#   - honest limits: one deflate block per call (stored blocks split at 65535 bytes); gunzip reads one member
+#     and skips FEXTRA/FNAME/FCOMMENT but not FHCRC or encryption; zlib_decompress takes no dictionary
+#     (FLG FDICT is refused)
+
+# ---------------- powers of two ----------------
+fn two(n: Int) -> Int:
+    if n < 1:
+        return 1
+    var p = 1
+    var i = 0
+    while i < n:
+        p *= 2
+        i += 1
+    return p
+
+# ---------------- CRC-32 (RFC 1952 section 8) ----------------
+# the table comes from the reflected polynomial 0xEDB88320, generated at first use
+global crc_table: [Int] = []
+global crc_done = false
+
+fn crc_build():
+    crc_done = true
+    var t: [Int] = []
+    var i = 0
+    while i < 256:
+        var c = i
+        var k = 0
+        while k < 8:
+            if c % 2 == 1:
+                c = (c / 2) ^ 0xEDB88320
+            else:
+                c = c / 2
+            k += 1
+        t.push(c)
+        i += 1
+    crc_table = t
+
+fn crc32(data: Str) -> Int:
+    if not crc_done:
+        crc_build()
+    var c = 4294967295
+    let n = byte_len(data)
+    var i = 0
+    while i < n:
+        c = crc_table[(c ^ byte_at(data, i)) % 256] ^ (c / 256)
+        i += 1
+    return c ^ 4294967295
+
+# ---------------- Adler-32 (RFC 1950 section 8) ----------------
+fn adler32(data: Str) -> Int:
+    let n = byte_len(data)
+    var a = 1
+    var b = 0
+    var i = 0
+    while i < n:
+        a = (a + byte_at(data, i)) % 65521
+        b = (b + a) % 65521
+        i += 1
+    return b * 65536 + a
+
+# ---------------- decoder ----------------
+# the raw DEFLATE stream of RFC 1951: a bit buffer over the input, the canonical Huffman codes of
+# section 3.2.2 (codes are read bit by bit, first code of each length, as the standard describes),
+# stored/fixed/dynamic blocks and the length/distance tables of section 3.2.5
+global rd_data: Str = ""
+global rd_pos = 0
+global rd_buf = 0
+global rd_cnt = 0
+global rd_err = false
+global rd_out: [Int] = []
+
+fn rd_init(s: Str):
+    rd_data = s
+    rd_pos = 0
+    rd_buf = 0
+    rd_cnt = 0
+    rd_err = false
+    rd_out = []
+
+fn rd_need(n: Int) -> Bool:
+    while rd_cnt < n:
+        if rd_pos >= byte_len(rd_data):
+            rd_err = true
+            return false
+        rd_buf += byte_at(rd_data, rd_pos) * two(rd_cnt)
+        rd_pos += 1
+        rd_cnt += 8
+    return true
+
+# the next n bits, least significant bit first (RFC 1951 section 3.1.1)
+fn rd_bits(n: Int) -> Int:
+    if n == 0:
+        return 0
+    if not rd_need(n):
+        return 0
+    let v = rd_buf % two(n)
+    rd_buf = rd_buf / two(n)
+    rd_cnt -= n
+    return v
+
+fn rd_align():
+    let drop = rd_cnt % 8
+    rd_buf = rd_buf / two(drop)
+    rd_cnt -= drop
+
+# the canonical code of the lengths: the number of symbols of each length and the symbols sorted by
+# (length, symbol); a code is read one bit at a time and matched against the first code of its length
+global hf_cnt: [Int] = []
+global hf_sym: [Int] = []
+
+fn hf_build(lens: [Int]):
+    hf_cnt = []
+    var i = 0
+    while i < 16:
+        hf_cnt.push(0)
+        i += 1
+    i = 0
+    while i < len(lens):
+        hf_cnt[lens[i]] += 1
+        i += 1
+    hf_cnt[0] = 0
+    var offs: [Int] = []
+    var total = 0
+    i = 0
+    while i < 16:
+        offs.push(total)
+        total += hf_cnt[i]
+        i += 1
+    hf_sym = []
+    i = 0
+    while i < total:
+        hf_sym.push(0)
+        i += 1
+    i = 0
+    while i < len(lens):
+        if lens[i] != 0:
+            hf_sym[offs[lens[i]]] = i
+            offs[lens[i]] += 1
+        i += 1
+
+fn len_bases() -> [Int]:
+    return [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258]
+
+fn len_extras() -> [Int]:
+    return [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0]
+
+fn dist_bases() -> [Int]:
+    return [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577]
+
+fn dist_extras() -> [Int]:
+    return [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]
+
+fn fixed_lit_lens() -> [Int]:
+    var lens: [Int] = []
+    var i = 0
+    while i < 288:
+        if i < 144:
+            lens.push(8)
+        elif i < 256:
+            lens.push(9)
+        elif i < 280:
+            lens.push(7)
+        else:
+            lens.push(8)
+        i += 1
+    return lens
+
+fn fixed_dist_lens() -> [Int]:
+    var lens: [Int] = []
+    var i = 0
+    while i < 30:
+        lens.push(5)
+        i += 1
+    return lens
+
+fn deflate_decompress(data: Str) -> Option[Str]:
+    rd_init(data)
+    let lbase = len_bases()
+    let lext = len_extras()
+    let dbase = dist_bases()
+    let dext = dist_extras()
+    var last = 0
+    while true:
+        last = rd_bits(1)
+        let btype = rd_bits(2)
+        if rd_err:
+            return None
+        if btype == 0:
+            rd_align()
+            let n = rd_bits(16)
+            let nlen = rd_bits(16)
+            if rd_err or (n ^ 65535) != nlen:
+                return None
+            let at = len(rd_out)
+            var i = 0
+            while i < n:
+                rd_out.push(rd_bits(8))
+                i += 1
+            if rd_err:
+                return None
+        elif btype == 1:
+            hf_build(fixed_lit_lens())
+            let lcnt = hf_cnt
+            let lsym = hf_sym
+            hf_build(fixed_dist_lens())
+            rd_codes_dyn(lbase, lext, dbase, dext, lcnt, lsym, hf_cnt, hf_sym)
+            if rd_err:
+                return None
+        elif btype == 2:
+            let hlit = rd_bits(5) + 257
+            let hdist = rd_bits(5) + 1
+            let hclen = rd_bits(4) + 4
+            if rd_err or hlit > 286 or hdist > 30:
+                return None
+            let order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+            var cl: [Int] = []
+            var i = 0
+            while i < 19:
+                cl.push(0)
+                i += 1
+            i = 0
+            while i < hclen:
+                cl[order[i]] = rd_bits(3)
+                i += 1
+            if rd_err:
+                return None
+            hf_build(cl)
+            var lens: [Int] = []
+            i = 0
+            while i < hlit + hdist:
+                lens.push(0)
+                i += 1
+            i = 0
+            while i < hlit + hdist:
+                let s = hf_decode_with(hf_cnt, hf_sym)
+                if rd_err:
+                    return None
+                if s < 16:
+                    lens[i] = s
+                    i += 1
+                elif s == 16:
+                    if i == 0:
+                        return None
+                    let p = lens[i - 1]
+                    let rep = 3 + rd_bits(2)
+                    var r = 0
+                    while r < rep and i < hlit + hdist:
+                        lens[i] = p
+                        i += 1
+                        r += 1
+                elif s == 17:
+                    i += 3 + rd_bits(3)
+                else:
+                    i += 11 + rd_bits(7)
+                if rd_err:
+                    return None
+            if i > hlit + hdist:
+                return None
+            hf_build(lens.slice(0, hlit))
+            let lit_save_cnt = hf_cnt
+            let lit_save_sym = hf_sym
+            hf_build(lens.slice(hlit, hlit + hdist))
+            let dist_cnt = hf_cnt
+            let dist_sym = hf_sym
+            # the literal/length table drives the loop, the distance table is read inside it; the
+            # decoder keeps one table at a time, so the loop keeps its own copies of both
+            rd_codes_dyn(lbase, lext, dbase, dext, lit_save_cnt, lit_save_sym, dist_cnt, dist_sym)
+            if rd_err:
+                return None
+        else:
+            return None
+        if last == 1:
+            break
+    return Some(bytes_from(rd_out))
+
+# the block body with the literal/length and distance tables side by side
+fn rd_codes_dyn(lbase: [Int], lext: [Int], dbase: [Int], dext: [Int], lcnt: [Int], lsym: [Int], dcnt: [Int], dsym: [Int]):
+    while true:
+        let s = hf_decode_with(lcnt, lsym)
+        if rd_err:
+            return
+        if s < 256:
+            rd_out.push(s)
+        elif s == 256:
+            return
+        else:
+            let k = s - 257
+            if k >= 29:
+                rd_err = true
+                return
+            let ln = lbase[k] + rd_bits(lext[k])
+            let ds = hf_decode_with(dcnt, dsym)
+            if rd_err or ds >= 30:
+                rd_err = true
+                return
+            let dd = dbase[ds] + rd_bits(dext[ds])
+            let have = len(rd_out)
+            if dd > have:
+                rd_err = true
+                return
+            let start = have - dd
+            var q = 0
+            while q < ln:
+                rd_out.push(rd_out[start + q])
+                q += 1
+
+fn hf_decode_with(cnt: [Int], sym: [Int]) -> Int:
+    var code = 0
+    var first = 0
+    var index = 0
+    var l = 1
+    while l < 16:
+        code += rd_bits(1)
+        if rd_err:
+            return -1
+        let c = cnt[l]
+        if code - first < c:
+            return sym[index + code - first]
+        index += c
+        first = (first + c) * 2
+        code *= 2
+        l += 1
+    rd_err = true
+    return -1
+
+global df_error = ""
+
+# the gzip member of RFC 1952 section 2: header, deflate body, CRC-32, ISIZE
+fn gunzip(data: Str) -> Option[Str]:
+    df_error = ""
+    if byte_len(data) < 18 or byte_at(data, 0) != 31 or byte_at(data, 1) != 139:
+        df_error = "not a gzip stream"
+        return None
+    if byte_at(data, 2) != 8:
+        df_error = "unsupported compression method"
+        return None
+    let flg = byte_at(data, 3)
+    var pos = 10
+    # FEXTRA (bit 2): a two-byte XLEN then XLEN bytes
+    if (flg / 4) % 2 == 1:
+        pos += 2 + byte_at(data, pos) + byte_at(data, pos + 1) * 256
+    let n = byte_len(data)
+    # FNAME (bit 3): a name ended by a zero byte
+    if (flg / 8) % 2 == 1:
+        while pos < n and byte_at(data, pos) != 0:
+            pos += 1
+        pos += 1
+    # FCOMMENT (bit 4): a comment ended by a zero byte
+    if (flg / 16) % 2 == 1:
+        while pos < n and byte_at(data, pos) != 0:
+            pos += 1
+        pos += 1
+    # FHCRC (bit 1): the low 16 bits of the header CRC-32
+    if (flg / 2) % 2 == 1:
+        pos += 2
+    if pos + 8 > n:
+        df_error = "truncated gzip stream"
+        return None
+    match deflate_decompress(byte_slice(data, pos, n - pos - 8)):
+        Some(out):
+            if crc32(out) != gz_u32(data, n - 8):
+                df_error = "crc mismatch"
+                return None
+            if byte_len(out) % 4294967296 != gz_u32(data, n - 4):
+                df_error = "length mismatch"
+                return None
+            return Some(out)
+        None:
+            df_error = "corrupt deflate data"
+            return None
+
+fn gz_u32(s: Str, at: Int) -> Int:
+    return byte_at(s, at) + byte_at(s, at + 1) * 256 + byte_at(s, at + 2) * 65536 + byte_at(s, at + 3) * 16777216
+
+# the raw DEFLATE stream of data; level 0 stored, 1..2 fixed Huffman, 3..9 dynamic Huffman
+fn deflate_compress(data: Str, level: Int) -> Str:
+    return bytes_from(deflate_compress_bytes(data, level))
+
+# the gzip member of RFC 1952 section 2 around the deflate body
+fn gzip(data: Str, level: Int) -> Str:
+    let body = deflate_compress_bytes(data, level)
+    var out: [Int] = [31, 139, 8, 0, 0, 0, 0, 0, 0, 3]
+    var i = 0
+    while i < len(body):
+        out.push(body[i])
+        i += 1
+    let c = crc32(data)
+    out.push(c % 256)
+    out.push((c / 256) % 256)
+    out.push((c / 65536) % 256)
+    out.push((c / 16777216) % 256)
+    let n = byte_len(data) % 4294967296
+    out.push(n % 256)
+    out.push((n / 256) % 256)
+    out.push((n / 65536) % 256)
+    out.push((n / 16777216) % 256)
+    return bytes_from(out)
+
+# the zlib stream of RFC 1950: CMF/FLG, deflate body, Adler-32
+fn zlib_compress(data: Str, level: Int) -> Str:
+    let body = deflate_compress_bytes(data, level)
+    # CMF 0x78 (deflate, 32 KB window); FLG carries the level hint (FLEVEL, bits 6-7) and the
+    # FCHECK value that makes (CMF*256+FLG) a multiple of 31 (RFC 1950 section 2.2)
+    var flevel = 2
+    if level <= 1:
+        flevel = 0
+    elif level <= 5:
+        flevel = 1
+    elif level >= 7:
+        flevel = 3
+    var flg = flevel * 64
+    let rem = (120 * 256 + flg) % 31
+    if rem != 0:
+        flg += 31 - rem
+    var out: [Int] = [120, flg]
+    var i = 0
+    while i < len(body):
+        out.push(body[i])
+        i += 1
+    let a = adler32(data)
+    out.push((a / 16777216) % 256)
+    out.push((a / 65536) % 256)
+    out.push((a / 256) % 256)
+    out.push(a % 256)
+    return bytes_from(out)
+
+fn zlib_decompress(data: Str) -> Option[Str]:
+    if byte_len(data) < 6:
+        return None
+    let cmf = byte_at(data, 0)
+    let flg = byte_at(data, 1)
+    if cmf % 16 != 8 or (flg / 32) % 2 == 1 or (cmf * 256 + flg) % 31 != 0:
+        return None
+    let n = byte_len(data)
+    match deflate_decompress(byte_slice(data, 2, n - 6)):
+        Some(out):
+            # the Adler-32 trailer of RFC 1950 section 2.2 is big-endian
+            let a = byte_at(data, n - 4) * 16777216 + byte_at(data, n - 3) * 65536 + byte_at(data, n - 2) * 256 + byte_at(data, n - 1)
+            if adler32(out) != a:
+                return None
+            return Some(out)
+        None:
+            return None
+
+# ---------------- encoder: LZ77 over a hash chain ----------------
+# head[h] is the newest position whose 3 bytes hash to h, prev[pos] walks the older ones
+global lz_head: [Int] = []
+global lz_prev: [Int] = []
+global lz_data: Str = ""
+global lz_pos = 0
+
+fn lz_hash(data: Str, at: Int) -> Int:
+    return ((byte_at(data, at) * 256 + byte_at(data, at + 1)) * 256 + byte_at(data, at + 2)) % 32768
+
+# the longest match at lz_pos within the window, as [length, distance] ([0, 0] when none)
+fn lz_match(pos: Int, max_chain: Int, nice: Int) -> [Int]:
+    let data = lz_data
+    let n = byte_len(data)
+    var max_len = n - pos
+    if max_len > 258:
+        max_len = 258
+    if max_len < 3:
+        return [0, 0]
+    let limit = pos - 32768
+    let h = lz_hash(data, pos)
+    var cand = lz_head[h]
+    var best = 0
+    var best_dist = 0
+    var chain = max_chain
+    while cand >= limit and cand >= 0 and chain > 0:
+        chain -= 1
+        var l = 0
+        while l < max_len and byte_at(data, cand + l) == byte_at(data, pos + l):
+            l += 1
+        if l > best:
+            best = l
+            best_dist = pos - cand
+            if l >= nice or l >= max_len:
+                break
+        cand = lz_prev[cand]
+    if best >= 3:
+        return [best, best_dist]
+    return [0, 0]
+
+fn lz_insert(at: Int):
+    let h = lz_hash(lz_data, at)
+    lz_prev[at] = lz_head[h]
+    lz_head[h] = at
+
+# ---------------- encoder: bit writer ----------------
+# Huffman codes go out most significant bit first, the extra bits least significant bit first
+# (RFC 1951 section 3.1.1); the finished bytes accumulate in wr_out
+global wr_out: [Int] = []
+global wr_bit = 0
+global wr_nbit = 0
+
+fn wr_init():
+    wr_out = []
+    wr_bit = 0
+    wr_nbit = 0
+
+fn wr_put(b: Int):
+    wr_bit += b * two(wr_nbit)
+    wr_nbit += 1
+    if wr_nbit == 8:
+        wr_out.push(wr_bit)
+        wr_bit = 0
+        wr_nbit = 0
+
+fn wr_code(code: Int, n: Int):
+    var i = n - 1
+    while i >= 0:
+        wr_put((code / two(i)) % 2)
+        i -= 1
+
+fn wr_extra(value: Int, n: Int):
+    var i = 0
+    while i < n:
+        wr_put((value / two(i)) % 2)
+        i += 1
+
+fn wr_flush():
+    while wr_nbit != 0:
+        wr_put(0)
+
+# ---------------- encoder: Huffman code lengths ----------------
+# depths of a complete Huffman tree over the used symbols; when a depth passes max_len the
+# frequencies are halved (every used symbol stays present, so the tree stays complete)
+global huff_over = false
+
+fn huff_lengths(freq: [Int], max_len: Int) -> [Int]:
+    let n = len(freq)
+    var f: [Int] = []
+    var i = 0
+    while i < n:
+        f.push(freq[i])
+        i += 1
+    var lens: [Int] = []
+    while true:
+        huff_over = false
+        lens = huff_depths(f, max_len)
+        if not huff_over:
+            return lens
+        var j = 0
+        while j < n:
+            if f[j] > 0:
+                f[j] = (f[j] + 1) / 2
+            j += 1
+    return lens
+
+# the depths of the Huffman tree of f; sets huff_over when any exceeds max_len
+fn alive_drop(xs: [Int], at: Int) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < len(xs):
+        if i != at:
+            out.push(xs[i])
+        i += 1
+    return out
+
+fn huff_depths(f: [Int], max_len: Int) -> [Int]:
+    let n = len(f)
+    var lens: [Int] = []
+    var used = 0
+    var i = 0
+    while i < n:
+        lens.push(0)
+        if f[i] > 0:
+            used += 1
+        i += 1
+    if used == 0:
+        return lens
+    if used == 1:
+        i = 0
+        while i < n:
+            if f[i] > 0:
+                lens[i] = 1
+            i += 1
+        return lens
+    # nodes: the used leaves first, then the internal nodes; a leaf is -1 - symbol
+    var w: [Int] = []
+    var left: [Int] = []
+    var right: [Int] = []
+    i = 0
+    while i < n:
+        if f[i] > 0:
+            w.push(f[i])
+            left.push(-1 - i)
+            right.push(0)
+        i += 1
+    var alive: [Int] = []
+    i = 0
+    while i < len(w):
+        alive.push(i)
+        i += 1
+    var next_node = len(w)
+    while len(alive) > 1:
+        var a = 0
+        var k = 1
+        while k < len(alive):
+            if w[alive[k]] < w[alive[a]]:
+                a = k
+            k += 1
+        let first = alive[a]
+        alive = alive_drop(alive, a)
+        var b = 0
+        k = 1
+        while k < len(alive):
+            if w[alive[k]] < w[alive[b]]:
+                b = k
+            k += 1
+        let second = alive[b]
+        alive = alive_drop(alive, b)
+        w.push(w[first] + w[second])
+        left.push(first)
+        right.push(second)
+        alive.push(next_node)
+        next_node += 1
+    let root = alive[0]
+    var depth: [Int] = []
+    i = 0
+    while i < next_node:
+        depth.push(0)
+        i += 1
+    var stack: [Int] = []
+    stack.push(root)
+    while len(stack) > 0:
+        let node = stack.pop()
+        let d = depth[node]
+        if d > max_len:
+            huff_over = true
+        if left[node] < 0:
+            lens[-1 - left[node]] = d
+        else:
+            depth[left[node]] = d + 1
+            depth[right[node]] = d + 1
+            stack.push(left[node])
+            stack.push(right[node])
+    return lens
+
+# the canonical codes of RFC 1951 section 3.2.2 from the lengths
+fn codes_from_lengths(lens: [Int]) -> [Int]:
+    var bl_count: [Int] = []
+    var i = 0
+    while i < 16:
+        bl_count.push(0)
+        i += 1
+    i = 0
+    while i < len(lens):
+        if lens[i] > 0:
+            bl_count[lens[i]] += 1
+        i += 1
+    var next_code: [Int] = []
+    var code = 0
+    i = 1
+    while i < 16:
+        code = (code + bl_count[i - 1]) * 2
+        next_code.push(code)
+        i += 1
+    var out: [Int] = []
+    i = 0
+    while i < len(lens):
+        if lens[i] == 0:
+            out.push(0)
+        else:
+            out.push(next_code[lens[i] - 1])
+            next_code[lens[i] - 1] += 1
+        i += 1
+    return out
+
+# ---------------- encoder: tables of RFC 1951 section 3.2.5 ----------------
+fn length_code(l: Int) -> Int:
+    if l < 11:
+        return 257 + l - 3
+    if l < 19:
+        return 265 + (l - 11) / 2
+    if l < 35:
+        return 269 + (l - 19) / 4
+    if l < 67:
+        return 273 + (l - 35) / 8
+    if l < 131:
+        return 277 + (l - 67) / 16
+    if l < 258:
+        return 281 + (l - 131) / 32
+    return 285
+
+fn length_base(l: Int) -> Int:
+    if l < 11:
+        return 3
+    if l < 19:
+        return 11
+    if l < 35:
+        return 19
+    if l < 67:
+        return 35
+    if l < 131:
+        return 67
+    if l < 258:
+        return 131
+    return 258
+
+# extra bits of a length code (257..285)
+fn length_extra_of_code(lc: Int) -> Int:
+    if lc < 265:
+        return 0
+    if lc < 269:
+        return 1
+    if lc < 273:
+        return 2
+    if lc < 277:
+        return 3
+    if lc < 281:
+        return 4
+    if lc < 285:
+        return 5
+    return 0
+
+fn dist_code(d: Int) -> Int:
+    if d < 5:
+        return d - 1
+    if d < 9:
+        return 4 + (d - 5) / 2
+    if d < 17:
+        return 6 + (d - 9) / 4
+    if d < 33:
+        return 8 + (d - 17) / 8
+    if d < 65:
+        return 10 + (d - 33) / 16
+    if d < 129:
+        return 12 + (d - 65) / 32
+    if d < 257:
+        return 14 + (d - 129) / 64
+    if d < 513:
+        return 16 + (d - 257) / 128
+    if d < 1025:
+        return 18 + (d - 513) / 256
+    if d < 2049:
+        return 20 + (d - 1025) / 512
+    if d < 4097:
+        return 22 + (d - 2049) / 1024
+    if d < 8193:
+        return 24 + (d - 4097) / 2048
+    if d < 16385:
+        return 26 + (d - 8193) / 4096
+    if d < 24577:
+        return 28 + (d - 16385) / 8192
+    return 29
+
+fn dist_extra_of_code(dc: Int) -> Int:
+    if dc < 4:
+        return 0
+    return (dc - 2) / 2
+
+# the first distance of distance code dc: 1 plus the sum of the widths of the codes before it
+fn dist_base_of_code(dc: Int) -> Int:
+    var base = 1
+    var i = 0
+    while i < dc:
+        base += two(dist_extra_of_code(i))
+        i += 1
+    return base
+
+# ---------------- encoder: LZ77 tokens ----------------
+# one token per index: a literal (tk_lit = the byte value) or a match (tk_lit = the length code
+# 257..285, tk_dc = the distance code, tk_lx/tk_dx = the extra values of length/distance)
+global tk_lit: [Int] = []
+global tk_dc: [Int] = []
+global tk_lx: [Int] = []
+global tk_dx: [Int] = []
+
+fn lz_tokens(data: Str, level: Int):
+    tk_lit = []
+    tk_dc = []
+    tk_lx = []
+    tk_dx = []
+    let n = byte_len(data)
+    lz_data = data
+    lz_head = []
+    lz_prev = []
+    var i = 0
+    while i < 32768:
+        lz_head.push(-1)
+        i += 1
+    i = 0
+    while i < n:
+        lz_prev.push(-1)
+        i += 1
+    lz_pos = 0
+    var max_chain = two(level)
+    if max_chain > 64:
+        max_chain = 64
+    var nice = 32
+    if level >= 5:
+        nice = 128
+    while lz_pos < n:
+        let m = lz_match(lz_pos, max_chain, nice)
+        var pending = true
+        if level >= 3 and m[0] >= 3 and m[0] < nice and lz_pos + 1 < n:
+            if lz_pos + 2 < n:
+                lz_insert(lz_pos)
+            pending = false
+            let m2 = lz_match(lz_pos + 1, max_chain, nice)
+            if m2[0] > m[0]:
+                tk_lit.push(byte_at(data, lz_pos))
+                tk_dc.push(0)
+                tk_lx.push(0)
+                tk_dx.push(0)
+                lz_pos += 1
+                continue
+        if m[0] >= 3:
+            let lc = length_code(m[0])
+            let dc = dist_code(m[1])
+            tk_lit.push(lc)
+            tk_dc.push(dc)
+            tk_lx.push(m[0] - length_base(m[0]))
+            tk_dx.push(m[1] - dist_base_of_code(dc))
+            var j = 0
+            while j < m[0]:
+                if lz_pos + j + 2 < n and (j > 0 or pending):
+                    lz_insert(lz_pos + j)
+                j += 1
+            lz_pos += m[0]
+        else:
+            tk_lit.push(byte_at(data, lz_pos))
+            tk_dc.push(0)
+            tk_lx.push(0)
+            tk_dx.push(0)
+            if lz_pos + 2 < n and pending:
+                lz_insert(lz_pos)
+            lz_pos += 1
+
+# ---------------- encoder: the block bodies ----------------
+fn emit_tokens(lit_codes: [Int], lit_lens: [Int], dist_codes: [Int], dist_lens: [Int]):
+    var i = 0
+    while i < len(tk_lit):
+        if tk_lit[i] < 257:
+            wr_code(lit_codes[tk_lit[i]], lit_lens[tk_lit[i]])
+        else:
+            let lc = tk_lit[i]
+            let dc = tk_dc[i]
+            wr_code(lit_codes[lc], lit_lens[lc])
+            wr_extra(tk_lx[i], length_extra_of_code(lc))
+            wr_code(dist_codes[dc], dist_lens[dc])
+            wr_extra(tk_dx[i], dist_extra_of_code(dc))
+        i += 1
+    # every block ends with end-of-block (RFC 1951 section 3.2.7)
+    wr_code(lit_codes[256], lit_lens[256])
+
+fn stored_blocks(data: Str):
+    let n = byte_len(data)
+    var at = 0
+    while at < n:
+        var take = 65535
+        if n - at < take:
+            take = n - at
+        if at + take == n:
+            wr_put(1)
+        else:
+            wr_put(0)
+        wr_put(0)
+        wr_put(0)
+        wr_flush()
+        wr_out.push(take % 256)
+        wr_out.push((take / 256) % 256)
+        wr_out.push((take % 256) ^ 255)
+        wr_out.push(((take / 256) % 256) ^ 255)
+        var i = 0
+        while i < take:
+            wr_out.push(byte_at(data, at + i))
+            i += 1
+        at += take
+
+# the dynamic header of RFC 1951 section 3.2.7: HLIT/HDIST/HCLEN, the shuffled code-length
+# alphabet, the run-length coded lengths and then the tokens
+fn cl_order() -> [Int]:
+    return [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+
+fn emit_dynamic_header(lit_lens: [Int], dist_lens: [Int]):
+    var hlit = 257
+    var j = 285
+    while j >= 257:
+        if lit_lens[j] > 0:
+            hlit = j + 1
+            j = 256
+        else:
+            j -= 1
+    var hdist = 1
+    j = 29
+    while j >= 0:
+        if dist_lens[j] > 0:
+            hdist = j + 1
+            j = -1
+        else:
+            j -= 1
+    var all: [Int] = []
+    var i = 0
+    while i < hlit:
+        all.push(lit_lens[i])
+        i += 1
+    i = 0
+    while i < hdist:
+        all.push(dist_lens[i])
+        i += 1
+    # the run-length coding of the code lengths (symbols 16, 17, 18 of section 3.2.7)
+    var cl_syms: [Int] = []
+    var cl_extra: [Int] = []
+    var cl_nextra: [Int] = []
+    i = 0
+    while i < len(all):
+        let v = all[i]
+        var run = 1
+        while i + run < len(all) and all[i + run] == v:
+            run += 1
+        if v == 0:
+            while run >= 3:
+                var take = 3
+                if run < 11:
+                    cl_syms.push(17)
+                    cl_extra.push(run - 3)
+                    cl_nextra.push(3)
+                    take = run
+                elif run < 139:
+                    cl_syms.push(18)
+                    cl_extra.push(run - 11)
+                    cl_nextra.push(7)
+                    take = run
+                else:
+                    cl_syms.push(18)
+                    cl_extra.push(127)
+                    cl_nextra.push(7)
+                    take = 138
+                run -= take
+                i += take
+            while run > 0:
+                cl_syms.push(0)
+                cl_extra.push(0)
+                cl_nextra.push(0)
+                run -= 1
+                i += 1
+        else:
+            cl_syms.push(v)
+            cl_extra.push(0)
+            cl_nextra.push(0)
+            var rep = run - 1
+            while rep >= 3:
+                var take = 6
+                if rep < 6:
+                    take = rep
+                cl_syms.push(16)
+                cl_extra.push(take - 3)
+                cl_nextra.push(2)
+                rep -= take
+            while rep > 0:
+                cl_syms.push(v)
+                cl_extra.push(0)
+                cl_nextra.push(0)
+                rep -= 1
+            i += run
+    var cl_freq: [Int] = []
+    i = 0
+    while i < 19:
+        cl_freq.push(0)
+        i += 1
+    i = 0
+    while i < len(cl_syms):
+        cl_freq[cl_syms[i]] += 1
+        i += 1
+    let cl_lens = huff_lengths(cl_freq, 7)
+    let cl_codes = codes_from_lengths(cl_lens)
+    var hclen = 19
+    let order = cl_order()
+    while hclen > 4 and cl_lens[order[hclen - 1]] == 0:
+        hclen -= 1
+    wr_extra(hlit - 257, 5)
+    wr_extra(hdist - 1, 5)
+    wr_extra(hclen - 4, 4)
+    i = 0
+    while i < hclen:
+        wr_extra(cl_lens[order[i]], 3)
+        i += 1
+    i = 0
+    while i < len(cl_syms):
+        wr_code(cl_codes[cl_syms[i]], cl_lens[cl_syms[i]])
+        wr_extra(cl_extra[i], cl_nextra[i])
+        i += 1
+
+# ---------------- encoder: entry ----------------
+fn deflate_compress_bytes(data: Str, level: Int) -> [Int]:
+    var lv = level
+    if lv < 0 or lv > 9:
+        lv = 9
+    wr_init()
+    if byte_len(data) == 0:
+        # the empty stream is still one (final, stored, empty) block
+        wr_put(1)
+        wr_put(0)
+        wr_put(0)
+        wr_flush()
+        wr_out.push(0)
+        wr_out.push(0)
+        wr_out.push(255)
+        wr_out.push(255)
+        return wr_out
+    if lv == 0:
+        stored_blocks(data)
+        wr_flush()
+        return wr_out
+    lz_tokens(data, lv)
+    let lit_lens = dynamic_lit_lens()
+    let dist_lens = dynamic_dist_lens()
+    if lv >= 3:
+        let lit_codes = codes_from_lengths(lit_lens)
+        let dist_codes = codes_from_lengths(dist_lens)
+        wr_put(1)
+        wr_put(0)
+        wr_put(1)
+        emit_dynamic_header(lit_lens, dist_lens)
+        emit_tokens(lit_codes, lit_lens, dist_codes, dist_lens)
+        wr_flush()
+    else:
+        let lit_lens = fixed_lit_lens()
+        var dist_lens: [Int] = []
+        var i = 0
+        while i < 30:
+            dist_lens.push(5)
+            i += 1
+        let lit_codes = codes_from_lengths(lit_lens)
+        let dist_codes = codes_from_lengths(dist_lens)
+        wr_put(1)
+        wr_put(1)
+        wr_put(0)
+        emit_tokens(lit_codes, lit_lens, dist_codes, dist_lens)
+        wr_flush()
+    return wr_out
+
+# the literal/length frequencies of the tokens plus end-of-block, and their lengths
+fn dynamic_lit_lens() -> [Int]:
+    var freq: [Int] = []
+    var i = 0
+    while i < 286:
+        freq.push(0)
+        i += 1
+    i = 0
+    while i < len(tk_lit):
+        freq[tk_lit[i]] += 1
+        i += 1
+    freq[256] += 1
+    return huff_lengths(freq, 15)
+
+fn dynamic_dist_lens() -> [Int]:
+    var freq: [Int] = []
+    var i = 0
+    while i < 30:
+        freq.push(0)
+        i += 1
+    var any_match = false
+    i = 0
+    while i < len(tk_lit):
+        if tk_lit[i] >= 257:
+            freq[tk_dc[i]] += 1
+            any_match = true
+        i += 1
+    if not any_match:
+        # no match at all: one dummy distance code keeps the alphabet valid
+        freq[0] = 1
+    return huff_lengths(freq, 15)

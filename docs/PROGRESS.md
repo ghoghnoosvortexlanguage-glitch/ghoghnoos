@@ -649,3 +649,17 @@
 - چون تأیید امضای ECDSA در مفسر دقیقه‌ها طول می‌کشد، بردارها فقط در اجرای کامل بومی می‌آیند (`QQ_CRYPTO_QUICK` خالی)؛ اجرای سریع مفسر همان ۷ بردار RFC 6979 را می‌بیند.
 - بررسی جانبی: `check_ec` در `x509.qq` برای `MissingZero` سخت‌گیر نیست (s با بیت بالا و بدون صفر پیشرو را می‌پذیرد)؛ امنیت را نمی‌شکند ولی با DER سخت‌گیرانهٔ RFC 5280 یکی نیست.
 
+
+## G1201a — DEFLATE، gzip و zlib (2026-12-01)
+- `language/lib/qq/deflate.qq` (کتابخانه‌ی تازه، تنها با API عمومی `byte_at`/`byte_len`/`byte_slice`/`bytes_from`): رمزگذار و رمزگشای مستقل DEFLATE (RFC 1951: بلاک‌های stored/fixed/dynamic، کدهای کانونیک بند 3.2.2، جداول طول/فاصله)، gzip (RFC 1952: CRC-32 بازتابی، ISIZE، همه‌ی پرچم‌های هدر) و zlib (RFC 1950: FCHECK، Adler-32 بزرگ‌انتها). سطح‌ها: ۰ = stored، ۱–۲ = fixed، ۳–۹ = dynamic با زنجیرهٔ هش LZ77 (پنجرهٔ ۳۲KB) و تطبیق تنبل (lazy matching) از سطح ۳ به بالا.
+- عددهای واقعی: فایل ۱۷۵۵۶۰ بایتی `big.orig` (متن تکراری) — سطح ۹ ما ۱۵۱۳۸ بایت در برابر ۱۵۱۵۸ بایت `gzip -9`؛ `docs/TUTORIAL.md` ۳۴۹۸۱ → ۱۲۰۸۴ از ۱۲۴۰۳ gzip -9؛ `language/lib/qq/deflate.qq` ۳۰۲۳۹ → ۷۷۹۷. کل آزمون ۱۹۰ بررسی در ۰٫۵ ثانیه.
+- اعتبارسنجی متقابل با سیستم در هر دو جهت: هر ۱۰ سطح خروجی ما را `gunzip -c | cmp` و `zlib.decompress` پایتون بی‌خطا خواندند؛ و رمزگشای ما سه سطح `gzip -1/-6/-9` سیستم (۱۷۵۵۶۰ بایت، با FNAME در هدر) و `zlib.compress` را بایت‌به‌بایت برگرداند.
+- باگ‌های واقعی که آزمون‌ها لو دادند: (۱) مچ‌ها با `tk_dc[i] == 0` شناسایی می‌شدند، ولی کد فاصلهٔ ۰ معتبر است (فاصلهٔ ۱)، پس «aaaa» به‌جای مچ literal می‌شد؛ (۲) `hlit`/`hdist` از «اولین صفر» کوتاه می‌شد نه «آخرین کد غیرصفر»، پس جدول فاصله از هدر می‌افتاد؛ (۳) پرچم‌های gzip با `flg % 8 >= 4` آزموده می‌شدند، پس FNAME (bit 3) خوانده نمی‌شد و نام فایل به‌جای بدنه رمزگشایی می‌شد؛ (۴) Adler-32 در zlib با خوانندهٔ little-endian گزیپ خوانده می‌شد؛ (۵) `flg >= 32` هر استریم zlib با FLEVEL≥۱ را رد می‌کرد، حالا فقط FDICT رد می‌شود.
+- آزمون دائمی `language/tests/compress/deflate_test.qq`: ۱۹۰ بررسی — CRC-32("123456789") و Adler-32("Wikipedia")، رفت‌وبرگشت هر سه قالب در ۱۰ سطح روی ۶ متن (شامل بلاک stored بزرگ‌تر از ۶۴KB)، سه استریم واقعی gzip/zlib سیستم به‌صورت ثابت، و رد ورودی بریده/CRC خراب/Adler خراب/متن ساده. `scripts/deflate-test.sh` و ثبت در `scripts/ci.sh`. `QQ_BLESS=1 bash scripts/golden.sh` → ۱۵۹۰ خروجی، فقط ۵ خط تازه برای همین فایل.
+- باقی G1201: zstd و brotli از روی RFC.
+
+## G110 — gzip در درخواست‌های وب (2026-12-01)
+- `language/lib/qq/web.qq`: هر دو مسیر (http با `http_request` بومی و https با `web_parse`) حالا `Accept-Encoding: gzip` می‌فرستند (اگر فراخوان خودش هدر نداده باشد) و پاسخ با `Content-Encoding: gzip`/`x-gzip` را با `qq.deflate.gunzip` باز می‌کنند، پس فراخوان همیشه بایت ساده می‌بیند؛ فشرده‌نشده، `identity` و بدنهٔ خالی دست‌نخورده می‌مانند و کدگذاری ناشناخته یا gzip خراب خطا می‌دهد (`broken gzip answer: …`).
+- سقف `web_max_body` روی اندازهٔ **بازشده** اعمال می‌شود، نه روی بایت‌های روی سیم.
+- سرور آزمون `language/tests/net/server.qq` سه مسیر تازه دارد: `/gz` (پاسخ gzip درست)، `/gz-bad` (gzip خراب) و `/gz-cap` (پاسخ gzip که ۲۰۰۰۰ بایت باز می‌شود). `web_client.qq` و `web_client.out` سه بررسی تازه دارند و شمارش درخواست سرور از ۳۴ به ۴۰ رسید.
+- اجرا: `bash scripts/net-test.sh` → `PASS net qq.web (interp)`، `PASS net qq.web (run)`، `PASS net http (interp)`, `PASS net http (run)`, `PASS IPv6 HTTP and AAAA (interp/run)`.

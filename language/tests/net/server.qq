@@ -1,8 +1,10 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A small HTTP server for tests: `server.qq <port> <count>` answers <count> requests, then stops (or after 20 s idle).
 #   /plain → body with Content-Length; /chunked → the same body in chunks; /echo → the request body back (JSON type);
-#   /go → 302 to /plain; /loop → 302 to itself; /big → 20000 bytes;
+#   /go → 302 to /plain; /loop → 302 to itself; /big → 20000 bytes; /gz → gzip answer (Content-Encoding: gzip);
+#   /gz-bad → a broken gzip answer; /gz-cap → a gzip answer that unpacks to 20000 bytes;
 #   anything else → 404.
+import qq.deflate
 let port = int(arg(1))
 let count = int(arg(2))
 let srv = tcp_listen("127.0.0.1", port)
@@ -61,6 +63,20 @@ while served < count:
         for i in 0..2000:
             big = big + "0123456789"
         tcp_send(s, answer("200 OK", "text/plain", big))
+    elif path == "/gz":
+        let gz = gzip("متن فشرده‌ی ساده‌ی آزمون — gzip answer\n", 6)
+        tcp_send(s, "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: " + str(byte_len(gz)) + "\r\nConnection: close\r\n\r\n")
+        tcp_send(s, gz)
+    elif path == "/gz-bad":
+        tcp_send(s, "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: 8\r\nConnection: close\r\n\r\n")
+        tcp_send(s, bytes_from([31, 139, 8, 0]) + "garbage!")
+    elif path == "/gz-cap":
+        var capb = ""
+        for i in 0..2000:
+            capb = capb + "0123456789"
+        let gz2 = gzip(capb, 9)
+        tcp_send(s, "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: " + str(byte_len(gz2)) + "\r\nConnection: close\r\n\r\n")
+        tcp_send(s, gz2)
     elif path == "/echo":
         tcp_send(s, answer("200 OK", "application/json", body))
     else:

@@ -15,6 +15,7 @@ echo "== آزمون توابع سیستم بومی =="; ./scripts/native-sys-tes
 echo "== آزمون رمزنگاری با بردارهای رسمی =="; ./scripts/crypto-test.sh || rc=1
 echo "== آزمون BLAKE2، BLAKE3، Argon2، KDF و SHA-3 (RFC 7693، 9106، 7914، FIPS 202، بردارهای رسمی BLAKE3) =="; bash ./scripts/blake2-test.sh || rc=1; bash ./scripts/blake3-test.sh || rc=1; bash ./scripts/argon2-test.sh || rc=1; bash ./scripts/kdf-test.sh || rc=1; bash ./scripts/sha3-test.sh || rc=1
 echo "== آزمون دوربین (بدون باز کردن دوربین) و JPEG =="; bash ./scripts/camera-test.sh || rc=1; bash ./scripts/jpeg-test.sh || rc=1
+echo "== آزمون فشرده‌سازی DEFLATE، gzip و zlib (RFC 1951، 1952، 1950) =="; bash ./scripts/deflate-test.sh || rc=1
 echo "== آزمون TLS 1.3 =="; ./scripts/tls-test.sh || rc=1
 echo "== آزمون DNS =="; ./scripts/dns-test.sh || rc=1
 echo "== آزمون شبکه (سرور و کلاینت ققنوسی) =="; ./scripts/net-test.sh || rc=1

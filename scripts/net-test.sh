@@ -8,7 +8,7 @@ BIN=./bin/ghoghnoos
 PORT=39418
 fail=0
 log=$(mktemp)
-"$BIN" run language/tests/net/server.qq $PORT 34 > "$log" 2>&1 &
+"$BIN" run language/tests/net/server.qq $PORT 40 > "$log" 2>&1 &
 srv=$!
 for _ in $(seq 1 100); do
     grep -q ready "$log" && break
@@ -33,7 +33,7 @@ for mode in interp run; do
         fail=1
     fi
 done
-# سرور بعد از ۳۴ درخواست (۵ + ۱۲ از هر حالت) خودش تمام می‌شود؛ اگر نشد، فقط همین PID را می‌بندیم
+# سرور بعد از ۴۰ درخواست (۵ + ۱۵ از هر حالت) خودش تمام می‌شود؛ اگر نشد، فقط همین PID را می‌بندیم
 for _ in $(seq 1 50); do
     case "$(ps -o stat= -p $srv 2>/dev/null)" in ""|Z*) break ;; esac
     sleep 0.1

@@ -4,3 +4,6 @@ too big: true answer larger than 1000 bytes
 big ok: 20000 200
 tricky chunked: abc0RNhello
 tricky http_request: abc0RNhello
+gz: متن فشرده‌ی ساده‌ی آزمون — gzip answerN
+gz bad: true broken gzip answer: not a gzip stream
+gz cap: true answer larger than 1000 bytes
