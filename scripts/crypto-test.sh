@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # آزمون رمزنگاری (D-075) با بردارهای رسمی: SHA-256 (FIPS 180-4)، HMAC (RFC 4231)، HKDF (RFC 5869)، ChaCha20-Poly1305 (RFC 8439)،
-# X25519 (RFC 7748)، AES (FIPS 197) و AES-GCM (Wycheproof، D-095). کد بومی همه‌ی بردارها (با میلیون a و ۱۰۰۰ تکرار)؛ مفسر در حالت کوتاه و خروجی‌اش برابر کد بومی همان حالت.
+# X25519 (RFC 7748)، Ed25519 (RFC 8032 §7.1)، AES (FIPS 197) و AES-GCM (Wycheproof، D-095). کد بومی همه‌ی بردارها (با میلیون a و ۱۰۰۰ تکرار)؛ مفسر در حالت کوتاه و خروجی‌اش برابر کد بومی همان حالت.
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/ghoghnoos
@@ -66,6 +66,13 @@ run_p256_vectors() {
         echo "PASS  crypto $name (native)"
     fi
 }
+# Ed25519 (G105, RFC 8032 §7.1): native only, the interpreter is far too slow for the scalar ladders
+full="$("$BIN" run language/tests/crypto/vectors_ed25519.qq 2>&1)"
+if echo "$full" | grep -q FAIL || ! echo "$full" | grep -q "PASS ed25519"; then
+    echo "FAIL  crypto ed25519 (native)"; echo "$full" | grep -v PASS; rc=1
+else
+    echo "PASS  crypto ed25519: $(( $(echo "$full" | grep -c PASS) - 1 )) checks (native)"
+fi
 run_p256_vectors "NIST CAVS 14.1 P-256 CDH" language/tests/crypto/vectors_p256_cavp.qq "all 25 NIST CAVP P-256 CDH cases"
 run_p256_vectors "Wycheproof P-256 valid ECDH (330 cases)" language/tests/crypto/vectors_p256_wycheproof.qq "all 330 Wycheproof valid P-256 ECDH cases"
 run_p256_vectors "Wycheproof P-256 invalid-curve attacks (16 cases)" language/tests/crypto/vectors_p256_wycheproof_invalid.qq "all 16 Wycheproof invalid-curve attacks rejected"

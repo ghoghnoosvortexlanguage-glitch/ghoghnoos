@@ -607,4 +607,10 @@
 - `language/lib/qq/x509.qq` و `language/lib/qq/tls.qq`: همهٔ پیام‌های ردِ گواهی و دست‌دهی فارسی شدند (D-114)؛ خطای زنجیره با پیشوند «گواهی: » و هشدار همتا «هشدار TLS n».
 - آزمون‌ها: `bash scripts/tls-test.sh` → exit 0، ۴۶ PASS (شامل آزمون زندهٔ گواهی منقضی با `openssl req -not_before/-not_after`)؛ `bash scripts/blake3-test.sh` → ۱۹۷ بررسی PASS، exit 0.
 - آزمون‌های هم‌ترازشده: `language/tests/crypto/vectors_tls13.qq`، `x509_reject_root_pathlen.qq`، `tls_live_invalid_keyupdate.qq` (مقایسه‌ها اکنون با متن فارسی).
-- باقی T10: G101 (Name/GeneralName کامل + fuzz هدایت‌شده)، G105 (Ed25519)، G106 (زنجیره تا CA سیستم)، G110/G112 زنده، G1105/G1106.
+- باقی T10: G101 (Name/GeneralName کامل + fuzz هدایت‌شده)، G106 (زنجیره تا CA سیستم)، G110/G112 زنده، G1105/G1106.
+
+## G105 — Ed25519 (D-115، 2026-11-30)
+- `language/lib/qq/ed25519.qq`: `ed_public_key`، `ed_sign`، `ed_verify` از RFC 8032 بند 5.1؛ میدان از `qq.crypto` (`fe_*`)، جمع کامل یکنواخت گسترده، و مسیرهای ثابت‌زمان اسکالر (`sc_*`). ثابت‌ها (d، sqrt(−1)، نقطهٔ پایه) حساب می‌شوند، نه تایپ.
+- آزمون دائمی `language/tests/crypto/vectors_ed25519.qq`: ۵ بردار رسمی بند 7.1 (کپی بایت‌به‌بایت از متن RFC با sha256 `ed63657ff389301282b169b0abde9b5dd2c7e4d524fdfa5da6ff3094fc93c4c3`) × سه بررسی (کلید عمومی، امضا، بررسی) + ۴ بررسی ثابت هندسی + ۸ رد اجباری = ۲۷ بررسی.
+- نتیجه: `./bin/ghoghnoos run language/tests/crypto/vectors_ed25519.qq` → «PASS ed25519: 5 RFC 8032 vectors and the rejections above»، exit 0، ~۰٫۵ ثانیه. در `scripts/crypto-test.sh` (فقط بومی؛ مفسر در حالت QUICK هم بیش از ۶۰ ثانیه است) ثبت شد.
+- باقی T10: G101 (Name/GeneralName کامل + fuzz هدایت‌شده)، G106 (زنجیره تا CA سیستم)، G110/G112 زنده، G1105/G1106.
