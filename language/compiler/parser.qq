@@ -1,6 +1,7 @@
 # GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 2: the parser (same tree and errors as the seed).
 # On the first error the message is printed to standard error and the program stops with code 1 (like the seed).
 import lexer
+import derive
 import ast
 import report
 
@@ -169,6 +170,29 @@ fn parse_enum() -> Node:
         end_stmt()
     return n
 
+# every @derive struct becomes ordinary impl text, spliced where the struct was declared
+fn derive_expand(p: Node) -> Str:
+    var needs: [Str] = []
+    var out = ""
+    for s in p.kids[3].kids:
+        if len(s.kids) >= 3 and s.kids[2].k == "L" and len(s.kids[2].kids) > 0:
+            let tr = derive_check(s)
+            needs = derive_needs(s, tr, needs)
+            out = out + derive_text(s, tr) + "\n"
+            if has(tr, "Default"):
+                out = out + derive_default_text(s) + "\n"
+            if has(tr, "Deserialize"):
+                out = out + from_text(s, s.kids[1].kids) + "\n"
+    out = helpers_text(needs) + out
+    var prog = p
+    var i = 0
+    while i < len(prog.kids[3].kids):
+        let s = prog.kids[3].kids[i]
+        if len(s.kids) >= 3 and s.kids[2].k == "L":
+            prog.kids[3].kids[i].kids = s.kids.slice(0, 2)
+        i = i + 1
+    return out
+
 fn parse_program() -> Node:
     var traits = node("L", 0)
     var impls = node("L", 0)
@@ -178,12 +202,16 @@ fn parse_program() -> Node:
     var globals = node("L", 0)
     var funcs = node("L", 0)
     var main = node("L", 0)
+    var attrs = node("L", 0)
     while true:
         while pk() == "Newline":
             advance()
         let k = pk()
         if k == "Eof":
             break
+        if k == "At":
+            attrs.kids.push(parse_attr())
+            continue
         if k == "Trait":
             traits.kids.push(parse_trait())
         elif k == "Impl":
@@ -202,7 +230,14 @@ fn parse_program() -> Node:
             end_stmt()
             imports.kids.push(segs)
         elif k == "Struct":
-            structs.kids.push(parse_struct())
+            let st = parse_struct()
+            if len(attrs.kids) > 0:
+                var with_a = st
+                with_a.kids.push(attrs)
+                structs.kids.push(with_a)
+                attrs = node("L", 0)
+            else:
+                structs.kids.push(st)
         elif k == "Enum":
             enums.kids.push(parse_enum())
         elif k == "Fn":
@@ -223,7 +258,32 @@ fn parse_program() -> Node:
             globals.kids.push(g)
         else:
             main.kids.push(parse_stmt())
-    return with_kids("Program", [traits, impls, imports, structs, enums, globals, funcs, main], 0)
+    return with_kids("Program", [traits, impls, imports, structs, enums, globals, funcs, main, attrs], 0)
+
+# @name(arg, ...) on its own line, before a struct; args are plain trait names
+fn parse_attr() -> Node:
+    let line = pline()
+    advance()
+    let name = ident("نام ویژگی")
+    var n = named("Attr", name, line)
+    n.kids = node("L", 0).kids
+    if pk() == "LParen":
+        advance()
+        if pk() != "RParen":
+            while true:
+                if pk() != "Ident":
+                    pfail("در این نسخه ویژگی فقط فهرست نام می‌پذیرد، مثل @derive(Eq, Show)؛ ویژگی با آرگومان (مثل @export(\"C\") یا @gpu(stage: ...)) هنوز پیاده نشده است")
+                let a = ident("نام trait در ویژگی")
+                n.kids.push(named("Name", a, line))
+                if pk() == "Colon":
+                    pfail("در این نسخه ویژگی فقط فهرست نام می‌پذیرد، مثل @derive(Eq, Show)؛ ویژگی با آرگومان نام‌دار هنوز پیاده نشده است")
+                if pk() == "Comma":
+                    advance()
+                else:
+                    break
+        expect("RParen", "')'")
+    end_stmt()
+    return n
 
 # [T, U: Shape + Show] -> TParams with TP(name, bounds as Name nodes)
 fn parse_type_params() -> Node:

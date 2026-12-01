@@ -5,6 +5,23 @@ import ast
 import parser
 import report
 
+# parse the derived impl/helper text and splice its declarations into the program
+# (structs stay so the checker reports them once; the second pass skips attribute-less ones)
+fn splice_program(p0: Node, text: Str) -> Node:
+    var p = p0
+    if text == "":
+        return p
+    let extra = parse_source(text)
+    p.kids[1].kids = p.kids[1].kids + extra.kids[1].kids
+    p.kids[6].kids = extra.kids[6].kids + p.kids[6].kids
+    var i = 0
+    while i < len(p.kids[3].kids):
+        let s = p.kids[3].kids[i]
+        if len(s.kids) >= 4:
+            p.kids[3].kids[i].kids = s.kids.slice(0, 3)
+        i = i + 1
+    return p
+
 fn parse_file(src: Str, index: Int) -> Node:
     let r = lex(src)
     if r.error != "":
@@ -17,7 +34,8 @@ fn parse_file(src: Str, index: Int) -> Node:
             toks[k].line = toks[k].line + index * line_base
     ptoks = toks
     ppos = 0
-    return parse_program()
+    let p = parse_program()
+    return splice_program(p, derive_expand(p))
 
 fn replace_first(s: Str, a: Str, b: Str) -> Str:
     let at = find(s, a, 0)

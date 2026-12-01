@@ -1,0 +1,23 @@
+# @derive(Serialize, Deserialize): text both ways, bad input gives None, no silent fallback
+import qq.json
+
+@derive(Serialize, Deserialize, Show)
+struct Q:
+    a: Int
+    b: Str
+    f: Float
+
+fn opt_text(o: Option[Q]) -> Str:
+    match o:
+        Some(v):
+            return v.show()
+        None:
+            return "None"
+
+let q = Q(7, "a\"b\\c", 1.5)
+let j = q.to_json()
+print("json: " + j)
+print("roundtrip: " + opt_text(Q_from_json(j)))
+print("bad: " + opt_text(Q_from_json("{not json")))
+print("missing: " + opt_text(Q_from_json("{\"b\": \"x\"}")))
+print("wrong type: " + opt_text(Q_from_json("{\"a\": \"no\"}")))

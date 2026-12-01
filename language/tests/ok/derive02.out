@@ -1,0 +1,5 @@
+json: {"a": 7, "b": "a\"b\\c", "f": 1.5}
+roundtrip: Q{a: 7, b: "a\"b\\c", f: 1.5}
+bad: None
+missing: None
+wrong type: None

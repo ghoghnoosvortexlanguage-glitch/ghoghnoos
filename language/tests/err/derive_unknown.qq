@@ -1,0 +1,5 @@
+@derive(Unknown)
+struct A:
+    x: Int
+
+print(A(1).show())

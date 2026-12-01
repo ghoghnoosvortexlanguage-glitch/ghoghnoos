@@ -1,0 +1,5 @@
+@derive(Show)
+struct B:
+    xs: [Int]
+
+print(B([1, 2]).show())

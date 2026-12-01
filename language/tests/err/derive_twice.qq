@@ -1,0 +1,5 @@
+@derive(Eq, Eq)
+struct C:
+    x: Int
+
+print(C(1).show())

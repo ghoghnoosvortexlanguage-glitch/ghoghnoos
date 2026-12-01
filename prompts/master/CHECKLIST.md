@@ -106,7 +106,7 @@
 - [ ] G701 `comptime` برای عبارت و تابع خالص (مفسر بایت‌کد G512، سقف گام و حافظه)
 - [ ] G702 generic مقداری (`N: Int`) و نوع به‌عنوان مقدار comptime (`T: Type`)، بازتاب زمان کامپایل
 - [ ] G703 ماکروی بهداشتی: تابع comptime که درخت نحو می‌گیرد/می‌دهد
-- [ ] G704 `@derive(Eq, Ord, Hash, Show, Clone, Default, Serialize, Deserialize)`
+- [x] G704 `@derive(Eq, Ord, Hash, Show, Clone, Default, Serialize, Deserialize)` — در `language/compiler/derive.qq`؛ هشت trait، سه آزمون منفی، دو آزمون خروجی و پلهٔ ۷ آموزش
 - [ ] G705 `comptime assert`، `static_assert` شکل تنسور
 - [ ] G706 جاسازی فایل در زمان کامپایل (`embed("file")`) به‌جای `embedded.qq` تولیدی
 
