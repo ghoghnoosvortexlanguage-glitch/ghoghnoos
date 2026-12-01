@@ -1146,8 +1146,18 @@ fn base64_decode(s: Str) -> [Int]:
 
 global trust_roots: [Cert] = []
 
-fn load_roots(path: Str) -> Int:
-    let text = read_file(path)
+fn root_present(subject: [Int]) -> Bool:
+    for r in trust_roots:
+        if len(r.subject) == len(subject) and hex(r.subject) == hex(subject):
+            return true
+    return false
+
+fn clear_roots() -> Int:
+    trust_roots = []
+    return 0
+
+fn pem_certs(text: Str) -> [[Int]]:
+    var out: [[Int]] = []
     var p = 0
     while true:
         let a = byte_find(text, "-----BEGIN CERTIFICATE-----", p)
@@ -1156,10 +1166,41 @@ fn load_roots(path: Str) -> Int:
         let z = byte_find(text, "-----END CERTIFICATE-----", a)
         if z < 0:
             break
-        let c = parse_cert(base64_decode(byte_slice(text, a + 27, z - a - 27)))
-        if c.ok:
-            trust_roots.push(c)
+        out.push(base64_decode(byte_slice(text, a + 27, z - a - 27)))
         p = z + 25
+    return out
+
+fn load_roots_text(text: Str) -> Int:
+    for raw in pem_certs(text):
+        let c = parse_cert(raw)
+        if c.ok and not root_present(c.subject):
+            trust_roots.push(c)
+    return len(trust_roots)
+
+fn load_roots(path: Str) -> Int:
+    return load_roots_text(read_file(path))
+
+# هر فایل PEM داخل یک پوشه (مثل /etc/ssl/certs) را می‌خواند؛ زیرپوشه و فایل بی‌گواهی رد می‌شود.
+fn load_roots_dir(dir: Str) -> Int:
+    let names = list_dir(dir)
+    for i in 0..part_count(names, "\n"):
+        let name = part(names, "\n", i)
+        if len(name) == 0 or ends_with(name, "/"):
+            continue
+        let p = join_path(dir, name)
+        if is_dir(p):
+            continue
+        load_roots_text(read_file(p))
+    return len(trust_roots)
+
+# ریشه‌های CA سیستم: اول بستهٔ یکجا، وگرنه فایل‌های پوشه (Debian/Ubuntu، RHEL/Fedora، macOS).
+fn system_roots() -> Int:
+    for p in ["/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/cert.pem", "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem"]:
+        if exists(p):
+            load_roots_text(read_file(p))
+            return len(trust_roots)
+    if is_dir("/etc/ssl/certs"):
+        return load_roots_dir("/etc/ssl/certs")
     return len(trust_roots)
 
 # ---------------- names and chains ----------------

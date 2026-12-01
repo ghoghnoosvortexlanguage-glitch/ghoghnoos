@@ -212,3 +212,23 @@ if full:
 let only_leaf: [[Int]] = [chain[0]]
 check("missing intermediate refused", verify_chain(only_leaf, "www.karafzardigital.com", now), false)
 check("wildcard one label", name_matches("*.example.com", "a.example.com") and not name_matches("*.example.com", "a.b.example.com") and not name_matches("*.example.com", "example.com"), true)
+
+# G106: ریشه‌ها از انبار CA سیستم (/etc/ssl/certs) می‌آیند، نه فقط از یک فایل PEM آزمون.
+let root_dir = "/tmp/ghoghnoos-system-roots"
+make_dir(root_dir)
+make_dir(join_path(root_dir, "nested"))
+write_file(join_path(root_dir, "root.pem"), read_file(join_path(here, "data/isrg-root-x2.pem")))
+write_file(join_path(root_dir, "notes.txt"), "not a certificate\n")
+clear_roots()
+check("directory loader takes the PEM file only", load_roots_dir(root_dir) == 1, true)
+# بارگذاری ۱۱۲ ریشه در مفسر ارزان نیست، پس فقط در اجرای کامل بومی سنجیده می‌شود.
+if full:
+    clear_roots()
+    let n_sys = system_roots()
+    if n_sys == 0:
+        print("SKIP  system CA store: این ماشین انبار CA ندارد")
+    else:
+        check("the machine CA store loads", n_sys > 0, true)
+        check("loading the store twice adds nothing", system_roots() == n_sys, true)
+        check("real chain anchors in the system store", verify_chain(chain, "www.karafzardigital.com", now), true)
+        check("system store: another name refused", verify_chain(chain, "evil.example", now), false)
