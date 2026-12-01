@@ -227,7 +227,7 @@ for M in GET POST; do
     wait $srv $pa $pb $dns 2>/dev/null
 done
 n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
-check "X.509 chain tests on the saved real chain ($n/106)" '[ "$n" = 106 ]'
+check "X.509 chain tests on the saved real chain ($n/111)" '[ "$n" = 111 ]'
 n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"
 check "ECDSA RFC 6979 P-256/P-384 ($n/7)" '[ "$n" = 7 ]'
 # a server that has only AES-128-GCM (no ChaCha20): the handshake and the page with AES (D-095)
