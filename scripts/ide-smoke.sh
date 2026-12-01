@@ -4,6 +4,8 @@
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/ghoghnoos
+# under `run` the environment is its own machine code, so the compiler is looked up on PATH; give it this build
+export PATH="$PWD/bin:$PATH"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 export QQ_SETTINGS="$TMP/settings.txt"
