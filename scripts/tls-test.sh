@@ -36,9 +36,9 @@ check "X.509 rejects an unsupported critical extension" 'echo "$out" | grep -q "
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/nck.pem" -out "$TMP/ncc.pem" -days 1 -subj "/CN=constrained.ghoghnoos" -addext "subjectAltName=DNS:constrained.ghoghnoos" -addext "2.5.29.30=DER:3011300f300d820b6578616d706c652e636f6d" 2>/dev/null
 out="$("$BIN" run language/tests/crypto/x509_reject_nameconstraints.qq "$TMP/ncc.pem" 2>&1)"
 check "X.509 rejects noncritical nameConstraints" 'echo "$out" | grep -q "PASS unsupported name constraints refused"'
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ncip.pem" -out "$TMP/ncip.pem.crt" -days 1 -subj "/CN=unsupported-IP-constraint.ghoghnoos" -addext "basicConstraints=critical,CA:TRUE" -addext "nameConstraints=critical,permitted;DNS:.example.com,permitted;IP:192.0.2.0/255.255.255.0" 2>/dev/null
-out="$("$BIN" run language/tests/crypto/x509_reject_nameconstraints.qq "$TMP/ncip.pem.crt" 2>&1)"
-check "X.509 fails closed on unsupported IP nameConstraints" 'echo "$out" | grep -q "PASS unsupported name constraints refused"'
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ncip.pem" -out "$TMP/ncip.pem.crt" -days 1 -subj "/CN=IP-constraint.ghoghnoos" -addext "basicConstraints=critical,CA:TRUE" -addext "nameConstraints=critical,permitted;DNS:.example.com,permitted;IP:192.0.2.0/255.255.255.0" 2>/dev/null
+out="$("$BIN" run language/tests/crypto/x509_nc_ip.qq "$TMP/ncip.pem.crt" 2>&1)"
+check "X.509 accepts and enforces IP nameConstraints" 'echo "$out" | grep -q "PASS IP nameConstraints parsed and enforced"'
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$TMP/ek.pem" -out "$TMP/ec.pem" -days 1 -subj "/CN=signing-only.ghoghnoos" -addext "basicConstraints=critical,CA:FALSE" -addext "subjectAltName=DNS:signing-only.ghoghnoos" -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=codeSigning" 2>/dev/null
 out="$("$BIN" run language/tests/crypto/x509_reject_eku.qq "$TMP/ec.pem" 2>&1)"
 check "X.509 rejects a codeSigning-only certificate for TLS server authentication" 'echo "$out" | grep -q "PASS codeSigning EKU refused for TLS server authentication"'
@@ -227,7 +227,7 @@ for M in GET POST; do
     wait $srv $pa $pb $dns 2>/dev/null
 done
 n="$("$BIN" run language/tests/crypto/vectors_x509.qq | grep -c PASS)"
-check "X.509 chain tests on the saved real chain ($n/56)" '[ "$n" = 56 ]'
+check "X.509 chain tests on the saved real chain ($n/106)" '[ "$n" = 106 ]'
 n="$("$BIN" run language/tests/crypto/vectors_ecdsa.qq | grep -c PASS)"
 check "ECDSA RFC 6979 P-256/P-384 ($n/7)" '[ "$n" = 7 ]'
 # a server that has only AES-128-GCM (no ChaCha20): the handshake and the page with AES (D-095)

@@ -614,3 +614,17 @@
 - آزمون دائمی `language/tests/crypto/vectors_ed25519.qq`: ۵ بردار رسمی بند 7.1 (کپی بایت‌به‌بایت از متن RFC با sha256 `ed63657ff389301282b169b0abde9b5dd2c7e4d524fdfa5da6ff3094fc93c4c3`) × سه بررسی (کلید عمومی، امضا، بررسی) + ۴ بررسی ثابت هندسی + ۸ رد اجباری = ۲۷ بررسی.
 - نتیجه: `./bin/ghoghnoos run language/tests/crypto/vectors_ed25519.qq` → «PASS ed25519: 5 RFC 8032 vectors and the rejections above»، exit 0، ~۰٫۵ ثانیه. در `scripts/crypto-test.sh` (فقط بومی؛ مفسر در حالت QUICK هم بیش از ۶۰ ثانیه است) ثبت شد.
 - باقی T10: G101 (Name/GeneralName کامل + fuzz هدایت‌شده)، G106 (زنجیره تا CA سیستم)، G110/G112 زنده، G1105/G1106.
+
+## G101 — nameConstraints کامل برای هر پنج شکل GeneralName (2026-12-01، `e7cb5d1`)
+- `language/lib/qq/x509.qq`: `general_in_subtree`/`names_in_subtrees`/`name_constraints_allow` هر پنج شکل را جدا اعمال می‌کنند (rfc822Name، dNSName، directoryName، uniformResourceIdentifier روی میزبان، iPAddress با network/mask)؛ هر قید تنها شکل خودش را محدود می‌کند؛ حداقل/حداکثر صریح و شکل تعریف‌نشده fail-closed رد می‌شوند (RFC 5280 §4.2.1.10).
+- سه باگ واقعی که آزمون‌های تازه لو دادند: (۱) `ip_in_subtree` طول‌ها را نیم‌بایتی می‌سنجید و شاخص ماسک را بایت‌به‌بایت جلو می‌برد، پس هیچ قید IP هرگز تطبیق نمی‌داد؛ (۲) `uri_in_subtree` قید بدون scheme (`.example.com`، همان شکل استاندارد RFC 5280) را رد می‌کرد؛ (۳) پارسر قید IP را به‌صورت «آدرس+ماسک» بدون `/` ذخیره می‌کرد، پس حتی با اصلاح (۱) هیچ قید IP در عمل تطبیق نمی‌داد.
+- آزمون end-to-end تازه: `language/tests/crypto/x509_nc_ip.qq` با گواهی واقعی OpenSSL (`data/nameconstraints_ip.pem`) نشان می‌دهد قید IP حالا در زمان تجزیه پذیرفته و در زنجیره اعمال می‌شود؛ `scripts/tls-test.sh` دو انتظار قدیمی خود را به همین رفتار تازه به‌روز کرد (به‌جای «رد fail-closed قید IP») و شمار زنجیرهٔ واقعی را از ۵۶ به ۱۰۶ برد: ۴۶ بررسی سبز.
+- آزمون: `vectors_x509.qq` از ۵۶ به ۱۰۶ بررسی؛ `fuzz_x509.qq` از ۸۸۲۷ به ۱۱۵۱۵ ورودی با ۲۶۸۸ ناوردای معنایی (dispatch برابر تابع همان شکل، پذیرش بدون قید، برتری excluded، ناوردای network/mask، کلیت `general_subtree_kind`).
+- نتیجهٔ اجرا: ۱۰۶ PASS / ۰ FAIL؛ `PASS x509 parser fuzz 11515 inputs 3190 accepted`؛ مفسر و بومی diff صفر؛ `bash scripts/golden.sh` → «۱۵۵۵ خروجی برابر مرجع» (بازثبت فقط ۴ خط برای همین دو فایل)؛ `bash scripts/build.sh` نقطهٔ ثابت برقرار.
+- باقی G101: fuzz پوشش‌هدایت‌شدهٔ طولانی‌مدت.
+
+## کش اجرا: حذف هش پوشهٔ کامپایلر (2026-12-01)
+- `language/compiler/qq.qq` در `run_fingerprint` پیش‌تر هر اجرا محتوای همهٔ `.qq`/`.txt` کنار باینری (شامل `embedded.qq` با ۱٫۲ مگابایت) را می‌خواند و هش می‌کرد؛ اندازه‌گیری ۱۷ms از ۲۸ms بود.
+- هویت کامپایلر اکنون در `embedded_stamp()` زمان ساخت است: `language/tools/gen_embedded.qq` علاوه بر داده‌های جاسازی‌شده، محتوای `compiler/*.qq` (به‌جز خودِ `embedded.qq`) را فقط هش می‌کند و متنش را جاسازی نمی‌کند.
+- سنجش (کمینهٔ ۲۰ اجرا): `run` کش‌شده ۲۷٫۲۵ms → ۰٫۷۵ms (میانه ۲۸٫۷۲ → ۰٫۸۵)؛ `version` ۰٫۷۶ms و `/bin/true` ۰٫۷۸ms، یعنی روی کف فراخوانی پروسه.
+- درستی: تغییر برنامه بازسازی می‌کند؛ افزودن یک بایت به `compiler/asm.qq` استمپ را عوض می‌کند (`513312708-675899150` → `287931373-265465681`) و بازگرداندنش استمپ و `embedded.qq` را بایت‌به‌بایت برمی‌گرداند.

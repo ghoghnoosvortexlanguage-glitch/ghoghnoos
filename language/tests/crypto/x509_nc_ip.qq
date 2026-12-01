@@ -1,0 +1,36 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# A CA certificate made by OpenSSL carrying nameConstraints with an IP subtree (RFC 5280 §4.2.1.10): it must
+# parse instead of failing closed, and the constraint must be enforced on the leaf's iPAddress SANs.
+import qq.x509
+
+fn ip_leaf(ip: Str) -> Cert:
+    let no_bytes: [Int] = []
+    let no_names: [Str] = []
+    return Cert(ok: true, tbs: no_bytes, sig_alg: "", sig: no_bytes, issuer: no_bytes, subject: no_bytes, not_before: 0, not_after: 0, key_alg: "", curve: "", key: no_bytes, is_ca: false, path_len: -1, names: no_names, has_name_constraints: false, permitted_dns: no_names, excluded_dns: no_names, has_key_usage: false, key_usage: no_bytes, has_ext_key_usage: false, ext_key_usage: no_names, emails: no_names, uris: no_names, ips: [ip], dir_names: no_names, permitted_email: no_names, excluded_email: no_names, permitted_uri: no_names, excluded_uri: no_names, permitted_ip: no_names, excluded_ip: no_names, permitted_dir: no_names, excluded_dir: no_names)
+
+var cert_path = arg(1)
+if byte_len(cert_path) == 0:
+    cert_path = join_path(dir_name(abs_path(arg(0))), "data/nameconstraints_ip.pem")
+let pem = read_file(cert_path)
+let start = byte_find(pem, "-----BEGIN CERTIFICATE-----", 0)
+if start < 0:
+    print("FAIL name constraints certificate missing")
+    exit(1)
+let end_pos = byte_find(pem, "-----END CERTIFICATE-----", start)
+if end_pos < 0:
+    print("FAIL name constraints certificate missing")
+    exit(1)
+let ca = parse_cert(base64_decode(byte_slice(pem, start + 27, end_pos - start - 27)))
+if not ca.ok:
+    print("FAIL IP name constraints refused at parse")
+    exit(1)
+if not ca.has_name_constraints or len(ca.permitted_ip) != 1 or len(ca.excluded_ip) != 0:
+    print("FAIL IP name constraints not captured", ca.permitted_ip)
+    exit(1)
+if not name_constraints_allow(ca, [ip_leaf("c0000205")]):
+    print("FAIL an address inside the permitted IP subtree was refused")
+    exit(1)
+if name_constraints_allow(ca, [ip_leaf("c0000305")]):
+    print("FAIL an address outside the permitted IP subtree was accepted")
+    exit(1)
+print("PASS IP nameConstraints parsed and enforced")

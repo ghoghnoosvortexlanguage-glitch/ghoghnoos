@@ -932,7 +932,10 @@ fn parse_cert(b: [Int]) -> Cert:
                             if kind == 5:
                                 key = name_key(inner, der_children(inner, base)[0])
                             elif kind == 8:
-                                key = hex(der_bytes(inner, base))
+                                # iPAddress keeps address and mask in one value; the match takes "network/mask"
+                                let raw = hex(der_bytes(inner, base))
+                                let network_len = byte_len(raw) / 2
+                                key = substr(raw, 0, network_len) + "/" + substr(raw, network_len, network_len)
                             elif kind == 3:
                                 key = lower(bytes_from(der_bytes(inner, base)))
                             else:

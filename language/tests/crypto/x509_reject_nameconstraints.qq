@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Reject noncritical nameConstraints and critical constraints outside the implemented DNS subset.
+# Reject a noncritical nameConstraints extension (RFC 5280 requires critical).
 import qq.x509
 
 let pem = read_file(arg(1))

@@ -20556,7 +20556,10 @@ fn emb_46() -> Str:
     p.push("                            if kind == 5:")
     p.push("                                key = name_key(inner, der_children(inner, base)[0])")
     p.push("                            elif kind == 8:")
-    p.push("                                key = hex(der_bytes(inner, base))")
+    p.push("                                # iPAddress keeps address and mask in one value; the match takes \"network/mask\"")
+    p.push("                                let raw = hex(der_bytes(inner, base))")
+    p.push("                                let network_len = byte_len(raw) / 2")
+    p.push("                                key = substr(raw, 0, network_len) + \"/\" + substr(raw, network_len, network_len)")
     p.push("                            elif kind == 3:")
     p.push("                                key = lower(bytes_from(der_bytes(inner, base)))")
     p.push("                            else:")
@@ -20869,7 +20872,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "542838794-37369717"
+    return "319611641-866059749"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
