@@ -16,6 +16,20 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p /tmp/tut
 
+# قاعدهٔ نام‌بردن: هیچ زبان برنامه‌نویسی دیگری در آموزش نام برده نمی‌شود و ادعای «الگوگیری» نمی‌شود.
+# مقایسهٔ ققنوس با زبان‌ها و کتابخانه‌های دیگر فقط در صفحهٔ مقایسهٔ سایت و در پایان کار انجام می‌شود.
+banned='(Rust|Python|JavaScript|TypeScript|Golang|Go lang|C\+\+|Java\b|Kotlin|Swift|Zig|Elixir|Erlang|Haskell|OCaml|Ruby|PHP|Lua|Julia|Dart|Lisp|Perl|Node\.js|Deno|Bun\b|V8\b|LLVM|CPython|JVM)'
+if grep -nE "$banned" "$DOC" > "$tmp/banned.txt"; then
+    echo "FAIL  tutorial: نام زبان دیگر یا ادعای الگوگیری در $DOC آمده است"
+    sed -n '1,10p' "$tmp/banned.txt"
+    exit 1
+fi
+if grep -nE '(الگوگیری|الگو برداری|الگوبرداری|الهام‌گرفته از|الهام گرفته از|inspired by|modell?ed (on|after)|based on Rust|شبیه (Rust|Python|Go))' "$DOC" > "$tmp/inspired.txt"; then
+    echo "FAIL  tutorial: ادعای الگوگیری از زبان دیگر در $DOC آمده است"
+    sed -n '1,10p' "$tmp/inspired.txt"
+    exit 1
+fi
+
 fence='```'
 in_code=0
 in_expect=0
