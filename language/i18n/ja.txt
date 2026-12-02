@@ -6,6 +6,7 @@ lex.bad_hex=無効な 16 進数です
 lex.bad_float=無効な浮動小数点数です
 lex.int_too_big=整数リテラルが大きすぎます
 lex.unterminated=文字列が閉じられていません
+lex.char_len=文字リテラルはちょうど 1 文字でなければなりません
 lex.bad_escape=不明なエスケープ シーケンス: \{1}
 lex.extra_paren=余分な閉じかっこがあります
 lex.bang='!' 単独は使用できません。not または != を使用してください

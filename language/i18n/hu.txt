@@ -6,6 +6,7 @@ lex.bad_hex=Érvénytelen hexadecimális szám
 lex.bad_float=Érvénytelen lebegőpontos szám
 lex.int_too_big=Az egész szám literál túl nagy
 lex.unterminated=Lezáratlan karakterlánc
+lex.char_len=A karakterliterálnak pontosan egy karaktert kell tartalmaznia
 lex.bad_escape=Ismeretlen escape-sorozat: \{1}
 lex.extra_paren=Váratlan záró zárójel
 lex.bang=Az önálló '!' nem engedélyezett; használja a not vagy a != operátort

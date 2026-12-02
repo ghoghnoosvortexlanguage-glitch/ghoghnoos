@@ -6,6 +6,7 @@ lex.bad_hex=Ongeldig hexadecimaal getal
 lex.bad_float=Ongeldig drijvendekommagetal
 lex.int_too_big=De gehele-getalconstante is te groot
 lex.unterminated=Niet-afgesloten tekenreeks
+lex.char_len=Een tekenliteral moet precies één teken bevatten
 lex.bad_escape=Onbekende escapereeks: \{1}
 lex.extra_paren=Onverwacht sluithaakje
 lex.bang='!' alleen is niet toegestaan; gebruik not of !=

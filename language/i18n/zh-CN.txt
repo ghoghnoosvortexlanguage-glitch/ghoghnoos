@@ -6,6 +6,7 @@ lex.bad_hex=无效的十六进制数
 lex.bad_float=无效的浮点数
 lex.int_too_big=整数字面量太大
 lex.unterminated=字符串未结束
+lex.char_len=字符字面量必须恰好包含一个字符
 lex.bad_escape=未知的转义序列: \{1}
 lex.extra_paren=多余的右括号
 lex.bang=不允许单独使用 '!'；请使用 not 或 !=

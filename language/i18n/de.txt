@@ -6,6 +6,7 @@ lex.bad_hex=Ungültige Hexadezimalzahl
 lex.bad_float=Ungültige Gleitkommazahl
 lex.int_too_big=Das Ganzzahlliteral ist zu groß
 lex.unterminated=Nicht abgeschlossene Zeichenfolge
+lex.char_len=Ein Zeichenliteral muss genau ein Zeichen enthalten
 lex.bad_escape=Unbekannte Escapesequenz: \{1}
 lex.extra_paren=Unerwartete schließende Klammer
 lex.bang='!' allein ist nicht erlaubt; verwenden Sie not oder !=

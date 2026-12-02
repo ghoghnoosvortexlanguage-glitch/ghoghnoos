@@ -6,6 +6,7 @@ lex.bad_hex=Număr hexazecimal nevalid
 lex.bad_float=Număr în virgulă mobilă nevalid
 lex.int_too_big=Literalul întreg este prea mare
 lex.unterminated=Șir neterminat
+lex.char_len=Un literal de caracter trebuie să conțină exact un caracter
 lex.bad_escape=Secvență de escape necunoscută: \{1}
 lex.extra_paren=Paranteză de închidere neașteptată
 lex.bang='!' singur nu este permis; folosiți not sau !=

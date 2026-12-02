@@ -6,6 +6,7 @@ lex.bad_hex=잘못된 16진수입니다
 lex.bad_float=잘못된 부동 소수점 수입니다
 lex.int_too_big=정수 리터럴이 너무 큽니다
 lex.unterminated=문자열이 닫히지 않았습니다
+lex.char_len=문자 리터럴은 정확히 한 문자여야 합니다
 lex.bad_escape=알 수 없는 이스케이프 시퀀스: \{1}
 lex.extra_paren=예기치 않은 닫는 괄호
 lex.bang='!'만 단독으로 사용할 수 없습니다. not 또는 !=를 사용하세요

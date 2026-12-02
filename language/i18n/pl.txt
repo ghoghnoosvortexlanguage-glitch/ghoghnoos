@@ -6,6 +6,7 @@ lex.bad_hex=Nieprawidłowa liczba szesnastkowa
 lex.bad_float=Nieprawidłowa liczba zmiennoprzecinkowa
 lex.int_too_big=Literał całkowity jest za duży
 lex.unterminated=Niezamknięty ciąg znaków
+lex.char_len=Literał znakowy musi zawierać dokładnie jeden znak
 lex.bad_escape=Nieznana sekwencja ucieczki: \{1}
 lex.extra_paren=Nieoczekiwany nawias zamykający
 lex.bang=Samodzielny '!' jest niedozwolony; użyj not lub !=

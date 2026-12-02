@@ -6,6 +6,7 @@ lex.bad_hex=عدد شانزده‌شانزدهی نامعتبر
 lex.bad_float=عدد اعشاری نامعتبر
 lex.int_too_big=عدد صحیح خیلی بزرگ است
 lex.unterminated=رشته بسته نشده است
+lex.char_len=لیترال کاراکتر باید دقیقاً یک کاراکتر باشد
 lex.bad_escape=escape ناشناخته: \{1}
 lex.extra_paren=پرانتز بسته اضافی
 lex.bang=نویسه '!' به‌تنهایی مجاز نیست؛ از not یا != استفاده کنید

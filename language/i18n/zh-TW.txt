@@ -6,6 +6,7 @@ lex.bad_hex=無效的十六進位數
 lex.bad_float=無效的浮點數
 lex.int_too_big=整數常值太大
 lex.unterminated=字串未結束
+lex.char_len=字元常值必須恰好包含一個字元
 lex.bad_escape=未知的逸出序列: \{1}
 lex.extra_paren=多餘的右括號
 lex.bang=不允許單獨使用 '!'；請使用 not 或 !=

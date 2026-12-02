@@ -6,6 +6,7 @@ lex.bad_hex=Invalid hexadecimal number
 lex.bad_float=Invalid floating-point number
 lex.int_too_big=Integer literal is too large
 lex.unterminated=Unterminated string
+lex.char_len=A character literal must be exactly one character
 lex.bad_escape=Unknown escape sequence: \{1}
 lex.extra_paren=Unexpected closing parenthesis
 lex.bang='!' alone is not allowed; use not or !=

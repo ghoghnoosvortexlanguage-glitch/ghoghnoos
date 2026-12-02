@@ -6,6 +6,7 @@ lex.bad_hex=عدد سداسي عشري غير صالح
 lex.bad_float=عدد عشري غير صالح
 lex.int_too_big=العدد الصحيح كبير جدًا
 lex.unterminated=سلسلة نصية غير مغلقة
+lex.char_len=يجب أن يحتوي حرف حرفي على حرف واحد فقط
 lex.bad_escape=تسلسل هروب غير معروف: \{1}
 lex.extra_paren=قوس إغلاق غير متوقع
 lex.bang='!' وحدها غير مسموحة؛ استخدم not أو !=

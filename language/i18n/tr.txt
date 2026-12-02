@@ -6,6 +6,7 @@ lex.bad_hex=Geçersiz onaltılık sayı
 lex.bad_float=Geçersiz kayan noktalı sayı
 lex.int_too_big=Tamsayı değeri çok büyük
 lex.unterminated=Kapatılmamış dize
+lex.char_len=Karakter değişmezi tam olarak bir karakter içermelidir
 lex.bad_escape=Bilinmeyen kaçış dizisi: \{1}
 lex.extra_paren=Beklenmeyen kapanış parantezi
 lex.bang=Tek başına '!' kullanılamaz; not veya != kullanın

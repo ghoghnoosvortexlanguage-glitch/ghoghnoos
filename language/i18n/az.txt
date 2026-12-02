@@ -6,6 +6,7 @@ lex.bad_hex=Yanlış onaltılıq ədəd
 lex.bad_float=Yanlış sürüşkən nöqtəli ədəd
 lex.int_too_big=Tam ədəd çox böyükdür
 lex.unterminated=Bağlanmamış sətir
+lex.char_len=Simvol literallığı dəqiq bir simvol olmalıdır
 lex.bad_escape=Naməlum escape ardıcıllığı: \{1}
 lex.extra_paren=Gözlənilməz bağlayan mötərizə
 lex.bang=Tək '!' icazəli deyil; not və ya != istifadə edin

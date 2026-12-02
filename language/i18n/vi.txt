@@ -6,6 +6,7 @@ lex.bad_hex=Số thập lục phân không hợp lệ
 lex.bad_float=Số thực không hợp lệ
 lex.int_too_big=Hằng số nguyên quá lớn
 lex.unterminated=Chuỗi chưa được đóng
+lex.char_len=Ký tự literal phải chứa chính xác một ký tự
 lex.bad_escape=Chuỗi thoát không xác định: \{1}
 lex.extra_paren=Dấu ngoặc đóng không mong đợi
 lex.bang=Không cho phép '!' đứng riêng; hãy dùng not hoặc !=

@@ -6,6 +6,7 @@ lex.bad_hex=Número hexadecimal inválido
 lex.bad_float=Número de ponto flutuante inválido
 lex.int_too_big=O literal inteiro é grande demais
 lex.unterminated=String não terminada
+lex.char_len=Um literal de caractere deve conter exatamente um caractere
 lex.bad_escape=Sequência de escape desconhecida: \{1}
 lex.extra_paren=Parêntese de fechamento inesperado
 lex.bang='!' sozinho não é permitido; use not ou !=

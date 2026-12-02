@@ -6,6 +6,7 @@ lex.bad_hex=Neplatné šestnáctkové číslo
 lex.bad_float=Neplatné číslo s plovoucí čárkou
 lex.int_too_big=Celočíselný literál je příliš velký
 lex.unterminated=Neukončený řetězec
+lex.char_len=Znakový literál musí obsahovat právě jeden znak
 lex.bad_escape=Neznámá řídicí sekvence: \{1}
 lex.extra_paren=Neočekávaná uzavírací závorka
 lex.bang=Samotný '!' není povolen; použijte not nebo !=

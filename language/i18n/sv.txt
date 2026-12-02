@@ -6,6 +6,7 @@ lex.bad_hex=Ogiltigt hexadecimalt tal
 lex.bad_float=Ogiltigt flyttal
 lex.int_too_big=Heltalet är för stort
 lex.unterminated=Oavslutad sträng
+lex.char_len=En teckenliteral måste innehålla exakt ett tecken
 lex.bad_escape=Okänd escapesekvens: \{1}
 lex.extra_paren=Oväntad avslutande parentes
 lex.bang='!' ensamt är inte tillåtet; använd not eller !=

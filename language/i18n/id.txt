@@ -6,6 +6,7 @@ lex.bad_hex=Bilangan heksadesimal tidak valid
 lex.bad_float=Bilangan pecahan tidak valid
 lex.int_too_big=Literal bilangan bulat terlalu besar
 lex.unterminated=String tidak ditutup
+lex.char_len=Literal karakter harus berisi tepat satu karakter
 lex.bad_escape=Urutan escape tidak dikenal: \{1}
 lex.extra_paren=Kurung tutup yang tidak terduga
 lex.bang='!' saja tidak diizinkan; gunakan not atau !=

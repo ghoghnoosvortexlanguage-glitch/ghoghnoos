@@ -6,6 +6,7 @@ lex.bad_hex=מספר הקסדצימלי לא חוקי
 lex.bad_float=מספר נקודה צפה לא חוקי
 lex.int_too_big=המספר השלם גדול מדי
 lex.unterminated=מחרוזת לא סגורה
+lex.char_len=ליטרל תו חייב להכיל בדיוק תו אחד
 lex.bad_escape=רצף בריחה לא מוכר: \{1}
 lex.extra_paren=סוגר סוגר לא צפוי
 lex.bang='!' לבדו אינו מותר; השתמשו ב-not או ב-!=

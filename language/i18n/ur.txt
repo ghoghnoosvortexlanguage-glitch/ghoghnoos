@@ -6,6 +6,7 @@ lex.bad_hex=غلط ہیکساڈیسیمل عدد
 lex.bad_float=غلط اعشاری عدد
 lex.int_too_big=صحیح عدد بہت بڑا ہے
 lex.unterminated=اسٹرنگ بند نہیں ہوئی
+lex.char_len=کریکٹر لٹرل میں بالکل ایک حرف ہونا چاہیے
 lex.bad_escape=نامعلوم ایسکیپ ترتیب: \{1}
 lex.extra_paren=غیر متوقع بند قوس
 lex.bang=اکیلے '!' کی اجازت نہیں؛ not یا != استعمال کریں

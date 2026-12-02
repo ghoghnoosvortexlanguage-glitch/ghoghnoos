@@ -6,6 +6,7 @@ lex.bad_hex=Nambari ya heksadesimali si sahihi
 lex.bad_float=Nambari ya desimali si sahihi
 lex.int_too_big=Nambari kamili ni kubwa mno
 lex.unterminated=Mfuatano haujafungwa
+lex.char_len=Herufi halisi lazima iwe na herufi moja tu
 lex.bad_escape=Mfuatano wa escape usiojulikana: \{1}
 lex.extra_paren=Mabano ya kufunga yasiyotarajiwa
 lex.bang='!' peke yake hairuhusiwi; tumia not au !=
