@@ -112,6 +112,10 @@ fn mv_stmt(s: Node):
     if k == "Let":
         mv_expr(s.kids[1], true)
         mv_decl(s.name)
+    elif k == "LetTuple":
+        mv_expr(s.kids[1], true)
+        for b in s.kids[0].kids:
+            mv_decl(b.name)
     elif k == "Assign":
         # rule 1: x = E where E reads x exactly once (not inside a lambda)
         mv_count_reads(s.kids[0], s.name, false)

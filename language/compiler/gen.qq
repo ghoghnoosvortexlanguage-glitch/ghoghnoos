@@ -685,8 +685,6 @@ fn gen_stmt(s: Node):
             store_rbp_rax(off)
             own(off, ft)
             g_declare(pat.kids[i].name, off, ft)
-        load_rax_rbp(off_obj)
-        drop_rax(tt)
     elif k == "Assign":
         g_set_line(s.line)
         match g_lookup(s.name):

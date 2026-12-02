@@ -1063,6 +1063,11 @@ parse	language/tests/ok/shadow_scopes.qq	a1aeca460b4ef75c3a0aa6e9aa7503093a55f32
 check	language/tests/ok/shadow_scopes.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/shadow_scopes.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/shadow_scopes.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/ok/slice.qq	f17460e4d4dfcc593e96a746b20592b1b199740cc112369ea519db1bb2989730
+parse	language/tests/ok/slice.qq	dd4a480a340f57d545a70261d8db875158d00781d9a81c8ab10720f5c192f65a
+check	language/tests/ok/slice.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/ok/slice.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/ok/slice.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
 tokens	language/tests/ok/std_import.qq	d69801129b21a654e7fd67f57bf1e97e6b2693da42963559327901e09ec95706
 parse	language/tests/ok/std_import.qq	a1d9949dedac9100a048234d8e3255c41a30626c6afd5405089f14222cc462fc
 check	language/tests/ok/std_import.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
@@ -1088,6 +1093,11 @@ parse	language/tests/ok/strs.qq	4796bdf4aee3a135bb685c47d9459523a1ef9ec117293097
 check	language/tests/ok/strs.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/strs.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/strs.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
+tokens	language/tests/ok/tuple.qq	6dfb95f910abf324839848674f629e34650b9ba3a86a286d3fbc5f33b0175a31
+parse	language/tests/ok/tuple.qq	71af21d26c0c96d65eca6670de5e1e12a161b8bfbc84498398279ee1e9579acd
+check	language/tests/ok/tuple.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
+--lang en check	language/tests/ok/tuple.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
+--lang ja --diag=lines check	language/tests/ok/tuple.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
 tokens	language/tests/ok/udp_basic.qq	40dc12993c0149be4a36d90d702df760bbc3942f67beb6af03eae48412e30887
 parse	language/tests/ok/udp_basic.qq	6457903e1cf69e533096462881fd222f1619cb89474550a03a713f29eb9ccfef
 check	language/tests/ok/udp_basic.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
