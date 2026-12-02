@@ -453,10 +453,12 @@ fn check_expr_block(stmts: [Node], line: Int) -> Node:
     while i < len(stmts):
         let s = stmts[i]
         if i == len(stmts) - 1:
-            if s.k != "ExprStmt":
-                cerr(s.line, "آخرین دستور شاخه باید یک عبارت باشد")
-            else:
+            if s.k == "ExprStmt":
                 t = check_expr(s.kids[0], no_type())
+            elif s.k == "If" or s.k == "Match":
+                t = check_expr(s, no_type())
+            else:
+                cerr(s.line, "آخرین دستور شاخه باید یک عبارت باشد")
         else:
             if c_has_return(s):
                 cerr(s.line, "بازگشت یا شکست داخل شاخه‌ی عبارت مجاز نیست")
@@ -1039,7 +1041,11 @@ fn check_expr(e: Node, expect: Node) -> Node:
             ptypes.push(t)
             scope[p.name] = VI(ty: t, mutable: false)
         c_scopes.push(scope)
-        let r = check_expr(e.kids[1], eret)
+        var r: Node = ty("TUnit")
+        if e.kids[1].k == "Block":
+            r = check_expr_block(e.kids[1].kids, line)
+        else:
+            r = check_expr(e.kids[1], eret)
         c_scopes.pop()
         return tfunc(ptypes, r)
     if k == "Try":

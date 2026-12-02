@@ -55,7 +55,10 @@ fn mv_of_body(params: [Str], body: [Node]) -> Map[Int, Bool]:
 fn mv_of_lambda(params: [Str], body: Node) -> Map[Int, Bool]:
     mv_reset(params)
     mv_unit += 1
-    mv_expr(body, true)
+    if body.k == "Block":
+        mv_stmts(body.kids)
+    else:
+        mv_expr(body, true)
     return mv_finish()
 
 fn mv_decl(n: Str):
@@ -218,7 +221,10 @@ fn mv_expr(e: Node, value: Bool):
             mv_expr(e.kids[j].kids[0], true)
     elif k == "Lambda":
         mv_in_lambda += 1
-        mv_expr(e.kids[1], true)
+        if e.kids[1].k == "Block":
+            mv_stmts(e.kids[1].kids)
+        else:
+            mv_expr(e.kids[1], true)
         mv_in_lambda -= 1
 
 # reads of name n in an expression: (number, inside a lambda?); calls and places get number 0 (not movable)
@@ -267,4 +273,9 @@ fn mv_count_reads(e: Node, n: Str, lam: Bool):
         for j2 in 1..len(e.kids):
             mv_count_reads(e.kids[j2].kids[0], n, lam)
     elif k == "Lambda":
-        mv_count_reads(e.kids[1], n, true)
+        if e.kids[1].k == "Block":
+            # a block body may read n anywhere inside: keep it out of the move (conservative)
+            mv_found.push(0)
+            mv_found_lam.push(true)
+        else:
+            mv_count_reads(e.kids[1], n, true)

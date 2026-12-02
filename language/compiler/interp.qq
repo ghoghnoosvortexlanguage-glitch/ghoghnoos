@@ -679,10 +679,12 @@ fn i_block_value(stmts: [Node], line: Int) -> Val:
             rt_fail(stmts[i].line, "بازگشت یا شکست داخل شاخه‌ی عبارت مجاز نیست")
         i += 1
     let last = stmts[len(stmts) - 1]
-    if last.k != "ExprStmt":
-        rt_fail(last.line, "آخرین دستور شاخه باید یک عبارت باشد")
-        return vunit()
-    return i_eval(last.kids[0])
+    if last.k == "ExprStmt":
+        return i_eval(last.kids[0])
+    if last.k == "If" or last.k == "Match":
+        return i_eval(last)
+    rt_fail(last.line, "آخرین دستور شاخه باید یک عبارت باشد")
+    return vunit()
 
 fn i_eval(e: Node) -> Val:
     let k = e.k
@@ -1175,7 +1177,11 @@ fn i_call_value(f: Val, args: [Val], line: Int) -> Val:
         if j < len(args):
             scope[f.names[j]] = args[j]
     fr = [scope]
-    let r = i_eval(f.body[0])
+    var r: Val = vunit()
+    if f.body[0].k == "Block":
+        r = i_block_value(f.body[0].kids, line)
+    else:
+        r = i_eval(f.body[0])
     fr = saved
     depth -= 1
     return r

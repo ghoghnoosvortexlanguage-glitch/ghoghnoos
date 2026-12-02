@@ -45,10 +45,14 @@ fn expect(kind: Str, what: Str):
 fn end_stmt():
     expect("Newline", "پایان خط")
 
-# a value that ended with an indented block (if/match in expression position) already consumed the line
+# a value that ended with an indented block (if/match in expression position, or a
+# lambda with a block body) already consumed the line
 fn end_value(v: Node):
-    if v.k != "If" and v.k != "Match":
-        end_stmt()
+    if v.k == "If" or v.k == "Match":
+        return
+    if v.k == "Lambda" and v.kids[1].k == "Block":
+        return
+    end_stmt()
 
 fn ident(what: Str) -> Str:
     if pk() == "Ident":
@@ -464,6 +468,24 @@ fn parse_impl() -> Node:
 
 fn parse_block() -> Node:
     block_start()
+    var b = node("Block", 0)
+    while true:
+        while pk() == "Newline":
+            advance()
+        if pk() == "Dedent":
+            advance()
+            break
+        if pk() == "Eof":
+            break
+        b.kids.push(parse_stmt())
+    return b
+
+# after '=>': one expression on the same line, or a newline and an indented block (G207)
+fn lambda_body() -> Node:
+    if pk() != "Newline":
+        return parse_expr()
+    expect("Newline", "خط جدید بعد از '=>'")
+    expect("Indent", "تورفتگی")
     var b = node("Block", 0)
     while true:
         while pk() == "Newline":
@@ -973,7 +995,7 @@ fn parse_atom() -> Node:
                     break
         expect("RParen", "')'")
         expect("FatArrow", "'=>'")
-        let body = parse_expr()
+        let body = lambda_body()
         return with_kids("Lambda", [ps, body], line)
     if k == "LParen":
         let e = parse_expr()

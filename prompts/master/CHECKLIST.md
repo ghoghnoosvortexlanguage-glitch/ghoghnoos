@@ -37,7 +37,7 @@
 - [~] G204 بازه به‌عنوان مقدار (`a..b`، `a..=b`، گام) و برش `xs[1..3]`، `s[1..3]` (بر اساس scalar) بدون کپی (نمای قرضی) — برش پیاده شد (مفسر و کد بومی، با کپی)؛ بازه به‌عنوان مقدار و نمای قرضی باز است
 - [x] G205 `const` (مقدار زمان کامپایل) و `if`/`match` به‌عنوان عبارت — انجام شد (۲۰۲۶-۱۲-۰۱: `const limit: Int = 3 * 4` سراسری و تغییرناپذیر؛ `return if ...` و `return match ...` با شاخه‌های مقدار؛ در مفسر و باینری بومی خروجی یکی است؛ آزمون `language/tests/ok/const_ifmatch.qq`، آزمون‌های منفی `const_mutate`/`if_value_no_else`/`if_value_mixed`/`value_branch_return`؛ نمونهٔ آموزش زیر `scripts/tutorial-check.sh`؛ جزئیات در `docs/PROGRESS.md`)
 - [x] G206 `loop`، برچسب حلقه برای `break`/`continue` بیرونی (۲۰۲۶-۱۲-۰۱؛ آزمون: نمونهٔ آموزش زیر `scripts/tutorial-check.sh` در CI — `PASS tutorial: 32 نمونه`؛ جزئیات در `docs/PROGRESS.md`)
-- [ ] G207 تابع بی‌نام با بدنه‌ی چندخطی؛ گرفتن محیط با معنای مقدار (D-050) و گزینه‌ی صریح گرفتن ارجاع
+- [~] G207 تابع بی‌نام با بدنه‌ی چندخطی؛ گرفتن محیط با معنای مقدار (D-050) و گزینه‌ی صریح گرفتن ارجاع — بدنه‌ی تورفته (چنددستوری، مقدار = آخرین عبارت) و گرفتن مقداری انجام شد؛ «گرفتن ارجاع» باز است
 - [ ] G208 enum generic (`Opt[T]`)، impl روی struct/enum generic، trait generic، متد پیش‌فرض trait، نوع وابسته (associated type)
 - [ ] G209 iterator: trait `Iter`، `yield`/generator، تبدیل‌های تنبل (`map/filter/zip/enumerate/take/skip/chain`) با هم‌جوشی بی‌تخصیص
 - [ ] G210 match پیشرفته: guard (`case x if x > 0`)، الگوی تودرتو، بازه، `|`، پیوند `@` (نحو خود ققنوس)، struct destructuring

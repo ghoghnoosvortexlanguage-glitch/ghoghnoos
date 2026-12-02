@@ -1,0 +1,52 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# needs: lambda (G207) — تابع بی‌نام با بدنه‌ی چندخطی، گرفتن محیط با کپی مقداری (D-050)
+let k = 10
+let add = (x: Int) =>
+    let y = x + k
+    y * 2
+print(add(3))
+print(add(5))
+
+# بدنه‌ی بلوکی با متغیر محلی و لامبدای تودرتو
+let outer = (n: Int) =>
+    let a = n * 2
+    let inner = (m: Int) =>
+        a + m
+    inner(5)
+print(outer(3))
+
+# مقدارِ آخرین عبارت برگردانده می‌شود؛ رشته هم می‌تواند باشد
+let greet = (name: Str) =>
+    let base = "سلام"
+    base + " " + name
+print(greet("دنیا"))
+
+# حلقه داخل بدنه، مقدار نهایی شمارنده است
+let count = (limit: Int) =>
+    var i = 0
+    while i < limit:
+        i += 1
+    i
+print(count(7))
+
+# گرفتن مقدار در لحظه‌ی ساخت (D-050): تغییر بعدی متغیر بیرونی دیده نمی‌شود
+var g = 1
+let hold = () =>
+    g + 100
+g = 50
+print(hold())
+
+# دندان: بدنه‌ی یک‌خطی همچنان کار می‌کند
+let inc = (n: Int) => n + 1
+print(inc(41))
+
+# بدنه‌ای که با match تمام می‌شود؛ مقدار شاخه برمی‌گردد
+let sign = (n: Int) =>
+    match n:
+        0:
+            0
+        _:
+            let boosted = n * 3
+            boosted + 1
+print(sign(0))
+print(sign(2))

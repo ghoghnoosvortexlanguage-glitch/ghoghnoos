@@ -761,6 +761,10 @@ fn names_in(e: Node, out: [Str]) -> [Str]:
             o = names_in(e.kids[j].kids[0], o)
     elif k == "Lambda":
         o = names_in(e.kids[1], o)
+    else:
+        # a block-bodied lambda (G207) and any expression kind not listed above: walk every child
+        for x in e.kids:
+            o = names_in(x, o)
     return o
 
 struct Cap:
@@ -851,7 +855,11 @@ fn lambda_fn(params: [Node], body: Node, want: Option[Node]) -> Node:
             gf.ret = unknown()
     let outer_moves = g_moves
     g_moves = mv_of_lambda(pnames, body)
-    let rt0 = value(body, want_ret)
+    var rt0: Node = unknown()
+    if body.k == "Block":
+        rt0 = gen_block_value(body.kids)
+    else:
+        rt0 = value(body, want_ret)
     g_moves = outer_moves
     bind(gf.epilogue)
     drop_frame(pslots)
