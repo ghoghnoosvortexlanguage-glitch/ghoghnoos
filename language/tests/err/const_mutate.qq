@@ -1,0 +1,2 @@
+const N: Int = 4
+N = 5

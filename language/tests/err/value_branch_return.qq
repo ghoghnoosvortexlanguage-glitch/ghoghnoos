@@ -1,0 +1,8 @@
+fn f(n: Int) -> Int:
+    let v = if n > 0:
+        while n > 0:
+            return n
+        0
+    else:
+        0
+    return v

@@ -328,7 +328,9 @@ fn check_program(p: Node):
             cerr(g.line, "نوع اعلام‌شده " + tname(decl.kids[0]) + " با نوع مقدار " + tname(t) + " نمی‌خواند")
         if c_globals.has(g.name):
             cerr(g.line, "متغیر سراسری «" + g.name + "» دوباره تعریف شده است")
-        c_globals[g.name] = VI(ty: t, mutable: true)
+        if g.flag and not c_const_expr(g.kids[1]):
+            cerr(g.line, "مقدار ثابت باید عبارت ثابت باشد (عدد، رشته، بول یا ترکیب آن‌ها)")
+        c_globals[g.name] = VI(ty: t, mutable: not g.flag)
     for f in p.kids[6].kids:
         set_tparams(tp_names(f), tp_bounds(f))
         check_func_body(f)
@@ -393,6 +395,21 @@ fn check_func_body(f: Node):
     if f.kids[2].k != "TUnit" and not always_returns(f.kids[3].kids):
         cerr(f.line, "تابع «" + f.name + "» باید در همه‌ی مسیرها مقدار " + tname(f.kids[2]) + " برگرداند")
 
+fn c_const_expr(n: Node) -> Bool:
+    let k = n.k
+    if k == "Int" or k == "Float" or k == "Str" or k == "Bool":
+        return true
+    if k == "Var":
+        # a constant may use a constant that was declared before it
+        if c_globals.has(n.name):
+            return not c_globals[n.name].mutable
+        return false
+    if k == "Unary":
+        return c_const_expr(n.kids[0])
+    if k == "Binary":
+        return c_const_expr(n.kids[0]) and c_const_expr(n.kids[1])
+    return false
+
 fn lookup(name: Str) -> Option[VI]:
     var i = len(c_scopes) - 1
     while i >= 0:
@@ -402,6 +419,40 @@ fn lookup(name: Str) -> Option[VI]:
     if c_globals.has(name):
         return Some(c_globals[name])
     return None
+
+# a value branch is evaluated inside an expression, so a jump may not leave it (G205)
+fn c_has_return(n: Node) -> Bool:
+    if n.k == "Return":
+        return true
+    for c in n.kids:
+        if c_has_return(c):
+            return true
+    return false
+
+# type of a block in expression position: every statement is checked, the last one is the value
+fn check_expr_block(stmts: [Node], line: Int) -> Node:
+    if len(stmts) == 0:
+        cerr(line, "شاخه‌ی عبارت نباید خالی باشد")
+        return ty("TUnit")
+    c_scopes.push({})
+    var i = 0
+    var t = ty("TUnit")
+    while i < len(stmts):
+        let s = stmts[i]
+        if i == len(stmts) - 1:
+            if s.k != "ExprStmt":
+                cerr(s.line, "آخرین دستور شاخه باید یک عبارت باشد")
+            else:
+                t = check_expr(s.kids[0], no_type())
+        else:
+            if c_has_return(s):
+                cerr(s.line, "بازگشت یا شکست داخل شاخه‌ی عبارت مجاز نیست")
+            elif s.k == "Break" or s.k == "Continue":
+                cerr(s.line, "بازگشت یا شکست داخل شاخه‌ی عبارت مجاز نیست")
+            check_stmt(s)
+        i += 1
+    c_scopes.pop()
+    return t
 
 fn check_block(stmts: [Node]):
     c_scopes.push({})
@@ -457,6 +508,8 @@ fn check_stmt(s: Node):
             Some(v):
                 let t = check_expr(s.kids[0], v.ty)
                 if not v.mutable:
+                    if c_globals.has(s.name):
+                        cerr(line, "ثابت سراسری «" + s.name + "» را نمی‌توان تغییر داد")
                     cerr(line, "متغیر «" + s.name + "» تغییرناپذیر است؛ با var تعریفش کنید")
                 if not teq(v.ty, t):
                     cerr(line, "نمی‌توان مقدار " + tname(t) + " را در متغیر " + tname(v.ty) + " گذاشت")
@@ -571,7 +624,12 @@ fn variants_of(st: Node) -> Option[[Node]]:
     return None
 
 fn check_match(s: Node):
+    check_match_arms(s, false)
+
+fn check_match_arms(s: Node, as_expr: Bool) -> Node:
     let line = s.line
+    var t0 = ty("TUnit")
+    var have = false
     let st = check_expr(s.kids[0], no_type())
     let vo = variants_of(st)
     var has_v = false
@@ -626,7 +684,15 @@ fn check_match(s: Node):
                 p = pat.name
             cerr(arm.line, "الگوی «" + p + "» با نوع " + tname(st) + " نمی‌خواند")
         c_scopes.push(scope)
-        check_block(arm.kids[1].kids)
+        if as_expr:
+            let bt = check_expr_block(arm.kids[1].kids, arm.line)
+            if not have:
+                t0 = bt
+                have = true
+            elif not teq(t0, bt):
+                cerr(arm.line, "شاخه‌های match باید هم‌نوع باشند: " + tname(t0) + " و " + tname(bt))
+        else:
+            check_block(arm.kids[1].kids)
         c_scopes.pop()
     if not wild:
         if has_v:
@@ -638,6 +704,7 @@ fn check_match(s: Node):
                 cerr(line, "match کامل نیست؛ این حالت‌ها پوشش داده نشده‌اند: " + missing.join(", "))
         elif not (st.k == "TBool" and covered.contains("true") and covered.contains("false")):
             cerr(line, "match روی " + tname(st) + " به شاخه‌ی _ نیاز دارد")
+    return t0
 
 # ---------- arguments ----------
 
@@ -787,6 +854,35 @@ fn check_expr(e: Node, expect: Node) -> Node:
         return ty("TBool")
     if k == "Str":
         return ty("TStr")
+    if k == "If":
+        var t0 = ty("TUnit")
+        var have = false
+        var j = 0
+        while j < len(e.kids) - 1:
+            let br = e.kids[j]
+            let ct = check_expr(br.kids[0], no_type())
+            if ct.k != "TBool":
+                cerr(br.line, "شرط باید Bool باشد، نه " + tname(ct))
+            let bt = check_expr_block(br.kids[1].kids, br.line)
+            if not have:
+                t0 = bt
+                have = true
+            elif not teq(t0, bt):
+                cerr(br.line, "شاخه‌های if باید هم‌نوع باشند: " + tname(t0) + " و " + tname(bt))
+            j += 1
+        let el = e.kids[len(e.kids) - 1]
+        if not el.flag:
+            cerr(line, "if در جایگاه عبارت باید شاخه‌ی else داشته باشد")
+        else:
+            let et = check_expr_block(el.kids[0].kids, line)
+            if not have:
+                t0 = et
+                have = true
+            elif not teq(t0, et):
+                cerr(line, "شاخه‌های if باید هم‌نوع باشند: " + tname(t0) + " و " + tname(et))
+        return t0
+    if k == "Match":
+        return check_match_arms(e, true)
     if k == "Var":
         match lookup(e.name):
             Some(v):

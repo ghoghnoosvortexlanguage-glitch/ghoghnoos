@@ -7,7 +7,7 @@
 
 - [x] 01 راستی‌آزمایی وضعیت اولیه
 - [~] 02 طراحی زبان و مشخصات: SPEC با برچسب [پیاده‌شده/جزئی/طراحی] (T00)؛ ۱۳ از ۴۰ نمونه‌ی grammar، هیچ‌کدام هنوز اجراشدنی نیست (G009، G222)
-- [~] 03 فرانت‌اند: struct، enum، match، فهرست، Map، Option/Result/`?`، lambda، `|>`، `\{}`، ماژول، generic، trait ✓؛ tuple، برش، Char، const، اعداد اندازه‌دار، pub، if-عبارت ○ (G201–G222)
+- [~] 03 فرانت‌اند: struct، enum، match، فهرست، Map، Option/Result/`?`، lambda، `|>`، `\{}`، ماژول، generic، trait، `const`، `if`/`match`-عبارت ✓؛ tuple، برش، Char، اعداد اندازه‌دار، pub ○ (G201–G222)
 - [~] 04 کد ماشین x86-64: همه‌ی زبان فعلی بومی ✓ (۶۶ آزمون)؛ بدون IR و بهینه‌ساز کامل (T04)
 - [~] 05 هدف‌ها: ELF ایستا x86-64 ✓؛ ELF پویا، PE، Mach-O، ARM64، WASM ○ (T09)
 - [~] 06 حافظه و کتابخانه: GC + rc دقیق (Q1 باز)؛ prelude یکپارچه با فایل/پروسه/zip/PNG/فونت/شبکه/SIMD (T02، T08)
@@ -692,3 +692,11 @@
 - راستی‌آزمایی همین دور: برنامهٔ نمونه با `run` و با باینری `build` هر دو `42` / `7` / `3` چاپ می‌کنند؛ `bash scripts/build.sh` (باینری ۶٬۴۱۴٬۸۹۶ بایت، نقطهٔ ثابت برقرار)؛ `golden: 1595 خروجی برابر مرجع`؛ `tutorial: 33 نمونه`؛ `i18n_compiler_check` → `messages checked: 449 missing: 0 catalog keys: 222`؛ `i18n_check` → `languages: 30 keys: 172 problems: 0`؛ `docs_check: 324 مسیر ۰ گم‌شده`.
 - آموزش (`docs/TUTORIAL.md`): بخش «پله ۱ — نام تازه برای نوع (`type`)» و بخش «پله ۱ — چه چیزی هنوز نیست» (tuple، `const`، match-به‌عنوان-عبارت، newtype) اضافه شد؛ نمونه‌ها اجراشدنی و زیر بازبین CI.
 - باز در همین بند: newtype بی‌هزینه (`type Meters(x: Int)` که بررسی جداگانهٔ نوع بدهد).
+
+## G205 — `const` سراسری و `if`/`match` به‌عنوان عبارت — 2026-12-01
+- `const`: `const N: Int = 3 * 4` در سطح بالا. کلیدواژهٔ تازه در `lexer.qq`، گرهٔ `Const` با همان مسیر `Global` در `parser.qq` و پرچم تغییرناپذیری در `check.qq`؛ مقدار باید عبارت ثابت باشد (بدون فراخوانی تابع) و انتساب دوباره خطای کامپایل است: «ثابت سراسری «N» را نمی‌توان تغییر داد».
+- `if` و `match` در جایگاه عبارت: `let x = if ...` و `return match v:` با شاخه‌های مقدار؛ همهٔ شاخه‌ها باید هم‌نوع باشند، `if` در جایگاه عبارت باید `else` داشته باشد، و آخرین دستور هر شاخه باید یک عبارت باشد. سه لایه با هم تغییر کردند: `parser.qq` (`parse_if_node`/`parse_match_node`/`end_value`), `check.qq` (`check_expr_block`), `interp.qq` (`i_block_value`) و `gen.qq` (`gen_block_value`).
+- قاعدهٔ تازه که docs هم می‌گوید: پرش (`return`، و `break`/`continue` سطح شاخه) داخل شاخهٔ مقدار مجاز نیست، چون شاخه داخل یک عبارت ارزیابی می‌شود. مفسر پیش‌تر این را زمان اجرا رد می‌کرد و بومی بی‌صدا اجازه می‌داد؛ حالا هر دو با خطای کامپایل رد می‌کنند (`c_has_return` در `check.qq`).
+- آزمون‌ها: `language/tests/ok/const_ifmatch.qq` (خروجی ثابت، هم در `run` و هم در باینری `build`)؛ چهار آزمون منفی `language/tests/err/const_mutate.qq`، `if_value_no_else.qq`، `if_value_mixed.qq`، `value_branch_return.qq`.
+- راستی‌آزمایی همین دور: `bash scripts/build.sh` (نقطهٔ ثابت برقرار)؛ `bash run_tests.sh` → «موفق: 156 ناموفق: 0»؛ `QQ_BLESS=1 bash scripts/golden.sh` → ۱۶۲۰ خروجی، دیف فقط ۵ خط برای هر فایل تازه به‌علاوهٔ هش `tokens` فایل `08_comptime.qq` (چون `const` حالا کلیدواژه است).
+- آموزش (`docs/TUTORIAL.md`): بخش‌های «پله ۱ — ثابت سراسری» و «پله ۱ — if و match به‌عنوان مقدار» با نمونه‌های اجراشدنی؛ فهرست «چه چیزی هنوز نیست» دیگر `const` و match-به‌عنوان-عبارت را ندارد و می‌گوید `comptime` هنوز نیست.

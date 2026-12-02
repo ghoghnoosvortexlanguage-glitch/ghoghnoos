@@ -607,6 +607,22 @@ fn i_cmp_ints(op: Str, x: Int, y: Int) -> Bool:
         return x > y
     return x >= y
 
+# the value of a block used in expression position: every statement runs, the last one is the value
+fn i_block_value(stmts: [Node], line: Int) -> Val:
+    if len(stmts) == 0:
+        return vunit()
+    var i = 0
+    while i < len(stmts) - 1:
+        let r = i_exec(stmts[i])
+        if r != F_NORMAL:
+            rt_fail(stmts[i].line, "بازگشت یا شکست داخل شاخه‌ی عبارت مجاز نیست")
+        i += 1
+    let last = stmts[len(stmts) - 1]
+    if last.k != "ExprStmt":
+        rt_fail(last.line, "آخرین دستور شاخه باید یک عبارت باشد")
+        return vunit()
+    return i_eval(last.kids[0])
+
 fn i_eval(e: Node) -> Val:
     let k = e.k
     if k == "Int":
@@ -617,6 +633,51 @@ fn i_eval(e: Node) -> Val:
         return vbool(e.flag)
     if k == "Str":
         return vstr(e.name)
+    if k == "If":
+        var j = 0
+        while j < len(e.kids) - 1:
+            let cnd = i_eval(e.kids[j].kids[0])
+            if early:
+                return cnd
+            if cnd.i == 1:
+                return i_block_value(e.kids[j].kids[1].kids, e.line)
+            j += 1
+        let el = e.kids[len(e.kids) - 1]
+        if el.flag:
+            return i_block_value(el.kids[0].kids, e.line)
+        rt_fail(e.line, "if در جایگاه عبارت باید شاخه‌ی else داشته باشد")
+        return vunit()
+    if k == "Match":
+        let mv = i_eval(e.kids[0])
+        if early:
+            return mv
+        var j = 1
+        while j < len(e.kids):
+            let arm = e.kids[j]
+            let p = arm.kids[0]
+            var ok = false
+            var binds: Map[Str, Val] = {}
+            if p.k == "PWild":
+                ok = true
+            elif p.k == "PInt" and mv.k == 0:
+                ok = p.num == mv.i
+            elif p.k == "PStr" and mv.k == 3:
+                ok = p.name == mv.s
+            elif p.k == "PBool" and mv.k == 2:
+                ok = p.flag == (mv.i == 1)
+            elif p.k == "PVariant" and mv.k == 8 and p.name == mv.s:
+                ok = true
+                for q in 0..len(p.kids):
+                    if q < len(mv.items) and p.kids[q].name != "_":
+                        binds[p.kids[q].name] = mv.items[q]
+            if ok:
+                fr.push(binds)
+                let rv = i_block_value(arm.kids[1].kids, arm.line)
+                fr.pop()
+                return rv
+            j += 1
+        rt_fail(e.line, "هیچ شاخه‌ای از match با مقدار جور نشد")
+        return vunit()
     if k == "Var":
         match i_get_var(e.name):
             Some(v):

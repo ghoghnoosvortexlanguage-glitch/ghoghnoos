@@ -880,8 +880,23 @@ fn gen_for_each(s: Node):
         xor(RAX, RAX)
         store_rbp_rax(arr)
 
+# the value of a block used in expression position: statements run, the last expression is the value
+fn gen_block_value(stmts: [Node]) -> Node:
+    var i = 0
+    while i < len(stmts) - 1:
+        gen_stmt(stmts[i])
+        i += 1
+    let last = stmts[len(stmts) - 1]
+    if last.k != "ExprStmt":
+        return gen_expr(last, None)
+    return gen_expr(last.kids[0], None)
+
 fn gen_match(s: Node):
+    gen_match_arms(s, false)
+
+fn gen_match_arms(s: Node, as_expr: Bool) -> Node:
     g_set_line(s.line)
+    var t = t_unit()
     let st0 = gen_expr(s.kids[0], None)
     let slot = alloc_slot()
     drop_slot_keep(slot, st0)
@@ -944,16 +959,26 @@ fn gen_match(s: Node):
                 own(off, ft)
                 scope[pat.kids[q].name] = Slot(off: off, t: ft)
         gf.scopes.push(scope)
-        gen_block(arm.kids[1].kids)
-        gf.scopes.pop()
-        jmp(end)
+        if as_expr:
+            t = gen_block_value(arm.kids[1].kids)
+            gf.scopes.pop()
+            push_rax()
+            jmp(end)
+        else:
+            gen_block(arm.kids[1].kids)
+            gf.scopes.pop()
+            jmp(end)
         bind(next)
     bind(end)
     if is_obj(st0):
         ld(RDI, RBP, slot)
         call_drop()
+    if as_expr:
+        pop(RAX)
+    else:
         xor(RAX, RAX)
         store_rbp_rax(slot)
+    return t
 
 # before a call: depth of user functions and lambdas like the interpreter (at most 20,000) and the stack bound
 fn enter(counted: Bool):
@@ -1319,6 +1344,27 @@ fn want_kind(want: Option[Node], k: Str) -> Option[Node]:
 
 fn gen_expr(e: Node, want: Option[Node]) -> Node:
     let k = e.k
+    if k == "If":
+        g_set_line(e.line)
+        let end = new_label()
+        var t = t_unit()
+        for j in 0..len(e.kids) - 1:
+            let b = e.kids[j]
+            let next = new_label()
+            gen_cond_jump(b.kids[0], next, false)
+            t = gen_block_value(b.kids[1].kids)
+            push_rax()
+            jmp(end)
+            bind(next)
+        let el = e.kids[len(e.kids) - 1]
+        if el.flag:
+            t = gen_block_value(el.kids[0].kids)
+            push_rax()
+        bind(end)
+        pop(RAX)
+        return t
+    if k == "Match":
+        return gen_match_arms(e, true)
     if k == "Int":
         mov_rax_imm64(e.num)
         return t_int()

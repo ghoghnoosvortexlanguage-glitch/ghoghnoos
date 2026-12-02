@@ -45,6 +45,11 @@ fn expect(kind: Str, what: Str):
 fn end_stmt():
     expect("Newline", "پایان خط")
 
+# a value that ended with an indented block (if/match in expression position) already consumed the line
+fn end_value(v: Node):
+    if v.k != "If" and v.k != "Match":
+        end_stmt()
+
 fn ident(what: Str) -> Str:
     if pk() == "Ident":
         return advance().text
@@ -256,6 +261,21 @@ fn parse_program() -> Node:
             enums.kids.push(parse_enum())
         elif k == "Fn":
             funcs.kids.push(parse_func_in(node("None", 0), true))
+        elif k == "Const":
+            let line = pline()
+            advance()
+            let cname = ident("نام متغیر سراسری")
+            var cty = opt_none()
+            if pk() == "Colon":
+                advance()
+                cty = opt_some(parse_type())
+            expect("Assign", "'='")
+            let cval = parse_expr()
+            end_stmt()
+            var cg = with_kids("Global", [cty, cval], line)
+            cg.name = cname
+            cg.flag = true
+            globals.kids.push(cg)
         elif k == "Global":
             let line = pline()
             advance()
@@ -454,7 +474,7 @@ fn parse_stmt() -> Node:
             ty = opt_some(parse_type())
         expect("Assign", "'='")
         let value = parse_expr()
-        end_stmt()
+        end_value(value)
         var s = with_kids("Let", [ty, value], line)
         s.name = name
         s.flag = mutable
@@ -511,8 +531,11 @@ fn parse_stmt() -> Node:
         advance()
         var value = opt_none()
         if pk() != "Newline":
-            value = opt_some(parse_expr())
-        end_stmt()
+            let v = parse_expr()
+            value = opt_some(v)
+            end_value(v)
+        else:
+            end_stmt()
         return with_kids("Return", [value], line)
     if k == "Break" or k == "Continue":
         advance()
@@ -537,7 +560,7 @@ fn parse_stmt() -> Node:
     if ak == "Assign" or ak == "PlusEq" or ak == "MinusEq" or ak == "StarEq" or ak == "SlashEq":
         advance()
         let rhs = parse_expr()
-        end_stmt()
+        end_value(rhs)
         var value = rhs
         if p_assign_ops.has(ak):
             value = with_kids("Binary", [e, rhs], line)
@@ -549,8 +572,46 @@ fn parse_stmt() -> Node:
         if e.k == "Field" or e.k == "Index":
             return with_kids("AssignPath", [e, value], line)
         pfail("مقصد انتساب نامعتبر است")
-    end_stmt()
+    end_value(e)
     return with_kids("ExprStmt", [e], line)
+
+# if / match in expression position (G205): the same node shape as the statement form,
+# with the value of the selected arm's last expression
+fn parse_if_node() -> Node:
+    let line = pline()
+    advance()
+    let cond = parse_expr()
+    let body = parse_block()
+    var s = with_kids("If", [with_kids("Branch", [cond, body], 0)], line)
+    var else_body = opt_none()
+    while true:
+        if pk() == "Elif":
+            let bline = pline()
+            advance()
+            let c = parse_expr()
+            let b = parse_block()
+            s.kids.push(with_kids("Branch", [c, b], bline))
+        elif pk() == "Else":
+            advance()
+            else_body = opt_some(parse_block())
+            break
+        else:
+            break
+    s.kids.push(else_body)
+    return s
+
+fn parse_match_node() -> Node:
+    let line = pline()
+    advance()
+    let subject = parse_expr()
+    var s = with_kids("Match", [subject], line)
+    block_start()
+    while not block_done():
+        let aline = pline()
+        let pat = parse_pattern()
+        let body = parse_block()
+        s.kids.push(with_kids("Arm", [pat, body], aline))
+    return s
 
 fn parse_pattern() -> Node:
     let t = advance()
@@ -731,6 +792,10 @@ fn lambda_ahead() -> Bool:
     return false
 
 fn parse_atom() -> Node:
+    if pk() == "If":
+        return parse_if_node()
+    if pk() == "Match":
+        return parse_match_node()
     let line = pline()
     let t = advance()
     let k = t.kind

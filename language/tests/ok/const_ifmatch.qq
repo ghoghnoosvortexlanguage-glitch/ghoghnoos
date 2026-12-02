@@ -1,0 +1,43 @@
+# G205: global constants and if/match in expression position
+const limit: Int = 3 * 4
+const tag: Str = "qq" + "-" + "205"
+
+fn kind(n: Int) -> Str:
+    return if n > 10:
+        "big"
+    elif n > 5:
+        "mid"
+    else:
+        "small"
+
+enum Piece:
+    Coin(v: Int)
+    Empty
+
+fn value(p: Piece) -> Int:
+    return match p:
+        Coin(v):
+            v * 2
+        Empty:
+            0
+
+fn label(v: Int) -> Str:
+    match v:
+        0:
+            return "zero"
+        _:
+            return "nonzero"
+
+print(limit)
+print(tag)
+print(kind(12), kind(7), kind(2))
+print(value(Piece.Coin(v: limit)), value(Piece.Empty))
+print(label(0), label(1))
+var total = 0
+for i in 0..4:
+    let add = if i % 2 == 0:
+        i * 10
+    else:
+        i
+    total = total + add
+print(total)
