@@ -700,3 +700,12 @@
 - آزمون‌ها: `language/tests/ok/const_ifmatch.qq` (خروجی ثابت، هم در `run` و هم در باینری `build`)؛ چهار آزمون منفی `language/tests/err/const_mutate.qq`، `if_value_no_else.qq`، `if_value_mixed.qq`، `value_branch_return.qq`.
 - راستی‌آزمایی همین دور: `bash scripts/build.sh` (نقطهٔ ثابت برقرار)؛ `bash run_tests.sh` → «موفق: 156 ناموفق: 0»؛ `QQ_BLESS=1 bash scripts/golden.sh` → ۱۶۲۰ خروجی، دیف فقط ۵ خط برای هر فایل تازه به‌علاوهٔ هش `tokens` فایل `08_comptime.qq` (چون `const` حالا کلیدواژه است).
 - آموزش (`docs/TUTORIAL.md`): بخش‌های «پله ۱ — ثابت سراسری» و «پله ۱ — if و match به‌عنوان مقدار» با نمونه‌های اجراشدنی؛ فهرست «چه چیزی هنوز نیست» دیگر `const` و match-به‌عنوان-عبارت را ندارد و می‌گوید `comptime` هنوز نیست.
+
+## G201 — `Char` (نویسهٔ یونیکد) — 2026-12-02
+- نوع تازهٔ `Char`: یک scalar یونیکد (۳۲ بیت). لیترال تک‌کوتیشن `'a'`، `'س'`، `'\n'`، `'\t'`، `'\''`، `'\\'` و `'\u{2764}'`. کد بیرون از بازهٔ Unicode یا در بازهٔ جانشین (surrogate) خطای کامپایل است.
+- توابع داخلی: `ord(c) -> Int`، `chr(n) -> Char`، `chars(s) -> [Char]`. `s[i]` روی رشته نویسه می‌دهد (نه بایت) و `len(s)` شمار نویسه‌هاست؛ `for c in s` نویسه‌به‌نویسه می‌گردد. `Str + Char` و `Char + Str` رشته می‌دهند و `match` روی نویسه کار می‌کند.
+- لایه‌ها: `lexer.qq` (توکن `TChar`، تفسیر escape و `\u{..}`، رد surrogate)، `ast.qq` (`CharLit`)، `value.qq` (`VChar`)، `builtins.qq`/`builtin_calls.qq` (`ord`/`chr`/`chars`)، `check.qq` (نوع `Char` و جمع `Str+Char`)، `interp.qq` و `gen.qq` (نمایش و پیمایش)، `prelude.qq`/`embedded.qq` (بازتولید باینری).
+- آزمون‌ها: `language/tests/ok/char.qq` + `char.out` (لیترال‌ها، escape، `ord`/`chr`، `len`، `s[i]`، `for c in s`، `match` روی نویسه، `Str + Char`).
+- راستی‌آزمایی همین دور: `bash scripts/build.sh` (نقطهٔ ثابت برقرار، `bin/ghoghnoos` ۶٬۵۳۵٬۲۸۰ بایت)؛ `bash run_tests.sh` → «موفق: 157 ناموفق: 0»؛ `bash run_native_tests.sh` → «موفق 79 ناموفق 0 ردشده 0»؛ `bash scripts/golden.sh` → ۱۶۲۵ خروجی برابر مرجع؛ `bash scripts/tutorial-check.sh` → ۳۸ نمونه.
+- آموزش (`docs/TUTORIAL.md`): بخش «پله ۰ — نویسه: Char» با سه نمونهٔ اجراشدنی و در فهرست.
+- باز در همین بند: `\u{..}` هنوز در لیترال رشته پذیرفته نمی‌شود (فقط در `Char`)، و `upper`/`lower`/`trim` روی `[Char]` نیست.

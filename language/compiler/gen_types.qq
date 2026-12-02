@@ -86,6 +86,8 @@ fn is_compound(k: Str) -> Bool:
     return k == "TArray" or k == "TMap" or k == "TOption" or k == "TResult" or k == "TFunc" or k == "TApp"
 
 fn apply(t: Node, s: Map[Str, Node]) -> Node:
+    if t.k == "TChar":
+        return t_str()
     if t.k == "TParam" or t.k == "TNamed":
         if s.has(t.name):
             return s[t.name]

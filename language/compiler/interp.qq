@@ -228,7 +228,7 @@ fn i_exec(s: Node) -> Int:
                 ok = true
             elif p.k == "PInt" and v.k == 0:
                 ok = p.num == v.i
-            elif p.k == "PStr" and v.k == 3:
+            elif (p.k == "PStr" or p.k == "PChar") and v.k == 3:
                 ok = p.name == v.s
             elif p.k == "PBool" and v.k == 2:
                 ok = p.flag == (v.i == 1)
@@ -633,6 +633,8 @@ fn i_eval(e: Node) -> Val:
         return vbool(e.flag)
     if k == "Str":
         return vstr(e.name)
+    if k == "Char":
+        return vstr(e.name)
     if k == "If":
         var j = 0
         while j < len(e.kids) - 1:
@@ -661,7 +663,7 @@ fn i_eval(e: Node) -> Val:
                 ok = true
             elif p.k == "PInt" and mv.k == 0:
                 ok = p.num == mv.i
-            elif p.k == "PStr" and mv.k == 3:
+            elif (p.k == "PStr" or p.k == "PChar") and mv.k == 3:
                 ok = p.name == mv.s
             elif p.k == "PBool" and mv.k == 2:
                 ok = p.flag == (mv.i == 1)

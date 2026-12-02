@@ -249,6 +249,72 @@ fn lex(src: Str) -> LexResult:
                 t.parts = parts
                 t.codes = codes
                 toks.push(t)
+        elif c == "'":
+            let start_line = line
+            i += 1
+            var body = ""
+            var closed = false
+            while i < n and chars[i] != "\n" and not closed:
+                let ch = chars[i]
+                if ch == "'":
+                    i += 1
+                    closed = true
+                elif ch == "\\":
+                    i += 1
+                    if i >= n:
+                        i += 1
+                    else:
+                        let e = chars[i]
+                        if e == "n":
+                            body = body + "\n"
+                            i += 1
+                        elif e == "t":
+                            body = body + "\t"
+                            i += 1
+                        elif e == "r":
+                            body = body + "\r"
+                            i += 1
+                        elif e == "'":
+                            body = body + "'"
+                            i += 1
+                        elif e == "\\":
+                            body = body + "\\"
+                            i += 1
+                        elif e == "0":
+                            body = body + "\0"
+                            i += 1
+                        elif e == "u":
+                            i += 1
+                            var done = false
+                            var hx = ""
+                            if i < n and chars[i] == "{":
+                                i += 1
+                                while i < n and chars[i] != "}":
+                                    hx = hx + chars[i]
+                                    i += 1
+                                if i < n:
+                                    i += 1
+                                    match hex_value(hx):
+                                        Some(v):
+                                            if v <= 1114111 and not (v >= 55296 and v <= 57343):
+                                                body = body + from_code(v)
+                                                done = true
+                                        None:
+                                            done = false
+                            if not done:
+                                return lex_error(start_line, "escape ناشناخته: \\u{" + hx + "}")
+                        else:
+                            return lex_error(start_line, "escape ناشناخته: \\" + e)
+                else:
+                    body = body + ch
+                    i += 1
+            if not closed:
+                return lex_error(start_line, "رشته بسته نشده است")
+            if body == "" or char_at(body, 1) != "":
+                return lex_error(start_line, "لیترال کاراکتر باید دقیقاً یک کاراکتر باشد")
+            var ct = tok("Char", start_line)
+            ct.text = body
+            toks.push(ct)
         elif c == "(":
             depth += 1
             toks.push(tok("LParen", line))

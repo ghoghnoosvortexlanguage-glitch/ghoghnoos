@@ -106,7 +106,7 @@ fn parse_type() -> Node:
         let v = parse_type()
         expect("RBracket", "']'")
         return with_kids("TMap", [k, v], 0)
-    if name == "Int" or name == "Float" or name == "Bool" or name == "Str" or name == "Unit":
+    if name == "Int" or name == "Float" or name == "Bool" or name == "Str" or name == "Char" or name == "Unit":
         return node("T" + name, 0)
     if p_aliases.has(name):
         return p_aliases[name]
@@ -628,6 +628,8 @@ fn parse_pattern() -> Node:
         pfail("انتظار الگو بود ولی " + tok_debug(u) + " دیده شد")
     if t.kind == "Str":
         return named("PStr", t.text, 0)
+    if t.kind == "Char":
+        return named("PChar", t.text, 0)
     if t.kind == "True" or t.kind == "False":
         var p = node("PBool", 0)
         p.flag = t.kind == "True"
@@ -809,6 +811,8 @@ fn parse_atom() -> Node:
         return n
     if k == "Str":
         return named("Str", t.text, 0)
+    if k == "Char":
+        return named("Char", t.text, 0)
     if k == "InterpStr":
         var has = false
         var acc = node("Str", 0)

@@ -810,6 +810,25 @@ fn emb_0() -> Str:
     p.push("        return -1")
     p.push("    return __cp_at(s, 0)")
     p.push("")
+    p.push("# G201: a Char is one UTF-8 scalar carried as Str, so ord/chr are the character-code pair")
+    p.push("fn ord(c: Str) -> Int:")
+    p.push("    return char_code(c)")
+    p.push("")
+    p.push("fn chr(n: Int) -> Char:")
+    p.push("    let s = from_code(n)")
+    p.push("    let cs = chars(s)")
+    p.push("    if len(cs) == 0:")
+    p.push("        return char_at(\" \", 0)")
+    p.push("    return cs[0]")
+    p.push("")
+    p.push("fn chars(s: Str) -> [Char]:")
+    p.push("    var out: [Char] = []")
+    p.push("    var i = 0")
+    p.push("    while i < len(s):")
+    p.push("        out.push(char_at(s, i))")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     p.push("fn from_code(n: Int) -> Str:")
     p.push("    let c = __clamp(n, 0, 1114111)")
     p.push("    if c >= 55296 and c <= 57343:")
@@ -23562,7 +23581,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "874030574-238617897"
+    return "532325162-757593893"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

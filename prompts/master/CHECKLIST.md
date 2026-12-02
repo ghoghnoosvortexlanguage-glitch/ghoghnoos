@@ -31,7 +31,7 @@
 - [x] G112 کتابخانه شود: `language/tests/crypto/*` → `qq.crypto` و `qq.net.tls` (T08) (2026-11-03, D-083؛ نام‌ها: qq.crypto، qq.x509، qq.tls، qq.web)
 
 ## ۲. هسته‌ی زبان (T01)
-- [ ] G201 `Char` (scalar یونیکد) و لیترال `'a'`، `'\u{..}'`؛ پیمایش `for c in s`
+- [x] G201 `Char` (scalar یونیکد) و لیترال `'a'`، `'\u{..}'`؛ پیمایش `for c in s` (2026-12-02؛ `ord`/`chr`/`chars`، `s[i]`، `match` روی نویسه، `Str + Char`؛ تست `language/tests/ok/char.qq`، پلهٔ «نویسه: Char» در آموزش)
 - [ ] G202 اعداد اندازه‌دار: `i8 i16 i32 i64 u8 u16 u32 u64 f32 f64` (و `Int` = `i64`)، تبدیل صریح `as`، `wrapping_*/saturating_*/checked_*`، `@unchecked`
 - [ ] G203 tuple و بازکردن: `(a, b)`، `let (x, y) = p`، tuple در match، برگرداندن چند مقدار
 - [ ] G204 بازه به‌عنوان مقدار (`a..b`، `a..=b`، گام) و برش `xs[1..3]`، `s[1..3]` (بر اساس scalar) بدون کپی (نمای قرضی)

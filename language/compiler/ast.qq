@@ -247,7 +247,7 @@ fn dbg(n: Node, ind: Int) -> Str:
 # type as the seed names it in messages (Type::name)
 fn tname(t: Node) -> Str:
     let k = t.k
-    if k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TUnit":
+    if k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TChar" or k == "TUnit":
         return substr(k, 1, len(k) - 1)
     if k == "TArray":
         return "[" + tname(t.kids[0]) + "]"

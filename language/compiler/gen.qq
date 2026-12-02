@@ -922,7 +922,7 @@ fn gen_match_arms(s: Node, as_expr: Bool) -> Node:
             movi(RCX, b)
             cmp(RAX, RCX)
             jcc(JNE, next)
-        elif pat.k == "PStr":
+        elif pat.k == "PStr" or pat.k == "PChar":
             let o = intern(pat.name)
             load_rax_rbp(slot)
             mov_data(RCX, o)
@@ -1377,6 +1377,9 @@ fn gen_expr(e: Node, want: Option[Node]) -> Node:
     if k == "Str":
         mov_rax_data(intern(e.name))
         return t_str()
+    if k == "Char":
+        mov_rax_data(intern(e.name))
+        return t_str()
     if k == "Var":
         return gen_var(e, want)
     if k == "Unary":
@@ -1673,6 +1676,12 @@ fn gen_index(e: Node) -> Node:
         bump(bt.kids[1])
         drop_under(bt)
         return bt.kids[1]
+    if bt.k == "TStr":
+        # s[i] is the i-th character: the same prelude call as char_at(s, i).
+        # the string is already pushed; push the index on top of it
+        gen_expr(e.kids[1], Some(t_int()))
+        push_rax()
+        return call_pushed("char_at", [t_str(), t_int()])
     return g_unsup(COMPOSITE)
 
 fn gen_divrem(is_rem: Bool):

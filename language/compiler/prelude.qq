@@ -805,6 +805,25 @@ fn char_code(s: Str) -> Int:
         return -1
     return __cp_at(s, 0)
 
+# G201: a Char is one UTF-8 scalar carried as Str, so ord/chr are the character-code pair
+fn ord(c: Str) -> Int:
+    return char_code(c)
+
+fn chr(n: Int) -> Char:
+    let s = from_code(n)
+    let cs = chars(s)
+    if len(cs) == 0:
+        return char_at(" ", 0)
+    return cs[0]
+
+fn chars(s: Str) -> [Char]:
+    var out: [Char] = []
+    var i = 0
+    while i < len(s):
+        out.push(char_at(s, i))
+        i = i + 1
+    return out
+
 fn from_code(n: Int) -> Str:
     let c = __clamp(n, 0, 1114111)
     if c >= 55296 and c <= 57343:

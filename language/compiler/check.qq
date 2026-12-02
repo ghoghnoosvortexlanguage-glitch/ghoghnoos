@@ -73,7 +73,20 @@ fn teq_list(a: [Node], b: [Node]) -> Bool:
     return true
 
 fn is_prim(k: Str) -> Bool:
-    return k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TUnit"
+    return k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TChar" or k == "TUnit"
+
+# Char is one UTF-8 scalar: it widens to Str, but a Str never narrows to Char (G201)
+fn widens(p: Node, a: Node) -> Bool:
+    if teq(p, a):
+        return true
+    if p.k == "TStr" and a.k == "TChar":
+        return true
+    if p.k == "TArray" and a.k == "TArray":
+        return widens(p.kids[0], a.kids[0])
+    return false
+
+fn texty(k: Str) -> Bool:
+    return k == "TStr" or k == "TChar"
 
 fn func_params(t: Node) -> [Node]:
     return t.kids.slice(0, len(t.kids) - 1)
@@ -135,7 +148,7 @@ fn has_param(t: Node) -> Bool:
     return false
 
 fn type_from_name(n: Str) -> Node:
-    if n == "Int" or n == "Float" or n == "Bool" or n == "Str" or n == "Unit":
+    if n == "Int" or n == "Float" or n == "Bool" or n == "Str" or n == "Char" or n == "Unit":
         return ty("T" + n)
     if starts_with(n, "[") and ends_with(n, "]"):
         return with_kids("TArray", [type_from_name(substr(n, 1, len(n) - 2))], 0)
@@ -324,7 +337,7 @@ fn check_program(p: Node):
         let t = check_expr(g.kids[1], want)
         if t.k == "TUnit":
             cerr(g.line, "مقدار Unit را نمی‌توان در متغیر گذاشت")
-        if decl.flag and not teq(decl.kids[0], t):
+        if decl.flag and not widens(decl.kids[0], t):
             cerr(g.line, "نوع اعلام‌شده " + tname(decl.kids[0]) + " با نوع مقدار " + tname(t) + " نمی‌خواند")
         if c_globals.has(g.name):
             cerr(g.line, "متغیر سراسری «" + g.name + "» دوباره تعریف شده است")
@@ -500,7 +513,7 @@ fn check_stmt(s: Node):
         let t = check_expr(s.kids[1], want)
         if t.k == "TUnit":
             cerr(line, "مقدار Unit را نمی‌توان در متغیر گذاشت")
-        if decl.flag and not teq(decl.kids[0], t):
+        if decl.flag and not widens(decl.kids[0], t):
             cerr(line, "نوع اعلام‌شده " + tname(decl.kids[0]) + " با نوع مقدار " + tname(t) + " نمی‌خواند")
         declare(s.name, t, s.flag, line)
     elif k == "Assign":
@@ -511,7 +524,7 @@ fn check_stmt(s: Node):
                     if c_globals.has(s.name):
                         cerr(line, "ثابت سراسری «" + s.name + "» را نمی‌توان تغییر داد")
                     cerr(line, "متغیر «" + s.name + "» تغییرناپذیر است؛ با var تعریفش کنید")
-                if not teq(v.ty, t):
+                if not widens(v.ty, t):
                     cerr(line, "نمی‌توان مقدار " + tname(t) + " را در متغیر " + tname(v.ty) + " گذاشت")
             None:
                 cerr(line, "متغیر «" + s.name + "» تعریف نشده است")
@@ -563,7 +576,7 @@ fn check_stmt(s: Node):
         loop_body(s.name, ty("TInt"), s.kids[2].kids)
     elif k == "ForEach":
         let it = check_expr(s.kids[0], no_type())
-        var elem = ty("TStr")
+        var elem = ty("TChar")
         if it.k == "TArray" or it.k == "TMap":
             elem = it.kids[0]
         elif it.k != "TStr":
@@ -578,7 +591,7 @@ fn check_stmt(s: Node):
         var t = ty("TUnit")
         if s.kids[0].flag:
             t = check_expr(s.kids[0].kids[0], rt)
-        if not teq(t, rt):
+        if not widens(rt, t):
             cerr(line, "تابع باید " + tname(rt) + " برگرداند ولی " + tname(t) + " برگردانده شد")
     elif k == "Break" or k == "Continue":
         if c_loops == 0:
@@ -639,7 +652,7 @@ fn check_match_arms(s: Node, as_expr: Bool) -> Node:
             has_v = true
             vs = x
         None:
-            if not (st.k == "TInt" or st.k == "TStr" or st.k == "TBool"):
+            if not (st.k == "TInt" or st.k == "TStr" or st.k == "TBool" or st.k == "TChar"):
                 cerr(line, "match روی نوع " + tname(st) + " ممکن نیست")
     var covered: [Str] = []
     var wild = false
@@ -651,7 +664,7 @@ fn check_match_arms(s: Node, as_expr: Bool) -> Node:
         if pat.k == "PWild":
             wild = true
             ok = true
-        elif (pat.k == "PInt" and st.k == "TInt") or (pat.k == "PStr" and st.k == "TStr"):
+        elif (pat.k == "PInt" and st.k == "TInt") or (pat.k == "PStr" and st.k == "TStr") or (pat.k == "PChar" and st.k == "TChar"):
             ok = true
         elif pat.k == "PBool" and st.k == "TBool":
             covered.push(str(pat.flag))
@@ -678,6 +691,8 @@ fn check_match_arms(s: Node, as_expr: Bool) -> Node:
                 p = str(pat.num)
             elif pat.k == "PStr":
                 p = "\"" + pat.name + "\""
+            elif pat.k == "PChar":
+                p = "'" + pat.name + "'"
             elif pat.k == "PBool":
                 p = str(pat.flag)
             elif pat.k == "PVariant":
@@ -740,7 +755,7 @@ fn check_args(what: Str, params: [Node], names: [Str], args: [Node], line: Int):
             cerr(line, "آرگومان «" + nm + "» تکراری است")
         used[idx] = true
         let t = check_expr(a.kids[0], params[idx])
-        if not teq(t, params[idx]):
+        if not widens(params[idx], t):
             cerr(line, "آرگومان " + str(idx + 1) + " تابع «" + what + "» باید " + tname(params[idx]) + " باشد ولی " + tname(t) + " است")
 
 fn check_generic(what: Str, params: [Node], names: [Str], tps: [Str], bounds: [[Str]], ret: Node, pre: [Node], args: [Node], seed: Map[Str, Node], line: Int) -> Node:
@@ -854,6 +869,8 @@ fn check_expr(e: Node, expect: Node) -> Node:
         return ty("TBool")
     if k == "Str":
         return ty("TStr")
+    if k == "Char":
+        return ty("TChar")
     if k == "If":
         var t0 = ty("TUnit")
         var have = false
@@ -946,11 +963,14 @@ fn check_expr(e: Node, expect: Node) -> Node:
     if k == "Binary":
         let a = check_expr(e.kids[0], no_type())
         let b = check_expr(e.kids[1], a)
-        if not teq(a, b):
+        if not teq(a, b) and not (texty(a.k) and texty(b.k)):
             cerr(line, "نوع دو طرف عملگر یکی نیست: " + tname(a) + " و " + tname(b) + " (تبدیل خودکار وجود ندارد؛ از int() یا float() استفاده کنید)")
         let op = e.name
         let ak = a.k
         if op == "Add":
+            if ak == "TChar" or b.k == "TChar":
+                if texty(ak) and texty(b.k):
+                    return ty("TStr")
             if ak == "TInt" or ak == "TFloat" or ak == "TStr" or ak == "TArray":
                 return a
             bad_op(line, "+", a)
@@ -967,7 +987,7 @@ fn check_expr(e: Node, expect: Node) -> Node:
                 bad_op(line, "==", a)
             return ty("TBool")
         if op == "Lt" or op == "Le" or op == "Gt" or op == "Ge":
-            if ak == "TInt" or ak == "TFloat" or ak == "TStr":
+            if ak == "TInt" or ak == "TFloat" or ak == "TStr" or ak == "TChar":
                 return ty("TBool")
             bad_op(line, "مقایسه", a)
         if op == "And" or op == "Or":
@@ -1018,7 +1038,7 @@ fn check_expr(e: Node, expect: Node) -> Node:
             if it.k != "TInt":
                 cerr(line, "اندیس باید Int باشد، نه " + tname(it))
             if bt.k == "TStr":
-                return bt
+                return ty("TChar")
             return bt.kids[0]
         if bt.k == "TMap":
             let kt = check_expr(e.kids[1], bt.kids[0])
@@ -1107,7 +1127,7 @@ fn check_call(e: Node, expect: Node) -> Node:
                 cerr(line, "نمی‌توان مقدار Unit را چاپ کرد")
         return ty("TUnit")
     if name == "len":
-        if one and (ts[0].k == "TStr" or ts[0].k == "TArray" or ts[0].k == "TMap"):
+        if one and (ts[0].k == "TStr" or ts[0].k == "TChar" or ts[0].k == "TArray" or ts[0].k == "TMap"):
             return ty("TInt")
         cerr(line, "len فقط یک آرگومان Str می‌گیرد")
     if name == "str":
@@ -1127,8 +1147,8 @@ fn check_call(e: Node, expect: Node) -> Node:
         if len(b.params) != len(ts):
             cerr(line, "تابع داخلی «" + name + "» " + str(len(b.params)) + " آرگومان می‌خواهد ولی " + str(len(ts)) + " داده شد")
         for i in 0..len(ts):
-            if not teq(b.params[i], ts[i]):
-                cerr(line, "آرگومان " + str(i + 1) + " تابع «" + name + "» باید " + tname(b.params[i]) + " باشد ولی " + tname(ts[i]) + " است")
+            if not widens(b.params[i], ts[i]):
+                cerr(line, "آرگومان " + str(i + 1) + " تابع داخلی «" + name + "» باید " + tname(b.params[i]) + " باشد ولی " + tname(ts[i]) + " است")
         return b.ret
     if not c_funcs.has(name):
         cerr(line, "تابع «" + name + "» تعریف نشده است")
@@ -1136,7 +1156,7 @@ fn check_call(e: Node, expect: Node) -> Node:
     if len(sig.params) != len(ts):
         cerr(line, "تابع «" + name + "» " + str(len(sig.params)) + " آرگومان می‌خواهد ولی " + str(len(ts)) + " داده شد")
     for i in 0..len(ts):
-        if not teq(sig.params[i], ts[i]):
+        if not widens(sig.params[i], ts[i]):
             cerr(line, "آرگومان " + str(i + 1) + " تابع «" + name + "» باید " + tname(sig.params[i]) + " باشد ولی " + tname(ts[i]) + " است")
     return sig.ret
 
@@ -1296,7 +1316,9 @@ fn check_method(e: Node) -> Node:
         if len(b.params) > 0 and teq(b.params[0], bt):
             check_args(m, b.params.slice(1, len(b.params)), num_names(len(b.params) - 1, 2), args, line)
             return b.ret
-    if m == "len" and bt.k == "TStr" and len(args) == 0:
+    if m == "len" and (bt.k == "TStr" or bt.k == "TChar") and len(args) == 0:
         return ty("TInt")
+    if m == "chars" and bt.k == "TStr" and len(args) == 0:
+        return tk1("TArray", ty("TChar"))
     cerr(line, "نوع " + tname(bt) + " متدی به نام «" + m + "» ندارد")
     return no_type()

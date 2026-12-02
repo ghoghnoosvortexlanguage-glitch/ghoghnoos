@@ -74,6 +74,20 @@ fn ints_val(xs: [Int]) -> Val:
         items.push(vint(x))
     return varr(items)
 
+fn strs_val(xs: [Str]) -> Val:
+    var items: [Val] = []
+    for x in xs:
+        items.push(vstr(x))
+    return varr(items)
+
+fn chars_val(s: Str) -> Val:
+    var items: [Val] = []
+    var i = 0
+    while i < len(s):
+        items.push(vstr(char_at(s, i)))
+        i = i + 1
+    return varr(items)
+
 fn vmap() -> Val:
     var v = mkv(6)
     v.i = -1

@@ -1,0 +1,30 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# needs: Char (G201) — literal 'a', '\u{..}', ord/chr, indexing, for over a string
+let a = 'a'
+let q = '\''
+let heart = '\u{2764}'
+
+var t: Char = 'x'
+t = 'y'
+
+print(a, q, heart)
+print(ord('A'), chr(66), ord('ق'))
+
+let s = "ققنوس"
+print(len(s))
+for c in s:
+    print(c, ord(c))
+
+print(s[0], s[4])
+print("ab" + 'c')
+
+match s[0]:
+    'ق':
+        print("qaf")
+    _:
+        print("other")
+
+fn first_char(x: Str) -> Char:
+    return x[0]
+
+print(first_char("سلام"))

@@ -24,6 +24,12 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vstr(bytes_from(val_ints(a[0])))
     if name == "from_code":
         return vstr(from_code(a[0].i))
+    if name == "ord":
+        return vint(char_code(a[0].s))
+    if name == "chr":
+        return vstr(from_code(a[0].i))
+    if name == "chars":
+        return chars_val(a[0].s)
     if name == "line_at":
         return vstr(line_at(a[0].s, a[1].i))
     if name == "line_count":
