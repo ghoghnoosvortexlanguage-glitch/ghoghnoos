@@ -8,6 +8,8 @@ import report
 global ptoks: [Token] = []
 global ppos = 0
 global p_aliases: Map[Str, Node] = {}
+# type parameters declared by each generic struct/enum, for impl targets
+global p_decl_tps: Map[Str, [Str]] = {}
 
 fn peek() -> Token:
     return ptoks[ppos]
@@ -180,6 +182,7 @@ fn parse_struct() -> Node:
         fields.kids.push(f)
         end_stmt()
     n.kids = [tp, fields]
+    p_decl_tps[n.name] = tnames
     return n
 
 fn parse_enum() -> Node:
@@ -437,6 +440,27 @@ fn type_key(t: Node) -> Str:
     return tname(t)
 
 # Result node: kids[0] = Impl, kids[1] = list of functions named "Type.method"
+# type variables an impl target needs: Pair[A, B] -> [A, B] from its declaration
+fn impl_tvars(t: Node) -> [Str]:
+    if t.k == "TNamed" or t.k == "TApp":
+        if p_decl_tps.has(t.name):
+            return p_decl_tps[t.name]
+        return []
+    var acc: [Str] = []
+    for q in t.kids:
+        acc = impl_tvars_into(q, acc)
+    return acc
+
+fn impl_tvars_into(t: Node, out: [Str]) -> [Str]:
+    var acc = out
+    if t.k == "TParam":
+        if not acc.contains(t.name):
+            acc.push(t.name)
+        return acc
+    for q in t.kids:
+        acc = impl_tvars_into(q, acc)
+    return acc
+
 fn parse_impl() -> Node:
     let line = pline()
     advance()
@@ -460,6 +484,19 @@ fn parse_impl() -> Node:
         if pk() != "Fn":
             pfail("انتظار 'fn' بود ولی " + tok_debug(peek()) + " دیده شد")
         var f = parse_func_in(target, true)
+        let tvars = impl_tvars(target)
+        for v in tvars:
+            var have = false
+            for q in f.kids[0].kids:
+                if q.name == v:
+                    have = true
+            if not have:
+                f.kids[0].kids.push(named("TP", v, 0))
+        if len(tvars) > 0:
+            for q in 0..len(f.kids[1].kids):
+                f.kids[1].kids[q].kids[0] = paramize(f.kids[1].kids[q].kids[0], tvars)
+            f.kids[2] = paramize(f.kids[2], tvars)
+            f.kids[3] = paramize_block(f.kids[3], tvars)
         methods.kids.push(named("Name", f.name, 0))
         f.name = key + "." + f.name
         funcs.kids.push(f)

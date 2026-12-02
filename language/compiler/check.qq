@@ -241,6 +241,21 @@ fn set_tparams(names: [Str], bounds: [[Str]]):
     for i in 0..len(names):
         c_tparams[names[i]] = bounds[i]
 
+# type variables of an impl target: Pair[A, B] -> [A, B]
+fn target_tvars(t: Node) -> [Str]:
+    var out: [Str] = []
+    return target_tvars_into(t, out)
+
+fn target_tvars_into(t: Node, out: [Str]) -> [Str]:
+    var acc = out
+    if t.k == "TParam":
+        if not acc.contains(t.name):
+            acc.push(t.name)
+        return acc
+    for q in t.kids:
+        acc = target_tvars_into(q, acc)
+    return acc
+
 fn check_program(p: Node):
     load_builtins()
     c_scopes = [{}]
@@ -305,7 +320,16 @@ fn check_program(p: Node):
     c_tparams.clear()
     for im in p.kids[1].kids:
         let target = im.kids[1]
-        valid_type(target, im.line)
+        c_tparams.clear()
+        var no_bounds: [Str] = []
+        var tv: [Str] = []
+        if (target.k == "TApp" or target.k == "TNamed") and c_struct_tps.has(target.name):
+            tv = c_struct_tps[target.name]
+        else:
+            tv = target_tvars(target)
+        for v in tv:
+            c_tparams[v] = no_bounds
+        valid_type(as_param_type(target, tv), im.line)
         let key = key_of(target)
         if im.kids[0].flag:
             let tn = im.kids[0].name
@@ -327,6 +351,7 @@ fn check_program(p: Node):
                 if not ok:
                     cerr(im.line, "متد «" + mt.name + "» در پیاده‌سازی «" + tn + "» با امضای رابط نمی‌خواند")
             c_impls.push(key + "|" + tn)
+    c_tparams.clear()
     for g in p.kids[5].kids:
         c_scopes = [{}]
         let decl = g.kids[0]
@@ -387,6 +412,19 @@ fn valid_type(t: Node, line: Int):
             cerr(line, "نوع «" + t.name + "»: تعداد پارامترهای نوع لازم " + str(need) + "، داده‌شده 0")
         if not (c_structs.has(t.name) or c_enums.has(t.name)):
             cerr(line, "نوع «" + t.name + "» وجود ندارد (Int, Float, Bool, Str, Unit)")
+
+# the same type with its impl target's type variables marked as parameters
+fn as_param_type(t: Node, names: [Str]) -> Node:
+    if t.k == "TNamed" and names.contains(t.name):
+        return named("TParam", t.name, t.line)
+    if len(t.kids) == 0:
+        return t
+    var ks: [Node] = []
+    for q in t.kids:
+        ks.push(as_param_type(q, names))
+    var c = with_kids(t.k, ks, t.line)
+    c.name = t.name
+    return c
 
 fn implements(t: Node, tr: Str) -> Bool:
     if t.k == "TParam":

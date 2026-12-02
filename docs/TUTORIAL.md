@@ -24,6 +24,7 @@ CI قرمز می‌شود. یعنی: **اگر این صفحه سبز است، ن
 - [پله ۰ — تابع بی‌نام چندخطی](#پله-۰--تابع-بی‌نام-چندخطی)
 - [پله ۰ — if و match به‌عنوان مقدار](#پله-۰--if-و-match-بهعنوان-مقدار)
 - [پله ۱ — دادهٔ ساخت‌یافته: struct و آرایه و Map](#پله-۱--دادهٔ-ساخت‌یافته)
+- [پله ۱ — struct و impl با پارامتر نوع](#پله-۱--struct-و-impl-با-پارامتر-نوع)
 - [پله ۱ — حلقه با برچسب](#پله-۱--حلقه-با-برچسب)
 - [پله ۱ — enum، match و Option](#پله-۱--enum-match-و-option)
 - [پله ۱ — نام تازه برای نوع (type)](#پله-۱--نام-تازه-برای-نوع-type)
@@ -593,6 +594,45 @@ print(ages["رضا"], len(ages))
 
 روی آرایه این‌ها را داری: `len`، `push`، `sorted`، `reversed`، `slice`، `concat`، `join`، `contains`، `index_of`،
 `map`، `filter`، `reduce`، `any`، `all`، `find`.
+
+---
+
+## پله ۱ — struct و impl با پارامتر نوع
+
+یک `struct` می‌تواند نوعش را باز بگذارد: `Meter[T]` یعنی «یک بستهٔ Meter که داخلش هر نوعی می‌تواند باشد».
+وقتی `impl` روی چنین ساختاری می‌نویسی، پارامترهای نوعِ هدف به خودِ متدها می‌رسند و لازم نیست دوباره بنویسی‌شان.
+
+```qq
+struct Meter[T]:
+    v: T
+
+impl Meter[T]:
+    fn wrap(self, x: T) -> Meter[T]:
+        return Meter(v: x)
+    fn get(self) -> T:
+        return self.v
+
+struct Pair[A, B]:
+    first: A
+    second: B
+
+impl Pair[A, B]:
+    fn flipped(self) -> Pair[B, A]:
+        return Pair(first: self.second, second: self.first)
+
+let m = Meter(v: 12)
+print(m.get(), m.wrap(30).get())
+let p = Pair(first: 1, second: "one")
+print(p.flipped())
+```
+```text
+12 30
+Pair(first: "one", second: 1)
+```
+
+- در `impl Meter[T]`، نام `T` داخل هر متد یک پارامتر نوع است؛ `wrap` هم همان `T` را می‌گیرد و هم برمی‌گرداند.
+- `Pair[A, B]` دو پارامتر دارد و `flipped` جای‌شان را عوض می‌کند: خروجی `Pair[B, A]` است.
+- نوع‌ها هنگام ساختن مقدار از روی مقدارها استنتاج می‌شوند: `Meter(v: 12)` یعنی `Meter[Int]`.
 
 ---
 
