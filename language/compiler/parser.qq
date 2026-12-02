@@ -10,6 +10,8 @@ global ppos = 0
 global p_aliases: Map[Str, Node] = {}
 # type parameters declared by each generic struct/enum, for impl targets
 global p_decl_tps: Map[Str, [Str]] = {}
+# top-level declarations marked `pub` (G211): only these can be imported by name with `from m import x`
+global p_pubs: Map[Str, Bool] = {}
 
 fn peek() -> Token:
     return ptoks[ppos]
@@ -232,6 +234,7 @@ fn derive_expand(p: Node) -> Str:
 
 fn parse_program() -> Node:
     p_aliases = {}
+    p_pubs = {}
     var traits = node("L", 0)
     var impls = node("L", 0)
     var imports = node("L", 0)
@@ -249,6 +252,45 @@ fn parse_program() -> Node:
             break
         if k == "At":
             attrs.kids.push(parse_attr())
+            continue
+        if k == "Ident" and peek().text == "pub":
+            advance()
+            let nk = pk()
+            if nk == "Fn":
+                let pf = parse_func_in(node("None", 0), true)
+                p_pubs[pf.name] = true
+                funcs.kids.push(pf)
+            elif nk == "Struct":
+                let pst = parse_struct()
+                p_pubs[pst.name] = true
+                structs.kids.push(pst)
+            elif nk == "Trait":
+                let ptr = parse_trait()
+                p_pubs[ptr.name] = true
+                traits.kids.push(ptr)
+            elif nk == "Enum":
+                let pen = parse_enum()
+                p_pubs[pen.name] = true
+                enums.kids.push(pen)
+            elif nk == "Global" or nk == "Const":
+                let gl = pline()
+                let is_const = nk == "Const"
+                advance()
+                let gname = ident("نام متغیر سراسری")
+                var gty = opt_none()
+                if pk() == "Colon":
+                    advance()
+                    gty = opt_some(parse_type())
+                expect("Assign", "'='")
+                let gval = parse_expr()
+                end_stmt()
+                var pg = with_kids("Global", [gty, gval], gl)
+                pg.name = gname
+                pg.flag = is_const
+                p_pubs[gname] = true
+                globals.kids.push(pg)
+            else:
+                pfail("پس از 'pub' باید یکی از fn، struct، enum، trait، global، const بیاید")
             continue
         if k == "Trait":
             traits.kids.push(parse_trait())
@@ -277,6 +319,24 @@ fn parse_program() -> Node:
                 segs.kids.push(named("Name", ident("نام ماژول"), 0))
             end_stmt()
             imports.kids.push(segs)
+        elif k == "Ident" and peek().text == "from":
+            let line = pline()
+            advance()
+            var fsegs = node("Import", line)
+            fsegs.flag = true
+            fsegs.kids.push(named("Name", ident("نام ماژول"), 0))
+            while pk() == "Dot":
+                advance()
+                fsegs.kids.push(named("Name", ident("نام ماژول"), 0))
+            if pk() != "Import":
+                pfail("انتظار 'import' بود ولی " + tok_debug(peek()) + " دیده شد")
+            advance()
+            fsegs.kids.push(named("IName", ident("نام"), 0))
+            while pk() == "Comma":
+                advance()
+                fsegs.kids.push(named("IName", ident("نام"), 0))
+            end_stmt()
+            imports.kids.push(fsegs)
         elif k == "Struct":
             let st = parse_struct()
             if len(attrs.kids) > 0:
@@ -328,7 +388,20 @@ fn parse_program() -> Node:
     for ip in 0..len(impls.kids):
         for nm in dm.kids[1].kids[ip].kids:
             impls.kids[ip].kids[2].kids.push(named("Name", nm.name, 0))
-    return with_kids("Program", [traits, impls, imports, structs, enums, globals, all_funcs, main, attrs], 0)
+    var pubs = node("L", 0)
+    for k in p_pubs.keys():
+        pubs.kids.push(named("P", k, 0))
+    for t in structs.kids:
+        pubs.kids.push(named("D", t.name, 0))
+    for e in enums.kids:
+        pubs.kids.push(named("D", e.name, 0))
+    for g in globals.kids:
+        pubs.kids.push(named("D", g.name, 0))
+    for f in all_funcs.kids:
+        pubs.kids.push(named("D", f.name, 0))
+    for tr in traits.kids:
+        pubs.kids.push(named("D", tr.name, 0))
+    return with_kids("Program", [traits, impls, imports, structs, enums, globals, all_funcs, main, attrs, pubs], 0)
 
 # a trait method with a body is a default: impls that skip it get a copy typed for their target
 fn default_methods(traits: Node, impls: Node, funcs: Node) -> Node:

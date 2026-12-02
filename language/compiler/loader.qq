@@ -64,10 +64,25 @@ fn load_program(src: Str, path: Str) -> Node:
     var q_segs: [[Str]] = []
     var q_line: [Int] = []
     var q_dir: [Str] = []
+    # G211: `pub` names of every module (key = dotted module name; "" is the main file) and
+    # the names each `from m import x, y` asks for, checked once every module is loaded
+    var mod_pubs: Map[Str, [Str]] = {"": pub_list(prog, true)}
+    var mod_all: Map[Str, [Str]] = {"": pub_list(prog, false)}
+    var from_mod: [Str] = []
+    var from_names: [[Str]] = []
+    var from_line: [Int] = []
     for imp in prog.kids[2].kids:
         var segs: [Str] = []
+        var want: [Str] = []
         for s in imp.kids:
-            segs.push(s.name)
+            if s.k == "Name":
+                segs.push(s.name)
+            else:
+                want.push(s.name)
+        if len(want) > 0:
+            from_mod.push(segs.join("."))
+            from_names.push(want)
+            from_line.push(imp.line)
         q_segs.push(segs)
         q_line.push(imp.line)
         q_dir.push(root)
@@ -101,10 +116,20 @@ fn load_program(src: Str, path: Str) -> Node:
             let l = first_line(m.kids[7].kids[0], index)
             compile_fail(fix_lines("خطا [خط " + str(l) + "]: ماژول «" + name + "» فقط می‌تواند تعریف داشته باشد (fn، struct، enum، global، import)"))
         let mdir = dir_name(file)
+        mod_pubs[name] = pub_list(m, true)
+        mod_all[name] = pub_list(m, false)
         for imp in m.kids[2].kids:
             var ss: [Str] = []
+            var mw: [Str] = []
             for s in imp.kids:
-                ss.push(s.name)
+                if s.k == "Name":
+                    ss.push(s.name)
+                else:
+                    mw.push(s.name)
+            if len(mw) > 0:
+                from_mod.push(ss.join("."))
+                from_names.push(mw)
+                from_line.push(imp.line)
             q_segs.push(ss)
             q_line.push(imp.line)
             q_dir.push(mdir)
@@ -114,7 +139,25 @@ fn load_program(src: Str, path: Str) -> Node:
         prog.kids[3].kids = prog.kids[3].kids + m.kids[3].kids
         prog.kids[4].kids = prog.kids[4].kids + m.kids[4].kids
         prog.kids[6].kids = prog.kids[6].kids + m.kids[6].kids
+    var fi = 0
+    while fi < len(from_mod):
+        let mn = from_mod[fi]
+        let pl = mod_pubs.get(mn, [])
+        let al = mod_all.get(mn, [])
+        for nm in from_names[fi]:
+            if not al.contains(nm):
+                compile_fail(fix_lines("خطا [خط " + str(from_line[fi]) + "]: «" + nm + "» در ماژول «" + mn + "» نیست"))
+            if not pl.contains(nm):
+                compile_fail(fix_lines("خطا [خط " + str(from_line[fi]) + "]: «" + nm + "» در ماژول «" + mn + "» عمومی نیست (pub ندارد)"))
+        fi = fi + 1
     return prog
+
+fn pub_list(p: Node, only_pub: Bool) -> [Str]:
+    var out: [Str] = []
+    for q in p.kids[9].kids:
+        if only_pub == (q.k == "P"):
+            out.push(q.name)
+    return out
 
 # where a library module lives: language/lib/<rel> next to the compiler's source tree (also when only the built-in copy
 # exists, so messages and the run cache have a stable name)

@@ -782,6 +782,15 @@
 - آموزش: بخش «پله ۱ — رابط با متد پیش‌فرض» با دو نمونه و خروجی واقعی.
 - باز در همین بند: trait generic (`trait Store[T]:` هنوز در نحو پذیرفته نمی‌شود) و associated type.
 
+## G211 (بخش `pub` و `from import`) — 2026-12-02
+- **`pub`**: در `parser.qq`، پیشوند `pub` روی `fn`، `struct`، `enum`، `trait`، `global` و `const` پذیرفته می‌شود. AST هر فایل دو فهرست اضافه دارد (گرهٔ دهم Program): `P` برای نام‌های `pub` و `D` برای همهٔ نام‌های سطح بالا.
+- **`from a import x, y`**: در `parser.qq` گرهٔ `Import` با `flag=true` و فرزندان `Name` (مسیر ماژول) و `IName` (نام‌های خواسته‌شده) ساخته می‌شود. در `loader.qq` هر ماژول با نام نقطه‌ای در `mod_pubs`/`mod_all` ثبت می‌شود و پس از بارگذاری همه، دو خطا داده می‌شود: ««x» در ماژول «m» نیست» (`main.from_missing`) و ««x» در ماژول «m» عمومی نیست (pub ندارد)» (`main.from_not_pub`).
+- **پیام‌ها**: هر دو کلید در ۳۰ کاتالوگ `language/i18n/*.txt` با ترجمهٔ واقعی اضافه شد، به‌همراه `parse.pub_after` برای خطای پیشوند نادرست؛ `embedded.qq` با `scripts/build.sh` بازتولید شد. `scripts/i18n-test.sh` سبز (۱۲ PASS، ۳۰/۳۰).
+- **آزمون**: `language/tests/modules/pub_lib.qq` (pub روی fn/global/struct و دو نام غیرعمومی)، `main_pub.qq` (+`.out` = «9 cm» و «4»)، `err_pub_private.qq`، `err_pub_missing.qq`. `import m` ساده مثل قبل همهٔ نام‌ها را می‌آورد، پس کتابخانهٔ استاندارد تغییر نکرد.
+- **آموزش**: بخش «`pub` و آوردن نام‌های مشخص» در پله ۳ با خروجی‌های واقعی؛ `tutorial-check.sh` → ۵۴ نمونه.
+- راستی‌آزمایی: `scripts/build.sh` نقطهٔ ثابت؛ `run_tests.sh` → «موفق: 167 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 86 ناموفق 0»؛ `golden.sh` → ۱۶۸۰ خروجی (۲۰ خط تازه فقط برای چهار فایل تازهٔ ماژول)؛ `docs_check` ۳۵۰ مسیر؛ `plan_check` ۱۶۶ مسیر.
+- باز در همین بند: فضای نام (`geometry.area`)، `import a.b as c`، ماژول پوشه‌ای (`mod.qq`)، trait/impl بین ماژول‌ها.
+
 ## G208 (بستهٔ آزمون ثابت + Self روی هدف ژنریک) — 2026-12-02
 - **آزمون ثابت**: سه فایل `language/tests/ok/g208_impl_enum_generic.qq`، `g208_trait_default.qq` و `g208_self_signature.qq` با خروجی‌های `.out` که با اجرای واقعی مفسر گرفته شده‌اند (نه دستی).
 - **باگ واقعی که همین آزمون‌ها لو دادند**: `-> Self` در `impl Tag for Opt[T]:` رد می‌شد («با امضای رابط نمی‌خواند»). علت: `T` در سرآیند impl گره‌ی `TNamed` می‌ماند ولی نوع‌های متد `TParam("T")` هستند، پس `subst(Self)` هرگز با امضای رابط برابر نمی‌شد. رفع در `check.qq`: تابع `tp_norm` هر دو سمت مقایسه را یکسان می‌کند. آزمون منفی بررسی شد: `impl Tag for Opt[T]` با `-> Opt[Str]` هنوز رد می‌شود.

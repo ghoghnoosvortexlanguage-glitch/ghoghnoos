@@ -1,0 +1,13 @@
+# G211: only `pub` names can be imported by name with `from m import x`
+pub fn area(w: Int) -> Int:
+    return w * w
+
+pub global UNIT = "cm"
+
+pub struct Box:
+    n: Int
+
+fn hidden() -> Int:
+    return 99
+
+global SECRET = "s"

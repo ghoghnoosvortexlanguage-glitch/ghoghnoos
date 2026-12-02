@@ -1,0 +1,5 @@
+from pub_lib import area, UNIT, Box
+
+print(area(3), UNIT)
+let b = Box(n: 4)
+print(b.n)

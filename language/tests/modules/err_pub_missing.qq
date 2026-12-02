@@ -1,0 +1,3 @@
+from pub_lib import missing_name
+
+print(1)
