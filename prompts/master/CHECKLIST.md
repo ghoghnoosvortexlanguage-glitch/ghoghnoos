@@ -159,7 +159,8 @@
 
 ## ۱۲. داده، فشرده‌سازی، پایگاه داده (T12)
 - [x] G1201a DEFLATE فشرده‌سازی (نه فقط بازکردن)، gzip، zlib (۲۰۲۶-۱۲-۰۱؛ `language/lib/qq/deflate.qq`، ۱۹۰ بررسی)
-- [ ] G1201b zstd و brotli از روی RFC
+- [x] G1201b zstd (RFC 8878): رمزگشا (۲۰۲۶-۱۲-۰۱؛ `language/lib/qq/zstd.qq`، ۱۱ بررسی دائمی + ۲۵۲ نمونهٔ ابزار سیستم)
+- [ ] G1201c brotli (RFC 7932): رمزگشا و رمزگذار
 - [ ] G1202 JSON در `qq.std.json` با `@derive`؛ JSON5
 - [ ] G1203 CSV، INI، XML (با محافظت از حمله‌ی entity)، YAML 1.2 (زیرمجموعه‌ی امن)
 - [ ] G1204 Protobuf، MessagePack، CBOR، Avro

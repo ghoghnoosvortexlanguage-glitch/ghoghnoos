@@ -15,3 +15,6 @@ ide/sample/build/
 bin/
 dist/
 _backup/
+tmp/
+.next-build/
+.next-check/

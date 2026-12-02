@@ -325,7 +325,7 @@ print(hex(sha3_256(utf8("abc"))))
 
 این عدد را می‌توانی با هر ابزار مستقل SHA3-256 هم بسنجی؛ همان است. کتابخانه‌های موجود:
 `qq.crypto`، `qq.sha3`، `qq.blake2`، `qq.blake3`، `qq.ed25519`، `qq.p256`، `qq.argon2`، `qq.kdf`، `qq.x509`،
-`qq.tls`، `qq.json`، `qq.jpeg`، `qq.audio`، `qq.web`.
+`qq.tls`، `qq.json`، `qq.jpeg`، `qq.audio`، `qq.web`، `qq.deflate` (فشرده‌سازی و بازکردن gzip/zlib) و `qq.zstd`.
 
 ---
 

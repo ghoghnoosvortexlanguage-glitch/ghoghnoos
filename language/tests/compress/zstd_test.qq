@@ -1,0 +1,90 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Tests of qq.zstd: the Zstandard frame format (RFC 8878) decoded from streams written by the system
+# `zstd` 1.5.7 — raw and compressed literals, the four Huffman stream layouts, FSE table descriptions,
+# repeated offsets, several blocks, a frame without a content size, a frame with a checksum and a
+# skippable frame in front. Native only.
+import qq.zstd
+
+global pass = 0
+global fail = 0
+
+fn check(name: Str, ok: Bool):
+    if ok:
+        pass += 1
+        print("PASS " + name)
+    else:
+        fail += 1
+        print("FAIL " + name)
+
+fn grown(s: Str, n: Int) -> Str:
+    var out = ""
+    while byte_len(out) < n:
+        out = out + s
+    return byte_slice(out, 0, n)
+
+# ---- streams written by the system zstd (a cross check that the decoder is not the mirror of an encoder) ----
+
+# "abc": one raw literals block, no sequences
+let vA = bytes_from([40, 181, 47, 253, 4, 72, 25, 0, 0, 97, 98, 99, 153, 9, 119, 173])
+# "abc" ten times: compressed literals, sequences with a repeated offset
+let vB = bytes_from([40, 181, 47, 253, 4, 72, 77, 0, 0, 24, 97, 98, 99, 1, 0, 134, 110, 8, 87, 67, 221, 199])
+# 300 bytes of a repeated sentence: a Huffman tree with an FSE-compressed weight table
+let vC = bytes_from([40, 181, 47, 253, 4, 72, 181, 1, 0, 212, 2, 116, 104, 101, 32, 113, 117, 105, 99, 107, 32, 98, 114, 111, 119, 110, 32, 102, 111, 120, 32, 106, 117, 109, 112, 115, 32, 111, 118, 101, 114, 32, 116, 104, 101, 32, 108, 97, 122, 121, 32, 100, 111, 103, 59, 32, 1, 0, 229, 67, 74, 149, 1, 27, 216, 235, 242])
+# 3000 bytes with a 1024-byte block size: three compressed blocks in one frame
+let vD = bytes_from([40, 181, 47, 253, 4, 72, 189, 6, 0, 50, 135, 22, 25, 128, 77, 58, 0, 0, 71, 17, 242, 241, 36, 103, 11, 48, 48, 255, 45, 202, 148, 82, 96, 117, 147, 75, 244, 4, 119, 119, 119, 119, 119, 255, 255, 255, 191, 109, 219, 182, 221, 182, 109, 219, 146, 36, 73, 146, 102, 102, 102, 102, 86, 32, 12, 238, 46, 173, 206, 130, 18, 32, 194, 36, 181, 64, 152, 198, 161, 18, 8, 244, 96, 212, 81, 154, 10, 156, 180, 80, 24, 28, 117, 148, 166, 18, 166, 4, 117, 22, 148, 2, 69, 32, 176, 51, 74, 7, 30, 9, 93, 136, 5, 73, 232, 66, 108, 72, 66, 23, 98, 65, 18, 186, 16, 11, 73, 208, 133, 88, 72, 134, 46, 196, 66, 18, 116, 33, 22, 146, 208, 5, 177, 144, 132, 110, 136, 133, 36, 116, 65, 44, 36, 161, 11, 177, 32, 9, 93, 136, 13, 73, 232, 66, 44, 72, 66, 23, 98, 33, 9, 186, 16, 11, 201, 208, 133, 88, 72, 18, 186, 177, 129, 88, 88, 32, 249, 58, 232, 186, 22, 98, 91, 129, 36, 235, 160, 187, 90, 136, 85, 5, 146, 169, 131, 0, 84, 243, 128, 24, 72, 64, 7, 196, 64, 2, 58, 16, 195, 33, 1, 26, 100, 161, 168, 236, 174, 66])
+# the same 300 bytes without a content checksum
+let vE = bytes_from([40, 181, 47, 253, 0, 72, 181, 1, 0, 212, 2, 116, 104, 101, 32, 113, 117, 105, 99, 107, 32, 98, 114, 111, 119, 110, 32, 102, 111, 120, 32, 106, 117, 109, 112, 115, 32, 111, 118, 101, 114, 32, 116, 104, 101, 32, 108, 97, 122, 121, 32, 100, 111, 103, 59, 32, 1, 0, 229, 67, 74, 149, 1])
+# a frame written from a pipe: no content size in the header
+let vF = bytes_from([40, 181, 47, 253, 4, 72, 181, 1, 0, 212, 2, 116, 104, 101, 32, 113, 117, 105, 99, 107, 32, 98, 114, 111, 119, 110, 32, 102, 111, 120, 32, 106, 117, 109, 112, 115, 32, 111, 118, 101, 114, 32, 116, 104, 101, 32, 108, 97, 122, 121, 32, 100, 111, 103, 59, 32, 1, 0, 229, 67, 74, 149, 1, 27, 216, 235, 242])
+# a skippable frame (magic 0x184D2A50, four payload bytes) in front of the 300-byte frame
+let vG = bytes_from([80, 42, 77, 24, 4, 0, 0, 0, 109, 101, 111, 119, 40, 181, 47, 253, 4, 72, 181, 1, 0, 212, 2, 116, 104, 101, 32, 113, 117, 105, 99, 107, 32, 98, 114, 111, 119, 110, 32, 102, 111, 120, 32, 106, 117, 109, 112, 115, 32, 111, 118, 101, 114, 32, 116, 104, 101, 32, 108, 97, 122, 121, 32, 100, 111, 103, 59, 32, 1, 0, 229, 67, 74, 149, 1, 27, 216, 235, 242])
+
+let prose = grown("the quick brown fox jumps over the lazy dog; ", 300)
+var lines = ""
+var n = 0
+while n < 70:
+    lines = lines + "line " + str(n) + " of the sample, the quick brown fox\n"
+    n += 1
+let lines3000 = byte_slice(lines, 0, 3000)
+
+fn dec(name: Str, z: Str, want: Str):
+    match zstd_decode(z):
+        Some(out):
+            check(name, out == want)
+        None:
+            check(name + " (" + df_error + ")", false)
+
+dec("raw literals block", vA, "abc")
+dec("repeated offset inside one block", vB, grown("abc", 30))
+dec("huffman tree with an FSE weight table", vC, prose)
+dec("three blocks in one frame", vD, lines3000)
+dec("frame without a checksum", vE, prose)
+dec("frame without a content size", vF, prose)
+dec("skippable frame in front", vG, prose)
+
+# ---- damaged input must be refused, not decoded ----
+fn ints(s: Str) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < byte_len(s):
+        out.push(byte_at(s, i))
+        i += 1
+    return out
+
+let whole = ints(vC)
+var cut: [Int] = []
+var i = 0
+while i < len(whole) - 20:
+    cut.push(whole[i])
+    i += 1
+check("truncated frame refused", zstd_decode(bytes_from(cut)) == None)
+var bad: [Int] = whole
+bad[3] = 0
+check("broken magic refused", zstd_decode(bytes_from(bad)) == None)
+check("plain text is not a zstd stream", zstd_decode("not compressed at all") == None)
+check("empty input refused", zstd_decode("") == None)
+
+if fail == 0:
+    print("zstd: " + str(pass) + " checks passed")
+else:
+    print("FAIL zstd: " + str(fail) + " of " + str(pass + fail) + " checks failed")
