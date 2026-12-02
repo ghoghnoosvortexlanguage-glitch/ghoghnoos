@@ -873,6 +873,16 @@ fn i_eval(e: Node) -> Val:
                 rt_fail(e.line, "کلید " + repr(i) + " در Map نیست")
             return map_get(b, i)
         rt_fail(e.line, "نوع‌های ناسازگار (خطای داخلی)")
+    if k == "Cast":
+        let v = i_eval(e.kids[0])
+        if early:
+            return v
+        let tt = e.kids[1]
+        if tt.k == "TInt" and v.k == 1:
+            return vint(int(v.f))
+        if tt.k == "TFloat" and v.k == 0:
+            return vfloat(float(v.i))
+        return v
     if k == "Slice":
         let b = i_eval(e.kids[0])
         if early:

@@ -1485,6 +1485,8 @@ fn gen_expr(e: Node, want: Option[Node]) -> Node:
         return gen_maplit(e, want)
     if k == "Index":
         return gen_index(e)
+    if k == "Cast":
+        return gen_cast(e)
     if k == "Slice":
         return gen_slice(e)
     if k == "Field":
@@ -1741,6 +1743,20 @@ fn index_into(bt: Node, ix: Node, simple: Bool) -> Node:
         ld(RAX, RAX, 0)
         return bt.kids[1]
     return g_unsup(COMPOSITE)
+
+fn gen_cast(e: Node) -> Node:
+    g_set_line(e.line)
+    let tt = e.kids[1]
+    let bt = gen_expr(e.kids[0], None)
+    if tt.k == "TInt":
+        if bt.k == "TFloat":
+            return call_rax("__f2i", bt)
+        return bt
+    if bt.k == "TInt":
+        cvtsi2sd(0, RAX)
+        movq_rx(RAX, 0)
+        return t_float()
+    return bt
 
 fn gen_slice(e: Node) -> Node:
     g_set_line(e.line)

@@ -727,3 +727,12 @@
 - آموزش (`docs/TUTORIAL.md`): بخش «پله ۰ — برش: xs[a..b]» با سه نمونهٔ اجراشدنی و در فهرست.
 - باز در همین بند: بازه به‌عنوان مقدار (`let r = 1..3`، گام `step`) و نمای قرضی؛ آزمون ثابت `language/tests/ok/slice.qq` + `.out` اضافه شد (۲۰۲۶-۱۲-۰۲).
 - **رفع اشکال مرتبط:** مرحلهٔ moves (تابع `mv_stmt`) پایهٔ `LetTuple` را ثبت نمی‌کرد؛ اگر آخرین کاربرد `p` پیش از `let (a, b) = p` بود، اسلات آن صفر می‌شد و کد بومی سگ‌فالت می‌داد (با gdb تا `mov 0x18(%rax)` و اسلات صفر پیگیری شد). اکنون `mv_stmt` برای `LetTuple` پایه را use و نام‌های الگو را decl می‌کند؛ همچنین یک drop دوگانهٔ واقعی در `gen.qq` (`drop_rax` روی اسلات owned در LetTuple) حذف شد.
+
+## G202 (بخش `as`) — تبدیل صریح Int↔Float — 2026-12-02
+- نحو تازه: `e as T` در سطح یکانی و زنجیره‌ای (`x as Float as Int`)، محکم‌تر از جمع و ضرب (`(a + b) as Float` لازم است).
+- معنا: `Int as Float` تبدیل دقیق؛ `Float as Int` قطع به‌سوی **صفر** (`3.99 → 3`، `-3.99 → -3`، `1.0 → 1`). تبدیل خودکار وجود ندارد و بین دو نوع دیگر خطای «عملگر as روی نوع … تعریف نشده است» می‌دهد (کلید موجود `check.bad_op`، بدون پیام تازه).
+- لایه‌ها: `lexer.qq` (کلیدواژهٔ `as`)، `parser.qq` (`parse_unary` + `parse_unary0` و ساخت `Cast` با `kids = [expr, type]`)، `check.qq` (هر دو طرف باید `TInt` یا `TFloat` باشند)، `interp.qq` (تبدیل مقدار)، `gen.qq` (`gen_cast`: `call_rax("__f2i", …)` برای Float→Int و `cvtsi2sd`+`movq_rx` برای Int→Float).
+- راستی‌آزمایی همین دور: `bash scripts/build.sh` (نقطهٔ ثابت، `bin/ghoghnoos` ۶٬۶۵۹٬۰۴۸ بایت)؛ `language/tests/ok/cast.qq` + `.out` تازه و خروجی مفسر و بومی **یکسان**؛ `bash run_tests.sh` → «موفق: 160 ناموفق: 0»؛ `bash run_native_tests.sh` → «موفق 82 ناموفق 0 ردشده 0»؛ `bash scripts/golden.sh` → ۱۶۴۰ خروجی برابر مرجع؛ `bash scripts/tutorial-check.sh` → ۴۷ نمونه؛ `bash scripts/i18n-test.sh` سبز.
+- آموزش: بخش «پله ۰ — تبدیل نوع: as» در `docs/TUTORIAL.md` با سه نمونه و خروجی واقعی، و در فهرست.
+- اثر جانبی ثبت‌شده: در `language/tests/grammar/12_web_server.qq` (نمونهٔ آیندهٔ «import … as») هش توکن‌ها عوض شد چون `as` اکنون کلیدواژه است؛ آن نمونه از پیش پیاده‌نشده بود و همچنان خطا می‌دهد.
+- باز در همین بند: انواع `i8…u64` و `f32`، `wrapping_*`/`saturating_*`/`checked_*`، `@unchecked`، و بازه به‌عنوان مقدار.

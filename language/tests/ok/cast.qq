@@ -1,0 +1,31 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# needs: cast (G202, بخش as) — Int↔Float، قطع به‌سوی صفر، زنجیرهٔ تبدیل، خطای نوع
+let n = 7
+print(n as Float)
+print(n as Float / 2.0)
+
+let f = 3.99
+print(f as Int)
+print((f / 2.0) as Int)
+
+print((-3.99) as Int)
+print(2.5 as Int)
+print(0.99 as Int)
+print(1.0 as Int)
+
+let x = 5
+print(x as Float as Int)
+print((x as Float) * 2.0)
+print(x as Float == 5.0)
+
+let a = 2
+let b = 3
+print((a + b) as Float)
+print(-a as Float)
+print((a * b) as Float)
+
+var sum = 0
+for v in [1, 2, 3]:
+    sum += v
+print(sum as Float / 2.0)
+print("v=" + str(sum as Float))

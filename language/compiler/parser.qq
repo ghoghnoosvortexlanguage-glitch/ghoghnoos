@@ -794,13 +794,24 @@ fn parse_bin(level: Int) -> Node:
     return left
 
 fn parse_unary() -> Node:
+    var e = parse_unary0()
+    while pk() == "As":
+        let line = pline()
+        advance()
+        let ty = parse_type()
+        var c = with_kids("Cast", [e, ty], line)
+        c.name = "as"
+        e = c
+    return e
+
+fn parse_unary0() -> Node:
     if pk() == "Tilde" or pk() == "Minus":
         let line = pline()
         var op = "Neg"
         if pk() == "Tilde":
             op = "BitNot"
         advance()
-        var u = with_kids("Unary", [parse_unary()], line)
+        var u = with_kids("Unary", [parse_unary0()], line)
         u.name = op
         return u
     return parse_primary()

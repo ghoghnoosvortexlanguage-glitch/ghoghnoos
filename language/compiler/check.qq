@@ -1153,6 +1153,14 @@ fn check_expr(e: Node, expect: Node) -> Node:
                 cerr(line, "کلید Map باید " + tname(bt.kids[0]) + " باشد، نه " + tname(kt))
             return bt.kids[1]
         cerr(line, "نوع " + tname(bt) + " اندیس‌پذیر نیست")
+    if k == "Cast":
+        let bt = check_expr(e.kids[0], no_type())
+        if bt.k != "TInt" and bt.k != "TFloat":
+            bad_op(line, "as", bt)
+            return e.kids[1]
+        if e.kids[1].k != "TInt" and e.kids[1].k != "TFloat":
+            bad_op(line, "as", e.kids[1])
+        return e.kids[1]
     if k == "Slice":
         let bt = check_expr(e.kids[0], no_type())
         if bt.k != "TArray" and bt.k != "TStr":
