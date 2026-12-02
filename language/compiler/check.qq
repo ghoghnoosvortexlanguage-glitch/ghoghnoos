@@ -526,31 +526,46 @@ fn pat_scope(p: Node, t: Node, line: Int) -> Map[Str, VI]:
         return out
     if p.k == "PInt":
         if t.k != "TInt":
-            cerr(line, "الگوی عدد با نوع " + tname(t) + " نمی‌خواند")
+            pat_mismatch(p, t, line)
         return out
     if p.k == "PStr":
         if t.k != "TStr":
-            cerr(line, "الگوی رشته با نوع " + tname(t) + " نمی‌خواند")
+            pat_mismatch(p, t, line)
         return out
     if p.k == "PChar":
         if t.k != "TChar" and t.k != "TStr":
-            cerr(line, "الگوی نویسه با نوع " + tname(t) + " نمی‌خواند")
+            pat_mismatch(p, t, line)
         return out
     if p.k == "PBool":
         if t.k != "TBool":
-            cerr(line, "الگوی بول با نوع " + tname(t) + " نمی‌خواند")
+            pat_mismatch(p, t, line)
         return out
     if p.k == "PTuple" and t.k == "TTuple":
         if len(p.kids) != len(t.kids):
-            cerr(line, "tuple " + tname(t) + " " + str(len(t.kids)) + " عضو دارد ولی الگو " + str(len(p.kids)) + " عضو")
+            cerr(line, "تعداد اعضای tuple (" + str(len(t.kids)) + ") با الگو (" + str(len(p.kids)) + ") نمی‌خواند")
         for q in 0..len(p.kids):
             if q < len(t.kids):
                 let sub = pat_scope(p.kids[q], t.kids[q], line)
                 for key in sub:
                     out[key] = sub[key]
         return out
-    cerr(line, "این الگو با نوع " + tname(t) + " نمی‌خواند")
+    pat_mismatch(p, t, line)
     return out
+
+# the pattern kind, written language-neutrally, for the mismatch message
+fn pat_word(p: Node) -> Str:
+    if p.k == "PInt":
+        return "Int"
+    if p.k == "PStr":
+        return "Str"
+    if p.k == "PChar":
+        return "Char"
+    if p.k == "PBool":
+        return "Bool"
+    return p.k
+
+fn pat_mismatch(p: Node, t: Node, line: Int):
+    cerr(line, "الگوی «" + pat_word(p) + "» با نوع " + tname(t) + " نمی‌خواند")
 
 # a pattern that matches every value of its type (only names and wildcards)
 fn pat_irrefutable(p: Node) -> Bool:
@@ -577,7 +592,7 @@ fn check_stmt(s: Node):
                 declare(pat.kids[q].name, no_type(), s.flag, line)
             return
         if len(pat.kids) != len(t.kids):
-            cerr(line, "tuple " + tname(t) + " " + str(len(t.kids)) + " عضو دارد ولی " + str(len(pat.kids)) + " نام داده شده")
+            cerr(line, "تعداد اعضای tuple (" + str(len(t.kids)) + ") با الگو (" + str(len(pat.kids)) + ") نمی‌خواند")
         for q in 0..len(pat.kids):
             if q < len(t.kids):
                 declare(pat.kids[q].name, t.kids[q], s.flag, line)

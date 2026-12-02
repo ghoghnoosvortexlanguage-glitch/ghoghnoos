@@ -174,7 +174,7 @@ fn i_exec(s: Node) -> Int:
             rt_fail(s.line, "بازکردن tuple فقط روی tuple ممکن است")
         let pat = s.kids[0]
         if len(pat.kids) != len(v.items):
-            rt_fail(s.line, "tuple " + str(len(v.items)) + " عضو دارد ولی " + str(len(pat.kids)) + " نام داده شده")
+            rt_fail(s.line, "تعداد اعضای tuple (" + str(len(v.items)) + ") با الگو (" + str(len(pat.kids)) + ") نمی‌خواند")
         for q in 0..len(pat.kids):
             i_declare(pat.kids[q].name, v.items[q])
         return F_NORMAL
