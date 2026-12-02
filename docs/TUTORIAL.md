@@ -28,6 +28,7 @@ CI قرمز می‌شود. یعنی: **اگر این صفحه سبز است، ن
 - [پله ۱ — حلقه با برچسب](#پله-۱--حلقه-با-برچسب)
 - [پله ۱ — enum، match و Option](#پله-۱--enum-match-و-option)
 - [پله ۱ — enum با پارامتر نوع](#پله-۱--enum-با-پارامتر-نوع)
+- [پله ۱ — رابط با متد پیش‌فرض](#پله-۱--رابط-با-متد-پیشفرض)
 - [پله ۱ — نام تازه برای نوع (type)](#پله-۱--نام-تازه-برای-نوع-type)
 - [پله ۱ — چه چیزی هنوز نیست](#پله-۱--چه-چیزی-هنوز-نیست)
 - [پله ۱ — Result و `?`](#پله-۱--result-و-)
@@ -703,6 +704,75 @@ Some(5) None some none
 - `Opt.None` بدون حاشیه‌نویسی نوع نمی‌داند `T` چیست؛ `let b: Opt[Int] = Opt.None` آن را صریح می‌گوید.
 - `Opt.Some(value: 5)` نوع را از خود مقدار می‌گیرد: `Opt[Int]`.
 - در `match` روی `Opt[Int]`، متغیر الگو همان `Int` را دارد؛ پس `x` را می‌توان مثل یک عدد به کار برد.
+
+---
+
+## پله ۱ — رابط با متد پیش‌فرض
+
+یک `trait` می‌تواند متدی را فقط اعلام کند (`fn name(self) -> Str`) یا بدنه هم بدهد. متدی که بدنه دارد
+«پیش‌فرض» است: هر `impl` آن را به ارث می‌برد، و اگر بخواهد می‌تواند بازنویسی‌اش کند.
+
+```qq
+trait Greet:
+    fn name(self) -> Str
+    fn hi(self) -> Str:
+        return "سلام " + self.name()
+
+struct Person:
+    n: Str
+
+impl Greet for Person:
+    fn name(self) -> Str:
+        return self.n
+
+enum Kind:
+    Cat
+    Dog
+
+impl Greet for Kind:
+    fn name(self) -> Str:
+        match self:
+            Cat:
+                return "گربه"
+            Dog:
+                return "سگ"
+
+print(Person(n: "سارا").hi())
+print(Kind.Cat.hi())
+```
+```text
+سلام سارا
+سلام گربه
+```
+
+- `hi` یک بار در `trait` نوشته شد و برای هر دو نوع (`struct` و `enum`) کار می‌کند؛ هیچ‌کدام `hi` را ننوشتند.
+- اگر `impl` متدی را که پیش‌فرض دارد بازنویسی کند، نسخهٔ خودش برنده است.
+- `impl` روی `enum` هم مثل `struct` است؛ `self` همان مقدار `Kind` است و `match self` روی حالت‌هایش کار می‌کند.
+
+داخل `trait` و `impl`، نام `Self` یعنی «همان نوعی که `impl` برایش نوشته شده». به کارش می‌آید وقتی متد
+می‌خواهد خودش را برگرداند:
+
+```qq
+trait Tag:
+    fn tag(self) -> Str
+    fn same(self) -> Self:
+        return self
+
+struct Item:
+    n: Str
+
+impl Tag for Item:
+    fn tag(self) -> Str:
+        return self.n
+
+print(Item(n: "x").same().tag())
+```
+```text
+x
+```
+
+- `Self` در `impl Tag for Item` یعنی `Item`؛ در `impl Tag for Opt[T]` یعنی `Opt[T]`.
+- متد پیش‌فرض می‌تواند متد دیگرِ همان رابط را صدا بزند (`self.name()` و `self.tag()` بالا).
 
 ---
 

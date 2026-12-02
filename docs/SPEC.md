@@ -175,7 +175,7 @@
         Rect(w: Float, h: Float)
         Empty
 
-### ۴.۵ پیاده‌سازی و رابط (trait) [جزئی]
+### ۴.۵ پیاده‌سازی و رابط (trait) [بخشی]
     impl Point:
         fn new(x: Float, y: Float) -> Point:
             return Point(x: x, y: y)
@@ -400,6 +400,7 @@
 | توابع داخلی (رشته، فایل، پروسه، پنجره، گرافیک، شبکه، بایت با SIMD) | پیاده؛ `ghoghnoos builtins` |
 | `const` سراسری، `if`/`match` به‌عنوان عبارت، `loop` با برچسب، `type` مستعار، `Char` با `ord`/`chr`/`chars` و پیمایش رشته، tuple با `p.0` و بازکردن در `let`/`for`/`match`، برش `a[1..3]`/`s[1..3]` و `..=` (با کپی) | پیاده؛ مفسر و کد بومی |
 | `as` بین `Int` و `Float` (قطب به‌سوی صفر، زنجیره‌ای) ✓؛ اعداد اندازه‌دار (`i32`...)، `wrapping_*`/`saturating_*`/`checked_*`، `@unchecked` | بخشی: `as` پیاده؛ بقیه **طراحی** (CHECKLIST G202) |
-| متد پیش‌فرض trait، `\u{..}` در رشته، رشته‌ی خام، `0b`/`0o`/`1_000` | **طراحی** |
+| متد پیش‌فرض trait (با بازنویسی)، `Self` در امضای trait/impl، impl روی enum generic | پیاده؛ مفسر و کد بومی |
+| trait generic (`trait Store[T]:`)، associated type، `\u{..}` در رشته، رشته‌ی خام، `0b`/`0o`/`1_000` | **طراحی** |
 | مدل حافظه | اجرا: GC علامت‌وجارو + شمارش ارجاع دقیق (D-058، D-062)؛ مالکیت بدون GC در §۶ **طراحی** است (Q1) |
 | comptime، attribute `@`، async/spawn، unsafe/extern/asm، `@gpu` | **طراحی** |

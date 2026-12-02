@@ -131,6 +131,8 @@ fn parse_type() -> Node:
         return node("T" + name, 0)
     if p_aliases.has(name):
         return p_aliases[name]
+    if name == "Self":
+        return named("TParam", "Self", 0)
     return named("TNamed", name, 0)
 
 fn field_list(close: Str, tnames: [Str]) -> [Node]:
@@ -319,7 +321,86 @@ fn parse_program() -> Node:
             globals.kids.push(g)
         else:
             main.kids.push(parse_stmt())
-    return with_kids("Program", [traits, impls, imports, structs, enums, globals, funcs, main, attrs], 0)
+    let dm = default_methods(traits, impls, funcs)
+    var all_funcs = funcs
+    for f in dm.kids[0].kids:
+        all_funcs.kids.push(f)
+    for ip in 0..len(impls.kids):
+        for nm in dm.kids[1].kids[ip].kids:
+            impls.kids[ip].kids[2].kids.push(named("Name", nm.name, 0))
+    return with_kids("Program", [traits, impls, imports, structs, enums, globals, all_funcs, main, attrs], 0)
+
+# a trait method with a body is a default: impls that skip it get a copy typed for their target
+fn default_methods(traits: Node, impls: Node, funcs: Node) -> Node:
+    var extra = node("L", 0)
+    var per = node("L", 0)
+    for ii in 0..len(impls.kids):
+        var names = node("Names", 0)
+        let im = impls.kids[ii]
+        if im.kids[0].flag:
+            let tr = im.kids[0].name
+            let target = im.kids[1]
+            let key = type_key(target)
+            let tvars = impl_tvars(target)
+            var have: [Str] = []
+            for f in funcs.kids:
+                have.push(f.name)
+            for f in extra.kids:
+                have.push(f.name)
+            var trn = node("None", 0)
+            for t in traits.kids:
+                if t.name == tr:
+                    trn = t
+            if trn.k != "None":
+                for mi in 0..len(trn.kids):
+                    let m = trn.kids[mi]
+                    if not m.flag:
+                        continue
+                    let nm = key + "." + m.name
+                    if have.contains(nm):
+                        continue
+                    var tps = node("TParams", 0)
+                    for v in tvars:
+                        tps.kids.push(named("TP", v, 0))
+                    var f = with_kids("Func", [tps, params_for(target, m, tvars), paramize(subst_self(m.kids[1], target), tvars), paramize_block(m.kids[2], tvars)], im.line)
+                    f.name = nm
+                    extra.kids.push(f)
+                    names.kids.push(named("Name", m.name, 0))
+                    have.push(nm)
+        per.kids.push(names)
+    return with_kids("L", [extra, per], 0)
+
+fn params_for(target: Node, m: Node, tvars: [Str]) -> Node:
+    var ps = node("Params", 0)
+    for p in m.kids[3].kids:
+        if p.name == "self":
+            var selfp = with_kids("Param", [paramize(ncopy(target), tvars)], 0)
+            selfp.name = "self"
+            ps.kids.push(selfp)
+        else:
+            var np = ncopy(p)
+            np.kids[0] = paramize(subst_self(p.kids[0], target), tvars)
+            ps.kids.push(np)
+    return ps
+
+# `Self` in a trait method's type is the impl's target (P, Opt[T], ...)
+fn subst_self(t: Node, target: Node) -> Node:
+    if (t.k == "TParam" or t.k == "TNamed") and t.name == "Self":
+        return ncopy(target)
+    var c = ncopy(t)
+    for j in 0..len(c.kids):
+        c.kids[j] = subst_self(c.kids[j], target)
+    return c
+
+fn ncopy(t: Node) -> Node:
+    var c = node(t.k, t.line)
+    c.name = t.name
+    c.num = t.num
+    c.fl = t.fl
+    c.flag = t.flag
+    for q in t.kids:
+        c.kids.push(ncopy(q))
+    return c
 
 # @name(arg, ...) on its own line, before a struct; args are plain trait names
 fn parse_attr() -> Node:
@@ -433,10 +514,13 @@ fn parse_trait() -> Node:
         for q in f.kids[1].kids:
             if q.name != "self":
                 ts.kids.push(q.kids[0])
-        var m = with_kids("TMethod", [ts, f.kids[2]], 0)
+        let has = last_has_body
+        var m = with_kids("TMethod", [ts, f.kids[2], f.kids[3], f.kids[1]], 0)
         m.name = f.name
+        m.flag = has
         t.kids.push(m)
-        end_stmt()
+        if not has:
+            end_stmt()
     return t
 
 fn type_key(t: Node) -> Str:
@@ -489,6 +573,11 @@ fn parse_impl() -> Node:
         if pk() != "Fn":
             pfail("انتظار 'fn' بود ولی " + tok_debug(peek()) + " دیده شد")
         var f = parse_func_in(target, true)
+        # `Self` in an impl method means the impl target
+        for q in 0..len(f.kids[1].kids):
+            f.kids[1].kids[q].kids[0] = subst_self(f.kids[1].kids[q].kids[0], target)
+        f.kids[2] = subst_self(f.kids[2], target)
+        f.kids[3] = subst_self(f.kids[3], target)
         let tvars = impl_tvars(target)
         for v in tvars:
             var have = false

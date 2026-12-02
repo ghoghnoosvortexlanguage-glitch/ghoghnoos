@@ -332,6 +332,8 @@ fn check_program(p: Node):
         var tv: [Str] = []
         if (target.k == "TApp" or target.k == "TNamed") and c_struct_tps.has(target.name):
             tv = c_struct_tps[target.name]
+        elif (target.k == "TApp" or target.k == "TNamed") and c_enums.has(target.name):
+            tv = enum_tps_of(target.name)
         else:
             tv = target_tvars(target)
         for v in tv:
