@@ -179,6 +179,7 @@ check.empty_map=Een lege Map heeft geen type; schrijf het, bijv. {1}
 check.index_type=De index moet Int zijn, niet {1}
 check.map_key_type=De Map-sleutel moet {1} zijn, niet {2}
 check.not_indexable=Type {1} kan niet worden geïndexeerd
+check.not_sliceable=Type {1} kan niet worden gesneden
 check.no_fields=Type {1} heeft geen velden
 check.no_method=Type {1} heeft geen methode met de naam «{2}»
 gen.phase03=struct, enum, match, lijsten en Map (voorlopig alleen in de interpreter)

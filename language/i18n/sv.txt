@@ -179,6 +179,7 @@ check.empty_map=En tom Map har ingen typ; skriv den, t.ex. {1}
 check.index_type=Indexet måste vara Int, inte {1}
 check.map_key_type=Map-nyckeln måste vara {1}, inte {2}
 check.not_indexable=Typen {1} kan inte indexeras
+check.not_sliceable=Typen {1} kan inte delas i skivor
 check.no_fields=Typen {1} har inga fält
 check.no_method=Typen {1} har ingen metod som heter «{2}»
 gen.phase03=struct, enum, match, listor och Map (tills vidare bara i tolken)

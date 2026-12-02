@@ -179,6 +179,7 @@ check.empty_map=空の Map には型がありません。型を書いてくだ�
 check.index_type=インデックスは {1} ではなく Int である必要があります
 check.map_key_type=Map のキーは {2} ではなく {1} である必要があります
 check.not_indexable=型 {1} はインデックス参照できません
+check.not_sliceable=型 {1} はスライスできません
 check.no_fields=型 {1} にはフィールドがありません
 check.no_method=型 {1} に «{2}» という名前のメソッドはありません
 gen.phase03=struct、enum、match、リスト、Map (現在はインタープリターのみ)

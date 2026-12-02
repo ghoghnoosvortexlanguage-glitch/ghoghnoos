@@ -179,6 +179,7 @@ check.empty_map=Map rỗng không có kiểu; hãy ghi kiểu, ví dụ {1}
 check.index_type=Chỉ số phải là Int, không phải {1}
 check.map_key_type=Khóa của Map phải là {1}, không phải {2}
 check.not_indexable=Kiểu {1} không thể đánh chỉ số
+check.not_sliceable=Kiểu {1} không thể cắt lát
 check.no_fields=Kiểu {1} không có trường
 check.no_method=Kiểu {1} không có phương thức nào tên «{2}»
 gen.phase03=struct, enum, match, danh sách và Map (hiện chỉ có trong trình thông dịch)

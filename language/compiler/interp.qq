@@ -873,6 +873,62 @@ fn i_eval(e: Node) -> Val:
                 rt_fail(e.line, "کلید " + repr(i) + " در Map نیست")
             return map_get(b, i)
         rt_fail(e.line, "نوع‌های ناسازگار (خطای داخلی)")
+    if k == "Slice":
+        let b = i_eval(e.kids[0])
+        if early:
+            return b
+        var lo = 0
+        if e.kids[1].k != "Absent":
+            let l = i_eval(e.kids[1])
+            if early:
+                return l
+            lo = l.i
+        var hi = 9223372036854775807
+        if e.kids[2].k != "Absent":
+            let h = i_eval(e.kids[2])
+            if early:
+                return h
+            hi = h.i
+            if e.flag:
+                hi += 1
+        if b.k == 5:
+            let n = len(b.items)
+            var x = lo
+            if x < 0:
+                x = 0
+            if x > n:
+                x = n
+            var y = hi
+            if y < 0:
+                y = 0
+            if y > n:
+                y = n
+            var out: [Val] = []
+            var j = x
+            while j < y:
+                out.push(b.items[j])
+                j += 1
+            return varr(out)
+        if b.k == 3:
+            let cs = chars(b.s)
+            let n = len(cs)
+            var x = lo
+            if x < 0:
+                x = 0
+            if x > n:
+                x = n
+            var y = hi
+            if y < 0:
+                y = 0
+            if y > n:
+                y = n
+            var out = ""
+            var j = x
+            while j < y:
+                out += cs[j]
+                j += 1
+            return vstr(out)
+        rt_fail(e.line, "نوع‌های ناسازگار (خطای داخلی)")
     if k == "Field":
         let en = i_enum_named(e.kids[0])
         if en != "":

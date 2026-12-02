@@ -179,6 +179,7 @@ check.empty_map=Boş Map-in tipi yoxdur; tipi yazın, məsələn {1}
 check.index_type=İndeks {1} deyil, Int olmalıdır
 check.map_key_type=Map açarı {2} deyil, {1} olmalıdır
 check.not_indexable={1} tipi indekslənə bilməz
+check.not_sliceable={1} tipini dilimləmək olmur
 check.no_fields={1} tipinin sahəsi yoxdur
 check.no_method={1} tipində «{2}» adlı metod yoxdur
 gen.phase03=struct, enum, match, siyahılar və Map (hələlik yalnız interpretatorda)

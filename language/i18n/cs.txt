@@ -179,6 +179,7 @@ check.empty_map=Prázdná Map nemá typ; uveďte ho, např. {1}
 check.index_type=Index musí být Int, ne {1}
 check.map_key_type=Klíč Map musí být {1}, ne {2}
 check.not_indexable=Typ {1} nelze indexovat
+check.not_sliceable=Typ {1} nelze rozřezat
 check.no_fields=Typ {1} nemá pole
 check.no_method=Typ {1} nemá metodu s názvem «{2}»
 gen.phase03=struct, enum, match, seznamy a Map (zatím jen v interpretu)

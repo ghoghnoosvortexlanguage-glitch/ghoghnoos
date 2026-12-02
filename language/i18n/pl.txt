@@ -179,6 +179,7 @@ check.empty_map=Pusta Map nie ma typu; podaj go, np. {1}
 check.index_type=Indeks musi być typu Int, a nie {1}
 check.map_key_type=Klucz Map musi być typu {1}, a nie {2}
 check.not_indexable=Typu {1} nie można indeksować
+check.not_sliceable=Typu {1} nie można pociąć na fragmenty
 check.no_fields=Typ {1} nie ma pól
 check.no_method=Typ {1} nie ma metody o nazwie «{2}»
 gen.phase03=struct, enum, match, listy i Map (na razie tylko w interpreterze)

@@ -832,9 +832,23 @@ fn parse_primary() -> Node:
             e = with_kids("Try", [e], line)
         elif k == "LBracket":
             advance()
-            let idx = parse_expr()
-            expect("RBracket", "']'")
-            e = with_kids("Index", [e, idx], line)
+            var idx = node("Absent", 0)
+            var hi = node("Absent", 0)
+            var incl = false
+            if pk() != "DotDot" and pk() != "DotDotEq":
+                idx = parse_expr()
+            if pk() == "DotDot" or pk() == "DotDotEq":
+                incl = pk() == "DotDotEq"
+                advance()
+                if pk() != "RBracket":
+                    hi = parse_expr()
+                expect("RBracket", "']'")
+                var s = with_kids("Slice", [e, idx, hi], line)
+                s.flag = incl
+                e = s
+            else:
+                expect("RBracket", "']'")
+                e = with_kids("Index", [e, idx], line)
         else:
             return e
     return e

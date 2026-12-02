@@ -179,6 +179,7 @@ check.empty_map=빈 Map에는 형식이 없습니다. 형식을 쓰세요(예: {
 check.index_type=인덱스는 {1}이(가) 아니라 Int여야 합니다
 check.map_key_type=Map 키는 {2}이(가) 아니라 {1}이어야 합니다
 check.not_indexable=형식 {1}은(는) 인덱싱할 수 없습니다
+check.not_sliceable=형식 {1}은(는) 슬라이스할 수 없습니다
 check.no_fields=형식 {1}에는 필드가 없습니다
 check.no_method=형식 {1}에 «{2}»라는 메서드가 없습니다
 gen.phase03=struct, enum, match, 목록 및 Map(현재 인터프리터 전용)

@@ -179,6 +179,7 @@ check.empty_map=У пустой Map нет типа; укажите его, на
 check.index_type=Индекс должен иметь тип Int, а не {1}
 check.map_key_type=Ключ Map должен иметь тип {1}, а не {2}
 check.not_indexable=Тип {1} не поддерживает индексацию
+check.not_sliceable=Тип {1} не поддерживает срезы
 check.no_fields=У типа {1} нет полей
 check.no_method=У типа {1} нет метода «{2}»
 gen.phase03=struct, enum, match, списки и Map (пока только в интерпретаторе)

@@ -179,6 +179,7 @@ check.empty_map=Map tupu haina aina; iandike, kwa mfano {1}
 check.index_type=Faharasa lazima iwe Int, si {1}
 check.map_key_type=Ufunguo wa Map lazima uwe {1}, si {2}
 check.not_indexable=Aina {1} haiwezi kufikiwa kwa faharasa
+check.not_sliceable=Aina {1} haiwezi kugawanywa vipande
 check.no_fields=Aina {1} haina sehemu
 check.no_method=Aina {1} haina mbinu inayoitwa «{2}»
 gen.phase03=struct, enum, match, orodha na Map (kwa sasa katika kifasiri tu)

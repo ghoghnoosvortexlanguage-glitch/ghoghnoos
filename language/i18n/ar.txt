@@ -179,6 +179,7 @@ check.empty_map=Map الفارغة بلا نوع؛ اكتب نوعها، مثل�
 check.index_type=يجب أن يكون الفهرس Int، وليس {1}
 check.map_key_type=يجب أن يكون مفتاح Map من النوع {1}، وليس {2}
 check.not_indexable=النوع {1} لا يقبل الفهرسة
+check.not_sliceable=النوع {1} لا يقبل التقطيع
 check.no_fields=النوع {1} ليس له حقول
 check.no_method=النوع {1} ليس له تابع باسم «{2}»
 gen.phase03=struct و enum و match والقوائم و Map (في المفسر فقط حاليًا)

@@ -340,7 +340,10 @@ fn lex(src: Str) -> LexResult:
             i += 1
         else:
             let two = c + next
-            if lex_ops2.has(two):
+            if two == ".." and i + 2 < n and chars[i + 2] == "=":
+                toks.push(tok("DotDotEq", line))
+                i += 3
+            elif lex_ops2.has(two):
                 toks.push(tok(lex_ops2[two], line))
                 i += 2
             elif lex_ops1.has(c):

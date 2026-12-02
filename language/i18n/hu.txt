@@ -179,6 +179,7 @@ check.empty_map=Az üres Map-nek nincs típusa; adja meg, pl. {1}
 check.index_type=Az indexnek Int típusúnak kell lennie, nem {1}
 check.map_key_type=A Map kulcsának {1} típusúnak kell lennie, nem {2}
 check.not_indexable=A(z) {1} típus nem indexelhető
+check.not_sliceable=A(z) {1} típus nem szeletelhető
 check.no_fields=A(z) {1} típusnak nincsenek mezői
 check.no_method=A(z) {1} típusnak nincs «{2}» nevű metódusa
 gen.phase03=struct, enum, match, listák és Map (egyelőre csak az értelmezőben)

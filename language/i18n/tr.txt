@@ -179,6 +179,7 @@ check.empty_map=Boş Map'in türü yok; türü yazın, örneğin {1}
 check.index_type=Dizin {1} değil Int olmalıdır
 check.map_key_type=Map anahtarı {2} değil {1} olmalıdır
 check.not_indexable={1} türü dizinlenemez
+check.not_sliceable={1} türü dilimlenemez
 check.no_fields={1} türünün alanı yok
 check.no_method={1} türünde «{2}» adlı yöntem yok
 gen.phase03=struct, enum, match, listeler ve Map (şimdilik yalnızca yorumlayıcıda)

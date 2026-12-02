@@ -179,6 +179,7 @@ check.empty_map=Un Map gol nu are tip; scrieți-l, de ex. {1}
 check.index_type=Indicele trebuie să fie Int, nu {1}
 check.map_key_type=Cheia Map trebuie să fie {1}, nu {2}
 check.not_indexable=Tipul {1} nu poate fi indexat
+check.not_sliceable=Tipul {1} nu poate fi feliat
 check.no_fields=Tipul {1} nu are câmpuri
 check.no_method=Tipul {1} nu are o metodă numită «{2}»
 gen.phase03=struct, enum, match, liste și Map (deocamdată doar în interpretor)

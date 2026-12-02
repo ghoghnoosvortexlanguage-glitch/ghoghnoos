@@ -179,6 +179,7 @@ check.empty_map=An empty Map has no type; write it, e.g. {1}
 check.index_type=The index must be Int, not {1}
 check.map_key_type=The Map key must be {1}, not {2}
 check.not_indexable=Type {1} cannot be indexed
+check.not_sliceable=Type {1} cannot be sliced
 check.no_fields=Type {1} has no fields
 check.no_method=Type {1} has no method named «{2}»
 gen.phase03=struct, enum, match, lists and Map (interpreter only for now)

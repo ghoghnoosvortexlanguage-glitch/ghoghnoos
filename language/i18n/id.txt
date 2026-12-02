@@ -179,6 +179,7 @@ check.empty_map=Map kosong tidak memiliki tipe; tuliskan tipenya, misalnya {1}
 check.index_type=Indeks harus Int, bukan {1}
 check.map_key_type=Kunci Map harus {1}, bukan {2}
 check.not_indexable=Tipe {1} tidak dapat diindeks
+check.not_sliceable=Tipe {1} tidak dapat dipotong
 check.no_fields=Tipe {1} tidak memiliki field
 check.no_method=Tipe {1} tidak memiliki metode bernama «{2}»
 gen.phase03=struct, enum, match, daftar, dan Map (untuk sementara hanya di interpreter)

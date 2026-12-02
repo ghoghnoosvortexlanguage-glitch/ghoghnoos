@@ -179,6 +179,7 @@ check.empty_map=空 Map 没有类型；请写出类型，例如 {1}
 check.index_type=索引必须是 Int，而不是 {1}
 check.map_key_type=Map 的键必须是 {1}，而不是 {2}
 check.not_indexable=类型 {1} 不能被索引
+check.not_sliceable=类型 {1} 不能被切片
 check.no_fields=类型 {1} 没有字段
 check.no_method=类型 {1} 没有名为 «{2}» 的方法
 gen.phase03=struct、enum、match、列表和 Map（目前仅限解释器）

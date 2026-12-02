@@ -179,6 +179,7 @@ check.empty_map=ל-Map ריקה אין טיפוס; כתבו אותו, למשל {
 check.index_type=האינדקס חייב להיות Int, לא {1}
 check.map_key_type=מפתח ה-Map חייב להיות {1}, לא {2}
 check.not_indexable=אי אפשר לגשת לטיפוס {1} לפי אינדקס
+check.not_sliceable=אי אפשר לחתוך את הטיפוס {1} לפרוסות
 check.no_fields=לטיפוס {1} אין שדות
 check.no_method=לטיפוס {1} אין מתודה בשם «{2}»
 gen.phase03=struct, enum, match, רשימות ו-Map (בינתיים רק במפרש)

@@ -179,6 +179,7 @@ check.empty_map=Map خالی نوع ندارد؛ نوعش را بنویسید، 
 check.index_type=اندیس باید Int باشد، نه {1}
 check.map_key_type=کلید Map باید {1} باشد، نه {2}
 check.not_indexable=نوع {1} اندیس‌پذیر نیست
+check.not_sliceable=نوع {1} برش‌پذیر نیست
 check.no_fields=نوع {1} فیلد ندارد
 check.no_method=نوع {1} متدی به نام «{2}» ندارد
 gen.phase03=struct، enum، match، فهرست و Map (فعلاً فقط در مفسر)

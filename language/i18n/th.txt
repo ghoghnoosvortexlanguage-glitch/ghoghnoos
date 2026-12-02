@@ -179,6 +179,7 @@ check.empty_map=Map ว่างไม่มีชนิด ให้ระบ�
 check.index_type=ดัชนีต้องเป็น Int ไม่ใช่ {1}
 check.map_key_type=คีย์ของ Map ต้องเป็น {1} ไม่ใช่ {2}
 check.not_indexable=ชนิด {1} ใช้ดัชนีไม่ได้
+check.not_sliceable=ชนิด {1} ใช้การแบ่งช่วงไม่ได้
 check.no_fields=ชนิด {1} ไม่มีฟิลด์
 check.no_method=ชนิด {1} ไม่มีเมธอดชื่อ «{2}»
 gen.phase03=struct, enum, match, รายการ และ Map (ตอนนี้ใช้ได้เฉพาะในตัวแปลภาษา)

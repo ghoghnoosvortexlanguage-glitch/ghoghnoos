@@ -1487,6 +1487,8 @@ fn gen_expr(e: Node, want: Option[Node]) -> Node:
         return gen_maplit(e, want)
     if k == "Index":
         return gen_index(e)
+    if k == "Slice":
+        return gen_slice(e)
     if k == "Field":
         g_set_line(e.line)
         let b = e.kids[0]
@@ -1741,6 +1743,45 @@ fn index_into(bt: Node, ix: Node, simple: Bool) -> Node:
         ld(RAX, RAX, 0)
         return bt.kids[1]
     return g_unsup(COMPOSITE)
+
+fn gen_slice(e: Node) -> Node:
+    g_set_line(e.line)
+    let pt = peek_type(e.kids[0])
+    var bt = t_int()
+    match pt:
+        Some(x):
+            bt = x
+        None:
+            return g_mismatch()
+    var lo = e.kids[1]
+    if lo.k == "Absent":
+        lo = slice_int(0, e.line)
+    var hi = e.kids[2]
+    if hi.k == "Absent":
+        hi = slice_int(9223372036854775807, e.line)
+    elif e.flag:
+        hi = slice_bin("Add", hi, slice_int(1, e.line), e.line)
+    if bt.k == "TStr":
+        let count = slice_bin("Sub", hi, lo, e.line)
+        var call = with_kids("Call", [e.kids[0], lo, count], e.line)
+        call.name = "substr"
+        return gen_expr(call, Some(t_str()))
+    var m = with_kids("Method", [e.kids[0], slice_arg(lo, e.line), slice_arg(hi, e.line)], e.line)
+    m.name = "slice"
+    return gen_expr(m, None)
+
+fn slice_arg(x: Node, line: Int) -> Node:
+    return with_kids("Arg", [x], line)
+
+fn slice_int(v: Int, line: Int) -> Node:
+    var n = node("Int", line)
+    n.num = v
+    return n
+
+fn slice_bin(op: Str, a: Node, b: Node, line: Int) -> Node:
+    var n = with_kids("Binary", [a, b], line)
+    n.name = op
+    return n
 
 fn gen_index(e: Node) -> Node:
     g_set_line(e.line)

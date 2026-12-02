@@ -179,6 +179,7 @@ check.empty_map=Ένα κενό Map δεν έχει τύπο· γράψτε το
 check.index_type=Ο δείκτης πρέπει να είναι Int, όχι {1}
 check.map_key_type=Το κλειδί του Map πρέπει να είναι {1}, όχι {2}
 check.not_indexable=Ο τύπος {1} δεν υποστηρίζει δείκτες
+check.not_sliceable=Ο τύπος {1} δεν υποστηρίζει αποκοπή τμήματος
 check.no_fields=Ο τύπος {1} δεν έχει πεδία
 check.no_method=Ο τύπος {1} δεν έχει μέθοδο με όνομα «{2}»
 gen.phase03=struct, enum, match, λίστες και Map (προς το παρόν μόνο στον διερμηνέα)

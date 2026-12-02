@@ -179,6 +179,7 @@ check.empty_map=खाली Map का कोई प्रकार नही�
 check.index_type=सूचकांक Int होना चाहिए, {1} नहीं
 check.map_key_type=Map की कुंजी {1} होनी चाहिए, {2} नहीं
 check.not_indexable=प्रकार {1} को अनुक्रमित नहीं किया जा सकता
+check.not_sliceable=प्रकार {1} को खंडों में नहीं काटा जा सकता
 check.no_fields=प्रकार {1} में फ़ील्ड नहीं हैं
 check.no_method=प्रकार {1} में «{2}» नाम की मेथड नहीं है
 gen.phase03=struct, enum, match, सूचियाँ और Map (अभी केवल इंटरप्रेटर में)

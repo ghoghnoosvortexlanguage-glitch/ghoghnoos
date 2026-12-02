@@ -179,6 +179,7 @@ check.empty_map=خالی Map کی کوئی قسم نہیں؛ قسم لکھیں،
 check.index_type=اشاریہ Int ہونا چاہیے، {1} نہیں
 check.map_key_type=Map کی کلید {1} ہونی چاہیے، {2} نہیں
 check.not_indexable=قسم {1} قابل اشاریہ نہیں
+check.not_sliceable=قسم {1} قابل تقطیع نہیں
 check.no_fields=قسم {1} کی کوئی فیلڈ نہیں
 check.no_method=قسم {1} میں «{2}» نام کا میتھڈ نہیں
 gen.phase03=struct، enum، match، فہرستیں اور Map (فی الحال صرف مترجم میں)
