@@ -908,7 +908,14 @@ fn method(recv: Node, m: Str, args: [Node], want: Option[Node]) -> Node:
     let plain = plain_exprs(args)
     # Shape.Circle(r: 2.0)
     if recv.k == "Var" and g_enums.has(recv.name) and not is_local_or_global(recv.name):
-        return construct_variant(t_named(recv.name), m, args)
+        var et = t_named(recv.name)
+        match want:
+            Some(w):
+                if (w.k == "TApp" or w.k == "TNamed") and w.name == recv.name:
+                    et = w
+            None:
+                et = et
+        return construct_variant(et, m, args)
     # changing methods on a place
     if is_place(recv):
         match peek_type(recv):

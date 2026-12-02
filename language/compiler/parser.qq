@@ -133,13 +133,13 @@ fn parse_type() -> Node:
         return p_aliases[name]
     return named("TNamed", name, 0)
 
-fn field_list(close: Str) -> [Node]:
+fn field_list(close: Str, tnames: [Str]) -> [Node]:
     var fields: [Node] = []
     if pk() != close:
         while true:
             let n = ident("نام فیلد")
             expect("Colon", "':'")
-            fields.push(with_kids("Field", [parse_type()], 0))
+            fields.push(with_kids("Field", [paramize(parse_type(), tnames)], 0))
             fields[len(fields) - 1].name = n
             if pk() == "Comma":
                 advance()
@@ -189,15 +189,20 @@ fn parse_enum() -> Node:
     let line = pline()
     advance()
     var n = named("Enum", ident("نام شمارش"), line)
+    let tps = parse_type_params()
+    var tnames: [Str] = []
+    for t in tps.kids:
+        tnames.push(t.name)
     block_start()
     while not block_done():
         var v = named("Variant", ident("نام حالت"), 0)
         if pk() == "LParen":
             expect("LParen", "'('")
-            v.kids = field_list("RParen")
+            v.kids = field_list("RParen", tnames)
             expect("RParen", "')'")
         n.kids.push(v)
         end_stmt()
+    p_decl_tps[n.name] = tnames
     return n
 
 # every @derive struct becomes ordinary impl text, spliced where the struct was declared

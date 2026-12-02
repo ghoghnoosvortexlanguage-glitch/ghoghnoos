@@ -406,9 +406,62 @@ fn variants(t: Node) -> Option[[Node]]:
         return Some([variant_node("None", none), variant_node("Some", [field_node("value", t.kids[0])])])
     if t.k == "TResult":
         return Some([variant_node("Ok", [field_node("value", t.kids[0])]), variant_node("Err", [field_node("error", t.kids[1])])])
-    if t.k == "TNamed" and g_enums.has(t.name):
-        return Some(g_enums[t.name].kids)
+    if (t.k == "TNamed" or t.k == "TApp") and g_enums.has(t.name):
+        var vs = g_enums[t.name].kids
+        var sub: Map[Str, Node] = {}
+        if t.k == "TApp":
+            let tps = g_enum_tps(t.name)
+            for i in 0..len(tps):
+                if i < len(t.kids):
+                    sub[tps[i]] = t.kids[i]
+        var out: [Node] = []
+        for v in vs:
+            var fs: [Node] = []
+            for f in v.kids:
+                var ft = f.kids[0]
+                if t.k == "TApp":
+                    ft = apply(ft, sub)
+                ft = tparam_unknown(ft)
+                var nf = with_kids("Field", [ft], 0)
+                nf.name = f.name
+                fs.push(nf)
+            var nv = with_kids("Variant", fs, 0)
+            nv.name = v.name
+            out.push(nv)
+        return Some(out)
     return None
+
+# type parameters an enum declares, in first-appearance order
+fn g_enum_tps(name: Str) -> [Str]:
+    var out: [Str] = []
+    if g_enums.has(name):
+        for v in g_enums[name].kids:
+            for f in v.kids:
+                out = g_tp_into(f.kids[0], out)
+    return out
+
+fn g_tp_into(t: Node, out: [Str]) -> [Str]:
+    var acc = out
+    if t.k == "TParam":
+        if not acc.contains(t.name):
+            acc.push(t.name)
+        return acc
+    for q in t.kids:
+        acc = g_tp_into(q, acc)
+    return acc
+
+# a variant field type with its type parameters replaced by unknowns
+fn tparam_unknown(t: Node) -> Node:
+    if t.k == "TParam":
+        return unknown()
+    if len(t.kids) == 0:
+        return t
+    var ks: [Node] = []
+    for q in t.kids:
+        ks.push(tparam_unknown(q))
+    var c = with_kids(t.k, ks, t.line)
+    c.name = t.name
+    return c
 
 fn mask_of(types: [Node], first: Int) -> Int:
     var m = 0

@@ -292,13 +292,20 @@ fn check_program(p: Node):
             valid_type(f.kids[0], s.line)
     c_tparams.clear()
     for e in p.kids[4].kids:
+        c_tparams.clear()
+        for v in e.kids:
+            for f in v.kids:
+                c_tparams.clear()
+                for t in tparam_names_into(f.kids[0], []):
+                    let none: [Str] = []
+                    c_tparams[t] = none
+                valid_type(f.kids[0], e.line)
         var seen: [Str] = []
         for v in e.kids:
             if seen.contains(v.name):
                 cerr(e.line, "حالت «" + v.name + "» تکراری است")
             seen.push(v.name)
-            for f in v.kids:
-                valid_type(f.kids[0], e.line)
+    c_tparams.clear()
     for f in p.kids[6].kids:
         if is_builtin(f.name):
             cerr(f.line, "نام «" + f.name + "» برای تابع داخلی رزرو شده است")
@@ -388,7 +395,9 @@ fn valid_type(t: Node, line: Int):
         var want = 0
         if c_struct_tps.has(t.name):
             want = len(c_struct_tps[t.name])
-        if not c_structs.has(t.name):
+        elif c_enums.has(t.name):
+            want = len(enum_tps_of(t.name))
+        if not (c_structs.has(t.name) or c_enums.has(t.name)):
             cerr(line, "نوع «" + t.name + "» وجود ندارد (Int, Float, Bool, Str, Unit)")
         if want != len(t.kids):
             cerr(line, "نوع «" + t.name + "»: تعداد پارامترهای نوع لازم " + str(want) + "، داده‌شده " + str(len(t.kids)))
@@ -408,6 +417,8 @@ fn valid_type(t: Node, line: Int):
         var need = 0
         if c_struct_tps.has(t.name):
             need = len(c_struct_tps[t.name])
+        elif c_enums.has(t.name):
+            need = len(enum_tps_of(t.name))
         if need > 0:
             cerr(line, "نوع «" + t.name + "»: تعداد پارامترهای نوع لازم " + str(need) + "، داده‌شده 0")
         if not (c_structs.has(t.name) or c_enums.has(t.name)):
@@ -751,8 +762,26 @@ fn loop_body(v: Str, t: Node, body: [Node]):
 
 # variants of an enum-like type: Variant nodes (name, kids Field nodes), or none
 fn variants_of(st: Node) -> Option[[Node]]:
-    if st.k == "TNamed" and c_enums.has(st.name):
-        return Some(c_enums[st.name])
+    if (st.k == "TNamed" or st.k == "TApp") and c_enums.has(st.name):
+        var vs = c_enums[st.name]
+        if st.k == "TApp" and len(st.kids) > 0:
+            let tps = enum_tps_of(st.name)
+            var s: Map[Str, Node] = {}
+            for i in 0..len(tps):
+                if i < len(st.kids):
+                    s[tps[i]] = st.kids[i]
+            var out: [Node] = []
+            for v in vs:
+                var fs: [Node] = []
+                for f in v.kids:
+                    var nf = with_kids("Field", [subst(f.kids[0], s)], 0)
+                    nf.name = f.name
+                    fs.push(nf)
+                var nv = with_kids("Variant", fs, 0)
+                nv.name = v.name
+                out.push(nv)
+            return Some(out)
+        return Some(vs)
     if st.k == "TOption":
         let some = with_kids("Variant", [with_kids("Field", [st.kids[0]], 0)], 0)
         var s2 = some
@@ -985,6 +1014,34 @@ fn is_type_name(e: Node) -> Str:
                 if c_enums.has(e.name) or c_structs.has(e.name):
                     return e.name
     return ""
+
+fn enum_tps_of(en: Str) -> [Str]:
+    var out: [Str] = []
+    if c_enums.has(en):
+        for v in c_enums[en]:
+            for f in v.kids:
+                out = tparam_names_into(f.kids[0], out)
+    return out
+
+fn tparam_names_into(t: Node, out: [Str]) -> [Str]:
+    var acc = out
+    if t.k == "TParam":
+        if not acc.contains(t.name):
+            acc.push(t.name)
+        return acc
+    for q in t.kids:
+        acc = tparam_names_into(q, acc)
+    return acc
+
+# expected type arguments for an enum construction, when the annotation names them
+fn enum_seed(tn: Str, tps: [Str], expect: Node) -> Map[Str, Node]:
+    var m: Map[Str, Node] = {}
+    if (expect.k == "TApp" or expect.k == "TNamed") and expect.name == tn:
+        for i in 0..len(tps):
+            if i < len(expect.kids):
+                if expect.kids[i].k != "TParam":
+                    m[tps[i]] = expect.kids[i]
+    return m
 
 fn enum_variant(en: Str, v: Str, line: Int) -> [Node]:
     if c_enums.has(en):
@@ -1224,6 +1281,14 @@ fn check_expr(e: Node, expect: Node) -> Node:
             let fields = enum_variant(tn, e.name, line)
             if len(fields) > 0:
                 cerr(line, "حالت «" + e.name + "»: تعداد مقدارهای لازم " + str(len(fields)) + "، داده‌شده 0")
+            let tps = enum_tps_of(tn)
+            if len(tps) > 0:
+                if (expect.k == "TApp" or expect.k == "TNamed") and expect.name == tn:
+                    return expect
+                var rt = named("TApp", tn, 0)
+                for p in tps:
+                    rt.kids.push(named("TParam", p, 0))
+                return rt
             return named("TNamed", tn, 0)
         let bt = check_expr(e.kids[0], no_type())
         if (bt.k == "TApp" or bt.k == "TNamed") and c_structs.has(bt.name):
@@ -1247,7 +1312,7 @@ fn check_expr(e: Node, expect: Node) -> Node:
             return bt.kids[idx]
         cerr(line, "نوع " + tname(bt) + " فیلد ندارد")
     if k == "Method":
-        return check_method(e)
+        return check_method(e, expect)
     if k == "CallNamed":
         if c_structs.has(e.name):
             return construct(e.name, e.kids, expect, line)
@@ -1409,7 +1474,7 @@ fn builtin_method(bt: Node, m: Str) -> Option[[Node]]:
         return None
     return None
 
-fn check_method(e: Node) -> Node:
+fn check_method(e: Node, expect: Node) -> Node:
     let m = e.name
     let line = e.line
     let base = e.kids[0]
@@ -1424,6 +1489,16 @@ fn check_method(e: Node) -> Node:
             names.push(f.name)
         if len(types) != len(args):
             cerr(line, "حالت «" + m + "»: تعداد مقدارهای لازم " + str(len(types)) + "، داده‌شده " + str(len(args)))
+        let tps = enum_tps_of(tn)
+        if len(tps) > 0:
+            var rt = named("TApp", tn, 0)
+            for p in tps:
+                rt.kids.push(named("TParam", p, 0))
+            var nob: [[Str]] = []
+            for p in tps:
+                let e: [Str] = []
+                nob.push(e)
+            return check_generic(m, types, names, tps, nob, rt, [], args, enum_seed(tn, tps, expect), line)
         check_args(m, types, names, args, line)
         return named("TNamed", tn, 0)
     let bt = check_expr(base, no_type())
