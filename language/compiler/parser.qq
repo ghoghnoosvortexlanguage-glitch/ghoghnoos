@@ -62,6 +62,21 @@ fn parse_type() -> Node:
         let inner = parse_type()
         expect("RBracket", "']'")
         return with_kids("TArray", [inner], 0)
+    if pk() == "LParen":
+        advance()
+        if pk() == "RParen":
+            advance()
+            return node("TUnit", 0)
+        let first = parse_type()
+        if pk() != "Comma":
+            expect("RParen", "')'")
+            return first
+        var t = with_kids("TTuple", [first], 0)
+        while pk() == "Comma":
+            advance()
+            t.kids.push(parse_type())
+        expect("RParen", "')'")
+        return t
     let name = ident("نام نوع")
     if name == "Option" and pk() == "LBracket":
         advance()
@@ -467,6 +482,20 @@ fn parse_stmt() -> Node:
     if k == "Let" or k == "Var":
         let mutable = k == "Var"
         advance()
+        # let (a, b) = t — unwraps a tuple into named variables (G203)
+        if pk() == "LParen":
+            advance()
+            var pat = with_kids("PTuple", [named("Name", ident("نام متغیر"), line)], line)
+            while pk() == "Comma":
+                advance()
+                pat.kids.push(named("Name", ident("نام متغیر"), line))
+            expect("RParen", "')'")
+            expect("Assign", "'='")
+            let tv = parse_expr()
+            end_value(tv)
+            var ts = with_kids("LetTuple", [pat, tv], line)
+            ts.flag = mutable
+            return ts
         let name = ident("نام متغیر")
         var ty = opt_none()
         if pk() == "Colon":
@@ -513,11 +542,30 @@ fn parse_stmt() -> Node:
         return with_kids("While", [cond, body], line)
     if k == "For":
         advance()
-        let v = ident("نام متغیر حلقه")
+        var v = ""
+        var dest = node("None", 0)
+        # for (a, b) in xs — unwrapped into the body as a tuple let (G203)
+        if pk() == "LParen":
+            advance()
+            var pat = with_kids("PTuple", [named("Name", ident("نام متغیر حلقه"), line)], line)
+            while pk() == "Comma":
+                advance()
+                pat.kids.push(named("Name", ident("نام متغیر حلقه"), line))
+            expect("RParen", "')'")
+            dest = pat
+            v = "__qq_item"
+        else:
+            v = ident("نام متغیر حلقه")
         expect("In", "'in'")
         let start = parse_expr()
         if pk() != "DotDot":
-            let body = parse_block()
+            var body = parse_block()
+            if dest.k != "None":
+                let unwrap = with_kids("LetTuple", [dest, named("Var", v, line)], line)
+                var nb = with_kids("Block", [unwrap], line)
+                for b in body.kids:
+                    nb.kids.push(b)
+                body = nb
             var s = with_kids("ForEach", [start, body], line)
             s.name = v
             return s
@@ -634,6 +682,17 @@ fn parse_pattern() -> Node:
         var p = node("PBool", 0)
         p.flag = t.kind == "True"
         return p
+    if t.kind == "LParen":
+        let first = parse_pattern()
+        if pk() != "Comma":
+            expect("RParen", "')'")
+            return first
+        var pt = with_kids("PTuple", [first], 0)
+        while pk() == "Comma":
+            advance()
+            pt.kids.push(parse_pattern())
+        expect("RParen", "')'")
+        return pt
     if t.kind == "Ident":
         if t.text == "_":
             return node("PWild", 0)
@@ -753,7 +812,11 @@ fn parse_primary() -> Node:
         let k = pk()
         if k == "Dot":
             advance()
-            let name = ident("نام متد یا فیلد")
+            var name = ""
+            if pk() == "Int":
+                name = str(advance().ival)
+            else:
+                name = ident("نام متد یا فیلد")
             if pk() == "LParen":
                 advance()
                 let args = parse_args()
@@ -889,6 +952,13 @@ fn parse_atom() -> Node:
         return with_kids("Lambda", [ps, body], line)
     if k == "LParen":
         let e = parse_expr()
+        if pk() == "Comma":
+            var tup = with_kids("Tuple", [e], line)
+            while pk() == "Comma":
+                advance()
+                tup.kids.push(parse_expr())
+            expect("RParen", "')'")
+            return tup
         expect("RParen", "')'")
         return e
     if k == "LBracket":
@@ -930,7 +1000,7 @@ fn paramize(t: Node, names: [Str]) -> Node:
     if t.k == "TNamed" and names.contains(t.name):
         r.k = "TParam"
         return r
-    if t.k == "TArray" or t.k == "TOption" or t.k == "TMap" or t.k == "TResult" or t.k == "TFunc" or t.k == "TApp":
+    if t.k == "TArray" or t.k == "TOption" or t.k == "TMap" or t.k == "TResult" or t.k == "TFunc" or t.k == "TApp" or t.k == "TTuple":
         for j in 0..len(r.kids):
             r.kids[j] = paramize(r.kids[j], names)
     return r
@@ -948,7 +1018,7 @@ fn paramize_expr(e: Node, names: [Str]) -> Node:
         for j in 0..len(r.kids[0].kids):
             r.kids[0].kids[j].kids[0] = paramize_opt(r.kids[0].kids[j].kids[0], names)
         r.kids[1] = paramize_expr(r.kids[1], names)
-    elif k == "Unary" or k == "Try" or k == "Field" or k == "Binary" or k == "Index" or k == "Call" or k == "Array" or k == "Method":
+    elif k == "Unary" or k == "Try" or k == "Field" or k == "Binary" or k == "Index" or k == "Call" or k == "Array" or k == "Method" or k == "Tuple":
         for j in 0..len(r.kids):
             r.kids[j] = paramize_expr(r.kids[j], names)
     elif k == "CallNamed" or k == "MapLit":
@@ -970,6 +1040,8 @@ fn paramize_stmt(s: Node, names: [Str]) -> Node:
     let k = s.k
     if k == "Let":
         r.kids[0] = paramize_opt(r.kids[0], names)
+        r.kids[1] = paramize_expr(r.kids[1], names)
+    elif k == "LetTuple":
         r.kids[1] = paramize_expr(r.kids[1], names)
     elif k == "Assign" or k == "ExprStmt":
         r.kids[0] = paramize_expr(r.kids[0], names)

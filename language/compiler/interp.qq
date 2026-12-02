@@ -117,6 +117,47 @@ fn i_loop_iter(v: Str, x: Val, body: [Node]) -> Int:
     i_lbl = ""
     return -1
 
+# matches a tuple pattern against a tuple value: None = no match, else the bound names (G203)
+fn pat_bind(p: Node, v: Val) -> Option[Map[Str, Val]]:
+    var none_map: Map[Str, Val] = {}
+    if p.k == "PWild":
+        return Some(none_map)
+    if p.k == "PTuple":
+        if v.k != 7 or v.s != "" or len(p.kids) != len(v.items):
+            return None
+        var out: Map[Str, Val] = {}
+        for q in 0..len(p.kids):
+            match pat_bind(p.kids[q], v.items[q]):
+                Some(sub):
+                    for key in sub:
+                        out[key] = sub[key]
+                None:
+                    return None
+        return Some(out)
+    if p.k == "Name":
+        var one: Map[Str, Val] = {}
+        if p.name != "_":
+            one[p.name] = v
+        return Some(one)
+    if p.k == "PVariant" and len(p.kids) == 0:
+        var one2: Map[Str, Val] = {}
+        if p.name != "_":
+            one2[p.name] = v
+        return Some(one2)
+    if p.k == "PInt" and v.k == 0:
+        if p.num == v.i:
+            return Some(none_map)
+        return None
+    if (p.k == "PStr" or p.k == "PChar") and v.k == 3:
+        if p.name == v.s:
+            return Some(none_map)
+        return None
+    if p.k == "PBool" and v.k == 2:
+        if p.flag == (v.i == 1):
+            return Some(none_map)
+        return None
+    return None
+
 fn i_exec(s: Node) -> Int:
     let k = s.k
     if k == "Let":
@@ -124,6 +165,18 @@ fn i_exec(s: Node) -> Int:
         if early:
             return F_RETURN
         i_declare(s.name, v)
+        return F_NORMAL
+    if k == "LetTuple":
+        let v = i_eval(s.kids[1])
+        if early:
+            return F_RETURN
+        if v.k != 7 or v.s != "":
+            rt_fail(s.line, "بازکردن tuple فقط روی tuple ممکن است")
+        let pat = s.kids[0]
+        if len(pat.kids) != len(v.items):
+            rt_fail(s.line, "tuple " + str(len(v.items)) + " عضو دارد ولی " + str(len(pat.kids)) + " نام داده شده")
+        for q in 0..len(pat.kids):
+            i_declare(pat.kids[q].name, v.items[q])
         return F_NORMAL
     if k == "Assign":
         let v = i_eval(s.kids[0])
@@ -237,6 +290,14 @@ fn i_exec(s: Node) -> Int:
                 for q in 0..len(p.kids):
                     if q < len(v.items) and p.kids[q].name != "_":
                         binds[p.kids[q].name] = v.items[q]
+            elif p.k == "PTuple":
+                match pat_bind(p, v):
+                    Some(bm):
+                        for key in bm:
+                            binds[key] = bm[key]
+                        ok = true
+                    None:
+                        ok = false
             if ok:
                 fr.push(binds)
                 let r = i_exec_block(arm.kids[1].kids)
@@ -672,6 +733,14 @@ fn i_eval(e: Node) -> Val:
                 for q in 0..len(p.kids):
                     if q < len(mv.items) and p.kids[q].name != "_":
                         binds[p.kids[q].name] = mv.items[q]
+            elif p.k == "PTuple":
+                match pat_bind(p, mv):
+                    Some(bm):
+                        for key in bm:
+                            binds[key] = bm[key]
+                        ok = true
+                    None:
+                        ok = false
             if ok:
                 fr.push(binds)
                 let rv = i_block_value(arm.kids[1].kids, arm.line)
@@ -759,6 +828,19 @@ fn i_eval(e: Node) -> Val:
                 return v
             xs.push(v)
         return varr(xs)
+    if k == "Tuple":
+        var items: [Val] = []
+        var names: [Str] = []
+        for it in e.kids:
+            let v = i_eval(it)
+            if early:
+                return v
+            names.push(str(len(items)))
+            items.push(v)
+        var tp = mkv(7)
+        tp.names = names
+        tp.items = items
+        return tp
     if k == "MapLit":
         var m = vmap()
         for p in e.kids:

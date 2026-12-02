@@ -237,6 +237,11 @@ fn repr(v: Val) -> Str:
             parts.push(repr(key) + ": " + repr(map_get(v, key)))
         return "{" + parts.join(", ") + "}"
     if v.k == 7:
+        if v.s == "":
+            var parts: [Str] = []
+            for x in v.items:
+                parts.push(repr(x))
+            return "(" + parts.join(", ") + ")"
         return v.s + "(" + fields_text(v) + ")"
     if v.k == 8:
         if len(v.items) == 0:

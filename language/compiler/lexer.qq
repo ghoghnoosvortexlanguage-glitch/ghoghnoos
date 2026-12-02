@@ -148,7 +148,8 @@ fn lex(src: Str) -> LexResult:
                 text = text + chars[i]
                 i += 1
             var is_float = false
-            if i + 1 < n and chars[i] == "." and is_ascii_digit(chars[i + 1]):
+            var after_dot = len(toks) > 0 and toks[len(toks) - 1].kind == "Dot"
+            if not after_dot and i + 1 < n and chars[i] == "." and is_ascii_digit(chars[i + 1]):
                 is_float = true
                 text = text + "."
                 i += 1

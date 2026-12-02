@@ -259,6 +259,11 @@ fn tname(t: Node) -> Str:
         return "Result[" + tname(t.kids[0]) + ", " + tname(t.kids[1]) + "]"
     if k == "TNamed" or k == "TParam":
         return t.name
+    if k == "TTuple":
+        var parts: [Str] = []
+        for a in t.kids:
+            parts.push(tname(a))
+        return "(" + parts.join(", ") + ")"
     if k == "TApp":
         var parts: [Str] = []
         for a in t.kids:

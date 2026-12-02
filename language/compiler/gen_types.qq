@@ -61,7 +61,7 @@ fn is_unknown(t: Node) -> Bool:
 # values that are heap objects with a reference count
 fn is_obj(t: Node) -> Bool:
     let k = t.k
-    return k == "TArray" or k == "TMap" or k == "TNamed" or k == "TApp" or k == "TOption" or k == "TResult" or k == "TFunc"
+    return k == "TArray" or k == "TMap" or k == "TNamed" or k == "TApp" or k == "TOption" or k == "TResult" or k == "TFunc" or k == "TTuple"
 
 # fills the unknown parts of a from b
 fn merge(a: Node, b: Node) -> Node:
@@ -70,7 +70,7 @@ fn merge(a: Node, b: Node) -> Node:
     let k = a.k
     if k != b.k:
         return a
-    if k == "TArray" or k == "TOption" or k == "TMap" or k == "TResult":
+    if k == "TArray" or k == "TOption" or k == "TMap" or k == "TResult" or (k == "TTuple" and len(a.kids) == len(b.kids)):
         var c = a
         for i in 0..len(a.kids):
             c.kids[i] = merge(a.kids[i], b.kids[i])
@@ -83,7 +83,7 @@ fn merge(a: Node, b: Node) -> Node:
     return a
 
 fn is_compound(k: Str) -> Bool:
-    return k == "TArray" or k == "TMap" or k == "TOption" or k == "TResult" or k == "TFunc" or k == "TApp"
+    return k == "TArray" or k == "TMap" or k == "TOption" or k == "TResult" or k == "TFunc" or k == "TApp" or k == "TTuple"
 
 fn apply(t: Node, s: Map[Str, Node]) -> Node:
     if t.k == "TChar":
@@ -122,8 +122,8 @@ fn g_unify(p: Node, a: Node, tps: [Str], s: Map[Str, Node]) -> Map[Str, Node]:
         return out
     if p.k != a.k:
         return out
-    if p.k == "TArray" or p.k == "TOption" or p.k == "TMap" or p.k == "TResult":
-        for i in 0..len(p.kids):
+    if p.k == "TArray" or p.k == "TOption" or p.k == "TMap" or p.k == "TResult" or p.k == "TTuple":
+        for i in 0..min(len(p.kids), len(a.kids)):
             out = g_unify(p.kids[i], a.kids[i], tps, out)
         return out
     if p.k == "TFunc":

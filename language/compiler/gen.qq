@@ -665,6 +665,28 @@ fn gen_stmt(s: Node):
         store_rbp_rax(off)
         own(off, t)
         g_declare(s.name, off, t)
+    elif k == "LetTuple":
+        g_set_line(s.line)
+        let tt = value(s.kids[1], None)
+        let pat = s.kids[0]
+        let off_obj = alloc_slot()
+        drop_slot_keep(off_obj, tt)
+        store_rbp_rax(off_obj)
+        own(off_obj, tt)
+        for i in 0..len(pat.kids):
+            var ft = t_unit()
+            if tt.k == "TTuple" and i < len(tt.kids):
+                ft = tt.kids[i]
+            load_rax_rbp(off_obj)
+            ld(RAX, RAX, 24 + 8 * i)
+            bump(ft)
+            let off = alloc_slot()
+            drop_slot_keep(off, ft)
+            store_rbp_rax(off)
+            own(off, ft)
+            g_declare(pat.kids[i].name, off, ft)
+        load_rax_rbp(off_obj)
+        drop_rax(tt)
     elif k == "Assign":
         g_set_line(s.line)
         match g_lookup(s.name):
@@ -958,6 +980,47 @@ fn gen_match_arms(s: Node, as_expr: Bool) -> Node:
                 store_rbp_rax(off)
                 own(off, ft)
                 scope[pat.kids[q].name] = Slot(off: off, t: ft)
+        elif pat.k == "PTuple":
+            for q in 0..len(pat.kids):
+                let sub = pat.kids[q]
+                var ft = t_unit()
+                if st0.k == "TTuple" and q < len(st0.kids):
+                    ft = st0.kids[q]
+                if sub.k == "PInt":
+                    load_rax_rbp(slot)
+                    ld(RAX, RAX, 24 + 8 * q)
+                    movi(RCX, sub.num)
+                    cmp(RAX, RCX)
+                    jcc(JNE, next)
+                elif sub.k == "PBool":
+                    load_rax_rbp(slot)
+                    ld(RAX, RAX, 24 + 8 * q)
+                    var bv = 0
+                    if sub.flag:
+                        bv = 1
+                    movi(RCX, bv)
+                    cmp(RAX, RCX)
+                    jcc(JNE, next)
+                elif sub.k == "PStr" or sub.k == "PChar":
+                    let o = intern(sub.name)
+                    load_rax_rbp(slot)
+                    ld(RAX, RAX, 24 + 8 * q)
+                    mov_data(RCX, o)
+                    call(rl_str_eq)
+                    test_rax_rax()
+                    jcc(JE, next)
+                elif sub.k == "PWild" or sub.k == "Name" or (sub.k == "PVariant" and len(sub.kids) == 0):
+                    load_rax_rbp(slot)
+                    ld(RAX, RAX, 24 + 8 * q)
+                    bump(ft)
+                    let off = alloc_slot()
+                    drop_slot_keep(off, ft)
+                    store_rbp_rax(off)
+                    own(off, ft)
+                    if sub.k != "PWild" and sub.name != "_":
+                        scope[sub.name] = Slot(off: off, t: ft)
+                else:
+                    g_mismatch()
         gf.scopes.push(scope)
         if as_expr:
             t = gen_block_value(arm.kids[1].kids)
@@ -1103,6 +1166,12 @@ fn place(e: Node, insert: Bool) -> Node:
         g_set_line(e.line)
         let bt = place(e.kids[0], false)
         make_unique(bt)
+        if bt.k == "TTuple":
+            let idx = field_index(e.name)
+            if idx < 0 or idx >= len(bt.kids):
+                return g_mismatch()
+            lea(RAX, RAX, 24 + 8 * idx)
+            return bt.kids[idx]
         match struct_fields(bt):
             Some(sf):
                 for i in 0..len(sf.kids):
@@ -1412,6 +1481,8 @@ fn gen_expr(e: Node, want: Option[Node]) -> Node:
         return call_named(e.name, e.kids, want)
     if k == "Array":
         return gen_array(e, want)
+    if k == "Tuple":
+        return gen_tuple(e)
     if k == "MapLit":
         return gen_maplit(e, want)
     if k == "Index":
@@ -1427,6 +1498,16 @@ fn gen_expr(e: Node, want: Option[Node]) -> Node:
             bump(ft0)
             return ft0
         let bt = gen_expr(b, None)
+        if bt.k == "TTuple":
+            let idx = field_index(e.name)
+            if idx < 0 or idx >= len(bt.kids):
+                return g_mismatch()
+            let ft = bt.kids[idx]
+            push_rax()
+            ld(RAX, RAX, 24 + 8 * idx)
+            bump(ft)
+            drop_under(bt)
+            return ft
         match struct_fields(bt):
             Some(sf):
                 for i in 0..len(sf.kids):
@@ -1508,6 +1589,17 @@ fn gen_var(e: Node, want: Option[Node]) -> Node:
     if g_funcs.has(name):
         return fn_value(name)
     return g_unsup(FNVAL)
+
+# a tuple is an untagged object: member i lives at 24 + 8*i (G203)
+fn gen_tuple(e: Node) -> Node:
+    g_set_line(e.line)
+    var types: [Node] = []
+    for i in 0..len(e.kids):
+        let t = value(e.kids[i], None)
+        push_rax()
+        types.push(t)
+    build_obj(false, 0, types)
+    return with_kids("TTuple", types, e.line)
 
 fn gen_array(e: Node, want: Option[Node]) -> Node:
     g_set_line(e.line)
@@ -1607,6 +1699,12 @@ fn gen_borrow(e: Node) -> Node:
     if e.k == "Field":
         let bt = gen_borrow(e.kids[0])
         g_set_line(e.line)
+        if bt.k == "TTuple":
+            let idx = field_index(e.name)
+            if idx < 0 or idx >= len(bt.kids):
+                return g_mismatch()
+            ld(RAX, RAX, 24 + 8 * idx)
+            return bt.kids[idx]
         match struct_fields(bt):
             Some(sf):
                 for i in 0..len(sf.kids):
@@ -2201,6 +2299,18 @@ fn synth_repr(t: Node) -> Str:
     if g_funcs.has(name):
         return name
     var body: [Node] = []
+    if t.k == "TTuple":
+        var e = x_str("(")
+        for i in 0..len(t.kids):
+            var sep = ""
+            if i > 0:
+                sep = ", "
+            e = x_bin("Add", e, x_str(sep))
+            e = x_bin("Add", e, x_call("__repr", [x_field(x_var("v"), str(i))]))
+        body = [x_ret(x_bin("Add", e, x_str(")")))]
+        g_funcs[name] = x_func(name, [x_param("v", t)], t_str(), body)
+        g_prelude[name] = true
+        return name
     match struct_fields(t):
         Some(sf):
             var e = x_str(sf.name + "(")
@@ -2245,6 +2355,20 @@ fn synth_eq(t: Node) -> Str:
     if g_funcs.has(name):
         return name
     var body: [Node] = []
+    if t.k == "TTuple":
+        var e = x_bool(true)
+        var first = true
+        for i in 0..len(t.kids):
+            let c = x_bin("Eq", x_field(x_var("a"), str(i)), x_field(x_var("b"), str(i)))
+            if first:
+                e = c
+                first = false
+            else:
+                e = x_bin("And", e, c)
+        body = [x_ret(e)]
+        g_funcs[name] = x_func(name, [x_param("a", t), x_param("b", t)], t_bool(), body)
+        g_prelude[name] = true
+        return name
     match struct_fields(t):
         Some(sf):
             var e = x_bool(true)
