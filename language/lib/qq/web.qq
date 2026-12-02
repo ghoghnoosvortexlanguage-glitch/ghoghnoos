@@ -250,7 +250,10 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
         addrs = web_addresses(host)
     if len(addrs) == 0:
         return web_fail("name not found: " + host)
-    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: ghoghnoos\r\n"
+    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\n"
+    # a caller's User-Agent replaces the default: two of them make servers answer 400
+    if byte_find(lower(headers), "user-agent", 0) < 0:
+        req = req + "User-Agent: ghoghnoos\r\n"
     for h in split_lines(headers):
         if byte_len(h) > 0:
             req = req + h + "\r\n"
@@ -339,8 +342,14 @@ fn https_attempt(ip: Str, port: Int, host: Str, req: Str, timeout_ms: Int, conne
 fn split_lines(s: Str) -> [Str]:
     var out: [Str] = []
     for k in 0..part_count(s, "\n"):
-        out.push(part(s, "\n", k))
+        out.push(trim_cr(part(s, "\n", k)))
     return out
+
+# "Name: v\r\n" keeps its "\r": a header sent as "v\r\r\n" is a bad request
+fn trim_cr(s: Str) -> Str:
+    if byte_len(s) > 0 and byte_at(s, byte_len(s) - 1) == 13:
+        return substr(s, 0, byte_len(s) - 1)
+    return s
 
 fn header_value(head_lower: Str, name: Str) -> Str:
     let k = byte_find(head_lower, "\r\n" + name + ":", 0)
@@ -548,7 +557,10 @@ fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) ->
         web_last_error = "name not found: " + host
         return false
     let ip = wb_addrs[0]
-    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: ghoghnoos\r\n"
+    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\n"
+    # a caller's User-Agent replaces the default: two of them make servers answer 400
+    if byte_find(lower(headers), "user-agent", 0) < 0:
+        req = req + "User-Agent: ghoghnoos\r\n"
     for h in split_lines(headers):
         if byte_len(h) > 0:
             req = req + h + "\r\n"

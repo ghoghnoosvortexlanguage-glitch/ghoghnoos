@@ -778,8 +778,8 @@ parse	language/tests/net/proxy_mock.qq	b4f7f3eb2676ace2f131cdae1b64896d375bc3e6c
 check	language/tests/net/proxy_mock.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/proxy_mock.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/proxy_mock.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/net/server.qq	3c85a48ba059233f0459d6eb170e8b23df94137de227e3c4417841aa1c718220
-parse	language/tests/net/server.qq	7f3347415213e5466ee63324a93fa68c0e6a9f10f04cc70cf4d8604e27116408
+tokens	language/tests/net/server.qq	194d9ca500b24e7175ca27d5aec652a58fd30944493a9835fa717ad6927f4131
+parse	language/tests/net/server.qq	d899042ce532c0675b89378c5d2614f2f48398480e863645c33690cb38111aee
 check	language/tests/net/server.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/server.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/server.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
@@ -793,8 +793,8 @@ parse	language/tests/net/simorgh_mock.qq	2c9bbeb7c1c08ee95e2331f11eaba520fc41532
 check	language/tests/net/simorgh_mock.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/simorgh_mock.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/simorgh_mock.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/net/web_client.qq	1876ad1fe5271a8f6c49eae79a6b2aa34ba81d62979c50a768ee82c48e799397
-parse	language/tests/net/web_client.qq	1d95f478dcd3735b506b316c92f8239c682a39e53aa8c7596b7449af93d92f1b
+tokens	language/tests/net/web_client.qq	d013eba8f815bb549ec21a2ac2174dd4ac6f07425a6ce8791e806935bb0e9f99
+parse	language/tests/net/web_client.qq	2948e546b533bf4094f492cefe2206efdc39c40a9837380b8565f321015a4f96
 check	language/tests/net/web_client.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/web_client.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/web_client.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c

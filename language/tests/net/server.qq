@@ -41,7 +41,20 @@ while served < count:
     let path = part(first, " ", 1)
     let he = find(req, "\r\n\r\n", 0)
     let body = substr(req, he + 4, len(req) - he - 4)
-    if path == "/plain":
+    if path == "/hdr":
+        # regression (G110): a header sent with "\r\n" must not reach the server as "v\r\r\n";
+        # the bytes between the request line and the empty line are checked one by one
+        var bad = false
+        var j = find(req, "\r\n", 0) + 2
+        while j < he - 1:
+            if byte_at(req, j) == 13 and byte_at(req, j + 1) == 13:
+                bad = true
+            j += 1
+        if bad:
+            tcp_send(s, answer("400 Bad Request", "text/plain", "bad"))
+        else:
+            tcp_send(s, answer("200 OK", "text/plain", "hdr ok"))
+    elif path == "/plain":
         tcp_send(s, answer("200 OK", "text/plain", "متن ساده"))
     elif path == "/chunked":
         tcp_send(s, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n")

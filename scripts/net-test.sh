@@ -8,7 +8,7 @@ BIN=./bin/ghoghnoos
 PORT=39418
 fail=0
 log=$(mktemp)
-"$BIN" run language/tests/net/server.qq $PORT 40 > "$log" 2>&1 &
+"$BIN" run language/tests/net/server.qq $PORT 46 > "$log" 2>&1 &
 srv=$!
 for _ in $(seq 1 100); do
     grep -q ready "$log" && break

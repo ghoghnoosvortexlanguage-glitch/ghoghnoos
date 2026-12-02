@@ -6235,10 +6235,17 @@ fn http_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) -
     if fd < 0:
         return -1
     var req = __sb_new(256 + __blen(body))
-    req = __sb_add(req, method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\nUser-Agent: ghoghnoos\r\n")
+    # a caller's User-Agent replaces the default: two of them make servers answer 400
+    req = __sb_add(req, method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\n")
+    if __bfind(__ascii_lower(headers), "user-agent", 0) < 0:
+        req = __sb_add(req, "User-Agent: ghoghnoos\r\n")
     for h in __split(headers, "\n"):
-        if __blen(h) > 0:
-            req = __sb_add(req, h + "\r\n")
+        # a header line given as "Name: v\r\n" keeps its "\r": sending "v\r\r\n" is a bad request
+        var line = h
+        if __blen(line) > 0 and __byte(line, __blen(line) - 1) == 13:
+            line = __str_slice(line, 0, __blen(line) - 1)
+        if __blen(line) > 0:
+            req = __sb_add(req, line + "\r\n")
     if __blen(body) > 0 or method == "POST" or method == "PUT":
         req = __sb_add(req, "Content-Length: " + str(__blen(body)) + "\r\n")
     req = __sb_add(req, "\r\n")
