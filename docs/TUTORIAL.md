@@ -1278,6 +1278,58 @@ match json_parse("{\"ok\": true}"):
 
 **نکته:** نام فایل ماژول با حرف کوچک و بدون فاصله باشد (`geometry.qq`، `helpers.qq`). نام فایل همان نام ماژول است.
 
+### تکرار روی هر نوعی: `for x in it` و پروتکل `next`
+
+`for x in xs` روی آرایه‌ها، رشته‌ها و Map کار می‌کند. اما هر نوعِ خودت هم می‌تواند تکرارشدنی باشد: کافی است متدی به نام `next` داشته باشد که مقدار بعدی و **حالت بعدی** را با هم برگرداند:
+
+```
+next(self) -> (Option[T], Self)
+```
+
+حالت در خود مقدار می‌ماند و به بیرون نمی‌ریزد، پس هر گام فقط یک کپی از یک struct تخت است — بدون تخصیص حافظه.
+
+```qq
+struct Rng:
+    i: Int
+    n: Int
+    step: Int
+
+impl Rng:
+    fn next(self) -> (Option[Int], Rng):
+        if self.i >= self.n:
+            let z: Option[Int] = None
+            return (z, self)
+        return (Some(self.i), Rng(self.i + self.step, self.n, self.step))
+
+for x in Rng(0, 9, 3):
+    print(x)
+```
+```text
+0
+3
+6
+```
+
+کتابخانهٔ آمادهٔ `qq.iter` چند تکرارگر تنبل دارد: `range(a, b)`، `skip(it, k)` و `take(it, k)`.
+
+```qq
+import qq.iter
+
+for x in skip(range(0, 6), 4):
+    print(x)
+
+for x in take(range(0, 9), 2):
+    print(x)
+```
+```text
+4
+5
+0
+1
+```
+
+اگر نوعی متد `next` نداشته باشد، خطای روشن می‌گیری، نه حلقهٔ خالی.
+
 ### `pub` و آوردن نام‌های مشخص
 
 با `import geometry` همهٔ نام‌های آن فایل در دسترس‌اند. اگر بخواهی فقط چند نام را بیاوری، آن‌ها را در ماژول با `pub` علامت بزن و در فایل اصلی `from ... import ...` بنویس.

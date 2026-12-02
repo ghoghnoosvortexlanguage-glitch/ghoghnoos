@@ -18585,6 +18585,76 @@ fn emb_39() -> Str:
 fn emb_40() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
+    p.push("# qq.iter: lazy iterators (G209). An iterator is any value type whose method is")
+    p.push("#   next(self) -> (Option[T], Self)")
+    p.push("# and `for x in it` runs it: the second tuple element is the next state, so iteration")
+    p.push("# allocates nothing — every step is a copy of a flat struct.")
+    p.push("#   import qq.iter")
+    p.push("#   for x in range(0, 4):")
+    p.push("#       print(x)            # 0 1 2 3")
+    p.push("pub struct Range:")
+    p.push("    i: Int")
+    p.push("    n: Int")
+    p.push("")
+    p.push("pub fn range(a: Int, b: Int) -> Range:")
+    p.push("    return Range(a, b)")
+    p.push("")
+    p.push("impl Range:")
+    p.push("    fn next(self) -> (Option[Int], Range):")
+    p.push("        if self.i >= self.n:")
+    p.push("            let z: Option[Int] = None")
+    p.push("            return (z, self)")
+    p.push("        return (Some(self.i), Range(self.i + 1, self.n))")
+    p.push("")
+    p.push("# ------------- concrete adapters: same protocol, no closure, no allocation -------------")
+    p.push("")
+    p.push("pub struct Skip:")
+    p.push("    r: Range")
+    p.push("    k: Int")
+    p.push("")
+    p.push("pub fn skip(r: Range, k: Int) -> Skip:")
+    p.push("    return Skip(r, k)")
+    p.push("")
+    p.push("impl Skip:")
+    p.push("    fn next(self) -> (Option[Int], Skip):")
+    p.push("        var cur = self.r")
+    p.push("        var left = self.k")
+    p.push("        loop:")
+    p.push("            if left <= 0:")
+    p.push("                break")
+    p.push("            let r = cur.next()")
+    p.push("            match r.0:")
+    p.push("                Some(_):")
+    p.push("                    cur = r.1")
+    p.push("                    left = left - 1")
+    p.push("                None:")
+    p.push("                    return (r.0, Skip(cur, 0))")
+    p.push("        let r = cur.next()")
+    p.push("        return (r.0, Skip(r.1, 0))")
+    p.push("")
+    p.push("pub struct Take:")
+    p.push("    r: Range")
+    p.push("    k: Int")
+    p.push("")
+    p.push("pub fn take(r: Range, k: Int) -> Take:")
+    p.push("    return Take(r, k)")
+    p.push("")
+    p.push("impl Take:")
+    p.push("    fn next(self) -> (Option[Int], Take):")
+    p.push("        if self.k <= 0:")
+    p.push("            let z: Option[Int] = None")
+    p.push("            return (z, self)")
+    p.push("        let r = self.r.next()")
+    p.push("        var next_k = self.k - 1")
+    p.push("        if self.k <= 0:")
+    p.push("            next_k = 0")
+    p.push("        return (r.0, Take(r.1, next_k))")
+    p.push("")
+    return p.join("\n")
+
+fn emb_41() -> Str:
+    var p: [Str] = []
+    p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11 (D-107): bash scripts/jpeg-test.sh, 17 checks green. The AC coefficients and the 3-component colour path are only exercised by a real picture.")
     p.push("# Baseline JPEG decoder (sequential DCT, 8-bit, Huffman coding, one interleaved scan, 1 or 3 components), for the pictures of a")
     p.push("# camera that sends MJPEG. Written from the structure of the standard (markers, canonical Huffman codes, zigzag order,")
@@ -19196,7 +19266,7 @@ fn emb_40() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_41() -> Str:
+fn emb_42() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.json (moved from ide/, D-087): a full JSON reader (objects, arrays, strings with \\uXXXX and surrogate pairs, numbers,")
@@ -19444,7 +19514,7 @@ fn emb_41() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_42() -> Str:
+fn emb_43() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11 (D-108): bash scripts/kdf-test.sh, 11 checks green with the vectors of RFC 7914 (not the N = 16384 one; QQ_KDF_FULL=1 runs it).")
@@ -19603,7 +19673,7 @@ fn emb_42() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_43() -> Str:
+fn emb_44() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11: RFC 6979 and RFC 5903 vectors, the ladder against qq.crypto's double-and-add, refusal of bad input; scripts/p256-check.sh and scripts/ci.sh green (D-105).")
@@ -19907,7 +19977,7 @@ fn emb_43() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_44() -> Str:
+fn emb_45() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# NOT COMPILED AND NOT TESTED YET (written 2026-11-17 without being able to run the compiler). Run: bash scripts/sha3-test.sh")
@@ -20101,7 +20171,7 @@ fn emb_44() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_45() -> Str:
+fn emb_46() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection")
@@ -20826,7 +20896,7 @@ fn emb_45() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_46() -> Str:
+fn emb_47() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses qq.tls: TLS 1.3 with the")
@@ -21548,7 +21618,7 @@ fn emb_46() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_47() -> Str:
+fn emb_48() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -22836,7 +22906,7 @@ fn emb_47() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_48() -> Str:
+fn emb_49() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only")
@@ -23806,11 +23876,11 @@ fn emb_48() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/crypto.qq", "lib/qq/deflate.qq", "lib/qq/ed25519.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/p256.qq", "lib/qq/sha3.qq", "lib/qq/tls.qq", "lib/qq/web.qq", "lib/qq/x509.qq", "lib/qq/zstd.qq"]
+    return ["compiler/prelude.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/crypto.qq", "lib/qq/deflate.qq", "lib/qq/ed25519.qq", "lib/qq/iter.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/p256.qq", "lib/qq/sha3.qq", "lib/qq/tls.qq", "lib/qq/web.qq", "lib/qq/x509.qq", "lib/qq/zstd.qq"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "407213948-870706551"
+    return "891093351-252605849"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -23894,22 +23964,24 @@ fn embedded_text(name: Str) -> Str:
         return emb_38()
     if name == "lib/qq/ed25519.qq":
         return emb_39()
-    if name == "lib/qq/jpeg.qq":
+    if name == "lib/qq/iter.qq":
         return emb_40()
-    if name == "lib/qq/json.qq":
+    if name == "lib/qq/jpeg.qq":
         return emb_41()
-    if name == "lib/qq/kdf.qq":
+    if name == "lib/qq/json.qq":
         return emb_42()
-    if name == "lib/qq/p256.qq":
+    if name == "lib/qq/kdf.qq":
         return emb_43()
-    if name == "lib/qq/sha3.qq":
+    if name == "lib/qq/p256.qq":
         return emb_44()
-    if name == "lib/qq/tls.qq":
+    if name == "lib/qq/sha3.qq":
         return emb_45()
-    if name == "lib/qq/web.qq":
+    if name == "lib/qq/tls.qq":
         return emb_46()
-    if name == "lib/qq/x509.qq":
+    if name == "lib/qq/web.qq":
         return emb_47()
-    if name == "lib/qq/zstd.qq":
+    if name == "lib/qq/x509.qq":
         return emb_48()
+    if name == "lib/qq/zstd.qq":
+        return emb_49()
     return ""

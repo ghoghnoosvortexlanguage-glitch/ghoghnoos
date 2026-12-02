@@ -24,7 +24,7 @@ TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غ
    بستن تمیز. TLS 1.2 **پیاده نشود** مگر صاحب پروژه بخواهد (ثبت).
 8. **G108** DNS stub resolver (UDP، سپس TCP برای پاسخ بزرگ)، `/etc/resolv.conf` و `/etc/hosts`، کش با TTL؛ نیازمند UDP (`udp_*` در qq.net). **تکمیل 2026-11-14**؛ آزمون‌های `dns-test.sh` و `ipv6-test.sh`.
 9. **G109** IPv6 و الگوریتم انتخاب نشانی ساده (Happy Eyeballs سبک، از روی RFC 8305). **تکمیل 2026-11-14**؛ انتخاب IPv6-first با مهلت اتصال ۲۵۰ms و fallback ترتیبی، نه race هم‌زمان کامل.
-10. **G110** `http_request` با `https://`، redirect محدود، gzip (پس از G1201)، سقف بدنه، مهلت کلی؛ محیط ققنوس پیش‌فرض را به `https://www.karafzardigital.com` ببرد
+10. **G110** `http_request` با `https://`، redirect محدود، gzip (پس از G1201)، سقف بدنه، مهلت کلی؛ محیط ققنوس پیش‌فرض را به `https://www.ghoghnoosvortex.com` ببرد
     (کلید همچنان فقط در settings).
 11. **G111** آزمون منفی: با `openssl s_server` و گواهی‌های آزمون ساخته‌شده با openssl (فقط تست): منقضی، نام غلط، CA ناشناس، امضای خراب،
     زنجیره‌ی ناقص، کلید ضعیف — همه با پیام فارسی رد شوند.
@@ -110,5 +110,5 @@ TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غ
 - هنوز **تکمیل G101/G106 نیست**: nameConstraints فقط برای dNSName پشتیبانی می‌شود و GeneralNameهای دیگر/maximum/minimum غیرصفر fail-closed رد می‌شوند؛ قواعد کامل همه‌ی Nameها/extensionها و fuzz هدایت‌شده/طولانی‌مدت مانده‌اند؛ پیام خطاهای G111 هنوز فارسی‌سازی نشده است. mutation smoke-fuzz با ۸۸۲۷ ورودی در CI سبز است. اجرای CI پس از همین تغییرات باید دوباره تأیید شود؛ آزمون نصب جداگانه‌ی package فقط به‌علت نبود `unshare` در اجرای قبلی رد شد (SKIP).
 
 ## معیار پایان
-`scripts/tls-test.sh` شامل آزمون‌های منفی سبز؛ `bin/ghoghnoos run` نمونه‌ای که `https://www.karafzardigital.com/api/health` را با اعتبارسنجی زنجیره‌ی کامل طبق دامنه‌ی G101/G106 می‌گیرد → 200؛
+`scripts/tls-test.sh` شامل آزمون‌های منفی سبز؛ `bin/ghoghnoos run` نمونه‌ای که `https://www.ghoghnoosvortex.com/api/health` را با اعتبارسنجی زنجیره‌ی کامل طبق دامنه‌ی G101/G106 می‌گیرد → 200؛
 جزئیات TLS و رمزنگاری آزموده‌شده در ردیف ۶۷ `CAPABILITY_MATRIX.md` ثبت شده‌اند. ردیف ۶۶ به‌دلیل قابلیت‌های شبکه‌ی باقی‌مانده ◐ می‌ماند؛ ردیف ۶۷ نیز تا Ed25519 و دیگر موارد برنامه‌ریزی‌شده ◐ است. تکمیل G107 یا G109 به‌تنهایی به‌معنی تکمیل کل T10 نیست.

@@ -35,6 +35,44 @@ fn opt_some(v: Node) -> Node:
     n.flag = true
     return n
 
+# `for v in it` on a struct iterator (G209) becomes a loop over the protocol
+#   next(self) -> (Option[T], Self)   — the second element is the next state.
+# The engine evaluates the receiver once, binds it to `nm`, and opens a scope for that name;
+# this node is then generated/interpreted like any other statement.
+#   loop:
+#       let <nm>_r = <nm>.next()
+#       <nm> = <nm>_r.1
+#       match <nm>_r.0:
+#           Some(v): <body>
+#           None: break
+global q_iter_seq: Int = 0
+
+fn iter_fresh() -> Str:
+    q_iter_seq += 1
+    return "__qq_it" + str(q_iter_seq)
+
+fn iter_field(which: Str, name: Str, line: Int) -> Node:
+    var f = with_kids("Field", [named("Var", name, line)], line)
+    f.name = which
+    return f
+
+fn for_iter_block(nm: Str, v: Str, stmts: [Node], label: Str, line: Int) -> Node:
+    let rv = nm + "_r"
+    var nxt = with_kids("Method", [named("Var", nm, line)], line)
+    nxt.name = "next"
+    var pat = named("PVariant", "Some", line)
+    pat.kids.push(named("Name", v, line))
+    var arm_some = with_kids("Arm", [pat, with_kids("Block", stmts, line)], line)
+    var arm_none = with_kids("Arm", [named("PVariant", "None", line), with_kids("Block", [node("Break", line)], line)], line)
+    var m = with_kids("Match", [iter_field("0", rv, line), arm_some, arm_none], line)
+    var asg = with_kids("Assign", [iter_field("1", rv, line)], line)
+    asg.name = nm
+    var dl = with_kids("Let", [named("Var", rv, line), nxt], line)
+    dl.name = rv
+    var lp = with_kids("Loop", [with_kids("Block", [dl, asg, m], line)], line)
+    lp.name = label
+    return lp
+
 # ---------- debug form (Rust pretty debug layout) ----------
 
 fn sp(n: Int) -> Str:

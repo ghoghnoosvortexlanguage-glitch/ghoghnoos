@@ -102,7 +102,7 @@ fn unify(p: Node, a: Node, m0: Map[Str, Node]) -> UR:
         m[p.name] = a
         return UR(ok: true, m: m)
     let same_kind = p.k == a.k
-    if same_kind and (p.k == "TArray" or p.k == "TOption" or p.k == "TMap" or p.k == "TResult"):
+    if same_kind and (p.k == "TArray" or p.k == "TOption" or p.k == "TMap" or p.k == "TResult" or p.k == "TTuple"):
         for i in 0..len(p.kids):
             let r = unify(p.kids[i], a.kids[i], m)
             if not r.ok:
@@ -736,7 +736,11 @@ fn check_stmt(s: Node):
         if it.k == "TArray" or it.k == "TMap":
             elem = it.kids[0]
         elif it.k != "TStr":
-            cerr(line, "حلقه‌ی for روی نوع " + tname(it) + " ممکن نیست")
+            match iter_elem(it):
+                Some(et):
+                    elem = et
+                None:
+                    cerr(line, "حلقه‌ی for روی نوع " + tname(it) + " ممکن نیست")
         loop_body(s.name, elem, s.kids[1].kids)
     elif k == "Match":
         check_match(s)
@@ -761,6 +765,35 @@ fn check_stmt(s: Node):
                 j -= 1
             if not found:
                 cerr(line, "برچسب «" + s.name + "» روی هیچ حلقه‌ای نیست")
+
+# G209: the element type of a struct iterator — a type whose `next` method is
+# `next(self) -> (Option[T], Self)`. None when the type does not follow the protocol.
+fn iter_elem(t: Node) -> Option[Node]:
+    if t.k != "TNamed" and t.k != "TApp":
+        return None
+    let key = key_of(t) + ".next"
+    if not c_funcs.has(key):
+        return None
+    let sg = c_funcs[key]
+    if len(sg.params) != 1:
+        return None
+    var sm: Map[Str, Node] = {}
+    if len(sg.tps) > 0:
+        let u = unify(sg.params[0], t, sm)
+        if not u.ok:
+            return None
+        sm = u.m
+    elif not teq(sg.params[0], t):
+        return None
+    let rt = subst(sg.ret, sm)
+    if rt.k != "TTuple" or len(rt.kids) != 2:
+        return None
+    let o = rt.kids[0]
+    if o.k != "TOption" or len(o.kids) != 1:
+        return None
+    if not teq(rt.kids[1], t):
+        return None
+    return Some(o.kids[0])
 
 fn loop_body(v: Str, t: Node, body: [Node]):
     c_scopes.push({v: VI(ty: t, mutable: false)})

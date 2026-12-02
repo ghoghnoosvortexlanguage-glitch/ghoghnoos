@@ -904,7 +904,24 @@ fn gen_for_each(s: Node):
         call_rax("__str_chars", t_str())
         et = t_str()
     else:
-        g_mismatch()
+        # G209: struct iterator — next(self) -> (Option[T], Self); the loop is the same
+        # desugared shape the interpreter runs, so no loop is written twice.
+        let nm = iter_fresh()
+        let sl = alloc_slot()
+        drop_slot_keep(sl, it)
+        store_rbp_rax(sl)
+        own(sl, it)
+        var im: Map[Str, Slot] = {}
+        im[nm] = Slot(off: sl, t: it)
+        gf.scopes.push(im)
+        gen_stmt(for_iter_block(nm, s.name, s.kids[1].kids, "", s.line))
+        gf.scopes.pop()
+        if is_obj(it):
+            ld(RDI, RBP, sl)
+            call_drop()
+            xor(RAX, RAX)
+            store_rbp_rax(sl)
+        return
     let arr = alloc_slot()
     let arr_t = t_arr(et)
     drop_slot_keep(arr, arr_t)

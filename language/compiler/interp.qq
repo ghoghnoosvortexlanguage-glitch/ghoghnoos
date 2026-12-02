@@ -255,6 +255,10 @@ fn i_exec(s: Node) -> Int:
         let it = i_eval(s.kids[0])
         if early:
             return F_RETURN
+        if it.k == 7 and it.s != "" and i_funcs.has(it.s + ".next"):
+            let nm = iter_fresh()
+            i_declare(nm, it)
+            return i_exec(for_iter_block(nm, s.name, s.kids[1].kids, "", s.line))
         var items: [Val] = []
         if it.k == 5:
             items = it.items

@@ -1,0 +1,24 @@
+# G209: `for x in it` runs any value type whose method is next(self) -> (Option[T], Self).
+struct Rng:
+    i: Int
+    n: Int
+    step: Int
+
+impl Rng:
+    fn next(self) -> (Option[Int], Rng):
+        if self.i >= self.n:
+            let z: Option[Int] = None
+            return (z, self)
+        return (Some(self.i), Rng(self.i + self.step, self.n, self.step))
+
+for x in Rng(0, 9, 3):
+    print(x)
+
+var total = 0
+for x in Rng(1, 4, 1):
+    total = total + x
+print(total)
+
+for a in Rng(0, 2, 1):
+    for b in Rng(0, 2, 1):
+        print(a * 10 + b)

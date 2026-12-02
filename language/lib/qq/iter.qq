@@ -1,0 +1,65 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# qq.iter: lazy iterators (G209). An iterator is any value type whose method is
+#   next(self) -> (Option[T], Self)
+# and `for x in it` runs it: the second tuple element is the next state, so iteration
+# allocates nothing — every step is a copy of a flat struct.
+#   import qq.iter
+#   for x in range(0, 4):
+#       print(x)            # 0 1 2 3
+pub struct Range:
+    i: Int
+    n: Int
+
+pub fn range(a: Int, b: Int) -> Range:
+    return Range(a, b)
+
+impl Range:
+    fn next(self) -> (Option[Int], Range):
+        if self.i >= self.n:
+            let z: Option[Int] = None
+            return (z, self)
+        return (Some(self.i), Range(self.i + 1, self.n))
+
+# ------------- concrete adapters: same protocol, no closure, no allocation -------------
+
+pub struct Skip:
+    r: Range
+    k: Int
+
+pub fn skip(r: Range, k: Int) -> Skip:
+    return Skip(r, k)
+
+impl Skip:
+    fn next(self) -> (Option[Int], Skip):
+        var cur = self.r
+        var left = self.k
+        loop:
+            if left <= 0:
+                break
+            let r = cur.next()
+            match r.0:
+                Some(_):
+                    cur = r.1
+                    left = left - 1
+                None:
+                    return (r.0, Skip(cur, 0))
+        let r = cur.next()
+        return (r.0, Skip(r.1, 0))
+
+pub struct Take:
+    r: Range
+    k: Int
+
+pub fn take(r: Range, k: Int) -> Take:
+    return Take(r, k)
+
+impl Take:
+    fn next(self) -> (Option[Int], Take):
+        if self.k <= 0:
+            let z: Option[Int] = None
+            return (z, self)
+        let r = self.r.next()
+        var next_k = self.k - 1
+        if self.k <= 0:
+            next_k = 0
+        return (r.0, Take(r.1, next_k))

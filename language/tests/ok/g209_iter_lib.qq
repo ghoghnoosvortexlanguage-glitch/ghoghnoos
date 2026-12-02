@@ -1,0 +1,16 @@
+# G209: qq.iter — range/skip/take are lazy value-type iterators, no allocation per step.
+import qq.iter
+
+for x in range(0, 3):
+    print(x)
+
+for x in skip(range(0, 6), 4):
+    print(x)
+
+for x in take(range(0, 9), 2):
+    print(x)
+
+var n = 0
+for x in range(0, 5):
+    n = n + x
+print(n)
