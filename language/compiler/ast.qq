@@ -179,6 +179,11 @@ fn dbg(n: Node, ind: Int) -> Str:
         return d_struct("If", ["branches", "else_body", "line"], [d_list(bs, i4), ev, str(n.line)], ind)
     if k == "While":
         return d_struct("While", ["cond", "body", "line"], [dbg(n.kids[0], i4), d_kids(n.kids[1], i4), str(n.line)], ind)
+    if k == "Loop":
+        var nm = "None"
+        if n.name != "":
+            nm = d_tuple("Some", [quote_str(n.name)], i4)
+        return d_struct("Loop", ["label", "body", "line"], [nm, d_kids(n.kids[0], i4), str(n.line)], ind)
     if k == "For":
         return d_struct("For", ["var", "start", "end", "body", "line"], [quote_str(n.name), dbg(n.kids[0], i4), dbg(n.kids[1], i4), d_kids(n.kids[2], i4), str(n.line)], ind)
     if k == "Return":

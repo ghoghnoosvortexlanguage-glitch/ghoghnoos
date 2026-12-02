@@ -30,6 +30,7 @@ global c_globals: Map[Str, VI] = {}
 global c_scopes: [Map[Str, VI]] = []
 global c_ret = node("NoType", 0)
 global c_loops = 0
+global c_labels: [Str] = []
 global c_builtins: Map[Str, Sig] = {}
 
 fn cerr(line: Int, msg: Str):
@@ -335,6 +336,7 @@ fn check_program(p: Node):
     c_scopes = [{}]
     c_ret = no_type()
     c_loops = 0
+    c_labels = []
     check_stmts(p.kids[7].kids)
 
 fn valid_type(t: Node, line: Int):
@@ -386,6 +388,7 @@ fn check_func_body(f: Node):
         c_scopes[0][q.name] = VI(ty: q.kids[0], mutable: false)
     c_ret = f.kids[2]
     c_loops = 0
+    c_labels = []
     check_stmts(f.kids[3].kids)
     if f.kids[2].k != "TUnit" and not always_returns(f.kids[3].kids):
         cerr(f.line, "تابع «" + f.name + "» باید در همه‌ی مسیرها مقدار " + tname(f.kids[2]) + " برگرداند")
@@ -484,12 +487,20 @@ fn check_stmt(s: Node):
         let e = s.kids[len(s.kids) - 1]
         if e.flag:
             check_block(e.kids[0].kids)
+    elif k == "Loop":
+        c_loops += 1
+        c_labels.push(s.name)
+        check_block(s.kids[0].kids)
+        c_labels.pop()
+        c_loops -= 1
     elif k == "While":
         let ct = check_expr(s.kids[0], no_type())
         if ct.k != "TBool":
             cerr(line, "شرط حلقه باید Bool باشد، نه " + tname(ct))
         c_loops += 1
+        c_labels.push("")
         check_block(s.kids[1].kids)
+        c_labels.pop()
         c_loops -= 1
     elif k == "For":
         let a = check_expr(s.kids[0], no_type())
@@ -519,11 +530,22 @@ fn check_stmt(s: Node):
     elif k == "Break" or k == "Continue":
         if c_loops == 0:
             cerr(line, "break/continue فقط داخل حلقه مجاز است")
+        if s.name != "":
+            var found = false
+            var j = len(c_labels) - 1
+            while j >= 0:
+                if c_labels[j] != "" and c_labels[j] == s.name:
+                    found = true
+                j -= 1
+            if not found:
+                cerr(line, "برچسب «" + s.name + "» روی هیچ حلقه‌ای نیست")
 
 fn loop_body(v: Str, t: Node, body: [Node]):
     c_scopes.push({v: VI(ty: t, mutable: false)})
     c_loops += 1
+    c_labels.push("")
     check_block(body)
+    c_labels.pop()
     c_loops -= 1
     c_scopes.pop()
 

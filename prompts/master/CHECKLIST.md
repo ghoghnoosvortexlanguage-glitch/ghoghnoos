@@ -36,7 +36,7 @@
 - [ ] G203 tuple و بازکردن: `(a, b)`، `let (x, y) = p`، tuple در match، برگرداندن چند مقدار
 - [ ] G204 بازه به‌عنوان مقدار (`a..b`، `a..=b`، گام) و برش `xs[1..3]`، `s[1..3]` (بر اساس scalar) بدون کپی (نمای قرضی)
 - [ ] G205 `const` (مقدار زمان کامپایل) و `if`/`match` به‌عنوان عبارت
-- [ ] G206 `loop`، برچسب حلقه برای `break`/`continue` بیرونی
+- [x] G206 `loop`، برچسب حلقه برای `break`/`continue` بیرونی (۲۰۲۶-۱۲-۰۱؛ آزمون: نمونهٔ آموزش زیر `scripts/tutorial-check.sh` در CI — `PASS tutorial: 32 نمونه`؛ جزئیات در `docs/PROGRESS.md`)
 - [ ] G207 تابع بی‌نام با بدنه‌ی چندخطی؛ گرفتن محیط با معنای مقدار (D-050) و گزینه‌ی صریح گرفتن ارجاع
 - [ ] G208 enum generic (`Opt[T]`)، impl روی struct/enum generic، trait generic، متد پیش‌فرض trait، نوع وابسته (associated type)
 - [ ] G209 iterator: trait `Iter`، `yield`/generator، تبدیل‌های تنبل (`map/filter/zip/enumerate/take/skip/chain`) با هم‌جوشی بی‌تخصیص

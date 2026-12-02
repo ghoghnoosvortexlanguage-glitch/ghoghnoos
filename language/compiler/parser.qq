@@ -465,6 +465,13 @@ fn parse_stmt() -> Node:
                 break
         s.kids.push(else_body)
         return s
+    if k == "Loop":
+        advance()
+        var s = with_kids("Loop", [], line)
+        if pk() == "Ident":
+            s.name = ident("برچسب حلقه")
+        s.kids.push(parse_block())
+        return s
     if k == "While":
         advance()
         let cond = parse_expr()
@@ -495,8 +502,11 @@ fn parse_stmt() -> Node:
         return with_kids("Return", [value], line)
     if k == "Break" or k == "Continue":
         advance()
+        var s = node(k, line)
+        if pk() == "Ident":
+            s.name = ident("برچسب حلقه")
         end_stmt()
-        return node(k, line)
+        return s
     if k == "Match":
         advance()
         let subject = parse_expr()

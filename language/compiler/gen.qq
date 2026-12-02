@@ -39,6 +39,7 @@ struct Frame:
     zero_pos: Int
     nslots: Int
     loops: [Int]
+    names: [Str]
     epilogue: Int
     ret: Node
 
@@ -46,7 +47,19 @@ fn new_frame() -> Frame:
     let sc: Map[Str, Slot] = {}
     let no: [Slot] = []
     let lp: [Int] = []
-    return Frame(scopes: [sc], owned: no, zero_pos: 0, nslots: 0, loops: lp, epilogue: 0, ret: t_unit())
+    let nm: [Str] = []
+    return Frame(scopes: [sc], owned: no, zero_pos: 0, nslots: 0, loops: lp, names: nm, epilogue: 0, ret: t_unit())
+
+fn loop_target(name: Str, kind: Int) -> Int:
+    var i = len(gf.names) - 1
+    while i >= 0:
+        if name == "" or gf.names[i] == name:
+            if kind == 0:
+                return gf.loops[2 * i + 1]
+            return gf.loops[2 * i]
+        i -= 1
+    g_internal("برچسب «" + name + "» روی هیچ حلقه‌ای نیست")
+    return 0
 
 global gf = new_frame()
 global g_moves: Map[Int, Bool] = {}
@@ -719,7 +732,9 @@ fn gen_stmt(s: Node):
         gen_cond_jump(s.kids[0], end, false)
         gf.loops.push(top)
         gf.loops.push(end)
+        gf.names.push("")
         gen_block(s.kids[1].kids)
+        gf.names.pop()
         gf.loops.pop()
         gf.loops.pop()
         jmp(top)
@@ -756,7 +771,9 @@ fn gen_stmt(s: Node):
         gf.scopes.push(m)
         gf.loops.push(cont)
         gf.loops.push(done)
+        gf.names.push("")
         gen_block(s.kids[2].kids)
+        gf.names.pop()
         gf.loops.pop()
         gf.loops.pop()
         gf.scopes.pop()
@@ -778,14 +795,28 @@ fn gen_stmt(s: Node):
         if s.kids[0].flag:
             value(s.kids[0].kids[0], Some(gf.ret))
         jmp(gf.epilogue)
+    elif k == "Loop":
+        g_set_line(s.line)
+        let top = new_label()
+        let end = new_label()
+        gf.loops.push(top)
+        gf.loops.push(end)
+        gf.names.push(s.name)
+        bind(top)
+        gen_block(s.kids[0].kids)
+        jmp(top)
+        bind(end)
+        gf.names.pop()
+        gf.loops.pop()
+        gf.loops.pop()
     elif k == "Break":
         if len(gf.loops) == 0:
             g_internal("break خارج از حلقه")
-        jmp(gf.loops[len(gf.loops) - 1])
+        jmp(loop_target(s.name, 0))
     elif k == "Continue":
         if len(gf.loops) == 0:
             g_internal("continue خارج از حلقه")
-        jmp(gf.loops[len(gf.loops) - 2])
+        jmp(loop_target(s.name, 1))
 
 fn gen_for_each(s: Node):
     g_set_line(s.line)
@@ -830,7 +861,9 @@ fn gen_for_each(s: Node):
     gf.scopes.push(m)
     gf.loops.push(cont)
     gf.loops.push(done)
+    gf.names.push("")
     gen_block(s.kids[1].kids)
+    gf.names.pop()
     gf.loops.pop()
     gf.loops.pop()
     gf.scopes.pop()

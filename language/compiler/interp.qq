@@ -24,6 +24,7 @@ global F_NORMAL = 0
 global F_BREAK = 1
 global F_CONTINUE = 2
 global F_RETURN = 3
+global i_lbl = ""
 
 global bt_names: Map[Str, Bool] = {}
 
@@ -108,7 +109,12 @@ fn i_loop_iter(v: Str, x: Val, body: [Node]) -> Int:
     if early or r == F_RETURN:
         return F_RETURN
     if r == F_BREAK:
-        return F_NORMAL
+        if i_lbl == "":
+            return F_NORMAL
+        return F_BREAK
+    if r == F_CONTINUE and i_lbl != "":
+        return F_CONTINUE
+    i_lbl = ""
     return -1
 
 fn i_exec(s: Node) -> Int:
@@ -146,6 +152,20 @@ fn i_exec(s: Node) -> Int:
         if e.flag:
             return i_exec_block(e.kids[0].kids)
         return F_NORMAL
+    if k == "Loop":
+        while true:
+            let r = i_exec_block(s.kids[0].kids)
+            if r == F_RETURN:
+                return F_RETURN
+            if r == F_BREAK:
+                if i_lbl == "" or i_lbl == s.name:
+                    i_lbl = ""
+                    break
+                return F_BREAK
+            if r == F_CONTINUE and i_lbl != "" and i_lbl != s.name:
+                return F_CONTINUE
+            i_lbl = ""
+        return F_NORMAL
     if k == "While":
         while true:
             let c = i_eval(s.kids[0])
@@ -155,7 +175,12 @@ fn i_exec(s: Node) -> Int:
                 break
             let r = i_exec_block(s.kids[1].kids)
             if r == F_BREAK:
-                break
+                if i_lbl == "":
+                    break
+                return F_BREAK
+            if r == F_CONTINUE and i_lbl != "":
+                return F_CONTINUE
+            i_lbl = ""
             if r == F_RETURN:
                 return F_RETURN
         return F_NORMAL
@@ -227,8 +252,10 @@ fn i_exec(s: Node) -> Int:
         ret_val = v
         return F_RETURN
     if k == "Break":
+        i_lbl = s.name
         return F_BREAK
     if k == "Continue":
+        i_lbl = s.name
         return F_CONTINUE
     return F_NORMAL
 
