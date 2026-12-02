@@ -3,7 +3,7 @@
 # server's certificate chain checked against the system roots (QQ_TLS_ROOTS for tests), its name and its
 # CertificateVerify signature (D-077); there is no way to switch the checks off.
 #   import qq.web
-#   let body = web_request("GET", "https://www.karafzardigital.com/api/health", "", "", 10000)
+#   let body = web_request("GET", "https://www.ghoghnoosvortex.com/api/health", "", "", 10000)
 #   web_status() -> code (-1: no answer), web_headers() -> header lines, web_error() -> why it failed
 import qq.crypto
 import qq.deflate

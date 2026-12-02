@@ -1,0 +1,47 @@
+# G208 (2/3): a trait method with a body is a default; an impl may override it
+trait Greet:
+    fn name(self) -> Str
+    fn hi(self) -> Str:
+        return "hi " + self.name()
+
+struct Person:
+    n: Str
+
+impl Greet for Person:
+    fn name(self) -> Str:
+        return self.n
+
+struct Loud:
+    n: Str
+
+impl Greet for Loud:
+    fn name(self) -> Str:
+        return self.n
+    fn hi(self) -> Str:
+        return "HI " + self.name()
+
+enum Kind:
+    Cat
+    Dog
+
+impl Greet for Kind:
+    fn name(self) -> Str:
+        return "kind"
+
+print(Person(n: "sara").hi())
+print(Loud(n: "sara").hi())
+print(Kind.Cat.hi())
+
+trait Weight:
+    fn w(self) -> Int
+    fn w2(self) -> Int:
+        return self.w() * 2
+
+struct Box:
+    n: Int
+
+impl Weight for Box:
+    fn w(self) -> Int:
+        return self.n
+
+print(Box(n: 4).w(), Box(n: 4).w2())

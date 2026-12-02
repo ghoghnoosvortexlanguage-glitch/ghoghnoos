@@ -139,6 +139,15 @@ fn subst(t: Node, m: Map[Str, Node]) -> Node:
         r.kids[i] = subst(r.kids[i], m)
     return r
 
+# `Opt[T]` in an impl header keeps `T` as a plain name; method types carry `TParam T` (G208)
+fn tp_norm(t: Node, names: [Str]) -> Node:
+    if (t.k == "TNamed" or t.k == "TParam") and names.contains(t.name):
+        return named("TParam", t.name, t.line)
+    var r = t
+    for i in 0..len(r.kids):
+        r.kids[i] = tp_norm(r.kids[i], names)
+    return r
+
 fn has_param(t: Node) -> Bool:
     if t.k == "TParam":
         return true
@@ -353,10 +362,10 @@ fn check_program(p: Node):
                 let sig = c_funcs[fname]
                 var want: [Node] = []
                 for t in mt.kids[0].kids:
-                    want.push(subst(t, self_m))
+                    want.push(tp_norm(subst(t, self_m), tv))
                 var ok = len(sig.params) >= 1
                 if ok:
-                    ok = teq_list(sig.params.slice(1, len(sig.params)), want) and teq(sig.ret, subst(mt.kids[1], self_m))
+                    ok = teq_list(sig.params.slice(1, len(sig.params)), want) and teq(sig.ret, tp_norm(subst(mt.kids[1], self_m), tv))
                 if not ok:
                     cerr(im.line, "متد «" + mt.name + "» در پیاده‌سازی «" + tn + "» با امضای رابط نمی‌خواند")
             c_impls.push(key + "|" + tn)

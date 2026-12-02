@@ -34,7 +34,7 @@ fn chat_base() -> Str:
     if env("QQ_SIMORGH_URL") != "":
         b = env("QQ_SIMORGH_URL")
     if b == "":
-        b = "https://www.karafzardigital.com"
+        b = "https://www.ghoghnoosvortex.com"
     while ends_with(b, "/"):
         b = substr(b, 0, len(b) - 1)
     return b

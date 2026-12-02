@@ -1,0 +1,32 @@
+# G208 (3/3): Self in a signature resolves to the impl target, also for a generic enum
+trait Tag:
+    fn tag(self) -> Str
+    fn same(self) -> Self:
+        return self
+
+enum Opt[T]:
+    Some(value: T)
+    None
+
+impl Tag for Opt[T]:
+    fn tag(self) -> Str:
+        return "opt"
+
+impl Opt[T]:
+    fn twice(self) -> Opt[T]:
+        return self
+
+var o: Opt[Int] = Opt.Some(value: 3)
+print(o.same().tag())
+print(o.twice().tag())
+var n: Opt[Int] = Opt.None
+print(n.same().tag())
+
+struct Item:
+    n: Str
+
+impl Tag for Item:
+    fn tag(self) -> Str:
+        return self.n
+
+print(Item(n: "x").same().tag())
