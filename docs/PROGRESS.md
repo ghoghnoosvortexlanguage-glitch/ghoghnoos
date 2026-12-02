@@ -685,3 +685,10 @@
 - سقف `web_max_body` روی اندازهٔ **بازشده** اعمال می‌شود، نه روی بایت‌های روی سیم.
 - سرور آزمون `language/tests/net/server.qq` سه مسیر تازه دارد: `/gz` (پاسخ gzip درست)، `/gz-bad` (gzip خراب) و `/gz-cap` (پاسخ gzip که ۲۰۰۰۰ بایت باز می‌شود). `web_client.qq` و `web_client.out` سه بررسی تازه دارند و شمارش درخواست سرور از ۳۴ به ۴۰ رسید.
 - اجرا: `bash scripts/net-test.sh` → `PASS net qq.web (interp)`، `PASS net qq.web (run)`، `PASS net http (interp)`, `PASS net http (run)`, `PASS IPv6 HTTP and AAAA (interp/run)`.
+
+## G216 (پلهٔ ۱) — `type` مستعار نوع — 2026-12-01
+- نحو: `type نام = نوع` در سطح بالای برنامه. هر سه شکل مستعار کار می‌کند: ساده (`type Meters = Int`)، عمومی‌شدهٔ کتابخانه‌ای (`type Table = Map[Str, Int]`) و آرایه (`type Row = [Int]`).
+- لایه‌ها: `lexer.qq` (کلیدواژهٔ `type`)، `parser.qq` (جدول `p_aliases`، گرهٔ `TNamed` با ارجاع دیرهنگام در `parse_type`؛ تعریف تکراری خطا می‌دهد: «نوع «X» دوبار تعریف شده است»)؛ `check.qq` و `interp.qq` و `gen.qq` نیازی به تغییر مستقیم ندارند چون مستعار در زمان تجزیه باز می‌شود (کاملاً بی‌هزینهٔ اجرا).
+- راستی‌آزمایی همین دور: برنامهٔ نمونه با `run` و با باینری `build` هر دو `42` / `7` / `3` چاپ می‌کنند؛ `bash scripts/build.sh` (باینری ۶٬۴۱۴٬۸۹۶ بایت، نقطهٔ ثابت برقرار)؛ `golden: 1595 خروجی برابر مرجع`؛ `tutorial: 33 نمونه`؛ `i18n_compiler_check` → `messages checked: 449 missing: 0 catalog keys: 222`؛ `i18n_check` → `languages: 30 keys: 172 problems: 0`؛ `docs_check: 324 مسیر ۰ گم‌شده`.
+- آموزش (`docs/TUTORIAL.md`): بخش «پله ۱ — نام تازه برای نوع (`type`)» و بخش «پله ۱ — چه چیزی هنوز نیست» (tuple، `const`، match-به‌عنوان-عبارت، newtype) اضافه شد؛ نمونه‌ها اجراشدنی و زیر بازبین CI.
+- باز در همین بند: newtype بی‌هزینه (`type Meters(x: Int)` که بررسی جداگانهٔ نوع بدهد).

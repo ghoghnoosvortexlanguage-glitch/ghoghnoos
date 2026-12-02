@@ -7,6 +7,7 @@ import report
 
 global ptoks: [Token] = []
 global ppos = 0
+global p_aliases: Map[Str, Node] = {}
 
 fn peek() -> Token:
     return ptoks[ppos]
@@ -102,6 +103,8 @@ fn parse_type() -> Node:
         return with_kids("TMap", [k, v], 0)
     if name == "Int" or name == "Float" or name == "Bool" or name == "Str" or name == "Unit":
         return node("T" + name, 0)
+    if p_aliases.has(name):
+        return p_aliases[name]
     return named("TNamed", name, 0)
 
 fn field_list(close: Str) -> [Node]:
@@ -194,6 +197,7 @@ fn derive_expand(p: Node) -> Str:
     return out
 
 fn parse_program() -> Node:
+    p_aliases = {}
     var traits = node("L", 0)
     var impls = node("L", 0)
     var imports = node("L", 0)
@@ -219,6 +223,16 @@ fn parse_program() -> Node:
             impls.kids.push(r.kids[0])
             for f in r.kids[1].kids:
                 funcs.kids.push(f)
+        elif k == "Type":
+            let line = pline()
+            advance()
+            let tname_a = ident("نام نوع تازه")
+            expect("Assign", "'='")
+            let target = parse_type()
+            end_stmt()
+            if p_aliases.has(tname_a):
+                pfail("نوع «" + tname_a + "» دوبار تعریف شده است")
+            p_aliases[tname_a] = target
         elif k == "Import":
             let line = pline()
             advance()
