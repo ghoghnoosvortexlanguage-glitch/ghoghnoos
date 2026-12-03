@@ -23,6 +23,7 @@ struct UR:
 global c_funcs: Map[Str, Sig] = {}
 global c_structs: Map[Str, [Node]] = {}
 global c_struct_tps: Map[Str, [Str]] = {}
+global c_newtypes: Map[Str, Bool] = {}
 global c_traits: Map[Str, [Node]] = {}
 global c_impls: [Str] = []
 global c_tparams: Map[Str, [Str]] = {}
@@ -278,9 +279,12 @@ fn check_program(p: Node):
     c_inline_ok.clear()
     c_scopes = [{}]
     let structs = p.kids[3].kids
+    c_newtypes.clear()
     for s in structs:
         if is_prim("T" + s.name) or c_structs.has(s.name) or s.name == "Map":
             cerr(s.line, "نوع «" + s.name + "» دوباره تعریف شده است")
+        if s.flag:
+            c_newtypes[s.name] = true
         var fs: [Node] = []
         for f in s.kids[1].kids:
             fs.push(f)
@@ -1510,6 +1514,12 @@ fn check_expr(e: Node, expect: Node) -> Node:
         let bt = check_expr(e.kids[0], no_type())
         let t = e.kids[1]
         if bt.k == "TDynamic":
+            if t.k == "TArray" or t.k == "TMap" or t.k == "TOption" or t.k == "TResult":
+                return t
+            # G217: a struct or enum is checkable at run time by its name; a newtype is its base value, so `d as N`
+            # could not tell it from a plain base value and stays refused
+            if (t.k == "TNamed" or t.k == "TApp") and not c_newtypes.has(t.name) and (c_structs.has(t.name) or c_enums.has(t.name)):
+                return t
             if not is_prim(t.k) or t.k == "TUnit" or t.k == "TDynamic":
                 bad_op(line, "as", t)
             return t

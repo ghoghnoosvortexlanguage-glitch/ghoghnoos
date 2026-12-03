@@ -1226,7 +1226,41 @@ print(d as Int)
 خطای زمان اجرا [خط 2]: تبدیل نامعتبر
 ```
 
-و چون مرز صریح است، `Dynamic` بی‌اجازه وارد محاسبهٔ ایستا نمی‌شود: `let x: Int = dyn(5)` و `d + 1` هر دو خطای کامپایل می‌دهند. `Dynamic` امروز فقط در مفسر کار می‌کند؛ نمونه‌های این بخش را با `ghoghnoos interp` اجرا کن. کدساز بومی صریح رد می‌کند: «پشتیبانی‌نشده: Dynamic (فقط در مفسر) هنوز در backend بومی پشتیبانی نمی‌شود» و با کد خروج ۳ می‌ایستد.
+و چون مرز صریح است، `Dynamic` بی‌اجازه وارد محاسبهٔ ایستا نمی‌شود: `let x: Int = dyn(5)` و `d + 1` هر دو خطای کامپایل می‌دهند.
+
+`as` روی انواع مرکب هم کار می‌کند؛ نوع واقعی در زمان اجرا سنجیده می‌شود:
+
+```qqi
+struct Cell:
+    v: Dynamic
+    tag: Str
+
+let d = dyn([1, 2, 3])
+let xs = d as [Int]
+print(len(xs), xs[0] + xs[2])
+
+let m = dyn({"a": 1, "b": 2})
+print((m as Map[Str, Int])["b"])
+
+let c = dyn(Cell(v: dyn(7), tag: "cell"))
+let cc = c as Cell
+print(cc.tag, cc.v as Int + 1)
+
+let o = dyn(Some(4))
+match o as Option[Int]:
+    Some(x):
+        print("some", x)
+    None:
+        print("none")
+```
+```text
+3 4
+2
+cell 8
+some 4
+```
+
+`Dynamic` امروز فقط در مفسر کار می‌کند؛ نمونه‌های این بخش را با `ghoghnoos interp` اجرا کن. کدساز بومی صریح رد می‌کند: «پشتیبانی‌نشده: Dynamic (فقط در مفسر) هنوز در backend بومی پشتیبانی نمی‌شود» و با کد خروج ۳ می‌ایستد.
 
 ---
 

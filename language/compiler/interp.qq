@@ -1005,6 +1005,23 @@ fn i_eval(e: Node) -> Val:
             return vint(int(v.f))
         if tt.k == "TFloat" and v.k == 0:
             return vfloat(float(v.i))
+        # G217: the composite kinds keep their shape in a Val, so the cast only checks the runtime kind
+        if tt.k == "TArray":
+            if v.k == 5:
+                return v
+            rt_fail(e.line, "تبدیل نامعتبر")
+        if tt.k == "TMap":
+            if v.k == 6:
+                return v
+            rt_fail(e.line, "تبدیل نامعتبر")
+        if tt.k == "TOption" or tt.k == "TResult":
+            if v.k == 8:
+                return v
+            rt_fail(e.line, "تبدیل نامعتبر")
+        if tt.k == "TNamed" or tt.k == "TApp":
+            if (v.k == 7 and v.s == tt.name) or (v.k == 8 and v.t == tt.name):
+                return v
+            rt_fail(e.line, "تبدیل نامعتبر")
         if v.k < 0 or v.k > 3:
             rt_fail(e.line, "تبدیل نامعتبر")
         if (tt.k == "TInt" and v.k != 0) or (tt.k == "TFloat" and v.k != 1) or (tt.k == "TBool" and v.k != 2) or (tt.k == "TStr" and v.k != 3) or (tt.k == "TChar" and v.k != 3):
