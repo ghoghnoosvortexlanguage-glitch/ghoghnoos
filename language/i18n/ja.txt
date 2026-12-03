@@ -239,3 +239,5 @@ parse.attr_names_only=このバージョンの属性は名前のリストのみ�
 derive.rejected=@derive は受け付けません; 使用できるもの: {1}
 derive.dup_trait=トレイト「{1}」が @derive に二回あります
 derive.unsupported_field={2} のフィールド「{1}」は未対応の型です; impl を別に書いてください
+check.pat_alt_names=「|」のすべての枝は同じ名前を束縛する必要があります
+parse.pat_bind_simple=@ 束縛は単純な名前でのみ使用できます

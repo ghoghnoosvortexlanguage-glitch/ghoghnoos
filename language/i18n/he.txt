@@ -239,3 +239,5 @@ parse.attr_names_only=בגרסה זו התכונה מקבלת רק רשימת ש
 derive.rejected=@derive נדחה; מותר: {1}
 derive.dup_trait=הממשק «{1}» מופיע פעמיים ב־@derive
 derive.unsupported_field=השדה «{1}» ב־{2} בטיפוס שאינו נתמך; ממשו impl בנפרד
+check.pat_alt_names=כל ענפי «|» חייבים לקשור את אותו שם
+parse.pat_bind_simple=קישור @ מותר רק על שם פשוט

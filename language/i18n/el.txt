@@ -239,3 +239,5 @@ parse.attr_names_only=σε αυτή την έκδοση το γνώρισμα δ
 derive.rejected=@derive απορρίφθηκε· επιτρεπόμενα: {1}
 derive.dup_trait=η διεπαφή «{1}» είναι διπλή στο @derive
 derive.unsupported_field=το πεδίο «{1}» στο {2} έχει μη υποστηριζόμενο τύπο· γράψτε ξεχωριστό impl
+check.pat_alt_names=Όλοι οι κλάδοι «|» πρέπει να δεσμεύουν το ίδιο όνομα
+parse.pat_bind_simple=Η δέσμευση @ επιτρέπεται μόνο σε απλό όνομα

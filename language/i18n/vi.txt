@@ -239,3 +239,5 @@ parse.attr_names_only=trong phiên bản này thuộc tính chỉ nhận danh s�
 derive.rejected=@derive bị từ chối; được phép: {1}
 derive.dup_trait=trait «{1}» xuất hiện hai lần trong @derive
 derive.unsupported_field=trường «{1}» trong {2} có kiểu không được hỗ trợ; hãy viết impl riêng
+check.pat_alt_names=Mọi nhánh «|» phải ràng buộc cùng một tên
+parse.pat_bind_simple=Ràng buộc @ chỉ được phép trên một tên đơn giản

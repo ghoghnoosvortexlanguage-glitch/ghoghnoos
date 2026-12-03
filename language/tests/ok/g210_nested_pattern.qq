@@ -1,0 +1,29 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+enum Shape:
+    Circle(r: Int)
+    Rect(w: Int, h: Int)
+
+fn unwrap(s: Option[Shape]) -> Str:
+    return match s:
+        Some(Circle(r)) if r > 4:
+            "big circle " + str(r)
+        Some(Circle(r)):
+            "circle " + str(r)
+        Some(Rect(w, h)):
+            "rect " + str(w) + "x" + str(h)
+        None:
+            "none"
+
+fn pair(t: (Int, Str)) -> Str:
+    return match t:
+        (0, s):
+            "zero " + s
+        (n, s):
+            str(n) + " " + s
+
+print(unwrap(Some(Shape.Circle(r: 9))))
+print(unwrap(Some(Shape.Circle(r: 2))))
+print(unwrap(Some(Shape.Rect(w: 2, h: 3))))
+print(unwrap(None))
+print(pair((0, "a")))
+print(pair((5, "b")))

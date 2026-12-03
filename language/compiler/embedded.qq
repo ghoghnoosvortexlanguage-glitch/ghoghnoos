@@ -7264,6 +7264,8 @@ fn emb_3() -> Str:
     p.push("derive.rejected=@derive رفض؛ الميزات المسموحة: {1}")
     p.push("derive.dup_trait=الواجهة «{1}» مكررة في @derive")
     p.push("derive.unsupported_field=الحقل «{1}» في {2} بنوع غير مدعوم؛ نفّذ impl منفصلاً")
+    p.push("check.pat_alt_names=يجب أن تربط جميع فروع «|» الاسم نفسه")
+    p.push("parse.pat_bind_simple=ربط @ مسموح فقط على اسم بسيط")
     p.push("")
     return p.join("\n")
 
@@ -7510,6 +7512,8 @@ fn emb_4() -> Str:
     p.push("derive.rejected=@derive qəbul edilmədi; icazə verilənlər: {1}")
     p.push("derive.dup_trait=«{1}» interfeysi @derive-da təkrardır")
     p.push("derive.unsupported_field=«{1}» sahəsi {2}-də dəstəklənməyən tipdədir; ayrıca impl yazın")
+    p.push("check.pat_alt_names=«|» bütün budaqları eyni adı bağlamalıdır")
+    p.push("parse.pat_bind_simple=@ bağlaması yalnız sadə adda mümkündür")
     p.push("")
     return p.join("\n")
 
@@ -7756,6 +7760,8 @@ fn emb_5() -> Str:
     p.push("derive.rejected=@derive zamítnuto; povolené: {1}")
     p.push("derive.dup_trait=rozhraní «{1}» je v @derive dvakrát")
     p.push("derive.unsupported_field=pole «{1}» v {2} má nepodporovaný typ; napište impl zvlášť")
+    p.push("check.pat_alt_names=Všechny větve «|» musí vázat stejný název")
+    p.push("parse.pat_bind_simple=Vazba @ je povolena jen na jednoduchém názvu")
     p.push("")
     return p.join("\n")
 
@@ -8002,6 +8008,8 @@ fn emb_6() -> Str:
     p.push("derive.rejected=@derive abgelehnt; erlaubt: {1}")
     p.push("derive.dup_trait=Merkmal «{1}» ist in @derive doppelt")
     p.push("derive.unsupported_field=Feld «{1}» in {2} hat einen nicht unterstützten Typ; impl separat schreiben")
+    p.push("check.pat_alt_names=Alle «|»-Zweige müssen denselben Namen binden")
+    p.push("parse.pat_bind_simple=Eine @-Bindung ist nur bei einem einfachen Namen erlaubt")
     p.push("")
     return p.join("\n")
 
@@ -8248,6 +8256,8 @@ fn emb_7() -> Str:
     p.push("derive.rejected=@derive απορρίφθηκε· επιτρεπόμενα: {1}")
     p.push("derive.dup_trait=η διεπαφή «{1}» είναι διπλή στο @derive")
     p.push("derive.unsupported_field=το πεδίο «{1}» στο {2} έχει μη υποστηριζόμενο τύπο· γράψτε ξεχωριστό impl")
+    p.push("check.pat_alt_names=Όλοι οι κλάδοι «|» πρέπει να δεσμεύουν το ίδιο όνομα")
+    p.push("parse.pat_bind_simple=Η δέσμευση @ επιτρέπεται μόνο σε απλό όνομα")
     p.push("")
     return p.join("\n")
 
@@ -8494,6 +8504,8 @@ fn emb_8() -> Str:
     p.push("derive.rejected=@derive rejected; allowed: {1}")
     p.push("derive.dup_trait=trait «{1}» appears twice in @derive")
     p.push("derive.unsupported_field=field «{1}» in {2} has an unsupported type; impl it separately")
+    p.push("check.pat_alt_names=All «|» branches must bind the same name")
+    p.push("parse.pat_bind_simple=A @ binding is only allowed on a simple name")
     p.push("")
     return p.join("\n")
 
@@ -8740,6 +8752,8 @@ fn emb_9() -> Str:
     p.push("derive.rejected=@derive rechazado; permitidos: {1}")
     p.push("derive.dup_trait=el rasgo «{1}» está dos veces en @derive")
     p.push("derive.unsupported_field=el campo «{1}» en {2} tiene un tipo no admitido; haz impl aparte")
+    p.push("check.pat_alt_names=Todas las ramas «|» deben ligar el mismo nombre")
+    p.push("parse.pat_bind_simple=La vinculación @ solo se permite en un nombre simple")
     p.push("")
     return p.join("\n")
 
@@ -8986,6 +9000,8 @@ fn emb_10() -> Str:
     p.push("derive.rejected=@derive پذیرفته نشد؛ ویژگی‌های مجاز: {1}")
     p.push("derive.dup_trait=رابط «{1}» در @derive دوبار آمده است")
     p.push("derive.unsupported_field=فیلد «{1}» در {2} نوع پشتیبانی‌نشده دارد؛ جدا impl کنید")
+    p.push("check.pat_alt_names=همه‌ی شاخه‌های «|» باید نام یکسانی ببندند")
+    p.push("parse.pat_bind_simple=پیوند @ فقط روی یک نام ساده ممکن است")
     p.push("")
     return p.join("\n")
 
@@ -9232,6 +9248,8 @@ fn emb_11() -> Str:
     p.push("derive.rejected=@derive rejeté ; autorisés : {1}")
     p.push("derive.dup_trait=le trait «{1}» figure deux fois dans @derive")
     p.push("derive.unsupported_field=le champ «{1}» dans {2} a un type non pris en charge ; écrivez un impl séparé")
+    p.push("check.pat_alt_names=Les branches «|» doivent toutes lier le même nom")
+    p.push("parse.pat_bind_simple=Une liaison @ n'est autorisée que sur un nom simple")
     p.push("")
     return p.join("\n")
 
@@ -9478,6 +9496,8 @@ fn emb_12() -> Str:
     p.push("derive.rejected=@derive נדחה; מותר: {1}")
     p.push("derive.dup_trait=הממשק «{1}» מופיע פעמיים ב־@derive")
     p.push("derive.unsupported_field=השדה «{1}» ב־{2} בטיפוס שאינו נתמך; ממשו impl בנפרד")
+    p.push("check.pat_alt_names=כל ענפי «|» חייבים לקשור את אותו שם")
+    p.push("parse.pat_bind_simple=קישור @ מותר רק על שם פשוט")
     p.push("")
     return p.join("\n")
 
@@ -9724,6 +9744,8 @@ fn emb_13() -> Str:
     p.push("derive.rejected=@derive अस्वीकृत; अनुमत: {1}")
     p.push("derive.dup_trait=ट्रेट «{1}» @derive में दो बार है")
     p.push("derive.unsupported_field={2} में फ़ील्ड «{1}» का प्रकार असमर्थित है; अलग impl लिखें")
+    p.push("check.pat_alt_names=«|» की सभी शाखाएँ एक ही नाम बाँधनी चाहिए")
+    p.push("parse.pat_bind_simple=@ बंधन केवल साधारण नाम पर संभव है")
     p.push("")
     return p.join("\n")
 
@@ -9970,6 +9992,8 @@ fn emb_14() -> Str:
     p.push("derive.rejected=@derive elutasítva; megengedett: {1}")
     p.push("derive.dup_trait=a(z) «{1}» trait kétszer szerepel a @derive-ban")
     p.push("derive.unsupported_field=a(z) «{1}» mező típusa a {2}-ban nem támogatott; írjon külön impl-t")
+    p.push("check.pat_alt_names=A «|» minden ágának ugyanazt a nevet kell kötnie")
+    p.push("parse.pat_bind_simple=A @ kötés csak egyszerű néven engedélyezett")
     p.push("")
     return p.join("\n")
 
@@ -10216,6 +10240,8 @@ fn emb_15() -> Str:
     p.push("derive.rejected=@derive ditolak; yang diizinkan: {1}")
     p.push("derive.dup_trait=sifat «{1}» muncul dua kali di @derive")
     p.push("derive.unsupported_field=kolom «{1}» di {2} bertipe tidak didukung; tulis impl terpisah")
+    p.push("check.pat_alt_names=Semua cabang «|» harus mengikat nama yang sama")
+    p.push("parse.pat_bind_simple=Ikatan @ hanya diizinkan pada nama sederhana")
     p.push("")
     return p.join("\n")
 
@@ -10462,6 +10488,8 @@ fn emb_16() -> Str:
     p.push("derive.rejected=@derive rifiutato; consentiti: {1}")
     p.push("derive.dup_trait=il tratto «{1}» compare due volte in @derive")
     p.push("derive.unsupported_field=il campo «{1}» in {2} ha un tipo non supportato; scrivi impl a parte")
+    p.push("check.pat_alt_names=Tutti i rami «|» devono legare lo stesso nome")
+    p.push("parse.pat_bind_simple=Il binding @ è consentito solo su un nome semplice")
     p.push("")
     return p.join("\n")
 
@@ -10708,6 +10736,8 @@ fn emb_17() -> Str:
     p.push("derive.rejected=@derive は受け付けません; 使用できるもの: {1}")
     p.push("derive.dup_trait=トレイト「{1}」が @derive に二回あります")
     p.push("derive.unsupported_field={2} のフィールド「{1}」は未対応の型です; impl を別に書いてください")
+    p.push("check.pat_alt_names=「|」のすべての枝は同じ名前を束縛する必要があります")
+    p.push("parse.pat_bind_simple=@ 束縛は単純な名前でのみ使用できます")
     p.push("")
     return p.join("\n")
 
@@ -10954,6 +10984,8 @@ fn emb_18() -> Str:
     p.push("derive.rejected=@derive 거부됨; 허용: {1}")
     p.push("derive.dup_trait=트레이트 «{1}»이(가) @derive에 두 번 있습니다")
     p.push("derive.unsupported_field={2}의 필드 «{1}»은(는) 지원되지 않는 형식입니다; impl을 따로 작성하세요")
+    p.push("check.pat_alt_names=«|»의 모든 분기는 같은 이름을 바인딩해야 합니다")
+    p.push("parse.pat_bind_simple=@ 바인딩은 단순한 이름에만 허용됩니다")
     p.push("")
     return p.join("\n")
 
@@ -11200,6 +11232,8 @@ fn emb_19() -> Str:
     p.push("derive.rejected=@derive geweigerd; toegestaan: {1}")
     p.push("derive.dup_trait=kenmerk «{1}» staat twee keer in @derive")
     p.push("derive.unsupported_field=veld «{1}» in {2} heeft een niet-ondersteund type; schrijf impl apart")
+    p.push("check.pat_alt_names=Alle «|»-takken moeten dezelfde naam binden")
+    p.push("parse.pat_bind_simple=Een @-binding is alleen toegestaan op een eenvoudige naam")
     p.push("")
     return p.join("\n")
 
@@ -11446,6 +11480,8 @@ fn emb_20() -> Str:
     p.push("derive.rejected=@derive odrzucone; dozwolone: {1}")
     p.push("derive.dup_trait=cecha «{1}» występuje dwa razy w @derive")
     p.push("derive.unsupported_field=pole «{1}» w {2} ma nieobsługiwany typ; napisz impl osobno")
+    p.push("check.pat_alt_names=Wszystkie gałęzie «|» muszą wiązać tę samą nazwę")
+    p.push("parse.pat_bind_simple=Wiązanie @ jest dozwolone tylko na prostej nazwie")
     p.push("")
     return p.join("\n")
 
@@ -11692,6 +11728,8 @@ fn emb_21() -> Str:
     p.push("derive.rejected=@derive rejeitado; permitidos: {1}")
     p.push("derive.dup_trait=o traço «{1}» aparece duas vezes em @derive")
     p.push("derive.unsupported_field=o campo «{1}» em {2} tem um tipo não suportado; escreva impl à parte")
+    p.push("check.pat_alt_names=Todos os ramos «|» devem ligar o mesmo nome")
+    p.push("parse.pat_bind_simple=A ligação @ só é permitida num nome simples")
     p.push("")
     return p.join("\n")
 
@@ -11938,6 +11976,8 @@ fn emb_22() -> Str:
     p.push("derive.rejected=@derive respins; permise: {1}")
     p.push("derive.dup_trait=trăsătura «{1}» apare de două ori în @derive")
     p.push("derive.unsupported_field=câmpul «{1}» din {2} are un tip nesuportat; scrieți impl separat")
+    p.push("check.pat_alt_names=Toate ramurile «|» trebuie să lege același nume")
+    p.push("parse.pat_bind_simple=Legarea @ este permisă doar pe un nume simplu")
     p.push("")
     return p.join("\n")
 
@@ -12184,6 +12224,8 @@ fn emb_23() -> Str:
     p.push("derive.rejected=@derive отклонено; допустимые: {1}")
     p.push("derive.dup_trait=типаж «{1}» указан в @derive дважды")
     p.push("derive.unsupported_field=поле «{1}» в {2} имеет неподдерживаемый тип; напишите impl отдельно")
+    p.push("check.pat_alt_names=Все ветви «|» должны связывать одно и то же имя")
+    p.push("parse.pat_bind_simple=Связывание @ допускается только на простом имени")
     p.push("")
     return p.join("\n")
 
@@ -12430,6 +12472,8 @@ fn emb_24() -> Str:
     p.push("derive.rejected=@derive avvisad; tillåtna: {1}")
     p.push("derive.dup_trait=egenskapen «{1}» förekommer två gånger i @derive")
     p.push("derive.unsupported_field=fältet «{1}» i {2} har en typ som inte stöds; skriv impl separat")
+    p.push("check.pat_alt_names=Alla «|»-grenar måste binda samma namn")
+    p.push("parse.pat_bind_simple=En @-bindning är bara tillåten på ett enkelt namn")
     p.push("")
     return p.join("\n")
 
@@ -12676,6 +12720,8 @@ fn emb_25() -> Str:
     p.push("derive.rejected=@derive imekataliwa; zinazoruhusiwa: {1}")
     p.push("derive.dup_trait=trait «{1}» imeonekana mara mbili katika @derive")
     p.push("derive.unsupported_field=sehemu «{1}» katika {2} ina aisi isiyotumika; andika impl tofauti")
+    p.push("check.pat_alt_names=Matawi yote ya «|» lazima yafunge jina moja")
+    p.push("parse.pat_bind_simple=Ufungaji wa @ unaruhusiwa kwa jina rahisi tu")
     p.push("")
     return p.join("\n")
 
@@ -12922,6 +12968,8 @@ fn emb_26() -> Str:
     p.push("derive.rejected=@derive ปฏิเสธ; ที่อนุญาต: {1}")
     p.push("derive.dup_trait=เทรต «{1}» ปรากฏสองครั้งใน @derive")
     p.push("derive.unsupported_field=ฟิลด์ «{1}» ใน {2} มีประเภทที่ไม่รองรับ; เขียน impl แยก")
+    p.push("check.pat_alt_names=ทุกสาขาของ «|» ต้องผูกชื่อเดียวกัน")
+    p.push("parse.pat_bind_simple=การผูก @ ทำได้เฉพาะบนชื่ออย่างง่าย")
     p.push("")
     return p.join("\n")
 
@@ -13168,6 +13216,8 @@ fn emb_27() -> Str:
     p.push("derive.rejected=@derive reddedildi; izin verilenler: {1}")
     p.push("derive.dup_trait=«{1}» özelliği @derive içinde iki kez geçiyor")
     p.push("derive.unsupported_field={2} içindeki «{1}» alanı desteklenmeyen türde; impl’i ayrı yazın")
+    p.push("check.pat_alt_names=«|» öğesinin tüm dalları aynı adı bağlamalıdır")
+    p.push("parse.pat_bind_simple=@ bağlaması yalnızca basit bir adda yapılabilir")
     p.push("")
     return p.join("\n")
 
@@ -13414,6 +13464,8 @@ fn emb_28() -> Str:
     p.push("derive.rejected=@derive відхилено; допустимі: {1}")
     p.push("derive.dup_trait=рису «{1}» вказано в @derive двічі")
     p.push("derive.unsupported_field=поле «{1}» у {2} має непідтримуваний тип; напишіть impl окремо")
+    p.push("check.pat_alt_names=Усі гілки «|» мають зв'язувати те саме ім'я")
+    p.push("parse.pat_bind_simple=Прив'язка @ дозволена лише до простого імені")
     p.push("")
     return p.join("\n")
 
@@ -13660,6 +13712,8 @@ fn emb_29() -> Str:
     p.push("derive.rejected=@derive مسترد؛ اجازت شدہ: {1}")
     p.push("derive.dup_trait=ٹریٹ «{1}» @derive میں دو بار آیا ہے")
     p.push("derive.unsupported_field={2} میں فیلڈ «{1}» کی قسم غیر معاون ہے؛ الگ impl لکھیں")
+    p.push("check.pat_alt_names=«|» کی تمام شاخوں کو ایک ہی نام باندھنا چاہیے")
+    p.push("parse.pat_bind_simple=@ بائنڈنگ صرف سادہ نام پر ممکن ہے")
     p.push("")
     return p.join("\n")
 
@@ -13906,6 +13960,8 @@ fn emb_30() -> Str:
     p.push("derive.rejected=@derive bị từ chối; được phép: {1}")
     p.push("derive.dup_trait=trait «{1}» xuất hiện hai lần trong @derive")
     p.push("derive.unsupported_field=trường «{1}» trong {2} có kiểu không được hỗ trợ; hãy viết impl riêng")
+    p.push("check.pat_alt_names=Mọi nhánh «|» phải ràng buộc cùng một tên")
+    p.push("parse.pat_bind_simple=Ràng buộc @ chỉ được phép trên một tên đơn giản")
     p.push("")
     return p.join("\n")
 
@@ -14152,6 +14208,8 @@ fn emb_31() -> Str:
     p.push("derive.rejected=@derive 未被接受；允许的特性: {1}")
     p.push("derive.dup_trait=特征「{1}」在 @derive 中出现两次")
     p.push("derive.unsupported_field={2} 中的字段「{1}」类型不受支持；请单独编写 impl")
+    p.push("check.pat_alt_names=«|» 的所有分支必须绑定同一个名字")
+    p.push("parse.pat_bind_simple=@ 绑定只允许用于简单名字")
     p.push("")
     return p.join("\n")
 
@@ -14398,6 +14456,8 @@ fn emb_32() -> Str:
     p.push("derive.rejected=@derive 未被接受；允許的特性: {1}")
     p.push("derive.dup_trait=特徵「{1}」在 @derive 中出現兩次")
     p.push("derive.unsupported_field={2} 中的欄位「{1}」類型不受支援；請單獨編寫 impl")
+    p.push("check.pat_alt_names=«|» 的所有分支必須綁定同一個名稱")
+    p.push("parse.pat_bind_simple=@ 綁定只允許用於簡單名稱")
     p.push("")
     return p.join("\n")
 
@@ -23880,7 +23940,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "891093351-252605849"
+    return "612219180-216735401"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

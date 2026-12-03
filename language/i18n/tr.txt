@@ -239,3 +239,5 @@ parse.attr_names_only=bu sürümde öznitelik yalnızca ad listesi kabul eder, �
 derive.rejected=@derive reddedildi; izin verilenler: {1}
 derive.dup_trait=«{1}» özelliği @derive içinde iki kez geçiyor
 derive.unsupported_field={2} içindeki «{1}» alanı desteklenmeyen türde; impl’i ayrı yazın
+check.pat_alt_names=«|» öğesinin tüm dalları aynı adı bağlamalıdır
+parse.pat_bind_simple=@ bağlaması yalnızca basit bir adda yapılabilir

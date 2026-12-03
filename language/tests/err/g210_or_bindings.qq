@@ -1,0 +1,10 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+enum Shape:
+    Circle(r: Int)
+
+fn f(s: Shape) -> Int:
+    return match s:
+        Circle(r) | Circle(0):
+            1
+        _:
+            0

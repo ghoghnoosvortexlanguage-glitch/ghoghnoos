@@ -239,3 +239,5 @@ parse.attr_names_only=în această versiune atributul acceptă doar o listă de 
 derive.rejected=@derive respins; permise: {1}
 derive.dup_trait=trăsătura «{1}» apare de două ori în @derive
 derive.unsupported_field=câmpul «{1}» din {2} are un tip nesuportat; scrieți impl separat
+check.pat_alt_names=Toate ramurile «|» trebuie să lege același nume
+parse.pat_bind_simple=Legarea @ este permisă doar pe un nume simplu

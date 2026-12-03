@@ -239,3 +239,5 @@ parse.attr_names_only=ในเวอร์ชันนี้แอตทริ�
 derive.rejected=@derive ปฏิเสธ; ที่อนุญาต: {1}
 derive.dup_trait=เทรต «{1}» ปรากฏสองครั้งใน @derive
 derive.unsupported_field=ฟิลด์ «{1}» ใน {2} มีประเภทที่ไม่รองรับ; เขียน impl แยก
+check.pat_alt_names=ทุกสาขาของ «|» ต้องผูกชื่อเดียวกัน
+parse.pat_bind_simple=การผูก @ ทำได้เฉพาะบนชื่ออย่างง่าย

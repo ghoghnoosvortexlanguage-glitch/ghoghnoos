@@ -617,13 +617,15 @@ fn pat_scope(p: Node, t: Node, line: Int) -> Map[Str, VI]:
 # the pattern kind, written language-neutrally, for the mismatch message
 fn pat_word(p: Node) -> Str:
     if p.k == "PInt":
-        return "Int"
+        return str(p.num)
     if p.k == "PStr":
-        return "Str"
+        return "\"" + p.name + "\""
     if p.k == "PChar":
-        return "Char"
+        return "'" + p.name + "'"
     if p.k == "PBool":
-        return "Bool"
+        return str(p.flag)
+    if p.k == "PVariant":
+        return p.name
     return p.k
 
 fn pat_mismatch(p: Node, t: Node, line: Int):
@@ -633,14 +635,197 @@ fn pat_mismatch(p: Node, t: Node, line: Int):
 fn pat_irrefutable(p: Node) -> Bool:
     if p.k == "PWild":
         return true
-    if p.k == "Name" or (p.k == "PVariant" and len(p.kids) == 0):
+    if p.k == "Name":
         return true
-    if p.k == "PTuple":
+    if p.k == "PVariant" and len(p.kids) == 0:
+        return not pat_upper(p.name)
+    if p.k == "PBind" and len(p.kids) == 1:
+        return pat_irrefutable(p.kids[0])
+    if p.k == "PTuple" or p.k == "PStruct" or (p.k == "PVariant" and len(p.kids) > 0):
         for q in p.kids:
-            if not pat_irrefutable(q):
+            var sub = q
+            if q.k == "PField" and len(q.kids) == 1:
+                sub = q.kids[0]
+            if not pat_irrefutable(sub):
                 return false
         return true
     return false
+
+# G210: what a bare name in a pattern means against type `t`
+#   PVCon   — an enum variant of t
+#   PStruct — a struct's name (named-field destructuring)
+#   PName   — a binding; a Capitalized name that is neither is an error
+fn pat_upper(name: Str) -> Bool:
+    if len(name) == 0:
+        return false
+    let c = name[0]
+    return ord(c) >= 65 and ord(c) <= 90
+
+fn pat_is_variant(name: Str, t: Node) -> Bool:
+    match variants_of(t):
+        Some(vs):
+            for q in 0..len(vs):
+                if vs[q].name == name:
+                    return true
+        None:
+            let skip = 0
+    return false
+
+fn pat_kind(name: Str, t: Node, line: Int) -> Str:
+    if pat_is_variant(name, t):
+        return "PVCon"
+    if c_structs.has(name) and t.name == name:
+        return "PStruct"
+    if pat_upper(name):
+        cerr(line, "شمارش «" + tname(t) + "» حالتی به نام «" + name + "» ندارد")
+    return "PName"
+
+# G210: type a pattern against `t` and return the names it binds.
+fn pat_check(p: Node, t: Node, line: Int) -> Map[Str, VI]:
+    var out: Map[Str, VI] = {}
+    if p.k == "PWild":
+        return out
+    if p.k == "Name":
+        out[p.name] = VI(ty: t, mutable: false)
+        return out
+    if p.k == "PBind":
+        out[p.name] = VI(ty: t, mutable: false)
+        let bsub = pat_check(p.kids[0], t, line)
+        for key in bsub:
+            out[key] = bsub[key]
+        return out
+    if p.k == "POr":
+        var first = true
+        for alt in p.kids:
+            let osub = pat_check(alt, t, line)
+            if first:
+                for key in osub:
+                    out[key] = osub[key]
+                first = false
+            else:
+                for key in out:
+                    if not osub.has(key):
+                        cerr(line, "همه‌ی شاخه‌های «|» باید نام یکسانی ببندند")
+                    elif not teq(out[key].ty, osub[key].ty):
+                        cerr(line, "شاخه‌های match باید هم‌نوع باشند: " + tname(out[key].ty) + " و " + tname(osub[key].ty))
+        return out
+    if p.k == "PRange":
+        if t.k != "TInt" and t.k != "TChar":
+            pat_mismatch(p.kids[0], t, line)
+        for rk in p.kids:
+            let rsub = pat_check(rk, t, line)
+            for key in rsub:
+                out[key] = rsub[key]
+        return out
+    if p.k == "PInt":
+        if t.k != "TInt":
+            pat_mismatch(p, t, line)
+        return out
+    if p.k == "PStr":
+        if t.k != "TStr":
+            pat_mismatch(p, t, line)
+        return out
+    if p.k == "PChar":
+        if t.k != "TChar" and t.k != "TStr":
+            pat_mismatch(p, t, line)
+        return out
+    if p.k == "PBool":
+        if t.k != "TBool":
+            pat_mismatch(p, t, line)
+        return out
+    if p.k == "PTuple":
+        if t.k != "TTuple":
+            pat_mismatch(p, t, line)
+            return out
+        if len(p.kids) != len(t.kids):
+            cerr(line, "تعداد اعضای tuple (" + str(len(t.kids)) + ") با الگو (" + str(len(p.kids)) + ") نمی‌خواند")
+        for q in 0..len(p.kids):
+            if q < len(t.kids):
+                let qsub = pat_check(p.kids[q], t.kids[q], line)
+                for key in qsub:
+                    out[key] = qsub[key]
+        return out
+    if p.k == "PVariant" or p.k == "PVCon" or p.k == "PStruct":
+        var fields: [Node] = []
+        var kind = p.k
+        if kind == "PVariant":
+            kind = pat_kind(p.name, t, line)
+        if kind == "PName":
+            out[p.name] = VI(ty: t, mutable: false)
+            return out
+        if kind == "PVCon":
+            match variants_of(t):
+                Some(x):
+                    for q in 0..len(x):
+                        if x[q].name == p.name:
+                            fields = x[q].kids
+                None:
+                    let skip2 = 0
+        else:
+            if not c_structs.has(p.name) or t.name != p.name:
+                pat_mismatch(p, t, line)
+                return out
+            fields = c_structs[p.name]
+        var pos = 0
+        var named_fields = false
+        for c in p.kids:
+            if c.k == "PField":
+                named_fields = true
+        if not named_fields and len(p.kids) != len(fields):
+            cerr(line, "حالت «" + p.name + "»: تعداد مقدارهای لازم " + str(len(fields)) + "، داده‌شده " + str(len(p.kids)))
+        for i in 0..len(p.kids):
+            let c = p.kids[i]
+            var idx = pos
+            if c.k == "PField":
+                idx = -1
+                for q in 0..len(fields):
+                    if fields[q].name == c.name:
+                        idx = q
+                if idx < 0:
+                    cerr(line, "ساختار «" + p.name + "» فیلدی به نام «" + c.name + "» ندارد")
+                    return out
+            pos += 1
+            if idx >= len(fields):
+                continue
+            var ft = fields[idx].kids[0]
+            var sub_node = c
+            if c.k == "PField":
+                sub_node = c.kids[0]
+            let fsub = pat_check(sub_node, ft, line)
+            for key in fsub:
+                out[key] = fsub[key]
+        return out
+    pat_mismatch(p, t, line)
+    return out
+
+# the variants a pattern covers; "_" means it covers everything
+fn pat_cov(p: Node, t: Node) -> [Str]:
+    var out: [Str] = []
+    if p.k == "PWild":
+        out.push("_")
+    elif p.k == "PBind":
+        return pat_cov(p.kids[0], t)
+    elif p.k == "POr":
+        for alt in p.kids:
+            for n in pat_cov(alt, t):
+                if not out.contains(n):
+                    out.push(n)
+    elif p.k == "PVariant":
+        if pat_is_variant(p.name, t):
+            out.push(p.name)
+        elif c_structs.has(p.name):
+            if pat_irrefutable(p):
+                out.push("_")
+        elif not pat_upper(p.name):
+            out.push("_")
+    elif p.k == "PVCon":
+        out.push(p.name)
+    elif p.k == "PBool":
+        out.push(str(p.flag))
+    elif p.k == "PTuple":
+        if pat_irrefutable(p):
+            out.push("_")
+    return out
 
 fn check_stmt(s: Node):
     let k = s.k
@@ -859,60 +1044,25 @@ fn check_match_arms(s: Node, as_expr: Bool) -> Node:
             has_v = true
             vs = x
         None:
-            if not (st.k == "TInt" or st.k == "TStr" or st.k == "TBool" or st.k == "TChar" or st.k == "TTuple"):
+            if not (st.k == "TInt" or st.k == "TStr" or st.k == "TBool" or st.k == "TChar" or st.k == "TTuple" or c_structs.has(st.name)):
                 cerr(line, "match روی نوع " + tname(st) + " ممکن نیست")
     var covered: [Str] = []
     var wild = false
     for j in 1..len(s.kids):
         let arm = s.kids[j]
         let pat = arm.kids[0]
-        var scope: Map[Str, VI] = {}
-        var ok = false
-        if pat.k == "PWild":
-            wild = true
-            ok = true
-        elif (pat.k == "PInt" and st.k == "TInt") or (pat.k == "PStr" and st.k == "TStr") or (pat.k == "PChar" and st.k == "TChar"):
-            ok = true
-        elif pat.k == "PBool" and st.k == "TBool":
-            covered.push(str(pat.flag))
-            ok = true
-        elif pat.k == "PVariant" and has_v:
-            var found = -1
-            for q in 0..len(vs):
-                if vs[q].name == pat.name:
-                    found = q
-                    break
-            if found < 0:
-                cerr(arm.line, "شمارش «" + tname(st) + "» حالتی به نام «" + pat.name + "» ندارد")
-            let fields = vs[found].kids
-            if len(pat.kids) > 0 and len(pat.kids) != len(fields):
-                cerr(arm.line, "حالت «" + pat.name + "»: تعداد مقدارهای لازم " + str(len(fields)) + "، داده‌شده " + str(len(pat.kids)))
-            for q in 0..len(pat.kids):
-                if q < len(fields) and pat.kids[q].name != "_":
-                    scope[pat.kids[q].name] = VI(ty: fields[q].kids[0], mutable: false)
-            covered.push(pat.name)
-            ok = true
-        elif pat.k == "PTuple" and st.k == "TTuple":
-            let bm = pat_scope(pat, st, arm.line)
-            for key in bm:
-                scope[key] = bm[key]
-            if pat_irrefutable(pat):
+        let scope = pat_check(pat, st, arm.line)
+        for n in pat_cov(pat, st):
+            if n == "_":
                 wild = true
-            covered.push("_")
-            ok = true
-        if not ok:
-            var p = "_"
-            if pat.k == "PInt":
-                p = str(pat.num)
-            elif pat.k == "PStr":
-                p = "\"" + pat.name + "\""
-            elif pat.k == "PChar":
-                p = "'" + pat.name + "'"
-            elif pat.k == "PBool":
-                p = str(pat.flag)
-            elif pat.k == "PVariant":
-                p = pat.name
-            cerr(arm.line, "الگوی «" + p + "» با نوع " + tname(st) + " نمی‌خواند")
+            elif not covered.contains(n):
+                covered.push(n)
+        if len(arm.kids) > 2:
+            c_scopes.push(scope)
+            let gt = check_expr(arm.kids[2], ty("TBool"))
+            c_scopes.pop()
+            if gt.k != "TBool":
+                cerr(arm.line, "شرط باید Bool باشد، نه " + tname(gt))
         c_scopes.push(scope)
         if as_expr:
             let bt = check_expr_block(arm.kids[1].kids, arm.line)

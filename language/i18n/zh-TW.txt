@@ -239,3 +239,5 @@ parse.attr_names_only=此版本中特性僅接受名稱清單，例如 {1}
 derive.rejected=@derive 未被接受；允許的特性: {1}
 derive.dup_trait=特徵「{1}」在 @derive 中出現兩次
 derive.unsupported_field={2} 中的欄位「{1}」類型不受支援；請單獨編寫 impl
+check.pat_alt_names=«|» 的所有分支必須綁定同一個名稱
+parse.pat_bind_simple=@ 綁定只允許用於簡單名稱

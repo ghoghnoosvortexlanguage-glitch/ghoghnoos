@@ -239,3 +239,5 @@ parse.attr_names_only=di versi ini atribut hanya menerima daftar nama, mis. {1}
 derive.rejected=@derive ditolak; yang diizinkan: {1}
 derive.dup_trait=sifat «{1}» muncul dua kali di @derive
 derive.unsupported_field=kolom «{1}» di {2} bertipe tidak didukung; tulis impl terpisah
+check.pat_alt_names=Semua cabang «|» harus mengikat nama yang sama
+parse.pat_bind_simple=Ikatan @ hanya diizinkan pada nama sederhana

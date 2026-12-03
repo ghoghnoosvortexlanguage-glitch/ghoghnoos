@@ -239,3 +239,5 @@ parse.attr_names_only=इस संस्करण में एट्रिब�
 derive.rejected=@derive अस्वीकृत; अनुमत: {1}
 derive.dup_trait=ट्रेट «{1}» @derive में दो बार है
 derive.unsupported_field={2} में फ़ील्ड «{1}» का प्रकार असमर्थित है; अलग impl लिखें
+check.pat_alt_names=«|» की सभी शाखाएँ एक ही नाम बाँधनी चाहिए
+parse.pat_bind_simple=@ बंधन केवल साधारण नाम पर संभव है

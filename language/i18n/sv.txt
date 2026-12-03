@@ -239,3 +239,5 @@ parse.attr_names_only=i den här versionen accepterar attributet endast en lista
 derive.rejected=@derive avvisad; tillåtna: {1}
 derive.dup_trait=egenskapen «{1}» förekommer två gånger i @derive
 derive.unsupported_field=fältet «{1}» i {2} har en typ som inte stöds; skriv impl separat
+check.pat_alt_names=Alla «|»-grenar måste binda samma namn
+parse.pat_bind_simple=En @-bindning är bara tillåten på ett enkelt namn

@@ -239,3 +239,5 @@ parse.attr_names_only=in deze versie accepteert het attribuut alleen een lijst m
 derive.rejected=@derive geweigerd; toegestaan: {1}
 derive.dup_trait=kenmerk «{1}» staat twee keer in @derive
 derive.unsupported_field=veld «{1}» in {2} heeft een niet-ondersteund type; schrijf impl apart
+check.pat_alt_names=Alle «|»-takken moeten dezelfde naam binden
+parse.pat_bind_simple=Een @-binding is alleen toegestaan op een eenvoudige naam

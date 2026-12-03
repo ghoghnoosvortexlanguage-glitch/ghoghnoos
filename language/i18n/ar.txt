@@ -239,3 +239,5 @@ parse.attr_names_only=في هذا الإصدار تقبل السمة قائمة 
 derive.rejected=@derive رفض؛ الميزات المسموحة: {1}
 derive.dup_trait=الواجهة «{1}» مكررة في @derive
 derive.unsupported_field=الحقل «{1}» في {2} بنوع غير مدعوم؛ نفّذ impl منفصلاً
+check.pat_alt_names=يجب أن تربط جميع فروع «|» الاسم نفسه
+parse.pat_bind_simple=ربط @ مسموح فقط على اسم بسيط

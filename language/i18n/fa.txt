@@ -239,3 +239,5 @@ parse.attr_names_only=در این نسخه ویژگی فقط فهرست نام �
 derive.rejected=@derive پذیرفته نشد؛ ویژگی‌های مجاز: {1}
 derive.dup_trait=رابط «{1}» در @derive دوبار آمده است
 derive.unsupported_field=فیلد «{1}» در {2} نوع پشتیبانی‌نشده دارد؛ جدا impl کنید
+check.pat_alt_names=همه‌ی شاخه‌های «|» باید نام یکسانی ببندند
+parse.pat_bind_simple=پیوند @ فقط روی یک نام ساده ممکن است

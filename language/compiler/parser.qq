@@ -826,8 +826,15 @@ fn parse_stmt() -> Node:
         while not block_done():
             let aline = pline()
             let pat = parse_pattern()
+            var guard = opt_none()
+            if pk() == "If":
+                advance()
+                guard = opt_some(parse_expr())
             let body = parse_block()
-            s.kids.push(with_kids("Arm", [pat, body], aline))
+            var arm = with_kids("Arm", [pat, body], aline)
+            if guard.flag:
+                arm.kids.push(guard.kids[0])
+            s.kids.push(arm)
         return s
     let e = parse_expr()
     let ak = pk()
@@ -883,11 +890,47 @@ fn parse_match_node() -> Node:
     while not block_done():
         let aline = pline()
         let pat = parse_pattern()
+        var guard = opt_none()
+        if pk() == "If":
+            advance()
+            guard = opt_some(parse_expr())
         let body = parse_block()
-        s.kids.push(with_kids("Arm", [pat, body], aline))
+        var arm = with_kids("Arm", [pat, body], aline)
+        if guard.flag:
+            arm.kids.push(guard.kids[0])
+        s.kids.push(arm)
     return s
 
+# G210: a pattern is a chain of '|' alternatives; each alternative may be
+# "name @ pat" and may be a range "lo..hi" / "lo..=hi"
 fn parse_pattern() -> Node:
+    var first = parse_pat_alt()
+    if pk() != "Bar":
+        return first
+    var po = with_kids("POr", [first], 0)
+    while pk() == "Bar":
+        advance()
+        po.kids.push(parse_pat_alt())
+    return po
+
+fn parse_pat_alt() -> Node:
+    let lo = parse_pat_atom()
+    if pk() == "At":
+        if lo.k != "PVariant" or len(lo.kids) > 0:
+            pfail("پیوند @ فقط روی یک نام ساده ممکن است")
+        advance()
+        var b = with_kids("PBind", [parse_pat_alt()], 0)
+        b.name = lo.name
+        return b
+    if pk() == "DotDot" or pk() == "DotDotEq":
+        let incl = pk() == "DotDotEq"
+        advance()
+        var r = with_kids("PRange", [lo, parse_pat_atom()], 0)
+        r.flag = incl
+        return r
+    return lo
+
+fn parse_pat_atom() -> Node:
     let t = advance()
     if t.kind == "Int":
         var p = node("PInt", 0)
@@ -921,13 +964,20 @@ fn parse_pattern() -> Node:
         return pt
     if t.kind == "Ident":
         if t.text == "_":
-            return node("PWild", 0)
+            return named("PWild", "_", 0)
         var p = named("PVariant", t.text, 0)
         if pk() == "LParen":
             advance()
             if pk() != "RParen":
                 while true:
-                    p.kids.push(named("Name", ident("نام متغیر"), 0))
+                    if pk() == "Ident" and pk_at(1) == "Colon":
+                        let fname = advance().text
+                        advance()
+                        var f = with_kids("PField", [parse_pattern()], 0)
+                        f.name = fname
+                        p.kids.push(f)
+                    else:
+                        p.kids.push(parse_pattern())
                     if pk() == "Comma":
                         advance()
                     else:

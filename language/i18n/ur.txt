@@ -239,3 +239,5 @@ parse.attr_names_only=اس ورژن میں صفت صرف ناموں کی فہر�
 derive.rejected=@derive مسترد؛ اجازت شدہ: {1}
 derive.dup_trait=ٹریٹ «{1}» @derive میں دو بار آیا ہے
 derive.unsupported_field={2} میں فیلڈ «{1}» کی قسم غیر معاون ہے؛ الگ impl لکھیں
+check.pat_alt_names=«|» کی تمام شاخوں کو ایک ہی نام باندھنا چاہیے
+parse.pat_bind_simple=@ بائنڈنگ صرف سادہ نام پر ممکن ہے

@@ -239,3 +239,5 @@ parse.attr_names_only=в этой версии атрибут принимает
 derive.rejected=@derive отклонено; допустимые: {1}
 derive.dup_trait=типаж «{1}» указан в @derive дважды
 derive.unsupported_field=поле «{1}» в {2} имеет неподдерживаемый тип; напишите impl отдельно
+check.pat_alt_names=Все ветви «|» должны связывать одно и то же имя
+parse.pat_bind_simple=Связывание @ допускается только на простом имени

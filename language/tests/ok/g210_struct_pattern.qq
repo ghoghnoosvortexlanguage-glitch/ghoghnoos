@@ -1,0 +1,33 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+struct Point:
+    x: Int
+    y: Int
+
+struct Named:
+    name: Str
+    age: Int
+
+fn quadrant(p: Point) -> Str:
+    return match p:
+        Point(x: 0, y: 0):
+            "origin"
+        Point(x: 0, y: y1):
+            "y axis " + str(y1)
+        Point(x: x1, y: 0):
+            "x axis " + str(x1)
+        Point(x: x1, y: y1):
+            "point " + str(x1) + "," + str(y1)
+
+fn describe(n: Named) -> Str:
+    return match n:
+        Named(name: "ada", age: a) if a > 30:
+            "ada senior " + str(a)
+        Named(name: who, age: a):
+            who + " " + str(a)
+
+print(quadrant(Point(x: 0, y: 0)))
+print(quadrant(Point(x: 0, y: 4)))
+print(quadrant(Point(x: 3, y: 0)))
+print(quadrant(Point(x: 2, y: 5)))
+print(describe(Named(name: "ada", age: 36)))
+print(describe(Named(name: "bob", age: 20)))

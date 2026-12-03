@@ -239,3 +239,5 @@ parse.attr_names_only=bu versiyada atribut yalnız ad siyahısı qəbul edir, m�
 derive.rejected=@derive qəbul edilmədi; icazə verilənlər: {1}
 derive.dup_trait=«{1}» interfeysi @derive-da təkrardır
 derive.unsupported_field=«{1}» sahəsi {2}-də dəstəklənməyən tipdədir; ayrıca impl yazın
+check.pat_alt_names=«|» bütün budaqları eyni adı bağlamalıdır
+parse.pat_bind_simple=@ bağlaması yalnız sadə adda mümkündür

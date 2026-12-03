@@ -239,3 +239,5 @@ parse.attr_names_only=katika toleo hii sifa inakubali orodha ya majina tu, k.m. 
 derive.rejected=@derive imekataliwa; zinazoruhusiwa: {1}
 derive.dup_trait=trait «{1}» imeonekana mara mbili katika @derive
 derive.unsupported_field=sehemu «{1}» katika {2} ina aisi isiyotumika; andika impl tofauti
+check.pat_alt_names=Matawi yote ya «|» lazima yafunge jina moja
+parse.pat_bind_simple=Ufungaji wa @ unaruhusiwa kwa jina rahisi tu

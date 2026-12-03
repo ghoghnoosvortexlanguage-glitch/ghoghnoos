@@ -239,3 +239,5 @@ parse.attr_names_only=dans cette version, l’attribut n’accepte qu’une list
 derive.rejected=@derive rejeté ; autorisés : {1}
 derive.dup_trait=le trait «{1}» figure deux fois dans @derive
 derive.unsupported_field=le champ «{1}» dans {2} a un type non pris en charge ; écrivez un impl séparé
+check.pat_alt_names=Les branches «|» doivent toutes lier le même nom
+parse.pat_bind_simple=Une liaison @ n'est autorisée que sur un nom simple

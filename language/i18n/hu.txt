@@ -239,3 +239,5 @@ parse.attr_names_only=ebben a verzióban az attribútum csak névlistát fogad e
 derive.rejected=@derive elutasítva; megengedett: {1}
 derive.dup_trait=a(z) «{1}» trait kétszer szerepel a @derive-ban
 derive.unsupported_field=a(z) «{1}» mező típusa a {2}-ban nem támogatott; írjon külön impl-t
+check.pat_alt_names=A «|» minden ágának ugyanazt a nevet kell kötnie
+parse.pat_bind_simple=A @ kötés csak egyszerű néven engedélyezett

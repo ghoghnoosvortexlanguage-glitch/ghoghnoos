@@ -984,6 +984,261 @@ fn gen_block_value(stmts: [Node]) -> Node:
 fn gen_match(s: Node):
     gen_match_arms(s, false)
 
+# G210: what a pattern node is at codegen time — a binding (PName), an enum
+# variant (PCtor) or a struct (PStruct). The AST is passed by value, so the
+# meaning comes from the name's first letter plus the declared types.
+fn gen_pat_kind(p: Node, t: Node) -> Str:
+    if p.k == "Name":
+        return "PName"
+    if p.k == "PVariant":
+        if t.name == p.name:
+            match struct_fields(t):
+                Some(sf):
+                    return "PStruct"
+                None:
+                    let skip_sf = 0
+        if len(p.kids) > 0:
+            return "PCtor"
+        let nm = p.name
+        if len(nm) > 0:
+            let c = nm[0]
+            if ord(c) >= 65 and ord(c) <= 90:
+                return "PCtor"
+        return "PName"
+    return p.k
+
+# the names a pattern binds and their types in this arm
+fn pat_slots(p: Node, t: Node) -> Map[Str, Node]:
+    var out: Map[Str, Node] = {}
+    let kd = gen_pat_kind(p, t)
+    if p.k == "PWild":
+        return out
+    if kd == "PName":
+        out[p.name] = t
+        return out
+    if p.k == "PBind":
+        out[p.name] = t
+        let sub = pat_slots(p.kids[0], t)
+        for k in sub:
+            out[k] = sub[k]
+        return out
+    if p.k == "POr":
+        for alt in p.kids:
+            let asub = pat_slots(alt, t)
+            for k in asub:
+                out[k] = asub[k]
+        return out
+    if p.k == "PRange":
+        for pk in p.kids:
+            let rsub = pat_slots(pk, t)
+            for k in rsub:
+                out[k] = rsub[k]
+        return out
+    if p.k == "PTuple":
+        for q in 0..len(p.kids):
+            var ft = t_unit()
+            if t.k == "TTuple" and q < len(t.kids):
+                ft = t.kids[q]
+            let tsub = pat_slots(p.kids[q], ft)
+            for k in tsub:
+                out[k] = tsub[k]
+        return out
+    if kd == "PCtor" or kd == "PStruct":
+        let flds = pat_fields(p, t, kd)
+        for i in 0..len(p.kids):
+            let c = p.kids[i]
+            var inner = c
+            var idx = i
+            if c.k == "PField":
+                inner = c.kids[0]
+                idx = -1
+                for q in 0..len(flds):
+                    if flds[q].name == c.name:
+                        idx = q
+            var ft = t_unit()
+            if idx >= 0 and idx < len(flds):
+                ft = flds[idx].kids[0]
+            let csub = pat_slots(inner, ft)
+            for k in csub:
+                out[k] = csub[k]
+        return out
+    return out
+
+# fields of the enum variant or struct a pattern names
+fn pat_fields(p: Node, t: Node, kd: Str) -> [Node]:
+    var out: [Node] = []
+    if kd == "PStruct":
+        match struct_fields(t):
+            Some(sf):
+                out = sf.kids
+            None:
+                out = []
+        return out
+    match variants(t):
+        Some(vs):
+            for q in 0..len(vs):
+                if vs[q].name == p.name:
+                    out = vs[q].kids
+        None:
+            out = []
+    return out
+
+# copy the value in slot `src` into the binding slot for `nm`
+fn gen_pat_bind(nm: Str, src: Int, t: Node, scope: Map[Str, Slot]):
+    if nm == "" or nm == "_":
+        return
+    if not scope.has(nm):
+        return
+    let dst = scope[nm].off
+    if dst == src:
+        return
+    load_rax_rbp(src)
+    bump(t)
+    drop_slot_keep(dst, t)
+    store_rbp_rax(dst)
+    own(dst, t)
+
+# rax = rax + off loaded from the slot, into a fresh owning slot
+fn gen_pat_tmp(off_const: Int, ft: Node, slot: Int) -> Int:
+    load_rax_rbp(slot)
+    ld(RAX, RAX, off_const)
+    bump(ft)
+    let off = alloc_slot()
+    drop_slot_keep(off, ft)
+    store_rbp_rax(off)
+    own(off, ft)
+    return off
+
+# jump to `next` when the value in `slot` does not match `p`
+fn gen_pat(p: Node, slot: Int, t: Node, next: Int, scope: Map[Str, Slot]):
+    if p.k == "PWild":
+        return
+    if gen_pat_kind(p, t) == "PName":
+        gen_pat_bind(p.name, slot, t, scope)
+        return
+    if p.k == "PBind":
+        gen_pat_bind(p.name, slot, t, scope)
+        gen_pat(p.kids[0], slot, t, next, scope)
+        return
+    if p.k == "POr":
+        let done = new_label()
+        for q in 0..len(p.kids):
+            if q < len(p.kids) - 1:
+                let alt_next = new_label()
+                gen_pat(p.kids[q], slot, t, alt_next, scope)
+                jmp(done)
+                bind(alt_next)
+            else:
+                gen_pat(p.kids[q], slot, t, next, scope)
+        bind(done)
+        return
+    if p.k == "PInt":
+        load_rax_rbp(slot)
+        movi(RCX, p.num)
+        cmp(RAX, RCX)
+        jcc(JNE, next)
+        return
+    if p.k == "PBool":
+        load_rax_rbp(slot)
+        var b = 0
+        if p.flag:
+            b = 1
+        movi(RCX, b)
+        cmp(RAX, RCX)
+        jcc(JNE, next)
+        return
+    if p.k == "PStr" or p.k == "PChar":
+        let o = intern(p.name)
+        load_rax_rbp(slot)
+        mov_data(RCX, o)
+        call(rl_str_eq)
+        test_rax_rax()
+        jcc(JE, next)
+        return
+    if p.k == "PRange":
+        let lo = p.kids[0]
+        let hi = p.kids[1]
+        if lo.k == "PInt":
+            load_rax_rbp(slot)
+            movi(RCX, lo.num)
+            cmp(RAX, RCX)
+            jcc(JL, next)
+            load_rax_rbp(slot)
+            movi(RCX, hi.num)
+            cmp(RAX, RCX)
+            if p.flag:
+                jcc(JG, next)
+            else:
+                jcc(JGE, next)
+            return
+        if lo.k == "PChar":
+            load_rax_rbp(slot)
+            mov_data(RCX, intern(lo.name))
+            call(rl_str_cmp)
+            cmpi(RAX, 0)
+            jcc(JL, next)
+            load_rax_rbp(slot)
+            mov_data(RCX, intern(hi.name))
+            call(rl_str_cmp)
+            cmpi(RAX, 0)
+            if p.flag:
+                jcc(JG, next)
+            else:
+                jcc(JGE, next)
+            return
+        g_mismatch()
+        return
+    if p.k == "PTuple":
+        for q in 0..len(p.kids):
+            var ft = t_unit()
+            if t.k == "TTuple" and q < len(t.kids):
+                ft = t.kids[q]
+            let off = gen_pat_tmp(24 + 8 * q, ft, slot)
+            gen_pat(p.kids[q], off, ft, next, scope)
+        return
+    let ckd = gen_pat_kind(p, t)
+    if ckd == "PCtor" or ckd == "PStruct":
+        let flds = pat_fields(p, t, ckd)
+        var base = 24
+        if ckd == "PStruct":
+            base = 24
+        else:
+            var tag = -1
+            match variants(t):
+                Some(vs):
+                    for q in 0..len(vs):
+                        if tag < 0 and vs[q].name == p.name:
+                            tag = q
+                None:
+                    g_mismatch()
+            if tag < 0:
+                g_mismatch()
+            load_rax_rbp(slot)
+            ld(RCX, RAX, 24)
+            cmpi(RCX, tag)
+            jcc(JNE, next)
+            base = 32
+        for i in 0..len(p.kids):
+            let c = p.kids[i]
+            var inner = c
+            var idx = i
+            if c.k == "PField":
+                inner = c.kids[0]
+                idx = -1
+                for q in 0..len(flds):
+                    if flds[q].name == c.name:
+                        idx = q
+            if idx < 0:
+                g_mismatch()
+                return
+            var ft = t_unit()
+            if idx < len(flds):
+                ft = flds[idx].kids[0]
+            let off = gen_pat_tmp(base + 8 * idx, ft, slot)
+            gen_pat(inner, off, ft, next, scope)
+        return
+    g_mismatch()
+
 fn gen_match_arms(s: Node, as_expr: Bool) -> Node:
     g_set_line(s.line)
     var t = t_unit()
@@ -999,96 +1254,17 @@ fn gen_match_arms(s: Node, as_expr: Bool) -> Node:
         let next = new_label()
         var scope: Map[Str, Slot] = {}
         let pat = arm.kids[0]
-        if pat.k == "PInt":
-            load_rax_rbp(slot)
-            movi(RCX, pat.num)
-            cmp(RAX, RCX)
-            jcc(JNE, next)
-        elif pat.k == "PBool":
-            load_rax_rbp(slot)
-            var b = 0
-            if pat.flag:
-                b = 1
-            movi(RCX, b)
-            cmp(RAX, RCX)
-            jcc(JNE, next)
-        elif pat.k == "PStr" or pat.k == "PChar":
-            let o = intern(pat.name)
-            load_rax_rbp(slot)
-            mov_data(RCX, o)
-            call(rl_str_eq)
+        let sts = pat_slots(pat, st0)
+        for nm in sts:
+            scope[nm] = Slot(off: alloc_slot(), t: sts[nm])
+        gen_pat(pat, slot, st0, next, scope)
+        # guard: `case p if cond:` — falls to the next arm when false
+        if len(arm.kids) > 2:
+            gf.scopes.push(scope)
+            gen_expr(arm.kids[2], Some(t_bool()))
+            gf.scopes.pop()
             test_rax_rax()
             jcc(JE, next)
-        elif pat.k == "PVariant":
-            var vs: [Node] = []
-            match variants(st0):
-                Some(v):
-                    vs = v
-                None:
-                    g_mismatch()
-            var tag = -1
-            for q in 0..len(vs):
-                if tag < 0 and vs[q].name == pat.name:
-                    tag = q
-            if tag < 0:
-                g_mismatch()
-            load_rax_rbp(slot)
-            ld(RCX, RAX, 24)
-            cmpi(RCX, tag)
-            jcc(JNE, next)
-            for q in 0..len(pat.kids):
-                var ft = t_unit()
-                if q < len(vs[tag].kids):
-                    ft = vs[tag].kids[q].kids[0]
-                load_rax_rbp(slot)
-                ld(RAX, RAX, 32 + 8 * q)
-                bump(ft)
-                let off = alloc_slot()
-                drop_slot_keep(off, ft)
-                store_rbp_rax(off)
-                own(off, ft)
-                scope[pat.kids[q].name] = Slot(off: off, t: ft)
-        elif pat.k == "PTuple":
-            for q in 0..len(pat.kids):
-                let sub = pat.kids[q]
-                var ft = t_unit()
-                if st0.k == "TTuple" and q < len(st0.kids):
-                    ft = st0.kids[q]
-                if sub.k == "PInt":
-                    load_rax_rbp(slot)
-                    ld(RAX, RAX, 24 + 8 * q)
-                    movi(RCX, sub.num)
-                    cmp(RAX, RCX)
-                    jcc(JNE, next)
-                elif sub.k == "PBool":
-                    load_rax_rbp(slot)
-                    ld(RAX, RAX, 24 + 8 * q)
-                    var bv = 0
-                    if sub.flag:
-                        bv = 1
-                    movi(RCX, bv)
-                    cmp(RAX, RCX)
-                    jcc(JNE, next)
-                elif sub.k == "PStr" or sub.k == "PChar":
-                    let o = intern(sub.name)
-                    load_rax_rbp(slot)
-                    ld(RAX, RAX, 24 + 8 * q)
-                    mov_data(RCX, o)
-                    call(rl_str_eq)
-                    test_rax_rax()
-                    jcc(JE, next)
-                elif sub.k == "PWild" or sub.k == "Name" or (sub.k == "PVariant" and len(sub.kids) == 0):
-                    load_rax_rbp(slot)
-                    ld(RAX, RAX, 24 + 8 * q)
-                    bump(ft)
-                    let off = alloc_slot()
-                    drop_slot_keep(off, ft)
-                    store_rbp_rax(off)
-                    own(off, ft)
-                    if sub.k != "PWild" and sub.name != "_":
-                        scope[sub.name] = Slot(off: off, t: ft)
-                else:
-                    g_mismatch()
         gf.scopes.push(scope)
         if as_expr:
             t = gen_block_value(arm.kids[1].kids)

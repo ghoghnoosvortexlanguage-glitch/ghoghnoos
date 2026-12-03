@@ -677,6 +677,104 @@ match first_big([4, 8, 15]):
 
 ---
 
+## پله ۱ — الگوی پیشرفته: نگهبان، بازه و `|`
+
+سه ابزار `match` را قوی می‌کنند: **نگهبان** (`if` بعد از الگو)، **بازه** (`1..9` و `10..=99`) و **چند الگو با `|`**.
+نگهبان می‌تواند به نام‌هایی که الگو بسته است نگاه کند؛ اگر شرطش رد شود، همان مقدار به شاخهٔ بعدی می‌رود.
+
+```qq
+enum Shape:
+    Rect(w: Int, h: Int)
+    Circle(r: Int)
+
+fn describe(s: Shape) -> Str:
+    match s:
+        Rect(w, h) if w == h:
+            return "square"
+        Rect(w, h):
+            return "rect"
+        Circle(0) | Circle(1):
+            return "small"
+        Circle(r):
+            return "circle"
+
+fn grade(n: Int) -> Str:
+    return match n:
+        0:
+            "zero"
+        x if x < 0:
+            "negative"
+        1..9:
+            "digit"
+        10..=99:
+            "two digits"
+        x:
+            "big"
+
+fn tag(n: Int) -> Str:
+    return match n:
+        v @ 0:
+            "zero"
+        v @ 1..9:
+            "digit of " + str(v)
+        v:
+            "big " + str(v)
+
+print(describe(Shape.Rect(w: 2, h: 2)), describe(Shape.Circle(r: 1)), describe(Shape.Circle(r: 7)))
+print(grade(-4), grade(5), grade(42), grade(1000))
+print(tag(0), tag(3), tag(50))
+```
+```text
+square small circle
+negative digit two digits big
+zero digit of 3 big 50
+```
+
+- `a..b` بازهٔ نیم‌باز است (b داخل نیست) و `a..=b` هر دو سر را شامل می‌شود؛ هر دو روی عدد و نویسه (`'a'..'f'`) کار می‌کنند.
+- در یک شاخهٔ `|`، همهٔ الگوها باید **همان نام‌ها** را ببندند (مثلاً `Circle(0) | Circle(1)` هیچ نامی نمی‌بندد).
+- `v @ 0` کل مقدار منطبق را در `v` می‌گذارد و فقط روی یک نام ساده می‌آید؛ با بازه هم ترکیب می‌شود: `v @ 1..9`.
+- ترتیب شاخه‌ها مهم است: `0` پیش از `x if x < 0` می‌آید تا صفر به شاخهٔ منفی نرود.
+
+الگوی `struct` هم با نام فیلدها می‌آید و می‌تواند داخل حالت enum تودرتو شود:
+
+```qq
+struct Point:
+    x: Int
+    y: Int
+
+fn quadrant(p: Point) -> Str:
+    return match p:
+        Point(x: 0, y: 0):
+            "origin"
+        Point(x: 0, y: y1):
+            "y axis " + str(y1)
+        Point(x: x1, y: 0):
+            "x axis " + str(x1)
+        Point(x: x1, y: y1):
+            "point " + str(x1) + "," + str(y1)
+
+fn unwrap(s: Option[Point]) -> Str:
+    return match s:
+        Some(Point(x: 0, y: y1)):
+            "zero-x " + str(y1)
+        Some(Point(x: x1, y: y1)):
+            "at " + str(x1) + "," + str(y1)
+        None:
+            "none"
+
+print(quadrant(Point(x: 0, y: 0)), quadrant(Point(x: 0, y: 4)), quadrant(Point(x: 3, y: 0)), quadrant(Point(x: 2, y: 5)))
+print(unwrap(Some(Point(x: 0, y: 7))), unwrap(Some(Point(x: 2, y: 5))), unwrap(None))
+```
+```text
+origin y axis 4 x axis 3 point 2,5
+zero-x 7 at 2,5 none
+```
+
+- در الگوی `struct` نام هر فیلد پیش از مقدار می‌آید؛ فیلدی که نامش نوشته نشود مثل `_` رفتار می‌کند (`Point(x: 0)` فقط `x` را می‌سنجد).
+- الگوی تودرتو مجاز است: `Some(Point(x: 0, y: y1))` و `Some(Circle(r))`؛ نگهبان هم روی نام‌های همان شاخه کار می‌کند.
+
+---
+
 ## پله ۱ — enum با پارامتر نوع
 
 مثل `struct`، یک `enum` هم می‌تواند نوعش را باز بگذارد. `Opt[T]` یعنی «یا مقدارِ T دارد، یا ندارد».

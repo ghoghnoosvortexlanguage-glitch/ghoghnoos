@@ -239,3 +239,5 @@ parse.attr_names_only=in dieser Version akzeptiert das Attribut nur eine Namensl
 derive.rejected=@derive abgelehnt; erlaubt: {1}
 derive.dup_trait=Merkmal «{1}» ist in @derive doppelt
 derive.unsupported_field=Feld «{1}» in {2} hat einen nicht unterstützten Typ; impl separat schreiben
+check.pat_alt_names=Alle «|»-Zweige müssen denselben Namen binden
+parse.pat_bind_simple=Eine @-Bindung ist nur bei einem einfachen Namen erlaubt

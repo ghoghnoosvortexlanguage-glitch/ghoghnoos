@@ -239,3 +239,5 @@ parse.attr_names_only=v této verzi přijímá atribut jen seznam názvů, např
 derive.rejected=@derive zamítnuto; povolené: {1}
 derive.dup_trait=rozhraní «{1}» je v @derive dvakrát
 derive.unsupported_field=pole «{1}» v {2} má nepodporovaný typ; napište impl zvlášť
+check.pat_alt_names=Všechny větve «|» musí vázat stejný název
+parse.pat_bind_simple=Vazba @ je povolena jen na jednoduchém názvu
