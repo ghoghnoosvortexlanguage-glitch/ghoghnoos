@@ -256,3 +256,5 @@ test.none=ebben a fájlban nincs @test függvény
 test.summary=tesztek: {1} sikeres, {2} sikertelen
 fmt.bad_spec=Érvénytelen formátumleírás «{1}»
 fmt.bad_type=A(z) «{1}» típushoz nincs formázás definiálva
+check.defer_not_call=a defer után függvényhívásnak kell jönnie
+check.defer_outside_fn=a defer csak a függvénytörzs legfelső szintjén engedélyezett

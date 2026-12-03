@@ -256,3 +256,5 @@ test.none=此文件没有 @test 函数
 test.summary=测试：{1} 通过，{2} 失败
 fmt.bad_spec=格式说明无效 «{1}»
 fmt.bad_type=类型 «{1}» 未定义格式化
+check.defer_not_call=defer 之后必须是函数调用
+check.defer_outside_fn=defer 只允许在函数体的顶层使用

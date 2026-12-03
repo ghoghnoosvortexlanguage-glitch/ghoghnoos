@@ -256,3 +256,5 @@ test.none=इस फ़ाइल में कोई @test फ़ंक्शन
 test.summary=परीक्षण: {1} सफल, {2} विफल
 fmt.bad_spec=अमान्य प्रारूप विनिर्देश «{1}»
 fmt.bad_type=«{1}» प्रकार के लिए कोई प्रारूपण परिभाषित नहीं है
+check.defer_not_call=defer के बाद फ़ंक्शन कॉल आना चाहिए
+check.defer_outside_fn=defer केवल फ़ंक्शन बॉडी के शीर्ष स्तर पर मान्य है

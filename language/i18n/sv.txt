@@ -256,3 +256,5 @@ test.none=ingen @test-funktion i den här filen
 test.summary=tester: {1} godkända, {2} misslyckade
 fmt.bad_spec=Ogiltig formatspecifikation «{1}»
 fmt.bad_type=Ingen formatering är definierad för typen «{1}»
+check.defer_not_call=defer måste följas av ett funktionsanrop
+check.defer_outside_fn=defer är bara tillåtet på översta nivån i en funktionskropp

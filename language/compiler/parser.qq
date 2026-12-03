@@ -892,6 +892,11 @@ fn parse_stmt() -> Node:
             s.name = ident("برچسب حلقه")
         end_stmt()
         return s
+    if k == "Defer":
+        advance()
+        let call = parse_expr()
+        end_value(call)
+        return with_kids("Defer", [call], line)
     if k == "Match":
         advance()
         let subject = parse_expr()

@@ -7717,6 +7717,8 @@ fn emb_4() -> Str:
     p.push("test.summary=الاختبارات: {1} ناجح، {2} فاشل")
     p.push("fmt.bad_spec=مواصفة تنسيق غير صالحة «{1}»")
     p.push("fmt.bad_type=لا يوجد تنسيق معرّف للنوع «{1}»")
+    p.push("check.defer_not_call=يجب أن يتبع defer استدعاء دالة")
+    p.push("check.defer_outside_fn=defer مسموح فقط في المستوى الأعلى من جسم دالة")
     p.push("")
     return p.join("\n")
 
@@ -7980,6 +7982,8 @@ fn emb_5() -> Str:
     p.push("test.summary=testlər: {1} keçdi, {2} uğursuz")
     p.push("fmt.bad_spec=Keçərsiz format spesifikasiyası «{1}»")
     p.push("fmt.bad_type=«{1}» tipi üçün formatlama təyin edilməyib")
+    p.push("check.defer_not_call=defer-dən sonra funksiya çağırışı gəlməlidir")
+    p.push("check.defer_outside_fn=defer yalnız funksiya gövdəsinin yuxarı səviyyəsində icazəlidir")
     p.push("")
     return p.join("\n")
 
@@ -8243,6 +8247,8 @@ fn emb_6() -> Str:
     p.push("test.summary=testy: {1} prošlo, {2} selhalo")
     p.push("fmt.bad_spec=Neplatná specifikace formátu «{1}»")
     p.push("fmt.bad_type=Formátování není pro typ «{1}» definováno")
+    p.push("check.defer_not_call=za defer musí následovat volání funkce")
+    p.push("check.defer_outside_fn=defer je povolen jen na nejvyšší úrovni těla funkce")
     p.push("")
     return p.join("\n")
 
@@ -8506,6 +8512,8 @@ fn emb_7() -> Str:
     p.push("test.summary=Tests: {1} bestanden, {2} fehlgeschlagen")
     p.push("fmt.bad_spec=Ungültige Formatangabe «{1}»")
     p.push("fmt.bad_type=Für den Typ «{1}» ist keine Formatierung definiert")
+    p.push("check.defer_not_call=auf defer muss ein Funktionsaufruf folgen")
+    p.push("check.defer_outside_fn=defer ist nur auf der obersten Ebene eines Funktionskörpers erlaubt")
     p.push("")
     return p.join("\n")
 
@@ -8769,6 +8777,8 @@ fn emb_8() -> Str:
     p.push("test.summary=δοκιμές: {1} επιτυχείς, {2} αποτυχημένες")
     p.push("fmt.bad_spec=Μη έγκυρη προδιαγραφή μορφής «{1}»")
     p.push("fmt.bad_type=Δεν έχει οριστεί μορφοποίηση για τον τύπο «{1}»")
+    p.push("check.defer_not_call=μετά το defer πρέπει να ακολουθεί κλήση συνάρτησης")
+    p.push("check.defer_outside_fn=το defer επιτρέπεται μόνο στο ανώτερο επίπεδο σώματος συνάρτησης")
     p.push("")
     return p.join("\n")
 
@@ -9032,6 +9042,8 @@ fn emb_9() -> Str:
     p.push("test.summary=tests: {1} passed, {2} failed")
     p.push("fmt.bad_spec=Invalid format spec «{1}»")
     p.push("fmt.bad_type=No formatting is defined for type «{1}»")
+    p.push("check.defer_not_call=defer must be followed by a function call")
+    p.push("check.defer_outside_fn=defer is only allowed at the top level of a function body")
     p.push("")
     return p.join("\n")
 
@@ -9295,6 +9307,8 @@ fn emb_10() -> Str:
     p.push("test.summary=pruebas: {1} correctas, {2} fallidas")
     p.push("fmt.bad_spec=Especificación de formato no válida «{1}»")
     p.push("fmt.bad_type=No hay formato definido para el tipo «{1}»")
+    p.push("check.defer_not_call=tras defer debe venir una llamada a función")
+    p.push("check.defer_outside_fn=defer solo se permite en el nivel superior del cuerpo de una función")
     p.push("")
     return p.join("\n")
 
@@ -9558,6 +9572,8 @@ fn emb_11() -> Str:
     p.push("test.summary=آزمون: {1} موفق، {2} ناموفق")
     p.push("fmt.bad_spec=قالب‌بندی «{1}» نامعتبر است")
     p.push("fmt.bad_type=قالب‌بندی برای نوع «{1}» تعریف نشده است")
+    p.push("check.defer_not_call=پس از defer باید یک فراخوانی تابع بیاید")
+    p.push("check.defer_outside_fn=defer فقط در سطح بالای بدنهٔ تابع مجاز است")
     p.push("")
     return p.join("\n")
 
@@ -9821,6 +9837,8 @@ fn emb_12() -> Str:
     p.push("test.summary=tests : {1} réussis, {2} échoués")
     p.push("fmt.bad_spec=Spécification de format invalide «{1}»")
     p.push("fmt.bad_type=Aucun format n'est défini pour le type «{1}»")
+    p.push("check.defer_not_call=defer doit être suivi d'un appel de fonction")
+    p.push("check.defer_outside_fn=defer n'est autorisé qu'au niveau supérieur du corps d'une fonction")
     p.push("")
     return p.join("\n")
 
@@ -10084,6 +10102,8 @@ fn emb_13() -> Str:
     p.push("test.summary=בדיקות: {1} עברו, {2} נכשלו")
     p.push("fmt.bad_spec=מפרט תבנית לא חוקי «{1}»")
     p.push("fmt.bad_type=לא הוגדרה תבנית עבור הטיפוס «{1}»")
+    p.push("check.defer_not_call=אחרי defer חייב לבוא קריאה לפונקציה")
+    p.push("check.defer_outside_fn=defer מותר רק ברמה העליונה של גוף פונקציה")
     p.push("")
     return p.join("\n")
 
@@ -10347,6 +10367,8 @@ fn emb_14() -> Str:
     p.push("test.summary=परीक्षण: {1} सफल, {2} विफल")
     p.push("fmt.bad_spec=अमान्य प्रारूप विनिर्देश «{1}»")
     p.push("fmt.bad_type=«{1}» प्रकार के लिए कोई प्रारूपण परिभाषित नहीं है")
+    p.push("check.defer_not_call=defer के बाद फ़ंक्शन कॉल आना चाहिए")
+    p.push("check.defer_outside_fn=defer केवल फ़ंक्शन बॉडी के शीर्ष स्तर पर मान्य है")
     p.push("")
     return p.join("\n")
 
@@ -10610,6 +10632,8 @@ fn emb_15() -> Str:
     p.push("test.summary=tesztek: {1} sikeres, {2} sikertelen")
     p.push("fmt.bad_spec=Érvénytelen formátumleírás «{1}»")
     p.push("fmt.bad_type=A(z) «{1}» típushoz nincs formázás definiálva")
+    p.push("check.defer_not_call=a defer után függvényhívásnak kell jönnie")
+    p.push("check.defer_outside_fn=a defer csak a függvénytörzs legfelső szintjén engedélyezett")
     p.push("")
     return p.join("\n")
 
@@ -10873,6 +10897,8 @@ fn emb_16() -> Str:
     p.push("test.summary=pengujian: {1} lulus, {2} gagal")
     p.push("fmt.bad_spec=Spesifikasi format tidak valid «{1}»")
     p.push("fmt.bad_type=Tidak ada pemformatan untuk tipe «{1}»")
+    p.push("check.defer_not_call=defer harus diikuti pemanggilan fungsi")
+    p.push("check.defer_outside_fn=defer hanya diizinkan di tingkat teratas badan fungsi")
     p.push("")
     return p.join("\n")
 
@@ -11136,6 +11162,8 @@ fn emb_17() -> Str:
     p.push("test.summary=test: {1} superati, {2} falliti")
     p.push("fmt.bad_spec=Specifica di formato non valida «{1}»")
     p.push("fmt.bad_type=Nessuna formattazione definita per il tipo «{1}»")
+    p.push("check.defer_not_call=dopo defer deve venire una chiamata a funzione")
+    p.push("check.defer_outside_fn=defer è consentito solo al livello superiore del corpo di una funzione")
     p.push("")
     return p.join("\n")
 
@@ -11399,6 +11427,8 @@ fn emb_18() -> Str:
     p.push("test.summary=テスト: {1} 成功、{2} 失敗")
     p.push("fmt.bad_spec=書式指定が正しくありません «{1}»")
     p.push("fmt.bad_type=型 «{1}» には書式が定義されていません")
+    p.push("check.defer_not_call=defer の後には関数呼び出しが必要です")
+    p.push("check.defer_outside_fn=defer は関数本体の最上位でのみ使えます")
     p.push("")
     return p.join("\n")
 
@@ -11662,6 +11692,8 @@ fn emb_19() -> Str:
     p.push("test.summary=테스트: {1} 성공, {2} 실패")
     p.push("fmt.bad_spec=잘못된 형식 지정자 «{1}»")
     p.push("fmt.bad_type=«{1}» 형식에 대한 서식이 정의되지 않았습니다")
+    p.push("check.defer_not_call=defer 뒤에는 함수 호출이 와야 합니다")
+    p.push("check.defer_outside_fn=defer는 함수 본문의 최상위 수준에서만 허용됩니다")
     p.push("")
     return p.join("\n")
 
@@ -11925,6 +11957,8 @@ fn emb_20() -> Str:
     p.push("test.summary=tests: {1} geslaagd, {2} mislukt")
     p.push("fmt.bad_spec=Ongeldige formaatspecificatie «{1}»")
     p.push("fmt.bad_type=Er is geen opmaak gedefinieerd voor type «{1}»")
+    p.push("check.defer_not_call=na defer moet een functieaanroep volgen")
+    p.push("check.defer_outside_fn=defer is alleen toegestaan op het hoogste niveau van een functielichaam")
     p.push("")
     return p.join("\n")
 
@@ -12188,6 +12222,8 @@ fn emb_21() -> Str:
     p.push("test.summary=testy: {1} zaliczone, {2} nieudane")
     p.push("fmt.bad_spec=Nieprawidłowa specyfikacja formatu «{1}»")
     p.push("fmt.bad_type=Dla typu «{1}» nie zdefiniowano formatowania")
+    p.push("check.defer_not_call=po defer musi następować wywołanie funkcji")
+    p.push("check.defer_outside_fn=defer jest dozwolone tylko na najwyższym poziomie ciała funkcji")
     p.push("")
     return p.join("\n")
 
@@ -12451,6 +12487,8 @@ fn emb_22() -> Str:
     p.push("test.summary=testes: {1} aprovados, {2} falhados")
     p.push("fmt.bad_spec=Especificação de formato inválida «{1}»")
     p.push("fmt.bad_type=Não há formatação definida para o tipo «{1}»")
+    p.push("check.defer_not_call=defer deve ser seguido de uma chamada de função")
+    p.push("check.defer_outside_fn=defer só é permitido no nível superior do corpo de uma função")
     p.push("")
     return p.join("\n")
 
@@ -12714,6 +12752,8 @@ fn emb_23() -> Str:
     p.push("test.summary=teste: {1} reușite, {2} eșuate")
     p.push("fmt.bad_spec=Specificație de format nevalidă «{1}»")
     p.push("fmt.bad_type=Nu există formatare definită pentru tipul «{1}»")
+    p.push("check.defer_not_call=după defer trebuie să urmeze un apel de funcție")
+    p.push("check.defer_outside_fn=defer este permis doar la nivelul superior al corpului unei funcții")
     p.push("")
     return p.join("\n")
 
@@ -12977,6 +13017,8 @@ fn emb_24() -> Str:
     p.push("test.summary=тесты: {1} успешно, {2} неудачно")
     p.push("fmt.bad_spec=Недопустимая спецификация формата «{1}»")
     p.push("fmt.bad_type=Для типа «{1}» форматирование не определено")
+    p.push("check.defer_not_call=после defer должен идти вызов функции")
+    p.push("check.defer_outside_fn=defer разрешён только на верхнем уровне тела функции")
     p.push("")
     return p.join("\n")
 
@@ -13240,6 +13282,8 @@ fn emb_25() -> Str:
     p.push("test.summary=tester: {1} godkända, {2} misslyckade")
     p.push("fmt.bad_spec=Ogiltig formatspecifikation «{1}»")
     p.push("fmt.bad_type=Ingen formatering är definierad för typen «{1}»")
+    p.push("check.defer_not_call=defer måste följas av ett funktionsanrop")
+    p.push("check.defer_outside_fn=defer är bara tillåtet på översta nivån i en funktionskropp")
     p.push("")
     return p.join("\n")
 
@@ -13503,6 +13547,8 @@ fn emb_26() -> Str:
     p.push("test.summary=majaribio: {1} yamefaulu, {2} yameshindwa")
     p.push("fmt.bad_spec=Vipimo batili vya umbizo «{1}»")
     p.push("fmt.bad_type=Hakuna ubizaji uliofafanuliwa kwa aina «{1}»")
+    p.push("check.defer_not_call=defer lazima ifuatwe na mwito wa kitendakazi")
+    p.push("check.defer_outside_fn=defer inaruhusiwa tu katika ngazi ya juu ya mwili wa kitendakazi")
     p.push("")
     return p.join("\n")
 
@@ -13766,6 +13812,8 @@ fn emb_27() -> Str:
     p.push("test.summary=การทดสอบ: ผ่าน {1} ล้มเหลว {2}")
     p.push("fmt.bad_spec=ข้อกำหนดรูปแบบไม่ถูกต้อง «{1}»")
     p.push("fmt.bad_type=ไม่มีการจัดรูปแบบที่กำหนดไว้สำหรับชนิด «{1}»")
+    p.push("check.defer_not_call=หลัง defer ต้องเป็นการเรียกฟังก์ชัน")
+    p.push("check.defer_outside_fn=อนุญาตให้ใช้ defer ในระดับบนสุดของเนื้อหาฟังก์ชันเท่านั้น")
     p.push("")
     return p.join("\n")
 
@@ -14029,6 +14077,8 @@ fn emb_28() -> Str:
     p.push("test.summary=testler: {1} başarılı, {2} başarısız")
     p.push("fmt.bad_spec=Geçersiz biçim belirteci «{1}»")
     p.push("fmt.bad_type=«{1}» türü için biçimlendirme tanımlı değil")
+    p.push("check.defer_not_call=defer'dan sonra bir fonksiyon çağrısı gelmelidir")
+    p.push("check.defer_outside_fn=defer yalnızca fonksiyon gövdesinin üst düzeyinde kullanılabilir")
     p.push("")
     return p.join("\n")
 
@@ -14292,6 +14342,8 @@ fn emb_29() -> Str:
     p.push("test.summary=тести: {1} успішних, {2} невдалих")
     p.push("fmt.bad_spec=Неприпустима специфікація формату «{1}»")
     p.push("fmt.bad_type=Для типу «{1}» форматування не визначено")
+    p.push("check.defer_not_call=після defer має йти виклик функції")
+    p.push("check.defer_outside_fn=defer дозволено лише на верхньому рівні тіла функції")
     p.push("")
     return p.join("\n")
 
@@ -14555,6 +14607,8 @@ fn emb_30() -> Str:
     p.push("test.summary=ٹیسٹ: {1} کامیاب، {2} ناکام")
     p.push("fmt.bad_spec=غلط فارمیٹ تفصیل «{1}»")
     p.push("fmt.bad_type=«{1}» قسم کے لیے کوئی فارمیٹنگ متعین نہیں ہے")
+    p.push("check.defer_not_call=defer کے بعد فنکشن کال آنا چاہیے")
+    p.push("check.defer_outside_fn=defer صرف فنکشن باڈی کی اعلیٰ سطح پر جائز ہے")
     p.push("")
     return p.join("\n")
 
@@ -14818,6 +14872,8 @@ fn emb_31() -> Str:
     p.push("test.summary=kiểm thử: {1} đạt, {2} hỏng")
     p.push("fmt.bad_spec=Đặc tả định dạng không hợp lệ «{1}»")
     p.push("fmt.bad_type=Không có định dạng nào cho kiểu «{1}»")
+    p.push("check.defer_not_call=sau defer phải là một lời gọi hàm")
+    p.push("check.defer_outside_fn=defer chỉ được phép ở cấp cao nhất của thân hàm")
     p.push("")
     return p.join("\n")
 
@@ -15081,6 +15137,8 @@ fn emb_32() -> Str:
     p.push("test.summary=测试：{1} 通过，{2} 失败")
     p.push("fmt.bad_spec=格式说明无效 «{1}»")
     p.push("fmt.bad_type=类型 «{1}» 未定义格式化")
+    p.push("check.defer_not_call=defer 之后必须是函数调用")
+    p.push("check.defer_outside_fn=defer 只允许在函数体的顶层使用")
     p.push("")
     return p.join("\n")
 
@@ -15344,6 +15402,8 @@ fn emb_33() -> Str:
     p.push("test.summary=測試：{1} 通過，{2} 失敗")
     p.push("fmt.bad_spec=格式規格無效 «{1}»")
     p.push("fmt.bad_type=型別 «{1}» 未定義格式化")
+    p.push("check.defer_not_call=defer 之後必須是函式呼叫")
+    p.push("check.defer_outside_fn=defer 只允許在函式體的最上層使用")
     p.push("")
     return p.join("\n")
 
@@ -25837,7 +25897,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "653426168-307283362"
+    return "343174156-453542620"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -256,3 +256,5 @@ test.none=此檔案沒有 @test 函式
 test.summary=測試：{1} 通過，{2} 失敗
 fmt.bad_spec=格式規格無效 «{1}»
 fmt.bad_type=型別 «{1}» 未定義格式化
+check.defer_not_call=defer 之後必須是函式呼叫
+check.defer_outside_fn=defer 只允許在函式體的最上層使用

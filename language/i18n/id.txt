@@ -256,3 +256,5 @@ test.none=tidak ada fungsi @test di berkas ini
 test.summary=pengujian: {1} lulus, {2} gagal
 fmt.bad_spec=Spesifikasi format tidak valid «{1}»
 fmt.bad_type=Tidak ada pemformatan untuk tipe «{1}»
+check.defer_not_call=defer harus diikuti pemanggilan fungsi
+check.defer_outside_fn=defer hanya diizinkan di tingkat teratas badan fungsi

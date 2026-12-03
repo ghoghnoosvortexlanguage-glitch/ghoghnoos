@@ -256,3 +256,5 @@ test.none=אין פונקציית @test בקובץ הזה
 test.summary=בדיקות: {1} עברו, {2} נכשלו
 fmt.bad_spec=מפרט תבנית לא חוקי «{1}»
 fmt.bad_type=לא הוגדרה תבנית עבור הטיפוס «{1}»
+check.defer_not_call=אחרי defer חייב לבוא קריאה לפונקציה
+check.defer_outside_fn=defer מותר רק ברמה העליונה של גוף פונקציה

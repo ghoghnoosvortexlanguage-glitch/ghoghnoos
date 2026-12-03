@@ -256,3 +256,5 @@ test.none=v tomto souboru není žádná funkce @test
 test.summary=testy: {1} prošlo, {2} selhalo
 fmt.bad_spec=Neplatná specifikace formátu «{1}»
 fmt.bad_type=Formátování není pro typ «{1}» definováno
+check.defer_not_call=za defer musí následovat volání funkce
+check.defer_outside_fn=defer je povolen jen na nejvyšší úrovni těla funkce

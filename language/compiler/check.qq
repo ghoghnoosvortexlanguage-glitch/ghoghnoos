@@ -32,6 +32,7 @@ global c_globals: Map[Str, VI] = {}
 global c_scopes: [Map[Str, VI]] = []
 global c_ret = node("NoType", 0)
 global c_loops = 0
+global c_defer_depth = 0
 global c_labels: [Str] = []
 global c_builtins: Map[Str, Sig] = {}
 global c_deprecated: Map[Str, Str] = {}
@@ -509,7 +510,9 @@ fn check_func_body(f: Node):
     c_ret = f.kids[2]
     c_loops = 0
     c_labels = []
+    c_defer_depth += 1
     check_stmts(f.kids[3].kids)
+    c_defer_depth -= 1
     if f.kids[2].k != "TUnit" and not always_returns(f.kids[3].kids):
         cerr(f.line, "تابع «" + f.name + "» باید در همه‌ی مسیرها مقدار " + tname(f.kids[2]) + " برگرداند")
 
@@ -624,7 +627,9 @@ fn check_expr_block(stmts: [Node], line: Int) -> Node:
 
 fn check_block(stmts: [Node]):
     c_scopes.push({})
+    c_defer_depth += 1
     check_stmts(stmts)
+    c_defer_depth -= 1
     c_scopes.pop()
 
 fn check_stmts(stmts: [Node]):
@@ -987,6 +992,15 @@ fn check_stmt(s: Node):
         let e = s.kids[len(s.kids) - 1]
         if e.flag:
             check_block(e.kids[0].kids)
+    elif k == "Defer":
+        # G220: defer takes a call and runs when the function exits; it is only allowed at the
+        # top level of a function body, because the epilogue emits it once
+        let call = s.kids[0]
+        if call.k != "Call" and call.k != "Method":
+            cerr(s.line, "پس از defer باید یک فراخوانی تابع بیاید")
+        elif c_defer_depth != 1:
+            cerr(s.line, "defer فقط در سطح بالای بدنهٔ تابع مجاز است")
+        check_expr(call, no_type())
     elif k == "Loop":
         c_loops += 1
         c_labels.push(s.name)

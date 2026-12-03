@@ -256,3 +256,5 @@ test.none=hakuna kitendakazi cha @test katika faili hili
 test.summary=majaribio: {1} yamefaulu, {2} yameshindwa
 fmt.bad_spec=Vipimo batili vya umbizo «{1}»
 fmt.bad_type=Hakuna ubizaji uliofafanuliwa kwa aina «{1}»
+check.defer_not_call=defer lazima ifuatwe na mwito wa kitendakazi
+check.defer_outside_fn=defer inaruhusiwa tu katika ngazi ya juu ya mwili wa kitendakazi

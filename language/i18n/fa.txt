@@ -256,3 +256,5 @@ test.none=هیچ تابع @test در این پرونده نیست
 test.summary=آزمون: {1} موفق، {2} ناموفق
 fmt.bad_spec=قالب‌بندی «{1}» نامعتبر است
 fmt.bad_type=قالب‌بندی برای نوع «{1}» تعریف نشده است
+check.defer_not_call=پس از defer باید یک فراخوانی تابع بیاید
+check.defer_outside_fn=defer فقط در سطح بالای بدنهٔ تابع مجاز است

@@ -256,3 +256,5 @@ test.none=keine @test-Funktion in dieser Datei
 test.summary=Tests: {1} bestanden, {2} fehlgeschlagen
 fmt.bad_spec=Ungültige Formatangabe «{1}»
 fmt.bad_type=Für den Typ «{1}» ist keine Formatierung definiert
+check.defer_not_call=auf defer muss ein Funktionsaufruf folgen
+check.defer_outside_fn=defer ist nur auf der obersten Ebene eines Funktionskörpers erlaubt

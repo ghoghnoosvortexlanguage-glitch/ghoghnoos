@@ -256,3 +256,5 @@ test.none=bu faylda @test funksiyası yoxdur
 test.summary=testlər: {1} keçdi, {2} uğursuz
 fmt.bad_spec=Keçərsiz format spesifikasiyası «{1}»
 fmt.bad_type=«{1}» tipi üçün formatlama təyin edilməyib
+check.defer_not_call=defer-dən sonra funksiya çağırışı gəlməlidir
+check.defer_outside_fn=defer yalnız funksiya gövdəsinin yuxarı səviyyəsində icazəlidir

@@ -256,3 +256,5 @@ test.none=não há função @test neste arquivo
 test.summary=testes: {1} aprovados, {2} falhados
 fmt.bad_spec=Especificação de formato inválida «{1}»
 fmt.bad_type=Não há formatação definida para o tipo «{1}»
+check.defer_not_call=defer deve ser seguido de uma chamada de função
+check.defer_outside_fn=defer só é permitido no nível superior do corpo de uma função

@@ -256,3 +256,5 @@ test.none=bu dosyada @test fonksiyonu yok
 test.summary=testler: {1} başarılı, {2} başarısız
 fmt.bad_spec=Geçersiz biçim belirteci «{1}»
 fmt.bad_type=«{1}» türü için biçimlendirme tanımlı değil
+check.defer_not_call=defer'dan sonra bir fonksiyon çağrısı gelmelidir
+check.defer_outside_fn=defer yalnızca fonksiyon gövdesinin üst düzeyinde kullanılabilir

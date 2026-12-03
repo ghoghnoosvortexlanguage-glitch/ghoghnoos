@@ -256,3 +256,5 @@ test.none=không có hàm @test trong tệp này
 test.summary=kiểm thử: {1} đạt, {2} hỏng
 fmt.bad_spec=Đặc tả định dạng không hợp lệ «{1}»
 fmt.bad_type=Không có định dạng nào cho kiểu «{1}»
+check.defer_not_call=sau defer phải là một lời gọi hàm
+check.defer_outside_fn=defer chỉ được phép ở cấp cao nhất của thân hàm

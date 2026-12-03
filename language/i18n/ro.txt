@@ -256,3 +256,5 @@ test.none=nu există nicio funcție @test în acest fișier
 test.summary=teste: {1} reușite, {2} eșuate
 fmt.bad_spec=Specificație de format nevalidă «{1}»
 fmt.bad_type=Nu există formatare definită pentru tipul «{1}»
+check.defer_not_call=după defer trebuie să urmeze un apel de funcție
+check.defer_outside_fn=defer este permis doar la nivelul superior al corpului unei funcții

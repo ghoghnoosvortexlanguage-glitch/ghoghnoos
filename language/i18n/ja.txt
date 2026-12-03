@@ -256,3 +256,5 @@ test.none=このファイルに @test 関数はありません
 test.summary=テスト: {1} 成功、{2} 失敗
 fmt.bad_spec=書式指定が正しくありません «{1}»
 fmt.bad_type=型 «{1}» には書式が定義されていません
+check.defer_not_call=defer の後には関数呼び出しが必要です
+check.defer_outside_fn=defer は関数本体の最上位でのみ使えます

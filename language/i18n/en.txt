@@ -256,3 +256,5 @@ test.none=no @test function in this file
 test.summary=tests: {1} passed, {2} failed
 fmt.bad_spec=Invalid format spec «{1}»
 fmt.bad_type=No formatting is defined for type «{1}»
+check.defer_not_call=defer must be followed by a function call
+check.defer_outside_fn=defer is only allowed at the top level of a function body

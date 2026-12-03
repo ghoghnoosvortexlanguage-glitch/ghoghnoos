@@ -256,3 +256,5 @@ test.none=geen @test-functie in dit bestand
 test.summary=tests: {1} geslaagd, {2} mislukt
 fmt.bad_spec=Ongeldige formaatspecificatie «{1}»
 fmt.bad_type=Er is geen opmaak gedefinieerd voor type «{1}»
+check.defer_not_call=na defer moet een functieaanroep volgen
+check.defer_outside_fn=defer is alleen toegestaan op het hoogste niveau van een functielichaam

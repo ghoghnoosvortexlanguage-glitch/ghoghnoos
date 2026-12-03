@@ -42,13 +42,14 @@ struct Frame:
     names: [Str]
     epilogue: Int
     ret: Node
+    defers: [Node]
 
 fn new_frame() -> Frame:
     let sc: Map[Str, Slot] = {}
     let no: [Slot] = []
     let lp: [Int] = []
     let nm: [Str] = []
-    return Frame(scopes: [sc], owned: no, zero_pos: 0, nslots: 0, loops: lp, names: nm, epilogue: 0, ret: t_unit())
+    return Frame(scopes: [sc], owned: no, zero_pos: 0, nslots: 0, loops: lp, names: nm, epilogue: 0, ret: t_unit(), defers: [])
 
 fn loop_target(name: Str, kind: Int) -> Int:
     var i = len(gf.names) - 1
@@ -617,6 +618,19 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
     gen_stmts(body)
     g_moves = outer_moves
     bind(gf.epilogue)
+    # G220: deferred calls run when the function exits, newest first. RAX holds the return value,
+    # so it is kept on the stack while they run.
+    if len(gf.defers) > 0:
+        push_rax()
+        var di = len(gf.defers) - 1
+        while di >= 0:
+            let d = gf.defers[di]
+            let saved_ret = gf.ret
+            gf.ret = t_unit()
+            gen_expr(d.kids[0], Some(t_unit()))
+            gf.ret = saved_ret
+            di -= 1
+        pop_rax()
     drop_frame(pslots)
     var q = 0
     while q < len(saves):
@@ -869,6 +883,9 @@ fn gen_stmt(s: Node):
         bind(done)
     elif k == "ForEach":
         gen_for_each(s)
+    elif k == "Defer":
+        # G220: the call itself runs at function exit (recorded; the epilogue emits it)
+        gf.defers.push(s)
     elif k == "Match":
         gen_match(s)
     elif k == "Return":
