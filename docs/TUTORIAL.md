@@ -1365,6 +1365,7 @@ match json_parse(doc):
 - `qq.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `qq.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
 - `qq.numeric` — عدد دقیق: `BigInt` (صحیح با طول دلخواه) و `Decimal` (دهدهی با ممیز ثابت).
 - `qq.units` — واحد اندازه‌گیری با بررسی در زمان کامپایل: `Meters`، `Seconds`، `Grams` و خویشاوندانشان، بدون هزینه در زمان اجرا.
+- `qq.math` — حساب اعشاری: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f`، `round_f` (پلهٔ ۱۳).
 
 شکل کار همه یکی است: `import qq.<نام>` در خط اول، بعد صدا زدن تابع. اگر تابعی `Option` برگرداند، با `match` بازش کن تا دادهٔ خراب برنامه را بی‌صدا نشکند.
 
