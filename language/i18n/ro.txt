@@ -258,3 +258,6 @@ fmt.bad_spec=Specificație de format nevalidă «{1}»
 fmt.bad_type=Nu există formatare definită pentru tipul «{1}»
 check.defer_not_call=după defer trebuie să urmeze un apel de funcție
 check.defer_outside_fn=defer este permis doar la nivelul superior al corpului unei funcții
+rt.panic=panic [linia {1}]: {2}
+rt.panic_frame=în {1} (linia {2})
+check.panic_arg=panic primește exact un Str

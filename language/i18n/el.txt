@@ -258,3 +258,6 @@ fmt.bad_spec=Μη έγκυρη προδιαγραφή μορφής «{1}»
 fmt.bad_type=Δεν έχει οριστεί μορφοποίηση για τον τύπο «{1}»
 check.defer_not_call=μετά το defer πρέπει να ακολουθεί κλήση συνάρτησης
 check.defer_outside_fn=το defer επιτρέπεται μόνο στο ανώτερο επίπεδο σώματος συνάρτησης
+rt.panic=panic [γραμμή {1}]: {2}
+rt.panic_frame=σε {1} (γραμμή {2})
+check.panic_arg=panic δέχεται ακριβώς ένα Str

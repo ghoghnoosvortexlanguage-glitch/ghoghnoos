@@ -91,6 +91,15 @@ global g_map = ""
 global g_main_path = ""
 global g_argv_slot = 0
 global g_builtin_names: Map[Str, Bool] = {}
+global g_trace_on = false
+
+# G221: آیا برنامه جایی panic صدا می‌زند؟ (فراخوانی تابع کاربر به نام panic شمرده نمی‌شود)
+fn tr_scan(n: Node):
+    if n.k == "Call" and n.name == "panic" and not g_funcs.has("panic"):
+        g_trace_on = true
+        return
+    for c in n.kids:
+        tr_scan(c)
 
 # ---------------- errors (the build stops: like the seed's Err, reported by the caller) ----------------
 
@@ -674,12 +683,47 @@ fn call_fn(name: Str, pre: [Node], args: [Node], want: Option[Node]) -> Node:
         push_rax()
     let inst = instance(name, s)
     let counted = not g_prelude.has(name)
+    # G221: رد پشته فقط وقتی برنامه panic دارد ثبت می‌شود (هزینه‌ی صفر در برنامه‌های دیگر)
+    if counted and g_trace_on:
+        trace_push(name, g_line)
     enter(counted)
     call(inst.label)
     leave(counted)
+    if counted and g_trace_on:
+        push_rax()
+        trace_pop()
+        pop_rax()
     if len(ps) > 0:
         add_rsp_imm32(8 * len(ps))
     return inst.ret
+
+# G221: یک قاب روی رد پشته (نام تابع و خط فراخوانی)؛ بی‌صدا اگر پر باشد
+fn trace_push(name: Str, line: Int):
+    let over = new_label()
+    ld(RAX, R15, M_RDEPTH)
+    cmpi(RAX, M_RMAX)
+    jcc(JAE, over)
+    movi(RCX, 16)
+    imul_rax_rcx()
+    ld(RCX, R15, M_RSTACK)
+    add(RAX, RCX)
+    mov_data(RCX, intern(name))
+    st(RAX, 0, RCX)
+    movi(RCX, line)
+    st(RAX, 8, RCX)
+    ld(RAX, R15, M_RDEPTH)
+    add_rax_1()
+    st(R15, M_RDEPTH, RAX)
+    bind(over)
+
+fn trace_pop():
+    let skip = new_label()
+    ld(RAX, R15, M_RDEPTH)
+    test(RAX, RAX)
+    jcc(JE, skip)
+    subi(RAX, 1)
+    st(R15, M_RDEPTH, RAX)
+    bind(skip)
 
 # call of a prelude function with values already pushed
 fn call_pushed(name: Str, types: [Node]) -> Node:

@@ -258,3 +258,6 @@ fmt.bad_spec=Especificación de formato no válida «{1}»
 fmt.bad_type=No hay formato definido para el tipo «{1}»
 check.defer_not_call=tras defer debe venir una llamada a función
 check.defer_outside_fn=defer solo se permite en el nivel superior del cuerpo de una función
+rt.panic=panic [línea {1}]: {2}
+rt.panic_frame=en {1} (línea {2})
+check.panic_arg=panic toma exactamente un Str

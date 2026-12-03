@@ -6,6 +6,14 @@ import fmt_text
 
 # built-in functions (print, len, str, ... and the prelude intrinsics starting with __)
 fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
+    if name == "panic":
+        # G221: پیام و خط فراخوانی به __panic در prelude؛ رد پشته را می‌خواند و با کد ۱ خارج می‌شود
+        gen_expr(args[0], None)
+        push_rax()
+        movi(RAX, g_line)
+        push_rax()
+        call_pushed("__panic", [t_str(), t_int()])
+        return t_unit()
     if name == "print":
         # every argument first, then the printing (like the interpreter)
         for a in args:
@@ -456,6 +464,22 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
         else:
             mov(RAX, R8)
         bind(fin)
+        return t_int()
+    if name == "__trace_len":
+        # G221: شمار قاب‌های رد پشته
+        ld(RAX, R15, M_RDEPTH)
+        return t_int()
+    if name == "__trace_name" or name == "__trace_line":
+        # G221: نام/خط قاب i در رد پشته (قاب ۰ بیرونی‌ترین است)
+        gen_expr(args[0], None)
+        movi(RCX, 16)
+        imul_rax_rcx()
+        ld(RCX, R15, M_RSTACK)
+        add(RAX, RCX)
+        if name == "__trace_name":
+            ld(RAX, RAX, 0)
+            return t_str()
+        ld(RAX, RAX, 8)
         return t_int()
     if name == "__byte":
         gen_expr(args[0], None)
@@ -1257,6 +1281,10 @@ fn generate(p: Node, main_path: Str):
         if g_prelude.has(f.name):
             g_prelude.remove(f.name)
         g_funcs[f.name] = f
+    # G221: رد پشته فقط وقتی ثبت می‌شود که جایی panic صدا زده شود
+    g_trace_on = false
+    tr_scan(p.kids[6])
+    tr_scan(p.kids[7])
     # start: [rsp] = argc, [rsp+8..] = argv
     g_argv_slot = len(g_data)
     d_u64(0)

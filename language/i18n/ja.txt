@@ -258,3 +258,6 @@ fmt.bad_spec=書式指定が正しくありません «{1}»
 fmt.bad_type=型 «{1}» には書式が定義されていません
 check.defer_not_call=defer の後には関数呼び出しが必要です
 check.defer_outside_fn=defer は関数本体の最上位でのみ使えます
+rt.panic=panic [{1} 行目]: {2}
+rt.panic_frame={1} 内 ({2} 行目)
+check.panic_arg=panic は Str を 1 つだけ受け取ります

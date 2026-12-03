@@ -258,3 +258,6 @@ fmt.bad_spec=Ungültige Formatangabe «{1}»
 fmt.bad_type=Für den Typ «{1}» ist keine Formatierung definiert
 check.defer_not_call=auf defer muss ein Funktionsaufruf folgen
 check.defer_outside_fn=defer ist nur auf der obersten Ebene eines Funktionskörpers erlaubt
+rt.panic=panic [Zeile {1}]: {2}
+rt.panic_frame=in {1} (Zeile {2})
+check.panic_arg=panic nimmt genau einen Str

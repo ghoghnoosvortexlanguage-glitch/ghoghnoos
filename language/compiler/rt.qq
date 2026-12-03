@@ -1102,6 +1102,9 @@ global M_MARKS = 88
 global M_STACK_LIMIT = 80
 global M_DEPTH = 240
 global M_DEPTH_MAX = 248
+global M_RSTACK = 256
+global M_RDEPTH = 264
+global M_RMAX = 20001
 global M_HEADS = 96
 global M_LARGE = 232
 global M_PT = 4096
@@ -1155,6 +1158,11 @@ fn g_gen_heap_init():
     # حد عمق فراخوانی (D-059)؛ set_recursion_limit عوضش می‌کند
     movi(RAX, 20000)
     st(R15, M_DEPTH_MAX, RAX)
+    # G221: رد پشته — ۲۰۰۰۱ قاب، هر قاب (نشانی نام تابع، خط فراخوانی)
+    g_mmap(M_RMAX * 16)
+    st(R15, M_RSTACK, RAX)
+    xor(RAX, RAX)
+    st(R15, M_RDEPTH, RAX)
     mov_data(RAX, 0)
     st(R15, M_DATA, RAX)
     raw([0x48, 0xB9])  # mov rcx, imm64 (طول بخش داده؛ در پایان پر می‌شود)

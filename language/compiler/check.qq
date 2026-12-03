@@ -238,7 +238,7 @@ fn split_list(s: Str) -> [Str]:
     return out
 
 fn is_builtin(name: Str) -> Bool:
-    return name == "print" or name == "len" or name == "str" or name == "int" or name == "float" or name == "__fmt" or name == "dyn" or name == "dyn_kind" or name == "Some" or name == "None" or name == "Ok" or name == "Err" or c_builtins.has(name)
+    return name == "print" or name == "panic" or name == "len" or name == "str" or name == "int" or name == "float" or name == "__fmt" or name == "dyn" or name == "dyn_kind" or name == "Some" or name == "None" or name == "Ok" or name == "Err" or c_builtins.has(name)
 
 # ---------- returns on every path ----------
 
@@ -1695,6 +1695,11 @@ fn check_call(e: Node, expect: Node) -> Node:
     for a in e.kids:
         ts.push(check_expr(a, no_type()))
     let one = len(ts) == 1
+    if name == "panic":
+        # G221: one Str argument, never returns (declared Unit so it can sit anywhere an expression can)
+        if len(ts) != 1 or ts[0].k != "TStr":
+            cerr(line, "panic دقیقاً یک متن می‌گیرد")
+        return ty("TUnit")
     if name == "print":
         for t in ts:
             if t.k == "TUnit":

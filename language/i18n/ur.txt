@@ -258,3 +258,6 @@ fmt.bad_spec=غلط فارمیٹ تفصیل «{1}»
 fmt.bad_type=«{1}» قسم کے لیے کوئی فارمیٹنگ متعین نہیں ہے
 check.defer_not_call=defer کے بعد فنکشن کال آنا چاہیے
 check.defer_outside_fn=defer صرف فنکشن باڈی کی اعلیٰ سطح پر جائز ہے
+rt.panic=panic [لائن {1}]: {2}
+rt.panic_frame={1} میں (لائن {2})
+check.panic_arg=panic بالکل ایک Str لیتا ہے

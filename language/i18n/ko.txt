@@ -258,3 +258,6 @@ fmt.bad_spec=잘못된 형식 지정자 «{1}»
 fmt.bad_type=«{1}» 형식에 대한 서식이 정의되지 않았습니다
 check.defer_not_call=defer 뒤에는 함수 호출이 와야 합니다
 check.defer_outside_fn=defer는 함수 본문의 최상위 수준에서만 허용됩니다
+rt.panic=panic [{1} 행]: {2}
+rt.panic_frame={1} 안 ({2} 행)
+check.panic_arg=panic은 Str을 정확히 하나 받습니다

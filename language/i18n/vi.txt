@@ -258,3 +258,6 @@ fmt.bad_spec=Đặc tả định dạng không hợp lệ «{1}»
 fmt.bad_type=Không có định dạng nào cho kiểu «{1}»
 check.defer_not_call=sau defer phải là một lời gọi hàm
 check.defer_outside_fn=defer chỉ được phép ở cấp cao nhất của thân hàm
+rt.panic=panic [dòng {1}]: {2}
+rt.panic_frame=trong {1} (dòng {2})
+check.panic_arg=panic nhận đúng một Str

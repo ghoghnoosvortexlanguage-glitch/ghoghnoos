@@ -258,3 +258,6 @@ fmt.bad_spec=Ogiltig formatspecifikation «{1}»
 fmt.bad_type=Ingen formatering är definierad för typen «{1}»
 check.defer_not_call=defer måste följas av ett funktionsanrop
 check.defer_outside_fn=defer är bara tillåtet på översta nivån i en funktionskropp
+rt.panic=panic [rad {1}]: {2}
+rt.panic_frame=i {1} (rad {2})
+check.panic_arg=panic tar exakt en Str

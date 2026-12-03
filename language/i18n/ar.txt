@@ -258,3 +258,6 @@ fmt.bad_spec=مواصفة تنسيق غير صالحة «{1}»
 fmt.bad_type=لا يوجد تنسيق معرّف للنوع «{1}»
 check.defer_not_call=يجب أن يتبع defer استدعاء دالة
 check.defer_outside_fn=defer مسموح فقط في المستوى الأعلى من جسم دالة
+rt.panic=panic [سطر {1}]: {2}
+rt.panic_frame=في {1} (سطر {2})
+check.panic_arg=panic يأخذ نصاً واحداً بالضبط

@@ -258,3 +258,6 @@ fmt.bad_spec=قالب‌بندی «{1}» نامعتبر است
 fmt.bad_type=قالب‌بندی برای نوع «{1}» تعریف نشده است
 check.defer_not_call=پس از defer باید یک فراخوانی تابع بیاید
 check.defer_outside_fn=defer فقط در سطح بالای بدنهٔ تابع مجاز است
+rt.panic=panic [خط {1}]: {2}
+rt.panic_frame=در {1} (خط {2})
+check.panic_arg=panic دقیقاً یک متن می‌گیرد

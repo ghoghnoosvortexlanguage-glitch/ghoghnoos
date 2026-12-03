@@ -121,6 +121,21 @@ fn vvariant(name: Str, field: Str, x: Val) -> Val:
 fn rt_fail(line: Int, msg: Str):
     compile_fail("خطای زمان اجرا [خط " + str(line) + "]: " + msg)
 
+# G221: panic prints its message and the call stack (innermost frame first), then exits with code 1
+fn rt_panic(line: Int, msg: Str):
+    var outs: [Str] = []
+    outs.push(tr(fix_lines("panic [خط " + str(line) + "]: " + msg)))
+    var i = len(i_fn_lines) - 1
+    while i >= 0:
+        outs.push("  " + tr(fix_lines("در " + i_fn_names[i] + " (خط " + str(i_fn_lines[i]) + ")")))
+        i -= 1
+    print_err(outs.join("\n"))
+    exit(1)
+
+# G221: the interpreter keeps the name and the current line of every live call (innermost last)
+global i_fn_names: [Str] = []
+global i_fn_lines: [Int] = []
+
 fn need_canvas(line: Int):
     if not canvas_is_open:
         rt_fail(line, "هنوز پنجره یا بومی باز نشده است (اول win_open یا canvas_open)")

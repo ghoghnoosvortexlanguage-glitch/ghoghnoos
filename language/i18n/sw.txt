@@ -258,3 +258,6 @@ fmt.bad_spec=Vipimo batili vya umbizo «{1}»
 fmt.bad_type=Hakuna ubizaji uliofafanuliwa kwa aina «{1}»
 check.defer_not_call=defer lazima ifuatwe na mwito wa kitendakazi
 check.defer_outside_fn=defer inaruhusiwa tu katika ngazi ya juu ya mwili wa kitendakazi
+rt.panic=panic [mstari {1}]: {2}
+rt.panic_frame=kwenye {1} (mstari {2})
+check.panic_arg=panic huchukua Str moja hasa

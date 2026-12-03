@@ -258,3 +258,6 @@ fmt.bad_spec=ข้อกำหนดรูปแบบไม่ถูกต้�
 fmt.bad_type=ไม่มีการจัดรูปแบบที่กำหนดไว้สำหรับชนิด «{1}»
 check.defer_not_call=หลัง defer ต้องเป็นการเรียกฟังก์ชัน
 check.defer_outside_fn=อนุญาตให้ใช้ defer ในระดับบนสุดของเนื้อหาฟังก์ชันเท่านั้น
+rt.panic=panic [บรรทัด {1}]: {2}
+rt.panic_frame=ใน {1} (บรรทัด {2})
+check.panic_arg=panic รับ Str หนึ่งตัวเท่านั้น

@@ -258,3 +258,6 @@ fmt.bad_spec=Spesifikasi format tidak valid «{1}»
 fmt.bad_type=Tidak ada pemformatan untuk tipe «{1}»
 check.defer_not_call=defer harus diikuti pemanggilan fungsi
 check.defer_outside_fn=defer hanya diizinkan di tingkat teratas badan fungsi
+rt.panic=panic [baris {1}]: {2}
+rt.panic_frame=di {1} (baris {2})
+check.panic_arg=panic menerima tepat satu Str

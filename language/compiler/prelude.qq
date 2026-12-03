@@ -33,6 +33,24 @@ fn __shift_fail(n: Int, site: Str):
 fn __pop_fail(site: Str):
     __fail(__tr("pop روی فهرست خالی ممکن نیست"), site)
 
+# G221: پیام panic و سپس رد پشته (درونی‌ترین قاب اول)؛ خروج با کد ۱
+fn __panic(msg: Str, line: Int):
+    var out = __sb_new(__blen(msg) + 64)
+    out = __sb_add(out, replace(replace(__tr("panic [خط {1}]: {2}"), "{1}", str(line)), "{2}", msg))
+    out = __sb_byte(out, 10)
+    var n = __trace_len()
+    var i = n - 1
+    while i >= 0:
+        # خط اجرای هر قاب: درونی‌ترین قاب همان خط panic، قاب بالاتر محل فراخوانی قاب زیرین
+        var l = __trace_line(i + 1)
+        if i == n - 1:
+            l = line
+        out = __sb_add(out, "  " + replace(replace(__tr("در {1} (خط {2})"), "{1}", __trace_name(i)), "{2}", str(l)))
+        out = __sb_byte(out, 10)
+        i -= 1
+    __write_err(out)
+    __exit(1)
+
 # ---------------- UTF-8 helpers ----------------
 
 fn __cp_len(b: Int) -> Int:

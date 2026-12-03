@@ -258,3 +258,6 @@ fmt.bad_spec=Geçersiz biçim belirteci «{1}»
 fmt.bad_type=«{1}» türü için biçimlendirme tanımlı değil
 check.defer_not_call=defer'dan sonra bir fonksiyon çağrısı gelmelidir
 check.defer_outside_fn=defer yalnızca fonksiyon gövdesinin üst düzeyinde kullanılabilir
+rt.panic=panic [satır {1}]: {2}
+rt.panic_frame={1} içinde (satır {2})
+check.panic_arg=panic tam olarak bir Str alır

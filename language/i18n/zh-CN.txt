@@ -258,3 +258,6 @@ fmt.bad_spec=格式说明无效 «{1}»
 fmt.bad_type=类型 «{1}» 未定义格式化
 check.defer_not_call=defer 之后必须是函数调用
 check.defer_outside_fn=defer 只允许在函数体的顶层使用
+rt.panic=panic [第 {1} 行]: {2}
+rt.panic_frame=在 {1}（第 {2} 行）
+check.panic_arg=panic 只接受一个 Str

@@ -258,3 +258,6 @@ fmt.bad_spec=Érvénytelen formátumleírás «{1}»
 fmt.bad_type=A(z) «{1}» típushoz nincs formázás definiálva
 check.defer_not_call=a defer után függvényhívásnak kell jönnie
 check.defer_outside_fn=a defer csak a függvénytörzs legfelső szintjén engedélyezett
+rt.panic=panic [{1}. sor]: {2}
+rt.panic_frame={1} belsejében ({2}. sor)
+check.panic_arg=a panic pontosan egy Str-t vár

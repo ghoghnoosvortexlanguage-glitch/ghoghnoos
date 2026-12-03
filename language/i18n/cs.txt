@@ -258,3 +258,6 @@ fmt.bad_spec=Neplatná specifikace formátu «{1}»
 fmt.bad_type=Formátování není pro typ «{1}» definováno
 check.defer_not_call=za defer musí následovat volání funkce
 check.defer_outside_fn=defer je povolen jen na nejvyšší úrovni těla funkce
+rt.panic=panic [řádek {1}]: {2}
+rt.panic_frame=v {1} (řádek {2})
+check.panic_arg=panic přijímá přesně jeden Str

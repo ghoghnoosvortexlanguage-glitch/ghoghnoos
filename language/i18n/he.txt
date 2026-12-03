@@ -258,3 +258,6 @@ fmt.bad_spec=מפרט תבנית לא חוקי «{1}»
 fmt.bad_type=לא הוגדרה תבנית עבור הטיפוס «{1}»
 check.defer_not_call=אחרי defer חייב לבוא קריאה לפונקציה
 check.defer_outside_fn=defer מותר רק ברמה העליונה של גוף פונקציה
+rt.panic=panic [שורה {1}]: {2}
+rt.panic_frame=בתוך {1} (שורה {2})
+check.panic_arg=panic מקבל בדיוק Str אחד

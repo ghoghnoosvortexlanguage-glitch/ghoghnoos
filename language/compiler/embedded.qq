@@ -38,6 +38,24 @@ fn emb_0() -> Str:
     p.push("fn __pop_fail(site: Str):")
     p.push("    __fail(__tr(\"pop روی فهرست خالی ممکن نیست\"), site)")
     p.push("")
+    p.push("# G221: پیام panic و سپس رد پشته (درونی‌ترین قاب اول)؛ خروج با کد ۱")
+    p.push("fn __panic(msg: Str, line: Int):")
+    p.push("    var out = __sb_new(__blen(msg) + 64)")
+    p.push("    out = __sb_add(out, replace(replace(__tr(\"panic [خط {1}]: {2}\"), \"{1}\", str(line)), \"{2}\", msg))")
+    p.push("    out = __sb_byte(out, 10)")
+    p.push("    var n = __trace_len()")
+    p.push("    var i = n - 1")
+    p.push("    while i >= 0:")
+    p.push("        # خط اجرای هر قاب: درونی‌ترین قاب همان خط panic، قاب بالاتر محل فراخوانی قاب زیرین")
+    p.push("        var l = __trace_line(i + 1)")
+    p.push("        if i == n - 1:")
+    p.push("            l = line")
+    p.push("        out = __sb_add(out, \"  \" + replace(replace(__tr(\"در {1} (خط {2})\"), \"{1}\", __trace_name(i)), \"{2}\", str(l)))")
+    p.push("        out = __sb_byte(out, 10)")
+    p.push("        i -= 1")
+    p.push("    __write_err(out)")
+    p.push("    __exit(1)")
+    p.push("")
     p.push("# ---------------- UTF-8 helpers ----------------")
     p.push("")
     p.push("fn __cp_len(b: Int) -> Int:")
@@ -7719,6 +7737,9 @@ fn emb_4() -> Str:
     p.push("fmt.bad_type=لا يوجد تنسيق معرّف للنوع «{1}»")
     p.push("check.defer_not_call=يجب أن يتبع defer استدعاء دالة")
     p.push("check.defer_outside_fn=defer مسموح فقط في المستوى الأعلى من جسم دالة")
+    p.push("rt.panic=panic [سطر {1}]: {2}")
+    p.push("rt.panic_frame=في {1} (سطر {2})")
+    p.push("check.panic_arg=panic يأخذ نصاً واحداً بالضبط")
     p.push("")
     return p.join("\n")
 
@@ -7984,6 +8005,9 @@ fn emb_5() -> Str:
     p.push("fmt.bad_type=«{1}» tipi üçün formatlama təyin edilməyib")
     p.push("check.defer_not_call=defer-dən sonra funksiya çağırışı gəlməlidir")
     p.push("check.defer_outside_fn=defer yalnız funksiya gövdəsinin yuxarı səviyyəsində icazəlidir")
+    p.push("rt.panic=panic [sətir {1}]: {2}")
+    p.push("rt.panic_frame={1} içində (sətir {2})")
+    p.push("check.panic_arg=panic tam olaraq bir Str qəbul edir")
     p.push("")
     return p.join("\n")
 
@@ -8249,6 +8273,9 @@ fn emb_6() -> Str:
     p.push("fmt.bad_type=Formátování není pro typ «{1}» definováno")
     p.push("check.defer_not_call=za defer musí následovat volání funkce")
     p.push("check.defer_outside_fn=defer je povolen jen na nejvyšší úrovni těla funkce")
+    p.push("rt.panic=panic [řádek {1}]: {2}")
+    p.push("rt.panic_frame=v {1} (řádek {2})")
+    p.push("check.panic_arg=panic přijímá přesně jeden Str")
     p.push("")
     return p.join("\n")
 
@@ -8514,6 +8541,9 @@ fn emb_7() -> Str:
     p.push("fmt.bad_type=Für den Typ «{1}» ist keine Formatierung definiert")
     p.push("check.defer_not_call=auf defer muss ein Funktionsaufruf folgen")
     p.push("check.defer_outside_fn=defer ist nur auf der obersten Ebene eines Funktionskörpers erlaubt")
+    p.push("rt.panic=panic [Zeile {1}]: {2}")
+    p.push("rt.panic_frame=in {1} (Zeile {2})")
+    p.push("check.panic_arg=panic nimmt genau einen Str")
     p.push("")
     return p.join("\n")
 
@@ -8779,6 +8809,9 @@ fn emb_8() -> Str:
     p.push("fmt.bad_type=Δεν έχει οριστεί μορφοποίηση για τον τύπο «{1}»")
     p.push("check.defer_not_call=μετά το defer πρέπει να ακολουθεί κλήση συνάρτησης")
     p.push("check.defer_outside_fn=το defer επιτρέπεται μόνο στο ανώτερο επίπεδο σώματος συνάρτησης")
+    p.push("rt.panic=panic [γραμμή {1}]: {2}")
+    p.push("rt.panic_frame=σε {1} (γραμμή {2})")
+    p.push("check.panic_arg=panic δέχεται ακριβώς ένα Str")
     p.push("")
     return p.join("\n")
 
@@ -9044,6 +9077,9 @@ fn emb_9() -> Str:
     p.push("fmt.bad_type=No formatting is defined for type «{1}»")
     p.push("check.defer_not_call=defer must be followed by a function call")
     p.push("check.defer_outside_fn=defer is only allowed at the top level of a function body")
+    p.push("rt.panic=panic [line {1}]: {2}")
+    p.push("rt.panic_frame=in {1} (line {2})")
+    p.push("check.panic_arg=panic takes exactly one Str")
     p.push("")
     return p.join("\n")
 
@@ -9309,6 +9345,9 @@ fn emb_10() -> Str:
     p.push("fmt.bad_type=No hay formato definido para el tipo «{1}»")
     p.push("check.defer_not_call=tras defer debe venir una llamada a función")
     p.push("check.defer_outside_fn=defer solo se permite en el nivel superior del cuerpo de una función")
+    p.push("rt.panic=panic [línea {1}]: {2}")
+    p.push("rt.panic_frame=en {1} (línea {2})")
+    p.push("check.panic_arg=panic toma exactamente un Str")
     p.push("")
     return p.join("\n")
 
@@ -9574,6 +9613,9 @@ fn emb_11() -> Str:
     p.push("fmt.bad_type=قالب‌بندی برای نوع «{1}» تعریف نشده است")
     p.push("check.defer_not_call=پس از defer باید یک فراخوانی تابع بیاید")
     p.push("check.defer_outside_fn=defer فقط در سطح بالای بدنهٔ تابع مجاز است")
+    p.push("rt.panic=panic [خط {1}]: {2}")
+    p.push("rt.panic_frame=در {1} (خط {2})")
+    p.push("check.panic_arg=panic دقیقاً یک متن می‌گیرد")
     p.push("")
     return p.join("\n")
 
@@ -9839,6 +9881,9 @@ fn emb_12() -> Str:
     p.push("fmt.bad_type=Aucun format n'est défini pour le type «{1}»")
     p.push("check.defer_not_call=defer doit être suivi d'un appel de fonction")
     p.push("check.defer_outside_fn=defer n'est autorisé qu'au niveau supérieur du corps d'une fonction")
+    p.push("rt.panic=panic [ligne {1}] : {2}")
+    p.push("rt.panic_frame=dans {1} (ligne {2})")
+    p.push("check.panic_arg=panic prend exactement un Str")
     p.push("")
     return p.join("\n")
 
@@ -10104,6 +10149,9 @@ fn emb_13() -> Str:
     p.push("fmt.bad_type=לא הוגדרה תבנית עבור הטיפוס «{1}»")
     p.push("check.defer_not_call=אחרי defer חייב לבוא קריאה לפונקציה")
     p.push("check.defer_outside_fn=defer מותר רק ברמה העליונה של גוף פונקציה")
+    p.push("rt.panic=panic [שורה {1}]: {2}")
+    p.push("rt.panic_frame=בתוך {1} (שורה {2})")
+    p.push("check.panic_arg=panic מקבל בדיוק Str אחד")
     p.push("")
     return p.join("\n")
 
@@ -10369,6 +10417,9 @@ fn emb_14() -> Str:
     p.push("fmt.bad_type=«{1}» प्रकार के लिए कोई प्रारूपण परिभाषित नहीं है")
     p.push("check.defer_not_call=defer के बाद फ़ंक्शन कॉल आना चाहिए")
     p.push("check.defer_outside_fn=defer केवल फ़ंक्शन बॉडी के शीर्ष स्तर पर मान्य है")
+    p.push("rt.panic=panic [पंक्ति {1}]: {2}")
+    p.push("rt.panic_frame={1} में (पंक्ति {2})")
+    p.push("check.panic_arg=panic ठीक एक Str लेता है")
     p.push("")
     return p.join("\n")
 
@@ -10634,6 +10685,9 @@ fn emb_15() -> Str:
     p.push("fmt.bad_type=A(z) «{1}» típushoz nincs formázás definiálva")
     p.push("check.defer_not_call=a defer után függvényhívásnak kell jönnie")
     p.push("check.defer_outside_fn=a defer csak a függvénytörzs legfelső szintjén engedélyezett")
+    p.push("rt.panic=panic [{1}. sor]: {2}")
+    p.push("rt.panic_frame={1} belsejében ({2}. sor)")
+    p.push("check.panic_arg=a panic pontosan egy Str-t vár")
     p.push("")
     return p.join("\n")
 
@@ -10899,6 +10953,9 @@ fn emb_16() -> Str:
     p.push("fmt.bad_type=Tidak ada pemformatan untuk tipe «{1}»")
     p.push("check.defer_not_call=defer harus diikuti pemanggilan fungsi")
     p.push("check.defer_outside_fn=defer hanya diizinkan di tingkat teratas badan fungsi")
+    p.push("rt.panic=panic [baris {1}]: {2}")
+    p.push("rt.panic_frame=di {1} (baris {2})")
+    p.push("check.panic_arg=panic menerima tepat satu Str")
     p.push("")
     return p.join("\n")
 
@@ -11164,6 +11221,9 @@ fn emb_17() -> Str:
     p.push("fmt.bad_type=Nessuna formattazione definita per il tipo «{1}»")
     p.push("check.defer_not_call=dopo defer deve venire una chiamata a funzione")
     p.push("check.defer_outside_fn=defer è consentito solo al livello superiore del corpo di una funzione")
+    p.push("rt.panic=panic [riga {1}]: {2}")
+    p.push("rt.panic_frame=in {1} (riga {2})")
+    p.push("check.panic_arg=panic prende esattamente un Str")
     p.push("")
     return p.join("\n")
 
@@ -11429,6 +11489,9 @@ fn emb_18() -> Str:
     p.push("fmt.bad_type=型 «{1}» には書式が定義されていません")
     p.push("check.defer_not_call=defer の後には関数呼び出しが必要です")
     p.push("check.defer_outside_fn=defer は関数本体の最上位でのみ使えます")
+    p.push("rt.panic=panic [{1} 行目]: {2}")
+    p.push("rt.panic_frame={1} 内 ({2} 行目)")
+    p.push("check.panic_arg=panic は Str を 1 つだけ受け取ります")
     p.push("")
     return p.join("\n")
 
@@ -11694,6 +11757,9 @@ fn emb_19() -> Str:
     p.push("fmt.bad_type=«{1}» 형식에 대한 서식이 정의되지 않았습니다")
     p.push("check.defer_not_call=defer 뒤에는 함수 호출이 와야 합니다")
     p.push("check.defer_outside_fn=defer는 함수 본문의 최상위 수준에서만 허용됩니다")
+    p.push("rt.panic=panic [{1} 행]: {2}")
+    p.push("rt.panic_frame={1} 안 ({2} 행)")
+    p.push("check.panic_arg=panic은 Str을 정확히 하나 받습니다")
     p.push("")
     return p.join("\n")
 
@@ -11959,6 +12025,9 @@ fn emb_20() -> Str:
     p.push("fmt.bad_type=Er is geen opmaak gedefinieerd voor type «{1}»")
     p.push("check.defer_not_call=na defer moet een functieaanroep volgen")
     p.push("check.defer_outside_fn=defer is alleen toegestaan op het hoogste niveau van een functielichaam")
+    p.push("rt.panic=panic [regel {1}]: {2}")
+    p.push("rt.panic_frame=in {1} (regel {2})")
+    p.push("check.panic_arg=panic neemt precies één Str")
     p.push("")
     return p.join("\n")
 
@@ -12224,6 +12293,9 @@ fn emb_21() -> Str:
     p.push("fmt.bad_type=Dla typu «{1}» nie zdefiniowano formatowania")
     p.push("check.defer_not_call=po defer musi następować wywołanie funkcji")
     p.push("check.defer_outside_fn=defer jest dozwolone tylko na najwyższym poziomie ciała funkcji")
+    p.push("rt.panic=panic [linia {1}]: {2}")
+    p.push("rt.panic_frame=w {1} (linia {2})")
+    p.push("check.panic_arg=panic przyjmuje dokładnie jeden Str")
     p.push("")
     return p.join("\n")
 
@@ -12489,6 +12561,9 @@ fn emb_22() -> Str:
     p.push("fmt.bad_type=Não há formatação definida para o tipo «{1}»")
     p.push("check.defer_not_call=defer deve ser seguido de uma chamada de função")
     p.push("check.defer_outside_fn=defer só é permitido no nível superior do corpo de uma função")
+    p.push("rt.panic=panic [linha {1}]: {2}")
+    p.push("rt.panic_frame=em {1} (linha {2})")
+    p.push("check.panic_arg=panic recebe exatamente um Str")
     p.push("")
     return p.join("\n")
 
@@ -12754,6 +12829,9 @@ fn emb_23() -> Str:
     p.push("fmt.bad_type=Nu există formatare definită pentru tipul «{1}»")
     p.push("check.defer_not_call=după defer trebuie să urmeze un apel de funcție")
     p.push("check.defer_outside_fn=defer este permis doar la nivelul superior al corpului unei funcții")
+    p.push("rt.panic=panic [linia {1}]: {2}")
+    p.push("rt.panic_frame=în {1} (linia {2})")
+    p.push("check.panic_arg=panic primește exact un Str")
     p.push("")
     return p.join("\n")
 
@@ -13019,6 +13097,9 @@ fn emb_24() -> Str:
     p.push("fmt.bad_type=Для типа «{1}» форматирование не определено")
     p.push("check.defer_not_call=после defer должен идти вызов функции")
     p.push("check.defer_outside_fn=defer разрешён только на верхнем уровне тела функции")
+    p.push("rt.panic=panic [строка {1}]: {2}")
+    p.push("rt.panic_frame=в {1} (строка {2})")
+    p.push("check.panic_arg=panic принимает ровно один Str")
     p.push("")
     return p.join("\n")
 
@@ -13284,6 +13365,9 @@ fn emb_25() -> Str:
     p.push("fmt.bad_type=Ingen formatering är definierad för typen «{1}»")
     p.push("check.defer_not_call=defer måste följas av ett funktionsanrop")
     p.push("check.defer_outside_fn=defer är bara tillåtet på översta nivån i en funktionskropp")
+    p.push("rt.panic=panic [rad {1}]: {2}")
+    p.push("rt.panic_frame=i {1} (rad {2})")
+    p.push("check.panic_arg=panic tar exakt en Str")
     p.push("")
     return p.join("\n")
 
@@ -13549,6 +13633,9 @@ fn emb_26() -> Str:
     p.push("fmt.bad_type=Hakuna ubizaji uliofafanuliwa kwa aina «{1}»")
     p.push("check.defer_not_call=defer lazima ifuatwe na mwito wa kitendakazi")
     p.push("check.defer_outside_fn=defer inaruhusiwa tu katika ngazi ya juu ya mwili wa kitendakazi")
+    p.push("rt.panic=panic [mstari {1}]: {2}")
+    p.push("rt.panic_frame=kwenye {1} (mstari {2})")
+    p.push("check.panic_arg=panic huchukua Str moja hasa")
     p.push("")
     return p.join("\n")
 
@@ -13814,6 +13901,9 @@ fn emb_27() -> Str:
     p.push("fmt.bad_type=ไม่มีการจัดรูปแบบที่กำหนดไว้สำหรับชนิด «{1}»")
     p.push("check.defer_not_call=หลัง defer ต้องเป็นการเรียกฟังก์ชัน")
     p.push("check.defer_outside_fn=อนุญาตให้ใช้ defer ในระดับบนสุดของเนื้อหาฟังก์ชันเท่านั้น")
+    p.push("rt.panic=panic [บรรทัด {1}]: {2}")
+    p.push("rt.panic_frame=ใน {1} (บรรทัด {2})")
+    p.push("check.panic_arg=panic รับ Str หนึ่งตัวเท่านั้น")
     p.push("")
     return p.join("\n")
 
@@ -14079,6 +14169,9 @@ fn emb_28() -> Str:
     p.push("fmt.bad_type=«{1}» türü için biçimlendirme tanımlı değil")
     p.push("check.defer_not_call=defer'dan sonra bir fonksiyon çağrısı gelmelidir")
     p.push("check.defer_outside_fn=defer yalnızca fonksiyon gövdesinin üst düzeyinde kullanılabilir")
+    p.push("rt.panic=panic [satır {1}]: {2}")
+    p.push("rt.panic_frame={1} içinde (satır {2})")
+    p.push("check.panic_arg=panic tam olarak bir Str alır")
     p.push("")
     return p.join("\n")
 
@@ -14344,6 +14437,9 @@ fn emb_29() -> Str:
     p.push("fmt.bad_type=Для типу «{1}» форматування не визначено")
     p.push("check.defer_not_call=після defer має йти виклик функції")
     p.push("check.defer_outside_fn=defer дозволено лише на верхньому рівні тіла функції")
+    p.push("rt.panic=panic [рядок {1}]: {2}")
+    p.push("rt.panic_frame=у {1} (рядок {2})")
+    p.push("check.panic_arg=panic приймає рівно один Str")
     p.push("")
     return p.join("\n")
 
@@ -14609,6 +14705,9 @@ fn emb_30() -> Str:
     p.push("fmt.bad_type=«{1}» قسم کے لیے کوئی فارمیٹنگ متعین نہیں ہے")
     p.push("check.defer_not_call=defer کے بعد فنکشن کال آنا چاہیے")
     p.push("check.defer_outside_fn=defer صرف فنکشن باڈی کی اعلیٰ سطح پر جائز ہے")
+    p.push("rt.panic=panic [لائن {1}]: {2}")
+    p.push("rt.panic_frame={1} میں (لائن {2})")
+    p.push("check.panic_arg=panic بالکل ایک Str لیتا ہے")
     p.push("")
     return p.join("\n")
 
@@ -14874,6 +14973,9 @@ fn emb_31() -> Str:
     p.push("fmt.bad_type=Không có định dạng nào cho kiểu «{1}»")
     p.push("check.defer_not_call=sau defer phải là một lời gọi hàm")
     p.push("check.defer_outside_fn=defer chỉ được phép ở cấp cao nhất của thân hàm")
+    p.push("rt.panic=panic [dòng {1}]: {2}")
+    p.push("rt.panic_frame=trong {1} (dòng {2})")
+    p.push("check.panic_arg=panic nhận đúng một Str")
     p.push("")
     return p.join("\n")
 
@@ -15139,6 +15241,9 @@ fn emb_32() -> Str:
     p.push("fmt.bad_type=类型 «{1}» 未定义格式化")
     p.push("check.defer_not_call=defer 之后必须是函数调用")
     p.push("check.defer_outside_fn=defer 只允许在函数体的顶层使用")
+    p.push("rt.panic=panic [第 {1} 行]: {2}")
+    p.push("rt.panic_frame=在 {1}（第 {2} 行）")
+    p.push("check.panic_arg=panic 只接受一个 Str")
     p.push("")
     return p.join("\n")
 
@@ -15404,6 +15509,9 @@ fn emb_33() -> Str:
     p.push("fmt.bad_type=型別 «{1}» 未定義格式化")
     p.push("check.defer_not_call=defer 之後必須是函式呼叫")
     p.push("check.defer_outside_fn=defer 只允許在函式體的最上層使用")
+    p.push("rt.panic=panic [第 {1} 行]: {2}")
+    p.push("rt.panic_frame=在 {1}（第 {2} 行）")
+    p.push("check.panic_arg=panic 只接受一個 Str")
     p.push("")
     return p.join("\n")
 
@@ -25897,7 +26005,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "343174156-453542620"
+    return "585174229-254161967"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

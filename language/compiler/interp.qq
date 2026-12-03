@@ -105,6 +105,8 @@ fn i_set_var(name: Str, v: Val) -> Bool:
 
 fn i_exec_stmts(stmts: [Node]) -> Int:
     for s in stmts:
+        if s.line > 0 and len(i_fn_lines) > 0:
+            i_fn_lines[len(i_fn_lines) - 1] = s.line
         let f = i_exec(s)
         if early:
             return F_RETURN
@@ -1247,6 +1249,12 @@ fn i_call_named(name: Str, vals: [Val], line: Int) -> Val:
     # DNS policy lives in the shared GhOGhNOOS prelude; only the socket operations it uses are host built-ins.
     if (name == "dns_lookup" or name == "dns_lookup_all") and i_funcs.has(name):
         return i_call_user(name, vals, line)
+    if name == "panic":
+        # G221: the message, then the call stack (innermost first), then exit 1
+        var pm = ""
+        if len(vals) > 0:
+            pm = display(vals[0])
+        rt_panic(line, pm)
     if name == "print":
         var parts: [Str] = []
         for v in vals:
@@ -1331,6 +1339,8 @@ fn i_call_user(name: Str, vals: [Val], line: Int) -> Val:
         if j < len(vals):
             scope[ps[j].name] = vals[j]
     fr = [scope]
+    i_fn_names.push(name)
+    i_fn_lines.push(f.line)
     let r = i_exec_stmts(f.kids[3].kids)
     # G220: defers run while the callee frame is still live, so they see its locals; newest first
     let ds = i_defers
@@ -1339,6 +1349,8 @@ fn i_call_user(name: Str, vals: [Val], line: Int) -> Val:
     while di >= 0:
         i_eval(ds[di])
         di -= 1
+    i_fn_names.pop()
+    i_fn_lines.pop()
     fr = saved
     depth -= 1
     i_defers = saved_defers
