@@ -121,6 +121,53 @@ fn need_window(line: Int):
     if not canvas_is_open:
         rt_fail(line, "پنجره باز نیست")
 
+# strict UTF-8 check for the interpreter's text() dispatch — the same rules as the prelude's __utf8_ok (checked code
+# cannot see prelude names), so both engines accept and refuse exactly the same byte sequences
+fn utf8_len_at(s: Str, i: Int) -> Int:
+    let n = byte_len(s)
+    let b = byte_at(s, i)
+    if b < 128:
+        return 1
+    var k = 0
+    var lo = 128
+    var hi = 191
+    if b >= 194 and b <= 223:
+        k = 2
+    elif b >= 224 and b <= 239:
+        k = 3
+        if b == 224:
+            lo = 160
+        if b == 237:
+            hi = 159
+    elif b >= 240 and b <= 244:
+        k = 4
+        if b == 240:
+            lo = 144
+        if b == 244:
+            hi = 143
+    else:
+        return 0
+    if i + k > n:
+        return 0
+    let b1 = byte_at(s, i + 1)
+    if b1 < lo or b1 > hi:
+        return 0
+    for j in 2..k:
+        let c = byte_at(s, i + j)
+        if c < 128 or c > 191:
+            return 0
+    return k
+
+fn utf8_ok(s: Str) -> Bool:
+    let n = byte_len(s)
+    var i = 0
+    while i < n:
+        let k = utf8_len_at(s, i)
+        if k == 0:
+            return false
+        i += k
+    return true
+
 # ---------- maps ----------
 
 fn map_len(m: Val) -> Int:

@@ -160,6 +160,28 @@ fn bytes_from(xs: [Int]) -> Str:
         out = __sb_byte(out, __and(x, 255))
     return out
 
+# ---------------- Bytes (G215) ----------------
+# A Bytes value is stored exactly like a Str (one heap string); only the checker tells the two apart, so bytes() copies
+# nothing. The way back to Str is text(), which refuses bytes that are not valid UTF-8.
+
+# the bytes of a text (no copy)
+fn bytes(s: Str) -> Bytes:
+    return s
+
+# bytes -> text, and only if every byte sequence is valid UTF-8
+fn text(b: Bytes, site: Str) -> Str:
+    if not __utf8_ok(b):
+        __fail(__tr("تبدیل نامعتبر"), site)
+    return b
+
+# how many bytes (not characters)
+fn bytes_len(b: Bytes) -> Int:
+    return __blen(b)
+
+# `count` bytes from byte `start` (clamped to the text), same numbers as byte_slice
+fn bytes_slice(b: Bytes, start: Int, count: Int) -> Bytes:
+    return byte_slice(b, start, count)
+
 
 # binary search in a table of sorted inclusive ranges [start, end, start, end, ...]
 fn __in_ranges_alpha(c: Int) -> Bool:

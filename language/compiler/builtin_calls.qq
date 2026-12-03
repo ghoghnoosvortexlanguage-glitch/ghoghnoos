@@ -20,6 +20,12 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vstr(char_at(a[0].s, a[1].i))
     if name == "char_code":
         return vint(char_code(a[0].s))
+    if name == "ord":
+        return vint(char_code(a[0].s))
+    if name == "chr":
+        return vstr(from_code(a[0].i))
+    if name == "chars":
+        return chars_val(a[0].s)
     if name == "byte_len":
         return vint(byte_len(a[0].s))
     if name == "byte_at":
@@ -32,14 +38,18 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         return vstr(byte_slice(a[0].s, a[1].i, a[2].i))
     if name == "bytes_from":
         return vstr(bytes_from(val_ints(a[0])))
+    if name == "bytes":
+        return vstr(a[0].s)
+    if name == "text":
+        if not utf8_ok(a[0].s):
+            rt_fail(line, tr("تبدیل نامعتبر"))
+        return vstr(a[0].s)
+    if name == "bytes_len":
+        return vint(bytes_len(a[0].s))
+    if name == "bytes_slice":
+        return vstr(byte_slice(a[0].s, a[1].i, a[2].i))
     if name == "from_code":
         return vstr(from_code(a[0].i))
-    if name == "ord":
-        return vint(char_code(a[0].s))
-    if name == "chr":
-        return vstr(from_code(a[0].i))
-    if name == "chars":
-        return chars_val(a[0].s)
     if name == "line_at":
         return vstr(line_at(a[0].s, a[1].i))
     if name == "line_count":

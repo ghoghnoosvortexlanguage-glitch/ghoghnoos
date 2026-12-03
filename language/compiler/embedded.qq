@@ -165,6 +165,28 @@ fn emb_0() -> Str:
     p.push("        out = __sb_byte(out, __and(x, 255))")
     p.push("    return out")
     p.push("")
+    p.push("# ---------------- Bytes (G215) ----------------")
+    p.push("# A Bytes value is stored exactly like a Str (one heap string); only the checker tells the two apart, so bytes() copies")
+    p.push("# nothing. The way back to Str is text(), which refuses bytes that are not valid UTF-8.")
+    p.push("")
+    p.push("# the bytes of a text (no copy)")
+    p.push("fn bytes(s: Str) -> Bytes:")
+    p.push("    return s")
+    p.push("")
+    p.push("# bytes -> text, and only if every byte sequence is valid UTF-8")
+    p.push("fn text(b: Bytes, site: Str) -> Str:")
+    p.push("    if not __utf8_ok(b):")
+    p.push("        __fail(__tr(\"تبدیل نامعتبر\"), site)")
+    p.push("    return b")
+    p.push("")
+    p.push("# how many bytes (not characters)")
+    p.push("fn bytes_len(b: Bytes) -> Int:")
+    p.push("    return __blen(b)")
+    p.push("")
+    p.push("# `count` bytes from byte `start` (clamped to the text), same numbers as byte_slice")
+    p.push("fn bytes_slice(b: Bytes, start: Int, count: Int) -> Bytes:")
+    p.push("    return byte_slice(b, start, count)")
+    p.push("")
     p.push("")
     p.push("# binary search in a table of sorted inclusive ranges [start, end, start, end, ...]")
     p.push("fn __in_ranges_alpha(c: Int) -> Bool:")
@@ -25262,7 +25284,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "380560688-763832514"
+    return "683850459-967953419"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

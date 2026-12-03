@@ -84,6 +84,10 @@ fn widens(p: Node, a: Node) -> Bool:
         return true
     if p.k == "TStr" and a.k == "TChar":
         return true
+    # a Str is always a valid byte sequence, so it may be passed where Bytes is expected; the other direction needs
+    # text(), which checks UTF-8 (G215)
+    if p.k == "TBytes" and a.k == "TStr":
+        return true
     if p.k == "TArray" and a.k == "TArray":
         return widens(p.kids[0], a.kids[0])
     return false
