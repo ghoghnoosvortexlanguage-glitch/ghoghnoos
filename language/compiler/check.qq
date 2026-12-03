@@ -23,7 +23,7 @@ struct UR:
 global c_funcs: Map[Str, Sig] = {}
 global c_structs: Map[Str, [Node]] = {}
 global c_struct_tps: Map[Str, [Str]] = {}
-global c_newtypes: Map[Str, Bool] = {}
+global c_newtypes: Map[Str, Node] = {}
 global c_traits: Map[Str, [Node]] = {}
 global c_impls: [Str] = []
 global c_tparams: Map[Str, [Str]] = {}
@@ -95,6 +95,37 @@ fn widens(p: Node, a: Node) -> Bool:
 
 fn texty(k: Str) -> Bool:
     return k == "TStr" or k == "TChar"
+
+# G219: the base kind of a newtype used as a unit ("TInt"/"TFloat"), or "" when the type is not a newtype
+fn nt_base(t: Node) -> Str:
+    if t.k == "TNamed" and c_newtypes.has(t.name):
+        let b = c_newtypes[t.name]
+        if b.k == "TInt" or b.k == "TFloat":
+            return b.k
+    return ""
+
+fn bin_sym(op: Str) -> Str:
+    if op == "Add":
+        return "+"
+    if op == "Sub":
+        return "-"
+    if op == "Mul":
+        return "*"
+    if op == "Div":
+        return "/"
+    if op == "Rem":
+        return "%"
+    if op == "Eq":
+        return "=="
+    if op == "Ne":
+        return "!="
+    if op == "Lt":
+        return "<"
+    if op == "Le":
+        return "<="
+    if op == "Gt":
+        return ">"
+    return ">="
 
 fn func_params(t: Node) -> [Node]:
     return t.kids.slice(0, len(t.kids) - 1)
@@ -284,7 +315,7 @@ fn check_program(p: Node):
         if is_prim("T" + s.name) or c_structs.has(s.name) or s.name == "Map":
             cerr(s.line, "نوع «" + s.name + "» دوباره تعریف شده است")
         if s.flag:
-            c_newtypes[s.name] = true
+            c_newtypes[s.name] = s.kids[1].kids[0].kids[0]
         var fs: [Node] = []
         for f in s.kids[1].kids:
             fs.push(f)
@@ -1412,6 +1443,8 @@ fn check_expr(e: Node, expect: Node) -> Node:
         cerr(line, "? روی نوع " + tname(it) + " ممکن نیست")
     if k == "Unary":
         let t = check_expr(e.kids[0], no_type())
+        if e.name == "Neg" and nt_base(t) != "":
+            return t
         if e.name == "Neg" and (t.k == "TInt" or t.k == "TFloat"):
             return t
         if e.name == "Not" and t.k == "TBool":
@@ -1422,6 +1455,21 @@ fn check_expr(e: Node, expect: Node) -> Node:
     if k == "Binary":
         let a = check_expr(e.kids[0], no_type())
         let b = check_expr(e.kids[1], a)
+        # G219: a newtype is a unit — it adds, subtracts and compares with itself, multiplies and
+        # divides by a plain number of its base type, and never with a different unit (m + s is an error)
+        let na = nt_base(a)
+        let nb = nt_base(b)
+        if na != "" or nb != "":
+            if na != "" and nb != "" and teq(a, b):
+                if e.name == "Add" or e.name == "Sub" or e.name == "Rem":
+                    return a
+                if e.name == "Eq" or e.name == "Ne" or e.name == "Lt" or e.name == "Le" or e.name == "Gt" or e.name == "Ge":
+                    return ty("TBool")
+            elif na != "" and b.k == na and (e.name == "Mul" or e.name == "Div"):
+                return a
+            elif nb != "" and a.k == nb and e.name == "Mul":
+                return b
+            bad_op(line, bin_sym(e.name), a)
         if not teq(a, b) and not (texty(a.k) and texty(b.k)):
             cerr(line, "نوع دو طرف عملگر یکی نیست: " + tname(a) + " و " + tname(b) + " (تبدیل خودکار وجود ندارد؛ از int() یا float() استفاده کنید)")
         let op = e.name

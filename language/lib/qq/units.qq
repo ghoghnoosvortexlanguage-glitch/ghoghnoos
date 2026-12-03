@@ -1,0 +1,75 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# qq.units: units of measurement whose mismatches are compile errors (G219).
+# Every unit is a newtype over Int, so a program that uses them compiles to the same
+# machine code as one written with plain Ints — there is no wrapper and no allocation.
+# The checker enforces these rules (all with messages that already existed):
+#   u + u, u - u, u % u     same unit only, result keeps the unit
+#   u * n, n * u, u / n     n is a plain Int, result keeps the unit
+#   u * v                   compile error: a product has another dimension, use area()
+#   u + v, u < v (u≠v)      compile error: the units do not match
+#   let n: Int = u          compile error: drop the unit with u.value
+#   import qq.units
+#   print(speed(meters(120), seconds(60)).value)   # 2
+
+pub newtype Meters = Int
+pub newtype Kilometers = Int
+pub newtype Seconds = Int
+pub newtype Millis = Int
+pub newtype Grams = Int
+pub newtype Kilos = Int
+pub newtype MetersPerSecond = Int
+pub newtype SquareMeters = Int
+
+# ---------------- constructors ----------------
+
+pub fn meters(n: Int) -> Meters:
+    return Meters(n)
+
+pub fn kilometers(n: Int) -> Kilometers:
+    return Kilometers(n)
+
+pub fn seconds(n: Int) -> Seconds:
+    return Seconds(n)
+
+pub fn millis(n: Int) -> Millis:
+    return Millis(n)
+
+pub fn grams(n: Int) -> Grams:
+    return Grams(n)
+
+pub fn kilos(n: Int) -> Kilos:
+    return Kilos(n)
+
+# ---------------- dimensioned arithmetic ----------------
+
+# speed = distance / time; s must not be zero
+pub fn speed(m: Meters, s: Seconds) -> MetersPerSecond:
+    if s.value == 0:
+        return MetersPerSecond(0)
+    return MetersPerSecond(m.value / s.value)
+
+pub fn distance(v: MetersPerSecond, s: Seconds) -> Meters:
+    return Meters(v.value * s.value)
+
+pub fn area(w: Meters, h: Meters) -> SquareMeters:
+    return SquareMeters(w.value * h.value)
+
+# ---------------- conversions between units of the same dimension ----------------
+
+pub fn km_to_meters(k: Kilometers) -> Meters:
+    return Meters(k.value * 1000)
+
+pub fn meters_to_km(m: Meters) -> Kilometers:
+    return Kilometers(m.value / 1000)
+
+pub fn seconds_to_millis(s: Seconds) -> Millis:
+    return Millis(s.value * 1000)
+
+pub fn millis_to_seconds(ms: Millis) -> Seconds:
+    return Seconds(ms.value / 1000)
+
+pub fn kilos_to_grams(k: Kilos) -> Grams:
+    return Grams(k.value * 1000)
+
+pub fn grams_to_kilos(g: Grams) -> Kilos:
+    return Kilos(g.value / 1000)

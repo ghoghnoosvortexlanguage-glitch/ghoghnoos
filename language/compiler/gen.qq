@@ -1735,15 +1735,18 @@ fn gen_expr(e: Node, want: Option[Node]) -> Node:
     if k == "Unary":
         g_set_line(e.line)
         let t = gen_expr(e.kids[0], want)
-        if e.name == "Neg" and t.k == "TInt":
+        # G219: a unit is its base value at run time, so the operator runs on the plain type and
+        # the result keeps the unit type
+        let bt = nt_plain(t)
+        if e.name == "Neg" and bt.k == "TInt":
             neg_rax()
             jcc(JO, err_label("سرریز عدد صحیح"))
-        elif e.name == "Neg" and t.k == "TFloat":
+        elif e.name == "Neg" and bt.k == "TFloat":
             movi(RCX, I64_MIN)
             xor(RAX, RCX)
-        elif e.name == "Not" and t.k == "TBool":
+        elif e.name == "Not" and bt.k == "TBool":
             xor_rax_1()
-        elif e.name == "BitNot" and t.k == "TInt":
+        elif e.name == "BitNot" and bt.k == "TInt":
             movi(RCX, -1)
             xor(RAX, RCX)
         else:
@@ -2181,10 +2184,28 @@ fn binary(op: Str, l: Node, r: Node, line: Int) -> Node:
         if t1.k == "TInt":
             div_const(op == "Rem", r.num)
             return t_int()
+        # G219: a unit divided by a constant keeps its unit type
+        let p1 = nt_plain(t1)
+        if p1.k == "TInt":
+            div_const(op == "Rem", r.num)
+            return t1
         load_simple(r)
-        return binary_emit(op, merge(t1, t_int()), line)
+        let out = binary_emit(op, merge(p1, t_int()), line)
+        if p1.k != t1.k:
+            return t1
+        return out
     let t = binary_operands(l, r, line)
-    return binary_emit(op, t, line)
+    # G219: a unit (newtype) is its base value at run time, so the operator runs on the plain type
+    # but the expression keeps the unit type
+    let pt = nt_plain(t)
+    let out = binary_emit(op, pt, line)
+    if is_cmp(op):
+        return out
+    match bunit(l, r):
+        Some(u):
+            return u
+        None:
+            return out
 
 # ---- division and remainder of rax by a constant d (1 <= d < 2^31): no idiv, no zero or overflow check needed.
 # Powers of two use shifts with a sign correction; other constants use a multiplication by a «magic» number
@@ -2312,6 +2333,24 @@ fn binary_operands(l: Node, r: Node, line: Int) -> Node:
 
 fn is_cmp(op: Str) -> Bool:
     return op == "Eq" or op == "Ne" or op == "Lt" or op == "Le" or op == "Gt" or op == "Ge"
+
+# G219: the unit type of a binary expression whose merged type lost it — a newtype operand wins
+# (unit * 2, 2 * unit, unit / 2)
+fn bunit(l: Node, r: Node) -> Option[Node]:
+    match unit_of(l):
+        Some(u):
+            return Some(u)
+        None:
+            return unit_of(r)
+
+fn unit_of(e: Node) -> Option[Node]:
+    match peek_type(e):
+        Some(t):
+            if t.k == "TNamed" and gt_newtypes.has(t.name):
+                return Some(t)
+            return None
+        None:
+            return None
 
 # conditional jump for a comparison of integers: taken when the comparison is `when`
 fn jcc_for(op: Str, when: Bool) -> Int:

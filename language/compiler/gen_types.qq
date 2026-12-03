@@ -64,6 +64,19 @@ global gt_newtypes: Map[Str, Node] = {}
 fn set_newtypes(m: Map[Str, Node]):
     gt_newtypes = m
 
+# G219: the plain type behind a unit — a newtype's base, resolved through chains of newtypes
+fn nt_plain(t: Node) -> Node:
+    var cur = t
+    var guard = 0
+    while cur.k == "TNamed" and gt_newtypes.has(cur.name) and guard < 32:
+        cur = gt_newtypes[cur.name]
+        guard = guard + 1
+    if cur.k == "TNamed" and not gt_newtypes.has(cur.name):
+        let n = cur.name
+        if n == "Int" or n == "Float" or n == "Bool" or n == "Str" or n == "Char" or n == "Bytes" or n == "Unit" or n == "Dynamic":
+            return ty("T" + n)
+    return cur
+
 # values that are heap objects with a reference count
 fn is_obj(t: Node) -> Bool:
     if t.k == "TNamed" and gt_newtypes.has(t.name):

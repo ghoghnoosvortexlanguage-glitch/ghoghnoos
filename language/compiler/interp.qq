@@ -702,6 +702,31 @@ global i_cmps = ["Eq", "Ne", "Lt", "Le", "Gt", "Ge"]
 global i_changing = ["push", "pop", "insert", "remove_at", "clear", "remove"]
 
 fn i_binop(op: Str, a: Val, b: Val, line: Int) -> Val:
+    # G219: a newtype (unit) value is a one-field struct at run time; the checker has already
+    # guaranteed the types, so the operator runs on the base value and the result keeps the unit
+    var uname = ""
+    var ua = a
+    var ub = b
+    if a.k == 7 and len(a.items) == 1 and a.s != "":
+        uname = a.s
+        ua = a.items[0]
+    if b.k == 7 and len(b.items) == 1 and b.s != "" and (uname == "" or uname == b.s):
+        if uname == "":
+            uname = b.s
+            ua = a
+        ub = b.items[0]
+    if uname != "" and (ua != a or ub != b):
+        let res = i_binop_base(op, ua, ub, line)
+        if i_cmps.contains(op):
+            return res
+        var s = mkv(7)
+        s.s = uname
+        s.names = ["value"]
+        s.items = [res]
+        return s
+    return i_binop_base(op, a, b, line)
+
+fn i_binop_base(op: Str, a: Val, b: Val, line: Int) -> Val:
     if a.k == 0 and b.k == 0:
         let x = a.i
         let y = b.i
