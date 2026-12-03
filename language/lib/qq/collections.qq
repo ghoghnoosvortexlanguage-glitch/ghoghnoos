@@ -119,6 +119,20 @@ impl Set[T]:
             out = out.add(x)
         return out
 
+    fn intersect(self, o: Set[T]) -> Set[T]:
+        var out: [T] = []
+        for v in self.items:
+            if o.items.contains(v):
+                out.push(v)
+        return Set(out)
+
+    fn difference(self, o: Set[T]) -> Set[T]:
+        var out: [T] = []
+        for v in self.items:
+            if not o.items.contains(v):
+                out.push(v)
+        return Set(out)
+
 # ------------------------------- IntHeap -------------------------------
 # Min-heap of Int: peek gives the smallest, pop removes it.
 pub struct IntHeap:
@@ -287,6 +301,9 @@ impl SortedIntMap[T]:
     fn keys(self) -> [Int]:
         return self.keys
 
+    fn vals(self) -> [T]:
+        return self.vals
+
     fn has(self, k: Int) -> Bool:
         return self.index_of(k) >= 0
 
@@ -372,6 +389,9 @@ impl SortedStrMap[T]:
 
     fn keys(self) -> [Str]:
         return self.keys
+
+    fn vals(self) -> [T]:
+        return self.vals
 
     fn has(self, k: Str) -> Bool:
         return self.index_of(k) >= 0
