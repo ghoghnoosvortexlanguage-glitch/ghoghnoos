@@ -76,7 +76,7 @@ fn teq_list(a: [Node], b: [Node]) -> Bool:
     return true
 
 fn is_prim(k: Str) -> Bool:
-    return k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TChar" or k == "TUnit"
+    return k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TChar" or k == "TBytes" or k == "TUnit"
 
 # Char is one UTF-8 scalar: it widens to Str, but a Str never narrows to Char (G201)
 fn widens(p: Node, a: Node) -> Bool:
@@ -160,7 +160,7 @@ fn has_param(t: Node) -> Bool:
     return false
 
 fn type_from_name(n: Str) -> Node:
-    if n == "Int" or n == "Float" or n == "Bool" or n == "Str" or n == "Char" or n == "Unit":
+    if n == "Int" or n == "Float" or n == "Bool" or n == "Str" or n == "Char" or n == "Bytes" or n == "Unit":
         return ty("T" + n)
     if starts_with(n, "[") and ends_with(n, "]"):
         return with_kids("TArray", [type_from_name(substr(n, 1, len(n) - 2))], 0)
