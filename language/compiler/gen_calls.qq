@@ -1241,8 +1241,13 @@ fn generate(p: Node, main_path: Str):
         g_funcs[f.name] = f
     for s in pre.kids[3].kids:
         g_structs[s.name] = s
+    var nwm: Map[Str, Node] = {}
     for s in p.kids[3].kids:
-        g_structs[s.name] = s
+        if s.flag:
+            nwm[s.name] = s.kids[1].kids[0].kids[0]
+        else:
+            g_structs[s.name] = s
+    gen_set_newtypes(nwm)
     for e in p.kids[4].kids:
         g_enums[e.name] = e
     for f in p.kids[6].kids:

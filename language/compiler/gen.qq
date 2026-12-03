@@ -65,6 +65,12 @@ global gf = new_frame()
 global g_moves: Map[Int, Bool] = {}
 global g_data: [Int] = []
 global g_structs: Map[Str, Node] = {}
+# G216: zero-cost newtypes — name → base type; they never enter g_structs, so no wrapper is ever built
+global g_newtypes: Map[Str, Node] = {}
+
+fn gen_set_newtypes(m: Map[Str, Node]):
+    g_newtypes = m
+    set_newtypes(m)
 global g_enums: Map[Str, Node] = {}
 global g_funcs: Map[Str, Node] = {}
 global g_prelude: Map[Str, Bool] = {}
@@ -483,6 +489,8 @@ fn peek_type(e: Node) -> Option[Node]:
     if e.k == "Field":
         match peek_type(e.kids[0]):
             Some(bt):
+                if bt.k == "TNamed" and g_newtypes.has(bt.name):
+                    return Some(g_newtypes[bt.name])
                 match struct_fields(bt):
                     Some(sf):
                         for f in sf.kids:
@@ -1013,6 +1021,16 @@ fn pat_slots(p: Node, t: Node) -> Map[Str, Node]:
     let kd = gen_pat_kind(p, t)
     if p.k == "PWild":
         return out
+    if p.k == "PVariant" and g_newtypes.has(p.name):
+        let nb = g_newtypes[p.name]
+        for c in p.kids:
+            var inner = c
+            if c.k == "PField":
+                inner = c.kids[0]
+            let csub = pat_slots(inner, nb)
+            for k in csub:
+                out[k] = csub[k]
+        return out
     if kd == "PName":
         out[p.name] = t
         return out
@@ -1112,6 +1130,14 @@ fn gen_pat_tmp(off_const: Int, ft: Node, slot: Int) -> Int:
 # jump to `next` when the value in `slot` does not match `p`
 fn gen_pat(p: Node, slot: Int, t: Node, next: Int, scope: Map[Str, Slot]):
     if p.k == "PWild":
+        return
+    if p.k == "PVariant" and g_newtypes.has(p.name):
+        let nb = g_newtypes[p.name]
+        for c in p.kids:
+            var inner = c
+            if c.k == "PField":
+                inner = c.kids[0]
+            gen_pat(inner, slot, nb, next, scope)
         return
     if gen_pat_kind(p, t) == "PName":
         gen_pat_bind(p.name, slot, t, scope)
@@ -1409,6 +1435,8 @@ fn place(e: Node, insert: Bool) -> Node:
     if e.k == "Field":
         g_set_line(e.line)
         let bt = place(e.kids[0], false)
+        if bt.k == "TNamed" and g_newtypes.has(bt.name):
+            return g_newtypes[bt.name]
         make_unique(bt)
         if bt.k == "TTuple":
             let idx = field_index(e.name)
@@ -1564,6 +1592,15 @@ fn order(names: [Str], args: [Node]) -> [Node]:
         if not h:
             g_mismatch()
     return out
+
+# G216: a newtype constructor is its argument — no object, no allocation, no reference count
+fn construct_newtype(name: Str, args: [Node], want: Option[Node]) -> Node:
+    let exprs = order(["value"], args)
+    if len(exprs) != 1:
+        return g_mismatch()
+    let base = g_newtypes[name]
+    value(exprs[0], Some(base))
+    return t_named(name)
 
 fn construct_struct(name: Str, args: [Node], want: Option[Node]) -> Node:
     let d = g_structs[name]
@@ -1746,6 +1783,8 @@ fn gen_expr(e: Node, want: Option[Node]) -> Node:
             bump(ft0)
             return ft0
         let bt = gen_expr(b, None)
+        if bt.k == "TNamed" and g_newtypes.has(bt.name):
+            return g_newtypes[bt.name]
         if bt.k == "TTuple":
             let idx = field_index(e.name)
             if idx < 0 or idx >= len(bt.kids):
@@ -1947,6 +1986,8 @@ fn gen_borrow(e: Node) -> Node:
     if e.k == "Field":
         let bt = gen_borrow(e.kids[0])
         g_set_line(e.line)
+        if bt.k == "TNamed" and g_newtypes.has(bt.name):
+            return g_newtypes[bt.name]
         if bt.k == "TTuple":
             let idx = field_index(e.name)
             if idx < 0 or idx >= len(bt.kids):
@@ -2600,6 +2641,11 @@ fn synth_repr(t: Node) -> Str:
     if g_funcs.has(name):
         return name
     var body: [Node] = []
+    if t.k == "TNamed" and g_newtypes.has(t.name):
+        body = [x_ret(x_call("__repr", [x_var("v")]))]
+        g_funcs[name] = x_func(name, [x_param("v", g_newtypes[t.name])], t_str(), body)
+        g_prelude[name] = true
+        return name
     if t.k == "TTuple":
         var e = x_str("(")
         for i in 0..len(t.kids):
@@ -2656,6 +2702,12 @@ fn synth_eq(t: Node) -> Str:
     if g_funcs.has(name):
         return name
     var body: [Node] = []
+    if t.k == "TNamed" and g_newtypes.has(t.name):
+        let nb = g_newtypes[t.name]
+        body = [x_ret(x_bin("Eq", x_var("a"), x_var("b")))]
+        g_funcs[name] = x_func(name, [x_param("a", nb), x_param("b", nb)], t_bool(), body)
+        g_prelude[name] = true
+        return name
     if t.k == "TTuple":
         var e = x_bool(true)
         var first = true
@@ -2751,6 +2803,8 @@ fn call_named(name: Str, args: [Node], want: Option[Node]) -> Node:
         leave(true)
         add_rsp_imm32(8 * (len(ex) + 1))
         return t_fret(vt)
+    if g_newtypes.has(name):
+        return construct_newtype(name, args, want)
     if g_structs.has(name):
         return construct_struct(name, args, want)
     if name == "Some":

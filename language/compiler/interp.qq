@@ -34,6 +34,7 @@ fn is_builtin_name(name: Str) -> Bool:
 fn reset_runtime():
     i_funcs = {}
     i_structs = {}
+    nw_reset()
     i_enums = {}
     i_globals = {}
     i_enums = {}
@@ -48,6 +49,8 @@ fn setup_program(p: Node):
         i_funcs[f.name] = f
     for s in p.kids[3].kids:
         i_structs[s.name] = s
+        if s.flag:
+            nw_add(s.name)
     for e in p.kids[4].kids:
         i_enums[e.name] = e
     for g in p.kids[5].kids:

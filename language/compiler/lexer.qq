@@ -25,7 +25,7 @@ fn lex_error(line: Int, msg: Str) -> LexResult:
     return LexResult(toks: none, error: "خطا [خط " + str(line) + "]: " + msg)
 
 # keyword tables are built once (they were rebuilt for every word)
-global kw_words = {"fn": "Fn", "let": "Let", "var": "Var", "global": "Global", "return": "Return", "if": "If", "elif": "Elif", "else": "Else", "while": "While", "for": "For", "in": "In", "true": "True", "false": "False", "and": "And", "or": "Or", "not": "Not", "break": "Break", "continue": "Continue", "loop": "Loop", "struct": "Struct", "enum": "Enum", "match": "Match", "import": "Import", "trait": "Trait", "impl": "Impl", "type": "Type", "const": "Const", "as": "As"}
+global kw_words = {"fn": "Fn", "let": "Let", "var": "Var", "global": "Global", "return": "Return", "if": "If", "elif": "Elif", "else": "Else", "while": "While", "for": "For", "in": "In", "true": "True", "false": "False", "and": "And", "or": "Or", "not": "Not", "break": "Break", "continue": "Continue", "loop": "Loop", "struct": "Struct", "enum": "Enum", "match": "Match", "import": "Import", "trait": "Trait", "impl": "Impl", "type": "Type", "const": "Const", "as": "As", "newtype": "Newtype"}
 
 fn keyword_kind(w: Str) -> Str:
     return kw_words.get(w, "")

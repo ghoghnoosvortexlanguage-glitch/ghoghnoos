@@ -13,6 +13,8 @@ global p_aliases: Map[Str, Node] = {}
 global p_decl_tps: Map[Str, [Str]] = {}
 # top-level declarations marked `pub` (G211): only these can be imported by name with `from m import x`
 global p_pubs: Map[Str, Bool] = {}
+# zero-cost newtype names (G216): distinct from their base type, no runtime wrapper
+global p_newtypes: Map[Str, Bool] = {}
 
 fn peek() -> Token:
     return ptoks[ppos]
@@ -218,6 +220,26 @@ fn parse_struct() -> Node:
     p_decl_tps[n.name] = tnames
     return n
 
+# G216: newtype N = Base — a distinct nominal type with no runtime wrapper
+fn parse_newtype() -> Node:
+    let line = pline()
+    advance()
+    var n = named("Struct", ident("نام نوع تازه"), line)
+    n.flag = true
+    expect("Assign", "'='")
+    let base = parse_type()
+    end_stmt()
+    if p_aliases.has(n.name) or p_newtypes.has(n.name):
+        pfail("نوع «" + n.name + "» دوبار تعریف شده است")
+    p_newtypes[n.name] = true
+    p_decl_tps[n.name] = []
+    var f = with_kids("Field", [base], 0)
+    f.name = "value"
+    var fields = node("Fields", 0)
+    fields.kids.push(f)
+    n.kids = [node("Names", 0), fields]
+    return n
+
 fn parse_enum() -> Node:
     let line = pline()
     advance()
@@ -263,6 +285,7 @@ fn derive_expand(p: Node) -> Str:
 
 fn parse_program() -> Node:
     p_aliases = {}
+    p_newtypes = {}
     p_pubs = {}
     var traits = node("L", 0)
     var impls = node("L", 0)
@@ -300,6 +323,10 @@ fn parse_program() -> Node:
                 let pst = parse_struct()
                 p_pubs[pst.name] = true
                 structs.kids.push(pst)
+            elif nk == "Newtype":
+                let pnt = parse_newtype()
+                p_pubs[pnt.name] = true
+                structs.kids.push(pnt)
             elif nk == "Trait":
                 let ptr = parse_trait()
                 p_pubs[ptr.name] = true
@@ -342,9 +369,11 @@ fn parse_program() -> Node:
             expect("Assign", "'='")
             let target = parse_type()
             end_stmt()
-            if p_aliases.has(tname_a):
+            if p_aliases.has(tname_a) or p_newtypes.has(tname_a):
                 pfail("نوع «" + tname_a + "» دوبار تعریف شده است")
             p_aliases[tname_a] = target
+        elif k == "Newtype":
+            structs.kids.push(parse_newtype())
         elif k == "Import":
             let line = pline()
             advance()

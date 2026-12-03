@@ -28,6 +28,14 @@ global e_mb: Map[Bool, Val] = {}
 global e_body: [Node] = []
 global canvas_is_open = false
 global clipboard_local = ""
+# G216: zero-cost newtype names — printed as their inner value, exactly like the native engine
+global nw_names: Map[Str, Bool] = {}
+
+fn nw_add(name: Str):
+    nw_names[name] = true
+
+fn nw_reset():
+    nw_names = {}
 
 fn mkv(k: Int) -> Val:
     return Val(k: k, i: 0, f: 0.0, s: "", t: "", items: e_vals, names: e_names, mi: e_mi, ms: e_ms, mb: e_mb, body: e_body)
@@ -289,6 +297,8 @@ fn repr(v: Val) -> Str:
             for x in v.items:
                 parts.push(repr(x))
             return "(" + parts.join(", ") + ")"
+        if nw_names.has(v.s):
+            return repr(v.items[0])
         return v.s + "(" + fields_text(v) + ")"
     if v.k == 8:
         if len(v.items) == 0:

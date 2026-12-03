@@ -58,8 +58,16 @@ fn unknown() -> Node:
 fn is_unknown(t: Node) -> Bool:
     return t.k == "TParam" and t.name == "?"
 
+# G216: zero-cost newtypes — name → base type; is_obj and the runtime layout follow the base type
+global gt_newtypes: Map[Str, Node] = {}
+
+fn set_newtypes(m: Map[Str, Node]):
+    gt_newtypes = m
+
 # values that are heap objects with a reference count
 fn is_obj(t: Node) -> Bool:
+    if t.k == "TNamed" and gt_newtypes.has(t.name):
+        return is_obj(gt_newtypes[t.name])
     let k = t.k
     return k == "TArray" or k == "TMap" or k == "TNamed" or k == "TApp" or k == "TOption" or k == "TResult" or k == "TFunc" or k == "TTuple"
 
