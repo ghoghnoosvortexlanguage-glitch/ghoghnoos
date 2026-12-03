@@ -22,7 +22,7 @@ fn quote(s: Str) -> Str:
     parts.push("\"")
     return parts.join("")
 
-var names: [Str] = ["compiler/prelude.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt"]
+var names: [Str] = ["compiler/prelude.qq", "compiler/fmt_text.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt"]
 let cats = list_dir(join_path(lang_dir, "i18n"))
 for i in 0..line_count(cats):
     let f = line_at(cats, i)

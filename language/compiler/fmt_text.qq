@@ -1,0 +1,409 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). The format mini-language of string interpolation:
+#     "س {name:>8}"   "قیمت {n:,} تومان"   "نسبت {r:.2f}"   "کد {n:08x}"   "سال {y:p}"
+# spec = [[fill]align][sign][#][0][width][,][.precision][type][p]
+#   align: < > ^   sign: +   #: base prefix  0: zero pad  ,: group by 3
+#   type: d x X o b (whole numbers) f e (decimal) s (text)   p (Persian digits) at the end
+# A float prints its shortest form unless `.precision`, `f` or `e` asks for a fixed number of decimals.
+# One implementation: the interpreter compiles this file, and the native backend joins it into the prelude, so a
+# program's output is the same in both engines.
+
+struct FmtSpec:
+    fill: Str
+    align: Str
+    sign: Str
+    alt: Bool
+    zero: Bool
+    width: Int
+    group: Bool
+    prec: Int
+    typ: Str
+    fa: Bool
+    bad: Bool
+
+fn fmt_kind_of_type(k: Str) -> Str:
+    if k == "TInt":
+        return "i"
+    if k == "TFloat":
+        return "f"
+    if k == "TBool":
+        return "b"
+    return "s"
+
+fn fmt_default_type(kind: Str) -> Str:
+    if kind == "i":
+        return "d"
+    if kind == "f":
+        return "f"
+    return "s"
+
+fn fmt_digit(c: Str) -> Bool:
+    return c == "0" or c == "1" or c == "2" or c == "3" or c == "4" or c == "5" or c == "6" or c == "7" or c == "8" or c == "9"
+
+fn fmt_align_char(c: Str) -> Bool:
+    return c == "<" or c == ">" or c == "^"
+
+fn fmt_type_ok(t: Str) -> Bool:
+    return t == "d" or t == "x" or t == "X" or t == "o" or t == "b" or t == "f" or t == "e" or t == "s"
+
+# which type letters make sense for the value's kind; kind "" checks only the syntax
+fn fmt_type_ok_for(t: Str, kind: Str) -> Bool:
+    if kind == "":
+        return true
+    if kind == "i":
+        return t == "d" or t == "x" or t == "X" or t == "o" or t == "b" or t == "f" or t == "e"
+    if kind == "f":
+        return t == "f" or t == "e"
+    if kind == "b":
+        return t == "d" or t == "s"
+    return t == "s"
+
+fn fmt_parse(spec: Str, kind: Str) -> FmtSpec:
+    var sp = FmtSpec(fill: " ", align: "", sign: "", alt: false, zero: false, width: 0, group: false, prec: -1, typ: fmt_default_type(kind), fa: false, bad: false)
+    var n = len(spec)
+    if n > 0 and substr(spec, n - 1, 1) == "p":
+        sp.fa = true
+        n = n - 1
+    var i = 0
+    if n >= 2 and fmt_align_char(substr(spec, 1, 1)):
+        sp.fill = substr(spec, 0, 1)
+        sp.align = substr(spec, 1, 1)
+        i = 2
+    elif n >= 1 and fmt_align_char(substr(spec, 0, 1)):
+        sp.align = substr(spec, 0, 1)
+        i = 1
+    if i < n and substr(spec, i, 1) == "+":
+        sp.sign = "+"
+        i = i + 1
+    elif i < n and substr(spec, i, 1) == "-":
+        i = i + 1
+    if i < n and substr(spec, i, 1) == "#":
+        sp.alt = true
+        i = i + 1
+    if i < n and substr(spec, i, 1) == "0":
+        sp.zero = true
+        i = i + 1
+    var w = ""
+    while i < n and fmt_digit(substr(spec, i, 1)):
+        w = w + substr(spec, i, 1)
+        i = i + 1
+    if len(w) > 0:
+        sp.width = int(w)
+    if i < n and substr(spec, i, 1) == ",":
+        sp.group = true
+        i = i + 1
+    if i < n and substr(spec, i, 1) == ".":
+        i = i + 1
+        var d = ""
+        while i < n and fmt_digit(substr(spec, i, 1)):
+            d = d + substr(spec, i, 1)
+            i = i + 1
+        if len(d) == 0:
+            sp.bad = true
+            return sp
+        sp.prec = int(d)
+    if i < n:
+        var t = substr(spec, i, 1)
+        if fmt_type_ok(t):
+            sp.typ = t
+            i = i + 1
+        else:
+            sp.bad = true
+            return sp
+    if i != n:
+        sp.bad = true
+        return sp
+    if not fmt_type_ok_for(sp.typ, kind):
+        sp.bad = true
+        return sp
+    if sp.prec >= 0 and (kind == "b" or (kind == "i" and sp.typ != "f" and sp.typ != "e")):
+        sp.bad = true
+    return sp
+
+fn fmt_repeat(ch: Str, n: Int) -> Str:
+    var s = ""
+    for i in 0..n:
+        s = s + ch
+    return s
+
+fn fmt_zeros(n: Int) -> Str:
+    return fmt_repeat("0", n)
+
+# digits with the decimal point after `point` digits; "1.5e20" -> ["15", "21"], "0.25" -> ["025", "1"]
+fn fmt_expand(body: Str) -> [Str]:
+    var mant = body
+    var e = 0
+    let at = find(body, "e", 0)
+    if at >= 0:
+        mant = substr(body, 0, at)
+        e = int(substr(body, at + 1, len(body) - at - 1))
+    var il = find(mant, ".", 0)
+    var digits = ""
+    if il < 0:
+        il = len(mant)
+        digits = mant
+    else:
+        digits = substr(mant, 0, il) + substr(mant, il + 1, len(mant) - il - 1)
+    return [digits, str(il + e)]
+
+# add one in the last place: "129" -> "130", "999" -> "1000"
+fn fmt_inc(s: Str) -> Str:
+    var out = s
+    var i = len(out) - 1
+    while i >= 0:
+        let c = substr(out, i, 1)
+        if c == "9":
+            out = substr(out, 0, i) + "0" + substr(out, i + 1, len(out) - i - 1)
+            i = i - 1
+        else:
+            out = substr(out, 0, i) + str(int(c) + 1) + substr(out, i + 1, len(out) - i - 1)
+            return out
+    return "1" + out
+
+# round (half away from zero) to `prec` digits after the point; returns digits and the new point
+fn fmt_round(digits: Str, point: Int, prec: Int) -> [Str]:
+    let keep = point + prec
+    if keep < 0:
+        return ["0", "1"]
+    var d = digits
+    while len(d) < keep + 1:
+        d = d + "0"
+    var up = false
+    if len(d) > keep:
+        if substr(d, keep, 1) >= "5":
+            up = true
+    var kept = substr(d, 0, keep)
+    var p = point
+    if up:
+        kept = fmt_inc(kept)
+        if len(kept) > keep:
+            p = p + 1
+    return [kept, str(p)]
+
+# digits (point at `point`) as a fixed decimal with `prec` places after the point
+fn fmt_fixed(digits: Str, point: Int, prec: Int) -> Str:
+    var d = digits
+    var p = point
+    var ip = ""
+    if p <= 0:
+        ip = "0"
+    else:
+        while len(d) < p:
+            d = d + "0"
+        ip = substr(d, 0, p)
+    while len(ip) > 1 and substr(ip, 0, 1) == "0":
+        ip = substr(ip, 1, len(ip) - 1)
+    if prec <= 0:
+        return ip
+    var fr = ""
+    if p < 0:
+        fr = fmt_zeros(-p) + d
+    elif p < len(d):
+        fr = substr(d, p, len(d) - p)
+    while len(fr) < prec:
+        fr = fr + "0"
+    return ip + "." + substr(fr, 0, prec)
+
+# first significant digit form: 1234 -> digits "1234", point 4, exponent 3
+fn fmt_scientific(body: Str, prec: Int) -> Str:
+    let ex = fmt_expand(body)
+    var d = ex[0]
+    var p = int(ex[1])
+    var first = 0
+    while first < len(d) and substr(d, first, 1) == "0":
+        first = first + 1
+    if first == len(d):
+        if prec > 0:
+            return "0." + fmt_zeros(prec) + "e+00"
+        return "0e+00"
+    var sig = substr(d, first, len(d) - first)
+    var e = p - first - 1
+    var up = false
+    if len(sig) > prec + 1:
+        if substr(sig, prec + 1, 1) >= "5":
+            up = true
+    var kept = substr(sig, 0, prec + 1)
+    while len(kept) < prec + 1:
+        kept = kept + "0"
+    if up:
+        kept = fmt_inc(kept)
+        if len(kept) > prec + 1:
+            e = e + 1
+            kept = substr(kept, 0, prec + 1)
+    var m = substr(kept, 0, 1)
+    if prec > 0:
+        m = m + "." + substr(kept, 1, prec)
+    var sign = "+"
+    var a = e
+    if e < 0:
+        sign = "-"
+        a = -e
+    var et = str(a)
+    while len(et) < 2:
+        et = "0" + et
+    return m + "e" + sign + et
+
+fn fmt_group_ip(ip: Str, sep: Str) -> Str:
+    let n = len(ip)
+    if n <= 3:
+        return ip
+    var out = ""
+    for i in 0..n:
+        if i > 0 and (n - i) % 3 == 0:
+            out = out + sep
+        out = out + substr(ip, i, 1)
+    return out
+
+fn fmt_base_digit(n: Int, upper: Bool) -> Str:
+    if n < 10:
+        return str(n)
+    if upper:
+        return chr(55 + n)
+    return chr(87 + n)
+
+# decimal digits (no sign) in another base
+fn fmt_base(digits: Str, base: Int, upper: Bool) -> Str:
+    if digits == "0":
+        return "0"
+    var cur = digits
+    var out: [Str] = []
+    while cur != "" and cur != "0":
+        var q = ""
+        var rem = 0
+        for i in 0..len(cur):
+            let d = int(substr(cur, i, 1)) + rem * 10
+            let qd = d / base
+            rem = d % base
+            if q != "" or qd != 0:
+                q = q + str(qd)
+        out.push(fmt_base_digit(rem, upper))
+        cur = q
+    var s = ""
+    var i = len(out) - 1
+    while i >= 0:
+        s = s + out[i]
+        i = i - 1
+    return s
+
+fn fmt_add_zeros(head: Str, core: Str, w: Int) -> Str:
+    if len(head) + len(core) >= w:
+        return head + core
+    return head + fmt_zeros(w - len(head) - len(core)) + core
+
+fn fmt_pad_all(s: Str, sp: FmtSpec, numeric: Bool) -> Str:
+    let n = len(s)
+    if n >= sp.width:
+        return s
+    let pad = sp.width - n
+    if sp.align == "<":
+        return s + fmt_repeat(sp.fill, pad)
+    if sp.align == "^":
+        let left = pad / 2
+        return fmt_repeat(sp.fill, left) + s + fmt_repeat(sp.fill, pad - left)
+    if sp.align == ">":
+        return fmt_repeat(sp.fill, pad) + s
+    if numeric:
+        return fmt_repeat(sp.fill, pad) + s
+    return s + fmt_repeat(sp.fill, pad)
+
+fn fmt_persian(s: Str) -> Str:
+    var out = ""
+    for i in 0..len(s):
+        let c = substr(s, i, 1)
+        if fmt_digit(c):
+            out = out + chr(1776 + int(c))
+        elif c == ".":
+            out = out + chr(1643)
+        elif c == ",":
+            out = out + chr(1644)
+        else:
+            out = out + c
+    return out
+
+fn fmt_prec(sp: FmtSpec) -> Int:
+    if sp.prec >= 0:
+        return sp.prec
+    return 6
+
+# text: the value as str() writes it; kind: i (Int), f (Float), b (Bool), s (Str/Char)
+fn fmt_text(text: Str, kind: Str, spec: Str) -> Str:
+    let sp = fmt_parse(spec, kind)
+    if sp.bad:
+        return text
+    return fmt_apply(text, kind, sp)
+
+fn fmt_apply(text: Str, kind: Str, sp: FmtSpec) -> Str:
+    var sign = ""
+    var body = text
+    if len(body) > 0 and substr(body, 0, 1) == "-":
+        sign = "-"
+        body = substr(body, 1, len(body) - 1)
+    var prefix = ""
+    var core = ""
+    var numeric = false
+    if kind == "i":
+        numeric = true
+        if sp.typ == "x" or sp.typ == "X" or sp.typ == "o" or sp.typ == "b":
+            var base = 16
+            if sp.typ == "o":
+                base = 8
+            elif sp.typ == "b":
+                base = 2
+            core = fmt_base(body, base, sp.typ == "X")
+            if sp.alt:
+                if sp.typ == "x":
+                    prefix = "0x"
+                elif sp.typ == "X":
+                    prefix = "0X"
+                elif sp.typ == "o":
+                    prefix = "0o"
+                else:
+                    prefix = "0b"
+        elif sp.typ == "f":
+            core = fmt_fixed(body, len(body), fmt_prec(sp))
+        elif sp.typ == "e":
+            core = fmt_scientific(body, fmt_prec(sp))
+        else:
+            core = body
+            if sp.group:
+                core = fmt_group_ip(core, ",")
+    elif kind == "f":
+        numeric = true
+        if body == "inf" or body == "NaN":
+            core = body
+        elif sp.typ == "e":
+            core = fmt_scientific(body, fmt_prec(sp))
+        elif sp.prec < 0:
+            core = body
+        else:
+            let ex = fmt_expand(body)
+            let rd = fmt_round(ex[0], int(ex[1]), fmt_prec(sp))
+            core = fmt_fixed(rd[0], int(rd[1]), fmt_prec(sp))
+        if sp.group and sp.typ != "e" and find(core, "e", 0) < 0 and find(core, "E", 0) < 0:
+            let at = find(core, ".", 0)
+            if at >= 0:
+                core = fmt_group_ip(substr(core, 0, at), ",") + substr(core, at, len(core) - at)
+            else:
+                core = fmt_group_ip(core, ",")
+    elif kind == "b":
+        if sp.typ == "d":
+            numeric = true
+            if body == "true":
+                core = "1"
+            else:
+                core = "0"
+        else:
+            core = body
+    else:
+        core = body
+        if sp.prec >= 0 and len(core) > sp.prec:
+            core = substr(core, 0, sp.prec)
+    if sp.sign == "+" and sign == "" and kind != "s":
+        sign = "+"
+    var out = ""
+    if sp.zero and numeric and sp.align == "":
+        out = fmt_add_zeros(sign + prefix, core, sp.width)
+    else:
+        out = fmt_pad_all(sign + prefix + core, sp, numeric)
+    if sp.fa:
+        out = fmt_persian(out)
+    return out

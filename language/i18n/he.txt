@@ -254,3 +254,5 @@ check.attr_unknown=התכונה «@{1}» אינה מוכרת; תכונות מו�
 check.deprecated_use=«{1}» מיושנת: {2}
 test.none=אין פונקציית @test בקובץ הזה
 test.summary=בדיקות: {1} עברו, {2} נכשלו
+fmt.bad_spec=מפרט תבנית לא חוקי «{1}»
+fmt.bad_type=לא הוגדרה תבנית עבור הטיפוס «{1}»

@@ -254,3 +254,5 @@ check.attr_unknown=صفت «@{1}» نامعلوم ہے؛ درست صفات: @tes
 check.deprecated_use=«{1}» متروک ہے: {2}
 test.none=اس فائل میں کوئی @test فنکشن نہیں
 test.summary=ٹیسٹ: {1} کامیاب، {2} ناکام
+fmt.bad_spec=غلط فارمیٹ تفصیل «{1}»
+fmt.bad_type=«{1}» قسم کے لیے کوئی فارمیٹنگ متعین نہیں ہے

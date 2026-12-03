@@ -2,6 +2,7 @@
 # intrinsics, functions as values, lambdas, methods, list/Map changes, Unicode tables and the entry point `generate`
 # (same bytes as the seed's src/codegen/mod.rs and tables.rs).
 import gen
+import fmt_text
 
 # built-in functions (print, len, str, ... and the prelude intrinsics starting with __)
 fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
@@ -46,6 +47,13 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
     if name == "str" or name == "__display":
         to_display(gen_expr(args[0], None))
         return t_str()
+    if name == "__fmt":
+        let vt = gen_expr(args[0], None)
+        to_display(vt)
+        push_rax()
+        mov_data(RAX, intern(fmt_kind_of_type(vt.k)))
+        push_rax()
+        return call_fn("fmt_text", [t_str(), t_str()], [args[1]], None)
     if name == "__repr":
         to_repr(gen_expr(args[0], None))
         return t_str()
@@ -1191,7 +1199,19 @@ fn parse_prelude() -> Node:
     let r = lex(text)
     if r.error != "":
         g_fail("prelude: " + r.error, 1)
-    return parse_source(text)
+    var p = parse_source(text)
+    let ft = data_text("compiler/fmt_text.qq")
+    let r2 = lex(ft)
+    if r2.error != "":
+        g_fail("prelude: " + r2.error, 1)
+    let q = parse_source(ft)
+    for s in q.kids[3].kids:
+        p.kids[3].kids.push(s)
+    for g in q.kids[5].kids:
+        p.kids[5].kids.push(g)
+    for f in q.kids[6].kids:
+        p.kids[6].kids.push(f)
+    return p
 
 # main_path: the program's full source path; arg(0) in native code is this (like the interpreter and bundles).
 # Fills g_code_out and g_data.

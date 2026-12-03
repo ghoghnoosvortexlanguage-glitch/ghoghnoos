@@ -254,3 +254,5 @@ check.attr_unknown=未知屬性 «@{1}»；允許的屬性：@test、@inline、@
 check.deprecated_use=«{1}» 已棄用：{2}
 test.none=此檔案沒有 @test 函式
 test.summary=測試：{1} 通過，{2} 失敗
+fmt.bad_spec=格式規格無效 «{1}»
+fmt.bad_type=型別 «{1}» 未定義格式化

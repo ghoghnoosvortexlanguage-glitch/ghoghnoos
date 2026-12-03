@@ -254,3 +254,5 @@ check.attr_unknown=속성 «@{1}»을(를) 알 수 없습니다. 허용되는 �
 check.deprecated_use=«{1}»은(는) 더 이상 사용되지 않습니다: {2}
 test.none=이 파일에 @test 함수가 없습니다
 test.summary=테스트: {1} 성공, {2} 실패
+fmt.bad_spec=잘못된 형식 지정자 «{1}»
+fmt.bad_type=«{1}» 형식에 대한 서식이 정의되지 않았습니다

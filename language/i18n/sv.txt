@@ -254,3 +254,5 @@ check.attr_unknown=attributet «@{1}» är okänt; tillåtna attribut: @test, @i
 check.deprecated_use=«{1}» är föråldrad: {2}
 test.none=ingen @test-funktion i den här filen
 test.summary=tester: {1} godkända, {2} misslyckade
+fmt.bad_spec=Ogiltig formatspecifikation «{1}»
+fmt.bad_type=Ingen formatering är definierad för typen «{1}»

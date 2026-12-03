@@ -254,3 +254,5 @@ check.attr_unknown=attribute «@{1}» is not known; allowed attributes: @test, @
 check.deprecated_use=«{1}» is deprecated: {2}
 test.none=no @test function in this file
 test.summary=tests: {1} passed, {2} failed
+fmt.bad_spec=Invalid format spec «{1}»
+fmt.bad_type=No formatting is defined for type «{1}»

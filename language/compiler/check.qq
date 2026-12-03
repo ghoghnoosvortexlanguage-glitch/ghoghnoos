@@ -3,6 +3,7 @@
 import ast
 import report
 import builtins
+import fmt_text
 
 struct Sig:
     params: [Node]
@@ -200,7 +201,7 @@ fn split_list(s: Str) -> [Str]:
     return out
 
 fn is_builtin(name: Str) -> Bool:
-    return name == "print" or name == "len" or name == "str" or name == "int" or name == "float" or name == "Some" or name == "None" or name == "Ok" or name == "Err" or c_builtins.has(name)
+    return name == "print" or name == "len" or name == "str" or name == "int" or name == "float" or name == "__fmt" or name == "Some" or name == "None" or name == "Ok" or name == "Err" or c_builtins.has(name)
 
 # ---------- returns on every path ----------
 
@@ -1634,6 +1635,16 @@ fn check_call(e: Node, expect: Node) -> Node:
         if one and (ts[0].k == "TInt" or ts[0].k == "TFloat" or ts[0].k == "TStr"):
             return ty("TFloat")
         cerr(line, "float یک آرگومان Int/Float/Str می‌گیرد")
+    if name == "__fmt":
+        if ts[0].k != "TInt" and ts[0].k != "TFloat" and ts[0].k != "TBool" and ts[0].k != "TStr" and ts[0].k != "TChar":
+            cerr(line, "قالب‌بندی برای نوع «" + tname(ts[0]) + "» تعریف نشده است")
+        var spec = ""
+        if e.kids[1].k == "Str":
+            spec = e.kids[1].name
+        let fs = fmt_parse(spec, fmt_kind_of_type(ts[0].k))
+        if fs.bad:
+            cerr(line, "قالب‌بندی «" + spec + "» نامعتبر است")
+        return ty("TStr")
     if c_builtins.has(name):
         let b = c_builtins[name]
         if len(b.params) != len(ts):

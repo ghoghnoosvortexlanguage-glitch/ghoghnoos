@@ -254,3 +254,5 @@ check.attr_unknown=atribut «@{1}» není znám; povolené atributy: @test, @inl
 check.deprecated_use=«{1}» je zastaralé: {2}
 test.none=v tomto souboru není žádná funkce @test
 test.summary=testy: {1} prošlo, {2} selhalo
+fmt.bad_spec=Neplatná specifikace formátu «{1}»
+fmt.bad_type=Formátování není pro typ «{1}» definováno

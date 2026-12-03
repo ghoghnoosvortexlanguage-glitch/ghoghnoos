@@ -29,7 +29,7 @@ global i_lbl = ""
 global bt_names: Map[Str, Bool] = {}
 
 fn is_builtin_name(name: Str) -> Bool:
-    return bt_names.has(name)
+    return bt_names.has(name) or name == "__fmt"
 
 fn reset_runtime():
     i_funcs = {}

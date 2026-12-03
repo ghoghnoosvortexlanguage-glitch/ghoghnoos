@@ -254,3 +254,5 @@ check.attr_unknown=Attribut «@{1}» ist unbekannt; erlaubte Attribute: @test, @
 check.deprecated_use=«{1}» ist veraltet: {2}
 test.none=keine @test-Funktion in dieser Datei
 test.summary=Tests: {1} bestanden, {2} fehlgeschlagen
+fmt.bad_spec=Ungültige Formatangabe «{1}»
+fmt.bad_type=Für den Typ «{1}» ist keine Formatierung definiert

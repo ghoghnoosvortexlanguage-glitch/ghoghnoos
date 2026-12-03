@@ -254,3 +254,5 @@ check.attr_unknown=attribuut «@{1}» is onbekend; toegestaan: @test, @inline, @
 check.deprecated_use=«{1}» is verouderd: {2}
 test.none=geen @test-functie in dit bestand
 test.summary=tests: {1} geslaagd, {2} mislukt
+fmt.bad_spec=Ongeldige formaatspecificatie «{1}»
+fmt.bad_type=Er is geen opmaak gedefinieerd voor type «{1}»

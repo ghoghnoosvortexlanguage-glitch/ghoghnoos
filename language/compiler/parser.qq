@@ -4,6 +4,7 @@ import lexer
 import derive
 import ast
 import report
+import fmt_text
 
 global ptoks: [Token] = []
 global ppos = 0
@@ -39,6 +40,34 @@ fn fail_at(line: Int, msg: Str):
 
 fn pfail(msg: Str):
     fail_at(pline(), msg)
+
+# "name:>8" -> ["name", ">8"]: a colon at bracket depth zero starts the format spec
+fn interp_split(code: Str) -> [Str]:
+    var depth = 0
+    var quote = 0
+    var esc = false
+    for i in 0..len(code):
+        let c = substr(code, i, 1)
+        if quote != 0:
+            if esc:
+                esc = false
+            elif c == "\\":
+                esc = true
+            elif quote == 1 and c == "\"":
+                quote = 0
+            elif quote == 2 and c == "'":
+                quote = 0
+        elif c == "\"":
+            quote = 1
+        elif c == "'":
+            quote = 2
+        elif c == "(" or c == "[" or c == "{":
+            depth = depth + 1
+        elif c == ")" or c == "]" or c == "}":
+            depth = depth - 1
+        elif c == ":" and depth == 0:
+            return [trim(substr(code, 0, i)), substr(code, i + 1, len(code) - i - 1)]
+    return [trim(code), ""]
 
 fn expect(kind: Str, what: Str):
     if pk() == kind:
@@ -1199,7 +1228,8 @@ fn parse_atom() -> Node:
         for j in 0..len(t.parts):
             var piece = node("Str", 0)
             if t.codes[j]:
-                let r = lex(trim(t.parts[j]))
+                let split = interp_split(t.parts[j])
+                let r = lex(trim(split[0]))
                 if r.error != "":
                     compile_fail(r.error)
                 var sub = r.toks
@@ -1212,8 +1242,15 @@ fn parse_atom() -> Node:
                 let e = parse_expr()
                 ptoks = saved
                 ppos = saved_pos
-                piece = with_kids("Call", [e], line)
-                piece.name = "str"
+                if split[1] == "":
+                    piece = with_kids("Call", [e], line)
+                    piece.name = "str"
+                else:
+                    let fs = fmt_parse(split[1], "")
+                    if fs.bad:
+                        fail_at(line, "قالب‌بندی «" + split[1] + "» نامعتبر است")
+                    piece = with_kids("Call", [e, named("Str", split[1], 0)], line)
+                    piece.name = "__fmt"
             elif t.parts[j] == "":
                 continue
             else:

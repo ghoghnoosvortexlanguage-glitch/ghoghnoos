@@ -254,3 +254,5 @@ check.attr_unknown=az «@{1}» attribútum ismeretlen; engedélyezett: @test, @i
 check.deprecated_use=a «{1}» elavult: {2}
 test.none=ebben a fájlban nincs @test függvény
 test.summary=tesztek: {1} sikeres, {2} sikertelen
+fmt.bad_spec=Érvénytelen formátumleírás «{1}»
+fmt.bad_type=A(z) «{1}» típushoz nincs formázás definiálva

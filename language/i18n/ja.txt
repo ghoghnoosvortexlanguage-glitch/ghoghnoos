@@ -254,3 +254,5 @@ check.attr_unknown=属性 «@{1}» は不明です。使える属性: @test, @in
 check.deprecated_use=«{1}» は非推奨です: {2}
 test.none=このファイルに @test 関数はありません
 test.summary=テスト: {1} 成功、{2} 失敗
+fmt.bad_spec=書式指定が正しくありません «{1}»
+fmt.bad_type=型 «{1}» には書式が定義されていません

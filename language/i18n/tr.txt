@@ -254,3 +254,5 @@ check.attr_unknown=«@{1}» özniteliği tanınmıyor; izin verilenler: @test, @
 check.deprecated_use=«{1}» artık kullanılmıyor: {2}
 test.none=bu dosyada @test fonksiyonu yok
 test.summary=testler: {1} başarılı, {2} başarısız
+fmt.bad_spec=Geçersiz biçim belirteci «{1}»
+fmt.bad_type=«{1}» türü için biçimlendirme tanımlı değil

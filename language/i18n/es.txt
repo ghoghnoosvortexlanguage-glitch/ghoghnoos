@@ -254,3 +254,5 @@ check.attr_unknown=el atributo «@{1}» no se conoce; atributos permitidos: @tes
 check.deprecated_use=«{1}» está obsoleta: {2}
 test.none=no hay ninguna función @test en este archivo
 test.summary=pruebas: {1} correctas, {2} fallidas
+fmt.bad_spec=Especificación de formato no válida «{1}»
+fmt.bad_type=No hay formato definido para el tipo «{1}»

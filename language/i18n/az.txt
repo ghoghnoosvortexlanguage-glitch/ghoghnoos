@@ -254,3 +254,5 @@ check.attr_unknown=«@{1}» atributu tanınmır; icazə verilən atributlar: @te
 check.deprecated_use=«{1}» köhnəlmişdir: {2}
 test.none=bu faylda @test funksiyası yoxdur
 test.summary=testlər: {1} keçdi, {2} uğursuz
+fmt.bad_spec=Keçərsiz format spesifikasiyası «{1}»
+fmt.bad_type=«{1}» tipi üçün formatlama təyin edilməyib

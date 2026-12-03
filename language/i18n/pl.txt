@@ -254,3 +254,5 @@ check.attr_unknown=atrybut «@{1}» jest nieznany; dozwolone: @test, @inline, @d
 check.deprecated_use=«{1}» jest przestarzała: {2}
 test.none=brak funkcji @test w tym pliku
 test.summary=testy: {1} zaliczone, {2} nieudane
+fmt.bad_spec=Nieprawidłowa specyfikacja formatu «{1}»
+fmt.bad_type=Dla typu «{1}» nie zdefiniowano formatowania

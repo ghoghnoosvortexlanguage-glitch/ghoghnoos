@@ -254,3 +254,5 @@ check.attr_unknown=atribut «@{1}» tidak dikenal; atribut yang diizinkan: @test
 check.deprecated_use=«{1}» sudah usang: {2}
 test.none=tidak ada fungsi @test di berkas ini
 test.summary=pengujian: {1} lulus, {2} gagal
+fmt.bad_spec=Spesifikasi format tidak valid «{1}»
+fmt.bad_type=Tidak ada pemformatan untuk tipe «{1}»

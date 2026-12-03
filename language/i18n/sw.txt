@@ -254,3 +254,5 @@ check.attr_unknown=sifa «@{1}» haijulikani; sifa zinazoruhusiwa: @test, @inlin
 check.deprecated_use=«{1}» imeacha kutumika: {2}
 test.none=hakuna kitendakazi cha @test katika faili hili
 test.summary=majaribio: {1} yamefaulu, {2} yameshindwa
+fmt.bad_spec=Vipimo batili vya umbizo «{1}»
+fmt.bad_type=Hakuna ubizaji uliofafanuliwa kwa aina «{1}»
