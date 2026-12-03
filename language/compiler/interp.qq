@@ -1005,6 +1005,10 @@ fn i_eval(e: Node) -> Val:
             return vint(int(v.f))
         if tt.k == "TFloat" and v.k == 0:
             return vfloat(float(v.i))
+        if v.k < 0 or v.k > 3:
+            rt_fail(e.line, "تبدیل نامعتبر")
+        if (tt.k == "TInt" and v.k != 0) or (tt.k == "TFloat" and v.k != 1) or (tt.k == "TBool" and v.k != 2) or (tt.k == "TStr" and v.k != 3) or (tt.k == "TChar" and v.k != 3):
+            rt_fail(e.line, "تبدیل نامعتبر")
         return v
     if k == "Slice":
         let b = i_eval(e.kids[0])
@@ -1239,6 +1243,10 @@ fn i_call_named(name: Str, vals: [Val], line: Int) -> Val:
                 rt_fail(line, "رشته را نمی‌توان به Float تبدیل کرد")
             return vfloat(float(v.s))
         rt_fail(line, "تبدیل نامعتبر")
+    if name == "dyn":
+        return vals[0]
+    if name == "dyn_kind":
+        return vstr(dyn_tag(vals[0]))
     if name == "arg":
         let i = vals[0].i
         if i < 0 or i >= len(prog_args):

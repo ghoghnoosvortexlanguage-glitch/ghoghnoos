@@ -47,6 +47,9 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
     if name == "str" or name == "__display":
         to_display(gen_expr(args[0], None))
         return t_str()
+    if name == "dyn" or name == "dyn_kind":
+        g_unsup("Dynamic (فقط در مفسر)")
+        return t_int()
     if name == "__fmt":
         let vt = gen_expr(args[0], None)
         to_display(vt)

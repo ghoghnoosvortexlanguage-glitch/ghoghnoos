@@ -255,6 +255,26 @@ fn map_values(m: Val) -> [Val]:
 
 # ---------- display ----------
 
+# G217: the runtime name of a Dynamic value's actual kind
+fn dyn_tag(v: Val) -> Str:
+    if v.k == 0:
+        return "Int"
+    if v.k == 1:
+        return "Float"
+    if v.k == 2:
+        return "Bool"
+    if v.k == 3:
+        return "Str"
+    if v.k == 4:
+        return "Unit"
+    if v.k == 5:
+        return "Array"
+    if v.k == 6:
+        return "Map"
+    if v.s == "":
+        return "Tuple"
+    return v.s
+
 fn display(v: Val) -> Str:
     if v.k == 0:
         return str(v.i)

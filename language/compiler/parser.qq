@@ -160,7 +160,7 @@ fn parse_type() -> Node:
         let v = parse_type()
         expect("RBracket", "']'")
         return with_kids("TMap", [k, v], 0)
-    if name == "Int" or name == "Float" or name == "Bool" or name == "Str" or name == "Char" or name == "Bytes" or name == "Unit":
+    if name == "Int" or name == "Float" or name == "Bool" or name == "Str" or name == "Char" or name == "Bytes" or name == "Dynamic" or name == "Unit":
         return node("T" + name, 0)
     if p_aliases.has(name):
         return p_aliases[name]

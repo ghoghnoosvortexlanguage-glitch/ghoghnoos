@@ -65,10 +65,13 @@ while IFS= read -r line || [ -n "$line" ]; do
         fi
         pending=0
     fi
-    if [ "$line" = "$fence"'qq' ]; then
+    if [ "$line" = "$fence"'qq' ] || [ "$line" = "$fence"'qqi' ]; then
         count=$((count + 1))
         in_code=1
         : > "$tmp/$count.qq"
+        if [ "$line" = "$fence"'qqi' ]; then
+            : > "$tmp/$count.mode"
+        fi
     fi
 done < "$DOC"
 
@@ -87,7 +90,11 @@ while [ $n -le $count ]; do
         n=$((n + 1))
         continue
     fi
-    got="$("$BIN" run "$tmp/$n.qq" 2>&1)"
+    if [ -f "$tmp/$n.mode" ]; then
+        got="$("$BIN" interp "$tmp/$n.qq" 2>&1)"
+    else
+        got="$("$BIN" run "$tmp/$n.qq" 2>&1)"
+    fi
     if ! diff -q <(printf '%s\n' "$got") "$tmp/$n.txt" >/dev/null; then
         echo "FAIL  tutorial: نمونهٔ $n با خروجی نوشته‌شده یکی نیست"
         diff -u "$tmp/$n.txt" <(printf '%s\n' "$got") | sed -n '3,12p'

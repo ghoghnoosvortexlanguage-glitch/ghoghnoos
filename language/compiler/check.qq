@@ -76,7 +76,7 @@ fn teq_list(a: [Node], b: [Node]) -> Bool:
     return true
 
 fn is_prim(k: Str) -> Bool:
-    return k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TChar" or k == "TBytes" or k == "TUnit"
+    return k == "TInt" or k == "TFloat" or k == "TBool" or k == "TStr" or k == "TChar" or k == "TBytes" or k == "TDynamic" or k == "TUnit"
 
 # Char is one UTF-8 scalar: it widens to Str, but a Str never narrows to Char (G201)
 fn widens(p: Node, a: Node) -> Bool:
@@ -164,7 +164,7 @@ fn has_param(t: Node) -> Bool:
     return false
 
 fn type_from_name(n: Str) -> Node:
-    if n == "Int" or n == "Float" or n == "Bool" or n == "Str" or n == "Char" or n == "Bytes" or n == "Unit":
+    if n == "Int" or n == "Float" or n == "Bool" or n == "Str" or n == "Char" or n == "Bytes" or n == "Dynamic" or n == "Unit":
         return ty("T" + n)
     if starts_with(n, "[") and ends_with(n, "]"):
         return with_kids("TArray", [type_from_name(substr(n, 1, len(n) - 2))], 0)
@@ -205,7 +205,7 @@ fn split_list(s: Str) -> [Str]:
     return out
 
 fn is_builtin(name: Str) -> Bool:
-    return name == "print" or name == "len" or name == "str" or name == "int" or name == "float" or name == "__fmt" or name == "Some" or name == "None" or name == "Ok" or name == "Err" or c_builtins.has(name)
+    return name == "print" or name == "len" or name == "str" or name == "int" or name == "float" or name == "__fmt" or name == "dyn" or name == "dyn_kind" or name == "Some" or name == "None" or name == "Ok" or name == "Err" or c_builtins.has(name)
 
 # ---------- returns on every path ----------
 
@@ -1508,6 +1508,11 @@ fn check_expr(e: Node, expect: Node) -> Node:
         cerr(line, "نوع " + tname(bt) + " اندیس‌پذیر نیست")
     if k == "Cast":
         let bt = check_expr(e.kids[0], no_type())
+        let t = e.kids[1]
+        if bt.k == "TDynamic":
+            if not is_prim(t.k) or t.k == "TUnit" or t.k == "TDynamic":
+                bad_op(line, "as", t)
+            return t
         if bt.k != "TInt" and bt.k != "TFloat":
             bad_op(line, "as", bt)
             return e.kids[1]
@@ -1623,6 +1628,14 @@ fn check_call(e: Node, expect: Node) -> Node:
             if t.k == "TUnit":
                 cerr(line, "نمی‌توان مقدار Unit را چاپ کرد")
         return ty("TUnit")
+    if name == "dyn":
+        if one and ts[0].k != "TUnit":
+            return ty("TDynamic")
+        cerr(line, "dyn دقیقاً یک آرگومان (غیر Unit) می‌گیرد")
+    if name == "dyn_kind":
+        if one and ts[0].k == "TDynamic":
+            return ty("TStr")
+        cerr(line, "dyn_kind یک آرگومان Dynamic می‌گیرد")
     if name == "len":
         if one and (ts[0].k == "TStr" or ts[0].k == "TChar" or ts[0].k == "TArray" or ts[0].k == "TMap"):
             return ty("TInt")
