@@ -1,0 +1,468 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# qq.numeric: exact arithmetic that does not fit an Int (G218).
+#   BigInt  — arbitrary-precision integer: sign plus base-10^9 limbs, little endian.
+#   Decimal — exact base-10 fraction: BigInt magnitude plus a scale (digits after '.').
+# Both are plain structs of values the core language already has, so they run the same on
+# the interpreter and in native code, and nothing here allocates beyond the limb arrays.
+#   import qq.numeric
+#   print(big_to_str(big_mul(big_from_int(2), big_from_int(50))))   # 100
+
+pub const BIG_BASE: Int = 1000000000
+const BIG_DIGITS: Int = 9
+
+# ---------------- BigInt ----------------
+
+pub struct BigInt:
+    neg: Bool
+    limbs: [Int]
+
+fn big_norm(xs: [Int]) -> [Int]:
+    var n = len(xs)
+    while n > 0 and xs[n - 1] == 0:
+        n = n - 1
+    return xs[..n]
+
+pub fn big_zero() -> BigInt:
+    let xs: [Int] = []
+    return BigInt(neg: false, limbs: xs)
+
+pub fn big_from_int(n: Int) -> BigInt:
+    if n >= 0 and n < BIG_BASE:
+        if n == 0:
+            return big_zero()
+        return BigInt(neg: false, limbs: [n])
+    var m = n
+    var neg = false
+    if m < 0:
+        neg = true
+        m = 0 - m
+    var xs: [Int] = []
+    while m > 0:
+        xs.push(m % BIG_BASE)
+        m = m / BIG_BASE
+    return BigInt(neg: neg, limbs: xs)
+
+fn big_is_neg(b: BigInt) -> Bool:
+    return b.neg and len(b.limbs) > 0
+
+pub fn big_neg(b: BigInt) -> BigInt:
+    if len(b.limbs) == 0:
+        return b
+    return BigInt(neg: not b.neg, limbs: b.limbs)
+
+fn big_cmp_abs(a: [Int], b: [Int]) -> Int:
+    if len(a) != len(b):
+        if len(a) < len(b):
+            return -1
+        return 1
+    var i = len(a) - 1
+    while i >= 0:
+        if a[i] != b[i]:
+            if a[i] < b[i]:
+                return -1
+            return 1
+        i = i - 1
+    return 0
+
+pub fn big_cmp(a: BigInt, b: BigInt) -> Int:
+    let an = big_is_neg(a)
+    let bn = big_is_neg(b)
+    if an != bn:
+        if an:
+            return -1
+        return 1
+    let c = big_cmp_abs(a.limbs, b.limbs)
+    if an:
+        return 0 - c
+    return c
+
+fn big_add_abs(a: [Int], b: [Int]) -> [Int]:
+    var out: [Int] = []
+    var carry = 0
+    var i = 0
+    while i < len(a) or i < len(b) or carry > 0:
+        var t = carry
+        if i < len(a):
+            t = t + a[i]
+        if i < len(b):
+            t = t + b[i]
+        out.push(t % BIG_BASE)
+        carry = t / BIG_BASE
+        i = i + 1
+    return big_norm(out)
+
+# |a| - |b| with |a| >= |b|
+fn big_sub_abs(a: [Int], b: [Int]) -> [Int]:
+    var out: [Int] = []
+    var borrow = 0
+    var i = 0
+    while i < len(a):
+        var t = a[i] - borrow
+        if i < len(b):
+            t = t - b[i]
+        if t < 0:
+            t = t + BIG_BASE
+            borrow = 1
+        else:
+            borrow = 0
+        out.push(t)
+        i = i + 1
+    return big_norm(out)
+
+pub fn big_add(a: BigInt, b: BigInt) -> BigInt:
+    if a.neg == b.neg:
+        return BigInt(neg: a.neg, limbs: big_add_abs(a.limbs, b.limbs))
+    let c = big_cmp_abs(a.limbs, b.limbs)
+    if c == 0:
+        return big_zero()
+    if c > 0:
+        return BigInt(neg: a.neg, limbs: big_sub_abs(a.limbs, b.limbs))
+    return BigInt(neg: b.neg, limbs: big_sub_abs(b.limbs, a.limbs))
+
+pub fn big_sub(a: BigInt, b: BigInt) -> BigInt:
+    return big_add(a, big_neg(b))
+
+fn big_mul_small(a: [Int], k: Int) -> [Int]:
+    if k == 0 or len(a) == 0:
+        let empty: [Int] = []
+        return empty
+    var out: [Int] = []
+    var carry = 0
+    var i = 0
+    while i < len(a):
+        let t = a[i] * k + carry
+        out.push(t % BIG_BASE)
+        carry = t / BIG_BASE
+        i = i + 1
+    while carry > 0:
+        out.push(carry % BIG_BASE)
+        carry = carry / BIG_BASE
+    return big_norm(out)
+
+pub fn big_mul(a: BigInt, b: BigInt) -> BigInt:
+    if len(a.limbs) == 0 or len(b.limbs) == 0:
+        return big_zero()
+    var acc: [Int] = []
+    var i = 0
+    while i < len(a.limbs) + len(b.limbs):
+        acc.push(0)
+        i = i + 1
+    i = 0
+    while i < len(a.limbs):
+        var carry = 0
+        var j = 0
+        while j < len(b.limbs):
+            let t = acc[i + j] + a.limbs[i] * b.limbs[j] + carry
+            acc[i + j] = t % BIG_BASE
+            carry = t / BIG_BASE
+            j = j + 1
+        var k = i + len(b.limbs)
+        while carry > 0:
+            let t = acc[k] + carry
+            acc[k] = t % BIG_BASE
+            carry = t / BIG_BASE
+            k = k + 1
+        i = i + 1
+    return BigInt(neg: (a.neg != b.neg), limbs: big_norm(acc))
+
+# |a| / |b| as (quotient, remainder); b must not be zero
+fn big_divmod_abs(a: [Int], b: [Int]) -> ([Int], [Int]):
+    let empty: [Int] = []
+    if len(b) == 0:
+        return (empty, empty)
+    if big_cmp_abs(a, b) < 0:
+        return (empty, a)
+    var q: [Int] = []
+    var i = 0
+    while i < len(a):
+        q.push(0)
+        i = i + 1
+    var rem: [Int] = []
+    var j = len(a) - 1
+    while j >= 0:
+        var shifted: [Int] = [a[j]]
+        var t = 0
+        while t < len(rem):
+            shifted.push(rem[t])
+            t = t + 1
+        rem = big_norm(shifted)
+        var lo = 0
+        var hi = BIG_BASE - 1
+        var digit = 0
+        while lo <= hi:
+            let mid = (lo + hi) / 2
+            if big_cmp_abs(big_mul_small(b, mid), rem) <= 0:
+                digit = mid
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        if digit > 0:
+            let prod = big_mul_small(b, digit)
+            var borrow = 0
+            var k = 0
+            while k < len(rem):
+                var v = rem[k] - borrow
+                if k < len(prod):
+                    v = v - prod[k]
+                if v < 0:
+                    v = v + BIG_BASE
+                    borrow = 1
+                else:
+                    borrow = 0
+                rem[k] = v
+                k = k + 1
+            rem = big_norm(rem)
+            q[j] = digit
+        j = j - 1
+    return (big_norm(q), rem)
+
+# truncating division: the quotient keeps the sign rule of C languages (toward zero)
+pub fn big_div(a: BigInt, b: BigInt) -> BigInt:
+    let r = big_divmod_abs(a.limbs, b.limbs)
+    return BigInt(neg: (big_is_neg(a) != big_is_neg(b)), limbs: r.0)
+
+pub fn big_divmod(a: BigInt, b: BigInt) -> (BigInt, BigInt):
+    let r = big_divmod_abs(a.limbs, b.limbs)
+    let qneg = big_is_neg(a) != big_is_neg(b)
+    let rneg = big_is_neg(a)
+    return (BigInt(neg: qneg, limbs: r.0), BigInt(neg: rneg, limbs: r.1))
+
+pub fn big_pow(a: BigInt, e: Int) -> BigInt:
+    if e < 0:
+        return big_zero()
+    var r = big_from_int(1)
+    var i = 0
+    while i < e:
+        r = big_mul(r, a)
+        i = i + 1
+    return r
+
+pub fn big_to_str(b: BigInt) -> Str:
+    if len(b.limbs) == 0:
+        return "0"
+    var s = str(b.limbs[len(b.limbs) - 1])
+    var i = len(b.limbs) - 2
+    while i >= 0:
+        var part = str(b.limbs[i])
+        while len(part) < BIG_DIGITS:
+            part = "0" + part
+        s = s + part
+        i = i - 1
+    if big_is_neg(b):
+        return "-" + s
+    return s
+
+fn digit_of(c: Char) -> Int:
+    return ord(c) - 48
+
+# a run of decimal digits, at least one
+fn big_parse_digits(s: Str, lo: Int, hi: Int) -> [Int]:
+    var xs: [Int] = []
+    var j = hi
+    while j > lo:
+        var start = j - BIG_DIGITS
+        if start < lo:
+            start = lo
+        var part = 0
+        var k = start
+        while k < j:
+            part = part * 10 + digit_of(s[k])
+            k = k + 1
+        xs.push(part)
+        j = start
+    return big_norm(xs)
+
+fn big_digits_ok(s: Str, lo: Int, hi: Int) -> Bool:
+    if lo >= hi:
+        return false
+    var i = lo
+    while i < hi:
+        if digit_of(s[i]) < 0 or digit_of(s[i]) > 9:
+            return false
+        i = i + 1
+    return true
+
+pub fn big_from_str(s: Str) -> BigInt:
+    var lo = 0
+    var neg = false
+    if len(s) > 0 and (s[0] == '-' or s[0] == '+'):
+        neg = s[0] == '-'
+        lo = 1
+    if not big_digits_ok(s, lo, len(s)):
+        return big_zero()
+    let limbs = big_parse_digits(s, lo, len(s))
+    if len(limbs) == 0:
+        return big_zero()
+    return BigInt(neg: neg, limbs: limbs)
+
+pub fn big_is_zero(b: BigInt) -> Bool:
+    return len(b.limbs) == 0
+
+pub fn big_to_int(b: BigInt) -> Option[Int]:
+    var v = 0
+    var i = len(b.limbs) - 1
+    while i >= 0:
+        if v > (9000000000000000000 - b.limbs[i]) / BIG_BASE:
+            let z: Option[Int] = None
+            return z
+        v = v * BIG_BASE + b.limbs[i]
+        i = i - 1
+    if big_is_neg(b):
+        v = 0 - v
+    return Some(v)
+
+# ---------------- Decimal ----------------
+
+# value = (-1)^neg * limbs / 10^scale ; scale >= 0 is digits after the decimal point
+pub struct Decimal:
+    neg: Bool
+    limbs: [Int]
+    scale: Int
+
+fn dec_make(neg: Bool, limbs: [Int], scale: Int) -> Decimal:
+    var l = big_norm(limbs)
+    var sc = scale
+    while sc > 0 and len(l) > 0 and l[0] % 10 == 0:
+        var scaled: [Int] = []
+        var carry = 0
+        var i = len(l) - 1
+        while i >= 0:
+            let t = carry * BIG_BASE + l[i]
+            scaled.push(t / 10)
+            carry = t % 10
+            i = i - 1
+        while len(scaled) > 1 and scaled[len(scaled) - 1] == 0:
+            scaled = scaled[..(len(scaled) - 1)]
+        l = big_norm(scaled)
+        sc = sc - 1
+    if len(l) == 0:
+        return Decimal(neg: false, limbs: l, scale: 0)
+    return Decimal(neg: neg, limbs: l, scale: sc)
+
+pub fn dec_from_int(n: Int) -> Decimal:
+    let b = big_from_int(n)
+    return Decimal(neg: b.neg, limbs: b.limbs, scale: 0)
+
+pub fn dec_is_zero(d: Decimal) -> Bool:
+    return len(d.limbs) == 0
+
+fn dec_scale_of(d: Decimal) -> Int:
+    if len(d.limbs) == 0:
+        return 0
+    return d.scale
+
+# the magnitude with its scale raised to `to` digits (exact)
+fn dec_at_scale(d: Decimal, to: Int) -> [Int]:
+    let diff = to - dec_scale_of(d)
+    if diff <= 0 or len(d.limbs) == 0:
+        return d.limbs
+    var cur = d.limbs
+    var i = 0
+    while i < diff:
+        cur = big_mul_small(cur, 10)
+        i = i + 1
+    return cur
+
+pub fn dec_add(a: Decimal, b: Decimal) -> Decimal:
+    let sa = dec_scale_of(a)
+    let sb = dec_scale_of(b)
+    var to = sa
+    if sb > to:
+        to = sb
+    let la = dec_at_scale(a, to)
+    let lb = dec_at_scale(b, to)
+    let x = BigInt(neg: a.neg and len(la) > 0, limbs: la)
+    let y = BigInt(neg: b.neg and len(lb) > 0, limbs: lb)
+    let r = big_add(x, y)
+    return dec_make(r.neg, r.limbs, to)
+
+pub fn dec_sub(a: Decimal, b: Decimal) -> Decimal:
+    let nb = BigInt(neg: not (b.neg and len(b.limbs) > 0), limbs: b.limbs)
+    return dec_add(a, Decimal(neg: nb.neg, limbs: nb.limbs, scale: b.scale))
+
+pub fn dec_mul(a: Decimal, b: Decimal) -> Decimal:
+    let x = BigInt(neg: a.neg and len(a.limbs) > 0, limbs: a.limbs)
+    let y = BigInt(neg: b.neg and len(b.limbs) > 0, limbs: b.limbs)
+    let r = big_mul(x, y)
+    return dec_make(r.neg, r.limbs, dec_scale_of(a) + dec_scale_of(b))
+
+# keeps `places` digits after the point, half away from zero
+pub fn dec_round(d: Decimal, places: Int) -> Decimal:
+    let s = dec_scale_of(d)
+    if s <= places:
+        return d
+    let drop = s - places
+    let p10 = big_pow(big_from_int(10), drop)
+    let half = big_div(p10, big_from_int(2))
+    let base = BigInt(neg: false, limbs: d.limbs)
+    let up = big_add(base, half)
+    let r = big_divmod_abs(up.limbs, p10.limbs)
+    return dec_make(d.neg, r.0, places)
+
+pub fn dec_to_str(d: Decimal) -> Str:
+    if len(d.limbs) == 0:
+        return "0"
+    let digits = big_to_str(BigInt(neg: false, limbs: d.limbs))
+    let s = dec_scale_of(d)
+    var out = ""
+    if len(digits) <= s:
+        var pad = ""
+        var i = len(digits)
+        while i < s:
+            pad = pad + "0"
+            i = i + 1
+        out = "0." + pad + digits
+    else:
+        let cut = len(digits) - s
+        out = digits[..cut] + "." + digits[cut..]
+    if d.neg and len(d.limbs) > 0:
+        return "-" + out
+    return out
+
+pub fn dec_from_str(s: Str) -> Decimal:
+    var lo = 0
+    var neg = false
+    if len(s) > 0 and (s[0] == '-' or s[0] == '+'):
+        neg = s[0] == '-'
+        lo = 1
+    var dot = -1
+    var i = lo
+    while i < len(s):
+        if s[i] == '.':
+            dot = i
+            break
+        i = i + 1
+    var int_hi = len(s)
+    var scale = 0
+    if dot >= 0:
+        int_hi = dot
+        scale = len(s) - dot - 1
+    var digits = ""
+    var j = lo
+    while j < int_hi:
+        if digit_of(s[j]) < 0 or digit_of(s[j]) > 9:
+            return dec_from_int(0)
+        digits = digits + str(s[j])
+        j = j + 1
+    j = dot + 1
+    while dot >= 0 and j < len(s):
+        if digit_of(s[j]) < 0 or digit_of(s[j]) > 9:
+            return dec_from_int(0)
+        digits = digits + str(s[j])
+        j = j + 1
+    if len(digits) == 0:
+        return dec_from_int(0)
+    let b = big_from_str(digits)
+    return dec_make(neg, b.limbs, scale)
+
+pub fn dec_cmp(a: Decimal, b: Decimal) -> Int:
+    var sa = dec_scale_of(a)
+    var sb = dec_scale_of(b)
+    var to = sa
+    if sb > to:
+        to = sb
+    let la = dec_at_scale(a, to)
+    let lb = dec_at_scale(b, to)
+    let x = BigInt(neg: a.neg and len(la) > 0, limbs: la)
+    let y = BigInt(neg: b.neg and len(lb) > 0, limbs: lb)
+    return big_cmp(x, y)

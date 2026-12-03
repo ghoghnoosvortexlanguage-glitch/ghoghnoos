@@ -870,3 +870,11 @@
 - آموزش: نمونهٔ مرکب به بخش Dynamic اضافه شد (`tutorial-check.sh` → «PASS tutorial: 77 نمونه»).
 - راستی‌آزمایی: `build.sh` نقطهٔ ثابت؛ `run_tests.sh` ۱۷۸/۰؛ `run_native_tests.sh` ۹۲/۰؛ `golden.sh` ۱۷۳۰ برابر؛ `i18n-test.sh` سبز.
 - **باز در همین بند**: پیاده‌سازی بومی (جعبهٔ همگن با برچسب + نگاهداشت rc و پشتیبانی `as` به انواع مرکب)، و فایل آزمون ثابت (نیازمند اجازهٔ کاربر و bless).
+
+## G218 — `BigInt` و `Decimal` در `qq.numeric` — 2026-12-03
+- `language/lib/qq/numeric.qq`: `BigInt` روی پایهٔ ۱۰^۹ (لیمب‌های کم‌ارزش‌اول، علامت جدا): `big_from_int`، `big_from_str`، `big_to_str`، `big_add/sub/mul/div/divmod/pow`، `big_cmp`، `big_to_int` (خروج `Option[Int]` تا سرریز صدا نکند).
+- `Decimal` با ممیز ثابت: مقدار = صحیح × ۱۰^-scale با نرمال‌سازی (حذف صفرهای انتهایی)؛ `dec_from_int/from_str/to_str`، `dec_add/sub/mul/cmp`، `dec_round` (نیم به دور از صفر).
+- هر دو فقط از struct و آرایهٔ خود زبان ساخته شده‌اند؛ همان فایل در مفسر و بومی یک خروجی می‌دهد.
+- **راستی‌آزمایی در برابر Python**: ۲۵ مورد تقسیم/باقی‌مانده، سپس ۱۲۰ خط جمع/تفریق/ضرب/تقسیم روی اعداد تصادفی تا ۴۰ رقم، و نمونه‌های اعشاری — همه در **هر دو موتور** برابر. `diff` مفسر و بومی صفر.
+- آموزش: پلهٔ ۹ با دو نمونهٔ اجراشده و خروجی دقیق؛ `tutorial-check.sh` → «PASS tutorial: 79 نمونه»؛ فهرست کتابخانه‌ها و فهرست مطالب هم به‌روز شد.
+- `build.sh` نقطهٔ ثابت (numeric.qq در باینری جا گرفت)، `run_tests.sh` ۱۷۸/۰، `run_native_tests.sh` ۹۲/۰، `golden.sh` ۱۷۳۰، `i18n-test.sh` سبز. CI کامل: job `ci-g218`.
