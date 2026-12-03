@@ -1,0 +1,13 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+let s = "ققنوس 2024"
+var c = 'ق'
+print(c, ord(c))
+print(chr(1606))
+print(s[0], s[6])
+print(chars("abc"))
+var digits = 0
+for ch in s:
+    if is_digit(ch):
+        digits += 1
+print("رقم‌ها:", digits)
+print(ord(chars("ققنوس")[3]))

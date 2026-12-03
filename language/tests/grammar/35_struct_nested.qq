@@ -1,0 +1,25 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+struct Range:
+    lo: Int
+    hi: Int
+
+struct Window:
+    title: Str
+    span: Range
+
+impl Range:
+    fn size(self) -> Int:
+        return self.hi - self.lo
+    fn contains(self, n: Int) -> Bool:
+        return n >= self.lo and n <= self.hi
+
+impl Window:
+    fn width(self) -> Int:
+        return self.span.size()
+
+let w = Window(title: "گفت‌وگو", span: Range(lo: 3, hi: 9))
+print(w.width())
+print(w.span.contains(5), w.span.contains(10))
+match w.span:
+    Range(lo: a, hi: b):
+        print(a, b)

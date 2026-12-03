@@ -1,0 +1,19 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+import qq.units
+
+let m = meters(1500)
+print(meters_to_km(m).value)
+print(m.value)
+
+let s = seconds(2)
+print(seconds_to_millis(s).value)
+print(kilos_to_grams(kilos(3)).value)
+
+let v = speed(meters(100), seconds(4))
+print(v.value)
+print(distance(v, seconds(3)).value)
+print(area(meters(3), meters(4)).value)
+
+let k = kilometers(2)
+print(km_to_meters(k).value)
+print(k.value)

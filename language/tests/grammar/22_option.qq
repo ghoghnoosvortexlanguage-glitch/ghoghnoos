@@ -1,0 +1,16 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+fn safe_div(a: Int, b: Int) -> Option[Int]:
+    if b == 0:
+        return None
+    return Some(a / b)
+
+print(safe_div(10, 2).unwrap())
+print(safe_div(10, 2).is_some())
+print(safe_div(1, 0).is_none())
+print(safe_div(1, 0).unwrap_or(-1))
+
+match safe_div(9, 3):
+    Some(v):
+        print("نتیجه:", v)
+    None:
+        print("تقسیم بر صفر")

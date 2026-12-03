@@ -1,0 +1,8 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+fn check_age(n: Int) -> Int:
+    if n < 0:
+        panic("سن نمی‌تواند منفی باشد")
+    return n
+
+print(check_age(30))
+print(check_age(-1))

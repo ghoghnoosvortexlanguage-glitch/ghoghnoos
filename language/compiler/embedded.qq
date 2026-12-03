@@ -21248,6 +21248,138 @@ fn emb_45() -> Str:
 fn emb_46() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
+    p.push("# qq.math: floating-point helpers that the core language keeps out of the compiler")
+    p.push("# (G804 documents the precision of each one; this file holds the exact algorithms).")
+    p.push("# `abs`, `min` and `max` are Int builtins, so the Float versions live here with an _f")
+    p.push("# suffix instead of overloading: the checker's messages stay true.")
+    p.push("#   import qq.math")
+    p.push("#   print(sqrt(2.0))            # 1.4142135623730951")
+    p.push("#   print(pow_f(2.0, 10))       # 1024.0")
+    p.push("")
+    p.push("pub fn abs_f(x: Float) -> Float:")
+    p.push("    if x < 0.0:")
+    p.push("        return 0.0 - x")
+    p.push("    return x")
+    p.push("")
+    p.push("pub fn min_f(a: Float, b: Float) -> Float:")
+    p.push("    if a < b:")
+    p.push("        return a")
+    p.push("    return b")
+    p.push("")
+    p.push("pub fn max_f(a: Float, b: Float) -> Float:")
+    p.push("    if a > b:")
+    p.push("        return a")
+    p.push("    return b")
+    p.push("")
+    p.push("pub fn clamp_f(x: Float, lo: Float, hi: Float) -> Float:")
+    p.push("    if x < lo:")
+    p.push("        return lo")
+    p.push("    if x > hi:")
+    p.push("        return hi")
+    p.push("    return x")
+    p.push("")
+    p.push("# Exact residual of g*g - y by Dekker's split: each of g and y is cut into two")
+    p.push("# halves of at most 27 bits, so every product below is exact in a double and the")
+    p.push("# rounding error of g*g does not swamp the comparison near the root.")
+    p.push("fn __sq_resid(g: Float, y: Float) -> Float:")
+    p.push("    let p = 134217729.0")
+    p.push("    let c1 = g * p")
+    p.push("    let hi = c1 - (c1 - g)")
+    p.push("    let lo = g - hi")
+    p.push("    let s = g * g")
+    p.push("    let e = ((hi * hi - s) + 2.0 * hi * lo) + lo * lo")
+    p.push("    return (s - y) + e")
+    p.push("")
+    p.push("# Newton's method on g' = (g + y/g) / 2 gives a result inside one unit in the last")
+    p.push("# place, but it can settle on a fixpoint one step off the root and no arithmetic")
+    p.push("# correction moves it (the step is smaller than an ulp). So the three candidates")
+    p.push("# g, g-u and g+u are compared with the exact residual above and the closest wins.")
+    p.push("# y is scaled by powers of four into [1, 4) first, where u = 2^-52 exactly and")
+    p.push("# 1e-300 / 1e300 converge instead of overflowing a naive start at x/2; multiplying")
+    p.push("# by 2 on the way back is exact too, so the answer is the correctly rounded double.")
+    p.push("pub fn sqrt(x: Float) -> Float:")
+    p.push("    if x < 0.0:")
+    p.push("        return 0.0 / 0.0")
+    p.push("    if x == 0.0:")
+    p.push("        return 0.0")
+    p.push("    var y = x")
+    p.push("    var k = 0")
+    p.push("    while y >= 4.0:")
+    p.push("        y = y / 4.0")
+    p.push("        k += 1")
+    p.push("    while y < 1.0:")
+    p.push("        y = y * 4.0")
+    p.push("        k -= 1")
+    p.push("    var g = (y + 1.0) / 2.0")
+    p.push("    var i = 0")
+    p.push("    while i < 60:")
+    p.push("        let next = (g + y / g) / 2.0")
+    p.push("        if next == g:")
+    p.push("            break")
+    p.push("        g = next")
+    p.push("        i += 1")
+    p.push("    let u = 0.00000000000000022204460492503131")
+    p.push("    var best = g")
+    p.push("    var err = abs_f(__sq_resid(g, y))")
+    p.push("    let lo = g - u")
+    p.push("    if lo > 0.0:")
+    p.push("        let e2 = abs_f(__sq_resid(lo, y))")
+    p.push("        if e2 < err:")
+    p.push("            best = lo")
+    p.push("            err = e2")
+    p.push("    let hi = g + u")
+    p.push("    let e3 = abs_f(__sq_resid(hi, y))")
+    p.push("    if e3 < err:")
+    p.push("        best = hi")
+    p.push("    var j = 0")
+    p.push("    while j < k:")
+    p.push("        best = best * 2.0")
+    p.push("        j += 1")
+    p.push("    while j > k:")
+    p.push("        best = best / 2.0")
+    p.push("        j -= 1")
+    p.push("    return best")
+    p.push("")
+    p.push("# Largest Int not greater than x. int() truncates toward zero, so negatives")
+    p.push("# need the correction; without it floor_f(-2.5) would be -2.")
+    p.push("pub fn floor_f(x: Float) -> Int:")
+    p.push("    let t = int(x)")
+    p.push("    if float(t) > x:")
+    p.push("        return t - 1")
+    p.push("    return t")
+    p.push("")
+    p.push("pub fn ceil_f(x: Float) -> Int:")
+    p.push("    let t = int(x)")
+    p.push("    if float(t) < x:")
+    p.push("        return t + 1")
+    p.push("    return t")
+    p.push("")
+    p.push("# Halves round away from zero: round_f(2.5) == 3 and round_f(-2.5) == -3.")
+    p.push("pub fn round_f(x: Float) -> Int:")
+    p.push("    if x < 0.0:")
+    p.push("        return 0 - floor_f(0.0 - x + 0.5)")
+    p.push("    return floor_f(x + 0.5)")
+    p.push("")
+    p.push("# Integer exponent by squaring. Negative exponents invert, so pow_f(2.0, -2) is 0.25.")
+    p.push("pub fn pow_f(base: Float, n: Int) -> Float:")
+    p.push("    var e = n")
+    p.push("    var b = base")
+    p.push("    if e < 0:")
+    p.push("        b = 1.0 / b")
+    p.push("        e = 0 - e")
+    p.push("    var acc = 1.0")
+    p.push("    while e > 0:")
+    p.push("        if e % 2 == 1:")
+    p.push("            acc = acc * b")
+    p.push("        b = b * b")
+    p.push("        e = e / 2")
+    p.push("    return acc")
+    p.push("")
+    return p.join("\n")
+
+fn emb_47() -> Str:
+    var p: [Str] = []
+    p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.numeric: exact arithmetic that does not fit an Int (G218).")
     p.push("#   BigInt  — arbitrary-precision integer: sign plus base-10^9 limbs, little endian.")
     p.push("#   Decimal — exact base-10 fraction: BigInt magnitude plus a scale (digits after '.').")
@@ -21654,7 +21786,9 @@ fn emb_46() -> Str:
     p.push("    let digits = big_to_str(BigInt(neg: false, limbs: d.limbs))")
     p.push("    let s = dec_scale_of(d)")
     p.push("    var out = \"\"")
-    p.push("    if len(digits) <= s:")
+    p.push("    if s == 0:")
+    p.push("        out = digits")
+    p.push("    elif len(digits) <= s:")
     p.push("        var pad = \"\"")
     p.push("        var i = len(digits)")
     p.push("        while i < s:")
@@ -21718,7 +21852,7 @@ fn emb_46() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_47() -> Str:
+fn emb_48() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11: RFC 6979 and RFC 5903 vectors, the ladder against qq.crypto's double-and-add, refusal of bad input; scripts/p256-check.sh and scripts/ci.sh green (D-105).")
@@ -22022,7 +22156,7 @@ fn emb_47() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_48() -> Str:
+fn emb_49() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# NOT COMPILED AND NOT TESTED YET (written 2026-11-17 without being able to run the compiler). Run: bash scripts/sha3-test.sh")
@@ -22216,7 +22350,7 @@ fn emb_48() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_49() -> Str:
+fn emb_50() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection")
@@ -22941,7 +23075,7 @@ fn emb_49() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_50() -> Str:
+fn emb_51() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.units: units of measurement whose mismatches are compile errors (G219).")
@@ -23021,7 +23155,7 @@ fn emb_50() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_51() -> Str:
+fn emb_52() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses qq.tls: TLS 1.3 with the")
@@ -23743,7 +23877,7 @@ fn emb_51() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_52() -> Str:
+fn emb_53() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -25031,7 +25165,7 @@ fn emb_52() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_53() -> Str:
+fn emb_54() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only")
@@ -26001,11 +26135,11 @@ fn emb_53() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.qq", "compiler/fmt_text.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/collections.qq", "lib/qq/crypto.qq", "lib/qq/deflate.qq", "lib/qq/ed25519.qq", "lib/qq/iter.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/numeric.qq", "lib/qq/p256.qq", "lib/qq/sha3.qq", "lib/qq/tls.qq", "lib/qq/units.qq", "lib/qq/web.qq", "lib/qq/x509.qq", "lib/qq/zstd.qq"]
+    return ["compiler/prelude.qq", "compiler/fmt_text.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/collections.qq", "lib/qq/crypto.qq", "lib/qq/deflate.qq", "lib/qq/ed25519.qq", "lib/qq/iter.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/math.qq", "lib/qq/numeric.qq", "lib/qq/p256.qq", "lib/qq/sha3.qq", "lib/qq/tls.qq", "lib/qq/units.qq", "lib/qq/web.qq", "lib/qq/x509.qq", "lib/qq/zstd.qq"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "585174229-254161967"
+    return "113523234-245697439"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -26101,20 +26235,22 @@ fn embedded_text(name: Str) -> Str:
         return emb_44()
     if name == "lib/qq/kdf.qq":
         return emb_45()
-    if name == "lib/qq/numeric.qq":
+    if name == "lib/qq/math.qq":
         return emb_46()
-    if name == "lib/qq/p256.qq":
+    if name == "lib/qq/numeric.qq":
         return emb_47()
-    if name == "lib/qq/sha3.qq":
+    if name == "lib/qq/p256.qq":
         return emb_48()
-    if name == "lib/qq/tls.qq":
+    if name == "lib/qq/sha3.qq":
         return emb_49()
-    if name == "lib/qq/units.qq":
+    if name == "lib/qq/tls.qq":
         return emb_50()
-    if name == "lib/qq/web.qq":
+    if name == "lib/qq/units.qq":
         return emb_51()
-    if name == "lib/qq/x509.qq":
+    if name == "lib/qq/web.qq":
         return emb_52()
-    if name == "lib/qq/zstd.qq":
+    if name == "lib/qq/x509.qq":
         return emb_53()
+    if name == "lib/qq/zstd.qq":
+        return emb_54()
     return ""

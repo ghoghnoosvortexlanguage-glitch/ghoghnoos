@@ -1,0 +1,10 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+let a = "ققنوس"
+let b = "زبان"
+print(a + " " + b)
+print(a == "ققنوس")
+print(a < b)
+print(a.chars())
+print(len(a + b))
+print(is_digit("12"), is_letter("ققنوس"))
+print(char_at(a, 0))

@@ -1,0 +1,19 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+fn map_int(xs: [Int], f: Fn(Int) -> Int) -> [Int]:
+    var out: [Int] = []
+    for x in xs:
+        out.push(f(x))
+    return out
+
+fn reduce_int(xs: [Int], init: Int, f: Fn(Int, Int) -> Int) -> Int:
+    var acc = init
+    for x in xs:
+        acc = f(acc, x)
+    return acc
+
+let xs = [1, 2, 3, 4]
+print(map_int(xs, (n) => n * 3))
+print(reduce_int(xs, 0, (a, b) => a + b))
+print(reduce_int(xs, 1, (a, b) => a * b))
+let composer = (n: Int) => reduce_int(map_int([n], (k) => k + 1), 0, (a, b) => a + b)
+print(composer(41))

@@ -1,0 +1,16 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+import qq.math
+
+print(sqrt(2.0))
+print(sqrt(144.0))
+print(pow_f(2.0, 10))
+print(pow_f(2.0, -2))
+print(abs_f(-3.5))
+print(min_f(2.5, 1.5))
+print(max_f(2.5, 1.5))
+print(clamp_f(9.0, 1.0, 5.0))
+print(floor_f(-2.5))
+print(ceil_f(-2.5))
+print(round_f(2.5))
+print(round_f(-2.5))
+print(sqrt(-1.0))

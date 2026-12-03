@@ -8,7 +8,7 @@ pass=0
 fail=0
 skip=0
 
-for f in language/tests/ok/*.qq language/tests/regress/*.qq; do
+for f in language/tests/ok/*.qq language/tests/grammar/*.qq language/tests/regress/*.qq; do
     name="$(basename "${f%.qq}")"
     exp="${f%.qq}.out"
     "$BIN" build --native-only "$f" -o "$TMP/$name" >"$TMP/$name.log" 2>&1

@@ -1,0 +1,19 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+fn bucket(n: Int) -> Str:
+    return match n:
+        0:
+            "صفر"
+        1 | 2 | 3:
+            "کوچک"
+        x @ 10..99:
+            "دورقمی: \{x}"
+        x if x < 0:
+            "منفی"
+        _:
+            "بزرگ"
+
+print(bucket(0))
+print(bucket(2))
+print(bucket(42))
+print(bucket(-7))
+print(bucket(1000))

@@ -1,0 +1,8 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+let b = bytes("ققنوس")
+print(bytes_len(b))
+print(text(b))
+let c = 'ق'
+print(c, ord(c), chr(1602))
+let parts = bytes_slice(b, 0, 4)
+print(bytes_len(parts), text(parts))

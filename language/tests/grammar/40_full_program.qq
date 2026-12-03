@@ -1,0 +1,37 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+import qq.math
+import qq.units
+
+enum Kind:
+    Circle(radius: Float)
+    Square(side: Float)
+    Rect(w: Float, h: Float)
+
+fn shape_area(k: Kind) -> Float:
+    match k:
+        Circle(r):
+            return 3.14159 * r * r
+        Square(s):
+            return s * s
+        Rect(w, h):
+            return w * h
+
+fn shape_perimeter(k: Kind) -> Float:
+    match k:
+        Circle(r):
+            return 2.0 * 3.14159 * r
+        Square(s):
+            return 4.0 * s
+        Rect(w, h):
+            return 2.0 * (w + h)
+
+let shapes = [Kind.Circle(radius: 1.0), Kind.Square(side: 2.0), Kind.Rect(w: 2.0, h: 3.0)]
+var total = 0.0
+for s in shapes:
+    total = total + shape_area(s)
+    print("\{shape_area(s):.2f} / \{shape_perimeter(s):.2f}")
+print("مجموع مساحت = \{total:.3f}")
+let side = floor_f(sqrt(total))
+print("ضلع مربع هم‌مساحت = \{side}")
+let d = meters(int(side) * 2000)
+print("معادل: \{meters_to_km(d).value} کیلومتر")

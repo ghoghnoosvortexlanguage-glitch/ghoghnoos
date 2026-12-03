@@ -6,7 +6,7 @@ BIN=./bin/ghoghnoos
 pass=0
 fail=0
 
-for f in language/tests/ok/*.qq language/tests/regress/*.qq; do
+for f in language/tests/ok/*.qq language/tests/grammar/*.qq language/tests/regress/*.qq; do
     [ -e "$f" ] || continue
     exp="${f%.qq}.out"
     if [ ! -f "$exp" ]; then

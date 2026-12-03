@@ -1,0 +1,13 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+struct Pair[A, B]:
+    first: A
+    second: B
+
+impl Pair[A, B]:
+    fn swap(self) -> Pair[B, A]:
+        return Pair(first: self.second, second: self.first)
+
+let p = Pair(first: 1, second: "یک")
+print(p.first, p.second)
+let q = p.swap()
+print(q.first, q.second)

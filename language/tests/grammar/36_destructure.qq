@@ -1,0 +1,16 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+struct Box:
+    label: Str
+    value: Int
+
+let b = Box(label: "قلم", value: 3)
+match b:
+    Box(label: name, value: n):
+        print(name, n)
+
+let (x, y) = (1, 2)
+print(x + y)
+
+match b:
+    Box(label: l, value: v):
+        print(l, v * 2)

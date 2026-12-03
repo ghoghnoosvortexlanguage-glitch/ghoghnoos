@@ -1,0 +1,10 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+var m = {"یک": 1, "دو": 2, "سه": 3}
+print(m["دو"])
+print(len(m))
+m["چهار"] = 4
+print(len(m))
+print(m.has("چهار"))
+print(m.has("پنج"))
+print(m.keys().sorted())
+print(m.values().sorted())

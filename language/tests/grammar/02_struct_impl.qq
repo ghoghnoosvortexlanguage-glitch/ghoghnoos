@@ -1,15 +1,19 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# needs: sqrt in the math library (G804)
+import qq.math
+
 struct Point:
     x: Float
     y: Float
 
 impl Point:
-    fn new(x: Float, y: Float) -> Point:
-        return Point(x: x, y: y)
-
     fn length(self) -> Float:
         return sqrt(self.x * self.x + self.y * self.y)
 
-let p = Point.new(3.0, 4.0)
+    fn shift(self, dx: Float, dy: Float) -> Point:
+        return Point(x: self.x + dx, y: self.y + dy)
+
+let p = Point(x: 3.0, y: 4.0)
 print(p.length())
+print("طول = \{p.length():.2f}")
+let q = p.shift(1.0, 2.0)
+print(q.x, q.y)

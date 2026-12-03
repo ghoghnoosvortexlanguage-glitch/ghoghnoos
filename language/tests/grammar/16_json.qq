@@ -1,0 +1,10 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+import qq.json
+
+let j = json_parse("{\"name\": \"ققنوس\", \"year\": 1400, \"tags\": [1, 2, 3]}").unwrap()
+print(json_text(json_get(j, "name")))
+print(json_num(json_get(j, "year")))
+print(json_len(json_get(j, "tags")))
+print(json_num(json_at(json_get(j, "tags"), 1)))
+print(json_quote(json_text(json_get(j, "name"))))
+print(json_parse("{oops").is_none())

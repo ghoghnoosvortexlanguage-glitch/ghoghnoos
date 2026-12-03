@@ -1,0 +1,127 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# qq.math: floating-point helpers that the core language keeps out of the compiler
+# (G804 documents the precision of each one; this file holds the exact algorithms).
+# `abs`, `min` and `max` are Int builtins, so the Float versions live here with an _f
+# suffix instead of overloading: the checker's messages stay true.
+#   import qq.math
+#   print(sqrt(2.0))            # 1.4142135623730951
+#   print(pow_f(2.0, 10))       # 1024.0
+
+pub fn abs_f(x: Float) -> Float:
+    if x < 0.0:
+        return 0.0 - x
+    return x
+
+pub fn min_f(a: Float, b: Float) -> Float:
+    if a < b:
+        return a
+    return b
+
+pub fn max_f(a: Float, b: Float) -> Float:
+    if a > b:
+        return a
+    return b
+
+pub fn clamp_f(x: Float, lo: Float, hi: Float) -> Float:
+    if x < lo:
+        return lo
+    if x > hi:
+        return hi
+    return x
+
+# Exact residual of g*g - y by Dekker's split: each of g and y is cut into two
+# halves of at most 27 bits, so every product below is exact in a double and the
+# rounding error of g*g does not swamp the comparison near the root.
+fn __sq_resid(g: Float, y: Float) -> Float:
+    let p = 134217729.0
+    let c1 = g * p
+    let hi = c1 - (c1 - g)
+    let lo = g - hi
+    let s = g * g
+    let e = ((hi * hi - s) + 2.0 * hi * lo) + lo * lo
+    return (s - y) + e
+
+# Newton's method on g' = (g + y/g) / 2 gives a result inside one unit in the last
+# place, but it can settle on a fixpoint one step off the root and no arithmetic
+# correction moves it (the step is smaller than an ulp). So the three candidates
+# g, g-u and g+u are compared with the exact residual above and the closest wins.
+# y is scaled by powers of four into [1, 4) first, where u = 2^-52 exactly and
+# 1e-300 / 1e300 converge instead of overflowing a naive start at x/2; multiplying
+# by 2 on the way back is exact too, so the answer is the correctly rounded double.
+pub fn sqrt(x: Float) -> Float:
+    if x < 0.0:
+        return 0.0 / 0.0
+    if x == 0.0:
+        return 0.0
+    var y = x
+    var k = 0
+    while y >= 4.0:
+        y = y / 4.0
+        k += 1
+    while y < 1.0:
+        y = y * 4.0
+        k -= 1
+    var g = (y + 1.0) / 2.0
+    var i = 0
+    while i < 60:
+        let next = (g + y / g) / 2.0
+        if next == g:
+            break
+        g = next
+        i += 1
+    let u = 0.00000000000000022204460492503131
+    var best = g
+    var err = abs_f(__sq_resid(g, y))
+    let lo = g - u
+    if lo > 0.0:
+        let e2 = abs_f(__sq_resid(lo, y))
+        if e2 < err:
+            best = lo
+            err = e2
+    let hi = g + u
+    let e3 = abs_f(__sq_resid(hi, y))
+    if e3 < err:
+        best = hi
+    var j = 0
+    while j < k:
+        best = best * 2.0
+        j += 1
+    while j > k:
+        best = best / 2.0
+        j -= 1
+    return best
+
+# Largest Int not greater than x. int() truncates toward zero, so negatives
+# need the correction; without it floor_f(-2.5) would be -2.
+pub fn floor_f(x: Float) -> Int:
+    let t = int(x)
+    if float(t) > x:
+        return t - 1
+    return t
+
+pub fn ceil_f(x: Float) -> Int:
+    let t = int(x)
+    if float(t) < x:
+        return t + 1
+    return t
+
+# Halves round away from zero: round_f(2.5) == 3 and round_f(-2.5) == -3.
+pub fn round_f(x: Float) -> Int:
+    if x < 0.0:
+        return 0 - floor_f(0.0 - x + 0.5)
+    return floor_f(x + 0.5)
+
+# Integer exponent by squaring. Negative exponents invert, so pow_f(2.0, -2) is 0.25.
+pub fn pow_f(base: Float, n: Int) -> Float:
+    var e = n
+    var b = base
+    if e < 0:
+        b = 1.0 / b
+        e = 0 - e
+    var acc = 1.0
+    while e > 0:
+        if e % 2 == 1:
+            acc = acc * b
+        b = b * b
+        e = e / 2
+    return acc

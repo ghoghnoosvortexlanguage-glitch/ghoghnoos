@@ -405,7 +405,9 @@ pub fn dec_to_str(d: Decimal) -> Str:
     let digits = big_to_str(BigInt(neg: false, limbs: d.limbs))
     let s = dec_scale_of(d)
     var out = ""
-    if len(digits) <= s:
+    if s == 0:
+        out = digits
+    elif len(digits) <= s:
         var pad = ""
         var i = len(digits)
         while i < s:

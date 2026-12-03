@@ -1,0 +1,10 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+import qq.numeric
+
+let price = dec_from_str("12.75")
+print(dec_to_str(price))
+print(dec_to_str(dec_mul(price, dec_from_int(4))))
+print(dec_to_str(dec_add(dec_from_str("0.1"), dec_from_str("0.2"))))
+print(dec_to_str(dec_sub(price, dec_from_str("2.5"))))
+print(dec_to_str(dec_round(dec_from_str("3.14159"), 3)))
+print(dec_to_str(dec_from_int(-7)))

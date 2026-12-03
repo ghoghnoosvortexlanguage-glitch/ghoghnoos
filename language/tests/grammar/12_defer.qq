@@ -1,0 +1,12 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+fn note(msg: Str):
+    print(msg)
+
+fn work() -> Int:
+    defer note("پاک‌سازی اول")
+    defer note("پاک‌سازی دوم")
+    print("کار")
+    return 7
+
+let r = work()
+print(r)

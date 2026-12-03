@@ -1,0 +1,13 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+fn pick_first[T](xs: [T]) -> Option[T]:
+    if len(xs) == 0:
+        return None
+    return Some(xs[0])
+
+fn twice[T](x: T) -> (T, T):
+    return (x, x)
+
+print(pick_first([7, 8, 9]).unwrap())
+print(pick_first(["الف", "ب"]).unwrap())
+print(twice(3))
+print(twice("ققنوس"))

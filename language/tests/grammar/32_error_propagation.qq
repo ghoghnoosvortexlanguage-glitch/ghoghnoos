@@ -1,0 +1,22 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+fn parse_num(s: Str) -> Result[Int, Str]:
+    if len(s) == 0:
+        return Err("خالی")
+    if not is_digit(char_at(s, len(s) - 1)):
+        return Err("رقم نیست: " + s)
+    return Ok(int(s))
+
+fn chain(s: Str) -> Result[Int, Str]:
+    let n = parse_num(s)?
+    if n > 100:
+        return Err("خیلی بزرگ")
+    return Ok(n * 2)
+
+print(chain("21").unwrap())
+print(chain("500").is_err())
+print(chain("x").is_err())
+match chain("21"):
+    Ok(v):
+        print("دو برابر:", v)
+    Err(e):
+        print("خطا:", e)

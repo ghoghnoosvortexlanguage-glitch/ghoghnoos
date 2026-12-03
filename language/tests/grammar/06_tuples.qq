@@ -1,0 +1,17 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+fn stats(xs: [Int]) -> (Int, Int, Int):
+    var lo = xs[0]
+    var hi = xs[0]
+    var s = 0
+    for x in xs:
+        if x < lo:
+            lo = x
+        if x > hi:
+            hi = x
+        s += x
+    return (lo, hi, s)
+
+let (lo, hi, total) = stats([4, 9, 2, 7])
+print(lo, hi, total)
+let t = (1, "دو", 3.5)
+print(t.0, t.1, t.2)

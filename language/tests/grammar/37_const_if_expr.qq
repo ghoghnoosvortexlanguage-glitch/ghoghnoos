@@ -1,0 +1,22 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+const SIZE: Int = 4
+const NAME: Str = "ققنوس"
+
+fn classify(n: Int) -> Str:
+    let big = if n > SIZE * 10:
+        "بزرگ"
+    elif n > SIZE:
+        "متوسط"
+    else:
+        "کوچک"
+    return big
+
+print(NAME, SIZE)
+print(classify(100), classify(10), classify(1))
+
+let parity = match SIZE % 2:
+    0:
+        "زوج"
+    _:
+        "فرد"
+print(SIZE, parity)

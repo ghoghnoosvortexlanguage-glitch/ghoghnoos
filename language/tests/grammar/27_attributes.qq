@@ -1,0 +1,10 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+@deprecated("از add2 استفاده کن")
+fn add_old(a: Int, b: Int) -> Int:
+    return a + b
+
+@inline
+fn add2(a: Int, b: Int) -> Int:
+    return a + b
+
+print(add2(2, 3))

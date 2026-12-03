@@ -1,0 +1,10 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+import qq.numeric
+
+let a = big_from_str("123456789012345678901234567890")
+let b = big_from_int(42)
+print(big_to_str(big_add(a, b)))
+print(big_to_str(big_sub(a, b)))
+print(big_to_str(big_mul(b, b)))
+print(big_to_str(big_pow(big_from_int(2), 70)))
+print(big_cmp(a, b))
