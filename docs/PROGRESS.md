@@ -734,7 +734,7 @@
 - لایه‌ها: `lexer.qq` (کلیدواژهٔ `as`)، `parser.qq` (`parse_unary` + `parse_unary0` و ساخت `Cast` با `kids = [expr, type]`)، `check.qq` (هر دو طرف باید `TInt` یا `TFloat` باشند)، `interp.qq` (تبدیل مقدار)، `gen.qq` (`gen_cast`: `call_rax("__f2i", …)` برای Float→Int و `cvtsi2sd`+`movq_rx` برای Int→Float).
 - راستی‌آزمایی همین دور: `bash scripts/build.sh` (نقطهٔ ثابت، `bin/ghoghnoos` ۶٬۶۵۹٬۰۴۸ بایت)؛ `language/tests/ok/cast.qq` + `.out` تازه و خروجی مفسر و بومی **یکسان**؛ `bash run_tests.sh` → «موفق: 160 ناموفق: 0»؛ `bash run_native_tests.sh` → «موفق 82 ناموفق 0 ردشده 0»؛ `bash scripts/golden.sh` → ۱۶۴۰ خروجی برابر مرجع؛ `bash scripts/tutorial-check.sh` → ۴۷ نمونه؛ `bash scripts/i18n-test.sh` سبز.
 - آموزش: بخش «پله ۰ — تبدیل نوع: as» در `docs/TUTORIAL.md` با سه نمونه و خروجی واقعی، و در فهرست.
-- اثر جانبی ثبت‌شده: در `language/tests/grammar/12_web_server.qq` (نمونهٔ آیندهٔ «import … as») هش توکن‌ها عوض شد چون `as` اکنون کلیدواژه است؛ آن نمونه از پیش پیاده‌نشده بود و همچنان خطا می‌دهد.
+- اثر جانبی ثبت‌شده: در نمونهٔ آیندهٔ «import … as» (`language/tests/grammar/pending/12_web_server.qq` از G222) هش توکن‌ها عوض شد چون `as` اکنون کلیدواژه است؛ آن نمونه از پیش پیاده‌نشده بود و همچنان خطا می‌دهد.
 - باز در همین بند: انواع `i8…u64` و `f32`، `wrapping_*`/`saturating_*`/`checked_*`، `@unchecked`، و بازه به‌عنوان مقدار.
 
 ## G207 (بخش بدنهٔ چندخطی) — تابع بی‌نام با بدنهٔ تورفته — 2026-12-02
