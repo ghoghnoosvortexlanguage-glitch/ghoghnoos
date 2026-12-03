@@ -1,0 +1,44 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler: `@test` functions.
+# `ghoghnoos test file.qq` runs every `@test fn` in the interpreter, each one in a fresh runtime,
+# and prints one line per test. A test that returns Result fails on Err with its message; a test
+# with no return value fails on a runtime error.
+import ast
+import i18n
+import interp
+import report
+
+fn t_is_test(f: Node) -> Bool:
+    if len(f.kids) < 5:
+        return false
+    for a in f.kids[4].kids:
+        if a.name == "test":
+            return true
+    return false
+
+fn t_err_text(v: Val) -> Str:
+    if len(v.items) > 0:
+        return display(v.items[0])
+    return display(v)
+
+fn run_tests(p: Node) -> Int:
+    var tests: [Node] = []
+    for f in p.kids[6].kids:
+        if t_is_test(f):
+            tests.push(f)
+    if len(tests) == 0:
+        print_err(tr("هیچ تابع @test در این پرونده نیست"))
+        return 2
+    var passed = 0
+    var failed = 0
+    for t in tests:
+        reset_runtime()
+        setup_program(p)
+        let r = i_call_named(t.name, [], t.line)
+        if t.kids[2].k != "TUnit" and r.s == "Err":
+            failed += 1
+            print("FAIL  " + t.name + ": " + t_err_text(r))
+        else:
+            passed += 1
+            print("PASS  " + t.name)
+    print(tr("آزمون: " + str(passed) + " موفق، " + str(failed) + " ناموفق"))
+    return failed

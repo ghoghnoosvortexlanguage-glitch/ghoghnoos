@@ -1,0 +1,10 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). پرونده‌ی بدون @test: کد خروج ۲، و @inline در ast (G213).
+@inline
+fn sq(x: Int) -> Int:
+    return x * x
+
+@inline
+fn quad(n: Int) -> Int:
+    return sq(n) * 2
+
+print("quad:", str(quad(3)))

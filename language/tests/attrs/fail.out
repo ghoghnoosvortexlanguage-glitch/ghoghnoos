@@ -1,0 +1,4 @@
+unit_ok: 1
+PASS  unit_ok
+FAIL  negative_price: قیمت منفی است
+آزمون: 1 موفق، 1 ناموفق

@@ -1,0 +1,134 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 2d: `@inline`.
+# A call to a function marked @inline is replaced by that function's single expression, so both
+# engines run the same expanded tree. The pass is deliberately narrow: it only expands a function
+# whose body is exactly `return <expr>`, whose expression has no local binding, and whose arguments
+# are literals or variables (no side effects, no evaluation-order change).
+import ast
+import parser
+
+global inl_fns: Map[Str, Node] = {}
+
+fn inl_none() -> Node:
+    return node("None", 0)
+
+fn inl_attrs(f: Node) -> [Node]:
+    if len(f.kids) < 5:
+        return []
+    return f.kids[4].kids
+
+fn inl_calls(n: Node, name: Str) -> Bool:
+    if n.k == "Call" and n.name == name:
+        return true
+    for q in n.kids:
+        if inl_calls(q, name):
+            return true
+    return false
+
+fn inl_count(n: Node, name: Str) -> Int:
+    var c = 0
+    if n.k == "Var" and n.name == name:
+        c += 1
+    for q in n.kids:
+        c += inl_count(q, name)
+    return c
+
+fn inl_pure_arg(n: Node) -> Bool:
+    return n.k == "Int" or n.k == "Float" or n.k == "Bool" or n.k == "Str" or n.k == "Char" or n.k == "Var"
+
+# the expression of `return <expr>`, or the empty node
+fn inl_expr(f: Node) -> Node:
+    let b = f.kids[3]
+    if b.k != "Block" or len(b.kids) != 1:
+        return inl_none()
+    let s = b.kids[0]
+    if s.k != "Return" or not s.kids[0].flag:
+        return inl_none()
+    return s.kids[0].kids[0]
+
+fn inl_bindings(n: Node) -> Bool:
+    if n.k == "Let" or n.k == "Block" or n.k == "Lambda" or n.k == "Assign":
+        return true
+    for q in n.kids:
+        if inl_bindings(q):
+            return true
+    return false
+
+# collect the candidates: @inline, no type parameters, body is one `return <expr>`, not self-recursive
+fn inl_collect(p: Node):
+    inl_fns.clear()
+    for f in p.kids[6].kids:
+        var on = false
+        for a in inl_attrs(f):
+            if a.name == "inline":
+                on = true
+        if not on:
+            continue
+        if len(f.kids[0].kids) > 0:
+            continue
+        let ex = inl_expr(f)
+        if ex.k == "None" or inl_bindings(ex):
+            continue
+        if inl_calls(ex, f.name):
+            continue
+        inl_fns[f.name] = f
+
+fn inl_subst(n: Node, mp: Map[Str, Node]) -> Node:
+    if n.k == "Var" and mp.has(n.name):
+        return ncopy(mp[n.name])
+    var c = node(n.k, n.line)
+    c.name = n.name
+    c.num = n.num
+    c.fl = n.fl
+    c.flag = n.flag
+    for q in n.kids:
+        c.kids.push(inl_subst(q, mp))
+    return c
+
+fn inl_try(call: Node) -> Node:
+    if not inl_fns.has(call.name):
+        return inl_none()
+    let f = inl_fns[call.name]
+    let ex = inl_expr(f)
+    let params = f.kids[1].kids
+    if ex.k == "None" or len(call.kids) != len(params):
+        return inl_none()
+    var mp: Map[Str, Node] = {}
+    var i = 0
+    while i < len(params):
+        let a = call.kids[i]
+        if not inl_pure_arg(a):
+            return inl_none()
+        let pk = params[i].kids[0].k
+        let scalar = pk == "TInt" or pk == "TFloat" or pk == "TBool" or pk == "TChar"
+        if not scalar and inl_count(ex, params[i].name) > 1:
+            return inl_none()
+        mp[params[i].name] = a
+        i += 1
+    return inl_subst(ex, mp)
+
+fn inl_walk(n: Node, depth: Int) -> Node:
+    var c = node(n.k, n.line)
+    c.name = n.name
+    c.num = n.num
+    c.fl = n.fl
+    c.flag = n.flag
+    for q in n.kids:
+        c.kids.push(inl_walk(q, depth))
+    if c.k == "Call" and depth < 8:
+        let r = inl_try(c)
+        if r.k != "None":
+            return inl_walk(r, depth + 1)
+    return c
+
+fn expand_inline(p: Node) -> Node:
+    inl_collect(p)
+    if len(inl_fns) == 0:
+        return p
+    var out = node("Program", 0)
+    out.name = p.name
+    out.num = p.num
+    out.fl = p.fl
+    out.flag = p.flag
+    for k in p.kids:
+        out.kids.push(inl_walk(k, 0))
+    return out

@@ -31,8 +31,17 @@ global bt_names: Map[Str, Bool] = {}
 fn is_builtin_name(name: Str) -> Bool:
     return bt_names.has(name)
 
-fn run_program(p: Node, args: [Str]):
-    prog_args = args
+fn reset_runtime():
+    i_funcs = {}
+    i_structs = {}
+    i_enums = {}
+    i_globals = {}
+    i_enums = {}
+    fr = [{}]
+    ret_val = vunit()
+
+# declare the program's functions, types and globals without running its top-level statements
+fn setup_program(p: Node):
     for row in builtin_table():
         bt_names[substr(row, 0, find(row, " (", 0))] = true
     for f in p.kids[6].kids:
@@ -46,6 +55,10 @@ fn run_program(p: Node, args: [Str]):
         let v = i_eval(g.kids[1])
         i_globals[g.name] = v
     fr = [{}]
+
+fn run_program(p: Node, args: [Str]):
+    prog_args = args
+    setup_program(p)
     i_exec_stmts(p.kids[7].kids)
 
 # ---------- variables ----------

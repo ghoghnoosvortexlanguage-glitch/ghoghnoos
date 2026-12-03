@@ -1,0 +1,9 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). آزمون‌های @test که همه موفق‌اند (G213).
+@test
+fn two_and_two():
+    let s = 2 + 2
+    print("two_and_two:", str(s))
+
+@test
+fn ratio_ok() -> Result[Int, Str]:
+    return Ok(1)

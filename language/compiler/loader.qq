@@ -3,6 +3,7 @@
 import lexer
 import ast
 import parser
+import inline
 import report
 
 # parse the derived impl/helper text and splice its declarations into the program
@@ -150,7 +151,7 @@ fn load_program(src: Str, path: Str) -> Node:
             if not pl.contains(nm):
                 compile_fail(fix_lines("خطا [خط " + str(from_line[fi]) + "]: «" + nm + "» در ماژول «" + mn + "» عمومی نیست (pub ندارد)"))
         fi = fi + 1
-    return prog
+    return expand_inline(prog)
 
 fn pub_list(p: Node, only_pub: Bool) -> [Str]:
     var out: [Str] = []

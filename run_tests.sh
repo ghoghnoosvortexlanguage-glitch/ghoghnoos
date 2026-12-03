@@ -77,6 +77,36 @@ for f in language/tests/rt_err_interp/*.qq; do
     fi
 done
 
+# آزمون‌های @test (G213): کد خروج `ghoghnoos test` با .rc و خروجی با .out (اگر باشد)
+for rcf in language/tests/attrs/*.rc; do
+    [ -e "$rcf" ] || continue
+    f="${rcf%.rc}.qq"
+    want="$(cat "$rcf")"
+    out="$("$BIN" test "$f" 2>&1)"
+    rc=$?
+    ok=1
+    [ "$rc" -eq "$want" ] || ok=0
+    [ ! -f "${f%.qq}.out" ] || [ "$out" == "$(cat "${f%.qq}.out")" ] || ok=0
+    if [ "$ok" -eq 1 ]; then
+        echo "PASS  $f (آزمون @test، کد $rc)"
+        pass=$((pass + 1))
+    else
+        echo "FAIL  $f (آزمون @test؛ کد $rc، انتظار $want)"
+        echo "$out"
+        fail=$((fail + 1))
+    fi
+done
+
+# @inline باید صدا زدن‌های تابع را از درخت بیرون بیندازد
+inline_ast="$("$BIN" ast language/tests/attrs/inline.qq 2>&1 | tr -d ' \n')"
+if echo "$inline_ast" | grep -q 'Call("sq",\|Call("quad",'; then
+    echo "FAIL  language/tests/attrs/inline.qq (صدا زدن پس از @inline مانده است)"
+    fail=$((fail + 1))
+else
+    echo "PASS  language/tests/attrs/inline.qq (@inline صدا زدن‌ها را برداشت)"
+    pass=$((pass + 1))
+fi
+
 echo
 echo "موفق: $pass   ناموفق: $fail"
 [ "$fail" -eq 0 ]

@@ -1,0 +1,9 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). آزمون‌های @test با یک شکست: کد خروج ۱ (G213).
+@test
+fn unit_ok():
+    let s = 1
+    print("unit_ok:", str(s))
+
+@test
+fn negative_price() -> Result[Int, Str]:
+    return Err("قیمت منفی است")

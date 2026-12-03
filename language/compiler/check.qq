@@ -32,6 +32,8 @@ global c_ret = node("NoType", 0)
 global c_loops = 0
 global c_labels: [Str] = []
 global c_builtins: Map[Str, Sig] = {}
+global c_deprecated: Map[Str, Str] = {}
+global c_inline_ok: Map[Str, Bool] = {}
 
 fn cerr(line: Int, msg: Str):
     compile_fail("خطا [خط " + str(line) + "]: " + msg)
@@ -267,6 +269,8 @@ fn target_tvars_into(t: Node, out: [Str]) -> [Str]:
 
 fn check_program(p: Node):
     load_builtins()
+    c_deprecated.clear()
+    c_inline_ok.clear()
     c_scopes = [{}]
     let structs = p.kids[3].kids
     for s in structs:
@@ -320,6 +324,7 @@ fn check_program(p: Node):
             cerr(f.line, "نام «" + f.name + "» برای تابع داخلی رزرو شده است")
         if c_funcs.has(f.name) or c_structs.has(f.name):
             cerr(f.line, "تابع «" + f.name + "» دوباره تعریف شده است")
+        check_attrs(f)
         set_tparams(tp_names(f), tp_bounds(f))
         for bs in tp_bounds(f):
             for b in bs:
@@ -501,6 +506,54 @@ fn c_has_return(n: Node) -> Bool:
         if c_has_return(c):
             return true
     return false
+
+# attributes written before a `fn`; the parser stores them as the function's fifth child
+fn fn_attrs(f: Node) -> [Node]:
+    if len(f.kids) < 5:
+        return []
+    return f.kids[4].kids
+
+fn attr_text(a: Node) -> Str:
+    for t in a.kids:
+        if t.k == "Text":
+            return t.name
+    return ""
+
+# does this subtree call `name`?
+fn calls_named(n: Node, name: Str) -> Bool:
+    if n.k == "Call" and n.name == name:
+        return true
+    for c in n.kids:
+        if calls_named(c, name):
+            return true
+    return false
+
+# validate the attributes of a function and record what the rest of the compiler needs
+fn check_attrs(f: Node):
+    var seen: [Str] = []
+    for a in fn_attrs(f):
+        if seen.contains(a.name):
+            cerr(a.line, "ویژگی «@" + a.name + "» دوبار آمده است")
+        seen.push(a.name)
+        if a.name == "test":
+            if len(a.kids) > 0:
+                cerr(a.line, "ویژگی @test آرگومان نمی‌گیرد")
+            if len(f.kids[1].kids) > 0:
+                cerr(a.line, "@test روی تابعی با پارامتر معنا ندارد")
+            if f.kids[2].k != "TUnit" and f.kids[2].k != "TResult":
+                cerr(a.line, "@test باید بدون مقدار برگشتی باشد یا Result")
+        elif a.name == "inline":
+            if len(a.kids) > 0:
+                cerr(a.line, "ویژگی @inline آرگومان نمی‌گیرد")
+            if calls_named(f.kids[3], f.name):
+                cerr(a.line, "@inline روی تابع بازگشتی معنا ندارد؛ تابع «" + f.name + "» خودش را صدا می‌زند")
+            c_inline_ok[f.name] = true
+        elif a.name == "deprecated":
+            if len(a.kids) != 1 or a.kids[0].k != "Text":
+                cerr(a.line, "@deprecated یک متن دلیل می‌خواهد، مثل @deprecated(\"دلیل\")")
+            c_deprecated[f.name] = attr_text(a)
+        else:
+            cerr(a.line, "ویژگی «@" + a.name + "» شناخته نیست؛ ویژگی‌های مجاز: @test، @inline، @deprecated(\"دلیل\")")
 
 # type of a block in expression position: every statement is checked, the last one is the value
 fn check_expr_block(stmts: [Node], line: Int) -> Node:
@@ -1526,6 +1579,8 @@ fn check_expr(e: Node, expect: Node) -> Node:
 fn check_call(e: Node, expect: Node) -> Node:
     let name = e.name
     let line = e.line
+    if c_deprecated.has(name):
+        warn_msg("هشدار [خط " + str(line) + "]: تابع «" + name + "» منسوخ است: " + c_deprecated[name])
     match lookup(name):
         Some(v):
             if v.ty.k == "TFunc":

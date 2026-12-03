@@ -1,0 +1,33 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). آزمون ثابت G213: ویژگی‌های @ — @inline، @test و @deprecated.
+@inline
+fn sq(x: Int) -> Int:
+    return x * x
+
+@inline
+fn total(n: Int) -> Int:
+    return sq(n) + sq(n + 1)
+
+fn add(a: Int, b: Int) -> Int:
+    return a + b
+
+@deprecated("از add استفاده کنید")
+fn add_old(a: Int, b: Int) -> Int:
+    return a + b
+
+@test
+fn two_and_two():
+    print("two_and_two:", str(add(2, 2)))
+
+@test
+fn ratio_ok() -> Result[Int, Str]:
+    return Ok(7)
+
+@derive(Eq, Show)
+struct Tag:
+    name: Str
+
+print("inline:", str(sq(6)), str(total(3)))
+print("mix:", str(add(sq(2), total(1))), str(sq(total(1))))
+
+let t = Tag(name: "a")
+print("derive:", str(t), str(t == Tag(name: "a")))

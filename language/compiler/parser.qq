@@ -249,15 +249,22 @@ fn parse_program() -> Node:
             advance()
         let k = pk()
         if k == "Eof":
+            if len(attrs.kids) > 0:
+                pfail("در این نسخه ویژگی فقط پیش از fn و struct معنا دارد")
             break
         if k == "At":
             attrs.kids.push(parse_attr())
             continue
+        if len(attrs.kids) > 0 and k != "Struct" and k != "Fn" and not (k == "Ident" and peek().text == "pub"):
+            pfail("در این نسخه ویژگی فقط پیش از fn و struct معنا دارد")
         if k == "Ident" and peek().text == "pub":
             advance()
             let nk = pk()
             if nk == "Fn":
-                let pf = parse_func_in(node("None", 0), true)
+                var pf = parse_func_in(node("None", 0), true)
+                if len(attrs.kids) > 0:
+                    pf.kids[4] = attrs
+                    attrs = node("L", 0)
                 p_pubs[pf.name] = true
                 funcs.kids.push(pf)
             elif nk == "Struct":
@@ -349,7 +356,11 @@ fn parse_program() -> Node:
         elif k == "Enum":
             enums.kids.push(parse_enum())
         elif k == "Fn":
-            funcs.kids.push(parse_func_in(node("None", 0), true))
+            var f = parse_func_in(node("None", 0), true)
+            if len(attrs.kids) > 0:
+                f.kids[4] = attrs
+                attrs = node("L", 0)
+            funcs.kids.push(f)
         elif k == "Const":
             let line = pline()
             advance()
@@ -475,7 +486,7 @@ fn ncopy(t: Node) -> Node:
         c.kids.push(ncopy(q))
     return c
 
-# @name(arg, ...) on its own line, before a struct; args are plain trait names
+# @name(arg, ...) on its own line, before a fn or struct; args are trait names or string literals
 fn parse_attr() -> Node:
     let line = pline()
     advance()
@@ -486,12 +497,17 @@ fn parse_attr() -> Node:
         advance()
         if pk() != "RParen":
             while true:
-                if pk() != "Ident":
-                    pfail("در این نسخه ویژگی فقط فهرست نام می‌پذیرد، مثل @derive(Eq, Show)")
-                let a = ident("نام رابط در ویژگی")
-                n.kids.push(named("Name", a, line))
-                if pk() == "Colon":
-                    pfail("در این نسخه ویژگی فقط فهرست نام می‌پذیرد، مثل @derive(Eq, Show)")
+                if pk() == "Str":
+                    let t = peek()
+                    advance()
+                    n.kids.push(named("Text", t.text, line))
+                elif pk() == "Ident":
+                    let a = ident("نام رابط در ویژگی")
+                    n.kids.push(named("Name", a, line))
+                    if pk() == "Colon":
+                        pfail("در این نسخه ویژگی فقط نام یا متن می‌پذیرد، مثل @deprecated(\"دلیل\")")
+                else:
+                    pfail("در این نسخه ویژگی فقط نام یا متن می‌پذیرد، مثل @deprecated(\"دلیل\")")
                 if pk() == "Comma":
                     advance()
                 else:
@@ -561,7 +577,7 @@ fn parse_func_in(self_ty: Node, need_body: Bool) -> Node:
     var body = node("Block", 0)
     if has_body or need_body:
         body = parse_block()
-    var f = with_kids("Func", [tps, params, ret, body], line)
+    var f = with_kids("Func", [tps, params, ret, body, node("L", 0)], line)
     f.name = name
     var names: [Str] = []
     for t in tps.kids:

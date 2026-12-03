@@ -7,6 +7,7 @@ import report
 import loader
 import check
 import interp
+import test_runner
 import gen_calls
 
 fn pad_left(s: Str, w: Int) -> Str:
@@ -214,6 +215,10 @@ elif cmd == "interp":
     check_program(prog)
     # arguments after the file name go to the program; argument 0 is the file path
     run_program(prog, args.slice(2, len(args)))
+elif cmd == "test":
+    let prog = load_program(src, file)
+    check_program(prog)
+    exit(run_tests(prog))
 elif cmd == "build":
     # full path so arg(0) of the program points at its source (like the seed)
     let main_abs = abs_path(file)
