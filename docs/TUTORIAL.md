@@ -1070,8 +1070,46 @@ match json_parse(doc):
 - `qq.web` — درخواست HTTP/1.1 با gzip و redirect و سقف بدنه.
 - `qq.json` — خواندن و نوشتن JSON. `qq.jpeg` و `qq.audio` — تصویر و صدا.
 - `qq.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `qq.zstd` — بازکردن فایل‌های `.zst`.
+- `qq.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `qq.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
 
 شکل کار همه یکی است: `import qq.<نام>` در خط اول، بعد صدا زدن تابع. اگر تابعی `Option` برگرداند، با `match` بازش کن تا دادهٔ خراب برنامه را بی‌صدا نشکند.
+
+---
+
+## پله ۲ — کتابخانه‌ها: ظرف‌های مقدارمحور
+
+`qq.collections` ظرف‌های آماده دارد: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap` و `SortedStrMap`. هیچ‌کدام محتوای خود را در جا عوض نمی‌کند؛ هر عملیات یک مقدار تازه برمی‌گرداند، پس نسخهٔ قبلی همیشه دست‌نخورده می‌ماند.
+
+```qq
+import qq.collections
+
+var q = deque([2])
+q = q.push_front(1)
+q = q.push_back(3)
+print(q.to_list())
+
+let s = set([3, 1, 3, 2])
+print(s.to_list())
+
+let h = int_heap([5, 1, 3])
+let (small, _rest) = h.pop()
+print(small)
+
+let m = sorted_int_map([(9, "nine"), (2, "two")])
+print(m.keys())
+print(m.get(2))
+```
+```text
+[1, 2, 3]
+[3, 1, 2]
+Some(1)
+[2, 9]
+Some("two")
+```
+
+`set` تکراری‌ها را می‌اندازد و اولین جای هر عضو را نگه می‌دارد. `int_heap` و `str_heap` همیشه کمینه را جلو می‌دهند: `peek` آن را نشان می‌دهد و `pop` جدا می‌کند. `sorted_int_map` کلیدها را مرتب نگه می‌دارد، `put` روی کلید موجود مقدار را جایگزین می‌کند و `get` مقدار را در `Option` برمی‌گرداند.
+
+مقایسه‌محورها مشخصاً برای `Int` و `Str` نوشته شده‌اند، چون زبان هنوز قید نوع-پارامتر ندارد و `a < b` روی یک `T` آزاد خطاست. نقشهٔ مرتب هم نوعش را از زوج‌های ورودی می‌گیرد؛ برای نقشهٔ تک‌عضوی `sorted_int_map_seed` را صدا بزن.
 
 ---
 

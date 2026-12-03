@@ -1,0 +1,433 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# qq.collections: value-semantics containers (G212).
+# Every operation returns a new value; nothing mutates in place, so a container
+# can be shared and compared like any other struct.
+#   import qq.collections
+#   var d = deque([2, 3])
+#   d = d.push_front(1)
+#   print(d.to_list())        # [1, 2, 3]
+#
+# Ordering-based containers are concrete (Int/Str) because the language has no
+# type-parameter bounds yet: `a < b` on a plain `T` is an error, so a generic
+# heap or sorted map cannot compare. This follows qq.iter, which is concrete
+# for the same reason.
+#
+# A sorted map takes its type from a list of pairs, because the checker solves a
+# function's type parameters from the arguments only (a return-type annotation
+# does not bind them):
+#   let m = sorted_int_map([(1, "a"), (3, "c")])   # SortedIntMap[Str]
+
+# ------------------------------- Deque[T] -------------------------------
+pub struct Deque[T]:
+    items: [T]
+
+pub fn deque[T](xs: [T]) -> Deque[T]:
+    return Deque(xs)
+
+impl Deque[T]:
+    fn len(self) -> Int:
+        return len(self.items)
+
+    fn is_empty(self) -> Bool:
+        return len(self.items) == 0
+
+    fn at(self, i: Int) -> T:
+        return self.items[i]
+
+    fn to_list(self) -> [T]:
+        return self.items
+
+    fn push_back(self, x: T) -> Deque[T]:
+        var out: [T] = self.items
+        out.push(x)
+        return Deque(out)
+
+    fn push_front(self, x: T) -> Deque[T]:
+        var out: [T] = [x]
+        for v in self.items:
+            out.push(v)
+        return Deque(out)
+
+    fn pop_front(self) -> (Option[T], Deque[T]):
+        var out: [T] = []
+        if len(self.items) == 0:
+            let z: Option[T] = None
+            return (z, Deque(out))
+        var i = 1
+        loop:
+            if i >= len(self.items):
+                break
+            out.push(self.items[i])
+            i = i + 1
+        return (Some(self.items[0]), Deque(out))
+
+    fn pop_back(self) -> (Option[T], Deque[T]):
+        var out: [T] = []
+        if len(self.items) == 0:
+            let z: Option[T] = None
+            return (z, Deque(out))
+        var i = 0
+        loop:
+            if i >= len(self.items) - 1:
+                break
+            out.push(self.items[i])
+            i = i + 1
+        return (Some(self.items[len(self.items) - 1]), Deque(out))
+
+# -------------------------------- Set[T] --------------------------------
+# Insertion-ordered set: adding keeps the first position of an element.
+pub struct Set[T]:
+    items: [T]
+
+pub fn set[T](xs: [T]) -> Set[T]:
+    var out: [T] = []
+    for x in xs:
+        if not out.contains(x):
+            out.push(x)
+    return Set(out)
+
+impl Set[T]:
+    fn len(self) -> Int:
+        return len(self.items)
+
+    fn is_empty(self) -> Bool:
+        return len(self.items) == 0
+
+    fn has(self, x: T) -> Bool:
+        return self.items.contains(x)
+
+    fn add(self, x: T) -> Set[T]:
+        if self.items.contains(x):
+            return self
+        var out: [T] = self.items
+        out.push(x)
+        return Set(out)
+
+    fn remove(self, x: T) -> Set[T]:
+        var out: [T] = []
+        for v in self.items:
+            if v != x:
+                out.push(v)
+        return Set(out)
+
+    fn to_list(self) -> [T]:
+        return self.items
+
+    fn union(self, o: Set[T]) -> Set[T]:
+        var out = self
+        for x in o.items:
+            out = out.add(x)
+        return out
+
+# ------------------------------- IntHeap -------------------------------
+# Min-heap of Int: peek gives the smallest, pop removes it.
+pub struct IntHeap:
+    a: [Int]
+
+pub fn int_heap(xs: [Int]) -> IntHeap:
+    var h = IntHeap([])
+    for x in xs:
+        h = h.push(x)
+    return h
+
+pub fn int_heap_empty() -> IntHeap:
+    return IntHeap([])
+
+impl IntHeap:
+    fn len(self) -> Int:
+        return len(self.a)
+
+    fn is_empty(self) -> Bool:
+        return len(self.a) == 0
+
+    fn peek(self) -> Option[Int]:
+        if len(self.a) == 0:
+            let z: Option[Int] = None
+            return z
+        return Some(self.a[0])
+
+    fn push(self, x: Int) -> IntHeap:
+        var out: [Int] = self.a
+        out.push(x)
+        var i = len(out) - 1
+        loop:
+            if i == 0:
+                break
+            let p = (i - 1) / 2
+            if out[p] <= out[i]:
+                break
+            let t = out[p]
+            out[p] = out[i]
+            out[i] = t
+            i = p
+        return IntHeap(out)
+
+    fn pop(self) -> (Option[Int], IntHeap):
+        var out: [Int] = self.a
+        if len(out) == 0:
+            let z: Option[Int] = None
+            return (z, IntHeap(out))
+        let top = out[0]
+        let last = out[len(out) - 1]
+        out.pop()
+        if len(out) > 0:
+            out[0] = last
+            var i = 0
+            loop:
+                let l = 2 * i + 1
+                var m = i
+                if l < len(out) and out[l] < out[m]:
+                    m = l
+                let r = l + 1
+                if r < len(out) and out[r] < out[m]:
+                    m = r
+                if m == i:
+                    break
+                let t = out[i]
+                out[i] = out[m]
+                out[m] = t
+                i = m
+        return (Some(top), IntHeap(out))
+
+# ------------------------------- StrHeap -------------------------------
+# Min-heap of Str in byte order.
+pub struct StrHeap:
+    a: [Str]
+
+pub fn str_heap(xs: [Str]) -> StrHeap:
+    var h = StrHeap([])
+    for x in xs:
+        h = h.push(x)
+    return h
+
+pub fn str_heap_empty() -> StrHeap:
+    return StrHeap([])
+
+impl StrHeap:
+    fn len(self) -> Int:
+        return len(self.a)
+
+    fn is_empty(self) -> Bool:
+        return len(self.a) == 0
+
+    fn peek(self) -> Option[Str]:
+        if len(self.a) == 0:
+            let z: Option[Str] = None
+            return z
+        return Some(self.a[0])
+
+    fn push(self, x: Str) -> StrHeap:
+        var out: [Str] = self.a
+        out.push(x)
+        var i = len(out) - 1
+        loop:
+            if i == 0:
+                break
+            let p = (i - 1) / 2
+            if out[p] <= out[i]:
+                break
+            let t = out[p]
+            out[p] = out[i]
+            out[i] = t
+            i = p
+        return StrHeap(out)
+
+    fn pop(self) -> (Option[Str], StrHeap):
+        var out: [Str] = self.a
+        if len(out) == 0:
+            let z: Option[Str] = None
+            return (z, StrHeap(out))
+        let top = out[0]
+        let last = out[len(out) - 1]
+        out.pop()
+        if len(out) > 0:
+            out[0] = last
+            var i = 0
+            loop:
+                let l = 2 * i + 1
+                var m = i
+                if l < len(out) and out[l] < out[m]:
+                    m = l
+                let r = l + 1
+                if r < len(out) and out[r] < out[m]:
+                    m = r
+                if m == i:
+                    break
+                let t = out[i]
+                out[i] = out[m]
+                out[m] = t
+                i = m
+        return (Some(top), StrHeap(out))
+
+# --------------------------- SortedMap on Int ---------------------------
+# Keys stay sorted; values keep the key order. Negative means "not found".
+pub struct SortedIntMap[T]:
+    keys: [Int]
+    vals: [T]
+
+pub fn sorted_int_map[T](pairs: [(Int, T)]) -> SortedIntMap[T]:
+    var m: SortedIntMap[T] = SortedIntMap([], [])
+    for p in pairs:
+        let (k, v) = p
+        m = m.put(k, v)
+    return m
+
+pub fn sorted_int_map_seed[T](k: Int, v: T) -> SortedIntMap[T]:
+    var m: SortedIntMap[T] = SortedIntMap([], [])
+    m = m.put(k, v)
+    return m
+
+impl SortedIntMap[T]:
+    fn len(self) -> Int:
+        return len(self.keys)
+
+    fn is_empty(self) -> Bool:
+        return len(self.keys) == 0
+
+    fn keys(self) -> [Int]:
+        return self.keys
+
+    fn has(self, k: Int) -> Bool:
+        return self.index_of(k) >= 0
+
+    fn index_of(self, k: Int) -> Int:
+        var lo = 0
+        var hi = len(self.keys)
+        loop:
+            if lo >= hi:
+                break
+            let mid = (lo + hi) / 2
+            if self.keys[mid] == k:
+                return mid
+            if self.keys[mid] < k:
+                lo = mid + 1
+            else:
+                hi = mid
+        return -1 - lo
+
+    fn get(self, k: Int) -> Option[T]:
+        let i = self.index_of(k)
+        if i >= 0:
+            return Some(self.vals[i])
+        let z: Option[T] = None
+        return z
+
+    fn put(self, k: Int, v: T) -> SortedIntMap[T]:
+        let i = self.index_of(k)
+        if i >= 0:
+            var ks: [Int] = self.keys
+            var vs: [T] = self.vals
+            vs[i] = v
+            return SortedIntMap(ks, vs)
+        let at = -1 - i
+        var ks: [Int] = []
+        var vs: [T] = []
+        var j = 0
+        while j < len(self.keys):
+            if j == at:
+                ks.push(k)
+                vs.push(v)
+            ks.push(self.keys[j])
+            vs.push(self.vals[j])
+            j = j + 1
+        if at >= len(self.keys):
+            ks.push(k)
+            vs.push(v)
+        return SortedIntMap(ks, vs)
+
+    fn remove(self, k: Int) -> SortedIntMap[T]:
+        var ks: [Int] = []
+        var vs: [T] = []
+        var j = 0
+        while j < len(self.keys):
+            if self.keys[j] != k:
+                ks.push(self.keys[j])
+                vs.push(self.vals[j])
+            j = j + 1
+        return SortedIntMap(ks, vs)
+
+# --------------------------- SortedMap on Str ---------------------------
+pub struct SortedStrMap[T]:
+    keys: [Str]
+    vals: [T]
+
+pub fn sorted_str_map[T](pairs: [(Str, T)]) -> SortedStrMap[T]:
+    var m: SortedStrMap[T] = SortedStrMap([], [])
+    for p in pairs:
+        let (k, v) = p
+        m = m.put(k, v)
+    return m
+
+pub fn sorted_str_map_seed[T](k: Str, v: T) -> SortedStrMap[T]:
+    var m: SortedStrMap[T] = SortedStrMap([], [])
+    m = m.put(k, v)
+    return m
+
+impl SortedStrMap[T]:
+    fn len(self) -> Int:
+        return len(self.keys)
+
+    fn is_empty(self) -> Bool:
+        return len(self.keys) == 0
+
+    fn keys(self) -> [Str]:
+        return self.keys
+
+    fn has(self, k: Str) -> Bool:
+        return self.index_of(k) >= 0
+
+    fn index_of(self, k: Str) -> Int:
+        var lo = 0
+        var hi = len(self.keys)
+        loop:
+            if lo >= hi:
+                break
+            let mid = (lo + hi) / 2
+            if self.keys[mid] == k:
+                return mid
+            if self.keys[mid] < k:
+                lo = mid + 1
+            else:
+                hi = mid
+        return -1 - lo
+
+    fn get(self, k: Str) -> Option[T]:
+        let i = self.index_of(k)
+        if i >= 0:
+            return Some(self.vals[i])
+        let z: Option[T] = None
+        return z
+
+    fn put(self, k: Str, v: T) -> SortedStrMap[T]:
+        let i = self.index_of(k)
+        if i >= 0:
+            var ks: [Str] = self.keys
+            var vs: [T] = self.vals
+            vs[i] = v
+            return SortedStrMap(ks, vs)
+        let at = -1 - i
+        var ks: [Str] = []
+        var vs: [T] = []
+        var j = 0
+        while j < len(self.keys):
+            if j == at:
+                ks.push(k)
+                vs.push(v)
+            ks.push(self.keys[j])
+            vs.push(self.vals[j])
+            j = j + 1
+        if at >= len(self.keys):
+            ks.push(k)
+            vs.push(v)
+        return SortedStrMap(ks, vs)
+
+    fn remove(self, k: Str) -> SortedStrMap[T]:
+        var ks: [Str] = []
+        var vs: [T] = []
+        var j = 0
+        while j < len(self.keys):
+            if self.keys[j] != k:
+                ks.push(self.keys[j])
+                vs.push(self.vals[j])
+            j = j + 1
+        return SortedStrMap(ks, vs)

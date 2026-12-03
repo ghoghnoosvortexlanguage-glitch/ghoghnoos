@@ -152,6 +152,9 @@ fn mv_stmt(s: Node):
         mv_expr(s.kids[0], true)
         mv_stmts(s.kids[1].kids)
         mv_loops.pop()
+    elif k == "Loop":
+        # a loop body must be visited like a while's: its reads keep them out of the last-use move
+        mv_loop_body(s.kids[0].kids)
     elif k == "For":
         mv_expr(s.kids[0], true)
         mv_expr(s.kids[1], true)
