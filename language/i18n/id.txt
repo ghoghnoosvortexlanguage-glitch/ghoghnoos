@@ -263,3 +263,5 @@ rt.panic=panic [baris {1}]: {2}
 rt.panic_frame=di {1} (baris {2})
 check.panic_arg=panic menerima tepat satu Str
 
+check.sink_arg=argumen «sink» fungsi «{1}» harus berupa variabel agar kepemilikannya dipindahkan
+check.sink_moved=variabel «{1}» diserahkan ke fungsi dengan «sink» dan tidak dapat digunakan lagi; ambil salinan untuk penggunaan selanjutnya

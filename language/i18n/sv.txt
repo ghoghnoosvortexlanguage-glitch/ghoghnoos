@@ -263,3 +263,5 @@ rt.panic=panic [rad {1}]: {2}
 rt.panic_frame=i {1} (rad {2})
 check.panic_arg=panic tar exakt en Str
 
+check.sink_arg=argumentet „sink” till funktionen „{1}” måste vara en variabel så att ägarskapet överförs
+check.sink_moved=variabeln „{1}” gavs till en funktion med „sink” och kan inte längre användas; ta en kopia för vidare användning

@@ -263,3 +263,5 @@ rt.panic=panic [第 {1} 行]: {2}
 rt.panic_frame=在 {1}（第 {2} 行）
 check.panic_arg=panic 只接受一个 Str
 
+check.sink_arg=函数«{1}»的«sink»实参必须是变量，以便转移其所有权
+check.sink_moved=变量«{1}»已通过«sink»交给函数，不能再使用；请取一个副本以便继续使用

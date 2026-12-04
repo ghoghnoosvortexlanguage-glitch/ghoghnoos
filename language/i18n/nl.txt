@@ -263,3 +263,5 @@ rt.panic=panic [regel {1}]: {2}
 rt.panic_frame=in {1} (regel {2})
 check.panic_arg=panic neemt precies één Str
 
+check.sink_arg=het argument „sink” van functie „{1}” moet een variabele zijn zodat het eigendom wordt overgedragen
+check.sink_moved=variabele „{1}” is met „sink” aan een functie gegeven en kan niet meer worden gebruikt; maak een kopie voor verder gebruik

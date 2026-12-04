@@ -263,3 +263,5 @@ rt.panic=panic [line {1}]: {2}
 rt.panic_frame=in {1} (line {2})
 check.panic_arg=panic takes exactly one Str
 
+check.sink_arg=The «sink» argument of function «{1}» must be a variable so its ownership is moved
+check.sink_moved=variable «{1}» was given to a function with «sink» and can no longer be used; take a copy for further use

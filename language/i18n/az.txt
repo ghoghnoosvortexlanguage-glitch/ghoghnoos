@@ -263,3 +263,5 @@ rt.panic=panic [sətir {1}]: {2}
 rt.panic_frame={1} içində (sətir {2})
 check.panic_arg=panic tam olaraq bir Str qəbul edir
 
+check.sink_arg=«{1}» funksiyasının «sink» arqumenti mülkiyyət ötürülsün deyişən olmalıdır
+check.sink_moved=«{1}» dəyişəni «sink» ilə funksiyaya verilib və artıq istifadə edilə bilməz; sonrakı istifadə üçün nüsxə götürün

@@ -263,3 +263,5 @@ rt.panic=panic [dòng {1}]: {2}
 rt.panic_frame=trong {1} (dòng {2})
 check.panic_arg=panic nhận đúng một Str
 
+check.sink_arg=đối số «sink» của hàm «{1}» phải là một biến để quyền sở hữu được chuyển giao
+check.sink_moved=biến «{1}» đã được chuyển cho một hàm bằng «sink» và không thể dùng nữa; hãy tạo một bản sao để dùng tiếp

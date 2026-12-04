@@ -263,3 +263,5 @@ rt.panic=panic [{1} 행]: {2}
 rt.panic_frame={1} 안 ({2} 행)
 check.panic_arg=panic은 Str을 정확히 하나 받습니다
 
+check.sink_arg=함수 «{1}»의 «sink» 인수는 소유권이 이동되므로 변수여야 합니다
+check.sink_moved=변수 «{1}»은(는) «sink»로 함수에 넘겨져 더 이상 사용할 수 없습니다. 이후 사용을 위해 복사본을 만드세요

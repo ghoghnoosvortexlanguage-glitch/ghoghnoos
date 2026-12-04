@@ -263,3 +263,5 @@ rt.panic=panic [línea {1}]: {2}
 rt.panic_frame=en {1} (línea {2})
 check.panic_arg=panic toma exactamente un Str
 
+check.sink_arg=el argumento «sink» de la función «{1}» debe ser una variable para que se transfiera su propiedad
+check.sink_moved=la variable «{1}» se entregó a una función con «sink» y ya no puede usarse; toma una copia para seguir usándola

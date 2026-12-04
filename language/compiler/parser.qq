@@ -608,7 +608,12 @@ fn parse_func_in(self_ty: Node, need_body: Bool) -> Node:
     var params = node("Params", 0)
     if pk() != "RParen":
         while true:
-            let pname = ident("نام پارامتر")
+            var pname = ident("نام پارامتر")
+            var mod = 0
+            # G304: `sink x: T` — the callee takes ownership; the caller's variable is moved and unusable after the call
+            if pname == "sink" and pk() == "Ident":
+                mod = 2
+                pname = ident("نام پارامتر")
             if pname == "self" and self_ty.k != "None" and pk() != "Colon":
                 var p = with_kids("Param", [self_ty], 0)
                 p.name = pname
@@ -620,6 +625,7 @@ fn parse_func_in(self_ty: Node, need_body: Bool) -> Node:
             expect("Colon", "':' بعد از نام پارامتر")
             var p = with_kids("Param", [parse_type()], 0)
             p.name = pname
+            p.num = mod
             params.kids.push(p)
             if pk() == "Comma":
                 advance()

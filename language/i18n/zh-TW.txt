@@ -263,3 +263,5 @@ rt.panic=panic [第 {1} 行]: {2}
 rt.panic_frame=在 {1}（第 {2} 行）
 check.panic_arg=panic 只接受一個 Str
 
+check.sink_arg=函式«{1}»的「sink」引數必須是變數，以便移轉其所有權
+check.sink_moved=變數「{1}」已透過「sink」交給函式，不能再使用；請取一個副本以便繼續使用

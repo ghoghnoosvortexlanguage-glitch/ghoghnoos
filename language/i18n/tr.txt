@@ -263,3 +263,5 @@ rt.panic=panic [satır {1}]: {2}
 rt.panic_frame={1} içinde (satır {2})
 check.panic_arg=panic tam olarak bir Str alır
 
+check.sink_arg=«{1}» işlevinin «sink» değişkeni, sahipliği devredilecek şekilde bir değişken olmalıdır
+check.sink_moved=«{1}» değişkeni «sink» ile bir işleve verildi ve artık kullanılamaz; sonraki kullanım için bir kopya alın

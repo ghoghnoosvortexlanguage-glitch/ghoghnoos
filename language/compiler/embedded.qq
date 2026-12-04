@@ -7742,6 +7742,8 @@ fn emb_4() -> Str:
     p.push("rt.panic_frame=في {1} (سطر {2})")
     p.push("check.panic_arg=panic يأخذ نصاً واحداً بالضبط")
     p.push("")
+    p.push("check.sink_arg=يجب أن تكون وسيطة «sink» للدالة «{1}» متغيراً حتى تُنقل ملكيتها")
+    p.push("check.sink_moved=المتغير «{1}» مُنِحَ لوظيفة بـ«sink» ولم يعد قابلاً للاستخدام؛ خذ نسخة للاستخدام اللاحق")
     p.push("")
     return p.join("\n")
 
@@ -8012,6 +8014,8 @@ fn emb_5() -> Str:
     p.push("rt.panic_frame={1} içində (sətir {2})")
     p.push("check.panic_arg=panic tam olaraq bir Str qəbul edir")
     p.push("")
+    p.push("check.sink_arg=«{1}» funksiyasının «sink» arqumenti mülkiyyət ötürülsün deyişən olmalıdır")
+    p.push("check.sink_moved=«{1}» dəyişəni «sink» ilə funksiyaya verilib və artıq istifadə edilə bilməz; sonrakı istifadə üçün nüsxə götürün")
     p.push("")
     return p.join("\n")
 
@@ -8282,6 +8286,8 @@ fn emb_6() -> Str:
     p.push("rt.panic_frame=v {1} (řádek {2})")
     p.push("check.panic_arg=panic přijímá přesně jeden Str")
     p.push("")
+    p.push("check.sink_arg=argument „sink“ funkce „{1}“ musí být proměnná, aby bylo vlastnictví převedeno")
+    p.push("check.sink_moved=proměnná „{1}“ byla předána funkci s „sink“ a již není použitelná; pořiďte kopii pro další použití")
     p.push("")
     return p.join("\n")
 
@@ -8552,6 +8558,8 @@ fn emb_7() -> Str:
     p.push("rt.panic_frame=in {1} (Zeile {2})")
     p.push("check.panic_arg=panic nimmt genau einen Str")
     p.push("")
+    p.push("check.sink_arg=das Argument „sink“ der Funktion „{1}“ muss eine Variable sein, damit ihre Besitzrechte übertragen werden")
+    p.push("check.sink_moved=die Variable „{1}“ wurde mit „sink“ an eine Funktion übergeben und ist nicht mehr verwendbar; erstellen Sie eine Kopie für die weitere Verwendung")
     p.push("")
     return p.join("\n")
 
@@ -8822,6 +8830,8 @@ fn emb_8() -> Str:
     p.push("rt.panic_frame=σε {1} (γραμμή {2})")
     p.push("check.panic_arg=panic δέχεται ακριβώς ένα Str")
     p.push("")
+    p.push("check.sink_arg=το όρισμα «sink» της συνάρτησης «{1}» πρέπει να είναι μεταβλητή ώστε να μεταφερθεί η κυριότητα")
+    p.push("check.sink_moved=η μεταβλητή «{1}» δόθηκε σε συνάρτηση με «sink» και δεν μπορεί πλέον να χρησιμοποιηθεί· πάρε ένα αντίγραφο για μετέπειτα χρήση")
     p.push("")
     return p.join("\n")
 
@@ -9092,6 +9102,8 @@ fn emb_9() -> Str:
     p.push("rt.panic_frame=in {1} (line {2})")
     p.push("check.panic_arg=panic takes exactly one Str")
     p.push("")
+    p.push("check.sink_arg=The «sink» argument of function «{1}» must be a variable so its ownership is moved")
+    p.push("check.sink_moved=variable «{1}» was given to a function with «sink» and can no longer be used; take a copy for further use")
     p.push("")
     return p.join("\n")
 
@@ -9362,6 +9374,8 @@ fn emb_10() -> Str:
     p.push("rt.panic_frame=en {1} (línea {2})")
     p.push("check.panic_arg=panic toma exactamente un Str")
     p.push("")
+    p.push("check.sink_arg=el argumento «sink» de la función «{1}» debe ser una variable para que se transfiera su propiedad")
+    p.push("check.sink_moved=la variable «{1}» se entregó a una función con «sink» y ya no puede usarse; toma una copia para seguir usándola")
     p.push("")
     return p.join("\n")
 
@@ -9632,6 +9646,8 @@ fn emb_11() -> Str:
     p.push("rt.panic_frame=در {1} (خط {2})")
     p.push("check.panic_arg=panic دقیقاً یک متن می‌گیرد")
     p.push("")
+    p.push("check.sink_arg=آرگومان «sink» تابع «{1}» باید یک متغیر باشد تا مالکیتش منتقل شود")
+    p.push("check.sink_moved=متغیر «{1}» با «sink» به تابع داده شده و دیگر قابل استفاده نیست؛ برای استفاده‌ی بعدی یک نسخه بگیرید")
     p.push("")
     return p.join("\n")
 
@@ -9902,6 +9918,8 @@ fn emb_12() -> Str:
     p.push("rt.panic_frame=dans {1} (ligne {2})")
     p.push("check.panic_arg=panic prend exactement un Str")
     p.push("")
+    p.push("check.sink_arg=l'argument «sink» de la fonction «{1}» doit être une variable pour que sa propriété soit transférée")
+    p.push("check.sink_moved=la variable «{1}» a été donnée à une fonction avec «sink» et n'est plus utilisable ; prenez une copie pour continuer")
     p.push("")
     return p.join("\n")
 
@@ -10172,6 +10190,8 @@ fn emb_13() -> Str:
     p.push("rt.panic_frame=בתוך {1} (שורה {2})")
     p.push("check.panic_arg=panic מקבל בדיוק Str אחד")
     p.push("")
+    p.push("check.sink_arg=הארגומנט «sink» של הפונקציה «{1}» חייב להיות משתנה כדי שהבעלות תועבר")
+    p.push("check.sink_moved=המשתנה «{1}» נמסר לפונקציה עם «sink» ואינו ניתן עוד לשימוש; צור עותק לשימוש נוסף")
     p.push("")
     return p.join("\n")
 
@@ -10442,6 +10462,8 @@ fn emb_14() -> Str:
     p.push("rt.panic_frame={1} में (पंक्ति {2})")
     p.push("check.panic_arg=panic ठीक एक Str लेता है")
     p.push("")
+    p.push("check.sink_arg=फ़ंक्शन «{1}» का «sink» तर्क स्वामित्व स्थानांतरित करने के लिए एक चर होना चाहिए")
+    p.push("check.sink_moved=चर «{1}» «sink» से फ़ंक्शन को दिया गया था और अब उपयोग नहीं किया जा सकता; आगे उपयोग के लिए एक प्रतिलिपि लें")
     p.push("")
     return p.join("\n")
 
@@ -10712,6 +10734,8 @@ fn emb_15() -> Str:
     p.push("rt.panic_frame={1} belsejében ({2}. sor)")
     p.push("check.panic_arg=a panic pontosan egy Str-t vár")
     p.push("")
+    p.push("check.sink_arg=a(z) „{1}” függvény „sink” argumentumának változónak kell lennie, hogy a tulajdonlását átadja")
+    p.push("check.sink_moved=a(z) „{1}” változót „sink” módon adták át egy függvénynek, ezért már nem használható; készítsen másolatot a további használathoz")
     p.push("")
     return p.join("\n")
 
@@ -10982,6 +11006,8 @@ fn emb_16() -> Str:
     p.push("rt.panic_frame=di {1} (baris {2})")
     p.push("check.panic_arg=panic menerima tepat satu Str")
     p.push("")
+    p.push("check.sink_arg=argumen «sink» fungsi «{1}» harus berupa variabel agar kepemilikannya dipindahkan")
+    p.push("check.sink_moved=variabel «{1}» diserahkan ke fungsi dengan «sink» dan tidak dapat digunakan lagi; ambil salinan untuk penggunaan selanjutnya")
     p.push("")
     return p.join("\n")
 
@@ -11252,6 +11278,8 @@ fn emb_17() -> Str:
     p.push("rt.panic_frame=in {1} (riga {2})")
     p.push("check.panic_arg=panic prende esattamente un Str")
     p.push("")
+    p.push("check.sink_arg=l'argomento «sink» della funzione «{1}» deve essere una variabile affinché la proprietà venga trasferita")
+    p.push("check.sink_moved=la variabile «{1}» è stata data a una funzione con «sink» e non è più utilizzabile; fai una copia per l'uso successivo")
     p.push("")
     return p.join("\n")
 
@@ -11522,6 +11550,8 @@ fn emb_18() -> Str:
     p.push("rt.panic_frame={1} 内 ({2} 行目)")
     p.push("check.panic_arg=panic は Str を 1 つだけ受け取ります")
     p.push("")
+    p.push("check.sink_arg=関数「{1}」の「sink」引数は所有権が移るため変数でなければなりません")
+    p.push("check.sink_moved=変数「{1}」は「sink」で関数に渡されたため、これ以上使えません。以後使うにはコピーを取ってください")
     p.push("")
     return p.join("\n")
 
@@ -11792,6 +11822,8 @@ fn emb_19() -> Str:
     p.push("rt.panic_frame={1} 안 ({2} 행)")
     p.push("check.panic_arg=panic은 Str을 정확히 하나 받습니다")
     p.push("")
+    p.push("check.sink_arg=함수 «{1}»의 «sink» 인수는 소유권이 이동되므로 변수여야 합니다")
+    p.push("check.sink_moved=변수 «{1}»은(는) «sink»로 함수에 넘겨져 더 이상 사용할 수 없습니다. 이후 사용을 위해 복사본을 만드세요")
     p.push("")
     return p.join("\n")
 
@@ -12062,6 +12094,8 @@ fn emb_20() -> Str:
     p.push("rt.panic_frame=in {1} (regel {2})")
     p.push("check.panic_arg=panic neemt precies één Str")
     p.push("")
+    p.push("check.sink_arg=het argument „sink” van functie „{1}” moet een variabele zijn zodat het eigendom wordt overgedragen")
+    p.push("check.sink_moved=variabele „{1}” is met „sink” aan een functie gegeven en kan niet meer worden gebruikt; maak een kopie voor verder gebruik")
     p.push("")
     return p.join("\n")
 
@@ -12332,6 +12366,8 @@ fn emb_21() -> Str:
     p.push("rt.panic_frame=w {1} (linia {2})")
     p.push("check.panic_arg=panic przyjmuje dokładnie jeden Str")
     p.push("")
+    p.push("check.sink_arg=argument „sink” funkcji „{1}” musi być zmienną, aby przenieść jej własność")
+    p.push("check.sink_moved=zmienna „{1}” została przekazana funkcji z „sink” i nie może być już używana; zrób kopię do dalszego użycia")
     p.push("")
     return p.join("\n")
 
@@ -12602,6 +12638,8 @@ fn emb_22() -> Str:
     p.push("rt.panic_frame=em {1} (linha {2})")
     p.push("check.panic_arg=panic recebe exatamente um Str")
     p.push("")
+    p.push("check.sink_arg=o argumento «sink» da função «{1}» deve ser uma variável para que a sua propriedade seja transferida")
+    p.push("check.sink_moved=a variável «{1}» foi entregue a uma função com «sink» e já não pode ser usada; faça uma cópia para uso posterior")
     p.push("")
     return p.join("\n")
 
@@ -12872,6 +12910,8 @@ fn emb_23() -> Str:
     p.push("rt.panic_frame=în {1} (linia {2})")
     p.push("check.panic_arg=panic primește exact un Str")
     p.push("")
+    p.push("check.sink_arg=argumentul «sink» al funcției «{1}» trebuie să fie o variabilă pentru ca proprietatea să fie transferată")
+    p.push("check.sink_moved=variabila «{1}» a fost dată unei funcții cu «sink» și nu mai poate fi folosită; faceți o copie pentru utilizarea ulterioară")
     p.push("")
     return p.join("\n")
 
@@ -13142,6 +13182,8 @@ fn emb_24() -> Str:
     p.push("rt.panic_frame=в {1} (строка {2})")
     p.push("check.panic_arg=panic принимает ровно один Str")
     p.push("")
+    p.push("check.sink_arg=аргумент «sink» функции «{1}» должен быть переменной, чтобы владение было передано")
+    p.push("check.sink_moved=переменная «{1}» передана функции с «sink» и больше не может использоваться; сделайте копию для дальнейшего использования")
     p.push("")
     return p.join("\n")
 
@@ -13412,6 +13454,8 @@ fn emb_25() -> Str:
     p.push("rt.panic_frame=i {1} (rad {2})")
     p.push("check.panic_arg=panic tar exakt en Str")
     p.push("")
+    p.push("check.sink_arg=argumentet „sink” till funktionen „{1}” måste vara en variabel så att ägarskapet överförs")
+    p.push("check.sink_moved=variabeln „{1}” gavs till en funktion med „sink” och kan inte längre användas; ta en kopia för vidare användning")
     p.push("")
     return p.join("\n")
 
@@ -13682,6 +13726,8 @@ fn emb_26() -> Str:
     p.push("rt.panic_frame=kwenye {1} (mstari {2})")
     p.push("check.panic_arg=panic huchukua Str moja hasa")
     p.push("")
+    p.push("check.sink_arg=hoja «sink» ya function «{1}» lazima iwe na tofauti ili umiliki uhamishwe")
+    p.push("check.sink_moved=tofauti «{1}» ilipewa function kwa «sink» na haiwezi kutumika tena; chukua nakala kwa matumizi yajayo")
     p.push("")
     return p.join("\n")
 
@@ -13952,6 +13998,8 @@ fn emb_27() -> Str:
     p.push("rt.panic_frame=ใน {1} (บรรทัด {2})")
     p.push("check.panic_arg=panic รับ Str หนึ่งตัวเท่านั้น")
     p.push("")
+    p.push("check.sink_arg=อาร์กิวเมนต์ «sink» ของฟังก์ชัน «{1}» ต้องเป็นตัวแปรจึงจะย้ายกรรมสิทธิ์ได้")
+    p.push("check.sink_moved=ตัวแปร «{1}» ถูกส่งให้ฟังก์ชันด้วย «sink» แล้วจึงใช้ไม่ได้อีก; คัดลอกสำเนาเพื่อใช้ต่อไป")
     p.push("")
     return p.join("\n")
 
@@ -14222,6 +14270,8 @@ fn emb_28() -> Str:
     p.push("rt.panic_frame={1} içinde (satır {2})")
     p.push("check.panic_arg=panic tam olarak bir Str alır")
     p.push("")
+    p.push("check.sink_arg=«{1}» işlevinin «sink» değişkeni, sahipliği devredilecek şekilde bir değişken olmalıdır")
+    p.push("check.sink_moved=«{1}» değişkeni «sink» ile bir işleve verildi ve artık kullanılamaz; sonraki kullanım için bir kopya alın")
     p.push("")
     return p.join("\n")
 
@@ -14492,6 +14542,8 @@ fn emb_29() -> Str:
     p.push("rt.panic_frame=у {1} (рядок {2})")
     p.push("check.panic_arg=panic приймає рівно один Str")
     p.push("")
+    p.push("check.sink_arg=аргумент «sink» функції «{1}» має бути змінною, щоб володіння було передано")
+    p.push("check.sink_moved=змінну «{1}» передано функції з «sink» і вона більше не може використовуватися; зробіть копію для подальшого використання")
     p.push("")
     return p.join("\n")
 
@@ -14762,6 +14814,8 @@ fn emb_30() -> Str:
     p.push("rt.panic_frame={1} میں (لائن {2})")
     p.push("check.panic_arg=panic بالکل ایک Str لیتا ہے")
     p.push("")
+    p.push("check.sink_arg=فنکشن «{1}» کا «sink» آرگومان ایک متغیر ہونا چاہیے تاکہ اس کی ملکیت منتقل ہو")
+    p.push("check.sink_moved=متغیر «{1}» «sink» کے ساتھ فنکشن کو دیا گیا اور اب استعمال نہیں ہو سکتا؛ آگے استعمال کے لیے ایک نقل لیں")
     p.push("")
     return p.join("\n")
 
@@ -15032,6 +15086,8 @@ fn emb_31() -> Str:
     p.push("rt.panic_frame=trong {1} (dòng {2})")
     p.push("check.panic_arg=panic nhận đúng một Str")
     p.push("")
+    p.push("check.sink_arg=đối số «sink» của hàm «{1}» phải là một biến để quyền sở hữu được chuyển giao")
+    p.push("check.sink_moved=biến «{1}» đã được chuyển cho một hàm bằng «sink» và không thể dùng nữa; hãy tạo một bản sao để dùng tiếp")
     p.push("")
     return p.join("\n")
 
@@ -15302,6 +15358,8 @@ fn emb_32() -> Str:
     p.push("rt.panic_frame=在 {1}（第 {2} 行）")
     p.push("check.panic_arg=panic 只接受一个 Str")
     p.push("")
+    p.push("check.sink_arg=函数«{1}»的«sink»实参必须是变量，以便转移其所有权")
+    p.push("check.sink_moved=变量«{1}»已通过«sink»交给函数，不能再使用；请取一个副本以便继续使用")
     p.push("")
     return p.join("\n")
 
@@ -15572,6 +15630,8 @@ fn emb_33() -> Str:
     p.push("rt.panic_frame=在 {1}（第 {2} 行）")
     p.push("check.panic_arg=panic 只接受一個 Str")
     p.push("")
+    p.push("check.sink_arg=函式«{1}»的「sink」引數必須是變數，以便移轉其所有權")
+    p.push("check.sink_moved=變數「{1}」已透過「sink」交給函式，不能再使用；請取一個副本以便繼續使用")
     p.push("")
     return p.join("\n")
 
@@ -32169,7 +32229,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "671918301-919689422"
+    return "880688007-828112250"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

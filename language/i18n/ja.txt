@@ -263,3 +263,5 @@ rt.panic=panic [{1} 行目]: {2}
 rt.panic_frame={1} 内 ({2} 行目)
 check.panic_arg=panic は Str を 1 つだけ受け取ります
 
+check.sink_arg=関数「{1}」の「sink」引数は所有権が移るため変数でなければなりません
+check.sink_moved=変数「{1}」は「sink」で関数に渡されたため、これ以上使えません。以後使うにはコピーを取ってください

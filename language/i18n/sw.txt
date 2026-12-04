@@ -263,3 +263,5 @@ rt.panic=panic [mstari {1}]: {2}
 rt.panic_frame=kwenye {1} (mstari {2})
 check.panic_arg=panic huchukua Str moja hasa
 
+check.sink_arg=hoja «sink» ya function «{1}» lazima iwe na tofauti ili umiliki uhamishwe
+check.sink_moved=tofauti «{1}» ilipewa function kwa «sink» na haiwezi kutumika tena; chukua nakala kwa matumizi yajayo

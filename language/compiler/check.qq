@@ -11,6 +11,8 @@ struct Sig:
     ret: Node
     tps: [Str]
     bounds: [[Str]]
+    # G304: parameter contracts — 0 default (read-only, no copy), 2 `sink` (ownership moves to the callee)
+    mods: [Int]
 
 struct VI:
     ty: Node
@@ -34,6 +36,8 @@ global c_ret = node("NoType", 0)
 global c_loops = 0
 global c_defer_depth = 0
 global c_labels: [Str] = []
+# G304: names whose value was handed over with `sink`; using one afterwards is a compile-time error
+global c_moved: [Map[Str, Bool]] = []
 global c_builtins: Map[Str, Sig] = {}
 global c_deprecated: Map[Str, Str] = {}
 global c_inline_ok: Map[Str, Bool] = {}
@@ -223,7 +227,10 @@ fn load_builtins():
         let ret = type_from_name(substr(row, close + 5, len(row) - close - 5))
         let none: [Str] = []
         let nb: [[Str]] = []
-        c_builtins[name] = Sig(params: ps, names: none, ret: ret, tps: none, bounds: nb)
+        var zero: [Int] = []
+        for _p in ps:
+            zero.push(0)
+        c_builtins[name] = Sig(params: ps, names: none, ret: ret, tps: none, bounds: nb, mods: zero)
 
 fn split_list(s: Str) -> [Str]:
     var out: [Str] = []
@@ -310,6 +317,7 @@ fn check_program(p: Node):
     c_deprecated.clear()
     c_inline_ok.clear()
     c_scopes = [{}]
+    c_moved = [{}]
     let structs = p.kids[3].kids
     c_newtypes.clear()
     for s in structs:
@@ -373,12 +381,14 @@ fn check_program(p: Node):
                     cerr(f.line, "رابط «" + b + "» تعریف نشده است")
         var ps: [Node] = []
         var ns: [Str] = []
+        var md: [Int] = []
         for q in f.kids[1].kids:
             valid_type(q.kids[0], f.line)
             ps.push(q.kids[0])
             ns.push(q.name)
+            md.push(q.num)
         valid_type(f.kids[2], f.line)
-        c_funcs[f.name] = Sig(params: ps, names: ns, ret: f.kids[2], tps: tp_names(f), bounds: tp_bounds(f))
+        c_funcs[f.name] = Sig(params: ps, names: ns, ret: f.kids[2], tps: tp_names(f), bounds: tp_bounds(f), mods: md)
     c_tparams.clear()
     for im in p.kids[1].kids:
         let target = im.kids[1]
@@ -418,6 +428,7 @@ fn check_program(p: Node):
     c_tparams.clear()
     for g in p.kids[5].kids:
         c_scopes = [{}]
+        c_moved = [{}]
         let decl = g.kids[0]
         var want = no_type()
         if decl.flag:
@@ -438,6 +449,7 @@ fn check_program(p: Node):
         check_func_body(f)
         c_tparams.clear()
     c_scopes = [{}]
+    c_moved = [{}]
     c_ret = no_type()
     c_loops = 0
     c_labels = []
@@ -503,6 +515,7 @@ fn implements(t: Node, tr: Str) -> Bool:
 
 fn check_func_body(f: Node):
     c_scopes = [{}]
+    c_moved = [{}]
     for q in f.kids[1].kids:
         if c_scopes[0].has(q.name):
             cerr(f.line, "پارامتر «" + q.name + "» تکراری است")
@@ -540,6 +553,38 @@ fn lookup(name: Str) -> Option[VI]:
     if c_globals.has(name):
         return Some(c_globals[name])
     return None
+
+# G304: `sink` hands the value over. Remember it for the rest of the block so a later read is an error.
+fn sink_take(name: Str, line: Int):
+    var i = len(c_moved) - 1
+    while i >= 0:
+        if c_moved[i].has(name):
+            c_moved[i][name] = true
+            return
+        if c_scopes[i].has(name):
+            c_moved[i][name] = true
+            return
+        i -= 1
+
+fn sink_is_moved(name: Str) -> Bool:
+    var i = len(c_moved) - 1
+    while i >= 0:
+        if c_moved[i].has(name) and c_moved[i][name]:
+            return true
+        i -= 1
+    return false
+
+fn sink_check(what: Str, mods: [Int], args: [Node], line: Int):
+    var i = 0
+    while i < len(mods) and i < len(args):
+        if mods[i] == 2:
+            let a = args[i]
+            if a.k != "Var":
+                cerr(line, "آرگومان «sink» تابع «" + what + "» باید یک متغیر باشد تا مالکیتش منتقل شود")
+            else:
+                sink_take(a.name, line)
+        i += 1
+
 
 # a value branch is evaluated inside an expression, so a jump may not leave it (G205)
 fn c_has_return(n: Node) -> Bool:
@@ -604,6 +649,7 @@ fn check_expr_block(stmts: [Node], line: Int) -> Node:
         cerr(line, "شاخه‌ی عبارت نباید خالی باشد")
         return ty("TUnit")
     c_scopes.push({})
+    c_moved.push({})
     var i = 0
     var t = ty("TUnit")
     while i < len(stmts):
@@ -623,14 +669,17 @@ fn check_expr_block(stmts: [Node], line: Int) -> Node:
             check_stmt(s)
         i += 1
     c_scopes.pop()
+    c_moved.pop()
     return t
 
 fn check_block(stmts: [Node]):
     c_scopes.push({})
+    c_moved.push({})
     c_defer_depth += 1
     check_stmts(stmts)
     c_defer_depth -= 1
     c_scopes.pop()
+    c_moved.pop()
 
 fn check_stmts(stmts: [Node]):
     for s in stmts:
@@ -1401,6 +1450,8 @@ fn check_expr(e: Node, expect: Node) -> Node:
     if k == "Match":
         return check_match_arms(e, true)
     if k == "Var":
+        if sink_is_moved(e.name):
+            cerr(line, "متغیر «" + e.name + "» با «sink» به تابع داده شده و دیگر قابل استفاده نیست؛ برای استفاده‌ی بعدی یک نسخه بگیرید")
         match lookup(e.name):
             Some(v):
                 return v.ty
@@ -1688,8 +1739,11 @@ fn check_call(e: Node, expect: Node) -> Node:
         let sig = c_funcs[name]
         let pre: [Node] = []
         if len(sig.tps) > 0:
-            return check_generic(name, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, pre, wrap_args(e.kids), {}, line)
+            let r = check_generic(name, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, pre, wrap_args(e.kids), {}, line)
+            sink_check(name, sig.mods, e.kids, line)
+            return r
         check_args(name, sig.params, sig.names, wrap_args(e.kids), line)
+        sink_check(name, sig.mods, e.kids, line)
         return sig.ret
     var ts: [Node] = []
     for a in e.kids:
