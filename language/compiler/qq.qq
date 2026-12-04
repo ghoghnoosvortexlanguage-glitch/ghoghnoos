@@ -39,6 +39,11 @@ fn global_args() -> [Str]:
         if positional < 3 and (a == "--native-only" or a == "--bundle"):
             i += 1
             continue
+        if positional < 3 and a == "--no-gc":
+            # G303: the generated program never runs the fallback collector (no pause); rc frees everything
+            no_gc = true
+            i += 1
+            continue
         if positional < 3 and a == "--diag=lines":
             diag_lines = true
             i += 1
@@ -95,6 +100,7 @@ fn usage():
     print("  " + pad_right("--lang <code>", 34) + " " + tr("زبان پیام‌ها: یکی از ۳۰ کد زبان (پیش‌فرض: QQ_LANG یا fa)"))
     print("  " + pad_right("--time-file <file>", 34) + " " + tr("run: زمان کامپایل در این فایل نوشته می‌شود (برای محیط)"))
     print("  " + pad_right("--diag=lines", 34) + " " + tr("خطاها به شکل error:LINE: پیام (برای ابزارها و محیط)"))
+    print("  " + pad_right("--no-gc", 34) + " " + tr("بدون جمع‌آور: برنامه هرگز برای جمع‌آوری مکث نمی‌کند (rc همه را فوراً آزاد می‌کند)"))
     print("  " + lang_codes().join(" "))
 
 # where `run` keeps the machine code of a program: ~/.cache/ghoghnoos/run/<name>-<hash of its full path>
@@ -132,11 +138,17 @@ fn run_fingerprint(src: Str, main_abs: Str) -> Str:
             h1 = (h1 * 257 + b) % 1000000007
             h2 = (h2 * 131 + b) % 999999937
         h1 = (h1 * 257 + 10) % 1000000007
-    return lang_code + "-" + QQ_VERSION + "-" + embedded_stamp() + "-" + str(n) + "-" + str(h1) + "-" + str(h2)
+    var suffix = ""
+    if no_gc:
+        suffix = "-nogc"
+    return lang_code + "-" + QQ_VERSION + "-" + embedded_stamp() + "-" + str(n) + "-" + str(h1) + "-" + str(h2) + suffix
 
 # the interpreter below needs more depth than the 20000 calls it allows the programs it runs
 set_recursion_limit(100000000)
 let args = global_args()
+if env("QQ_NO_GC") != "":
+    # the same switch from the environment: a shell (or CI) builds every program without the collector
+    no_gc = true
 var cmd = ""
 if len(args) > 1:
     cmd = args[1]

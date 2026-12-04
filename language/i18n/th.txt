@@ -234,6 +234,7 @@ gen.fn_print=การพิมพ์ฟังก์ชัน
 gen.float_of_str=float() กับ Str
 rt.shift_range=จำนวนการเลื่อนบิต {1} อยู่นอกช่วง 0 ถึง 63
 main.u_timefile=run: เขียนเวลาคอมไพล์ลงไฟล์นี้ (สำหรับ IDE)
+main.u_nogc=ไม่มีตัวเก็บ: โปรแกรมไม่หยุดเพื่อเก็บเลย (rc คืนทุกอย่างทันที)
 parse.attr_name=ชื่อแอตทริบิวต์
 parse.attr_trait_name=ชื่อเทรตในแอตทริบิวต์
 parse.attr_names_only=ในเวอร์ชันนี้แอตทริบิวต์รับเฉพาะรายชื่อ เช่น {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=อนุญาตให้ใช้ defer ในระ�
 rt.panic=panic [บรรทัด {1}]: {2}
 rt.panic_frame=ใน {1} (บรรทัด {2})
 check.panic_arg=panic รับ Str หนึ่งตัวเท่านั้น
+

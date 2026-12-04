@@ -234,6 +234,7 @@ gen.fn_print=फ़ंक्शन छापना
 gen.float_of_str=Str पर float()
 rt.shift_range=शिफ़्ट मात्रा {1} 0 से 63 की सीमा से बाहर है
 main.u_timefile=run: संकलन का समय इस फ़ाइल में लिखा जाता है (IDE के लिए)
+main.u_nogc=संग्राहक के बिना: प्रोग्राम कभी संग्रह के लिए नहीं रुकता (rc सब कुछ तुरंत मुक्त करता है)
 parse.attr_name=एट्रिब्यूट का नाम
 parse.attr_trait_name=एट्रिब्यूट में ट्रेट का नाम
 parse.attr_names_only=इस संस्करण में एट्रिब्यूट केवल नामों की सूची लेता है, जैसे {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer केवल फ़ंक्शन बॉडी क
 rt.panic=panic [पंक्ति {1}]: {2}
 rt.panic_frame={1} में (पंक्ति {2})
 check.panic_arg=panic ठीक एक Str लेता है
+

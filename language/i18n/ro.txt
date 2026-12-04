@@ -234,6 +234,7 @@ gen.fn_print=afișarea unei funcții
 gen.float_of_str=float() pe Str
 rt.shift_range=valoarea deplasării {1} este în afara intervalului 0–63
 main.u_timefile=run: timpul de compilare este scris în acest fișier (pentru IDE)
+main.u_nogc=fără colector: programul nu se oprește niciodată pentru colectare (rc eliberează totul imediat)
 parse.attr_name=numele atributului
 parse.attr_trait_name=numele trăsăturii în atribut
 parse.attr_names_only=în această versiune atributul acceptă doar o listă de nume, de ex. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer este permis doar la nivelul superior al corpului un
 rt.panic=panic [linia {1}]: {2}
 rt.panic_frame=în {1} (linia {2})
 check.panic_arg=panic primește exact un Str
+

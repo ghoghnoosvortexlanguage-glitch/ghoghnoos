@@ -234,6 +234,7 @@ gen.fn_print=fonksiyon yazdırma
 gen.float_of_str=Str üzerinde float()
 rt.shift_range=kaydırma miktarı {1}, 0 ile 63 aralığının dışında
 main.u_timefile=run: derleme süresi bu dosyaya yazılır (IDE için)
+main.u_nogc=toplayıcı yok: program toplama için asla durmaz (rc her şeyi anında serbest bırakır)
 parse.attr_name=öznitelik adı
 parse.attr_trait_name=öznitelikteki özellik adı
 parse.attr_names_only=bu sürümde öznitelik yalnızca ad listesi kabul eder, örn. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer yalnızca fonksiyon gövdesinin üst düzeyinde kul
 rt.panic=panic [satır {1}]: {2}
 rt.panic_frame={1} içinde (satır {2})
 check.panic_arg=panic tam olarak bir Str alır
+

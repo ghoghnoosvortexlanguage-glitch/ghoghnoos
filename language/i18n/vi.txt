@@ -234,6 +234,7 @@ gen.fn_print=in một hàm
 gen.float_of_str=float() trên Str
 rt.shift_range=số bước dịch {1} nằm ngoài phạm vi 0 đến 63
 main.u_timefile=run: thời gian biên dịch được ghi vào tệp này (cho IDE)
+main.u_nogc=không có bộ thu gom: chương trình không bao giờ dừng để thu gom (rc giải phóng mọi thứ ngay)
 parse.attr_name=tên thuộc tính
 parse.attr_trait_name=tên trait trong thuộc tính
 parse.attr_names_only=trong phiên bản này thuộc tính chỉ nhận danh sách tên, vd. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer chỉ được phép ở cấp cao nhất của th�
 rt.panic=panic [dòng {1}]: {2}
 rt.panic_frame=trong {1} (dòng {2})
 check.panic_arg=panic nhận đúng một Str
+

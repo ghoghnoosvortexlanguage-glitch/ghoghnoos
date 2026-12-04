@@ -234,6 +234,7 @@ gen.fn_print=Ausgabe einer Funktion
 gen.float_of_str=float() auf Str
 rt.shift_range=Verschiebungsweite {1} liegt außerhalb des Bereichs 0 bis 63
 main.u_timefile=run: die Übersetzungszeit wird in diese Datei geschrieben (für die IDE)
+main.u_nogc=ohne Sammler: das Programm hält nie für die Sammlung an (rc gibt alles sofort frei)
 parse.attr_name=Name des Attributs
 parse.attr_trait_name=Name des Merkmals im Attribut
 parse.attr_names_only=in dieser Version akzeptiert das Attribut nur eine Namensliste, z. B. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer ist nur auf der obersten Ebene eines Funktionskörp
 rt.panic=panic [Zeile {1}]: {2}
 rt.panic_frame=in {1} (Zeile {2})
 check.panic_arg=panic nimmt genau einen Str
+

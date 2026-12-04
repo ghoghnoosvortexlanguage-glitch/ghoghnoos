@@ -7713,6 +7713,7 @@ fn emb_4() -> Str:
     p.push("gen.float_of_str=float() على Str")
     p.push("rt.shift_range=مقدار الإزاحة {1} خارج النطاق من 0 إلى 63")
     p.push("main.u_timefile=run: يُكتب زمن الترجمة في هذا الملف (للبيئة)")
+    p.push("main.u_nogc=بدون جامع: البرنامج لا يتوقف للجمع أبدًا (rc يحرر كل شيء فورًا)")
     p.push("parse.attr_name=اسم السمة")
     p.push("parse.attr_trait_name=اسم الواجهة في السمة")
     p.push("parse.attr_names_only=في هذا الإصدار تقبل السمة قائمة أسماء فقط، مثل {1}")
@@ -7740,6 +7741,7 @@ fn emb_4() -> Str:
     p.push("rt.panic=panic [سطر {1}]: {2}")
     p.push("rt.panic_frame=في {1} (سطر {2})")
     p.push("check.panic_arg=panic يأخذ نصاً واحداً بالضبط")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -7981,6 +7983,7 @@ fn emb_5() -> Str:
     p.push("gen.float_of_str=Str üzərində float()")
     p.push("rt.shift_range=sürüşmə miqdarı {1} 0-dan 63-ə qədər aralıqdan kənardadır")
     p.push("main.u_timefile=run: kompilyasiya vaxtı bu fayla yazılır (IDE üçün)")
+    p.push("main.u_nogc=toplayıcı yoxdur: proqram heç vaxt toplama üçün dayanmır (rc hər şeyi dərhal azad edir)")
     p.push("parse.attr_name=atribut adı")
     p.push("parse.attr_trait_name=atributdakı interfeysin adı")
     p.push("parse.attr_names_only=bu versiyada atribut yalnız ad siyahısı qəbul edir, məs. {1}")
@@ -8008,6 +8011,7 @@ fn emb_5() -> Str:
     p.push("rt.panic=panic [sətir {1}]: {2}")
     p.push("rt.panic_frame={1} içində (sətir {2})")
     p.push("check.panic_arg=panic tam olaraq bir Str qəbul edir")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -8249,6 +8253,7 @@ fn emb_6() -> Str:
     p.push("gen.float_of_str=float() na Str")
     p.push("rt.shift_range=velikost posunu {1} je mimo rozsah 0 až 63")
     p.push("main.u_timefile=run: doba překladu se zapíše do tohoto souboru (pro IDE)")
+    p.push("main.u_nogc=bez sběrače: program se nikdy nezastaví kvůli sběru (rc uvolní vše hned)")
     p.push("parse.attr_name=název atributu")
     p.push("parse.attr_trait_name=název rozhraní v atributu")
     p.push("parse.attr_names_only=v této verzi přijímá atribut jen seznam názvů, např. {1}")
@@ -8276,6 +8281,7 @@ fn emb_6() -> Str:
     p.push("rt.panic=panic [řádek {1}]: {2}")
     p.push("rt.panic_frame=v {1} (řádek {2})")
     p.push("check.panic_arg=panic přijímá přesně jeden Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -8517,6 +8523,7 @@ fn emb_7() -> Str:
     p.push("gen.float_of_str=float() auf Str")
     p.push("rt.shift_range=Verschiebungsweite {1} liegt außerhalb des Bereichs 0 bis 63")
     p.push("main.u_timefile=run: die Übersetzungszeit wird in diese Datei geschrieben (für die IDE)")
+    p.push("main.u_nogc=ohne Sammler: das Programm hält nie für die Sammlung an (rc gibt alles sofort frei)")
     p.push("parse.attr_name=Name des Attributs")
     p.push("parse.attr_trait_name=Name des Merkmals im Attribut")
     p.push("parse.attr_names_only=in dieser Version akzeptiert das Attribut nur eine Namensliste, z. B. {1}")
@@ -8544,6 +8551,7 @@ fn emb_7() -> Str:
     p.push("rt.panic=panic [Zeile {1}]: {2}")
     p.push("rt.panic_frame=in {1} (Zeile {2})")
     p.push("check.panic_arg=panic nimmt genau einen Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -8785,6 +8793,7 @@ fn emb_8() -> Str:
     p.push("gen.float_of_str=float() σε Str")
     p.push("rt.shift_range=η ποσότητα ολίσθησης {1} είναι εκτός του εύρους 0 έως 63")
     p.push("main.u_timefile=run: ο χρόνος μεταγλώττισης γράφεται σε αυτό το αρχείο (για το IDE)")
+    p.push("main.u_nogc=χωρίς συλλέκτη: το πρόγραμμα δεν σταματά ποτέ για συλλογή (το rc ελευθερώνει τα πάντα αμέσως)")
     p.push("parse.attr_name=όνομα γνωρίσματος")
     p.push("parse.attr_trait_name=όνομα διεπαφής στο γνώρισμα")
     p.push("parse.attr_names_only=σε αυτή την έκδοση το γνώρισμα δέχεται μόνο λίστα ονομάτων, π.χ. {1}")
@@ -8812,6 +8821,7 @@ fn emb_8() -> Str:
     p.push("rt.panic=panic [γραμμή {1}]: {2}")
     p.push("rt.panic_frame=σε {1} (γραμμή {2})")
     p.push("check.panic_arg=panic δέχεται ακριβώς ένα Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -9053,6 +9063,7 @@ fn emb_9() -> Str:
     p.push("gen.float_of_str=float() on Str")
     p.push("rt.shift_range=Shift amount {1} is outside the range 0 to 63")
     p.push("main.u_timefile=run: the compile time is written to this file (for the IDE)")
+    p.push("main.u_nogc=no collector: the program never pauses for collection (rc frees everything at once)")
     p.push("parse.attr_name=attribute name")
     p.push("parse.attr_trait_name=trait name in attribute")
     p.push("parse.attr_names_only=in this version an attribute accepts only a list of names, e.g. {1}")
@@ -9080,6 +9091,7 @@ fn emb_9() -> Str:
     p.push("rt.panic=panic [line {1}]: {2}")
     p.push("rt.panic_frame=in {1} (line {2})")
     p.push("check.panic_arg=panic takes exactly one Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -9321,6 +9333,7 @@ fn emb_10() -> Str:
     p.push("gen.float_of_str=float() sobre Str")
     p.push("rt.shift_range=la cantidad de desplazamiento {1} está fuera del rango de 0 a 63")
     p.push("main.u_timefile=run: el tiempo de compilación se escribe en este archivo (para el IDE)")
+    p.push("main.u_nogc=sin recolector: el programa nunca se detiene para recolectar (rc libera todo al instante)")
     p.push("parse.attr_name=nombre del atributo")
     p.push("parse.attr_trait_name=nombre del rasgo en el atributo")
     p.push("parse.attr_names_only=en esta versión el atributo solo acepta una lista de nombres, p. ej. {1}")
@@ -9348,6 +9361,7 @@ fn emb_10() -> Str:
     p.push("rt.panic=panic [línea {1}]: {2}")
     p.push("rt.panic_frame=en {1} (línea {2})")
     p.push("check.panic_arg=panic toma exactamente un Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -9589,6 +9603,7 @@ fn emb_11() -> Str:
     p.push("gen.float_of_str=float() روی Str")
     p.push("rt.shift_range=مقدار شیفت {1} بیرون از بازه‌ی 0 تا 63 است")
     p.push("main.u_timefile=run: زمان کامپایل در این فایل نوشته می‌شود (برای محیط)")
+    p.push("main.u_nogc=بدون جمع‌آور: برنامه هرگز برای جمع‌آوری مکث نمی‌کند (rc همه را فوراً آزاد می‌کند)")
     p.push("parse.attr_name=نام ویژگی")
     p.push("parse.attr_trait_name=نام رابط در ویژگی")
     p.push("parse.attr_names_only=در این نسخه ویژگی فقط فهرست نام می‌پذیرد، مثل {1}")
@@ -9616,6 +9631,7 @@ fn emb_11() -> Str:
     p.push("rt.panic=panic [خط {1}]: {2}")
     p.push("rt.panic_frame=در {1} (خط {2})")
     p.push("check.panic_arg=panic دقیقاً یک متن می‌گیرد")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -9857,6 +9873,7 @@ fn emb_12() -> Str:
     p.push("gen.float_of_str=float() sur Str")
     p.push("rt.shift_range=le décalage {1} est hors de l'intervalle 0 à 63")
     p.push("main.u_timefile=run : le temps de compilation est écrit dans ce fichier (pour l'IDE)")
+    p.push("main.u_nogc=sans ramasse-miettes : le programme ne s'arrête jamais pour collecter (rc libère tout aussitôt)")
     p.push("parse.attr_name=nom de l’attribut")
     p.push("parse.attr_trait_name=nom du trait dans l’attribut")
     p.push("parse.attr_names_only=dans cette version, l’attribut n’accepte qu’une liste de noms, p. ex. {1}")
@@ -9884,6 +9901,7 @@ fn emb_12() -> Str:
     p.push("rt.panic=panic [ligne {1}] : {2}")
     p.push("rt.panic_frame=dans {1} (ligne {2})")
     p.push("check.panic_arg=panic prend exactement un Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -10125,6 +10143,7 @@ fn emb_13() -> Str:
     p.push("gen.float_of_str=float() על Str")
     p.push("rt.shift_range=גודל ההזזה {1} מחוץ לטווח 0 עד 63")
     p.push("main.u_timefile=run: זמן ההידור נכתב לקובץ זה (עבור הסביבה)")
+    p.push("main.u_nogc=ללא אוסף: התוכנית לעולם אינה עוצרת לאיסוף (rc משחרר הכול מיד)")
     p.push("parse.attr_name=שם התכונה")
     p.push("parse.attr_trait_name=שם הממשק בתכונה")
     p.push("parse.attr_names_only=בגרסה זו התכונה מקבלת רק רשימת שמות, למשל {1}")
@@ -10152,6 +10171,7 @@ fn emb_13() -> Str:
     p.push("rt.panic=panic [שורה {1}]: {2}")
     p.push("rt.panic_frame=בתוך {1} (שורה {2})")
     p.push("check.panic_arg=panic מקבל בדיוק Str אחד")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -10393,6 +10413,7 @@ fn emb_14() -> Str:
     p.push("gen.float_of_str=Str पर float()")
     p.push("rt.shift_range=शिफ़्ट मात्रा {1} 0 से 63 की सीमा से बाहर है")
     p.push("main.u_timefile=run: संकलन का समय इस फ़ाइल में लिखा जाता है (IDE के लिए)")
+    p.push("main.u_nogc=संग्राहक के बिना: प्रोग्राम कभी संग्रह के लिए नहीं रुकता (rc सब कुछ तुरंत मुक्त करता है)")
     p.push("parse.attr_name=एट्रिब्यूट का नाम")
     p.push("parse.attr_trait_name=एट्रिब्यूट में ट्रेट का नाम")
     p.push("parse.attr_names_only=इस संस्करण में एट्रिब्यूट केवल नामों की सूची लेता है, जैसे {1}")
@@ -10420,6 +10441,7 @@ fn emb_14() -> Str:
     p.push("rt.panic=panic [पंक्ति {1}]: {2}")
     p.push("rt.panic_frame={1} में (पंक्ति {2})")
     p.push("check.panic_arg=panic ठीक एक Str लेता है")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -10661,6 +10683,7 @@ fn emb_15() -> Str:
     p.push("gen.float_of_str=float() Str-en")
     p.push("rt.shift_range=a(z) {1} léptetési érték a 0–63 tartományon kívül esik")
     p.push("main.u_timefile=run: a fordítási idő ebbe a fájlba kerül (az IDE számára)")
+    p.push("main.u_nogc=gyűjtő nélkül: a program soha nem áll meg gyűjtésre (az rc azonnal felszabadít mindent)")
     p.push("parse.attr_name=attribútum neve")
     p.push("parse.attr_trait_name=a trait neve az attribútumban")
     p.push("parse.attr_names_only=ebben a verzióban az attribútum csak névlistát fogad el, pl. {1}")
@@ -10688,6 +10711,7 @@ fn emb_15() -> Str:
     p.push("rt.panic=panic [{1}. sor]: {2}")
     p.push("rt.panic_frame={1} belsejében ({2}. sor)")
     p.push("check.panic_arg=a panic pontosan egy Str-t vár")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -10929,6 +10953,7 @@ fn emb_16() -> Str:
     p.push("gen.float_of_str=float() pada Str")
     p.push("rt.shift_range=jumlah geser {1} di luar rentang 0 sampai 63")
     p.push("main.u_timefile=run: waktu kompilasi ditulis ke berkas ini (untuk IDE)")
+    p.push("main.u_nogc=tanpa pengumpul: program tidak pernah berhenti untuk pengumpulan (rc membebaskan semuanya seketika)")
     p.push("parse.attr_name=nama atribut")
     p.push("parse.attr_trait_name=nama sifat dalam atribut")
     p.push("parse.attr_names_only=di versi ini atribut hanya menerima daftar nama, mis. {1}")
@@ -10956,6 +10981,7 @@ fn emb_16() -> Str:
     p.push("rt.panic=panic [baris {1}]: {2}")
     p.push("rt.panic_frame=di {1} (baris {2})")
     p.push("check.panic_arg=panic menerima tepat satu Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -11197,6 +11223,7 @@ fn emb_17() -> Str:
     p.push("gen.float_of_str=float() su Str")
     p.push("rt.shift_range=lo scorrimento {1} è fuori dall'intervallo da 0 a 63")
     p.push("main.u_timefile=run: il tempo di compilazione viene scritto in questo file (per l'IDE)")
+    p.push("main.u_nogc=senza raccoglitore: il programma non si ferma mai per raccogliere (rc libera tutto subito)")
     p.push("parse.attr_name=nome dell’attributo")
     p.push("parse.attr_trait_name=nome del tratto nell’attributo")
     p.push("parse.attr_names_only=in questa versione l’attributo accetta solo un elenco di nomi, es. {1}")
@@ -11224,6 +11251,7 @@ fn emb_17() -> Str:
     p.push("rt.panic=panic [riga {1}]: {2}")
     p.push("rt.panic_frame=in {1} (riga {2})")
     p.push("check.panic_arg=panic prende esattamente un Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -11465,6 +11493,7 @@ fn emb_18() -> Str:
     p.push("gen.float_of_str=Str に対する float()")
     p.push("rt.shift_range=シフト量 {1} が 0 から 63 の範囲外です")
     p.push("main.u_timefile=run: コンパイル時間をこのファイルに書き込む (IDE 用)")
+    p.push("main.u_nogc=コレクタなし：プログラムは回収のために停止しません（rc がすべて即座に解放します）")
     p.push("parse.attr_name=属性名")
     p.push("parse.attr_trait_name=属性内のトレイト名")
     p.push("parse.attr_names_only=このバージョンの属性は名前のリストのみを受け付けます（例: {1}）")
@@ -11492,6 +11521,7 @@ fn emb_18() -> Str:
     p.push("rt.panic=panic [{1} 行目]: {2}")
     p.push("rt.panic_frame={1} 内 ({2} 行目)")
     p.push("check.panic_arg=panic は Str を 1 つだけ受け取ります")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -11733,6 +11763,7 @@ fn emb_19() -> Str:
     p.push("gen.float_of_str=Str에 대한 float()")
     p.push("rt.shift_range=시프트 양 {1}이(가) 0~63 범위를 벗어났습니다")
     p.push("main.u_timefile=run: 컴파일 시간을 이 파일에 기록 (IDE용)")
+    p.push("main.u_nogc=수집기 없음: 프로그램은 수집을 위해 멈추지 않습니다(rc가 모두 즉시 해제합니다)")
     p.push("parse.attr_name=특성 이름")
     p.push("parse.attr_trait_name=특성 내 트레이트 이름")
     p.push("parse.attr_names_only=이 버전의 특성은 이름 목록만 허용합니다(예: {1})")
@@ -11760,6 +11791,7 @@ fn emb_19() -> Str:
     p.push("rt.panic=panic [{1} 행]: {2}")
     p.push("rt.panic_frame={1} 안 ({2} 행)")
     p.push("check.panic_arg=panic은 Str을 정확히 하나 받습니다")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -12001,6 +12033,7 @@ fn emb_20() -> Str:
     p.push("gen.float_of_str=float() op Str")
     p.push("rt.shift_range=verschuiving {1} valt buiten het bereik 0 tot 63")
     p.push("main.u_timefile=run: de compileertijd wordt naar dit bestand geschreven (voor de IDE)")
+    p.push("main.u_nogc=zonder verzamelaar: het programma pauzeert nooit voor verzameling (rc geeft alles meteen vrij)")
     p.push("parse.attr_name=attribuutnaam")
     p.push("parse.attr_trait_name=naam van het kenmerk in het attribuut")
     p.push("parse.attr_names_only=in deze versie accepteert het attribuut alleen een lijst met namen, bijv. {1}")
@@ -12028,6 +12061,7 @@ fn emb_20() -> Str:
     p.push("rt.panic=panic [regel {1}]: {2}")
     p.push("rt.panic_frame=in {1} (regel {2})")
     p.push("check.panic_arg=panic neemt precies één Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -12269,6 +12303,7 @@ fn emb_21() -> Str:
     p.push("gen.float_of_str=float() na Str")
     p.push("rt.shift_range=wielkość przesunięcia {1} jest poza zakresem od 0 do 63")
     p.push("main.u_timefile=run: czas kompilacji jest zapisywany w tym pliku (dla IDE)")
+    p.push("main.u_nogc=bez kolektora: program nigdy nie zatrzymuje się na zbieranie (rc zwalnia wszystko od razu)")
     p.push("parse.attr_name=nazwa atrybutu")
     p.push("parse.attr_trait_name=nazwa cechy w atrybucie")
     p.push("parse.attr_names_only=w tej wersji atrybut przyjmuje tylko listę nazw, np. {1}")
@@ -12296,6 +12331,7 @@ fn emb_21() -> Str:
     p.push("rt.panic=panic [linia {1}]: {2}")
     p.push("rt.panic_frame=w {1} (linia {2})")
     p.push("check.panic_arg=panic przyjmuje dokładnie jeden Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -12537,6 +12573,7 @@ fn emb_22() -> Str:
     p.push("gen.float_of_str=float() em Str")
     p.push("rt.shift_range=a quantidade de deslocamento {1} está fora do intervalo de 0 a 63")
     p.push("main.u_timefile=run: o tempo de compilação é gravado neste arquivo (para o IDE)")
+    p.push("main.u_nogc=sem coletor: o programa nunca pausa para coletar (rc libera tudo na hora)")
     p.push("parse.attr_name=nome do atributo")
     p.push("parse.attr_trait_name=nome do traço no atributo")
     p.push("parse.attr_names_only=nesta versão o atributo aceita apenas uma lista de nomes, ex. {1}")
@@ -12564,6 +12601,7 @@ fn emb_22() -> Str:
     p.push("rt.panic=panic [linha {1}]: {2}")
     p.push("rt.panic_frame=em {1} (linha {2})")
     p.push("check.panic_arg=panic recebe exatamente um Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -12805,6 +12843,7 @@ fn emb_23() -> Str:
     p.push("gen.float_of_str=float() pe Str")
     p.push("rt.shift_range=valoarea deplasării {1} este în afara intervalului 0–63")
     p.push("main.u_timefile=run: timpul de compilare este scris în acest fișier (pentru IDE)")
+    p.push("main.u_nogc=fără colector: programul nu se oprește niciodată pentru colectare (rc eliberează totul imediat)")
     p.push("parse.attr_name=numele atributului")
     p.push("parse.attr_trait_name=numele trăsăturii în atribut")
     p.push("parse.attr_names_only=în această versiune atributul acceptă doar o listă de nume, de ex. {1}")
@@ -12832,6 +12871,7 @@ fn emb_23() -> Str:
     p.push("rt.panic=panic [linia {1}]: {2}")
     p.push("rt.panic_frame=în {1} (linia {2})")
     p.push("check.panic_arg=panic primește exact un Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -13073,6 +13113,7 @@ fn emb_24() -> Str:
     p.push("gen.float_of_str=float() для Str")
     p.push("rt.shift_range=величина сдвига {1} вне диапазона от 0 до 63")
     p.push("main.u_timefile=run: время компиляции записывается в этот файл (для среды)")
+    p.push("main.u_nogc=без сборщика: программа никогда не останавливается на сборку мусора (rc освобождает всё сразу)")
     p.push("parse.attr_name=имя атрибута")
     p.push("parse.attr_trait_name=имя типажа в атрибуте")
     p.push("parse.attr_names_only=в этой версии атрибут принимает только список имён, напр. {1}")
@@ -13100,6 +13141,7 @@ fn emb_24() -> Str:
     p.push("rt.panic=panic [строка {1}]: {2}")
     p.push("rt.panic_frame=в {1} (строка {2})")
     p.push("check.panic_arg=panic принимает ровно один Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -13341,6 +13383,7 @@ fn emb_25() -> Str:
     p.push("gen.float_of_str=float() på Str")
     p.push("rt.shift_range=skiftmängden {1} ligger utanför intervallet 0 till 63")
     p.push("main.u_timefile=run: kompileringstiden skrivs till denna fil (för IDE:n)")
+    p.push("main.u_nogc=utan samlare: programmet pausar aldrig för insamling (rc frigör allt direkt)")
     p.push("parse.attr_name=attributnamn")
     p.push("parse.attr_trait_name=namnet på egenskapen i attributet")
     p.push("parse.attr_names_only=i den här versionen accepterar attributet endast en lista med namn, t.ex. {1}")
@@ -13368,6 +13411,7 @@ fn emb_25() -> Str:
     p.push("rt.panic=panic [rad {1}]: {2}")
     p.push("rt.panic_frame=i {1} (rad {2})")
     p.push("check.panic_arg=panic tar exakt en Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -13609,6 +13653,7 @@ fn emb_26() -> Str:
     p.push("gen.float_of_str=float() kwenye Str")
     p.push("rt.shift_range=kiasi cha kuhamisha {1} kiko nje ya kipindi cha 0 hadi 63")
     p.push("main.u_timefile=run: muda wa kukusanya huandikwa katika faili hili (kwa IDE)")
+    p.push("main.u_nogc=bila mkusanyaji: programu haisimami kamwe kwa ukusanyaji (rc huachilia kila kitu papo hapo)")
     p.push("parse.attr_name=jina la sifa")
     p.push("parse.attr_trait_name=jina la trait ndani ya sifa")
     p.push("parse.attr_names_only=katika toleo hii sifa inakubali orodha ya majina tu, k.m. {1}")
@@ -13636,6 +13681,7 @@ fn emb_26() -> Str:
     p.push("rt.panic=panic [mstari {1}]: {2}")
     p.push("rt.panic_frame=kwenye {1} (mstari {2})")
     p.push("check.panic_arg=panic huchukua Str moja hasa")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -13877,6 +13923,7 @@ fn emb_27() -> Str:
     p.push("gen.float_of_str=float() กับ Str")
     p.push("rt.shift_range=จำนวนการเลื่อนบิต {1} อยู่นอกช่วง 0 ถึง 63")
     p.push("main.u_timefile=run: เขียนเวลาคอมไพล์ลงไฟล์นี้ (สำหรับ IDE)")
+    p.push("main.u_nogc=ไม่มีตัวเก็บ: โปรแกรมไม่หยุดเพื่อเก็บเลย (rc คืนทุกอย่างทันที)")
     p.push("parse.attr_name=ชื่อแอตทริบิวต์")
     p.push("parse.attr_trait_name=ชื่อเทรตในแอตทริบิวต์")
     p.push("parse.attr_names_only=ในเวอร์ชันนี้แอตทริบิวต์รับเฉพาะรายชื่อ เช่น {1}")
@@ -13904,6 +13951,7 @@ fn emb_27() -> Str:
     p.push("rt.panic=panic [บรรทัด {1}]: {2}")
     p.push("rt.panic_frame=ใน {1} (บรรทัด {2})")
     p.push("check.panic_arg=panic รับ Str หนึ่งตัวเท่านั้น")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -14145,6 +14193,7 @@ fn emb_28() -> Str:
     p.push("gen.float_of_str=Str üzerinde float()")
     p.push("rt.shift_range=kaydırma miktarı {1}, 0 ile 63 aralığının dışında")
     p.push("main.u_timefile=run: derleme süresi bu dosyaya yazılır (IDE için)")
+    p.push("main.u_nogc=toplayıcı yok: program toplama için asla durmaz (rc her şeyi anında serbest bırakır)")
     p.push("parse.attr_name=öznitelik adı")
     p.push("parse.attr_trait_name=öznitelikteki özellik adı")
     p.push("parse.attr_names_only=bu sürümde öznitelik yalnızca ad listesi kabul eder, örn. {1}")
@@ -14172,6 +14221,7 @@ fn emb_28() -> Str:
     p.push("rt.panic=panic [satır {1}]: {2}")
     p.push("rt.panic_frame={1} içinde (satır {2})")
     p.push("check.panic_arg=panic tam olarak bir Str alır")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -14413,6 +14463,7 @@ fn emb_29() -> Str:
     p.push("gen.float_of_str=float() для Str")
     p.push("rt.shift_range=величина зсуву {1} поза діапазоном від 0 до 63")
     p.push("main.u_timefile=run: час компіляції записується в цей файл (для середовища)")
+    p.push("main.u_nogc=без збирача: програма ніколи не зупиняється на збирання (rc звільняє все одразу)")
     p.push("parse.attr_name=назва атрибута")
     p.push("parse.attr_trait_name=назва риси в атрибуті")
     p.push("parse.attr_names_only=у цій версії атрибут приймає лише список імен, напр. {1}")
@@ -14440,6 +14491,7 @@ fn emb_29() -> Str:
     p.push("rt.panic=panic [рядок {1}]: {2}")
     p.push("rt.panic_frame=у {1} (рядок {2})")
     p.push("check.panic_arg=panic приймає рівно один Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -14681,6 +14733,7 @@ fn emb_30() -> Str:
     p.push("gen.float_of_str=Str پر float()")
     p.push("rt.shift_range=شفٹ کی مقدار {1} صفر سے 63 کی حد سے باہر ہے")
     p.push("main.u_timefile=run: کمپائل کا وقت اس فائل میں لکھا جاتا ہے (IDE کے لیے)")
+    p.push("main.u_nogc=بغیر جمع کنندہ: پروگرام کبھی جمع کرنے کے لیے نہیں رکتا (rc سب کچھ فوراً آزاد کرتا ہے)")
     p.push("parse.attr_name=صفت کا نام")
     p.push("parse.attr_trait_name=صفت میں ٹریٹ کا نام")
     p.push("parse.attr_names_only=اس ورژن میں صفت صرف ناموں کی فہرست لیتا ہے، مثلاً {1}")
@@ -14708,6 +14761,7 @@ fn emb_30() -> Str:
     p.push("rt.panic=panic [لائن {1}]: {2}")
     p.push("rt.panic_frame={1} میں (لائن {2})")
     p.push("check.panic_arg=panic بالکل ایک Str لیتا ہے")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -14949,6 +15003,7 @@ fn emb_31() -> Str:
     p.push("gen.float_of_str=float() trên Str")
     p.push("rt.shift_range=số bước dịch {1} nằm ngoài phạm vi 0 đến 63")
     p.push("main.u_timefile=run: thời gian biên dịch được ghi vào tệp này (cho IDE)")
+    p.push("main.u_nogc=không có bộ thu gom: chương trình không bao giờ dừng để thu gom (rc giải phóng mọi thứ ngay)")
     p.push("parse.attr_name=tên thuộc tính")
     p.push("parse.attr_trait_name=tên trait trong thuộc tính")
     p.push("parse.attr_names_only=trong phiên bản này thuộc tính chỉ nhận danh sách tên, vd. {1}")
@@ -14976,6 +15031,7 @@ fn emb_31() -> Str:
     p.push("rt.panic=panic [dòng {1}]: {2}")
     p.push("rt.panic_frame=trong {1} (dòng {2})")
     p.push("check.panic_arg=panic nhận đúng một Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -15217,6 +15273,7 @@ fn emb_32() -> Str:
     p.push("gen.float_of_str=对 Str 使用 float()")
     p.push("rt.shift_range=移位量 {1} 超出 0 到 63 的范围")
     p.push("main.u_timefile=run: 将编译时间写入此文件（供 IDE 使用）")
+    p.push("main.u_nogc=无收集器：程序从不因回收而暂停（rc 立即释放全部）")
     p.push("parse.attr_name=特性名")
     p.push("parse.attr_trait_name=特性中的特征名")
     p.push("parse.attr_names_only=此版本中特性仅接受名称列表，例如 {1}")
@@ -15244,6 +15301,7 @@ fn emb_32() -> Str:
     p.push("rt.panic=panic [第 {1} 行]: {2}")
     p.push("rt.panic_frame=在 {1}（第 {2} 行）")
     p.push("check.panic_arg=panic 只接受一个 Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -15485,6 +15543,7 @@ fn emb_33() -> Str:
     p.push("gen.float_of_str=對 Str 使用 float()")
     p.push("rt.shift_range=位移量 {1} 超出 0 到 63 的範圍")
     p.push("main.u_timefile=run: 將編譯時間寫入此檔案（供 IDE 使用）")
+    p.push("main.u_nogc=無收集器：程式從不因回收而暫停（rc 立即釋放全部）")
     p.push("parse.attr_name=特性名")
     p.push("parse.attr_trait_name=特性中的特徵名")
     p.push("parse.attr_names_only=此版本中特性僅接受名稱清單，例如 {1}")
@@ -15512,6 +15571,7 @@ fn emb_33() -> Str:
     p.push("rt.panic=panic [第 {1} 行]: {2}")
     p.push("rt.panic_frame=在 {1}（第 {2} 行）")
     p.push("check.panic_arg=panic 只接受一個 Str")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -32109,7 +32169,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "700881396-164522738"
+    return "671918301-919689422"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

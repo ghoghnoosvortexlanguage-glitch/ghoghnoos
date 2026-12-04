@@ -234,6 +234,7 @@ gen.fn_print=függvény kiírása
 gen.float_of_str=float() Str-en
 rt.shift_range=a(z) {1} léptetési érték a 0–63 tartományon kívül esik
 main.u_timefile=run: a fordítási idő ebbe a fájlba kerül (az IDE számára)
+main.u_nogc=gyűjtő nélkül: a program soha nem áll meg gyűjtésre (az rc azonnal felszabadít mindent)
 parse.attr_name=attribútum neve
 parse.attr_trait_name=a trait neve az attribútumban
 parse.attr_names_only=ebben a verzióban az attribútum csak névlistát fogad el, pl. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=a defer csak a függvénytörzs legfelső szintjén enged
 rt.panic=panic [{1}. sor]: {2}
 rt.panic_frame={1} belsejében ({2}. sor)
 check.panic_arg=a panic pontosan egy Str-t vár
+

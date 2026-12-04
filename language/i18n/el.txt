@@ -234,6 +234,7 @@ gen.fn_print=εκτύπωση συνάρτησης
 gen.float_of_str=float() σε Str
 rt.shift_range=η ποσότητα ολίσθησης {1} είναι εκτός του εύρους 0 έως 63
 main.u_timefile=run: ο χρόνος μεταγλώττισης γράφεται σε αυτό το αρχείο (για το IDE)
+main.u_nogc=χωρίς συλλέκτη: το πρόγραμμα δεν σταματά ποτέ για συλλογή (το rc ελευθερώνει τα πάντα αμέσως)
 parse.attr_name=όνομα γνωρίσματος
 parse.attr_trait_name=όνομα διεπαφής στο γνώρισμα
 parse.attr_names_only=σε αυτή την έκδοση το γνώρισμα δέχεται μόνο λίστα ονομάτων, π.χ. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=το defer επιτρέπεται μόνο στο ανώ�
 rt.panic=panic [γραμμή {1}]: {2}
 rt.panic_frame=σε {1} (γραμμή {2})
 check.panic_arg=panic δέχεται ακριβώς ένα Str
+

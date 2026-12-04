@@ -234,6 +234,7 @@ gen.fn_print=فنکشن چھاپنا
 gen.float_of_str=Str پر float()
 rt.shift_range=شفٹ کی مقدار {1} صفر سے 63 کی حد سے باہر ہے
 main.u_timefile=run: کمپائل کا وقت اس فائل میں لکھا جاتا ہے (IDE کے لیے)
+main.u_nogc=بغیر جمع کنندہ: پروگرام کبھی جمع کرنے کے لیے نہیں رکتا (rc سب کچھ فوراً آزاد کرتا ہے)
 parse.attr_name=صفت کا نام
 parse.attr_trait_name=صفت میں ٹریٹ کا نام
 parse.attr_names_only=اس ورژن میں صفت صرف ناموں کی فہرست لیتا ہے، مثلاً {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer صرف فنکشن باڈی کی اعلیٰ سطح �
 rt.panic=panic [لائن {1}]: {2}
 rt.panic_frame={1} میں (لائن {2})
 check.panic_arg=panic بالکل ایک Str لیتا ہے
+

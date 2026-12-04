@@ -234,6 +234,7 @@ gen.fn_print=wypisywanie funkcji
 gen.float_of_str=float() na Str
 rt.shift_range=wielkość przesunięcia {1} jest poza zakresem od 0 do 63
 main.u_timefile=run: czas kompilacji jest zapisywany w tym pliku (dla IDE)
+main.u_nogc=bez kolektora: program nigdy nie zatrzymuje się na zbieranie (rc zwalnia wszystko od razu)
 parse.attr_name=nazwa atrybutu
 parse.attr_trait_name=nazwa cechy w atrybucie
 parse.attr_names_only=w tej wersji atrybut przyjmuje tylko listę nazw, np. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer jest dozwolone tylko na najwyższym poziomie ciała
 rt.panic=panic [linia {1}]: {2}
 rt.panic_frame=w {1} (linia {2})
 check.panic_arg=panic przyjmuje dokładnie jeden Str
+

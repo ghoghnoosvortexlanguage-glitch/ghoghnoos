@@ -234,6 +234,7 @@ gen.fn_print=funksiyanın çapı
 gen.float_of_str=Str üzərində float()
 rt.shift_range=sürüşmə miqdarı {1} 0-dan 63-ə qədər aralıqdan kənardadır
 main.u_timefile=run: kompilyasiya vaxtı bu fayla yazılır (IDE üçün)
+main.u_nogc=toplayıcı yoxdur: proqram heç vaxt toplama üçün dayanmır (rc hər şeyi dərhal azad edir)
 parse.attr_name=atribut adı
 parse.attr_trait_name=atributdakı interfeysin adı
 parse.attr_names_only=bu versiyada atribut yalnız ad siyahısı qəbul edir, məs. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer yalnız funksiya gövdəsinin yuxarı səviyyəsind
 rt.panic=panic [sətir {1}]: {2}
 rt.panic_frame={1} içində (sətir {2})
 check.panic_arg=panic tam olaraq bir Str qəbul edir
+

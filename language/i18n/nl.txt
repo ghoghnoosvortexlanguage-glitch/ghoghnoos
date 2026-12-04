@@ -234,6 +234,7 @@ gen.fn_print=een functie afdrukken
 gen.float_of_str=float() op Str
 rt.shift_range=verschuiving {1} valt buiten het bereik 0 tot 63
 main.u_timefile=run: de compileertijd wordt naar dit bestand geschreven (voor de IDE)
+main.u_nogc=zonder verzamelaar: het programma pauzeert nooit voor verzameling (rc geeft alles meteen vrij)
 parse.attr_name=attribuutnaam
 parse.attr_trait_name=naam van het kenmerk in het attribuut
 parse.attr_names_only=in deze versie accepteert het attribuut alleen een lijst met namen, bijv. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer is alleen toegestaan op het hoogste niveau van een 
 rt.panic=panic [regel {1}]: {2}
 rt.panic_frame=in {1} (regel {2})
 check.panic_arg=panic neemt precies één Str
+

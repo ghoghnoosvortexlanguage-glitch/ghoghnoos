@@ -234,6 +234,7 @@ gen.fn_print=打印函数
 gen.float_of_str=对 Str 使用 float()
 rt.shift_range=移位量 {1} 超出 0 到 63 的范围
 main.u_timefile=run: 将编译时间写入此文件（供 IDE 使用）
+main.u_nogc=无收集器：程序从不因回收而暂停（rc 立即释放全部）
 parse.attr_name=特性名
 parse.attr_trait_name=特性中的特征名
 parse.attr_names_only=此版本中特性仅接受名称列表，例如 {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer 只允许在函数体的顶层使用
 rt.panic=panic [第 {1} 行]: {2}
 rt.panic_frame=在 {1}（第 {2} 行）
 check.panic_arg=panic 只接受一个 Str
+

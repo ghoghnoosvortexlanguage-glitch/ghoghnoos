@@ -234,6 +234,7 @@ gen.fn_print=affichage d'une fonction
 gen.float_of_str=float() sur Str
 rt.shift_range=le décalage {1} est hors de l'intervalle 0 à 63
 main.u_timefile=run : le temps de compilation est écrit dans ce fichier (pour l'IDE)
+main.u_nogc=sans ramasse-miettes : le programme ne s'arrête jamais pour collecter (rc libère tout aussitôt)
 parse.attr_name=nom de l’attribut
 parse.attr_trait_name=nom du trait dans l’attribut
 parse.attr_names_only=dans cette version, l’attribut n’accepte qu’une liste de noms, p. ex. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer n'est autorisé qu'au niveau supérieur du corps d'
 rt.panic=panic [ligne {1}] : {2}
 rt.panic_frame=dans {1} (ligne {2})
 check.panic_arg=panic prend exactement un Str
+

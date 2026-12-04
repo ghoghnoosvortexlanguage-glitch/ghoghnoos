@@ -234,6 +234,7 @@ gen.fn_print=printing a function
 gen.float_of_str=float() on Str
 rt.shift_range=Shift amount {1} is outside the range 0 to 63
 main.u_timefile=run: the compile time is written to this file (for the IDE)
+main.u_nogc=no collector: the program never pauses for collection (rc frees everything at once)
 parse.attr_name=attribute name
 parse.attr_trait_name=trait name in attribute
 parse.attr_names_only=in this version an attribute accepts only a list of names, e.g. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer is only allowed at the top level of a function body
 rt.panic=panic [line {1}]: {2}
 rt.panic_frame=in {1} (line {2})
 check.panic_arg=panic takes exactly one Str
+

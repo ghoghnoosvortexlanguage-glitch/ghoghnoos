@@ -234,6 +234,7 @@ gen.fn_print=mencetak fungsi
 gen.float_of_str=float() pada Str
 rt.shift_range=jumlah geser {1} di luar rentang 0 sampai 63
 main.u_timefile=run: waktu kompilasi ditulis ke berkas ini (untuk IDE)
+main.u_nogc=tanpa pengumpul: program tidak pernah berhenti untuk pengumpulan (rc membebaskan semuanya seketika)
 parse.attr_name=nama atribut
 parse.attr_trait_name=nama sifat dalam atribut
 parse.attr_names_only=di versi ini atribut hanya menerima daftar nama, mis. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer hanya diizinkan di tingkat teratas badan fungsi
 rt.panic=panic [baris {1}]: {2}
 rt.panic_frame=di {1} (baris {2})
 check.panic_arg=panic menerima tepat satu Str
+

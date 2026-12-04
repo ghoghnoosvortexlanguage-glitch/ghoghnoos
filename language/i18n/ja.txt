@@ -234,6 +234,7 @@ gen.fn_print=関数の出力
 gen.float_of_str=Str に対する float()
 rt.shift_range=シフト量 {1} が 0 から 63 の範囲外です
 main.u_timefile=run: コンパイル時間をこのファイルに書き込む (IDE 用)
+main.u_nogc=コレクタなし：プログラムは回収のために停止しません（rc がすべて即座に解放します）
 parse.attr_name=属性名
 parse.attr_trait_name=属性内のトレイト名
 parse.attr_names_only=このバージョンの属性は名前のリストのみを受け付けます（例: {1}）
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer は関数本体の最上位でのみ使えます
 rt.panic=panic [{1} 行目]: {2}
 rt.panic_frame={1} 内 ({2} 行目)
 check.panic_arg=panic は Str を 1 つだけ受け取ります
+

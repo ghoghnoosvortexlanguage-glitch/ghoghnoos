@@ -234,6 +234,7 @@ gen.fn_print=výpis funkce
 gen.float_of_str=float() na Str
 rt.shift_range=velikost posunu {1} je mimo rozsah 0 až 63
 main.u_timefile=run: doba překladu se zapíše do tohoto souboru (pro IDE)
+main.u_nogc=bez sběrače: program se nikdy nezastaví kvůli sběru (rc uvolní vše hned)
 parse.attr_name=název atributu
 parse.attr_trait_name=název rozhraní v atributu
 parse.attr_names_only=v této verzi přijímá atribut jen seznam názvů, např. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer je povolen jen na nejvyšší úrovni těla funkce
 rt.panic=panic [řádek {1}]: {2}
 rt.panic_frame=v {1} (řádek {2})
 check.panic_arg=panic přijímá přesně jeden Str
+

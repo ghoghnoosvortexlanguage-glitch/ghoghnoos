@@ -234,6 +234,7 @@ gen.fn_print=طباعة دالة
 gen.float_of_str=float() على Str
 rt.shift_range=مقدار الإزاحة {1} خارج النطاق من 0 إلى 63
 main.u_timefile=run: يُكتب زمن الترجمة في هذا الملف (للبيئة)
+main.u_nogc=بدون جامع: البرنامج لا يتوقف للجمع أبدًا (rc يحرر كل شيء فورًا)
 parse.attr_name=اسم السمة
 parse.attr_trait_name=اسم الواجهة في السمة
 parse.attr_names_only=في هذا الإصدار تقبل السمة قائمة أسماء فقط، مثل {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer مسموح فقط في المستوى الأعلى 
 rt.panic=panic [سطر {1}]: {2}
 rt.panic_frame=في {1} (سطر {2})
 check.panic_arg=panic يأخذ نصاً واحداً بالضبط
+

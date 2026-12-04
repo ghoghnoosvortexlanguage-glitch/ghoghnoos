@@ -234,6 +234,7 @@ gen.fn_print=kuchapisha kitendakazi
 gen.float_of_str=float() kwenye Str
 rt.shift_range=kiasi cha kuhamisha {1} kiko nje ya kipindi cha 0 hadi 63
 main.u_timefile=run: muda wa kukusanya huandikwa katika faili hili (kwa IDE)
+main.u_nogc=bila mkusanyaji: programu haisimami kamwe kwa ukusanyaji (rc huachilia kila kitu papo hapo)
 parse.attr_name=jina la sifa
 parse.attr_trait_name=jina la trait ndani ya sifa
 parse.attr_names_only=katika toleo hii sifa inakubali orodha ya majina tu, k.m. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer inaruhusiwa tu katika ngazi ya juu ya mwili wa kite
 rt.panic=panic [mstari {1}]: {2}
 rt.panic_frame=kwenye {1} (mstari {2})
 check.panic_arg=panic huchukua Str moja hasa
+

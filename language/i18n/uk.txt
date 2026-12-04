@@ -234,6 +234,7 @@ gen.fn_print=виведення функції
 gen.float_of_str=float() для Str
 rt.shift_range=величина зсуву {1} поза діапазоном від 0 до 63
 main.u_timefile=run: час компіляції записується в цей файл (для середовища)
+main.u_nogc=без збирача: програма ніколи не зупиняється на збирання (rc звільняє все одразу)
 parse.attr_name=назва атрибута
 parse.attr_trait_name=назва риси в атрибуті
 parse.attr_names_only=у цій версії атрибут приймає лише список імен, напр. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer дозволено лише на верхньому
 rt.panic=panic [рядок {1}]: {2}
 rt.panic_frame=у {1} (рядок {2})
 check.panic_arg=panic приймає рівно один Str
+

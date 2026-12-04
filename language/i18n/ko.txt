@@ -234,6 +234,7 @@ gen.fn_print=함수 출력
 gen.float_of_str=Str에 대한 float()
 rt.shift_range=시프트 양 {1}이(가) 0~63 범위를 벗어났습니다
 main.u_timefile=run: 컴파일 시간을 이 파일에 기록 (IDE용)
+main.u_nogc=수집기 없음: 프로그램은 수집을 위해 멈추지 않습니다(rc가 모두 즉시 해제합니다)
 parse.attr_name=특성 이름
 parse.attr_trait_name=특성 내 트레이트 이름
 parse.attr_names_only=이 버전의 특성은 이름 목록만 허용합니다(예: {1})
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer는 함수 본문의 최상위 수준에서만 허�
 rt.panic=panic [{1} 행]: {2}
 rt.panic_frame={1} 안 ({2} 행)
 check.panic_arg=panic은 Str을 정확히 하나 받습니다
+

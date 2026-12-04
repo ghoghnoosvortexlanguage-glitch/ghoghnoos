@@ -1168,6 +1168,9 @@ global M_PT = 4096
 global META_SIZE = 2097152
 global MIN_THRESH = 67108864
 global g_data_end_patch = 0
+# G303: with `--no-gc` the generated allocator never runs the fallback collector (the runtime's only
+# pause); rc still frees every cycle-free value the moment its last owner goes away.
+global no_gc = false
 
 fn g_mmap(size: Int):
     xor(RDI, RDI)
@@ -1260,6 +1263,9 @@ fn g_gen_alloc_gc():
     jmp(cl)
     bind(have)
     let nogc = new_label()
+    # G303: با --no-gc هیچ مکث جمع‌آوری در برنامه نیست؛ آزادسازی فوری rc تنها راه بازگشت حافظه است
+    if no_gc:
+        jmp(nogc)
     ld(RAX, R15, M_SINCE)
     add(RAX, RDX)
     st(R15, M_SINCE, RAX)
@@ -1336,6 +1342,8 @@ fn g_gen_alloc_gc():
     addi(RSI, (PAGE - 1))
     shri(RSI, 16)  # تعداد صفحه
     let nogc_2 = new_label()
+    if no_gc:
+        jmp(nogc_2)
     mov(RDX, RSI)
     shli(RDX, 16)
     ld(RAX, R15, M_SINCE)

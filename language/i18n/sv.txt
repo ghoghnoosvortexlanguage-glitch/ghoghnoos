@@ -234,6 +234,7 @@ gen.fn_print=utskrift av funktion
 gen.float_of_str=float() på Str
 rt.shift_range=skiftmängden {1} ligger utanför intervallet 0 till 63
 main.u_timefile=run: kompileringstiden skrivs till denna fil (för IDE:n)
+main.u_nogc=utan samlare: programmet pausar aldrig för insamling (rc frigör allt direkt)
 parse.attr_name=attributnamn
 parse.attr_trait_name=namnet på egenskapen i attributet
 parse.attr_names_only=i den här versionen accepterar attributet endast en lista med namn, t.ex. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer är bara tillåtet på översta nivån i en funktio
 rt.panic=panic [rad {1}]: {2}
 rt.panic_frame=i {1} (rad {2})
 check.panic_arg=panic tar exakt en Str
+

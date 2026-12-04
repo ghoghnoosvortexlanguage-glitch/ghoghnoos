@@ -234,6 +234,7 @@ gen.fn_print=stampa di una funzione
 gen.float_of_str=float() su Str
 rt.shift_range=lo scorrimento {1} è fuori dall'intervallo da 0 a 63
 main.u_timefile=run: il tempo di compilazione viene scritto in questo file (per l'IDE)
+main.u_nogc=senza raccoglitore: il programma non si ferma mai per raccogliere (rc libera tutto subito)
 parse.attr_name=nome dell’attributo
 parse.attr_trait_name=nome del tratto nell’attributo
 parse.attr_names_only=in questa versione l’attributo accetta solo un elenco di nomi, es. {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer è consentito solo al livello superiore del corpo d
 rt.panic=panic [riga {1}]: {2}
 rt.panic_frame=in {1} (riga {2})
 check.panic_arg=panic prende esattamente un Str
+

@@ -234,6 +234,7 @@ gen.fn_print=چاپ تابع
 gen.float_of_str=float() روی Str
 rt.shift_range=مقدار شیفت {1} بیرون از بازه‌ی 0 تا 63 است
 main.u_timefile=run: زمان کامپایل در این فایل نوشته می‌شود (برای محیط)
+main.u_nogc=بدون جمع‌آور: برنامه هرگز برای جمع‌آوری مکث نمی‌کند (rc همه را فوراً آزاد می‌کند)
 parse.attr_name=نام ویژگی
 parse.attr_trait_name=نام رابط در ویژگی
 parse.attr_names_only=در این نسخه ویژگی فقط فهرست نام می‌پذیرد، مثل {1}
@@ -261,3 +262,4 @@ check.defer_outside_fn=defer فقط در سطح بالای بدنهٔ تابع �
 rt.panic=panic [خط {1}]: {2}
 rt.panic_frame=در {1} (خط {2})
 check.panic_arg=panic دقیقاً یک متن می‌گیرد
+
