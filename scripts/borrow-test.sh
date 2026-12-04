@@ -216,4 +216,25 @@ else
     fail "اجرای سنجش برش"
 fi
 
+cat > "$T/slice_call.qq" <<'QQ'
+fn one() -> Int:
+    return 1
+
+var xs: [Int] = []
+for i in 0..6:
+    xs.push(i * 10)
+
+print(len(xs[one()..4]))
+print(xs[one()..4][2])
+print(len(xs[1..5]))
+QQ
+
+if "$BIN" build "$T/slice_call.qq" -o "$T/callbin" >/dev/null 2>&1 && [ "$("$T/callbin" 2>&1)" = "3
+30
+4" ]; then
+    pass "مرز دارای فراخوانی به مسیر کپی برمی‌گردد و همان نتیجه را می‌دهد"
+else
+    fail "برش با مرز فراخوانی‌دار"
+fi
+
 exit "$rc"

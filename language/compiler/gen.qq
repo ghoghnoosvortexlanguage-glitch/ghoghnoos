@@ -2182,11 +2182,23 @@ fn slice_fast(s: Node) -> Bool:
         return false
     if not borrow_ok(s.kids[0]):
         return false
+    if not (no_calls(s.kids[1]) and no_calls(s.kids[2])):
+        return false
     match peek_type(s.kids[0]):
         Some(t):
             return t.k == "TArray"
         None:
             return false
+
+# G305 فاز ۲: اگر در عبارت زیرشاخه‌ای فراخوانی تابع باشد، آرایه‌ی پایه می‌تواند در همان میان
+# عوض شود (رشد کند و جابه‌جا شود)؛ آن وقت نما کهنه می‌شود. در آن حالت مسیر کپی امن‌تر است.
+fn no_calls(n: Node) -> Bool:
+    if n.k == "Call" or n.k == "Method" or n.k == "New":
+        return false
+    for c in n.kids:
+        if not no_calls(c):
+            return false
+    return true
 
 # RAX را در بازه‌ی [0, RDX] می‌بندد (همان __clamp با lo = 0 و hi = n).
 fn clamp_to_len():
@@ -2233,7 +2245,7 @@ fn slice_bounds(s: Node):
 
 fn gen_index(e: Node) -> Node:
     g_set_line(e.line)
-    if e.kids[0].k == "Slice" and slice_fast(e.kids[0]):
+    if e.kids[0].k == "Slice" and slice_fast(e.kids[0]) and no_calls(e.kids[1]):
         let sl = e.kids[0]
         var et = unknown()
         match peek_type(sl.kids[0]):
