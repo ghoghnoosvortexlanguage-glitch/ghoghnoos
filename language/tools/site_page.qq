@@ -1,0 +1,362 @@
+# qq.site_page — صفحهٔ زبان ققنوس در سایت، ساخته‌شده با خود ققنوس (G311)
+#
+# چرا: محتوای صفحهٔ /qoqnoos در سایت باید از یک منبع باشد و با کامپایلر واقعی ساخته شود، نه با
+# قالب دست‌نویس. این برنامه متن‌ها را از docs/site/<کد>.txt می‌خواند، HTML را با qq.html می‌سازد
+# (هر مقدار escape می‌شود) و CSS را هم به‌صورت متن می‌نویسد؛ در Next فقط درون صفحه گذاشته می‌شود.
+#
+# اجرا (کدساز بومی، نه مفسر):
+#   bash scripts/site-pages.sh            # ریشهٔ سایت پیش‌فرض: پوشهٔ بالای مخزن
+#   bash scripts/site-pages.sh <ریشهٔ سایت>
+# خروجی:
+#   <سایت>/public/qoqnoos/page.<کد>.html   تکهٔ body برای هر زبان
+#   <سایت>/public/qoqnoos/page.css         شیوه‌نامه
+import qq.html
+import qq.json
+
+struct Exercise:
+    title: Str
+    prompt: Str
+    code: Str
+    out: Str
+
+fn die(msg: Str):
+    print("site_page: " + msg)
+    exit(1)
+
+# ---------------- خواندن متن‌ها ----------------
+fn load_texts(path: Str) -> Map[Str, Str]:
+    var m: Map[Str, Str] = {}
+    if not exists(path):
+        return m
+    let raw = read_file(path)
+    let n = part_count(raw, "\n")
+    var i = 0
+    while i < n:
+        let line = trim(part(raw, "\n", i))
+        i = i + 1
+        if line == "" or starts_with(line, "#"):
+            continue
+        let at = find(line, "=", 0)
+        if at < 0:
+            continue
+        let key = trim(substr(line, 0, at))
+        let val = substr(line, at + 1, byte_len(line) - at - 1)
+        m[key] = val
+    return m
+
+fn pick(m: Map[Str, Str], en: Map[Str, Str], key: Str) -> Str:
+    let v = m.get(key, "")
+    if v == "":
+        return en.get(key, "")
+    return v
+
+fn texts_or(m: Map[Str, Str], en: Map[Str, Str], key: Str) -> Str:
+    let v = pick(m, en, key)
+    if v == "":
+        return key
+    return v
+
+# ---------------- کمک‌های HTML ----------------
+fn sec(id: Str, inner: Str) -> Str:
+    return el("section", attr("class", "qq-sec") + attr("id", id), inner)
+
+fn head2(t: Str) -> Str:
+    return el_text("h2", attr("class", "qq-h2"), t)
+
+fn para(t: Str, cls: Str) -> Str:
+    return el_text("p", attr("class", cls), t)
+
+# قطعه‌های میان دو بک‌تیک را <code> می‌کند و بقیه را امن escape می‌کند
+fn rich(txt: Str) -> Str:
+    let n = part_count(txt, "`")
+    var out = ""
+    var i = 0
+    while i < n:
+        let seg = part(txt, "`", i)
+        if i % 2 == 1:
+            out = out + el_text("code", attr("class", "qq-inline"), seg)
+        else:
+            out = out + esc_text(seg)
+        i = i + 1
+    return out
+
+fn para_rich(txt: Str, cls: Str) -> Str:
+    return el("p", attr("class", cls), rich(txt))
+
+# جانشینی جای‌نگهدارهای dl.* با مقادیر واقعی بسته
+fn fill(txt: Str, info: Map[Str, Str]) -> Str:
+    var s = replace(txt, "{v}", info.get("version", ""))
+    s = replace(s, "{size}", info.get("size", ""))
+    s = replace(s, "{n}", info.get("builtins", ""))
+    return s
+
+# هر ردیف caps به شکل «سرتیتر|متن» است
+fn cap_card(row: Str) -> Str:
+    let title = trim(part(row, "|", 0))
+    let body = trim(part(row, "|", 1))
+    let h = el_text("h3", attr("class", "qq-h3"), title)
+    return el("article", attr("class", "qq-card"), h + para_rich(body, "qq-card-p"))
+
+fn caps_grid(t: Map[Str, Str], en: Map[Str, Str], n: Int) -> Str:
+    var rows: [Str] = []
+    var i = 1
+    while i <= n:
+        let row = pick(t, en, "caps." + str(i))
+        if row != "":
+            rows.push(cap_card(row))
+        i = i + 1
+    return el("div", attr("class", "qq-grid"), rows.join(""))
+
+# ---------------- تمرین‌ها ----------------
+fn exercises_fa() -> [Exercise]:
+    var xs: [Exercise] = []
+    xs.push(Exercise(
+        title: "۱. نخستین برنامه",
+        prompt: "متن «سلام، ققنوس» را چاپ کن.",
+        code: "print(\"سلام، ققنوس\")",
+        out: "سلام، ققنوس"))
+    xs.push(Exercise(
+        title: "۲. حلقه و جمع",
+        prompt: "جمع اعضای فهرست [4, 8, 15, 16, 23, 42] را با حلقه حساب کن.",
+        code: "let xs = [4, 8, 15, 16, 23, 42]\nvar sum = 0\nfor x in xs:\n    sum = sum + x\nprint(sum)",
+        out: "108"))
+    xs.push(Exercise(
+        title: "۳. تابع و Option",
+        prompt: "تابعی بنویس که نصف عدد را برگرداند و برای عدد فرد None بدهد.",
+        code: "fn half(n: Int) -> Option[Int]:\n    if n % 2 != 0:\n        return None\n    return Some(n / 2)\n\nprint(half(10), half(7))",
+        out: "Some(5) None"))
+    xs.push(Exercise(
+        title: "۴. match و الگو",
+        prompt: "با match روی Option، برای Some پیام «نصف: v» و برای None پیام «فرد است» بساز.",
+        code: "fn say(n: Int) -> Str:\n    return match half(n):\n        Some(v):\n            \"نصف: \" + str(v)\n        None:\n            \"فرد است\"\n\nprint(say(10))\nprint(say(7))",
+        out: "نصف: 5\nفرد است"))
+    xs.push(Exercise(
+        title: "۵. struct و تابع",
+        prompt: "struct ای با دو فیلد x و y بساز و مربع طول بردار را حساب کن.",
+        code: "struct Point:\n    x: Int\n    y: Int\n\nfn len2(p: Point) -> Int:\n    return p.x * p.x + p.y * p.y\n\nlet p = Point(x: 3, y: 4)\nprint(len2(p))",
+        out: "25"))
+    xs.push(Exercise(
+        title: "۶. Map و شمارش",
+        prompt: "در فهرست [\"a\", \"b\", \"a\", \"c\", \"a\"] تعداد تکرار هر واژه را بشمار.",
+        code: "var counts: Map[Str, Int] = {}\nfor w in [\"a\", \"b\", \"a\", \"c\", \"a\"]:\n    counts[w] = counts.get(w, 0) + 1\nlet k = \"a\"\nprint(counts[k])",
+        out: "3"))
+    xs.push(Exercise(
+        title: "۷. قالب‌بندی با ارقام فارسی",
+        prompt: "عدد ۱۲۳۴۵۶۷ را با جداکنندهٔ هزارگان و ارقام فارسی چاپ کن.",
+        code: "print(\"\\{1234567:,p}\")",
+        out: "۱٬۲۳۴٬۵۶۷"))
+    xs.push(Exercise(
+        title: "۸. برش بی‌کپی",
+        prompt: "طول برش [10, 20, 30, 40, 50][1..4] را بدون ساختن فهرست تازه بگیر.",
+        code: "let xs = [10, 20, 30, 40, 50]\nprint(len(xs[1..4]))",
+        out: "3"))
+    return xs
+
+fn exercises_en() -> [Exercise]:
+    var xs: [Exercise] = []
+    xs.push(Exercise(
+        title: "1. First program",
+        prompt: "Print the text \"Hello, Qoqnoos\".",
+        code: "print(\"سلام، ققنوس\")",
+        out: "سلام، ققنوس"))
+    xs.push(Exercise(
+        title: "2. Loop and sum",
+        prompt: "Sum the list [4, 8, 15, 16, 23, 42] with a loop.",
+        code: "let xs = [4, 8, 15, 16, 23, 42]\nvar sum = 0\nfor x in xs:\n    sum = sum + x\nprint(sum)",
+        out: "108"))
+    xs.push(Exercise(
+        title: "3. Function and Option",
+        prompt: "Write a function returning half of a number, or None for odd input.",
+        code: "fn half(n: Int) -> Option[Int]:\n    if n % 2 != 0:\n        return None\n    return Some(n / 2)\n\nprint(half(10), half(7))",
+        out: "Some(5) None"))
+    xs.push(Exercise(
+        title: "4. match and patterns",
+        prompt: "With match on Option, build \"half: v\" for Some and \"odd\" for None.",
+        code: "fn say(n: Int) -> Str:\n    return match half(n):\n        Some(v):\n            \"half: \" + str(v)\n        None:\n            \"odd\"\n\nprint(say(10))\nprint(say(7))",
+        out: "half: 5\nodd"))
+    xs.push(Exercise(
+        title: "5. struct and function",
+        prompt: "Define a struct with x and y, then compute the squared length.",
+        code: "struct Point:\n    x: Int\n    y: Int\n\nfn len2(p: Point) -> Int:\n    return p.x * p.x + p.y * p.y\n\nlet p = Point(x: 3, y: 4)\nprint(len2(p))",
+        out: "25"))
+    xs.push(Exercise(
+        title: "6. Map and counting",
+        prompt: "Count each word in [\"a\", \"b\", \"a\", \"c\", \"a\"].",
+        code: "var counts: Map[Str, Int] = {}\nfor w in [\"a\", \"b\", \"a\", \"c\", \"a\"]:\n    counts[w] = counts.get(w, 0) + 1\nlet k = \"a\"\nprint(counts[k])",
+        out: "3"))
+    xs.push(Exercise(
+        title: "7. Persian digits in formatting",
+        prompt: "Print 1234567 with a thousands separator and Persian digits.",
+        code: "print(\"\\{1234567:,p}\")",
+        out: "۱٬۲۳۴٬۵۶۷"))
+    xs.push(Exercise(
+        title: "8. Copy-free slice",
+        prompt: "Length of the slice [10, 20, 30, 40, 50][1..4] without building a new list.",
+        code: "let xs = [10, 20, 30, 40, 50]\nprint(len(xs[1..4]))",
+        out: "3"))
+    return xs
+
+fn practice_block(lang: Str, t: Map[Str, Str], en: Map[Str, Str]) -> Str:
+    let isFa = lang == "fa"
+    var xs: [Exercise] = exercises_en()
+    if isFa:
+        xs = exercises_fa()
+    var title = pick(t, en, "practice.title")
+    if title == "":
+        title = "Practice"
+    var ans_label = pick(t, en, "practice.answer")
+    if ans_label == "":
+        ans_label = "Answer"
+    var rows: [Str] = []
+    for e in xs:
+        let head = el_text("h3", attr("class", "qq-h3"), e.title)
+        let ask = para_rich(e.prompt, "qq-card-p")
+        let hint = el_text("summary", "", ans_label)
+        let det = el("details", attr("class", "qq-ans"), hint + code_block(e.out, "qq-out"))
+        let body = head + ask + code_block(e.code, "qq-code") + det
+        rows.push(el("article", attr("class", "qq-card qq-ex"), body))
+    let grid = el("div", attr("class", "qq-grid"), rows.join(""))
+    let intro = para_rich(pick(t, en, "practice.intro"), "qq-lead")
+    return sec("practice", head2(title) + intro + grid)
+
+# ---------------- بخش‌ها ----------------
+fn download_block(t: Map[Str, Str], en: Map[Str, Str], info: Map[Str, Str]) -> Str:
+    var btns: [Str] = []
+    btns.push(link(info.get("pkg", "/downloads/qoqnoos/"), fill(pick(t, en, "dl.button"), info), "qq-btn qq-btn-main"))
+    btns.push(link(info.get("vsix", "/downloads/qoqnoos/"), pick(t, en, "dl.vsix"), "qq-btn"))
+    btns.push(link(info.get("grammar", "/downloads/qoqnoos/"), pick(t, en, "dl.grammar"), "qq-btn"))
+    let row = el("div", attr("class", "qq-actions"), btns.join(""))
+    let meta = para(fill(pick(t, en, "dl.meta"), info), "qq-meta")
+    return sec("download", head2(pick(t, en, "dl.title")) + para_rich(fill(pick(t, en, "dl.text"), info), "qq-lead") + row + meta)
+
+fn install_block(t: Map[Str, Str], en: Map[Str, Str]) -> Str:
+    let keys = ["linux", "ide", "vscode", "jetbrains", "sublime", "vim", "other"]
+    var rows: [Str] = []
+    for k in keys:
+        let v = pick(t, en, "install." + k)
+        if v != "":
+            let h = el_text("h3", attr("class", "qq-h3"), upper(k))
+            rows.push(el("div", attr("class", "qq-inst"), h + code_block(v, "qq-code")))
+    let grid = el("div", attr("class", "qq-grid"), rows.join(""))
+    return sec("install", head2(pick(t, en, "install.title")) + grid)
+
+fn example_block(t: Map[Str, Str], en: Map[Str, Str], code: Str) -> Str:
+    return sec("example", head2(pick(t, en, "example.title")) + code_block(code, "qq-code qq-code-lg"))
+
+fn hero(t: Map[Str, Str], en: Map[Str, Str], info: Map[Str, Str]) -> Str:
+    let ver = info.get("version", "1.0.0")
+    let meta = para("v" + ver + " · " + info.get("builtins", "134") + " builtin", "qq-meta")
+    let inner = el_text("span", attr("class", "qq-badge"), pick(t, en, "badge"))
+    let inner2 = inner + el_text("h1", attr("class", "qq-h1"), pick(t, en, "title"))
+    let inner3 = inner2 + para(pick(t, en, "subtitle"), "qq-sub") + meta
+    return el("header", attr("class", "qq-hero"), el("div", attr("class", "qq-wrap"), inner3))
+
+fn footer(t: Map[Str, Str], en: Map[Str, Str]) -> Str:
+    let learn = link("/ghoghnoos/learn", pick(t, en, "next.title"), "qq-btn qq-btn-main")
+    let actions = el("div", attr("class", "qq-actions"), learn)
+    let inner = el_text("h2", attr("class", "qq-h2"), pick(t, en, "next.title"))
+    let inner2 = inner + para(pick(t, en, "next.text"), "qq-lead") + actions
+    let inner3 = inner2 + para(pick(t, en, "simorgh.text"), "qq-meta")
+    return el("footer", attr("class", "qq-foot"), el("div", attr("class", "qq-wrap"), inner3))
+
+# ---------------- شیوه‌نامه ----------------
+fn css_text() -> Str:
+    var c: [Str] = []
+    c.push(":root{--qq-accent:#ff8c42;--qq-line:rgba(233,236,244,.14);--qq-elev:rgba(255,255,255,.03)}")
+    c.push(".qq-page{color:var(--fg,#e9ecf4);font-family:inherit;line-height:1.7}")
+    c.push(".qq-page .qq-wrap{max-width:1100px;margin:0 auto;padding:0 1rem}")
+    c.push(".qq-hero{padding:4rem 0 2rem;border-bottom:1px solid var(--qq-line)}")
+    c.push(".qq-badge{display:inline-block;padding:.25rem .7rem;border:1px solid var(--qq-accent);border-radius:999px;color:var(--qq-accent);font-size:.8rem}")
+    c.push(".qq-h1{font-size:clamp(1.8rem,4vw,3rem);margin:.8rem 0;line-height:1.25}")
+    c.push(".qq-sub{font-size:1.05rem;color:var(--fg-muted,#a7adbd);max-width:60ch}")
+    c.push(".qq-sec{padding:3rem 0;border-bottom:1px solid var(--qq-line)}")
+    c.push(".qq-h2{font-size:1.5rem;margin:0 0 1rem}")
+    c.push(".qq-h3{font-size:1.05rem;margin:0 0 .5rem;color:var(--qq-accent)}")
+    c.push(".qq-lead{color:var(--fg-muted,#a7adbd);max-width:72ch;margin:0 0 1.2rem}")
+    c.push(".qq-meta{color:var(--fg-muted,#a7adbd);font-size:.9rem}")
+    c.push(".qq-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}")
+    c.push(".qq-card{background:var(--qq-elev);border:1px solid var(--qq-line);border-radius:14px;padding:1rem}")
+    c.push(".qq-card-p{margin:0;color:var(--fg-muted,#a7adbd);font-size:.95rem}")
+    c.push(".qq-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.2rem 0}")
+    c.push(".qq-btn{display:inline-flex;align-items:center;min-height:44px;padding:.6rem 1rem;border:1px solid var(--qq-line);border-radius:10px;color:inherit;text-decoration:none;transition:border-color .18s,color .18s}")
+    c.push(".qq-btn:hover{border-color:var(--qq-accent);color:var(--qq-accent)}")
+    c.push(".qq-page a:focus-visible,.qq-ans summary:focus-visible{outline:2px solid var(--qq-accent);outline-offset:3px;border-radius:8px}")
+    c.push(".qq-btn-main{background:var(--qq-accent);border-color:var(--qq-accent);color:#14131a;font-weight:600}")
+    c.push(".qq-btn-main:hover{color:#14131a;border-color:#ffb37a;background:#ffb37a}")
+    c.push(".qq-code{margin:.6rem 0 0;padding:.8rem;background:rgba(0,0,0,.35);border:1px solid var(--qq-line);border-radius:10px;overflow-x:auto;font-size:.85rem;direction:ltr;text-align:left}")
+    c.push(".qq-code code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}")
+    c.push(".qq-code-lg{max-height:26rem}")
+    c.push(".qq-inline{padding:.1em .35em;background:rgba(255,140,66,.12);border:1px solid rgba(255,140,66,.25);border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;direction:ltr;unicode-bidi:isolate}")
+    c.push(".qq-out{background:rgba(255,140,66,.08);border-color:rgba(255,140,66,.35)}")
+    c.push(".qq-ans{margin-top:.6rem}")
+    c.push(".qq-ans summary{cursor:pointer;color:var(--qq-accent);font-size:.9rem}")
+    c.push(".qq-inst .qq-h3{font-size:.9rem;letter-spacing:.05em}")
+    c.push(".qq-foot{padding:3rem 0 4rem}")
+    c.push("@media (max-width:600px){.qq-hero{padding-top:2rem}.qq-sec{padding:2rem 0}.qq-code{font-size:.8rem}}")
+    return c.join("\n") + "\n"
+
+# ---------------- اجرا ----------------
+if arg_count() < 2:
+    die("usage: site-page <repo> <site-root>")
+let repo = arg(1)
+let site = arg(2)
+let site_dir = join_path(repo, "docs/site")
+let data_file = join_path(site, "public/downloads/qoqnoos/site.json")
+let out_dir = join_path(site, "public/qoqnoos")
+if not make_dir(out_dir):
+    die("cannot create " + out_dir)
+
+var info: Map[Str, Str] = {}
+info["version"] = "1.0.0"
+info["builtins"] = "134"
+info["size"] = "9.0"
+info["pkg"] = "/downloads/qoqnoos/"
+info["vsix"] = "/downloads/qoqnoos/"
+info["grammar"] = "/downloads/qoqnoos/"
+var example = "print(\"سلام، ققنوس\")"
+
+if exists(data_file):
+    let parsed = json_parse(read_file(data_file))
+    if parsed.is_some():
+        let j = parsed.unwrap()
+        info["version"] = json_text(json_get(j, "version"))
+        info["builtins"] = str(int(json_num(json_get(j, "builtins"))))
+        info["pkg"] = json_text(json_get(json_get(j, "package"), "file"))
+        info["vsix"] = json_text(json_get(json_get(j, "vsix"), "file"))
+        info["grammar"] = json_text(json_get(json_get(j, "grammar"), "file"))
+        let bytes = int(json_num(json_get(json_get(j, "package"), "size")))
+        if bytes > 0:
+            info["size"] = str(bytes / 1048576) + "." + str((bytes % 1048576) * 10 / 1048576)
+        example = json_text(json_get(j, "example"))
+
+let en = load_texts(join_path(site_dir, "en.txt"))
+if len(en) == 0:
+    die("missing docs/site/en.txt")
+
+let order = ["fa", "en", "ar", "tr", "ru", "zh-CN", "es", "de"]
+var written = 0
+for code in order:
+    let t = load_texts(join_path(site_dir, code + ".txt"))
+    if len(t) == 0:
+        continue
+    var dir = pick(t, en, "lang.dir")
+    if dir == "":
+        dir = "ltr"
+    var page: [Str] = []
+    page.push(hero(t, en, info))
+    let fa_head = head2(pick(t, en, "caps.title"))
+    let features = sec("features", fa_head + caps_grid(t, en, 16))
+    let main = download_block(t, en, info) + features
+    let main2 = main + practice_block(code, t, en) + install_block(t, en)
+    let main3 = main2 + example_block(t, en, example)
+    page.push(el("div", attr("class", "qq-wrap"), main3))
+    page.push(footer(t, en))
+    let body = el("div", attr("class", "qq-page") + attr("dir", dir), page.join(""))
+    let path = join_path(out_dir, "page." + code + ".html")
+    if not write_file(path, body + "\n"):
+        die("cannot write " + path)
+    written = written + 1
+
+if not write_file(join_path(out_dir, "page.css"), css_text()):
+    die("cannot write page.css")
+print("site_page: " + str(written) + " languages, css ok")
