@@ -43,13 +43,24 @@ struct Frame:
     epilogue: Int
     ret: Node
     defers: [Node]
+    bnd_arr: [Str]
+    bnd_var: [Str]
+    bnd_aoff: [Int]
+    bnd_voff: [Int]
 
 fn new_frame() -> Frame:
     let sc: Map[Str, Slot] = {}
     let no: [Slot] = []
     let lp: [Int] = []
     let nm: [Str] = []
-    return Frame(scopes: [sc], owned: no, zero_pos: 0, nslots: 0, loops: lp, names: nm, epilogue: 0, ret: t_unit(), defers: [])
+    let ba: [Str] = []
+    let bv: [Str] = []
+    let bao: [Int] = []
+    let bvo: [Int] = []
+    return Frame(scopes: [sc], owned: no, zero_pos: 0, nslots: 0, loops: lp, names: nm, epilogue: 0, ret: t_unit(), defers: [], bnd_arr: ba, bnd_var: bv, bnd_aoff: bao, bnd_voff: bvo)
+
+# G306: کلید آزمون — با QQ_NO_BND=1 اثبات خاموش می‌شود تا اندازهٔ کد با و بدون حذف سنجیده شود
+global g_bnd_off = env("QQ_NO_BND") != ""
 
 fn loop_target(name: Str, kind: Int) -> Int:
     var i = len(gf.names) - 1
@@ -931,7 +942,9 @@ fn gen_stmt(s: Node):
         gf.loops.push(cont)
         gf.loops.push(done)
         gf.names.push("")
+        bnd_push(s)
         gen_block(s.kids[2].kids)
+        bnd_pop()
         gf.names.pop()
         gf.loops.pop()
         gf.loops.pop()
@@ -1543,7 +1556,7 @@ fn place(e: Node, insert: Bool) -> Node:
             gen_expr(e.kids[1], Some(t_int()))
             mov(RSI, RAX)
             pop(RDI)
-            index_check(RDI, RSI, false)
+            index_check_at(e.kids[0], e.kids[1], RDI, RSI, false)
             ld(RDX, RDI, 32)
             leax(RAX, RDX, RSI, 0)
             return bt.kids[0]
@@ -1606,6 +1619,116 @@ fn index_check(arr: Int, idx: Int, incl: Bool):
     push(RDX)
     call_pushed("__index_fail", [t_int(), t_int()])
     bind(ok)
+
+# ---- G306: حذف بررسی محدودهٔ اثبات‌شده ----
+# حلقهٔ `for i in 0..len(xs)` که پیکره‌اش هیچ تابعی صدا نمی‌زند و خودِ xs و i را عوض نمی‌کند،
+# i را در [0, len(xs)) نگه می‌دارد؛ پس بررسی محدوده در xs[i] فقط هزینه است. اثبات فقط محلی و
+# در همان لحظه انجام می‌شود و هیچ اطلاعاتی از حلقه بیرون نمی‌رود؛ اگر شک باشد، بررسی می‌ماند.
+
+# آیا n از طریق نام داده‌شده به آرایه/متغیر اشاره می‌کند؟
+fn bnd_refers(n: Node, name: Str) -> Bool:
+    if n.k == "Var":
+        return n.name == name
+    if n.k == "Field" or n.k == "Index" or n.k == "Unary" or n.k == "Try":
+        return bnd_refers(n.kids[0], name)
+    if n.k == "Binary":
+        return bnd_refers(n.kids[0], name) or bnd_refers(n.kids[1], name)
+    return false
+
+# پیکرهٔ حلقه: نه فراخوانی (که می‌تواند آرایه را رشد دهد و جابه‌جا کند)، نه انتساب به i یا xs
+fn bnd_safe(n: Node, ivar: Str, arr: Str) -> Bool:
+    if n.k == "Call" or n.k == "Method" or n.k == "New":
+        return false
+    if n.k == "Assign":
+        if n.name == ivar or n.name == arr:
+            return false
+    if n.k == "AssignPath":
+        if bnd_refers(n.kids[0], ivar) or bnd_refers(n.kids[0], arr):
+            return false
+    for c in n.kids:
+        if not bnd_safe(c, ivar, arr):
+            return false
+    return true
+
+# نام آرایه اگر عبارت پایان حلقه دقیقاً len(آرایه) روی یک متغیر باشد
+fn bnd_len_of(e: Node) -> Str:
+    if e.k == "Call" and e.name == "len" and len(e.kids) == 1 and e.kids[0].k == "Var":
+        return e.kids[0].name
+    return ""
+
+# آیا این حلقه یک واقعیت «i در محدودهٔ xs» می‌سازد؟
+fn bnd_fact(s: Node) -> Bool:
+    if s.k != "For":
+        return false
+    if s.kids[0].k != "Int" or s.kids[0].num != 0:
+        return false
+    let an = bnd_len_of(s.kids[1])
+    if an == "":
+        return false
+    if not bnd_safe(s.kids[2], s.name, an):
+        return false
+    return g_lookup(an).is_some()
+
+# نشانه‌گذاری ورود به هر حلقه: واقعیت درست، یا یک قید پوچ که واقعیت‌های بیرونی را می‌پوشاند
+fn bnd_push(s: Node):
+    if bnd_fact(s):
+        let an = bnd_len_of(s.kids[1])
+        var aoff = 0
+        var voff = 0
+        match g_lookup(an):
+            Some(sl):
+                aoff = sl.off
+            None:
+                aoff = -1
+        match g_lookup(s.name):
+            Some(vl):
+                voff = vl.off
+            None:
+                voff = -1
+        gf.bnd_arr.push(an)
+        gf.bnd_var.push(s.name)
+        gf.bnd_aoff.push(aoff)
+        gf.bnd_voff.push(voff)
+    else:
+        gf.bnd_arr.push("")
+        gf.bnd_var.push("")
+        gf.bnd_aoff.push(-1)
+        gf.bnd_voff.push(-1)
+
+fn bnd_pop():
+    gf.bnd_arr.pop()
+    gf.bnd_var.pop()
+    gf.bnd_aoff.pop()
+    gf.bnd_voff.pop()
+
+# آیا اندیس ix روی آرایهٔ base در محدوده است، به حکم واقعیت بالای پشته؟
+fn bnd_proven(base: Node, ix: Node) -> Bool:
+    if g_bnd_off:
+        return false
+    let n = len(gf.bnd_var)
+    if n == 0:
+        return false
+    if base.k != "Var" or ix.k != "Var":
+        return false
+    if base.name != gf.bnd_arr[n - 1] or ix.name != gf.bnd_var[n - 1]:
+        return false
+    match g_lookup(ix.name):
+        Some(vl):
+            if vl.off != gf.bnd_voff[n - 1]:
+                return false
+        None:
+            return false
+    match g_lookup(base.name):
+        Some(al):
+            return al.off == gf.bnd_aoff[n - 1]
+        None:
+            return false
+
+# بررسی محدوده، مگر آن‌که اثبات‌شده باشد
+fn index_check_at(base: Node, ix: Node, arr: Int, idx: Int, incl: Bool):
+    if bnd_proven(base, ix):
+        return
+    index_check(arr, idx, incl)
 
 # after map_slot: if rax is zero, the «key not in Map» error (key at [rsp])
 fn key_check(k: Node):
@@ -2095,15 +2218,15 @@ fn gen_borrow(e: Node) -> Node:
                 return g_mismatch()
     let bt = gen_borrow(e.kids[0])
     g_set_line(e.line)
-    return index_into(bt, e.kids[1], true)
+    return index_into(bt, e.kids[0], e.kids[1], true)
 
 # rax = list or map; the element read with index expression ix (a simple one when `simple`); the element is not counted
-fn index_into(bt: Node, ix: Node, simple: Bool) -> Node:
+fn index_into(bt: Node, base: Node, ix: Node, simple: Bool) -> Node:
     if bt.k == "TArray":
         mov(RDI, RAX)
         load_simple(ix)
         mov(RSI, RCX)
-        index_check(RDI, RSI, false)
+        index_check_at(base, ix, RDI, RSI, false)
         ld(RDX, RDI, 32)
         ldx(RAX, RDX, RSI, 0)
         return bt.kids[0]
@@ -2285,7 +2408,7 @@ fn gen_index(e: Node) -> Node:
         gen_expr(e.kids[1], Some(t_int()))
         mov(RSI, RAX)
         ld(RDI, RSP, 0)
-        index_check(RDI, RSI, false)
+        index_check_at(e.kids[0], e.kids[1], RDI, RSI, false)
         ld(RDX, RDI, 32)
         ldx(RAX, RDX, RSI, 0)
         bump(et)
