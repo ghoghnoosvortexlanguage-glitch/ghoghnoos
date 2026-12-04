@@ -38,6 +38,16 @@ global c_defer_depth = 0
 # G401: depth of `unsafe:` blocks / `unsafe fn` bodies we are inside, and the names of unsafe functions
 global c_unsafe_depth = 0
 global c_unsafe_funcs: Map[Str, Bool] = {}
+
+# G401 نیمهٔ دوم: ذاتی‌های حافظهٔ خام فقط درون unsafe مجازند (دروازه در check_call)
+fn is_raw_only(name: Str) -> Bool:
+    if name == "__ptr" or name == "__buf" or name == "__str_at":
+        return true
+    if name == "__peek" or name == "__peekb" or name == "__peek32":
+        return true
+    if name == "__poke" or name == "__pokeb" or name == "__poke32":
+        return true
+    return name == "__memcpy" or name == "__fill32" or name == "__syscall"
 global c_labels: [Str] = []
 # G304: names whose value was handed over with `sink`; using one afterwards is a compile-time error
 global c_moved: [Map[Str, Bool]] = []
@@ -1765,7 +1775,7 @@ fn check_expr(e: Node, expect: Node) -> Node:
 fn check_call(e: Node, expect: Node) -> Node:
     let name = e.name
     let line = e.line
-    if c_unsafe_depth == 0 and (name == "__peek" or name == "__poke" or name == "__syscall" or c_unsafe_funcs.has(name)):
+    if c_unsafe_depth == 0 and (is_raw_only(name) or c_unsafe_funcs.has(name)):
         cerr(line, "فراخوانی «" + name + "» فقط درون بلوک unsafe یا تابع unsafe fn مجاز است")
     if c_deprecated.has(name):
         warn_msg("هشدار [خط " + str(line) + "]: تابع «" + name + "» منسوخ است: " + c_deprecated[name])

@@ -95,6 +95,13 @@ for k in 0..line_count(table):
         # Bytes and Str are one value at run time, so the interpreter hands back the same string
         out = out + "        return vstr(a[0].s)\n"
         continue
+    if starts_with(name, "__"):
+        # G401 نیمهٔ دوم: ذاتی‌های حافظهٔ خام پشت دروازهٔ unsafe‌اند، پس فراخوانی‌شان در بلوک unsafe می‌نشیند
+        if ret == "Unit":
+            out = out + "        unsafe:\n            " + host_fn(name) + "(" + args.join(", ") + ")\n            return vunit()\n"
+        else:
+            out = out + "        unsafe:\n            " + wrap(ret, host_fn(name) + "(" + args.join(", ") + ")").replace("\n        ", "\n            ") + "\n"
+        continue
     out = out + "        " + wrap(ret, host_fn(name) + "(" + args.join(", ") + ")") + "\n"
 out = out + "    return vunit()\n"
 fn part_list(s: Str) -> [Str]:

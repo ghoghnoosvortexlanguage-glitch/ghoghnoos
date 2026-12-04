@@ -369,4 +369,45 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
         need_canvas(line)
         win_maximize()
         return vunit()
+    if name == "__ptr":
+        unsafe:
+            return vint(__ptr(a[0].s))
+    if name == "__buf":
+        unsafe:
+            return vstr(__buf(a[0].i))
+    if name == "__str_at":
+        unsafe:
+            return vstr(__str_at(a[0].i, a[1].i))
+    if name == "__peek":
+        unsafe:
+            return vint(__peek(a[0].i))
+    if name == "__peekb":
+        unsafe:
+            return vint(__peekb(a[0].i))
+    if name == "__peek32":
+        unsafe:
+            return vint(__peek32(a[0].i))
+    if name == "__poke":
+        unsafe:
+            __poke(a[0].i, a[1].i)
+            return vunit()
+    if name == "__pokeb":
+        unsafe:
+            __pokeb(a[0].i, a[1].i)
+            return vunit()
+    if name == "__poke32":
+        unsafe:
+            __poke32(a[0].i, a[1].i)
+            return vunit()
+    if name == "__memcpy":
+        unsafe:
+            __memcpy(a[0].i, a[1].i, a[2].i)
+            return vunit()
+    if name == "__fill32":
+        unsafe:
+            __fill32(a[0].i, a[1].i, a[2].i)
+            return vunit()
+    if name == "__syscall":
+        unsafe:
+            return vint(__syscall(a[0].i, a[1].i, a[2].i, a[3].i, a[4].i, a[5].i, a[6].i))
     return vunit()

@@ -150,5 +150,18 @@ fn builtin_table() -> [Str]:
         "clipboard_set (Str) -> Unit",
         "clipboard_get () -> Str",
         "win_minimize () -> Unit",
-        "win_maximize () -> Unit"
+        "win_maximize () -> Unit",
+        # خام: حافظه‌ی بی‌واسطه؛ فقط درون unsafe (دروازه در check.qq، جدول c_raw_only)
+        "__ptr (Str) -> Int",
+        "__buf (Int) -> Str",
+        "__str_at (Int, Int) -> Str",
+        "__peek (Int) -> Int",
+        "__peekb (Int) -> Int",
+        "__peek32 (Int) -> Int",
+        "__poke (Int, Int) -> Unit",
+        "__pokeb (Int, Int) -> Unit",
+        "__poke32 (Int, Int) -> Unit",
+        "__memcpy (Int, Int, Int) -> Unit",
+        "__fill32 (Int, Int, Int) -> Unit",
+        "__syscall (Int, Int, Int, Int, Int, Int, Int) -> Int"
     ]
