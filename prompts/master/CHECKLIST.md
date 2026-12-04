@@ -118,7 +118,7 @@
 - [ ] G805 `qq.std.unicode`: خوشه‌ی گرافیم، شکست واژه/جمله، نرمال‌سازی NFC/NFD/NFKC، **الگوریتم کامل bidi (UAX #9)** — باقی‌مانده‌ی W2 و بقیه
 - [ ] G806 regex (موتور خطی‌زمان بدون backtracking نمایی) با پشتیبانی یونیکد
 - [ ] G807 `qq.std.process`: pipe، محیط، سیگنال، فرزند ناهمگام؛ `qq.std.fs`: watch (inotify)، mmap، قفل فایل
-- [ ] G808 `qq.std.test`: assertion‌ها، fixture، آزمون ویژگی (property-based) و fuzz
+- [x] G808 `qq.std.test`: assertion‌ها، fixture، آزمون ویژگی (property-based) و fuzz — انجام شد (۲۰۲۶-۱۲-۰۳، تا بند G801 به نام `qq.test`): کتابخانهٔ `language/lib/qq/test.qq` روی زیرساخت `@test`/`ghoghnoos test` (G213). assertionها با پیام فارسی «به‌دست‌آمده/انتظار» (`assert`، `assert_eq_int`، `assert_ne_int`، `assert_eq_str`، `assert_eq_list`، `assert_near`، `assert_ok`، `assert_err`)، چیدمان با `fixture(seed, setup, body, what)`، ویژگی‌محور با `for_all_int/str/list` (دانهٔ قطعی از `qq.rand`، کوچک‌سازی نمونه در شکست: Int نصف‌شدن تا کمینه، فهرست حذف نیمه) و آشفت‌سنجی با `fuzz_int` (لبه‌های ۰/±۱/۲۵۵/۱۰۲۴/… پیش از تصادفی) و `fuzz_bytes`. شش آزمون کتابخانه‌ای سبز، خروجی مفسر و بومی بایت‌به‌بایت یکسان، نمونهٔ آموزش پلهٔ ۱۶. باز: نام ماژول به `qq.std.test` با بند G801، و انتقال چیدمان‌های مشترک فایل‌محور.
 - [ ] G809 مستند هر تابع عمومی + نمونه‌ی اجراشدنی (doc-test)
 
 ## ۹. هدف‌ها و قالب‌ها (T09)

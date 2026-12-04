@@ -1,0 +1,196 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# qq.test: assertion‌ها، چیدمان (fixture)، آزمون ویژگی‌محور و آشفت‌سنجی (fuzz) روی زیرساخت
+# `ghoghnoos test` (G213). هر @test یک Result[Bool, Str] می‌دهد: Ok یعنی موفق، Err یعنی شکست
+# با پیام. توزیع ورودی‌های تصادفی از qq.rand می‌آید و با seed قطعی است، پس شکست تکرارپذیر است.
+#
+#   import qq.test
+#
+#   @test
+#   fn two_and_two() -> Result[Bool, Str]:
+#       return assert_eq_int(2 + 2, 4, "جمع")
+
+import qq.rand
+
+# ===== assertionها =====
+
+pub fn fail(what: Str) -> Result[Bool, Str]:
+    return Err(what)
+
+pub fn assert(cond: Bool, what: Str) -> Result[Bool, Str]:
+    if cond:
+        return Ok(true)
+    return Err(what)
+
+pub fn assert_eq_int(got: Int, want: Int, what: Str) -> Result[Bool, Str]:
+    if got == want:
+        return Ok(true)
+    return Err(what + ": به‌دست‌آمده " + str(got) + "، انتظار " + str(want))
+
+pub fn assert_ne_int(got: Int, other: Int, what: Str) -> Result[Bool, Str]:
+    if got != other:
+        return Ok(true)
+    return Err(what + ": هر دو " + str(got))
+
+pub fn assert_eq_str(got: Str, want: Str, what: Str) -> Result[Bool, Str]:
+    if got == want:
+        return Ok(true)
+    return Err(what + ": به‌دست‌آمده «" + got + "»، انتظار «" + want + "»")
+
+pub fn assert_eq_list(got: [Int], want: [Int], what: Str) -> Result[Bool, Str]:
+    if got == want:
+        return Ok(true)
+    return Err(what + ": به‌دست‌آمده " + show_ints(got) + "، انتظار " + show_ints(want))
+
+pub fn assert_near(got: Float, want: Float, tol: Float, what: Str) -> Result[Bool, Str]:
+    var d = got - want
+    if d < 0.0:
+        d = 0.0 - d
+    if d <= tol:
+        return Ok(true)
+    return Err(what + ": اختلاف " + str(d) + " از " + str(tol) + " بیشتر است")
+
+pub fn assert_ok(r: Result[Bool, Str], what: Str) -> Result[Bool, Str]:
+    match r:
+        Ok(_):
+            return Ok(true)
+        Err(e):
+            return Err(what + ": " + e)
+
+pub fn assert_err(r: Result[Bool, Str], what: Str) -> Result[Bool, Str]:
+    match r:
+        Ok(_):
+            return Err(what + ": انتظار خطا بود، موفق شد")
+        Err(_):
+            return Ok(true)
+
+# ===== چیدمان (fixture) =====
+
+# دانه را می‌گذارد، چیدمان را می‌سازد و بدنه را با آن صدا می‌زند. بدنه true یعنی موفق.
+pub fn fixture(seed: Int, setup: Fn() -> Int, body: Fn(Int) -> Bool, what: Str) -> Result[Bool, Str]:
+    srand_from(seed)
+    let x = setup()
+    if body(x):
+        return Ok(true)
+    return Err(what + ": بدنه با مقدار چیدمان " + str(x) + " شکست")
+
+# ===== آزمون ویژگی‌محور (property-based) =====
+
+# ویژگی را روی n عدد تصادفی در [lo, hi] می‌آزماید؛ در شکست، ورودی به‌سمت صفر کوچک می‌شود
+# تا کمینهٔ نمونه گزارش شود (shrinking). seed قطعی است، پس خطا تکرارپذیر است.
+pub fn for_all_int(seed: Int, n: Int, lo: Int, hi: Int, prop: Fn(Int) -> Bool, what: Str) -> Result[Bool, Str]:
+    srand_from(seed)
+    var i = 0
+    while i < n:
+        let x = rand_int(lo, hi)
+        if prop(x) == false:
+            let s = shrink_int(x, prop)
+            return Err(what + ": ویژگی در x=" + str(s) + " شکست (نمونهٔ اصلی " + str(x) + ")")
+        i = i + 1
+    return Ok(true)
+
+# همین ویژگی روی رشته‌های تصادفی از الفبای دوجهته (لاتین، فارسی، رقم، فاصله، نیم‌فاصله).
+pub fn for_all_str(seed: Int, n: Int, max_len: Int, prop: Fn(Str) -> Bool, what: Str) -> Result[Bool, Str]:
+    srand_from(seed)
+    var i = 0
+    while i < n:
+        let s = rand_text(max_len)
+        if prop(s) == false:
+            return Err(what + ": ویژگی روی «" + s + "» شکست")
+        i = i + 1
+    return Ok(true)
+
+# همین ویژگی روی فهرست‌های عددی تصادفی؛ در شکست، نیمهٔ اول حذف می‌شود تا کمینه‌ترین نمونه.
+pub fn for_all_list(seed: Int, n: Int, max_len: Int, prop: Fn([Int]) -> Bool, what: Str) -> Result[Bool, Str]:
+    srand_from(seed)
+    var i = 0
+    while i < n:
+        let xs = rand_ints(max_len, -1000, 1000)
+        if prop(xs) == false:
+            let s = shrink_list(xs, prop)
+            return Err(what + ": ویژگی روی " + show_ints(s) + " شکست (نمونهٔ اصلی " + show_ints(xs) + ")")
+        i = i + 1
+    return Ok(true)
+
+# ===== آشفت‌سنجی (fuzz) =====
+
+# ورودی‌های خطرناک (لبه‌ها) و تصادفی بزرگ را به هدف می‌دهد؛ هدف باید بدون خطا true بدهد.
+pub fn fuzz_int(seed: Int, n: Int, target: Fn(Int) -> Bool, what: Str) -> Result[Bool, Str]:
+    srand_from(seed)
+    let edges = [0, 1, -1, 2, -2, 63, 64, 65, 255, 256, 1023, 1024, 1000000, -1000000]
+    var i = 0
+    while i < len(edges):
+        if target(edges[i]) == false:
+            return Err(what + ": هدف روی لبهٔ " + str(edges[i]) + " شکست")
+        i = i + 1
+    i = 0
+    while i < n:
+        let x = rand_int(-2000000000, 2000000000)
+        if target(x) == false:
+            return Err(what + ": هدف روی " + str(x) + " شکست")
+        i = i + 1
+    return Ok(true)
+
+# بایت‌های تصادفی (0..255) را به هدف می‌دهد؛ برای تجزیه‌گرها و رمزگشاها.
+pub fn fuzz_bytes(seed: Int, n: Int, max_len: Int, target: Fn([Int]) -> Bool, what: Str) -> Result[Bool, Str]:
+    srand_from(seed)
+    var i = 0
+    while i < n:
+        let bs = rand_ints(max_len, 0, 255)
+        if target(bs) == false:
+            return Err(what + ": هدف روی بایت‌های " + show_ints(bs) + " شکست")
+        i = i + 1
+    return Ok(true)
+
+# ===== درونی (private) =====
+
+fn show_ints(xs: [Int]) -> Str:
+    var s = "["
+    var i = 0
+    while i < len(xs):
+        if i > 0:
+            s = s + ", "
+        s = s + str(xs[i])
+        i = i + 1
+    return s + "]"
+
+fn shrink_int(x: Int, prop: Fn(Int) -> Bool) -> Int:
+    var best = x
+    var cur = x
+    while cur != 0:
+        cur = cur / 2
+        if prop(cur) == false:
+            best = cur
+    return best
+
+fn shrink_list(xs: [Int], prop: Fn([Int]) -> Bool) -> [Int]:
+    var best = xs
+    var cur = xs
+    while len(cur) > 1:
+        var half: [Int] = []
+        var i = 0
+        while i < len(cur) / 2:
+            half = half + [cur[i]]
+            i = i + 1
+        if prop(half) == false:
+            best = half
+        cur = half
+    return best
+
+fn rand_text(max_len: Int) -> Str:
+    let alpha = ["a", "b", "z", "0", "9", " ", "ز", "ق", "ی", "ـ"]
+    let n = rand_int(0, max_len)
+    var s = ""
+    var i = 0
+    while i < n:
+        s = s + alpha[rand_below(len(alpha))]
+        i = i + 1
+    return s
+
+fn rand_ints(max_len: Int, lo: Int, hi: Int) -> [Int]:
+    let n = rand_int(0, max_len)
+    var xs: [Int] = []
+    var i = 0
+    while i < n:
+        xs = xs + [rand_int(lo, hi)]
+        i = i + 1
+    return xs
