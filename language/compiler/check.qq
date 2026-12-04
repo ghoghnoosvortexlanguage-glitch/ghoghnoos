@@ -405,7 +405,20 @@ fn check_program(p: Node):
             c_tparams[v] = no_bounds
         valid_type(as_param_type(target, tv), im.line)
         let key = key_of(target)
-        if im.kids[0].flag:
+        if im.kids[0].flag and im.kids[0].name == "Drop":
+            # G302: `Drop` is built in — the type says it has a destructor, and the checker wants exactly
+            # `fn drop(self):` with no other parameter and no return value (the same two messages as traits)
+            let tn = "Drop"
+            let mt = "drop"
+            let fname = key + "." + mt
+            if not c_funcs.has(fname):
+                cerr(im.line, "پیاده‌سازی «" + tn + "» برای " + tname(target) + " متد «" + mt + "» را ندارد")
+            let sig = c_funcs[fname]
+            var ok = len(sig.params) == 1 and sig.names[0] == "self" and sig.ret.k == "TUnit" and sig.mods[0] != 1 and sig.mods[0] != 2
+            if not ok:
+                cerr(im.line, "متد «" + mt + "» در پیاده‌سازی «" + tn + "» با امضای رابط نمی‌خواند")
+            c_impls.push(key + "|Drop")
+        elif im.kids[0].flag:
             let tn = im.kids[0].name
             if not c_traits.has(tn):
                 cerr(im.line, "رابط «" + tn + "» تعریف نشده است")

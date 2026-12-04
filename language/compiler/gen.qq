@@ -1524,10 +1524,36 @@ fn drop_frame(params: [Slot]):
     if len(all) == 0:
         return
     push_rax()
-    for x in all:
-        ld(RDI, RBP, x.off)
-        call_drop()
+    # G302: newest first — the same order as `defer`, and the same order the interpreter uses
+    var i = len(gf.owned) - 1
+    while i >= 0:
+        drop_slot(gf.owned[i])
+        i -= 1
+    var j = len(params) - 1
+    while j >= 0:
+        if is_obj(params[j].t):
+            drop_slot(params[j])
+        j -= 1
     pop_rax()
+
+# G302: one owning slot — the type's `impl Drop` runs while the last reference is still alive, then it is released.
+# `self` inside that destructor is never a dtor candidate again (its rc is 2 at entry, so the guard sends it straight to call_drop)
+fn drop_slot(x: Slot):
+    if g_funcs.has(type_key(x.t) + ".drop"):
+        let skip = new_label()
+        ld(RDI, RBP, x.off)
+        test_rdi_rdi()
+        jcc(JE, skip)
+        ld(RCX, RDI, 0)
+        subi(RCX, 1)
+        jcc(JNE, skip)
+        ld(RAX, RBP, x.off)
+        incm(RAX, 0)
+        push_rax()
+        call_fn(type_key(x.t) + ".drop", [x.t], [], Some(t_unit()))
+        bind(skip)
+    ld(RDI, RBP, x.off)
+    call_drop()
 
 # rc++ on the object in rax (if its type is an object)
 fn bump(t: Node):

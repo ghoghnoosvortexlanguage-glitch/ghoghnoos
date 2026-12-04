@@ -233,6 +233,9 @@ fn cqo():
 fn idiv_rcx():
     raw3(72, 247, 249)
 
+fn test_rdi_rdi():
+    raw3(72, 133, 255)
+
 fn cmp_rax_rcx():
     raw3(72, 57, 200)
 

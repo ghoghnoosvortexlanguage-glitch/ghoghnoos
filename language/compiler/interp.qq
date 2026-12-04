@@ -86,8 +86,35 @@ fn i_in_frame(name: Str) -> Bool:
         i -= 1
     return false
 
+# G302: values whose type has `impl Drop` are remembered per call, newest last, and their destructor
+# runs when that call returns (the native backend frees the same slots in the same order)
+global i_drops: [[Val]] = []
+
+fn i_dtor_name(v: Val) -> Str:
+    if v.k == 7:
+        return v.s
+    if v.k == 8:
+        return v.t
+    return ""
+
+fn i_has_dtor(v: Val) -> Bool:
+    let n = i_dtor_name(v)
+    if n == "":
+        return false
+    return i_funcs.has(n + ".drop")
+
+fn i_drop_scope(vs: [Val], line: Int):
+    var i = len(vs) - 1
+    while i >= 0:
+        let v = vs[i]
+        if i_has_dtor(v):
+            i_call_user(i_dtor_name(v) + ".drop", [v], line)
+        i -= 1
+
 fn i_declare(name: Str, v: Val):
     fr[len(fr) - 1][name] = v
+    if len(i_drops) > 0 and i_has_dtor(v):
+        i_drops[len(i_drops) - 1].push(v)
 
 # set an existing variable (frame first, then globals); false if not found
 fn i_set_var(name: Str, v: Val) -> Bool:
@@ -1377,6 +1404,12 @@ fn i_call_user(name: Str, vals: [Val], line: Int) -> Val:
         if j < len(vals):
             scope[ps[j].name] = vals[j]
     fr = [scope]
+    # G302: parameters die with the call too; `self` and `inout` stay the caller's (same rule as the native backend)
+    i_drops.push([])
+    if len(i_drops) > 0:
+        for j in 0..len(ps):
+            if ps[j].num == 0 and ps[j].name != "self" and scope.has(ps[j].name) and i_has_dtor(scope[ps[j].name]):
+                i_drops[len(i_drops) - 1].push(scope[ps[j].name])
     i_fn_names.push(name)
     i_fn_lines.push(f.line)
     let r = i_exec_stmts(f.kids[3].kids)
@@ -1397,6 +1430,10 @@ fn i_call_user(name: Str, vals: [Val], line: Int) -> Val:
                 i_inout_out[p.name] = fr[0][p.name]
             elif scope.has(p.name):
                 i_inout_out[p.name] = scope[p.name]
+    # G302: the call's own values die now — destructor first, newest first
+    let dvs = i_drops[len(i_drops) - 1]
+    i_drops.pop()
+    i_drop_scope(dvs, f.line)
     fr = saved
     depth -= 1
     i_defers = saved_defers
