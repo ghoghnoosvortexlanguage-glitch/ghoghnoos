@@ -61,7 +61,7 @@ fn __attr_name_ok(name: Str) -> Bool:
     return starts_with(n, "aria-") or starts_with(n, "data-")
 
 fn __in_safe(n: Str) -> Bool:
-    for a in ["class", "id", "href", "src", "alt", "title", "dir", "lang", "type", "value", "name", "placeholder", "rel", "target", "width", "height", "open", "hidden", "colspan", "rowspan", "hreflang", "download", "loading", "charset", "content", "for"]:
+    for a in ["class", "id", "href", "src", "alt", "title", "dir", "lang", "type", "value", "name", "placeholder", "rel", "target", "width", "height", "open", "hidden", "colspan", "rowspan", "hreflang", "download", "loading", "charset", "content", "for", "property", "role", "tabindex", "scope", "start"]:
         if a == n:
             return true
     return false
@@ -129,8 +129,8 @@ fn link(href: Str, label: Str, cls: Str) -> Str:
 # صفحهٔ کامل HTML با کدگذاری و بدون اسکریپت درون‌خطی
 fn document(title: Str, lang: Str, dir: Str, head_extra: Str, body: Str) -> Str:
     var head: [Str] = []
-    head.push(el("meta", attr("charset", "utf-8"), ""))
-    head.push(el("meta", attr("name", "viewport") + attr("content", "width=device-width, initial-scale=1"), ""))
+    head.push(void_el("meta", attr("charset", "utf-8")))
+    head.push(void_el("meta", attr("name", "viewport") + attr("content", "width=device-width, initial-scale=1")))
     head.push(el_text("title", "", title))
     head.push(head_extra)
     return "<!doctype html>\n" + el("html", attr("lang", lang) + attr("dir", dir), el("head", "", head.join("")) + el("body", "", body))

@@ -1,0 +1,477 @@
+# qq.learn_page — صفحهٔ آموزش ققنوس، ساخته‌شده با خود ققنوس (G312)
+#
+# چرا: صفحهٔ /ghoghnoos/learn پیش‌تر یک صفحهٔ React بود که markdown را در مرورگر می‌چید؛
+# محتوایش دیگر از ققنوس نمی‌آمد. اینجا همان منبع (docs/TUTORIAL.md) با خود ققنوس خوانده،
+# تجزیه و به یک سند کامل HTML تبدیل می‌شود: پله‌ها، فهرست کنار صفحه، جدول‌ها، نمونه‌های کد و
+# خروجیِ اجراشدهٔ هر نمونه. مسیر Next همین سند را بی‌هیچ React-ای تحویل می‌دهد.
+#
+# اجرا (کدساز بومی، نه مفسر):
+#   bash scripts/site-pages.sh [ریشهٔ سایت]
+# خروجی: <سایت>/public/qoqnoos/learn.fa.html
+import qq.html
+import qq.site_css
+
+fn die(msg: Str):
+    print("learn_page: " + msg)
+    exit(1)
+
+# ---------------- خط‌ها و شناسه ----------------
+fn lines_of(s: Str) -> [Str]:
+    var out: [Str] = []
+    let n = part_count(s, "\n")
+    var i = 0
+    while i < n:
+        out.push(part(s, "\n", i))
+        i = i + 1
+    return out
+
+# نویسه‌هایی که در شناسهٔ لنگر می‌مانند: حروف لاتین و فارسی، ارقام، خط تیره، زیرخط و نیم‌فاصله
+fn keep_ch(c: Str) -> Bool:
+    let k = ord(c)
+    if k >= 97 and k <= 122:
+        return true
+    if k >= 48 and k <= 57:
+        return true
+    if k == 45 or k == 95:
+        return true
+    if k == 8204:
+        return true
+    if k >= 1569 and k <= 1791:
+        return true
+    return false
+
+# فاصله به خط تیره و هر نویسهٔ دیگر (دونقطه، ویرگول، خط تیرهٔ بلند، بک‌تیک) حذف می‌شود
+fn slug_of(t: Str) -> Str:
+    var out = ""
+    for c in lower(t):
+        if c == " ":
+            out = out + "-"
+        elif keep_ch(c):
+            out = out + c
+    return out
+
+# ---------------- تجزیهٔ markdown ----------------
+struct Head:
+    lvl: Str
+    title: Str
+    anchor: Str
+
+fn qq_digit(c: Str) -> Bool:
+    let k = ord(c)
+    return (k >= 1776 and k <= 1785) or (k >= 48 and k <= 57)
+
+fn head_of(line: Str) -> Head:
+    let t = trim(substr(line, 3, len(line) - 3))
+    var lvl = ""
+    var title = t
+    if starts_with(t, "پله"):
+        let n = len(t)
+        var start = -1
+        var i = 0
+        while i < n:
+            if qq_digit(char_at(t, i)):
+                start = i
+                break
+            i = i + 1
+        if start >= 0:
+            var digits = ""
+            var j = start
+            while j < n and qq_digit(char_at(t, j)):
+                digits = digits + char_at(t, j)
+                j = j + 1
+            lvl = digits
+            title = trim(substr(t, j, n - j))
+            if starts_with(title, "—"):
+                title = trim(substr(title, 1, len(title) - 1))
+    return Head(lvl: lvl, title: title, anchor: slug_of(t))
+
+fn scan_heads(lines: [Str]) -> [Head]:
+    var heads: [Head] = []
+    var used: Map[Str, Str] = {}
+    for l in lines:
+        let t = trim(l)
+        if starts_with(t, "## "):
+            var h = head_of(t)
+            if h.title == "فهرست":
+                continue
+            let seen = used.get(h.anchor, "")
+            if seen != "":
+                h = Head(lvl: h.lvl, title: h.title, anchor: h.anchor + "-" + seen)
+            let cnt = int(used.get(h.anchor, "0")) + 1
+            used[h.anchor] = str(cnt)
+            heads.push(h)
+    return heads
+
+# متن درون‌خطی: `کد`، **پررنگ** و [متن](/نشانی)
+fn inline_md(txt: Str) -> Str:
+    var out = ""
+    var buf = ""
+    let n = len(txt)
+    var i = 0
+    while i < n:
+        let c = char_at(txt, i)
+        if c == "`":
+            let j = find(txt, "`", i + 1)
+            if j > i:
+                out = out + esc_text(buf)
+                buf = ""
+                out = out + el_text("code", attr("class", "qq-inline"), substr(txt, i + 1, j - i - 1))
+                i = j + 1
+                continue
+        if c == "*" and i + 1 < n and char_at(txt, i + 1) == "*":
+            let j = find(txt, "**", i + 2)
+            if j > i:
+                out = out + esc_text(buf)
+                buf = ""
+                out = out + el_text("strong", "", substr(txt, i + 2, j - i - 2))
+                i = j + 2
+                continue
+        if c == "[":
+            let close = find(txt, "]", i)
+            if close > i and close + 1 < n and char_at(txt, close + 1) == "(":
+                let end = find(txt, ")", close + 2)
+                if end > close:
+                    let label = substr(txt, i + 1, close - i - 1)
+                    let href = trim(substr(txt, close + 2, end - close - 2))
+                    if safe_href(href):
+                        out = out + esc_text(buf)
+                        buf = ""
+                        out = out + link(href, label, "")
+                        i = end + 1
+                        continue
+        buf = buf + c
+        i = i + 1
+    return out + esc_text(buf)
+
+fn safe_href(h: Str) -> Bool:
+    let l = lower(h)
+    if starts_with(h, "#") or starts_with(h, "/"):
+        return true
+    if starts_with(l, "https://") or starts_with(l, "http://") or starts_with(l, "mailto:"):
+        return true
+    return false
+
+fn is_ordered(t: Str) -> Bool:
+    var i = 0
+    let n = len(t)
+    while i < n:
+        let c = char_at(t, i)
+        if (ord(c) >= 1776 and ord(c) <= 1785) or (ord(c) >= 48 and ord(c) <= 57):
+            i = i + 1
+            continue
+        return c == "." and i > 0
+    return false
+
+fn code_html(kind: Str, body: Str) -> Str:
+    if kind == "text":
+        return el_text("div", attr("class", "qq-tag"), "خروجی") + code_block(body, "qq-code qq-out")
+    if kind == "bash":
+        return el_text("div", attr("class", "qq-tag"), "ترمینال") + code_block(body, "qq-code")
+    return code_block(body, "qq-code")
+
+fn cells_of(row: Str) -> [Str]:
+    var t = trim(row)
+    if starts_with(t, "|"):
+        t = substr(t, 1, len(t) - 1)
+    if ends_with(t, "|"):
+        t = substr(t, 0, len(t) - 1)
+    var cells: [Str] = []
+    let n = part_count(t, "|")
+    var i = 0
+    while i < n:
+        cells.push(trim(part(t, "|", i)))
+        i = i + 1
+    return cells
+
+fn is_sep_row(row: Str) -> Bool:
+    var ok = false
+    for c in row:
+        if c == "-" or c == ":" or c == "|" or c == " ":
+            ok = true
+        else:
+            return false
+    return ok
+
+fn table_html(rows: [Str]) -> Str:
+    var body: [Str] = []
+    var head: [Str] = []
+    var first = true
+    for r in rows:
+        if is_sep_row(r):
+            continue
+        var cells: [Str] = []
+        for c in cells_of(r):
+            if first:
+                cells.push(el("th", "", inline_md(c)))
+            else:
+                cells.push(el("td", "", inline_md(c)))
+        let tr = el("tr", "", cells.join(""))
+        if first:
+            head.push(tr)
+            first = false
+        else:
+            body.push(tr)
+    var parts: [Str] = []
+    if len(head) > 0:
+        parts.push(el("thead", "", head.join("")))
+    if len(body) > 0:
+        parts.push(el("tbody", "", body.join("")))
+    return el("table", attr("class", "qq-tbl"), parts.join(""))
+
+# ---------------- ساخت بدنه ----------------
+fn render(lines: [Str], heads: [Head]) -> Str:
+    var out: [Str] = []
+    var para: [Str] = []
+    var items: [Str] = []
+    var list_kind = ""
+    var table: [Str] = []
+    var in_fence = false
+    var kind = ""
+    var fence: [Str] = []
+    var hix = 0
+    var open = false
+    var skip = false
+    let n = len(lines)
+    var i = 0
+    while i < n:
+        let l = lines[i]
+        let t = trim(l)
+        i = i + 1
+        if starts_with(t, "```"):
+            if in_fence:
+                if not skip:
+                    out.push(code_html(kind, fence.join("\n")))
+                in_fence = false
+                kind = ""
+                fence = []
+            else:
+                if len(para) > 0:
+                    out.push(el("p", "", inline_md(para.join(" "))))
+                    para = []
+                if len(items) > 0:
+                    out.push(el(list_kind, "", block_items(items)))
+                    items = []
+                    list_kind = ""
+                in_fence = true
+                kind = trim(substr(t, 3, len(t) - 3))
+            continue
+        if in_fence:
+            fence.push(l)
+            continue
+        if starts_with(t, "## "):
+            if len(para) > 0:
+                out.push(el("p", "", inline_md(para.join(" "))))
+                para = []
+            if len(items) > 0:
+                out.push(el(list_kind, "", block_items(items)))
+                items = []
+                list_kind = ""
+            if len(table) > 0:
+                out.push(table_html(table))
+                table = []
+            if open:
+                out.push("</section>")
+                open = false
+            let cur = head_of(t)
+            if cur.title == "فهرست":
+                skip = true
+            elif hix < len(heads):
+                let h = heads[hix]
+                hix = hix + 1
+                skip = false
+                var badge = "شروع"
+                if h.lvl != "":
+                    badge = "پله " + h.lvl
+                let no = el_text("span", attr("class", "qq-step-no"), badge)
+                let tt = el_text("h2", attr("class", "qq-step-h"), h.title)
+                let hd = el("div", attr("class", "qq-step-head"), no + tt)
+                out.push("<section" + attr("class", "qq-step") + attr("id", h.anchor) + ">" + hd)
+                open = true
+            continue
+        if starts_with(t, "# "):
+            continue
+        if starts_with(t, "|"):
+            if len(para) > 0:
+                out.push(el("p", "", inline_md(para.join(" "))))
+                para = []
+            table.push(t)
+            continue
+        if len(table) > 0:
+            out.push(table_html(table))
+            table = []
+        if t == "":
+            if len(para) > 0:
+                if not skip:
+                    out.push(el("p", "", inline_md(para.join(" "))))
+                para = []
+            if len(items) > 0:
+                if not skip:
+                    out.push(el(list_kind, "", block_items(items)))
+                items = []
+                list_kind = ""
+            continue
+        if starts_with(t, "- ") or starts_with(t, "* "):
+            if list_kind != "ul" and len(items) > 0:
+                if not skip:
+                    out.push(el(list_kind, "", block_items(items)))
+                items = []
+            list_kind = "ul"
+            items.push(inline_md(trim(substr(t, 2, len(t) - 2))))
+            continue
+        if is_ordered(t):
+            if list_kind != "ol" and len(items) > 0:
+                if not skip:
+                    out.push(el(list_kind, "", block_items(items)))
+                items = []
+            list_kind = "ol"
+            let dot = find(t, ".", 0)
+            items.push(inline_md(trim(substr(t, dot + 1, len(t) - dot - 1))))
+            continue
+        if starts_with(t, "> "):
+            if not skip:
+                out.push(el("blockquote", "", inline_md(trim(substr(t, 2, len(t) - 2)))))
+            continue
+        if t == "---":
+            continue
+        if starts_with(t, "### "):
+            if not skip:
+                out.push(el_text("h3", attr("class", "qq-h3"), trim(substr(t, 4, len(t) - 4))))
+            continue
+        if len(items) > 0:
+            if not skip:
+                out.push(el(list_kind, "", block_items(items)))
+            items = []
+            list_kind = ""
+        para.push(t)
+    if len(para) > 0 and not skip:
+        out.push(el("p", "", inline_md(para.join(" "))))
+    if len(items) > 0 and not skip:
+        out.push(el(list_kind, "", block_items(items)))
+    if len(table) > 0:
+        out.push(table_html(table))
+    if open:
+        out.push("</section>")
+    return out.join("")
+
+fn block_items(items: [Str]) -> Str:
+    var li: [Str] = []
+    for it in items:
+        li.push(el("li", "", it))
+    return li.join("")
+
+# ---------------- فهرست کنار صفحه ----------------
+fn level_label(lv: Str) -> Str:
+    if lv == "":
+        return "پیش از شروع"
+    return "پله " + lv
+
+fn rail(heads: [Head]) -> Str:
+    var groups: [Str] = []
+    var chips: [Str] = []
+    var i = 0
+    let n = len(heads)
+    while i < n:
+        let lv = heads[i].lvl
+        var links: [Str] = []
+        var first_anchor = heads[i].anchor
+        while i < n and heads[i].lvl == lv:
+            links.push(link("#" + heads[i].anchor, heads[i].title, "qq-rail-a"))
+            i = i + 1
+        let label = level_label(lv)
+        groups.push(el("div", attr("class", "qq-rail-group"), el_text("p", attr("class", "qq-rail-g"), label) + links.join("")))
+        chips.push(link("#" + first_anchor, label, "qq-rail-g"))
+    let title = el_text("p", attr("class", "qq-rail-title"), "پله‌ها")
+    let chip_box = el("div", attr("class", "qq-rail-chips") + attr("aria-label", "پله‌ها"), chips.join(""))
+    return el("aside", attr("class", "qq-rail") + attr("aria-label", "فهرست پله‌ها"), title + chip_box + groups.join(""))
+
+# ---------------- سند ----------------
+fn head_extra() -> Str:
+    let descr = "آموزش زبان ققنوس از پلهٔ صفر: نصب، انواع، کنترل جریان، کتابخانه، قالب‌بندی، مدیریت حافظه و خطاها — هر نمونه با خروجی واقعی اجراشده."
+    var h: [Str] = []
+    h.push(void_el("meta", attr("name", "description") + attr("content", descr)))
+    h.push(void_el("meta", attr("name", "theme-color") + attr("content", "#070b14")))
+    h.push(void_el("link", attr("rel", "canonical") + attr("href", "https://www.ghoghnoosvortex.com/ghoghnoos/learn")))
+    h.push(void_el("meta", attr("property", "og:type") + attr("content", "article")))
+    h.push(void_el("meta", attr("property", "og:title") + attr("content", "آموزش ققنوس، پله‌به‌پله")))
+    h.push(void_el("meta", attr("property", "og:description") + attr("content", descr)))
+    h.push(raw("<style>" + learn_css() + "</style>"))
+    return h.join("")
+
+if arg_count() < 2:
+    die("usage: learn-page <repo> <site-root>")
+let repo = arg(1)
+let site = arg(2)
+let tut = join_path(repo, "docs/TUTORIAL.md")
+let out_dir = join_path(site, "public/qoqnoos")
+if not make_dir(out_dir):
+    die("cannot create " + out_dir)
+if not exists(tut):
+    die("missing " + tut)
+let md = read_file(tut)
+if md == "":
+    die("empty " + tut)
+
+let lines = lines_of(md)
+let heads = scan_heads(lines)
+if len(heads) == 0:
+    die("no sections in " + tut)
+
+var levels = 0
+var prev = "?"
+for h in heads:
+    if h.lvl != prev:
+        if h.lvl != "":
+            levels = levels + 1
+        prev = h.lvl
+
+var samples = 0
+for l in lines:
+    if trim(l) == "```qq" or trim(l) == "```qqi":
+        samples = samples + 1
+
+var page: [Str] = []
+page.push(el_text("a", attr("class", "qq-skip") + attr("href", "#main"), "رفتن به محتوا"))
+
+var nav_items: [Str] = []
+nav_items.push(link("/", "خانه", "qq-nav-a"))
+nav_items.push(link("/3d", "گالری سه‌بعدی", "qq-nav-a"))
+nav_items.push(link("/animations", "انیمیشن‌ها", "qq-nav-a"))
+nav_items.push(link("/about", "دربارهٔ ما", "qq-nav-a"))
+nav_items.push(link("/ghoghnoos", "صفحهٔ زبان", "qq-nav-a qq-nav-cta"))
+let name = el_text("span", attr("class", "qq-nav-name"), "ققنوس")
+let nav_links = el("nav", attr("class", "qq-nav-links") + attr("aria-label", "پیوندهای سایت"), nav_items.join(""))
+page.push(el("div", attr("class", "qq-wrap"), el("div", attr("class", "qq-nav"), name + nav_links)))
+
+var hero: [Str] = []
+hero.push(el_text("span", attr("class", "qq-badge"), "آموزش زبان ققنوس"))
+hero.push(el_text("h1", attr("class", "qq-h1"), "از پلهٔ صفر تا برنامهٔ کامل"))
+hero.push(el_text("p", attr("class", "qq-sub"), "همهٔ پله‌ها با کد و خروجی واقعی: هر نمونه پیش از چاپ در همین صفحه با کامپایلر ققنوس اجرا شده است."))
+var acts: [Str] = []
+acts.push(link("#main", "شروع از پلهٔ اول", "qq-btn qq-btn-main"))
+acts.push(link("/ghoghnoos", "دانلود و نصب", "qq-btn"))
+hero.push(el("div", attr("class", "qq-actions"), acts.join("")))
+var stats: [Str] = []
+stats.push(el("li", "", "پله " + "<b>" + str(levels) + "</b>"))
+stats.push(el("li", "", "بخش " + "<b>" + str(len(heads)) + "</b>"))
+stats.push(el("li", "", "نمونهٔ اجراشده " + "<b>" + str(samples) + "</b>"))
+hero.push(el("ul", attr("class", "qq-stats"), stats.join("")))
+page.push(el("header", attr("class", "qq-hero qq-learn-hero"), el("div", attr("class", "qq-wrap"), hero.join(""))))
+
+let body_html = render(lines, heads)
+page.push(el("main", attr("class", "qq-wrap qq-learn-grid") + attr("id", "main"), rail(heads) + el("div", attr("class", "qq-main"), body_html)))
+
+var foot: [Str] = []
+foot.push(el_text("h2", attr("class", "qq-h2"), "قدم بعدی"))
+foot.push(el_text("p", attr("class", "qq-lead"), "اگر پله‌ای را رد کردی، صفحهٔ زبان را باز کن و همان نمونه را در محیط ققنوس اجرا کن؛ خروجی باید مو‌به‌مو همین باشد."))
+var facts: [Str] = []
+facts.push(link("/ghoghnoos", "صفحهٔ زبان و دانلود", "qq-btn qq-btn-main"))
+facts.push(link("/ghoghnoos#install", "نصب در سه گام", "qq-btn"))
+foot.push(el("div", attr("class", "qq-actions"), facts.join("")))
+page.push(el("footer", attr("class", "qq-foot"), el("div", attr("class", "qq-wrap"), foot.join(""))))
+
+let doc_body = el("div", attr("class", "qq-page") + attr("dir", "rtl"), page.join(""))
+let doc = document("آموزش ققنوس، پله‌به‌پله", "fa", "rtl", head_extra(), doc_body)
+let path = join_path(out_dir, "learn.fa.html")
+if not write_file(path, doc + "\n"):
+    die("cannot write " + path)
+print("learn_page: " + str(len(heads)) + " sections, " + str(levels) + " levels, " + str(samples) + " samples")

@@ -20459,7 +20459,7 @@ fn emb_42() -> Str:
     p.push("    return starts_with(n, \"aria-\") or starts_with(n, \"data-\")")
     p.push("")
     p.push("fn __in_safe(n: Str) -> Bool:")
-    p.push("    for a in [\"class\", \"id\", \"href\", \"src\", \"alt\", \"title\", \"dir\", \"lang\", \"type\", \"value\", \"name\", \"placeholder\", \"rel\", \"target\", \"width\", \"height\", \"open\", \"hidden\", \"colspan\", \"rowspan\", \"hreflang\", \"download\", \"loading\", \"charset\", \"content\", \"for\"]:")
+    p.push("    for a in [\"class\", \"id\", \"href\", \"src\", \"alt\", \"title\", \"dir\", \"lang\", \"type\", \"value\", \"name\", \"placeholder\", \"rel\", \"target\", \"width\", \"height\", \"open\", \"hidden\", \"colspan\", \"rowspan\", \"hreflang\", \"download\", \"loading\", \"charset\", \"content\", \"for\", \"property\", \"role\", \"tabindex\", \"scope\", \"start\"]:")
     p.push("        if a == n:")
     p.push("            return true")
     p.push("    return false")
@@ -20527,8 +20527,8 @@ fn emb_42() -> Str:
     p.push("# صفحهٔ کامل HTML با کدگذاری و بدون اسکریپت درون‌خطی")
     p.push("fn document(title: Str, lang: Str, dir: Str, head_extra: Str, body: Str) -> Str:")
     p.push("    var head: [Str] = []")
-    p.push("    head.push(el(\"meta\", attr(\"charset\", \"utf-8\"), \"\"))")
-    p.push("    head.push(el(\"meta\", attr(\"name\", \"viewport\") + attr(\"content\", \"width=device-width, initial-scale=1\"), \"\"))")
+    p.push("    head.push(void_el(\"meta\", attr(\"charset\", \"utf-8\")))")
+    p.push("    head.push(void_el(\"meta\", attr(\"name\", \"viewport\") + attr(\"content\", \"width=device-width, initial-scale=1\")))")
     p.push("    head.push(el_text(\"title\", \"\", title))")
     p.push("    head.push(head_extra)")
     p.push("    return \"<!doctype html>\\n\" + el(\"html\", attr(\"lang\", lang) + attr(\"dir\", dir), el(\"head\", \"\", head.join(\"\")) + el(\"body\", \"\", body))")
@@ -23217,6 +23217,123 @@ fn emb_52() -> Str:
 
 fn emb_53() -> Str:
     var p: [Str] = []
+    p.push("# qq.site_css — شیوه‌نامهٔ صفحه‌های ققنوس در سایت، یک منبع برای همه (G312)")
+    p.push("#")
+    p.push("# چرا: صفحهٔ زبان و صفحهٔ آموزش هر دو یک هویت تصویری دارند؛ اگر هر ابزار شیوه‌نامهٔ خودش را")
+    p.push("# می‌نوشت، رنگ و فاصله و اندازه دو جا از هم جدا می‌شد. اینجا یک مجموعه توکن و یک لایهٔ")
+    p.push("# پایه هست و هر صفحه فقط تکه‌های خودش را روی آن می‌گذارد.")
+    p.push("#")
+    p.push("# توکن‌ها: یک رنگ تأکید (نارنجی)، خاکستری‌های آرام، دو شعاع، دو سطح سایه، مقیاس فاصلهٔ ۴/۸.")
+    p.push("# کنتراست متن روی پس‌زمینه با همین مقدارها آزموده شده است (بالای ۴٫۵ به ۱).")
+    p.push("")
+    p.push("fn tokens() -> [Str]:")
+    p.push("    var c: [Str] = []")
+    p.push("    c.push(\":root{--qq-accent:#ff8c42;--qq-accent-2:#ffd08a;--qq-ink:#0e0d13;--qq-line:rgba(233,236,244,.14);--qq-elev:rgba(255,255,255,.035)}\")")
+    p.push("    c.push(\"@font-face{font-family:Vazirmatn;font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/vazirmatn-regular.woff2) format('woff2')}\")")
+    p.push("    c.push(\"@font-face{font-family:Vazirmatn;font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/vazirmatn-bold.woff2) format('woff2')}\")")
+    p.push("    return c")
+    p.push("")
+    p.push("fn base() -> [Str]:")
+    p.push("    var c: [Str] = []")
+    p.push("    c.push(\".qq-page{color:var(--fg,#e9ecf4);font-family:Vazirmatn,'Segoe UI',Tahoma,system-ui,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}\")")
+    p.push("    c.push(\".qq-page .qq-wrap{max-width:1120px;margin:0 auto;padding:0 1.1rem}\")")
+    p.push("    c.push(\".qq-nav{position:sticky;top:0;z-index:20;display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.7rem 0;backdrop-filter:blur(10px);border-bottom:1px solid var(--qq-line)}\")")
+    p.push("    c.push(\".qq-nav-name{font-weight:700;letter-spacing:.01em}\")")
+    p.push("    c.push(\".qq-nav-links{display:flex;gap:.35rem;flex-wrap:wrap}\")")
+    p.push("    c.push(\".qq-nav-a{display:inline-flex;align-items:center;min-height:40px;padding:.35rem .7rem;border-radius:9px;color:var(--fg-muted,#a7adbd);text-decoration:none;font-size:.92rem;transition:color .18s,background .18s}\")")
+    p.push("    c.push(\".qq-nav-a:hover{color:var(--qq-accent);background:rgba(255,140,66,.08)}\")")
+    p.push("    c.push(\".qq-nav-a[aria-current=page]{color:var(--qq-accent)}\")")
+    p.push("    c.push(\".qq-nav-cta{color:var(--qq-accent);border:1px solid rgba(255,140,66,.5)}\")")
+    p.push("    c.push(\".qq-langs{display:flex;gap:.2rem;flex-wrap:wrap;align-items:center}\")")
+    p.push("    c.push(\".qq-lang{display:inline-flex;align-items:center;min-height:34px;padding:.2rem .5rem;border-radius:8px;color:var(--fg-muted,#a7adbd);text-decoration:none;font-size:.82rem;border:1px solid transparent;transition:color .16s,border-color .16s}\")")
+    p.push("    c.push(\".qq-lang:hover{color:var(--qq-accent);border-color:rgba(255,140,66,.35)}\")")
+    p.push("    c.push(\".qq-lang[aria-current=page]{color:#14131a;background:var(--qq-accent);font-weight:700}\")")
+    p.push("    c.push(\"#main{scroll-margin-top:4rem}\")")
+    p.push("    c.push(\".qq-hero{padding:4.5rem 0 3rem;border-bottom:1px solid var(--qq-line);background:radial-gradient(900px 320px at 15% -10%,rgba(255,140,66,.16),transparent 65%)}\")")
+    p.push("    c.push(\".qq-hero-row{display:grid;gap:2rem;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center}\")")
+    p.push("    c.push(\".qq-badge{display:inline-block;padding:.25rem .7rem;border:1px solid var(--qq-accent);border-radius:999px;color:var(--qq-accent);font-size:.8rem}\")")
+    p.push("    c.push(\".qq-h1{font-size:clamp(2rem,4.4vw,3.1rem);margin:.8rem 0;line-height:1.22;letter-spacing:-.01em}\")")
+    p.push("    c.push(\".qq-h1::after{content:'';display:block;width:72px;height:3px;margin-top:1rem;border-radius:3px;background:linear-gradient(90deg,var(--qq-accent),var(--qq-accent-2))}\")")
+    p.push("    c.push(\".qq-sub{font-size:1.05rem;color:var(--fg-muted,#a7adbd);max-width:56ch}\")")
+    p.push("    c.push(\".qq-hero-code{max-height:none;margin:0;box-shadow:0 18px 48px -28px rgba(0,0,0,.9)}\")")
+    p.push("    c.push(\".qq-sec{padding:3.4rem 0;border-bottom:1px solid var(--qq-line)}\")")
+    p.push("    c.push(\".qq-h2{font-size:clamp(1.3rem,2.4vw,1.7rem);margin:0 0 1rem;letter-spacing:-.01em}\")")
+    p.push("    c.push(\".qq-h3{font-size:1.02rem;margin:0 0 .5rem;color:var(--qq-accent)}\")")
+    p.push("    c.push(\".qq-lead{color:var(--fg-muted,#a7adbd);max-width:72ch;margin:0 0 1.3rem}\")")
+    p.push("    c.push(\".qq-meta{color:var(--fg-muted,#a7adbd);font-size:.9rem}\")")
+    p.push("    c.push(\".qq-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}\")")
+    p.push("    c.push(\".qq-card{background:var(--qq-elev);border:1px solid var(--qq-line);border-radius:16px;padding:1.15rem;transition:transform .18s,border-color .18s,background .18s}\")")
+    p.push("    c.push(\".qq-card:hover{transform:translateY(-2px);border-color:rgba(255,140,66,.45);background:rgba(255,255,255,.05)}\")")
+    p.push("    c.push(\".qq-card-p{margin:0;color:var(--fg-muted,#a7adbd);font-size:.95rem}\")")
+    p.push("    c.push(\".qq-ex{display:flex;flex-direction:column}\")")
+    p.push("    c.push(\".qq-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.2rem 0}\")")
+    p.push("    c.push(\".qq-btn{display:inline-flex;align-items:center;min-height:44px;padding:.6rem 1rem;border:1px solid var(--qq-line);border-radius:11px;color:inherit;text-decoration:none;transition:border-color .18s,color .18s,transform .18s}\")")
+    p.push("    c.push(\".qq-btn:hover{border-color:var(--qq-accent);color:var(--qq-accent);transform:translateY(-1px)}\")")
+    p.push("    c.push(\".qq-page a:focus-visible,.qq-ans summary:focus-visible{outline:2px solid var(--qq-accent);outline-offset:3px;border-radius:8px}\")")
+    p.push("    c.push(\".qq-btn-main{background:linear-gradient(180deg,var(--qq-accent-2),var(--qq-accent));border-color:transparent;color:#14131a;font-weight:700}\")")
+    p.push("    c.push(\".qq-btn-main:hover{color:#14131a;border-color:transparent;transform:translateY(-1px)}\")")
+    p.push("    c.push(\".qq-code{margin:.7rem 0 0;padding:.85rem 1rem;background:rgba(0,0,0,.4);border:1px solid var(--qq-line);border-radius:12px;overflow-x:auto;font-size:.86rem;direction:ltr;text-align:left;font-variant-ligatures:none}\")")
+    p.push("    c.push(\".qq-code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}\")")
+    p.push("    c.push(\".qq-code-lg{max-height:26rem}\")")
+    p.push("    c.push(\".qq-inline{padding:.1em .35em;background:rgba(255,140,66,.12);border:1px solid rgba(255,140,66,.25);border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;direction:ltr;unicode-bidi:isolate}\")")
+    p.push("    c.push(\".qq-out{background:rgba(255,140,66,.07);border-color:rgba(255,140,66,.32)}\")")
+    p.push("    c.push(\".qq-ans{margin-top:.7rem}\")")
+    p.push("    c.push(\".qq-ans summary{cursor:pointer;color:var(--qq-accent);font-size:.9rem;min-height:32px}\")")
+    p.push("    c.push(\".qq-inst .qq-h3{font-size:.86rem;letter-spacing:.06em;text-transform:uppercase}\")")
+    p.push("    c.push(\".qq-foot{padding:3.4rem 0 4.5rem;background:radial-gradient(700px 260px at 80% 110%,rgba(255,140,66,.12),transparent 70%)}\")")
+    p.push("    c.push(\".qq-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}\")")
+    p.push("    c.push(\".qq-skip{position:absolute;top:.5rem;right:.5rem;transform:translateY(-200%);background:var(--qq-accent);color:#14131a;padding:.5rem .9rem;border-radius:9px;font-weight:700;text-decoration:none;z-index:60}\")")
+    p.push("    c.push(\".qq-skip:focus{transform:none}\")")
+    p.push("    c.push(\"@media (max-width:900px){.qq-hero-row{grid-template-columns:minmax(0,1fr)}.qq-hero{padding:2.6rem 0 2rem}}\")")
+    p.push("    c.push(\"@media (max-width:600px){.qq-sec{padding:2.2rem 0}.qq-code{font-size:.8rem}.qq-nav-links{width:100%;overflow-x:auto;flex-wrap:nowrap}.qq-h1{font-size:1.75rem}}\")")
+    p.push("    c.push(\"@media (prefers-reduced-motion:reduce){.qq-card,.qq-btn{transition:none}.qq-card:hover,.qq-btn:hover{transform:none}}\")")
+    p.push("    return c")
+    p.push("")
+    p.push("fn page_css() -> Str:")
+    p.push("    var c = tokens()")
+    p.push("    for line in base():")
+    p.push("        c.push(line)")
+    p.push("    return c.join(\"\\n\") + \"\\n\"")
+    p.push("")
+    p.push("# ---------------- صفحهٔ آموزش ----------------")
+    p.push("fn learn_css() -> Str:")
+    p.push("    var c = tokens()")
+    p.push("    for line in base():")
+    p.push("        c.push(line)")
+    p.push("    c.push(\".qq-learn-hero{padding-bottom:2.2rem}\")")
+    p.push("    c.push(\".qq-stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1.4rem 0 0;padding:0;list-style:none;color:var(--fg-muted,#a7adbd);font-size:.92rem}\")")
+    p.push("    c.push(\".qq-stats b{color:var(--qq-accent);font-variant-numeric:tabular-nums;font-size:1.15rem;margin-left:.35rem}\")")
+    p.push("    c.push(\".qq-learn-grid{display:grid;gap:2.2rem;grid-template-columns:minmax(0,246px) minmax(0,1fr);align-items:start;padding-top:2.2rem;padding-bottom:3rem}\")")
+    p.push("    c.push(\".qq-rail{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto;border:1px solid var(--qq-line);border-radius:16px;padding:.9rem;background:var(--qq-elev)}\")")
+    p.push("    c.push(\".qq-rail-title{margin:0 0 .6rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted,#a7adbd)}\")")
+    p.push("    c.push(\".qq-rail-group{margin:0 0 .9rem}\")")
+    p.push("    c.push(\".qq-rail-g{margin:0 0 .3rem;font-size:.86rem;color:var(--qq-accent)}\")")
+    p.push("    c.push(\".qq-rail-a{display:block;padding:.3rem .45rem;border-radius:8px;color:var(--fg,#e9ecf4);text-decoration:none;font-size:.86rem;line-height:1.55;transition:background .16s,color .16s}\")")
+    p.push("    c.push(\".qq-rail-a:hover,.qq-rail-a:focus-visible{background:rgba(255,140,66,.1);color:var(--qq-accent)}\")")
+    p.push("    c.push(\".qq-main{min-width:0}\")")
+    p.push("    c.push(\".qq-step{padding:1.6rem 0 2rem;border-bottom:1px solid var(--qq-line);scroll-margin-top:4.5rem}\")")
+    p.push("    c.push(\".qq-step:last-child{border-bottom:0}\")")
+    p.push("    c.push(\".qq-step-head{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;margin:0 0 .9rem}\")")
+    p.push("    c.push(\".qq-step-no{display:inline-flex;align-items:center;justify-content:center;min-width:2.4rem;height:2.4rem;padding:0 .5rem;border-radius:12px;border:1px solid rgba(255,140,66,.5);color:var(--qq-accent);font-size:.8rem;font-variant-numeric:tabular-nums}\")")
+    p.push("    c.push(\".qq-step-h{font-size:clamp(1.15rem,2.1vw,1.5rem);margin:0;letter-spacing:-.01em}\")")
+    p.push("    c.push(\".qq-step p{margin:0 0 1rem;max-width:74ch}\")")
+    p.push("    c.push(\".qq-step ul,.qq-step ol{margin:0 0 1rem;padding-inline-start:1.4rem;max-width:74ch}\")")
+    p.push("    c.push(\".qq-step li{margin:.25rem 0}\")")
+    p.push("    c.push(\".qq-step blockquote{margin:1rem 0;padding:.6rem 1rem;border-inline-start:3px solid var(--qq-accent);background:rgba(255,140,66,.06);border-radius:0 10px 10px 0;color:var(--fg-muted,#a7adbd)}\")")
+    p.push("    c.push(\".qq-tbl{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem;display:block;overflow-x:auto}\")")
+    p.push("    c.push(\".qq-tbl th,.qq-tbl td{border:1px solid var(--qq-line);padding:.45rem .6rem;text-align:start;vertical-align:top}\")")
+    p.push("    c.push(\".qq-tbl th{background:rgba(255,255,255,.05);color:var(--qq-accent);font-weight:600}\")")
+    p.push("    c.push(\".qq-tag{display:inline-block;margin:.9rem 0 0;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted,#a7adbd)}\")")
+    p.push("    c.push(\".qq-code+p{margin-top:1rem}\")")
+    p.push("    c.push(\"@media (max-width:900px){.qq-learn-grid{grid-template-columns:minmax(0,1fr);gap:1.2rem}.qq-rail{position:static;max-height:none}.qq-rail-group{display:none}.qq-rail-chips{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.3rem}.qq-rail-chips .qq-rail-g{margin:0;white-space:nowrap;border:1px solid var(--qq-line);border-radius:999px;padding:.4rem .75rem;min-height:38px;display:inline-flex;align-items:center;text-decoration:none}}\")")
+    p.push("    c.push(\"@media (min-width:901px){.qq-rail-chips{display:none}}\")")
+    p.push("    c.push(\"@media (prefers-reduced-motion:reduce){.qq-rail-a{transition:none}}\")")
+    p.push("    return c.join(\"\\n\") + \"\\n\"")
+    p.push("")
+    return p.join("\n")
+
+fn emb_54() -> Str:
+    var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.test: assertion‌ها، چیدمان (fixture)، آزمون ویژگی‌محور و آشفت‌سنجی (fuzz) روی زیرساخت")
     p.push("# `ghoghnoos test` (G213). هر @test یک Result[Bool, Str] می‌دهد: Ok یعنی موفق، Err یعنی شکست")
@@ -23416,7 +23533,7 @@ fn emb_53() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_54() -> Str:
+fn emb_55() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.time: wall clock and calendars. The wall clock is CLOCK_REALTIME (`time_ms`), the")
@@ -23696,7 +23813,7 @@ fn emb_54() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_55() -> Str:
+fn emb_56() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection")
@@ -24421,7 +24538,7 @@ fn emb_55() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_56() -> Str:
+fn emb_57() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.unicode: Unicode text properties and segmentation (UAX #29) over the Unicode Character Database.")
@@ -25781,7 +25898,7 @@ fn emb_56() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_57() -> Str:
+fn emb_58() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# GENERATED by language/tools/gen_unicode.qq from the Unicode Character Database 18.0.0")
@@ -29480,7 +29597,7 @@ fn emb_57() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_58() -> Str:
+fn emb_59() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.units: units of measurement whose mismatches are compile errors (G219).")
@@ -29560,7 +29677,7 @@ fn emb_58() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_59() -> Str:
+fn emb_60() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses qq.tls: TLS 1.3 with the")
@@ -30282,7 +30399,7 @@ fn emb_59() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_60() -> Str:
+fn emb_61() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -31570,7 +31687,7 @@ fn emb_60() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_61() -> Str:
+fn emb_62() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only")
@@ -32540,11 +32657,11 @@ fn emb_61() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.qq", "compiler/fmt_text.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/collections.qq", "lib/qq/crypto.qq", "lib/qq/deflate.qq", "lib/qq/ed25519.qq", "lib/qq/html.qq", "lib/qq/iter.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/math.qq", "lib/qq/mem.qq", "lib/qq/numeric.qq", "lib/qq/p256.qq", "lib/qq/rand.qq", "lib/qq/sha3.qq", "lib/qq/test.qq", "lib/qq/time.qq", "lib/qq/tls.qq", "lib/qq/unicode.qq", "lib/qq/unicode_data.qq", "lib/qq/units.qq", "lib/qq/web.qq", "lib/qq/x509.qq", "lib/qq/zstd.qq"]
+    return ["compiler/prelude.qq", "compiler/fmt_text.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/collections.qq", "lib/qq/crypto.qq", "lib/qq/deflate.qq", "lib/qq/ed25519.qq", "lib/qq/html.qq", "lib/qq/iter.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/math.qq", "lib/qq/mem.qq", "lib/qq/numeric.qq", "lib/qq/p256.qq", "lib/qq/rand.qq", "lib/qq/sha3.qq", "lib/qq/site_css.qq", "lib/qq/test.qq", "lib/qq/time.qq", "lib/qq/tls.qq", "lib/qq/unicode.qq", "lib/qq/unicode_data.qq", "lib/qq/units.qq", "lib/qq/web.qq", "lib/qq/x509.qq", "lib/qq/zstd.qq"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "341068436-53485714"
+    return "718938574-513516907"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -32654,22 +32771,24 @@ fn embedded_text(name: Str) -> Str:
         return emb_51()
     if name == "lib/qq/sha3.qq":
         return emb_52()
-    if name == "lib/qq/test.qq":
+    if name == "lib/qq/site_css.qq":
         return emb_53()
-    if name == "lib/qq/time.qq":
+    if name == "lib/qq/test.qq":
         return emb_54()
-    if name == "lib/qq/tls.qq":
+    if name == "lib/qq/time.qq":
         return emb_55()
-    if name == "lib/qq/unicode.qq":
+    if name == "lib/qq/tls.qq":
         return emb_56()
-    if name == "lib/qq/unicode_data.qq":
+    if name == "lib/qq/unicode.qq":
         return emb_57()
-    if name == "lib/qq/units.qq":
+    if name == "lib/qq/unicode_data.qq":
         return emb_58()
-    if name == "lib/qq/web.qq":
+    if name == "lib/qq/units.qq":
         return emb_59()
-    if name == "lib/qq/x509.qq":
+    if name == "lib/qq/web.qq":
         return emb_60()
-    if name == "lib/qq/zstd.qq":
+    if name == "lib/qq/x509.qq":
         return emb_61()
+    if name == "lib/qq/zstd.qq":
+        return emb_62()
     return ""

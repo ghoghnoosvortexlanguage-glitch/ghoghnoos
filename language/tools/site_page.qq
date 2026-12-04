@@ -1,17 +1,21 @@
 # qq.site_page — صفحهٔ زبان ققنوس در سایت، ساخته‌شده با خود ققنوس (G311)
 #
-# چرا: محتوای صفحهٔ /qoqnoos در سایت باید از یک منبع باشد و با کامپایلر واقعی ساخته شود، نه با
+# چرا: محتوای صفحهٔ /ghoghnoos در سایت باید از یک منبع باشد و با کامپایلر واقعی ساخته شود، نه با
 # قالب دست‌نویس. این برنامه متن‌ها را از docs/site/<کد>.txt می‌خواند، HTML را با qq.html می‌سازد
-# (هر مقدار escape می‌شود) و CSS را هم به‌صورت متن می‌نویسد؛ در Next فقط درون صفحه گذاشته می‌شود.
+# (هر مقدار escape می‌شود) و CSS را از qq.site_css می‌گیرد تا با صفحهٔ آموزش یکی باشد.
+#
+# خروجی یک سند کامل (doctype، head، meta، شیوه‌نامهٔ درون‌خطی و body) است و مسیر Next آن را
+# بی‌هیچ React-ای همان‌طور که هست به مرورگر می‌دهد؛ پس هیچ hydration و خطای سمت کلاینت ندارد.
 #
 # اجرا (کدساز بومی، نه مفسر):
 #   bash scripts/site-pages.sh            # ریشهٔ سایت پیش‌فرض: پوشهٔ بالای مخزن
 #   bash scripts/site-pages.sh <ریشهٔ سایت>
 # خروجی:
-#   <سایت>/public/qoqnoos/page.<کد>.html   تکهٔ body برای هر زبان
-#   <سایت>/public/qoqnoos/page.css         شیوه‌نامه
+#   <سایت>/public/qoqnoos/page.<کد>.html   سند کامل برای هر زبان
+#   <سایت>/public/qoqnoos/page.css         شیوه‌نامه (همان متن درون‌خطی)
 import qq.html
 import qq.json
+import qq.site_css
 
 struct Exercise:
     title: Str
@@ -295,73 +299,63 @@ fn hero(t: Map[Str, Str], en: Map[Str, Str], info: Map[Str, Str], example: Str) 
     let row = el("div", attr("class", "qq-hero-row"), left + right)
     return el("header", attr("class", "qq-hero"), el("div", attr("class", "qq-wrap"), row))
 
-# نوار بالا: لنگرهای همین صفحه، بدون پیوند بیرونی
-fn nav(t: Map[Str, Str], en: Map[Str, Str]) -> Str:
+# نوار بالا: لنگرهای همین صفحه، پیوند به بخش‌های سایت و به صفحهٔ آموزش
+fn nav(t: Map[Str, Str], en: Map[Str, Str], cur: Str, names: Map[Str, Str]) -> Str:
     var items: [Str] = []
     items.push(link("#features", pick(t, en, "caps.title"), "qq-nav-a"))
     items.push(link("#practice", pick(t, en, "practice.title"), "qq-nav-a"))
     items.push(link("#install", pick(t, en, "install.title"), "qq-nav-a"))
     items.push(link("#download", pick(t, en, "dl.title"), "qq-nav-a"))
+    var site_items: [Str] = []
+    site_items.push(link("/", pick(t, en, "site.home"), "qq-nav-a"))
+    site_items.push(link("/ghoghnoos/learn", pick(t, en, "learn.link"), "qq-nav-a qq-nav-cta"))
     let name = el_text("span", attr("class", "qq-nav-name"), pick(t, en, "title"))
-    let links = el("nav", attr("class", "qq-nav-links"), items.join(""))
-    let inner = name + links
-    return el("div", attr("class", "qq-wrap"), el("div", attr("class", "qq-nav"), inner))
+    let links = el("nav", attr("class", "qq-nav-links") + attr("aria-label", pick(t, en, "title")), items.join(""))
+    let site_links = el("nav", attr("class", "qq-nav-links") + attr("aria-label", pick(t, en, "learn.link")), site_items.join(""))
+    return el("div", attr("class", "qq-wrap"), el("div", attr("class", "qq-nav"), name + links + site_links))
 
-fn footer(t: Map[Str, Str], en: Map[Str, Str]) -> Str:
+fn footer(t: Map[Str, Str], en: Map[Str, Str], cur: Str, names: Map[Str, Str]) -> Str:
     let practice = link("#practice", pick(t, en, "practice.title"), "qq-btn qq-btn-main")
     let actions = el("div", attr("class", "qq-actions"), practice)
     let inner = el_text("h2", attr("class", "qq-h2"), pick(t, en, "next.title"))
     let inner2 = inner + para(pick(t, en, "next.text"), "qq-lead") + actions
-    let inner3 = inner2 + para(pick(t, en, "simorgh.text"), "qq-meta")
+    var site_items: [Str] = []
+    site_items.push(link("/", pick(t, en, "site.home"), "qq-btn"))
+    site_items.push(link("/3d", pick(t, en, "site.3d"), "qq-btn"))
+    site_items.push(link("/animations", pick(t, en, "site.anim"), "qq-btn"))
+    site_items.push(link("/about", pick(t, en, "site.about"), "qq-btn"))
+    site_items.push(link("/ghoghnoos/learn", pick(t, en, "learn.link"), "qq-btn"))
+    let site_box = el("div", attr("class", "qq-actions"), site_items.join(""))
+    var lang_items: [Str] = []
+    for c in ["fa", "en", "ar", "tr", "ru", "zh-CN", "es", "de"]:
+        var href = "/ghoghnoos"
+        if c != "fa":
+            href = "/ghoghnoos?lang=" + c
+        var extra = ""
+        if c == cur:
+            extra = attr("aria-current", "page")
+        lang_items.push(el_text("a", attr("class", "qq-lang") + attr("href", href) + attr("hreflang", c) + extra, names.get(c, c)))
+    let langs = el("div", attr("class", "qq-langs"), lang_items.join(""))
+    let inner3 = inner2 + site_box + langs + para(pick(t, en, "simorgh.text"), "qq-meta")
     return el("footer", attr("class", "qq-foot"), el("div", attr("class", "qq-wrap"), inner3))
+
+# ---------------- head ----------------
+fn doc_head(code: Str, t: Map[Str, Str], en: Map[Str, Str]) -> Str:
+    let descr = pick(t, en, "subtitle")
+    var h: [Str] = []
+    h.push(void_el("meta", attr("name", "description") + attr("content", descr)))
+    h.push(void_el("meta", attr("name", "theme-color") + attr("content", "#070b14")))
+    h.push(void_el("link", attr("rel", "canonical") + attr("href", "https://www.ghoghnoosvortex.com/ghoghnoos?lang=" + code)))
+    h.push(void_el("meta", attr("property", "og:type") + attr("content", "website")))
+    h.push(void_el("meta", attr("property", "og:title") + attr("content", pick(t, en, "title"))))
+    h.push(void_el("meta", attr("property", "og:description") + attr("content", descr)))
+    h.push(void_el("meta", attr("property", "og:locale") + attr("content", code)))
+    h.push(raw("<style>" + css_text() + "</style>"))
+    return h.join("")
 
 # ---------------- شیوه‌نامه ----------------
 fn css_text() -> Str:
-    var c: [Str] = []
-    c.push(":root{--qq-accent:#ff8c42;--qq-accent-2:#ffd08a;--qq-ink:#0e0d13;--qq-line:rgba(233,236,244,.14);--qq-elev:rgba(255,255,255,.035)}")
-    c.push(".qq-page{color:var(--fg,#e9ecf4);font-family:inherit;line-height:1.75;-webkit-font-smoothing:antialiased}")
-    c.push(".qq-page .qq-wrap{max-width:1120px;margin:0 auto;padding:0 1.1rem}")
-    c.push(".qq-nav{position:sticky;top:0;z-index:20;display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.7rem 0;backdrop-filter:blur(10px);border-bottom:1px solid var(--qq-line)}")
-    c.push(".qq-nav-name{font-weight:700;letter-spacing:.01em}")
-    c.push(".qq-nav-links{display:flex;gap:.35rem;flex-wrap:wrap}")
-    c.push(".qq-nav-a{display:inline-flex;align-items:center;min-height:40px;padding:.35rem .7rem;border-radius:9px;color:var(--fg-muted,#a7adbd);text-decoration:none;font-size:.92rem;transition:color .18s,background .18s}")
-    c.push(".qq-nav-a:hover{color:var(--qq-accent);background:rgba(255,140,66,.08)}")
-    c.push(".qq-hero{padding:4.5rem 0 3rem;border-bottom:1px solid var(--qq-line);background:radial-gradient(900px 320px at 15% -10%,rgba(255,140,66,.16),transparent 65%)}")
-    c.push(".qq-hero-row{display:grid;gap:2rem;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center}")
-    c.push(".qq-badge{display:inline-block;padding:.25rem .7rem;border:1px solid var(--qq-accent);border-radius:999px;color:var(--qq-accent);font-size:.8rem}")
-    c.push(".qq-h1{font-size:clamp(2rem,4.4vw,3.1rem);margin:.8rem 0;line-height:1.22;letter-spacing:-.01em}")
-    c.push(".qq-h1::after{content:'';display:block;width:72px;height:3px;margin-top:1rem;border-radius:3px;background:linear-gradient(90deg,var(--qq-accent),var(--qq-accent-2))}")
-    c.push(".qq-sub{font-size:1.05rem;color:var(--fg-muted,#a7adbd);max-width:56ch}")
-    c.push(".qq-hero-code{max-height:none;margin:0;box-shadow:0 18px 48px -28px rgba(0,0,0,.9)}")
-    c.push(".qq-sec{padding:3.4rem 0;border-bottom:1px solid var(--qq-line)}")
-    c.push(".qq-h2{font-size:clamp(1.3rem,2.4vw,1.7rem);margin:0 0 1rem;letter-spacing:-.01em}")
-    c.push(".qq-h3{font-size:1.02rem;margin:0 0 .5rem;color:var(--qq-accent)}")
-    c.push(".qq-lead{color:var(--fg-muted,#a7adbd);max-width:72ch;margin:0 0 1.3rem}")
-    c.push(".qq-meta{color:var(--fg-muted,#a7adbd);font-size:.9rem}")
-    c.push(".qq-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}")
-    c.push(".qq-card{background:var(--qq-elev);border:1px solid var(--qq-line);border-radius:16px;padding:1.15rem;transition:transform .18s,border-color .18s,background .18s}")
-    c.push(".qq-card:hover{transform:translateY(-2px);border-color:rgba(255,140,66,.45);background:rgba(255,255,255,.05)}")
-    c.push(".qq-card-p{margin:0;color:var(--fg-muted,#a7adbd);font-size:.95rem}")
-    c.push(".qq-ex{display:flex;flex-direction:column}")
-    c.push(".qq-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.2rem 0}")
-    c.push(".qq-btn{display:inline-flex;align-items:center;min-height:44px;padding:.6rem 1rem;border:1px solid var(--qq-line);border-radius:11px;color:inherit;text-decoration:none;transition:border-color .18s,color .18s,transform .18s}")
-    c.push(".qq-btn:hover{border-color:var(--qq-accent);color:var(--qq-accent);transform:translateY(-1px)}")
-    c.push(".qq-page a:focus-visible,.qq-ans summary:focus-visible{outline:2px solid var(--qq-accent);outline-offset:3px;border-radius:8px}")
-    c.push(".qq-btn-main{background:linear-gradient(180deg,var(--qq-accent-2),var(--qq-accent));border-color:transparent;color:#14131a;font-weight:700}")
-    c.push(".qq-btn-main:hover{color:#14131a;border-color:transparent;transform:translateY(-1px)}")
-    c.push(".qq-code{margin:.7rem 0 0;padding:.85rem 1rem;background:rgba(0,0,0,.4);border:1px solid var(--qq-line);border-radius:12px;overflow-x:auto;font-size:.86rem;direction:ltr;text-align:left;font-variant-ligatures:none}")
-    c.push(".qq-code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}")
-    c.push(".qq-code-lg{max-height:26rem}")
-    c.push(".qq-inline{padding:.1em .35em;background:rgba(255,140,66,.12);border:1px solid rgba(255,140,66,.25);border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;direction:ltr;unicode-bidi:isolate}")
-    c.push(".qq-out{background:rgba(255,140,66,.07);border-color:rgba(255,140,66,.32)}")
-    c.push(".qq-ans{margin-top:.7rem}")
-    c.push(".qq-ans summary{cursor:pointer;color:var(--qq-accent);font-size:.9rem;min-height:32px}")
-    c.push(".qq-inst .qq-h3{font-size:.86rem;letter-spacing:.06em;text-transform:uppercase}")
-    c.push(".qq-foot{padding:3.4rem 0 4.5rem;background:radial-gradient(700px 260px at 80% 110%,rgba(255,140,66,.12),transparent 70%)}")
-    c.push("@media (max-width:900px){.qq-hero-row{grid-template-columns:minmax(0,1fr)}.qq-hero{padding:2.6rem 0 2rem}}")
-    c.push("@media (max-width:600px){.qq-sec{padding:2.2rem 0}.qq-code{font-size:.8rem}.qq-nav-links{width:100%;overflow-x:auto;flex-wrap:nowrap}.qq-h1{font-size:1.75rem}}")
-    c.push("@media (prefers-reduced-motion:reduce){.qq-card,.qq-btn{transition:none}.qq-card:hover,.qq-btn:hover{transform:none}}")
-    return c.join("\n") + "\n"
+    return page_css()
 
 # ---------------- اجرا ----------------
 if arg_count() < 2:
@@ -402,6 +396,10 @@ if len(en) == 0:
     die("missing docs/site/en.txt")
 
 let order = ["fa", "en", "ar", "tr", "ru", "zh-CN", "es", "de"]
+var names: Map[Str, Str] = {}
+for c in order:
+    let tc = load_texts(join_path(site_dir, c + ".txt"))
+    names[c] = pick(tc, en, "lang.name")
 var written = 0
 for code in order:
     let t = load_texts(join_path(site_dir, code + ".txt"))
@@ -411,18 +409,20 @@ for code in order:
     if dir == "":
         dir = "ltr"
     var page: [Str] = []
-    page.push(nav(t, en))
+    page.push(el_text("a", attr("class", "qq-skip") + attr("href", "#main"), pick(t, en, "site.skip")))
+    page.push(nav(t, en, code, names))
     page.push(hero(t, en, info, example))
     let fa_head = head2(pick(t, en, "caps.title"))
     let features = sec("features", fa_head + caps_grid(t, en, 16))
     let main = download_block(t, en, info) + features
     let main2 = main + practice_block(code, t, en) + install_block(t, en)
     let main3 = main2 + example_block(t, en, example)
-    page.push(el("div", attr("class", "qq-wrap"), main3))
-    page.push(footer(t, en))
+    page.push(el("main", attr("class", "qq-wrap") + attr("id", "main"), main3))
+    page.push(footer(t, en, code, names))
     let body = el("div", attr("class", "qq-page") + attr("dir", dir), page.join(""))
+    let doc = document(pick(t, en, "title"), code, dir, doc_head(code, t, en), body)
     let path = join_path(out_dir, "page." + code + ".html")
-    if not write_file(path, body + "\n"):
+    if not write_file(path, doc + "\n"):
         die("cannot write " + path)
     written = written + 1
 
