@@ -36,6 +36,10 @@ count=$(find "$out" -name 'page.*.html' | wc -l)
 [ -s "$out/page.css" ] && pass "page.css ساخته شد" || fail "page.css خالی است"
 [ "$ms" -lt 2000 ] && pass "زمان تولید: ${ms} میلی‌ثانیه" || fail "زمان تولید: ${ms} میلی‌ثانیه (بیش از ۲ ثانیه)"
 
+# هر لینک درون صفحه باید واقعی باشد: لنگر همین صفحه یا مسیر نسبی؛ هیچ مسیری به Next نمی‌رود
+bad_links=$(grep -ho 'href="[^"]*"' "$out"/page.*.html | sed 's/href="//;s/"$//' | sort -u | grep -v '^#' | grep -v '^/downloads/' || true)
+[ -z "$bad_links" ] && pass "همهٔ پیوندها لنگر یا دانلود هستند" || { fail "پیوندهای نامعتبر: $bad_links"; }
+
 if grep -l '{v}\|{size}\|{n}' "$out"/page.*.html >/dev/null 2>&1; then
     fail "جای‌نگهدار پرنشده در خروجی"; grep -o '{v}\|{size}\|{n}' "$out"/page.*.html | sort -u
 else
@@ -47,7 +51,7 @@ for code in fa en ar tr ru zh-CN es de; do
     if [ ! -s "$f" ]; then fail "صفحهٔ $code نیست"; continue; fi
     grep -q 'id="practice"' "$f" || fail "$code: بخش تمرین نیست"
     grep -q 'class="qq-ans"' "$f" || fail "$code: پاسخ تمرین نیست"
-    grep -q 'href="/ghoghnoos/learn"' "$f" || fail "$code: پیوند آموزش نیست"
+    grep -q 'href="/ghoghnoos/learn"' "$f" && fail "$code: پیوند بین‌مسیری (صفحهٔ Next) در خروجی public نباید باشد"
     grep -q 'href="/downloads/qoqnoos/' "$f" || fail "$code: پیوند دانلود نیست"
     size=$(wc -c < "$f")
     [ "$size" -lt 65536 ] || fail "$code: حجم $size بایت"

@@ -252,8 +252,8 @@ fn hero(t: Map[Str, Str], en: Map[Str, Str], info: Map[Str, Str]) -> Str:
     return el("header", attr("class", "qq-hero"), el("div", attr("class", "qq-wrap"), inner3))
 
 fn footer(t: Map[Str, Str], en: Map[Str, Str]) -> Str:
-    let learn = link("/ghoghnoos/learn", pick(t, en, "next.title"), "qq-btn qq-btn-main")
-    let actions = el("div", attr("class", "qq-actions"), learn)
+    let practice = link("#practice", pick(t, en, "practice.title"), "qq-btn qq-btn-main")
+    let actions = el("div", attr("class", "qq-actions"), practice)
     let inner = el_text("h2", attr("class", "qq-h2"), pick(t, en, "next.title"))
     let inner2 = inner + para(pick(t, en, "next.text"), "qq-lead") + actions
     let inner3 = inner2 + para(pick(t, en, "simorgh.text"), "qq-meta")
