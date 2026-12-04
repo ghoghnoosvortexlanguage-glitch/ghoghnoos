@@ -44,6 +44,19 @@ fn global_args() -> [Str]:
             no_gc = true
             i += 1
             continue
+        if positional < 3 and a == "--memcheck":
+            # G309: the debug allocator — freed memory is filled with 0xDD and a second free of the same
+            # block ends the program with code 70 instead of corrupting the free list
+            memcheck = true
+            i += 1
+            continue
+        if positional < 3 and a == "--arena":
+            # G308: the generated program takes every allocation from the bump pointer and never reuses
+            # a block; nothing needs collecting (memory goes back when the program exits)
+            arena_mode = true
+            no_gc = true
+            i += 1
+            continue
         if positional < 3 and a == "--diag=lines":
             diag_lines = true
             i += 1
@@ -141,6 +154,10 @@ fn run_fingerprint(src: Str, main_abs: Str) -> Str:
     var suffix = ""
     if no_gc:
         suffix = "-nogc"
+    if arena_mode:
+        suffix = suffix + "-arena"
+    if memcheck:
+        suffix = suffix + "-memcheck"
     return lang_code + "-" + QQ_VERSION + "-" + embedded_stamp() + "-" + str(n) + "-" + str(h1) + "-" + str(h2) + suffix
 
 # the interpreter below needs more depth than the 20000 calls it allows the programs it runs
@@ -149,6 +166,13 @@ let args = global_args()
 if env("QQ_NO_GC") != "":
     # the same switch from the environment: a shell (or CI) builds every program without the collector
     no_gc = true
+if env("QQ_ARENA") != "":
+    # G308: the same arena switch from the environment
+    arena_mode = true
+    no_gc = true
+if env("QQ_MEMCHECK") != "":
+    # G309: the same debug-allocator switch from the environment
+    memcheck = true
 var cmd = ""
 if len(args) > 1:
     cmd = args[1]

@@ -923,6 +923,19 @@ fn g_gen_drop():
     and_r(R10, RDX)
     test(R10, R10)
     jcc(JNE, keep_ret)  # بازه‌ی بزرگ: کار جمع‌کننده
+    # G309: بلوکی که پیش‌تر آزاد شده و دوباره آزاد می‌شود = double free
+    if memcheck:
+        mov(R10, R9)
+        shri(R10, 4)
+        ld(RCX, R15, M_MARKS)
+        add(RCX, R10)
+        ldb(R10, RCX, 0)
+        let not_dbl = new_label()
+        cmpi(R10, 2)
+        jcc(JNE, not_dbl)
+        movi(RDI, 70)
+        call(rl_exit)
+        bind(not_dbl)
     mov(R10, R9)
     shri(R10, 4)
     ld(RCX, R15, M_MARKS)
@@ -932,6 +945,29 @@ fn g_gen_drop():
     lea(RCX, R15, M_HEADS)
     leax(RCX, RCX, R11, 0)
     ld(R10, RCX, 0)
+    # G309: پر کردن بدنهٔ بلوک آزادشده با الگوی 0xDD تا هر استفادهٔ بعدی دادهٔ آشکارا کهنه ببیند
+    if memcheck:
+        push(RCX)
+        push(R10)
+        push(R11)
+        push(R8)
+        push(R9)
+        mov(RDI, RBX)
+        addi(RDI, 8)
+        mov(RCX, R11)
+        subi(RCX, 4)
+        movi(RDX, 16)
+        shl_cl(RDX)
+        subi(RDX, 8)
+        mov(RCX, RDX)
+        shri(RCX, 2)
+        movi(RAX, 3722304989)  # 0xDDDDDDDD
+        raw([0xF3, 0xAB])  # rep stosd: هر ۴ بایت بدنه = 0xDD
+        pop(R9)
+        pop(R8)
+        pop(R11)
+        pop(R10)
+        pop(RCX)
     st(RBX, 0, R10)
     st(RCX, 0, RBX)
     bind(keep_ret)
@@ -1171,6 +1207,12 @@ global g_data_end_patch = 0
 # G303: with `--no-gc` the generated allocator never runs the fallback collector (the runtime's only
 # pause); rc still frees every cycle-free value the moment its last owner goes away.
 global no_gc = false
+# G308: arena/bump — همهٔ تخصیص‌ها از بالا رفتن اشاره‌گر می‌آیند و هیچ بلوکی بازپس داده نمی‌شود؛
+# پس جمع‌آورنده هرگز لازم نمی‌شود (حافظه هنگام پایان برنامه آزاد می‌شود).
+global arena_mode = false
+# G309: در حالت debug، حافظهٔ آزادشده با الگوی 0xDD پر می‌شود و آزادکردن دوبارهٔ همان بلوک
+# (نشانهٔ double free) با کد ۷۰ پایان می‌دهد؛ در حالت عادی هیچ هزینه‌ای ندارد.
+global memcheck = false
 
 fn g_mmap(size: Int):
     xor(RDI, RDI)
@@ -1247,8 +1289,13 @@ fn g_gen_alloc_gc():
     let alloc = rl_alloc
     let gc = new_label()
     let large = new_label()
+    # G308: the arena entry is always declared (the branch into it exists only when the switch is on)
+    let abump = new_label()
+    let agot = new_label()
     # ---- alloc: rdi = بایت -> rax = بلوک صفرشده ----
     bind(alloc)
+    if arena_mode:
+        jmp(abump)
     cmpi(RDI, 32768)
     jcc(JA, large)
     movi(RCX, 4)
@@ -1427,6 +1474,28 @@ fn g_gen_alloc_gc():
     addi(RCX, 1)
     jmp(fill)
     bind(filled)
+    ret()
+    # ---- G308: arena/bump — rdi = بایت -> rax = بلوک صفرشده از انتهای بالا رفته ----
+    bind(abump)
+    addi(RDI, 15)
+    mov(RDX, RDI)
+    shri(RDX, 4)
+    shli(RDX, 4)
+    ld(RAX, R15, M_TOP)
+    mov(R8, RAX)
+    add(R8, RDX)
+    ld(R9, R15, M_END)
+    cmp(R8, R9)
+    jcc(JBE, agot)
+    # به‌اندازهٔ همین بلوک صفحه می‌گیریم (mmap صفرشده است)
+    mov(RSI, RDX)
+    addi(RSI, PAGE - 1)
+    shri(RSI, 16)
+    g_new_pages()
+    mov(R8, RAX)
+    add(R8, RDX)
+    bind(agot)
+    st(R15, M_TOP, R8)
     ret()
     # ---- scan: rdi = آغاز، rsi = پایان؛ هر کلمه که به بلوکی از heap اشاره کند آن را علامت می‌زند ----
     let scan = new_label()
