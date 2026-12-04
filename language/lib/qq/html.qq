@@ -1,0 +1,136 @@
+# qq.html — ساخت HTML امن از داخل ققنوس (G310)
+#
+# چرا: هر متنی که از داده یا فایل می‌آید ممکن است `<`، `&` یا `"` داشته باشد؛ اگر خام در صفحه بنشیند،
+# صفحه می‌شکند و راه تزریق باز می‌شود. اینجا هر مقدار پیش از نشستن در عنصر یا ویژگی escape می‌شود و
+# ویژگی‌ها فقط با نام‌های سادهٔ [a-z-] پذیرفته می‌شوند، تا `onerror=` و مانند آن نتواند از داده ساخته شود.
+#
+# قاعده: برای متن از `text(s)` و برای ویژگی از `attr(name, value)` استفاده کن؛ `raw(s)` فقط برای
+# تکه‌های ثابتی است که خودت نوشته‌ای و می‌دانی امن‌اند.
+
+# متن را برای نشستن میان تگ‌ها امن می‌کند: & < > " '
+fn esc(s: Str) -> Str:
+    if s == "":
+        return ""
+    var out: [Str] = []
+    for c in s:
+        if c == "&":
+            out.push("&amp;")
+        elif c == "<":
+            out.push("&lt;")
+        elif c == ">":
+            out.push("&gt;")
+        elif c == "\"":
+            out.push("&quot;")
+        elif c == "'":
+            out.push("&#39;")
+        else:
+            out.push(c)
+    return out.join("")
+
+# نام تگ: فقط حروف/ارقام/خط تیره و شروع با حرف؛ تگ‌های اجراپذیر (script، iframe، object، style) هم رد می‌شوند
+fn __tag_ok(tag: Str) -> Bool:
+    if tag == "":
+        return false
+    let n = lower(tag)
+    let first = n[0]
+    if not (first >= "a" and first <= "z"):
+        return false
+    for c in n:
+        if c == "-":
+            continue
+        if not (c >= "a" and c <= "z") and not (c >= "0" and c <= "9"):
+            return false
+    if n == "script" or n == "iframe" or n == "object" or n == "style" or n == "embed":
+        return false
+    return true
+# رویدادها (onerror و مانند آن) و هر نام دیگر، خطا می‌دهند — نه اینکه خام بنشینند.
+fn __attr_name_ok(name: Str) -> Bool:
+    if name == "":
+        return false
+    let n = lower(name)
+    let first = n[0]
+    if not (first >= "a" and first <= "z"):
+        return false
+    for c in n:
+        if c == "-":
+            continue
+        if not (c >= "a" and c <= "z") and not (c >= "0" and c <= "9"):
+            return false
+    if __in_safe(n):
+        return true
+    return starts_with(n, "aria-") or starts_with(n, "data-")
+
+fn __in_safe(n: Str) -> Bool:
+    for a in ["class", "id", "href", "src", "alt", "title", "dir", "lang", "type", "value", "name", "placeholder", "rel", "target", "width", "height", "open", "hidden", "colspan", "rowspan", "hreflang", "download", "loading", "charset", "content", "for"]:
+        if a == n:
+            return true
+    return false
+
+# یک ویژگی؛ مقدار همیشه escape می‌شود. نام نامعتبر پیام خطا می‌دهد، نه ویژگی خام.
+fn attr(name: Str, value: Str) -> Str:
+    if not __attr_name_ok(name):
+        panic("html: نام ویژگی نامعتبر: " + name)
+    return " " + name + "=\"" + esc(value) + "\""
+
+# ویژگی بولین (بدون مقدار) مثل `open` یا `hidden`
+fn attr_on(name: Str) -> Str:
+    if not __attr_name_ok(name):
+        panic("html: نام ویژگی نامعتبر: " + name)
+    return " " + name
+
+# متن امن
+fn esc_text(s: Str) -> Str:
+    return esc(s)
+
+# تکهٔ ثابتِ خودنوشته
+fn raw(s: Str) -> Str:
+    return s
+
+# عنصری با محتوای از پیش امن‌شده
+fn el(tag: Str, attrs: Str, inner: Str) -> Str:
+    if not __tag_ok(tag):
+        panic("html: نام تگ نامعتبر: " + tag)
+    if inner == "":
+        return "<" + tag + attrs + "></" + tag + ">"
+    return "<" + tag + attrs + ">" + inner + "</" + tag + ">"
+
+# میان‌بر: متن خام را escape می‌کند و در تگ می‌گذارد
+fn el_text(tag: Str, attrs: Str, s: Str) -> Str:
+    return el(tag, attrs, esc(s))
+
+# عنصر خالی مثل <br> و <img>
+fn void_el(tag: Str, attrs: Str) -> Str:
+    if not __tag_ok(tag):
+        panic("html: نام تگ نامعتبر: " + tag)
+    return "<" + tag + attrs + ">"
+
+# فهرست آیتم‌ها را در <ul> می‌گذارد (§ هر آیتم را خودت می‌سازی)
+fn list(items: [Str], cls: Str) -> Str:
+    var out: [Str] = []
+    for it in items:
+        out.push(el("li", "", it))
+    return el("ul", attr("class", cls), out.join(""))
+
+# کد چندخطی: همیشه escape می‌شود، پس هر نمونهٔ کد بی‌خطر است
+fn code_block(code: Str, cls: Str) -> Str:
+    return el("pre", attr("class", cls), el("code", "", esc(code)))
+
+# پیوند امن: نشانی باید http(s)، mailto، / یا # باشد؛ هر چیز دیگر (javascript:، data:) رد می‌شود
+fn link(href: Str, label: Str, cls: Str) -> Str:
+    let h = trim(href)
+    let l = lower(h)
+    var ok = h != ""
+    if ok:
+        ok = starts_with(h, "/") or starts_with(h, "#") or starts_with(l, "https://") or starts_with(l, "http://") or starts_with(l, "mailto:")
+    if not ok:
+        panic("html: نشانی ناامن: " + href)
+    return el("a", attr("href", h) + attr("class", cls), esc(label))
+
+# صفحهٔ کامل HTML با کدگذاری و بدون اسکریپت درون‌خطی
+fn document(title: Str, lang: Str, dir: Str, head_extra: Str, body: Str) -> Str:
+    var head: [Str] = []
+    head.push(el("meta", attr("charset", "utf-8"), ""))
+    head.push(el("meta", attr("name", "viewport") + attr("content", "width=device-width, initial-scale=1"), ""))
+    head.push(el_text("title", "", title))
+    head.push(head_extra)
+    return "<!doctype html>\n" + el("html", attr("lang", lang) + attr("dir", dir), el("head", "", head.join("")) + el("body", "", body))
