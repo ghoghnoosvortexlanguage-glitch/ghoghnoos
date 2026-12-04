@@ -307,8 +307,8 @@ fn nav(t: Map[Str, Str], en: Map[Str, Str], cur: Str, names: Map[Str, Str]) -> S
     items.push(link("#install", pick(t, en, "install.title"), "qq-nav-a"))
     items.push(link("#download", pick(t, en, "dl.title"), "qq-nav-a"))
     var site_items: [Str] = []
-    site_items.push(link("/", pick(t, en, "site.home"), "qq-nav-a"))
-    site_items.push(link("/ghoghnoos/learn", pick(t, en, "learn.link"), "qq-nav-a qq-nav-cta"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/", pick(t, en, "site.home"), "qq-nav-a"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/ghoghnoos/learn", pick(t, en, "learn.link"), "qq-nav-a qq-nav-cta"))
     let name = el_text("span", attr("class", "qq-nav-name"), pick(t, en, "title"))
     let links = el("nav", attr("class", "qq-nav-links") + attr("aria-label", pick(t, en, "title")), items.join(""))
     let site_links = el("nav", attr("class", "qq-nav-links") + attr("aria-label", pick(t, en, "learn.link")), site_items.join(""))
@@ -320,17 +320,17 @@ fn footer(t: Map[Str, Str], en: Map[Str, Str], cur: Str, names: Map[Str, Str]) -
     let inner = el_text("h2", attr("class", "qq-h2"), pick(t, en, "next.title"))
     let inner2 = inner + para(pick(t, en, "next.text"), "qq-lead") + actions
     var site_items: [Str] = []
-    site_items.push(link("/", pick(t, en, "site.home"), "qq-btn"))
-    site_items.push(link("/3d", pick(t, en, "site.3d"), "qq-btn"))
-    site_items.push(link("/animations", pick(t, en, "site.anim"), "qq-btn"))
-    site_items.push(link("/about", pick(t, en, "site.about"), "qq-btn"))
-    site_items.push(link("/ghoghnoos/learn", pick(t, en, "learn.link"), "qq-btn"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/", pick(t, en, "site.home"), "qq-btn"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/3d", pick(t, en, "site.3d"), "qq-btn"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/animations", pick(t, en, "site.anim"), "qq-btn"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/about", pick(t, en, "site.about"), "qq-btn"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/ghoghnoos/learn", pick(t, en, "learn.link"), "qq-btn"))
     let site_box = el("div", attr("class", "qq-actions"), site_items.join(""))
     var lang_items: [Str] = []
     for c in ["fa", "en", "ar", "tr", "ru", "zh-CN", "es", "de"]:
-        var href = "/ghoghnoos"
+        var href = "https://www.ghoghnoosvortex.com/ghoghnoos"
         if c != "fa":
-            href = "/ghoghnoos?lang=" + c
+            href = "https://www.ghoghnoosvortex.com/ghoghnoos?lang=" + c
         var extra = ""
         if c == cur:
             extra = attr("aria-current", "page")

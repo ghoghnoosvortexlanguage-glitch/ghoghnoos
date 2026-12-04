@@ -63,6 +63,13 @@ for f in "$out"/page.*.html "$out/learn.fa.html"; do
                     bad_links="$bad_links $href(no-route)"
                 fi
                 ;;
+            https://www.ghoghnoosvortex.com/*)
+                p="${href#https://www.ghoghnoosvortex.com/}"; p="${p%%\?*}"; p="${p%%#*}"
+                if [ -z "$p" ]; then continue; fi
+                if [ ! -f "$SITE_ROOT/app/$p/page.tsx" ] && [ ! -f "$SITE_ROOT/app/$p/route.ts" ]; then
+                    bad_links="$bad_links $href(no-route)"
+                fi
+                ;;
             *://*) ;;
             *) bad_links="$bad_links $href(relative)" ;;
         esac
@@ -84,7 +91,7 @@ for code in fa en ar tr ru zh-CN es de; do
     grep -q '<style>' "$f" || fail "$code: شیوه‌نامهٔ درون‌خطی نیست"
     grep -q 'id="practice"' "$f" || fail "$code: بخش تمرین نیست"
     grep -q 'class="qq-ans"' "$f" || fail "$code: پاسخ تمرین نیست"
-    grep -q 'href="/ghoghnoos/learn"' "$f" || fail "$code: پیوند آموزش نیست"
+    grep -q 'href="https://www.ghoghnoosvortex.com/ghoghnoos/learn"' "$f" || fail "$code: پیوند آموزش نیست"
     grep -q 'href="/downloads/qoqnoos/' "$f" || fail "$code: پیوند دانلود نیست"
     size=$(wc -c < "$f")
     [ "$size" -lt 65536 ] || fail "$code: حجم $size بایت"

@@ -433,11 +433,11 @@ var page: [Str] = []
 page.push(el_text("a", attr("class", "qq-skip") + attr("href", "#main"), "رفتن به محتوا"))
 
 var nav_items: [Str] = []
-nav_items.push(link("/", "خانه", "qq-nav-a"))
-nav_items.push(link("/3d", "گالری سه‌بعدی", "qq-nav-a"))
-nav_items.push(link("/animations", "انیمیشن‌ها", "qq-nav-a"))
-nav_items.push(link("/about", "دربارهٔ ما", "qq-nav-a"))
-nav_items.push(link("/ghoghnoos", "صفحهٔ زبان", "qq-nav-a qq-nav-cta"))
+nav_items.push(link("https://www.ghoghnoosvortex.com/", "خانه", "qq-nav-a"))
+nav_items.push(link("https://www.ghoghnoosvortex.com/3d", "گالری سه‌بعدی", "qq-nav-a"))
+nav_items.push(link("https://www.ghoghnoosvortex.com/animations", "انیمیشن‌ها", "qq-nav-a"))
+nav_items.push(link("https://www.ghoghnoosvortex.com/about", "دربارهٔ ما", "qq-nav-a"))
+nav_items.push(link("https://www.ghoghnoosvortex.com/ghoghnoos", "صفحهٔ زبان", "qq-nav-a qq-nav-cta"))
 let name = el_text("span", attr("class", "qq-nav-name"), "ققنوس")
 let nav_links = el("nav", attr("class", "qq-nav-links") + attr("aria-label", "پیوندهای سایت"), nav_items.join(""))
 page.push(el("div", attr("class", "qq-wrap"), el("div", attr("class", "qq-nav"), name + nav_links)))
@@ -448,7 +448,7 @@ hero.push(el_text("h1", attr("class", "qq-h1"), "از پلهٔ صفر تا بر�
 hero.push(el_text("p", attr("class", "qq-sub"), "همهٔ پله‌ها با کد و خروجی واقعی: هر نمونه پیش از چاپ در همین صفحه با کامپایلر ققنوس اجرا شده است."))
 var acts: [Str] = []
 acts.push(link("#main", "شروع از پلهٔ اول", "qq-btn qq-btn-main"))
-acts.push(link("/ghoghnoos", "دانلود و نصب", "qq-btn"))
+acts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos", "دانلود و نصب", "qq-btn"))
 hero.push(el("div", attr("class", "qq-actions"), acts.join("")))
 var stats: [Str] = []
 stats.push(el("li", "", "پله " + "<b>" + str(levels) + "</b>"))
@@ -464,8 +464,8 @@ var foot: [Str] = []
 foot.push(el_text("h2", attr("class", "qq-h2"), "قدم بعدی"))
 foot.push(el_text("p", attr("class", "qq-lead"), "اگر پله‌ای را رد کردی، صفحهٔ زبان را باز کن و همان نمونه را در محیط ققنوس اجرا کن؛ خروجی باید مو‌به‌مو همین باشد."))
 var facts: [Str] = []
-facts.push(link("/ghoghnoos", "صفحهٔ زبان و دانلود", "qq-btn qq-btn-main"))
-facts.push(link("/ghoghnoos#install", "نصب در سه گام", "qq-btn"))
+facts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos", "صفحهٔ زبان و دانلود", "qq-btn qq-btn-main"))
+facts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos#install", "نصب در سه گام", "qq-btn"))
 foot.push(el("div", attr("class", "qq-actions"), facts.join("")))
 page.push(el("footer", attr("class", "qq-foot"), el("div", attr("class", "qq-wrap"), foot.join(""))))
 
