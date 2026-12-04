@@ -10,6 +10,7 @@ echo "== آزمون حالت --no-gc (کامپایلر و محیط بدون جم
 echo "== آزمون قرارداد پارامتر sink (G304) =="; bash ./scripts/params-test.sh || rc=1
 echo "== آزمون قرض بی‌کپی (G305) =="; bash ./scripts/borrow-test.sh || rc=1
 echo "== آزمون حذف بررسی محدودهٔ اثبات‌شده (G306) =="; bash ./scripts/bounds-test.sh || rc=1
+echo "== آزمون مالکیت صریح Box/Cell (G307) =="; bash ./scripts/mem-test.sh || rc=1
 echo "== آزمون HTML امن (G310) =="; bash ./scripts/html-test.sh || rc=1
 echo "== آزمون صفحهٔ زبان سایت با ققنوس (G311) =="; bash ./scripts/site-page-test.sh || rc=1
 echo "== آزمون باینری تنها (بدون مفسر و بدون کد منبع) =="; bash ./scripts/standalone-test.sh || rc=1

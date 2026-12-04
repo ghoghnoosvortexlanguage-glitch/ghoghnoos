@@ -21994,6 +21994,60 @@ fn emb_47() -> Str:
 
 fn emb_48() -> Str:
     var p: [Str] = []
+    p.push("# GhOGhNOOS — GhOGhNOOS License (LICENSE)")
+    p.push("# qq.mem: explicit ownership wrappers (G307).")
+    p.push("#")
+    p.push("# In Quqnous a value is copied on assignment and a container is copied on first write, so")
+    p.push("# ownership is already the default. These wrappers make that ownership *visible* in the type:")
+    p.push("# a `Box[T]` says \"this is the one owner\", a `Cell[T]` says \"this is a storage slot meant to")
+    p.push("# be handed around with `inout`\". Both are value types: nothing is shared behind them, and")
+    p.push("# dropping is still deterministic at end of scope.")
+    p.push("#")
+    p.push("# Rc[T]/Arc[T]/Weak[T] are not here on purpose: a shared reference count needs a shared,")
+    p.push("# mutable header, which needs the raw-pointer layer (G401/G402). Building them now would mean")
+    p.push("# a counter that lies. They follow G401.")
+    p.push("")
+    p.push("## One owner of a value. `box` takes it, `unbox` gives it back; nothing is shared.")
+    p.push("pub struct Box[T]:")
+    p.push("    value: T")
+    p.push("")
+    p.push("pub fn box[T](v: T) -> Box[T]:")
+    p.push("    return Box(value: v)")
+    p.push("")
+    p.push("## Take the value out of its box. The box is consumed (`sink`), so it cannot be used twice.")
+    p.push("pub fn unbox[T](sink b: Box[T]) -> T:")
+    p.push("    return b.value")
+    p.push("")
+    p.push("## Read a boxed value without consuming the box (a copy of the value comes out).")
+    p.push("pub fn peek[T](b: Box[T]) -> T:")
+    p.push("    return b.value")
+    p.push("")
+    p.push("## Replace the value inside a box, keeping the same owner.")
+    p.push("pub fn rebind[T](inout b: Box[T], v: T):")
+    p.push("    b.value = v")
+    p.push("")
+    p.push("## A storage slot handed around explicitly: `inout` is how a callee writes into it, and the")
+    p.push("## caller always sees the result because the slot is the caller's own.")
+    p.push("pub struct Cell[T]:")
+    p.push("    value: T")
+    p.push("")
+    p.push("pub fn cell[T](v: T) -> Cell[T]:")
+    p.push("    return Cell(value: v)")
+    p.push("")
+    p.push("pub fn cell_get[T](c: Cell[T]) -> T:")
+    p.push("    return c.value")
+    p.push("")
+    p.push("pub fn cell_set[T](inout c: Cell[T], v: T):")
+    p.push("    c.value = v")
+    p.push("")
+    p.push("## Update the cell from its current value: `cell_update(c, (n: Int) => n + 1)`.")
+    p.push("pub fn cell_update[T](inout c: Cell[T], f: Fn(T) -> T):")
+    p.push("    c.value = f(c.value)")
+    p.push("")
+    return p.join("\n")
+
+fn emb_49() -> Str:
+    var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.numeric: exact arithmetic that does not fit an Int (G218).")
     p.push("#   BigInt  — arbitrary-precision integer: sign plus base-10^9 limbs, little endian.")
@@ -22467,7 +22521,7 @@ fn emb_48() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_49() -> Str:
+fn emb_50() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11: RFC 6979 and RFC 5903 vectors, the ladder against qq.crypto's double-and-add, refusal of bad input; scripts/p256-check.sh and scripts/ci.sh green (D-105).")
@@ -22771,7 +22825,7 @@ fn emb_49() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_50() -> Str:
+fn emb_51() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.rand: deterministic pseudo-random numbers (xoshiro256** seeded with SplitMix64) and helpers.")
@@ -22967,7 +23021,7 @@ fn emb_50() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_51() -> Str:
+fn emb_52() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# NOT COMPILED AND NOT TESTED YET (written 2026-11-17 without being able to run the compiler). Run: bash scripts/sha3-test.sh")
@@ -23161,7 +23215,7 @@ fn emb_51() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_52() -> Str:
+fn emb_53() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.test: assertion‌ها، چیدمان (fixture)، آزمون ویژگی‌محور و آشفت‌سنجی (fuzz) روی زیرساخت")
@@ -23362,7 +23416,7 @@ fn emb_52() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_53() -> Str:
+fn emb_54() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.time: wall clock and calendars. The wall clock is CLOCK_REALTIME (`time_ms`), the")
@@ -23642,7 +23696,7 @@ fn emb_53() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_54() -> Str:
+fn emb_55() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection")
@@ -24367,7 +24421,7 @@ fn emb_54() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_55() -> Str:
+fn emb_56() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.unicode: Unicode text properties and segmentation (UAX #29) over the Unicode Character Database.")
@@ -25727,7 +25781,7 @@ fn emb_55() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_56() -> Str:
+fn emb_57() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# GENERATED by language/tools/gen_unicode.qq from the Unicode Character Database 18.0.0")
@@ -29426,7 +29480,7 @@ fn emb_56() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_57() -> Str:
+fn emb_58() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.units: units of measurement whose mismatches are compile errors (G219).")
@@ -29506,7 +29560,7 @@ fn emb_57() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_58() -> Str:
+fn emb_59() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses qq.tls: TLS 1.3 with the")
@@ -30228,7 +30282,7 @@ fn emb_58() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_59() -> Str:
+fn emb_60() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -31516,7 +31570,7 @@ fn emb_59() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_60() -> Str:
+fn emb_61() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only")
@@ -32486,11 +32540,11 @@ fn emb_60() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.qq", "compiler/fmt_text.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/collections.qq", "lib/qq/crypto.qq", "lib/qq/deflate.qq", "lib/qq/ed25519.qq", "lib/qq/html.qq", "lib/qq/iter.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/math.qq", "lib/qq/numeric.qq", "lib/qq/p256.qq", "lib/qq/rand.qq", "lib/qq/sha3.qq", "lib/qq/test.qq", "lib/qq/time.qq", "lib/qq/tls.qq", "lib/qq/unicode.qq", "lib/qq/unicode_data.qq", "lib/qq/units.qq", "lib/qq/web.qq", "lib/qq/x509.qq", "lib/qq/zstd.qq"]
+    return ["compiler/prelude.qq", "compiler/fmt_text.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/collections.qq", "lib/qq/crypto.qq", "lib/qq/deflate.qq", "lib/qq/ed25519.qq", "lib/qq/html.qq", "lib/qq/iter.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/math.qq", "lib/qq/mem.qq", "lib/qq/numeric.qq", "lib/qq/p256.qq", "lib/qq/rand.qq", "lib/qq/sha3.qq", "lib/qq/test.qq", "lib/qq/time.qq", "lib/qq/tls.qq", "lib/qq/unicode.qq", "lib/qq/unicode_data.qq", "lib/qq/units.qq", "lib/qq/web.qq", "lib/qq/x509.qq", "lib/qq/zstd.qq"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "335149254-709154983"
+    return "352552408-642563715"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -32590,30 +32644,32 @@ fn embedded_text(name: Str) -> Str:
         return emb_46()
     if name == "lib/qq/math.qq":
         return emb_47()
-    if name == "lib/qq/numeric.qq":
+    if name == "lib/qq/mem.qq":
         return emb_48()
-    if name == "lib/qq/p256.qq":
+    if name == "lib/qq/numeric.qq":
         return emb_49()
-    if name == "lib/qq/rand.qq":
+    if name == "lib/qq/p256.qq":
         return emb_50()
-    if name == "lib/qq/sha3.qq":
+    if name == "lib/qq/rand.qq":
         return emb_51()
-    if name == "lib/qq/test.qq":
+    if name == "lib/qq/sha3.qq":
         return emb_52()
-    if name == "lib/qq/time.qq":
+    if name == "lib/qq/test.qq":
         return emb_53()
-    if name == "lib/qq/tls.qq":
+    if name == "lib/qq/time.qq":
         return emb_54()
-    if name == "lib/qq/unicode.qq":
+    if name == "lib/qq/tls.qq":
         return emb_55()
-    if name == "lib/qq/unicode_data.qq":
+    if name == "lib/qq/unicode.qq":
         return emb_56()
-    if name == "lib/qq/units.qq":
+    if name == "lib/qq/unicode_data.qq":
         return emb_57()
-    if name == "lib/qq/web.qq":
+    if name == "lib/qq/units.qq":
         return emb_58()
-    if name == "lib/qq/x509.qq":
+    if name == "lib/qq/web.qq":
         return emb_59()
-    if name == "lib/qq/zstd.qq":
+    if name == "lib/qq/x509.qq":
         return emb_60()
+    if name == "lib/qq/zstd.qq":
+        return emb_61()
     return ""
