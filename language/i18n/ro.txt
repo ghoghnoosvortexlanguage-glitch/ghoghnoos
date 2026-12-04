@@ -265,3 +265,4 @@ check.panic_arg=panic primește exact un Str
 
 check.sink_arg=argumentul «sink» al funcției «{1}» trebuie să fie o variabilă pentru ca proprietatea să fie transferată
 check.sink_moved=variabila «{1}» a fost dată unei funcții cu «sink» și nu mai poate fi folosită; faceți o copie pentru utilizarea ulterioară
+check.inout_arg=argumentul «inout» al funcției «{1}» trebuie să fie o variabilă pentru ca noua valoare să fie scrisă înapoi

@@ -265,3 +265,4 @@ check.panic_arg=panic nhận đúng một Str
 
 check.sink_arg=đối số «sink» của hàm «{1}» phải là một biến để quyền sở hữu được chuyển giao
 check.sink_moved=biến «{1}» đã được chuyển cho một hàm bằng «sink» và không thể dùng nữa; hãy tạo một bản sao để dùng tiếp
+check.inout_arg=đối số «inout» của hàm «{1}» phải là một biến để giá trị mới được ghi trả lại

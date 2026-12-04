@@ -265,3 +265,4 @@ check.panic_arg=panic přijímá přesně jeden Str
 
 check.sink_arg=argument „sink“ funkce „{1}“ musí být proměnná, aby bylo vlastnictví převedeno
 check.sink_moved=proměnná „{1}“ byla předána funkci s „sink“ a již není použitelná; pořiďte kopii pro další použití
+check.inout_arg=argument „inout“ funkce „{1}“ musí být proměnná, aby se do ní zapsala nová hodnota

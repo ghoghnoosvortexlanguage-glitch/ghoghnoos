@@ -265,3 +265,4 @@ check.panic_arg=panic menerima tepat satu Str
 
 check.sink_arg=argumen «sink» fungsi «{1}» harus berupa variabel agar kepemilikannya dipindahkan
 check.sink_moved=variabel «{1}» diserahkan ke fungsi dengan «sink» dan tidak dapat digunakan lagi; ambil salinan untuk penggunaan selanjutnya
+check.inout_arg=argumen «inout» fungsi «{1}» harus berupa variabel agar nilai baru ditulis kembali ke sana

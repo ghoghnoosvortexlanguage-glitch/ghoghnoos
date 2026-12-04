@@ -265,3 +265,4 @@ check.panic_arg=a panic pontosan egy Str-t vár
 
 check.sink_arg=a(z) „{1}” függvény „sink” argumentumának változónak kell lennie, hogy a tulajdonlását átadja
 check.sink_moved=a(z) „{1}” változót „sink” módon adták át egy függvénynek, ezért már nem használható; készítsen másolatot a további használathoz
+check.inout_arg=a(z) „{1}” függvény „inout” argumentumának változónak kell lennie, hogy az új érték visszaíródjon

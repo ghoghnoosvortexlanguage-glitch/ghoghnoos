@@ -265,3 +265,4 @@ check.panic_arg=panic neemt precies één Str
 
 check.sink_arg=het argument „sink” van functie „{1}” moet een variabele zijn zodat het eigendom wordt overgedragen
 check.sink_moved=variabele „{1}” is met „sink” aan een functie gegeven en kan niet meer worden gebruikt; maak een kopie voor verder gebruik
+check.inout_arg=het argument „inout” van functie „{1}” moet een variabele zijn zodat de nieuwe waarde erin wordt teruggeschreven

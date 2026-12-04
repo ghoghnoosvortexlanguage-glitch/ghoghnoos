@@ -693,6 +693,22 @@ fn call_fn(name: Str, pre: [Node], args: [Node], want: Option[Node]) -> Node:
         push_rax()
         trace_pop()
         pop_rax()
+    # G304: `inout` — copy the callee's final slot back into the caller's variable
+    var has_inout = false
+    for j in 0..len(args):
+        if ps[len(pre) + j].num == 1:
+            has_inout = true
+    if has_inout:
+        let pushed = len(args) + extra
+        push_rax()
+        for j in 0..len(args):
+            if ps[len(pre) + j].num == 1 and args[j].k == "Var":
+                let at = place(args[j], false)
+                push_rax()
+                ld(RCX, RSP, 16 + 8 * (pushed - 1 - j))
+                pop(RAX)
+                st(RAX, 0, RCX)
+        pop_rax()
     if len(ps) > 0:
         add_rsp_imm32(8 * len(ps))
     return inst.ret

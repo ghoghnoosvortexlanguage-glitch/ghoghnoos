@@ -265,3 +265,4 @@ check.panic_arg=panic takes exactly one Str
 
 check.sink_arg=The «sink» argument of function «{1}» must be a variable so its ownership is moved
 check.sink_moved=variable «{1}» was given to a function with «sink» and can no longer be used; take a copy for further use
+check.inout_arg=the «inout» argument of function «{1}» must be a variable so the new value is written back to it

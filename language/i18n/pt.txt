@@ -265,3 +265,4 @@ check.panic_arg=panic recebe exatamente um Str
 
 check.sink_arg=o argumento «sink» da função «{1}» deve ser uma variável para que a sua propriedade seja transferida
 check.sink_moved=a variável «{1}» foi entregue a uma função com «sink» e já não pode ser usada; faça uma cópia para uso posterior
+check.inout_arg=o argumento «inout» da função «{1}» deve ser uma variável para que o novo valor lhe seja devolvido

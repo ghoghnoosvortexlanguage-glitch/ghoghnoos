@@ -52,6 +52,33 @@ let b = consume(a)
 print(other())
 print(b)
 QQ
+cat > "$T/inout_ok.qq" <<'QQ'
+fn bump(inout n: Int):
+    n = n + 1
+
+fn shout(inout s: Str):
+    s = s + "!"
+
+var x = 41
+bump(x)
+print(x)
+var t = "hi"
+shout(t)
+print(t)
+QQ
+cat > "$T/inout_let.qq" <<'QQ'
+fn bump(inout n: Int):
+    n = n + 1
+
+let x = 41
+bump(x)
+QQ
+cat > "$T/inout_lit.qq" <<'QQ'
+fn bump(inout n: Int):
+    n = n + 1
+
+bump(1)
+QQ
 
 if out="$("$BIN" run "$T/ok.qq" 2>&1)" && [ "$out" = "hello
 hello" ]; then
@@ -98,6 +125,39 @@ if "$BIN" --lang en check "$T/use_after.qq" 2>&1 | grep -q 'ownership\|sink'; th
     pass "پیام در کاتالوگ انگلیسی هم ترجمه شده است"
 else
     fail "ترجمه‌ی پیام sink"
+fi
+
+if out="$("$BIN" run "$T/inout_ok.qq" 2>&1)" && [ "$out" = "42
+hi!" ]; then
+    pass "inout: مقدار تازه به متغیر فراخوان برمی‌گردد (مفسر)"
+else
+    fail "inout در برنامه‌ی درست (مفسر)"
+    echo "$out" | tail -5
+fi
+
+if "$BIN" build "$T/inout_ok.qq" -o "$T/inoutbin" >/dev/null 2>&1 && [ "$("$T/inoutbin")" = "42
+hi!" ]; then
+    pass "inout: همان نتیجه در کدساز بومی"
+else
+    fail "inout (بومی)"
+fi
+
+if "$BIN" run "$T/inout_let.qq" >/dev/null 2>&1; then
+    fail "inout روی متغیر تغییرناپذیر باید خطا بدهد"
+else
+    pass "inout فقط متغیر (var) می‌پذیرد"
+fi
+
+if out="$("$BIN" run "$T/inout_lit.qq" 2>&1)"; then
+    fail "آرگومان غیرمتغیر برای inout باید خطا بدهد"
+else
+    echo "$out" | grep -q 'inout' && pass "آرگومان inout باید متغیر باشد" || { fail "پیام آرگومان inout"; echo "$out"; }
+fi
+
+if "$BIN" --lang de check "$T/inout_lit.qq" 2>&1 | grep -q 'inout'; then
+    pass "پیام inout در کاتالوگ آلمانی هم ترجمه شده است"
+else
+    fail "ترجمه‌ی پیام inout"
 fi
 
 exit "$rc"

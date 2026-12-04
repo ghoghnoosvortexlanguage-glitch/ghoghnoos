@@ -11,6 +11,7 @@ global i_structs: Map[Str, Node] = {}
 global i_enums: Map[Str, Node] = {}
 global i_globals: Map[Str, Val] = {}
 global fr: [Map[Str, Val]] = [{}]
+global i_inout_out: Map[Str, Val] = {}
 global depth = 0
 global depth_max = 20000
 global early = false
@@ -100,6 +101,16 @@ fn i_set_var(name: Str, v: Val) -> Bool:
         i_globals[name] = v
         return true
     return false
+
+# G304: the argument node that fills parameter `j`, whether the call used positional or named arguments
+fn i_arg_node(pname: Str, args: [Node], j: Int) -> Node:
+    for a in args:
+        if a.flag:
+            for a2 in args:
+                if a2.flag and a2.name == pname:
+                    return a2.kids[0]
+            return args[j]
+    return args[j]
 
 # ---------- statements ----------
 
@@ -1151,7 +1162,16 @@ fn i_eval(e: Node) -> Val:
         let vals = i_ordered(names, e.kids)
         if early:
             return vunit()
-        return i_call_user(e.name, vals, e.line)
+        let call_r = i_call_user(e.name, vals, e.line)
+        # G304: `inout` — hand the callee's final value back to the caller's variable
+        var pi = 0
+        while pi < len(names):
+            if i_funcs[e.name].kids[1].kids[pi].num == 1 and i_inout_out.has(names[pi]):
+                let target = i_arg_node(names[pi], e.kids, pi)
+                if target.k == "Var":
+                    i_set_var(target.name, i_inout_out[names[pi]])
+            pi += 1
+        return call_r
     if k == "Call":
         var vals: [Val] = []
         for a in e.kids:
@@ -1351,6 +1371,11 @@ fn i_call_user(name: Str, vals: [Val], line: Int) -> Val:
         di -= 1
     i_fn_names.pop()
     i_fn_lines.pop()
+    # G304: `inout` params carry the callee's final value back; collected here while the scope is alive
+    i_inout_out = {}
+    for p in ps:
+        if p.num == 1 and scope.has(p.name):
+            i_inout_out[p.name] = scope[p.name]
     fr = saved
     depth -= 1
     i_defers = saved_defers

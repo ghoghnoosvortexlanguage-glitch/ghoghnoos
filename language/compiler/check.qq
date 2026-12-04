@@ -519,7 +519,8 @@ fn check_func_body(f: Node):
     for q in f.kids[1].kids:
         if c_scopes[0].has(q.name):
             cerr(f.line, "پارامتر «" + q.name + "» تکراری است")
-        c_scopes[0][q.name] = VI(ty: q.kids[0], mutable: false)
+        # G304: an `inout` parameter is assigned inside the callee; every other parameter is read-only
+        c_scopes[0][q.name] = VI(ty: q.kids[0], mutable: q.num == 1)
     c_ret = f.kids[2]
     c_loops = 0
     c_labels = []
@@ -583,6 +584,13 @@ fn sink_check(what: Str, mods: [Int], args: [Node], line: Int):
                 cerr(line, "آرگومان «sink» تابع «" + what + "» باید یک متغیر باشد تا مالکیتش منتقل شود")
             else:
                 sink_take(a.name, line)
+        elif mods[i] == 1:
+            # G304: `inout` writes the new value back, so the caller must pass a place it owns and may change
+            let a = args[i]
+            if a.k != "Var":
+                cerr(line, "آرگومان «inout» تابع «" + what + "» باید یک متغیر باشد تا مقدار تازه به آن برگردد")
+            else:
+                require_mutable_place(a, "inout", line)
         i += 1
 
 

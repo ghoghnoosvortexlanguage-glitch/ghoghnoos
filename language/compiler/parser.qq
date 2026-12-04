@@ -614,6 +614,10 @@ fn parse_func_in(self_ty: Node, need_body: Bool) -> Node:
             if pname == "sink" and pk() == "Ident":
                 mod = 2
                 pname = ident("نام پارامتر")
+            # G304: `inout x: T` — the callee may change the value; the caller's variable receives the new value
+            elif pname == "inout" and pk() == "Ident":
+                mod = 1
+                pname = ident("نام پارامتر")
             if pname == "self" and self_ty.k != "None" and pk() != "Colon":
                 var p = with_kids("Param", [self_ty], 0)
                 p.name = pname

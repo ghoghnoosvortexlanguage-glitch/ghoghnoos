@@ -265,3 +265,4 @@ check.panic_arg=panic tam olarak bir Str alır
 
 check.sink_arg=«{1}» işlevinin «sink» değişkeni, sahipliği devredilecek şekilde bir değişken olmalıdır
 check.sink_moved=«{1}» değişkeni «sink» ile bir işleve verildi ve artık kullanılamaz; sonraki kullanım için bir kopya alın
+check.inout_arg=«{1}» işlevinin «inout» değişkeni, yeni değerin geri yazılması için bir değişken olmalıdır

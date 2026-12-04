@@ -265,3 +265,4 @@ check.panic_arg=panic nimmt genau einen Str
 
 check.sink_arg=das Argument „sink“ der Funktion „{1}“ muss eine Variable sein, damit ihre Besitzrechte übertragen werden
 check.sink_moved=die Variable „{1}“ wurde mit „sink“ an eine Funktion übergeben und ist nicht mehr verwendbar; erstellen Sie eine Kopie für die weitere Verwendung
+check.inout_arg=das Argument „inout“ der Funktion „{1}“ muss eine Variable sein, damit der neue Wert dorthin zurückgeschrieben werden kann

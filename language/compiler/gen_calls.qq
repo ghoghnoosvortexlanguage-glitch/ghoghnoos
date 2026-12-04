@@ -897,7 +897,13 @@ fn lambda_fn(params: [Node], body: Node, want: Option[Node]) -> Node:
         rt0 = value(body, want_ret)
     g_moves = outer_moves
     bind(gf.epilogue)
-    drop_frame(pslots)
+    # G304: `inout` params are handed back to the caller, so the callee must not drop them
+    var dparams: [Slot] = []
+    for i in 0..n:
+        if params[i].num != 1:
+            dparams.push(pslots[i])
+    dparams.push(Slot(off: 16, t: t_func(nop, t_unit())))
+    drop_frame(dparams)
     mov_rsp_rbp()
     pop_rbp()
     ret()
