@@ -269,3 +269,4 @@ check.inout_arg=l'argument «inout» de la fonction «{1}» doit être une varia
 check.borrow_place=on ne peut emprunter qu'un emplacement (variable, champ ou indice), pas une valeur temporaire
 check.borrow_store=l'emprunt «&» ne peut pas être stocké dans une variable ; passez-le directement à l'appel
 check.borrow_return=l'emprunt «&» ne peut pas être renvoyé par une fonction ; renvoyez le propriétaire ou copiez
+check.unsafe_only=l’appel «{1}» n’est autorisé qu’à l’intérieur d’un bloc unsafe ou d’une fonction unsafe fn

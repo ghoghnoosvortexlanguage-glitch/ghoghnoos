@@ -269,3 +269,4 @@ check.inout_arg=함수 «{1}»의 «inout» 인수는 새 값을 되돌려 쓰�
 check.borrow_place=대여는 변수·필드·인덱스 같은 장소에서만 가능하며 임시 값에서는 할 수 없습니다
 check.borrow_store=대여 «&»은(는) 변수에 저장할 수 없습니다. 호출에 바로 넘기세요
 check.borrow_return=대여 «&»은(는) 함수에서 반환할 수 없습니다. 소유자를 반환하거나 복사본을 만드세요
+check.unsafe_only=「{1}」 호출은 unsafe 블록 또는 unsafe fn 함수 안에서만 허용됩니다

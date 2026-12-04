@@ -269,3 +269,4 @@ check.inout_arg=argument „inout” funkcji „{1}” musi być zmienną, aby z
 check.borrow_place=pożyczyć można tylko miejsce (zmienną, pole lub indeks), a nie wartość tymczasową
 check.borrow_store=pożyczki „&” nie można zapisać w zmiennej; przekaż ją prosto do wywołania
 check.borrow_return=pożyczki „&” nie można zwrócić z funkcji; zwróć właściciela albo zrób kopię
+check.unsafe_only=wywołanie «{1}» jest dozwolone tylko wewnątrz bloku unsafe lub funkcji unsafe fn

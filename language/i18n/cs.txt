@@ -269,3 +269,4 @@ check.inout_arg=argument „inout“ funkce „{1}“ musí být proměnná, aby
 check.borrow_place=půjčit lze jen místo (proměnnou, pole nebo index), ne dočasnou hodnotu
 check.borrow_store=výpůjčku „&“ nelze uložit do proměnné; předej ji přímo volání
 check.borrow_return=výpůjčku „&“ nelze vrátit z funkce; vrať vlastníka nebo pořiď kopii
+check.unsafe_only=volání «{1}» je povoleno pouze uvnitř bloku unsafe nebo funkce unsafe fn

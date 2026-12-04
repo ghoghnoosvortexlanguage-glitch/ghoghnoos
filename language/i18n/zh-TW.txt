@@ -269,3 +269,4 @@ check.inout_arg=函式«{1}»的「inout」引數必須是變數，新值才能�
 check.borrow_place=只能借用具體位置（變數、欄位或索引），不能借用暫時值
 check.borrow_store=借用「&」不能存入變數；請直接傳給呼叫
 check.borrow_return=借用「&」不能從函式返回；請返回持有者或取一個副本
+check.unsafe_only=呼叫「{1}」只能在 unsafe 區塊或 unsafe fn 函式內進行

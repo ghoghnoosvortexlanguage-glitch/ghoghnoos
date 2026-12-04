@@ -269,3 +269,4 @@ check.inout_arg=het argument „inout” van functie „{1}” moet een variabel
 check.borrow_place=je kunt alleen van een plaats (variabele, veld of index) lenen, niet van een tijdelijke waarde
 check.borrow_store=de lening „&” kan niet in een variabele worden bewaard; geef hem direct aan de aanroep
 check.borrow_return=de lening „&” kan niet uit een functie worden teruggegeven; geef de eigenaar terug of kopieer
+check.unsafe_only=de aanroep «{1}» is alleen binnen een unsafe-blok of een unsafe-fn-functie toegestaan

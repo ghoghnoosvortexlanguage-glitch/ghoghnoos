@@ -269,3 +269,4 @@ check.inout_arg=the «inout» argument of function «{1}» must be a variable so
 check.borrow_place=a borrow can only name a place (variable, field or index), not a temporary value
 check.borrow_store=a borrow («&») cannot be stored in a variable; pass it straight to the call
 check.borrow_return=a borrow («&») cannot be returned from a function; return the owner or take a copy
+check.unsafe_only=the call «{1}» is allowed only inside an unsafe block or an unsafe fn

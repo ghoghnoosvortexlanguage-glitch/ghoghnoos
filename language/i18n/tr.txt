@@ -269,3 +269,4 @@ check.inout_arg=«{1}» işlevinin «inout» değişkeni, yeni değerin geri yaz
 check.borrow_place=ödünç yalnızca bir yerden (değişken, alan veya dizin) alınabilir, geçici bir değerden alınamaz
 check.borrow_store=«&» ödüncü bir değişkende saklanamaz; doğrudan çağrıya verin
 check.borrow_return=«&» ödüncü bir işlevden döndürülemez; sahibini döndürün veya kopya alın
+check.unsafe_only=«{1}» çağrısına yalnızca unsafe bloğu içinde ya da unsafe fn işlevinde izin verilir

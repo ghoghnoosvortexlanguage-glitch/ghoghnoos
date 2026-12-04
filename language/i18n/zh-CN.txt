@@ -269,3 +269,4 @@ check.inout_arg=函数«{1}»的«inout»实参必须是变量，新值才能写
 check.borrow_place=只能借用具体位置（变量、字段或下标），不能借用临时值
 check.borrow_store=借用«&»不能保存到变量中；请直接传给调用
 check.borrow_return=借用«&»不能从函数返回；请返回持有者或取一个副本
+check.unsafe_only=调用「{1}」只能在 unsafe 块或 unsafe fn 函数内进行

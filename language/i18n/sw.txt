@@ -269,3 +269,4 @@ check.inout_arg=hoja «inout» ya function «{1}» lazima iwe tofauti ili thaman
 check.borrow_place=unaweza kuazima tu kutoka mahali (kigeu, sehemu au faharasa), si thamani ya muda
 check.borrow_store=azima «&» haiwezi kuhifadhiwa katika kigeu; ipitishe moja kwa moja kwa wito
 check.borrow_return=azima «&» haiwezi kurudishwa kutoka function; rudisha mmiliki au chukua nakala
+check.unsafe_only=uitaji wa «{1}» unaruhusiwa ndani ya unsafe block au unsafe fn pekee

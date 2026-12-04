@@ -309,9 +309,23 @@ fn parse_program() -> Node:
             continue
         if len(attrs.kids) > 0 and k != "Struct" and k != "Fn" and not (k == "Ident" and peek().text == "pub"):
             pfail("در این نسخه ویژگی فقط پیش از fn و struct معنا دارد")
+        if k == "Ident" and peek().text == "unsafe" and pk_at(1) == "Fn":
+            # G401: `unsafe fn` — the whole body may use the raw-memory intrinsics
+            advance()
+            var uf = parse_func_in(node("None", 0), true)
+            uf.num = 1
+            funcs.kids.push(uf)
+            continue
         if k == "Ident" and peek().text == "pub":
             advance()
             let nk = pk()
+            if nk == "Ident" and peek().text == "unsafe" and pk_at(1) == "Fn":
+                advance()
+                var puf = parse_func_in(node("None", 0), true)
+                puf.num = 1
+                p_pubs[puf.name] = true
+                funcs.kids.push(puf)
+                continue
             if nk == "Fn":
                 var pf = parse_func_in(node("None", 0), true)
                 if len(attrs.kids) > 0:
@@ -902,6 +916,10 @@ fn parse_stmt() -> Node:
             s.name = ident("برچسب حلقه")
         end_stmt()
         return s
+    if k == "Ident" and peek().text == "unsafe" and pk_at(1) == "Colon":
+        # G401: `unsafe:` opens a block where the raw-memory intrinsics are allowed
+        advance()
+        return with_kids("Unsafe", [parse_block()], line)
     if k == "Defer":
         advance()
         let call = parse_expr()

@@ -269,3 +269,4 @@ check.inout_arg=das Argument „inout“ der Funktion „{1}“ muss eine Variab
 check.borrow_place=ausgeliehen werden kann nur ein Ort (Variable, Feld oder Index), kein temporärer Wert
 check.borrow_store=die Ausleihe „&“ kann nicht in einer Variablen gespeichert werden; gib sie direkt an den Aufruf
 check.borrow_return=die Ausleihe „&“ kann nicht aus einer Funktion zurückgegeben werden; gib den Eigentümer zurück oder kopiere
+check.unsafe_only=der Aufruf «{1}» ist nur innerhalb eines unsafe-Blocks oder einer unsafe-fn-Funktion erlaubt

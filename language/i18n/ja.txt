@@ -269,3 +269,4 @@ check.inout_arg=関数「{1}」の「inout」引数は、新しい値を書き�
 check.borrow_place=借用は変数・フィールド・添字のような場所からのみ可能で、一時的な値からはできません
 check.borrow_store=借用「&」は変数に保存できません。呼び出しにそのまま渡してください
 check.borrow_return=借用「&」は関数から返せません。所有者を返すかコピーを取ってください
+check.unsafe_only=呼び出し「{1}」は unsafe ブロックまたは unsafe fn 関数の中でのみ許されます

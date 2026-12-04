@@ -269,3 +269,4 @@ check.inout_arg=argumen «inout» fungsi «{1}» harus berupa variabel agar nila
 check.borrow_place=pinjaman hanya bisa diambil dari sebuah tempat (variabel, field, atau indeks), bukan nilai sementara
 check.borrow_store=pinjaman «&» tidak bisa disimpan dalam variabel; berikan langsung ke pemanggilan
 check.borrow_return=pinjaman «&» tidak bisa dikembalikan dari fungsi; kembalikan pemiliknya atau ambil salinan
+check.unsafe_only=panggilan «{1}» hanya diizinkan di dalam blok unsafe atau fungsi unsafe fn

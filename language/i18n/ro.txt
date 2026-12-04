@@ -269,3 +269,4 @@ check.inout_arg=argumentul «inout» al funcției «{1}» trebuie să fie o vari
 check.borrow_place=se poate împrumuta doar un loc (variabilă, câmp sau index), nu o valoare temporară
 check.borrow_store=împrumutul «&» nu poate fi păstrat într-o variabilă; dă-l direct apelului
 check.borrow_return=împrumutul «&» nu poate fi returnat dintr-o funcție; returnează proprietarul sau fă o copie
+check.unsafe_only=apelul «{1}» este permis doar în interiorul unui bloc unsafe sau al unei funcții unsafe fn

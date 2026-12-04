@@ -35,6 +35,9 @@ global c_scopes: [Map[Str, VI]] = []
 global c_ret = node("NoType", 0)
 global c_loops = 0
 global c_defer_depth = 0
+# G401: depth of `unsafe:` blocks / `unsafe fn` bodies we are inside, and the names of unsafe functions
+global c_unsafe_depth = 0
+global c_unsafe_funcs: Map[Str, Bool] = {}
 global c_labels: [Str] = []
 # G304: names whose value was handed over with `sink`; using one afterwards is a compile-time error
 global c_moved: [Map[Str, Bool]] = []
@@ -389,6 +392,8 @@ fn check_program(p: Node):
             md.push(q.num)
         valid_type(f.kids[2], f.line)
         c_funcs[f.name] = Sig(params: ps, names: ns, ret: f.kids[2], tps: tp_names(f), bounds: tp_bounds(f), mods: md)
+        if f.num == 1:
+            c_unsafe_funcs[f.name] = true
     c_tparams.clear()
     for im in p.kids[1].kids:
         let target = im.kids[1]
@@ -538,7 +543,11 @@ fn check_func_body(f: Node):
     c_loops = 0
     c_labels = []
     c_defer_depth += 1
+    if f.num == 1:
+        c_unsafe_depth += 1
     check_stmts(f.kids[3].kids)
+    if f.num == 1:
+        c_unsafe_depth -= 1
     c_defer_depth -= 1
     if f.kids[2].k != "TUnit" and not always_returns(f.kids[3].kids):
         cerr(f.line, "تابع «" + f.name + "» باید در همه‌ی مسیرها مقدار " + tname(f.kids[2]) + " برگرداند")
@@ -1072,6 +1081,11 @@ fn check_stmt(s: Node):
         let e = s.kids[len(s.kids) - 1]
         if e.flag:
             check_block(e.kids[0].kids)
+    elif k == "Unsafe":
+        # G401: the raw-memory intrinsics are allowed inside; nothing else changes
+        c_unsafe_depth += 1
+        check_block(s.kids[0].kids)
+        c_unsafe_depth -= 1
     elif k == "Defer":
         # G220: defer takes a call and runs when the function exits; it is only allowed at the
         # top level of a function body, because the epilogue emits it once
@@ -1751,6 +1765,8 @@ fn check_expr(e: Node, expect: Node) -> Node:
 fn check_call(e: Node, expect: Node) -> Node:
     let name = e.name
     let line = e.line
+    if c_unsafe_depth == 0 and (name == "__peek" or name == "__poke" or name == "__syscall" or c_unsafe_funcs.has(name)):
+        cerr(line, "فراخوانی «" + name + "» فقط درون بلوک unsafe یا تابع unsafe fn مجاز است")
     if c_deprecated.has(name):
         warn_msg("هشدار [خط " + str(line) + "]: تابع «" + name + "» منسوخ است: " + c_deprecated[name])
     match lookup(name):

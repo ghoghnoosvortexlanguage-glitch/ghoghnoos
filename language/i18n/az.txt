@@ -269,3 +269,4 @@ check.inout_arg=«{1}» funksiyasının «inout» arqumenti yeni dəyərin geri 
 check.borrow_place=borc yalnız yerden (dəyişən, sahə və ya indeks) götürülə bilər, müvəqqəti dəyərdən yox
 check.borrow_store=«&» borcu dəyişəndə saxlanıla bilməz; onu birbaşa çağırışa verin
 check.borrow_return=«&» borcu funksiyadan qaytarıla bilməz; sahibini qaytarın və ya nüsxə götürün
+check.unsafe_only=«{1}» çağırışı yalnız unsafe blokunda və ya unsafe fn funksiyasında icazəlidir

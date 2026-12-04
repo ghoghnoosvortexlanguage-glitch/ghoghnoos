@@ -991,6 +991,10 @@ fn gen_stmt(s: Node):
         bind(done)
     elif k == "ForEach":
         gen_for_each(s)
+    elif k == "Unsafe":
+        # G401: an ordinary block at run time
+        for x in s.kids[0].kids:
+            gen_stmt(x)
     elif k == "Defer":
         # G220: the call itself runs at function exit (recorded; the epilogue emits it)
         gf.defers.push(s)

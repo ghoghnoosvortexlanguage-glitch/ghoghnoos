@@ -508,6 +508,9 @@ fn i_exec(s: Node) -> Int:
                 return F_RETURN
         ret_val = v
         return F_RETURN
+    if k == "Unsafe":
+        # G401: an ordinary nested block at run time
+        return i_exec_block(s.kids[0].kids)
     if k == "Defer":
         # G220: recorded now, run when the function exits (i_call_user runs them LIFO)
         i_defers.push(s.kids[0])

@@ -269,3 +269,4 @@ check.inout_arg=o argumento «inout» da função «{1}» deve ser uma variável
 check.borrow_place=só se pode emprestar um lugar (variável, campo ou índice), não um valor temporário
 check.borrow_store=o empréstimo «&» não pode ser guardado numa variável; passe-o diretamente à chamada
 check.borrow_return=o empréstimo «&» não pode ser devolvido por uma função; devolva o dono ou faça uma cópia
+check.unsafe_only=a chamada «{1}» só é permitida dentro de um bloco unsafe ou de uma função unsafe fn
