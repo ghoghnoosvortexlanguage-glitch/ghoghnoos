@@ -413,7 +413,7 @@ for code in order:
     page.push(nav(t, en, code, names))
     page.push(hero(t, en, info, example))
     let fa_head = head2(pick(t, en, "caps.title"))
-    let features = sec("features", fa_head + caps_grid(t, en, 16))
+    let features = sec("features", fa_head + caps_grid(t, en, 18))
     let main = download_block(t, en, info) + features
     let main2 = main + practice_block(code, t, en) + install_block(t, en)
     let main3 = main2 + example_block(t, en, example)
