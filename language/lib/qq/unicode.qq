@@ -1,0 +1,485 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# qq.unicode: Unicode text properties and segmentation (UAX #29) over the Unicode Character Database.
+# Data: UCD 18.0.0, generated into qq.unicode_data by language/tools/gen_unicode.qq.
+#   import qq.unicode
+#   graphemes("می‌رود")        # ["م", "ی", "‌", "ر", "و", "د"]  (a ZWNJ stays with its left letter)
+#   words("سلام دنیا")         # ["سلام", " ", "دنیا"]
+#   sentences("یک. دو.")      # ["یک. ", "دو."]
+# Rules implemented: extended grapheme clusters (GB1..GB999 with GB9c and GB11), word boundaries
+# (WB1..WB999) and sentence boundaries (SB1..SB998). Boundaries are reported as offsets in code points
+# (`*_breaks`), so a caller can walk a Str once instead of building strings.
+
+import qq.unicode_data
+
+# ---- Grapheme_Cluster_Break class ids (order is the one in unicode_data.qq) ----
+global U_GCB_OTHER = 0
+global U_GCB_CR = 1
+global U_GCB_LF = 2
+global U_GCB_CONTROL = 3
+global U_GCB_EXTEND = 4
+global U_GCB_ZWJ = 5
+global U_GCB_RI = 6
+global U_GCB_PREPEND = 7
+global U_GCB_SPACINGMARK = 8
+global U_GCB_L = 9
+global U_GCB_V = 10
+global U_GCB_T = 11
+global U_GCB_LV = 12
+global U_GCB_LVT = 13
+
+# ---- Word_Break class ids ----
+global U_WB_OTHER = 0
+global U_WB_CR = 1
+global U_WB_LF = 2
+global U_WB_NEWLINE = 3
+global U_WB_EXTEND = 4
+global U_WB_ZWJ = 5
+global U_WB_RI = 6
+global U_WB_FORMAT = 7
+global U_WB_KATAKANA = 8
+global U_WB_HEBREW = 9
+global U_WB_ALETTER = 10
+global U_WB_SINGLE_QUOTE = 11
+global U_WB_DOUBLE_QUOTE = 12
+global U_WB_MIDNUMLET = 13
+global U_WB_MIDLETTER = 14
+global U_WB_MIDNUM = 15
+global U_WB_NUMERIC = 16
+global U_WB_EXTENDNUMLET = 17
+global U_WB_WSEGSPACE = 18
+
+# ---- Sentence_Break class ids ----
+global U_SB_OTHER = 0
+global U_SB_CR = 1
+global U_SB_LF = 2
+global U_SB_EXTEND = 3
+global U_SB_SEP = 4
+global U_SB_FORMAT = 5
+global U_SB_SP = 6
+global U_SB_LOWER = 7
+global U_SB_UPPER = 8
+global U_SB_OLETTER = 9
+global U_SB_NUMERIC = 10
+global U_SB_ATERM = 11
+global U_SB_SCONTINUE = 12
+global U_SB_STERM = 13
+global U_SB_CLOSE = 14
+
+# ---- Indic_Conjunct_Break class ids ----
+global U_INCB_NONE = 0
+global U_INCB_LINKER = 1
+global U_INCB_CONSONANT = 2
+global U_INCB_EXTEND = 3
+
+fn unicode_version() -> Str:
+    return ud_version
+
+# binary search in a flat sorted table of [start, end, value] triples; 0 means "not listed"
+fn u_table_find(table: [Int], cp: Int) -> Int:
+    var lo = 0
+    var hi = len(table) / 3 - 1
+    while lo <= hi:
+        let mid = (lo + hi) / 2
+        let s = table[mid * 3]
+        if cp < s:
+            hi = mid - 1
+        elif cp > table[mid * 3 + 1]:
+            lo = mid + 1
+        else:
+            return table[mid * 3 + 2]
+    return 0
+
+fn grapheme_class(cp: Int) -> Int:
+    return u_table_find(ud_gcb, cp)
+
+fn word_class(cp: Int) -> Int:
+    return u_table_find(ud_wb, cp)
+
+fn sentence_class(cp: Int) -> Int:
+    return u_table_find(ud_sb, cp)
+
+fn indic_conjunct_class(cp: Int) -> Int:
+    return u_table_find(ud_incb, cp)
+
+fn is_extended_pictographic(cp: Int) -> Bool:
+    return u_table_find(ud_extpict, cp) == 1
+
+fn u_cps(s: Str) -> [Int]:
+    var out: [Int] = []
+    for c in s:
+        out.push(char_code(c))
+    return out
+
+fn u_text(cps: [Int], from: Int, to: Int) -> Str:
+    var out = ""
+    var i = from
+    while i < to:
+        out = out + from_code(cps[i])
+        i += 1
+    return out
+
+fn u_slices(cps: [Int], breaks: [Int]) -> [Str]:
+    var out: [Str] = []
+    var k = 0
+    while k + 1 < len(breaks):
+        out.push(u_text(cps, breaks[k], breaks[k + 1]))
+        k += 1
+    return out
+
+# ---------------- extended grapheme clusters (UAX #29 §3.1.1) ----------------
+
+fn grapheme_breaks_cps(cps: [Int]) -> [Int]:
+    let n = len(cps)
+    var breaks: [Int] = []
+    if n == 0:
+        return breaks
+    breaks.push(0)
+    # state of the prefix already scanned: trailing regional-indicator run, "ExtPict Extend*" ending,
+    # "ExtPict Extend* ZWJ" ending, and whether the prefix ends with InCB=Linker InCB=Extend*
+    var ri = 0
+    var pict = false
+    var zwj_pict = false
+    var linker_run = false
+    var idx = 0
+    var a = U_GCB_OTHER
+    while idx < n:
+        let b = grapheme_class(cps[idx])
+        if idx > 0:
+            var brk = true
+            if a == U_GCB_CR and b == U_GCB_LF:
+                brk = false                                   # GB3
+            elif a == U_GCB_CONTROL or a == U_GCB_CR or a == U_GCB_LF:
+                brk = true                                    # GB4
+            elif b == U_GCB_CONTROL or b == U_GCB_CR or b == U_GCB_LF:
+                brk = true                                    # GB5
+            elif a == U_GCB_L and (b == U_GCB_L or b == U_GCB_V or b == U_GCB_LV or b == U_GCB_LVT):
+                brk = false                                   # GB6
+            elif (a == U_GCB_LV or a == U_GCB_V) and (b == U_GCB_V or b == U_GCB_T):
+                brk = false                                   # GB7
+            elif (a == U_GCB_LVT or a == U_GCB_T) and b == U_GCB_T:
+                brk = false                                   # GB8
+            elif b == U_GCB_EXTEND or b == U_GCB_ZWJ:
+                brk = false                                   # GB9
+            elif b == U_GCB_SPACINGMARK:
+                brk = false                                   # GB9a
+            elif a == U_GCB_PREPEND:
+                brk = false                                   # GB9b
+            elif linker_run and indic_conjunct_class(cps[idx]) == U_INCB_CONSONANT:
+                brk = false                                   # GB9c
+            elif a == U_GCB_ZWJ and zwj_pict and is_extended_pictographic(cps[idx]):
+                brk = false                                   # GB11
+            elif a == U_GCB_RI and b == U_GCB_RI and ri % 2 == 1:
+                brk = false                                   # GB12, GB13
+            if brk:
+                breaks.push(idx)
+        # advance the prefix state with cps[idx]
+        if b == U_GCB_ZWJ:
+            zwj_pict = pict
+            pict = false
+        elif b == U_GCB_EXTEND:
+            zwj_pict = false
+        else:
+            zwj_pict = false
+            pict = is_extended_pictographic(cps[idx])
+        if b == U_GCB_RI:
+            ri += 1
+        else:
+            ri = 0
+        # GB9c (Unicode 18): InCB=Linker InCB=Extend* × InCB=Consonant
+        let k = indic_conjunct_class(cps[idx])
+        if k == U_INCB_LINKER:
+            linker_run = true
+        elif k != U_INCB_EXTEND:
+            linker_run = false
+        a = b
+        idx += 1
+    breaks.push(n)
+    return breaks
+
+fn grapheme_breaks(s: Str) -> [Int]:
+    return grapheme_breaks_cps(u_cps(s))
+
+fn grapheme_list(s: Str) -> [Str]:
+    let cps = u_cps(s)
+    return u_slices(cps, grapheme_breaks_cps(cps))
+
+fn grapheme_count(s: Str) -> Int:
+    let b = grapheme_breaks(s)
+    if len(b) == 0:
+        return 0
+    return len(b) - 1
+
+struct Graphemes:
+    cps: [Int]
+    breaks: [Int]
+    k: Int
+
+fn graphemes(s: Str) -> Graphemes:
+    let cps = u_cps(s)
+    return Graphemes(cps, grapheme_breaks_cps(cps), 0)
+
+impl Graphemes:
+    fn next(self) -> (Option[Str], Graphemes):
+        if self.k + 1 >= len(self.breaks):
+            let z: Option[Str] = None
+            return (z, self)
+        let piece = u_text(self.cps, self.breaks[self.k], self.breaks[self.k + 1])
+        return (Some(piece), Graphemes(self.cps, self.breaks, self.k + 1))
+
+# ---------------- word boundaries (UAX #29 §4.1) ----------------
+
+fn u_wb_ignored(c: Int) -> Bool:
+    if c == U_WB_EXTEND or c == U_WB_FORMAT or c == U_WB_ZWJ:
+        return true
+    return false
+
+fn u_wb_ahletter(c: Int) -> Bool:
+    return c == U_WB_ALETTER or c == U_WB_HEBREW
+
+fn u_wb_midnumletq(c: Int) -> Bool:
+    return c == U_WB_MIDNUMLET or c == U_WB_SINGLE_QUOTE
+
+fn u_wb_aletter_numeric(c: Int) -> Bool:
+    return u_wb_ahletter(c) or c == U_WB_NUMERIC or c == U_WB_KATAKANA
+
+fn u_wb_next(cps: [Int], from: Int) -> Int:
+    # word-break class of the first non-ignored code point at or after `from`, -1 when there is none
+    var j = from
+    while j < len(cps):
+        let c = word_class(cps[j])
+        if not u_wb_ignored(c):
+            return c
+        j += 1
+    return -1
+
+fn word_breaks_cps(cps: [Int]) -> [Int]:
+    let n = len(cps)
+    var breaks: [Int] = []
+    if n == 0:
+        return breaks
+    breaks.push(0)
+    # state of the current segment: the last two non-ignored positions and the trailing RI run.
+    # Extend, Format and ZWJ are transparent (WB4) — except that they never start a segment.
+    var last1 = -1
+    var last2 = -1
+    var ri = 0
+    if not u_wb_ignored(word_class(cps[0])):
+        last1 = 0
+        if word_class(cps[0]) == U_WB_RI:
+            ri = 1
+    var i = 1
+    while i < n:
+        let pcls = word_class(cps[i - 1])
+        let right = word_class(cps[i])
+        var brk = false
+        if pcls == U_WB_CR and right == U_WB_LF:
+            brk = false                                       # WB3
+        elif pcls == U_WB_NEWLINE or pcls == U_WB_CR or pcls == U_WB_LF:
+            brk = true                                        # WB3a
+        elif right == U_WB_NEWLINE or right == U_WB_CR or right == U_WB_LF:
+            brk = true                                        # WB3b
+        elif pcls == U_WB_ZWJ and is_extended_pictographic(cps[i]):
+            brk = false                                       # WB3c
+        elif u_wb_ignored(right):
+            brk = false                                       # WB4
+        elif last1 < 0:
+            brk = true                                        # only ignored text before: WB999
+        else:
+            let left = word_class(cps[last1])
+            var left2 = -1
+            if last2 >= 0:
+                left2 = word_class(cps[last2])
+            let nextc = u_wb_next(cps, i + 1)
+            brk = true                                        # WB999
+            if left == U_WB_WSEGSPACE and right == U_WB_WSEGSPACE and last1 == i - 1:
+                brk = false                                   # WB3d (adjacent spaces only)
+            elif u_wb_ahletter(left) and u_wb_ahletter(right):
+                brk = false                                   # WB5
+            elif u_wb_ahletter(left) and (right == U_WB_MIDLETTER or u_wb_midnumletq(right)) and u_wb_ahletter(nextc):
+                brk = false                                   # WB6
+            elif u_wb_ahletter(left2) and (left == U_WB_MIDLETTER or u_wb_midnumletq(left)) and u_wb_ahletter(right):
+                brk = false                                   # WB7
+            elif left == U_WB_HEBREW and right == U_WB_SINGLE_QUOTE:
+                brk = false                                   # WB7a
+            elif left == U_WB_HEBREW and right == U_WB_DOUBLE_QUOTE and nextc == U_WB_HEBREW:
+                brk = false                                   # WB7b
+            elif left2 == U_WB_HEBREW and left == U_WB_DOUBLE_QUOTE and right == U_WB_HEBREW:
+                brk = false                                   # WB7c
+            elif left == U_WB_NUMERIC and right == U_WB_NUMERIC:
+                brk = false                                   # WB8
+            elif u_wb_ahletter(left) and right == U_WB_NUMERIC:
+                brk = false                                   # WB9
+            elif left == U_WB_NUMERIC and u_wb_ahletter(right):
+                brk = false                                   # WB10
+            elif left2 == U_WB_NUMERIC and (left == U_WB_MIDNUM or u_wb_midnumletq(left)) and right == U_WB_NUMERIC:
+                brk = false                                   # WB11
+            elif left == U_WB_NUMERIC and (right == U_WB_MIDNUM or u_wb_midnumletq(right)) and nextc == U_WB_NUMERIC:
+                brk = false                                   # WB12
+            elif left == U_WB_KATAKANA and right == U_WB_KATAKANA:
+                brk = false                                   # WB13
+            elif (u_wb_aletter_numeric(left) or left == U_WB_EXTENDNUMLET) and right == U_WB_EXTENDNUMLET:
+                brk = false                                   # WB13a
+            elif left == U_WB_EXTENDNUMLET and u_wb_aletter_numeric(right):
+                brk = false                                   # WB13b
+            elif left == U_WB_RI and right == U_WB_RI and ri % 2 == 1:
+                brk = false                                   # WB15, WB16
+        if brk:
+            breaks.push(i)
+            last1 = -1
+            last2 = -1
+            ri = 0
+        if not u_wb_ignored(right):
+            last2 = last1
+            last1 = i
+            if right == U_WB_RI:
+                ri += 1
+            else:
+                ri = 0
+        i += 1
+    breaks.push(n)
+    return breaks
+
+fn word_breaks(s: Str) -> [Int]:
+    return word_breaks_cps(u_cps(s))
+
+fn word_list(s: Str) -> [Str]:
+    let cps = u_cps(s)
+    return u_slices(cps, word_breaks_cps(cps))
+
+# the pieces that are words or numbers, without spaces and punctuation
+fn words(s: Str) -> [Str]:
+    var out: [Str] = []
+    for w in word_list(s):
+        var has = false
+        for c in w:
+            let k = word_class(char_code(c))
+            if u_wb_aletter_numeric(k) or k == U_WB_EXTENDNUMLET or k == U_WB_EXTEND or k == U_WB_FORMAT or k == U_WB_ZWJ:
+                has = true
+        if has:
+            out.push(w)
+    return out
+
+# ---------------- sentence boundaries (UAX #29 §5.1) ----------------
+
+fn u_sb_ignored(c: Int) -> Bool:
+    return c == U_SB_EXTEND or c == U_SB_FORMAT
+
+fn u_sb_term(c: Int) -> Bool:
+    return c == U_SB_ATERM or c == U_SB_STERM
+
+# chars SB8 may skip while looking for the Lower that keeps the sentence going
+fn u_sb_stops_lower(c: Int) -> Bool:
+    if c == U_SB_OLETTER or c == U_SB_UPPER or c == U_SB_LOWER:
+        return true
+    if c == U_SB_SEP or c == U_SB_CR or c == U_SB_LF:
+        return true
+    return u_sb_term(c)
+
+# SB8 keeps a sentence going when a Lower follows ATerm Close* Sp*, even across other characters
+fn u_sb_lower_ahead(cps: [Int], from: Int) -> Bool:
+    var j = from
+    while j < len(cps):
+        let c = sentence_class(cps[j])
+        if u_sb_ignored(c):
+            j += 1
+            continue
+        if u_sb_stops_lower(c):
+            return c == U_SB_LOWER
+        j += 1
+    return false
+
+fn sentence_breaks_cps(cps: [Int]) -> [Int]:
+    let n = len(cps)
+    var breaks: [Int] = []
+    if n == 0:
+        return breaks
+    breaks.push(0)
+    # the current segment: last two non-ignored positions, and the "SATerm Close* Sp*" suffix still open
+    var last1 = -1
+    var last2 = -1
+    var term = 0          # 0 none, 1 ATerm, 2 STerm
+    var phase = 0         # 0 directly after the terminator, 1 inside Close*, 2 inside Sp*
+    let first = sentence_class(cps[0])
+    if not u_sb_ignored(first):
+        last1 = 0
+        if first == U_SB_ATERM or first == U_SB_STERM:
+            term = first
+    var i = 1
+    while i < n:
+        let pcls = sentence_class(cps[i - 1])
+        let right = sentence_class(cps[i])
+        var brk = false
+        if pcls == U_SB_CR and right == U_SB_LF:
+            brk = false                                       # SB3
+        elif pcls == U_SB_SEP or pcls == U_SB_CR or pcls == U_SB_LF:
+            brk = true                                        # SB4
+        elif u_sb_ignored(right):
+            brk = false                                       # SB5
+        else:
+            var left = -1
+            if last1 >= 0:
+                left = sentence_class(cps[last1])
+            var left2 = -1
+            if last2 >= 0:
+                left2 = sentence_class(cps[last2])
+            if left == U_SB_ATERM and right == U_SB_NUMERIC:
+                brk = false                                   # SB6
+            elif left == U_SB_ATERM and right == U_SB_UPPER and (left2 == U_SB_UPPER or left2 == U_SB_LOWER):
+                brk = false                                   # SB7
+            elif term == U_SB_ATERM and u_sb_lower_ahead(cps, i):
+                brk = false                                   # SB8
+            elif term != 0 and (right == U_SB_SCONTINUE or right == U_SB_ATERM or right == U_SB_STERM):
+                brk = false                                   # SB8a
+            elif term != 0 and phase <= 1 and (right == U_SB_CLOSE or right == U_SB_SP or right == U_SB_SEP or right == U_SB_CR or right == U_SB_LF):
+                brk = false                                   # SB9
+            elif term != 0 and (right == U_SB_SP or right == U_SB_SEP or right == U_SB_CR or right == U_SB_LF):
+                brk = false                                   # SB10
+            elif term != 0:
+                brk = true                                    # SB11
+            # otherwise SB998: no break
+        if brk:
+            breaks.push(i)
+            last1 = -1
+            last2 = -1
+            term = 0
+            phase = 0
+        if not u_sb_ignored(right):
+            last2 = last1
+            last1 = i
+            if right == U_SB_ATERM or right == U_SB_STERM:
+                term = right
+                phase = 0
+            elif term != 0 and right == U_SB_CLOSE and phase <= 1:
+                phase = 1
+            elif term != 0 and right == U_SB_SP and phase <= 2:
+                phase = 2
+            elif term != 0:
+                term = 0
+                phase = 0
+        i += 1
+    breaks.push(n)
+    return breaks
+
+fn sentence_breaks(s: Str) -> [Int]:
+    return sentence_breaks_cps(u_cps(s))
+
+fn sentence_list(s: Str) -> [Str]:
+    let cps = u_cps(s)
+    return u_slices(cps, sentence_breaks_cps(cps))
+
+fn sentence_count(s: Str) -> Int:
+    let b = sentence_breaks(s)
+    if len(b) == 0:
+        return 0
+    return len(b) - 1
+
+# the text reversed one grapheme cluster at a time (a ZWNJ, a combining mark or an emoji ZWJ sequence
+# stays with its cluster instead of landing at the wrong end)
+fn grapheme_reverse(s: Str) -> Str:
+    let pieces = grapheme_list(s)
+    var out = ""
+    var i = len(pieces)
+    while i > 0:
+        i -= 1
+        out = out + pieces[i]
+    return out

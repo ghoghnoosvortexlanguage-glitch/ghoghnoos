@@ -37,7 +37,7 @@
 |---|---|---|---|---|
 | 19 | آرایه و تنسور (برنامه‌نویسی آرایه‌ای) | APL، J، BQN، MATLAB، Julia | فهرست `[T]` و `Map` ✓؛ تنسور و عملیات عنصری ○ | ◐ |
 | 20 | دیتافریم و آمار | R، Pandas، SAS، Stata | `qq.data` | ○ |
-| 21 | رشته‌ی یونیکد، regex، bidi، فارسی | Perl، Raku، Python | `Str` UTF-8 | ◐ (رشته ✓، توابع رشته ✓، شکل حروف و bidi در qq.ui اولیه ✓) |
+| 21 | رشته‌ی یونیکد، regex، bidi، فارسی | Perl، Raku، Python | `Str` UTF-8، `qq.unicode` | ◐ (رشته ✓، توابع رشته ✓، خوشهٔ گرافیمی/مرز واژه و جمله با UAX #29 ✓، نرمال‌سازی و bidi کامل ✗، regex ✗) |
 | 22 | دهدهی ثابت و واحدها | COBOL، Ada، F# | `Decimal`، نوع‌های واحد | ○ |
 | 23 | سریال‌سازی (JSON، YAML، TOML، XML، Protobuf، Avro، MessagePack، CBOR) | — | `@derive` با comptime | ○ |
 | 24 | پرس‌وجوی تعبیه‌شده (SQL، LINQ، GraphQL، Cypher، SPARQL، PromQL، KQL، DAX) | — | DSL نوع‌دار با comptime | ○ |

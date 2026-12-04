@@ -1,0 +1,234 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gen_unicode.qq: builds language/lib/qq/unicode_data.qq and the compact test-case files under
+# language/tests/unicode/ from the official Unicode Character Database (UCD) text files.
+#
+#   ghoghnoos run language/tools/gen_unicode.qq <ucd-dir>
+#
+# <ucd-dir> holds these files, downloaded from https://www.unicode.org/Public/UCD/latest/ucd/:
+#   auxiliary/GraphemeBreakProperty.txt   auxiliary/WordBreakProperty.txt   auxiliary/SentenceBreakProperty.txt
+#   auxiliary/GraphemeBreakTest.txt       auxiliary/WordBreakTest.txt       auxiliary/SentenceBreakTest.txt
+#   DerivedCoreProperties.txt (Indic_Conjunct_Break)   emoji/emoji-data.txt (Extended_Pictographic)
+# The generated files are committed, so building and testing the language needs no network; this tool is
+# only run when a new UCD version is adopted. property ranges are emitted as flat sorted [start, end, value]
+# triples, which unicode.qq binary-searches.
+
+fn ucd_arg() -> Str:
+    if len(arg(1)) > 0:
+        return arg(1)
+    let e = env("QQ_UCD")
+    if e == "":
+        print("usage: gen_unicode.qq <ucd-dir>   (or set QQ_UCD)")
+        exit(2)
+    return e
+
+fn hexv(s: Str) -> Int:
+    var n = 0
+    if len(s) == 0:
+        return -1
+    for c in s:
+        let d = char_code(c)
+        if d >= 48 and d <= 57:
+            n = n * 16 + (d - 48)
+        elif d >= 65 and d <= 70:
+            n = n * 16 + (d - 55)
+        elif d >= 97 and d <= 102:
+            n = n * 16 + (d - 87)
+        else:
+            return -1
+    return n
+
+fn range_start(range: Str) -> Int:
+    if contains(range, ".."):
+        return hexv(trim(part(range, "..", 0)))
+    return hexv(trim(range))
+
+fn range_end(range: Str) -> Int:
+    if contains(range, ".."):
+        return hexv(trim(part(range, "..", 1)))
+    return hexv(trim(range))
+
+# the last ';'-separated field of a property line (Grapheme_Cluster_Break writes two, InCB three)
+fn range_value(head: Str) -> Str:
+    let n = part_count(head, ";")
+    return trim(part(head, ";", n - 1))
+
+# the property name a line is about, if the file mixes properties (DerivedCoreProperties)
+fn range_prop(head: Str) -> Str:
+    if part_count(head, ";") >= 3:
+        return trim(part(head, ";", 1))
+    return ""
+
+struct Ranges:
+    starts: [Int]
+    ends: [Int]
+    ids: [Int]
+
+fn class_id(name: Str, names: [Str]) -> Int:
+    var i = 0
+    while i < len(names):
+        if names[i] == name:
+            return i
+        i += 1
+    return -1
+
+fn parse_file(path: Str, prop: Str, names: [Str]) -> Ranges:
+    var starts: [Int] = []
+    var ends: [Int] = []
+    var ids: [Int] = []
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        let cut = find(line, "#", 0)
+        var head = line
+        if cut >= 0:
+            head = substr(line, 0, cut)
+        head = trim(head)
+        if head == "":
+            continue
+        # a mixed-property file names the property in the second field (InCB) or as the value (emoji-data)
+        if prop != "" and range_prop(head) != prop and range_value(head) != prop:
+            continue
+        let value = range_value(head)
+        let id = class_id(value, names)
+        if id < 0:
+            print("unknown " + prop + " value: " + value + " in " + path)
+            exit(1)
+        let rng = trim(part(head, ";", 0))
+        starts.push(range_start(rng))
+        ends.push(range_end(rng))
+        ids.push(id)
+    return Ranges(starts: starts, ends: ends, ids: ids)
+
+fn order_by_start(starts: [Int]) -> [Int]:
+    var res: [Int] = []
+    var done: [Int] = []
+    var i = 0
+    while i < len(starts):
+        done.push(0)
+        i += 1
+    var k = 0
+    while k < len(starts):
+        var best = -1
+        var j = 0
+        while j < len(starts):
+            if done[j] == 0 and (best < 0 or starts[j] < starts[best]):
+                best = j
+            j += 1
+        done[best] = 1
+        res.push(best)
+        k += 1
+    return res
+
+# InCB and Extended_Pictographic are written grouped by value, not by code point; sort before emitting
+fn reorder(r: Ranges) -> Ranges:
+    let order = order_by_start(r.starts)
+    var starts: [Int] = []
+    var ends: [Int] = []
+    var ids: [Int] = []
+    for i in order:
+        starts.push(r.starts[i])
+        ends.push(r.ends[i])
+        ids.push(r.ids[i])
+    return Ranges(starts: starts, ends: ends, ids: ids)
+
+fn check_sorted(r: Ranges, path: Str) -> Bool:
+    var i = 1
+    while i < len(r.starts):
+        if r.starts[i] <= r.ends[i - 1]:
+            print("ranges out of order or overlapping in " + path + " at line " + str(i))
+            return false
+        i += 1
+    return true
+
+fn emit_table(name: Str, r: Ranges) -> Str:
+    var out = "global " + name + ": [Int] = [\n"
+    var line = "   "
+    var i = 0
+    while i < len(r.starts):
+        line = line + " " + str(r.starts[i]) + ", " + str(r.ends[i]) + ", " + str(r.ids[i]) + ","
+        if len(line) > 96:
+            out = out + line + "\n"
+            line = "   "
+        i += 1
+    if trim(line) != "":
+        out = out + line + "\n"
+    return out + "]\n"
+
+fn ucd_version(dir: Str) -> Str:
+    let header = line_at(read_file(join_path(dir, "auxiliary/GraphemeBreakTest.txt")), 0)
+    # "# GraphemeBreakTest-18.0.0.txt"
+    let t = trim(part(part(header, "-", 1), ".txt", 0))
+    return t
+
+# ---- compact test cases: comments and blank lines removed, one case per line ----
+fn strip_cases(text: Str) -> Str:
+    var out = ""
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        let cut = find(line, "#", 0)
+        var head = line
+        if cut >= 0:
+            head = substr(line, 0, cut)
+        head = trim(head)
+        if head == "":
+            continue
+        out = out + head + "\n"
+    return out
+
+fn main():
+    let dir = ucd_arg()
+    let gcb_names = ["Other", "CR", "LF", "Control", "Extend", "ZWJ", "Regional_Indicator", "Prepend", "SpacingMark", "L", "V", "T", "LV", "LVT"]
+    let wb_names = ["Other", "CR", "LF", "Newline", "Extend", "ZWJ", "Regional_Indicator", "Format", "Katakana", "Hebrew_Letter", "ALetter", "Single_Quote", "Double_Quote", "MidNumLet", "MidLetter", "MidNum", "Numeric", "ExtendNumLet", "WSegSpace"]
+    let sb_names = ["Other", "CR", "LF", "Extend", "Sep", "Format", "Sp", "Lower", "Upper", "OLetter", "Numeric", "ATerm", "SContinue", "STerm", "Close"]
+    let incb_names = ["None", "Linker", "Consonant", "Extend"]
+    let ep_names = ["Other", "Extended_Pictographic"]
+
+    let gcb = reorder(parse_file(join_path(dir, "auxiliary/GraphemeBreakProperty.txt"), "", gcb_names))
+    let wb = reorder(parse_file(join_path(dir, "auxiliary/WordBreakProperty.txt"), "", wb_names))
+    let sb = reorder(parse_file(join_path(dir, "auxiliary/SentenceBreakProperty.txt"), "", sb_names))
+    let incb = reorder(parse_file(join_path(dir, "DerivedCoreProperties.txt"), "InCB", incb_names))
+    let ep = reorder(parse_file(join_path(dir, "emoji/emoji-data.txt"), "Extended_Pictographic", ep_names))
+
+    if not check_sorted(gcb, "GraphemeBreakProperty"):
+        exit(1)
+    if not check_sorted(wb, "WordBreakProperty"):
+        exit(1)
+    if not check_sorted(sb, "SentenceBreakProperty"):
+        exit(1)
+    if not check_sorted(incb, "InCB"):
+        exit(1)
+    if not check_sorted(ep, "emoji-data"):
+        exit(1)
+
+    let version = ucd_version(dir)
+    var out = "# GhOGhNOOS language — GhOGhNOOS license (LICENSE)\n"
+    out = out + "# GENERATED by language/tools/gen_unicode.qq from the Unicode Character Database " + version + "\n"
+    out = out + "# (https://www.unicode.org/Public/UCD/latest/ucd/). Do not edit by hand.\n"
+    out = out + "# Each table is flat sorted triples [start, end, class]; unicode.qq binary-searches them.\n\n"
+    out = out + "global ud_version = \"" + version + "\"\n\n"
+    out = out + emit_table("ud_gcb", gcb) + "\n"
+    out = out + emit_table("ud_wb", wb) + "\n"
+    out = out + emit_table("ud_sb", sb) + "\n"
+    out = out + emit_table("ud_incb", incb) + "\n"
+    out = out + emit_table("ud_extpict", ep)
+    if not write_file("language/lib/qq/unicode_data.qq", out):
+        print("cannot write language/lib/qq/unicode_data.qq")
+        exit(1)
+
+    let pairs = [["auxiliary/GraphemeBreakTest.txt", "grapheme_cases.txt"], ["auxiliary/WordBreakTest.txt", "word_cases.txt"], ["auxiliary/SentenceBreakTest.txt", "sentence_cases.txt"]]
+    for p in pairs:
+        let cases = strip_cases(read_file(join_path(dir, p[0])))
+        if not write_file(join_path("language/tests/unicode", p[1]), cases):
+            print("cannot write language/tests/unicode/" + p[1])
+            exit(1)
+
+    print("unicode " + version + ": gcb " + str(len(gcb.starts)) + ", wb " + str(len(wb.starts)) + ", sb " + str(len(sb.starts)) + ", incb " + str(len(incb.starts)) + ", extpict " + str(len(ep.starts)))
+
+main()

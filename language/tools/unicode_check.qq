@@ -1,0 +1,118 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# unicode_check.qq: runs the official UAX #29 conformance files (GraphemeBreakTest, WordBreakTest,
+# SentenceBreakTest) through qq.unicode and reports every mismatch.
+#   ghoghnoos run language/tools/unicode_check.qq [cases-dir]
+# scripts/unicode-test.sh runs it with the interpreter and the native binary and compares the two.
+import qq.unicode
+
+fn hexv(s: Str) -> Int:
+    var n = 0
+    for c in s:
+        let d = char_code(c)
+        if d >= 48 and d <= 57:
+            n = n * 16 + (d - 48)
+        elif d >= 65 and d <= 70:
+            n = n * 16 + (d - 55)
+        elif d >= 97 and d <= 102:
+            n = n * 16 + (d - 87)
+        else:
+            return -1
+    return n
+
+struct Case:
+    cps: [Int]
+    breaks: [Int]
+
+# one test line: "÷ 0020 × 0308 ÷ 0020 ÷" -> code points and the break offsets the file expects
+fn parse_case(line: Str) -> Case:
+    var cps: [Int] = []
+    var breaks: [Int] = []
+    var j = 0
+    while j < part_count(line, " "):
+        let tok = trim(part(line, " ", j))
+        j += 1
+        if tok == "":
+            continue
+        if tok == "÷":
+            breaks.push(len(cps))
+        elif tok == "×":
+            continue
+        else:
+            cps.push(hexv(tok))
+    return Case(cps, breaks)
+
+fn text_of(cps: [Int]) -> Str:
+    var out = ""
+    for c in cps:
+        out = out + from_code(c)
+    return out
+
+fn same(a: [Int], b: [Int]) -> Bool:
+    if len(a) != len(b):
+        return false
+    var i = 0
+    while i < len(a):
+        if a[i] != b[i]:
+            return false
+        i += 1
+    return true
+
+fn show(xs: [Int]) -> Str:
+    var out = ""
+    var i = 0
+    while i < len(xs):
+        if i > 0:
+            out = out + " "
+        out = out + str(xs[i])
+        i += 1
+    return out
+
+fn run_file(dir: Str, file: Str, algorithm: Str) -> Int:
+    let path = join_path(dir, file)
+    let text = read_file(path)
+    if text == "":
+        print("FAIL unicode " + algorithm + ": cannot read " + path)
+        return 1
+    var ok = 0
+    var bad = 0
+    var shown = 0
+    var k = 0
+    while k < line_count(text):
+        let line = trim(line_at(text, k))
+        k += 1
+        if line == "":
+            continue
+        let c = parse_case(line)
+        let s = text_of(c.cps)
+        var got: [Int] = []
+        if algorithm == "grapheme":
+            got = grapheme_breaks(s)
+        elif algorithm == "word":
+            got = word_breaks(s)
+        else:
+            got = sentence_breaks(s)
+        if same(got, c.breaks):
+            ok += 1
+        else:
+            bad += 1
+            if shown < 10:
+                shown += 1
+                print("  " + file + ":" + str(k) + " cps=[" + show(c.cps) + "] expected " + show(c.breaks) + " got " + show(got))
+    if bad == 0:
+        print("PASS unicode " + algorithm + ": " + str(ok) + " cases")
+        return 0
+    print("FAIL unicode " + algorithm + ": " + str(ok) + " ok, " + str(bad) + " wrong")
+    return 1
+
+fn main():
+    var dir = "language/tests/unicode"
+    if len(arg(1)) > 0:
+        dir = arg(1)
+    print("UCD " + unicode_version())
+    var rc = 0
+    rc += run_file(dir, "grapheme_cases.txt", "grapheme")
+    rc += run_file(dir, "word_cases.txt", "word")
+    rc += run_file(dir, "sentence_cases.txt", "sentence")
+    exit(rc)
+
+main()
