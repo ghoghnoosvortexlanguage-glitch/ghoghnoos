@@ -30,6 +30,15 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
             add_rsp_imm32(8 * n)
         call(rl_newline)
         return t_unit()
+    if name == "len" and args[0].k == "Slice" and slice_fast(args[0]):
+        gen_borrow(args[0].kids[0])
+        mov(RDI, RAX)
+        call(rl_map_flush_any)
+        push_rax()
+        slice_bounds(args[0])
+        ld(RAX, RSP, 0)
+        add_rsp_imm32(24)
+        return t_int()
     if name == "len" and borrow_ok(args[0]):
         let bt = gen_borrow(args[0])
         if bt.k == "TStr":

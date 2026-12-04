@@ -2174,8 +2174,94 @@ fn slice_bin(op: Str, a: Node, b: Node, line: Int) -> Node:
     n.name = op
     return n
 
+# G305 (فاز ۲): برشی که در همین عبارت خوانده می‌شود (xs[a..b][i] یا len(xs[a..b]))
+# بی‌کپی و بی‌تخصیص خوانده می‌شود: مستقیم روی بافر آرایه‌ی پایه، مثل xs[i].
+# برشی که در متغیر یا فیلد بماند کپی می‌ماند؛ بدون lifetime نگه‌داشتن نما ناایمن است.
+fn slice_fast(s: Node) -> Bool:
+    if s.k != "Slice":
+        return false
+    if not borrow_ok(s.kids[0]):
+        return false
+    match peek_type(s.kids[0]):
+        Some(t):
+            return t.k == "TArray"
+        None:
+            return false
+
+# RAX را در بازه‌ی [0, RDX] می‌بندد (همان __clamp با lo = 0 و hi = n).
+fn clamp_to_len():
+    let nonneg = new_label()
+    let done = new_label()
+    test(RAX, RAX)
+    jcc(JNS, nonneg)
+    movi(RAX, 0)
+    bind(nonneg)
+    cmp(RAX, RDX)
+    jcc(JBE, done)
+    mov(RAX, RDX)
+    bind(done)
+
+# مرزهای برش روی پشته: [rsp] = count، [rsp+8] = a، [rsp+16] = اشاره‌گر آرایه‌ی پایه.
+fn slice_bounds(s: Node):
+    if s.kids[1].k == "Absent":
+        movi(RAX, 0)
+    else:
+        gen_expr(s.kids[1], Some(t_int()))
+    ld(RDX, RSP, 0)
+    ld(RDX, RDX, 16)
+    clamp_to_len()
+    push_rax()
+    if s.kids[2].k == "Absent":
+        ld(RDX, RSP, 8)
+        ld(RDX, RDX, 16)
+        mov(RAX, RDX)
+    else:
+        gen_expr(s.kids[2], Some(t_int()))
+        if s.flag:
+            addi(RAX, 1)
+        ld(RDX, RSP, 8)
+        ld(RDX, RDX, 16)
+        clamp_to_len()
+    ld(RCX, RSP, 0)
+    sub(RAX, RCX)
+    let pos = new_label()
+    test(RAX, RAX)
+    jcc(JNS, pos)
+    movi(RAX, 0)
+    bind(pos)
+    push_rax()
+
 fn gen_index(e: Node) -> Node:
     g_set_line(e.line)
+    if e.kids[0].k == "Slice" and slice_fast(e.kids[0]):
+        let sl = e.kids[0]
+        var et = unknown()
+        match peek_type(sl.kids[0]):
+            Some(t):
+                et = t.kids[0]
+            None:
+                et = unknown()
+        gen_borrow(sl.kids[0])
+        push_rax()
+        slice_bounds(sl)
+        gen_expr(e.kids[1], Some(t_int()))
+        mov(RSI, RAX)
+        ld(RDX, RSP, 0)
+        let ok = new_label()
+        cmp(RSI, RDX)
+        jcc(JB, ok)
+        push(RSI)
+        push(RDX)
+        call_pushed("__index_fail", [t_int(), t_int()])
+        bind(ok)
+        ld(RDI, RSP, 16)
+        ld(R8, RSP, 8)
+        add(RSI, R8)
+        ld(RDX, RDI, 32)
+        ldx(RAX, RDX, RSI, 0)
+        add_rsp_imm32(24)
+        bump(et)
+        return et
     if borrow_ok(e):
         let et = gen_borrow(e)
         bump(et)

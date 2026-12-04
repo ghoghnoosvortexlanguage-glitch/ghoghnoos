@@ -119,4 +119,101 @@ else
     fail "ترجمه‌ی پیام قرض"
 fi
 
+cat > "$T/slice.qq" <<'QQ'
+var xs: [Int] = []
+for i in 0..6:
+    xs.push(i * 10)
+
+print(len(xs[2..5]))
+print(xs[2..5][0])
+print(xs[2..5][2])
+print(xs[2..=4][1])
+print(len(xs[20..30]))
+print(len(xs[5..2]))
+QQ
+cat > "$T/slice_oor.qq" <<'QQ'
+var xs: [Int] = []
+xs.push(1)
+xs.push(2)
+print(xs[0..1][1])
+QQ
+cat > "$T/slice_copy.qq" <<'QQ'
+var xs: [Int] = []
+xs.push(1)
+xs.push(2)
+let part = xs[0..2]
+xs.push(3)
+print(len(part))
+print(len(xs))
+QQ
+
+if out="$("$BIN" run "$T/slice.qq" 2>&1)" && [ "$out" = "3
+20
+40
+30
+0
+0" ]; then
+    pass "برش در جای خواندن: len و اندیس (مفسر)"
+else
+    fail "برش خواندنی (مفسر)"; echo "$out" | tail -5
+fi
+
+if "$BIN" build "$T/slice.qq" -o "$T/slicebin" >/dev/null 2>&1 && [ "$("$T/slicebin")" = "3
+20
+40
+30
+0
+0" ]; then
+    pass "برش در جای خواندن، بی‌کپی و همان نتیجه (بومی)"
+else
+    fail "برش خواندنی (بومی)"
+fi
+
+if out="$("$BIN" run "$T/slice_oor.qq" 2>&1)"; then
+    fail "اندیس بیرون از برش باید رد شود"
+else
+    echo "$out" | grep -q 'اندیس' && pass "مرز برش هم بررسی می‌شود" || { fail "پیام اندیس بیرون از برش"; echo "$out"; }
+fi
+
+if out="$("$BIN" run "$T/slice_copy.qq" 2>&1)" && [ "$out" = "2
+3" ]; then
+    pass "برشی که در متغیر می‌ماند کپی است، پس رشد پایه را نمی‌بیند"
+else
+    fail "برش مادی‌شده"; echo "$out" | tail -5
+fi
+
+cat > "$T/slice_perf.qq" <<'QQ'
+import qq.time
+
+var xs: [Int] = []
+for i in 0..1000:
+    xs.push(i)
+
+var t0 = mono_us()
+var a = 0
+for k in 0..50000:
+    a += len(xs[1..999])
+var t1 = mono_us()
+var b = 0
+for k in 0..50000:
+    let q = xs[1..999]
+    b += len(q)
+var t2 = mono_us()
+print(t1 - t0)
+print(t2 - t1)
+print(a + b)
+QQ
+
+if "$BIN" build "$T/slice_perf.qq" -o "$T/perfbin" >/dev/null 2>&1 && out="$("$T/perfbin" 2>&1)"; then
+    fast="$(echo "$out" | sed -n 1p)"
+    slow="$(echo "$out" | sed -n 2p)"
+    if [ "$fast" -lt $((slow / 20)) ] && [ "$(echo "$out" | sed -n 3p)" = "99800000" ]; then
+        pass "برش خواندنی تخصیص نمی‌دهد ($fastµs در برابر ${slow}µs برای کپی)"
+    else
+        fail "برش خواندنی بی‌تخصیص نیست (fast=$fast slow=$slow)"
+    fi
+else
+    fail "اجرای سنجش برش"
+fi
+
 exit "$rc"
