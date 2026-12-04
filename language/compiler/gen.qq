@@ -675,6 +675,10 @@ fn call_fn(name: Str, pre: [Node], args: [Node], want: Option[Node]) -> Node:
     for j in 0..len(args):
         let pt = erase(apply(ps[len(pre) + j].kids[0], s), tps)
         let t = value(args[j], Some(pt))
+        # G305: a borrowed argument stays owned by the caller; bump so the callee's drop is balanced
+        # (no data is copied — only the reference count moves)
+        if args[j].k == "Borrow" and is_obj(t):
+            bump(t)
         push_rax()
         s = g_unify(ps[len(pre) + j].kids[0], t, tps, s)
     if with_site:
@@ -1809,6 +1813,12 @@ fn gen_expr(e: Node, want: Option[Node]) -> Node:
         return t_str()
     if k == "Var":
         return gen_var(e, want)
+    # G305: `&x` borrows the place — same reference, no copy, no rc bump, no move
+    if k == "Borrow":
+        g_set_line(e.line)
+        let t = place(e.kids[0], false)
+        ld(RAX, RAX, 0)
+        return t
     if k == "Unary":
         g_set_line(e.line)
         let t = gen_expr(e.kids[0], want)

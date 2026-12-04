@@ -266,3 +266,6 @@ check.panic_arg=panic neemt precies één Str
 check.sink_arg=het argument „sink” van functie „{1}” moet een variabele zijn zodat het eigendom wordt overgedragen
 check.sink_moved=variabele „{1}” is met „sink” aan een functie gegeven en kan niet meer worden gebruikt; maak een kopie voor verder gebruik
 check.inout_arg=het argument „inout” van functie „{1}” moet een variabele zijn zodat de nieuwe waarde erin wordt teruggeschreven
+check.borrow_place=je kunt alleen van een plaats (variabele, veld of index) lenen, niet van een tijdelijke waarde
+check.borrow_store=de lening „&” kan niet in een variabele worden bewaard; geef hem direct aan de aanroep
+check.borrow_return=de lening „&” kan niet uit een functie worden teruggegeven; geef de eigenaar terug of kopieer

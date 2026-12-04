@@ -1170,6 +1170,11 @@ fn parse_unary() -> Node:
     return e
 
 fn parse_unary0() -> Node:
+    # G305: `&x` is a borrow view — it names a place without copying it and without taking ownership
+    if pk() == "Amp":
+        let line = pline()
+        advance()
+        return with_kids("Borrow", [parse_unary0()], line)
     if pk() == "Tilde" or pk() == "Minus":
         let line = pline()
         var op = "Neg"

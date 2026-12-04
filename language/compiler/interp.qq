@@ -951,6 +951,9 @@ fn i_eval(e: Node) -> Val:
         early = true
         early_val = v
         return v
+    if k == "Borrow":
+        # G305: a borrow view is the same value under another name — no copy, no rc change
+        return i_eval(e.kids[0])
     if k == "Unary":
         let v = i_eval(e.kids[0])
         if early:

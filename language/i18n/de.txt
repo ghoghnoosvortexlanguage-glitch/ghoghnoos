@@ -266,3 +266,6 @@ check.panic_arg=panic nimmt genau einen Str
 check.sink_arg=das Argument „sink“ der Funktion „{1}“ muss eine Variable sein, damit ihre Besitzrechte übertragen werden
 check.sink_moved=die Variable „{1}“ wurde mit „sink“ an eine Funktion übergeben und ist nicht mehr verwendbar; erstellen Sie eine Kopie für die weitere Verwendung
 check.inout_arg=das Argument „inout“ der Funktion „{1}“ muss eine Variable sein, damit der neue Wert dorthin zurückgeschrieben werden kann
+check.borrow_place=ausgeliehen werden kann nur ein Ort (Variable, Feld oder Index), kein temporärer Wert
+check.borrow_store=die Ausleihe „&“ kann nicht in einer Variablen gespeichert werden; gib sie direkt an den Aufruf
+check.borrow_return=die Ausleihe „&“ kann nicht aus einer Funktion zurückgegeben werden; gib den Eigentümer zurück oder kopiere

@@ -266,3 +266,6 @@ check.panic_arg=panic nhận đúng một Str
 check.sink_arg=đối số «sink» của hàm «{1}» phải là một biến để quyền sở hữu được chuyển giao
 check.sink_moved=biến «{1}» đã được chuyển cho một hàm bằng «sink» và không thể dùng nữa; hãy tạo một bản sao để dùng tiếp
 check.inout_arg=đối số «inout» của hàm «{1}» phải là một biến để giá trị mới được ghi trả lại
+check.borrow_place=chỉ có thể mượn từ một vị trí (biến, trường hoặc chỉ số), không phải từ giá trị tạm
+check.borrow_store=mượn «&» không thể lưu vào biến; hãy truyền thẳng vào lời gọi
+check.borrow_return=mượn «&» không thể trả về từ hàm; hãy trả về chủ sở hữu hoặc tạo bản sao

@@ -266,3 +266,6 @@ check.panic_arg=panic tam olarak bir Str alır
 check.sink_arg=«{1}» işlevinin «sink» değişkeni, sahipliği devredilecek şekilde bir değişken olmalıdır
 check.sink_moved=«{1}» değişkeni «sink» ile bir işleve verildi ve artık kullanılamaz; sonraki kullanım için bir kopya alın
 check.inout_arg=«{1}» işlevinin «inout» değişkeni, yeni değerin geri yazılması için bir değişken olmalıdır
+check.borrow_place=ödünç yalnızca bir yerden (değişken, alan veya dizin) alınabilir, geçici bir değerden alınamaz
+check.borrow_store=«&» ödüncü bir değişkende saklanamaz; doğrudan çağrıya verin
+check.borrow_return=«&» ödüncü bir işlevden döndürülemez; sahibini döndürün veya kopya alın

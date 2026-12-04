@@ -266,3 +266,6 @@ check.panic_arg=panic은 Str을 정확히 하나 받습니다
 check.sink_arg=함수 «{1}»의 «sink» 인수는 소유권이 이동되므로 변수여야 합니다
 check.sink_moved=변수 «{1}»은(는) «sink»로 함수에 넘겨져 더 이상 사용할 수 없습니다. 이후 사용을 위해 복사본을 만드세요
 check.inout_arg=함수 «{1}»의 «inout» 인수는 새 값을 되돌려 쓰려면 변수여야 합니다
+check.borrow_place=대여는 변수·필드·인덱스 같은 장소에서만 가능하며 임시 값에서는 할 수 없습니다
+check.borrow_store=대여 «&»은(는) 변수에 저장할 수 없습니다. 호출에 바로 넘기세요
+check.borrow_return=대여 «&»은(는) 함수에서 반환할 수 없습니다. 소유자를 반환하거나 복사본을 만드세요

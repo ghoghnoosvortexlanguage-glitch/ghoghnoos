@@ -266,3 +266,6 @@ check.panic_arg=panic は Str を 1 つだけ受け取ります
 check.sink_arg=関数「{1}」の「sink」引数は所有権が移るため変数でなければなりません
 check.sink_moved=変数「{1}」は「sink」で関数に渡されたため、これ以上使えません。以後使うにはコピーを取ってください
 check.inout_arg=関数「{1}」の「inout」引数は、新しい値を書き戻すため変数でなければなりません
+check.borrow_place=借用は変数・フィールド・添字のような場所からのみ可能で、一時的な値からはできません
+check.borrow_store=借用「&」は変数に保存できません。呼び出しにそのまま渡してください
+check.borrow_return=借用「&」は関数から返せません。所有者を返すかコピーを取ってください

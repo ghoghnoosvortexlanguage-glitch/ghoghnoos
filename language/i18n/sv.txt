@@ -266,3 +266,6 @@ check.panic_arg=panic tar exakt en Str
 check.sink_arg=argumentet „sink” till funktionen „{1}” måste vara en variabel så att ägarskapet överförs
 check.sink_moved=variabeln „{1}” gavs till en funktion med „sink” och kan inte längre användas; ta en kopia för vidare användning
 check.inout_arg=argumentet „inout” till funktionen „{1}” måste vara en variabel så att det nya värdet skrivs tillbaka dit
+check.borrow_place=man kan bara låna från en plats (variabel, fält eller index), inte från ett tillfälligt värde
+check.borrow_store=lånet „&” kan inte sparas i en variabel; skicka det direkt till anropet
+check.borrow_return=lånet „&” kan inte returneras från en funktion; returnera ägaren eller gör en kopia

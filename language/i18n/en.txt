@@ -266,3 +266,6 @@ check.panic_arg=panic takes exactly one Str
 check.sink_arg=The «sink» argument of function «{1}» must be a variable so its ownership is moved
 check.sink_moved=variable «{1}» was given to a function with «sink» and can no longer be used; take a copy for further use
 check.inout_arg=the «inout» argument of function «{1}» must be a variable so the new value is written back to it
+check.borrow_place=a borrow can only name a place (variable, field or index), not a temporary value
+check.borrow_store=a borrow («&») cannot be stored in a variable; pass it straight to the call
+check.borrow_return=a borrow («&») cannot be returned from a function; return the owner or take a copy

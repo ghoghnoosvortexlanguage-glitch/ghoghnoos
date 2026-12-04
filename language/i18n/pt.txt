@@ -266,3 +266,6 @@ check.panic_arg=panic recebe exatamente um Str
 check.sink_arg=o argumento «sink» da função «{1}» deve ser uma variável para que a sua propriedade seja transferida
 check.sink_moved=a variável «{1}» foi entregue a uma função com «sink» e já não pode ser usada; faça uma cópia para uso posterior
 check.inout_arg=o argumento «inout» da função «{1}» deve ser uma variável para que o novo valor lhe seja devolvido
+check.borrow_place=só se pode emprestar um lugar (variável, campo ou índice), não um valor temporário
+check.borrow_store=o empréstimo «&» não pode ser guardado numa variável; passe-o diretamente à chamada
+check.borrow_return=o empréstimo «&» não pode ser devolvido por uma função; devolva o dono ou faça uma cópia

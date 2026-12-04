@@ -266,3 +266,6 @@ check.panic_arg=a panic pontosan egy Str-t vár
 check.sink_arg=a(z) „{1}” függvény „sink” argumentumának változónak kell lennie, hogy a tulajdonlását átadja
 check.sink_moved=a(z) „{1}” változót „sink” módon adták át egy függvénynek, ezért már nem használható; készítsen másolatot a további használathoz
 check.inout_arg=a(z) „{1}” függvény „inout” argumentumának változónak kell lennie, hogy az új érték visszaíródjon
+check.borrow_place=kölcsönözni csak helyről (változó, mező vagy index) lehet, ideiglenes értékről nem
+check.borrow_store=a(z) „&” kölcsön nem tárolható változóban; add át közvetlenül a hívásnak
+check.borrow_return=a(z) „&” kölcsön nem adható vissza függvényből; add vissza a tulajdonost vagy készíts másolatot

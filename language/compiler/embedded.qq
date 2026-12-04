@@ -7745,6 +7745,9 @@ fn emb_4() -> Str:
     p.push("check.sink_arg=يجب أن تكون وسيطة «sink» للدالة «{1}» متغيراً حتى تُنقل ملكيتها")
     p.push("check.sink_moved=المتغير «{1}» مُنِحَ لوظيفة بـ«sink» ولم يعد قابلاً للاستخدام؛ خذ نسخة للاستخدام اللاحق")
     p.push("check.inout_arg=يجب أن تكون وسيطة «inout» للدالة «{1}» متغيراً حتى تُكتب القيمة الجديدة فيه")
+    p.push("check.borrow_place=لا يمكن الاستعارة إلا من موضع محدَّد (متغير أو حقل أو فهرس)، لا من قيمة مؤقتة")
+    p.push("check.borrow_store=لا يمكن حفظ الاستعارة «&» في متغير؛ مرّرها مباشرة إلى النداء")
+    p.push("check.borrow_return=لا يمكن إرجاع الاستعارة «&» من دالة؛ أعِد المالك أو خُذ نسخة")
     p.push("")
     return p.join("\n")
 
@@ -8018,6 +8021,9 @@ fn emb_5() -> Str:
     p.push("check.sink_arg=«{1}» funksiyasının «sink» arqumenti mülkiyyət ötürülsün deyişən olmalıdır")
     p.push("check.sink_moved=«{1}» dəyişəni «sink» ilə funksiyaya verilib və artıq istifadə edilə bilməz; sonrakı istifadə üçün nüsxə götürün")
     p.push("check.inout_arg=«{1}» funksiyasının «inout» arqumenti yeni dəyərin geri yazılması üçün dəyişən olmalıdır")
+    p.push("check.borrow_place=borc yalnız yerden (dəyişən, sahə və ya indeks) götürülə bilər, müvəqqəti dəyərdən yox")
+    p.push("check.borrow_store=«&» borcu dəyişəndə saxlanıla bilməz; onu birbaşa çağırışa verin")
+    p.push("check.borrow_return=«&» borcu funksiyadan qaytarıla bilməz; sahibini qaytarın və ya nüsxə götürün")
     p.push("")
     return p.join("\n")
 
@@ -8291,6 +8297,9 @@ fn emb_6() -> Str:
     p.push("check.sink_arg=argument „sink“ funkce „{1}“ musí být proměnná, aby bylo vlastnictví převedeno")
     p.push("check.sink_moved=proměnná „{1}“ byla předána funkci s „sink“ a již není použitelná; pořiďte kopii pro další použití")
     p.push("check.inout_arg=argument „inout“ funkce „{1}“ musí být proměnná, aby se do ní zapsala nová hodnota")
+    p.push("check.borrow_place=půjčit lze jen místo (proměnnou, pole nebo index), ne dočasnou hodnotu")
+    p.push("check.borrow_store=výpůjčku „&“ nelze uložit do proměnné; předej ji přímo volání")
+    p.push("check.borrow_return=výpůjčku „&“ nelze vrátit z funkce; vrať vlastníka nebo pořiď kopii")
     p.push("")
     return p.join("\n")
 
@@ -8564,6 +8573,9 @@ fn emb_7() -> Str:
     p.push("check.sink_arg=das Argument „sink“ der Funktion „{1}“ muss eine Variable sein, damit ihre Besitzrechte übertragen werden")
     p.push("check.sink_moved=die Variable „{1}“ wurde mit „sink“ an eine Funktion übergeben und ist nicht mehr verwendbar; erstellen Sie eine Kopie für die weitere Verwendung")
     p.push("check.inout_arg=das Argument „inout“ der Funktion „{1}“ muss eine Variable sein, damit der neue Wert dorthin zurückgeschrieben werden kann")
+    p.push("check.borrow_place=ausgeliehen werden kann nur ein Ort (Variable, Feld oder Index), kein temporärer Wert")
+    p.push("check.borrow_store=die Ausleihe „&“ kann nicht in einer Variablen gespeichert werden; gib sie direkt an den Aufruf")
+    p.push("check.borrow_return=die Ausleihe „&“ kann nicht aus einer Funktion zurückgegeben werden; gib den Eigentümer zurück oder kopiere")
     p.push("")
     return p.join("\n")
 
@@ -8837,6 +8849,9 @@ fn emb_8() -> Str:
     p.push("check.sink_arg=το όρισμα «sink» της συνάρτησης «{1}» πρέπει να είναι μεταβλητή ώστε να μεταφερθεί η κυριότητα")
     p.push("check.sink_moved=η μεταβλητή «{1}» δόθηκε σε συνάρτηση με «sink» και δεν μπορεί πλέον να χρησιμοποιηθεί· πάρε ένα αντίγραφο για μετέπειτα χρήση")
     p.push("check.inout_arg=το όρισμα «inout» της συνάρτησης «{1}» πρέπει να είναι μεταβλητή ώστε να γραφτεί πίσω η νέα τιμή")
+    p.push("check.borrow_place=δανεισμός γίνεται μόνο από θέση (μεταβλητή, πεδίο ή δείκτη), όχι από προσωρινή τιμή")
+    p.push("check.borrow_store=το δάνειο «&» δεν αποθηκεύεται σε μεταβλητή· πέρασέ το απευθείας στην κλήση")
+    p.push("check.borrow_return=το δάνειο «&» δεν επιστρέφεται από συνάρτηση· επίστρεψε τον ιδιοκτήτη ή πάρε αντίγραφο")
     p.push("")
     return p.join("\n")
 
@@ -9110,6 +9125,9 @@ fn emb_9() -> Str:
     p.push("check.sink_arg=The «sink» argument of function «{1}» must be a variable so its ownership is moved")
     p.push("check.sink_moved=variable «{1}» was given to a function with «sink» and can no longer be used; take a copy for further use")
     p.push("check.inout_arg=the «inout» argument of function «{1}» must be a variable so the new value is written back to it")
+    p.push("check.borrow_place=a borrow can only name a place (variable, field or index), not a temporary value")
+    p.push("check.borrow_store=a borrow («&») cannot be stored in a variable; pass it straight to the call")
+    p.push("check.borrow_return=a borrow («&») cannot be returned from a function; return the owner or take a copy")
     p.push("")
     return p.join("\n")
 
@@ -9383,6 +9401,9 @@ fn emb_10() -> Str:
     p.push("check.sink_arg=el argumento «sink» de la función «{1}» debe ser una variable para que se transfiera su propiedad")
     p.push("check.sink_moved=la variable «{1}» se entregó a una función con «sink» y ya no puede usarse; toma una copia para seguir usándola")
     p.push("check.inout_arg=el argumento «inout» de la función «{1}» debe ser una variable para que el nuevo valor se escriba en ella")
+    p.push("check.borrow_place=solo se puede tomar prestado de un lugar (variable, campo o índice), no de un valor temporal")
+    p.push("check.borrow_store=el préstamo «&» no puede guardarse en una variable; pásalo directamente a la llamada")
+    p.push("check.borrow_return=el préstamo «&» no puede devolverse desde una función; devuelve el dueño o toma una copia")
     p.push("")
     return p.join("\n")
 
@@ -9656,6 +9677,9 @@ fn emb_11() -> Str:
     p.push("check.sink_arg=آرگومان «sink» تابع «{1}» باید یک متغیر باشد تا مالکیتش منتقل شود")
     p.push("check.sink_moved=متغیر «{1}» با «sink» به تابع داده شده و دیگر قابل استفاده نیست؛ برای استفاده‌ی بعدی یک نسخه بگیرید")
     p.push("check.inout_arg=آرگومان «inout» تابع «{1}» باید یک متغیر باشد تا مقدار تازه به آن برگردد")
+    p.push("check.borrow_place=فقط از یک جای مشخص (متغیر، فیلد یا اندیس) می‌توان قرض گرفت، نه از یک مقدار موقت")
+    p.push("check.borrow_store=قرض («&») را نمی‌توان در متغیر نگه داشت؛ همان‌جا به فراخوانی بسپارید")
+    p.push("check.borrow_return=قرض («&») را نمی‌توان از تابع برگرداند؛ نگاه‌دارندهٔ مقدار را برگردانید یا نسخه بگیرید")
     p.push("")
     return p.join("\n")
 
@@ -9929,6 +9953,9 @@ fn emb_12() -> Str:
     p.push("check.sink_arg=l'argument «sink» de la fonction «{1}» doit être une variable pour que sa propriété soit transférée")
     p.push("check.sink_moved=la variable «{1}» a été donnée à une fonction avec «sink» et n'est plus utilisable ; prenez une copie pour continuer")
     p.push("check.inout_arg=l'argument «inout» de la fonction «{1}» doit être une variable pour que la nouvelle valeur y soit réécrite")
+    p.push("check.borrow_place=on ne peut emprunter qu'un emplacement (variable, champ ou indice), pas une valeur temporaire")
+    p.push("check.borrow_store=l'emprunt «&» ne peut pas être stocké dans une variable ; passez-le directement à l'appel")
+    p.push("check.borrow_return=l'emprunt «&» ne peut pas être renvoyé par une fonction ; renvoyez le propriétaire ou copiez")
     p.push("")
     return p.join("\n")
 
@@ -10202,6 +10229,9 @@ fn emb_13() -> Str:
     p.push("check.sink_arg=הארגומנט «sink» של הפונקציה «{1}» חייב להיות משתנה כדי שהבעלות תועבר")
     p.push("check.sink_moved=המשתנה «{1}» נמסר לפונקציה עם «sink» ואינו ניתן עוד לשימוש; צור עותק לשימוש נוסף")
     p.push("check.inout_arg=הארגומנט «inout» של הפונקציה «{1}» חייב להיות משתנה כדי שהערך החדש ייכתב חזרה אליו")
+    p.push("check.borrow_place=אפשר ללוות רק ממקום (משתנה, שדה או אינדקס), לא מערך זמני")
+    p.push("check.borrow_store=השאלה «&» אינה נשמרת במשתנה; העבר אותה ישירות לקריאה")
+    p.push("check.borrow_return=השאלה «&» אינה מוחזרת מפונקציה; החזר את הבעלים או צור עותק")
     p.push("")
     return p.join("\n")
 
@@ -10475,6 +10505,9 @@ fn emb_14() -> Str:
     p.push("check.sink_arg=फ़ंक्शन «{1}» का «sink» तर्क स्वामित्व स्थानांतरित करने के लिए एक चर होना चाहिए")
     p.push("check.sink_moved=चर «{1}» «sink» से फ़ंक्शन को दिया गया था और अब उपयोग नहीं किया जा सकता; आगे उपयोग के लिए एक प्रतिलिपि लें")
     p.push("check.inout_arg=फ़ंक्शन «{1}» का «inout» तर्क एक चर होना चाहिए ताकि नया मान उसमें लिखा जा सके")
+    p.push("check.borrow_place=उधार केवल किसी स्थान (चर, फ़ील्ड या सूचकांक) से लिया जा सकता है, किसी अस्थायी मान से नहीं")
+    p.push("check.borrow_store=उधार «&» को चर में नहीं रखा जा सकता; इसे सीधे कॉल को दें")
+    p.push("check.borrow_return=उधार «&» को फ़ंक्शन से वापस नहीं लौटाया जा सकता; स्वामी लौटाएँ या प्रतिलिपि लें")
     p.push("")
     return p.join("\n")
 
@@ -10748,6 +10781,9 @@ fn emb_15() -> Str:
     p.push("check.sink_arg=a(z) „{1}” függvény „sink” argumentumának változónak kell lennie, hogy a tulajdonlását átadja")
     p.push("check.sink_moved=a(z) „{1}” változót „sink” módon adták át egy függvénynek, ezért már nem használható; készítsen másolatot a további használathoz")
     p.push("check.inout_arg=a(z) „{1}” függvény „inout” argumentumának változónak kell lennie, hogy az új érték visszaíródjon")
+    p.push("check.borrow_place=kölcsönözni csak helyről (változó, mező vagy index) lehet, ideiglenes értékről nem")
+    p.push("check.borrow_store=a(z) „&” kölcsön nem tárolható változóban; add át közvetlenül a hívásnak")
+    p.push("check.borrow_return=a(z) „&” kölcsön nem adható vissza függvényből; add vissza a tulajdonost vagy készíts másolatot")
     p.push("")
     return p.join("\n")
 
@@ -11021,6 +11057,9 @@ fn emb_16() -> Str:
     p.push("check.sink_arg=argumen «sink» fungsi «{1}» harus berupa variabel agar kepemilikannya dipindahkan")
     p.push("check.sink_moved=variabel «{1}» diserahkan ke fungsi dengan «sink» dan tidak dapat digunakan lagi; ambil salinan untuk penggunaan selanjutnya")
     p.push("check.inout_arg=argumen «inout» fungsi «{1}» harus berupa variabel agar nilai baru ditulis kembali ke sana")
+    p.push("check.borrow_place=pinjaman hanya bisa diambil dari sebuah tempat (variabel, field, atau indeks), bukan nilai sementara")
+    p.push("check.borrow_store=pinjaman «&» tidak bisa disimpan dalam variabel; berikan langsung ke pemanggilan")
+    p.push("check.borrow_return=pinjaman «&» tidak bisa dikembalikan dari fungsi; kembalikan pemiliknya atau ambil salinan")
     p.push("")
     return p.join("\n")
 
@@ -11294,6 +11333,9 @@ fn emb_17() -> Str:
     p.push("check.sink_arg=l'argomento «sink» della funzione «{1}» deve essere una variabile affinché la proprietà venga trasferita")
     p.push("check.sink_moved=la variabile «{1}» è stata data a una funzione con «sink» e non è più utilizzabile; fai una copia per l'uso successivo")
     p.push("check.inout_arg=l'argomento «inout» della funzione «{1}» deve essere una variabile affinché il nuovo valore vi sia riscritto")
+    p.push("check.borrow_place=si può prendere in prestito solo un posto (variabile, campo o indice), non un valore temporaneo")
+    p.push("check.borrow_store=il prestito «&» non può essere salvato in una variabile; passalo direttamente alla chiamata")
+    p.push("check.borrow_return=il prestito «&» non può essere restituito da una funzione; restituisci il proprietario o copia")
     p.push("")
     return p.join("\n")
 
@@ -11567,6 +11609,9 @@ fn emb_18() -> Str:
     p.push("check.sink_arg=関数「{1}」の「sink」引数は所有権が移るため変数でなければなりません")
     p.push("check.sink_moved=変数「{1}」は「sink」で関数に渡されたため、これ以上使えません。以後使うにはコピーを取ってください")
     p.push("check.inout_arg=関数「{1}」の「inout」引数は、新しい値を書き戻すため変数でなければなりません")
+    p.push("check.borrow_place=借用は変数・フィールド・添字のような場所からのみ可能で、一時的な値からはできません")
+    p.push("check.borrow_store=借用「&」は変数に保存できません。呼び出しにそのまま渡してください")
+    p.push("check.borrow_return=借用「&」は関数から返せません。所有者を返すかコピーを取ってください")
     p.push("")
     return p.join("\n")
 
@@ -11840,6 +11885,9 @@ fn emb_19() -> Str:
     p.push("check.sink_arg=함수 «{1}»의 «sink» 인수는 소유권이 이동되므로 변수여야 합니다")
     p.push("check.sink_moved=변수 «{1}»은(는) «sink»로 함수에 넘겨져 더 이상 사용할 수 없습니다. 이후 사용을 위해 복사본을 만드세요")
     p.push("check.inout_arg=함수 «{1}»의 «inout» 인수는 새 값을 되돌려 쓰려면 변수여야 합니다")
+    p.push("check.borrow_place=대여는 변수·필드·인덱스 같은 장소에서만 가능하며 임시 값에서는 할 수 없습니다")
+    p.push("check.borrow_store=대여 «&»은(는) 변수에 저장할 수 없습니다. 호출에 바로 넘기세요")
+    p.push("check.borrow_return=대여 «&»은(는) 함수에서 반환할 수 없습니다. 소유자를 반환하거나 복사본을 만드세요")
     p.push("")
     return p.join("\n")
 
@@ -12113,6 +12161,9 @@ fn emb_20() -> Str:
     p.push("check.sink_arg=het argument „sink” van functie „{1}” moet een variabele zijn zodat het eigendom wordt overgedragen")
     p.push("check.sink_moved=variabele „{1}” is met „sink” aan een functie gegeven en kan niet meer worden gebruikt; maak een kopie voor verder gebruik")
     p.push("check.inout_arg=het argument „inout” van functie „{1}” moet een variabele zijn zodat de nieuwe waarde erin wordt teruggeschreven")
+    p.push("check.borrow_place=je kunt alleen van een plaats (variabele, veld of index) lenen, niet van een tijdelijke waarde")
+    p.push("check.borrow_store=de lening „&” kan niet in een variabele worden bewaard; geef hem direct aan de aanroep")
+    p.push("check.borrow_return=de lening „&” kan niet uit een functie worden teruggegeven; geef de eigenaar terug of kopieer")
     p.push("")
     return p.join("\n")
 
@@ -12386,6 +12437,9 @@ fn emb_21() -> Str:
     p.push("check.sink_arg=argument „sink” funkcji „{1}” musi być zmienną, aby przenieść jej własność")
     p.push("check.sink_moved=zmienna „{1}” została przekazana funkcji z „sink” i nie może być już używana; zrób kopię do dalszego użycia")
     p.push("check.inout_arg=argument „inout” funkcji „{1}” musi być zmienną, aby zapisać do niej nową wartość")
+    p.push("check.borrow_place=pożyczyć można tylko miejsce (zmienną, pole lub indeks), a nie wartość tymczasową")
+    p.push("check.borrow_store=pożyczki „&” nie można zapisać w zmiennej; przekaż ją prosto do wywołania")
+    p.push("check.borrow_return=pożyczki „&” nie można zwrócić z funkcji; zwróć właściciela albo zrób kopię")
     p.push("")
     return p.join("\n")
 
@@ -12659,6 +12713,9 @@ fn emb_22() -> Str:
     p.push("check.sink_arg=o argumento «sink» da função «{1}» deve ser uma variável para que a sua propriedade seja transferida")
     p.push("check.sink_moved=a variável «{1}» foi entregue a uma função com «sink» e já não pode ser usada; faça uma cópia para uso posterior")
     p.push("check.inout_arg=o argumento «inout» da função «{1}» deve ser uma variável para que o novo valor lhe seja devolvido")
+    p.push("check.borrow_place=só se pode emprestar um lugar (variável, campo ou índice), não um valor temporário")
+    p.push("check.borrow_store=o empréstimo «&» não pode ser guardado numa variável; passe-o diretamente à chamada")
+    p.push("check.borrow_return=o empréstimo «&» não pode ser devolvido por uma função; devolva o dono ou faça uma cópia")
     p.push("")
     return p.join("\n")
 
@@ -12932,6 +12989,9 @@ fn emb_23() -> Str:
     p.push("check.sink_arg=argumentul «sink» al funcției «{1}» trebuie să fie o variabilă pentru ca proprietatea să fie transferată")
     p.push("check.sink_moved=variabila «{1}» a fost dată unei funcții cu «sink» și nu mai poate fi folosită; faceți o copie pentru utilizarea ulterioară")
     p.push("check.inout_arg=argumentul «inout» al funcției «{1}» trebuie să fie o variabilă pentru ca noua valoare să fie scrisă înapoi")
+    p.push("check.borrow_place=se poate împrumuta doar un loc (variabilă, câmp sau index), nu o valoare temporară")
+    p.push("check.borrow_store=împrumutul «&» nu poate fi păstrat într-o variabilă; dă-l direct apelului")
+    p.push("check.borrow_return=împrumutul «&» nu poate fi returnat dintr-o funcție; returnează proprietarul sau fă o copie")
     p.push("")
     return p.join("\n")
 
@@ -13205,6 +13265,9 @@ fn emb_24() -> Str:
     p.push("check.sink_arg=аргумент «sink» функции «{1}» должен быть переменной, чтобы владение было передано")
     p.push("check.sink_moved=переменная «{1}» передана функции с «sink» и больше не может использоваться; сделайте копию для дальнейшего использования")
     p.push("check.inout_arg=аргумент «inout» функции «{1}» должен быть переменной, чтобы новое значение записалось обратно")
+    p.push("check.borrow_place=заимствовать можно только место (переменную, поле или индекс), но не временное значение")
+    p.push("check.borrow_store=заимствование «&» нельзя сохранить в переменной; передайте его прямо в вызов")
+    p.push("check.borrow_return=заимствование «&» нельзя вернуть из функции; верните владельца или сделайте копию")
     p.push("")
     return p.join("\n")
 
@@ -13478,6 +13541,9 @@ fn emb_25() -> Str:
     p.push("check.sink_arg=argumentet „sink” till funktionen „{1}” måste vara en variabel så att ägarskapet överförs")
     p.push("check.sink_moved=variabeln „{1}” gavs till en funktion med „sink” och kan inte längre användas; ta en kopia för vidare användning")
     p.push("check.inout_arg=argumentet „inout” till funktionen „{1}” måste vara en variabel så att det nya värdet skrivs tillbaka dit")
+    p.push("check.borrow_place=man kan bara låna från en plats (variabel, fält eller index), inte från ett tillfälligt värde")
+    p.push("check.borrow_store=lånet „&” kan inte sparas i en variabel; skicka det direkt till anropet")
+    p.push("check.borrow_return=lånet „&” kan inte returneras från en funktion; returnera ägaren eller gör en kopia")
     p.push("")
     return p.join("\n")
 
@@ -13751,6 +13817,9 @@ fn emb_26() -> Str:
     p.push("check.sink_arg=hoja «sink» ya function «{1}» lazima iwe na tofauti ili umiliki uhamishwe")
     p.push("check.sink_moved=tofauti «{1}» ilipewa function kwa «sink» na haiwezi kutumika tena; chukua nakala kwa matumizi yajayo")
     p.push("check.inout_arg=hoja «inout» ya function «{1}» lazima iwe tofauti ili thamani mpya irudishwe humo")
+    p.push("check.borrow_place=unaweza kuazima tu kutoka mahali (kigeu, sehemu au faharasa), si thamani ya muda")
+    p.push("check.borrow_store=azima «&» haiwezi kuhifadhiwa katika kigeu; ipitishe moja kwa moja kwa wito")
+    p.push("check.borrow_return=azima «&» haiwezi kurudishwa kutoka function; rudisha mmiliki au chukua nakala")
     p.push("")
     return p.join("\n")
 
@@ -14024,6 +14093,9 @@ fn emb_27() -> Str:
     p.push("check.sink_arg=อาร์กิวเมนต์ «sink» ของฟังก์ชัน «{1}» ต้องเป็นตัวแปรจึงจะย้ายกรรมสิทธิ์ได้")
     p.push("check.sink_moved=ตัวแปร «{1}» ถูกส่งให้ฟังก์ชันด้วย «sink» แล้วจึงใช้ไม่ได้อีก; คัดลอกสำเนาเพื่อใช้ต่อไป")
     p.push("check.inout_arg=อาร์กิวเมนต์ «inout» ของฟังก์ชัน «{1}» ต้องเป็นตัวแปรเพื่อเขียนค่าใหม่กลับลงไป")
+    p.push("check.borrow_place=ยืมได้เฉพาะจากตำแหน่ง (ตัวแปร ฟิลด์ หรือดัชนี) เท่านั้น ไม่ใช่ค่าชั่วคราว")
+    p.push("check.borrow_store=การยืม «&» เก็บในตัวแปรไม่ได้; ส่งตรงให้การเรียกเลย")
+    p.push("check.borrow_return=การยืม «&» ส่งคืนจากฟังก์ชันไม่ได้; คืนเจ้าของหรือคัดลอกสำเนา")
     p.push("")
     return p.join("\n")
 
@@ -14297,6 +14369,9 @@ fn emb_28() -> Str:
     p.push("check.sink_arg=«{1}» işlevinin «sink» değişkeni, sahipliği devredilecek şekilde bir değişken olmalıdır")
     p.push("check.sink_moved=«{1}» değişkeni «sink» ile bir işleve verildi ve artık kullanılamaz; sonraki kullanım için bir kopya alın")
     p.push("check.inout_arg=«{1}» işlevinin «inout» değişkeni, yeni değerin geri yazılması için bir değişken olmalıdır")
+    p.push("check.borrow_place=ödünç yalnızca bir yerden (değişken, alan veya dizin) alınabilir, geçici bir değerden alınamaz")
+    p.push("check.borrow_store=«&» ödüncü bir değişkende saklanamaz; doğrudan çağrıya verin")
+    p.push("check.borrow_return=«&» ödüncü bir işlevden döndürülemez; sahibini döndürün veya kopya alın")
     p.push("")
     return p.join("\n")
 
@@ -14570,6 +14645,9 @@ fn emb_29() -> Str:
     p.push("check.sink_arg=аргумент «sink» функції «{1}» має бути змінною, щоб володіння було передано")
     p.push("check.sink_moved=змінну «{1}» передано функції з «sink» і вона більше не може використовуватися; зробіть копію для подальшого використання")
     p.push("check.inout_arg=аргумент «inout» функції «{1}» має бути змінною, щоб нове значення записалося назад")
+    p.push("check.borrow_place=позичати можна лише місце (змінну, поле або індекс), а не тимчасове значення")
+    p.push("check.borrow_store=позику «&» не можна зберегти у змінній; передайте її прямо у виклик")
+    p.push("check.borrow_return=позику «&» не можна повернути з функції; поверніть власника або зробіть копію")
     p.push("")
     return p.join("\n")
 
@@ -14843,6 +14921,9 @@ fn emb_30() -> Str:
     p.push("check.sink_arg=فنکشن «{1}» کا «sink» آرگومان ایک متغیر ہونا چاہیے تاکہ اس کی ملکیت منتقل ہو")
     p.push("check.sink_moved=متغیر «{1}» «sink» کے ساتھ فنکشن کو دیا گیا اور اب استعمال نہیں ہو سکتا؛ آگے استعمال کے لیے ایک نقل لیں")
     p.push("check.inout_arg=فنکشن «{1}» کا «inout» آرگومان ایک متغیر ہونا چاہیے تاکہ نیا مقدار اس میں واپس لکھا جا سکے")
+    p.push("check.borrow_place=قرض صرف ایک جگہ (متغیر، فیلڈ یا انڈیکس) سے لیا جا سکتا ہے، کسی عارضی قدر سے نہیں")
+    p.push("check.borrow_store=قرض «&» کو متغیر میں نہیں رکھا جا سکتا؛ اسے سیدھا کال کو دیں")
+    p.push("check.borrow_return=قرض «&» کو فنکشن سے واپس نہیں کیا جا سکتا؛ مالک واپس کریں یا نقل لیں")
     p.push("")
     return p.join("\n")
 
@@ -15116,6 +15197,9 @@ fn emb_31() -> Str:
     p.push("check.sink_arg=đối số «sink» của hàm «{1}» phải là một biến để quyền sở hữu được chuyển giao")
     p.push("check.sink_moved=biến «{1}» đã được chuyển cho một hàm bằng «sink» và không thể dùng nữa; hãy tạo một bản sao để dùng tiếp")
     p.push("check.inout_arg=đối số «inout» của hàm «{1}» phải là một biến để giá trị mới được ghi trả lại")
+    p.push("check.borrow_place=chỉ có thể mượn từ một vị trí (biến, trường hoặc chỉ số), không phải từ giá trị tạm")
+    p.push("check.borrow_store=mượn «&» không thể lưu vào biến; hãy truyền thẳng vào lời gọi")
+    p.push("check.borrow_return=mượn «&» không thể trả về từ hàm; hãy trả về chủ sở hữu hoặc tạo bản sao")
     p.push("")
     return p.join("\n")
 
@@ -15389,6 +15473,9 @@ fn emb_32() -> Str:
     p.push("check.sink_arg=函数«{1}»的«sink»实参必须是变量，以便转移其所有权")
     p.push("check.sink_moved=变量«{1}»已通过«sink»交给函数，不能再使用；请取一个副本以便继续使用")
     p.push("check.inout_arg=函数«{1}»的«inout»实参必须是变量，新值才能写回其中")
+    p.push("check.borrow_place=只能借用具体位置（变量、字段或下标），不能借用临时值")
+    p.push("check.borrow_store=借用«&»不能保存到变量中；请直接传给调用")
+    p.push("check.borrow_return=借用«&»不能从函数返回；请返回持有者或取一个副本")
     p.push("")
     return p.join("\n")
 
@@ -15662,6 +15749,9 @@ fn emb_33() -> Str:
     p.push("check.sink_arg=函式«{1}»的「sink」引數必須是變數，以便移轉其所有權")
     p.push("check.sink_moved=變數「{1}」已透過「sink」交給函式，不能再使用；請取一個副本以便繼續使用")
     p.push("check.inout_arg=函式«{1}»的「inout」引數必須是變數，新值才能寫回其中")
+    p.push("check.borrow_place=只能借用具體位置（變數、欄位或索引），不能借用暫時值")
+    p.push("check.borrow_store=借用「&」不能存入變數；請直接傳給呼叫")
+    p.push("check.borrow_return=借用「&」不能從函式返回；請返回持有者或取一個副本")
     p.push("")
     return p.join("\n")
 
@@ -32259,7 +32349,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "358953326-452872063"
+    return "284538637-525170052"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

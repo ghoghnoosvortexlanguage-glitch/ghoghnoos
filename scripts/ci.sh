@@ -8,6 +8,7 @@ echo "== تست مفسر =="; ./run_tests.sh || rc=1
 echo "== تست بومی =="; ./run_native_tests.sh || rc=1
 echo "== آزمون حالت --no-gc (کامپایلر و محیط بدون جمع‌آور) =="; bash ./scripts/no-gc-test.sh || rc=1
 echo "== آزمون قرارداد پارامتر sink (G304) =="; bash ./scripts/params-test.sh || rc=1
+echo "== آزمون قرض بی‌کپی (G305) =="; bash ./scripts/borrow-test.sh || rc=1
 echo "== آزمون باینری تنها (بدون مفسر و بدون کد منبع) =="; bash ./scripts/standalone-test.sh || rc=1
 echo "== آزمون ترجمه‌ی کامپایلر =="; ./scripts/i18n-test.sh || rc=1
 echo "== آزمون کامپایلر خودمیزبان =="; ./scripts/selfhost-test.sh || rc=1

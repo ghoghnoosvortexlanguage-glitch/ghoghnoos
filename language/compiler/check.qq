@@ -555,6 +555,10 @@ fn lookup(name: Str) -> Option[VI]:
         return Some(c_globals[name])
     return None
 
+# G305: is this expression a borrow view (`&place`) that owns nothing?
+fn is_borrow_view(e: Node) -> Bool:
+    return e.k == "Borrow"
+
 # G304: `sink` hands the value over. Remember it for the rest of the block so a later read is an error.
 fn sink_take(name: Str, line: Int):
     var i = len(c_moved) - 1
@@ -1007,6 +1011,9 @@ fn check_stmt(s: Node):
             valid_type(decl.kids[0], line)
             want = decl.kids[0]
         let t = check_expr(s.kids[1], want)
+        # G305: a borrow view lives only for the call it is passed to; storing it would outlive the owner
+        if is_borrow_view(s.kids[1]):
+            cerr(line, "قرض («&») را نمی‌توان در متغیر نگه داشت؛ همان‌جا به فراخوانی بسپارید")
         if t.k == "TUnit":
             cerr(line, "مقدار Unit را نمی‌توان در متغیر گذاشت")
         if decl.flag and not widens(decl.kids[0], t):
@@ -1015,6 +1022,9 @@ fn check_stmt(s: Node):
     elif k == "Assign":
         match lookup(s.name):
             Some(v):
+                # G305: a borrow view must not be stored either, for the same reason as `let`
+                if is_borrow_view(s.kids[0]):
+                    cerr(line, "قرض («&») را نمی‌توان در متغیر نگه داشت؛ همان‌جا به فراخوانی بسپارید")
                 let t = check_expr(s.kids[0], v.ty)
                 if not v.mutable:
                     if c_globals.has(s.name):
@@ -1099,6 +1109,9 @@ fn check_stmt(s: Node):
         let rt = c_ret
         var t = ty("TUnit")
         if s.kids[0].flag:
+            # G305: a borrow view of a local or a parameter must not escape the callee
+            if is_borrow_view(s.kids[0].kids[0]):
+                cerr(line, "قرض («&») را نمی‌توان از تابع برگرداند؛ نگاه‌دارندهٔ مقدار را برگردانید یا نسخه بگیرید")
             t = check_expr(s.kids[0].kids[0], rt)
         if not widens(rt, t):
             cerr(line, "تابع باید " + tname(rt) + " برگرداند ولی " + tname(t) + " برگردانده شد")
@@ -1514,6 +1527,11 @@ fn check_expr(e: Node, expect: Node) -> Node:
         if it.k == "TOption" or it.k == "TResult":
             cerr(line, "? فقط درون تابعی مجاز است که Option یا Result برمی‌گرداند")
         cerr(line, "? روی نوع " + tname(it) + " ممکن نیست")
+    # G305: `&x` is a borrow view — it has the type of the place it names, without taking it
+    if k == "Borrow":
+        if not is_place(e.kids[0]):
+            cerr(line, "فقط از یک جای مشخص (متغیر، فیلد یا اندیس) می‌توان قرض گرفت، نه از یک مقدار موقت")
+        return check_expr(e.kids[0], no_type())
     if k == "Unary":
         let t = check_expr(e.kids[0], no_type())
         if e.name == "Neg" and nt_base(t) != "":
