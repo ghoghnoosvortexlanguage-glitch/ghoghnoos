@@ -112,6 +112,19 @@ fn i_arg_node(pname: Str, args: [Node], j: Int) -> Node:
             return args[j]
     return args[j]
 
+# G304: `inout` — hand the callee's final value back to the caller's variable (plain or named arguments)
+fn i_hand_back(name: Str, args: [Node], line: Int):
+    if not i_funcs.has(name):
+        return
+    let ps = i_funcs[name].kids[1].kids
+    var j = 0
+    while j < len(ps):
+        if ps[j].num == 1 and i_inout_out.has(ps[j].name):
+            let target = i_arg_node(ps[j].name, args, j)
+            if target.k == "Var":
+                i_set_var(target.name, i_inout_out[ps[j].name])
+        j += 1
+
 # ---------- statements ----------
 
 fn i_exec_stmts(stmts: [Node]) -> Int:
@@ -1205,7 +1218,9 @@ fn i_eval(e: Node) -> Val:
             s.names = names.slice(0, len(vals))
             s.items = vals.slice(0, len(names))
             return s
-        return i_call_named(e.name, vals, e.line)
+        let rv = i_call_named(e.name, vals, e.line)
+        i_hand_back(e.name, e.kids, e.line)
+        return rv
     rt_fail(e.line, "نوع‌های ناسازگار (خطای داخلی)")
     return vunit()
 
@@ -1377,8 +1392,11 @@ fn i_call_user(name: Str, vals: [Val], line: Int) -> Val:
     # G304: `inout` params carry the callee's final value back; collected here while the scope is alive
     i_inout_out = {}
     for p in ps:
-        if p.num == 1 and scope.has(p.name):
-            i_inout_out[p.name] = scope[p.name]
+        if p.num == 1:
+            if len(fr) > 0 and fr[0].has(p.name):
+                i_inout_out[p.name] = fr[0][p.name]
+            elif scope.has(p.name):
+                i_inout_out[p.name] = scope[p.name]
     fr = saved
     depth -= 1
     i_defers = saved_defers

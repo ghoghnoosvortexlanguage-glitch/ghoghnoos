@@ -61,6 +61,8 @@ fn new_frame() -> Frame:
 
 # G306: کلید آزمون — با QQ_NO_BND=1 اثبات خاموش می‌شود تا اندازهٔ کد با و بدون حذف سنجیده شود
 global g_bnd_off = env("QQ_NO_BND") != ""
+# G304: نام پارامترهای `inout` از نوع شیء در تابع جاری (خواندنشان شمارنده را زیاد نمی‌کند)
+global g_inout_obj: [Str] = []
 
 fn loop_target(name: Str, kind: Int) -> Int:
     var i = len(gf.names) - 1
@@ -629,6 +631,14 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
         pslots.push(Slot(off: off, t: inst.params[i]))
     gf.ret = inst.ret
     gf.epilogue = new_label()
+    # G304: an `inout` object parameter is the caller's own value, borrowed for the call — reading
+    # it must not bump the count, or copy-on-write inside would write to a copy and the mutation
+    # would be lost
+    let outer_inout = g_inout_obj
+    g_inout_obj = []
+    for i in 0..n:
+        if ps[i].num == 1 and is_obj(inst.params[i]):
+            g_inout_obj.push(ps[i].name)
     g_line = f.line
     var pnames: [Str] = []
     for q in ps:
@@ -637,6 +647,7 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
     g_moves = mv_of_body(pnames, body)
     gen_stmts(body)
     g_moves = outer_moves
+    g_inout_obj = outer_inout
     bind(gf.epilogue)
     # G220: deferred calls run when the function exits, newest first. RAX holds the return value,
     # so it is kept on the stack while they run.
@@ -651,7 +662,15 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
             gf.ret = saved_ret
             di -= 1
         pop_rax()
-    drop_frame(pslots)
+    # G304: an `inout` parameter belongs to the caller — it is handed back, not dropped here
+    # (dropping it would free the very value the caller then stores: use-after-free)
+    var dparams: [Slot] = []
+    var qi = 0
+    while qi < len(pslots):
+        if ps[qi].num != 1:
+            dparams.push(pslots[qi])
+        qi += 1
+    drop_frame(dparams)
     var q = 0
     while q < len(saves):
         ld(saves[q], RBP, saves[q + 1])
@@ -708,16 +727,19 @@ fn call_fn(name: Str, pre: [Node], args: [Node], want: Option[Node]) -> Node:
         push_rax()
         trace_pop()
         pop_rax()
-    # G304: `inout` — copy the callee's final slot back into the caller's variable
+    # G304: `inout` — copy the callee's final scalar slot back into the caller's variable.
+    # An object is already behind a shared pointer, so a field write inside the callee is visible in
+    # the caller without any write-back; storing the callee's pointer here instead would leave two
+    # owners of one reference (refcount corruption).
     var has_inout = false
     for j in 0..len(args):
-        if ps[len(pre) + j].num == 1:
+        if ps[len(pre) + j].num == 1 and not is_obj(inst.params[len(pre) + j]):
             has_inout = true
     if has_inout:
         let pushed = len(args) + extra
         push_rax()
         for j in 0..len(args):
-            if ps[len(pre) + j].num == 1 and args[j].k == "Var":
+            if ps[len(pre) + j].num == 1 and not is_obj(inst.params[len(pre) + j]) and args[j].k == "Var":
                 let at = place(args[j], false)
                 push_rax()
                 ld(RCX, RSP, 16 + 8 * (pushed - 1 - j))
@@ -2059,6 +2081,9 @@ fn gen_var(e: Node, want: Option[Node]) -> Node:
     match g_lookup(name):
         Some(sl):
             slot_load(RAX, sl.off)
+            if is_obj(sl.t) and g_inout_obj.contains(name):
+                # G304: the caller's own value, borrowed — no bump, so copy-on-write stays in place
+                return sl.t
             if is_obj(sl.t) and g_moves.has(e.num):
                 # last use: the reference moves and the slot is left empty
                 mov(RCX, RAX)
