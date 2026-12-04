@@ -8,6 +8,7 @@
 #   auxiliary/GraphemeBreakProperty.txt   auxiliary/WordBreakProperty.txt   auxiliary/SentenceBreakProperty.txt
 #   auxiliary/GraphemeBreakTest.txt       auxiliary/WordBreakTest.txt       auxiliary/SentenceBreakTest.txt
 #   DerivedCoreProperties.txt (Indic_Conjunct_Break)   emoji/emoji-data.txt (Extended_Pictographic)
+#   UnicodeData.txt   CompositionExclusions.txt   NormalizationTest.txt   (modules 3 and 4: normalization)
 # The generated files are committed, so building and testing the language needs no network; this tool is
 # only run when a new UCD version is adopted. property ranges are emitted as flat sorted [start, end, value]
 # triples, which unicode.qq binary-searches.
@@ -177,10 +178,235 @@ fn strip_cases(text: Str) -> Str:
         if cut >= 0:
             head = substr(line, 0, cut)
         head = trim(head)
-        if head == "":
+        if head == "" or starts_with(head, "@"):
             continue
         out = out + head + "\n"
     return out
+
+# ---- normalization (UAX #15): canonical combining classes, decompositions, primary composites ----
+
+struct DecTable:
+    keys: [Int]
+    offs: [Int]
+    data: [Int]
+
+fn parse_int_field(s: Str) -> Int:
+    var n = 0
+    var i = 0
+    while i < len(s):
+        n = n * 10 + (char_code(substr(s, i, 1)) - 48)
+        i += 1
+    return n
+
+# UnicodeData.txt field 3: every code point with a nonzero canonical combining class
+fn parse_ccc(path: Str) -> [Int]:
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var cps: [Int] = []
+    var vals: [Int] = []
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        if trim(line) == "":
+            continue
+        let cc = trim(part(line, ";", 3))
+        if cc == "" or cc == "0":
+            continue
+        cps.push(hexv(trim(part(line, ";", 0))))
+        vals.push(parse_int_field(cc))
+    var out: [Int] = []
+    var i = 0
+    while i < len(cps):
+        var j = i
+        while j + 1 < len(cps) and cps[j + 1] == cps[j] + 1 and vals[j + 1] == vals[i]:
+            j += 1
+        out.push(cps[i])
+        out.push(cps[j])
+        out.push(vals[i])
+        i = j + 1
+    return out
+
+fn ccc_of(table: [Int], cp: Int) -> Int:
+    var lo = 0
+    var hi = len(table) / 3 - 1
+    while lo <= hi:
+        let mid = (lo + hi) / 2
+        if cp < table[mid * 3]:
+            hi = mid - 1
+        elif cp > table[mid * 3 + 1]:
+            lo = mid + 1
+        else:
+            return table[mid * 3 + 2]
+    return 0
+
+# UnicodeData.txt field 5: canonical decompositions only (compat = false), or every decomposition with
+# its <tag> stripped (compat = true, the input to NFKD)
+fn parse_decomps(path: Str, compat: Bool) -> DecTable:
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var keys: [Int] = []
+    var offs: [Int] = []
+    var data: [Int] = []
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        if trim(line) == "":
+            continue
+        var d = trim(part(line, ";", 5))
+        if d == "":
+            continue
+        if starts_with(d, "<"):
+            if not compat:
+                continue
+            let gt = find(d, ">", 0)
+            if gt < 0:
+                print("bad decomposition tag: " + line)
+                exit(1)
+            d = trim(substr(d, gt + 1, len(d) - gt - 1))
+        if d == "":
+            continue
+        keys.push(hexv(trim(part(line, ";", 0))))
+        offs.push(len(data))
+        data.push(part_count(d, " "))
+        var j = 0
+        while j < part_count(d, " "):
+            data.push(hexv(trim(part(d, " ", j))))
+            j += 1
+    return DecTable(keys: keys, offs: offs, data: data)
+
+fn dec_lookup(t: DecTable, cp: Int) -> Int:
+    var lo = 0
+    var hi = len(t.keys) - 1
+    while lo <= hi:
+        let mid = (lo + hi) / 2
+        if cp < t.keys[mid]:
+            hi = mid - 1
+        elif cp > t.keys[mid]:
+            lo = mid + 1
+        else:
+            return mid
+    return -1
+
+# CompositionExclusions.txt: code points and ranges, one per line
+fn parse_exclusions(path: Str) -> [Int]:
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var out: [Int] = []
+    var k = 0
+    while k < line_count(text):
+        var line = line_at(text, k)
+        k += 1
+        let cut = find(line, "#", 0)
+        if cut >= 0:
+            line = substr(line, 0, cut)
+        line = trim(line)
+        if line == "":
+            continue
+        out.push(range_start(line))
+        out.push(range_end(line))
+    return out
+
+fn is_excluded(ex: [Int], cp: Int) -> Bool:
+    var i = 0
+    while i < len(ex):
+        if cp >= ex[i] and cp <= ex[i + 1]:
+            return true
+        i += 2
+    return false
+
+# primary composites: canonical decomposition of exactly two code points, code point not excluded and a
+# starter itself. Hangul is algorithmic and has no entries here.
+fn build_composition(ex: [Int], dec: DecTable, ccc: [Int]) -> [Int]:
+    var pairs: [Int] = []
+    var i = 0
+    while i < len(dec.keys):
+        let cp = dec.keys[i]
+        let off = dec.offs[i]
+        if dec.data[off] == 2 and ccc_of(ccc, cp) == 0 and not is_excluded(ex, cp):
+            let a = dec.data[off + 1]
+            let b = dec.data[off + 2]
+            if ccc_of(ccc, a) == 0:
+                pairs.push(a * 2097152 + b)
+                pairs.push(cp)
+        i += 1
+    # merge sort by pair key (replaces the quadratic insertion sort)
+    return merge_pairs(pairs)
+
+fn min_int(a: Int, b: Int) -> Int:
+    if a < b:
+        return a
+    return b
+
+# bottom-up merge sort of flat [key, value] pairs by key
+fn merge_pairs(xs: [Int]) -> [Int]:
+    let n = len(xs) / 2
+    var a = xs
+    var b: [Int] = []
+    var i = 0
+    while i < len(xs):
+        b.push(0)
+        i += 1
+    var width = 1
+    while width < n:
+        var lo = 0
+        while lo < n:
+            let mid = min_int(lo + width, n)
+            let hi = min_int(lo + 2 * width, n)
+            var p = lo
+            var q = mid
+            var k = lo
+            while p < mid and q < hi:
+                if a[p * 2] <= a[q * 2]:
+                    b[k * 2] = a[p * 2]
+                    b[k * 2 + 1] = a[p * 2 + 1]
+                    p += 1
+                else:
+                    b[k * 2] = a[q * 2]
+                    b[k * 2 + 1] = a[q * 2 + 1]
+                    q += 1
+                k += 1
+            while p < mid:
+                b[k * 2] = a[p * 2]
+                b[k * 2 + 1] = a[p * 2 + 1]
+                p += 1
+                k += 1
+            while q < hi:
+                b[k * 2] = a[q * 2]
+                b[k * 2 + 1] = a[q * 2 + 1]
+                q += 1
+                k += 1
+            lo += 2 * width
+        var z = 0
+        while z < len(a):
+            a[z] = b[z]
+            z += 1
+        width = width * 2
+    return a
+
+fn emit_ints(name: Str, xs: [Int]) -> Str:
+    var out = "global " + name + ": [Int] = [\n"
+    var line = "   "
+    var i = 0
+    while i < len(xs):
+        line = line + " " + str(xs[i]) + ","
+        if len(line) > 96:
+            out = out + line + "\n"
+            line = "   "
+        i += 1
+    if trim(line) != "":
+        out = out + line + "\n"
+    return out + "]\n"
+
+fn emit_dec_prefix(name: Str, t: DecTable) -> Str:
+    return emit_ints(name + "_keys", t.keys) + emit_ints(name + "_offs", t.offs) + emit_ints(name + "_data", t.data)
 
 fn main():
     let dir = ucd_arg()
@@ -217,12 +443,21 @@ fn main():
     out = out + emit_table("ud_wb", wb) + "\n"
     out = out + emit_table("ud_sb", sb) + "\n"
     out = out + emit_table("ud_incb", incb) + "\n"
-    out = out + emit_table("ud_extpict", ep)
+    out = out + emit_table("ud_extpict", ep) + "\n"
+    let ccc = parse_ccc(join_path(dir, "UnicodeData.txt"))
+    let cdec = parse_decomps(join_path(dir, "UnicodeData.txt"), false)
+    let kdec = parse_decomps(join_path(dir, "UnicodeData.txt"), true)
+    let ex = parse_exclusions(join_path(dir, "CompositionExclusions.txt"))
+    let comp = build_composition(ex, cdec, ccc)
+    out = out + emit_ints("ud_ccc", ccc) + "\n"
+    out = out + emit_dec_prefix("ud_cdec", cdec) + "\n"
+    out = out + emit_dec_prefix("ud_kdec", kdec) + "\n"
+    out = out + emit_ints("ud_comp", comp)
     if not write_file("language/lib/qq/unicode_data.qq", out):
         print("cannot write language/lib/qq/unicode_data.qq")
         exit(1)
 
-    let pairs = [["auxiliary/GraphemeBreakTest.txt", "grapheme_cases.txt"], ["auxiliary/WordBreakTest.txt", "word_cases.txt"], ["auxiliary/SentenceBreakTest.txt", "sentence_cases.txt"]]
+    let pairs = [["auxiliary/GraphemeBreakTest.txt", "grapheme_cases.txt"], ["auxiliary/WordBreakTest.txt", "word_cases.txt"], ["auxiliary/SentenceBreakTest.txt", "sentence_cases.txt"], ["NormalizationTest.txt", "normalization_cases.txt"]]
     for p in pairs:
         let cases = strip_cases(read_file(join_path(dir, p[0])))
         if not write_file(join_path("language/tests/unicode", p[1]), cases):
@@ -230,5 +465,6 @@ fn main():
             exit(1)
 
     print("unicode " + version + ": gcb " + str(len(gcb.starts)) + ", wb " + str(len(wb.starts)) + ", sb " + str(len(sb.starts)) + ", incb " + str(len(incb.starts)) + ", extpict " + str(len(ep.starts)))
+    print("normalization: ccc " + str(len(ccc) / 3) + " ranges, canonical " + str(len(cdec.keys)) + ", compat " + str(len(kdec.keys)) + ", composites " + str(len(comp) / 2))
 
 main()

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# آزمون مرزبندی متن یونیکد (G805) با فایل‌های رسمی UCD 18.0.0: GraphemeBreakTest، WordBreakTest و
-# SentenceBreakTest. مفسر و کد بومی باید هر سه را کامل بگذرانند و خروجی‌شان برابر باشد.
+# آزمون مرزبندی و نرمال‌سازی متن یونیکد (G805) با فایل‌های رسمی UCD 18.0.0: GraphemeBreakTest،
+# WordBreakTest، SentenceBreakTest و NormalizationTest. مفسر و کد بومی باید هر چهار را کامل
+# بگذرانند و خروجی‌شان برابر باشد.
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/ghoghnoos

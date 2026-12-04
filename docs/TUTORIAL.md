@@ -1374,7 +1374,7 @@ match json_parse(doc):
 - `qq.rand` — عدد شبه‌تصادفی قطعی با دانه: `srand_from`، `rand_u63`، `rand_below`، `rand_int`، `rand_float`، `shuffle_i`، `seed_from_os`، `csprng_bytes` (پلهٔ ۱۴).
 - `qq.time` — ساعت و تقویم: `now_ms`، `mono_us`، `DateTime`، `iso`، تبدیل میلادی/شمسی/قمری روی JDN، `weekday_from_jdn`، `jalali_leap`، `days_in_month`، `jalali_fa` و `hijri_fa` (پلهٔ ۱۵).
 - `qq.test` — آزمون: `assert`، `assert_eq_int/str/list`، `assert_near`، `assert_ok/err`، چیدمان با `fixture`، ویژگی‌محور با `for_all_int/str/list` و آشفت‌سنجی با `fuzz_int`/`fuzz_bytes`، همه با دانهٔ قطعی و کوچک‌سازی نمونه (پلهٔ ۱۶).
-- `qq.unicode` — متن یونیکد روی دادهٔ UCD 18.0.0: خوشهٔ گرافیمی با `graphemes`/`grapheme_list`/`grapheme_count`/`grapheme_reverse`، مرز واژه با `words`/`word_list`/`word_breaks`، مرز جمله با `sentence_list`/`sentence_count`/`sentence_breaks`، و صفت‌ها با `grapheme_class`/`word_class`/`sentence_class`/`is_extended_pictographic` (پلهٔ ۱۷).
+- `qq.unicode` — متن یونیکد روی دادهٔ UCD 18.0.0: خوشهٔ گرافیمی با `graphemes`/`grapheme_list`/`grapheme_count`/`grapheme_reverse`، مرز واژه با `words`/`word_list`/`word_breaks`، مرز جمله با `sentence_list`/`sentence_count`/`sentence_breaks`، نرمال‌سازی با `nfd`/`nfc`/`nfkd`/`nfkc` و `combining_class`، و صفت‌ها با `grapheme_class`/`word_class`/`sentence_class`/`is_extended_pictographic` (پلهٔ ۱۷).
 
 شکل کار همه یکی است: `import qq.<نام>` در خط اول، بعد صدا زدن تابع. اگر تابعی `Option` برگرداند، با `match` بازش کن تا دادهٔ خراب برنامه را بی‌صدا نشکند.
 
@@ -2786,6 +2786,29 @@ print(sentence_count("این یک جمله است. این جملهٔ دوم اس
 رسمی خود یونیکد سنجیده می‌شود: `bash scripts/unicode-test.sh` هر سه فایل
 `GraphemeBreakTest`/`WordBreakTest`/`SentenceBreakTest` را روی مفسر و کد بومی اجرا می‌کند
 (۸۵۳ + ۱۹۴۴ + ۵۱۲ مورد) و خروجی دو موتور را هم با هم مقایسه می‌کند.
+
+نرمال‌سازی (UAX #15) هم در همین ماژول است: `nfd`/`nfc`/`nfkd`/`nfkc` و `is_nfd`/`is_nfc`/`is_nfkd`/
+`is_nfkc` با `combining_class`. «é» می‌تواند یک نویسه باشد یا «e» به‌همراه اعراب؛ NFC هر دو را یکی
+می‌کند، NFD برعکس بازشان می‌کند، و NFKC/NFKD شکل‌های سازگاری (لیگاتور «fi»، عدد محصور ①) را هم به
+حروف ساده می‌شکنند. هجاهای هانگول الگوریتمی‌اند و جدول نمی‌خواهند.
+
+```qq
+import qq.unicode
+
+let decomposed = "e" + from_code(769)
+print(nfc(decomposed) == from_code(233))
+print(nfkc(from_code(9312)))
+print(nfd(from_code(1570)) == "ا" + from_code(1619))
+```
+```text
+true
+1
+true
+```
+
+صحت نرمال‌سازی با فایل رسمی `NormalizationTest.txt` در همان `scripts/unicode-test.sh` سنجیده
+می‌شود: ۲۰۱۷۱ خط، هر خط با چهار شکل و همهٔ نابرابری‌های UAX #15 (NFC، NFD، NFKC، NFKD) روی مفسر و
+کد بومی. باز مانده از این بخش فقط الگوریتم کامل bidi (UAX #9) است.
 
 ---
 

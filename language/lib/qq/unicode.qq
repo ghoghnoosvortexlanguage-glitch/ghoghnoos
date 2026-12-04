@@ -483,3 +483,168 @@ fn grapheme_reverse(s: Str) -> Str:
         i -= 1
         out = out + pieces[i]
     return out
+
+# ---------------- normalization (UAX #15): NFD, NFC, NFKD, NFKC ----------------
+
+global U_SBASE = 44032
+global U_LBASE = 4352
+global U_VBASE = 4449
+global U_TBASE = 4519
+global U_LCOUNT = 19
+global U_VCOUNT = 21
+global U_TCOUNT = 28
+global U_NCOUNT = 588
+global U_SCOUNT = 11172
+
+# canonical combining class (0 for a starter and for an unassigned code point)
+fn combining_class(cp: Int) -> Int:
+    return u_table_find(ud_ccc, cp)
+
+fn u_dec_find(keys: [Int], cp: Int) -> Int:
+    var lo = 0
+    var hi = len(keys) - 1
+    while lo <= hi:
+        let mid = (lo + hi) / 2
+        if cp < keys[mid]:
+            hi = mid - 1
+        elif cp > keys[mid]:
+            lo = mid + 1
+        else:
+            return mid
+    return -1
+
+fn u_is_hangul(cp: Int) -> Bool:
+    return cp >= U_SBASE and cp < U_SBASE + U_SCOUNT
+
+# full recursive decomposition of one code point; Hangul is algorithmic and has no table entry
+fn u_decomp_one(cp: Int, compat: Bool) -> [Int]:
+    if u_is_hangul(cp):
+        let s = cp - U_SBASE
+        var h: [Int] = [U_LBASE + s / U_NCOUNT, U_VBASE + (s % U_NCOUNT) / U_TCOUNT]
+        let t = s % U_TCOUNT
+        if t != 0:
+            h.push(U_TBASE + t)
+        return h
+    var keys = ud_cdec_keys
+    var offs = ud_cdec_offs
+    var data = ud_cdec_data
+    if compat:
+        keys = ud_kdec_keys
+        offs = ud_kdec_offs
+        data = ud_kdec_data
+    let i = u_dec_find(keys, cp)
+    if i < 0:
+        return [cp]
+    let off = offs[i]
+    let n = data[off]
+    var out: [Int] = []
+    var j = 1
+    while j <= n:
+        for x in u_decomp_one(data[off + j], compat):
+            out.push(x)
+        j += 1
+    return out
+
+fn u_decompose_str(s: Str, compat: Bool) -> [Int]:
+    var out: [Int] = []
+    for cp in u_cps(s):
+        for x in u_decomp_one(cp, compat):
+            out.push(x)
+    return out
+
+# canonical ordering algorithm: stable sort of every run of nonzero combining classes by class
+fn u_reorder(cps: [Int]) -> [Int]:
+    var out: [Int] = []
+    for c in cps:
+        out.push(c)
+    var i = 1
+    while i < len(out):
+        let cc = combining_class(out[i])
+        if cc != 0:
+            var j = i
+            var go = true
+            while j > 0 and go:
+                let prev = combining_class(out[j - 1])
+                if prev == 0 or prev <= cc:
+                    go = false
+                else:
+                    let tmp = out[j - 1]
+                    out[j - 1] = out[j]
+                    out[j] = tmp
+                    j -= 1
+        i += 1
+    return out
+
+fn u_comp_find(a: Int, b: Int) -> Int:
+    let key = a * 2097152 + b
+    var lo = 0
+    var hi = len(ud_comp) / 2 - 1
+    while lo <= hi:
+        let mid = (lo + hi) / 2
+        let k = ud_comp[mid * 2]
+        if key < k:
+            hi = mid - 1
+        elif key > k:
+            lo = mid + 1
+        else:
+            return ud_comp[mid * 2 + 1]
+    return -1
+
+# the primary composite of two code points, Hangul included, or -1 when there is none
+fn u_comp_pair(a: Int, b: Int) -> Int:
+    if a >= U_LBASE and a < U_LBASE + U_LCOUNT and b >= U_VBASE and b < U_VBASE + U_VCOUNT:
+        return U_SBASE + ((a - U_LBASE) * U_VCOUNT + (b - U_VBASE)) * U_TCOUNT
+    if u_is_hangul(a) and (a - U_SBASE) % U_TCOUNT == 0 and b > U_TBASE and b < U_TBASE + U_TCOUNT:
+        return a + (b - U_TBASE)
+    return u_comp_find(a, b)
+
+fn u_compose_cps(cps: [Int]) -> [Int]:
+    var out: [Int] = []
+    if len(cps) == 0:
+        return out
+    var starter = -1
+    var last_cc = 0
+    for ch in cps:
+        let cc = combining_class(ch)
+        var composed = false
+        if starter >= 0 and (last_cc == 0 or last_cc < cc):
+            let comp = u_comp_pair(out[starter], ch)
+            if comp >= 0:
+                out[starter] = comp
+                composed = true
+        if composed:
+            continue
+        out.push(ch)
+        if cc == 0:
+            starter = len(out) - 1
+            last_cc = 0
+        else:
+            last_cc = cc
+    return out
+
+fn u_render(cps: [Int]) -> Str:
+    return u_text(cps, 0, len(cps))
+
+fn nfd(s: Str) -> Str:
+    return u_render(u_reorder(u_decompose_str(s, false)))
+
+fn nfkd(s: Str) -> Str:
+    return u_render(u_reorder(u_decompose_str(s, true)))
+
+fn nfc(s: Str) -> Str:
+    return u_render(u_compose_cps(u_reorder(u_cps(nfd(s)))))
+
+fn nfkc(s: Str) -> Str:
+    return u_render(u_compose_cps(u_reorder(u_cps(nfkd(s)))))
+
+fn is_nfd(s: Str) -> Bool:
+    return nfd(s) == s
+
+fn is_nfc(s: Str) -> Bool:
+    return nfc(s) == s
+
+fn is_nfkd(s: Str) -> Bool:
+    return nfkd(s) == s
+
+fn is_nfkc(s: Str) -> Bool:
+    return nfkc(s) == s

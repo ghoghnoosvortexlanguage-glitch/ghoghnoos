@@ -104,6 +104,67 @@ fn run_file(dir: Str, file: Str, algorithm: Str) -> Int:
     print("FAIL unicode " + algorithm + ": " + str(ok) + " ok, " + str(bad) + " wrong")
     return 1
 
+fn field_text(f: Str) -> Str:
+    var out = ""
+    var j = 0
+    while j < part_count(f, " "):
+        let tok = trim(part(f, " ", j))
+        j += 1
+        if tok != "":
+            out = out + from_code(hexv(tok))
+    return out
+
+# NormalizationTest.txt: c1;c2;c3;c4;c5; with the invariants of UAX #15 section 6
+fn run_norm_file(dir: Str) -> Int:
+    let path = join_path(dir, "normalization_cases.txt")
+    let text = read_file(path)
+    if text == "":
+        print("FAIL unicode normalization: cannot read " + path)
+        return 1
+    var ok = 0
+    var bad = 0
+    var shown = 0
+    var k = 0
+    while k < line_count(text):
+        let line = trim(line_at(text, k))
+        k += 1
+        if line == "":
+            continue
+        let c1 = field_text(part(line, ";", 0))
+        let c2 = field_text(part(line, ";", 1))
+        let c3 = field_text(part(line, ";", 2))
+        let c4 = field_text(part(line, ";", 3))
+        let c5 = field_text(part(line, ";", 4))
+        var line_ok = true
+        if nfc(c1) != c2 or nfc(c2) != c2 or nfc(c3) != c2 or nfc(c4) != c4 or nfc(c5) != c4:
+            line_ok = false
+        if nfd(c1) != c3 or nfd(c2) != c3 or nfd(c3) != c3 or nfd(c4) != c5 or nfd(c5) != c5:
+            line_ok = false
+        if nfkc(c1) != c4 or nfkc(c2) != c4 or nfkc(c3) != c4 or nfkc(c4) != c4 or nfkc(c5) != c4:
+            line_ok = false
+        if nfkd(c1) != c5 or nfkd(c2) != c5 or nfkd(c3) != c5 or nfkd(c4) != c5 or nfkd(c5) != c5:
+            line_ok = false
+        if line_ok:
+            ok += 1
+        else:
+            bad += 1
+            if shown < 10:
+                shown += 1
+                print("  " + path + ":" + str(k) + " [" + show_cps(c1) + "] nfc=" + show_cps(nfc(c1)) + " nfd=" + show_cps(nfd(c1)) + " expected nfc=" + show_cps(c2) + " nfd=" + show_cps(c3))
+    if bad == 0:
+        print("PASS unicode normalization: " + str(ok) + " cases")
+        return 0
+    print("FAIL unicode normalization: " + str(ok) + " ok, " + str(bad) + " wrong")
+    return 1
+
+fn show_cps(s: Str) -> Str:
+    var out = ""
+    for c in s:
+        if len(out) > 0:
+            out = out + " "
+        out = out + str(char_code(c))
+    return out
+
 fn main():
     var dir = "language/tests/unicode"
     if len(arg(1)) > 0:
@@ -113,6 +174,7 @@ fn main():
     rc += run_file(dir, "grapheme_cases.txt", "grapheme")
     rc += run_file(dir, "word_cases.txt", "word")
     rc += run_file(dir, "sentence_cases.txt", "sentence")
+    rc += run_norm_file(dir)
     exit(rc)
 
 main()
