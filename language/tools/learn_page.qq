@@ -467,6 +467,7 @@ var facts: [Str] = []
 facts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos", "صفحهٔ زبان و دانلود", "qq-btn qq-btn-main"))
 facts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos#install", "نصب در سه گام", "qq-btn"))
 foot.push(el("div", attr("class", "qq-actions"), facts.join("")))
+foot.push(el_text("p", attr("class", "qq-tag"), "این سند با کامپایلر ققنوس نوشته و ساخته شده است؛ منبع: language/tools/learn_page.qq"))
 page.push(el("footer", attr("class", "qq-foot"), el("div", attr("class", "qq-wrap"), foot.join(""))))
 
 let guarded = "<!--email_off-->" + page.join("") + "<!--email_on-->"
