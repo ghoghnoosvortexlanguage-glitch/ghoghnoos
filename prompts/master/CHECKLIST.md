@@ -113,7 +113,7 @@
 ## ۸. کتابخانه‌ی استاندارد (T08)
 - [ ] G801 شکستن `prelude.qq` به `qq.std.{core,mem,collections,string,fmt,io,fs,path,time,thread,sync,async,net,math,rand,env,process,os,ffi,unicode,json,test}` با بارگذاری فقط ماژول‌های استفاده‌شده (هزینه‌ی ساخت hello نباید بالا رود)
 - [ ] G802 `qq.std.time`: زمان یکنواخت، تاریخ، منطقه‌ی زمانی (tzdata سیستم)، **تقویم شمسی** و قمری، قالب‌بندی محلی
-- [ ] G803 `qq.std.rand`: PRNG سریع (طراحی استاندارد مستند، مثل PCG/xoshiro از روی مقاله) + CSPRNG
+- [x] G803 `qq.std.rand`: PRNG سریع (طراحی استاندارد مستند، مثل PCG/xoshiro از روی مقاله) + CSPRNG — تا بند G801 ماژول با نام `qq.rand` است: xoshiro256** با دانهٔ SplitMix64، ضرب ۶۴ بیتی با اندام ۱۶ بیتی (چون `Int` روی سرریز trap می‌کند)؛ `srand_from`، `rand_u63`، `rand_below`، `rand_int`، `rand_float`، `shuffle_i`، `seed_from_os` (getrandom، با `byte_len`/`byte_at` چون بایت‌های خام UTF-8 نیستند) و `csprng_bytes` (CSPRNG سیستم). برابری بایت‌به‌بایت با مرجع مستقل پایتون در هر دو موتور، ۱۰۰٬۰۰۰ قرعهٔ یکنواخت، نمونهٔ اجراشدنی در آموزش پلهٔ ۱۴ (2026-12-03).
 - [ ] G804 `qq.std.math`: توابع کامل با دقت مستند (sin/cos/exp/log دقیق از روی الگوریتم‌های مستند)، BigInt، Decimal، عدد مختلط
 - [ ] G805 `qq.std.unicode`: خوشه‌ی گرافیم، شکست واژه/جمله، نرمال‌سازی NFC/NFD/NFKC، **الگوریتم کامل bidi (UAX #9)** — باقی‌مانده‌ی W2 و بقیه
 - [ ] G806 regex (موتور خطی‌زمان بدون backtracking نمایی) با پشتیبانی یونیکد
