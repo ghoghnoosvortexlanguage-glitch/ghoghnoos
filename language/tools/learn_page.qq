@@ -469,7 +469,8 @@ facts.push(link("/ghoghnoos#install", "نصب در سه گام", "qq-btn"))
 foot.push(el("div", attr("class", "qq-actions"), facts.join("")))
 page.push(el("footer", attr("class", "qq-foot"), el("div", attr("class", "qq-wrap"), foot.join(""))))
 
-let doc_body = el("div", attr("class", "qq-page") + attr("dir", "rtl"), page.join(""))
+let guarded = "<!--email_off-->" + page.join("") + "<!--email_on-->"
+let doc_body = el("div", attr("class", "qq-page") + attr("dir", "rtl"), guarded)
 let doc = document("آموزش ققنوس، پله‌به‌پله", "fa", "rtl", head_extra(), doc_body)
 let path = join_path(out_dir, "learn.fa.html")
 if not write_file(path, doc + "\n"):

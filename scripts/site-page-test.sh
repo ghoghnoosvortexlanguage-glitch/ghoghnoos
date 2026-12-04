@@ -105,6 +105,12 @@ outs=$(grep -o 'qq-code qq-out' "$learn" | wc -l)
 samples=$(grep -c '^```qq' "$T/repo/docs/TUTORIAL.md")
 [ "$outs" -ge "$samples" ] && pass "خروجی هر نمونه: $outs بلوک برای $samples نمونه" || fail "خروجی نمونه‌ها: $outs برای $samples نمونه"
 
+if grep -q '<!--email_off-->' "$learn" && grep -q '<!--email_on-->' "$learn"; then
+    pass "ناحیهٔ محافظت‌شده از مبهم‌سازی ایمیل (email_off)"
+else
+    fail "email_off نیست: نمونه‌های دارای @ روی سایت عمومی خراب می‌شوند"
+fi
+
 hostile='<img src=x onerror=alert(1)>'
 sed -i "s|^subtitle=.*|subtitle=$hostile|" "$T/repo/docs/site/fa.txt"
 "$T/site-page" "$T/repo" "$T/site" >/dev/null 2>&1
