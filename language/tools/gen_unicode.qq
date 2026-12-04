@@ -9,6 +9,7 @@
 #   auxiliary/GraphemeBreakTest.txt       auxiliary/WordBreakTest.txt       auxiliary/SentenceBreakTest.txt
 #   DerivedCoreProperties.txt (Indic_Conjunct_Break)   emoji/emoji-data.txt (Extended_Pictographic)
 #   UnicodeData.txt   CompositionExclusions.txt   NormalizationTest.txt   (modules 3 and 4: normalization)
+#   extracted/DerivedBidiClass.txt   BidiBrackets.txt   BidiTest.txt   BidiCharacterTest.txt   (bidi, UAX #9)
 # The generated files are committed, so building and testing the language needs no network; this tool is
 # only run when a new UCD version is adopted. property ranges are emitted as flat sorted [start, end, value]
 # triples, which unicode.qq binary-searches.
@@ -408,6 +409,159 @@ fn emit_ints(name: Str, xs: [Int]) -> Str:
 fn emit_dec_prefix(name: Str, t: DecTable) -> Str:
     return emit_ints(name + "_keys", t.keys) + emit_ints(name + "_offs", t.offs) + emit_ints(name + "_data", t.data)
 
+# ---- bidi (UAX #9): Bidi_Class, bracket pairs and the conformance files ----
+# extracted/DerivedBidiClass.txt lists assigned code points only; its "# @missing" lines give the class of
+# every unassigned code point, so the gaps are filled from them and the table covers 0000..10FFFF.
+
+fn parse_missing(path: Str, names: [Str]) -> Ranges:
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var starts: [Int] = []
+    var ends: [Int] = []
+    var ids: [Int] = []
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        let at = find(line, "@missing:", 0)
+        if at < 0:
+            continue
+        let rest = trim(substr(line, at + 9, len(line) - at - 9))
+        let value = trim(part(rest, ";", 1))
+        let id = class_id(value, names)
+        if id < 0:
+            print("unknown default bidi class: " + value)
+            exit(1)
+        starts.push(range_start(trim(part(rest, ";", 0))))
+        ends.push(range_end(trim(part(rest, ";", 0))))
+        ids.push(id)
+    return Ranges(starts: starts, ends: ends, ids: ids)
+
+# the last matching @missing line wins: the file opens with the 0000..10FFFF catch-all and then narrows it
+fn missing_id(miss: Ranges, cp: Int) -> Int:
+    var id = 0
+    var i = 0
+    while i < len(miss.starts):
+        if cp >= miss.starts[i] and cp <= miss.ends[i]:
+            id = miss.ids[i]
+        i += 1
+    return id
+
+fn build_bc(ex: Ranges, miss: Ranges) -> Ranges:
+    var starts: [Int] = []
+    var ends: [Int] = []
+    var ids: [Int] = []
+    var prev = -1
+    var i = 0
+    while i < len(ex.starts):
+        var cur = prev + 1
+        while cur < ex.starts[i]:
+            let id = missing_id(miss, cur)
+            var stop = ex.starts[i] - 1
+            var j = 0
+            while j < len(miss.starts):
+                if cur >= miss.starts[j] and cur <= miss.ends[j] and miss.ends[j] < stop:
+                    stop = miss.ends[j]
+                j += 1
+            if len(ids) > 0 and ids[len(ids) - 1] == id and ends[len(ends) - 1] + 1 == cur:
+                ends[len(ends) - 1] = stop
+            else:
+                starts.push(cur)
+                ends.push(stop)
+                ids.push(id)
+            cur = stop + 1
+        if len(ids) > 0 and ids[len(ids) - 1] == ex.ids[i] and ends[len(ends) - 1] + 1 == ex.starts[i]:
+            ends[len(ends) - 1] = ex.ends[i]
+        else:
+            starts.push(ex.starts[i])
+            ends.push(ex.ends[i])
+            ids.push(ex.ids[i])
+        prev = ex.ends[i]
+        i += 1
+    var cur = prev + 1
+    while cur <= 1114111:
+        let id = missing_id(miss, cur)
+        var stop = 1114111
+        var j = 0
+        while j < len(miss.starts):
+            if cur >= miss.starts[j] and cur <= miss.ends[j] and miss.ends[j] < stop:
+                stop = miss.ends[j]
+            j += 1
+        if len(ids) > 0 and ids[len(ids) - 1] == id and ends[len(ends) - 1] + 1 == cur:
+            ends[len(ends) - 1] = stop
+        else:
+            starts.push(cur)
+            ends.push(stop)
+            ids.push(id)
+        cur = stop + 1
+    return Ranges(starts: starts, ends: ends, ids: ids)
+
+struct Brackets:
+    bpt: Ranges
+    pairs: [Int]
+
+# BidiBrackets.txt: "0028; 0029; o" — type triples for the bracket-type table and flat [cp, pair] pairs
+fn parse_brackets(path: Str) -> Brackets:
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var starts: [Int] = []
+    var ends: [Int] = []
+    var ids: [Int] = []
+    var pairs: [Int] = []
+    var k = 0
+    while k < line_count(text):
+        var line = line_at(text, k)
+        k += 1
+        let cut = find(line, "#", 0)
+        if cut >= 0:
+            line = substr(line, 0, cut)
+        line = trim(line)
+        if line == "":
+            continue
+        let cp = hexv(trim(part(line, ";", 0)))
+        let pair = hexv(trim(part(line, ";", 1)))
+        let t = trim(part(line, ";", 2))
+        var id = 0
+        if t == "o":
+            id = 1
+        elif t == "c":
+            id = 2
+        else:
+            print("unknown bracket type: " + t)
+            exit(1)
+        starts.push(cp)
+        ends.push(cp)
+        ids.push(id)
+        pairs.push(cp)
+        pairs.push(pair)
+    return Brackets(bpt: Ranges(starts: starts, ends: ends, ids: ids), pairs: pairs)
+
+# BidiTest.txt keeps its @Levels/@Reorder directives (they carry the expected results of the lines after
+# them); every other comment and blank line goes.
+fn strip_bidi_cases(text: Str, keep_at: Bool) -> Str:
+    var lines: [Str] = []
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        if starts_with(trim(line), "@"):
+            if keep_at:
+                lines.push(trim(line))
+            continue
+        let cut = find(line, "#", 0)
+        var head = line
+        if cut >= 0:
+            head = substr(line, 0, cut)
+        head = trim(head)
+        if head == "":
+            continue
+        lines.push(head)
+    return lines.join("\n") + "\n"
+
 fn main():
     let dir = ucd_arg()
     let gcb_names = ["Other", "CR", "LF", "Control", "Extend", "ZWJ", "Regional_Indicator", "Prepend", "SpacingMark", "L", "V", "T", "LV", "LVT"]
@@ -415,12 +569,16 @@ fn main():
     let sb_names = ["Other", "CR", "LF", "Extend", "Sep", "Format", "Sp", "Lower", "Upper", "OLetter", "Numeric", "ATerm", "SContinue", "STerm", "Close"]
     let incb_names = ["None", "Linker", "Consonant", "Extend"]
     let ep_names = ["Other", "Extended_Pictographic"]
+    let bc_names = ["L", "R", "AL", "EN", "ES", "ET", "AN", "CS", "NSM", "BN", "B", "S", "WS", "ON", "LRE", "LRO", "RLE", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"]
+    let bc_long = ["Left_To_Right", "Right_To_Left", "Arabic_Letter", "European_Number", "European_Separator", "European_Terminator", "Arabic_Number", "Common_Separator", "Nonspacing_Mark", "Boundary_Neutral", "Paragraph_Separator", "Segment_Separator", "White_Space", "Other_Neutral", "Left_To_Right_Embedding", "Left_To_Right_Override", "Right_To_Left_Embedding", "Right_To_Left_Override", "Pop_Directional_Format", "Left_To_Right_Isolate", "Right_To_Left_Isolate", "First_Strong_Isolate", "Pop_Directional_Isolate"]
 
     let gcb = reorder(parse_file(join_path(dir, "auxiliary/GraphemeBreakProperty.txt"), "", gcb_names))
     let wb = reorder(parse_file(join_path(dir, "auxiliary/WordBreakProperty.txt"), "", wb_names))
     let sb = reorder(parse_file(join_path(dir, "auxiliary/SentenceBreakProperty.txt"), "", sb_names))
     let incb = reorder(parse_file(join_path(dir, "DerivedCoreProperties.txt"), "InCB", incb_names))
     let ep = reorder(parse_file(join_path(dir, "emoji/emoji-data.txt"), "Extended_Pictographic", ep_names))
+    let bc = build_bc(reorder(parse_file(join_path(dir, "extracted/DerivedBidiClass.txt"), "", bc_names)), parse_missing(join_path(dir, "extracted/DerivedBidiClass.txt"), bc_long))
+    let brackets = parse_brackets(join_path(dir, "BidiBrackets.txt"))
 
     if not check_sorted(gcb, "GraphemeBreakProperty"):
         exit(1)
@@ -431,6 +589,8 @@ fn main():
     if not check_sorted(incb, "InCB"):
         exit(1)
     if not check_sorted(ep, "emoji-data"):
+        exit(1)
+    if not check_sorted(bc, "DerivedBidiClass"):
         exit(1)
 
     let version = ucd_version(dir)
@@ -452,7 +612,10 @@ fn main():
     out = out + emit_ints("ud_ccc", ccc) + "\n"
     out = out + emit_dec_prefix("ud_cdec", cdec) + "\n"
     out = out + emit_dec_prefix("ud_kdec", kdec) + "\n"
-    out = out + emit_ints("ud_comp", comp)
+    out = out + emit_ints("ud_comp", comp) + "\n"
+    out = out + emit_table("ud_bc", bc) + "\n"
+    out = out + emit_table("ud_bpt", brackets.bpt) + "\n"
+    out = out + emit_ints("ud_bpb", brackets.pairs)
     if not write_file("language/lib/qq/unicode_data.qq", out):
         print("cannot write language/lib/qq/unicode_data.qq")
         exit(1)
@@ -464,7 +627,18 @@ fn main():
             print("cannot write language/tests/unicode/" + p[1])
             exit(1)
 
+    let bidi_pairs = [["BidiTest.txt", "bidi_test_cases.txt", "1"], ["BidiCharacterTest.txt", "bidi_char_cases.txt", "0"]]
+    for p in bidi_pairs:
+        var keep_at = false
+        if p[2] == "1":
+            keep_at = true
+        let cases = strip_bidi_cases(read_file(join_path(dir, p[0])), keep_at)
+        if not write_file(join_path("language/tests/unicode", p[1]), cases):
+            print("cannot write language/tests/unicode/" + p[1])
+            exit(1)
+
     print("unicode " + version + ": gcb " + str(len(gcb.starts)) + ", wb " + str(len(wb.starts)) + ", sb " + str(len(sb.starts)) + ", incb " + str(len(incb.starts)) + ", extpict " + str(len(ep.starts)))
     print("normalization: ccc " + str(len(ccc) / 3) + " ranges, canonical " + str(len(cdec.keys)) + ", compat " + str(len(kdec.keys)) + ", composites " + str(len(comp) / 2))
+    print("bidi: bc " + str(len(bc.starts)) + " ranges, bracket pairs " + str(len(brackets.pairs) / 2))
 
 main()

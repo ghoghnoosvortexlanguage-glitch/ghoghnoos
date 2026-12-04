@@ -648,3 +648,708 @@ fn is_nfkd(s: Str) -> Bool:
 
 fn is_nfkc(s: Str) -> Bool:
     return nfkc(s) == s
+
+# ---- Bidirectional algorithm (UAX #9) ----
+# Bidi_Class ids, in the order of unicode_data.qq (the order of the UCD property values).
+global U_BC_L = 0
+global U_BC_R = 1
+global U_BC_AL = 2
+global U_BC_EN = 3
+global U_BC_ES = 4
+global U_BC_ET = 5
+global U_BC_AN = 6
+global U_BC_CS = 7
+global U_BC_NSM = 8
+global U_BC_BN = 9
+global U_BC_B = 10
+global U_BC_S = 11
+global U_BC_WS = 12
+global U_BC_ON = 13
+global U_BC_LRE = 14
+global U_BC_LRO = 15
+global U_BC_RLE = 16
+global U_BC_RLO = 17
+global U_BC_PDF = 18
+global U_BC_LRI = 19
+global U_BC_RLI = 20
+global U_BC_FSI = 21
+global U_BC_PDI = 22
+
+# one resolved paragraph: `levels` has -1 where X9 removed the character (RLE, LRE, RLO, LRO, PDF, BN),
+# `order` maps logical index -> visual position in the paragraph
+struct Bidi:
+    para_level: Int
+    levels: [Int]
+    order: [Int]
+
+fn bidi_class(cp: Int) -> Int:
+    return u_table_find(ud_bc, cp)
+
+fn bidi_class_name(id: Int) -> Str:
+    let names = ["L", "R", "AL", "EN", "ES", "ET", "AN", "CS", "NSM", "BN", "B", "S", "WS", "ON", "LRE", "LRO", "RLE", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"]
+    if id < 0 or id >= len(names):
+        return "?"
+    return names[id]
+
+# BidiBrackets.txt pairs U+2329 with U+232A, but U+2329/U+232A are canonically equivalent to
+# U+3008/U+3009; UAX #9 assumes normalized text, so both forms must pair with either close.
+fn bidi_bracket_cp(cp: Int) -> Int:
+    if cp == 9001:
+        return 12296
+    if cp == 9002:
+        return 12297
+    return cp
+
+# Bidi_Paired_Bracket_Type: 0 none, 1 open, 2 close
+fn bidi_bracket_type(cp: Int) -> Int:
+    return u_table_find(ud_bpt, bidi_bracket_cp(cp))
+
+# Bidi_Paired_Bracket code point, or -1
+fn bidi_bracket_pair(cp: Int) -> Int:
+    let key = bidi_bracket_cp(cp)
+    var lo = 0
+    var hi = len(ud_bpb) / 2 - 1
+    while lo <= hi:
+        let mid = (lo + hi) / 2
+        if key < ud_bpb[mid * 2]:
+            hi = mid - 1
+        elif key > ud_bpb[mid * 2]:
+            lo = mid + 1
+        else:
+            return ud_bpb[mid * 2 + 1]
+    return -1
+
+fn bidi_is_isolate_init(t: Int) -> Bool:
+    return t == U_BC_LRI or t == U_BC_RLI or t == U_BC_FSI
+
+# X9: these are removed from the text before the W/N/I rules run
+fn bidi_is_removed(t: Int) -> Bool:
+    return t == U_BC_RLE or t == U_BC_LRE or t == U_BC_RLO or t == U_BC_LRO or t == U_BC_PDF or t == U_BC_BN
+
+# the neutral or isolate-formatting group of N1/N2
+fn bidi_is_ni(t: Int) -> Bool:
+    return t == U_BC_B or t == U_BC_S or t == U_BC_WS or t == U_BC_ON or t == U_BC_LRI or t == U_BC_RLI or t == U_BC_FSI or t == U_BC_PDI
+
+# N1: European and Arabic numbers act as if they were R
+fn bidi_n1_dir(t: Int) -> Int:
+    if t == U_BC_R or t == U_BC_EN or t == U_BC_AN:
+        return 1
+    return 0
+
+# P2/P3 of a paragraph: 1 when the first strong character is R or AL, 0 for L or none; the text inside
+# an isolate (LRI/RLI/FSI .. PDI) is skipped
+fn bidi_para_of(cls: [Int]) -> Int:
+    var depth = 0
+    for t in cls:
+        if bidi_is_isolate_init(t):
+            depth += 1
+        elif t == U_BC_PDI:
+            if depth > 0:
+                depth -= 1
+        elif depth == 0:
+            if t == U_BC_L:
+                return 0
+            if t == U_BC_R or t == U_BC_AL:
+                return 1
+    return 0
+
+# P2/P3 inside the isolate that starts at `start` (X5c): the matching PDI ends the scan
+fn bidi_isolate_dir(cls: [Int], start: Int) -> Int:
+    var depth = 0
+    var i = start
+    while i < len(cls):
+        let t = cls[i]
+        if bidi_is_isolate_init(t):
+            depth += 1
+        elif t == U_BC_PDI:
+            if depth == 0:
+                return 0
+            depth -= 1
+        elif depth == 0:
+            if t == U_BC_L:
+                return 0
+            if t == U_BC_R or t == U_BC_AL:
+                return 1
+        i += 1
+    return 0
+
+# The whole algorithm for one paragraph. `dir`: 0 = LTR, 1 = RTL, 2 = auto (P2/P3).
+# `cps` may be empty; bracket pairs (N0) are only resolved when `brackets` is true and cps matches cls.
+fn bidi_resolve(cls: [Int], cps: [Int], dir: Int, brackets: Bool) -> Bidi:
+    let n = len(cls)
+    var para = 0
+    if dir == 1:
+        para = 1
+    elif dir == 2:
+        para = bidi_para_of(cls)
+
+    # X1..X8: explicit levels, overrides and isolates
+    var lev: [Int] = []
+    var typ: [Int] = []
+    var i = 0
+    while i < n:
+        lev.push(-1)
+        typ.push(cls[i])
+        i += 1
+    var slevel: [Int] = [para]
+    var sovr: [Int] = [0]
+    var siso: [Int] = [0]
+    var ois = 0
+    var oes = 0
+    var vis = 0
+    i = 0
+    while i < n:
+        let t = cls[i]
+        let cur = slevel[len(slevel) - 1]
+        if t == U_BC_RLE or t == U_BC_LRE or t == U_BC_RLO or t == U_BC_LRO:
+            lev[i] = cur
+            var nl = ((cur + 2) / 2) * 2
+            if t == U_BC_RLE or t == U_BC_RLO:
+                nl = ((cur + 1) / 2) * 2 + 1
+            if nl <= 125 and ois == 0 and oes == 0:
+                var ov = 0
+                if t == U_BC_RLO:
+                    ov = 2
+                elif t == U_BC_LRO:
+                    ov = 1
+                slevel.push(nl)
+                sovr.push(ov)
+                siso.push(0)
+            elif ois == 0:
+                oes += 1
+        elif bidi_is_isolate_init(t):
+            var nl = ((cur + 2) / 2) * 2
+            if t == U_BC_RLI:
+                nl = ((cur + 1) / 2) * 2 + 1
+            elif t == U_BC_FSI:
+                if bidi_isolate_dir(cls, i + 1) == 1:
+                    nl = ((cur + 1) / 2) * 2 + 1
+            lev[i] = cur
+            if nl <= 125 and ois == 0 and oes == 0:
+                slevel.push(nl)
+                sovr.push(0)
+                siso.push(1)
+                vis += 1
+            else:
+                ois += 1
+        elif t == U_BC_PDI:
+            if ois > 0:
+                ois -= 1
+            elif vis > 0:
+                oes = 0
+                while len(siso) > 0 and siso[len(siso) - 1] == 0:
+                    slevel.pop()
+                    sovr.pop()
+                    siso.pop()
+                if len(siso) > 0:
+                    slevel.pop()
+                    sovr.pop()
+                    siso.pop()
+                vis -= 1
+            lev[i] = slevel[len(slevel) - 1]
+            let ov = sovr[len(sovr) - 1]
+            if ov == 1:
+                typ[i] = U_BC_L
+            elif ov == 2:
+                typ[i] = U_BC_R
+        elif t == U_BC_PDF:
+            if ois == 0:
+                if oes > 0:
+                    oes -= 1
+                elif len(siso) > 1 and siso[len(siso) - 1] == 0:
+                    slevel.pop()
+                    sovr.pop()
+                    siso.pop()
+            lev[i] = cur
+        elif t == U_BC_B:
+            lev[i] = para
+        elif t == U_BC_BN:
+            lev[i] = cur
+        else:
+            lev[i] = cur
+            let ov = sovr[len(sovr) - 1]
+            if ov == 1:
+                typ[i] = U_BC_L
+            elif ov == 2:
+                typ[i] = U_BC_R
+        i += 1
+
+    # X9: the removed characters leave the text for the rest of the algorithm
+    var keep: [Int] = []
+    var kpos: [Int] = []
+    i = 0
+    while i < n:
+        kpos.push(-1)
+        i += 1
+    i = 0
+    while i < n:
+        if not bidi_is_removed(cls[i]):
+            kpos[i] = len(keep)
+            keep.push(i)
+        i += 1
+    let kn = len(keep)
+
+    var outlev: [Int] = []
+    i = 0
+    while i < n:
+        outlev.push(-1)
+        i += 1
+    var outord: [Int] = []
+    if kn == 0:
+        return Bidi(para_level: para, levels: outlev, order: outord)
+
+    # BD9: matching PDI of every isolate initiator
+    var pdi_at: [Int] = []
+    i = 0
+    while i < n:
+        pdi_at.push(-1)
+        i += 1
+    var ostack: [Int] = []
+    var p = 0
+    while p < kn:
+        let t = cls[keep[p]]
+        if bidi_is_isolate_init(t):
+            ostack.push(keep[p])
+        elif t == U_BC_PDI and len(ostack) > 0:
+            pdi_at[ostack.pop()] = keep[p]
+        p += 1
+
+    # level runs over the kept characters
+    # snapshot of the X1–X8 levels: X10's sos/eos must compare the levels assigned before W/N/I touch them
+    var elev: [Int] = []
+    p = 0
+    while p < n:
+        elev.push(lev[p])
+        p += 1
+    var run_at: [Int] = []
+    var run_level: [Int] = []
+    var run_first: [Int] = []
+    var run_last: [Int] = []
+    p = 0
+    while p < kn:
+        let lv = elev[keep[p]]
+        if p == 0 or lv != run_level[len(run_level) - 1]:
+            run_level.push(lv)
+            run_first.push(p)
+            run_last.push(p)
+        else:
+            run_last[len(run_last) - 1] = p
+        run_at.push(len(run_level) - 1)
+        p += 1
+    let nruns = len(run_level)
+
+    # X10 / BD13: isolating run sequences
+    var seq_id: [Int] = []
+    var r = 0
+    while r < nruns:
+        seq_id.push(-1)
+        r += 1
+    var seq_runs: [Int] = []
+    var seq_off: [Int] = []
+    var seq_cnt: [Int] = []
+    r = 0
+    while r < nruns:
+        if seq_id[r] < 0:
+            let sid = len(seq_off)
+            seq_off.push(len(seq_runs))
+            var cnt = 0
+            var rr = r
+            while rr >= 0:
+                seq_id[rr] = sid
+                seq_runs.push(rr)
+                cnt += 1
+                let last_idx = keep[run_last[rr]]
+                var nxt = -1
+                if bidi_is_isolate_init(cls[last_idx]) and pdi_at[last_idx] >= 0:
+                    nxt = run_at[kpos[pdi_at[last_idx]]]
+                rr = nxt
+            seq_cnt.push(cnt)
+        r += 1
+
+    var s = 0
+    while s < len(seq_off):
+        var sidx: [Int] = []
+        var q = 0
+        while q < seq_cnt[s]:
+            let rr = seq_runs[seq_off[s] + q]
+            var pp = run_first[rr]
+            while pp <= run_last[rr]:
+                sidx.push(keep[pp])
+                pp += 1
+            q += 1
+        let sn = len(sidx)
+        let firstp = run_first[seq_runs[seq_off[s]]]
+        let slev = elev[keep[firstp]]
+        let lastp = run_last[seq_runs[seq_off[s] + seq_cnt[s] - 1]]
+        # X10: compare against the nearest character X9 did not remove, on the X1–X8 levels
+        var prev_lev = para
+        var bp = keep[firstp] - 1
+        while bp >= 0 and bidi_is_removed(cls[bp]):
+            bp -= 1
+        if bp >= 0:
+            prev_lev = elev[bp]
+        var next_lev = para
+        if lastp < kn - 1 and not bidi_is_isolate_init(cls[keep[lastp]]):
+            var fp = keep[lastp] + 1
+            while fp < n and bidi_is_removed(cls[fp]):
+                fp += 1
+            if fp < n:
+                next_lev = elev[fp]
+        var sos = 0
+        if (slev > prev_lev and slev % 2 == 1) or (slev <= prev_lev and prev_lev % 2 == 1):
+            sos = 1
+        var eos = 0
+        if (slev > next_lev and slev % 2 == 1) or (slev <= next_lev and next_lev % 2 == 1):
+            eos = 1
+
+        var st: [Int] = []
+        q = 0
+        while q < sn:
+            st.push(typ[sidx[q]])
+            q += 1
+
+        # W1: NSM takes the type of the previous character (sos at the start; after an isolate or PDI: ON)
+        var prev_t = sos
+        var prev_iso = false
+        q = 0
+        while q < sn:
+            if st[q] == U_BC_NSM:
+                if prev_iso:
+                    st[q] = U_BC_ON
+                else:
+                    st[q] = prev_t
+            prev_iso = bidi_is_isolate_init(cls[sidx[q]]) or cls[sidx[q]] == U_BC_PDI
+            prev_t = st[q]
+            q += 1
+
+        # W2: EN after AL becomes AN
+        q = 0
+        while q < sn:
+            if st[q] == U_BC_EN:
+                var strong = sos
+                var b = q - 1
+                while b >= 0:
+                    if st[b] == U_BC_L or st[b] == U_BC_R or st[b] == U_BC_AL:
+                        strong = st[b]
+                        break
+                    b -= 1
+                if strong == U_BC_AL:
+                    st[q] = U_BC_AN
+            q += 1
+
+        # W3
+        q = 0
+        while q < sn:
+            if st[q] == U_BC_AL:
+                st[q] = U_BC_R
+            q += 1
+
+        # W4: a single separator between two numbers of the same kind
+        q = 1
+        while q + 1 < sn:
+            if st[q] == U_BC_ES and st[q - 1] == U_BC_EN and st[q + 1] == U_BC_EN:
+                st[q] = U_BC_EN
+            elif st[q] == U_BC_CS:
+                if st[q - 1] == U_BC_EN and st[q + 1] == U_BC_EN:
+                    st[q] = U_BC_EN
+                elif st[q - 1] == U_BC_AN and st[q + 1] == U_BC_AN:
+                    st[q] = U_BC_AN
+            q += 1
+
+        # W5: a terminator run next to an EN is EN
+        q = 0
+        while q < sn:
+            if st[q] == U_BC_ET:
+                var b = q
+                while b < sn and st[b] == U_BC_ET:
+                    b += 1
+                var near = false
+                if q > 0 and st[q - 1] == U_BC_EN:
+                    near = true
+                if b < sn and st[b] == U_BC_EN:
+                    near = true
+                if near:
+                    var c = q
+                    while c < b:
+                        st[c] = U_BC_EN
+                        c += 1
+                q = b
+            else:
+                q += 1
+
+        # W6
+        q = 0
+        while q < sn:
+            if st[q] == U_BC_ET or st[q] == U_BC_ES or st[q] == U_BC_CS:
+                st[q] = U_BC_ON
+            q += 1
+
+        # W7: EN after L becomes L
+        q = 0
+        while q < sn:
+            if st[q] == U_BC_EN:
+                var strong = sos
+                var b = q - 1
+                while b >= 0:
+                    if st[b] == U_BC_L or st[b] == U_BC_R:
+                        strong = st[b]
+                        break
+                    b -= 1
+                if strong == U_BC_L:
+                    st[q] = U_BC_L
+            q += 1
+
+        # N0 (BD16): bracket pairs take the embedding direction, or the opposite one when the context
+        # before the pair and inside it agree on it
+        if brackets and len(cps) == n:
+            var op: [Int] = []
+            var cl: [Int] = []
+            var scp: [Int] = []
+            var spos: [Int] = []
+            var n0ok = true
+            q = 0
+            while q < sn and n0ok:
+                if st[q] == U_BC_ON:
+                    let cp = bidi_bracket_cp(cps[sidx[q]])
+                    let bt = bidi_bracket_type(cp)
+                    if bt == 1:
+                        let pair = bidi_bracket_pair(cp)
+                        if pair >= 0:
+                            if len(scp) >= 63:
+                                # BD16 limits the bracket stack to 63; past that the pairs of this
+                                # sequence are left unresolved (BidiCharacterTest relies on this)
+                                n0ok = false
+                            else:
+                                scp.push(pair)
+                                spos.push(q)
+                    elif bt == 2:
+                        var b = len(scp) - 1
+                        var found = -1
+                        while b >= 0:
+                            if scp[b] == cp:
+                                found = b
+                                break
+                            b -= 1
+                        if found >= 0:
+                            op.push(spos[found])
+                            cl.push(q)
+                            while len(scp) > found:
+                                scp.pop()
+                                spos.pop()
+                q += 1
+            var a = 1
+            if not n0ok:
+                a = len(op)
+            while a < len(op):
+                let ko = op[a]
+                let kc = cl[a]
+                var b = a - 1
+                while b >= 0 and op[b] > ko:
+                    op[b + 1] = op[b]
+                    cl[b + 1] = cl[b]
+                    b -= 1
+                op[b + 1] = ko
+                cl[b + 1] = kc
+                a += 1
+            var embed = U_BC_L
+            var oppo = U_BC_R
+            if slev % 2 == 1:
+                embed = U_BC_R
+                oppo = U_BC_L
+            a = 0
+            while a < len(op):
+                let o = op[a]
+                let c = cl[a]
+                var same = false
+                var diff = false
+                var b = o + 1
+                while b < c:
+                    if st[b] == embed:
+                        same = true
+                    elif st[b] == oppo:
+                        diff = true
+                    elif st[b] == U_BC_EN or st[b] == U_BC_AN:
+                        # N0: numbers count as R inside a bracket pair
+                        if embed == U_BC_R:
+                            same = true
+                        else:
+                            diff = true
+                    b += 1
+                var changed = false
+                var set_to = embed
+                if same:
+                    changed = true
+                elif diff:
+                    var pre = U_BC_L
+                    if sos == 1:
+                        pre = U_BC_R
+                    b = o - 1
+                    while b >= 0:
+                        if st[b] == U_BC_L or st[b] == U_BC_R:
+                            pre = st[b]
+                            break
+                        elif st[b] == U_BC_EN or st[b] == U_BC_AN:
+                            pre = U_BC_R
+                            break
+                        b -= 1
+                    changed = true
+                    if pre == oppo:
+                        set_to = oppo
+                if changed:
+                    st[o] = set_to
+                    st[c] = set_to
+                    var b2 = o + 1
+                    while b2 < sn and cls[sidx[b2]] == U_BC_NSM:
+                        st[b2] = set_to
+                        b2 += 1
+                    b2 = c + 1
+                    while b2 < sn and cls[sidx[b2]] == U_BC_NSM:
+                        st[b2] = set_to
+                        b2 += 1
+                a += 1
+
+        # N1/N2: neutrals take the surrounding direction, else the embedding direction
+        var emb = U_BC_L
+        if slev % 2 == 1:
+            emb = U_BC_R
+        q = 0
+        while q < sn:
+            if bidi_is_ni(st[q]):
+                let a = q
+                while q < sn and bidi_is_ni(st[q]):
+                    q += 1
+                let b = q
+                var before = sos
+                if a > 0:
+                    before = bidi_n1_dir(st[a - 1])
+                var after = eos
+                if b < sn:
+                    after = bidi_n1_dir(st[b])
+                var take = emb
+                if before == after:
+                    take = U_BC_L
+                    if before == 1:
+                        take = U_BC_R
+                var c = a
+                while c < b:
+                    st[c] = take
+                    c += 1
+            else:
+                q += 1
+
+        # I1/I2
+        q = 0
+        while q < sn:
+            var nl = slev
+            if slev % 2 == 0:
+                if st[q] == U_BC_R:
+                    nl = slev + 1
+                elif st[q] == U_BC_EN or st[q] == U_BC_AN:
+                    nl = slev + 2
+            else:
+                if st[q] == U_BC_L or st[q] == U_BC_EN or st[q] == U_BC_AN:
+                    nl = slev + 1
+            lev[sidx[q]] = nl
+            q += 1
+        s += 1
+
+    # L1: separators, and the whitespace/isolate run before a separator or at the end of the paragraph
+    p = 0
+    while p < kn:
+        let t = cls[keep[p]]
+        if t == U_BC_S or t == U_BC_B:
+            lev[keep[p]] = para
+            var b = p - 1
+            var go = true
+            while b >= 0 and go:
+                let tb = cls[keep[b]]
+                if tb == U_BC_WS or bidi_is_isolate_init(tb) or tb == U_BC_PDI:
+                    lev[keep[b]] = para
+                    b -= 1
+                else:
+                    go = false
+        p += 1
+    var b = kn - 1
+    var go = true
+    while b >= 0 and go:
+        let tb = cls[keep[b]]
+        if tb == U_BC_WS or bidi_is_isolate_init(tb) or tb == U_BC_PDI:
+            lev[keep[b]] = para
+            b -= 1
+        else:
+            go = false
+
+    # L2: reverse the runs from the highest level down to level 1
+    var maxlev = 0
+    p = 0
+    while p < kn:
+        if lev[keep[p]] > maxlev:
+            maxlev = lev[keep[p]]
+        p += 1
+    p = 0
+    while p < kn:
+        outord.push(p)
+        p += 1
+    var lvl = maxlev
+    while lvl >= 1:
+        var a = 0
+        while a < kn:
+            if lev[keep[outord[a]]] >= lvl:
+                var bb = a
+                while bb < kn and lev[keep[outord[bb]]] >= lvl:
+                    bb += 1
+                var x = a
+                var y = bb - 1
+                while x < y:
+                    let tmp = outord[x]
+                    outord[x] = outord[y]
+                    outord[y] = tmp
+                    x += 1
+                    y -= 1
+                a = bb
+            else:
+                a += 1
+        lvl -= 1
+
+    i = 0
+    while i < n:
+        if bidi_is_removed(cls[i]):
+            outlev[i] = -1
+        else:
+            outlev[i] = lev[i]
+        i += 1
+    var visual: [Int] = []
+    p = 0
+    while p < kn:
+        visual.push(keep[outord[p]])
+        p += 1
+    return Bidi(para_level: para, levels: outlev, order: visual)
+
+fn bidi_classes(s: Str) -> [Int]:
+    var cls: [Int] = []
+    for c in u_cps(s):
+        cls.push(bidi_class(c))
+    return cls
+
+# `dir`: 0 = left to right, 1 = right to left, 2 = from the first strong character of the paragraph
+fn bidi(s: Str, dir: Int) -> Bidi:
+    let cps = u_cps(s)
+    var cls: [Int] = []
+    for c in cps:
+        cls.push(bidi_class(c))
+    return bidi_resolve(cls, cps, dir, true)
+
+fn bidi_levels(s: Str, dir: Int) -> [Int]:
+    return bidi(s, dir).levels
+
+# the visual order of the characters: `order[i]` is the logical index shown at visual position i
+fn bidi_order(s: Str, dir: Int) -> [Int]:
+    return bidi(s, dir).order
+
+fn bidi_visual(s: Str, dir: Int) -> Str:
+    let cps = u_cps(s)
+    let r = bidi(s, dir)
+    var out: [Int] = []
+    for k in r.order:
+        out.push(cps[k])
+    return u_text(out, 0, len(out))
