@@ -46,7 +46,7 @@ fn big_is_neg(b: BigInt) -> Bool:
     return b.neg and len(b.limbs) > 0
 
 pub fn big_neg(b: BigInt) -> BigInt:
-    if len(b.limbs) == 0:
+    if b.limbs.is_empty():
         return b
     return BigInt(neg: not b.neg, limbs: b.limbs)
 
@@ -123,7 +123,7 @@ pub fn big_sub(a: BigInt, b: BigInt) -> BigInt:
     return big_add(a, big_neg(b))
 
 fn big_mul_small(a: [Int], k: Int) -> [Int]:
-    if k == 0 or len(a) == 0:
+    if k == 0 or a.is_empty():
         let empty: [Int] = []
         return empty
     var out: [Int] = []
@@ -140,7 +140,7 @@ fn big_mul_small(a: [Int], k: Int) -> [Int]:
     return big_norm(out)
 
 pub fn big_mul(a: BigInt, b: BigInt) -> BigInt:
-    if len(a.limbs) == 0 or len(b.limbs) == 0:
+    if a.limbs.is_empty() or b.limbs.is_empty():
         return big_zero()
     var acc: [Int] = []
     var i = 0
@@ -168,7 +168,7 @@ pub fn big_mul(a: BigInt, b: BigInt) -> BigInt:
 # |a| / |b| as (quotient, remainder); b must not be zero
 fn big_divmod_abs(a: [Int], b: [Int]) -> ([Int], [Int]):
     let empty: [Int] = []
-    if len(b) == 0:
+    if b.is_empty():
         return (empty, empty)
     if big_cmp_abs(a, b) < 0:
         return (empty, a)
@@ -238,7 +238,7 @@ pub fn big_pow(a: BigInt, e: Int) -> BigInt:
     return r
 
 pub fn big_to_str(b: BigInt) -> Str:
-    if len(b.limbs) == 0:
+    if b.limbs.is_empty():
         return "0"
     var s = str(b.limbs[len(b.limbs) - 1])
     var i = len(b.limbs) - 2
@@ -291,12 +291,12 @@ pub fn big_from_str(s: Str) -> BigInt:
     if not big_digits_ok(s, lo, len(s)):
         return big_zero()
     let limbs = big_parse_digits(s, lo, len(s))
-    if len(limbs) == 0:
+    if limbs.is_empty():
         return big_zero()
     return BigInt(neg: neg, limbs: limbs)
 
 pub fn big_is_zero(b: BigInt) -> Bool:
-    return len(b.limbs) == 0
+    return b.limbs.is_empty()
 
 pub fn big_to_int(b: BigInt) -> Option[Int]:
     var v = 0
@@ -335,7 +335,7 @@ fn dec_make(neg: Bool, limbs: [Int], scale: Int) -> Decimal:
             scaled = scaled[..(len(scaled) - 1)]
         l = big_norm(scaled)
         sc = sc - 1
-    if len(l) == 0:
+    if l.is_empty():
         return Decimal(neg: false, limbs: l, scale: 0)
     return Decimal(neg: neg, limbs: l, scale: sc)
 
@@ -344,17 +344,17 @@ pub fn dec_from_int(n: Int) -> Decimal:
     return Decimal(neg: b.neg, limbs: b.limbs, scale: 0)
 
 pub fn dec_is_zero(d: Decimal) -> Bool:
-    return len(d.limbs) == 0
+    return d.limbs.is_empty()
 
 fn dec_scale_of(d: Decimal) -> Int:
-    if len(d.limbs) == 0:
+    if d.limbs.is_empty():
         return 0
     return d.scale
 
 # the magnitude with its scale raised to `to` digits (exact)
 fn dec_at_scale(d: Decimal, to: Int) -> [Int]:
     let diff = to - dec_scale_of(d)
-    if diff <= 0 or len(d.limbs) == 0:
+    if diff <= 0 or d.limbs.is_empty():
         return d.limbs
     var cur = d.limbs
     var i = 0
@@ -400,7 +400,7 @@ pub fn dec_round(d: Decimal, places: Int) -> Decimal:
     return dec_make(d.neg, r.0, places)
 
 pub fn dec_to_str(d: Decimal) -> Str:
-    if len(d.limbs) == 0:
+    if d.limbs.is_empty():
         return "0"
     let digits = big_to_str(BigInt(neg: false, limbs: d.limbs))
     let s = dec_scale_of(d)
@@ -452,7 +452,7 @@ pub fn dec_from_str(s: Str) -> Decimal:
             return dec_from_int(0)
         digits = digits + str(s[j])
         j = j + 1
-    if len(digits) == 0:
+    if digits.is_empty():
         return dec_from_int(0)
     let b = big_from_str(digits)
     return dec_make(neg, b.limbs, scale)
