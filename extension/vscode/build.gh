@@ -86,7 +86,7 @@ fn language_configuration() -> Str:
 
 fn grammar() -> Str:
     var s = "{\n"
-    s = s + "  \"name\": \"GhOGhNOOS\",\n  \"scopeName\": \"source.ghoghnoos\",\n  \"fileTypes\": [\"qq\"],\n"
+    s = s + "  \"name\": \"GhOGhNOOS\",\n  \"scopeName\": \"source.ghoghnoos\",\n  \"fileTypes\": [\"gh\"],\n"
     s = s + "  \"patterns\": [\n"
     let parts = "comment,string,number,function-def,keyword,constant,type,builtin,call"
     for i in 0..part_count(parts, ","):
@@ -214,12 +214,22 @@ fn content_types() -> Str:
         s = s + "<Default Extension='" + part(e, "=", 0) + "' ContentType='" + part(e, "=", 1) + "' />"
     return s + "</Types>\n"
 
+# پوشهٔ استیجینگ پیش از ساخت خالی می‌شود؛ وگرنه فایل‌های کهنهٔ ساخت‌های قبلی
+# (مثلاً قواعد رنگ‌آمیزی با پسوند منسوخ) هم داخل بسته می‌روند.
+fn clean_stage(path: Str):
+    for name in list_dir(path).lines():
+        if ends_with(name, "/"):
+            clean_stage(join_path(path, name))
+        else:
+            remove_file(join_path(path, name))
+
 # ---------------- main ----------------
 here = dir_name(abs_path(arg(0)))
 repo = abs_path(join_path(here, "../.."))
 out = join_path(here, "out")
 let stage = join_path(out, "vsix")
 ext = join_path(stage, "extension")
+clean_stage(stage)
 make_dir(ext)
 
 write("package.json", package_json())
