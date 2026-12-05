@@ -1034,6 +1034,27 @@ fn emb_0() -> Str:
     p.push("        out = __sb_add(out, s)")
     p.push("    return out")
     p.push("")
+    p.push("# every piece of s between occurrences of sep; sep \"\" gives the single characters")
+    p.push("fn split(s: Str, sep: Str) -> [Str]:")
+    p.push("    var out: [Str] = []")
+    p.push("    let n = __blen(s)")
+    p.push("    let m = __blen(sep)")
+    p.push("    if m == 0:")
+    p.push("        var b = 0")
+    p.push("        while b < n:")
+    p.push("            let k = __cp_len(__byte(s, b))")
+    p.push("            out.push(byte_slice(s, b, k))")
+    p.push("            b += k")
+    p.push("        return out")
+    p.push("    var start = 0")
+    p.push("    while true:")
+    p.push("        let at = __bfind(s, sep, start)")
+    p.push("        if at < 0:")
+    p.push("            out.push(byte_slice(s, start, n - start))")
+    p.push("            return out")
+    p.push("        out.push(byte_slice(s, start, at - start))")
+    p.push("        start = at + m")
+    p.push("")
     p.push("fn __case_map(c: Int, up: Bool) -> Int:")
     p.push("    var lo = 0")
     p.push("    var hi = 0")
@@ -33139,7 +33160,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "465124795-524965535"
+    return "88889229-701204868"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

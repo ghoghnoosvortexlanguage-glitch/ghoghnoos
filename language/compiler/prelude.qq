@@ -1029,6 +1029,27 @@ fn repeat(s: Str, n: Int) -> Str:
         out = __sb_add(out, s)
     return out
 
+# every piece of s between occurrences of sep; sep "" gives the single characters
+fn split(s: Str, sep: Str) -> [Str]:
+    var out: [Str] = []
+    let n = __blen(s)
+    let m = __blen(sep)
+    if m == 0:
+        var b = 0
+        while b < n:
+            let k = __cp_len(__byte(s, b))
+            out.push(byte_slice(s, b, k))
+            b += k
+        return out
+    var start = 0
+    while true:
+        let at = __bfind(s, sep, start)
+        if at < 0:
+            out.push(byte_slice(s, start, n - start))
+            return out
+        out.push(byte_slice(s, start, at - start))
+        start = at + m
+
 fn __case_map(c: Int, up: Bool) -> Int:
     var lo = 0
     var hi = 0

@@ -1482,6 +1482,25 @@ fn i_call_value(f: Val, args: [Val], line: Int) -> Val:
     depth -= 1
     return r
 
+# split همان‌طور که تابع split پیش‌درآمد انجام می‌دهد: جداکنندهٔ خالی ⇒ هر نویسه جدا؛ بقیه بایتی
+fn i_split_str(s: Str, sep: Str) -> [Val]:
+    var out: [Val] = []
+    let n = bytes_len(s)
+    let m = bytes_len(sep)
+    if m == 0:
+        for c in chars(s):
+            out.push(vstr(c))
+        return out
+    var start = 0
+    while true:
+        let at = byte_find(s, sep, start)
+        if at < 0:
+            out.push(vstr(byte_slice(s, start, n - start)))
+            return out
+        out.push(vstr(byte_slice(s, start, at - start)))
+        start = at + m
+    return out
+
 fn i_eval_method(e: Node) -> Val:
     let m = e.name
     let line = e.line
@@ -1585,6 +1604,9 @@ fn i_eval_method(e: Node) -> Val:
             return varr(map_keys(recv))
         if m == "values":
             return varr(map_values(recv))
+    # «متن.split(جداکننده)» — همان نتیجهٔ موتور بومی (تابع split پیش‌درآمد)، به‌صورت بایتی
+    if recv.k == 3 and m == "split" and len(vals) == 1:
+        return varr(i_split_str(recv.s, vals[0].s))
     let key = value_key(recv) + "." + m
     if i_funcs.has(key):
         return i_call_user(key, [recv] + vals, line)

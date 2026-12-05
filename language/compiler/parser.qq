@@ -955,7 +955,7 @@ fn parse_stmt() -> Node:
         return s
     let e = parse_expr()
     let ak = pk()
-    if ak == "Assign" or ak == "PlusEq" or ak == "MinusEq" or ak == "StarEq" or ak == "SlashEq":
+    if ak == "Assign" or ak == "PlusEq" or ak == "MinusEq" or ak == "StarEq" or ak == "SlashEq" or ak == "PercentEq":
         advance()
         let rhs = parse_expr()
         end_value(rhs)
@@ -1153,7 +1153,7 @@ fn parse_expr() -> Node:
 
 # binary levels from loose to tight: or, and, not, comparison, |, ^, &, shifts, + -, * / %
 # operator tables live in globals (they were rebuilt for every expression level)
-global p_assign_ops = {"PlusEq": "Add", "MinusEq": "Sub", "StarEq": "Mul", "SlashEq": "Div"}
+global p_assign_ops = {"PlusEq": "Add", "MinusEq": "Sub", "StarEq": "Mul", "SlashEq": "Div", "PercentEq": "Rem"}
 global p_cmp_ops = {"Eq": "Eq", "Ne": "Ne", "Lt": "Lt", "Le": "Le", "Gt": "Gt", "Ge": "Ge"}
 global p_bin_ops: [Map[Str, Str]] = [{"Or": "Or"}, {"And": "And"}, {}, {}, {"Bar": "BitOr"}, {"Caret": "BitXor"}, {"Amp": "BitAnd"}, {"Shl": "Shl", "Shr": "Shr"}, {"Plus": "Add", "Minus": "Sub"}, {"Star": "Mul", "Slash": "Div", "Percent": "Rem"}]
 

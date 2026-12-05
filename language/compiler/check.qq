@@ -2088,5 +2088,9 @@ fn check_method(e: Node, expect: Node) -> Node:
         return ty("TInt")
     if m == "chars" and bt.k == "TStr" and len(args) == 0:
         return tk1("TArray", ty("TChar"))
+    # «متن.split(جداکننده)» — تابع split در پیش‌درآمد، هم به‌صورت متد و هم به‌صورت فراخوانی ساده
+    if m == "split" and bt.k == "TStr" and len(args) == 1:
+        check_args(m, [ty("TStr")], ["sep"], args, line)
+        return tk1("TArray", ty("TStr"))
     cerr(line, "نوع " + tname(bt) + " متدی به نام «" + m + "» ندارد")
     return no_type()

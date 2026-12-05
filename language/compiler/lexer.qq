@@ -65,7 +65,7 @@ fn dec_value(text: Str) -> Option[Int]:
         v = v * 10 + d
     return Some(v)
 
-global lex_ops2 = {"+=": "PlusEq", "->": "Arrow", "-=": "MinusEq", "*=": "StarEq", "/=": "SlashEq", "|>": "Pipe", "=>": "FatArrow", "==": "Eq", "!=": "Ne", "<<": "Shl", "<=": "Le", ">>": "Shr", ">=": "Ge", "..": "DotDot"}
+global lex_ops2 = {"+=": "PlusEq", "->": "Arrow", "-=": "MinusEq", "*=": "StarEq", "/=": "SlashEq", "%=": "PercentEq", "|>": "Pipe", "=>": "FatArrow", "==": "Eq", "!=": "Ne", "<<": "Shl", "<=": "Le", ">>": "Shr", ">=": "Ge", "..": "DotDot"}
 global lex_ops1 = {",": "Comma", ":": "Colon", "+": "Plus", "-": "Minus", "*": "Star", "/": "Slash", "%": "Percent", "|": "Bar", "&": "Amp", "^": "Caret", "~": "Tilde", "?": "Question", "=": "Assign", "<": "Lt", ">": "Gt", ".": "Dot", "@": "At"}
 global lex_zwnj = from_code(8204)
 
