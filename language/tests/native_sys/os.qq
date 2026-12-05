@@ -33,3 +33,10 @@ unsafe:
     print(file_mode(join_path(root, "missing.txt")))
     let sf = open_write(p)
     print(sync_file(sf), close(sf))
+
+    let sub = join_path(root, "sub")
+    print(new_dir(sub), file_write(join_path(sub, "a.txt"), "ابجد"))
+    let dfd = open_dir(sub)
+    let afd = open_in(dfd, "a.txt", 0)
+    print(dfd >= 0, afd >= 0, "[", read_all(afd, 8), "]")
+    print(close(afd), close(dfd), open_in(dfd, "a.txt", 0))

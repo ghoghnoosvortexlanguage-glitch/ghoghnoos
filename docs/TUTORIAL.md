@@ -4111,6 +4111,36 @@ sync 0 0
 اگر فایل نبودنی را بپرسی `file_mode` عدد `-1` می‌دهد و `chmod_path` هم منفی برمی‌گرداند — همان
 قرارداد بقیهٔ توابع این ماژول.
 
+نمونهٔ پانزدهم: بازکردن پوشه به‌عنوان توصیف‌گر. `open_dir(path)` پوشه را باز می‌کند و
+`open_in(dirfd, name, flags)` فایلی را با نام کوتاه درون همان پوشه باز می‌کند، بی‌آنکه مسیر
+کامل هر بار از نو ساخته شود.
+
+```qq
+import qq.os_linux
+
+let dir = "/tmp/qq_dir15"
+unsafe:
+    new_dir(dir)
+    file_write(join_path(dir, "a.txt"), "ابجد")
+    let d = open_dir(dir)
+    let f = open_in(d, "a.txt", 0)
+    print("توصیف‌گر", d >= 0, f >= 0, "[", read_all(f, 8), "]")
+    close(f)
+    let f2 = open_in(d, "a.txt", 0)
+    print("دوباره باز شد", f2 > 0, "[", read_all(f2, 8), "]")
+    close(f2)
+    close(d)
+    del_file(join_path(dir, "a.txt"))
+    del_dir(dir)
+```
+```text
+توصیف‌گر true true [ ابجد ]
+دوباره باز شد true [ ابجد ]
+```
+
+توصیف‌گر پوشه پس از بستنِ فایل درونی باز می‌ماند، پس می‌توان چند فایل همان پوشه را پشت سر هم
+با نام کوتاه باز کرد. `flags` همان معنی `open_read`/`open_write` را دارد.
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `qq.mlkem`

@@ -23358,6 +23358,16 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn open_write(path: Str) -> Int:")
     p.push("    return __syscall(257, 0 - 100, __ptr(cstr(path)), 577, 420, 0, 0)")
     p.push("")
+    p.push("# بازکردن پوشه به‌عنوان توصیف‌گر (O_RDONLY|O_DIRECTORY = 65536). با آن می‌توان")
+    p.push("# فایل‌های درون همان پوشه را با نام کوتاه باز کرد، بی‌آنکه مسیر کامل دوباره ساخته شود.")
+    p.push("pub unsafe fn open_dir(path: Str) -> Int:")
+    p.push("    return __syscall(257, 0 - 100, __ptr(cstr(path)), 65536, 0, 0, 0)")
+    p.push("")
+    p.push("# بازکردن `name` نسبی به توصیف‌گر پوشهٔ `dirfd` (همان openat با dirfd به‌جای AT_FDCWD).")
+    p.push("# `flags` مثل open_read (0) یا open_write (577)؛ برای پوشهٔ درونی 65536 (O_DIRECTORY).")
+    p.push("pub unsafe fn open_in(dirfd: Int, name: Str, flags: Int) -> Int:")
+    p.push("    return __syscall(257, dirfd, __ptr(cstr(name)), flags, 420, 0, 0)")
+    p.push("")
     p.push("# همهٔ فایل به‌صورت متن؛ فایل نبودنی متن خالی می‌دهد، نه خطا.")
     p.push("pub unsafe fn file_text(path: Str) -> Str:")
     p.push("    let fd = open_read(path)")
@@ -34399,7 +34409,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "971244056-152235745"
+    return "322619678-291342528"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

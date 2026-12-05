@@ -64,6 +64,16 @@ pub unsafe fn open_read(path: Str) -> Int:
 pub unsafe fn open_write(path: Str) -> Int:
     return __syscall(257, 0 - 100, __ptr(cstr(path)), 577, 420, 0, 0)
 
+# بازکردن پوشه به‌عنوان توصیف‌گر (O_RDONLY|O_DIRECTORY = 65536). با آن می‌توان
+# فایل‌های درون همان پوشه را با نام کوتاه باز کرد، بی‌آنکه مسیر کامل دوباره ساخته شود.
+pub unsafe fn open_dir(path: Str) -> Int:
+    return __syscall(257, 0 - 100, __ptr(cstr(path)), 65536, 0, 0, 0)
+
+# بازکردن `name` نسبی به توصیف‌گر پوشهٔ `dirfd` (همان openat با dirfd به‌جای AT_FDCWD).
+# `flags` مثل open_read (0) یا open_write (577)؛ برای پوشهٔ درونی 65536 (O_DIRECTORY).
+pub unsafe fn open_in(dirfd: Int, name: Str, flags: Int) -> Int:
+    return __syscall(257, dirfd, __ptr(cstr(name)), flags, 420, 0, 0)
+
 # همهٔ فایل به‌صورت متن؛ فایل نبودنی متن خالی می‌دهد، نه خطا.
 pub unsafe fn file_text(path: Str) -> Str:
     let fd = open_read(path)
