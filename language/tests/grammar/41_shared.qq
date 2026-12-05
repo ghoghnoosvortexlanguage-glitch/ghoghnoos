@@ -1,0 +1,14 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+import qq.shared
+
+let s = shared_int(10)
+let same = s
+let w = s.weak()
+print(s.get(), same.get(), s.strong(), s.is_unique())
+print(s.acquire(), s.strong(), s.is_unique())
+same.set(42)
+print(s.get())
+print(s.release(), s.release(), s.strong())
+print(s.is_alive())
+print(w.is_alive())
+print(w.upgrade().is_some())

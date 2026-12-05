@@ -1,0 +1,91 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# qq.shared: one block of memory several values point at, with an explicit count (G307b).
+# A SharedInt owns one 24-byte region: [0] value, [8] strong count, [16] alive flag.
+# Copies of a SharedInt are the same block, so a write through one is seen by all of them.
+# Nothing here is checked: the count is the program's own promise, and every raw access
+# sits inside `unsafe`. This is the layer shared ownership is built on; it does not decide
+# when the value dies, it only counts.
+#   import qq.shared
+#   let s = shared_int(10)
+#   let w = s.weak()
+#   s.acquire()          # 2
+#   s.release()          # 1 — the block is still alive
+#   s.release()          # 0 — w.upgrade() is None from here on
+#   print(s.get())       # 10
+
+pub struct SharedInt:
+    block: Str
+
+pub struct WeakInt:
+    block: Str
+
+pub fn shared_int(n: Int) -> SharedInt:
+    var b = ""
+    unsafe:
+        b = __buf(24)
+        __poke(__ptr(b), n)
+        __poke(__ptr(b) + 8, 1)
+        __poke(__ptr(b) + 16, 1)
+    return SharedInt(b)
+
+impl SharedInt:
+    fn get(self) -> Int:
+        var out = 0
+        unsafe:
+            out = __peek(__ptr(self.block))
+        return out
+
+    fn set(self, n: Int) -> SharedInt:
+        unsafe:
+            __poke(__ptr(self.block), n)
+        return self
+
+    fn strong(self) -> Int:
+        var out = 0
+        unsafe:
+            out = __peek(__ptr(self.block) + 8)
+        return out
+
+    fn acquire(self) -> Int:
+        var out = 0
+        unsafe:
+            out = __peek(__ptr(self.block) + 8) + 1
+            __poke(__ptr(self.block) + 8, out)
+        return out
+
+    fn release(self) -> Int:
+        var out = 0
+        unsafe:
+            out = __peek(__ptr(self.block) + 8) - 1
+            if out <= 0:
+                out = 0
+                __poke(__ptr(self.block) + 16, 0)
+            __poke(__ptr(self.block) + 8, out)
+        return out
+
+    fn is_unique(self) -> Bool:
+        return self.strong() == 1
+
+    fn is_alive(self) -> Bool:
+        var out = false
+        unsafe:
+            out = __peek(__ptr(self.block) + 16) != 0
+        return out
+
+    fn weak(self) -> WeakInt:
+        return WeakInt(self.block)
+
+impl WeakInt:
+    fn upgrade(self) -> Option[SharedInt]:
+        var out: Option[SharedInt] = None
+        unsafe:
+            if __peek(__ptr(self.block) + 16) != 0:
+                __poke(__ptr(self.block) + 8, __peek(__ptr(self.block) + 8) + 1)
+                out = Some(SharedInt(self.block))
+        return out
+
+    fn is_alive(self) -> Bool:
+        var out = false
+        unsafe:
+            out = __peek(__ptr(self.block) + 16) != 0
+        return out
