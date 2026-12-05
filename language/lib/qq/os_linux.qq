@@ -99,3 +99,22 @@ pub unsafe fn mono_ns() -> Int:
     let sec = __peek32(__ptr(ts)) + __peek32(__ptr(ts) + 4) * 4294967296
     let nsec = __peek32(__ptr(ts) + 8) + __peek32(__ptr(ts) + 12) * 4294967296
     return sec * 1000000000 + nsec
+
+# اندازهٔ فایل از روی جدول اطلاعات فایل: ۲۶۲ = newfstatat، و در آن ساختار
+# اندازه در بایت ۴۸ است (هشت‌بایتی). فایل نبودنی `0 - 1` می‌دهد.
+pub unsafe fn file_size(path: Str) -> Int:
+    let st = __buf(144)
+    if __syscall(262, 0 - 100, __ptr(cstr(path)), __ptr(st), 0, 0, 0) != 0:
+        return 0 - 1
+    let lo = __peek32(__ptr(st) + 48)
+    let hi = __peek32(__ptr(st) + 52)
+    return lo + hi * 4294967296
+
+# نقشه‌کردن `len` بایت از توصیف‌گر در حافظه (۹ = mmap، نقشهٔ خواندنی و اشتراکی = 1).
+# خروجی نشانی است به‌صورت عدد؛ منفی یعنی خطا. با `munmap` آزادش کن.
+pub unsafe fn mmap_file(fd: Int, len: Int) -> Int:
+    return __syscall(9, 0, len, 1, 1, fd, 0)
+
+# برداشتن نقشه (۱۱ = munmap)؛ صفر یعنی موفق.
+pub unsafe fn unmap(addr: Int, len: Int) -> Int:
+    return __syscall(11, addr, len, 0, 0, 0, 0)

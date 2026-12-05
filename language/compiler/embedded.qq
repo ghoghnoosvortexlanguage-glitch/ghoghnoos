@@ -22874,6 +22874,25 @@ fn emb_52() -> Str:
     p.push("    let nsec = __peek32(__ptr(ts) + 8) + __peek32(__ptr(ts) + 12) * 4294967296")
     p.push("    return sec * 1000000000 + nsec")
     p.push("")
+    p.push("# اندازهٔ فایل از روی جدول اطلاعات فایل: ۲۶۲ = newfstatat، و در آن ساختار")
+    p.push("# اندازه در بایت ۴۸ است (هشت‌بایتی). فایل نبودنی `0 - 1` می‌دهد.")
+    p.push("pub unsafe fn file_size(path: Str) -> Int:")
+    p.push("    let st = __buf(144)")
+    p.push("    if __syscall(262, 0 - 100, __ptr(cstr(path)), __ptr(st), 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    let lo = __peek32(__ptr(st) + 48)")
+    p.push("    let hi = __peek32(__ptr(st) + 52)")
+    p.push("    return lo + hi * 4294967296")
+    p.push("")
+    p.push("# نقشه‌کردن `len` بایت از توصیف‌گر در حافظه (۹ = mmap، نقشهٔ خواندنی و اشتراکی = 1).")
+    p.push("# خروجی نشانی است به‌صورت عدد؛ منفی یعنی خطا. با `munmap` آزادش کن.")
+    p.push("pub unsafe fn mmap_file(fd: Int, len: Int) -> Int:")
+    p.push("    return __syscall(9, 0, len, 1, 1, fd, 0)")
+    p.push("")
+    p.push("# برداشتن نقشه (۱۱ = munmap)؛ صفر یعنی موفق.")
+    p.push("pub unsafe fn unmap(addr: Int, len: Int) -> Int:")
+    p.push("    return __syscall(11, addr, len, 0, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -33683,7 +33702,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "981730876-725843132"
+    return "97389164-558139482"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
