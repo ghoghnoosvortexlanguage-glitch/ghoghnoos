@@ -23347,7 +23347,7 @@ fn emb_53() -> Str:
     p.push("    let n = bytes_len(bytes(text))")
     p.push("    let buf = __buf(n + 1)")
     p.push("    __memcpy(__ptr(buf), __ptr(text), n)")
-    p.push("    __poke(__ptr(buf) + n, 0)")
+    p.push("    __pokeb(__ptr(buf) + n, 0)")
     p.push("    return buf")
     p.push("")
     p.push("# ۲۵۷ = openat، با AT_FDCWD یعنی «نسبت به پوشهٔ جاری».")
@@ -23410,6 +23410,12 @@ fn emb_53() -> Str:
     p.push("    let part = read_all(fd, len)")
     p.push("    close(fd)")
     p.push("    return part")
+    p.push("")
+    p.push("# کوتاه‌کردن فایل به `len` بایت (۷۶ = truncate). اگر فایل بزرگ‌تر باشد آخرش بریده")
+    p.push("# می‌شود و اگر کوچک‌تر باشد تا همان اندازه با بایت صفر پر می‌شود؛ محتوای ابتدایی")
+    p.push("# دست نمی‌خورد. خروجی صفر یا منفی (خطای سیستم).")
+    p.push("pub unsafe fn truncate_to(path: Str, len: Int) -> Int:")
+    p.push("    return __syscall(76, __ptr(cstr(path)), len, 0, 0, 0, 0)")
     p.push("")
     p.push("# زمان یکنواخت (CLOCK_MONOTONIC = 1) بر حسب نانوثانیه؛ clock_gettime = 228.")
     p.push("# هر ثانیه در یک `Int` ۶۴بیتی جا می‌گیرد و خواندن حافظه در زبان ۳۲بیتی است")
@@ -23535,7 +23541,7 @@ fn emb_53() -> Str:
     p.push("            let bigger = __buf(cap * 2)")
     p.push("            var i = 0")
     p.push("            while i < got:")
-    p.push("                __poke(__ptr(bigger) + i, __peekb(__ptr(buf) + i))")
+    p.push("                __pokeb(__ptr(bigger) + i, __peekb(__ptr(buf) + i))")
     p.push("                i += 1")
     p.push("            buf = bigger")
     p.push("            cap = cap * 2")
@@ -34374,7 +34380,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "258412295-170188648"
+    return "849552754-928860872"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

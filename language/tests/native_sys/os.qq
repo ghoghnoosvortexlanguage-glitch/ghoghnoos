@@ -1,0 +1,30 @@
+# qq.os_linux: interpreter vs native
+# هر تابع با فایل واقعی و همان قرارداد خود سیستم آزموده می‌شود (منفی = خطا).
+import qq.os_linux
+
+let root = arg(1)
+let p = join_path(root, "t.txt")
+unsafe:
+    print(file_append(p, "سلام دنیا"))
+    print(file_size(p), "[", file_text(p), "]")
+    print("[", file_at(p, 0, 8), "]", "[", file_at(p, 9, 4), "]", "[", file_at(p, 99, 4), "]")
+    let fd = open_read(p)
+    print(fd >= 0, seek_to(fd, 6), "[", read_all(fd, 2), "]", seek_to(fd, 11), "[", read_all(fd, 4), "]")
+    print("[", read_all(fd, 4), "]", close(fd))
+
+    print(truncate_to(p, 9), file_size(p), "[", file_text(p), "]")
+    print(truncate_to(p, 13), file_size(p), bytes_len(bytes(file_text(p))))
+    print(truncate_to(join_path(root, "missing.txt"), 4), "[", file_at(join_path(root, "missing.txt"), 0, 4), "]")
+
+    let e = open_write(p)
+    print(write_all(e, "ab"), close(e), file_size(p))
+    print(mono_ns() > 0)
+
+    let row = "ابجد هوز حطی کلمن سعفص قرشت ثخذ ضظغ"
+    let ten = row + row + row + row + row + row + row + row + row + row
+    let p2 = join_path(root, "long.txt")
+    file_write(p2, ten + "\n" + row)
+    let lf = open_read(p2)
+    let l1 = read_line(lf)
+    let l2 = read_line(lf)
+    print(l1 == ten, l2 == row, bytes_len(bytes(l1)) > 256, close(lf))

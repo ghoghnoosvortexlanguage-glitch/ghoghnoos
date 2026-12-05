@@ -53,7 +53,7 @@ pub unsafe fn cstr(text: Str) -> Str:
     let n = bytes_len(bytes(text))
     let buf = __buf(n + 1)
     __memcpy(__ptr(buf), __ptr(text), n)
-    __poke(__ptr(buf) + n, 0)
+    __pokeb(__ptr(buf) + n, 0)
     return buf
 
 # ۲۵۷ = openat، با AT_FDCWD یعنی «نسبت به پوشهٔ جاری».
@@ -116,6 +116,12 @@ pub unsafe fn file_at(path: Str, from: Int, len: Int) -> Str:
     let part = read_all(fd, len)
     close(fd)
     return part
+
+# کوتاه‌کردن فایل به `len` بایت (۷۶ = truncate). اگر فایل بزرگ‌تر باشد آخرش بریده
+# می‌شود و اگر کوچک‌تر باشد تا همان اندازه با بایت صفر پر می‌شود؛ محتوای ابتدایی
+# دست نمی‌خورد. خروجی صفر یا منفی (خطای سیستم).
+pub unsafe fn truncate_to(path: Str, len: Int) -> Int:
+    return __syscall(76, __ptr(cstr(path)), len, 0, 0, 0, 0)
 
 # زمان یکنواخت (CLOCK_MONOTONIC = 1) بر حسب نانوثانیه؛ clock_gettime = 228.
 # هر ثانیه در یک `Int` ۶۴بیتی جا می‌گیرد و خواندن حافظه در زبان ۳۲بیتی است
@@ -241,7 +247,7 @@ pub unsafe fn read_line(fd: Int) -> Str:
             let bigger = __buf(cap * 2)
             var i = 0
             while i < got:
-                __poke(__ptr(bigger) + i, __peekb(__ptr(buf) + i))
+                __pokeb(__ptr(bigger) + i, __peekb(__ptr(buf) + i))
                 i += 1
             buf = bigger
             cap = cap * 2
