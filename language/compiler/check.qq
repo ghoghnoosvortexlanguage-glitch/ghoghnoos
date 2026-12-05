@@ -470,7 +470,7 @@ fn check_program(p: Node):
         if c_globals.has(g.name):
             cerr(g.line, "متغیر سراسری «" + g.name + "» دوباره تعریف شده است")
         if g.flag and not c_const_expr(g.kids[1]):
-            cerr(g.line, "مقدار ثابت باید عبارت ثابت باشد (عدد، رشته، بول یا ترکیب آن‌ها)")
+            cerr(g.line, "مقدار ثابت باید خودش ثابت باشد: عدد، متن، بول یا ترکیبشان")
         c_globals[g.name] = VI(ty: t, mutable: not g.flag)
     for f in p.kids[6].kids:
         set_tparams(tp_names(f), tp_bounds(f))
@@ -1050,7 +1050,7 @@ fn check_stmt(s: Node):
         let t = check_expr(s.kids[1], want)
         # G305: a borrow view lives only for the call it is passed to; storing it would outlive the owner
         if is_borrow_view(s.kids[1]):
-            cerr(line, "قرض («&») را نمی‌توان در متغیر نگه داشت؛ همان‌جا به فراخوانی بسپارید")
+            cerr(line, "قرض («&») را در متغیر نگذارید؛ همان‌جا به تابع بدهید")
         if t.k == "TUnit":
             cerr(line, "مقدار Unit را نمی‌توان در متغیر گذاشت")
         if decl.flag and not widens(decl.kids[0], t):
@@ -1061,7 +1061,7 @@ fn check_stmt(s: Node):
             Some(v):
                 # G305: a borrow view must not be stored either, for the same reason as `let`
                 if is_borrow_view(s.kids[0]):
-                    cerr(line, "قرض («&») را نمی‌توان در متغیر نگه داشت؛ همان‌جا به فراخوانی بسپارید")
+                    cerr(line, "قرض («&») را در متغیر نگذارید؛ همان‌جا به تابع بدهید")
                 let t = check_expr(s.kids[0], v.ty)
                 if not v.mutable:
                     if c_globals.has(s.name):
@@ -1153,7 +1153,7 @@ fn check_stmt(s: Node):
         if s.kids[0].flag:
             # G305: a borrow view of a local or a parameter must not escape the callee
             if is_borrow_view(s.kids[0].kids[0]):
-                cerr(line, "قرض («&») را نمی‌توان از تابع برگرداند؛ نگاه‌دارندهٔ مقدار را برگردانید یا نسخه بگیرید")
+                cerr(line, "قرض («&») را نمی‌توان از تابع برگرداند؛ صاحب مقدار را برگردانید یا کپی بگیرید")
             t = check_expr(s.kids[0].kids[0], rt)
         if not widens(rt, t):
             cerr(line, "تابع باید " + tname(rt) + " برگرداند ولی " + tname(t) + " برگردانده شد")
@@ -1522,7 +1522,7 @@ fn check_expr(e: Node, expect: Node) -> Node:
                 if e.name == "None":
                     if expect.k == "TOption":
                         return expect
-                    cerr(line, "نوع None معلوم نیست؛ نوعش را بنویسید، مثلاً let x: Option[Int] = None")
+                    cerr(line, "نوع None روشن نیست؛ بنویسید: let x: Option[Int] = None")
                 if c_funcs.has(e.name):
                     let s = c_funcs[e.name]
                     return tfunc(s.params, s.ret)
@@ -1572,7 +1572,7 @@ fn check_expr(e: Node, expect: Node) -> Node:
     # G305: `&x` is a borrow view — it has the type of the place it names, without taking it
     if k == "Borrow":
         if not is_place(e.kids[0]):
-            cerr(line, "فقط از یک جای مشخص (متغیر، فیلد یا اندیس) می‌توان قرض گرفت، نه از یک مقدار موقت")
+            cerr(line, "قرض فقط از متغیر، فیلد یا اندیس گرفته می‌شود، نه از یک مقدار موقت")
         return check_expr(e.kids[0], no_type())
     if k == "Unary":
         let t = check_expr(e.kids[0], no_type())
@@ -1657,7 +1657,7 @@ fn check_expr(e: Node, expect: Node) -> Node:
         if len(e.kids) == 0:
             if expect.k == "TArray":
                 return expect
-            cerr(line, "فهرست خالی نوع ندارد؛ نوعش را بنویسید، مثلاً let xs: [Int] = []")
+            cerr(line, "فهرست خالی نوع ندارد؛ بنویسید: let xs: [Int] = []")
         var inner = no_type()
         if expect.k == "TArray":
             inner = expect.kids[0]
@@ -1676,7 +1676,7 @@ fn check_expr(e: Node, expect: Node) -> Node:
         if len(e.kids) == 0:
             if expect.k == "TMap":
                 return expect
-            cerr(line, "Map خالی نوع ندارد؛ نوعش را بنویسید، مثلاً let m: Map[Str, Int] = {}")
+            cerr(line, "Map خالی نوع ندارد؛ بنویسید: let m: Map[Str, Int] = {}")
         var ek = no_type()
         var ev = no_type()
         if expect.k == "TMap":
@@ -1839,7 +1839,7 @@ fn check_call(e: Node, expect: Node) -> Node:
             return tk2("TResult", check_expr(e.kids[0], expect.kids[0]), expect.kids[1])
         if name == "Err" and expect.k == "TResult":
             return tk2("TResult", expect.kids[0], check_expr(e.kids[0], expect.kids[1]))
-        cerr(line, "نوع کامل Result معلوم نیست؛ نوعش را بنویسید، مثلاً let r: Result[Int, Str] = Ok(1)")
+        cerr(line, "نوع کامل Result روشن نیست؛ بنویسید: let r: Result[Int, Str] = Ok(1)")
     if c_structs.has(name):
         return construct(name, wrap_args(e.kids), expect, line)
     if not is_builtin(name) and c_funcs.has(name):

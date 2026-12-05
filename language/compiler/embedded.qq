@@ -9632,9 +9632,9 @@ fn emb_11() -> Str:
     p.push("check.match_wild=match روی {1} به شاخه‌ی _ نیاز دارد")
     p.push("check.no_field=ساختار «{1}» فیلدی به نام «{2}» ندارد")
     p.push("check.dup_arg=آرگومان «{1}» تکراری است")
-    p.push("check.empty_list=فهرست خالی نوع ندارد؛ نوعش را بنویسید، مثلاً let xs: [Int] = []")
+    p.push("check.empty_list=فهرست خالی نوع ندارد؛ بنویسید: let xs: [Int] = []")
     p.push("check.mixed_list=عضوهای فهرست باید هم‌نوع باشند: {1} و {2}")
-    p.push("check.empty_map=Map خالی نوع ندارد؛ نوعش را بنویسید، مثلاً {1}")
+    p.push("check.empty_map=Map خالی نوع ندارد؛ بنویسید: {1}")
     p.push("check.index_type=اندیس باید Int باشد، نه {1}")
     p.push("check.map_key_type=کلید Map باید {1} باشد، نه {2}")
     p.push("check.not_indexable=نوع {1} اندیس‌پذیر نیست")
@@ -9651,8 +9651,8 @@ fn emb_11() -> Str:
     p.push("parse.variant_name=نام حالت")
     p.push("parse.pattern=الگو")
     p.push("parse.member_name=نام متد یا فیلد")
-    p.push("check.none_type=نوع None معلوم نیست؛ نوعش را بنویسید، مثلاً {1}")
-    p.push("check.result_type=نوع کامل Result معلوم نیست؛ نوعش را بنویسید، مثلاً {1}")
+    p.push("check.none_type=نوع None روشن نیست؛ بنویسید: {1}")
+    p.push("check.result_type=نوع کامل Result روشن نیست؛ بنویسید: {1}")
     p.push("check.try_ctx=? فقط درون تابعی مجاز است که Option یا Result برمی‌گرداند")
     p.push("check.try_type=? روی نوع {1} ممکن نیست")
     p.push("check.try_err=نوع خطای ? ({1}) با نوع خطای تابع ({2}) نمی‌خواند")
@@ -9673,7 +9673,7 @@ fn emb_11() -> Str:
     p.push("check.cannot_infer=نوع پارامتر «{1}» از آرگومان‌ها معلوم نمی‌شود")
     p.push("check.type_param_count=نوع «{1}»: تعداد پارامترهای نوع لازم {2}، داده‌شده {3}")
     p.push("parse.type_name=نام نوع تازه")
-    p.push("check.const_init=مقدار ثابت باید عبارت ثابت باشد (عدد، رشته، بول یا ترکیب آن‌ها)")
+    p.push("check.const_init=مقدار ثابت باید خودش ثابت باشد: عدد، متن، بول یا ترکیبشان")
     p.push("check.const_assign=ثابت سراسری «{1}» را نمی‌توان تغییر داد")
     p.push("check.expr_block_empty=شاخه‌ی عبارت نباید خالی باشد")
     p.push("check.expr_block_last=آخرین دستور شاخه باید یک عبارت باشد")
@@ -9724,10 +9724,10 @@ fn emb_11() -> Str:
     p.push("check.sink_arg=آرگومان «sink» تابع «{1}» باید یک متغیر باشد تا مالکیتش منتقل شود")
     p.push("check.sink_moved=متغیر «{1}» با «sink» به تابع داده شده و دیگر قابل استفاده نیست؛ برای استفاده‌ی بعدی یک نسخه بگیرید")
     p.push("check.inout_arg=آرگومان «inout» تابع «{1}» باید یک متغیر باشد تا مقدار تازه به آن برگردد")
-    p.push("check.borrow_place=فقط از یک جای مشخص (متغیر، فیلد یا اندیس) می‌توان قرض گرفت، نه از یک مقدار موقت")
+    p.push("check.borrow_place=قرض فقط از متغیر، فیلد یا اندیس گرفته می‌شود، نه از یک مقدار موقت")
     p.push("check.raw_ptr_borrow=قرض «&x» آدرس نمی‌دهد؛ آدرس را از __ptr بگیرید")
-    p.push("check.borrow_store=قرض («&») را نمی‌توان در متغیر نگه داشت؛ همان‌جا به فراخوانی بسپارید")
-    p.push("check.borrow_return=قرض («&») را نمی‌توان از تابع برگرداند؛ نگاه‌دارندهٔ مقدار را برگردانید یا نسخه بگیرید")
+    p.push("check.borrow_store=قرض («&») را در متغیر نگذارید؛ همان‌جا به تابع بدهید")
+    p.push("check.borrow_return=قرض («&») را نمی‌توان از تابع برگرداند؛ صاحب مقدار را برگردانید یا کپی بگیرید")
     p.push("check.unsafe_only=فراخوانی «{1}» فقط درون بلوک unsafe یا تابع unsafe fn مجاز است")
     p.push("check.raw_type_only=نوع اشاره‌گر خام «{1}» فقط درون بلوک unsafe مجاز است")
     p.push("")
@@ -33165,7 +33165,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "521641619-917026946"
+    return "352575708-445097030"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
