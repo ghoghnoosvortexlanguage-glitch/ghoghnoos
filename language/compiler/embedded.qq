@@ -22863,6 +22863,17 @@ fn emb_52() -> Str:
     p.push("    close(fd)")
     p.push("    return n")
     p.push("")
+    p.push("# افزودن متن به پایان فایل بدون خواندن و بازنویسی آن.")
+    p.push("# O_WRONLY|O_CREAT|O_APPEND = 1089 و حالت 420؛ فایل نبودنی ساخته می‌شود.")
+    p.push("# خروجی شمار بایت‌های نوشته‌شده است، یا خطای بازکردن به‌صورت عدد منفی.")
+    p.push("pub unsafe fn file_append(path: Str, text: Str) -> Int:")
+    p.push("    let fd = __syscall(257, 0 - 100, __ptr(cstr(path)), 1089, 420, 0, 0)")
+    p.push("    if fd < 0:")
+    p.push("        return fd")
+    p.push("    let n = write_all(fd, text)")
+    p.push("    close(fd)")
+    p.push("    return n")
+    p.push("")
     p.push("# زمان یکنواخت (CLOCK_MONOTONIC = 1) بر حسب نانوثانیه؛ clock_gettime = 228.")
     p.push("# هر ثانیه در یک `Int` ۶۴بیتی جا می‌گیرد و خواندن حافظه در زبان ۳۲بیتی است")
     p.push("# (`__peek32` چهار بایت)، پس هر جزء از دو نیمه ساخته می‌شود.")
@@ -33821,7 +33832,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "360844074-542081346"
+    return "353009263-741108973"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -89,6 +89,17 @@ pub unsafe fn file_write(path: Str, text: Str) -> Int:
     close(fd)
     return n
 
+# افزودن متن به پایان فایل بدون خواندن و بازنویسی آن.
+# O_WRONLY|O_CREAT|O_APPEND = 1089 و حالت 420؛ فایل نبودنی ساخته می‌شود.
+# خروجی شمار بایت‌های نوشته‌شده است، یا خطای بازکردن به‌صورت عدد منفی.
+pub unsafe fn file_append(path: Str, text: Str) -> Int:
+    let fd = __syscall(257, 0 - 100, __ptr(cstr(path)), 1089, 420, 0, 0)
+    if fd < 0:
+        return fd
+    let n = write_all(fd, text)
+    close(fd)
+    return n
+
 # زمان یکنواخت (CLOCK_MONOTONIC = 1) بر حسب نانوثانیه؛ clock_gettime = 228.
 # هر ثانیه در یک `Int` ۶۴بیتی جا می‌گیرد و خواندن حافظه در زبان ۳۲بیتی است
 # (`__peek32` چهار بایت)، پس هر جزء از دو نیمه ساخته می‌شود.
