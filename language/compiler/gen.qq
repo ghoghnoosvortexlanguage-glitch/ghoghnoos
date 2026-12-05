@@ -2352,9 +2352,15 @@ fn gen_cast(e: Node) -> Node:
     g_set_line(e.line)
     var tt = e.kids[1]
     # G402: a cast to a raw pointer is a no-op — same machine word, no int-to-float conversion
+    var to_raw = false
     if tt.k == "TRaw":
+        to_raw = true
         tt = apply(tt, g_subst)
     let bt = gen_expr(e.kids[0], None)
+    if to_raw:
+        # G402: keep the pointer type, so a variable bound without a written type still knows
+        # that `p[i]` is a pointer access and not an index into a container
+        return tt
     if tt.k == "TInt":
         if bt.k == "TFloat":
             return call_rax("__f2i", bt)
