@@ -26,3 +26,17 @@ print(t.get(), t2.get(), t.strong())
 let c = rc(7)
 let cu = c.weak().upgrade()
 print(cu.is_some(), cu.unwrap().get(), c.strong())
+
+# ملکیت مشترک: رونوشتِ درون تابع با پایان تابع آزاد می‌شود
+fn hold(r: Rc[Int]) -> Int:
+    let r2 = r.share()
+    return r2.strong()
+
+let d = rc(5)
+print(d.strong(), hold(d), d.strong())
+
+fn make_weak() -> Weak[Int]:
+    let r = rc(41)
+    return r.weak()
+
+print(make_weak().is_alive())

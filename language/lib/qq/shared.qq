@@ -138,3 +138,8 @@ impl Weak[T]:
         if c.is_some():
             out = Some(Rc(self.value, c.unwrap()))
         return out
+
+# آخرین مالک که برود، شمارنده صفر می‌شود و Weak.upgrade دیگر چیزی نمی‌دهد.
+impl Drop for Rc[T]:
+    fn drop(self):
+        self.count.release()

@@ -23607,6 +23607,11 @@ fn emb_55() -> Str:
     p.push("            out = Some(Rc(self.value, c.unwrap()))")
     p.push("        return out")
     p.push("")
+    p.push("# آخرین مالک که برود، شمارنده صفر می‌شود و Weak.upgrade دیگر چیزی نمی‌دهد.")
+    p.push("impl Drop for Rc[T]:")
+    p.push("    fn drop(self):")
+    p.push("        self.count.release()")
+    p.push("")
     return p.join("\n")
 
 fn emb_56() -> Str:
@@ -33572,7 +33577,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "592619546-211903974"
+    return "248969643-680686140"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

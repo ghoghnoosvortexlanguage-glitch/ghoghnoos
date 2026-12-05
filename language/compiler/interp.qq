@@ -1433,15 +1433,17 @@ fn i_call_user(name: Str, vals: [Val], line: Int) -> Val:
         if j < len(vals):
             scope[ps[j].name] = vals[j]
     fr = [scope]
-    # G302: parameters die with the call too; `self` and `inout` stay the caller's (same rule as the native backend)
+    # G302: only the call's own locals are destructor candidates. A parameter is a second reference to the
+    # caller's value, and the native backend runs a destructor only on the last reference (`drop_slot` checks
+    # the object's reference count first), so dropping the parameter here would destroy a value the caller
+    # still owns — `take(v)` on a shared counter drove it to 0 while the caller still held it.
     i_drops.push([])
-    if len(i_drops) > 0:
-        for j in 0..len(ps):
-            if ps[j].num == 0 and ps[j].name != "self" and scope.has(ps[j].name) and i_has_dtor(scope[ps[j].name]):
-                i_drops[len(i_drops) - 1].push(scope[ps[j].name])
     i_fn_names.push(name)
     i_fn_lines.push(f.line)
     let r = i_exec_stmts(f.kids[3].kids)
+    # G302: the function's value is kept aside — a defer or a destructor may call another function, and that
+    # call leaves its own last value in the shared `ret_val` slot, which would otherwise be returned instead.
+    let keep_ret = ret_val
     # G220: defers run while the callee frame is still live, so they see its locals; newest first
     let ds = i_defers
     i_defers = []
@@ -1463,6 +1465,7 @@ fn i_call_user(name: Str, vals: [Val], line: Int) -> Val:
     let dvs = i_drops[len(i_drops) - 1]
     i_drops.pop()
     i_drop_scope(dvs, f.line)
+    ret_val = keep_ret
     fr = saved
     depth -= 1
     i_defers = saved_defers
