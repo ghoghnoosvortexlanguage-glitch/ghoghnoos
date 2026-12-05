@@ -1501,6 +1501,27 @@ fn i_split_str(s: Str, sep: Str) -> [Val]:
         start = at + m
     return out
 
+# lines پیش‌درآمد: هر خط یک تکه، و متنِ پایان‌یافته با خط نو یک خط خالی آخر دارد
+fn i_lines_str(s: Str) -> [Val]:
+    var out: [Val] = []
+    var start = 0
+    let n = bytes_len(s)
+    for i in 0..n:
+        if byte_at(s, i) == 10:
+            out.push(vstr(byte_slice(s, start, i - start)))
+            start = i + 1
+    out.push(vstr(byte_slice(s, start, n - start)))
+    return out
+
+# join پیش‌درآمد: چسباندن فهرست متن با جداکننده
+fn i_join_strs(xs: [Val], sep: Str) -> Str:
+    var out = ""
+    for i in 0..len(xs):
+        if i > 0:
+            out = out + sep
+        out = out + xs[i].s
+    return out
+
 fn i_eval_method(e: Node) -> Val:
     let m = e.name
     let line = e.line
@@ -1607,6 +1628,11 @@ fn i_eval_method(e: Node) -> Val:
     # «متن.split(جداکننده)» — همان نتیجهٔ موتور بومی (تابع split پیش‌درآمد)، به‌صورت بایتی
     if recv.k == 3 and m == "split" and len(vals) == 1:
         return varr(i_split_str(recv.s, vals[0].s))
+    # «متن.lines()» و «فهرست.join(جداکننده)» — همان نتیجهٔ موتور بومی (تابع‌های پیش‌درآمد)
+    if recv.k == 3 and m == "lines" and len(vals) == 0:
+        return varr(i_lines_str(recv.s))
+    if recv.k == 5 and m == "join" and len(vals) == 1:
+        return vstr(i_join_strs(recv.items, vals[0].s))
     let key = value_key(recv) + "." + m
     if i_funcs.has(key):
         return i_call_user(key, [recv] + vals, line)

@@ -2092,5 +2092,11 @@ fn check_method(e: Node, expect: Node) -> Node:
     if m == "split" and bt.k == "TStr" and len(args) == 1:
         check_args(m, [ty("TStr")], ["sep"], args, line)
         return tk1("TArray", ty("TStr"))
+    # «متن.lines()» خط‌های متن و «فهرست.join(جداکننده)» چسباندن؛ هر دو در پیش‌درآمد
+    if m == "lines" and bt.k == "TStr" and len(args) == 0:
+        return tk1("TArray", ty("TStr"))
+    if m == "join" and bt.k == "TArray" and bt.kids[0].k == "TStr" and len(args) == 1:
+        check_args(m, [ty("TStr")], ["sep"], args, line)
+        return ty("TStr")
     cerr(line, "نوع " + tname(bt) + " متدی به نام «" + m + "» ندارد")
     return no_type()

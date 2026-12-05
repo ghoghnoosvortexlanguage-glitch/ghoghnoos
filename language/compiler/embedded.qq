@@ -923,6 +923,20 @@ fn emb_0() -> Str:
     p.push("    out.push(__str_slice(text, start, n - start))")
     p.push("    return out")
     p.push("")
+    p.push("# خط‌های یک متن: هر خط جدا؛ متنِ پایانیافته با خط نو هم یک خط خالی آخر دارد،")
+    p.push("# پس join(lines(s), \"\\n\") عیناً همان s را برمی‌گرداند.")
+    p.push("fn lines(s: Str) -> [Str]:")
+    p.push("    return __lines(s)")
+    p.push("")
+    p.push("# چسباندن فهرستی از متن با یک جداکننده: [\"الف\", \"ب\"].join(\"،\") می‌شود «الف،ب».")
+    p.push("fn join(xs: [Str], sep: Str) -> Str:")
+    p.push("    var out = __sb_new(64)")
+    p.push("    for i in 0..len(xs):")
+    p.push("        if i > 0:")
+    p.push("            out = __sb_add(out, sep)")
+    p.push("        out = __sb_add(out, xs[i])")
+    p.push("    return out")
+    p.push("")
     p.push("fn __join_lines(ls: [Str]) -> Str:")
     p.push("    var out = __sb_new(64)")
     p.push("    for i in 0..len(ls):")
@@ -33160,7 +33174,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "88889229-701204868"
+    return "811340659-288207285"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
