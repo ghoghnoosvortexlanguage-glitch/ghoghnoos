@@ -272,3 +272,4 @@ check.borrow_store=השאלה «&» אינה נשמרת במשתנה; העבר �
 check.borrow_return=השאלה «&» אינה מוחזרת מפונקציה; החזר את הבעלים או צור עותק
 check.unsafe_only=הקריאה «{1}» מותרת רק בתוך בלוק unsafe או פונקציית unsafe fn
 check.raw_type_only=טיפוס מצביע גולמי «{1}» מותר רק בתוך בלוק unsafe
+check.for_index_type=for עם אינדקס אפשרי רק על רשימה, Map או טקסט, ולא על {1}

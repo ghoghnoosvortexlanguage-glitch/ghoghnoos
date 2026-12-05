@@ -272,3 +272,4 @@ check.borrow_store=o empréstimo «&» não pode ser guardado numa variável; pa
 check.borrow_return=o empréstimo «&» não pode ser devolvido por uma função; devolva o dono ou faça uma cópia
 check.unsafe_only=a chamada «{1}» só é permitida dentro de um bloco unsafe ou de uma função unsafe fn
 check.raw_type_only=o tipo de ponteiro bruto «{1}» só é permitido dentro de um bloco unsafe
+check.for_index_type=um for com índice só vale sobre uma lista, um Map ou um texto, não sobre {1}

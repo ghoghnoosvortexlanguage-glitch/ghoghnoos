@@ -272,3 +272,4 @@ check.borrow_store=«&» ödüncü bir değişkende saklanamaz; doğrudan çağr
 check.borrow_return=«&» ödüncü bir işlevden döndürülemez; sahibini döndürün veya kopya alın
 check.unsafe_only=«{1}» çağrısına yalnızca unsafe bloğu içinde ya da unsafe fn işlevinde izin verilir
 check.raw_type_only=ham işaretçi türü «{1}» yalnızca unsafe bloğu içinde kullanılabilir
+check.for_index_type=indeksli for yalnız liste, Map veya metin üzerinde olur, {1} üzerinde olmaz

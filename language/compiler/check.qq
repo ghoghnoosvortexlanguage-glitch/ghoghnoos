@@ -1142,7 +1142,13 @@ fn check_stmt(s: Node):
                     elem = et
                 None:
                     cerr(line, "حلقه‌ی for روی نوع " + tname(it) + " ممکن نیست")
-        loop_body(s.name, elem, s.kids[1].kids)
+        if len(s.kids) > 2:
+            # G314: only a list, a Map or a text has a position to hand out
+            if not (it.k == "TArray" or it.k == "TMap" or it.k == "TStr"):
+                cerr(line, "for با اندیس فقط روی فهرست، Map و متن ممکن است، نه " + tname(it))
+            loop_body_pair(s.kids[2].name, s.name, elem, s.kids[1].kids)
+        else:
+            loop_body(s.name, elem, s.kids[1].kids)
     elif k == "Match":
         check_match(s)
     elif k == "Return":
@@ -1199,14 +1205,26 @@ fn iter_elem(t: Node) -> Option[Node]:
         return None
     return Some(o.kids[0])
 
-fn loop_body(v: Str, t: Node, body: [Node]):
-    c_scopes.push({v: VI(ty: t, mutable: false)})
+fn loop_body_sc(sc: Map[Str, VI], body: [Node]):
+    c_scopes.push(sc)
     c_loops += 1
     c_labels.push("")
     check_block(body)
     c_labels.pop()
     c_loops -= 1
     c_scopes.pop()
+
+fn loop_body(v: Str, t: Node, body: [Node]):
+    var sc: Map[Str, VI] = {}
+    sc[v] = VI(ty: t, mutable: false)
+    loop_body_sc(sc, body)
+
+# G314: `for i, v in xs` — the index is an Int that starts at zero
+fn loop_body_pair(i: Str, v: Str, t: Node, body: [Node]):
+    var sc: Map[Str, VI] = {}
+    sc[i] = VI(ty: ty("TInt"), mutable: false)
+    sc[v] = VI(ty: t, mutable: false)
+    loop_body_sc(sc, body)
 
 # variants of an enum-like type: Variant nodes (name, kids Field nodes), or none
 fn variants_of(st: Node) -> Option[[Node]]:

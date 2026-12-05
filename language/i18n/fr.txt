@@ -272,3 +272,4 @@ check.borrow_store=l'emprunt «&» ne peut pas être stocké dans une variable ;
 check.borrow_return=l'emprunt «&» ne peut pas être renvoyé par une fonction ; renvoyez le propriétaire ou copiez
 check.unsafe_only=l’appel «{1}» n’est autorisé qu’à l’intérieur d’un bloc unsafe ou d’une fonction unsafe fn
 check.raw_type_only=le type pointeur brut «{1}» n'est autorisé que dans un bloc unsafe
+check.for_index_type=un for avec indice ne s'applique qu'à une liste, un Map ou un texte, pas à {1}

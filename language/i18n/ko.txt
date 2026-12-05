@@ -272,3 +272,4 @@ check.borrow_store=대여 «&»은(는) 변수에 저장할 수 없습니다. �
 check.borrow_return=대여 «&»은(는) 함수에서 반환할 수 없습니다. 소유자를 반환하거나 복사본을 만드세요
 check.unsafe_only=「{1}」 호출은 unsafe 블록 또는 unsafe fn 함수 안에서만 허용됩니다
 check.raw_type_only=원시 포인터 타입 «{1}»은(는) unsafe 블록 안에서만 허용됩니다
+check.for_index_type=인덱스가 있는 for는 목록, Map, 텍스트에만 쓸 수 있고 {1}에는 쓸 수 없습니다

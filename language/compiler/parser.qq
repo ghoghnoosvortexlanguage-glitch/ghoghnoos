@@ -890,6 +890,12 @@ fn parse_stmt() -> Node:
             v = "__qq_item"
         else:
             v = ident("نام متغیر حلقه")
+        # for i, v in xs — the index comes first, the item second (G314)
+        var idx = ""
+        if dest.k == "None" and pk() == "Comma":
+            advance()
+            idx = v
+            v = ident("نام متغیر حلقه")
         expect("In", "'in'")
         let start = parse_expr()
         if pk() != "DotDot":
@@ -902,6 +908,8 @@ fn parse_stmt() -> Node:
                 body = nb
             var s = with_kids("ForEach", [start, body], line)
             s.name = v
+            if idx != "":
+                s.kids.push(named("Var", idx, line))
             return s
         advance()
         let end = parse_expr()

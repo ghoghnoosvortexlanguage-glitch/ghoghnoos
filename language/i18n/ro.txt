@@ -272,3 +272,4 @@ check.borrow_store=împrumutul «&» nu poate fi păstrat într-o variabilă; d�
 check.borrow_return=împrumutul «&» nu poate fi returnat dintr-o funcție; returnează proprietarul sau fă o copie
 check.unsafe_only=apelul «{1}» este permis doar în interiorul unui bloc unsafe sau al unei funcții unsafe fn
 check.raw_type_only=tipul de pointer brut «{1}» este permis doar într-un bloc unsafe
+check.for_index_type=un for cu indice merge doar pe o listă, un Map sau un text, nu pe {1}

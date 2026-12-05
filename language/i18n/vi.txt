@@ -272,3 +272,4 @@ check.borrow_store=mượn «&» không thể lưu vào biến; hãy truyền th
 check.borrow_return=mượn «&» không thể trả về từ hàm; hãy trả về chủ sở hữu hoặc tạo bản sao
 check.unsafe_only=lời gọi «{1}» chỉ được phép bên trong khối unsafe hoặc hàm unsafe fn
 check.raw_type_only=kiểu con trỏ thô «{1}» chỉ được phép bên trong khối unsafe
+check.for_index_type=for có chỉ số chỉ chạy trên danh sách, Map hoặc văn bản, không chạy trên {1}

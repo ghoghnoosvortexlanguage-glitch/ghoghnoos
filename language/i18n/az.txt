@@ -272,3 +272,4 @@ check.borrow_store=«&» borcu dəyişəndə saxlanıla bilməz; onu birbaşa ç
 check.borrow_return=«&» borcu funksiyadan qaytarıla bilməz; sahibini qaytarın və ya nüsxə götürün
 check.unsafe_only=«{1}» çağırışı yalnız unsafe blokunda və ya unsafe fn funksiyasında icazəlidir
 check.raw_type_only=xam göstərici tipi «{1}» yalnız unsafe bloku daxilində icazəlidir
+check.for_index_type=indeksli for yalnız siyahı, Map və mətn üzərində mümkündür, {1} üzərində yox

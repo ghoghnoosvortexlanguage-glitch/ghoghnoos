@@ -272,3 +272,4 @@ check.borrow_store=il prestito «&» non può essere salvato in una variabile; p
 check.borrow_return=il prestito «&» non può essere restituito da una funzione; restituisci il proprietario o copia
 check.unsafe_only=la chiamata «{1}» è consentita solo dentro un blocco unsafe o una funzione unsafe fn
 check.raw_type_only=il tipo puntatore grezzo «{1}» è consentito solo dentro un blocco unsafe
+check.for_index_type=un for con indice vale solo su una lista, una Map o un testo, non su {1}

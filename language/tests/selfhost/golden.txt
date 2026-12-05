@@ -1183,8 +1183,8 @@ parse	language/tests/ok/logic.qq	e5c27041f3087b0f7acf8120ae6c0ba1f8ba131e905596e
 check	language/tests/ok/logic.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/logic.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/logic.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/ok/loops.qq	e678a489295b0208ca0caa8397937d20d79e71a434f22d90d8af7488a1e0c5a1
-parse	language/tests/ok/loops.qq	c8a278f047c9f4538b9d2277a594b2bd6a8b9bab6f8cb5807747a233887e9e94
+tokens	language/tests/ok/loops.qq	f5303df538a7ef4e352d6baf86a9381f985cd52e47b44d9e05a45f0266a6195c
+parse	language/tests/ok/loops.qq	cad967ef259ee3bff64b698495bf56d0aa9f7d840d330553b918805bba43a199
 check	language/tests/ok/loops.qq	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/loops.qq	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/loops.qq	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c

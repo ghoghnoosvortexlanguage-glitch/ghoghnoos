@@ -196,6 +196,9 @@ fn dbg(n: Node, ind: Int) -> Str:
     if k == "AssignPath":
         return d_struct("AssignPath", ["target", "value", "line"], [dbg(n.kids[0], i4), dbg(n.kids[1], i4), str(n.line)], ind)
     if k == "ForEach":
+        # G314: `for i, v in xs` keeps the index variable as a third kid; older dumps stay as they were
+        if len(n.kids) > 2:
+            return d_struct("ForEach", ["var", "index", "iter", "body", "line"], [quote_str(n.name), quote_str(n.kids[2].name), dbg(n.kids[0], i4), d_kids(n.kids[1], i4), str(n.line)], ind)
         return d_struct("ForEach", ["var", "iter", "body", "line"], [quote_str(n.name), dbg(n.kids[0], i4), d_kids(n.kids[1], i4), str(n.line)], ind)
     if k == "Match":
         var arms: [Str] = []

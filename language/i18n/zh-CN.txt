@@ -272,3 +272,4 @@ check.borrow_store=借用«&»不能保存到变量中；请直接传给调用
 check.borrow_return=借用«&»不能从函数返回；请返回持有者或取一个副本
 check.unsafe_only=调用「{1}」只能在 unsafe 块或 unsafe fn 函数内进行
 check.raw_type_only=原始指针类型 «{1}» 只允许在 unsafe 块内使用
+check.for_index_type=带下标的 for 只能用于列表、Map 或文本，不能用于 {1}

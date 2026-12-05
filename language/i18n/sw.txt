@@ -272,3 +272,4 @@ check.borrow_store=azima «&» haiwezi kuhifadhiwa katika kigeu; ipitishe moja k
 check.borrow_return=azima «&» haiwezi kurudishwa kutoka function; rudisha mmiliki au chukua nakala
 check.unsafe_only=uitaji wa «{1}» unaruhusiwa ndani ya unsafe block au unsafe fn pekee
 check.raw_type_only=aina ya kielekezi ghafi «{1}» inaruhusiwa tu ndani ya kizuizi cha unsafe
+check.for_index_type=for yenye kielezo inawezekana tu juu ya orodha, Map au maandishi, si {1}

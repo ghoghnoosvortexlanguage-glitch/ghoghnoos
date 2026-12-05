@@ -272,3 +272,4 @@ check.borrow_store=قرض («&») را در متغیر نگذارید؛ همان
 check.borrow_return=قرض («&») را نمی‌توان از تابع برگرداند؛ صاحب مقدار را برگردانید یا کپی بگیرید
 check.unsafe_only=فراخوانی «{1}» فقط درون بلوک unsafe یا تابع unsafe fn مجاز است
 check.raw_type_only=نوع اشاره‌گر خام «{1}» فقط درون بلوک unsafe مجاز است
+check.for_index_type=for با اندیس فقط روی فهرست، Map و متن ممکن است، نه {1}

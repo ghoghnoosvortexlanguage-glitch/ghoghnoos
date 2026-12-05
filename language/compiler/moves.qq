@@ -168,6 +168,8 @@ fn mv_stmt(s: Node):
         mv_next_loop += 1
         mv_loops.push(mv_next_loop)
         mv_decl(s.name)
+        if len(s.kids) > 2:
+            mv_decl(s.kids[2].name)
         mv_stmts(s.kids[1].kids)
         mv_loops.pop()
     elif k == "Match":

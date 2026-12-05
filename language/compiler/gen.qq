@@ -1087,6 +1087,12 @@ fn gen_for_each(s: Node):
     own(var_off, et)
     var m: Map[Str, Slot] = {}
     m[s.name] = Slot(off: var_off, t: et)
+    if len(s.kids) > 2:
+        # G314: the loop already counts its turns, so the index is that counter, copied
+        let ix_off = alloc_slot()
+        load_rax_rbp(idx)
+        store_rbp_rax(ix_off)
+        m[s.kids[2].name] = Slot(off: ix_off, t: node("TInt", s.line))
     gf.scopes.push(m)
     gf.loops.push(cont)
     gf.loops.push(done)

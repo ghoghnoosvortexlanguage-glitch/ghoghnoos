@@ -272,3 +272,4 @@ check.borrow_store=pożyczki „&” nie można zapisać w zmiennej; przekaż j�
 check.borrow_return=pożyczki „&” nie można zwrócić z funkcji; zwróć właściciela albo zrób kopię
 check.unsafe_only=wywołanie «{1}» jest dozwolone tylko wewnątrz bloku unsafe lub funkcji unsafe fn
 check.raw_type_only=typ surowego wskaźnika «{1}» jest dozwolony tylko wewnątrz bloku unsafe
+check.for_index_type=for z indeksem działa tylko na liście, Map lub tekście, nie na {1}

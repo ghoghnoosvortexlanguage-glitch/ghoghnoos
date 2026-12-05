@@ -272,3 +272,4 @@ check.borrow_store=借用「&」は変数に保存できません。呼び出し
 check.borrow_return=借用「&」は関数から返せません。所有者を返すかコピーを取ってください
 check.unsafe_only=呼び出し「{1}」は unsafe ブロックまたは unsafe fn 関数の中でのみ許されます
 check.raw_type_only=生ポインタ型 «{1}» は unsafe ブロック内でのみ使用できます
+check.for_index_type=添字付きの for はリスト・Map・テキストにだけ使え、{1} には使えません

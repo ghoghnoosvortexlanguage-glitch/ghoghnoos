@@ -14,3 +14,14 @@ while true:
     if k == 4:
         break
 print(k)
+
+# G314: `for i, v in xs` — index first, item second
+let xs = [10, 20, 30]
+for i, v in xs:
+    print("\{i}:\{v}")
+for i, ch in "قنو":
+    print("\{i}\{ch}")
+for i, v in xs:
+    if i == 1:
+        continue
+    print(v)

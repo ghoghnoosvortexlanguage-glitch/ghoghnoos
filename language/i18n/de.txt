@@ -272,3 +272,4 @@ check.borrow_store=die Ausleihe „&“ kann nicht in einer Variablen gespeicher
 check.borrow_return=die Ausleihe „&“ kann nicht aus einer Funktion zurückgegeben werden; gib den Eigentümer zurück oder kopiere
 check.unsafe_only=der Aufruf «{1}» ist nur innerhalb eines unsafe-Blocks oder einer unsafe-fn-Funktion erlaubt
 check.raw_type_only=der Rohtyp-Zeiger «{1}» ist nur innerhalb eines unsafe-Blocks erlaubt
+check.for_index_type=ein for mit Index geht nur über eine Liste, eine Map oder einen Text, nicht über {1}
