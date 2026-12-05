@@ -789,7 +789,7 @@ fn parse_cert(b: [Int]) -> Cert:
     let f = der_children(b, parts[0])
     var i = 0
     var version = 0
-    if len(f) > 0 and f[0][0] == 160:
+    if not f.is_empty() and f[0][0] == 160:
         let version_fields = der_children(b, f[0])
         if len(version_fields) != 1:
             return bad_cert()

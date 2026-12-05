@@ -43,7 +43,7 @@ pub fn big_from_int(n: Int) -> BigInt:
     return BigInt(neg: neg, limbs: xs)
 
 fn big_is_neg(b: BigInt) -> Bool:
-    return b.neg and len(b.limbs) > 0
+    return b.neg and not b.limbs.is_empty()
 
 pub fn big_neg(b: BigInt) -> BigInt:
     if b.limbs.is_empty():
@@ -285,7 +285,7 @@ fn big_digits_ok(s: Str, lo: Int, hi: Int) -> Bool:
 pub fn big_from_str(s: Str) -> BigInt:
     var lo = 0
     var neg = false
-    if len(s) > 0 and (s[0] == '-' or s[0] == '+'):
+    if not s.is_empty() and (s[0] == '-' or s[0] == '+'):
         neg = s[0] == '-'
         lo = 1
     if not big_digits_ok(s, lo, len(s)):
@@ -322,7 +322,7 @@ pub struct Decimal:
 fn dec_make(neg: Bool, limbs: [Int], scale: Int) -> Decimal:
     var l = big_norm(limbs)
     var sc = scale
-    while sc > 0 and len(l) > 0 and l[0] % 10 == 0:
+    while sc > 0 and not l.is_empty() and l[0] % 10 == 0:
         var scaled: [Int] = []
         var carry = 0
         var i = len(l) - 1
@@ -371,18 +371,18 @@ pub fn dec_add(a: Decimal, b: Decimal) -> Decimal:
         to = sb
     let la = dec_at_scale(a, to)
     let lb = dec_at_scale(b, to)
-    let x = BigInt(neg: a.neg and len(la) > 0, limbs: la)
-    let y = BigInt(neg: b.neg and len(lb) > 0, limbs: lb)
+    let x = BigInt(neg: a.neg and not la.is_empty(), limbs: la)
+    let y = BigInt(neg: b.neg and not lb.is_empty(), limbs: lb)
     let r = big_add(x, y)
     return dec_make(r.neg, r.limbs, to)
 
 pub fn dec_sub(a: Decimal, b: Decimal) -> Decimal:
-    let nb = BigInt(neg: not (b.neg and len(b.limbs) > 0), limbs: b.limbs)
+    let nb = BigInt(neg: not (b.neg and not b.limbs.is_empty()), limbs: b.limbs)
     return dec_add(a, Decimal(neg: nb.neg, limbs: nb.limbs, scale: b.scale))
 
 pub fn dec_mul(a: Decimal, b: Decimal) -> Decimal:
-    let x = BigInt(neg: a.neg and len(a.limbs) > 0, limbs: a.limbs)
-    let y = BigInt(neg: b.neg and len(b.limbs) > 0, limbs: b.limbs)
+    let x = BigInt(neg: a.neg and not a.limbs.is_empty(), limbs: a.limbs)
+    let y = BigInt(neg: b.neg and not b.limbs.is_empty(), limbs: b.limbs)
     let r = big_mul(x, y)
     return dec_make(r.neg, r.limbs, dec_scale_of(a) + dec_scale_of(b))
 
@@ -417,14 +417,14 @@ pub fn dec_to_str(d: Decimal) -> Str:
     else:
         let cut = len(digits) - s
         out = digits[..cut] + "." + digits[cut..]
-    if d.neg and len(d.limbs) > 0:
+    if d.neg and not d.limbs.is_empty():
         return "-" + out
     return out
 
 pub fn dec_from_str(s: Str) -> Decimal:
     var lo = 0
     var neg = false
-    if len(s) > 0 and (s[0] == '-' or s[0] == '+'):
+    if not s.is_empty() and (s[0] == '-' or s[0] == '+'):
         neg = s[0] == '-'
         lo = 1
     var dot = -1
@@ -465,6 +465,6 @@ pub fn dec_cmp(a: Decimal, b: Decimal) -> Int:
         to = sb
     let la = dec_at_scale(a, to)
     let lb = dec_at_scale(b, to)
-    let x = BigInt(neg: a.neg and len(la) > 0, limbs: la)
-    let y = BigInt(neg: b.neg and len(lb) > 0, limbs: lb)
+    let x = BigInt(neg: a.neg and not la.is_empty(), limbs: la)
+    let y = BigInt(neg: b.neg and not lb.is_empty(), limbs: lb)
     return big_cmp(x, y)

@@ -1102,3 +1102,8 @@
 - دست‌نخورده (گیرنده `Bytes`): پنج جای `byte_len(name/value/host/rule) == 0` و `len(bits) == 0` در تجزیهٔ bit-string — `bits` بایت است و متد `is_empty` روی `Bytes` وجود ندارد (الف-۱۳۰، مرز باز).
 - بررسی: `build.sh` rc=0 (۸,۸۵۰,۶۱۶ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۳ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۰ برابر مرجع بدون تغییر، `names-check` سبز.
 - **باقی کل برنامه:** ۱۰ جای `len(...) == 0` مانده در `language/lib/qq` و همه‌شان روی `Bytes` هستند؛ ۲۹ جای `len(x) > 0`؛ ۹۹ جای `len(...) == 0` در `language/compiler` و `language/tools`.
+
+## G314 برش ۱۵ — خودآزمایی، بخش ۵: `len(x) > 0` → `not x.is_empty()` — 2026-12-05
+- ۲۲ جا `len(x) > 0` در کتابخانه به `not x.is_empty()` تبدیل شد: `collections` (۲)، `crypto` (۲: `SHA512_K`، `data`)، `deflate` (۱: `stack`)، `tls` (۱: `cookie`)، `unicode` (۳: `siso` ×۲، `ostack`)، `x509` (۱: `f`)، `numeric` (۱۲: `limbs`/`la`/`lb`/`s`/`l`) — در `numeric` تمام شرایط منفیِ `BigInt(neg: …)` هم یک‌دست شد.
+- رفتار سنجیده شد: `build.sh` rc=0 (۸,۸۵۰,۷۲۰ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۳ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۰ برابر مرجع بدون تغییر، `names-check` سبز. این هم‌ارزی مهم است چون `not x.is_empty() and y` نشان می‌دهد تقدم `not` روی فراخوانی متد درست کار می‌کند و golden جایی عوض نشد.
+- **مانده و همه از یک جنس:** ۷ جای `byte_len(x) > 0` و ۱۰ جای `byte_len(x) == 0` در `web`/`x509`/`tls`/`zstd`/`deflate` — تنها چیزی که جلوی یک‌دست‌شدن کامل کتابخانه را گرفته این است که `Bytes` متد `is_empty()` ندارد (الف-۱۳۰). گام بعدی: همان متد برای `Bytes`.

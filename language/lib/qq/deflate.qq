@@ -637,7 +637,7 @@ fn huff_depths(f: [Int], max_len: Int) -> [Int]:
         i += 1
     var stack: [Int] = []
     stack.push(root)
-    while len(stack) > 0:
+    while not stack.is_empty():
         let node = stack.pop()
         let d = depth[node]
         if d > max_len:

@@ -837,11 +837,11 @@ fn bidi_resolve(cls: [Int], cps: [Int], dir: Int, brackets: Bool) -> Bidi:
                 ois -= 1
             elif vis > 0:
                 oes = 0
-                while len(siso) > 0 and siso[len(siso) - 1] == 0:
+                while not siso.is_empty() and siso[len(siso) - 1] == 0:
                     slevel.pop()
                     sovr.pop()
                     siso.pop()
-                if len(siso) > 0:
+                if not siso.is_empty():
                     slevel.pop()
                     sovr.pop()
                     siso.pop()
@@ -910,7 +910,7 @@ fn bidi_resolve(cls: [Int], cps: [Int], dir: Int, brackets: Bool) -> Bidi:
         let t = cls[keep[p]]
         if bidi_is_isolate_init(t):
             ostack.push(keep[p])
-        elif t == U_BC_PDI and len(ostack) > 0:
+        elif t == U_BC_PDI and not ostack.is_empty():
             pdi_at[ostack.pop()] = keep[p]
         p += 1
 
