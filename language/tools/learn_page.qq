@@ -219,6 +219,43 @@ fn table_html(rows: [Str]) -> Str:
     return el("table", attr("class", "qq-tbl"), parts.join(""))
 
 # ---------------- ساخت بدنه ----------------
+# هر بخش با این تگ باز می‌شود، محتوایش پشت آن می‌آید و در پایان `</section>` نوشته می‌شود.
+# شناسه از `attr` می‌گذرد، پس همان قواعد escape سند بر آن هم حکم می‌کند.
+fn section_open(h: Head) -> Str:
+    return "<section" + attr("class", "qq-step") + attr("id", h.anchor) + ">"
+
+fn section_close() -> Str:
+    return "</section>"
+
+# سرصفحهٔ بخش: نشان پله در کنار عنوان
+fn step_head_html(h: Head) -> Str:
+    var badge = "شروع"
+    if h.lvl != "":
+        badge = "پله " + h.lvl
+    let no = el_text("span", attr("class", "qq-step-no"), badge)
+    let tt = el_text("h2", attr("class", "qq-step-h"), h.title)
+    return el("div", attr("class", "qq-step-head"), no + tt)
+
+# نشانی کوتاه بالای هر بخش: «پله ۳ · بخش ۷ از ۵۸»
+fn crumb_html(h: Head, idx: Int, total: Int) -> Str:
+    var where = "پیش از شروع"
+    if h.lvl != "":
+        where = "پله " + h.lvl
+    return el_text("p", attr("class", "qq-crumb"), where + " · بخش \{idx:p} از \{total:p}")
+
+# پیمایش بخش پیش و پس در پایان هر بخش؛ در دو سرِ سند جای خالی می‌نشیند
+fn pager_html(idx: Int, heads: [Head]) -> Str:
+    var parts: [Str] = []
+    if idx > 1:
+        parts.push(link("#" + heads[idx - 2].anchor, "→ " + heads[idx - 2].title, "qq-pn-a"))
+    else:
+        parts.push(el("span", attr("class", "qq-pn-gap"), ""))
+    if idx < len(heads):
+        parts.push(link("#" + heads[idx].anchor, heads[idx].title + " ←", "qq-pn-a qq-pn-next"))
+    else:
+        parts.push(el("span", attr("class", "qq-pn-gap"), ""))
+    return el("nav", attr("class", "qq-pn") + attr("aria-label", "بخش پیش و پس"), parts.join(""))
+
 fn render(lines: [Str], heads: [Head]) -> Str:
     var out: [Str] = []
     var para: [Str] = []
@@ -270,7 +307,8 @@ fn render(lines: [Str], heads: [Head]) -> Str:
                 out.push(table_html(table))
                 table = []
             if open:
-                out.push("</section>")
+                out.push(pager_html(hix, heads))
+                out.push(section_close())
                 open = false
             let cur = head_of(t)
             if cur.title == "فهرست":
@@ -279,13 +317,7 @@ fn render(lines: [Str], heads: [Head]) -> Str:
                 let h = heads[hix]
                 hix = hix + 1
                 skip = false
-                var badge = "شروع"
-                if h.lvl != "":
-                    badge = "پله " + h.lvl
-                let no = el_text("span", attr("class", "qq-step-no"), badge)
-                let tt = el_text("h2", attr("class", "qq-step-h"), h.title)
-                let hd = el("div", attr("class", "qq-step-head"), no + tt)
-                out.push("<section" + attr("class", "qq-step") + attr("id", h.anchor) + ">" + hd)
+                out.push(section_open(h) + crumb_html(h, hix, len(heads)) + step_head_html(h))
                 open = true
             continue
         if starts_with(t, "# "):
@@ -350,7 +382,8 @@ fn render(lines: [Str], heads: [Head]) -> Str:
     if len(table) > 0:
         out.push(table_html(table))
     if open:
-        out.push("</section>")
+        out.push(pager_html(hix, heads))
+        out.push(section_close())
     return out.join("")
 
 fn block_items(items: [Str]) -> Str:
@@ -365,6 +398,11 @@ fn level_label(lv: Str) -> Str:
         return "پیش از شروع"
     return "پله " + lv
 
+# یک ردیف فهرست کنار صفحه: شماره و عنوان، با لنگر همان بخش
+fn rail_a(idx: Int, h: Head) -> Str:
+    let num = el_text("span", attr("class", "qq-rail-n"), "\{idx:p}")
+    return el("a", attr("class", "qq-rail-a") + attr("href", "#" + h.anchor), num + esc_text(h.title))
+
 fn rail(heads: [Head]) -> Str:
     var groups: [Str] = []
     var chips: [Str] = []
@@ -375,7 +413,7 @@ fn rail(heads: [Head]) -> Str:
         var links: [Str] = []
         var first_anchor = heads[i].anchor
         while i < n and heads[i].lvl == lv:
-            links.push(link("#" + heads[i].anchor, heads[i].title, "qq-rail-a"))
+            links.push(rail_a(i + 1, heads[i]))
             i = i + 1
         let label = level_label(lv)
         groups.push(el("div", attr("class", "qq-rail-group"), el_text("p", attr("class", "qq-rail-g"), label) + links.join("")))
@@ -383,6 +421,10 @@ fn rail(heads: [Head]) -> Str:
     let title = el_text("p", attr("class", "qq-rail-title"), "پله‌ها")
     let chip_box = el("div", attr("class", "qq-rail-chips") + attr("aria-label", "پله‌ها"), chips.join(""))
     return el("aside", attr("class", "qq-rail") + attr("aria-label", "فهرست پله‌ها"), title + chip_box + groups.join(""))
+
+# یک قلم از نوار آمار زیر سرصفحه: برچسب و عدد، با ارقام فارسی
+fn stat(label: Str, n: Int) -> Str:
+    return el("li", "", label + " " + el_text("b", "", "\{n:p}"))
 
 # ---------------- سند ----------------
 fn head_extra() -> Str:
@@ -451,9 +493,9 @@ acts.push(link("#main", "شروع از پلهٔ اول", "qq-btn qq-btn-main"))
 acts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos", "دانلود و نصب", "qq-btn"))
 hero.push(el("div", attr("class", "qq-actions"), acts.join("")))
 var stats: [Str] = []
-stats.push(el("li", "", "پله " + "<b>" + str(levels) + "</b>"))
-stats.push(el("li", "", "بخش " + "<b>" + str(len(heads)) + "</b>"))
-stats.push(el("li", "", "نمونهٔ اجراشده " + "<b>" + str(samples) + "</b>"))
+stats.push(stat("پله", levels))
+stats.push(stat("بخش", len(heads)))
+stats.push(stat("نمونهٔ اجراشده", samples))
 hero.push(el("ul", attr("class", "qq-stats"), stats.join("")))
 page.push(el("header", attr("class", "qq-hero qq-learn-hero"), el("div", attr("class", "qq-wrap"), hero.join(""))))
 
