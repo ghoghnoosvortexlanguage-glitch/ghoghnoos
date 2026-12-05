@@ -256,7 +256,7 @@ ci.sh سبز، همه‌ی ۴۰ مثال docs/SPEC.md (tests/grammar) با مف�
 ## کارها
 1. ساختار `compiler/` به زبان ققنوس: lexer، parser، type checker، borrow checker، IR، بهینه‌ساز، backend ها، نویسنده‌های فرمت.
    پورت دقیق رفتار نسخه‌ی Rust (همان تست‌ها باید پاس شوند).
-2. **bootstrap سه‌مرحله‌ای** در `scripts/bootstrap.sh`:
+2. **bootstrap سه‌مرحله‌ای** در `scripts/seed.sh`:
    مرحله‌ی A: کامپایلر Rust (بذر) کامپایلر ققنوس را می‌سازد (خروجی stage1).
    مرحله‌ی B: stage1 همان سورس را کامپایل می‌کند (stage2).
    مرحله‌ی C: stage2 دوباره همان سورس را کامپایل می‌کند (stage3).
@@ -267,7 +267,7 @@ ci.sh سبز، همه‌ی ۴۰ مثال docs/SPEC.md (tests/grammar) با مف�
 5. زمان کامپایل خود کامپایلر را اندازه بگیر و گزارش کن (docs/BENCHMARKS.md).
 
 ## تعریف انجام‌شدن
-`scripts/bootstrap.sh` بدون خطا تمام می‌شود، stage2 و stage3 یکسان‌اند، و ci.sh با کامپایلر خودمیزبان سبز است.
+`scripts/seed.sh` بدون خطا تمام می‌شود، stage2 و stage3 یکسان‌اند، و ci.sh با کامپایلر خودمیزبان سبز است.
 
 ---
 
