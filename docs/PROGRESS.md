@@ -1160,3 +1160,11 @@
 - **آموزش:** پلهٔ ۳۱ تازه («گفتن مستقیم با هسته: `qq.os_linux`») با نمونه و خروجی واقعی و سه واژهٔ تازه در واژه‌نامه (فراخوانی سیستمی، توصیف‌گر، errno).
 - بررسی: `build.sh` rc=0 (۸,۸۷۶,۴۴۸ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۵ برابر مرجع، `tutorial-check` ۱۴۱ PASS، `i18n-test` PASS، `names-check` سبز، `site-page-test` PASS.
 - **باز:** `openat`/`mmap`/`clock_gettime` و بقیهٔ فراخوانی‌های پرکاربرد (برش بعدی G407). برای `openat` به رشتهٔ پایانه‌دار نیاز است و `__blen` در دسترس کتابخانه نیست؛ `bytes_len(bytes(s))` جانشین شد.
+
+## `qq.os_linux` برش ۲: فایل و زمان — 2026-12-05
+- **چه شد:** پنج تابع تازه به `language/lib/qq/os_linux.qq`: `cstr(text)` (متن پایانه‌دار برای مسیر)، `open_read(path)`/`open_write(path)` (فراخوانی ۲۵۷ یعنی `openat` با `AT_FDCWD`)، `file_text(path)` (خواندن تکه‌تکهٔ ۸ کیلوبایتی و بستن توصیف‌گر)، `file_write(path, text)`، و `mono_ns()` (فراخوانی ۲۲۸ یعنی `clock_gettime` با `CLOCK_MONOTONIC`).
+- **دو نکتهٔ واقعی که در راه معلوم شد:** `__blen` در دسترس کتابخانه نیست (تابع درون‌کامپایلری است) پس `bytes_len(bytes(s))` جانشین شد؛ و `__ptr` فقط `Str` می‌پذیرد نه `Bytes`، پس `cstr` مستقیم از `__ptr(text)` کپی می‌کند. هم‌چنین `read_file`/`write_file` نام رزرو‌شدهٔ تابع داخلی بودند و به `file_text`/`file_write` تغییر نام دادند.
+- **آزمون در هر دو موتور یکسان:** `file_write("/tmp/qq-tutorial.txt", "سلام")` = `نوشت 8` (هشت بایت، نه چهار نویسه)، `file_text` همان متن، فایل نبودنی `0`، و `mono_ns` دو بار پشت سر هم: زمان جلو رفته.
+- **آموزش:** پلهٔ ۳۱ نمونهٔ دوم گرفت (فایل + زمان یکنواخت) با خروجی واقعی؛ `tutorial-check` ۱۴۲ نمونه.
+- بررسی: `build.sh` rc=0 (۸,۸۸۴,۱۶۸ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۵ برابر مرجع، `tutorial-check` ۱۴۲ PASS، `i18n-test` PASS، `names-check` سبز.
+- **باز:** `mmap`/`munmap`، `stat`، `getdents`.

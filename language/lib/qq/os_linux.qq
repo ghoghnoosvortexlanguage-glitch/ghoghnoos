@@ -46,3 +46,56 @@ pub unsafe fn close(fd: Int) -> Int:
 # پایان فرایند با کد خروج؛ این تابع برنمی‌گردد.
 pub unsafe fn exit_now(code: Int) -> Int:
     return __syscall(60, code, 0, 0, 0, 0, 0)
+
+# متن پایانه‌دار: همان بایت‌ها به‌علاوهٔ یک صفر در پایان، چون سیستم‌عامل مسیر را
+# «تا نخستین صفر» می‌خواند و متن زبان طول دارد نه پایان‌بند.
+pub unsafe fn cstr(text: Str) -> Str:
+    let n = bytes_len(bytes(text))
+    let buf = __buf(n + 1)
+    __memcpy(__ptr(buf), __ptr(text), n)
+    __poke(__ptr(buf) + n, 0)
+    return buf
+
+# ۲۵۷ = openat، با AT_FDCWD یعنی «نسبت به پوشهٔ جاری».
+pub unsafe fn open_read(path: Str) -> Int:
+    return __syscall(257, 0 - 100, __ptr(cstr(path)), 0, 0, 0, 0)
+
+# O_WRONLY|O_CREAT|O_TRUNC = 577 و حالت 0644 = 420 (فقط اگر فایل تازه ساخته شود).
+pub unsafe fn open_write(path: Str) -> Int:
+    return __syscall(257, 0 - 100, __ptr(cstr(path)), 577, 420, 0, 0)
+
+# همهٔ فایل به‌صورت متن؛ فایل نبودنی متن خالی می‌دهد، نه خطا.
+pub unsafe fn file_text(path: Str) -> Str:
+    let fd = open_read(path)
+    if fd < 0:
+        return ""
+    let chunk = 8192
+    var out = ""
+    var more = true
+    while more:
+        let part = read_all(fd, chunk)
+        out += part
+        if bytes_len(bytes(part)) < chunk:
+            more = false
+    close(fd)
+    return out
+
+# نوشتن کل متن در فایل و برگرداندن شمار بایت‌ها (یا خطای بازکردن، منفی).
+pub unsafe fn file_write(path: Str, text: Str) -> Int:
+    let fd = open_write(path)
+    if fd < 0:
+        return fd
+    let n = write_all(fd, text)
+    close(fd)
+    return n
+
+# زمان یکنواخت (CLOCK_MONOTONIC = 1) بر حسب نانوثانیه؛ clock_gettime = 228.
+# هر ثانیه در یک `Int` ۶۴بیتی جا می‌گیرد و خواندن حافظه در زبان ۳۲بیتی است
+# (`__peek32` چهار بایت)، پس هر جزء از دو نیمه ساخته می‌شود.
+pub unsafe fn mono_ns() -> Int:
+    let ts = __buf(16)
+    if __syscall(228, 1, __ptr(ts), 0, 0, 0, 0) != 0:
+        return 0 - 1
+    let sec = __peek32(__ptr(ts)) + __peek32(__ptr(ts) + 4) * 4294967296
+    let nsec = __peek32(__ptr(ts) + 8) + __peek32(__ptr(ts) + 12) * 4294967296
+    return sec * 1000000000 + nsec
