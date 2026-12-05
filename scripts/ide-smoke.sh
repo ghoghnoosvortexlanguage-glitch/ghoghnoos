@@ -67,7 +67,7 @@ done
 check "رسم با ۹ زبان نمونه (فارسی، عربی، چینی، ژاپنی، کره‌ای، هندی، تایلندی، عبری، روسی)" '[ $rc -eq 0 ]'
 
 check "کامل بودن ۳۰ فایل ترجمه" '"$BIN" run language/tools/i18n_check.qq >/dev/null'
-check "ساخت اکستنشن VS Code با ققنوس" '"$BIN" run extension/vscode/build.qq >/dev/null && [ -s extension/vscode/out/qoqnoos-lang-0.2.0.vsix ]'
+check "ساخت اکستنشن VS Code با ققنوس" '"$BIN" run extension/vscode/build.qq >"$TMP/vsix.log" 2>&1 && f="$(sed -n "s/^built: //p" "$TMP/vsix.log")" && [ -s "$f" ]'
 # زمان کامپایل (درخواست صاحب پروژه): `run --time-file` بار اول «compiled <ms>» و بار دوم بی‌تغییر «cached <ms>» می‌نویسد؛ خروجی برنامه
 # همان می‌ماند؛ محیط پس از F5 فایل زمانش را پاک می‌کند
 printf 'print("t1")\n' > "$TMP/timed.qq"

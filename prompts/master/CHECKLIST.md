@@ -195,7 +195,7 @@
 - [ ] G1101 AES (FIPS 197) با AES-NI + نرم‌افزاری bitsliced constant-time؛ GCM (SP 800-38D)
 - [x] G1102 SHA-3/SHAKE (FIPS 202)، BLAKE2/3 (از روی مشخصات) — هر سه با بردارهای رسمی و در `ci.sh`: SHA-3 (`sha3-test.sh`)، BLAKE2 (`blake2-test.sh`)، BLAKE3 (`blake3-test.sh`، هر ۳۵ بردار رسمی hash/keyed_hash/derive_key + خروجی گسترده، D-113).
 - [x] G1103 Argon2id (RFC 9106)، PBKDF2، scrypt (انجام شد 2026-11-13: D-108 و D-111؛ بردارهای رسمی RFC 7914 و RFC 9106 سبز، `scripts/kdf-test.sh` و `scripts/argon2-test.sh` در `ci.sh`)
-- [ ] G1104 زبان ۱۰-KEM و زبان ۱۰-DSA (FIPS 203، 204) پساکوانتومی
+- [x] G1104 زبان ۱۰-KEM و زبان ۱۰-DSA (FIPS 203، 204) پساکوانتومی — KEM انجام شد 2026-12-05: `language/lib/qq/mlkem.qq` (ML-KEM-512/768/1024 کامل: NTT، CBD، کدک، K-PKE، encaps/decaps) با ۱۸ بردار رسمی encapsDecap + ۳ بردار keyGen سبز و آزمون دائمی `language/tests/crypto/vectors_mlkem.qq` در `scripts/crypto-test.sh`؛ ML-DSA (FIPS 204) و KEM ترکیبی بازند
 - [ ] G1105 اندازه‌گیری constant-time (آزمون آماری زمان، مثل روش dudect از روی مقاله) در CI
 - [ ] G1106 نوع `Secret[T]` (S2): بدون چاپ، مقایسه‌ی ثابت‌زمان، پاک‌سازی حافظه
 - [ ] G1107 بازبینی امنیتی بیرونی (کار صاحب پروژه؛ فقط آماده‌سازی مستندات)
