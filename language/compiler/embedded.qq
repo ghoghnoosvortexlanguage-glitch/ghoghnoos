@@ -23438,6 +23438,25 @@ fn emb_53() -> Str:
     p.push("    let hi = __peek32(__ptr(st) + 52)")
     p.push("    return lo + hi * 4294967296")
     p.push("")
+    p.push("# حالت دسترسی فایل (۹ بیت پایین `st_mode`: rwx برای مالک/گروه/دیگران).")
+    p.push("# ۲۶۲ = newfstatat با AT_FDCWD؛ `st_mode` در ساختار `stat` معماری میزبان بایت ۲۴ است.")
+    p.push("# خطا (فایل نبودنی) ⇒ ۱-.")
+    p.push("pub unsafe fn file_mode(path: Str) -> Int:")
+    p.push("    let st = __buf(144)")
+    p.push("    if __syscall(262, 0 - 100, __ptr(cstr(path)), __ptr(st), 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek32(__ptr(st) + 24) & 4095")
+    p.push("")
+    p.push("# تغییر حالت دسترسی فایل (۲۶۸ = fchmodat با AT_FDCWD و بدون پرچم).")
+    p.push("# حالت به شکل عدد هشتی نوشته می‌شود: 420 = 0644، 493 = 0755، 384 = 0600.")
+    p.push("# خروجی صفر یا منفی.")
+    p.push("pub unsafe fn chmod_path(path: Str, mode: Int) -> Int:")
+    p.push("    return __syscall(268, 0 - 100, __ptr(cstr(path)), mode, 0, 0, 0)")
+    p.push("")
+    p.push("# نوشتن داده‌های فایل روی دیسک پیش از برگشتن (۷۴ = fsync)؛ صفر یعنی موفق.")
+    p.push("pub unsafe fn sync_file(fd: Int) -> Int:")
+    p.push("    return __syscall(74, fd, 0, 0, 0, 0, 0)")
+    p.push("")
     p.push("# نقشه‌کردن `len` بایت از توصیف‌گر در حافظه (۹ = mmap، نقشهٔ خواندنی و اشتراکی = 1).")
     p.push("# خروجی نشانی است به‌صورت عدد؛ منفی یعنی خطا. با `munmap` آزادش کن.")
     p.push("pub unsafe fn mmap_file(fd: Int, len: Int) -> Int:")
@@ -34380,7 +34399,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "849552754-928860872"
+    return "971244056-152235745"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

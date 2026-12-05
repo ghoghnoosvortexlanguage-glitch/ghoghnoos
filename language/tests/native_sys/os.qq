@@ -28,3 +28,8 @@ unsafe:
     let l1 = read_line(lf)
     let l2 = read_line(lf)
     print(l1 == ten, l2 == row, bytes_len(bytes(l1)) > 256, close(lf))
+
+    print(chmod_path(p, 384), file_mode(p), chmod_path(p, 420), file_mode(p))
+    print(file_mode(join_path(root, "missing.txt")))
+    let sf = open_write(p)
+    print(sync_file(sf), close(sf))

@@ -144,6 +144,25 @@ pub unsafe fn file_size(path: Str) -> Int:
     let hi = __peek32(__ptr(st) + 52)
     return lo + hi * 4294967296
 
+# حالت دسترسی فایل (۹ بیت پایین `st_mode`: rwx برای مالک/گروه/دیگران).
+# ۲۶۲ = newfstatat با AT_FDCWD؛ `st_mode` در ساختار `stat` معماری میزبان بایت ۲۴ است.
+# خطا (فایل نبودنی) ⇒ ۱-.
+pub unsafe fn file_mode(path: Str) -> Int:
+    let st = __buf(144)
+    if __syscall(262, 0 - 100, __ptr(cstr(path)), __ptr(st), 0, 0, 0) != 0:
+        return 0 - 1
+    return __peek32(__ptr(st) + 24) & 4095
+
+# تغییر حالت دسترسی فایل (۲۶۸ = fchmodat با AT_FDCWD و بدون پرچم).
+# حالت به شکل عدد هشتی نوشته می‌شود: 420 = 0644، 493 = 0755، 384 = 0600.
+# خروجی صفر یا منفی.
+pub unsafe fn chmod_path(path: Str, mode: Int) -> Int:
+    return __syscall(268, 0 - 100, __ptr(cstr(path)), mode, 0, 0, 0)
+
+# نوشتن داده‌های فایل روی دیسک پیش از برگشتن (۷۴ = fsync)؛ صفر یعنی موفق.
+pub unsafe fn sync_file(fd: Int) -> Int:
+    return __syscall(74, fd, 0, 0, 0, 0, 0)
+
 # نقشه‌کردن `len` بایت از توصیف‌گر در حافظه (۹ = mmap، نقشهٔ خواندنی و اشتراکی = 1).
 # خروجی نشانی است به‌صورت عدد؛ منفی یعنی خطا. با `munmap` آزادش کن.
 pub unsafe fn mmap_file(fd: Int, len: Int) -> Int:
