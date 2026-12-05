@@ -29,7 +29,7 @@ impl Deque[T]:
         return len(self.items)
 
     fn is_empty(self) -> Bool:
-        return len(self.items) == 0
+        return self.items.is_empty()
 
     fn at(self, i: Int) -> T:
         return self.items[i]
@@ -50,7 +50,7 @@ impl Deque[T]:
 
     fn pop_front(self) -> (Option[T], Deque[T]):
         var out: [T] = []
-        if len(self.items) == 0:
+        if self.items.is_empty():
             let z: Option[T] = None
             return (z, Deque(out))
         var i = 1
@@ -63,7 +63,7 @@ impl Deque[T]:
 
     fn pop_back(self) -> (Option[T], Deque[T]):
         var out: [T] = []
-        if len(self.items) == 0:
+        if self.items.is_empty():
             let z: Option[T] = None
             return (z, Deque(out))
         var i = 0
@@ -91,7 +91,7 @@ impl Set[T]:
         return len(self.items)
 
     fn is_empty(self) -> Bool:
-        return len(self.items) == 0
+        return self.items.is_empty()
 
     fn has(self, x: T) -> Bool:
         return self.items.contains(x)
@@ -152,10 +152,10 @@ impl IntHeap:
         return len(self.a)
 
     fn is_empty(self) -> Bool:
-        return len(self.a) == 0
+        return self.a.is_empty()
 
     fn peek(self) -> Option[Int]:
-        if len(self.a) == 0:
+        if self.a.is_empty():
             let z: Option[Int] = None
             return z
         return Some(self.a[0])
@@ -178,7 +178,7 @@ impl IntHeap:
 
     fn pop(self) -> (Option[Int], IntHeap):
         var out: [Int] = self.a
-        if len(out) == 0:
+        if out.is_empty():
             let z: Option[Int] = None
             return (z, IntHeap(out))
         let top = out[0]
@@ -222,10 +222,10 @@ impl StrHeap:
         return len(self.a)
 
     fn is_empty(self) -> Bool:
-        return len(self.a) == 0
+        return self.a.is_empty()
 
     fn peek(self) -> Option[Str]:
-        if len(self.a) == 0:
+        if self.a.is_empty():
             let z: Option[Str] = None
             return z
         return Some(self.a[0])
@@ -248,7 +248,7 @@ impl StrHeap:
 
     fn pop(self) -> (Option[Str], StrHeap):
         var out: [Str] = self.a
-        if len(out) == 0:
+        if out.is_empty():
             let z: Option[Str] = None
             return (z, StrHeap(out))
         let top = out[0]
@@ -296,7 +296,7 @@ impl SortedIntMap[T]:
         return len(self.keys)
 
     fn is_empty(self) -> Bool:
-        return len(self.keys) == 0
+        return self.keys.is_empty()
 
     fn keys(self) -> [Int]:
         return self.keys
@@ -385,7 +385,7 @@ impl SortedStrMap[T]:
         return len(self.keys)
 
     fn is_empty(self) -> Bool:
-        return len(self.keys) == 0
+        return self.keys.is_empty()
 
     fn keys(self) -> [Str]:
         return self.keys
