@@ -23394,6 +23394,23 @@ fn emb_53() -> Str:
     p.push("    close(fd)")
     p.push("    return n")
     p.push("")
+    p.push("# جابه‌جایی اشاره‌گر خواندن/نوشتن فایل (۸ = lseek، حالت مطلق = 0)؛ موقعیت تازه یا منفی.")
+    p.push("pub unsafe fn seek_to(fd: Int, offset: Int) -> Int:")
+    p.push("    return __syscall(8, fd, offset, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# خواندن `len` بایت از میانهٔ فایل، از بایت `from`. کل فایل در حافظه نمی‌آید،")
+    p.push("# پس برای فایل بزرگ هم همان اندازهٔ خواسته‌شده خوانده می‌شود.")
+    p.push("pub unsafe fn file_at(path: Str, from: Int, len: Int) -> Str:")
+    p.push("    let fd = open_read(path)")
+    p.push("    if fd < 0:")
+    p.push("        return \"\"")
+    p.push("    if seek_to(fd, from) < 0:")
+    p.push("        close(fd)")
+    p.push("        return \"\"")
+    p.push("    let part = read_all(fd, len)")
+    p.push("    close(fd)")
+    p.push("    return part")
+    p.push("")
     p.push("# زمان یکنواخت (CLOCK_MONOTONIC = 1) بر حسب نانوثانیه؛ clock_gettime = 228.")
     p.push("# هر ثانیه در یک `Int` ۶۴بیتی جا می‌گیرد و خواندن حافظه در زبان ۳۲بیتی است")
     p.push("# (`__peek32` چهار بایت)، پس هر جزء از دو نیمه ساخته می‌شود.")
@@ -34357,7 +34374,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "800549972-245334059"
+    return "258412295-170188648"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

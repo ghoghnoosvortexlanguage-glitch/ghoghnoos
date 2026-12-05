@@ -100,6 +100,23 @@ pub unsafe fn file_append(path: Str, text: Str) -> Int:
     close(fd)
     return n
 
+# جابه‌جایی اشاره‌گر خواندن/نوشتن فایل (۸ = lseek، حالت مطلق = 0)؛ موقعیت تازه یا منفی.
+pub unsafe fn seek_to(fd: Int, offset: Int) -> Int:
+    return __syscall(8, fd, offset, 0, 0, 0, 0)
+
+# خواندن `len` بایت از میانهٔ فایل، از بایت `from`. کل فایل در حافظه نمی‌آید،
+# پس برای فایل بزرگ هم همان اندازهٔ خواسته‌شده خوانده می‌شود.
+pub unsafe fn file_at(path: Str, from: Int, len: Int) -> Str:
+    let fd = open_read(path)
+    if fd < 0:
+        return ""
+    if seek_to(fd, from) < 0:
+        close(fd)
+        return ""
+    let part = read_all(fd, len)
+    close(fd)
+    return part
+
 # زمان یکنواخت (CLOCK_MONOTONIC = 1) بر حسب نانوثانیه؛ clock_gettime = 228.
 # هر ثانیه در یک `Int` ۶۴بیتی جا می‌گیرد و خواندن حافظه در زبان ۳۲بیتی است
 # (`__peek32` چهار بایت)، پس هر جزء از دو نیمه ساخته می‌شود.
