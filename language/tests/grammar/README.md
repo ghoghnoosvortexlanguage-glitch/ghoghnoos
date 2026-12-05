@@ -1,6 +1,6 @@
 # ۴۰ نمونه‌ی نحو ققنوس (R-02)
 
-هر فایل یک برنامه‌ی کامل و اجراشدنی است: `./bin/ghoghnoos interp language/tests/grammar/NN_name.qq`.
+هر فایل یک برنامه‌ی کامل و اجراشدنی است: `./bin/ghoghnoos interp language/tests/grammar/NN_name.gh`.
 خروجی مورد انتظار در کنار هر فایل، در `NN_name.out` است و باید **دقیقاً** با خروجی مفسر یکی باشد
 (`run_tests.sh`)؛ همان نمونه با کدساز بومی هم ساخته و اجرا می‌شود و خروجی‌اش باید با مفسر یکی باشد
 (`run_native_tests.sh`).

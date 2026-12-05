@@ -293,7 +293,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.ext_ok` | VS Code extension installed in {p}. Reload VS Code to use it. | הרחבת VS Code הותקנה ב-{p}. טען מחדש את VS Code כדי להשתמש בה. |  |
 | `msg.folder_missing` | Folder not found: {f} | התיקייה לא נמצאה: {f} |  |
 | `msg.language` | Display language: {l} | שפת תצוגה: {l} |  |
-| `msg.open_qq` | Open a .qq file first. | פתח קודם קובץ .qq. |  |
+| `msg.open_qq` | Open a .gh file first. | פתח קודם קובץ .gh. |  |
 | `msg.ready` | GhOGhNOOS IDE is ready. | סביבת קוקנוס מוכנה. |  |
 | `msg.run_ok` | Program finished successfully. | התוכנית הסתיימה בהצלחה. |  |
 | `msg.running` | Running {f}: | מריץ את {f}: |  |

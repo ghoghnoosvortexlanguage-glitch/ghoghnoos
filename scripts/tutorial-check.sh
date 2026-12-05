@@ -42,7 +42,7 @@ while IFS= read -r line || [ -n "$line" ]; do
             in_code=0
             pending=1
         else
-            printf '%s\n' "$line" >> "$tmp/$count.qq"
+            printf '%s\n' "$line" >> "$tmp/$count.gh"
         fi
         continue
     fi
@@ -68,7 +68,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     if [ "$line" = "$fence"'qq' ] || [ "$line" = "$fence"'qqi' ]; then
         count=$((count + 1))
         in_code=1
-        : > "$tmp/$count.qq"
+        : > "$tmp/$count.gh"
         if [ "$line" = "$fence"'qqi' ]; then
             : > "$tmp/$count.mode"
         fi
@@ -91,9 +91,9 @@ while [ $n -le $count ]; do
         continue
     fi
     if [ -f "$tmp/$n.mode" ]; then
-        got="$("$BIN" interp "$tmp/$n.qq" 2>&1)"
+        got="$("$BIN" interp "$tmp/$n.gh" 2>&1)"
     else
-        got="$("$BIN" run "$tmp/$n.qq" 2>&1)"
+        got="$("$BIN" run "$tmp/$n.gh" 2>&1)"
     fi
     if ! diff -q <(printf '%s\n' "$got") "$tmp/$n.txt" >/dev/null; then
         echo "FAIL  tutorial: نمونهٔ $n با خروجی نوشته‌شده یکی نیست"

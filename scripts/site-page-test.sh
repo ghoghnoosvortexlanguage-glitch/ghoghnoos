@@ -19,12 +19,12 @@ fail() { echo "FAIL  site-page: $1"; rc=1; }
 
 [ -x "$BIN" ] || { echo "FAIL  site-page: bin/ghoghnoos ساخته نشده است (bash scripts/build.sh)"; exit 1; }
 
-if ! "$BIN" build language/tools/site_page.qq -o "$T/site-page" >"$T/build.log" 2>&1; then
+if ! "$BIN" build language/tools/site_page.gh -o "$T/site-page" >"$T/build.log" 2>&1; then
     fail "ساخت ابزار با کدساز بومی"; tail -5 "$T/build.log"; exit 1
 fi
 pass "ابزار با کدساز بومی ساخته شد ($(wc -c < "$T/site-page") بایت)"
 
-if ! "$BIN" build language/tools/learn_page.qq -o "$T/learn-page" >"$T/build2.log" 2>&1; then
+if ! "$BIN" build language/tools/learn_page.gh -o "$T/learn-page" >"$T/build2.log" 2>&1; then
     fail "ساخت ابزار آموزش با کدساز بومی"; tail -5 "$T/build2.log"; exit 1
 fi
 

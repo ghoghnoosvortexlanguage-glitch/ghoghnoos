@@ -12,7 +12,7 @@ trap 'rm -rf "$TMP"' EXIT
 rc=0
 check() { if eval "$2"; then echo "PASS  memcheck: $1"; else echo "FAIL  memcheck: $1"; rc=1; fi; }
 
-cat > "$TMP/p.qq" <<'QQ'
+cat > "$TMP/p.gh" <<'QQ'
 import qq.mem
 struct P:
     x: Int
@@ -40,16 +40,16 @@ print(len(big))
 QQ
 want="$(printf "9 5\n400 79800 p399\n200 398\n2000")"
 
-o0="$("$BIN" run "$TMP/p.qq" 2>&1)"; r0=$?
-o1="$("$BIN" run "$TMP/p.qq" --arena 2>&1)"; r1=$?
-o2="$("$BIN" run "$TMP/p.qq" --memcheck 2>&1)"; r2=$?
-o3="$("$BIN" run "$TMP/p.qq" --arena --memcheck 2>&1)"; r3=$?
-o4="$(QQ_MEMCHECK=1 "$BIN" run "$TMP/p.qq" 2>&1)"; r4=$?
+o0="$("$BIN" run "$TMP/p.gh" 2>&1)"; r0=$?
+o1="$("$BIN" run "$TMP/p.gh" --arena 2>&1)"; r1=$?
+o2="$("$BIN" run "$TMP/p.gh" --memcheck 2>&1)"; r2=$?
+o3="$("$BIN" run "$TMP/p.gh" --arena --memcheck 2>&1)"; r3=$?
+o4="$(QQ_MEMCHECK=1 "$BIN" run "$TMP/p.gh" 2>&1)"; r4=$?
 check "چهار حالت یک خروجی درست می‌دهند (و QQ_MEMCHECK هم)" '[ '"$r0$r1$r2$r3$r4"' -eq 0 ] && [ "$o0" = "$want" ] && [ "$o1" = "$want" ] && [ "$o2" = "$want" ] && [ "$o3" = "$want" ] && [ "$o4" = "$want" ]'
 
-"$BIN" build "$TMP/p.qq" -o "$TMP/plain" >/dev/null 2>&1
-"$BIN" --arena build "$TMP/p.qq" -o "$TMP/arena" >/dev/null 2>&1
-"$BIN" --memcheck build "$TMP/p.qq" -o "$TMP/mc" >/dev/null 2>&1
+"$BIN" build "$TMP/p.gh" -o "$TMP/plain" >/dev/null 2>&1
+"$BIN" --arena build "$TMP/p.gh" -o "$TMP/arena" >/dev/null 2>&1
+"$BIN" --memcheck build "$TMP/p.gh" -o "$TMP/mc" >/dev/null 2>&1
 check "پرچم‌ها به کدساز می‌رسند (بایت‌ها فرق دارند)" '! cmp -s "$TMP/plain" "$TMP/arena" && ! cmp -s "$TMP/plain" "$TMP/mc"'
 
 plain_stosd="$({ xxd -p "$TMP/plain" | tr -d "\n"; } | grep -o 'f3ab' | wc -l)"

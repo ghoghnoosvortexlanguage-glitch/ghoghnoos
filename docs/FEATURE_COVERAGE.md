@@ -37,12 +37,12 @@
 | نشانه‌گذاری | زبان خ، زبان ی، SVG، MathML، Markdown، AsciiDoc | تجزیه‌گر و نویسنده و قالب نوع‌دار | — |
 | قالب‌های سریال‌سازی | زبان الف، زبان ب، TOML، INI، Protobuf، Avro، MessagePack، CBOR | `@derive(Serialize)` با comptime برای همه | بعضی قالب‌ها schema جدا می‌خواهند |
 | پیکربندی و زیرساخت | Dockerfile، Terraform، Ansible، Kubernetes، Helm، Nix، CUE، Jsonnet، Dhall، Starlark | **DSL پیکربندی نوع‌دار در خود ققنوس** که زبان الف/زبان ب تولید می‌کند | خود این ابزارها (Docker، Kubernetes) همچنان لازم‌اند؛ فقط زبان نوشتن‌شان یکی می‌شود |
-| سیستم‌های بیلد | Make، CMake، Meson، Bazel، Gradle | `build.qq` نوع‌دار؛ ساخت زبان چ/زبان ذ فقط از راه FFI و فراخوانی کامپایلر | CMake و Gradle را جایگزین نمی‌کنیم، دور می‌زنیم |
+| سیستم‌های بیلد | Make، CMake، Meson، Bazel، Gradle | `build.gh` نوع‌دار؛ ساخت زبان چ/زبان ذ فقط از راه FFI و فراخوانی کامپایلر | CMake و Gradle را جایگزین نمی‌کنیم، دور می‌زنیم |
 | PLC و صنعتی | Ladder Logic، Structured Text، IL، FBD، LabVIEW، Simulink، Modelica | تولید ST از زیرمجموعه‌ی قابل‌اثبات؛ شبیه‌ساز | **تحقیقاتی**؛ نیاز به استانداردها و سخت‌افزار واقعی دارد |
 | پرس‌وجوی بیشتر | HiveQL، KQL، PromQL، InfluxQL، DAX، MDX، CQL، N1QL، PartiQL، Gremlin | DSL پرس‌وجوی نوع‌دار + مولد رشته‌ی پرس‌وجو | هر موتور داده پروتکل خودش را دارد |
 | بلاکچین | زبان ه، Vyper، Move، Cairo، Clarity، Michelson، Yul | هدف WASM، EVM بعداً | هر زنجیره VM خودش را دارد |
 | امنیت و شبکه | زبان ذ، eBPF زبان چ، زبان الف، زبان ب | لایه‌ی D3 و D4، هدف eBPF، sandbox | — |
 | دستیار اثبات | Coq، Lean، Agda، Idris | نوع‌های مقداری و قرارداد SMT | اثبات کامل خارج از برنامه |
 | زبان‌های داده‌موازی | Futhark، Halide، Triton، SYCL، Taichi، Chapel | `@gpu`، `@simd`، تنسور، زمان‌بندی (schedule) جدا با comptime | — |
-| آموزشی و بلوکی | Scratch، Blockly، Processing، Logo | ویرایشگر بلوکی که `.qq` تولید می‌کند | — |
+| آموزشی و بلوکی | Scratch، Blockly، Processing، Logo | ویرایشگر بلوکی که `.gh` تولید می‌کند | — |
 | قدیمی و بازار خاص | ABAP، Apex، ColdFusion، ActionScript | **جایگزین نمی‌شوند** (وابسته به پلتفرم فروشنده) | — |

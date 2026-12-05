@@ -12,7 +12,7 @@ BIN=./bin/ghoghnoos
 rc=0
 INTERP_BIDI_LIMIT=4000
 
-native="$("$BIN" run language/tools/unicode_check.qq 2>&1)"
+native="$("$BIN" run language/tools/unicode_check.gh 2>&1)"
 st="$?"
 if [ "$st" -ne 0 ] || echo "$native" | grep -q '^FAIL'; then
     echo "FAIL  unicode (بومی)"; echo "$native"; rc=1
@@ -21,10 +21,10 @@ else
 fi
 
 sample="$(
-    QQ_BIDI_LIMIT=$INTERP_BIDI_LIMIT "$BIN" run language/tools/unicode_check.qq 2>&1
+    QQ_BIDI_LIMIT=$INTERP_BIDI_LIMIT "$BIN" run language/tools/unicode_check.gh 2>&1
 )"
 interp="$(
-    QQ_BIDI_LIMIT=$INTERP_BIDI_LIMIT "$BIN" interp language/tools/unicode_check.qq 2>&1
+    QQ_BIDI_LIMIT=$INTERP_BIDI_LIMIT "$BIN" interp language/tools/unicode_check.gh 2>&1
 )"
 if [ "$sample" == "$interp" ]; then
     echo "PASS  unicode: مفسر = بومی (دوسویه: $INTERP_BIDI_LIMIT مورد اول)"

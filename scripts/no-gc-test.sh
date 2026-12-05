@@ -11,9 +11,9 @@ T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 rc=0
 
-"$BIN" build --no-gc language/compiler/qq.qq -o "$T/s1" >/dev/null || rc=1
-"$T/s1" build --no-gc language/compiler/qq.qq -o "$T/s2" >/dev/null || rc=1
-"$T/s2" build --no-gc language/compiler/qq.qq -o "$T/s3" >/dev/null || rc=1
+"$BIN" build --no-gc language/compiler/qq.gh -o "$T/s1" >/dev/null || rc=1
+"$T/s1" build --no-gc language/compiler/qq.gh -o "$T/s2" >/dev/null || rc=1
+"$T/s2" build --no-gc language/compiler/qq.gh -o "$T/s3" >/dev/null || rc=1
 if [ "$rc" -ne 0 ]; then
     echo "FAIL  no-gc: ساخت کامپایلر بدون جمع‌آور"
     exit 1

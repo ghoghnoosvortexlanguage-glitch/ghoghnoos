@@ -1,0 +1,338 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# unicode_check.gh: runs the official UAX #29 conformance files (GraphemeBreakTest, WordBreakTest,
+# SentenceBreakTest) through qq.unicode and reports every mismatch.
+#   ghoghnoos run language/tools/unicode_check.gh [cases-dir]
+# scripts/unicode-test.sh runs it with the interpreter and the native binary and compares the two.
+import qq.unicode
+
+fn hexv(s: Str) -> Int:
+    var n = 0
+    for c in s:
+        let d = char_code(c)
+        if d >= 48 and d <= 57:
+            n = n * 16 + (d - 48)
+        elif d >= 65 and d <= 70:
+            n = n * 16 + (d - 55)
+        elif d >= 97 and d <= 102:
+            n = n * 16 + (d - 87)
+        else:
+            return -1
+    return n
+
+struct Case:
+    cps: [Int]
+    breaks: [Int]
+
+# one test line: "÷ 0020 × 0308 ÷ 0020 ÷" -> code points and the break offsets the file expects
+fn parse_case(line: Str) -> Case:
+    var cps: [Int] = []
+    var breaks: [Int] = []
+    var j = 0
+    while j < part_count(line, " "):
+        let tok = trim(part(line, " ", j))
+        j += 1
+        if tok == "":
+            continue
+        if tok == "÷":
+            breaks.push(len(cps))
+        elif tok == "×":
+            continue
+        else:
+            cps.push(hexv(tok))
+    return Case(cps, breaks)
+
+fn text_of(cps: [Int]) -> Str:
+    var out = ""
+    for c in cps:
+        out = out + from_code(c)
+    return out
+
+fn same(a: [Int], b: [Int]) -> Bool:
+    if len(a) != len(b):
+        return false
+    var i = 0
+    while i < len(a):
+        if a[i] != b[i]:
+            return false
+        i += 1
+    return true
+
+fn show(xs: [Int]) -> Str:
+    var out = ""
+    var i = 0
+    while i < len(xs):
+        if i > 0:
+            out = out + " "
+        out = out + str(xs[i])
+        i += 1
+    return out
+
+fn run_file(dir: Str, file: Str, algorithm: Str) -> Int:
+    let path = join_path(dir, file)
+    let text = read_file(path)
+    if text == "":
+        print("FAIL unicode " + algorithm + ": cannot read " + path)
+        return 1
+    var ok = 0
+    var bad = 0
+    var shown = 0
+    var k = 0
+    while k < line_count(text):
+        let line = trim(line_at(text, k))
+        k += 1
+        if line == "":
+            continue
+        let c = parse_case(line)
+        let s = text_of(c.cps)
+        var got: [Int] = []
+        if algorithm == "grapheme":
+            got = grapheme_breaks(s)
+        elif algorithm == "word":
+            got = word_breaks(s)
+        else:
+            got = sentence_breaks(s)
+        if same(got, c.breaks):
+            ok += 1
+        else:
+            bad += 1
+            if shown < 10:
+                shown += 1
+                print("  " + file + ":" + str(k) + " cps=[" + show(c.cps) + "] expected " + show(c.breaks) + " got " + show(got))
+    if bad == 0:
+        print("PASS unicode " + algorithm + ": " + str(ok) + " cases")
+        return 0
+    print("FAIL unicode " + algorithm + ": " + str(ok) + " ok, " + str(bad) + " wrong")
+    return 1
+
+fn field_text(f: Str) -> Str:
+    var out = ""
+    var j = 0
+    while j < part_count(f, " "):
+        let tok = trim(part(f, " ", j))
+        j += 1
+        if tok != "":
+            out = out + from_code(hexv(tok))
+    return out
+
+# NormalizationTest.txt: c1;c2;c3;c4;c5; with the invariants of UAX #15 section 6
+fn run_norm_file(dir: Str) -> Int:
+    let path = join_path(dir, "normalization_cases.txt")
+    let text = read_file(path)
+    if text == "":
+        print("FAIL unicode normalization: cannot read " + path)
+        return 1
+    var ok = 0
+    var bad = 0
+    var shown = 0
+    var k = 0
+    while k < line_count(text):
+        let line = trim(line_at(text, k))
+        k += 1
+        if line == "":
+            continue
+        let c1 = field_text(part(line, ";", 0))
+        let c2 = field_text(part(line, ";", 1))
+        let c3 = field_text(part(line, ";", 2))
+        let c4 = field_text(part(line, ";", 3))
+        let c5 = field_text(part(line, ";", 4))
+        var line_ok = true
+        if nfc(c1) != c2 or nfc(c2) != c2 or nfc(c3) != c2 or nfc(c4) != c4 or nfc(c5) != c4:
+            line_ok = false
+        if nfd(c1) != c3 or nfd(c2) != c3 or nfd(c3) != c3 or nfd(c4) != c5 or nfd(c5) != c5:
+            line_ok = false
+        if nfkc(c1) != c4 or nfkc(c2) != c4 or nfkc(c3) != c4 or nfkc(c4) != c4 or nfkc(c5) != c4:
+            line_ok = false
+        if nfkd(c1) != c5 or nfkd(c2) != c5 or nfkd(c3) != c5 or nfkd(c4) != c5 or nfkd(c5) != c5:
+            line_ok = false
+        if line_ok:
+            ok += 1
+        else:
+            bad += 1
+            if shown < 10:
+                shown += 1
+                print("  " + path + ":" + str(k) + " [" + show_cps(c1) + "] nfc=" + show_cps(nfc(c1)) + " nfd=" + show_cps(nfd(c1)) + " expected nfc=" + show_cps(c2) + " nfd=" + show_cps(c3))
+    if bad == 0:
+        print("PASS unicode normalization: " + str(ok) + " cases")
+        return 0
+    print("FAIL unicode normalization: " + str(ok) + " ok, " + str(bad) + " wrong")
+    return 1
+
+fn show_cps(s: Str) -> Str:
+    var out = ""
+    for c in s:
+        if len(out) > 0:
+            out = out + " "
+        out = out + str(char_code(c))
+    return out
+
+# ---- bidi conformance: BidiTest.txt (class sequences) and BidiCharacterTest.txt (real code points) ----
+
+fn deci(s: Str) -> Int:
+    var n = 0
+    for c in s:
+        let d = char_code(c)
+        if d < 48 or d > 57:
+            return -1
+        n = n * 10 + (d - 48)
+    return n
+
+fn bc_id(name: Str) -> Int:
+    let names = ["L", "R", "AL", "EN", "ES", "ET", "AN", "CS", "NSM", "BN", "B", "S", "WS", "ON", "LRE", "LRO", "RLE", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"]
+    var i = 0
+    while i < len(names):
+        if names[i] == name:
+            return i
+        i += 1
+    return -1
+
+# "x 0 1" -> [-1, 0, 1]; "@Reorder: 1 0" -> [1, 0]
+fn field_ints(f: Str) -> [Int]:
+    var out: [Int] = []
+    var j = 0
+    while j < part_count(f, " "):
+        let tok = trim(part(f, " ", j))
+        j += 1
+        if tok == "":
+            continue
+        if tok == "x":
+            out.push(-1)
+        else:
+            out.push(deci(tok))
+    return out
+
+fn show_levels(xs: [Int]) -> Str:
+    var out = ""
+    var i = 0
+    while i < len(xs):
+        if i > 0:
+            out = out + " "
+        if xs[i] < 0:
+            out = out + "x"
+        else:
+            out = out + str(xs[i])
+        i += 1
+    return out
+
+fn run_bidi_class_file(dir: Str, limit: Int) -> Int:
+    let path = join_path(dir, "bidi_test_cases.txt")
+    let text = read_file(path)
+    if text == "":
+        print("FAIL unicode bidi: cannot read " + path)
+        return 1
+    var cur_lev: [Int] = []
+    var cur_ord: [Int] = []
+    var ok = 0
+    var bad = 0
+    var shown = 0
+    var tested = 0
+    var k = 0
+    while k < line_count(text):
+        let line = trim(line_at(text, k))
+        k += 1
+        if line == "":
+            continue
+        if starts_with(line, "@Levels:"):
+            cur_lev = field_ints(substr(line, 8, len(line) - 8))
+            continue
+        if starts_with(line, "@Reorder:"):
+            cur_ord = field_ints(substr(line, 9, len(line) - 9))
+            continue
+        if limit > 0 and tested >= limit:
+            break
+        tested += 1
+        let clsfield = trim(part(line, ";", 0))
+        let bits = deci(trim(part(line, ";", 1)))
+        var cls: [Int] = []
+        var j = 0
+        while j < part_count(clsfield, " "):
+            let tok = trim(part(clsfield, " ", j))
+            j += 1
+            if tok != "":
+                cls.push(bc_id(tok))
+        var dirs: [Int] = []
+        if bits % 2 == 1:
+            dirs.push(2)
+        if (bits / 2) % 2 == 1:
+            dirs.push(0)
+        if (bits / 4) % 2 == 1:
+            dirs.push(1)
+        for d in dirs:
+            let r = bidi_resolve(cls, [], d, false)
+            var line_ok = same(r.levels, cur_lev) and same(r.order, cur_ord)
+            if line_ok:
+                ok += 1
+            else:
+                bad += 1
+                if shown < 10:
+                    shown += 1
+                    print("  " + path + ":" + str(k) + " dir=" + str(d) + " levels=" + show_levels(r.levels) + " expected " + show_levels(cur_lev) + " order=" + show(r.order) + " expected " + show(cur_ord))
+    if bad == 0:
+        print("PASS unicode bidi: " + str(ok) + " cases")
+        return 0
+    print("FAIL unicode bidi: " + str(ok) + " ok, " + str(bad) + " wrong")
+    return 1
+
+fn run_bidi_char_file(dir: Str, limit: Int) -> Int:
+    let path = join_path(dir, "bidi_char_cases.txt")
+    let text = read_file(path)
+    if text == "":
+        print("FAIL unicode bidi-chars: cannot read " + path)
+        return 1
+    var ok = 0
+    var bad = 0
+    var shown = 0
+    var tested = 0
+    var k = 0
+    while k < line_count(text):
+        let line = trim(line_at(text, k))
+        k += 1
+        if line == "":
+            continue
+        if limit > 0 and tested >= limit:
+            break
+        tested += 1
+        let cpfield = trim(part(line, ";", 0))
+        let dir = deci(trim(part(line, ";", 1)))
+        let para = deci(trim(part(line, ";", 2)))
+        let want_lev = field_ints(trim(part(line, ";", 3)))
+        let want_ord = field_ints(trim(part(line, ";", 4)))
+        var cps: [Int] = []
+        var j = 0
+        while j < part_count(cpfield, " "):
+            let tok = trim(part(cpfield, " ", j))
+            j += 1
+            if tok != "":
+                cps.push(hexv(tok))
+        var cls: [Int] = []
+        for c in cps:
+            cls.push(bidi_class(c))
+        let r = bidi_resolve(cls, cps, dir, true)
+        if r.para_level == para and same(r.levels, want_lev) and same(r.order, want_ord):
+            ok += 1
+        else:
+            bad += 1
+            if shown < 10:
+                shown += 1
+                print("  " + path + ":" + str(k) + " cps=[" + show(cps) + "] para=" + str(r.para_level) + " levels=" + show_levels(r.levels) + " expected " + show_levels(want_lev) + " order=" + show(r.order) + " expected " + show(want_ord))
+    if bad == 0:
+        print("PASS unicode bidi-chars: " + str(ok) + " cases")
+        return 0
+    print("FAIL unicode bidi-chars: " + str(ok) + " ok, " + str(bad) + " wrong")
+    return 1
+
+fn main():
+    var dir = "language/tests/unicode"
+    if len(arg(1)) > 0:
+        dir = arg(1)
+    var limit = deci(env("QQ_BIDI_LIMIT"))
+    print("UCD " + unicode_version())
+    var rc = 0
+    rc += run_file(dir, "grapheme_cases.txt", "grapheme")
+    rc += run_file(dir, "word_cases.txt", "word")
+    rc += run_file(dir, "sentence_cases.txt", "sentence")
+    rc += run_norm_file(dir)
+    rc += run_bidi_class_file(dir, limit)
+    rc += run_bidi_char_file(dir, limit)
+    exit(rc)
+
+main()

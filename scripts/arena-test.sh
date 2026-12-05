@@ -10,7 +10,7 @@ trap 'rm -rf "$TMP"' EXIT
 rc=0
 check() { if eval "$2"; then echo "PASS  arena: $1"; else echo "FAIL  arena: $1"; rc=1; fi; }
 
-cat > "$TMP/a.qq" <<'QQ'
+cat > "$TMP/a.gh" <<'QQ'
 struct P:
     x: Int
     tag: Str
@@ -32,7 +32,7 @@ for i in 0..200:
 print(len(m), m["k199"])
 QQ
 
-cat > "$TMP/b.qq" <<'QQ'
+cat > "$TMP/b.gh" <<'QQ'
 var big = ""
 for i in 0..2000:
     big = big + "x"
@@ -46,16 +46,16 @@ QQ
 want_a="$(printf "300 44850 p299\n200 398")"
 want_b="$(printf "2000\n300 301")"
 
-def_n="$("$BIN" run "$TMP/a.qq" 2>&1)"; def_rc=$?
-arena_n="$("$BIN" run "$TMP/a.qq" --arena 2>&1)"; arena_rc=$?
-env_n="$(QQ_ARENA=1 "$BIN" run "$TMP/a.qq" 2>&1)"; env_rc=$?
+def_n="$("$BIN" run "$TMP/a.gh" 2>&1)"; def_rc=$?
+arena_n="$("$BIN" run "$TMP/a.gh" --arena 2>&1)"; arena_rc=$?
+env_n="$(QQ_ARENA=1 "$BIN" run "$TMP/a.gh" 2>&1)"; env_rc=$?
 check "خروجی arena، --arena و QQ_ARENA یکی و درست است" '[ '"$def_rc"' -eq 0 ] && [ '"$arena_rc"' -eq 0 ] && [ '"$env_rc"' -eq 0 ] && [ "$def_n" = "$want_a" ] && [ "$arena_n" = "$want_a" ] && [ "$env_n" = "$want_a" ]'
 
-def_b="$("$BIN" run "$TMP/b.qq" 2>&1)"; defb_rc=$?
-arena_b="$("$BIN" run "$TMP/b.qq" --arena 2>&1)"; arenab_rc=$?
+def_b="$("$BIN" run "$TMP/b.gh" 2>&1)"; defb_rc=$?
+arena_b="$("$BIN" run "$TMP/b.gh" --arena 2>&1)"; arenab_rc=$?
 check "رشته‌های پیوسته و آرایه‌های تودرتو در arena" '[ '"$defb_rc"' -eq 0 ] && [ '"$arenab_rc"' -eq 0 ] && [ "$def_b" = "$want_b" ] && [ "$arena_b" = "$want_b" ]'
 
-arena_i="$("$BIN" interp "$TMP/a.qq" --arena 2>&1)"; arenai_rc=$?
+arena_i="$("$BIN" interp "$TMP/a.gh" --arena 2>&1)"; arenai_rc=$?
 check "مفسر هم پرچم --arena را می‌پذیرد و همان خروجی را می‌دهد" '[ '"$arenai_rc"' -eq 0 ] && [ "$arena_i" = "$want_a" ]'
 
 if [ "$rc" -eq 0 ]; then echo "همه‌چیز سبز است"; else echo "شکست"; fi

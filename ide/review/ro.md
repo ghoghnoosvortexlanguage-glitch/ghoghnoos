@@ -293,7 +293,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.ext_ok` | VS Code extension installed in {p}. Reload VS Code to use it. | Extensia VS Code a fost instalată în {p}. Reîncărcați VS Code pentru a o folosi. |  |
 | `msg.folder_missing` | Folder not found: {f} | Folderul nu a fost găsit: {f} |  |
 | `msg.language` | Display language: {l} | Limbă de afișare: {l} |  |
-| `msg.open_qq` | Open a .qq file first. | Deschideți mai întâi un fișier .qq. |  |
+| `msg.open_qq` | Open a .gh file first. | Deschideți mai întâi un fișier .gh. |  |
 | `msg.ready` | GhOGhNOOS IDE is ready. | IDE-ul GhOGhNOOS este gata. |  |
 | `msg.run_ok` | Program finished successfully. | Programul s-a încheiat cu succes. |  |
 | `msg.running` | Running {f}: | Se rulează {f}: |  |

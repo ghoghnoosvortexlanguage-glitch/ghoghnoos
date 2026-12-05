@@ -17,7 +17,7 @@
 طرح اصلی به‌روز شده است. این‌ها را کامل بخوان: prompts/master/OWNER_WISHES.md، prompts/master/LEGACY_PHASES.md، prompts/master/libraries/README.md،
 prompts/master/libraries/COVERAGE_MAP.md، tracks/T22-performance-roofline.md، tracks/T24-ecosystem-azar.md، و بخش‌های تازه‌ی CHECKLIST (۲۲ تا ۲۶)، libraries/LIBRARIES_LIST.md،
 T17 (S9 تا S16) و T03 (G410 تا G417). سپس:
-۱) git status را ببین و تغییرات prompts/master، CLAUDE.md، docs/WORKFLOW.md و language/tools/docs_check.qq را بررسی کن؛ docs_check و ci را اجرا کن و جدا کامیت بزن
+۱) git status را ببین و تغییرات prompts/master، CLAUDE.md، docs/WORKFLOW.md و language/tools/docs_check.gh را بررسی کن؛ docs_check و ci را اجرا کن و جدا کامیت بزن
    (پرامپت‌های قدیمی ۰۰ تا ۱۹ عمداً به _backup/2026-11-03-old-prompts/ رفته‌اند).
 ۲) اگر چیزی در این افزوده‌ها با کد یا مستندات تناقض دارد، فهرست کن و در DECISIONS ثبت کن.
 ۳) docs/NEXT.md را با این افزوده‌ها هماهنگ کن و از همان ترک فعال (T10) ادامه بده.

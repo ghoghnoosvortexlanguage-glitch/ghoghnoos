@@ -11,7 +11,7 @@
 | فرانت‌اند فاز ۰۳ | ✓ بیشتر | struct، enum، match، فهرست، Map، Option/Result/`?`، lambda، `|>`، درون‌یابی، ماژول، generic، trait/impl |
 | کد ماشین x86-64 | ✓ همه‌ی زبان فعلی | ۶۶ آزمون بومی؛ ELF ایستا؛ Float با SSE2؛ تقسیم بر ثابت؛ ۴ ثبات برای متغیرها |
 | مدیریت حافظه | ◐ | GC علامت‌وجاروی محافظه‌کار + rc دقیق + انتقال در آخرین استفاده (D-058، D-062) — **نه مالکیت بدون GC** |
-| runtime به ققنوس | ✓ | `prelude.qq` روی syscall خام: فایل، پروسه، zip، X11، TrueType/CFF، bidi، PNG، TCP، HTTP/1.1، SIMD |
+| runtime به ققنوس | ✓ | `prelude.gh` روی syscall خام: فایل، پروسه، zip، X11، TrueType/CFF، bidi، PNG، TCP، HTTP/1.1، SIMD |
 | پیام‌ها ۳۰ زبان | ✓ | کامپایلر و محیط؛ بررسی خودکار در CI |
 | محیط ققنوس | ✓ | شبیه زبان ۴ زبان ۱، بومی، ۹ms در فریم، گفتگوی سیمرغ |
 | اکستنشن زبان ۴ زبان ۱ | ◐ | فقط اعلانی (گرامر، snippet، آیکون)؛ LSP ندارد |
@@ -50,15 +50,15 @@
 5. `docs/SPEC.md` §۱۴ «وضعیت پیاده‌سازی» کهنه است (می‌گوید struct «فقط مفسر»، generic «فقط طراحی»، Float بومی «نه»).
 6. `docs/PROGRESS.md` فهرست بالای فازها کهنه است (۰۷ خودمیزبانی «[ ]» ولی انجام شده؛ ۰۳ تقریباً کامل؛ ۰۶ و ۰۸ و ۱۳ و ۱۴ جزئی).
 7. `docs/NATIVE.md` بخش اول کهنه است (Float «هنوز نیست»، heap «آزاد نمی‌شود»، «بخش بارگذاری RWX»؛ آخری احتمالاً هنوز درست است — بررسی شود).
-8. `docs/COMPILE_SPEED.md` به `scripts/bench-compile.py` اشاره می‌کند که حذف شد (جایش `language/tools/bench_compile.qq`).
+8. `docs/COMPILE_SPEED.md` به `scripts/bench-compile.py` اشاره می‌کند که حذف شد (جایش `language/tools/bench_compile.gh`).
 9. `docs/BACKLOG.md` کهنه است (Float بومی انجام شده؛ سرریز پشته رفع شده).
 10. `prompts/00-master-context.md` به `src/` اشاره می‌کند (دیگر نیست).
 11. `docs/CAPABILITY_MATRIX.md` خط «وضعیت واقعی امروز» کهنه است؛ ردیف ۸ می‌گوید `trait ○` ولی trait پیاده شده؛ ردیف ۴۶ اسکریپت.
 12. `docs/ROADMAP_SELFHOST.md` به مسیرهای `selfhost/` و `src/` اشاره می‌کند (D-066 جابه‌جا کرد).
 
 ## ث) بهداشت مخزن
-- کار کامیت‌نشده: `language/tests/crypto/{x509,vectors_x509,vectors_ecdsa}.qq`، `data/`، تغییر در `qcrypto.qq`، `tls13.qq`، اسکریپت‌های crypto/tls، `ide/sample/src/hello.qq`.
+- کار کامیت‌نشده: `language/tests/crypto/{x509,vectors_x509,vectors_ecdsa}.gh`، `data/`، تغییر در `qcrypto.gh`، `tls13.gh`، اسکریپت‌های crypto/tls، `ide/sample/src/hello.gh`.
 - فایل‌های پشتیبان پراکنده در ریشه: `*.bak`، `*.bak2`، `.path-migration-backup.tgz`، `.policy-backup.tgz`، `.rename-backup.tgz`، `report.sh.bak`، `TRADEMARK.md.bak`، `CLAUDE.md.bak2`. **پاک نکن**؛ به `_backup/root-<تاریخ>/` منتقل کن و `.gitignore` را به‌روز کن.
-- `prelude.qq` ۵۷۰۰+ خط یکپارچه است (همه‌ی کتابخانه)؛ باید به ماژول‌های `qq.std.*` شکسته شود (T08) بی‌آن‌که هزینه‌ی کامپایل برنامه‌ی کوچک بالا رود.
+- `prelude.gh` ۵۷۰۰+ خط یکپارچه است (همه‌ی کتابخانه)؛ باید به ماژول‌های `qq.std.*` شکسته شود (T08) بی‌آن‌که هزینه‌ی کامپایل برنامه‌ی کوچک بالا رود.
 - رمزنگاری در `language/tests/crypto/` به‌شکل ماژول آزمون است؛ باید به کتابخانه (`qq.crypto`) برود (T11).
-- `ide/زبان ۵.qq` تجزیه‌گر زبان ۵ است ولی در کتابخانه نیست (T12).
+- `ide/زبان ۵.gh` تجزیه‌گر زبان ۵ است ولی در کتابخانه نیست (T12).

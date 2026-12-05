@@ -273,3 +273,6 @@ check.borrow_return=借用«&»不能从函数返回；请返回持有者或取�
 check.unsafe_only=调用「{1}」只能在 unsafe 块或 unsafe fn 函数内进行
 check.raw_type_only=原始指针类型 «{1}» 只允许在 unsafe 块内使用
 check.for_index_type=带下标的 for 只能用于列表、Map 或文本，不能用于 {1}
+
+main.retired_ext=扩展名 .qq 已废止；请将文件重命名为 .gh
+main.bad_ext=仅接受 .gh 文件；此文件：{1}

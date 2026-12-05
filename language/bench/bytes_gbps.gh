@@ -1,0 +1,36 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Throughput of the byte functions (D-074): count a byte and find a pattern in a big file already in memory.
+# Run: ghoghnoos run language/bench/bytes_gbps.gh FILE   (the file's bytes are read once, then timed several times)
+let path = arg(1)
+let t0 = time_ms()
+let data = read_raw(path)
+let t1 = time_ms()
+let n = byte_len(data)
+if n == 0:
+    print("cannot read", path)
+    exit(1)
+print("read:", n, "bytes in", t1 - t0, "ms")
+fn gbps(bytes: Int, ms: Int) -> Str:
+    if ms <= 0:
+        return ">" + str(bytes / 1000000) + " GB/s"
+    let r = bytes / ms
+    let cents = (r / 10000) % 100
+    return str(r / 1000000) + "." + pick_str(cents < 10, "0", "") + str(cents) + " GB/s"
+var best_c = 1000000000
+var best_f = 1000000000
+var lines = 0
+var at = 0
+for k in 0..5:
+    let a = time_ms()
+    lines = byte_count(data, 10)
+    let b = time_ms()
+    at = byte_find(data, "QOQNOOS-END", 0)
+    let c = time_ms()
+    best_c = min(best_c, b - a)
+    best_f = min(best_f, c - b)
+print("byte_count newlines:", lines, "best", best_c, "ms =", gbps(n, best_c))
+print("byte_find pattern at:", at, "best", best_f, "ms =", gbps(n, best_f))
+fn pick_str(c: Bool, a: Str, b: Str) -> Str:
+    if c:
+        return a
+    return b

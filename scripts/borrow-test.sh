@@ -14,7 +14,7 @@ rc=0
 pass() { echo "PASS  borrow: $1"; }
 fail() { echo "FAIL  borrow: $1"; rc=1; }
 
-cat > "$T/arg.qq" <<'QQ'
+cat > "$T/arg.gh" <<'QQ'
 fn total(items: [Int]) -> Int:
     var s = 0
     for x in items:
@@ -28,7 +28,7 @@ print(total(&nums))
 print(total(nums))
 print(len(nums))
 QQ
-cat > "$T/struct.qq" <<'QQ'
+cat > "$T/struct.gh" <<'QQ'
 struct Point:
     x: Int
     y: Int
@@ -40,7 +40,7 @@ var p = Point(x: 3, y: 4)
 print(sum2(&p))
 print(p.x)
 QQ
-cat > "$T/index.qq" <<'QQ'
+cat > "$T/index.gh" <<'QQ'
 fn show(v: Int) -> Int:
     return v
 
@@ -49,23 +49,23 @@ xs.push(9)
 print(show(&xs[0]))
 print(len(xs))
 QQ
-cat > "$T/temp.qq" <<'QQ'
+cat > "$T/temp.gh" <<'QQ'
 fn take(s: Str) -> Int:
     return len(s)
 
 print(take(&("a" + "b")))
 QQ
-cat > "$T/store.qq" <<'QQ'
+cat > "$T/store.gh" <<'QQ'
 var nums: [Int] = []
 let r = &nums
 print(len(r))
 QQ
-cat > "$T/escape.qq" <<'QQ'
+cat > "$T/escape.gh" <<'QQ'
 fn peek(nums: [Int]) -> [Int]:
     return &nums
 QQ
 
-if out="$("$BIN" run "$T/arg.qq" 2>&1)" && [ "$out" = "3
+if out="$("$BIN" run "$T/arg.gh" 2>&1)" && [ "$out" = "3
 3
 2" ]; then
     pass "قرض به فراخوانی، مالک سالم می‌ماند (مفسر)"
@@ -73,7 +73,7 @@ else
     fail "قرض آرگومان (مفسر)"; echo "$out" | tail -5
 fi
 
-if "$BIN" build "$T/arg.qq" -o "$T/argbin" >/dev/null 2>&1 && [ "$("$T/argbin")" = "3
+if "$BIN" build "$T/arg.gh" -o "$T/argbin" >/dev/null 2>&1 && [ "$("$T/argbin")" = "3
 3
 2" ]; then
     pass "همان نتیجه در کدساز بومی"
@@ -81,45 +81,45 @@ else
     fail "قرض آرگومان (بومی)"
 fi
 
-if "$BIN" build "$T/struct.qq" -o "$T/stb" >/dev/null 2>&1 && [ "$("$T/stb")" = "7
+if "$BIN" build "$T/struct.gh" -o "$T/stb" >/dev/null 2>&1 && [ "$("$T/stb")" = "7
 3" ]; then
     pass "قرض struct و خواندن فیلد پس از آن"
 else
     fail "قرض struct"
 fi
 
-if out="$("$BIN" run "$T/index.qq" 2>&1)" && [ "$out" = "9
+if out="$("$BIN" run "$T/index.gh" 2>&1)" && [ "$out" = "9
 1" ]; then
     pass "قرض اندیس آرایه"
 else
     fail "قرض اندیس"; echo "$out" | tail -5
 fi
 
-if out="$("$BIN" run "$T/temp.qq" 2>&1)"; then
+if out="$("$BIN" run "$T/temp.gh" 2>&1)"; then
     fail "قرض از مقدار موقت باید رد شود"
 else
     echo "$out" | grep -q 'قرض' && pass "قرض فقط از جای مشخص" || { fail "پیام قرض موقت"; echo "$out"; }
 fi
 
-if out="$("$BIN" run "$T/store.qq" 2>&1)"; then
+if out="$("$BIN" run "$T/store.gh" 2>&1)"; then
     fail "نگه‌داشتن قرض در متغیر باید رد شود"
 else
     echo "$out" | grep -q 'قرض' && pass "قرض را نمی‌توان در متغیر نگه داشت" || { fail "پیام نگه‌داشتن قرض"; echo "$out"; }
 fi
 
-if out="$("$BIN" check "$T/escape.qq" 2>&1)"; then
+if out="$("$BIN" check "$T/escape.gh" 2>&1)"; then
     fail "برگرداندن قرض باید رد شود"
 else
     echo "$out" | grep -q 'قرض' && pass "قرض از تابع بیرون نمی‌رود" || { fail "پیام برگرداندن قرض"; echo "$out"; }
 fi
 
-if "$BIN" --lang en check "$T/store.qq" 2>&1 | grep -q 'borrow'; then
+if "$BIN" --lang en check "$T/store.gh" 2>&1 | grep -q 'borrow'; then
     pass "پیام قرض در کاتالوگ انگلیسی ترجمه شده است"
 else
     fail "ترجمه‌ی پیام قرض"
 fi
 
-cat > "$T/slice.qq" <<'QQ'
+cat > "$T/slice.gh" <<'QQ'
 var xs: [Int] = []
 for i in 0..6:
     xs.push(i * 10)
@@ -131,13 +131,13 @@ print(xs[2..=4][1])
 print(len(xs[20..30]))
 print(len(xs[5..2]))
 QQ
-cat > "$T/slice_oor.qq" <<'QQ'
+cat > "$T/slice_oor.gh" <<'QQ'
 var xs: [Int] = []
 xs.push(1)
 xs.push(2)
 print(xs[0..1][1])
 QQ
-cat > "$T/slice_copy.qq" <<'QQ'
+cat > "$T/slice_copy.gh" <<'QQ'
 var xs: [Int] = []
 xs.push(1)
 xs.push(2)
@@ -147,7 +147,7 @@ print(len(part))
 print(len(xs))
 QQ
 
-if out="$("$BIN" run "$T/slice.qq" 2>&1)" && [ "$out" = "3
+if out="$("$BIN" run "$T/slice.gh" 2>&1)" && [ "$out" = "3
 20
 40
 30
@@ -158,7 +158,7 @@ else
     fail "برش خواندنی (مفسر)"; echo "$out" | tail -5
 fi
 
-if "$BIN" build "$T/slice.qq" -o "$T/slicebin" >/dev/null 2>&1 && [ "$("$T/slicebin")" = "3
+if "$BIN" build "$T/slice.gh" -o "$T/slicebin" >/dev/null 2>&1 && [ "$("$T/slicebin")" = "3
 20
 40
 30
@@ -169,20 +169,20 @@ else
     fail "برش خواندنی (بومی)"
 fi
 
-if out="$("$BIN" run "$T/slice_oor.qq" 2>&1)"; then
+if out="$("$BIN" run "$T/slice_oor.gh" 2>&1)"; then
     fail "اندیس بیرون از برش باید رد شود"
 else
     echo "$out" | grep -q 'اندیس' && pass "مرز برش هم بررسی می‌شود" || { fail "پیام اندیس بیرون از برش"; echo "$out"; }
 fi
 
-if out="$("$BIN" run "$T/slice_copy.qq" 2>&1)" && [ "$out" = "2
+if out="$("$BIN" run "$T/slice_copy.gh" 2>&1)" && [ "$out" = "2
 3" ]; then
     pass "برشی که در متغیر می‌ماند کپی است، پس رشد پایه را نمی‌بیند"
 else
     fail "برش مادی‌شده"; echo "$out" | tail -5
 fi
 
-cat > "$T/slice_perf.qq" <<'QQ'
+cat > "$T/slice_perf.gh" <<'QQ'
 import qq.time
 
 var xs: [Int] = []
@@ -204,7 +204,7 @@ print(t2 - t1)
 print(a + b)
 QQ
 
-if "$BIN" build "$T/slice_perf.qq" -o "$T/perfbin" >/dev/null 2>&1 && out="$("$T/perfbin" 2>&1)"; then
+if "$BIN" build "$T/slice_perf.gh" -o "$T/perfbin" >/dev/null 2>&1 && out="$("$T/perfbin" 2>&1)"; then
     fast="$(echo "$out" | sed -n 1p)"
     slow="$(echo "$out" | sed -n 2p)"
     if [ "$fast" -lt $((slow / 20)) ] && [ "$(echo "$out" | sed -n 3p)" = "99800000" ]; then
@@ -216,7 +216,7 @@ else
     fail "اجرای سنجش برش"
 fi
 
-cat > "$T/slice_call.qq" <<'QQ'
+cat > "$T/slice_call.gh" <<'QQ'
 fn one() -> Int:
     return 1
 
@@ -229,7 +229,7 @@ print(xs[one()..4][2])
 print(len(xs[1..5]))
 QQ
 
-if "$BIN" build "$T/slice_call.qq" -o "$T/callbin" >/dev/null 2>&1 && [ "$("$T/callbin" 2>&1)" = "3
+if "$BIN" build "$T/slice_call.gh" -o "$T/callbin" >/dev/null 2>&1 && [ "$("$T/callbin" 2>&1)" = "3
 30
 4" ]; then
     pass "مرز دارای فراخوانی به مسیر کپی برمی‌گردد و همان نتیجه را می‌دهد"

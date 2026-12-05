@@ -293,7 +293,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.ext_ok` | VS Code extension installed in {p}. Reload VS Code to use it. | Rozšíření VS Code bylo nainstalováno do {p}. Znovu načtěte VS Code. |  |
 | `msg.folder_missing` | Folder not found: {f} | Složka nenalezena: {f} |  |
 | `msg.language` | Display language: {l} | Jazyk zobrazení: {l} |  |
-| `msg.open_qq` | Open a .qq file first. | Nejprve otevřete soubor .qq. |  |
+| `msg.open_qq` | Open a .gh file first. | Nejprve otevřete soubor .gh. |  |
 | `msg.ready` | GhOGhNOOS IDE is ready. | IDE GhOGhNOOS je připraveno. |  |
 | `msg.run_ok` | Program finished successfully. | Program byl úspěšně dokončen. |  |
 | `msg.running` | Running {f}: | Spouští se {f}: |  |

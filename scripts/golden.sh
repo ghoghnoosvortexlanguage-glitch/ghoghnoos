@@ -9,7 +9,7 @@ G=language/tests/selfhost/golden.txt
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 ROOT="$(pwd -P)"
-for f in $(find language/tests -name "*.qq" | sort); do
+for f in $(find language/tests -name "*.gh" | sort); do
     for mode in tokens parse check "--lang en check" "--lang ja --diag=lines check"; do
         # پیام‌هایی که مسیر فایل را چاپ می‌کنند (مثل ماژول پیدا نشد) باید مستقل از جای نسخه باشند،
         # وگرنه همین golden در هر کپی/شاخهٔ تازه قرمز می‌شود: ریشهٔ نسخه با <repo> جای‌گزین می‌شود.

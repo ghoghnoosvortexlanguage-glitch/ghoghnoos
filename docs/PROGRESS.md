@@ -21,7 +21,7 @@
 - [~] 14 شبکه و UI: TCP، HTTP/1.1، محیط ققنوس ✓؛ DNS، IPv6، https در runtime، صدا، فیزیک ○ (T10، T14)
 - [~] 15 داده: zip، PNG، زبان ب (در ide/) ✓؛ فشرده‌سازی کامل، پایگاه داده ○ (T12)
 - [ ] 16 اتصال‌ها (زبان پ ABI، Android، iOS، وب، UE5) (T03، T09، T14)
-- [~] 17 سایت: صفحه‌ی ققنوس ۸ زبان با بسته‌ی دانلود ✓؛ خود صفحه با ققنوس ساخته می‌شود (G311: `language/tools/site_page.qq`، `scripts/site-pages.sh`)؛ playground، مخزن قاف ○ (T20)
+- [~] 17 سایت: صفحه‌ی ققنوس ۸ زبان با بسته‌ی دانلود ✓؛ خود صفحه با ققنوس ساخته می‌شود (G311: `language/tools/site_page.gh`، `scripts/site-pages.sh`)؛ playground، مخزن قاف ○ (T20)
 - [ ] 18 کیفیت، امنیت چندلایه و انتشار (T17، T20)
 - [~] 19 dogfooding: محیط ققنوس و ابزارها با خود ققنوس ✓؛ سایت هنوز Next.js است
 
@@ -31,13 +31,13 @@
 - راستی‌آزمایی‌نشده: Float بومی، اتصال پویا، فرمت‌های PE و Mach-O، ARM64، وب‌اسمبلی.
 - محدودیت شناخته‌شده: بازگشت بی‌نهایت در برنامه‌ی بومی هنوز segfault می‌دهد.
 - [ ] 03a بنچمارک سرعت کامپایل (خط پایه): scripts/bench-compile.py؛ بعد از هر فاز دوباره اجرا و در bench/ ذخیره شود
-- [x] نام نهایی ققنوس (GhOGhNOOS)، پسوند .qq، پوشه qoqnoos-lang؛ اولویت‌ها در REQUIREMENTS بخش ۱۲
+- [x] نام نهایی ققنوس (GhOGhNOOS)، پسوند .gh، پوشه qoqnoos-lang؛ اولویت‌ها در REQUIREMENTS بخش ۱۲
 - [x] مجوز انحصاری (QFUL پیش‌نویس) جایگزین Apache-2.0؛ نیاز به بازبینی وکیل
 - [~] ماتریس قابلیت (docs/CAPABILITY_MATRIX.md): ۵۰ محور؛ پیاده‌شده فقط جزئی در ۳ ردیف
 - [ ] به‌روزرسانی SPEC با سیستم قابلیت و اثر (S3) و قراردادهای زبان الف-025 بعد از تأیید
 
 ## محیط توسعه‌ی ققنوس و زبان انگلیسی (2026-11-01، شاخه‌ی `ide`)
-- [x] محیط گرافیکی کامل به زبان ققنوس (`ide/main.qq`) طبق طرح صاحب پروژه، با آیکون ققنوس (`docs/IDE.md`)
+- [x] محیط گرافیکی کامل به زبان ققنوس (`ide/main.gh`) طبق طرح صاحب پروژه، با آیکون ققنوس (`docs/IDE.md`)
 - [x] لایه‌ی پلتفرم بذر بدون crate: X11، PNG، TrueType و GSUB، شکل حروف فارسی، دوجهته‌سازی (`src/plat/`)
 - [x] `global`، عدد هگز، 73 تابع داخلی (رشته، سیستم، رابط گرافیکی)؛ فقط مفسر
 - [x] زبان فقط انگلیسی (زبان الف-037): کلمات کلیدی فارسی و رقم فارسی در کد با پیام راهنما رد می‌شوند
@@ -47,12 +47,12 @@
 - **راستی‌آزمایی‌نشده:** تایپ واقعی با صفحه‌کلید فارسی، کشیدن و بزرگ‌کردن پنجره در mutter، تست تفاضلی توابع داخلی جدید (backend بومی ندارد).
 
 ## محیط شبیه VS Code، ۳۰ زبان، اکستنشن VS Code با ققنوس (2026-11-01، شاخه‌ی `ide-vscode`)
-- [x] `ide/main.qq` بازنویسی شد: چیدمان، اندازه‌ها و قابلیت‌های اصلی VS Code (`docs/IDE.md`)
-- [x] رابط به ۳۰ زبان، ۱۰۴ کلید؛ `tools/i18n_check.qq`: «languages: 30 keys: 104 problems: 0»
+- [x] `ide/main.gh` بازنویسی شد: چیدمان، اندازه‌ها و قابلیت‌های اصلی VS Code (`docs/IDE.md`)
+- [x] رابط به ۳۰ زبان، ۱۰۴ کلید؛ `tools/i18n_check.gh`: «languages: 30 keys: 104 problems: 0»
 - [x] لایه‌ی پلتفرم: کلیپ‌بورد X11، نشانگر، اندازه‌ی صفحه، کمینه‌ی پنجره، CFF/TTC، شکل‌دهی هندی، بوم شفاف، PNG با آلفا، zip
 - [x] توابع داخلی جدید: `dict_*`، `clipboard_*`، `set_cursor`، `screen_w/h`، `lower/upper`، `copy_file`، `home_dir`، `zip_dir`، `canvas_clear`، `exit`
 - [x] فرمان `ghoghnoos builtins`
-- [x] اکستنشن VS Code با `tools/vscode/build.qq` ساخته و با `code --install-extension` نصب شد: `ghoghnoos.qoqnoos-lang@0.2.0`
+- [x] اکستنشن VS Code با `tools/vscode/build.gh` ساخته و با `code --install-extension` نصب شد: `ghoghnoos.qoqnoos-lang@0.2.0`
 - نتیجه‌ی `scripts/ci.sh`: مفسر ۵۲ از ۵۲؛ بومی ۲۸ سبز و ۳ ردشده؛ تست واحد ۲ از ۲؛ آزمون محیط ۱۵ از ۱۵؛ صفر وابستگی سبز.
 - **راستی‌آزمایی‌نشده:** تایپ واقعی با صفحه‌کلید فارسی در پنجره، کلیپ‌بورد با برنامه‌های دیگر، کشیدن sash با موس واقعی، ظاهر اکستنشن داخل VS Code (فقط نصب تأیید شد).
 - بعدی: پیام‌های کامپایلر به ۳۰ زبان (`docs/ROADMAP_SELFHOST.md`).
@@ -62,12 +62,12 @@
 - [x] همه‌ی خروجی‌ها ترجمه می‌شوند: خطاهای lexer/parser/checker، خطای زمان اجرا (مفسر و فایل اجرایی بومی)، راهنمای خط فرمان، پیام‌های کتابخانه و لایه‌ی پلتفرم
 - [x] محیط ققنوس کامپایلر را با زبان رابط و `--diag=lines` صدا می‌زند
 - نتیجه‌ی `scripts/ci.sh`: مفسر ۵۲/۵۲، بومی ۲۸ و ۳ ردشده، تست واحد ۴/۴، ترجمه ۱۱/۱۱، محیط ۱۵/۱۵، صفر وابستگی سبز.
-- `tools/i18n_compiler_check.qq`: «messages checked: 166 missing: 0 catalog keys: 150».
+- `tools/i18n_compiler_check.gh`: «messages checked: 166 missing: 0 catalog keys: 150».
 - راستی‌آزمایی‌نشده: کیفیت زبانی ترجمه‌ها توسط گویشور بومی (ترجمه‌ها ماشینی‌اند و برای بازبینی آماده‌اند).
 
 ## فاز ۰۳ بخش اول (2026-11-01، شاخه‌ی `phase03`)
 - [x] struct، enum با داده، match با بررسی کامل بودن (enum، Int، Str، Bool)، فهرست `[T]`، `Map[K, زبان ت]`، `for x in`، متد بدون کلاس، آرگومان نام‌دار، برابری ساختاری
-- [x] ۳۳ پیام تازه به ۳۰ زبان؛ `tools/i18n_compiler_check.qq`: «messages checked: 235 missing: 0 catalog keys: 183»
+- [x] ۳۳ پیام تازه به ۳۰ زبان؛ `tools/i18n_compiler_check.gh`: «messages checked: 235 missing: 0 catalog keys: 183»
 - [x] محیط و اکستنشن VS Code (۰.۳.۰) کلمات `struct`، `enum`، `match`، `Map` را رنگ می‌کنند؛ snippet برای هر سه
 - نتیجه‌ی `scripts/ci.sh`: مفسر ۸۶/۸۶ (۵ مثبت + ۲۶ خطا + ۳ خطای زمان اجرای تازه)، بومی ۲۸ سبز و ۸ ردشده (ویژگی‌های فاز ۰۳ در بومی پیام روشن می‌دهند)، تست واحد ۴/۴، ترجمه ۱۱/۱۱، محیط ۱۵/۱۵.
 - **راستی‌آزمایی‌نشده / باقی‌مانده:** backend بومی برای نوع‌های مرکب (تست تفاضلی ندارند)، generic و trait، `Option`/`Result` و `?`، بستار و `|>`، ماژول.
@@ -100,7 +100,7 @@
 ## build برای همه‌ی برنامه‌ها — لایه‌ی ب: همه‌ی زبان در کد ماشین (2026-11-02، شاخه‌ی `native`)
 - [x] `src/codegen/` نو: struct، enum/match، Option/Result/`?`، فهرست، Map، Float (SSE2)، بستار و تابع به‌عنوان مقدار،
   generic (تک‌ریخت‌سازی)، trait/impl، آرگومان نام‌دار، فراخوانی یکسان، متغیر سراسری، مقایسه‌ی ترتیبی رشته، `for x in` (زبان الف-057)
-- [x] runtime به خود ققنوس (`src/codegen/prelude.qq`) + روال‌های کد ماشین (`rt.rs`) + جدول‌های Unicode از std (`tables.rs`)
+- [x] runtime به خود ققنوس (`src/codegen/prelude.gh`) + روال‌های کد ماشین (`rt.rs`) + جدول‌های Unicode از std (`tables.rs`)
 - [x] خطاهای زمان اجرای بومی حالا شماره‌ی خط دارند و بایت‌به‌بایت برابر مفسرند (fa، en، de، ja، ar آزموده شد)
 - [x] تست‌های تفاضلی تازه: native_values (کپی هنگام نوشتن در عمق)، native_strings (Unicode، Σ پایانی، ß، İ، \u{..})،
   native_maps (۶۰٬۰۰۰ عمل تصادفی در برابر BTreeMap مفسر)، native_floats (حدود ۹۰۰۰ عدد: زیرنرمال، NaN، inf، -0.0، مرز 1e-4 و 1e16)
@@ -120,7 +120,7 @@
 
 ## توابع سیستم بومی به خود ققنوس (2026-11-02، شاخه‌ی `native`)
 - [x] read_file، write_file، exists، is_dir، list_dir، make_dir، copy_file، abs_path، base_name، dir_name، join_path، env، home_dir،
-  self_exe، time_ms، sleep_ms، exit، run_cmd، exit_code، dict_*، zip_dir — همه در `prelude.qq` روی syscall (زبان الف-060)
+  self_exe، time_ms، sleep_ms، exit، run_cmd، exit_code، dict_*، zip_dir — همه در `prelude.gh` روی syscall (زبان الف-060)
 - [x] رفع اشکال: arg(0)/arg_count در کد بومی حالا مثل مفسر (arg(0) = خود برنامه)
 - [x] `scripts/native-sys-test.sh` در CI: موارد مرزی مسیر، فارسی، فایل پنهان، run_cmd با کد ۳ و stderr، برنامه‌ی ناموجود، مهلت،
   دیکشنری، exit(300)، zip بایت‌به‌بایت برابر (unzip -t سالم) — fa و en
@@ -136,7 +136,7 @@
 
 ## لایه‌ی گرافیک به ققنوس — بخش ۱: بوم و PNG (2026-11-02، master)
 - [x] canvas_open، fill_rect، fill_rrect، stroke_rrect، glow، gradient، fill_circle، draw_line، clip/unclip، canvas_clear،
-  layer_save/restore، win_w/win_h، present و next_event (بی‌پنجره، با QQ_EVENTS)، save_png (RGB و RGBA) در `prelude.qq`
+  layer_save/restore، win_w/win_h، present و next_event (بی‌پنجره، با QQ_EVENTS)، save_png (RGB و RGBA) در `prelude.gh`
 - [x] حساب float ۳۲ بیتی مفسر دقیقاً شبیه‌سازی می‌شود (ذاتی `__f32`: محاسبه در ۶۴ بیت و گرد کردن به ۳۲ بیت برای + − × ÷ √)
 - [x] `scripts/native-gfx-test.sh` در CI: tests/native_gfx/canvas — بایت‌های PNG بومی و مفسر یکسان
 - [x] رفع اشکال: تابع هم‌نام در prelude بی‌صدا تعریف قبلی را جایگزین می‌کرد (`__u32` و run_cmd گیر می‌کرد)؛ حالا build خطا می‌دهد
@@ -157,13 +157,13 @@
 - [x] کلاینت X11 به ققنوس روی سوکت یونیکس (احراز MIT-MAGIC-COOKIE، نقشه‌ی صفحه‌کلید، ساخت پنجره با آیکون و بدون قاب،
   PutImage، رویدادها و ترجمه‌ی کلید، تغییر اندازه، نشانگر، CLIPBOARD (مالک و درخواست‌کننده)، جابه‌جایی/کوچک/بزرگ کردن پنجره)
 - [x] همه‌ی توابع داخلی حالا کد بومی دارند (هیچ تابع داخلی‌ای فقط در مفسر نیست)
-- [x] **محیط ققنوس (ide/main.qq) به کد ماشین بومی ساخته می‌شود** (۱ مگابایت، ۰٫۲۷ ثانیه) و در ۱۶ سناریو
+- [x] **محیط ققنوس (ide/main.gh) به کد ماشین بومی ساخته می‌شود** (۱ مگابایت، ۰٫۲۷ ثانیه) و در ۱۶ سناریو
   (تایپ، واگرد، پرانتز، توضیح، جابه‌جایی خط، فایل تازه، فرمان، ساخت، اجرا؛ زبان‌های fa، ar، he، hi، ja، ko) تصویر، خروجی و
   پرونده‌هایش با مفسر یکسان است — `scripts/native-ide-test.sh` در CI
 - [x] آزمون کوتاه پنجره‌ی واقعی روی نمایشگر :0 (مفسر و بومی یکسان: اندازه پس از کمینه‌ی ۲۷۰ مدیر پنجره، clipboard، اندازه‌ی صفحه)
 - [x] arg(0) در کد بومی = مسیر کامل منبع برنامه (مثل بسته؛ مفسر همان مسیر نوشته‌شده را می‌دهد)؛ self_exe() همان فایل اجرایی
 - [x] محیط ققنوس کامپایلر را با `compiler()` پیدا می‌کند: QQ_BIN، خودش اگر ghoghnoos است، ghoghnoos کنار فایل اجرایی، PATH
-  (پشتیبان: _backup/2026-11-02-ghoghnoos-native-ide/main.qq)
+  (پشتیبان: _backup/2026-11-02-ghoghnoos-native-ide/main.gh)
 - نتیجه: `زبان ث scripts/ci.sh` → exit 0
 
 ## آخرین فاصله‌های مفسر و کد بومی (2026-11-02، master)
@@ -174,26 +174,26 @@
 - [x] تست‌ها: tests/ok/native_extras، tests/rt_err/float_parse، tests/err/rem_str — «بومی: موفق 59   ناموفق 0   ردشده 0»
 
 ## خودمیزبانی — مرحله‌ی ۱: lexer به ققنوس (2026-11-02، master)
-- [x] `selfhost/lexer.qq` و `selfhost/qq.qq` (فرمان `tokens`)؛ توکن‌ها و پیام‌های خطا روی ۱۸۳ فایل .qq مخزن (شامل
+- [x] `selfhost/lexer.gh` و `selfhost/qq.gh` (فرمان `tokens`)؛ توکن‌ها و پیام‌های خطا روی ۱۸۳ فایل .gh مخزن (شامل
   tests/selfhost/lex_err برای همه‌ی پیام‌های lexer) بایت‌به‌بایت برابر بذر زبان ب — `scripts/selfhost-test.sh` در CI
 - [x] تابع‌های داخلی تازه: `is_alnum` و `print_err` (مفسر و بومی)
 
 ## خودمیزبانی — مرحله‌ی ۲: parser به ققنوس (2026-11-02، master)
-- [x] `selfhost/ast.qq` (گره‌ی یکسان برای همه‌ی درخت + چاپ با همان قالب `{:#?}` بذر) و `selfhost/parser.qq` (همه‌ی تبدیل‌ها:
+- [x] `selfhost/ast.gh` (گره‌ی یکسان برای همه‌ی درخت + چاپ با همان قالب `{:#?}` بذر) و `selfhost/parser.gh` (همه‌ی تبدیل‌ها:
   درون‌یابی رشته، `|>`، `+=` و مانند آن، پارامتر نوع، نام «Type.method» در impl)
 - [x] فرمان تازه‌ی بذر `ghoghnoos parse <file>` (فقط تجزیه) برای مقایسه
-- [x] درخت نحو و پیام خطا روی ۱۹۷ فایل .qq مخزن (شامل tests/selfhost/parse_err) برابر بذر؛ درخت محیط ققنوس (۴۸٬۶۹۶ خط) در ۰٫۶۸ ثانیه
+- [x] درخت نحو و پیام خطا روی ۱۹۷ فایل .gh مخزن (شامل tests/selfhost/parse_err) برابر بذر؛ درخت محیط ققنوس (۴۸٬۶۹۶ خط) در ۰٫۶۸ ثانیه
 
 ## خودمیزبانی — مرحله‌ی ۳: بررسی نوع، ماژول‌ها و ۳۰ زبان به ققنوس (2026-11-02، master)
-- [x] `selfhost/check.qq` (همه‌ی قاعده‌ها: generic با یکسان‌سازی، trait/impl، match کامل، آرگومان نام‌دار، متدها، Option/Result/`?`)،
-  `selfhost/loader.qq` (ماژول‌ها با همان ترتیب و شماره‌ی خط بذر)، `selfhost/report.qq` (fix_lines، `--diag=lines`)،
-  `selfhost/i18n.qq` (کاتالوگ‌ها و تطبیق قالب)، `selfhost/builtins.qq` (جدول امضاها؛ فرمان تازه‌ی بذر `builtins-sig`)
-- [x] `check` روی ۲۶۷ فایل .qq (شامل ۶۵ آزمون هدف‌دار tests/selfhost/check_err) به فارسی، انگلیسی و ژاپنی/`--diag=lines`
+- [x] `selfhost/check.gh` (همه‌ی قاعده‌ها: generic با یکسان‌سازی، trait/impl، match کامل، آرگومان نام‌دار، متدها، Option/Result/`?`)،
+  `selfhost/loader.gh` (ماژول‌ها با همان ترتیب و شماره‌ی خط بذر)، `selfhost/report.gh` (fix_lines، `--diag=lines`)،
+  `selfhost/i18n.gh` (کاتالوگ‌ها و تطبیق قالب)، `selfhost/builtins.gh` (جدول امضاها؛ فرمان تازه‌ی بذر `builtins-sig`)
+- [x] `check` روی ۲۶۷ فایل .gh (شامل ۶۵ آزمون هدف‌دار tests/selfhost/check_err) به فارسی، انگلیسی و ژاپنی/`--diag=lines`
   برابر بذر — `scripts/selfhost-test.sh` (۴۲ ثانیه)
 
 ## خودمیزبانی — مرحله‌ی ۴: مفسر به ققنوس (2026-11-02، master)
-- [x] `selfhost/interp.qq` و `selfhost/value.qq` (مقدار پویا، نمایش و برابری مثل بذر، Map مرتب، کپی مقداری)؛
-  `selfhost/builtin_calls.qq` ساخته‌شده با `tools/gen_selfhost_builtins.qq` (ابزار به خود ققنوس) — مفسر خودمیزبان توابع داخلی را
+- [x] `selfhost/interp.gh` و `selfhost/value.gh` (مقدار پویا، نمایش و برابری مثل بذر، Map مرتب، کپی مقداری)؛
+  `selfhost/builtin_calls.gh` ساخته‌شده با `tools/gen_selfhost_builtins.gh` (ابزار به خود ققنوس) — مفسر خودمیزبان توابع داخلی را
   مستقیم صدا می‌زند و خطاهای بوم/پنجره را با خط برنامه‌ی تفسیرشده می‌دهد
 - [x] `set_recursion_limit` و پشته‌ی ۱ گیگابایتی کد بومی (زبان الف-061)؛ بازگشت ۲۵۰ هزارتایی در هر دو حالت
 - [x] `run` روی ۵۹ برنامه (tests/ok، tests/rt_err، tests/rt_err_interp، ماژول‌ها) به فارسی و انگلیسی برابر بذر
@@ -218,22 +218,22 @@
 
 ## خودمیزبانی — مرحله‌ی ۵ و ۶: کدساز بومی به ققنوس و زبان الف (2026-11-02، master، زبان الف-063، زبان الف-064)
 - [x] توابع داخلی `read_bytes`، `write_bytes`، `set_exec` (زبان الف-063) در مفسر، کد بومی و مفسر خودمیزبان؛ tests/ok/bytes_io، tests/err/bytes_arg_type
-- [x] `selfhost/asm.qq` و `elf.qq`: اسکریپت ۱۷۴۱ دستوری `tests/selfhost/asm_script.txt` در بذر (آزمون زبان ب) و در ققنوس (مفسر، بومی،
+- [x] `selfhost/asm.gh` و `elf.gh`: اسکریپت ۱۷۴۱ دستوری `tests/selfhost/asm_script.txt` در بذر (آزمون زبان ب) و در ققنوس (مفسر، بومی،
   مفسر خودمیزبان) همان بایت‌ها را می‌دهد
-- [x] `selfhost/rt.qq` (روال‌های کد ماشین و جمع‌آوری زباله)، `moves.qq`، `gen_types.qq`، `gen.qq`، `gen_calls.qq`؛ فرمان `qq build`
+- [x] `selfhost/rt.gh` (روال‌های کد ماشین و جمع‌آوری زباله)، `moves.gh`، `gen_types.gh`، `gen.gh`، `gen_calls.gh`؛ فرمان `qq build`
 - [x] فایل اجرایی ۷۳ برنامه (tests/ok، regress، rt_err، bundle، ماژول‌ها، native_gfx، native_sys، tools، محیط ققنوس) به فارسی و
   انگلیسی بایت‌به‌بایت برابر `ghoghnoos build` بذر
-- [x] زبان الف: `qq build selfhost/qq.qq` → qq2 برابر qq ساخته‌ی بذر؛ qq2 → qq3 برابر (۲٫۹ مگابایت، 9.1s، ۳۳۱ مگابایت حافظه)
+- [x] زبان الف: `qq build selfhost/qq.gh` → qq2 برابر qq ساخته‌ی بذر؛ qq2 → qq3 برابر (۲٫۹ مگابایت، 9.1s، ۳۳۱ مگابایت حافظه)
 - زمان ساخت با کامپایلر خودمیزبان: hello 0.67s، محیط ققنوس 5.6s، خود کامپایلر 9.1s (بذر زبان ب: کمتر از ۱ ثانیه)
 - **راستی‌آزمایی نشده:** مجوز فایل خروجی `qq build` (chmod +x وابسته به umask؛ بذر 755).
 
 ## حذف کامل زبان ب؛ ققنوس فقط با ققنوس (2026-11-02، master، زبان الف-065)
-- [x] خط فرمان ققنوس (`selfhost/qq.qq`) همه‌ی فرمان‌های بذر: run، build، check، tokens، parse، ast، version، builtins، builtins-sig، help
+- [x] خط فرمان ققنوس (`selfhost/qq.gh`) همه‌ی فرمان‌های بذر: run، build، check، tokens، parse، ast، version، builtins، builtins-sig، help
 - [x] `زبان الف/ghoghnoos` + `scripts/build.sh` (سه مرحله، نقطه‌ی ثابت) ← `bin/ghoghnoos` و `bin/ghoghnoos-ide`؛ پیوند در `~/.local/bin`
 - [x] پیش از حذف، مرجع‌ها از بذر ثبت شد: `tests/selfhost/golden.txt` (۱۲۵۰ خروجی)؛ `scripts/golden.sh`
 - [x] `src/` (۲۲ فایل زبان ب)، `Cargo.toml`، `Cargo.lock`، `target/` حذف شد؛ پشتیبان: `_backup/2026-11-02-زبان ب-removal/زبان ب-seed.tar.gz`
-- [x] جایگزین‌ها به ققنوس: `tools/bench_compile.qq` (به‌جای پایتون)، `tools/i18n_check.qq compiler` (به‌جای آزمون زبان ب)،
-  `tools/i18n_compiler_check.qq` روی منبع ققنوس (۴۱۲ پیام، ۰ گم‌شده)؛ `prelude.qq` به `selfhost/` رفت؛ آزمون بسته‌ی خودبسنده حذف شد
+- [x] جایگزین‌ها به ققنوس: `tools/bench_compile.gh` (به‌جای پایتون)، `tools/i18n_check.gh compiler` (به‌جای آزمون زبان ب)،
+  `tools/i18n_compiler_check.gh` روی منبع ققنوس (۴۱۲ پیام، ۰ گم‌شده)؛ `prelude.gh` به `selfhost/` رفت؛ آزمون بسته‌ی خودبسنده حذف شد
 - [x] باگ: پیام‌های خود run_cmd (اجرا نشد، مهلت) در مفسر ققنوس با --lang ترجمه نمی‌شد (هنگام ساخت ثابت شده بود) — رفع شد
 - [x] محیط ققنوس: کلیک روی فایل/پوشه‌ی درخت کار نمی‌کرد (ترتیب ناحیه‌ها) — رفع شد، آزمون در ide-smoke؛ `ghoghnoos` در PATH نبود
 - [x] `زبان ث scripts/ci.sh` → «همه‌چیز سبز است» (۲۴۳ PASS): مفسر ۱۳۲، بومی ۶۲، ترجمه، golden ۱۲۵۰، ساخت ۷۴ برنامه × ۲ زبان،
@@ -297,7 +297,7 @@
 
 ## شبکه: TCP و HTTP با خود ققنوس (2026-11-03، master، زبان الف-071)
 - `tcp_connect/listen/accept/send/recv/closed/close`، `http_request/http_status/http_headers`، `byte_len` — فقط system call
-- `bin/ghoghnoos run language/tests/ok/net_tcp.qq` و `interp` → هر دو برابر `net_tcp.out` (اتصال، دو جهت، بستن، ۷ حالت خطا)
+- `bin/ghoghnoos run language/tests/ok/net_tcp.gh` و `interp` → هر دو برابر `net_tcp.out` (اتصال، دو جهت، بستن، ۷ حالت خطا)
 - `./scripts/net-test.sh` → `PASS net http (interp)`، `PASS net http (run)` (سرور HTTP ققنوسی: Content-Length، chunked، POST با بدنه‌ی فارسی، 404)
 - روی سایت واقعی (لبه‌ی محلی): `POST /api/simorgh/v1/chat/completions` بدون کلید → `401` با پیام زبان ب درست؛ `/api/health` → `200`
 - آزمون‌ها: run_tests ۱۳۵ PASS، native ۶۵ PASS، i18n ۱۲، selfhost همه، golden ۱۲۷۵ (۱۵ تازه)، native-ide/gfx/sys، ide-smoke، صفر وابستگی
@@ -322,9 +322,9 @@
 - CI: همه سبز (run_tests ۱۳۵، native ۶۵، i18n، selfhost، golden، gfx/sys/ide بومی، net، ide-smoke، ide-chat، package، صفر وابستگی)
 
 ## مرحله‌ی ۲: بایت‌ها با SIMD (2026-11-03، master، زبان الف-074)
-- `bin/ghoghnoos run language/bench/bytes_gbps.qq ~/.cache/qq-bench-1g.bin` (1,056,960,597 بایت، یک هسته):
+- `bin/ghoghnoos run language/bench/bytes_gbps.gh ~/.cache/qq-bench-1g.bin` (1,056,960,597 بایت، یک هسته):
   `byte_count` **10.26 GB/s** (103ms)، `byte_find` **10.67 GB/s** (99ms)، خواندن فایل 906ms (قبلاً 3364ms)؛ شمار خط‌ها برابر `grep -زبان پ`
-- درستی: `bytes_simd.qq` → «mismatches: 0» در مفسر و بومی؛ همه‌ی CI سبز (run_tests ۱۳۶، native ۶۶، golden ۱۲۸۵، package، ide-chat، ...)
+- درستی: `bytes_simd.gh` → «mismatches: 0» در مفسر و بومی؛ همه‌ی CI سبز (run_tests ۱۳۶، native ۶۶، golden ۱۲۸۵، package، ide-chat، ...)
 - صفحه‌ی سایت زنده است: https://www.karafzardigital.com/ghoghnoos (دانلود ۸ مگابایت، Range 206 از لبه‌ی زبان ب)
 
 ## رمزنگاری پایه‌ی TLS (2026-11-03، master، زبان الف-075)
@@ -336,7 +336,7 @@
 ## TLS 1.3 (2026-11-03، master، زبان الف-076)
 - `./scripts/tls-test.sh` → زمان‌بندی کلید RFC 8448: ۱۴/۱۴ بومی و ۱۴/۱۴ مفسر؛ دست‌دهی زنده + HTTP با openssl s_server
   (سرور گزارش داد: «New, TLSv1.3, Cipher is TLS_CHACHA20_POLY1305_SHA256»)؛ سرور بدون رمز ما → شکست تمیز
-- دستی روی اینترنت: `tls_live.qq 172.67.200.84 443 www.karafzardigital.com /api/health` → دست‌دهی با Cloudflare (۴ گواهی)،
+- دستی روی اینترنت: `tls_live.gh 172.67.200.84 443 www.karafzardigital.com /api/health` → دست‌دهی با Cloudflare (۴ گواهی)،
   «HTTP/1.1 200 OK» — همه‌ی رمزنگاری با خود ققنوس
 - دو اشتباه خودم در مقدار مورد انتظار (برچسب‌های جابه‌جا در استخراج از متن RFC)؛ کد درست بود، با متن RFC تأیید و اصلاح شد
 - **مانده:** بررسی گواهی و امضای سرور، DNS، اتصال https در `http_request` و محیط ققنوس
@@ -349,7 +349,7 @@
 - اشتباه خودم: ۱۲ رقم از ثابت‌های K در SHA-512 جا افتاده بود؛ با تعریف ریاضی (ریشه‌ی سوم اول‌ها) پیدا و درست شد
 
 ## T00 بهداشت و هم‌گامی مستندات (2026-11-03، master)
-- G001: کار X.509/ECDSA پیش از T00 کامل و سبز کامیت شد (`0ff72f1`)؛ `ide/sample/src/hello.qq` تغییر صاحب پروژه است، دست نخورد
+- G001: کار X.509/ECDSA پیش از T00 کامل و سبز کامیت شد (`0ff72f1`)؛ `ide/sample/src/hello.gh` تغییر صاحب پروژه است، دست نخورد
 - G002: به `_backup/root-2026-11/` منتقل شد (حذف نشد): `.path-migration-backup.tgz`، `.policy-backup.tgz`، `.rename-backup.tgz`،
   `CLAUDE.md.bak2`، `TRADEMARK.md.bak`، `report.sh.bak`؛ `_backup/` به `.gitignore`
 - G003: `docs/REQUIREMENTS.md` بخش ۱۴ (جدول بندهای جایگزین‌شده؛ R-011 دست نخورد، تناقضش ثبت شد — Q1)
@@ -361,8 +361,8 @@
   ندارند ← G509)، `COMPILE_SPEED.md`، `BACKLOG.md` (سرریز پشته با اجرای واقعی تأیید شد: پیام و کد ۱)، `ROADMAP_SELFHOST.md`،
   `LEARNING_LAYERS.md` (قاعده‌ی ۵ ← زبان الف-037)، `CAPABILITY_MATRIX.md` (ردیف ۸ و ۴۶)، `prompts/00-master-context.md`
 - G007: `docs/NEXT.md`
-- G008: `language/tools/docs_check.qq` در CI → «125 paths checked, 0 missing»
-- G009: ۱۳ نمونه‌ی grammar به نحو امروز (زبان الف-078)؛ ۵ نمونه اجرا می‌شوند و به `language/tests/ok/grammar_*.qq` رفتند (مفسر = بومی)؛
+- G008: `language/tools/docs_check.gh` در CI → «125 paths checked, 0 missing»
+- G009: ۱۳ نمونه‌ی grammar به نحو امروز (زبان الف-078)؛ ۵ نمونه اجرا می‌شوند و به `language/tests/ok/grammar_*.gh` رفتند (مفسر = بومی)؛
   ۸ نمونه با شناسه‌ی CHECKLIST منتظرند (`language/tests/grammar/README.md`)
 - CLAUDE.md: بخش «طرح اصلی» (پشتیبان: `_backup/2026-11-03-claude-md/CLAUDE.md`)
 - CI: `زبان ث scripts/ci.sh` → ۲۹۶ PASS؛ تنها شکست‌ها golden نمونه‌های grammar بازنویسی‌شده بود (انتظاری)؛ بعد از ثبت:
@@ -372,7 +372,7 @@
 ## هماهنگی با طرح به‌روزشده‌ی صاحب پروژه (2026-11-03، master)
 - خوانده شد: OWNER_WISHES (W-01 تا W-25)، libraries (README، COVERAGE_MAP، LIBRARIES_LIST B001–B069)، T22، T24، CHECKLIST ۲۲ تا ۲۶،
   T17 (S9–S16)، T03 (G410–G417)؛ LEGACY_PHASES (۵۷۳ خط) فقط سرفصل‌ها مرور شد (متن پرامپت‌های قدیمی که نشست‌های پیشین کامل خوانده بودند)
-- `bin/ghoghnoos run language/tools/docs_check.qq` → «134 paths checked, 0 missing»؛ `زبان ث scripts/ci.sh` → «همه‌چیز سبز است» (۲۹۶ PASS)
+- `bin/ghoghnoos run language/tools/docs_check.gh` → «134 paths checked, 0 missing»؛ `زبان ث scripts/ci.sh` → «همه‌چیز سبز است» (۲۹۶ PASS)
 - کامیت جدای تغییرات صاحب پروژه: `9f3e4a9`
 - بررسی خودکار شناسه‌ها: همه‌ی Gxxx نام‌برده در OWNER_WISHES، libraries، tracks، MASTER و ROADMAP در CHECKLIST تعریف شده‌اند؛ تکراری نیست
 - تناقض‌ها: زبان الف-079 (۸ بند)؛ تصمیم زبان الف-080 (TLS در زبان، آذر رویش می‌سازد)؛ MASTER §۵ و ردیف M1، T24 به‌روز شد
@@ -382,7 +382,7 @@
 - زنده: `dns_lookup("www.karafzardigital.com")` → 104.21.13.137 (یکی از نشانی‌های Cloudflare سایت؛ getent همان لحظه 172.67.200.84 داد)،
   نام ناموجود → ""؛ `http_request("http://localhost:3000/api/health")` با نام → 200
 - `./scripts/dns-test.sh` → PASS run و interp (سرور DNS جانشین ققنوسی: A، حروف بزرگ، CNAME، NXDOMAIN، پاسخ جعلی با شناسه‌ی نادرست
-  نادیده گرفته شد، hosts، برچسب نامعتبر)؛ `language/tests/ok/udp_basic.qq` (مفسر = بومی)
+  نادیده گرفته شد، hosts، برچسب نامعتبر)؛ `language/tests/ok/udp_basic.gh` (مفسر = بومی)
 - سبز: run_tests ۱۴۲، native ۷۲، net، tls، selfhost، i18n، package، صفر وابستگی؛ golden «1350 ثبت» (فقط افزوده، صفر حذف)
 - اجرا نشد در این قدم: crypto-test (فقط prelude شبکه عوض شد؛ tls-test بردارها و دست‌دهی زنده را پوشش داد)، ide-chat
 - مانده از G108: رکورد AAAA (با G109 IPv6)
@@ -391,7 +391,7 @@
 - زنده: `import qq.web` + `web_request("GET", "https://www.karafzardigital.com/api/health", ...)` → 200 با بررسی کامل گواهی (1.5s با DNS)؛
   نام ناموجود → `web_error()` «name not found»
 - `./scripts/tls-test.sh` → ۹ PASS (دو آزمون تازه: https با qq.web، و رد گواهی نامعتبر از راه qq.web)
-- `language/tests/ok/std_import.qq` (مفسر = بومی؛ HMAC با openssl فقط برای سنجش برابر)، `language/tests/err/std_missing.qq` (پیام ۳۰ زبان)
+- `language/tests/ok/std_import.gh` (مفسر = بومی؛ HMAC با openssl فقط برای سنجش برابر)، `language/tests/err/std_missing.gh` (پیام ۳۰ زبان)
 - `./scripts/package-test.sh` → ۹ PASS (تازه: `import qq.crypto` در کامپایلر نصب‌شده بدون درخت منبع)
 - سبز: run_tests ۱۴۴، native ۷۳، selfhost، i18n، crypto (همه مفسر = بومی)، dns، net، صفر وابستگی، golden «1350 ثبت»، docs_check ۰ گمشده
 - راستی‌آزمایی نشده / مانده: محیط ققنوس با https (TLS امروز مسدودکننده است)؛ `http_request("https://")` هم‌نام (T08)؛ RSA، AES-GCM، IPv6
@@ -410,9 +410,9 @@
 - راستی‌آزمایی نشده: رد redirect از https به http (سرور آزمون https که redirect بدهد نداریم؛ منطق در کد است)
 
 ## T10: امضای RSA (G103) (2026-11-03، master، زبان الف-087)
-- `bin/ghoghnoos run language/tests/crypto/vectors_rsa.qq` → «PKCS#1 v1.5 matched: 258 wrong: 0»، «PSS matched: 108 wrong: 0» (4.6s)
+- `bin/ghoghnoos run language/tests/crypto/vectors_rsa.gh` → «PKCS#1 v1.5 matched: 258 wrong: 0»، «PSS matched: 108 wrong: 0» (4.6s)
 - `./scripts/tls-test.sh` → ۱۱ PASS (تازه: گواهی RSA و CertificateVerify با RSA-PSS روی سرور آزمون)
-- زنده با `tls_live.qq`: www.google.com، github.com (ECDSA)، www.microsoft.com، www.apple.com (RSA-PSS، زنجیره‌ی RSA)، سایت خودمان — همه 200
+- زنده با `tls_live.gh`: www.google.com، github.com (ECDSA)، www.microsoft.com، www.apple.com (RSA-PSS، زنجیره‌ی RSA)، سایت خودمان — همه 200
 
 ## محیط ققنوس: نشان، سرعت، پنل راست سیمرغ؛ پاسخ ناقص و چند نشانی (2026-11-03، master، زبان الف-088 تا زبان الف-090)
 - نشان: WM_CLASS هر برنامه + `~/.local/share/applications/ghoghnoos-ide.desktop` (دیدن در داک: راستی‌آزمایی چشمی صاحب پروژه)
@@ -430,11 +430,11 @@
 ## صدای سیمرغ و حرکت لب در محیط ققنوس؛ سه رفع کتابخانه؛ پراکسی سیستم (2026-11-03، زبان الف-092)
 - `qq.audio` (تازه): پخش و ضبط بی‌انتظار روی سرور صدای سیستم؛ زنده: بوق ۰٫۴ ثانیه در 435ms پخش شد، ضبط ۱ ثانیه = 32000 بایت در 1044ms؛
   صدای واقعی سیمرغ از سایت (`/api/simorgh/tts`، 22050Hz) بی‌انتظار در 2239ms با 221 گام پخش شد.
-- `language/tests/ok/audio_wav.qq` (WAV رفت‌وبرگشت، خطاها، بلندی، tagstruct) → مفسر = بومی.
+- `language/tests/ok/audio_wav.gh` (WAV رفت‌وبرگشت، خطاها، بلندی، tagstruct) → مفسر = بومی.
 - `scripts/ide-chat-test.sh` → ۱۷ PASS (تازه: صدا به ترتیب asr ← chat ← tts، WAV کامل، متن شنیده‌شده = پرسش، خواندن متن بی‌کد،
   صدای کوتاه بی‌درخواست، پرسش تایپی بی‌صدا).
 - `scripts/tls-test.sh` → همه PASS، ۸ تازه: پراکسی (با و بی‌انتظار)، رد پراکسی، no_proxy، انتخاب پراکسی (مفسر و بومی)، socks ← مستقیم،
-  «اولین بایت کند ایستادن نیست»، «ایستادن وسط پاسخ: GET از نشانی بعدی»، «POST فرستاده‌شده دوباره نمی‌رود». هر دو آزمون آخر با `web.qq` قدیمی
+  «اولین بایت کند ایستادن نیست»، «ایستادن وسط پاسخ: GET از نشانی بعدی»، «POST فرستاده‌شده دوباره نمی‌رود». هر دو آزمون آخر با `web.gh` قدیمی
   شکست می‌خورند (POST به نشانی دوم دوباره رفت — دیده شد).
 - رگرسیون `0003-tcp-send-closed-peer-sigpipe`: prelude قدیمی ← کد خروج 141؛ تازه ← سبز.
 - زنده با سایت (از راه پراکسی سیستم): `web_begin` + WAV 105KB ← `/api/simorgh/asr` ← «سلام سیمور پالت چطوره؟» در 13.9 ثانیه؛ در محیط،
@@ -457,9 +457,9 @@
 - i18n محیط: ۳۰ زبان، ۱۶۹ کلید، ۰ مشکل.
 
 ## T10: AES و AES-GCM زمان‌ثابت؛ TLS_AES_128_GCM_SHA256 (2026-11-04، زبان الف-095)
-- `bin/ghoghnoos run language/tests/crypto/vectors_aes.qq` → FIPS 197 زبان پ.1/زبان پ.2/زبان پ.3 PASS، Wycheproof «matched: 316 wrong: 0» در 0.68s.
+- `bin/ghoghnoos run language/tests/crypto/vectors_aes.gh` → FIPS 197 زبان پ.1/زبان پ.2/زبان پ.3 PASS، Wycheproof «matched: 316 wrong: 0» در 0.68s.
 - مفسر (حالت کوتاه، ۴۰ مورد) = بومی، 2m21s.
-- `vectors_tls13.qq` → ۱۸/۱۸ بومی و مفسر؛ ۴ تازه: رکورد رمزشده‌ی دست‌دهی سرور RFC 8448 (679 بایت) و Finished کلاینت، بستن و باز کردن
+- `vectors_tls13.gh` → ۱۸/۱۸ بومی و مفسر؛ ۴ تازه: رکورد رمزشده‌ی دست‌دهی سرور RFC 8448 (679 بایت) و Finished کلاینت، بستن و باز کردن
   بایت‌به‌بایت، رکورد دست‌خورده رد.
 - `scripts/tls-test.sh`: «server with only AES-128-GCM: handshake + HTTP» (openssl فقط با این رمز) PASS؛ «بی‌رمز مشترک» حالا با
   TLS_AES_256_GCM_SHA384 PASS.
@@ -477,7 +477,7 @@
 - ساخت سه‌مرحله‌ای با `build.sh --update-seed`، هر بار نقطه‌ی ثابت برقرار.
 - `aes_ctr_hw` با سه کلید FIPS 197 (128/192/256): 69c4e0d8…، dda97ca4…، 8ea2b7ca… در مفسر و بومی؛ دو بلوک با چرخش شمارنده 0xffffffff←0
   برابر مسیر نرم‌افزاری؛ کلید با اندازه‌ی نادرست ← "".
-- `vectors_aes.qq` ← ۳۱۶/۳۱۶ با AES-NI و ۳۱۶/۳۱۶ با `QQ_NO_AESNI=1` (خروجی دو مسیر یکسان؛ در crypto-test هم)؛ `vectors_tls13.qq` ۱۸/۱۸؛
+- `vectors_aes.gh` ← ۳۱۶/۳۱۶ با AES-NI و ۳۱۶/۳۱۶ با `QQ_NO_AESNI=1` (خروجی دو مسیر یکسان؛ در crypto-test هم)؛ `vectors_tls13.gh` ۱۸/۱۸؛
   tls-test: «server with only AES-128-GCM» PASS.
 - سرعت (رکورد ۱۶KB، ۳ ثانیه): AES-128-GCM 5978KB/s (پیش‌تر 144KB/s)؛ ChaCha20-Poly1305 7301KB/s؛ AES-CTR <1ms، GHASH 2ms در هر رکورد.
 
@@ -486,50 +486,50 @@
 - ساخت دومرحله‌ای (time_us) نقطه‌ی ثابت برقرار؛ ide-smoke ۱۸، native-ide ۱۶، chat ۲۴، مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵؛ i18n ۰ مشکل.
 
 ## T10: TLS_AES_256_GCM_SHA384 (2026-11-04، زبان الف-099)
-- `vectors_sha.qq`: HMAC-SHA-384 RFC 4231 #1، #2، #6 PASS در مفسر و بومی؛ `vectors_tls13.qq` ۱۸/۱۸ (مسیر SHA-256 بی‌تغییر).
+- `vectors_sha.gh`: HMAC-SHA-384 RFC 4231 #1، #2، #6 PASS در مفسر و بومی؛ `vectors_tls13.gh` ۱۸/۱۸ (مسیر SHA-256 بی‌تغییر).
 - `scripts/tls-test.sh` ← ۲۳ PASS؛ تازه: «server with only AES-256-GCM-SHA384: handshake + HTTP»، «بی‌رمز مشترک (AES-CCM)».
 - زنده: سایت، google، github، microsoft همه 200 (ChaCha20 انتخاب شد).
 
 ## هماهنگی مستندات با طرح اصلی (2026-11-05، زبان الف-100 و زبان الف-101)
 - `زبان ث scripts/ci.sh` ← «همه‌چیز سبز است»: مفسر 146/146، بومی 75/75، golden 1415، selfhost 89 برنامه و نقطه‌ی ثابت،
   TLS همه PASS (شامل AES-128 و AES-256-GCM)، docs_check «163 paths checked, 0 missing»، صفر وابستگی.
-- کامیت‌ها: 2c7662a (زبان الف-100، NEXT)، 13d3dd1 (بازتولید embedded.qq).
+- کامیت‌ها: 2c7662a (زبان الف-100، NEXT)، 13d3dd1 (بازتولید embedded.gh).
 - اعمال زبان الف-100 (زبان الف-101): جدول S9 تا S16، MASTER بخش ۱ و ۵، عنوان T17، README کتابخانه‌ها، G2604، هشدار تاریخی LEGACY_PHASES.
-  ابزار تازه‌ی اطلاع‌رسانی `language/tools/plan_check.qq` (مسیرهای طرح اصلی؛ خارج از CI) نوشته شد و **هنوز اجرا نشده**.
-- راستی‌آزمایی نشده: `bin/ghoghnoos run language/tools/plan_check.qq` و docs_check پس از اصلاحات زبان الف-101.
+  ابزار تازه‌ی اطلاع‌رسانی `language/tools/plan_check.gh` (مسیرهای طرح اصلی؛ خارج از CI) نوشته شد و **هنوز اجرا نشده**.
+- راستی‌آزمایی نشده: `bin/ghoghnoos run language/tools/plan_check.gh` و docs_check پس از اصلاحات زبان الف-101.
 
 ## T10: بررسی session id در ServerHello و بردارهای P-256 (2026-11-13)
 - `زبان ث scripts/p256-check.sh` پیش از اصلاح session id سبز شد؛ شامل ساخت سه‌مرحله‌ای، بردارهای RFC 6979 و RFC 5903 §8.1، مقایسه‌ی ladder با double-and-add برای ۲۵ اسکالر، آزمون‌های ورودی نامعتبر، `crypto-test.sh`، `tls-test.sh` و CI.
-- `language/lib/qq/tls.qq`: در `server_hello`، `legacy_session_id_echo` با شناسه‌ی ClientHello به‌صورت ثابت‌زمان مقایسه می‌شود؛ طول حداکثر ۳۲، کوتاهی پیام و طول extension نیز بررسی می‌شود.
-- `language/tests/crypto/vectors_tls13.qq`: چهار آزمون رگرسیون برای شناسه‌ی نابرابر، طول بیش از ۳۲، فیلد ناقص و شناسه‌ی خالیِ برابر. `scripts/tls-test.sh`: ۲۲/۲۲ بردار در مفسر و بومی و همه‌ی آزمون‌های زنده PASS.
+- `language/lib/qq/tls.gh`: در `server_hello`، `legacy_session_id_echo` با شناسه‌ی ClientHello به‌صورت ثابت‌زمان مقایسه می‌شود؛ طول حداکثر ۳۲، کوتاهی پیام و طول extension نیز بررسی می‌شود.
+- `language/tests/crypto/vectors_tls13.gh`: چهار آزمون رگرسیون برای شناسه‌ی نابرابر، طول بیش از ۳۲، فیلد ناقص و شناسه‌ی خالیِ برابر. `scripts/tls-test.sh`: ۲۲/۲۲ بردار در مفسر و بومی و همه‌ی آزمون‌های زنده PASS.
 - `QQ_BLESS=1 زبان ث scripts/golden.sh`: ۱۴۵۵ خروجی مرجع ثبت شد؛ نسخه‌ی قبلی در `_backup/2026-11-13-tls-session-id/language/tests/selfhost/golden.txt` نگه‌داری شد.
-- `زبان ث scripts/ci.sh`: «همه‌چیز سبز است»؛ مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵، selfhost شامل ۱۵۲ اجرای تفاضلی و ۹۰ برنامه‌ی بومی، رمزنگاری P-256 شانزده بررسی، TLS سبز، docs_check برابر ۲۱۸ مسیر بدون مورد گمشده، plan_check برابر ۱۳۱ مسیر بدون مورد گمشده و بررسی صفر وابستگی سبز. پس از افزودن همین گزارش‌ها: `./bin/ghoghnoos run language/tools/docs_check.qq` برابر ۲۲۳ مسیر بدون مورد گمشده و `./bin/ghoghnoos run language/tools/plan_check.qq` برابر ۱۳۱ مسیر بدون مورد گمشده.
+- `زبان ث scripts/ci.sh`: «همه‌چیز سبز است»؛ مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵، selfhost شامل ۱۵۲ اجرای تفاضلی و ۹۰ برنامه‌ی بومی، رمزنگاری P-256 شانزده بررسی، TLS سبز، docs_check برابر ۲۱۸ مسیر بدون مورد گمشده، plan_check برابر ۱۳۱ مسیر بدون مورد گمشده و بررسی صفر وابستگی سبز. پس از افزودن همین گزارش‌ها: `./bin/ghoghnoos run language/tools/docs_check.gh` برابر ۲۲۳ مسیر بدون مورد گمشده و `./bin/ghoghnoos run language/tools/plan_check.gh` برابر ۱۳۱ مسیر بدون مورد گمشده.
 - پشتیبان پیش از ویرایش فایل‌های TLS، آزمون و مستندات: `_backup/2026-11-13-tls-session-id/`. G107 کامل نیست؛ CAVP/Wycheproof، KeyUpdate و alert کامل هنوز مانده‌اند.
 
 ## T10: Wycheproof، KeyUpdate و بستن TLS تمیز (2026-11-13)
-- `vectors_p256.qq`: RFC 5903 §8.1 همراه Wycheproof tcIdهای 1، 3–5 و 332–334؛ tcId 1 پس از تطبیق دقیق نقطه‌ی عمومی با فایل رسمی اصلاح شد. ۲۳ بررسی P-256 بومی سبز.
-- `tls.qq`: مشتق‌سازی traffic secret جدید با label استاندارد `traffic upd`، چرخش کلید/IV و reset شمارنده‌ی هر جهت؛ مدیریت پیام KeyUpdate تکه‌تکه و پاسخ به درخواست همتا.
+- `vectors_p256.gh`: RFC 5903 §8.1 همراه Wycheproof tcIdهای 1، 3–5 و 332–334؛ tcId 1 پس از تطبیق دقیق نقطه‌ی عمومی با فایل رسمی اصلاح شد. ۲۳ بررسی P-256 بومی سبز.
+- `tls.gh`: مشتق‌سازی traffic secret جدید با label استاندارد `traffic upd`، چرخش کلید/IV و reset شمارنده‌ی هر جهت؛ مدیریت پیام KeyUpdate تکه‌تکه و پاسخ به درخواست همتا.
 - `tls_recv`: مدیریت `close_notify` و fatal alert، رد محتوای TLS نامعتبر، و گزارش قطع TCP بدون `close_notify`. `qq.web` ناهمگام خطای TLS را پیش از پذیرش پاسخ ناقص منتشر می‌کند.
-- `vectors_tls13.qq`: ۳۰/۳۰ بررسی در مفسر و بومی، شامل بردار مستقل traffic-update، alertهای malformed/fatal و پیام KeyUpdate تکه‌تکه.
+- `vectors_tls13.gh`: ۳۰/۳۰ بررسی در مفسر و بومی، شامل بردار مستقل traffic-update، alertهای malformed/fatal و پیام KeyUpdate تکه‌تکه.
 - `tls-test.sh`: آزمون زنده با OpenSSL محلی؛ KeyUpdate با/بی‌درخواست، چرخش کلید در هر دو جهت و دریافت `close_notify`؛ سایر آزمون‌های TLS/HTTPS نیز سبز.
 - `زبان ث scripts/p256-check.sh`: ساخت، ۲۳ آزمون P-256، crypto، TLS و CI کامل سبز؛ در اجرای CI `docs_check` برابر ۲۲۳ و `plan_check` برابر ۱۳۱ مسیر بود. پس از افزودن همین گزارش‌ها، بررسی مستقل نهایی به‌ترتیب ۲۲۳ و ۱۳۳ مسیر را بدون مورد گمشده یافت.
 - NIST CAVP ECC CDH هنوز آزموده نشده است (دریافت منبع در این محیط HTTP 503 بود)؛ بنابراین G107 و تکمیل کل T10 را تمام‌شده علامت نزن.
 - golden پیش از بازتولید به `_backup/2026-11-13-tls-keyupdate/language/tests/selfhost/golden.txt` پشتیبان‌گیری شد؛ اکنون ۱۴۶۰ خروجی ثبت شده است.
 
 ## G2907، G1102، G1103: دوربین، JPEG، BLAKE2، Argon2 و KDF (2026-11-11 تا 2026-11-13)
-- [x] دوربین (V4L2، فقط `__syscall` در prelude): `camera_open`، `camera_frame`، `camera_width`، `camera_height`، `camera_name`، `camera_close`، `yuyv_to_rgb` در `language/compiler/prelude.qq`، `builtins.qq` و `builtin_calls.qq` (زبان الف-106)؛ MJPG هم پذیرفته می‌شود و `camera_picture` در `qq.jpeg` هر دو فرمت را به RGB می‌دهد (زبان الف-109).
+- [x] دوربین (V4L2، فقط `__syscall` در prelude): `camera_open`، `camera_frame`، `camera_width`، `camera_height`، `camera_name`، `camera_close`، `yuyv_to_rgb` در `language/compiler/prelude.gh`، `builtins.gh` و `builtin_calls.gh` (زبان الف-106)؛ MJPG هم پذیرفته می‌شود و `camera_picture` در `qq.jpeg` هر دو فرمت را به RGB می‌دهد (زبان الف-109).
   دستور: `زبان ث scripts/camera-build.sh` (دو گام با `--update-seed`)؛ خروجی: «ساخته شد: bin/ghoghnoos (5615896 بایت، نقطه‌ی ثابت برقرار)»؛ `زبان ث scripts/camera-test.sh` ← `PASS  camera: 16 checks` (بدون باز کردن دوربین).
-- [x] رمزگشای JPEG پایه `language/lib/qq/jpeg.qq` (زبان الف-107): `زبان ث scripts/jpeg-test.sh` ← `PASS  jpeg: 21 checks`.
-- [x] `language/lib/qq/kdf.qq` (زبان الف-108): PBKDF2-HMAC-SHA256 و scrypt؛ `زبان ث scripts/kdf-test.sh` ← `PASS  kdf: 11 checks (native)` با بردارهای RFC 7914.
-- [x] `language/lib/qq/blake2.qq` (زبان الف-110): BLAKE2b و BLAKE2s؛ `زبان ث scripts/blake2-test.sh` ← `PASS  blake2: 9 checks (native)` با بردارهای RFC 7693 (نمونه‌ی «abc» و خودآزمون پیوست E).
-- [x] `language/lib/qq/argon2.qq` (زبان الف-111): Argon2d/i/id؛ `زبان ث scripts/argon2-test.sh` ← `PASS  argon2: 20 checks (native)` با بردارهای RFC 9106 بخش ۵ (سه تگ و کلمه‌های حافظه).
-- هر پنج آزمون در `scripts/ci.sh` هم اجرا می‌شوند؛ آخرین `scripts/ci.sh` همه را PASS داد و تنها خط ناسبز golden فایل `language/tests/crypto/vectors_x509.qq` بود که به‌دست جلسه‌ی دیگر عوض شده و باید پس از بازبینی `git diff` دوباره ثبت شود.
+- [x] رمزگشای JPEG پایه `language/lib/qq/jpeg.gh` (زبان الف-107): `زبان ث scripts/jpeg-test.sh` ← `PASS  jpeg: 21 checks`.
+- [x] `language/lib/qq/kdf.gh` (زبان الف-108): PBKDF2-HMAC-SHA256 و scrypt؛ `زبان ث scripts/kdf-test.sh` ← `PASS  kdf: 11 checks (native)` با بردارهای RFC 7914.
+- [x] `language/lib/qq/blake2.gh` (زبان الف-110): BLAKE2b و BLAKE2s؛ `زبان ث scripts/blake2-test.sh` ← `PASS  blake2: 9 checks (native)` با بردارهای RFC 7693 (نمونه‌ی «abc» و خودآزمون پیوست E).
+- [x] `language/lib/qq/argon2.gh` (زبان الف-111): Argon2d/i/id؛ `زبان ث scripts/argon2-test.sh` ← `PASS  argon2: 20 checks (native)` با بردارهای RFC 9106 بخش ۵ (سه تگ و کلمه‌های حافظه).
+- هر پنج آزمون در `scripts/ci.sh` هم اجرا می‌شوند؛ آخرین `scripts/ci.sh` همه را PASS داد و تنها خط ناسبز golden فایل `language/tests/crypto/vectors_x509.gh` بود که به‌دست جلسه‌ی دیگر عوض شده و باید پس از بازبینی `git diff` دوباره ثبت شود.
 - انجام نشده: آزمون با دوربین واقعی (`QQ_CAMERA_LIVE=1 زبان ث scripts/camera-test.sh`) و دوربین فقط-MJPEG؛ پنل دوربین در محیط ققنوس؛ مسیر AC و رنگ سه‌مؤلفه‌ای JPEG با فریم واقعی؛ SHA-3/SHAKE و BLAKE3 (بقیه‌ی G1102)؛ سرعت Argon2 با حافظه‌ی بزرگ؛ اندازه‌گیری هزینه‌ی کامپایل (زبان الف-026).
 
 ## T10: تکمیل بردارهای P-256، Wycheproof و آزمون‌های زنده‌ی TLS (2026-11-14)
-- `vectors_p256_cavp.qq`: هر ۲۵ رکورد P-256 از NIST CAVS 14.1 ECC CDH (COUNT 0..24) روی کد بومی PASS؛ داده‌ی تعبیه‌شده بایت‌به‌بایت با فایل منبع مقایسه شد. این آزمون، گواهی رسمی NIST نیست.
-- `vectors_p256_wycheproof.qq`: تمام ۳۳۰ مورد `valid` از Wycheproof ECDH/secp256r1؛ هر رکورد (tcId، scalar، نقطه، راز مشترک) بایت‌به‌بایت با زبان ب منبع تطبیق داده شد و ۳۳۰/۳۳۰ PASS.
-- `vectors_p256_wycheproof_invalid.qq`: ۱۶ مورد InvalidCurveAttack، tcId 332–347، از ورودی نقطه‌ی خام P-256 رد شدند؛ تطبیق نقطه‌ها با زبان ب منبع دقیق بود. این دامنه فقط موارد قابل‌آزمون از API نقطه‌ی SEC1 را شامل می‌شود، نه مواردی که نامعتبر بودنشان فقط به پارامتر منحنی/ترتیب داخل SPKI وابسته است.
+- `vectors_p256_cavp.gh`: هر ۲۵ رکورد P-256 از NIST CAVS 14.1 ECC CDH (COUNT 0..24) روی کد بومی PASS؛ داده‌ی تعبیه‌شده بایت‌به‌بایت با فایل منبع مقایسه شد. این آزمون، گواهی رسمی NIST نیست.
+- `vectors_p256_wycheproof.gh`: تمام ۳۳۰ مورد `valid` از Wycheproof ECDH/secp256r1؛ هر رکورد (tcId، scalar، نقطه، راز مشترک) بایت‌به‌بایت با زبان ب منبع تطبیق داده شد و ۳۳۰/۳۳۰ PASS.
+- `vectors_p256_wycheproof_invalid.gh`: ۱۶ مورد InvalidCurveAttack، tcId 332–347، از ورودی نقطه‌ی خام P-256 رد شدند؛ تطبیق نقطه‌ها با زبان ب منبع دقیق بود. این دامنه فقط موارد قابل‌آزمون از API نقطه‌ی SEC1 را شامل می‌شود، نه مواردی که نامعتبر بودنشان فقط به پارامتر منحنی/ترتیب داخل SPKI وابسته است.
 - `scripts/crypto-test.sh` این سه فایل را اجرا و خروجی شکست را به exit code غیرصفر تبدیل می‌کند؛ `scripts/p256-check.sh` از همین مسیر استفاده می‌کند.
 - `زبان ث -n scripts/crypto-test.sh scripts/p256-check.sh scripts/tls-test.sh` سبز.
 - `زبان ث scripts/p256-check.sh` با exit code ۰: ساخت سه‌مرحله‌ای و نقطه‌ی ثابت برقرار؛ P-256؛ رمزنگاری شامل ۲۵ CAVS و ۳۳۰/۱۶ Wycheproof؛ TLS شامل ۳۰/۳۰ در مفسر و بومی، handshake/HTTP، KeyUpdate دوطرفه، پاسخ به KeyUpdate نامعتبر با fatal alert، و `close_notify`؛ سپس CI کامل.
@@ -550,20 +550,20 @@
 ## T10: سخت‌گیری DER و آزمون‌های منفی X.509 (G101/G111، 2026-11-14)
 - پیش از ویرایش runtime/test، کپی‌های قبلی در `_backup/2026-11-14-g101-der/` و پیش از به‌روزرسانی تازه‌ی golden/runtime در `_backup/2026-11-14-g101-followup/` ذخیره شدند.
 - `qq.x509`: parser اکنون طول‌های DER کانونی، مصرف کامل درخت، INTEGER/BOOLEAN/BIT STRING/NULL/OID، ترتیب کانونی SET، انتهای دقیق گواهی، ترتیب فیلدهای اصلی، serial، زمان UTC/GeneralizedTime و یکسان‌بودن الگوریتم امضای TBS/بیرونی را بررسی می‌کند. SAN، basicConstraints، KU و EKU پردازش می‌شوند؛ RSA با کمتر از ۲۰۴۸ بیت رد می‌شود؛ EKU سرور روی leaf و issuer اعمال و critical ناشناخته fail-closed رد می‌شود.
-- `vectors_x509.qq`: اکنون ۵۶ بررسی در مفسر و بومی دارد، شامل DER بدشکل/SET-order، نسخه و فیلدهای اختیاری TBSCertificate، ساختار Name و شرط SAN بحرانی برای subject خالی، critical/default extension، نحو DNS SAN/wildcard، pathLen، KU/EKU و قواعد مرز DNS subtree. `tls-test.sh`: critical ناشناخته، nameConstraints غیرcritical، nameConstraints دارای IP/maximum (خارج از پشتیبانی)، EKU فقط codeSigning و RSA-1024 رد می‌شوند؛ همه‌ی آزمون‌های TLS زنده PASS.
+- `vectors_x509.gh`: اکنون ۵۶ بررسی در مفسر و بومی دارد، شامل DER بدشکل/SET-order، نسخه و فیلدهای اختیاری TBSCertificate، ساختار Name و شرط SAN بحرانی برای subject خالی، critical/default extension، نحو DNS SAN/wildcard، pathLen، KU/EKU و قواعد مرز DNS subtree. `tls-test.sh`: critical ناشناخته، nameConstraints غیرcritical، nameConstraints دارای IP/maximum (خارج از پشتیبانی)، EKU فقط codeSigning و RSA-1024 رد می‌شوند؛ همه‌ی آزمون‌های TLS زنده PASS.
 - `زبان ث scripts/build.sh` نقطه‌ی ثابت زبان الف را حفظ کرد؛ `زبان ث -n scripts/tls-test.sh` و `git diff --check` سبز؛ golden پس از پشتیبان‌گیری و راستی‌آزمایی ۱۵۴۰ خروجی دارد؛ آخرین `docs_check` برابر ۲۲۶ و `plan_check` برابر ۱۴۲ مسیر را بدون مورد گمشده یافتند.
 - G101/G106 همچنان بازند: DNS nameConstraints پیاده شده و آزمون زنده‌ی زنجیره آن را برای ریشه و میانی اعمال می‌کند؛ GeneralName غیر-DNS و maximum/minimum غیرصفر رد می‌شوند. mutation smoke-fuzz قطعی با ۸۸۲۷ ورودی اضافه شده، اما fuzz هدایت‌شده/طولانی‌مدت و ممیزی کامل قواعد Name/extension باقی‌اند. G111 نیز تا پیام خطای فارسی و آزمون‌های منفی تکمیلی کامل نیست.
 - `زبان ث scripts/ci.sh` پس از افزودن آزمون‌ها exit code صفر داد: مفسر ۱۴۶/۱۴۶، بومی ۷۵/۷۵، selfhost، golden ۱۵۴۰، X.509 native/interp (۴۶ بررسی)، AES، P-256، TLS، DNS، شبکه، محیط، package، docs_check (۲۲۶ مسیر)، plan_check (۱۴۲ مسیر) و وابستگی‌ها سبز. آزمون نصب جداگانه‌ی package فقط به‌دلیل نبود `unshare` SKIP شد.
 - G101/G106/G111 و کل T10 را کامل اعلام نکن؛ ادامه از nameConstraints کامل، قواعد باقیمانده‌ی RFC 5280 و fuzz است.
 
 ## T10: mutation smoke-fuzz برای DER/X.509 (G101، 2026-11-14)
-- `language/tests/crypto/fuzz_x509.qq` یک corpus قطعی از گواهی‌های leaf/intermediate/root می‌گیرد و تمام prefixها، تغییر تک‌بایتی، ۳۸۴ تغییر چندبایتی و ۲۵۶ ورودی بایتی تصادفی را به `parse_cert` می‌دهد؛ invariantهای نتیجه‌ی پذیرفته‌شده بررسی می‌شوند.
-- `scripts/crypto-test.sh` آن را با مهلت ۶۰ ثانیه اجرا می‌کند؛ پس از enforce کردن قواعد SET و TBSCertificate، `timeout 60s ./bin/ghoghnoos run language/tests/crypto/fuzz_x509.qq` خروجی `PASS x509 parser fuzz 8827 inputs 3288 accepted` داد. `زبان ث scripts/crypto-test.sh` و CI کامل سبز شدند؛ golden (۱۵۴۰ خروجی)، docs_check (۲۲۶ مسیر) و plan_check (۱۴۲ مسیر) برابر شدند.
-- این آزمون، fuzz هدایت‌شده با coverage و آزمون طولانی‌مدت نیست؛ G101 باز می‌ماند. `x509.qq` نیز به‌روزرسانی شد تا توضیح بالای فایل با پشتیبانی DNS nameConstraints مطابق باشد.
+- `language/tests/crypto/fuzz_x509.gh` یک corpus قطعی از گواهی‌های leaf/intermediate/root می‌گیرد و تمام prefixها، تغییر تک‌بایتی، ۳۸۴ تغییر چندبایتی و ۲۵۶ ورودی بایتی تصادفی را به `parse_cert` می‌دهد؛ invariantهای نتیجه‌ی پذیرفته‌شده بررسی می‌شوند.
+- `scripts/crypto-test.sh` آن را با مهلت ۶۰ ثانیه اجرا می‌کند؛ پس از enforce کردن قواعد SET و TBSCertificate، `timeout 60s ./bin/ghoghnoos run language/tests/crypto/fuzz_x509.gh` خروجی `PASS x509 parser fuzz 8827 inputs 3288 accepted` داد. `زبان ث scripts/crypto-test.sh` و CI کامل سبز شدند؛ golden (۱۵۴۰ خروجی)، docs_check (۲۲۶ مسیر) و plan_check (۱۴۲ مسیر) برابر شدند.
+- این آزمون، fuzz هدایت‌شده با coverage و آزمون طولانی‌مدت نیست؛ G101 باز می‌ماند. `x509.gh` نیز به‌روزرسانی شد تا توضیح بالای فایل با پشتیبانی DNS nameConstraints مطابق باشد.
 
 ## T10: اعمال pathLenConstraint ریشه (G106، 2026-11-14)
 - `verify_chain` اکنون pathLenConstraint ریشه‌ی مورد اعتماد را نیز با تعداد CAهای میانی پایین‌دست می‌سنجد؛ پیش‌تر فقط محدودیت CAهای میانی بررسی می‌شد.
-- `x509_reject_root_pathlen.qq` به همراه زنجیره‌ی آزمون موقت OpenSSL (ریشه با pathLen=0، یک CA میانی و leaf) در `tls-test.sh` افزوده شد؛ زنجیره‌ی نقض‌کننده رد می‌شود.
+- `x509_reject_root_pathlen.gh` به همراه زنجیره‌ی آزمون موقت OpenSSL (ریشه با pathLen=0، یک CA میانی و leaf) در `tls-test.sh` افزوده شد؛ زنجیره‌ی نقض‌کننده رد می‌شود.
 - `زبان ث scripts/build.sh`، `زبان ث -n scripts/tls-test.sh`، `git diff --check` و کل `زبان ث scripts/tls-test.sh` سبز شدند.
 - این فقط یک بخش از G106 است؛ nameConstraints، قواعد کامل زنجیره و آزمون fuzz همچنان باز هستند.
 
@@ -586,48 +586,48 @@
 
 ## BLAKE3 (بخش G1102، زبان الف-113، 2026-11-30)
 
-- `language/lib/qq/blake3.qq`: هش ۳۲ بایتی (`blake3`)، خروجی گسترده‌ی هر طول (`blake3_xof`)، هش کلیددار (`blake3_keyed`/`blake3_keyed_xof`) و `blake3_derive_key`، از توضیح الگوریتم BLAKE3 روی کلمه‌های ۳۲بیتی با ماسک سرریز؛ شمارنده‌ی چانک و شمارنده‌ی بلوک خروجی ۶۴بیتی به‌صورت دو نیمه.
+- `language/lib/qq/blake3.gh`: هش ۳۲ بایتی (`blake3`)، خروجی گسترده‌ی هر طول (`blake3_xof`)، هش کلیددار (`blake3_keyed`/`blake3_keyed_xof`) و `blake3_derive_key`، از توضیح الگوریتم BLAKE3 روی کلمه‌های ۳۲بیتی با ماسک سرریز؛ شمارنده‌ی چانک و شمارنده‌ی بلوک خروجی ۶۴بیتی به‌صورت دو نیمه.
 - بردار رسمی: فایل `language/tests/crypto/blake3_test_vectors.زبان ب` کپی بایت‌به‌بایت از BLAKE3-team/BLAKE3 است (۳۱۹۲۲ بایت، sha256 `dcb91ea8accc77e6d6e632af7cdc1a99a9f3ae78cf648da595c7d064db32f624`).
-- آزمون (هارنس موقت بیرون مخزن، `/tmp/b3check.qq`، همه‌ی ۳۵ مورد فایل رسمی × سه حالت hash/keyed_hash/derive_key + سه بررسی ساختاری خروجی گسترده):
-  - `./bin/ghoghnoos run /tmp/b3check.qq` ← «PASS blake3: all checks» (۱۰۸ بررسی).
-  - `./bin/ghoghnoos interp /tmp/b3check.qq` ← «PASS blake3: all checks» (توافق کامل با بومی).
+- آزمون (هارنس موقت بیرون مخزن، `/tmp/b3check.gh`، همه‌ی ۳۵ مورد فایل رسمی × سه حالت hash/keyed_hash/derive_key + سه بررسی ساختاری خروجی گسترده):
+  - `./bin/ghoghnoos run /tmp/b3check.gh` ← «PASS blake3: all checks» (۱۰۸ بررسی).
+  - `./bin/ghoghnoos interp /tmp/b3check.gh` ← «PASS blake3: all checks» (توافق کامل با بومی).
   - `env QQ_CRYPTO_QUICK=1` هر دو مسیر هم PASS (۳۳ بررسی، طول‌های ≤ ۱۲۹).
 - باگ و درس: بار اول همه‌ی طول‌های بیشتر از ۱۰۲۴ بایت غلط بودند؛ در `b3_chunk_cv` مقدار آخرین بلوک برنمی‌گشت و CV چانک‌های برگ برابر CV ورودی می‌ماند. چانک تنها مسیر جداگانه‌ی ریشه را می‌رود، پس خطا تا ۱۰۲۴ پنهان بود. با برگرداندن CV بعد از هر بلوک، هر ۳۵ مورد سبز شد (زبان الف-113).
-- **آزمون دائمی (بعد از اجازه‌ی صاحب پروژه):** `language/tests/crypto/vectors_blake3.qq` (همان ۳۵ مورد × سه حالت + سه بررسی ساختاری؛ ۱۰۹ بررسی) با فایل رسمی `language/tests/crypto/blake3_test_vectors.زبان ب`، اسکریپت `scripts/blake3-test.sh` («PASS blake3: 109 checks (native)»، exit 0)، ثبت در خط رمزنگاری `ci.sh` و در حلقه‌ی بومی/مفسر `crypto-test.sh`.
+- **آزمون دائمی (بعد از اجازه‌ی صاحب پروژه):** `language/tests/crypto/vectors_blake3.gh` (همان ۳۵ مورد × سه حالت + سه بررسی ساختاری؛ ۱۰۹ بررسی) با فایل رسمی `language/tests/crypto/blake3_test_vectors.زبان ب`، اسکریپت `scripts/blake3-test.sh` («PASS blake3: 109 checks (native)»، exit 0)، ثبت در خط رمزنگاری `ci.sh` و در حلقه‌ی بومی/مفسر `crypto-test.sh`.
 - **باز:** قالب جریانی (update/final) و اندازه‌گیری سرعت BLAKE3؛ نتایج `crypto-test.sh` کامل در انتهای این بخش ثبت می‌شود.
 
 ### BLAKE3 جریانی (زبان الف-113، ادامه، 2026-11-30)
 
-- `language/lib/qq/blake3.qq`: `blake3_hasher`/`blake3_hasher_keyed`/`blake3_hasher_derive` و `blake3_hasher_update`/`blake3_hasher_final`؛ وضعیت یک `[Int]` با چیدمان مستند در بالای فایل (پرچم، شمارندهٔ چانک، CV، پشتهٔ درخت، بافر) و هر update وضعیت تازه برمی‌گرداند.
-- آزمون دائمی (`language/tests/crypto/vectors_blake3.qq`): برای هر مورد رسمی با طول ≤ ۴۰۹۷، ورودی در سه تکهٔ نامساوی (۱/۳ و ۲/۳) و همچنین بایت‌به‌بایت، در سه حالت hash/keyed_hash/derive_key با بردار رسمی مقایسه می‌شود؛ خروجی گستردهٔ ۱۰۰ بایتی هم با یک‌مرحله‌ای باید یکی باشد.
+- `language/lib/qq/blake3.gh`: `blake3_hasher`/`blake3_hasher_keyed`/`blake3_hasher_derive` و `blake3_hasher_update`/`blake3_hasher_final`؛ وضعیت یک `[Int]` با چیدمان مستند در بالای فایل (پرچم، شمارندهٔ چانک، CV، پشتهٔ درخت، بافر) و هر update وضعیت تازه برمی‌گرداند.
+- آزمون دائمی (`language/tests/crypto/vectors_blake3.gh`): برای هر مورد رسمی با طول ≤ ۴۰۹۷، ورودی در سه تکهٔ نامساوی (۱/۳ و ۲/۳) و همچنین بایت‌به‌بایت، در سه حالت hash/keyed_hash/derive_key با بردار رسمی مقایسه می‌شود؛ خروجی گستردهٔ ۱۰۰ بایتی هم با یک‌مرحله‌ای باید یکی باشد.
 - نتیجه: `زبان ث scripts/blake3-test.sh` → «PASS blake3: 197 checks (native)»، exit 0؛ مفسر هم (QUICK) PASS.
 - باگ و درس: بار اول ریشهٔ درخت جریانی با پشتهٔ دوعضوی خطا داد (`اندیس ۰ بیرون از محدوده`)، چون حلقه دو عضو پشته را یک‌جا مصرف می‌کرد؛ باید فقط عضو بالای پشته (کوچک‌ترین زیردرخت) با accumulator ترکیب شود و آخرین عضو به‌عنوان فرزند چپ بماند. با همان اصلاح، همهٔ ترکیب‌ها سبز شد. یک اشتباه دوم هم رفع شد: پرچم‌های پایه (KEYED_HASH/DERIVE_KEY_MATERIAL) باید در گره‌های والد جریانی هم اعمال شوند.
 
 ## G111 — پیام‌های فارسی ردِ X.509/TLS (2026-11-30)
-- `language/lib/qq/x509.qq` و `language/lib/qq/tls.qq`: همهٔ پیام‌های ردِ گواهی و دست‌دهی فارسی شدند (زبان الف-114)؛ خطای زنجیره با پیشوند «گواهی: » و هشدار همتا «هشدار TLS n».
+- `language/lib/qq/x509.gh` و `language/lib/qq/tls.gh`: همهٔ پیام‌های ردِ گواهی و دست‌دهی فارسی شدند (زبان الف-114)؛ خطای زنجیره با پیشوند «گواهی: » و هشدار همتا «هشدار TLS n».
 - آزمون‌ها: `زبان ث scripts/tls-test.sh` → exit 0، ۴۶ PASS (شامل آزمون زندهٔ گواهی منقضی با `openssl req -not_before/-not_after`)؛ `زبان ث scripts/blake3-test.sh` → ۱۹۷ بررسی PASS، exit 0.
-- آزمون‌های هم‌ترازشده: `language/tests/crypto/vectors_tls13.qq`، `x509_reject_root_pathlen.qq`، `tls_live_invalid_keyupdate.qq` (مقایسه‌ها اکنون با متن فارسی).
+- آزمون‌های هم‌ترازشده: `language/tests/crypto/vectors_tls13.gh`، `x509_reject_root_pathlen.gh`، `tls_live_invalid_keyupdate.gh` (مقایسه‌ها اکنون با متن فارسی).
 - باقی T10: G101 (Name/GeneralName کامل + fuzz هدایت‌شده)، G106 (زنجیره تا CA سیستم)، G110/G112 زنده، G1105/G1106.
 
 ## G105 — Ed25519 (زبان الف-115، 2026-11-30)
-- `language/lib/qq/ed25519.qq`: `ed_public_key`، `ed_sign`، `ed_verify` از RFC 8032 بند 5.1؛ میدان از `qq.crypto` (`fe_*`)، جمع کامل یکنواخت گسترده، و مسیرهای ثابت‌زمان اسکالر (`sc_*`). ثابت‌ها (زبان الف، sqrt(−1)، نقطهٔ پایه) حساب می‌شوند، نه تایپ.
-- آزمون دائمی `language/tests/crypto/vectors_ed25519.qq`: ۵ بردار رسمی بند 7.1 (کپی بایت‌به‌بایت از متن RFC با sha256 `ed63657ff389301282b169b0abde9b5dd2c7e4d524fdfa5da6ff3094fc93c4c3`) × سه بررسی (کلید عمومی، امضا، بررسی) + ۴ بررسی ثابت هندسی + ۸ رد اجباری = ۲۷ بررسی.
-- نتیجه: `./bin/ghoghnoos run language/tests/crypto/vectors_ed25519.qq` → «PASS ed25519: 5 RFC 8032 vectors and the rejections above»، exit 0، ~۰٫۵ ثانیه. در `scripts/crypto-test.sh` (فقط بومی؛ مفسر در حالت QUICK هم بیش از ۶۰ ثانیه است) ثبت شد.
+- `language/lib/qq/ed25519.gh`: `ed_public_key`، `ed_sign`، `ed_verify` از RFC 8032 بند 5.1؛ میدان از `qq.crypto` (`fe_*`)، جمع کامل یکنواخت گسترده، و مسیرهای ثابت‌زمان اسکالر (`sc_*`). ثابت‌ها (زبان الف، sqrt(−1)، نقطهٔ پایه) حساب می‌شوند، نه تایپ.
+- آزمون دائمی `language/tests/crypto/vectors_ed25519.gh`: ۵ بردار رسمی بند 7.1 (کپی بایت‌به‌بایت از متن RFC با sha256 `ed63657ff389301282b169b0abde9b5dd2c7e4d524fdfa5da6ff3094fc93c4c3`) × سه بررسی (کلید عمومی، امضا، بررسی) + ۴ بررسی ثابت هندسی + ۸ رد اجباری = ۲۷ بررسی.
+- نتیجه: `./bin/ghoghnoos run language/tests/crypto/vectors_ed25519.gh` → «PASS ed25519: 5 RFC 8032 vectors and the rejections above»، exit 0، ~۰٫۵ ثانیه. در `scripts/crypto-test.sh` (فقط بومی؛ مفسر در حالت QUICK هم بیش از ۶۰ ثانیه است) ثبت شد.
 - باقی T10: G101 (Name/GeneralName کامل + fuzz هدایت‌شده)، G106 (زنجیره تا CA سیستم)، G110/G112 زنده، G1105/G1106.
 
 ## G101 — nameConstraints کامل برای هر پنج شکل GeneralName (2026-12-01، `e7cb5d1`)
-- `language/lib/qq/x509.qq`: `general_in_subtree`/`names_in_subtrees`/`name_constraints_allow` هر پنج شکل را جدا اعمال می‌کنند (rfc822Name، dNSName، directoryName، uniformResourceIdentifier روی میزبان، iPAddress با network/mask)؛ هر قید تنها شکل خودش را محدود می‌کند؛ حداقل/حداکثر صریح و شکل تعریف‌نشده fail-closed رد می‌شوند (RFC 5280 §4.2.1.10).
+- `language/lib/qq/x509.gh`: `general_in_subtree`/`names_in_subtrees`/`name_constraints_allow` هر پنج شکل را جدا اعمال می‌کنند (rfc822Name، dNSName، directoryName، uniformResourceIdentifier روی میزبان، iPAddress با network/mask)؛ هر قید تنها شکل خودش را محدود می‌کند؛ حداقل/حداکثر صریح و شکل تعریف‌نشده fail-closed رد می‌شوند (RFC 5280 §4.2.1.10).
 - سه باگ واقعی که آزمون‌های تازه لو دادند: (۱) `ip_in_subtree` طول‌ها را نیم‌بایتی می‌سنجید و شاخص ماسک را بایت‌به‌بایت جلو می‌برد، پس هیچ قید IP هرگز تطبیق نمی‌داد؛ (۲) `uri_in_subtree` قید بدون زبان ج (`.example.com`، همان شکل استاندارد RFC 5280) را رد می‌کرد؛ (۳) پارسر قید IP را به‌صورت «آدرس+ماسک» بدون `/` ذخیره می‌کرد، پس حتی با اصلاح (۱) هیچ قید IP در عمل تطبیق نمی‌داد.
-- آزمون end-to-end تازه: `language/tests/crypto/x509_nc_ip.qq` با گواهی واقعی OpenSSL (`data/nameconstraints_ip.pem`) نشان می‌دهد قید IP حالا در زمان تجزیه پذیرفته و در زنجیره اعمال می‌شود؛ `scripts/tls-test.sh` دو انتظار قدیمی خود را به همین رفتار تازه به‌روز کرد (به‌جای «رد fail-closed قید IP») و شمار زنجیرهٔ واقعی را از ۵۶ به ۱۰۶ برد: ۴۶ بررسی سبز.
-- آزمون: `vectors_x509.qq` از ۵۶ به ۱۰۶ بررسی؛ `fuzz_x509.qq` از ۸۸۲۷ به ۱۱۵۱۵ ورودی با ۲۶۸۸ ناوردای معنایی (dispatch برابر تابع همان شکل، پذیرش بدون قید، برتری excluded، ناوردای network/mask، کلیت `general_subtree_kind`).
+- آزمون end-to-end تازه: `language/tests/crypto/x509_nc_ip.gh` با گواهی واقعی OpenSSL (`data/nameconstraints_ip.pem`) نشان می‌دهد قید IP حالا در زمان تجزیه پذیرفته و در زنجیره اعمال می‌شود؛ `scripts/tls-test.sh` دو انتظار قدیمی خود را به همین رفتار تازه به‌روز کرد (به‌جای «رد fail-closed قید IP») و شمار زنجیرهٔ واقعی را از ۵۶ به ۱۰۶ برد: ۴۶ بررسی سبز.
+- آزمون: `vectors_x509.gh` از ۵۶ به ۱۰۶ بررسی؛ `fuzz_x509.gh` از ۸۸۲۷ به ۱۱۵۱۵ ورودی با ۲۶۸۸ ناوردای معنایی (dispatch برابر تابع همان شکل، پذیرش بدون قید، برتری excluded، ناوردای network/mask، کلیت `general_subtree_kind`).
 - نتیجهٔ اجرا: ۱۰۶ PASS / ۰ FAIL؛ `PASS x509 parser fuzz 11515 inputs 3190 accepted`؛ مفسر و بومی diff صفر؛ `زبان ث scripts/golden.sh` → «۱۵۵۵ خروجی برابر مرجع» (بازثبت فقط ۴ خط برای همین دو فایل)؛ `زبان ث scripts/build.sh` نقطهٔ ثابت برقرار.
 - باقی G101: fuzz پوشش‌هدایت‌شدهٔ طولانی‌مدت.
 
 ## کش اجرا: حذف هش پوشهٔ کامپایلر (2026-12-01)
-- `language/compiler/qq.qq` در `run_fingerprint` پیش‌تر هر اجرا محتوای همهٔ `.qq`/`.txt` کنار باینری (شامل `embedded.qq` با ۱٫۲ مگابایت) را می‌خواند و هش می‌کرد؛ اندازه‌گیری ۱۷ms از ۲۸ms بود.
-- هویت کامپایلر اکنون در `embedded_stamp()` زمان ساخت است: `language/tools/gen_embedded.qq` علاوه بر داده‌های جاسازی‌شده، محتوای `compiler/*.qq` (به‌جز خودِ `embedded.qq`) را فقط هش می‌کند و متنش را جاسازی نمی‌کند.
+- `language/compiler/qq.gh` در `run_fingerprint` پیش‌تر هر اجرا محتوای همهٔ `.gh`/`.txt` کنار باینری (شامل `embedded.gh` با ۱٫۲ مگابایت) را می‌خواند و هش می‌کرد؛ اندازه‌گیری ۱۷ms از ۲۸ms بود.
+- هویت کامپایلر اکنون در `embedded_stamp()` زمان ساخت است: `language/tools/gen_embedded.gh` علاوه بر داده‌های جاسازی‌شده، محتوای `compiler/*.gh` (به‌جز خودِ `embedded.gh`) را فقط هش می‌کند و متنش را جاسازی نمی‌کند.
 - سنجش (کمینهٔ ۲۰ اجرا): `run` کش‌شده ۲۷٫۲۵ms → ۰٫۷۵ms (میانه ۲۸٫۷۲ → ۰٫۸۵)؛ `version` ۰٫۷۶ms و `/bin/true` ۰٫۷۸ms، یعنی روی کف فراخوانی پروسه.
-- درستی: تغییر برنامه بازسازی می‌کند؛ افزودن یک بایت به `compiler/asm.qq` استمپ را عوض می‌کند (`513312708-675899150` → `287931373-265465681`) و بازگرداندنش استمپ و `embedded.qq` را بایت‌به‌بایت برمی‌گرداند.
+- درستی: تغییر برنامه بازسازی می‌کند؛ افزودن یک بایت به `compiler/asm.gh` استمپ را عوض می‌کند (`513312708-675899150` → `287931373-265465681`) و بازگرداندنش استمپ و `embedded.gh` را بایت‌به‌بایت برمی‌گرداند.
 
 ## آموزش صفر تا صد فارسی با بازبین خودکار (G1903a، 2026-12-01)
 - `docs/TUTORIAL.md`: آموزش فارسی برای کسی که هیچ نمی‌داند — پیش از شروع (ساخت/اجرا)، پله ۰ (چاپ، متغیر، شرط، حلقه، تابع)، پله ۱ (struct/آرایه/Map، enum/match/Option، Result و `?`)، پله ۲ (فایل، SHA-3، آزمون‌نویسی)، «خطاها را چطور بخوانم»، ابزارهای خط فرمان، ۵ تمرین با پاسخ، واژه‌نامه، و نقشهٔ پله‌های ۳ تا ۶.
@@ -636,122 +636,122 @@
 - دو باگ واقعی که همین بازبین پیدا کرد: `s.len()` خطای «خطای داخلی کدساز: نوع‌های ناسازگار» می‌دهد (باید پیام روشن بدهد؛ راه درست `len(s)` است) و `@test` هنوز وجود ندارد (در `docs/LEARNING_LAYERS.md` به‌عنوان برنامه‌ریزی‌شده علامت خورد). تابع هم متغیرهای سطح بالا را نمی‌بیند، پس الگوی آزمون در آموزش مقدار را برمی‌گرداند.
 
 ## G106 — ریشه‌ها از انبار CA سیستم (2026-12-01)
-- `language/lib/qq/x509.qq`: `pem_certs(text)` (فهرست DER گواهی‌ها)، `load_roots_text`، `load_roots(path)`، `load_roots_dir(dir)` (فقط فایل PEM؛ زیرپوشه و فایل بی‌گواهی رد می‌شود)، `system_roots()` (اول `ca-certificates.crt` یا `ca-bundle.crt` یا `cert.pem`، وگرنه پوشهٔ `/etc/ssl/certs`) و `clear_roots()`؛ ریشهٔ تکراری با مقایسهٔ subject اضافه نمی‌شود.
+- `language/lib/qq/x509.gh`: `pem_certs(text)` (فهرست DER گواهی‌ها)، `load_roots_text`، `load_roots(path)`، `load_roots_dir(dir)` (فقط فایل PEM؛ زیرپوشه و فایل بی‌گواهی رد می‌شود)، `system_roots()` (اول `ca-certificates.crt` یا `ca-bundle.crt` یا `cert.pem`، وگرنه پوشهٔ `/etc/ssl/certs`) و `clear_roots()`؛ ریشهٔ تکراری با مقایسهٔ subject اضافه نمی‌شود.
 - عدد واقعی این ماشین: ۱۱۲ ریشهٔ یکتا از ۱۴۰ گواهی بستهٔ سیستم (کراس‌ساین‌ها یکی می‌شوند)، بارگذاری بومی ۱٫۳ ثانیه و مفسر ۵٫۹ ثانیه.
-- آزمون در `language/tests/crypto/vectors_x509.qq` (بخش G106): بارگذار پوشه دقیقاً یک گواهی برمی‌دارد، انبار سیستم بار می‌شود، دوباره‌خوانی چیزی اضافه نمی‌کند، زنجیرهٔ واقعی `www.karafzardigital.com` به ریشهٔ سیستم می‌رسد و نام `evil.example` رد می‌شود. بخش سنگین فقط در اجرای کامل بومی می‌آید (`full`)، چون تأیید امضای RSA در مفسر دقیقه‌ها طول می‌کشد.
+- آزمون در `language/tests/crypto/vectors_x509.gh` (بخش G106): بارگذار پوشه دقیقاً یک گواهی برمی‌دارد، انبار سیستم بار می‌شود، دوباره‌خوانی چیزی اضافه نمی‌کند، زنجیرهٔ واقعی `www.karafzardigital.com` به ریشهٔ سیستم می‌رسد و نام `evil.example` رد می‌شود. بخش سنگین فقط در اجرای کامل بومی می‌آید (`full`)، چون تأیید امضای RSA در مفسر دقیقه‌ها طول می‌کشد.
 - `scripts/tls-test.sh`: انتظار شمارش زنجیرهٔ واقعی از ۱۰۶ به ۱۱۱ به‌روز شد (همان ۵ بررسی تازهٔ G106)؛ اجرای کامل `زبان ث scripts/tls-test.sh` → ۴۶ PASS، ۰ FAIL، rc=0.
 - باقی‌مانده برای بعد: در شمارش pathLenConstraint گواهی خودگواه (self-issued) مستثنا نمی‌شود؛ و `Str.len()` همان خطای داخلی کدساز را می‌دهد.
 
 ## G102 — بردارهای Wycheproof برای ECDSA P-256/P-384 (2026-12-01)
-- `language/tests/crypto/vectors_ecdsa.qq`: ۴۴ بردار منتخب از Wycheproof (C2SP، `testvectors_v1`): `ecdsa_secp256r1_sha256_test.زبان ب` و `ecdsa_secp384r1_sha384_test.زبان ب`؛ کلاس‌ها: ValidSignature، EdgeCasePublicKey، SpecialCaseHash، ArithmeticError، RangeCheck، PointDuplication، InvalidSignature.
+- `language/tests/crypto/vectors_ecdsa.gh`: ۴۴ بردار منتخب از Wycheproof (C2SP، `testvectors_v1`): `ecdsa_secp256r1_sha256_test.زبان ب` و `ecdsa_secp384r1_sha384_test.زبان ب`؛ کلاس‌ها: ValidSignature، EdgeCasePublicKey، SpecialCaseHash، ArithmeticError، RangeCheck، PointDuplication، InvalidSignature.
 - `r` و `s` هر مورد از امضای DER همان بردار جدا شده‌اند؛ کلاس‌های صرفاً DER (BerEncodedSignature، InvalidEncoding، MissingZero، ModifiedSignature) عمداً نیامده‌اند، چون آن‌ها را خوانندهٔ DER در مسیر گواهی/TLS می‌سنجد نه `ecdsa_verify`.
 - نتیجه: ۵۱/۵۱ PASS (۷ بردار RFC 6979 + ۴۴ Wycheproof)، `زبان ث scripts/tls-test.sh` → ۴۶ PASS / ۰ FAIL.
 - چون تأیید امضای ECDSA در مفسر دقیقه‌ها طول می‌کشد، بردارها فقط در اجرای کامل بومی می‌آیند (`QQ_CRYPTO_QUICK` خالی)؛ اجرای سریع مفسر همان ۷ بردار RFC 6979 را می‌بیند.
-- بررسی جانبی: `check_ec` در `x509.qq` برای `MissingZero` سخت‌گیر نیست (s با بیت بالا و بدون صفر پیشرو را می‌پذیرد)؛ امنیت را نمی‌شکند ولی با DER سخت‌گیرانهٔ RFC 5280 یکی نیست.
+- بررسی جانبی: `check_ec` در `x509.gh` برای `MissingZero` سخت‌گیر نیست (s با بیت بالا و بدون صفر پیشرو را می‌پذیرد)؛ امنیت را نمی‌شکند ولی با DER سخت‌گیرانهٔ RFC 5280 یکی نیست.
 
 
 ## G1201a — DEFLATE، gzip و zlib (2026-12-01)
-- `language/lib/qq/deflate.qq` (کتابخانه‌ی تازه، تنها با API عمومی `byte_at`/`byte_len`/`byte_slice`/`bytes_from`): رمزگذار و رمزگشای مستقل DEFLATE (RFC 1951: بلاک‌های stored/fixed/dynamic، کدهای کانونیک بند 3.2.2، جداول طول/فاصله)، gzip (RFC 1952: CRC-32 بازتابی، ISIZE، همه‌ی پرچم‌های هدر) و zlib (RFC 1950: FCHECK، Adler-32 بزرگ‌انتها). سطح‌ها: ۰ = stored، ۱–۲ = fixed، ۳–۹ = dynamic با زنجیرهٔ هش LZ77 (پنجرهٔ ۳۲KB) و تطبیق تنبل (lazy matching) از سطح ۳ به بالا.
-- عددهای واقعی: فایل ۱۷۵۵۶۰ بایتی `big.orig` (متن تکراری) — سطح ۹ ما ۱۵۱۳۸ بایت در برابر ۱۵۱۵۸ بایت `gzip -9`؛ `docs/TUTORIAL.md` ۳۴۹۸۱ → ۱۲۰۸۴ از ۱۲۴۰۳ gzip -9؛ `language/lib/qq/deflate.qq` ۳۰۲۳۹ → ۷۷۹۷. کل آزمون ۱۹۰ بررسی در ۰٫۵ ثانیه.
+- `language/lib/qq/deflate.gh` (کتابخانه‌ی تازه، تنها با API عمومی `byte_at`/`byte_len`/`byte_slice`/`bytes_from`): رمزگذار و رمزگشای مستقل DEFLATE (RFC 1951: بلاک‌های stored/fixed/dynamic، کدهای کانونیک بند 3.2.2، جداول طول/فاصله)، gzip (RFC 1952: CRC-32 بازتابی، ISIZE، همه‌ی پرچم‌های هدر) و zlib (RFC 1950: FCHECK، Adler-32 بزرگ‌انتها). سطح‌ها: ۰ = stored، ۱–۲ = fixed، ۳–۹ = dynamic با زنجیرهٔ هش LZ77 (پنجرهٔ ۳۲KB) و تطبیق تنبل (lazy matching) از سطح ۳ به بالا.
+- عددهای واقعی: فایل ۱۷۵۵۶۰ بایتی `big.orig` (متن تکراری) — سطح ۹ ما ۱۵۱۳۸ بایت در برابر ۱۵۱۵۸ بایت `gzip -9`؛ `docs/TUTORIAL.md` ۳۴۹۸۱ → ۱۲۰۸۴ از ۱۲۴۰۳ gzip -9؛ `language/lib/qq/deflate.gh` ۳۰۲۳۹ → ۷۷۹۷. کل آزمون ۱۹۰ بررسی در ۰٫۵ ثانیه.
 - اعتبارسنجی متقابل با سیستم در هر دو جهت: هر ۱۰ سطح خروجی ما را `gunzip -زبان پ | cmp` و `zlib.decompress` پایتون بی‌خطا خواندند؛ و رمزگشای ما سه سطح `gzip -1/-6/-9` سیستم (۱۷۵۵۶۰ بایت، با FNAME در هدر) و `zlib.compress` را بایت‌به‌بایت برگرداند.
 - باگ‌های واقعی که آزمون‌ها لو دادند: (۱) مچ‌ها با `tk_dc[i] == 0` شناسایی می‌شدند، ولی کد فاصلهٔ ۰ معتبر است (فاصلهٔ ۱)، پس «aaaa» به‌جای مچ literal می‌شد؛ (۲) `hlit`/`hdist` از «اولین صفر» کوتاه می‌شد نه «آخرین کد غیرصفر»، پس جدول فاصله از هدر می‌افتاد؛ (۳) پرچم‌های gzip با `flg % 8 >= 4` آزموده می‌شدند، پس FNAME (bit 3) خوانده نمی‌شد و نام فایل به‌جای بدنه رمزگشایی می‌شد؛ (۴) Adler-32 در zlib با خوانندهٔ little-endian گزیپ خوانده می‌شد؛ (۵) `flg >= 32` هر استریم zlib با FLEVEL≥۱ را رد می‌کرد، حالا فقط FDICT رد می‌شود.
-- آزمون دائمی `language/tests/compress/deflate_test.qq`: ۱۹۰ بررسی — CRC-32("123456789") و Adler-32("Wikipedia")، رفت‌وبرگشت هر سه قالب در ۱۰ سطح روی ۶ متن (شامل بلاک stored بزرگ‌تر از ۶۴KB)، سه استریم واقعی gzip/zlib سیستم به‌صورت ثابت، و رد ورودی بریده/CRC خراب/Adler خراب/متن ساده. `scripts/deflate-test.sh` و ثبت در `scripts/ci.sh`. `QQ_BLESS=1 زبان ث scripts/golden.sh` → ۱۵۹۰ خروجی، فقط ۵ خط تازه برای همین فایل.
+- آزمون دائمی `language/tests/compress/deflate_test.gh`: ۱۹۰ بررسی — CRC-32("123456789") و Adler-32("Wikipedia")، رفت‌وبرگشت هر سه قالب در ۱۰ سطح روی ۶ متن (شامل بلاک stored بزرگ‌تر از ۶۴KB)، سه استریم واقعی gzip/zlib سیستم به‌صورت ثابت، و رد ورودی بریده/CRC خراب/Adler خراب/متن ساده. `scripts/deflate-test.sh` و ثبت در `scripts/ci.sh`. `QQ_BLESS=1 زبان ث scripts/golden.sh` → ۱۵۹۰ خروجی، فقط ۵ خط تازه برای همین فایل.
 - باقی G1201: brotli از روی RFC (بند G1201c).
 
 
 ## G206 — `loop` با برچسب و `break`/`continue` برچسب‌دار (2026-12-01)
 - نحو: `loop <برچسب>:` تا بی‌نهایت می‌چرخد؛ برچسب اختیاری است (`loop:`). `break <برچسب>` و `continue <برچسب>` به همان حلقه می‌رسند، نه فقط نزدیک‌ترین. برچسب ناشناس خطای زمان کامپایل است: `خطا [خط 3]: برچسب «b» روی هیچ حلقه‌ای نیست` (کد خروج ۱).
-- پیاده‌سازی: کلیدواژه در `language/compiler/lexer.qq`، گرهٔ `Loop` و برچسب روی `Break`/`Continue` در `parser.qq`، نمایش گره در `ast.qq`، اعتبارسنجی برچسب با پشتهٔ `زبان پ_labels` در `check.qq`، اجرا با `i_lbl` در `interp.qq`، و پشتهٔ `names` کنار `loops` با `loop_target` در `gen.qq`.
+- پیاده‌سازی: کلیدواژه در `language/compiler/lexer.gh`، گرهٔ `Loop` و برچسب روی `Break`/`Continue` در `parser.gh`، نمایش گره در `ast.gh`، اعتبارسنجی برچسب با پشتهٔ `زبان پ_labels` در `check.gh`، اجرا با `i_lbl` در `interp.gh`، و پشتهٔ `names` کنار `loops` با `loop_target` در `gen.gh`.
 - آزمون: نمونهٔ اجراشدنی آموزش (`docs/TUTORIAL.md`، بخش «پله ۱ — حلقه با برچسب») که `scripts/tutorial-check.sh` در CI با کد واقعی اجرا و خروجی‌اش را مقایسه می‌کند: `PASS  tutorial: 32 نمونه`. دستور: `زبان ث scripts/tutorial-check.sh`.
 - بررسی دستی هر دو مسیر روی یک برنامهٔ سه‌بخشی (شکستن دو حلقهٔ تودرتو، `continue` برچسب‌دار، `loop` بی‌نام): `run` و باینری ساخته‌شده با `build` خروجی یکسان دادند (`پیدا شد در 1 1`، `جمع سطرهای غیر از ۱: 30`، `n = 3`).
 - `زبان ث scripts/golden.sh` → `1595 خروجی برابر مرجع` (بدون تغییر) و آزمون‌های موجود `loops`، `nested_loops`، `while_continue` سبز ماندند.
 
 
 ## باینری تنها — `build` بدون مفسر، بدون کد منبع، بدون محیط (2026-12-01)
-- `scripts/standalone-test.sh` (ثبت‌شده در `scripts/ci.sh` کنار تست بومی): برنامه‌ای که `qq.زبان ب`، `qq.sha3` و `qq.crypto` را import می‌کند با `ghoghnoos build main.qq -o main` ساخته می‌شود، درخت منبع پاک می‌شود و باینری تنها در یک پوشهٔ خالی با `env -i` اجرا می‌شود؛ خروجی باید دقیقاً `زبان ب: 7.0` و هش SHA3-256 متن «abc» باشد. اندازهٔ باینری ۱۷۶٬۸۸۸ بایت، ELF 64-bit استاتیک.
-- یعنی کتابخانه‌های زبان در زمان ساخت داخل باینری می‌روند و برنامهٔ ساخته‌شده در زمان اجرا به مفسر، به فایل `.qq` و به هیچ متغیر محیطی نیاز ندارد. `ghoghnoos build` قبلاً فقط در `run_native_tests.sh` روی برنامه‌های بدون کتابخانه آزموده می‌شد.
+- `scripts/standalone-test.sh` (ثبت‌شده در `scripts/ci.sh` کنار تست بومی): برنامه‌ای که `qq.زبان ب`، `qq.sha3` و `qq.crypto` را import می‌کند با `ghoghnoos build main.gh -o main` ساخته می‌شود، درخت منبع پاک می‌شود و باینری تنها در یک پوشهٔ خالی با `env -i` اجرا می‌شود؛ خروجی باید دقیقاً `زبان ب: 7.0` و هش SHA3-256 متن «abc» باشد. اندازهٔ باینری ۱۷۶٬۸۸۸ بایت، ELF 64-bit استاتیک.
+- یعنی کتابخانه‌های زبان در زمان ساخت داخل باینری می‌روند و برنامهٔ ساخته‌شده در زمان اجرا به مفسر، به فایل `.gh` و به هیچ متغیر محیطی نیاز ندارد. `ghoghnoos build` قبلاً فقط در `run_native_tests.sh` روی برنامه‌های بدون کتابخانه آزموده می‌شد.
 - آموزش: بخش‌های «کتابخانه‌ها: زبان ب» و «نقشهٔ کتابخانه‌ها» اضافه شد (نمونهٔ اجراشدنی با خروجی ثابت)؛ بازبین آموزش حالا ۳۱ نمونه را با کد واقعی می‌سنجد.
 
 
 ## G1201b — zstd، رمزگشا (RFC 8878) — 2026-12-01
-- `language/lib/qq/zstd.qq` (تنها با API عمومی رشته، مثل `qq.deflate`): رمزگشای کامل چارچوب zstd — هدر چارچوب (FCS، Window_Descriptor، Dictionary_ID)، چارچوب‌های skippable، سه نوع بلاک (raw/RLE/compressed)، literals خام/RLE/هافمن، جدول‌های FSE (۴.۱: توزیع، حالت‌ها، جدول پرش) و هافمن (۴.۲)، دنباله‌ها با تکرار offset (۳.۱.۱.۵) و چند چارچوب پشت هم. رمزگذار نوشته نشد؛ نمونه‌ها با `/usr/bin/zstd` ۱٫۵٫۷ ساخته می‌شوند. Content_Checksum بررسی نمی‌شود، فقط FCS.
+- `language/lib/qq/zstd.gh` (تنها با API عمومی رشته، مثل `qq.deflate`): رمزگشای کامل چارچوب zstd — هدر چارچوب (FCS، Window_Descriptor، Dictionary_ID)، چارچوب‌های skippable، سه نوع بلاک (raw/RLE/compressed)، literals خام/RLE/هافمن، جدول‌های FSE (۴.۱: توزیع، حالت‌ها، جدول پرش) و هافمن (۴.۲)، دنباله‌ها با تکرار offset (۳.۱.۱.۵) و چند چارچوب پشت هم. رمزگذار نوشته نشد؛ نمونه‌ها با `/usr/bin/zstd` ۱٫۵٫۷ ساخته می‌شوند. Content_Checksum بررسی نمی‌شود، فقط FCS.
 - سه باگ واقعی که آزمون‌های نمونه لو دادند: (۱) `fse_read` سقف مقدار را `remaining - 1` می‌گرفت و طبق ۴.۱.۱ باید `remaining` باشد؛ همین یک خط جدول زبان چ را با log 11 (سقف مجاز ۹) می‌خواند و همهٔ جدول‌ها را جابه‌جا می‌کرد؛ (۲) تخصیص کد کانونیک هافمن باید از بلندترین کد به کوتاه‌ترین باشد (`first[nb] = (first[nb+1] + cnt[nb+1]) / 2`)؛ فرمول قبلی کدها را غلط می‌ساخت؛ (۳) مرتب‌سازی نمادهای هافمن با selection sort ناپایدار بود و ترتیب مساوی‌ها را به‌هم می‌ریخت؛ حالا insertion sort با کلید (وزن نزولی، نماد صعودی).
 - اعتبارسنجی متقابل: ۲۵۲ نمونهٔ فایل `zstd -1/-B1024/--no-check` روی متن‌های تکراری، تصادفی، باینری و چندبلاکی — همه بایت‌به‌بایت برگشتند؛ شامل برش، magic خراب و متن ساده که درست رد می‌شوند.
-- آزمون دائمی `language/tests/compress/zstd_test.qq`: ۱۱ بررسی — ۷ چارچوب جاسازی‌شده (literal خام، offset تکراری، درخت هافمن با جدول وزن FSE، سه بلاک، بدون checksum، بدون FCS، skippable در ابتدا) و رد ورودی بریده/magic خراب/متن ساده/تهی. ورودی تهی پیش‌تر `Some("")` برمی‌گرداند و حالا `None` است.
+- آزمون دائمی `language/tests/compress/zstd_test.gh`: ۱۱ بررسی — ۷ چارچوب جاسازی‌شده (literal خام، offset تکراری، درخت هافمن با جدول وزن FSE، سه بلاک، بدون checksum، بدون FCS، skippable در ابتدا) و رد ورودی بریده/magic خراب/متن ساده/تهی. ورودی تهی پیش‌تر `Some("")` برمی‌گرداند و حالا `None` است.
 - `scripts/zstd-test.sh` و ثبت در `scripts/ci.sh`. `QQ_BLESS=1 زبان ث scripts/golden.sh` → ۱۵۹۵ خروجی، فقط ۵ خط تازه برای همین فایل.
 
 ## G110 — gzip در درخواست‌های وب (2026-12-01)
-- `language/lib/qq/web.qq`: هر دو مسیر (http با `http_request` بومی و https با `web_parse`) حالا `Accept-Encoding: gzip` می‌فرستند (اگر فراخوان خودش هدر نداده باشد) و پاسخ با `Content-Encoding: gzip`/`x-gzip` را با `qq.deflate.gunzip` باز می‌کنند، پس فراخوان همیشه بایت ساده می‌بیند؛ فشرده‌نشده، `identity` و بدنهٔ خالی دست‌نخورده می‌مانند و کدگذاری ناشناخته یا gzip خراب خطا می‌دهد (`broken gzip answer: …`).
+- `language/lib/qq/web.gh`: هر دو مسیر (http با `http_request` بومی و https با `web_parse`) حالا `Accept-Encoding: gzip` می‌فرستند (اگر فراخوان خودش هدر نداده باشد) و پاسخ با `Content-Encoding: gzip`/`x-gzip` را با `qq.deflate.gunzip` باز می‌کنند، پس فراخوان همیشه بایت ساده می‌بیند؛ فشرده‌نشده، `identity` و بدنهٔ خالی دست‌نخورده می‌مانند و کدگذاری ناشناخته یا gzip خراب خطا می‌دهد (`broken gzip answer: …`).
 - سقف `web_max_body` روی اندازهٔ **بازشده** اعمال می‌شود، نه روی بایت‌های روی سیم.
-- سرور آزمون `language/tests/net/server.qq` سه مسیر تازه دارد: `/gz` (پاسخ gzip درست)، `/gz-bad` (gzip خراب) و `/gz-cap` (پاسخ gzip که ۲۰۰۰۰ بایت باز می‌شود). `web_client.qq` و `web_client.out` سه بررسی تازه دارند و شمارش درخواست سرور از ۳۴ به ۴۰ رسید.
+- سرور آزمون `language/tests/net/server.gh` سه مسیر تازه دارد: `/gz` (پاسخ gzip درست)، `/gz-bad` (gzip خراب) و `/gz-cap` (پاسخ gzip که ۲۰۰۰۰ بایت باز می‌شود). `web_client.gh` و `web_client.out` سه بررسی تازه دارند و شمارش درخواست سرور از ۳۴ به ۴۰ رسید.
 - اجرا: `زبان ث scripts/net-test.sh` → `PASS net qq.web (interp)`، `PASS net qq.web (run)`، `PASS net http (interp)`, `PASS net http (run)`, `PASS IPv6 HTTP and AAAA (interp/run)`.
 
 ## G216 (پلهٔ ۱) — `type` مستعار نوع — 2026-12-01
 - نحو: `type نام = نوع` در سطح بالای برنامه. هر سه شکل مستعار کار می‌کند: ساده (`type Meters = Int`)، عمومی‌شدهٔ کتابخانه‌ای (`type Table = Map[Str, Int]`) و آرایه (`type Row = [Int]`).
-- لایه‌ها: `lexer.qq` (کلیدواژهٔ `type`)، `parser.qq` (جدول `p_aliases`، گرهٔ `TNamed` با ارجاع دیرهنگام در `parse_type`؛ تعریف تکراری خطا می‌دهد: «نوع «X» دوبار تعریف شده است»)؛ `check.qq` و `interp.qq` و `gen.qq` نیازی به تغییر مستقیم ندارند چون مستعار در زمان تجزیه باز می‌شود (کاملاً بی‌هزینهٔ اجرا).
+- لایه‌ها: `lexer.gh` (کلیدواژهٔ `type`)، `parser.gh` (جدول `p_aliases`، گرهٔ `TNamed` با ارجاع دیرهنگام در `parse_type`؛ تعریف تکراری خطا می‌دهد: «نوع «X» دوبار تعریف شده است»)؛ `check.gh` و `interp.gh` و `gen.gh` نیازی به تغییر مستقیم ندارند چون مستعار در زمان تجزیه باز می‌شود (کاملاً بی‌هزینهٔ اجرا).
 - راستی‌آزمایی همین دور: برنامهٔ نمونه با `run` و با باینری `build` هر دو `42` / `7` / `3` چاپ می‌کنند؛ `زبان ث scripts/build.sh` (باینری ۶٬۴۱۴٬۸۹۶ بایت، نقطهٔ ثابت برقرار)؛ `golden: 1595 خروجی برابر مرجع`؛ `tutorial: 33 نمونه`؛ `i18n_compiler_check` → `messages checked: 449 missing: 0 catalog keys: 222`؛ `i18n_check` → `languages: 30 keys: 172 problems: 0`؛ `docs_check: 324 مسیر ۰ گم‌شده`.
 - آموزش (`docs/TUTORIAL.md`): بخش «پله ۱ — نام تازه برای نوع (`type`)» و بخش «پله ۱ — چه چیزی هنوز نیست» (tuple، `const`، match-به‌عنوان-عبارت، newtype) اضافه شد؛ نمونه‌ها اجراشدنی و زیر بازبین CI.
 - باز در همین بند: newtype بی‌هزینه (`type Meters(x: Int)` که بررسی جداگانهٔ نوع بدهد).
 
 ## G205 — `const` سراسری و `if`/`match` به‌عنوان عبارت — 2026-12-01
-- `const`: `const N: Int = 3 * 4` در سطح بالا. کلیدواژهٔ تازه در `lexer.qq`، گرهٔ `Const` با همان مسیر `Global` در `parser.qq` و پرچم تغییرناپذیری در `check.qq`؛ مقدار باید عبارت ثابت باشد (بدون فراخوانی تابع) و انتساب دوباره خطای کامپایل است: «ثابت سراسری «N» را نمی‌توان تغییر داد».
-- `if` و `match` در جایگاه عبارت: `let x = if ...` و `return match زبان ت:` با شاخه‌های مقدار؛ همهٔ شاخه‌ها باید هم‌نوع باشند، `if` در جایگاه عبارت باید `else` داشته باشد، و آخرین دستور هر شاخه باید یک عبارت باشد. سه لایه با هم تغییر کردند: `parser.qq` (`parse_if_node`/`parse_match_node`/`end_value`), `check.qq` (`check_expr_block`), `interp.qq` (`i_block_value`) و `gen.qq` (`gen_block_value`).
-- قاعدهٔ تازه که docs هم می‌گوید: پرش (`return`، و `break`/`continue` سطح شاخه) داخل شاخهٔ مقدار مجاز نیست، چون شاخه داخل یک عبارت ارزیابی می‌شود. مفسر پیش‌تر این را زمان اجرا رد می‌کرد و بومی بی‌صدا اجازه می‌داد؛ حالا هر دو با خطای کامپایل رد می‌کنند (`زبان پ_has_return` در `check.qq`).
-- آزمون‌ها: `language/tests/ok/const_ifmatch.qq` (خروجی ثابت، هم در `run` و هم در باینری `build`)؛ چهار آزمون منفی `language/tests/err/const_mutate.qq`، `if_value_no_else.qq`، `if_value_mixed.qq`، `value_branch_return.qq`.
-- راستی‌آزمایی همین دور: `زبان ث scripts/build.sh` (نقطهٔ ثابت برقرار)؛ `زبان ث run_tests.sh` → «موفق: 156 ناموفق: 0»؛ `QQ_BLESS=1 زبان ث scripts/golden.sh` → ۱۶۲۰ خروجی، دیف فقط ۵ خط برای هر فایل تازه به‌علاوهٔ هش `tokens` فایل `08_comptime.qq` (چون `const` حالا کلیدواژه است).
+- `const`: `const N: Int = 3 * 4` در سطح بالا. کلیدواژهٔ تازه در `lexer.gh`، گرهٔ `Const` با همان مسیر `Global` در `parser.gh` و پرچم تغییرناپذیری در `check.gh`؛ مقدار باید عبارت ثابت باشد (بدون فراخوانی تابع) و انتساب دوباره خطای کامپایل است: «ثابت سراسری «N» را نمی‌توان تغییر داد».
+- `if` و `match` در جایگاه عبارت: `let x = if ...` و `return match زبان ت:` با شاخه‌های مقدار؛ همهٔ شاخه‌ها باید هم‌نوع باشند، `if` در جایگاه عبارت باید `else` داشته باشد، و آخرین دستور هر شاخه باید یک عبارت باشد. سه لایه با هم تغییر کردند: `parser.gh` (`parse_if_node`/`parse_match_node`/`end_value`), `check.gh` (`check_expr_block`), `interp.gh` (`i_block_value`) و `gen.gh` (`gen_block_value`).
+- قاعدهٔ تازه که docs هم می‌گوید: پرش (`return`، و `break`/`continue` سطح شاخه) داخل شاخهٔ مقدار مجاز نیست، چون شاخه داخل یک عبارت ارزیابی می‌شود. مفسر پیش‌تر این را زمان اجرا رد می‌کرد و بومی بی‌صدا اجازه می‌داد؛ حالا هر دو با خطای کامپایل رد می‌کنند (`زبان پ_has_return` در `check.gh`).
+- آزمون‌ها: `language/tests/ok/const_ifmatch.gh` (خروجی ثابت، هم در `run` و هم در باینری `build`)؛ چهار آزمون منفی `language/tests/err/const_mutate.gh`، `if_value_no_else.gh`، `if_value_mixed.gh`، `value_branch_return.gh`.
+- راستی‌آزمایی همین دور: `زبان ث scripts/build.sh` (نقطهٔ ثابت برقرار)؛ `زبان ث run_tests.sh` → «موفق: 156 ناموفق: 0»؛ `QQ_BLESS=1 زبان ث scripts/golden.sh` → ۱۶۲۰ خروجی، دیف فقط ۵ خط برای هر فایل تازه به‌علاوهٔ هش `tokens` فایل `08_comptime.gh` (چون `const` حالا کلیدواژه است).
 - آموزش (`docs/TUTORIAL.md`): بخش‌های «پله ۱ — ثابت سراسری» و «پله ۱ — if و match به‌عنوان مقدار» با نمونه‌های اجراشدنی؛ فهرست «چه چیزی هنوز نیست» دیگر `const` و match-به‌عنوان-عبارت را ندارد و می‌گوید `comptime` هنوز نیست.
 
 ## G201 — `Char` (نویسهٔ یونیکد) — 2026-12-02
 - نوع تازهٔ `Char`: یک scalar یونیکد (۳۲ بیت). لیترال تک‌کوتیشن `'a'`، `'س'`، `'\n'`، `'\t'`، `'\''`، `'\\'` و `'\u{2764}'`. کد بیرون از بازهٔ Unicode یا در بازهٔ جانشین (surrogate) خطای کامپایل است.
 - توابع داخلی: `ord(زبان پ) -> Int`، `chr(n) -> Char`، `chars(s) -> [Char]`. `s[i]` روی رشته نویسه می‌دهد (نه بایت) و `len(s)` شمار نویسه‌هاست؛ `for زبان پ in s` نویسه‌به‌نویسه می‌گردد. `Str + Char` و `Char + Str` رشته می‌دهند و `match` روی نویسه کار می‌کند.
-- لایه‌ها: `lexer.qq` (توکن `TChar`، تفسیر escape و `\u{..}`، رد surrogate)، `ast.qq` (`CharLit`)، `value.qq` (`VChar`)، `builtins.qq`/`builtin_calls.qq` (`ord`/`chr`/`chars`)، `check.qq` (نوع `Char` و جمع `Str+Char`)، `interp.qq` و `gen.qq` (نمایش و پیمایش)، `prelude.qq`/`embedded.qq` (بازتولید باینری).
-- آزمون‌ها: `language/tests/ok/char.qq` + `char.out` (لیترال‌ها، escape، `ord`/`chr`، `len`، `s[i]`، `for زبان پ in s`، `match` روی نویسه، `Str + Char`).
+- لایه‌ها: `lexer.gh` (توکن `TChar`، تفسیر escape و `\u{..}`، رد surrogate)، `ast.gh` (`CharLit`)، `value.gh` (`VChar`)، `builtins.gh`/`builtin_calls.gh` (`ord`/`chr`/`chars`)، `check.gh` (نوع `Char` و جمع `Str+Char`)، `interp.gh` و `gen.gh` (نمایش و پیمایش)، `prelude.gh`/`embedded.gh` (بازتولید باینری).
+- آزمون‌ها: `language/tests/ok/char.gh` + `char.out` (لیترال‌ها، escape، `ord`/`chr`، `len`، `s[i]`، `for زبان پ in s`، `match` روی نویسه، `Str + Char`).
 - راستی‌آزمایی همین دور: `زبان ث scripts/build.sh` (نقطهٔ ثابت برقرار، `bin/ghoghnoos` ۶٬۵۳۵٬۲۸۰ بایت)؛ `زبان ث run_tests.sh` → «موفق: 157 ناموفق: 0»؛ `زبان ث run_native_tests.sh` → «موفق 79 ناموفق 0 ردشده 0»؛ `زبان ث scripts/golden.sh` → ۱۶۲۵ خروجی برابر مرجع؛ `زبان ث scripts/tutorial-check.sh` → ۳۸ نمونه.
 - آموزش (`docs/TUTORIAL.md`): بخش «پله ۰ — نویسه: Char» با سه نمونهٔ اجراشدنی و در فهرست.
 - باز در همین بند: `\u{..}` هنوز در لیترال رشته پذیرفته نمی‌شود (فقط در `Char`)، و `upper`/`lower`/`trim` روی `[Char]` نیست.
 
 ## G203 — tuple و بازکردن — 2026-12-02
 - نوع `(A, B, زبان پ)`: اندازه بخشی از نوع است. لیترال `(a, b)`، خواندن جزء با `p.0`/`p.1` و دسترسی زنجیره‌ای `t.0.1`، بازکردن با `let (x, y) = p`، `for (k, زبان ت) in xs` و الگوی tuple در `match` (`(0, _)`، `(1, label)`). تابع می‌تواند tuple برگرداند و `==` جزءبه‌جزء مقایسه می‌کند. `()` در جایگاه نوع (`fn f() -> ()`) به `TUnit` تجزیه می‌شود؛ tuple یک‌عضوی (`(42,)`) نیست (SPEC فقط `(A,B,زبان پ)` و `()` را می‌خواهد).
-- لایه‌ها: `parser.qq` (لیترال/الگو/بازکردن، `-> ()`)، `check.qq` (نوع `TTuple`، بازکردن نام‌ها، فیلد عددی، شاخهٔ `_` غیرقابل‌بستن)، `value.qq` (مقدار tuple به‌شکل شیء بی‌نام)، `interp.qq` (تساوی، نمایش، الگوهای تودرتو)، `gen.qq` (کدسازی بومی)، `gen_types.qq`، `ast.qq`، `embedded.qq` (بازتولید).
-- سه باگ کدساز بومی که همین دور پیدا و رفع شد: (۱) خواندن **قرضی** جزء tuple (`p.0` وقتی `p` بیش از یک بار استفاده می‌شود) در `gen_borrow` شاخهٔ `TTuple` نداشت و «خطای داخلی کدساز: نوع‌های ناسازگار» می‌داد؛ (۲) انتساب به جزء (`p.0 = 7`) در `place` شاخهٔ `TTuple` نداشت؛ (۳) `print` روی خود tuple و `==` دو tuple در `synth_repr`/`synth_eq` سنتز نمی‌شدند. همچنین `lexer.qq` عدد بعد از نقطه را دیگر کسر نمی‌خواند تا `t.0.1` تجزیه شود.
+- لایه‌ها: `parser.gh` (لیترال/الگو/بازکردن، `-> ()`)، `check.gh` (نوع `TTuple`، بازکردن نام‌ها، فیلد عددی، شاخهٔ `_` غیرقابل‌بستن)، `value.gh` (مقدار tuple به‌شکل شیء بی‌نام)، `interp.gh` (تساوی، نمایش، الگوهای تودرتو)، `gen.gh` (کدسازی بومی)، `gen_types.gh`، `ast.gh`، `embedded.gh` (بازتولید).
+- سه باگ کدساز بومی که همین دور پیدا و رفع شد: (۱) خواندن **قرضی** جزء tuple (`p.0` وقتی `p` بیش از یک بار استفاده می‌شود) در `gen_borrow` شاخهٔ `TTuple` نداشت و «خطای داخلی کدساز: نوع‌های ناسازگار» می‌داد؛ (۲) انتساب به جزء (`p.0 = 7`) در `place` شاخهٔ `TTuple` نداشت؛ (۳) `print` روی خود tuple و `==` دو tuple در `synth_repr`/`synth_eq` سنتز نمی‌شدند. همچنین `lexer.gh` عدد بعد از نقطه را دیگر کسر نمی‌خواند تا `t.0.1` تجزیه شود.
 - راستی‌آزمایی همین دور: `زبان ث scripts/build.sh` (نقطهٔ ثابت برقرار، `bin/ghoghnoos` ۶٬۶۱۳٬۶۶۴ بایت)؛ `زبان ث run_tests.sh` → «موفق: 157 ناموفق: 0»؛ `زبان ث run_native_tests.sh` → «موفق 79 ناموفق 0 ردشده 0»؛ `زبان ث scripts/golden.sh` → ۱۶۲۵ خروجی برابر مرجع؛ `زبان ث scripts/tutorial-check.sh` → ۴۱ نمونه؛ سه پروب دستی (پایه، لبه: tuple تودرتو، Map با مقدار tuple، `[(Int, Str)]`، `-> ()`) خروجی مفسر و باینری بومی **دقیقاً یکسان**.
 - آموزش (`docs/TUTORIAL.md`): بخش «پله ۰ — چندتایی: tuple» با سه نمونهٔ اجراشدنی و در فهرست.
-- آزمون ثابت `language/tests/ok/tuple.qq` + `.out` اضافه شد (۲۰۲۶-۱۲-۰۲، با bless سجل مرجع)؛ برش `a[1..3]` در G204 است.
+- آزمون ثابت `language/tests/ok/tuple.gh` + `.out` اضافه شد (۲۰۲۶-۱۲-۰۲، با bless سجل مرجع)؛ برش `a[1..3]` در G204 است.
 
 ## G204 — برش `xs[a..b]` و `s[a..b]` (بخشی از بند) — 2026-12-02
 - نحوی تازه: `xs[a..b]` (نیم‌باز)، `xs[a..=b]` (بسته)، و کرانهٔ جاافتاده: `xs[..b]`، `xs[a..]`، `xs[..]`. روی آرایه و رشته؛ کرانه‌ها باید `Int` باشند و نوع دیگر «برش‌پذیر نیست» می‌دهد (کلید `check.not_sliceable` در ۳۰ کاتالوگ).
 - رفتار: کرانه‌ها به بازهٔ `[0, len]` بریده می‌شوند و بازهٔ وارونه تهی می‌شود (بدون خطای زمان اجرا). رشته نویسه‌به‌نویسه بریده می‌شود، نه بایت‌به‌بایت.
-- لایه‌ها: `lexer.qq` (توکن `DotDotEq`)، `parser.qq` (عقدة `Slice` با `kids = [base, lo, hi]` و `flag` برای `..=`، کرانهٔ جاافتاده = `Absent`)، `check.qq` (بررسی نوع پایه و کرانه‌ها، برگرداندن همان نوع پایه)، `interp.qq` (برش مقدار)، `gen.qq` (`gen_slice` که برای رشته به `substr` و برای آرایه به متد `slice` موجود فرود می‌آید).
+- لایه‌ها: `lexer.gh` (توکن `DotDotEq`)، `parser.gh` (عقدة `Slice` با `kids = [base, lo, hi]` و `flag` برای `..=`، کرانهٔ جاافتاده = `Absent`)، `check.gh` (بررسی نوع پایه و کرانه‌ها، برگرداندن همان نوع پایه)، `interp.gh` (برش مقدار)، `gen.gh` (`gen_slice` که برای رشته به `substr` و برای آرایه به متد `slice` موجود فرود می‌آید).
 - **این برش کپی می‌کند**؛ نمای قرضی (بدون کپی) که SPEC می‌خواست هنوز نیست و همان در بند باز مانده است.
 - راستی‌آزمایی همین دور: `زبان ث scripts/build.sh` (نقطهٔ ثابت برقرار، `bin/ghoghnoos` ۶٬۶۴۹٬۷۱۲ بایت)؛ `زبان ث run_tests.sh` → «موفق: 157 ناموفق: 0»؛ `زبان ث run_native_tests.sh` → «موفق 79 ناموفق 0 ردشده 0»؛ `زبان ث scripts/golden.sh` → ۱۶۲۵ خروجی برابر مرجع؛ `زبان ث scripts/tutorial-check.sh` → ۴۴ نمونه؛ `زبان ث scripts/i18n-test.sh` → همه سبز (۳۰/۳۰ کاتالوگ، پوشش کامل)؛ سه پروب دستی (آرایه، رشتهٔ فارسی، کرانهٔ بیرون از محدوده و بازهٔ وارونه) خروجی مفسر (`interp`) و کد بومی (`run`) **دقیقاً یکسان**.
 - آموزش (`docs/TUTORIAL.md`): بخش «پله ۰ — برش: xs[a..b]» با سه نمونهٔ اجراشدنی و در فهرست.
-- باز در همین بند: بازه به‌عنوان مقدار (`let r = 1..3`، گام `step`) و نمای قرضی؛ آزمون ثابت `language/tests/ok/slice.qq` + `.out` اضافه شد (۲۰۲۶-۱۲-۰۲).
-- **رفع اشکال مرتبط:** مرحلهٔ moves (تابع `mv_stmt`) پایهٔ `LetTuple` را ثبت نمی‌کرد؛ اگر آخرین کاربرد `p` پیش از `let (a, b) = p` بود، اسلات آن صفر می‌شد و کد بومی سگ‌فالت می‌داد (با gdb تا `mov 0x18(%rax)` و اسلات صفر پیگیری شد). اکنون `mv_stmt` برای `LetTuple` پایه را use و نام‌های الگو را decl می‌کند؛ همچنین یک drop دوگانهٔ واقعی در `gen.qq` (`drop_rax` روی اسلات owned در LetTuple) حذف شد.
+- باز در همین بند: بازه به‌عنوان مقدار (`let r = 1..3`، گام `step`) و نمای قرضی؛ آزمون ثابت `language/tests/ok/slice.gh` + `.out` اضافه شد (۲۰۲۶-۱۲-۰۲).
+- **رفع اشکال مرتبط:** مرحلهٔ moves (تابع `mv_stmt`) پایهٔ `LetTuple` را ثبت نمی‌کرد؛ اگر آخرین کاربرد `p` پیش از `let (a, b) = p` بود، اسلات آن صفر می‌شد و کد بومی سگ‌فالت می‌داد (با gdb تا `mov 0x18(%rax)` و اسلات صفر پیگیری شد). اکنون `mv_stmt` برای `LetTuple` پایه را use و نام‌های الگو را decl می‌کند؛ همچنین یک drop دوگانهٔ واقعی در `gen.gh` (`drop_rax` روی اسلات owned در LetTuple) حذف شد.
 
 ## G202 (بخش `as`) — تبدیل صریح Int↔Float — 2026-12-02
 - نحو تازه: `e as T` در سطح یکانی و زنجیره‌ای (`x as Float as Int`)، محکم‌تر از جمع و ضرب (`(a + b) as Float` لازم است).
 - معنا: `Int as Float` تبدیل دقیق؛ `Float as Int` قطع به‌سوی **صفر** (`3.99 → 3`، `-3.99 → -3`، `1.0 → 1`). تبدیل خودکار وجود ندارد و بین دو نوع دیگر خطای «عملگر as روی نوع … تعریف نشده است» می‌دهد (کلید موجود `check.bad_op`، بدون پیام تازه).
-- لایه‌ها: `lexer.qq` (کلیدواژهٔ `as`)، `parser.qq` (`parse_unary` + `parse_unary0` و ساخت `Cast` با `kids = [expr, type]`)، `check.qq` (هر دو طرف باید `TInt` یا `TFloat` باشند)، `interp.qq` (تبدیل مقدار)، `gen.qq` (`gen_cast`: `call_rax("__f2i", …)` برای Float→Int و `cvtsi2sd`+`movq_rx` برای Int→Float).
-- راستی‌آزمایی همین دور: `زبان ث scripts/build.sh` (نقطهٔ ثابت، `bin/ghoghnoos` ۶٬۶۵۹٬۰۴۸ بایت)؛ `language/tests/ok/cast.qq` + `.out` تازه و خروجی مفسر و بومی **یکسان**؛ `زبان ث run_tests.sh` → «موفق: 160 ناموفق: 0»؛ `زبان ث run_native_tests.sh` → «موفق 82 ناموفق 0 ردشده 0»؛ `زبان ث scripts/golden.sh` → ۱۶۴۰ خروجی برابر مرجع؛ `زبان ث scripts/tutorial-check.sh` → ۴۷ نمونه؛ `زبان ث scripts/i18n-test.sh` سبز.
+- لایه‌ها: `lexer.gh` (کلیدواژهٔ `as`)، `parser.gh` (`parse_unary` + `parse_unary0` و ساخت `Cast` با `kids = [expr, type]`)، `check.gh` (هر دو طرف باید `TInt` یا `TFloat` باشند)، `interp.gh` (تبدیل مقدار)، `gen.gh` (`gen_cast`: `call_rax("__f2i", …)` برای Float→Int و `cvtsi2sd`+`movq_rx` برای Int→Float).
+- راستی‌آزمایی همین دور: `زبان ث scripts/build.sh` (نقطهٔ ثابت، `bin/ghoghnoos` ۶٬۶۵۹٬۰۴۸ بایت)؛ `language/tests/ok/cast.gh` + `.out` تازه و خروجی مفسر و بومی **یکسان**؛ `زبان ث run_tests.sh` → «موفق: 160 ناموفق: 0»؛ `زبان ث run_native_tests.sh` → «موفق 82 ناموفق 0 ردشده 0»؛ `زبان ث scripts/golden.sh` → ۱۶۴۰ خروجی برابر مرجع؛ `زبان ث scripts/tutorial-check.sh` → ۴۷ نمونه؛ `زبان ث scripts/i18n-test.sh` سبز.
 - آموزش: بخش «پله ۰ — تبدیل نوع: as» در `docs/TUTORIAL.md` با سه نمونه و خروجی واقعی، و در فهرست.
-- اثر جانبی ثبت‌شده: در نمونهٔ آیندهٔ «import … as» (`language/tests/grammar/pending/12_web_server.qq` از G222) هش توکن‌ها عوض شد چون `as` اکنون کلیدواژه است؛ آن نمونه از پیش پیاده‌نشده بود و همچنان خطا می‌دهد.
+- اثر جانبی ثبت‌شده: در نمونهٔ آیندهٔ «import … as» (`language/tests/grammar/pending/12_web_server.gh` از G222) هش توکن‌ها عوض شد چون `as` اکنون کلیدواژه است؛ آن نمونه از پیش پیاده‌نشده بود و همچنان خطا می‌دهد.
 - باز در همین بند: انواع `i8…u64` و `f32`، `wrapping_*`/`saturating_*`/`checked_*`، `@unchecked`، و بازه به‌عنوان مقدار.
 
 ## G207 (بخش بدنهٔ چندخطی) — تابع بی‌نام با بدنهٔ تورفته — 2026-12-02
 - نحو تازه: پس از `=>` می‌توان خط شکست و بدنه را تورفته نوشت؛ بدنهٔ چنددستوری می‌شود و **مقدار آخرین دستور** خروجی است (همان قاعدهٔ شاخه‌های `if`/`match`). بدنهٔ یک‌خطی مثل قبل.
-- لایه‌ها: `parser.qq` (`lambda_body()` + استثنای `end_value` برای `Lambda` با بدنهٔ `Block`)، `check.qq` (بدنهٔ بلوکی با `check_expr_block`)، `interp.qq` (`i_block_value`)، `gen_calls.qq` (بدنهٔ بلوکی با `gen_block_value`)، `moves.qq` (`mv_of_lambda`/`mv_expr`/`mv_count_reads` برای `Block`)، `gen_calls.qq` (`names_in` برای بلوک و گره‌های پوشش‌نداده).
+- لایه‌ها: `parser.gh` (`lambda_body()` + استثنای `end_value` برای `Lambda` با بدنهٔ `Block`)، `check.gh` (بدنهٔ بلوکی با `check_expr_block`)، `interp.gh` (`i_block_value`)، `gen_calls.gh` (بدنهٔ بلوکی با `gen_block_value`)، `moves.gh` (`mv_of_lambda`/`mv_expr`/`mv_count_reads` برای `Block`)، `gen_calls.gh` (`names_in` برای بلوک و گره‌های پوشش‌نداده).
 - کلیدهای i18n تازه‌ای اضافه نشد؛ از پیام‌های موجود استفاده شد.
 - **رفع اشکال جانبی (واقعی):** `check_expr_block`/`i_block_value`/`gen_block_value` شاخه‌ای را که با `if`/`match` تمام می‌شد رد می‌کردند و «آخرین دستور شاخه باید یک عبارت باشد» می‌دادند؛ هر سه حالا `If`/`Match` را به‌عنوان عبارت پایانی می‌پذیرند (این مورد پیش از این حتی در `let r = match …` هم کار می‌کرد، ولی در بلوک تودرتو نه).
-- آزمون: `language/tests/ok/lambda_block.qq` + `.out` (۹ خط خروجی: بدنهٔ چندخطی، لامبدای تودرتو، رشته، حلقه، گرفتن مقداری زبان الف-050، بدنهٔ یک‌خطی، و `match` پایانی).
+- آزمون: `language/tests/ok/lambda_block.gh` + `.out` (۹ خط خروجی: بدنهٔ چندخطی، لامبدای تودرتو، رشته، حلقه، گرفتن مقداری زبان الف-050، بدنهٔ یک‌خطی، و `match` پایانی).
 - راستی‌آزمایی همین دور: `زبان ث scripts/build.sh` (نقطهٔ ثابت، `bin/ghoghnoos` ۶٬۶۶۷٬۸۸۰ بایت)؛ `زبان ث run_tests.sh` → «موفق: 161 ناموفق: 0»؛ `زبان ث run_native_tests.sh` → «موفق 83 ناموفق 0 ردشده 0»؛ `زبان ث scripts/golden.sh` → ۱۶۴۵ خروجی (فرق: فقط ۵ سطر تازهٔ همان آزمون)؛ `زبان ث scripts/tutorial-check.sh` → ۵۰ نمونه؛ سه پروب دستی (بدنهٔ چندخطی، گرفتن مقدار، `match`/حلقه/تودرتو) با خروجی مفسر و بومی **یکسان**.
 - آموزش: بخش «پله ۰ — تابع بی‌نام چندخطی» با سه نمونه و خروجی واقعی، و در فهرست.
 - باز در همین بند: «گزینهٔ صریح گرفتن ارجاع» (`move`/قرضی) که نیاز به نحو و مدل مالکیت دارد، و نوع `fn(...)` در جایگاه نوعِ پارامتر (قید پیش از این هم کار نمی‌کرد و اکنون هم خطا می‌دهد).
 
 ## G110 (بخش https واقعی) — رفع «هدر با \r\n» و تأیید سایت واقعی — 2026-12-02
-- **اشکال واقعی:** هر هدری که کاربر با «\r\n» می‌داد بعد از `split` روی «\n» به «Name: زبان ت\r» می‌ماند و درخواست «زبان ت\r\r\n» می‌شد؛ سرورهای سخت‌گیر (github.com) پاسخ ۴۰۰ می‌دادند. رفع در هر دو پیاده‌سازی: `language/compiler/prelude.qq` (`__split`، حذف «\r» انتهایی) و `language/lib/qq/web.qq` (`trim_cr` در `split_lines`).
+- **اشکال واقعی:** هر هدری که کاربر با «\r\n» می‌داد بعد از `split` روی «\n» به «Name: زبان ت\r» می‌ماند و درخواست «زبان ت\r\r\n» می‌شد؛ سرورهای سخت‌گیر (github.com) پاسخ ۴۰۰ می‌دادند. رفع در هر دو پیاده‌سازی: `language/compiler/prelude.gh` (`__split`، حذف «\r» انتهایی) و `language/lib/qq/web.gh` (`trim_cr` در `split_lines`).
 - رفع جانبی: اگر کاربر «User-Agent» بدهد دیگر «User-Agent» پیش‌فرض اضافه نمی‌شد (دوتایی ⇒ ۴۰۰). هر دو مسیر.
 - **تأیید سایت واقعی با باینری بومی:** `https://example.com/` → ۲۰۰ با ۵۷۷ بایت؛ `https://github.com/robots.txt` → ۲۰۰ با ۳۰٬۱۹۰ بایت؛ `http://github.com/robots.txt` → redirect واقعی به https و ۲۰۰؛ `https://httpbin.org/redirect/2` → ۲۰۰ پس از دو پرش. دست‌دهی TLS ۱.۳ با github.com: ۴۲۹ میلی‌ثانیه.
-- **نگهبان بازگشت:** مسیر `/hdr` در `language/tests/net/server.qq` (اگر «\r\r\n» برسد ۴۰۰) و سه بررسی تازه در `web_client.qq` (web و http_request با «\r\n» و بدون آن)؛ سقف درخواست خادم در `net-test.sh` از ۴۰ به ۴۶.
+- **نگهبان بازگشت:** مسیر `/hdr` در `language/tests/net/server.gh` (اگر «\r\r\n» برسد ۴۰۰) و سه بررسی تازه در `web_client.gh` (web و http_request با «\r\n» و بدون آن)؛ سقف درخواست خادم در `net-test.sh` از ۴۰ به ۴۶.
 - باز در همین بند: همان درخواست https با **مفسر** روی سایت واقعی بیش از ۶۰ ثانیه طول می‌کشد (تأیید زنجیرهٔ گواهی RSA-4096 گران است؛ بومی ۱.۴ ثانیه) و «محیط ققنوس با سایت واقعی» (میزبانی سایت با سرور qq).
 
 ## G207 (بخش گرفتن ارجاع) — تصمیم و دلیل تعویق — 2026-12-02
@@ -760,96 +760,96 @@
 
 ## G208 (بخش impl روی struct generic) — پارامترهای نوع هدف به متدها می‌رسند — 2026-12-02
 - پیش از این `impl Pair[A, B]:` با «نوع A وجود ندارد» رد می‌شد؛ پارامترهای نوعِ هدف به متدها منتقل نمی‌شدند.
-- `parser.qq`: `impl_tvars()` فهرست پارامترهای اعلام‌شدهٔ ساختار/شمارش را از `p_decl_tps` می‌گیرد، آن‌ها را به `TP`های تابع اضافه می‌کند و سپس `paramize`/`paramize_block` را روی پارامترها، نوع بازگشت و بدنه اجرا می‌کند (همان تبدیلِ `parse_func_in` که پیش از افزودن پارامترها اجرا شده بود).
-- `check.qq`: ثبت `زبان پ_tparams` برای هدف impl و `as_param_type()` تا نام‌های نوع در هدف به `TParam` تبدیل شوند؛ `زبان پ_tparams` پس از حلقهٔ implها پاک می‌شود.
+- `parser.gh`: `impl_tvars()` فهرست پارامترهای اعلام‌شدهٔ ساختار/شمارش را از `p_decl_tps` می‌گیرد، آن‌ها را به `TP`های تابع اضافه می‌کند و سپس `paramize`/`paramize_block` را روی پارامترها، نوع بازگشت و بدنه اجرا می‌کند (همان تبدیلِ `parse_func_in` که پیش از افزودن پارامترها اجرا شده بود).
+- `check.gh`: ثبت `زبان پ_tparams` برای هدف impl و `as_param_type()` تا نام‌های نوع در هدف به `TParam` تبدیل شوند؛ `زبان پ_tparams` پس از حلقهٔ implها پاک می‌شود.
 - راستی‌آزمایی همین دور: `زبان ث scripts/build.sh` (نقطهٔ ثابت، `bin/ghoghnoos` ۶٬۶۸۲٬۹۲۰ بایت)؛ `run_tests.sh` → «موفق: 161 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 83 ناموفق 0 ردشده 0»؛ `scripts/tutorial-check.sh` → ۵۱ نمونه؛ پروب‌ها با مفسر و باینری بومی خروجی یکسان: `Meter[T].get/wrap` (12 30)، `Pair[A, B].flipped` (`Pair(first: "one", second: 1)`)، و خطاهای نوع درست گزارش می‌شوند (`let s: Str = n.get()` → خطای نوع).
 - آموزش: بخش «پله ۱ — struct و impl با پارامتر نوع» با نمونه و خروجی واقعی.
 - باز در همین بند: enum generic (`Opt[T]`)، trait generic، متد پیش‌فرض trait، associated type؛ و آزمون ثابت جداگانه‌ای برای این بخش در `language/tests/ok/` ثبت نشده و باید با اجازهٔ کاربر ساخته و golden آن بازبرکت شود.
 
 ## G208 (بخش enum generic) — `enum Opt[T]` — 2026-12-02
-- `enum Name[T]:` حالا تجزیه می‌شود؛ پارامترهای نوعِ حالت‌ها با `paramize` به `TParam` تبدیل می‌شوند (`parser.qq`؛ `field_list` فهرست نام‌ها را می‌گیرد و `p_decl_tps` هم ثبت می‌شود).
-- `check.qq`: `enum_tps_of()` پارامترهای نوعِ یک شمارش را از روی نوع فیلد حالت‌ها پیدا می‌کند؛ ساخت `Opt.Some(value: 5)` با `check_generic` نوع آرگومان‌ها را استنتاج می‌کند و `TApp("Opt",[Int])` برمی‌گرداند. `enum_seed()` آرگومان‌های نوع را از حاشیه‌نویسی می‌گیرد ولی پارامترِ حل‌نشده را قفل نمی‌کند؛ `Opt.None` با `let b: Opt[Int]` همان `Opt[Int]` را می‌گیرد. `valid_type` و `variants_of` حالت `TApp` را برای شمارش‌ها می‌شناسند و نوع payload را با `subst` جایگزین می‌کنند.
-- `gen.qq`/`gen_calls.qq`: `variants()` برای `TNamed`/`TApp` شمارش‌های generic، نوع فیلدها را با آرگومان‌های نوع جایگزین می‌کند (اول `apply` بعد `tparam_unknown` — ترتیب معکوس باعث می‌شد `Bad(error: "no")` آدرس چاپ کند)؛ `construct_variant` نوع مورد انتظار (حاشیه‌نویسی) را می‌گیرد.
+- `enum Name[T]:` حالا تجزیه می‌شود؛ پارامترهای نوعِ حالت‌ها با `paramize` به `TParam` تبدیل می‌شوند (`parser.gh`؛ `field_list` فهرست نام‌ها را می‌گیرد و `p_decl_tps` هم ثبت می‌شود).
+- `check.gh`: `enum_tps_of()` پارامترهای نوعِ یک شمارش را از روی نوع فیلد حالت‌ها پیدا می‌کند؛ ساخت `Opt.Some(value: 5)` با `check_generic` نوع آرگومان‌ها را استنتاج می‌کند و `TApp("Opt",[Int])` برمی‌گرداند. `enum_seed()` آرگومان‌های نوع را از حاشیه‌نویسی می‌گیرد ولی پارامترِ حل‌نشده را قفل نمی‌کند؛ `Opt.None` با `let b: Opt[Int]` همان `Opt[Int]` را می‌گیرد. `valid_type` و `variants_of` حالت `TApp` را برای شمارش‌ها می‌شناسند و نوع payload را با `subst` جایگزین می‌کنند.
+- `gen.gh`/`gen_calls.gh`: `variants()` برای `TNamed`/`TApp` شمارش‌های generic، نوع فیلدها را با آرگومان‌های نوع جایگزین می‌کند (اول `apply` بعد `tparam_unknown` — ترتیب معکوس باعث می‌شد `Bad(error: "no")` آدرس چاپ کند)؛ `construct_variant` نوع مورد انتظار (حاشیه‌نویسی) را می‌گیرد.
 - راستی‌آزمایی این دور: `scripts/build.sh` (نقطهٔ ثابت، ۶٬۷۰۴٬۱۸۴ بایت)؛ `run_tests.sh` → «موفق: 161 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 83 ناموفق 0 ردشده 0»؛ `golden.sh` → ۱۶۴۵؛ `tutorial-check.sh` → ۵۲ نمونه؛ `i18n-test.sh` سبز؛ `docs_check` ۳۴۳ مسیر؛ پروب‌های `Opt[T]`، `Res[T,E]`، `Wrap[T]` با `[T]` و بدون آن، در مفسر و باینری بومی یکسان.
 - محدودیت شناخته‌شده: استنتاج تودرتو در آرگومان ساختار (`Holder(box: Wrap.One(x: "s"))`) کار نمی‌کند و به حاشیه‌نویسی نوع نیاز دارد؛ حاشیه‌نویسی صریح آرگومان‌های نوع در جایگاه عبارت (`Opt[Int].Some(...)`) پشتیبانی نمی‌شود.
 
 ## G208 (بخش impl روی enum generic و متد پیش‌فرض trait) — 2026-12-02
-- **impl روی enum generic**: در `check.qq` حل پارامترهای نوعِ هدفِ impl حالا شمارش‌ها را هم می‌شناسد (`زبان پ_enums` → `enum_tps_of`)، پس `impl Opt[T]:` و `impl Unwrap for Opt[T]:` پارامتر نوع را به متدها می‌رسانند.
-- **متد پیش‌فرض trait**: در `parser.qq`، `parse_trait` متد باتنه را با `flag=true` می‌سازد و `default_methods()` پس از تجزیه، برای هر impl که متد را ندارد یک `Func` با نام `نوع.متد` و `self` از نوع هدف می‌سازد و نام متد را به فهرست متدهای impl اضافه می‌کند. متدی که impl خودش دارد بازنویسی می‌شود.
+- **impl روی enum generic**: در `check.gh` حل پارامترهای نوعِ هدفِ impl حالا شمارش‌ها را هم می‌شناسد (`زبان پ_enums` → `enum_tps_of`)، پس `impl Opt[T]:` و `impl Unwrap for Opt[T]:` پارامتر نوع را به متدها می‌رسانند.
+- **متد پیش‌فرض trait**: در `parser.gh`، `parse_trait` متد باتنه را با `flag=true` می‌سازد و `default_methods()` پس از تجزیه، برای هر impl که متد را ندارد یک `Func` با نام `نوع.متد` و `self` از نوع هدف می‌سازد و نام متد را به فهرست متدهای impl اضافه می‌کند. متدی که impl خودش دارد بازنویسی می‌شود.
 - **دام واقعی که اول کار را خراب می‌کرد**: در این زبان ارسال struct/Node به تابع **کپی** است، پس تغییر `funcs.kids` و `impls` داخل پارامتر هیچ اثری نداشت. اکنون `default_methods` نتیجه را برمی‌گرداند (`L` = [funcs تازه، نام‌های هر impl]) و `parse_program` آن‌ها را روی متغیرهای محلی خودش می‌نویسد.
-- **`Self` در امضا**: `Self` حالا در `parse_type` به `TParam("Self")` تبدیل می‌شود (پیش‌تر `TNamed` می‌شد و `valid_type` رد می‌کرد). `parse_impl` آن را در پارامترها، نوع بازگشت و بدنه با هدف impl جایگزین می‌کند (کپی عمیق `ncopy` تا AST رابط برای implهای بعدی خراب نشود)؛ مقایسهٔ امضا در `check.qq` از قبل `Self` را با `subst` جایگزین می‌کرد.
+- **`Self` در امضا**: `Self` حالا در `parse_type` به `TParam("Self")` تبدیل می‌شود (پیش‌تر `TNamed` می‌شد و `valid_type` رد می‌کرد). `parse_impl` آن را در پارامترها، نوع بازگشت و بدنه با هدف impl جایگزین می‌کند (کپی عمیق `ncopy` تا AST رابط برای implهای بعدی خراب نشود)؛ مقایسهٔ امضا در `check.gh` از قبل `Self` را با `subst` جایگزین می‌کرد.
 - راستی‌آزمایی این دور: `scripts/build.sh` (نقطهٔ ثابت، `bin/ghoghnoos` ۶٬۷۲۳٬۹۹۲ بایت)؛ `run_tests.sh` → «موفق: 161 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 83 ناموفق 0 ردشده 0»؛ `golden.sh` → ۱۶۴۵ خروجی؛ `tutorial-check.sh` → ۵۴ نمونه؛ `i18n-test.sh` سبز (۳۰/۳۰)؛ `docs_check` ۳۴۴ مسیر. پروب‌ها با مفسر و باینری بومی یکسان: متد پیش‌فرض روی struct و enum، بازنویسی متد، متد پیش‌فرض روی `Pair[A,B]` و `Opt[T]`، و `-> Self`.
 - آموزش: بخش «پله ۱ — رابط با متد پیش‌فرض» با دو نمونه و خروجی واقعی.
 - باز در همین بند: trait generic (`trait Store[T]:` هنوز در نحو پذیرفته نمی‌شود) و associated type.
 
 ## G211 (بخش `pub` و `from import`) — 2026-12-02
-- **`pub`**: در `parser.qq`، پیشوند `pub` روی `fn`، `struct`، `enum`، `trait`، `global` و `const` پذیرفته می‌شود. AST هر فایل دو فهرست اضافه دارد (گرهٔ دهم Program): `P` برای نام‌های `pub` و `زبان الف` برای همهٔ نام‌های سطح بالا.
-- **`from a import x, y`**: در `parser.qq` گرهٔ `Import` با `flag=true` و فرزندان `Name` (مسیر ماژول) و `IName` (نام‌های خواسته‌شده) ساخته می‌شود. در `loader.qq` هر ماژول با نام نقطه‌ای در `mod_pubs`/`mod_all` ثبت می‌شود و پس از بارگذاری همه، دو خطا داده می‌شود: ««x» در ماژول «m» نیست» (`main.from_missing`) و ««x» در ماژول «m» عمومی نیست (pub ندارد)» (`main.from_not_pub`).
-- **پیام‌ها**: هر دو کلید در ۳۰ کاتالوگ `language/i18n/*.txt` با ترجمهٔ واقعی اضافه شد، به‌همراه `parse.pub_after` برای خطای پیشوند نادرست؛ `embedded.qq` با `scripts/build.sh` بازتولید شد. `scripts/i18n-test.sh` سبز (۱۲ PASS، ۳۰/۳۰).
-- **آزمون**: `language/tests/modules/pub_lib.qq` (pub روی fn/global/struct و دو نام غیرعمومی)، `main_pub.qq` (+`.out` = «9 cm» و «4»)، `err_pub_private.qq`، `err_pub_missing.qq`. `import m` ساده مثل قبل همهٔ نام‌ها را می‌آورد، پس کتابخانهٔ استاندارد تغییر نکرد.
+- **`pub`**: در `parser.gh`، پیشوند `pub` روی `fn`، `struct`، `enum`، `trait`، `global` و `const` پذیرفته می‌شود. AST هر فایل دو فهرست اضافه دارد (گرهٔ دهم Program): `P` برای نام‌های `pub` و `زبان الف` برای همهٔ نام‌های سطح بالا.
+- **`from a import x, y`**: در `parser.gh` گرهٔ `Import` با `flag=true` و فرزندان `Name` (مسیر ماژول) و `IName` (نام‌های خواسته‌شده) ساخته می‌شود. در `loader.gh` هر ماژول با نام نقطه‌ای در `mod_pubs`/`mod_all` ثبت می‌شود و پس از بارگذاری همه، دو خطا داده می‌شود: ««x» در ماژول «m» نیست» (`main.from_missing`) و ««x» در ماژول «m» عمومی نیست (pub ندارد)» (`main.from_not_pub`).
+- **پیام‌ها**: هر دو کلید در ۳۰ کاتالوگ `language/i18n/*.txt` با ترجمهٔ واقعی اضافه شد، به‌همراه `parse.pub_after` برای خطای پیشوند نادرست؛ `embedded.gh` با `scripts/build.sh` بازتولید شد. `scripts/i18n-test.sh` سبز (۱۲ PASS، ۳۰/۳۰).
+- **آزمون**: `language/tests/modules/pub_lib.gh` (pub روی fn/global/struct و دو نام غیرعمومی)، `main_pub.gh` (+`.out` = «9 cm» و «4»)، `err_pub_private.gh`، `err_pub_missing.gh`. `import m` ساده مثل قبل همهٔ نام‌ها را می‌آورد، پس کتابخانهٔ استاندارد تغییر نکرد.
 - **آموزش**: بخش «`pub` و آوردن نام‌های مشخص» در پله ۳ با خروجی‌های واقعی؛ `tutorial-check.sh` → ۵۴ نمونه.
 - راستی‌آزمایی: `scripts/build.sh` نقطهٔ ثابت؛ `run_tests.sh` → «موفق: 167 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 86 ناموفق 0»؛ `golden.sh` → ۱۶۸۰ خروجی (۲۰ خط تازه فقط برای چهار فایل تازهٔ ماژول)؛ `docs_check` ۳۵۰ مسیر؛ `plan_check` ۱۶۶ مسیر.
-- باز در همین بند: فضای نام (`geometry.area`)، `import a.b as زبان پ`، ماژول پوشه‌ای (`mod.qq`)، trait/impl بین ماژول‌ها.
+- باز در همین بند: فضای نام (`geometry.area`)، `import a.b as زبان پ`، ماژول پوشه‌ای (`mod.gh`)، trait/impl بین ماژول‌ها.
 
 ## G208 (بستهٔ آزمون ثابت + Self روی هدف ژنریک) — 2026-12-02
-- **آزمون ثابت**: سه فایل `language/tests/ok/g208_impl_enum_generic.qq`، `g208_trait_default.qq` و `g208_self_signature.qq` با خروجی‌های `.out` که با اجرای واقعی مفسر گرفته شده‌اند (نه دستی).
-- **باگ واقعی که همین آزمون‌ها لو دادند**: `-> Self` در `impl Tag for Opt[T]:` رد می‌شد («با امضای رابط نمی‌خواند»). علت: `T` در سرآیند impl گره‌ی `TNamed` می‌ماند ولی نوع‌های متد `TParam("T")` هستند، پس `subst(Self)` هرگز با امضای رابط برابر نمی‌شد. رفع در `check.qq`: تابع `tp_norm` هر دو سمت مقایسه را یکسان می‌کند. آزمون منفی بررسی شد: `impl Tag for Opt[T]` با `-> Opt[Str]` هنوز رد می‌شود.
-- **دامنهٔ مرده**: پیش‌فرض آدرس سیمرغ در `ide/chat.qq` و نمونهٔ مستند `web.qq` به `https://www.karafzardigital.com` اشاره می‌کردند که پاسخی نمی‌دهد (curl: `000` پس از ۱۲ ثانیه). هر دو به `https://www.ghoghnoosvortex.com` تغییر کرد (curl: `200`؛ مسیر `/api/simorgh/v1/chat/completions` پاسخ `401` = مسیر هست).
+- **آزمون ثابت**: سه فایل `language/tests/ok/g208_impl_enum_generic.gh`، `g208_trait_default.gh` و `g208_self_signature.gh` با خروجی‌های `.out` که با اجرای واقعی مفسر گرفته شده‌اند (نه دستی).
+- **باگ واقعی که همین آزمون‌ها لو دادند**: `-> Self` در `impl Tag for Opt[T]:` رد می‌شد («با امضای رابط نمی‌خواند»). علت: `T` در سرآیند impl گره‌ی `TNamed` می‌ماند ولی نوع‌های متد `TParam("T")` هستند، پس `subst(Self)` هرگز با امضای رابط برابر نمی‌شد. رفع در `check.gh`: تابع `tp_norm` هر دو سمت مقایسه را یکسان می‌کند. آزمون منفی بررسی شد: `impl Tag for Opt[T]` با `-> Opt[Str]` هنوز رد می‌شود.
+- **دامنهٔ مرده**: پیش‌فرض آدرس سیمرغ در `ide/chat.gh` و نمونهٔ مستند `web.gh` به `https://www.karafzardigital.com` اشاره می‌کردند که پاسخی نمی‌دهد (curl: `000` پس از ۱۲ ثانیه). هر دو به `https://www.ghoghnoosvortex.com` تغییر کرد (curl: `200`؛ مسیر `/api/simorgh/v1/chat/completions` پاسخ `401` = مسیر هست).
 - **سرعت**: رگرسیونی پیدا نشد؛ ساخت خود کامپایلر با باینری دیروز (بذر ازپیش‌ساخته، ۳.۳۲ ثانیه) و امروز (`bin/ghoghnoos`, ۳.۲۱ ثانیه) تقریباً یکسان است. کندی محسوس CI از `scripts/crypto-test.sh` است (بردارهای بومی P-256/ECDSA) نه از کامپایل.
 - راستی‌آزمایی این دور: `scripts/build.sh` نقطهٔ ثابت؛ `run_tests.sh` → «موفق: 164 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 86 ناموفق 0 ردشده 0»؛ `golden.sh` → ۱۶۶۰ خروجی (تنها ۱۵ خط تازه، همه برای سه فایل نو)؛ `tutorial-check.sh` → ۵۴ نمونه؛ `i18n-test.sh` سبز (۳۰/۳۰).
 
 
 ## G209 (پروتکل تکرارگر و `for x in it`) — 2026-12-02
 - **پروتکل**: هر نوع مقداری که متد `next(self) -> (Option[T], Self)` داشته باشد در `for x in it` تکرار می‌شود. حالت در خود مقدار برمی‌گردد، پس گام‌ها کپی struct تخت‌اند و تخصیص حافظه ندارند.
-- **پیاده‌سازی**: `for` به گره‌هایی که خود parser می‌سازد تجزیه می‌شود (`Loop` + `Let` + `match` روی `Option` + انتساب حالت بعد) — تابع `for_iter_block` در `ast.qq`؛ هر دو موتور (`interp.qq`, `gen.qq`) همان مسیر آزموده‌شده را می‌روند، پس حلقه دو بار نوشته نشده. بررسی نوع در `check.qq` با `iter_elem`.
-- **باگ واقعی که سر راه پیدا و رفع شد**: `unify` روی `TTuple` بازگشتی نبود، پس هیچ تابع/سازنده‌ی ژنریکی که tuple برمی‌گرداند استنتاج نمی‌شد («باید Fn(Int) -> (Option[Int], Int) باشد ولی همان است»). یک شرط در `check.qq` اضافه شد.
-- **کتابخانه**: `language/lib/qq/iter.qq` با `Range`/`range`، `Skip`/`skip`، `Take`/`take` — همه تنبل و بی‌تخصیص.
-- **آزمون**: `language/tests/ok/g209_iter_for.qq` (تکرارگر دستی + حلقه‌ی تو در تو)، `g209_iter_lib.qq` (کتابخانه)؛ آزمون منفی `for x in 5` → «حلقه‌ی for روی نوع Int ممکن نیست».
+- **پیاده‌سازی**: `for` به گره‌هایی که خود parser می‌سازد تجزیه می‌شود (`Loop` + `Let` + `match` روی `Option` + انتساب حالت بعد) — تابع `for_iter_block` در `ast.gh`؛ هر دو موتور (`interp.gh`, `gen.gh`) همان مسیر آزموده‌شده را می‌روند، پس حلقه دو بار نوشته نشده. بررسی نوع در `check.gh` با `iter_elem`.
+- **باگ واقعی که سر راه پیدا و رفع شد**: `unify` روی `TTuple` بازگشتی نبود، پس هیچ تابع/سازنده‌ی ژنریکی که tuple برمی‌گرداند استنتاج نمی‌شد («باید Fn(Int) -> (Option[Int], Int) باشد ولی همان است»). یک شرط در `check.gh` اضافه شد.
+- **کتابخانه**: `language/lib/qq/iter.gh` با `Range`/`range`، `Skip`/`skip`، `Take`/`take` — همه تنبل و بی‌تخصیص.
+- **آزمون**: `language/tests/ok/g209_iter_for.gh` (تکرارگر دستی + حلقه‌ی تو در تو)، `g209_iter_lib.gh` (کتابخانه)؛ آزمون منفی `for x in 5` → «حلقه‌ی for روی نوع Int ممکن نیست».
 - **آموزش**: بخش «تکرار روی هر نوعی: `for x in it` و پروتکل `next`» در پله ۳ با خروجی‌های واقعی.
 - راستی‌آزمایی این دور: `scripts/build.sh` نقطه‌ی ثابت؛ `run_tests.sh` → «موفق: 169 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 88 ناموفق 0 ردشده 0»؛ `golden.sh` → 1690 خروجی (۱۰ خط تازه فقط برای دو فایل نو)؛ `tutorial-check.sh` → ۵۶ نمونه؛ `i18n-test.sh` سبز (۳۰/۳۰)؛ `docs_check` ۳۵۴ و `plan_check` ۱۶۷ مسیر.
 - **باز در همین بند**: `yield`/generator؛ `map/filter/zip/enumerate/chain` تعمیم‌یافته و trait `Iter` — هر سه به trait generic و ارسال متد روی پارامتر نوع وابسته‌اند (امروز `x.next()` روی `A` رد می‌شود: «نوع A متدی به نام next ندارد»). یافته‌ی جانبی و رفع‌نشده: باینری بومی برای structی که تابع/struct تودرتو در فیلد دارد و از متد برگردانده می‌شود segfault می‌دهد.
 
 ## G210 (الگوی پیشرفتهٔ `match`: نگهبان، بازه، `|`، `@`، الگوی ساختار) — 2026-12-02
 - **نحو**: `Pattern`ها به گره‌های `PInt`/`PStr`/`PChar`/`PName`/`PVariant`/`PTuple`/`PRange`/`POr`/`PBind` تجزیه می‌شوند؛ `@` فقط روی یک نام ساده مجاز است و `|` فقط شاخه‌هایی با مجموعهٔ نام یکسان.
-- **بررسی نوع** (`check.qq`): هر شاخه با نوع واکاوی‌شده بررسی می‌شود؛ بازه فقط روی `Int`/`Char`؛ فیلد ناشناختهٔ ساختار و حالت ناشناختهٔ enum پیام مشخص می‌دهد؛ پیام «الگوی … با نوع … نمی‌خواند» لیترال را نشان می‌دهد (`pat_word`).
+- **بررسی نوع** (`check.gh`): هر شاخه با نوع واکاوی‌شده بررسی می‌شود؛ بازه فقط روی `Int`/`Char`؛ فیلد ناشناختهٔ ساختار و حالت ناشناختهٔ enum پیام مشخص می‌دهد؛ پیام «الگوی … با نوع … نمی‌خواند» لیترال را نشان می‌دهد (`pat_word`).
 - **اجرا**: در مفسر (`pat_bind`) و کدساز (`gen_pat`) همان قواعد؛ در کدساز ساختارها با `base = 24` و enumها با تگ در `24` و فیلدها از `32` خوانده می‌شوند.
 - **باگ واقعی که سر راه پیدا و رفع شد**: `gen_pat_kind` هر `PVariant`ِ فیلددار را «PCtor» می‌دید، پس الگوی ساختار در باینری بومی «خطای داخلی کدساز: نوع‌های ناسازگار» می‌داد. حالا با `struct_fields(t)` و نام type، «PStruct» تشخیص داده می‌شود (`gen_pat_kind(p, t)` و `pat_fields(p, t, kd)`).
-- **آزمون**: `language/tests/ok/g210_guard_or_range.qq`، `g210_struct_pattern.qq`، `g210_nested_pattern.qq`؛ منفی: `language/tests/err/g210_or_bindings.qq`.
+- **آزمون**: `language/tests/ok/g210_guard_or_range.gh`، `g210_struct_pattern.gh`، `g210_nested_pattern.gh`؛ منفی: `language/tests/err/g210_or_bindings.gh`.
 - **آموزش**: بخش «پله ۱ — الگوی پیشرفته: نگهبان، بازه و `|`» با خروجی واقعی؛ بازه روی نویسه هم کار می‌کند.
 - راستی‌آزمایی این دور: `scripts/build.sh` نقطهٔ ثابت؛ `run_tests.sh` → «موفق: 173 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 91 ناموفق 0 ردشده 0»؛ `golden.sh` → 1710 خروجی برابر مرجع؛ `tutorial-check.sh` → ۵۷ نمونه؛ `i18n-test.sh` سبز (۳۰/۳۰).
-- **یافتهٔ جانبی، رفع‌نشده**: آزمون قدیمی `language/tests/selfhost/check_err/match_struct.qq` حالا دیگر خطا نمی‌دهد، چون الگوی ساختار پشتیبانی می‌شود؛ محتوایش باید به یک خطای واقعی (فیلد ناشناخته) تغییر کند یا به `ok/` منتقل شود.
+- **یافتهٔ جانبی، رفع‌نشده**: آزمون قدیمی `language/tests/selfhost/check_err/match_struct.gh` حالا دیگر خطا نمی‌دهد، چون الگوی ساختار پشتیبانی می‌شود؛ محتوایش باید به یک خطای واقعی (فیلد ناشناخته) تغییر کند یا به `ok/` منتقل شود.
 
 ## G212 (ظرف‌های مقدارمحور `qq.collections` + رفع باگ تحلیل حرکت در `loop`) — 2026-12-02
-- **کتابخانه**: `language/lib/qq/collections.qq` — `Deque[T]` (`push_front`/`push_back`/`pop_front`/`pop_back`/`at`/`is_empty`/`to_list`)، `Set[T]` با نگه‌داشتن ترتیب اولین درج (`add`/`remove`/`has`/`union`/`intersect`/`difference`/`to_list`)، `IntHeap` و `StrHeap` (کمینه‌محور، پشتهٔ دودویی روی آرایه، `push`/`peek`/`pop`/`len`/`is_empty`)، `SortedIntMap[T]` و `SortedStrMap[T]` (جست‌وجوی دودویی، `put`/`get`/`remove`/`has`/`keys`/`vals`/`len`). هیچ عملیاتی در جا تغییر نمی‌دهد؛ هر کدام مقدار تازه برمی‌گرداند تا نسخهٔ قبلی دست‌نخورده بماند.
+- **کتابخانه**: `language/lib/qq/collections.gh` — `Deque[T]` (`push_front`/`push_back`/`pop_front`/`pop_back`/`at`/`is_empty`/`to_list`)، `Set[T]` با نگه‌داشتن ترتیب اولین درج (`add`/`remove`/`has`/`union`/`intersect`/`difference`/`to_list`)، `IntHeap` و `StrHeap` (کمینه‌محور، پشتهٔ دودویی روی آرایه، `push`/`peek`/`pop`/`len`/`is_empty`)، `SortedIntMap[T]` و `SortedStrMap[T]` (جست‌وجوی دودویی، `put`/`get`/`remove`/`has`/`keys`/`vals`/`len`). هیچ عملیاتی در جا تغییر نمی‌دهد؛ هر کدام مقدار تازه برمی‌گرداند تا نسخهٔ قبلی دست‌نخورده بماند.
 - **قید زبان که طراحی را تعیین کرد**: زبان هنوز قید نوع-پارامتر ندارد، پس `a < b` روی `T` آزاد خطاست؛ درجه‌محورها مشخصاً برای `Int` و `Str` نوشته شدند (همان محدودیتی که `qq.iter` دارد). همچنین بررسی‌گر نوع-پارامتر تابع را فقط از آرگومان‌ها حل می‌کند و نوعِ برگشتی (یا نوعِ اعلام‌شدهٔ `let`) آن را قید نمی‌بندد، پس `sorted_int_map()` هیچ‌گاه ساخته نمی‌شد؛ سازنده به فهرست زوج تغییر کرد (`sorted_int_map([(1, "a")])`) و `sorted_int_map_seed(k, زبان ت)` برای نقشهٔ تک‌عضوی اضافه شد.
-- **باگ واقعی ۱ — سگمنت بومی (علت اصلی توقف G212)**: `fn index_of(ks: [Int], k: Int) -> Int` با `loop: let mid = lo; if ks[mid] == k: return mid; hi = mid` در مفسر `0` می‌داد و در باینری بومی سگمنت (۱۳۹). علت: `moves.qq` بدنهٔ `loop:` را پیمایش نمی‌کرد (شاخهٔ `Loop` نداشت)، پس تنها کاربردِ دیده‌شدهٔ `ks` همان `len(ks)` بود و «آخرین کاربرد» شمرده می‌شد؛ کدساز جای پارامتر را پس از آن صفر می‌کرد و `ks[mid]` با اشاره‌گر صفر خوانده می‌شد. رفع: شاخهٔ `elif k == "Loop": mv_loop_body(s.kids[0].kids)` در `moves.qq`. هشت حالت مرزی (با/بدون `let`، با/بدون `return`، `return lo` به‌جای `return mid`) پس از رفع در هر دو موتور یکسان شدند.
+- **باگ واقعی ۱ — سگمنت بومی (علت اصلی توقف G212)**: `fn index_of(ks: [Int], k: Int) -> Int` با `loop: let mid = lo; if ks[mid] == k: return mid; hi = mid` در مفسر `0` می‌داد و در باینری بومی سگمنت (۱۳۹). علت: `moves.gh` بدنهٔ `loop:` را پیمایش نمی‌کرد (شاخهٔ `Loop` نداشت)، پس تنها کاربردِ دیده‌شدهٔ `ks` همان `len(ks)` بود و «آخرین کاربرد» شمرده می‌شد؛ کدساز جای پارامتر را پس از آن صفر می‌کرد و `ks[mid]` با اشاره‌گر صفر خوانده می‌شد. رفع: شاخهٔ `elif k == "Loop": mv_loop_body(s.kids[0].kids)` در `moves.gh`. هشت حالت مرزی (با/بدون `let`، با/بدون `return`، `return lo` به‌جای `return mid`) پس از رفع در هر دو موتور یکسان شدند.
 - **باگ واقعی ۲ — `put` تکراری**: `SortedIntMap.put`/`SortedStrMap.put` روی کلید موجود، به‌جای جایگزینی، یک جفت تازه درج می‌کرد و کلید قدیمی را نگه می‌داشت (`keys()` → `[1, 1, 3, 3, 5, 5]`). حالا مسیر «کلید موجود» مقدار را در جای خود عوض می‌کند.
 - **آموزش**: بخش «پله ۲ — کتابخانه‌ها: ظرف‌های مقدارمحور» با نمونهٔ واقعی و فهرست کتابخانه‌ها؛ `scripts/tutorial-check.sh` → ۵۹ نمونه.
 - راستی‌آزمایی این دور: `scripts/build.sh` نقطهٔ ثابت؛ `run_tests.sh` → «موفق: 173 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 91 ناموفق 0 ردشده 0»؛ `golden.sh` → 1710 خروجی برابر مرجع؛ `tutorial-check.sh` → ۵۹ نمونه؛ `i18n-test.sh` سبز (۳۰/۳۰)؛ `docs_check` ۳۶۱ و `plan_check` ۱۷۰ مسیر.
-- **باز در همین بند**: (۱) کلید `Map` از هر نوع با `Hash`/`Eq`/`Ord` — نیازمند هش و برابری روی هر مقدار در زمان اجرا (هر دو موتور) و قید نوع-پارامتر. (۲) فایل آزمون ثابت برای این بند ساخته نشد (نیازمند اجازهٔ کاربر)؛ تا آن زمان صحت با برنامه‌های موقت در `tmp/` و مقایسهٔ مفسر/بومی سنجیده شد. (۳) یادداشت باز G210: `language/tests/selfhost/check_err/match_struct.qq` هنوز خطا نمی‌دهد و باید به یک خطای واقعی تبدیل شود.
+- **باز در همین بند**: (۱) کلید `Map` از هر نوع با `Hash`/`Eq`/`Ord` — نیازمند هش و برابری روی هر مقدار در زمان اجرا (هر دو موتور) و قید نوع-پارامتر. (۲) فایل آزمون ثابت برای این بند ساخته نشد (نیازمند اجازهٔ کاربر)؛ تا آن زمان صحت با برنامه‌های موقت در `tmp/` و مقایسهٔ مفسر/بومی سنجیده شد. (۳) یادداشت باز G210: `language/tests/selfhost/check_err/match_struct.gh` هنوز خطا نمی‌دهد و باید به یک خطای واقعی تبدیل شود.
 
 ## G214 (قالب‌بندی رشته در درون‌یابی: عرض، دقت، مبنا، جداکننده، ارقام فارسی) — 2026-12-02
 - **نحو انتخاب‌شده**: `\{expr:spec}` با `spec = [[fill]align][sign][#][0][width][,][.precision][type][p]` — `align` یکی از `<`/`>`/`^` با نویسهٔ پرکردن اختیاری پیش از آن، مبناهای `زبان الف x X o b`، اعشاری `f`/`e`، متن `s`، و `p` در پایان برای ارقام فارسی (ممیز `٫`، جداکنندهٔ `٬`). پیشنهاد ثبت در `.mlai/DECISIONS.md` در انتظار تأیید کاربر است.
-- **یک پیاده‌سازی، دو موتور**: `language/compiler/fmt_text.qq` تنها جای تجزیه/اعتبارسنجی/اعمال قالب است؛ مفسر آن را `import` می‌کند و `parse_prelude` هم آن را به prelude باینری بومی می‌افزاید، پس خروجی هر دو موتور یکی است. `parser.qq` عبارت را در اولین `:` سطح بالا (با آگاهی از کروشه و کوتیشن) جدا می‌کند و فراخوانی داخلی `__fmt` می‌سازد؛ `check.qq` نوع را بررسی می‌کند؛ `interp.qq`/`builtin_calls.qq`/`gen_calls.qq` به همان تابع می‌رسند.
-- **پیام‌ها**: `fmt.bad_spec` و `fmt.bad_type` در ۳۰ کاتالوگ `language/i18n/` و `embedded.qq` بازتولیدشده. نمونه: `خطا [خط 2]: قالب‌بندی «08.3q» نامعتبر است` و با `--lang en` → `error [line 2]: Invalid format spec «08.3q»`.
+- **یک پیاده‌سازی، دو موتور**: `language/compiler/fmt_text.gh` تنها جای تجزیه/اعتبارسنجی/اعمال قالب است؛ مفسر آن را `import` می‌کند و `parse_prelude` هم آن را به prelude باینری بومی می‌افزاید، پس خروجی هر دو موتور یکی است. `parser.gh` عبارت را در اولین `:` سطح بالا (با آگاهی از کروشه و کوتیشن) جدا می‌کند و فراخوانی داخلی `__fmt` می‌سازد؛ `check.gh` نوع را بررسی می‌کند؛ `interp.gh`/`builtin_calls.gh`/`gen_calls.gh` به همان تابع می‌رسند.
+- **پیام‌ها**: `fmt.bad_spec` و `fmt.bad_type` در ۳۰ کاتالوگ `language/i18n/` و `embedded.gh` بازتولیدشده. نمونه: `خطا [خط 2]: قالب‌بندی «08.3q» نامعتبر است` و با `--lang en` → `error [line 2]: Invalid format spec «08.3q»`.
 - **دو نقص که سر راه پیدا و رفع شد**: (۱) اعشاریِ بدون `.precision` و بدون `f`/`e` بی‌صدا با ۶ رقم ثابت چاپ می‌شد (`\{12.3456:,}` → `12.345600`)؛ حالا کوتاه‌ترین شکل خودش می‌ماند و `,` فقط جداکننده اضافه می‌کند. (۲) `,` روی نمایش علمیِ عدد اعشاری رقم‌های نما را هم گروه می‌کرد (`1e+20` → `1e,+20`)؛ حالا برای رشته‌های دارای `e`/`E` جداکننده اعمال نمی‌شود.
 - **آموزش**: بخش «پله ۱ — قالب‌بندی رشته: عرض، دقت، مبنا و جداکننده» با پنج نمونهٔ ```qq و خروجی دقیق؛ عرض بر اساس نویسه شمرده می‌شود نه بایت.
 - راستی‌آزمایی این دور: `scripts/build.sh` نقطهٔ ثابت؛ `run_tests.sh` → «موفق: 178 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 92 ناموفق 0 ردشده 0»؛ `golden.sh` → 1730 خروجی برابر مرجع؛ `tutorial-check.sh` → ۶۷ نمونه؛ `i18n-test.sh` سبز (۳۰/۳۰).
 - **باز در همین بند**: (۱) فایل آزمون ثابت برای این بند ساخته نشد (نیازمند اجازهٔ کاربر)؛ تا آن زمان صحت با برنامه‌های موقت در `tmp/` و مقایسهٔ خط‌به‌خط مفسر/بومی سنجیده شد. (۲) `.precision` روی `Bool` عمداً رد می‌شود؛ دقت فقط برای متن، نویسه و اعشاری است.
 
 ## G215 (نوع `Bytes` جدا از `Str`؛ متنِ بررسی‌شده) — 2026-12-03
-- **نوع تازه**: `Bytes` در تحلیل‌گر (`parser.qq`) و مدقق (`check.qq`) نوعی جدا از `Str` است و در پیام‌های خطا با نام خودش می‌آید (`ast.qq:tname`). یک قاعدهٔ یک‌طرفه: `Str` جای `Bytes` می‌نشیند (هر متن معتبر، بایت معتبر است) ولی `Bytes` بدون `text()` به `Str` تبدیل نمی‌شود — نه با `let`، نه با `+`، نه با آرگومان تابع.
-- **چهار تابع**: `bytes(Str) -> Bytes` (بی‌کپی؛ همان رشته با نوع تازه)، `text(Bytes) -> Str` (بررسی سخت‌گیرانهٔ UTF-8 و خطای زمان اجرا با کلید موجود `rt.bad_conv` → «تبدیل نامعتبر»، ترجمه‌شده در ۳۰ کاتالوگ)، `bytes_len(Bytes) -> Int` (بایت، نه نویسه)، `bytes_slice(Bytes, Int, Int) -> Bytes` (همان اعداد و کوتاه‌سازی `byte_slice`). همه در `language/compiler/prelude.qq` و در جدول `language/compiler/builtins.qq`.
-- **دو موتور**: در کدساز بومی `gen_types.apply` مقدار `TBytes` را به `TStr` می‌برد، پس جای متغیر، فیلد struct، آرایه و چاپ همان مسیر `Str` است. در مفسر، `builtin_calls.qq` از `gen_selfhost_builtins.qq` بازتولید شد: `bytes` همان رشته را برمی‌گرداند، `bytes_slice` روی `byte_slice` می‌نشیند و بررسی UTF-8 در خودِ دیسپچ انجام می‌شود (نه در prelude) تا خطا شمارهٔ خطِ برنامهٔ تفسیرشده را داشته باشد؛ برای همین `utf8_ok`/`utf8_len_at` به `value.qq` افزوده شد (کد بررسی‌شده نام‌های prelude را نمی‌بیند).
+- **نوع تازه**: `Bytes` در تحلیل‌گر (`parser.gh`) و مدقق (`check.gh`) نوعی جدا از `Str` است و در پیام‌های خطا با نام خودش می‌آید (`ast.gh:tname`). یک قاعدهٔ یک‌طرفه: `Str` جای `Bytes` می‌نشیند (هر متن معتبر، بایت معتبر است) ولی `Bytes` بدون `text()` به `Str` تبدیل نمی‌شود — نه با `let`، نه با `+`، نه با آرگومان تابع.
+- **چهار تابع**: `bytes(Str) -> Bytes` (بی‌کپی؛ همان رشته با نوع تازه)، `text(Bytes) -> Str` (بررسی سخت‌گیرانهٔ UTF-8 و خطای زمان اجرا با کلید موجود `rt.bad_conv` → «تبدیل نامعتبر»، ترجمه‌شده در ۳۰ کاتالوگ)، `bytes_len(Bytes) -> Int` (بایت، نه نویسه)، `bytes_slice(Bytes, Int, Int) -> Bytes` (همان اعداد و کوتاه‌سازی `byte_slice`). همه در `language/compiler/prelude.gh` و در جدول `language/compiler/builtins.gh`.
+- **دو موتور**: در کدساز بومی `gen_types.apply` مقدار `TBytes` را به `TStr` می‌برد، پس جای متغیر، فیلد struct، آرایه و چاپ همان مسیر `Str` است. در مفسر، `builtin_calls.gh` از `gen_selfhost_builtins.gh` بازتولید شد: `bytes` همان رشته را برمی‌گرداند، `bytes_slice` روی `byte_slice` می‌نشیند و بررسی UTF-8 در خودِ دیسپچ انجام می‌شود (نه در prelude) تا خطا شمارهٔ خطِ برنامهٔ تفسیرشده را داشته باشد؛ برای همین `utf8_ok`/`utf8_len_at` به `value.gh` افزوده شد (کد بررسی‌شده نام‌های prelude را نمی‌بیند).
 - **نتیجهٔ آزمون دو موتور**: نمونه‌های `tmp/g215/` (ساخت struct با فیلد `Bytes`، آرایه، پارامتر تابع، برش از وسط نویسه، `--lang de`) خط‌به‌خط یکسان‌اند: `8/سلام/س/6/3`، خطای `خطای زمان اجرا [خط 2]: تبدیل نامعتبر` با کد خروج ۱ (در بومیِ ساخته‌شده با `--lang de`: `Laufzeitfehler [Zeile 2]: ungültige Umwandlung`).
 - **آموزش**: بخش «پله ۱ — بایت و متن: Bytes و Str» با شش نمونهٔ ```qq و خروجی دقیق.
 - راستی‌آزمایی این دور: `scripts/build.sh --update-seed` نقطهٔ ثابت؛ `run_tests.sh` → «موفق: 178 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 92 ناموفق 0 ردشده 0»؛ `golden.sh` → 1730 خروجی برابر مرجع؛ `tutorial-check.sh` → ۷۲ نمونه؛ `i18n-test.sh` سبز (۳۰/۳۰).
 - **باز در همین بند**: (۱) «برش بی‌کپی» انجام نشد؛ `bytes_slice` مثل `slice` (G204) کپی می‌کند. نمای قرضی بدون کپی نیازمند تغییر چیدمان رشته در زمان اجرا (افست در سرآیند یا جفت اشاره‌گر/طول) است که هر جای خواندن بایت را لمس می‌کند و باید در هر دو موتور هم‌زمان انجام شود؛ در G204 هم به همین دلیل باز مانده. (۲) فایل آزمون ثابت برای این بند ساخته نشد (نیازمند اجازهٔ کاربر)؛ صحت با برنامه‌های موقت در `tmp/g215/` و مقایسهٔ مفسر/بومی سنجیده شد.
 
 ## G216 (newtype بی‌هزینه: نوع مستقل روی یک پایه) — 2026-12-03
-- **نحو**: `newtype Meters = Int` و `newtype Tag = Str`. کلیدواژهٔ `newtype` در `lexer.qq`؛ `parser.qq` آن را به گره‌ای با پرچم جدا می‌سازد و نام تکراری را با «نوع «X» دوبار تعریف شده است» رد می‌کند (همان پیام موجود، پس کلید i18n تازه لازم نشد).
-- **معنی نوع**: `Meters` نوعی مستقل است؛ فقط سازندهٔ `Meters(...)`، فیلد `.value` و الگوی `Meters(value: زبان ت)` آن را باز می‌کنند. تبدیل ضمنی در هیچ جهتی نیست: `let q: Int = زبان الف` → «نوع اعلام‌شده Int با نوع مقدار Meters نمی‌خواند»، `let m: Meters = 5` → پیام قرینه، `زبان الف + 1` → «نوع دو طرف عملگر یکی نیست»، `Meters("x")` → «آرگومان 1 تابع «Meters» باید Int باشد ولی Str است». همهٔ این‌ها از بررسی‌های موجود می‌آیند؛ `check.qq` عوض نشد.
-- **هزینهٔ صفر**: در مفسر یک newtype شیئی با یک فیلد `value` است و چاپش همان `repr` مقدار درونی است (`value.qq`). در کدساز بومی `gen.qq` نام newtype را در جدول `nw_names` نگه می‌دارد و هرگز آن را وارد `g_structs` نمی‌کند، پس هیچ پوششی ساخته نمی‌شود: `gen_calls.qq` سازنده را با خودِ مقدار جای‌گزین می‌کند، `.value` و الگوی `Meters(value: زبان ت)` به هویت تبدیل می‌شوند، و `gen_types.qq:is_obj` نوع پایه را دنبال می‌کند تا جای متغیر هم مثل پایه باشد. آزمون هزینه: ۵۰ میلیون تکرار، ≈۰٫۰۴ ثانیه برای `Meters` و ≈۰٫۰۴ ثانیه برای `Int`.
+- **نحو**: `newtype Meters = Int` و `newtype Tag = Str`. کلیدواژهٔ `newtype` در `lexer.gh`؛ `parser.gh` آن را به گره‌ای با پرچم جدا می‌سازد و نام تکراری را با «نوع «X» دوبار تعریف شده است» رد می‌کند (همان پیام موجود، پس کلید i18n تازه لازم نشد).
+- **معنی نوع**: `Meters` نوعی مستقل است؛ فقط سازندهٔ `Meters(...)`، فیلد `.value` و الگوی `Meters(value: زبان ت)` آن را باز می‌کنند. تبدیل ضمنی در هیچ جهتی نیست: `let q: Int = زبان الف` → «نوع اعلام‌شده Int با نوع مقدار Meters نمی‌خواند»، `let m: Meters = 5` → پیام قرینه، `زبان الف + 1` → «نوع دو طرف عملگر یکی نیست»، `Meters("x")` → «آرگومان 1 تابع «Meters» باید Int باشد ولی Str است». همهٔ این‌ها از بررسی‌های موجود می‌آیند؛ `check.gh` عوض نشد.
+- **هزینهٔ صفر**: در مفسر یک newtype شیئی با یک فیلد `value` است و چاپش همان `repr` مقدار درونی است (`value.gh`). در کدساز بومی `gen.gh` نام newtype را در جدول `nw_names` نگه می‌دارد و هرگز آن را وارد `g_structs` نمی‌کند، پس هیچ پوششی ساخته نمی‌شود: `gen_calls.gh` سازنده را با خودِ مقدار جای‌گزین می‌کند، `.value` و الگوی `Meters(value: زبان ت)` به هویت تبدیل می‌شوند، و `gen_types.gh:is_obj` نوع پایه را دنبال می‌کند تا جای متغیر هم مثل پایه باشد. آزمون هزینه: ۵۰ میلیون تکرار، ≈۰٫۰۴ ثانیه برای `Meters` و ≈۰٫۰۴ ثانیه برای `Int`.
 - **دو موتور**: ۱۴ برنامهٔ `tmp/g216/` (struct با فیلد newtype، آرایه، `Option[Meters]`، پارامتر و برگشتی تابع، الگو، مقایسه، چاپ، newtype با پایهٔ `Str`) خروجی مفسر و بومی را خط‌به‌خط یکسان می‌دهند؛ ۷ برنامهٔ خطا هم در هر دو موتور دقیقاً یک متن می‌دهند.
 - **آموزش**: بخش «پله ۱ — نوع تازه با هزینهٔ صفر: newtype» با دو نمونهٔ ```qq و خروجی دقیق، و اصلاح فهرست «چه چیزی هنوز نیست» که tuple را هنوز موجود نمی‌دانست در حالی که G203 آن را افزوده بود.
 - راستی‌آزمایی این دور: `scripts/build.sh` نقطهٔ ثابت برقرار؛ `run_tests.sh` → «موفق: 178 ناموفق: 0»؛ `run_native_tests.sh` → «بومی: موفق 92 ناموفق 0 ردشده 0»؛ `golden.sh` → 1730 خروجی برابر مرجع؛ `tutorial-check.sh` → «PASS tutorial: 74 نمونه»؛ `i18n-test.sh` سبز (۳۰/۳۰).
@@ -857,8 +857,8 @@
 
 ## G217 (گام ۱) — `Dynamic` با مرز صریح، فقط در مفسر — 2026-12-03
 - **مرز صریح**: `dyn(x)` تنها راه گذاشتن یک مقدار ایستا در `Dynamic` است (آرگومان غیر Unit) و `زبان الف as T` تنها راه بیرون آوردن؛ `as` با نوع واقعی نمی‌خواند → «تبدیل نامعتبر» در همان خط (کد ۱). تبدیل خودکار در هیچ جهتی نیست: `let x: Int = dyn(5)` و `زبان الف + 1` خطای کامپایل می‌دهند (از بررسی‌های موجود).
-- **مفسر**: `dyn` و `dyn_kind` در `check.qq` (تابع‌های ویژه، نه جدول builtins) و `interp.qq` دیسپچ می‌شوند؛ `dyn_kind` در `value.qq:dyn_tag` نام واقعی را می‌دهد (`Int/Float/Bool/Str/Unit/Array/Map` یا نام struct/enum). `Cast` مفسر دیگر بی‌ساخت تبدیل نمی‌کند: تبدیل `as` به عددی/متن/نویسه فقط با برچسب درست می‌گذرد. `Dynamic` در فیلد struct، پارامتر/برگشتی تابع و `Option[Dynamic]` کار می‌کند (`tmp/g217/b.qq`).
-- **بومی**: `gen_types.qq:apply` و `gen_calls.qq` با `g_unsup("Dynamic (فقط در مفسر)")` صریح رد می‌کنند (کد ۳) — همان الگوی «فقط در مفسر»؛ هیچ مسیر پنهانی باقی نماند.
+- **مفسر**: `dyn` و `dyn_kind` در `check.gh` (تابع‌های ویژه، نه جدول builtins) و `interp.gh` دیسپچ می‌شوند؛ `dyn_kind` در `value.gh:dyn_tag` نام واقعی را می‌دهد (`Int/Float/Bool/Str/Unit/Array/Map` یا نام struct/enum). `Cast` مفسر دیگر بی‌ساخت تبدیل نمی‌کند: تبدیل `as` به عددی/متن/نویسه فقط با برچسب درست می‌گذرد. `Dynamic` در فیلد struct، پارامتر/برگشتی تابع و `Option[Dynamic]` کار می‌کند (`tmp/g217/b.gh`).
+- **بومی**: `gen_types.gh:apply` و `gen_calls.gh` با `g_unsup("Dynamic (فقط در مفسر)")` صریح رد می‌کنند (کد ۳) — همان الگوی «فقط در مفسر»؛ هیچ مسیر پنهانی باقی نماند.
 - **آموزش و ابزار**: بخش «پله ۱ — مقدار پویا با مرز صریح: Dynamic» در `docs/TUTORIAL.md` با دو نمونهٔ `qqi` (بند تازه: نمونهٔ فقط-مفسر)؛ `scripts/tutorial-check.sh` حالا بند `qqi` را با `ghoghnoos interp` واقعاً اجرا می‌کند. بدون کلید i18n تازه — همهٔ پیام‌ها از قالب‌های موجود (`gen.unsupported`، «تبدیل نامعتبر»، `bad_op`) می‌آیند.
 - راستی‌آزمایی این دور: `build.sh` نقطهٔ ثابت برقرار؛ `run_tests.sh` ۱۷۸/۰؛ `run_native_tests.sh` ۹۲/۰؛ `golden.sh` ۱۷۳۰ برابر؛ `tutorial-check.sh` ۷۶ نمونه؛ `i18n-test.sh` سبز (پوشش ۵۵۹ پیام، ۰ گم‌شده).
 - **باز در همین بند**: پیاده‌سازی بومی (نیاز به جعبهٔ همگن با برچسب و نگاهداشت rc)، `as` به آرایه/Map/struct، و فایل آزمون ثابت (نیازمند اجازهٔ کاربر و bless).
@@ -866,26 +866,26 @@
 ## G217 (گام ۲الف) — `as` روی انواع مرکب، فقط در مفسر — 2026-12-03
 - `زبان الف as [T]`، `زبان الف as Map[K,زبان ت]`، `زبان الف as Option[T]`، `زبان الف as Result[T,E]` و `زبان الف as نام-struct/enum` حالا در مفسر کار می‌کنند: بررسی زمان اجرا بر اساس نوع واقعیِ درون `Val` (`k == 5` آرایه، `k == 6` Map، `k == 8` enum با نام در `زبان ت.t`، struct با نام در `زبان ت.s`)؛ ناخواندن → «تبدیل نامعتبر» در همان خط (کد ۱).
 - `newtype` عمداً رد می‌شود (`زبان الف as Meters` خطای کامپایل): newtype در حافظه همان پایهٔ خودش است و در زمان اجرا نمی‌توان آن را از یک مقدار پایهٔ ساده تشخیص داد — تشخیص، دروغ بود.
-- جدول `زبان پ_newtypes` در `check.qq:check_program` پر می‌شود (از `flag` ساختارها)؛ بند `Cast` بررسی‌گر روی `TArray/TMap/TOption/TResult/TNamed/TApp` باز می‌گردد.
+- جدول `زبان پ_newtypes` در `check.gh:check_program` پر می‌شود (از `flag` ساختارها)؛ بند `Cast` بررسی‌گر روی `TArray/TMap/TOption/TResult/TNamed/TApp` باز می‌گردد.
 - آموزش: نمونهٔ مرکب به بخش Dynamic اضافه شد (`tutorial-check.sh` → «PASS tutorial: 77 نمونه»).
 - راستی‌آزمایی: `build.sh` نقطهٔ ثابت؛ `run_tests.sh` ۱۷۸/۰؛ `run_native_tests.sh` ۹۲/۰؛ `golden.sh` ۱۷۳۰ برابر؛ `i18n-test.sh` سبز.
 - **باز در همین بند**: پیاده‌سازی بومی (جعبهٔ همگن با برچسب + نگاهداشت rc و پشتیبانی `as` به انواع مرکب)، و فایل آزمون ثابت (نیازمند اجازهٔ کاربر و bless).
 
 ## G218 — `BigInt` و `Decimal` در `qq.numeric` — 2026-12-03
-- `language/lib/qq/numeric.qq`: `BigInt` روی پایهٔ ۱۰^۹ (لیمب‌های کم‌ارزش‌اول، علامت جدا): `big_from_int`، `big_from_str`، `big_to_str`، `big_add/sub/mul/div/divmod/pow`، `big_cmp`، `big_to_int` (خروج `Option[Int]` تا سرریز صدا نکند).
+- `language/lib/qq/numeric.gh`: `BigInt` روی پایهٔ ۱۰^۹ (لیمب‌های کم‌ارزش‌اول، علامت جدا): `big_from_int`، `big_from_str`، `big_to_str`، `big_add/sub/mul/div/divmod/pow`، `big_cmp`، `big_to_int` (خروج `Option[Int]` تا سرریز صدا نکند).
 - `Decimal` با ممیز ثابت: مقدار = صحیح × ۱۰^-scale با نرمال‌سازی (حذف صفرهای انتهایی)؛ `dec_from_int/from_str/to_str`، `dec_add/sub/mul/cmp`، `dec_round` (نیم به دور از صفر).
 - هر دو فقط از struct و آرایهٔ خود زبان ساخته شده‌اند؛ همان فایل در مفسر و بومی یک خروجی می‌دهد.
 - **راستی‌آزمایی در برابر زبان پ**: ۲۵ مورد تقسیم/باقی‌مانده، سپس ۱۲۰ خط جمع/تفریق/ضرب/تقسیم روی اعداد تصادفی تا ۴۰ رقم، و نمونه‌های اعشاری — همه در **هر دو موتور** برابر. `diff` مفسر و بومی صفر.
 - آموزش: پلهٔ ۹ با دو نمونهٔ اجراشده و خروجی دقیق؛ `tutorial-check.sh` → «PASS tutorial: 79 نمونه»؛ فهرست کتابخانه‌ها و فهرست مطالب هم به‌روز شد.
-- `build.sh` نقطهٔ ثابت (numeric.qq در باینری جا گرفت)، `run_tests.sh` ۱۷۸/۰، `run_native_tests.sh` ۹۲/۰، `golden.sh` ۱۷۳۰، `i18n-test.sh` سبز. CI کامل: job `ci-g218`.
+- `build.sh` نقطهٔ ثابت (numeric.gh در باینری جا گرفت)، `run_tests.sh` ۱۷۸/۰، `run_native_tests.sh` ۹۲/۰، `golden.sh` ۱۷۳۰، `i18n-test.sh` سبز. CI کامل: job `ci-g218`.
 
 ## G219 — واحد اندازه‌گیری با بررسی در زمان کامپایل — 2026-12-03
-- `language/lib/qq/units.qq`: هشت `newtype` روی `Int` — `Meters`، `Kilometers`، `Seconds`، `Millis`، `Grams`، `Kilos`، `MetersPerSecond`، `SquareMeters` — با سازنده‌های `meters`/`kilometers`/`seconds`/`millis`/`grams`/`kilos`، توابع بُعدی `speed`/`distance`/`area` و تبدیل‌های صریح `km_to_meters`/`meters_to_km`/`seconds_to_millis`/`millis_to_seconds`/`kilos_to_grams`/`grams_to_kilos`.
-- بررسی‌گر (`check.qq`): `زبان پ_newtypes` از `Map[Str, Bool]` به `Map[Str, Node]` تغییر کرد و نوع پایهٔ هر newtype را نگه می‌دارد؛ `nt_base`/`bin_sym` اضافه شد. قاعده‌ها: `u+u`، `u-u`، `u%u` هم‌واحد؛ `u*n`، `n*u`، `u/n` با عدد ساده؛ `u*زبان ت`، جمع/مقایسهٔ دو واحد مختلف و `let n: Int = u` خطای کامپایل با پیام‌های موجود (بدون کلید i18n تازه). `Unary Neg` روی واحد مجاز و همان واحد را برمی‌گرداند.
-- کدساز (`gen.qq`، `gen_types.qq`): `nt_plain` واحد را به نوع پایه می‌برد تا عملگر روی همان اجرا شود، و `binary`/`Unary`/مسیر «تقسیم بر ثابت» نوع واحد را برمی‌گردانند (`bunit`/`unit_of` واحد را از هر عملوند بازیابی می‌کند). این سه ایراد واقعی بومی بودند: `-u` «عملگر یکانی»، `u / 7` و `(زبان پ * 2)` «نوع‌های ناسازگار».
+- `language/lib/qq/units.gh`: هشت `newtype` روی `Int` — `Meters`، `Kilometers`، `Seconds`، `Millis`، `Grams`، `Kilos`، `MetersPerSecond`، `SquareMeters` — با سازنده‌های `meters`/`kilometers`/`seconds`/`millis`/`grams`/`kilos`، توابع بُعدی `speed`/`distance`/`area` و تبدیل‌های صریح `km_to_meters`/`meters_to_km`/`seconds_to_millis`/`millis_to_seconds`/`kilos_to_grams`/`grams_to_kilos`.
+- بررسی‌گر (`check.gh`): `زبان پ_newtypes` از `Map[Str, Bool]` به `Map[Str, Node]` تغییر کرد و نوع پایهٔ هر newtype را نگه می‌دارد؛ `nt_base`/`bin_sym` اضافه شد. قاعده‌ها: `u+u`، `u-u`، `u%u` هم‌واحد؛ `u*n`، `n*u`، `u/n` با عدد ساده؛ `u*زبان ت`، جمع/مقایسهٔ دو واحد مختلف و `let n: Int = u` خطای کامپایل با پیام‌های موجود (بدون کلید i18n تازه). `Unary Neg` روی واحد مجاز و همان واحد را برمی‌گرداند.
+- کدساز (`gen.gh`، `gen_types.gh`): `nt_plain` واحد را به نوع پایه می‌برد تا عملگر روی همان اجرا شود، و `binary`/`Unary`/مسیر «تقسیم بر ثابت» نوع واحد را برمی‌گردانند (`bunit`/`unit_of` واحد را از هر عملوند بازیابی می‌کند). این سه ایراد واقعی بومی بودند: `-u` «عملگر یکانی»، `u / 7` و `(زبان پ * 2)` «نوع‌های ناسازگار».
 - **بی‌هزینه بودن**: ۳۰ میلیون دور `acc = acc + Meters(1)` در ۴۳ms در برابر ۵۶ms برای همان حلقه با `Int` (بومی، سه اجرا).
-- مفسر (`interp.qq`): `i_binop` به `i_binop_base` تغییر نام داد؛ پوشش تازه مقدار را باز می‌کند، با نوع پایه حساب می‌کند و نتیجه را در همان واحد می‌پیچد (مقایسه‌ها بی‌پوشش).
-- راستی‌آزمایی: خروجی مفسر و بومی برای `wide.qq`، `lib.qq` و `u5.qq` سطر‌به‌سطر یکی؛ سه رد کامپایل (`m+s`، `speed(s, s)`، `let n: Int = m`) در هر دو موتور پیام یکسان می‌دهد. `build.sh` نقطهٔ ثابت؛ `run_tests.sh` ۱۷۸/۰؛ `run_native_tests.sh` ۹۲/۰؛ `golden.sh` ۱۷۳۰ برابر؛ `i18n-test.sh` سبز؛ `tutorial-check.sh` ۸۳ نمونه.
+- مفسر (`interp.gh`): `i_binop` به `i_binop_base` تغییر نام داد؛ پوشش تازه مقدار را باز می‌کند، با نوع پایه حساب می‌کند و نتیجه را در همان واحد می‌پیچد (مقایسه‌ها بی‌پوشش).
+- راستی‌آزمایی: خروجی مفسر و بومی برای `wide.gh`، `lib.gh` و `u5.gh` سطر‌به‌سطر یکی؛ سه رد کامپایل (`m+s`، `speed(s, s)`، `let n: Int = m`) در هر دو موتور پیام یکسان می‌دهد. `build.sh` نقطهٔ ثابت؛ `run_tests.sh` ۱۷۸/۰؛ `run_native_tests.sh` ۹۲/۰؛ `golden.sh` ۱۷۳۰ برابر؛ `i18n-test.sh` سبز؛ `tutorial-check.sh` ۸۳ نمونه.
 - آموزش: پلهٔ ۱۰ با چهار نمونهٔ اجراشده و خروجی دقیق، فهرست مطالب و فهرست کتابخانه‌ها به‌روز شد.
 - **باز**: فایل آزمون ثابت زیر `language/tests/` اضافه نشد (نیازمند اجازهٔ کاربر و `QQ_BLESS=1 زبان ث scripts/golden.sh`).
 
@@ -900,43 +900,43 @@
 - **باز**: فایل آزمون ثابت زیر `language/tests/` اضافه نشد (نیازمند اجازهٔ کاربر و `QQ_BLESS=1 زبان ث scripts/golden.sh`). drop قطعی (trait `Drop`، G302) جدا در مسیر T02 است و در این بند ساخته نشد.
 
 ## G221 — panic با رد پشته — 2026-12-03
-- `panic(Str)` به‌عنوان تابع داخلی: `check.qq` فقط یک آرگومان `Str` می‌پذیرد (`check.panic_arg`) و نوع `Unit` برمی‌گرداند تا هرجا یک عبارت جا دارد بنشیند؛ `builtin_calls`/`is_builtin_call` هم آن را می‌شناسند.
-- مفسر: `rt_panic` در `value.qq`؛ `interp.qq` خط جاری هر قاب را در `i_fn_lines` نگه می‌دارد (`i_exec_stmts` خط هر دستور را می‌نویسد) و `i_call_user` نام و خط را در `i_fn_names`/`i_fn_lines` می‌فشرد و برمی‌دارد. قاب‌ها از درونی‌ترین اول، بعد `exit(1)`.
-- کدساز بومی: رد پشتهٔ سایه‌ای در بخش داده — `M_RSTACK`/`M_RDEPTH`/`M_RMAX` در `rt.qq` و `g_mmap(M_RMAX * 16)` در راه‌اندازی؛ `trace_push`/`trace_pop` در `gen.qq` دور `call_fn`؛ `g_trace_on` با پیمایش `tr_scan` فقط وقتی روشن می‌شود که برنامه جایی `panic` صدا بزند (هزینهٔ صفر در بقیه، مثل فراخوانی‌های تقویم‌شده). سه درون‌کار `__trace_len`/`__trace_name`/`__trace_line` و `__panic` در prelude که `__sb_*` و `__write_err`/`__exit` را به کار می‌برد.
+- `panic(Str)` به‌عنوان تابع داخلی: `check.gh` فقط یک آرگومان `Str` می‌پذیرد (`check.panic_arg`) و نوع `Unit` برمی‌گرداند تا هرجا یک عبارت جا دارد بنشیند؛ `builtin_calls`/`is_builtin_call` هم آن را می‌شناسند.
+- مفسر: `rt_panic` در `value.gh`؛ `interp.gh` خط جاری هر قاب را در `i_fn_lines` نگه می‌دارد (`i_exec_stmts` خط هر دستور را می‌نویسد) و `i_call_user` نام و خط را در `i_fn_names`/`i_fn_lines` می‌فشرد و برمی‌دارد. قاب‌ها از درونی‌ترین اول، بعد `exit(1)`.
+- کدساز بومی: رد پشتهٔ سایه‌ای در بخش داده — `M_RSTACK`/`M_RDEPTH`/`M_RMAX` در `rt.gh` و `g_mmap(M_RMAX * 16)` در راه‌اندازی؛ `trace_push`/`trace_pop` در `gen.gh` دور `call_fn`؛ `g_trace_on` با پیمایش `tr_scan` فقط وقتی روشن می‌شود که برنامه جایی `panic` صدا بزند (هزینهٔ صفر در بقیه، مثل فراخوانی‌های تقویم‌شده). سه درون‌کار `__trace_len`/`__trace_name`/`__trace_line` و `__panic` در prelude که `__sb_*` و `__write_err`/`__exit` را به کار می‌برد.
 - جفت‌شدن خط‌ها: خط قاب درونی همان خط `panic` است و خط قاب بالاتر محل فراخوانی قاب زیرین؛ با این قاعده خروجی بومی مو‌به‌مو برابر مفسر شد (پیش از آن بومی خط فراخوانی را یک بالاتر می‌داد).
 - راستی‌آزمایی: `p1` (دوتابع تودرتو)، `p2` (panic در سطح بالا، بدون قاب)، `p4` (بازگشتی سه‌سطحی)، `p5` (پیام ساخته‌شده با `str`)، `p6` (برنامهٔ بدون panic، exit=0)، `p7` (panic از درون تابع بی‌نام) — خروجی مفسر و بومی سطر‌به‌سطر یکسان با کد خروج ۱؛ پیام‌های `--lang en|de|ja` هم یکسان. رد نوع: `panic(5)` → «panic دقیقاً یک متن می‌گیرد».
-- کاتالوگ‌ها: سه کلید `rt.panic`، `rt.panic_frame`، `check.panic_arg` با ترجمهٔ واقعی در هر ۳۰ زبان؛ `embedded.qq` بازتولید شد؛ `i18n-test.sh` کامل سبز (۳۰/۳۰، کامل بودن، پوشش).
+- کاتالوگ‌ها: سه کلید `rt.panic`، `rt.panic_frame`، `check.panic_arg` با ترجمهٔ واقعی در هر ۳۰ زبان؛ `embedded.gh` بازتولید شد؛ `i18n-test.sh` کامل سبز (۳۰/۳۰، کامل بودن، پوشش).
 - دروازه‌ها: `build.sh` نقطهٔ ثابت (دو بار پشت‌سرهم)؛ `run_tests.sh` ۱۷۸/۰؛ `run_native_tests.sh` ۹۲/۰؛ `golden.sh` ۱۷۳۰ برابر؛ `tutorial-check.sh` ۹۰ نمونه.
 - آموزش: پلهٔ ۱۲ با چهار نمونهٔ اجراشده (سه خروجی واقعی panic و یک خطای واقعی کامپایل)، فهرست مطالب و بند پایانی به‌روز شد.
 - **باز**: فایل آزمون ثابت زیر `language/tests/` اضافه نشد (نیازمند اجازهٔ کاربر و `QQ_BLESS=1 زبان ث scripts/golden.sh`).
 
 ## G222 — ۴۰ نمونه‌ی grammar اجراشدنی و qq.math — 2026-12-03
 - ساختار تازه: `language/tests/grammar/` اکنون ۴۰ برنامهٔ کامل و شماره‌دار دارد و `.out` هر کدام کنارش است؛ نمونه‌های ۰۱ تا ۰۷ که پیش‌تر زیر `language/tests/ok/grammar_*` بود به همان پوشه منتقل و نام‌گذاری یکدست شد. نمونه‌هایی که به ویژگی ساخته‌نشده وابسته‌اند (مالکیت، comptime، unsafe/FFI، همروندی، GPU، وب‌سرور) به `language/tests/grammar/pending/` رفتند تا ادعای «اجراشدنی» برای‌شان صادق نباشد.
-- هارنس‌ها: `run_tests.sh` و `run_native_tests.sh` الگوی `language/tests/grammar/*.qq` را هم می‌گیرند؛ شرط همان است — خروجی مفسر دقیقاً برابر `.out` و خروجی بومی دقیقاً برابر مفسر. نتیجه: مفسر ۲۱۳ موفق/۰ ناموفق، بومی ۱۲۸ موفق/۰ ناموفق.
-- کتابخانهٔ تازه `language/lib/qq/math.qq`: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f`، `round_f`. نام‌ها پسوند `_f` دارند چون `abs`/`min`/`max` درونی و مخصوص Int‌اند و بارگذاری همان نام نوع پیام‌ها را عوض می‌کرد.
+- هارنس‌ها: `run_tests.sh` و `run_native_tests.sh` الگوی `language/tests/grammar/*.gh` را هم می‌گیرند؛ شرط همان است — خروجی مفسر دقیقاً برابر `.out` و خروجی بومی دقیقاً برابر مفسر. نتیجه: مفسر ۲۱۳ موفق/۰ ناموفق، بومی ۱۲۸ موفق/۰ ناموفق.
+- کتابخانهٔ تازه `language/lib/qq/math.gh`: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f`، `round_f`. نام‌ها پسوند `_f` دارند چون `abs`/`min`/`max` درونی و مخصوص Int‌اند و بارگذاری همان نام نوع پیام‌ها را عوض می‌کرد.
 - `sqrt`: مقیاس‌بندی با توان‌های چهار به [۱،۴) (سرریز در 1e±300 نداشته باشد)، نیوتون تا نقطهٔ ثابت، سپس سنجش سه کاندیدای `g-u, g, g+u` با باقی‌ماندهٔ **دقیق** `g*g - y` به روش دکر. با ۱۲۰۰ عدد تصادفی در بازهٔ 1e-300..1e300 برابر `math.sqrt` پایتون، صفر اختلاف.
 - دو باگ واقعی که همین نمونه‌ها لو دادند و رفع شدند: (۱) `dec_to_str` برای مقیاس صفر نقطهٔ تنها چاپ می‌کرد (`51.`) — شاخهٔ `s == 0` اضافه شد؛ (۲) `sqrt` ساده در بازه‌های حدی NaN/بی‌نهایت می‌داد که با مقیاس‌بندی رفع شد.
 - راستی‌آزمایی: هر ۴۰ نمونه با `interp` و `run` اجرا و خروجی‌ها سطر‌به‌سطر مقایسه شد (`tmp/g222/cmp.sh`) — صفر اختلاف؛ `golden.sh` با bless دوباره ۱۹۰۰ خروجی برابر (۹۵ فایل در پوشه‌های `grammar/` و `pending/` حل شد)؛ `i18n-test.sh` سبز؛ `tutorial-check.sh` ۹۳ نمونه.
 - آموزش: پلهٔ ۱۳ دربارهٔ `qq.math` با سه نمونهٔ اجراشده؛ بند پایانی و فهرست پله‌ها به‌روز شد.
 - **باز**: تصمیم کاربر دربارهٔ فایل‌های آزمون ثابت و پاک‌کردن `tmp/g222/` گرفته نشده.
 ## G302 نیمهٔ یک — آزادسازی فوری بلوک با شمارندهٔ ارجاع صفر — 2026-12-03
-- `language/compiler/rt.qq`: در پایان `drop`، بلوکی که rc آن به صفر رسید همان لحظه به فهرست آزاد کلاسش برمی‌گردد (پیش‌تر تا جاروی بعدی می‌ماند). علامت ۲ روی بلوک می‌نشیند: پیمایش کلمه‌های کهنه‌اش را ریشه نمی‌گیرد، آزادسازی دوباره رد می‌شود، و جارو آن را به فهرست بازسازی‌شده برمی‌گرداند. تخصیص‌گر هنگام برداشتن بلوک از فهرست، علامتش را صفر می‌کند.
+- `language/compiler/rt.gh`: در پایان `drop`، بلوکی که rc آن به صفر رسید همان لحظه به فهرست آزاد کلاسش برمی‌گردد (پیش‌تر تا جاروی بعدی می‌ماند). علامت ۲ روی بلوک می‌نشیند: پیمایش کلمه‌های کهنه‌اش را ریشه نمی‌گیرد، آزادسازی دوباره رد می‌شود، و جارو آن را به فهرست بازسازی‌شده برمی‌گرداند. تخصیص‌گر هنگام برداشتن بلوک از فهرست، علامتش را صفر می‌کند.
 - نگهبان‌های امنیتی: بلوک باید در بازهٔ heap، کلاسش کوچک (نه بازهٔ بزرگ) و هم‌تراز با اندازهٔ کلاسش باشد؛ ثبات‌های فرّار دور بلوک آزادسازی push/pop می‌شوند چون کد تولیدشده بعد از `drop` از آن‌ها استفاده می‌کند.
 - باگی که همین تغییر لو داد: در آزمون‌های بومی سه برنامه با SIGSEGV افتادند و ریشه‌اش یک `drop` با اشاره‌گر نامعتبر وسط بلوک بود که فهرست آزاد را خراب می‌کرد؛ نگهبان هم‌ترازی جلوی آن را گرفت (باگ کدساز در صدازدن `drop` با مقدار غیرشیء، جداگانه باز است).
 - سنجش: `run_tests.sh` ۲۱۳ موفق/۰ ناموفق، `run_native_tests.sh` ۱۲۸/۰، `golden.sh` ۱۹۰۰ خروجی برابر، `tutorial-check.sh` ۹۳ نمونه، `i18n-test.sh` سبز. حافظه: ۲ و ۸ میلیون دور ساخت رشته و آرایه هر دو حدود ۶۸ مگابایت (سقف آستانهٔ جمع‌کننده) و زمان ۰٫۳ و ۱٫۱ ثانیه بدون کندی نسبت به پیش.
 - **باز**: نیمهٔ دوم G302 — trait `Drop` و ترتیب مشخص اجرای destructor.
 
 ## G803 — عدد تصادفی: `qq.rand` — 2026-12-03
-- ماژول تازه `language/lib/qq/rand.qq` (۱۹۱ خط): xoshiro256** که دانه‌اش با SplitMix64 گسترده می‌شود. هر واژهٔ ۶۴ بیتی جفت `[lo, hi]` از دو نیمهٔ ۳۲ بیتی است و ضرب در اندام‌های ۱۶ بیتی انجام می‌شود، چون `Int` روی سرریز **trap** می‌کند (با آزمون ثابت شد: `9223372036854775807 + 1` → «سرریز عدد صحیح»).
+- ماژول تازه `language/lib/qq/rand.gh` (۱۹۱ خط): xoshiro256** که دانه‌اش با SplitMix64 گسترده می‌شود. هر واژهٔ ۶۴ بیتی جفت `[lo, hi]` از دو نیمهٔ ۳۲ بیتی است و ضرب در اندام‌های ۱۶ بیتی انجام می‌شود، چون `Int` روی سرریز **trap** می‌کند (با آزمون ثابت شد: `9223372036854775807 + 1` → «سرریز عدد صحیح»).
 - API: `srand_from`، `rand_u63`، `rand_below(n)` (با رد نمونه، ۱ ≤ n < ۲^۶۲)، `rand_int(a, b)` (b انحصاری)، `rand_float` (۵۳ بیت)، `shuffle_i` (فیشر–ییتس روی کپی)، `seed_from_os` و `csprng_bytes(n)` (CSPRNG سیستم از getrandom).
 - دو باگ واقعی که در ساخت لو رفت و رفع شد: (۱) `var` در سطح ماژول پذیرفته نمی‌شود و باید `global` باشد؛ (۲) `seed_from_os` با `len`/`s[i]` روی بایت‌های خام کار می‌کرد — مفسر بر پایهٔ نویسه می‌شمارد و بومی بر پایهٔ بایت، پس دانه در دو موتور کوتاه/متفاوت می‌شد؛ با `byte_len`/`byte_at` عوض شد و `csprng_bytes` هم از همان الگو استفاده می‌کند.
 - راستی‌آزمایی: مرجع مستقل پایتون (SplitMix64 + xoshiro256**)؛ ۱۰۰۰ خروجی به‌همراه `acc` (XOR)، `rand_float`، `rand_below` و `rand_int` بایت‌به‌بایت برابر در مفسر و بومی (REF==INTERP==NATIVE). یکنواختی: ۱۰۰٬۰۰۰ قرعهٔ `rand_below(10)` → `[9968, 10010, 9934, 9978, 9911, 10018, 10230, 9951, 10027, 9973]`؛ `shuffle_i([1, 2, 3, 4, 5, 6])` → `[6, 3, 1, 8, 5, 7, 2, 4]`. CSPRNG: طول، بازهٔ ۰..۲۵۵ و تفاوت دو فراخوانی در هر دو موتور. زمان: ۱۰۰ هزار قرعه ۰٫۲۶ ثانیه (≈۲٫۶ میکروثانیه هر قرعه، از ضرب اندامی).
-- دروازه‌ها: `build.sh` نقطهٔ ثابت؛ `run_tests.sh` ۲۱۳/۰؛ `run_native_tests.sh` ۱۲۸/۰؛ `golden.sh` ۱۹۰۰ برابر؛ `tutorial-check.sh` ۹۴ نمونه؛ `i18n-test.sh` سبز؛ `docs_check.qq` ۳۶۷ مسیر.
+- دروازه‌ها: `build.sh` نقطهٔ ثابت؛ `run_tests.sh` ۲۱۳/۰؛ `run_native_tests.sh` ۱۲۸/۰؛ `golden.sh` ۱۹۰۰ برابر؛ `tutorial-check.sh` ۹۴ نمونه؛ `i18n-test.sh` سبز؛ `docs_check.gh` ۳۶۷ مسیر.
 - آموزش: پلهٔ ۱۴ با نمونهٔ اجراشده (۲۲، ۹۹، ۰٫۱۵۷۰۲۳۵۳۳۰۲۹۲۵۶، ۵)، فهرست مطالب (پلهٔ ۱۳ هم که جا افتاده بود) و فهرست کتابخانه‌ها به‌روز شد.
 - **باز**: فایل آزمون ثابت زیر `language/tests/` اضافه نشد (نیازمند اجازهٔ کاربر و `QQ_BLESS=1 زبان ث scripts/golden.sh`)؛ نام ماژول تا بند G801 `qq.rand` است و بعد به `qq.std.rand` می‌رود.
 
 ## G804 — مثلثات/نمایی/لگاریتم و عدد مختلط در `qq.math` — 2026-12-03
-- توابع تازه در `language/lib/qq/math.qq`: `exp`، `ln`، `log10`، `log2`، `sin`، `cos`، `tan`، `sin_cos`، `atan`، `atan2` و نوع `Complex` با `زبان پ_add`، `زبان پ_sub`، `زبان پ_mul`، `زبان پ_div`، `زبان پ_abs`، `زبان پ_arg`، `زبان پ_exp`، `زبان پ_log` (همه مقدار تازه برمی‌گردانند). `BigInt` و `Decimal` از پیش در `qq.numeric` بودند.
+- توابع تازه در `language/lib/qq/math.gh`: `exp`، `ln`، `log10`، `log2`، `sin`، `cos`، `tan`، `sin_cos`، `atan`، `atan2` و نوع `Complex` با `زبان پ_add`، `زبان پ_sub`، `زبان پ_mul`، `زبان پ_div`، `زبان پ_abs`، `زبان پ_arg`، `زبان پ_exp`، `زبان پ_log` (همه مقدار تازه برمی‌گردانند). `BigInt` و `Decimal` از پیش در `qq.numeric` بودند.
 - الگوریتم‌ها: کاهش بازهٔ Cody–Waite/fdlibm با تقسیم دو/سه‌بخشی ln2 و π/2 (ثابت‌های `pio2_1/pio2_2/pio2_2t`)، `exp` با `k*ln2` و سری تیلور تا جملهٔ ۲۱، `ln` با نرمال‌سازی به `[√½, √2)` و سری atanh، `atan` با سه بار اتحاد نیم‌زاویه و سپس تیلور، `sin`/`cos` با انتخاب ربع از یک کاهش π/2. `log2` توان کامل دو را از توان صحیح می‌سازد.
 - دقت اندازه‌گیری‌شده روی همین ماشین (مرجع مستقل): `exp` و `ln` حداکثر ۲ ulp، `sin`/`cos` حداکثر ۴ ulp برای |x| ≤ ۱۰^۶، `atan` حداکثر ۲ ulp؛ در |x| = ۱۰^۹ خطای مطلق `sin`/`cos` ۴٫۶۸×۱۰^−۸؛ `log2(8)=3.0` و `log2(1024)=10.0` دقیق. عدد مختلط در برابر مرجع، حداکثر ۲ ulp.
 - مفسر و بومی خروجی یکسان می‌دهند (هر دو روی نمونه‌های آموزش و ۱۲۰ تابع آزمون‌شده با مرجع مقایسه شدند).
@@ -946,7 +946,7 @@
 - **باز**: فایل آزمون ثابت زیر `language/tests/` (نیازمند اجازهٔ کاربر + `QQ_BLESS=1 زبان ث scripts/golden.sh`)؛ نام ماژول تا بند G801 `qq.math`/`qq.rand` است.
 
 ## G802 — زمان و تقویم: `qq.time` — 2026-12-03
-- ماژول تازه `language/lib/qq/time.qq` (۲۵۷ خط): `now_ms` (CLOCK_REALTIME) و `mono_us` (CLOCK_MONOTONIC) روی درون‌کارهای زمانی موجود. `DateTime` با فیلدهای سال/ماه/روز/ساعت/دقیقه/ثانیه/**میلی‌ثانیه**/آفست‌دقیقه‌ای، `datetime_from_ms`، `ms_from_datetime`، `datetime_local`، `iso`.
+- ماژول تازه `language/lib/qq/time.gh` (۲۵۷ خط): `now_ms` (CLOCK_REALTIME) و `mono_us` (CLOCK_MONOTONIC) روی درون‌کارهای زمانی موجود. `DateTime` با فیلدهای سال/ماه/روز/ساعت/دقیقه/ثانیه/**میلی‌ثانیه**/آفست‌دقیقه‌ای، `datetime_from_ms`، `ms_from_datetime`، `datetime_local`، `iso`.
 - تبدیل تقویم‌ها همه با حساب صحیح روی JDN (تقویم روزهای مدنی، بدون کسر اعشاری): `civil_from_jalali`/`jalali_from_civil`، `hijri_from_civil`/`civil_from_hijri`، `jdn_from_*`/`*_from_jdn`، `weekday_from_jdn` (دوشنبه=۱).
 - کبیسه و طول: `is_leap`، `days_in_month`، `jalali_leap` (حساب سی‌وسه‌ساله)، `jalali_year_len`. نام ماه‌های شمسی و قمری و `jalali_fa`/`hijri_fa` با ارقام فارسی و جداکنندهٔ درست.
 - باگی که آزمون لو داد و رفع شد: `DateTime` جزء میلی‌ثانیه نداشت، پس `ms_from_datetime(datetime_from_ms(t))` زیرثانیه را دور می‌ریخت (`1700000000123` → `1700000000000`). فیلد `ms` اضافه شد و هر دو تبدیلش کامل‌اند؛ همچنین doc-comment که به نام ناموجود `offset_iran` اشاره می‌کرد به `IRAN_OFFSET` اصلاح شد.
@@ -956,7 +956,7 @@
 - **باز**: خواندن tzdata سیستم (TZif از `/usr/share/zoneinfo`) و نوع `Duration`؛ فایل آزمون ثابت زیر `language/tests/` با اجازهٔ کاربر؛ نام ماژول تا بند G801 `qq.time` است و بعد به `qq.std.time` می‌رود.
 
 ## G808 — آزمون: `qq.test` — 2026-12-03
-- کتابخانهٔ تازه `language/lib/qq/test.qq` (۲۲۰ خط) روی زیرساخت `@test`/`ghoghnoos test` که G213 گذاشته بود؛ نخستین کتابخانه‌ای که آن زیرساخت را مصرف می‌کند.
+- کتابخانهٔ تازه `language/lib/qq/test.gh` (۲۲۰ خط) روی زیرساخت `@test`/`ghoghnoos test` که G213 گذاشته بود؛ نخستین کتابخانه‌ای که آن زیرساخت را مصرف می‌کند.
 - assertionها همه `Result[Bool, Str]` می‌دهند و پیام فارسی «به‌دست‌آمده X، انتظار Y» می‌سازند: `assert`، `assert_eq_int`، `assert_ne_int`، `assert_eq_str`، `assert_eq_list`، `assert_near` (اختلاف با تلورانس)، `assert_ok`/`assert_err` (شکستِ تو در تو با پیام درونی).
 - چیدمان: `fixture(seed, setup, body, what)` دانه را می‌گذارد، چیدمان را می‌سازد و بدنه را با آن صدا می‌زند.
 - ویژگی‌محور: `for_all_int`، `for_all_str` (الفبای لاتین/فارسی/رقم/فاصله/نیم‌فاصله)، `for_all_list` — دانه قطعی از `qq.rand`، پس شکست تکرارپذیر است؛ در شکست نمونه کوچک می‌شود (Int با نصف‌کردن تا کمینه، فهرست با حذف نیمه) و هم نمونهٔ اصلی هم کمینه گزارش می‌شود.
@@ -966,16 +966,16 @@
 - **باز**: تغییر نام به `qq.std.test` با بند G801؛ فایل آزمون ثابت زیر `language/tests/` با اجازهٔ کاربر.
 
 ## G805 (بخش ۱) — مرزبندی متن یونیکد: `qq.unicode` — 2026-12-03
-- کتابخانهٔ تازه `language/lib/qq/unicode.qq` روی دادهٔ رسمی UCD 18.0.0: خوشهٔ گرافیمی توسعه‌یافته (UAX #29 بند ۳، شامل GB9c تازهٔ یونیکد ۱۸ «`InCB=Linker InCB=Extend* × InCB=Consonant`» و GB11 برای توالی ایموجی با ZWJ)، مرز واژه (بند ۴، با WB3a/3b/3c/3d و WB4 به ترتیب درست) و مرز جمله (بند ۵، پایانه‌های ATerm/STerm، `Close* Sp*`، SB7/SB8 با نگاه‌به‌جلو).
+- کتابخانهٔ تازه `language/lib/qq/unicode.gh` روی دادهٔ رسمی UCD 18.0.0: خوشهٔ گرافیمی توسعه‌یافته (UAX #29 بند ۳، شامل GB9c تازهٔ یونیکد ۱۸ «`InCB=Linker InCB=Extend* × InCB=Consonant`» و GB11 برای توالی ایموجی با ZWJ)، مرز واژه (بند ۴، با WB3a/3b/3c/3d و WB4 به ترتیب درست) و مرز جمله (بند ۵، پایانه‌های ATerm/STerm، `Close* Sp*`، SB7/SB8 با نگاه‌به‌جلو).
 - API: `graphemes` (تکرارگر طبق قرارداد `qq.iter`) / `grapheme_list` / `grapheme_count` / `grapheme_breaks` / `grapheme_reverse`، `words` / `word_list` / `word_breaks`، `sentence_list` / `sentence_count` / `sentence_breaks`، و صفت‌ها: `grapheme_class`، `word_class`، `sentence_class`، `indic_conjunct_class`، `is_extended_pictographic`، `unicode_version`.
-- داده: `language/lib/qq/unicode_data.qq` (gcb ۱۴۳۵، wb ۱۴۴۹، sb ۲۹۸۶، incb ۵۱۵، extpict ۴۵۵ بازه به‌صورت سه‌گانه‌های مرتب `[start, end, class]` با جست‌وجوی دودویی)، تولیدشده با `language/tools/gen_unicode.qq` از فایل‌های UCD؛ ابزار هم داده و هم فایل‌های فشردهٔ آزمون را می‌سازد و در مسیرش سه باگ واقعی پیدا و رفع شد (خواندن بی‌صدا فایل ناموجود؛ نبود ترتیب کدpointی در `InCB`/`Extended_Pictographic`؛ فرستادن کل خط به‌جای بازهٔ کدpoint به تجزیه‌گر).
-- سنجش: `scripts/unicode-test.sh` سه فایل رسمی `GraphemeBreakTest`/`WordBreakTest`/`SentenceBreakTest` را اجرا می‌کند — **۸۵۳ + ۱۹۴۴ + ۵۱۲ مورد، همه PASS**، و خروجی مفسر و بومی بایت‌به‌بایت یکسان. روی متن واقعی هم بررسی شد: «می‌رود» ۵ خوشه (نیم‌فاصله با حرف پیش از خودش)، پرچم 🇮🇷 و توالی خانوادهٔ ایموجی هر کدام یک خوشه، `grapheme_reverse("می‌رود")` = «دوری‌م»، و `words` واژه و عدد را از فاصله و ویرگول جدا می‌کند. ماژول از باینری ساخته‌شده بیرون از مخزن هم `import` می‌شود (نسخهٔ جاافتاده در `embedded.qq`).
+- داده: `language/lib/qq/unicode_data.gh` (gcb ۱۴۳۵، wb ۱۴۴۹، sb ۲۹۸۶، incb ۵۱۵، extpict ۴۵۵ بازه به‌صورت سه‌گانه‌های مرتب `[start, end, class]` با جست‌وجوی دودویی)، تولیدشده با `language/tools/gen_unicode.gh` از فایل‌های UCD؛ ابزار هم داده و هم فایل‌های فشردهٔ آزمون را می‌سازد و در مسیرش سه باگ واقعی پیدا و رفع شد (خواندن بی‌صدا فایل ناموجود؛ نبود ترتیب کدpointی در `InCB`/`Extended_Pictographic`؛ فرستادن کل خط به‌جای بازهٔ کدpoint به تجزیه‌گر).
+- سنجش: `scripts/unicode-test.sh` سه فایل رسمی `GraphemeBreakTest`/`WordBreakTest`/`SentenceBreakTest` را اجرا می‌کند — **۸۵۳ + ۱۹۴۴ + ۵۱۲ مورد، همه PASS**، و خروجی مفسر و بومی بایت‌به‌بایت یکسان. روی متن واقعی هم بررسی شد: «می‌رود» ۵ خوشه (نیم‌فاصله با حرف پیش از خودش)، پرچم 🇮🇷 و توالی خانوادهٔ ایموجی هر کدام یک خوشه، `grapheme_reverse("می‌رود")` = «دوری‌م»، و `words` واژه و عدد را از فاصله و ویرگول جدا می‌کند. ماژول از باینری ساخته‌شده بیرون از مخزن هم `import` می‌شود (نسخهٔ جاافتاده در `embedded.gh`).
 - آموزش: پلهٔ ۱۷ با نمونهٔ اجراشده؛ فهرست مطالب و فهرست کتابخانه‌ها به‌روز شد.
 - **باز**: الگوریتم کامل bidi (UAX #9) با `BidiTest`/`BidiCharacterTest`؛ تغییر نام به `qq.std.unicode` با بند G801؛ فایل آزمون ثابت زیر `language/tests/` با اجازهٔ کاربر.
 
 ## G805 (بخش ۲) — نرمال‌سازی یونیکد: NFC/NFD/NFKC/NFKD — 2026-12-03
-- API تازه در `language/lib/qq/unicode.qq`: `nfd`، `nfc`، `nfkd`، `nfkc`، `is_nfd`/`is_nfc`/`is_nfkd`/`is_nfkc` و `combining_class`. تجزیه کامل بازگشتی (کانونی برای NFD/NFC، همهٔ نگاشت‌ها با حذف برچسب برای NFKD/NFKC)، مرتب‌سازی کانونی پایدار بر اساس ccc، و ترکیب اصلی طبق UAX #15 با قاعدهٔ blocking (`last_cc == 0 or last_cc < cc`)؛ هجاهای هانگول (L/زبان ت/T، LV/LVT) الگوریتمی و بی‌جدول.
-- داده: جدول‌های تازه در `language/lib/qq/unicode_data.qq` — ccc ۴۲۲ بازه، تجزیهٔ کانونی ۲۰۸۱، تجزیهٔ سازگاری ۵۹۸۲، ترکیب‌های اصلی ۹۶۱ (کلید `first*2097152+second`، مرتب با merge sort و جست‌وجوی دودویی) — تولیدشده از `UnicodeData.txt` و `CompositionExclusions.txt` با `language/tools/gen_unicode.qq` (خروجی جدول‌های مرزبندی قبلی بازتولید بایت‌به‌بایت یکسان ماند).
+- API تازه در `language/lib/qq/unicode.gh`: `nfd`، `nfc`، `nfkd`، `nfkc`، `is_nfd`/`is_nfc`/`is_nfkd`/`is_nfkc` و `combining_class`. تجزیه کامل بازگشتی (کانونی برای NFD/NFC، همهٔ نگاشت‌ها با حذف برچسب برای NFKD/NFKC)، مرتب‌سازی کانونی پایدار بر اساس ccc، و ترکیب اصلی طبق UAX #15 با قاعدهٔ blocking (`last_cc == 0 or last_cc < cc`)؛ هجاهای هانگول (L/زبان ت/T، LV/LVT) الگوریتمی و بی‌جدول.
+- داده: جدول‌های تازه در `language/lib/qq/unicode_data.gh` — ccc ۴۲۲ بازه، تجزیهٔ کانونی ۲۰۸۱، تجزیهٔ سازگاری ۵۹۸۲، ترکیب‌های اصلی ۹۶۱ (کلید `first*2097152+second`، مرتب با merge sort و جست‌وجوی دودویی) — تولیدشده از `UnicodeData.txt` و `CompositionExclusions.txt` با `language/tools/gen_unicode.gh` (خروجی جدول‌های مرزبندی قبلی بازتولید بایت‌به‌بایت یکسان ماند).
 - سنجش: `NormalizationTest.txt` رسمی، **۲۰۱۷۱ خط، همه PASS**، هم در مفسر و هم در کد بومی (`scripts/unicode-test.sh`). بررسی موردی: `nfd("é")` = `0065 0301`، `nfkc("①")` = `31`، `nfkc("ﬁ")` = `66 69`، `nfd("\u{AC00}")` = `1100 1161`، `nfd("\u{622}")` = `0627 0653`، مرتب‌سازی `x 0301 0316` → `x 0316 0301` (ccc ۲۲۰ پیش از ۲۳۰).
 - دروازه‌های محلی: `run_tests.sh` ۲۱۳/۰، `run_native_tests.sh` ۱۲۸/۰، `golden.sh` ۱۹۰۰ برابر، `tutorial-check.sh` ۱۰۲ نمونه، `i18n-test.sh` سبز، `docs_check`/`plan_check` بدون مسیر گم‌شده.
 
@@ -983,21 +983,21 @@
 - API تازه: `bidi(s, dir)` که یک `Bidi` می‌دهد (`para_level`، `levels`، `order`)، و کوتاه‌های `bidi_levels`، `bidi_order`، `bidi_visual`. جهت پاراگراف: `0` چپ‌به‌راست، `1` راست‌به‌چپ، `2` از نخستین نویسهٔ قوی. سطح `-1` یعنی نویسه با X9 حذف شده و در متن نمی‌ماند.
 - پیاده‌سازی کامل: X1–X8 برای جاسازی/جاسازی‌همپوشان/جداسازی (شامل FSI با جهت‌یابی از محتوا و سقف ۱۲۵ و محدودیت ۱۲۶ نویسه)، X9، X10 (توالی‌های اجرا طبق BD13، sos/eos با نادیده‌گرفتن نویسه‌های حذف‌شده)، W1–W7 (شامل W2/W7 و قاعدهٔ NSM بعد از جداساز)، N0 با پشتهٔ BD16 (سقف ۶۳، هم‌ارزی 2329/3008، قاعدهٔ «هم‌جهت با متن»)، N1/N2، I1/I2، L1 و L2.
 - دو باگ واقعی که آزمون رسمی نشان داد: (۱) سطح sos/eos از آرایه‌ای خوانده می‌شد که قواعد I آن را برای توالی‌های پیشین تغییر داده بودند؛ اکنون از یک عکس لحظه‌ای از سطوح X1–X8 خوانده می‌شود. (۲) نویسه‌های حذف‌شده با X9 (مثل PDF) سطح خودشان را به sos/eos نمی‌دهند؛ به نویسهٔ پیش/پسِ حذف‌نشده نگاه می‌شود.
-- داده: `ud_bc` (۱۲۷۲ بازهٔ Bidi_Class با پر کردن شکاف‌ها از پیش‌فرض‌های `@missing`)، `ud_bpt`، `ud_bpb` (۱۳۰ جفت کروشه) در `language/lib/qq/unicode_data.qq`، تولیدشده با `language/tools/gen_unicode.qq` از `extracted/DerivedBidiClass.txt` و `BidiBrackets.txt`.
+- داده: `ud_bc` (۱۲۷۲ بازهٔ Bidi_Class با پر کردن شکاف‌ها از پیش‌فرض‌های `@missing`)، `ud_bpt`، `ud_bpb` (۱۳۰ جفت کروشه) در `language/lib/qq/unicode_data.gh`، تولیدشده با `language/tools/gen_unicode.gh` از `extracted/DerivedBidiClass.txt` و `BidiBrackets.txt`.
 - سنجش: `scripts/unicode-test.sh` فایل‌های رسمی را می‌گذراند — **`BidiTest.txt` ۷۷۰۲۴۱ مورد و `BidiCharacterTest.txt` ۹۱۷۰۷ مورد، همه PASS**، و خروجی مفسر و بومی روی نمونهٔ ۴۰۰۰ موردی یکی است.
 - آموزش: پلهٔ ۱۷ با نمونهٔ اجراشدهٔ `bidi_levels`/`bidi_visual` روی «سلام abc 123»؛ فهرست کتابخانه‌ها و `docs/CAPABILITY_MATRIX.md` به‌روز شد.
 - **باز**: تغییر نام به `qq.std.unicode` با بند G801؛ فایل آزمون ثابت زیر `language/tests/` با اجازهٔ کاربر.
 
 ## G303 — حالت `--no-gc` و جمع‌کنندهٔ چرخه — 2026-12-04
-- جمع‌کنندهٔ چرخه همان جاروی نشانه‌گذاری محافظه‌کارانهٔ `rt.qq` است (`g_gen_alloc_gc`: پیمایش پشته و بخش داده، نشانه‌گذاری، جارو) و فقط برای چرخه‌های نادسترس و با رسیدن `M_SINCE` به آستانه اجرا می‌شود؛ آزادسازی روزمره کار rc است.
+- جمع‌کنندهٔ چرخه همان جاروی نشانه‌گذاری محافظه‌کارانهٔ `rt.gh` است (`g_gen_alloc_gc`: پیمایش پشته و بخش داده، نشانه‌گذاری، جارو) و فقط برای چرخه‌های نادسترس و با رسیدن `M_SINCE` به آستانه اجرا می‌شود؛ آزادسازی روزمره کار rc است.
 - `--no-gc` (و `QQ_NO_GC=1`): در هر دو مسیر تخصیص، شاخهٔ شمارنده/آستانه و `call(gc)` با `jmp` بی‌قید جایگزین می‌شود؛ برنامه هیچ مکث جمع‌آوری ندارد و حافظه فقط با rc برمی‌گردد. کلید کش اجرا `-nogc` می‌گیرد تا خروجی دو حالت قاطی نشود.
 - پیام راهنمای تازه `main.u_nogc` در ۳۰ کاتالوگ و در `ghoghnoos help`.
 - سنجش: `scripts/no-gc-test.sh` (در CI) کامپایلر را سه بار با `--no-gc` می‌سازد، برابری بایت‌به‌بایت مرحلهٔ ۲ و ۳ را می‌سنجد (۸۴۷۲۱۷۶ بایت) و سپس با `QQ_NO_GC=1` تست مفسر (۲۱۳/۰) و بومی (۱۲۸/۰) را می‌گذراند.
 - تشخیص ایستا: مدل مقدار-محور است (هیچ اشتراک حافظه) و نوع بازگشتی در چک نوع رد می‌شود؛ `Weak[T]` به G307 موکول شد.
 
 ## G304 (فاز ۱) — انتقال مالکیت با `sink` — 2026-12-04
-- نحو: `fn f(sink a: T)`؛ `sink` نشانهٔ پارامتر است، نه کلمهٔ کلیدی (`parser.qq:parse_func_in`؛ `Param.num = 2`).
-- مدل: `Sig.mods: [Int]` (۰ معمولی، ۲ `sink`) و `زبان پ_moved: [Map[Str, Bool]]` هم‌گام با `زبان پ_scopes` در `check.qq`. `sink_check` بعد از بررسی آرگومان‌ها اجرا می‌شود تا خودِ آرگومان سالم خوانده شود؛ آرگومان باید `Var` باشد، وگرنه `check.sink_arg`؛ در غیر این صورت نام در دامنهٔ تعریفش «مصرف‌شده» می‌شود.
+- نحو: `fn f(sink a: T)`؛ `sink` نشانهٔ پارامتر است، نه کلمهٔ کلیدی (`parser.gh:parse_func_in`؛ `Param.num = 2`).
+- مدل: `Sig.mods: [Int]` (۰ معمولی، ۲ `sink`) و `زبان پ_moved: [Map[Str, Bool]]` هم‌گام با `زبان پ_scopes` در `check.gh`. `sink_check` بعد از بررسی آرگومان‌ها اجرا می‌شود تا خودِ آرگومان سالم خوانده شود؛ آرگومان باید `Var` باشد، وگرنه `check.sink_arg`؛ در غیر این صورت نام در دامنهٔ تعریفش «مصرف‌شده» می‌شود.
 - خواندن متغیر مصرف‌شده هر جای برنامه (حتی `print`) با `check.sink_moved` در زمان کامپایل رد می‌شود.
 - دو کلید تازه در ۳۰ کاتالوگ `language/i18n/*.txt` با ترجمهٔ واقعی؛ `scripts/i18n-test.sh` سبز (پوشش و کامل بودن).
 - سنجش: `scripts/params-test.sh` (در CI) — مصرف درست، نسخه‌گیری پیش از فراخوانی، رد استفادهٔ بعدی، رد آرگومان غیرمتغیر، جدایی دامنه‌ها، برابری مفسر و بومی، و ترجمهٔ پیام — ۷ PASS.
@@ -1005,35 +1005,35 @@
 - **باز**: `inout` (نوشتن برگشتی در دو موتور)، بررسی `sink` روی `self` و متدهای `impl`.
 
 ## G304 (فاز ۲) — `inout`: نوشتن برگشتی در دو موتور — 2026-12-04
-- نحو: `fn f(inout n: T)`؛ در `parser.qq` نشانه‌ی پارامتر با `Param.num = 1` (sink = 2، معمولی = 0).
-- مدقق (`check.qq`): پارامتر `inout` داخل تابع **تغییرپذیر** است و بقیه پارامترها همچنان فقط‌خواندنی‌اند؛ آرگومان باید متغیر `var` باشد — وگرنه `check.inout_arg` یا قالب موجود `check.need_var` (««{1}» را فقط روی متغیر تغییرپذیر (var)…»).
-- مفسر (`interp.qq`): متغیر سراسری `i_inout_out` مقدار نهایی پارامترها را هنگام خروج از تابع نگه می‌دارد و در `CallNamed` با `i_arg_node` (پشتیبانی از آرگومان نام‌دار) به متغیر فراخوان برگردانده می‌شود.
-- کدساز بومی (`gen.qq` + `gen_calls.qq`): در `call_fn` پس از `call`، مقدار جای پارامترِ روی پشتهٔ فراخوان در جای متغیر نوشته می‌شود (`place` + `st`)؛ پارامترهای `inout` از فهرست `drop_frame` تابع بیرون گذاشته می‌شوند تا مالکیت به فراخوان برگردد و هیچ رهایی دوباره‌ای رخ ندهد.
+- نحو: `fn f(inout n: T)`؛ در `parser.gh` نشانه‌ی پارامتر با `Param.num = 1` (sink = 2، معمولی = 0).
+- مدقق (`check.gh`): پارامتر `inout` داخل تابع **تغییرپذیر** است و بقیه پارامترها همچنان فقط‌خواندنی‌اند؛ آرگومان باید متغیر `var` باشد — وگرنه `check.inout_arg` یا قالب موجود `check.need_var` (««{1}» را فقط روی متغیر تغییرپذیر (var)…»).
+- مفسر (`interp.gh`): متغیر سراسری `i_inout_out` مقدار نهایی پارامترها را هنگام خروج از تابع نگه می‌دارد و در `CallNamed` با `i_arg_node` (پشتیبانی از آرگومان نام‌دار) به متغیر فراخوان برگردانده می‌شود.
+- کدساز بومی (`gen.gh` + `gen_calls.gh`): در `call_fn` پس از `call`، مقدار جای پارامترِ روی پشتهٔ فراخوان در جای متغیر نوشته می‌شود (`place` + `st`)؛ پارامترهای `inout` از فهرست `drop_frame` تابع بیرون گذاشته می‌شوند تا مالکیت به فراخوان برگردد و هیچ رهایی دوباره‌ای رخ ندهد.
 - کلید تازهٔ `check.inout_arg` با ترجمهٔ واقعی در ۳۰ کاتالوگ.
 - سنجش: `scripts/params-test.sh` اکنون ۱۲ بررسی دارد (sink و inout، مفسر و بومی، ۲۰۰۰ بار بازنویسی `Str` بدون خرابی) — همه PASS. پلهٔ ۱۸ آموزش دو نمونهٔ `inout` گرفت؛ `tutorial-check.sh` ۱۰۸ نمونه.
 
 ## G305 (فاز ۱) — قرض بی‌کپی `&x` بدون lifetime در امضا — 2026-12-04
-- نحو: `&place` در `parse_unary0` (`parser.qq`) به گرهٔ تازهٔ `Borrow` تبدیل می‌شود و تنها از جای مشخص (متغیر، فیلد، اندیس) پذیرفته می‌شود.
-- مدقق (`check.qq`): `Borrow` نوعِ همان جای زیرین را دارد و مالکیتی نمی‌گیرد؛ سه قاعدهٔ محلی: نگه‌داشتن در `let`/`var` خطاست (`check.borrow_store`)، `return &x` خطاست (`check.borrow_return`)، و `&` روی مقدار موقت خطاست (`check.borrow_place`). این سه قاعده جای lifetime صریح (زبان الف-016) را می‌گیرند.
-- مفسر (`interp.qq`): `Borrow` همان مقدار را بی‌کپی برمی‌گرداند.
-- کدساز بومی (`gen.qq`): `Borrow` اشاره‌گر جای متغیر است (`place` + `ld`)، بی‌کپی و بی‌افزایش rc در محل؛ ولی در **فراخوانی** اگر آرگومان `&` روی نوع شیء‌ای باشد یک `bump` زده می‌شود تا رهایی سمت فراخوان (که مالک را آزاد می‌کند) با شمارش درست انجام شود — بدون کپی داده.
+- نحو: `&place` در `parse_unary0` (`parser.gh`) به گرهٔ تازهٔ `Borrow` تبدیل می‌شود و تنها از جای مشخص (متغیر، فیلد، اندیس) پذیرفته می‌شود.
+- مدقق (`check.gh`): `Borrow` نوعِ همان جای زیرین را دارد و مالکیتی نمی‌گیرد؛ سه قاعدهٔ محلی: نگه‌داشتن در `let`/`var` خطاست (`check.borrow_store`)، `return &x` خطاست (`check.borrow_return`)، و `&` روی مقدار موقت خطاست (`check.borrow_place`). این سه قاعده جای lifetime صریح (زبان الف-016) را می‌گیرند.
+- مفسر (`interp.gh`): `Borrow` همان مقدار را بی‌کپی برمی‌گرداند.
+- کدساز بومی (`gen.gh`): `Borrow` اشاره‌گر جای متغیر است (`place` + `ld`)، بی‌کپی و بی‌افزایش rc در محل؛ ولی در **فراخوانی** اگر آرگومان `&` روی نوع شیء‌ای باشد یک `bump` زده می‌شود تا رهایی سمت فراخوان (که مالک را آزاد می‌کند) با شمارش درست انجام شود — بدون کپی داده.
 - سه کلید تازه در ۳۰ کاتالوگ با ترجمهٔ واقعی؛ `scripts/borrow-test.sh` (۸ بررسی، مفسر و بومی) در CI.
 - آموزش: بخش «قرارداد چهارم: `&x` — قرض بی‌کپی» در پلهٔ ۱۸؛ `tutorial-check.sh` اکنون ۱۱۱ نمونه.
 - **باز**: اعمال قرض در پارامتر متدهای `impl`.
 
 ## G305 (فاز ۲) — خواندن بی‌کپی برش (`len(xs[a..b])` و `xs[a..b][i]`) — 2026-12-04
 - دامنهٔ طراحی: بدون lifetime، نما فقط در همان عبارت امن است. بنابراین `xs[a..b]` که در متغیر، فیلد یا آرگومان بماند **کپی** می‌ماند (آزمون `slice_copy` همین را قفل می‌کند)، و فقط دو شکل خواندنی میان‌بر می‌گیرند.
-- کدساز (`gen.qq`): `slice_fast` شرط را می‌سنجد (گرهٔ `Slice`، پایهٔ آن یک جای قرض‌پذیر از نوع `[T]`). `slice_bounds` مرزها را مثل `__clamp` در `[0, len]` می‌بندد و طول را روی پشته می‌گذارد؛ `gen_index` برای `xs[a..b][i]` مستقیم `ldx` روی بافر پایه می‌زند و همان `__index_fail` را برای `i >= len` صدا می‌زند؛ `gen_calls.qq` برای `len(xs[a..b])` فقط همان طول را برمی‌گرداند. بدون `obj_new`، بدون `push` عضو به عضو، بدون شمارش ارجاع.
+- کدساز (`gen.gh`): `slice_fast` شرط را می‌سنجد (گرهٔ `Slice`، پایهٔ آن یک جای قرض‌پذیر از نوع `[T]`). `slice_bounds` مرزها را مثل `__clamp` در `[0, len]` می‌بندد و طول را روی پشته می‌گذارد؛ `gen_index` برای `xs[a..b][i]` مستقیم `ldx` روی بافر پایه می‌زند و همان `__index_fail` را برای `i >= len` صدا می‌زند؛ `gen_calls.gh` برای `len(xs[a..b])` فقط همان طول را برمی‌گرداند. بدون `obj_new`، بدون `push` عضو به عضو، بدون شمارش ارجاع.
 - اگر کمترین شکی در نوع پایه باشد، هر دو مسیر به همان `__list_slice` قبلی برمی‌گردند؛ مفسر دست‌نخورده است (برش همیشه مادی می‌شود و نتیجه یکی است).
 - سنجش روی این ماشین (آرایهٔ ۱۰۰۰ عضوی، ۵۰٬۰۰۰ تکرار در باینری بومی): `len(xs[1..999])` خواندنی ۱۵۵ میکروثانیه، همان برش با نگه‌داشتن در متغیر ۲۱۹٬۰۵۲ میکروثانیه.
 - `scripts/borrow-test.sh` از ۸ به ۱۳ بررسی رسید (نتیجهٔ یکسان مفسر/بومی، مرز اندیس بیرون از برش، کپی‌بودن برشِ نگه‌داشته‌شده، و همان سنجش تخصیص).
 - آموزش: بخش «قرارداد پنجم: خواندن برش، بی‌کپی»؛ `tutorial-check.sh` اکنون ۱۱۳ نمونه.
 
 ## G314 برش ۵ — `qq.lists`: ساختن فهرست از فهرست — 2026-12-05
-- اندازه‌گیری: در `language/**/*.qq` (بی `embedded.qq`) ۳۲۲ حلقه پیدا شد که تمام تنش یک `push` است — یعنی «هر عضو را تبدیل کن یا نگه دار» دستی نوشته می‌شد.
-- کتابخانهٔ تازهٔ `language/lib/qq/lists.qq` با پنج تابع ژنریک: `map_all[T, U](xs، f: Fn(T) -> U) -> [U]`، `keep_if[T](xs، f: Fn(T) -> Bool) -> [T]`، `fold_all[T, U](xs، init: U، f: Fn(U, T) -> U) -> U`، `any_of[T]` و `all_of[T]`. هیچ‌کدام به فهرست ورودی دست نمی‌زنند و همه فهرست/مقدار تازه برمی‌گردانند.
-- هیچ تغییری در کامپایلر لازم نبود: ژنریک با پارامتر تابع (`Fn(T) -> U`) از پیش در هر دو موتور کار می‌کرد. تنها کار، افزودن فایل و بازسازی `embedded.qq` بود؛ با باینری تنها (بی درخت منبع) هم `import qq.lists` کار می‌کند.
-- آزمون: نمونه‌ها به `language/tests/grammar/17_collections.qq` و `.out` افزوده شد (نتیجهٔ یکسان مفسر/بومی)؛ `run_tests.sh` ۲۱۳/۰؛ golden پس از `QQ_BLESS=1` فقط دو سطر همان فایل را عوض کرد.
+- اندازه‌گیری: در `language/**/*.gh` (بی `embedded.gh`) ۳۲۲ حلقه پیدا شد که تمام تنش یک `push` است — یعنی «هر عضو را تبدیل کن یا نگه دار» دستی نوشته می‌شد.
+- کتابخانهٔ تازهٔ `language/lib/qq/lists.gh` با پنج تابع ژنریک: `map_all[T, U](xs، f: Fn(T) -> U) -> [U]`، `keep_if[T](xs، f: Fn(T) -> Bool) -> [T]`، `fold_all[T, U](xs، init: U، f: Fn(U, T) -> U) -> U`، `any_of[T]` و `all_of[T]`. هیچ‌کدام به فهرست ورودی دست نمی‌زنند و همه فهرست/مقدار تازه برمی‌گردانند.
+- هیچ تغییری در کامپایلر لازم نبود: ژنریک با پارامتر تابع (`Fn(T) -> U`) از پیش در هر دو موتور کار می‌کرد. تنها کار، افزودن فایل و بازسازی `embedded.gh` بود؛ با باینری تنها (بی درخت منبع) هم `import qq.lists` کار می‌کند.
+- آزمون: نمونه‌ها به `language/tests/grammar/17_collections.gh` و `.out` افزوده شد (نتیجهٔ یکسان مفسر/بومی)؛ `run_tests.sh` ۲۱۳/۰؛ golden پس از `QQ_BLESS=1` فقط دو سطر همان فایل را عوض کرد.
 - آموزش: پلهٔ ۲۷؛ `tutorial-check.sh` ۱۳۲ نمونه.
 
 ## G314 برش ۶ — `elif` پس از `is` — 2026-12-05
@@ -1041,26 +1041,26 @@
 - تجزیه‌گر: `branch_after_cond` (شرط خوانده شده ⇒ یا `:` و بلوک، یا `is` و الگو) و `if_tail` (زنجیرهٔ `elif`/`else`). مسیر `if` معمولی همان AST پیشین را می‌سازد؛ فقط مسیر `is` شاخهٔ `_` را از زنجیره پر می‌کند.
 - `elif` خودش هم می‌تواند `is` داشته باشد (بازگشتی).
 - کلید `parse.is_else_only` از ۳۰ کاتالوگ حذف شد (پیام بی‌مصرف).
-- آزمون: نمونه‌ها به `language/tests/ok/p3_option_result.qq`/.out؛ `run_tests.sh` ۲۱۳/۰؛ `golden.sh` پس از `QQ_BLESS=1` فقط دو سطر همان فایل؛ `tutorial-check.sh` ۱۳۳ نمونه؛ `i18n-test.sh` ۳۰/۳۰.
+- آزمون: نمونه‌ها به `language/tests/ok/p3_option_result.gh`/.out؛ `run_tests.sh` ۲۱۳/۰؛ `golden.sh` پس از `QQ_BLESS=1` فقط دو سطر همان فایل؛ `tutorial-check.sh` ۱۳۳ نمونه؛ `i18n-test.sh` ۳۰/۳۰.
 
 ## G314 برش ۷ — `is_empty` روی فهرست، نقشه و متن — 2026-12-05
-- اندازه‌گیری: `len(x) == 0` در ۱۵۹ جا و `len(x) > 0` در ۱۴۰ جا در `language/**/*.qq` — «خالی است؟» ۲۹۹ بار با شمردن نوشته شده بود.
-- مدقق (`check.qq`): `builtin_method` در شاخهٔ `TArray` و `TMap` مقدار `TBool` را برمی‌گرداند؛ شاخهٔ متن در `check_method` کنار `len`. روی نوع دیگر همان پیام موجود «نوع X متدی به نام … ندارد».
-- مفسر (`interp.qq`): سه شاخهٔ گیرنده (فهرست ۵، نقشه ۶، متن ۳) با همان `len(...) == 0`.
-- کدساز (`gen_calls.qq`): شاخهٔ `pre != ""` برای فهرست/نقشه و یک شاخهٔ صریح برای متن؛ پس از گرفتن طول، `test` + `setcc(SETE)` مقدار `Bool` را می‌سازد.
+- اندازه‌گیری: `len(x) == 0` در ۱۵۹ جا و `len(x) > 0` در ۱۴۰ جا در `language/**/*.gh` — «خالی است؟» ۲۹۹ بار با شمردن نوشته شده بود.
+- مدقق (`check.gh`): `builtin_method` در شاخهٔ `TArray` و `TMap` مقدار `TBool` را برمی‌گرداند؛ شاخهٔ متن در `check_method` کنار `len`. روی نوع دیگر همان پیام موجود «نوع X متدی به نام … ندارد».
+- مفسر (`interp.gh`): سه شاخهٔ گیرنده (فهرست ۵، نقشه ۶، متن ۳) با همان `len(...) == 0`.
+- کدساز (`gen_calls.gh`): شاخهٔ `pre != ""` برای فهرست/نقشه و یک شاخهٔ صریح برای متن؛ پس از گرفتن طول، `test` + `setcc(SETE)` مقدار `Bool` را می‌سازد.
 - شکاف جانبی بسته شد: `s.len()` روی متن در باینری بومی «خطای داخلی کدساز: نوع‌های ناسازگار» می‌داد (مفسر درست بود)؛ حالا هر دو موتور یک نتیجه می‌دهند (آزمون `29_string_methods`).
 - آزمون: سه فایل موجود به‌روز شد (`15_map`، `29_string_methods`، `30_array_ops`)، خروجی در مفسر و بومی یکی؛ `run_tests.sh` ۲۱۳/۰؛ `golden.sh` پس از `QQ_BLESS=1` فقط شش سطر هش همان سه فایل.
 - آموزش: پلهٔ ۲۸ («خالی یا نه: `is_empty`») با نمونهٔ واقعی؛ بند کهنهٔ «`t.len()` خطای داخلی می‌دهد» در بخش خطاها اصلاح شد.
 - تصمیم: `docs/DECISIONS.md` بند زبان الف-۱۲۷، به‌همراه پیوست تصحیح الف-۱۲۵.
-- **باز:** حذف فیزیکی `language/lib/qq/lists.qq` (برش ۵ تکراری) منتظر تأیید کاربر است؛ پس از آن `import qq.lists` در `17_collections.qq` و پلهٔ ۲۷ آموزش هم برداشته می‌شود.
+- **باز:** حذف فیزیکی `language/lib/qq/lists.gh` (برش ۵ تکراری) منتظر تأیید کاربر است؛ پس از آن `import qq.lists` در `17_collections.gh` و پلهٔ ۲۷ آموزش هم برداشته می‌شود.
 
 ## G314 برش ۸ — `first()` و `last()` روی فهرست — 2026-12-05
-- اندازه‌گیری: `xs[len(xs) - 1]` ۸۸ بار در `language/**/*.qq`.
-- پیش‌درآمد (`prelude.qq`): دو تابع عام `__list_first[T]`/`__list_last[T]` کنار `__list_contains`؛ خالی = `None`، وگرنه `Some(...)`. تنها پیاده‌سازی، مشترک برای کدساز.
-- مدقق (`check.qq`): `builtin_method` در شاخهٔ `TArray` برای `first`/`last` نوع `Option[T]` برمی‌گرداند.
-- مفسر (`interp.qq`): شاخهٔ گیرندهٔ ۵ با `vvariant("Some"…)`/`vvariant("None"…)` — چون تابع‌های عام پیش‌درآمد در مفسر به نام پیدا نمی‌شوند.
+- اندازه‌گیری: `xs[len(xs) - 1]` ۸۸ بار در `language/**/*.gh`.
+- پیش‌درآمد (`prelude.gh`): دو تابع عام `__list_first[T]`/`__list_last[T]` کنار `__list_contains`؛ خالی = `None`، وگرنه `Some(...)`. تنها پیاده‌سازی، مشترک برای کدساز.
+- مدقق (`check.gh`): `builtin_method` در شاخهٔ `TArray` برای `first`/`last` نوع `Option[T]` برمی‌گرداند.
+- مفسر (`interp.gh`): شاخهٔ گیرندهٔ ۵ با `vvariant("Some"…)`/`vvariant("None"…)` — چون تابع‌های عام پیش‌درآمد در مفسر به نام پیدا نمی‌شوند.
 - کدساز: هیچ خط تازه؛ مسیر عمومی «متد = تابع هم‌نام با گیرنده» خودش `__list_first` را صدا می‌زند.
-- آزمون: نمونه‌های خالی/پر/الگو در `language/tests/grammar/30_array_ops.qq` با خروجی یکسان در مفسر و بومی؛ `run_tests.sh` ۲۱۳/۰؛ `golden.sh` پس از `QQ_BLESS=1` فقط سطرهای همان فایل را عوض کرد.
+- آزمون: نمونه‌های خالی/پر/الگو در `language/tests/grammar/30_array_ops.gh` با خروجی یکسان در مفسر و بومی؛ `run_tests.sh` ۲۱۳/۰؛ `golden.sh` پس از `QQ_BLESS=1` فقط سطرهای همان فایل را عوض کرد.
 - آموزش: پلهٔ ۲۹ («اولین و آخرین عضو») با نمونهٔ واقعی و قاعده‌ها؛ تصمیم در `docs/DECISIONS.md` بند زبان الف-۱۲۸.
 - درس ثبت‌شده: `fn first[T]` بدون پیشوند `__` در پیش‌درآمد بی‌صدا ناپدید می‌شود؛ نام پیش‌درآمد باید `__list_*` باشد. و `fn f(xs: [T])` بدون `[T]` بعد از نام، خطای «نوع «T» وجود ندارد» می‌دهد.
 
@@ -1072,33 +1072,33 @@
 - **باز:** بازبینی چشمی در مرورگر ممکن نشد (Chromium روی این ماشین نصب نیست)؛ بلوک‌های کد بلند در موبایل با `overflow-x: auto` روی خودِ `.qq-code` می‌لغزند، ولی این ادعا با رندر سنجیده نشده است.
 
 ## G314 برش ۱۰ — اندیس امن: `get(i)` روی فهرست — 2026-12-05
-- اندازه‌گیری: `[i]` ۸۵۵ بار در `language/**/*.qq`؛ `first()`/`last()` (برش ۸) دو سر فهرست را پوشانده بود و اندیس دلخواه بی‌پوشش مانده بود. کاوش نشان داد `xs.get(i)` روی فهرست وجود ندارد (روی نقشه چرا).
-- پیش‌درآمد (`prelude.qq`): `fn __list_get[T](xs: [T], i: Int) -> Option[T]` کنار `__list_first`/`__list_last`؛ `0 ≤ i < len(xs)` وگرنه `None` (منفی هم `None`).
-- مدقق (`check.qq`): `builtin_method` در شاخهٔ `TArray` برای `get` نوع‌های `[Int, Option[T]]` را اعلام می‌کند.
-- مفسر (`interp.qq`): شاخهٔ گیرندهٔ ۵ با `vvariant("Some"…)`/`vvariant("None"…)`، هم‌الگو با برش ۸.
+- اندازه‌گیری: `[i]` ۸۵۵ بار در `language/**/*.gh`؛ `first()`/`last()` (برش ۸) دو سر فهرست را پوشانده بود و اندیس دلخواه بی‌پوشش مانده بود. کاوش نشان داد `xs.get(i)` روی فهرست وجود ندارد (روی نقشه چرا).
+- پیش‌درآمد (`prelude.gh`): `fn __list_get[T](xs: [T], i: Int) -> Option[T]` کنار `__list_first`/`__list_last`؛ `0 ≤ i < len(xs)` وگرنه `None` (منفی هم `None`).
+- مدقق (`check.gh`): `builtin_method` در شاخهٔ `TArray` برای `get` نوع‌های `[Int, Option[T]]` را اعلام می‌کند.
+- مفسر (`interp.gh`): شاخهٔ گیرندهٔ ۵ با `vvariant("Some"…)`/`vvariant("None"…)`، هم‌الگو با برش ۸.
 - کدساز: بی‌تغییر؛ همان مسیر «متد = تابع هم‌نام با گیرنده» `__list_get` را صدا می‌زند.
-- آزمون: سه حالت (معتبر، بیرون از محدوده، منفی) در `language/tests/grammar/30_array_ops.qq`، خروجی یکسان در مفسر و بومی؛ `run_tests.sh` ۲۱۳/۰؛ `golden.sh` پس از `QQ_BLESS=1` فقط دو سطر هش همان فایل.
+- آزمون: سه حالت (معتبر، بیرون از محدوده، منفی) در `language/tests/grammar/30_array_ops.gh`، خروجی یکسان در مفسر و بومی؛ `run_tests.sh` ۲۱۳/۰؛ `golden.sh` پس از `QQ_BLESS=1` فقط دو سطر هش همان فایل.
 - آموزش پلهٔ ۳۰؛ تصمیم در `docs/DECISIONS.md` بند زبان الف-۱۲۹.
 
 ## G314 برش ۱۱ — خودِ کتابخانه از شکل‌های تازه استفاده می‌کند (بخش ۱: `qq.collections`) — 2026-12-05
-- ۱۲ جای `len(...) == 0` در `language/lib/qq/collections.qq` به `.is_empty()` تبدیل شد: `self.items` (۴)، `self.a` (۴)، `out` (۲)، `self.keys` (۲). هیچ `len(x) == 0` در این فایل نماند.
-- این بازسازی رفتار را عوض نمی‌کند و سنجشش همین است: `golden.sh` ۱۹۰۰ خروجی برابر مرجع (بدون تغییر)، `run_tests.sh` ۲۱۳/۰، `build.sh` rc=0. طول متن جایش‌عوض‌شده تصادفاً یکی بود، پس اندازهٔ باینری هم همان ۸,۸۵۰,۵۷۶ بایت ماند — این «بی‌تغییری» تأیید است، نه نشانهٔ کهنه‌ماندن: `language/compiler/embedded.qq` بازسازی شد و ۱۲ `is_empty()` دارد.
+- ۱۲ جای `len(...) == 0` در `language/lib/qq/collections.gh` به `.is_empty()` تبدیل شد: `self.items` (۴)، `self.a` (۴)، `out` (۲)، `self.keys` (۲). هیچ `len(x) == 0` در این فایل نماند.
+- این بازسازی رفتار را عوض نمی‌کند و سنجشش همین است: `golden.sh` ۱۹۰۰ خروجی برابر مرجع (بدون تغییر)، `run_tests.sh` ۲۱۳/۰، `build.sh` rc=0. طول متن جایش‌عوض‌شده تصادفاً یکی بود، پس اندازهٔ باینری هم همان ۸,۸۵۰,۵۷۶ بایت ماند — این «بی‌تغییری» تأیید است، نه نشانهٔ کهنه‌ماندن: `language/compiler/embedded.gh` بازسازی شد و ۱۲ `is_empty()` دارد.
 - نکته: این نوع‌ها از قبل متد `is_empty(self)` خودشان را داشتند (Set/Stack/Heap/Map) و بدنه‌شان حالا به متد فهرست تکیه می‌کند؛ گیرنده‌ها متفاوت‌اند، پس بازگشت بی‌پایان نیست.
 - **باز:** ۲۹ جای `len(x) > 0` در همین کتابخانه، ۵۰ جای دیگر `len(x) == 0` در `numeric`/`x509`/`tls`/`crypto`/`web`/`unicode`/`zstd`، و ۹۹ جای `len(...) == 0` در `language/compiler` و `language/tools` — دسته‌های بعدی.
 
 ## G314 برش ۱۲ — خودآزمایی، بخش ۲: `qq.numeric` — 2026-12-05
-- ۱۳ جای `len(...) == 0` در `language/lib/qq/numeric.qq` به `.is_empty()` تبدیل شد: `b.limbs` (۴)، `d.limbs` (۴)، `a.limbs` (۱)، `a`/`b`/`l`/`limbs`/`digits` (۵). هیچ `len(x) == 0` در این فایل نماند.
-- بی‌تغییر بودن رفتار سنجیده شد، نه فرض: `golden.sh` ۱۹۰۰ خروجی برابر مرجع، `run_tests.sh` ۲۱۳/۰، `build.sh` rc=0، `names-check` و `i18n-test` سبز. باینری ۸,۸۵۰,۶۲۴ بایت (۴۸ بایت بزرگ‌تر، چون چند جای‌گزینی یک نویسه بلندتر شد) و `embedded.qq` بازسازی شد.
+- ۱۳ جای `len(...) == 0` در `language/lib/qq/numeric.gh` به `.is_empty()` تبدیل شد: `b.limbs` (۴)، `d.limbs` (۴)، `a.limbs` (۱)، `a`/`b`/`l`/`limbs`/`digits` (۵). هیچ `len(x) == 0` در این فایل نماند.
+- بی‌تغییر بودن رفتار سنجیده شد، نه فرض: `golden.sh` ۱۹۰۰ خروجی برابر مرجع، `run_tests.sh` ۲۱۳/۰، `build.sh` rc=0، `names-check` و `i18n-test` سبز. باینری ۸,۸۵۰,۶۲۴ بایت (۴۸ بایت بزرگ‌تر، چون چند جای‌گزینی یک نویسه بلندتر شد) و `embedded.gh` بازسازی شد.
 - **باز:** ۳۶ جای `len(x) == 0` در پنج کتابخانهٔ دیگر (`x509` ۱۵، `tls` ۶، `crypto` ۴، `web` ۳، `unicode` ۳، `zstd` ۲) و ۹۹ جای آن در کامپایلر و ابزارها؛ ۲۹ جای `len(x) > 0` در کتابخانه.
 
 ## G314 برش ۱۳ — خودآزمایی، بخش ۳: هفت کتابخانهٔ دیگر — 2026-12-05
 - ۱۵ جای `len(...) == 0` در کتابخانه‌ها به `.is_empty()` تبدیل شد: `crypto` (۴: `s` ×۲، `rk`/`iv`)، `tls` (۴: `rec` ×۲، `inner` ×۲، `trust_roots`)، `unicode` (۳: `b` ×۲، `cps`)، `web` (۲: `addrs`، `wb_addrs`)، `blake2` (۲: `d`)، `argon2` (۱: `mem`)، `zstd` (۱: `tab_sym[slot]`).
-- رفتار سنجیده شد، نه فرض: `build.sh` rc=0 (باینری ۸,۸۵۰,۶۰۸ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۳ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۰ خروجی برابر مرجع (هیچ سطری عوض نشد)، `names-check` و `i18n-test` سبز. `embedded.qq` بازسازی و کامیت شد.
+- رفتار سنجیده شد، نه فرض: `build.sh` rc=0 (باینری ۸,۸۵۰,۶۰۸ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۳ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۰ خروجی برابر مرجع (هیچ سطری عوض نشد)، `names-check` و `i18n-test` سبز. `embedded.gh` بازسازی و کامیت شد.
 - **عمداً دست‌نخورده:** `byte_len(x) == 0` در `web`/`zstd`/`tls` و هر جا گیرنده `Bytes` است — `is_empty` روی `Bytes` وجود ندارد (بند الف-۱۲۷، بند باز). تبدیل آن‌ها یا `text()` می‌خواهد (کپی و بررسی UTF-8 در مسیر داغ) یا یک متد تازه روی `Bytes`، پس به برش جدا موکول شد.
-- **باز:** ۱۵ جای `len(...) == 0` در `x509.qq` (برش ۱۴ شاید)، جاهای `Bytes`، ۲۹ جای `len(x) > 0` در کتابخانه، و ۹۹ جای `len(...) == 0` در `language/compiler` و `language/tools`.
+- **باز:** ۱۵ جای `len(...) == 0` در `x509.gh` (برش ۱۴ شاید)، جاهای `Bytes`، ۲۹ جای `len(x) > 0` در کتابخانه، و ۹۹ جای `len(...) == 0` در `language/compiler` و `language/tools`.
 
 ## G314 برش ۱۴ — خودآزمایی، بخش ۴: `qq.x509` — 2026-12-05
-- ۹ جای `len(...) == 0` در `x509.qq` به `.is_empty()` تبدیل شد: `attributes`، `permitted`، `subject_rdns`، `exts`، `groups`، `subtrees`، `general_names`، `name`، `chain`.
+- ۹ جای `len(...) == 0` در `x509.gh` به `.is_empty()` تبدیل شد: `attributes`، `permitted`، `subject_rdns`، `exts`، `groups`، `subtrees`، `general_names`، `name`، `chain`.
 - دست‌نخورده (گیرنده `Bytes`): پنج جای `byte_len(name/value/host/rule) == 0` و `len(bits) == 0` در تجزیهٔ bit-string — `bits` بایت است و متد `is_empty` روی `Bytes` وجود ندارد (الف-۱۳۰، مرز باز).
 - بررسی: `build.sh` rc=0 (۸,۸۵۰,۶۱۶ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۳ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۰ برابر مرجع بدون تغییر، `names-check` سبز.
 - **باقی کل برنامه:** ۱۰ جای `len(...) == 0` مانده در `language/lib/qq` و همه‌شان روی `Bytes` هستند؛ ۲۹ جای `len(x) > 0`؛ ۹۹ جای `len(...) == 0` در `language/compiler` و `language/tools`.
@@ -1109,20 +1109,20 @@
 - **مانده و همه از یک جنس:** ۷ جای `byte_len(x) > 0` و ۱۰ جای `byte_len(x) == 0` در `web`/`x509`/`tls`/`zstd`/`deflate` — تنها چیزی که جلوی یک‌دست‌شدن کامل کتابخانه را گرفته این است که `Bytes` متد `is_empty()` ندارد (الف-۱۳۰). گام بعدی: همان متد برای `Bytes`.
 
 ## G314 برش ۱۶ — `is_empty()` روی `Bytes` و پایان یک‌دست‌سازی کتابخانه — 2026-12-05
-- **افزودهٔ زبان:** `Bytes` هم `is_empty()` دارد. مدقق (`check.qq`، شاخهٔ متدهای `TBytes`)، کدساز (`gen_calls.qq`) و مفسر (مسیر `recv.k == 3` که متن و بایت هر دو روی آن‌اند) هر سه همان مسیر متن را می‌روند، پس هیچ کار تازه‌ای در مفسر لازم نشد. پروب روی هر دو موتور: `bytes("").is_empty()` → `true`، `bytes("سلام").is_empty()` → `false`، `bytes_len` → `۸`.
-- **تصحیح ادعای برش‌های ۱۳–۱۵:** نوشته بودم ۱۷ جای مانده گیرنده‌شان `Bytes` است. غلط بود: `byte_len` فقط `Str` می‌پذیرد (پروب: «آرگومان ۱ تابع داخلی byte_len باید Str باشد ولی Bytes است»)، پس آن ۱۷ جا روی متن بودند و همه به `.is_empty()`/`not x.is_empty()` تبدیل شدند — `web` (۵: `body` ×۳، `h` ×۲، `s`)، `x509` (۷: `name`، `value`، `host`، `rule`، `host`/`rule`، `key` ×۲)، `tls` (۱)، `deflate` (۱)، `zstd` (۱ و از قبل). همچنین `x509:892` که `bits` را بایت پنداشته بودم در واقع `[Int]` است (امضای `sub_bytes` در `crypto.qq:41`) و `.is_empty()` شد.
+- **افزودهٔ زبان:** `Bytes` هم `is_empty()` دارد. مدقق (`check.gh`، شاخهٔ متدهای `TBytes`)، کدساز (`gen_calls.gh`) و مفسر (مسیر `recv.k == 3` که متن و بایت هر دو روی آن‌اند) هر سه همان مسیر متن را می‌روند، پس هیچ کار تازه‌ای در مفسر لازم نشد. پروب روی هر دو موتور: `bytes("").is_empty()` → `true`، `bytes("سلام").is_empty()` → `false`، `bytes_len` → `۸`.
+- **تصحیح ادعای برش‌های ۱۳–۱۵:** نوشته بودم ۱۷ جای مانده گیرنده‌شان `Bytes` است. غلط بود: `byte_len` فقط `Str` می‌پذیرد (پروب: «آرگومان ۱ تابع داخلی byte_len باید Str باشد ولی Bytes است»)، پس آن ۱۷ جا روی متن بودند و همه به `.is_empty()`/`not x.is_empty()` تبدیل شدند — `web` (۵: `body` ×۳، `h` ×۲، `s`)، `x509` (۷: `name`، `value`، `host`، `rule`، `host`/`rule`، `key` ×۲)، `tls` (۱)، `deflate` (۱)، `zstd` (۱ و از قبل). همچنین `x509:892` که `bits` را بایت پنداشته بودم در واقع `[Int]` است (امضای `sub_bytes` در `crypto.gh:41`) و `.is_empty()` شد.
 - **نتیجه:** در سراسر `language/lib/qq` دیگر هیچ `len(x) == 0`، `len(x) > 0`، `byte_len(x) == 0` و `byte_len(x) > 0` نمانده؛ «خالی است؟» یک شکل دارد.
-- **آزمون:** یک سطر به `language/tests/grammar/14_bytes_char.qq` افزوده شد (`print(b.is_empty(), bytes("").is_empty(), bytes_slice(b, 0, 0).is_empty())` → `false true true`)؛ golden با `QQ_BLESS=1` بازثبت شد و diff فقط دو سطر مورد انتظار (`tokens`/`parse` همان فایل) بود.
+- **آزمون:** یک سطر به `language/tests/grammar/14_bytes_char.gh` افزوده شد (`print(b.is_empty(), bytes("").is_empty(), bytes_slice(b, 0, 0).is_empty())` → `false true true`)؛ golden با `QQ_BLESS=1` بازثبت شد و diff فقط دو سطر مورد انتظار (`tokens`/`parse` همان فایل) بود.
 - **آموزش:** بخش `Bytes` در `docs/TUTORIAL.md` نمونهٔ `is_empty()` را با خروجی واقعی گرفت؛ `tutorial-check.sh` ۱۳۷ نمونه PASS.
 - بررسی: `build.sh` rc=0 (۸,۸۵۰,۷۶۸ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۳ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۰ برابر مرجع، `i18n-test.sh` PASS، `names-check` سبز.
 
 ## G307b نیمهٔ ۱ — `qq.shared`: شمارندهٔ مشترک صریح — 2026-12-05
-- **افزودهٔ کتابخانه:** `language/lib/qq/shared.qq` — `shared_int(n)` یک بلوک ۲۴ بایتی می‌سازد (`__buf`): `[0]` مقدار، `[8]` شمارندهٔ قوی، `[16]` علامت زنده‌بودن. متدها: `get`، `set`، `strong`، `acquire`، `release`، `is_unique`، `is_alive`، `weak()` → `WeakInt` با `upgrade() -> Option[SharedInt]` و `is_alive()`.
+- **افزودهٔ کتابخانه:** `language/lib/qq/shared.gh` — `shared_int(n)` یک بلوک ۲۴ بایتی می‌سازد (`__buf`): `[0]` مقدار، `[8]` شمارندهٔ قوی، `[16]` علامت زنده‌بودن. متدها: `get`، `set`، `strong`، `acquire`، `release`، `is_unique`، `is_alive`، `weak()` → `WeakInt` با `upgrade() -> Option[SharedInt]` و `is_alive()`.
 - **چرا این شکل:** `Box`/`Cell` (G307) مالکیت یکتا دارند؛ برای مالکیت مشترک اول باید یک بلوک مشترک و یک شمارنده وجود داشته باشد. این ماژول فقط همان دو چیز است و هیچ سیاستی (کِی مردن، چه کسی آزاد کند) ندارد — همان تقسیم‌بندی که `docs/DECISIONS.md` برای G307b تعیین کرده بود: لایهٔ حافظهٔ خام (G401/G402) + شمارندهٔ صریح + آزادسازی به‌دست برنامه. `release()` که به صفر برسد بلوک را «مرده» علامت می‌زند و `weak().upgrade()` از آن پس `None` می‌دهد.
 - **دو نکتهٔ زبان که در مسیر پیدا شد و در ماژول رعایت شد:** (۱) `__buf` فقط درون `unsafe:` مجاز است و مقدار گرفتن از آن باید پیش از بلوک انجام شود، (۲) `return` درون بلوک `unsafe:` از دید مدقق بازگشت نیست («باید در همه‌ی مسیرها مقدار Int برگرداند»)، پس هر متد مقدار را در `var` می‌سازد و بیرون از بلوک `return` می‌کند. این دوم ارزش ثبت دارد: الگوی درست نوشتن متد unsafe.
-- **آزمون:** `language/tests/grammar/41_shared.qq` (+`.out`) — کپی دوم همان بلوک را می‌بیند (`same.set(42)` از `s` خوانده می‌شود)، `acquire`/`release` شمارنده را ۱→۲→۱→۰ می‌برد، و بعد از صفر `is_alive` و `upgrade` هر دو «نه» می‌دهند. خروجی مفسر و باینری بومی بایت‌به‌بایت یکی است.
-- **یک خطای جاافتاده هم بسته شد:** در برش ۱۶ یک سطر به `14_bytes_char.qq` افزوده بودم و `.out` هم‌نامش را به‌روز نکرده بودم؛ `run_tests.sh` همین را گرفت (۲۱۳/۱) و با خروجی واقعی درست شد (حالا ۲۱۴/۰).
-- بررسی: `build.sh` rc=0 (۸,۸۶۳,۱۷۶ بایت، نقطه‌ی ثابت برقرار، `embedded.qq` بازسازی شد)، `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۵ خروجی (فقط پنج سطر `41_shared` تازه)، `tutorial-check.sh` ۱۳۸ نمونه PASS، `i18n-test.sh` PASS، `names-check` سبز، `site-page-test.sh` PASS؛ صفحهٔ آموزش ۶۵ بخش / ۱۳۸ نمونه.
+- **آزمون:** `language/tests/grammar/41_shared.gh` (+`.out`) — کپی دوم همان بلوک را می‌بیند (`same.set(42)` از `s` خوانده می‌شود)، `acquire`/`release` شمارنده را ۱→۲→۱→۰ می‌برد، و بعد از صفر `is_alive` و `upgrade` هر دو «نه» می‌دهند. خروجی مفسر و باینری بومی بایت‌به‌بایت یکی است.
+- **یک خطای جاافتاده هم بسته شد:** در برش ۱۶ یک سطر به `14_bytes_char.gh` افزوده بودم و `.out` هم‌نامش را به‌روز نکرده بودم؛ `run_tests.sh` همین را گرفت (۲۱۳/۱) و با خروجی واقعی درست شد (حالا ۲۱۴/۰).
+- بررسی: `build.sh` rc=0 (۸,۸۶۳,۱۷۶ بایت، نقطه‌ی ثابت برقرار، `embedded.gh` بازسازی شد)، `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۵ خروجی (فقط پنج سطر `41_shared` تازه)، `tutorial-check.sh` ۱۳۸ نمونه PASS، `i18n-test.sh` PASS، `names-check` سبز، `site-page-test.sh` PASS؛ صفحهٔ آموزش ۶۵ بخش / ۱۳۸ نمونه.
 
 ## G314 برش ۱۷ — ابزارها و پایان خودآزمایی — 2026-12-05
 - چهار جای `len(...) == 0` در `language/tools` به `.is_empty()` تبدیل شد: `gen_unicode` (`s`)، `learn_page` (`heads`)، `site_page` (`en`، `t`).
@@ -1133,12 +1133,12 @@
 ## G307b نیمهٔ ۲ — `Rc[T]` و `Weak[T]` در `qq.shared` — 2026-12-05
 - **افزودهٔ کتابخانه:** `Rc[T]` با `value: T` و `count: SharedInt`، و `Weak[T]` با `count: WeakInt`. توابع: `rc(v)`، و متدهای `get`، `strong`، `is_unique`، `share()` (یکی به شمارنده می‌افزاید و رونوشت می‌دهد)، `release`، `is_alive`، `weak()`؛ `Weak[T]` هم `is_alive` و `upgrade() -> Option[Rc[T]]` دارد و `upgrade` موفق خودش یکی به شمارنده اضافه می‌کند (همان قاعدهٔ مالکیت تازه).
 - **چرا مقدار در ساختار می‌ماند، نه پشت اشاره‌گر:** بند الف-۱۳۲ نشان داد نگه‌داشتن اشاره‌گر خام، مرجع حافظه‌گرد را از دست می‌دهد. پس بدنهٔ `Rc[T]` مقدار را به‌صورت فیلد نگه می‌دارد و حافظه‌گرد مرجعش را می‌بیند؛ تنها چیزی که مشترک است شمارنده است (یک بلوک ۲۴ بایتی). این همان تفکیک بند الف-۱۲۹/۱۳۰ است: لایهٔ شمارنده جدا، لایهٔ مقدار جدا.
-- **آزمون:** به `language/tests/grammar/41_shared.qq` افزوده شد (فایل آزمون تازه ساخته نشد) — `rc(41).share()` شمارنده را ۲ می‌کند، `a.release()` آن را ۱ می‌گذارد، `b.release()` صفر، و از آن پس `wa.is_alive()` و `wa.upgrade().is_some()` هر دو `false`؛ متن (`rc("ققنوس")`) هم همان رفتار را دارد و `upgrade` موفق مقدار را برمی‌گرداند (`true 7 2`). خروجی مفسر و باینری بومی بایت‌به‌بایت یکی است.
+- **آزمون:** به `language/tests/grammar/41_shared.gh` افزوده شد (فایل آزمون تازه ساخته نشد) — `rc(41).share()` شمارنده را ۲ می‌کند، `a.release()` آن را ۱ می‌گذارد، `b.release()` صفر، و از آن پس `wa.is_alive()` و `wa.upgrade().is_some()` هر دو `false`؛ متن (`rc("ققنوس")`) هم همان رفتار را دارد و `upgrade` موفق مقدار را برمی‌گرداند (`true 7 2`). خروجی مفسر و باینری بومی بایت‌به‌بایت یکی است.
 - **آموزش:** بخش `Rc` به پلهٔ ۲۲٫۵ افزوده شد؛ `tutorial-check` ۱۳۹ نمونه PASS.
-- بررسی: `build.sh` rc=0 (۸,۸۶۹,۴۱۶ بایت، نقطه‌ی ثابت برقرار، `embedded.qq` بازسازی شد)، `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۵ خروجی (فقط دو سطرِ هشِ همان فایل)، `i18n-test` PASS، `names-check` سبز، `site-page-test` PASS؛ صفحهٔ آموزش ۶۵ بخش / ۱۳۹ نمونه.
+- بررسی: `build.sh` rc=0 (۸,۸۶۹,۴۱۶ بایت، نقطه‌ی ثابت برقرار، `embedded.gh` بازسازی شد)، `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۵ خروجی (فقط دو سطرِ هشِ همان فایل)، `i18n-test` PASS، `names-check` سبز، `site-page-test` PASS؛ صفحهٔ آموزش ۶۵ بخش / ۱۳۹ نمونه.
 
 ## نقص CI: golden وابسته به مسیر نسخه بود — 2026-12-05
-- **یافته:** CI کامل روی `5cad5e3` در کپی `qoqnoos-ci-wt2` سه خط قرمز داد: `golden: check language/tests/err/std_missing.qq` و دو حالت زبان دیگر. علت واقعی، تفاوت رفتار کامپایلر نبود؛ پیام «ماژول پیدا نشد» مسیر مطلق فایل را چاپ می‌کند (`…/qoqnoos-ci-wt2/language/lib/qq/nothing_here.qq`) و همین مسیر در چکیدهٔ sha256 می‌رفت. پس هر اجرای golden در نسخه‌ای با مسیر دیگر قرمز می‌شد — یعنی CI در کپی همیشه سه شکست کاذب داشت و نتیجهٔ واقعی زیر آن گم می‌شد.
+- **یافته:** CI کامل روی `5cad5e3` در کپی `qoqnoos-ci-wt2` سه خط قرمز داد: `golden: check language/tests/err/std_missing.gh` و دو حالت زبان دیگر. علت واقعی، تفاوت رفتار کامپایلر نبود؛ پیام «ماژول پیدا نشد» مسیر مطلق فایل را چاپ می‌کند (`…/qoqnoos-ci-wt2/language/lib/qq/nothing_here.gh`) و همین مسیر در چکیدهٔ sha256 می‌رفت. پس هر اجرای golden در نسخه‌ای با مسیر دیگر قرمز می‌شد — یعنی CI در کپی همیشه سه شکست کاذب داشت و نتیجهٔ واقعی زیر آن گم می‌شد.
 - **رفع (`5cc30fc`):** در `scripts/golden.sh` ریشهٔ نسخه پیش از چکیده‌گیری با `<repo>` جای‌گزین می‌شود. گروه‌بندی `{ …; echo "rc=$?"; }` دست‌نخورده ماند تا کد خروج همان باینری باشد و `sed` فقط روی جریان خروجی بنشیند.
 - **اثر روی مرجع:** با `QQ_BLESS=1` فقط همان سه سطرِ `std_missing` عوض شد (diff دقیقاً سه خط) — نشانهٔ اینکه تغییر فقط مسیر را می‌زد و هیچ خروجی دیگری جابه‌جا نشد.
 - بررسی: `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۵ برابر مرجع، `names-check` سبز.
@@ -1146,15 +1146,15 @@
 
 ## Drop در مفسر با موتور بومی هم‌رفتار شد و `Rc[T]` آزادسازی خودکار گرفت — 2026-12-05
 - **یافته (دو باگ واقعی در مفسر، هر دو با پروب حداقلی):** ۱) مفسر پارامتر تابع را destructor می‌کرد، ولی موتور بومی فقط روی آخرین ارجاع اجرا می‌کند (`drop_slot` پیش از فراخوانی، شمارندهٔ مرجع را می‌بیند). نتیجه: `fn take(v: Rc[Int]) -> Int: return v.strong()` با `let d = rc(5)` در مفسر `1 0 0` می‌داد و در بومی `1 1 1` — یعنی مقداری که فراخوان هنوز داشت صفر می‌شد. ۲) بدنهٔ destructor که تابعی با مقدار بازگشتی صدا می‌زد، `ret_val` مشترک را خراب می‌کرد: `struct S` با `impl Drop` که در `drop` عبارت `five()` را صدا می‌زد، `f()` را به‌جای `7` برابر `5` برمی‌گرداند.
-- **رفع (`language/compiler/interp.qq`):** پارامترها دیگر کاندیدای destructor نیستند (با توضیح چرا: پارامتر رونوشتِ دومِ مقداری است که صاحبش فراخوان است)، و مقدار بازگشتی پیش از اجرای deferها و destructorها در `keep_ret` کنار گذاشته و پس از آن‌ها بازگردانده می‌شود. اثر جانبی: خطای «تابع تعریف نشده» برای تابعی که ساختار عمومیِ importشده را با بدنهٔ چندگزاره‌ای برمی‌گرداند هم برطرف شد (`fn mk() -> Weak[Int]: let r = rc(9); return r.weak()` در هر دو موتور `false`).
-- **افزودهٔ کتابخانه:** `impl Drop for Rc[T]` در `language/lib/qq/shared.qq` — آخرین مالک که برود شمارنده صفر می‌شود و `Weak.upgrade` دیگر چیزی نمی‌دهد.
-- **آزمون:** دو گزاره به `language/tests/grammar/41_shared.qq` (خروجی `1 2 1` و `false`)؛ رونوشت محلی با بازگشت تابع آزاد می‌شود و پارامتر دست‌نخورده می‌ماند. golden بازثبت شد (۱۹۰۵؛ فقط دو سطرِ هشِ همان فایل).
+- **رفع (`language/compiler/interp.gh`):** پارامترها دیگر کاندیدای destructor نیستند (با توضیح چرا: پارامتر رونوشتِ دومِ مقداری است که صاحبش فراخوان است)، و مقدار بازگشتی پیش از اجرای deferها و destructorها در `keep_ret` کنار گذاشته و پس از آن‌ها بازگردانده می‌شود. اثر جانبی: خطای «تابع تعریف نشده» برای تابعی که ساختار عمومیِ importشده را با بدنهٔ چندگزاره‌ای برمی‌گرداند هم برطرف شد (`fn mk() -> Weak[Int]: let r = rc(9); return r.weak()` در هر دو موتور `false`).
+- **افزودهٔ کتابخانه:** `impl Drop for Rc[T]` در `language/lib/qq/shared.gh` — آخرین مالک که برود شمارنده صفر می‌شود و `Weak.upgrade` دیگر چیزی نمی‌دهد.
+- **آزمون:** دو گزاره به `language/tests/grammar/41_shared.gh` (خروجی `1 2 1` و `false`)؛ رونوشت محلی با بازگشت تابع آزاد می‌شود و پارامتر دست‌نخورده می‌ماند. golden بازثبت شد (۱۹۰۵؛ فقط دو سطرِ هشِ همان فایل).
 - **آموزش:** پلهٔ ۲۲٫۵ یک نمونه و یک بند گرفت: «سه عدد را بخوان: پیش از فراخوانی یک مالک، درون تابع دو مالک، بعد از بازگشت یک مالک». `tutorial-check` ۱۴۰ نمونه PASS.
 - بررسی: `build.sh` rc=0 (۸,۸۶۸,۳۸۴ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۵ برابر مرجع، `tutorial-check` ۱۴۰ PASS، `i18n-test` PASS، `names-check` سبز.
 - **باز (تفاوت کوچک باقی‌مانده):** مفسر موقتیِ بی‌نام را در پایان تابع drop نمی‌کند: `fn mk() -> Weak[Int]: return rc(41).weak()` در مفسر `true` و در بومی `false` می‌دهد (با متغیر محلی در هر دو `false`). این در `prompts/master/CHECKLIST.md` زیر G302 ثبت شد.
 
 ## `qq.os_linux`: فراخوانی سیستمی نوع‌دار — 2026-12-05
-- **چه شد:** `language/lib/qq/os_linux.qq` ساخته شد با چهار تابع `unsafe fn`: `write_all(fd, text) -> Int` (روی نوشتن جزئی حلقه می‌زند و شمار بایتِ نوشته‌شده را برمی‌گرداند)، `read_all(fd, size) -> Str` (تا پایان فایل یا خطا می‌خواند)، `close(fd) -> Int`، `exit_now(code) -> Int`.
+- **چه شد:** `language/lib/qq/os_linux.gh` ساخته شد با چهار تابع `unsafe fn`: `write_all(fd, text) -> Int` (روی نوشتن جزئی حلقه می‌زند و شمار بایتِ نوشته‌شده را برمی‌گرداند)، `read_all(fd, size) -> Str` (تا پایان فایل یا خطا می‌خواند)، `close(fd) -> Int`، `exit_now(code) -> Int`.
 - **چرا:** پیش از این هر جای کتابخانه که به هسته نیاز داشت، شمارهٔ خام و ترتیب هفت آرگومان را خودش می‌نوشت؛ یک شمارهٔ جابه‌جا خطای کامپایل نمی‌داد. الان هر عملیات نام دارد و آرگومان‌هایش نوع‌دارند، و قاعدهٔ خطا همان قرارداد سیستم است (منفی = منفی‌شدهٔ errno).
 - **آزمون در هر دو موتور یکسان:** `unsafe: let n = write_all(1, "از راه هسته\n"); print("بایت", n); print("بستن", close(-1))` ⇒ «از راه هسته» / `بایت 21` / `بستن -9`. عدد ۲۱ شمار بایت است نه نویسه (فارسی دو بایتی)، و `-9` همان `EBADF` است.
 - **آموزش:** پلهٔ ۳۱ تازه («گفتن مستقیم با هسته: `qq.os_linux`») با نمونه و خروجی واقعی و سه واژهٔ تازه در واژه‌نامه (فراخوانی سیستمی، توصیف‌گر، errno).
@@ -1162,7 +1162,7 @@
 - **باز:** `openat`/`mmap`/`clock_gettime` و بقیهٔ فراخوانی‌های پرکاربرد (برش بعدی G407). برای `openat` به رشتهٔ پایانه‌دار نیاز است و `__blen` در دسترس کتابخانه نیست؛ `bytes_len(bytes(s))` جانشین شد.
 
 ## `qq.os_linux` برش ۲: فایل و زمان — 2026-12-05
-- **چه شد:** پنج تابع تازه به `language/lib/qq/os_linux.qq`: `cstr(text)` (متن پایانه‌دار برای مسیر)، `open_read(path)`/`open_write(path)` (فراخوانی ۲۵۷ یعنی `openat` با `AT_FDCWD`)، `file_text(path)` (خواندن تکه‌تکهٔ ۸ کیلوبایتی و بستن توصیف‌گر)، `file_write(path, text)`، و `mono_ns()` (فراخوانی ۲۲۸ یعنی `clock_gettime` با `CLOCK_MONOTONIC`).
+- **چه شد:** پنج تابع تازه به `language/lib/qq/os_linux.gh`: `cstr(text)` (متن پایانه‌دار برای مسیر)، `open_read(path)`/`open_write(path)` (فراخوانی ۲۵۷ یعنی `openat` با `AT_FDCWD`)، `file_text(path)` (خواندن تکه‌تکهٔ ۸ کیلوبایتی و بستن توصیف‌گر)، `file_write(path, text)`، و `mono_ns()` (فراخوانی ۲۲۸ یعنی `clock_gettime` با `CLOCK_MONOTONIC`).
 - **دو نکتهٔ واقعی که در راه معلوم شد:** `__blen` در دسترس کتابخانه نیست (تابع درون‌کامپایلری است) پس `bytes_len(bytes(s))` جانشین شد؛ و `__ptr` فقط `Str` می‌پذیرد نه `Bytes`، پس `cstr` مستقیم از `__ptr(text)` کپی می‌کند. هم‌چنین `read_file`/`write_file` نام رزرو‌شدهٔ تابع داخلی بودند و به `file_text`/`file_write` تغییر نام دادند.
 - **آزمون در هر دو موتور یکسان:** `file_write("/tmp/qq-tutorial.txt", "سلام")` = `نوشت 8` (هشت بایت، نه چهار نویسه)، `file_text` همان متن، فایل نبودنی `0`، و `mono_ns` دو بار پشت سر هم: زمان جلو رفته.
 - **آموزش:** پلهٔ ۳۱ نمونهٔ دوم گرفت (فایل + زمان یکنواخت) با خروجی واقعی؛ `tutorial-check` ۱۴۲ نمونه.
@@ -1201,15 +1201,15 @@
 - **باز:** `pipe2` با پرچم‌های غیرصفر، پیمایش بازگشتی پوشه، و `Arc` (نیازمند اتمیک G406).
 
 ## `qq.os_linux` برش ۷: پیمایش بازگشتی پوشه — 2026-12-05
-- **چه شد:** `walk(path) -> [Str]` در `language/lib/qq/os_linux.qq`: مسیر کامل همهٔ فایل‌های زیر یک پوشه، عمق‌اول. فراخوانی سیستمی تازه‌ای ندارد — همان `dir_names` و `is_dir` را بازگشتی به کار می‌برد، پس سطح حمله و شمار شماره‌های ثابت تغییر نکرد. پوشه‌ها خودشان در خروجی نمی‌آیند، فقط فایل‌ها.
-- **چیزی که پیش از نوشتن معلوم شد:** `arg(Int)`/`arg_count()` از پیش در جدول تابع‌های داخلی هستند (`language/compiler/builtins.qq`)، پس برش برنامه‌ریزی‌شدهٔ `qq.args` تکراری می‌شد و کنار گذاشته شد؛ خواندن `/proc/self/cmdline` هم لازم نیست. هم‌چنین `split` عمومی نیست ولی `part`/`part_count` همان کار را با شماره می‌کنند.
+- **چه شد:** `walk(path) -> [Str]` در `language/lib/qq/os_linux.gh`: مسیر کامل همهٔ فایل‌های زیر یک پوشه، عمق‌اول. فراخوانی سیستمی تازه‌ای ندارد — همان `dir_names` و `is_dir` را بازگشتی به کار می‌برد، پس سطح حمله و شمار شماره‌های ثابت تغییر نکرد. پوشه‌ها خودشان در خروجی نمی‌آیند، فقط فایل‌ها.
+- **چیزی که پیش از نوشتن معلوم شد:** `arg(Int)`/`arg_count()` از پیش در جدول تابع‌های داخلی هستند (`language/compiler/builtins.gh`)، پس برش برنامه‌ریزی‌شدهٔ `qq.args` تکراری می‌شد و کنار گذاشته شد؛ خواندن `/proc/self/cmdline` هم لازم نیست. هم‌چنین `split` عمومی نیست ولی `part`/`part_count` همان کار را با شماره می‌کنند.
 - **آزمون در هر دو موتور یکسان:** پوشهٔ تازه با یک فایل و یک زیرپوشه ⇒ `شمار 2`، `ژرف 1` (فایل پایین‌تر پیدا شد)، مسیر نبودنی ⇒ `0`. ترتیب پیمایش به چیدمان دیسک وابسته است، پس آزمون و نمونه ترتیب را چاپ نمی‌کنند و فقط می‌شمارند.
 - **آموزش:** پلهٔ ۳۱ نمونهٔ هفتم گرفت (پیمایش درخت پوشه) با خروجی واقعی؛ `tutorial-check` ۱۴۷ نمونه.
 - بررسی: `build.sh` rc=0 (۸,۹۰۰,۴۷۲ بایت، نقطه‌ی ثابت برقرار)، `tutorial-check` ۱۴۷ PASS، `names-check` سبز.
 - **باز:** `pipe2` با پرچم‌های غیرصفر، پیمایش با عمق محدود، و `Arc` (نیازمند اتمیک G406).
 
 ## `qq.os_linux` برش ۸: خواندن سطر از فایل و stdin — 2026-12-05
-- **چه شد:** `read_line(fd) -> Str` و پوشش نازکش `stdin_line()` در `language/lib/qq/os_linux.qq`. سطر بدون نویسهٔ پایان سطر؛ پایان فایل ⇒ متن خالی؛ سطر آخرِ بدون `\n` هم کامل برمی‌گردد. سقف ۴۰۹۵ بایت برای هر سطر.
+- **چه شد:** `read_line(fd) -> Str` و پوشش نازکش `stdin_line()` در `language/lib/qq/os_linux.gh`. سطر بدون نویسهٔ پایان سطر؛ پایان فایل ⇒ متن خالی؛ سطر آخرِ بدون `\n` هم کامل برمی‌گردد. سقف ۴۰۹۵ بایت برای هر سطر.
 - **باگ واقعی که در راه پیدا و رفع شد:** نسخهٔ اول بایت‌به‌بایت می‌خواند و هر بایت را جدا به متن می‌چسباند؛ نتیجه برای نویسهٔ چندبایتی (فارسی) `[�]` بود، یعنی هر حرف شکسته. حالا بایت‌ها در یک بافر جمع می‌شوند و یک‌جا با `__str_at` متن می‌شوند. درس: مرز متن/بایت را نمی‌شود وسط نویسه گذاشت.
 - **چرا `read_line(fd)` و نه فقط stdin:** `tutorial-check.sh` ورودی استاندارد نمونه‌ها را redirect نمی‌کند و timeout هم ندارد؛ نمونهٔ stdin در ترمینال قفل می‌کرد. با توصیف‌گر، نمونه روی یک فایل واقعی اجرا و قطعی می‌شود. `stdin_line()` همان را با ۰ صدا می‌زند.
 - **آزمون در هر دو موتور یکسان:** فایل با سه سطر (دو سطر `\n`دار و سطر آخر بی‌`\n`) ⇒ `[سلام دنیا]` `[سطر دوم]` `[بی‌پایان]` `[]` در مفسر و در باینری بومی، بایت‌به‌بایت یکسان.
@@ -1225,21 +1225,21 @@
 - **باز:** `pipe2` با پرچم‌های غیرصفر، `Arc` (نیازمند اتمیک G406).
 
 ## `qq.os_linux` برش ۱۰: افزودن به پایان فایل — 2026-12-05
-- **چه شد:** `file_append(path, text) -> Int` در `language/lib/qq/os_linux.qq`، روی `openat` با `O_WRONLY|O_CREAT|O_APPEND = 1089` و حالت 420. فایل را نمی‌خواند و از نو نمی‌نویسد؛ هسته خودش نشانگر را به پایان می‌برد. خروجی شمار بایت‌ها، یا خطای بازکردن به‌صورت منفی.
+- **چه شد:** `file_append(path, text) -> Int` در `language/lib/qq/os_linux.gh`، روی `openat` با `O_WRONLY|O_CREAT|O_APPEND = 1089` و حالت 420. فایل را نمی‌خواند و از نو نمی‌نویسد؛ هسته خودش نشانگر را به پایان می‌برد. خروجی شمار بایت‌ها، یا خطای بازکردن به‌صورت منفی.
 - **چرا لازم بود:** جدول تابع‌های داخلی `write_file`/`read_file`/`exists`/`copy_file`/`remove_file`/`rename_file` دارد ولی افزودن ندارد؛ پروب `append_file(...)` پیام «تابع تعریف نشده است» داد. تنها راه پیش از این، خواندن کل فایل و بازنویسی آن بود که برای فایل بزرگ هم کند است و هم اگر وسط کار قطع شود فایل را نصفه می‌گذارد.
 - **آزمون در هر دو موتور یکسان:** `file_write` با «خط یک» (`10`)، دو `file_append` با «خط دو» و «خط سه» (هر کدام `10`)، سپس خواندن سه سطر ⇒ `خط یک خط دو خط سه`. فایل نبودنی هم با `file_append` ساخته شد (`تازه` / `9`). مفسر و باینری بومی بایت‌به‌بایت یکسان.
 - **آموزش:** پلهٔ ۳۱ نمونهٔ دهم گرفت، با توضیح اینکه هر سطر ۱۰ بایت است (۵ نویسهٔ فارسی × ۲ + `\n`). `tutorial-check` ۱۵۰ نمونه، `names-check` سبز.
 - **باز:** `pipe2` با پرچم‌های غیرصفر، `Arc` (نیازمند اتمیک G406).
 
 ## G314 مقدمه: سنجش نمونه‌های آموزش با خود ققنوس — 2026-12-05
-- **چه شد:** `language/tools/learn_stats.qq` — `docs/TUTORIAL.md` را می‌خواند، بلوک‌های ` ```qq ` را پیدا می‌کند و می‌شمارد: بلوک، سطر کد، نویسه، میانگین نویسه در سطر، بلندترین سطر، نسبت سطرهای `unsafe:` به کل کد، و بسامد `let`/`var`/`if`/`while`/`for`/`fn`/`print`. همهٔ عددها با مشخصهٔ قالب خود زبان (`\{n:p}`) چاپ می‌شوند، پس فارسی‌اند.
+- **چه شد:** `language/tools/learn_stats.gh` — `docs/TUTORIAL.md` را می‌خواند، بلوک‌های ` ```qq ` را پیدا می‌کند و می‌شمارد: بلوک، سطر کد، نویسه، میانگین نویسه در سطر، بلندترین سطر، نسبت سطرهای `unsafe:` به کل کد، و بسامد `let`/`var`/`if`/`while`/`for`/`fn`/`print`. همهٔ عددها با مشخصهٔ قالب خود زبان (`\{n:p}`) چاپ می‌شوند، پس فارسی‌اند.
 - **چرا پیش از هر کوتاه‌سازی:** قاعدهٔ G314 «اندازه‌گیری، بعد کوتاه‌کردن» است. بدون شمارش، تغییر به جای پرتکرار نمی‌رود. این ابزار همان اندازه‌گیری است و خودش با زبان نوشته شده، نه با ابزار بیرونی.
 - **نتیجهٔ اولین اجرا (روی آموزش امروز):** ۱۵۰ بلوک، ۱۳۴۶ سطر کد، ۲۵٬۶۳۷ نویسه، میانگین ۱۹ نویسه در سطر، بلندترین سطر ۱۲۱ نویسه. `let` ۱۵۸، `var` ۵۳، `if` ۲۸، `while` ۱۱، `for` ۲۶، `fn` ۷۶، `print` ۳۶۲ و سطرهای `unsafe:` فقط ۱٪ کد. یعنی نوشتار غالب زبان امروز فراخوانی و نام‌گذاری است، نه بلوک امن — پس کوتاه‌سازی بعدی باید سراغ همان ۳۶۲ سطر `print` و ۱۵۸ `let` برود، نه سراغ `unsafe`.
 - **آزمون:** خروجی مفسر و باینری بومی با `diff` یکسان است. ابزار در `scripts/ci.sh` صدا زده نمی‌شود (ابزار سنجش است، نه دروازهٔ CI).
 - **باز:** اجرای دوبارهٔ همین سنجش پس از هر کوتاه‌سازی G314 تا اثرش عددی دیده شود.
 
 ## `qq.os_linux` برش ۱۱: پرچم‌های لوله — 2026-12-05
-- **چه شد:** `new_pipe_flags(flags) -> Int` در `language/lib/qq/os_linux.qq` و `new_pipe()` که صریحاً `new_pipe_flags(0)` را صدا می‌زند. پرچم‌های مستندشده: 524288 = `O_CLOEXEC`، 2048 = `O_NONBLOCK`.
+- **چه شد:** `new_pipe_flags(flags) -> Int` در `language/lib/qq/os_linux.gh` و `new_pipe()` که صریحاً `new_pipe_flags(0)` را صدا می‌زند. پرچم‌های مستندشده: 524288 = `O_CLOEXEC`، 2048 = `O_NONBLOCK`.
 - **چرا آزمونش معنادار است:** پرچمِ صفر را نمی‌شود از بیرون دید، ولی `O_NONBLOCK` را می‌شود: خواندنِ لولهٔ خالی با پرچم صفر تا ابد می‌ماند و با ۲۰۴۸ فوراً برمی‌گردد. آزمون همین تفاوت را نشان می‌دهد، نه فقط امضای تابع را.
 - **آزمون در هر دو موتور یکسان:** `new_pipe_flags(2048)`، خواندن پیش از نوشتن ⇒ `[]` (بدون منتظر ماندن)، سپس `write_all(w, "اب")` و خواندن ⇒ `[اب]`. با پرچم صفر همان برنامه در خواندن اول قفل می‌کرد.
 - **آموزش:** پلهٔ ۳۱ نمونهٔ یازدهم گرفت؛ `tutorial-check` ۱۵۱ نمونه، `names-check` سبز.
@@ -1247,32 +1247,32 @@
 - **باز:** `Arc` (نیازمند اتمیک G406).
 
 ## G1104 برش ۱: ML-KEM (FIPS 203) — 2026-12-05
-- **چه شد:** ماژول تازهٔ `language/lib/qq/mlkem.qq` (۵۱۵ سطر) با کل میدان و نمونه‌گیری و کدک: `mlkem_ntt`/`mlkem_intt` (الگوریتم‌های ۹ و ۱۰)، جدول ζ کش‌شده (۱۷۲۹، ۲۱۵۴، …)، `mlkem_cbd`، `mlkem_sample_ntt` (رد کردن نامزدهای ≥ q)، `mlkem_encode_d`/`mlkem_decode_d`، `mlkem_compress`/`mlkem_decompress`، `mlkem_basemul`، `mlkem_expand_a`، و لایهٔ کامل K-PKE (`mlkem_pke_encrypt`/`mlkem_pke_decrypt`) و سه پارامترست با پوشش‌های `mlkem512_*`، `mlkem768_*`، `mlkem1024_*` (`*_keygen(d,z)`، `*_encaps(ek,m)`، `*_decaps(dk,c)`).
+- **چه شد:** ماژول تازهٔ `language/lib/qq/mlkem.gh` (۵۱۵ سطر) با کل میدان و نمونه‌گیری و کدک: `mlkem_ntt`/`mlkem_intt` (الگوریتم‌های ۹ و ۱۰)، جدول ζ کش‌شده (۱۷۲۹، ۲۱۵۴، …)، `mlkem_cbd`، `mlkem_sample_ntt` (رد کردن نامزدهای ≥ q)، `mlkem_encode_d`/`mlkem_decode_d`، `mlkem_compress`/`mlkem_decompress`، `mlkem_basemul`، `mlkem_expand_a`، و لایهٔ کامل K-PKE (`mlkem_pke_encrypt`/`mlkem_pke_decrypt`) و سه پارامترست با پوشش‌های `mlkem512_*`، `mlkem768_*`، `mlkem1024_*` (`*_keygen(d,z)`، `*_encaps(ek,m)`، `*_decaps(dk,c)`).
 - **چرا آزمون بیرونی لازم بود:** سه باگ که هیچ‌کدام با رفت‌وبرگشت خودی پیدا نمی‌شد، با بردارهای رسمی پیدا شد: (۱) در رمزگذاری `e1` با η₂ نمونه‌گیری می‌شود نه η₁ — برای ۷۶۸/۱۰۲۴ یکسان است و پنهان می‌ماند، برای ۵۱۲ نه؛ (۲) `e2` از `e1[k]` برداشته می‌شد؛ (۳) `decaps` در نسخهٔ نهایی استاندارد خودِ K را برمی‌گرداند و نباید `J` بخورد.
 - **آزمون:** ۱۸ بردار رسمی encapsDecap (۳ پارامترست × ۳ کیسه‌سازی + ۳ بازکردن) و ۳ بردار keyGen، همهٔ کلیدها و رمزنهشته‌ها بایت‌به‌بایت برابر. هم‌کنش دوسویه هم سنجیده شد: رمزنهشتهٔ ساختهٔ یک پیاده‌سازی مستقل با کلید خصوصی خودمان باز شد و همان کلید مشترک ۳۲ بایتی درآمد.
-- **آزمون دائمی در مخزن:** `language/tests/crypto/vectors_mlkem.qq` (پنج بررسی: طول کلیدها، کلید مشترک و رمزنهشتهٔ بردار رسمی، کلیدسازی از بذر، رفت‌وبرگشت) و یک خط در `scripts/crypto-test.sh`. با `QQ_CRYPTO_QUICK=1` کلیدسازی و رفت‌وبرگشت رد می‌شوند (مفسر برای ۲۵۶ ضریب کند است) و خروجی هر دو موتور یکسان می‌ماند.
+- **آزمون دائمی در مخزن:** `language/tests/crypto/vectors_mlkem.gh` (پنج بررسی: طول کلیدها، کلید مشترک و رمزنهشتهٔ بردار رسمی، کلیدسازی از بذر، رفت‌وبرگشت) و یک خط در `scripts/crypto-test.sh`. با `QQ_CRYPTO_QUICK=1` کلیدسازی و رفت‌وبرگشت رد می‌شوند (مفسر برای ۲۵۶ ضریب کند است) و خروجی هر دو موتور یکسان می‌ماند.
 - **آموزش:** پلهٔ ۳۲ با نمونهٔ واقعی (کلیدسازی/کیسه‌سازی/بازکردن + رد ضمنی با یک بایت دست‌کاری‌شده)؛ `tutorial-check` ۱۵۲ نمونه.
 - **باز:** ML-DSA (FIPS 204) و KEM ترکیبی؛ رد کردن بردارهای «کلید نامعتبر» (tgId ۷–۱۲) که به اعتبارسنجی طول و مقادیر کلید نیاز دارد.
 
 ## G407 برش ۱۲: خواندن تکه‌ای از فایل — 2026-12-05
-- **چه شد:** دو تابع تازه در `language/lib/qq/os_linux.qq`: `seek_to(fd, offset)` (lseek = 8، حالت مطلق) و `file_at(path, from, len)` که فایل را باز می‌کند، با `lseek` به بایت `from` می‌پرد، همان `len` بایت را می‌خواند و می‌بندد. مسیر خطا (`fd < 0` یا `lseek` منفی) متن خالی می‌دهد، نه استثنا؛ خواندن از انتهای فایل هم خالی است.
+- **چه شد:** دو تابع تازه در `language/lib/qq/os_linux.gh`: `seek_to(fd, offset)` (lseek = 8، حالت مطلق) و `file_at(path, from, len)` که فایل را باز می‌کند، با `lseek` به بایت `from` می‌پرد، همان `len` بایت را می‌خواند و می‌بندد. مسیر خطا (`fd < 0` یا `lseek` منفی) متن خالی می‌دهد، نه استثنا؛ خواندن از انتهای فایل هم خالی است.
 - **چرا:** پیش از این برای خواندن میانهٔ فایل باید کل فایل در حافظه می‌آمد (`file_text`) یا با `mmap_file` نقشه می‌شد. برای فایل بزرگ، تکه‌خوانی هم ساده‌تر است و هم حافظهٔ کمتری می‌گیرد.
-- **آزمون هر دو موتور:** پروب `/tmp/p_seek2.qq` روی «سلام دنیا» (۱۷ بایت) در مفسر و باینری بومی خروجی یکسان داد: `نوشت 17`، `[ سلام ]` (بایت ۰ تا ۸)، `[ دن ]` (بایت ۹ تا ۱۳)، و `[  ]` برای بایت ۹۹ که بیرون از فایل است.
+- **آزمون هر دو موتور:** پروب `/tmp/p_seek2.gh` روی «سلام دنیا» (۱۷ بایت) در مفسر و باینری بومی خروجی یکسان داد: `نوشت 17`، `[ سلام ]` (بایت ۰ تا ۸)، `[ دن ]` (بایت ۹ تا ۱۳)، و `[  ]` برای بایت ۹۹ که بیرون از فایل است.
 - **آموزش:** نمونهٔ دوازدهم پلهٔ ۳۱ با خروجی واقعی و توضیح اینکه `from`/`len` بایتی‌اند نه نویسه‌ای؛ `tutorial-check` ۱۵۳ نمونه.
 
 ## G407 برش ۱۳: کوتاه‌کردن فایل + نخستین آزمون دائمی ماژول سیستم — 2026-12-05
-- **چه شد:** `truncate_to(path, len)` در `language/lib/qq/os_linux.qq` (truncate = 76): فایل بزرگ‌تر فقط از انتها بریده می‌شود و فایل کوچک‌تر تا همان اندازه با بایت صفر کشیده می‌شود؛ خروجی صفر یا منفی.
+- **چه شد:** `truncate_to(path, len)` در `language/lib/qq/os_linux.gh` (truncate = 76): فایل بزرگ‌تر فقط از انتها بریده می‌شود و فایل کوچک‌تر تا همان اندازه با بایت صفر کشیده می‌شود؛ خروجی صفر یا منفی.
 - **باگ واقعی که در همین برش پیدا و رفع شد:** نوشتن پایان‌بند NUL در `cstr` با `__poke` انجام می‌شد که **یک واژهٔ ۸ بایتی** می‌نویسد، پس هر تبدیل مسیر ۷ بایت از بافر بیرون می‌زد و سرآمدِ هیپ را خراب می‌کرد. همان اشتباه در حلقهٔ رشد بافر `read_line` هم بود. هر دو به `__pokeb` (یک بایت) تبدیل شدند. نشانه‌اش: `file_size` یک بار درست کار می‌کرد و بار دوم — یا پس از `file_append` روی مسیر بلند — `Segmentation fault` می‌داد، در **هر دو** موتور یکسان.
 - **چرا تا امروز پیدا نشده بود:** برش‌های ۱ تا ۱۲ فقط با پروب یک‌باره سنجیده شده بودند و پروب هر تابع را یک بار صدا می‌زد؛ خرابی هیپ با فراخوانی دوم بیرون می‌زد.
-- **آزمون دائمی تازه:** `language/tests/native_sys/os.qq` — نخستین آزمون خودکار ماژول `qq.os_linux`: `file_append`/`file_size`/`file_text`/`file_at`/`seek_to`/`read_all`/`truncate_to`/`write_all`/`mono_ns`/`read_line` (با سطری بلندتر از ۲۵۶ بایت تا مسیر رشد بافر هم پیموده شود)، در دو زبان و هر دو موتور. `scripts/native-sys-test.sh` از یک فایل ثابت به حلقه روی `language/tests/native_sys/*.qq` تغییر کرد و دیگر خروج ۱۳۹/۱۳۴ (کرش) را «برابر» حساب نمی‌کند.
+- **آزمون دائمی تازه:** `language/tests/native_sys/os.gh` — نخستین آزمون خودکار ماژول `qq.os_linux`: `file_append`/`file_size`/`file_text`/`file_at`/`seek_to`/`read_all`/`truncate_to`/`write_all`/`mono_ns`/`read_line` (با سطری بلندتر از ۲۵۶ بایت تا مسیر رشد بافر هم پیموده شود)، در دو زبان و هر دو موتور. `scripts/native-sys-test.sh` از یک فایل ثابت به حلقه روی `language/tests/native_sys/*.gh` تغییر کرد و دیگر خروج ۱۳۹/۱۳۴ (کرش) را «برابر» حساب نمی‌کند.
 - **آموزش:** نمونهٔ سیزدهم پلهٔ ۳۱ با خروجی واقعی (`tutorial-check` ۱۵۴ نمونه).
 
 ## G407 برش ۱۴: حالت دسترسی و نوشتن روی دیسک — 2026-12-05
-- **چه شد:** سه تابع در `language/lib/qq/os_linux.qq`: `file_mode(path)` (۹ بیت پایین `st_mode`، خطا ۱-)، `chmod_path(path, mode)` (fchmodat = ۲۶۸) و `sync_file(fd)` (fsync = ۷۴).
-- **آزمون:** در همان `language/tests/native_sys/os.qq` — `chmod_path(p, 384)` ⇒ `file_mode(p) == 384`، سپس `420`؛ فایل نبودنی ⇒ `-1`؛ `sync_file` روی توصیف‌گر نوشتنی ⇒ `0`. هر دو موتور یکسان، دو زبان.
+- **چه شد:** سه تابع در `language/lib/qq/os_linux.gh`: `file_mode(path)` (۹ بیت پایین `st_mode`، خطا ۱-)، `chmod_path(path, mode)` (fchmodat = ۲۶۸) و `sync_file(fd)` (fsync = ۷۴).
+- **آزمون:** در همان `language/tests/native_sys/os.gh` — `chmod_path(p, 384)` ⇒ `file_mode(p) == 384`، سپس `420`؛ فایل نبودنی ⇒ `-1`؛ `sync_file` روی توصیف‌گر نوشتنی ⇒ `0`. هر دو موتور یکسان، دو زبان.
 - **آموزش:** نمونهٔ چهاردهم پلهٔ ۳۱ (عددهای هشتی ۴۲۰/۳۸۴ و قرارداد منفی)؛ `tutorial-check` ۱۵۵ نمونه.
 
 ## G407 برش ۱۵: بازکردن پوشه و فایل نسبی — 2026-12-05
 - **چه شد:** `open_dir(path)` (openat با `O_RDONLY|O_DIRECTORY` = ۶۵۵۳۶) و `open_in(dirfd, name, flags)` (openat با dirfd به‌جای `AT_FDCWD`). با این دو، چند فایل یک پوشه با نام کوتاه باز می‌شوند و مسیر کامل هر بار ساخته نمی‌شود.
-- **آزمون:** در `language/tests/native_sys/os.qq` — پوشهٔ درونی، نوشتن `a.txt`، خواندن با نام کوتاه (`[ ابجد ]`)، بستن فایل و بازکردن دوباره با همان توصیف‌گر پوشه. هر دو موتور و دو زبان یکسان.
+- **آزمون:** در `language/tests/native_sys/os.gh` — پوشهٔ درونی، نوشتن `a.txt`، خواندن با نام کوتاه (`[ ابجد ]`)، بستن فایل و بازکردن دوباره با همان توصیف‌گر پوشه. هر دو موتور و دو زبان یکسان.
 - **آموزش:** نمونهٔ پانزدهم پلهٔ ۳۱؛ `tutorial-check` ۱۵۶ نمونه.

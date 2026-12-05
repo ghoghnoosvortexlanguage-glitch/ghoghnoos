@@ -293,7 +293,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.ext_ok` | VS Code extension installed in {p}. Reload VS Code to use it. | ติดตั้งส่วนขยาย VS Code ใน {p} แล้ว โหลด VS Code ใหม่เพื่อใช้งาน |  |
 | `msg.folder_missing` | Folder not found: {f} | ไม่พบโฟลเดอร์: {f} |  |
 | `msg.language` | Display language: {l} | ภาษาที่แสดง: {l} |  |
-| `msg.open_qq` | Open a .qq file first. | เปิดไฟล์ .qq ก่อน |  |
+| `msg.open_qq` | Open a .gh file first. | เปิดไฟล์ .gh ก่อน |  |
 | `msg.ready` | GhOGhNOOS IDE is ready. | GhOGhNOOS IDE พร้อมใช้งาน |  |
 | `msg.run_ok` | Program finished successfully. | โปรแกรมทำงานเสร็จสมบูรณ์ |  |
 | `msg.running` | Running {f}: | กำลังเรียกใช้ {f}: |  |

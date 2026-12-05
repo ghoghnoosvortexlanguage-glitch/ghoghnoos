@@ -1,0 +1,86 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Compile-speed benchmark of the GhOGhNOOS compiler on large synthetic programs (the real baseline, D-026).
+# Run: ghoghnoos run language/tools/bench_compile.gh [sizes, e.g. 1000,10000,100000]
+let repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
+let qq = join_path(repo, "bin/ghoghnoos")
+let lines_per_func = 7
+
+fn gen(n_lines: Int) -> Str:
+    let n = max(2, n_lines / 7)
+    var out: [Str] = []
+    for i in 0..n:
+        out.push("fn f" + str(i) + "(x: Int) -> Int:")
+        if i == 0:
+            out.push("    let a = x * 3 + 1")
+        else:
+            out.push("    let a = f" + str(i / 2) + "(x + 1) * 3 + 1")
+        out.push("    let b = a % 1000003")
+        out.push("    if b > 500000:")
+        out.push("        return b - 7")
+        out.push("    return b + " + str(i % 13))
+        out.push("")
+    let step = max(1, n / 200)
+    out.push("var total = 0")
+    var i = 0
+    while i < n:
+        out.push("total = (total + f" + str(i) + "(" + str(i % 97) + ")) % 1000003")
+        i += step
+    out.push("print(total)")
+    return out.join("\n") + "\n"
+
+fn rate(lines: Int, ms: Int) -> Str:
+    if ms <= 0:
+        return "-"
+    return str(lines * 1000 / ms) + " خط/ثانیه"
+
+fn secs(ms: Int) -> Str:
+    return str(ms / 1000) + "." + substr(str(1000 + ms % 1000), 1, 3)
+
+var sizes = [1000, 10000, 100000]
+if arg_count() > 1:
+    sizes = []
+    for k in 0..part_count(arg(1), ","):
+        sizes.push(int(trim(part(arg(1), ",", k))))
+let tmp = join_path(repo, "bin/bench")
+make_dir(tmp)
+print("=== خط پایه‌ی سرعت کامپایل ققنوس (کامپایلر نوشته‌شده با ققنوس) ===")
+print("بدون کامپایل افزایشی و موازی؛ هر ساخت کامل است.")
+var bad = 0
+for size in sizes:
+    let src = gen(size)
+    let path = join_path(tmp, "b" + str(size) + ".gh")
+    write_file(path, src)
+    let lines = line_count(src) - 1
+    let exe = join_path(tmp, "b" + str(size))
+    print("")
+    print("اندازه: " + str(lines) + " خط")
+    var t0 = time_ms()
+    var out = run_cmd(qq, "check\n" + path, 600000)
+    var dt = time_ms() - t0
+    if exit_code() != 0:
+        print("  check : ناموفق " + out)
+        bad += 1
+        continue
+    print("  check : " + secs(dt) + " ثانیه  → " + rate(lines, dt))
+    t0 = time_ms()
+    out = run_cmd(qq, "build\n" + path + "\n-o\n" + exe, 600000)
+    dt = time_ms() - t0
+    if exit_code() != 0:
+        print("  build : ناموفق " + out)
+        bad += 1
+        continue
+    print("  build : " + secs(dt) + " ثانیه  → " + rate(lines, dt) + "  | خروجی " + str(len(read_bytes(exe)) / 1024) + " کیلوبایت")
+    t0 = time_ms()
+    let out_n = run_cmd(exe, "", 60000)
+    let rc_n = exit_code()
+    let t_run = time_ms() - t0
+    let out_i = run_cmd(qq, "run\n" + path, 600000)
+    if rc_n == 0 and exit_code() == 0 and trim(out_n) == trim(out_i):
+        print("  اجرا  : " + secs(t_run) + " ثانیه | خروجی بومی و مفسر یکسان است (" + trim(out_n) + ")")
+    else:
+        print("  اجرا  : **تفاوت یا خطا** بومی: " + trim(out_n) + " | مفسر: " + trim(out_i))
+        bad += 1
+print("")
+print("پایان. موارد ناموفق: " + str(bad))
+if bad > 0:
+    exit(1)

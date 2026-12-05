@@ -73,10 +73,10 @@
 |---|---|---|---|
 | 43 | REPL و نوت‌بوک | `ghoghnoos repl`، playground | ○ |
 | 44 | پکیج‌منیجر و بیلد تکرارپذیر | `ashiyan` | ○ |
-| 45 | زبان‌های بیلد و پیکربندی (Make، CMake، Bazel، Gradle، Docker، Terraform، Nix، CUE، Jsonnet، Dhall) | **یک فایل `build.qq` نوع‌دار و DSL پیکربندی نوع‌دار به‌جای ده‌ها زبان** | ○ |
+| 45 | زبان‌های بیلد و پیکربندی (Make، CMake، Bazel، Gradle، Docker، Terraform، Nix، CUE، Jsonnet، Dhall) | **یک فایل `build.gh` نوع‌دار و DSL پیکربندی نوع‌دار به‌جای ده‌ها زبان** | ○ |
 | 46 | اسکریپت و پوسته (زبان و، PowerShell، زبان ه) | حالت اسکریپت، API پردازه | ◐ (`ghoghnoos run` با کش ۱۴ms، `run_cmd`، `exec`، فایل و پوشه ✓؛ shebang و حالت تعاملی ○) |
-| 47 | مستندسازی (Markdown، AsciiDoc، reST) | کامنت مستند و `.qq.md` ادبی | ○ |
-| 48 | زبان بلوکی آموزشی (Scratch، Blockly) | ویرایشگر بلوکی در playground که `.qq` تولید می‌کند | ○ |
+| 47 | مستندسازی (Markdown، AsciiDoc، reST) | کامنت مستند و `.gh.md` ادبی | ○ |
+| 48 | زبان بلوکی آموزشی (Scratch، Blockly) | ویرایشگر بلوکی در playground که `.gh` تولید می‌کند | ○ |
 | 49 | نشانه‌گذاری و استایل (زبان ر، زبان ز، زبان ی، زبان الف، Tailwind، زبان ژ) | DSL نوع‌دار زبان ر و زبان ز، توکن‌های طراحی، کتابخانه‌ی UI (فریم‌ورک‌های زبان ز «کتابخانه‌اند»، نه زبان) | ○ |
 | 50 | ایمنی: sandbox و مجوزدهی قابلیت | `docs/DEPTH_AND_SAFETY.md` | ○ |
 | 51 | رشته‌ی درون‌یابی‌شده | زبان ث، زبان ب، زبان پ | `"x = \{x}"` | ✓ (مفسر و بومی) |
@@ -95,9 +95,9 @@
 | 64 | مشتق خودکار و ریاضی نمادین | JAX، Wolfram، Maple | `grad`، `qq.symbolic` | ○ |
 | 65 | عملگرهای بیتی | زبان ک، زبان الف، زبان ب، زبان ح | `& | ^ ~ << >>` روی Int، شمار شیفت بررسی‌شده | ✓ (مفسر و بومی) |
 | 66 | شبکه: TCP و کلاینت/سرور HTTP | زبان ب، زبان ش، Node | `tcp_connect/listen/accept/send/recv/close`، `http_request` (زبان پ-071)؛ فقط با system call | ◐ (TCP/UDP IPv4 و IPv6، DNS A/AAAA، HTTP/1.1، https با `qq.web` ✓؛ X.509 شامل SAN/KU/EKU، اعمال EKU/pathLen و DNS nameConstraints؛ GeneralNameهای غیر-DNS و حدود پشتیبانی‌نشده fail-closed رد می‌شوند؛ https غیرمسدود در محیط و پراکسی سیستم `https_proxy` با CONNECT (زبان پ-092) ✓؛ قابلیت‌های دیگر مانده‌اند) |
-| 67a | کلیدسازی از گذرواژه و هش‌های افزوده: PBKDF2، scrypt، Argon2d/i/id، BLAKE2b/s، BLAKE3، SHA-3/SHAKE | RFC 7914، 9106، 7693، FIPS 202 و توضیح الگوریتم BLAKE3 | `qq.kdf`، `qq.argon2`، `qq.blake2`، `qq.blake3`، `qq.sha3` (زبان پ-108، زبان پ-110، زبان پ-111، زبان پ-113) | ◐ (بردارهای رسمی ✓ و در `ci.sh` برای KDF/BLAKE2/Argon2/SHA-3/BLAKE3؛ BLAKE3 با همه‌ی ۳۵ بردار رسمی و آزمون دائمی `vectors_blake3.qq`/`blake3-test.sh` در `ci.sh` ✓؛ سرعت Argon2 با حافظه‌ی بزرگ اندازه‌گیری نشده) |
+| 67a | کلیدسازی از گذرواژه و هش‌های افزوده: PBKDF2، scrypt، Argon2d/i/id، BLAKE2b/s، BLAKE3، SHA-3/SHAKE | RFC 7914، 9106، 7693، FIPS 202 و توضیح الگوریتم BLAKE3 | `qq.kdf`، `qq.argon2`، `qq.blake2`، `qq.blake3`، `qq.sha3` (زبان پ-108، زبان پ-110، زبان پ-111، زبان پ-113) | ◐ (بردارهای رسمی ✓ و در `ci.sh` برای KDF/BLAKE2/Argon2/SHA-3/BLAKE3؛ BLAKE3 با همه‌ی ۳۵ بردار رسمی و آزمون دائمی `vectors_blake3.gh`/`blake3-test.sh` در `ci.sh` ✓؛ سرعت Argon2 با حافظه‌ی بزرگ اندازه‌گیری نشده) |
 | 67b | دوربین و تصویر: V4L2 با YUYV و MJPEG، رمزگشای JPEG پایه | Linux V4L2 و T.81 (فقط مشخصات) | `camera_*` و `yuyv_to_rgb` در prelude، `qq.jpeg` (زبان پ-106، زبان پ-107، زبان پ-109) | ◐ (آزمون بدون دوربین ✓؛ دوربین واقعی و مسیر AC و رنگ سه‌مؤلفه‌ای آزموده نشده؛ پنل محیط نیست) |
-| 67c | ECDH روی P-256 با حساب ثابت‌زمان و HelloRetryRequest | RFC 8446، 5903، SP 800-56A | `qq.p256`، `tls.qq` (زبان پ-105) | ◐ (بردارهای RFC 5903، CAVS و Wycheproof ✓؛ ثابت‌زمان بودن فقط در سطح الگوریتم، زمان‌سنجی نشده) |
+| 67c | ECDH روی P-256 با حساب ثابت‌زمان و HelloRetryRequest | RFC 8446، 5903، SP 800-56A | `qq.p256`، `tls.gh` (زبان پ-105) | ◐ (بردارهای RFC 5903، CAVS و Wycheproof ✓؛ ثابت‌زمان بودن فقط در سطح الگوریتم، زمان‌سنجی نشده) |
 | 67 | رمزنگاری استاندارد (هش، MAC، AEAD، تبادل کلید) | زبان ب crypto، libsodium (فقط ایده) | SHA-256، HMAC، HKDF، ChaCha20-Poly1305، X25519 (زبان پ-075) | ◐ (بردارهای رسمی ✓؛ TLS 1.3 با ECDSA و RSA ✓ (زبان پ-076، زبان پ-077، زبان پ-087)؛ AES-GCM سخت‌افزاری/نرم‌افزاری (زبان پ-095/زبان پ-097)، TLS_AES_128_GCM_SHA256 و AES_256_GCM_SHA384 (زبان پ-099)، PCLMULQDQ (زبان پ-104)، P-256/HRR، KeyUpdate و close_notify/fatal alert، بردارهای NIST CAVS و Wycheproof (G107) ✓؛ Ed25519 (زبان پ-115، RFC 8032) ✓ و امضای کاربر در TLS ○؛ nameConstraints فقط برای DNS پیاده شده و فرم‌های دیگر fail-closed رد می‌شوند) |
 | 68 | صدا: ضبط و پخش، WAV | Web Audio، PortAudio (فقط ایده) | `qq.audio`: پروتکل بومی سرور صدای سیستم روی سوکت یونیکس، پخش و ضبط بی‌انتظار، `pcm_from_wav`/`wav_from_pcm` (زبان پ-092) | ◐ (لینوکس با PulseAudio/PipeWire ✓ زنده؛ ALSA مستقیم، ویندوز WASAPI، مک CoreAudio ○؛ کدک‌های فشرده ○) |
 

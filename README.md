@@ -7,8 +7,8 @@ runtime، جمع‌آوری زباله، گرافیک و پنجره، محیط �
 
 ```bash
 bash scripts/build.sh            # bin/ghoghnoos و bin/ghoghnoos-ide، فقط با ققنوس (از bootstrap/ghoghnoos)
-bin/ghoghnoos run برنامه.qq        # بررسی نوع و اجرا
-bin/ghoghnoos build برنامه.qq      # فایل اجرایی بومی
+bin/ghoghnoos run برنامه.gh        # بررسی نوع و اجرا
+bin/ghoghnoos build برنامه.gh      # فایل اجرایی بومی
 bin/ghoghnoos-ide [پوشه‌ی پروژه]    # محیط ققنوس
 bash scripts/ci.sh               # همه‌ی آزمون‌ها
 ```
@@ -20,13 +20,13 @@ bash scripts/ci.sh               # همه‌ی آزمون‌ها
 
 | پوشه | چیست |
 |---|---|
-| `language/compiler/` | زبان: کامپایلر (`qq.qq` ورودی خط فرمان)، lexer، parser، بررسی نوع، مفسر، کدساز x86-64، runtime (`prelude.qq`) |
+| `language/compiler/` | زبان: کامپایلر (`qq.gh` ورودی خط فرمان)، lexer، parser، بررسی نوع، مفسر، کدساز x86-64، runtime (`prelude.gh`) |
 | `language/i18n/` | پیام‌های کامپایلر به ۳۰ زبان |
 | `language/tests/` | آزمون‌های زبان (خروجی، خطا، کد بومی، گرافیک، سیستم، مرجع‌ها) |
 | `language/tools/` | ابزارهای زبان: بررسی ترجمه‌ها، بنچمارک، تولید جدول توابع داخلی |
 | `language/seed/` | کامپایلر ازپیش‌ساخته برای نخستین ساخت |
-| `ide/` | محیط ققنوس (`main.qq`)، ترجمه‌های رابط، نمونه‌ی پروژه، برگه‌های بازبینی ترجمه، ابزارهایش |
-| `extension/vscode/` | اکستنشن VS Code که برنامه‌ی ققنوس `build.qq` می‌سازد |
+| `ide/` | محیط ققنوس (`main.gh`)، ترجمه‌های رابط، نمونه‌ی پروژه، برگه‌های بازبینی ترجمه، ابزارهایش |
+| `extension/vscode/` | اکستنشن VS Code که برنامه‌ی ققنوس `build.gh` می‌سازد |
 | `assets/` | نشان ققنوس (مشترک) |
 | `scripts/`، `docs/`، `bin/` | ساخت و آزمون، مستندات، خروجی ساخت (در git نیست) |
 

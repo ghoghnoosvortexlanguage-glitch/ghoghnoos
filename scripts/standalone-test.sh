@@ -10,7 +10,7 @@ BIN=./bin/ghoghnoos
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/src" "$TMP/run"
-cat > "$TMP/src/main.qq" <<'QQ'
+cat > "$TMP/src/main.gh" <<'QQ'
 import qq.json
 import qq.sha3
 import qq.crypto
@@ -31,7 +31,7 @@ fn utf8(s: Str) -> [Int]:
 
 print("sha3-256(abc):", hex(sha3_256(utf8("abc"))))
 QQ
-if ! "$BIN" build "$TMP/src/main.qq" -o "$TMP/run/main" >"$TMP/build.log" 2>&1; then
+if ! "$BIN" build "$TMP/src/main.gh" -o "$TMP/run/main" >"$TMP/build.log" 2>&1; then
     echo "FAIL  standalone: ساخت ناموفق"
     cat "$TMP/build.log"
     exit 1

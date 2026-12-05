@@ -16,7 +16,7 @@ fail() { echo "FAIL  webdoc: $1"; rc=1; }
 
 [ -x "$BIN" ] || { echo "FAIL  webdoc: bin/ghoghnoos ساخته نشده است (bash scripts/build.sh)"; exit 1; }
 
-cat > "$T/esc.qq" <<'QQ'
+cat > "$T/esc.gh" <<'QQ'
 import qq.html
 
 print(esc("<b>a & b</b> \"x\" 'y'"))
@@ -31,19 +31,19 @@ want='&lt;b&gt;a &amp; b&lt;/b&gt; &quot;x&quot; &#39;y&#39;
 <ul class="items"><li>یک</li><li>دو</li></ul>
 <a href="/ghoghnoos/learn" class="btn">آموزش</a>'
 
-if out="$("$BIN" run "$T/esc.qq" 2>&1)" && [ "$out" = "$want" ]; then
+if out="$("$BIN" run "$T/esc.gh" 2>&1)" && [ "$out" = "$want" ]; then
     pass "escape و ساخت عنصر (مفسر)"
 else
     fail "escape (مفسر)"; echo "$out" | tail -5
 fi
 
-if "$BIN" build "$T/esc.qq" -o "$T/escbin" >/dev/null 2>&1 && [ "$("$T/escbin" 2>&1)" = "$want" ]; then
+if "$BIN" build "$T/esc.gh" -o "$T/escbin" >/dev/null 2>&1 && [ "$("$T/escbin" 2>&1)" = "$want" ]; then
     pass "همان خروجی در کدساز بومی"
 else
     fail "escape (بومی)"
 fi
 
-cat > "$T/attr.qq" <<'QQ'
+cat > "$T/attr.gh" <<'QQ'
 import qq.html
 
 fn bad() -> Str:
@@ -51,13 +51,13 @@ fn bad() -> Str:
 
 print(bad())
 QQ
-if out="$("$BIN" run "$T/attr.qq" 2>&1)"; then
+if out="$("$BIN" run "$T/attr.gh" 2>&1)"; then
     fail "ویژگی رویدادی باید رد شود"; echo "$out"
 else
     echo "$out" | grep -q 'نام ویژگی نامعتبر' && pass "ویژگی onerror رد می‌شود" || { fail "پیام ویژگی نامعتبر"; echo "$out"; }
 fi
 
-cat > "$T/tag.qq" <<'QQ'
+cat > "$T/tag.gh" <<'QQ'
 import qq.html
 
 fn bad() -> Str:
@@ -65,13 +65,13 @@ fn bad() -> Str:
 
 print(bad())
 QQ
-if out="$("$BIN" run "$T/tag.qq" 2>&1)"; then
+if out="$("$BIN" run "$T/tag.gh" 2>&1)"; then
     fail "تگ script باید رد شود"; echo "$out"
 else
     echo "$out" | grep -q 'نام تگ نامعتبر' && pass "تگ script رد می‌شود" || { fail "پیام تگ نامعتبر"; echo "$out"; }
 fi
 
-cat > "$T/href.qq" <<'QQ'
+cat > "$T/href.gh" <<'QQ'
 import qq.html
 
 fn bad() -> Str:
@@ -79,31 +79,31 @@ fn bad() -> Str:
 
 print(bad())
 QQ
-if out="$("$BIN" run "$T/href.qq" 2>&1)"; then
+if out="$("$BIN" run "$T/href.gh" 2>&1)"; then
     fail "نشانی javascript: باید رد شود"; echo "$out"
 else
     echo "$out" | grep -q 'نشانی ناامن' && pass "نشانی javascript: رد می‌شود" || { fail "پیام نشانی ناامن"; echo "$out"; }
 fi
 
-cat > "$T/data.qq" <<'QQ'
+cat > "$T/data.gh" <<'QQ'
 import qq.html
 
 print(attr("data-x", "a\" onmouseover=\"x"))
 print(attr("aria-label", "سلام"))
 QQ
-if out="$("$BIN" run "$T/data.qq" 2>&1)" && [ "$out" = ' data-x="a&quot; onmouseover=&quot;x"
+if out="$("$BIN" run "$T/data.gh" 2>&1)" && [ "$out" = ' data-x="a&quot; onmouseover=&quot;x"
  aria-label="سلام"' ]; then
     pass "مقدار ویژگی هم escape می‌شود و پیشوندهای data-/aria- مجازند"
 else
     fail "escape مقدار ویژگی"; echo "$out"
 fi
 
-cat > "$T/doc.qq" <<'QQ'
+cat > "$T/doc.gh" <<'QQ'
 import qq.html
 
 print(document("سلام", "fa", "rtl", "", el("p", "", esc_text("x"))))
 QQ
-if out="$("$BIN" run "$T/doc.qq" 2>&1)" && echo "$out" | grep -q '<!doctype html>' && echo "$out" | grep -q 'dir="rtl"'; then
+if out="$("$BIN" run "$T/doc.gh" 2>&1)" && echo "$out" | grep -q '<!doctype html>' && echo "$out" | grep -q 'dir="rtl"'; then
     pass "سند کامل وب با کدگذاری و جهت"
 else
     fail "document"; echo "$out"

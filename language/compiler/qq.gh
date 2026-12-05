@@ -1,0 +1,305 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted GhOGhNOOS command line (grows stage by stage).
+import lexer
+import ast
+import parser
+import i18n
+import report
+import loader
+import check
+import interp
+import test_runner
+import gen_calls
+
+fn pad_left(s: Str, w: Int) -> Str:
+    var out = s
+    while len(out) < w:
+        out = " " + out
+    return out
+
+global time_file = ""
+global run_t0 = 0
+
+# like the seed: options before the file name (--lang, --diag=lines, --time-file) are taken out
+fn global_args() -> [Str]:
+    let env_lang = env("QQ_LANG")
+    if env_lang != "" and not set_lang(env_lang):
+        set_lang("fa")
+    var out: [Str] = []
+    var i = 0
+    var positional = 0
+    while i < arg_count():
+        let a = arg(i)
+        if positional < 3 and a == "--lang" and i + 1 < arg_count():
+            let code = arg(i + 1)
+            if not set_lang(code):
+                report("زبان «" + code + "» پشتیبانی نمی‌شود؛ زبان‌ها: " + lang_codes().join(" "))
+                exit(2)
+            i += 2
+            continue
+        if positional < 3 and (a == "--native-only" or a == "--bundle"):
+            i += 1
+            continue
+        if positional < 3 and a == "--no-gc":
+            # G303: the generated program never runs the fallback collector (no pause); rc frees everything
+            no_gc = true
+            i += 1
+            continue
+        if positional < 3 and a == "--memcheck":
+            # G309: the debug allocator — freed memory is filled with 0xDD and a second free of the same
+            # block ends the program with code 70 instead of corrupting the free list
+            memcheck = true
+            i += 1
+            continue
+        if positional < 3 and a == "--arena":
+            # G308: the generated program takes every allocation from the bump pointer and never reuses
+            # a block; nothing needs collecting (memory goes back when the program exits)
+            arena_mode = true
+            no_gc = true
+            i += 1
+            continue
+        if positional < 3 and a == "--diag=lines":
+            diag_lines = true
+            i += 1
+            continue
+        if positional < 3 and a == "--time-file" and i + 1 < arg_count():
+            # `run`: how long the compile took (microseconds) is written there before the program starts (the IDE shows it)
+            time_file = arg(i + 1)
+            i += 2
+            continue
+        out.push(a)
+        positional += 1
+        i += 1
+    return out
+
+# like the seed: -o <file>, otherwise the source path without its extension (or with .bin)
+fn output_path(args: [Str]) -> Str:
+    var i = 3
+    while i < len(args):
+        if args[i] == "-o" and i + 1 < len(args):
+            return args[i + 1]
+        i += 1
+    let src = args[2]
+    let base = base_name(src)
+    let dot = find(base, ".", 1)
+    var last = -1
+    var j = dot
+    while j >= 0:
+        last = j
+        j = find(base, ".", j + 1)
+    var out = src
+    if last > 0:
+        out = substr(src, 0, len(src) - (len(base) - last))
+    if out == src:
+        return src + ".bin"
+    return out
+
+global QQ_VERSION = "1.0.0 (self-hosted)"
+
+fn pad_right(s: Str, w: Int) -> Str:
+    var out = s
+    while len(out) < w:
+        out = out + " "
+    return out
+
+fn usage():
+    print("GhOGhNOOS " + QQ_VERSION)
+    print("")
+    print(tr("استفاده:"))
+    let rows = [["ghoghnoos run <file.gh>", "بررسی نوع، ساخت کد ماشین و اجرا"], ["ghoghnoos interp <file.gh>", "اجرا با مفسر (بدون ساخت کد ماشین)"], ["ghoghnoos build <file.gh> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["ghoghnoos check <file.gh>", "فقط بررسی نحو و نوع"], ["ghoghnoos tokens <file.gh>", "نمایش توکن‌ها"], ["ghoghnoos ast <file.gh>", "نمایش درخت نحو"], ["ghoghnoos builtins", "فهرست توابع داخلی"], ["ghoghnoos version", "نمایش نسخه"]]
+    for r in rows:
+        print("  " + pad_right(r[0], 34) + " " + tr(r[1]))
+    print("")
+    print(tr("گزینه‌ها:"))
+    print("  " + pad_right("--lang <code>", 34) + " " + tr("زبان پیام‌ها: یکی از ۳۰ کد زبان (پیش‌فرض: QQ_LANG یا fa)"))
+    print("  " + pad_right("--time-file <file>", 34) + " " + tr("run: زمان کامپایل در این فایل نوشته می‌شود (برای محیط)"))
+    print("  " + pad_right("--diag=lines", 34) + " " + tr("خطاها به شکل error:LINE: پیام (برای ابزارها و محیط)"))
+    print("  " + pad_right("--no-gc", 34) + " " + tr("بدون جمع‌آور: برنامه هرگز برای جمع‌آوری مکث نمی‌کند (rc همه را فوراً آزاد می‌کند)"))
+    print("  " + lang_codes().join(" "))
+
+# where `run` keeps the machine code of a program: ~/.cache/ghoghnoos/run/<name>-<hash of its full path>
+fn run_cache_path(main_abs: Str) -> Str:
+    var d = join_path(env("HOME"), ".cache")
+    make_dir(d)
+    d = join_path(d, "ghoghnoos")
+    make_dir(d)
+    d = join_path(d, "run")
+    make_dir(d)
+    var name = base_name(main_abs)
+    if ends_with(name, ".gh"):
+        name = substr(name, 0, len(name) - 3)
+    return join_path(d, name + "-" + str(str_hash(utf8_bytes(main_abs))))
+
+# what a built program depends on: its sources (main and modules), the compiler as built (embedded_stamp),
+# and the message language
+fn run_fingerprint(src: Str, main_abs: Str) -> Str:
+    var paths = [main_abs]
+    let root = dir_name(main_abs)
+    for i in 1..len(src_files):
+        # library modules (qq.*) have an absolute path; changing one of them must rebuild the program
+        if starts_with(src_files[i], "/"):
+            paths.push(src_files[i])
+        else:
+            paths.push(join_path(root, src_files[i]))
+    var n = 0
+    var h1 = 7
+    var h2 = 11
+    for p in paths:
+        # the raw bytes (cheaper than decoding the text)
+        let bs = read_bytes(p)
+        n += len(bs) + 1
+        for b in bs:
+            h1 = (h1 * 257 + b) % 1000000007
+            h2 = (h2 * 131 + b) % 999999937
+        h1 = (h1 * 257 + 10) % 1000000007
+    var suffix = ""
+    if no_gc:
+        suffix = "-nogc"
+    if arena_mode:
+        suffix = suffix + "-arena"
+    if memcheck:
+        suffix = suffix + "-memcheck"
+    return lang_code + "-" + QQ_VERSION + "-" + embedded_stamp() + "-" + str(n) + "-" + str(h1) + "-" + str(h2) + suffix
+
+# the interpreter below needs more depth than the 20000 calls it allows the programs it runs
+set_recursion_limit(100000000)
+let args = global_args()
+if env("QQ_NO_GC") != "":
+    # the same switch from the environment: a shell (or CI) builds every program without the collector
+    no_gc = true
+if env("QQ_ARENA") != "":
+    # G308: the same arena switch from the environment
+    arena_mode = true
+    no_gc = true
+if env("QQ_MEMCHECK") != "":
+    # G309: the same debug-allocator switch from the environment
+    memcheck = true
+var cmd = ""
+if len(args) > 1:
+    cmd = args[1]
+if cmd == "version" or cmd == "--version":
+    print("ghoghnoos " + QQ_VERSION)
+    exit(0)
+if cmd == "builtins":
+    # names of the built-in functions (for tools, like the VS Code extension's highlighting)
+    print("print\nlen\nstr\nint\nfloat")
+    for row in builtin_table():
+        print(substr(row, 0, find(row, " (", 0)))
+    exit(0)
+if cmd == "unicode-tables":
+    # the Unicode tables of the native runtime, computed from scratch (the source of unicode_tables.txt)
+    for name in table_names:
+        var row = name
+        for w in compute_table(name):
+            row = row + " " + str(w)
+        print(row)
+    exit(0)
+if cmd == "builtins-sig":
+    for row in builtin_table():
+        print(row)
+    exit(0)
+if len(args) < 2 or cmd == "help" or cmd == "--help" or cmd == "-h":
+    usage()
+    exit(0)
+if len(args) < 3:
+    usage()
+    exit(0)
+let file = args[2]
+# .qq is retired (G408): qoqnoos sources are .gh only — no fallback, no warning-then-continue, no compatibility mode
+if ends_with(file, ".qq"):
+    report(tr("پسوند .qq منسوخ شده؛ فایل را به .gh تغییر نام بده"))
+    exit(2)
+if not ends_with(file, ".gh"):
+    report(tr("فقط فایل .gh پذیرفته می‌شود؛ این فایل: " + file))
+    exit(2)
+if not exists(file) or is_dir(file):
+    var why = "No such file or directory (os error 2)"
+    if is_dir(file):
+        why = "Is a directory (os error 21)"
+    report("نمی‌توان فایل «" + file + "» را خواند: " + why)
+    exit(2)
+let src = read_file(file)
+if cmd == "tokens":
+    let r = lex(src)
+    if r.error != "":
+        compile_fail(r.error)
+    for t in r.toks:
+        print(pad_left(str(t.line), 4) + "  " + tok_debug(t))
+elif cmd == "parse":
+    print(dbg(parse_source(src), 0))
+elif cmd == "run":
+    # type-checked, built to machine code and run in this process's place (D-070): the same output and run-time
+    # errors as the interpreter, many times faster; `ghoghnoos interp` keeps the interpreter
+    let main_abs = abs_path(file)
+    run_t0 = time_us()
+    let prog = load_program(src, main_abs)
+    let exe = run_cache_path(main_abs)
+    let fp = run_fingerprint(src, main_abs)
+    let rest = args.slice(3, len(args)).join("\n")
+    if exists(exe) and read_file(exe + ".fp") == fp:
+        # nothing changed since the last build (program, modules, compiler, language): run it right away
+        if time_file != "":
+            write_file(time_file, "cached " + str(time_us() - run_t0))
+        exec(exe, rest)
+    check_program(prog)
+    generate(prog, main_abs)
+    let tmp = exe + "." + str(time_ms()) + ".new"
+    if not write_bytes(tmp, build_elf(a_code, g_data)) or not set_exec(tmp) or not rename_file(tmp, exe):
+        remove_file(tmp)
+        report("نوشتن «" + exe + "» ناموفق بود")
+        exit(1)
+    write_file(exe + ".fp", fp)
+    if time_file != "":
+        write_file(time_file, "compiled " + str(time_us() - run_t0))
+    exec(exe, rest)
+    report("نوشتن «" + exe + "» ناموفق بود")
+    exit(1)
+elif cmd == "interp":
+    let prog = load_program(src, file)
+    check_program(prog)
+    # arguments after the file name go to the program; argument 0 is the file path
+    run_program(prog, args.slice(2, len(args)))
+elif cmd == "test":
+    let prog = load_program(src, file)
+    check_program(prog)
+    exit(run_tests(prog))
+elif cmd == "build":
+    # full path so arg(0) of the program points at its source (like the seed)
+    let main_abs = abs_path(file)
+    # QQ_TIME=1: milliseconds of every phase on stderr (profiling aid)
+    let timing = env("QQ_TIME") != ""
+    var t0 = time_ms()
+    let prog = load_program(src, main_abs)
+    if timing:
+        print_err("load " + str(time_ms() - t0))
+    t0 = time_ms()
+    check_program(prog)
+    if timing:
+        print_err("check " + str(time_ms() - t0))
+    g_map_on = env("QQ_MAP") != ""
+    g_timing = timing
+    t0 = time_ms()
+    generate(prog, main_abs)
+    if timing:
+        print_err("generate " + str(time_ms() - t0))
+    if g_map_on:
+        write_file(env("QQ_MAP"), g_map)
+    t0 = time_ms()
+    let bytes = build_elf(a_code, g_data)
+    let out = output_path(args)
+    if not write_bytes(out, bytes) or not set_exec(out):
+        report("نوشتن «" + out + "» ناموفق بود")
+        exit(1)
+    if timing:
+        print_err("elf+write " + str(time_ms() - t0))
+    print(tr("ساخته شد: " + out + " (" + str(len(bytes)) + " بایت)"))
+elif cmd == "ast":
+    let prog = load_program(src, file)
+    check_program(prog)
+    print(dbg(prog, 0))
+elif cmd == "check":
+    check_program(load_program(src, file))
+    print(tr("درست است: خطایی پیدا نشد"))
+else:
+    report("دستور ناشناخته: " + cmd)
+    usage()
+    exit(2)

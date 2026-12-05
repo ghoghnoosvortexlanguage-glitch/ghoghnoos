@@ -1,0 +1,67 @@
+# learn_stats — سنجش نمونه‌های ```qq در docs/TUTORIAL.md.
+#
+# چرا این ابزار: پیش از کوتاه‌کردن شکل‌های نوشتار (G314) باید بدانیم کدام شکل واقعاً پرتکرار
+# است. حدس، تغییر را به جای درست نمی‌برد؛ این شمارش داده می‌دهد.
+# اجرا: bin/ghoghnoos interp language/tools/learn_stats.gh
+
+let text = read_file("docs/TUTORIAL.md")
+let ls = text.lines()
+
+var in_code = 0
+var blocks = 0
+var code_lines = 0
+var chars = 0
+var longest = 0
+var unsafe_n = 0
+var let_n = 0
+var var_n = 0
+var if_n = 0
+var while_n = 0
+var for_n = 0
+var fn_n = 0
+var print_n = 0
+var colon_n = 0
+
+for ln in ls:
+    if starts_with(ln, "```qq"):
+        in_code = 1
+        blocks = blocks + 1
+    else:
+        if starts_with(ln, "```"):
+            in_code = 0
+        else:
+            if in_code == 1:
+                let s = trim(ln)
+                code_lines = code_lines + 1
+                chars = chars + len(s)
+                if len(s) > longest:
+                    longest = len(s)
+                if starts_with(s, "unsafe:"):
+                    unsafe_n = unsafe_n + 1
+                if starts_with(s, "let ") or starts_with(s, "let\t"):
+                    let_n = let_n + 1
+                if starts_with(s, "var "):
+                    var_n = var_n + 1
+                if starts_with(s, "if ") or starts_with(s, "if("):
+                    if_n = if_n + 1
+                if starts_with(s, "while "):
+                    while_n = while_n + 1
+                if starts_with(s, "for "):
+                    for_n = for_n + 1
+                if starts_with(s, "fn ") or starts_with(s, "pub fn ") or starts_with(s, "unsafe fn "):
+                    fn_n = fn_n + 1
+                if contains(s, "print("):
+                    print_n = print_n + 1
+                if ends_with(s, ":"):
+                    colon_n = colon_n + 1
+
+print("بلوک‌ها: \{blocks:p}")
+print("سطرهای کد: \{code_lines:p}")
+print("نویسه‌ها: \{chars:p}")
+print("میانگین نویسه در سطر: \{chars / code_lines:p}")
+print("بلندترین سطر: \{longest:p}")
+print("نسبت unsafe به کد: \{unsafe_n * 100 / code_lines:p}٪")
+print("let: \{let_n:p}   var: \{var_n:p}")
+print("if: \{if_n:p}   while: \{while_n:p}   for: \{for_n:p}")
+print("fn: \{fn_n:p}   print: \{print_n:p}")
+print("سطرهای پایانه‌دار به «:» (سر بلوک): \{colon_n:p}")

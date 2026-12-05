@@ -293,7 +293,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.ext_ok` | VS Code extension installed in {p}. Reload VS Code to use it. | VS Code genişlənməsi {p} qovluğuna quraşdırıldı. İstifadə üçün VS Code-u yenidən yükləyin. |  |
 | `msg.folder_missing` | Folder not found: {f} | Qovluq tapılmadı: {f} |  |
 | `msg.language` | Display language: {l} | Ekran dili: {l} |  |
-| `msg.open_qq` | Open a .qq file first. | Əvvəlcə .qq faylı açın. |  |
+| `msg.open_qq` | Open a .gh file first. | Əvvəlcə .gh faylı açın. |  |
 | `msg.ready` | GhOGhNOOS IDE is ready. | GhOGhNOOS IDE hazırdır. |  |
 | `msg.run_ok` | Program finished successfully. | Proqram uğurla başa çatdı. |  |
 | `msg.running` | Running {f}: | {f} işə salınır: |  |

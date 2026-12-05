@@ -35,7 +35,7 @@ TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غ
 «Carry-زبان ۱ Multiplication and Its Usage for Computing the GCM Mode» (Gueron، Kounavis) نوشته شده و **هنوز آزموده نشده**؛
 ملاک درستی فقط بردارهای رسمی است (آزمون GCM در NIST SP 800-38D، Wycheproof)، نه این متن.
 
-**کدگذاری دستورها در `language/compiler/asm.qq`** (همه با پیشوند `66`، REX با `rex(false, x1, 0, x2)` مثل `aesenc`):
+**کدگذاری دستورها در `language/compiler/asm.gh`** (همه با پیشوند `66`، REX با `rex(false, x1, 0, x2)` مثل `aesenc`):
 - `pclmulqdq xmm1, xmm2, imm8`: `66 0F 3A 44 /r ib` (imm بیت ۰: نیمه‌ی بالای/پایین منبع ۱، بیت ۴: مقصد)
 - `pshufb xmm1, xmm2`: `66 0F 38 00 /r` (معکوس‌کردن بایت‌ها با ماسک `0F 0E 0D … 00`)
 - `psrld xmm, imm8`: `66 0F 72 /2 ib`، `pslld xmm, imm8`: `66 0F 72 /6 ib`، `psrldq xmm, imm8`: `66 0F 73 /3 ib`، `pslldq xmm, imm8`: `66 0F 73 /7 ib`، `por`: `66 0F EB /r`
@@ -49,9 +49,9 @@ TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غ
 3. کاهش با چندجمله‌ای x^128+x^7+x^2+x+1: `t7 = t3 << 31`، `t8 = t3 << 30`، `t9 = t3 << 25`، `t7 ^= t8 ^ t9`،
    `t8 = t7 >> 32` (psrldq 4)، `t7 <<= 96` (pslldq 12)، `t3 ^= t7`، `t2 = (t3 >> 1) ^ (t3 >> 2) ^ (t3 >> 7) ^ t8`، `t3 ^= t2`، `t6 ^= t3` ← نتیجه `t6`.
 
-**کجا وصل می‌شود:** ذاتی تازه در `language/compiler/gen_calls.qq` مثل `aes_ctr_hw` (همان سبک: رشته‌های بایتی؛ پیشنهاد امضا:
-`ghash_hw (Str, Str, Str) -> Str` = H، حالت قبلی Y، داده به مضرب ۱۶ بایت)، و در جدول `language/compiler/builtins.qq` (و `builtin_calls.qq` از راه
-`language/tools/gen_selfhost_builtins.qq`، دستی ویرایش نشود)؛ جایگزین نرم‌افزاری زمان‌ثابت در `qq.crypto` باقی می‌ماند، و مسیر سخت‌افزاری فقط با
+**کجا وصل می‌شود:** ذاتی تازه در `language/compiler/gen_calls.gh` مثل `aes_ctr_hw` (همان سبک: رشته‌های بایتی؛ پیشنهاد امضا:
+`ghash_hw (Str, Str, Str) -> Str` = H، حالت قبلی Y، داده به مضرب ۱۶ بایت)، و در جدول `language/compiler/builtins.gh` (و `builtin_calls.gh` از راه
+`language/tools/gen_selfhost_builtins.gh`، دستی ویرایش نشود)؛ جایگزین نرم‌افزاری زمان‌ثابت در `qq.crypto` باقی می‌ماند، و مسیر سخت‌افزاری فقط با
 `aes_hw()` (با cpuid شامل بیت PCLMULQDQ: leaf 1، ecx بیت ۱) فعال می‌شود. این تغییرها سه‌مرحله‌ای بوت‌استرپ است
 (مثل aes_ctr_hw، D-097).
 **آزمون:** همه‌ی بردارهای `scripts/crypto-test.sh` در هر دو مسیر («software path = AES-NI path») و به‌علاوه ۱۰۰۰ ورودی تصادفی
@@ -59,11 +59,11 @@ TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غ
 (هدف: کمتر از ۰٫۲ms در هر ۱۶KB).
 
 ## طرح فنی P-256 (key_share) و HelloRetryRequest (یادداشت طراحی 2026-11-11؛ پیاده‌سازی D-105 انجام شده)
-**وضعیت آزمون:** RFC 5903 §8.1 در `language/tests/crypto/vectors_p256.qq`؛ تمام ۳۳۰ مورد `valid` از Wycheproof در
-`language/tests/crypto/vectors_p256_wycheproof.qq`؛ ۱۶ مورد InvalidCurveAttack با نقطه‌ی P-256 خام در
-`language/tests/crypto/vectors_p256_wycheproof_invalid.qq`؛ و ۲۵ رکورد P-256 از NIST CAVS 14.1 در
-`language/tests/crypto/vectors_p256_cavp.qq` اجرا می‌شوند. NIST CAVS بردار منبع است و این اجرا به معنی گواهی رسمی NIST نیست.
-پیش‌نویس طراحی حذف شد (کد زنده و آزموده در `language/lib/qq/p256.qq` و `language/tests/crypto/vectors_p256.qq` است).
+**وضعیت آزمون:** RFC 5903 §8.1 در `language/tests/crypto/vectors_p256.gh`؛ تمام ۳۳۰ مورد `valid` از Wycheproof در
+`language/tests/crypto/vectors_p256_wycheproof.gh`؛ ۱۶ مورد InvalidCurveAttack با نقطه‌ی P-256 خام در
+`language/tests/crypto/vectors_p256_wycheproof_invalid.gh`؛ و ۲۵ رکورد P-256 از NIST CAVS 14.1 در
+`language/tests/crypto/vectors_p256_cavp.gh` اجرا می‌شوند. NIST CAVS بردار منبع است و این اجرا به معنی گواهی رسمی NIST نیست.
+پیش‌نویس طراحی حذف شد (کد زنده و آزموده در `language/lib/qq/p256.gh` و `language/tests/crypto/vectors_p256.gh` است).
 
 **چرا کد حساب میدان موجود کافی نیست:** `qq.crypto` (بخش «big numbers») خودش می‌گوید فقط برای داده‌ی عمومی است؛ `mont_mul` و `mod_add`
 و `mod_sub` و `bn_cmp` روی مقدارها شاخه می‌زنند و `pt_add` / `pt_double` حالت‌های خاص (نقطه‌ی بی‌نهایت، دو نقطه‌ی برابر) را با `if` می‌گیرند.
@@ -71,7 +71,7 @@ TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غ
 
 **گام‌ها:**
 1. میدان: جمع، تفریق و ضرب مونتگومری با ۱۶ لیمب ۱۶بیتی مثل کد فعلی ولی بدون شاخه (کم‌کردن نهایی با انتخاب حسابی `a + (b-a)*bit`).
-2. نقطه: فرمول‌های جمع و دو برابر کردن خودمان، استخراج‌شده از قانون وتر و مماس منحنی (مختصات ژاکوبی، a = -3؛ استخراج کامل در کامنت‌های `p256.qq`،
+2. نقطه: فرمول‌های جمع و دو برابر کردن خودمان، استخراج‌شده از قانون وتر و مماس منحنی (مختصات ژاکوبی، a = -3؛ استخراج کامل در کامنت‌های `p256.gh`،
    بدون وابستگی به مقاله یا کتابخانه‌ی دیگر). حالت‌های خاص (بی‌نهایت، دو نقطه‌ی برابر، نقطه و قرینه‌اش) با شاخه نیست: هر دو نتیجه همیشه حساب می‌شود
    و با انتخاب حسابی برمی‌گردد. ثابت b از روی مولد حساب می‌شود (b = gy² − gx³ + 3gx) تا رقم اشتباه نتواند پنهان بماند.
 3. ضرب اسکالر: نردبان مونتگومری، همیشه ۲۵۶ گام، جابه‌جایی R0/R1 با انتخاب حسابی (نه شاخه، نه اندیس با بیت محرمانه).
@@ -86,17 +86,17 @@ TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غ
 `openssl s_server -groups P-256` (HRR)، `-groups X25519` (بدون HRR) و `-groups P-384` (شکست تمیز) سبز هستند.
 موارد Wycheproof که فقط پارامترهای منحنی/ترتیب نامعتبر را در SPKI تغییر می‌دهند از API نقطه‌ی خام `p256_shared` قابل آزمون نیستند؛ آزمون منفی در این سطح
 محدود به ورودی‌های SEC1 قابل اعمال است. مفسر برای P-256 کند است (یادداشت D-077 برای P-384: ۵m۵۳s)، آزمون‌های سنگین فقط بومی.
-**اتصال:** فایل تازه در `language/lib/qq/` را `gen_embedded.qq` خودکار برمی‌دارد (`scripts/build.sh`)؛ تغییر `tls.qq` هم همان‌جا در `embedded.qq` بازتولید می‌شود.
+**اتصال:** فایل تازه در `language/lib/qq/` را `gen_embedded.gh` خودکار برمی‌دارد (`scripts/build.sh`)؛ تغییر `tls.gh` هم همان‌جا در `embedded.gh` بازتولید می‌شود.
 
 ## TLS 1.3 KeyUpdate و بستن اتصال (2026-11-13)
-- `tls.qq` نگه‌داری traffic secretهای کاربردی را اضافه می‌کند؛ `tls_key_update` پیام درخواست/بدون‌درخواست می‌فرستد، secret/key/IV همان جهت را می‌چرخاند و شمارنده را صفر می‌کند.
+- `tls.gh` نگه‌داری traffic secretهای کاربردی را اضافه می‌کند؛ `tls_key_update` پیام درخواست/بدون‌درخواست می‌فرستد، secret/key/IV همان جهت را می‌چرخاند و شمارنده را صفر می‌کند.
 - پیام‌های KeyUpdate دریافتی حتی در حالت تکه‌تکه پردازش می‌شوند؛ در صورت درخواست همتا پاسخ با کلید قبلی فرستاده می‌شود. درخواست دوم تا پاسخ همتا رد می‌شود.
 - `tls_recv`، `close_notify` را تمیز پاسخ می‌دهد، alertهای دیگر را خطا می‌کند و EOF خام را بدون `close_notify` به‌عنوان قطع ناامن گزارش می‌دهد؛ `qq.web` خطا را در مسیر ناهمگام حفظ می‌کند.
 - بردار مستقل traffic-update، تجزیه‌ی تکه‌تکه، alertهای malformed/fatal و آزمون زنده‌ی دو مسیر KeyUpdate و `close_notify` در `scripts/tls-test.sh` اضافه شده‌اند.
 - `scripts/crypto-test.sh` در CI اکنون CAVS 14.1 و تمام ۳۳۰/۱۶ بردارهای قابل‌اعمال Wycheproof را اجرا می‌کند؛ `scripts/p256-check.sh` نیز کل مسیر را پوشش می‌دهد.
 
 ## DNS و IPv6 (G108/G109، 2026-11-14)
-- `prelude.qq` اکنون A و AAAA را جداگانه با کش مثبت TTL حل می‌کند، پاسخ NODATA را از timeout جدا می‌کند، nameserverهای IPv4/IPv6 را از `resolv.conf` می‌خواند و DNS را با UDP IPv4/IPv6 می‌فرستد؛ پاسخ بریده‌شده همچنان به TCP می‌رود.
+- `prelude.gh` اکنون A و AAAA را جداگانه با کش مثبت TTL حل می‌کند، پاسخ NODATA را از timeout جدا می‌کند، nameserverهای IPv4/IPv6 را از `resolv.conf` می‌خواند و DNS را با UDP IPv4/IPv6 می‌فرستد؛ پاسخ بریده‌شده همچنان به TCP می‌رود.
 - TCP، UDP، `sockaddr_in6`، listener و authorityهای `[IPv6]:port` اضافه شدند. `qq.web` و `http_begin` هر دو authority براکت‌دار را می‌پذیرند؛ HTTPS نام اصلی را برای SNI و بررسی گواهی حفظ می‌کند.
 - `dns_lookup_all` پاسخ‌های IPv6 و IPv4 را به‌ترتیب interleave می‌کند (IPv6 نخست). برای تلاش مستقیم چندآدرسی، اتصال نامزد نخست در `qq.web` حداکثر ۲۵۰ms فرصت می‌گیرد و سپس fallback ترتیبی انجام می‌شود؛ این پیاده‌سازی race هم‌زمان کامل RFC 8305 نیست.
 - آزمون‌های `scripts/dns-test.sh` و `scripts/net-test.sh` در مفسر و بومی سبز شدند؛ `scripts/ipv6-test.sh` شامل DNS AAAA روی UDP IPv6 و HTTP روی listener IPv6 است. `scripts/tls-test.sh` نیز HTTPS زنده روی IPv6 با گواهیِ نام میزبان و fallback از AAAA ناموفق به A را پوشش می‌دهد.
@@ -106,7 +106,7 @@ TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غ
 - `der` اندازه‌های BER نامعین، طول‌های بلند غیرکانونی، تگ high-tag بدشکل و تجاوز از محدوده را رد می‌کند؛ `der_tree_valid` کل درخت را تا عمق محدود مصرف می‌کند، ترتیب کانونی SET را enforce می‌کند و INTEGER/BOOLEAN/BIT STRING/NULL/OID کانونی را می‌سنجد.
 - `parse_cert` انتهای دقیق DER، ترتیب فیلدهای اصلی، serial مثبت، الگوریتم یکسان در TBS و بیرونی، زمان UTC/GeneralizedTime با تقویم و SPKI سازگار را می‌سنجد. RSA زیر ۲۰۴۸ بیت رد می‌شود.
 - SAN، basicConstraints، keyUsage و extendedKeyUsage تفسیر می‌شوند؛ KU سرور TLS باید digitalSignature و KU صادرکننده باید keyCertSign داشته باشد؛ EKU محدودکننده‌ی serverAuth اعمال می‌شود؛ pathLen در intermediate و ریشه‌ی مورداعتماد بررسی می‌شود؛ افزونه‌ی تکراری یا critical پشتیبانی‌نشده رد می‌شود.
-- `vectors_x509.qq`: ۵۶ بررسی در مفسر و بومی PASS؛ `tls-test.sh`: آزمون‌های CA/نام/تاریخ/امضای خراب/زنجیره‌ی ناقص، DER SET-order، قواعد version/optional و critical/default، ساختار Name و شرط SAN بحرانی، نحو DNS SAN، کلید RSA ضعیف، pathLen ریشه، nameConstraints و critical ناشناخته PASS.
+- `vectors_x509.gh`: ۵۶ بررسی در مفسر و بومی PASS؛ `tls-test.sh`: آزمون‌های CA/نام/تاریخ/امضای خراب/زنجیره‌ی ناقص، DER SET-order، قواعد version/optional و critical/default، ساختار Name و شرط SAN بحرانی، نحو DNS SAN، کلید RSA ضعیف، pathLen ریشه، nameConstraints و critical ناشناخته PASS.
 - هنوز **تکمیل G101/G106 نیست**: nameConstraints فقط برای dNSName پشتیبانی می‌شود و GeneralNameهای دیگر/maximum/minimum غیرصفر fail-closed رد می‌شوند؛ قواعد کامل همه‌ی Nameها/extensionها و fuzz هدایت‌شده/طولانی‌مدت مانده‌اند؛ پیام خطاهای G111 هنوز فارسی‌سازی نشده است. mutation smoke-fuzz با ۸۸۲۷ ورودی در CI سبز است. اجرای CI پس از همین تغییرات باید دوباره تأیید شود؛ آزمون نصب جداگانه‌ی package فقط به‌علت نبود `unshare` در اجرای قبلی رد شد (SKIP).
 
 ## معیار پایان

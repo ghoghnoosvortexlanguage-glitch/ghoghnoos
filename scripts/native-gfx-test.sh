@@ -5,8 +5,8 @@ cd "$(dirname "$0")/.."
 BIN="$PWD/bin/ghoghnoos"
 TMP="$(mktemp -d)"
 rc=0
-for f in language/tests/native_gfx/*.qq; do
-    name="$(basename "${f%.qq}")"
+for f in language/tests/native_gfx/*.gh; do
+    name="$(basename "${f%.gh}")"
     mkdir -p "$TMP/$name/i" "$TMP/$name/n"
     "$BIN" run "$f" "$TMP/$name/i/a.png" "$TMP/$name/i/b.png" > "$TMP/$name/i.out" 2>&1
     irc=$?

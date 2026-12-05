@@ -76,15 +76,15 @@
 3. **هر ویژگی سه تست دارد:** مثبت، خطا (پیام درست به ۳۰ زبان)، تفاضلی (مفسر = کد بومی = مفسر خودمیزبان، بایت‌به‌بایت).
 4. **رمزنگاری:** فقط الگوریتم استاندارد، از روی متن استاندارد (FIPS/RFC/SEC)، با بردار تست رسمی، constant-time. ابداع ممنوع.
 5. **ادعای سرعت فقط با بنچمارک تکرارپذیر.**
-6. **هویت:** «زبان ققنوس»، `ghoghnoos`، `.qq`، `ashiyan`، `par`، `qaf`، `qq.std`، `qq.*`. مجوز ققنوس؛ سرآیند مجوز در هر فایل سورس.
+6. **هویت:** «زبان ققنوس»، `ghoghnoos`، `.gh`، `ashiyan`، `par`، `qaf`، `qq.std`، `qq.*`. مجوز ققنوس؛ سرآیند مجوز در هر فایل سورس.
 7. **پیام‌های کاربر فارسی و واضح**، و هر پیام تازه در `language/i18n/*.txt` (۳۰ زبان). شناسه‌ها و نام فایل‌ها انگلیسی.
    زبان برنامه‌نویسی (کلمات کلیدی، توابع، ارقام کد) فقط انگلیسی است (D-037).
-8. **امن‌بودن پیش‌فرض:** ذاتی‌های سطح پایین (`__peek`، `__poke`، `__syscall`...) فقط در `prelude.qq` یا بعداً فقط در `unsafe`.
+8. **امن‌بودن پیش‌فرض:** ذاتی‌های سطح پایین (`__peek`، `__poke`، `__syscall`...) فقط در `prelude.gh` یا بعداً فقط در `unsafe`.
 9. **غیرمخرب:** هیچ فایل صاحب پروژه بدون پشتیبان پاک یا بازنویسی نشود؛ اسکریپت‌ها idempotent؛ تست رگرسیون هرگز حذف نشود.
 10. **git:** کامیت کوچک؛ تغییر بزرگ در شاخه یا `git worktree` جدا (`scripts/new-worktree.sh`).
 11. **تصمیم مبهم:** خودت بهترین را انتخاب کن و ثبت کن؛ فقط برای تغییر `docs/REQUIREMENTS.md` از صاحب پروژه بپرس (فهرست سؤال‌ها در بخش ۸).
 12. **مستندات هم‌زمان با کد.**
-13. **هزینه‌ی کامپایل هر ویژگی** اعلام و با `bin/ghoghnoos run language/tools/bench_compile.qq` اندازه‌گیری شود (D-026). ویژگی‌ای که
+13. **هزینه‌ی کامپایل هر ویژگی** اعلام و با `bin/ghoghnoos run language/tools/bench_compile.gh` اندازه‌گیری شود (D-026). ویژگی‌ای که
     بررسی نوع را فراخطی کند رد می‌شود.
 
 14. **مجوز و مالکیت (تصمیم قطعی صاحب پروژه، R-090، W-22):** همه می‌توانند زبان ققنوس، کتابخانه‌ی آذر و آذر بینا را **رایگان استفاده** کنند
@@ -111,18 +111,18 @@
 
 | بخش | فایل‌ها | توضیح |
 |---|---|---|
-| خط فرمان | `language/compiler/qq.qq` | run (کد ماشین + exec + کش)، interp، build، check، tokens، parse، ast، builtins، version |
-| lexer | `lexer.qq` | تورفتگی‌محور، کلیدواژه‌های انگلیسی، رد کلیدواژه و رقم فارسی با راهنما |
-| parser / AST | `parser.qq`، `ast.qq` | درون‌یابی `\{}`، `|>`، `+=`، generic، trait/impl |
-| بررسی نوع | `check.qq`، `loader.qq`، `report.qq` | استنتاج محلی، generic با یکسان‌سازی، match کامل، Option/Result/`?` |
-| پیام‌ها | `i18n.qq` + `language/i18n/*.txt` | ۳۰ زبان، تطبیق قالب (D-044)، `--lang`، `QQ_LANG`، `--diag=lines` |
-| مفسر | `interp.qq`، `value.qq`، `builtin_calls.qq` | مرجع تست تفاضلی |
-| کدساز x86-64 | `gen.qq`، `gen_calls.qq`، `gen_types.qq`، `moves.qq`، `asm.qq`، `elf.qq`، `rt.qq` | مستقیم از درخت، بدون IR؛ ۴ متغیر در ثبات؛ ELF ایستا |
-| runtime | `prelude.qq` (۵۷۰۰+ خط) | GC علامت‌وجارو + rc دقیق + انتقال در آخرین استفاده؛ سیستم، فایل، پروسه، zip، X11، فونت، متن دوجهته، PNG، TCP، HTTP، SIMD بایت |
-| داده‌ی درونی | `embedded.qq` (تولیدی) | prelude، جدول‌های یونیکد، کاتالوگ‌ها؛ کامپایلر تک‌فایل |
+| خط فرمان | `language/compiler/qq.gh` | run (کد ماشین + exec + کش)، interp، build، check، tokens، parse، ast، builtins، version |
+| lexer | `lexer.gh` | تورفتگی‌محور، کلیدواژه‌های انگلیسی، رد کلیدواژه و رقم فارسی با راهنما |
+| parser / AST | `parser.gh`، `ast.gh` | درون‌یابی `\{}`، `|>`، `+=`، generic، trait/impl |
+| بررسی نوع | `check.gh`، `loader.gh`، `report.gh` | استنتاج محلی، generic با یکسان‌سازی، match کامل، Option/Result/`?` |
+| پیام‌ها | `i18n.gh` + `language/i18n/*.txt` | ۳۰ زبان، تطبیق قالب (D-044)، `--lang`، `QQ_LANG`، `--diag=lines` |
+| مفسر | `interp.gh`، `value.gh`، `builtin_calls.gh` | مرجع تست تفاضلی |
+| کدساز x86-64 | `gen.gh`، `gen_calls.gh`، `gen_types.gh`، `moves.gh`، `asm.gh`، `elf.gh`، `rt.gh` | مستقیم از درخت، بدون IR؛ ۴ متغیر در ثبات؛ ELF ایستا |
+| runtime | `prelude.gh` (۵۷۰۰+ خط) | GC علامت‌وجارو + rc دقیق + انتقال در آخرین استفاده؛ سیستم، فایل، پروسه، zip، X11، فونت، متن دوجهته، PNG، TCP، HTTP، SIMD بایت |
+| داده‌ی درونی | `embedded.gh` (تولیدی) | prelude، جدول‌های یونیکد، کاتالوگ‌ها؛ کامپایلر تک‌فایل |
 | زبان ۶ | `language/seed/ghoghnoos`، `scripts/build.sh` | سه مرحله با نقطه‌ی ثابت |
-| محیط | `ide/main.qq`، `ide/chat.qq` | شبیه زبان ۷ زبان ۱، ۳۰ زبان، اجرای بومی، گفتگوی سیمرغ |
-| اکستنشن | `extension/vscode/build.qq` | بخش اعلانی (گرامر، snippet)؛ بدون LSP |
+| محیط | `ide/main.gh`، `ide/chat.gh` | شبیه زبان ۷ زبان ۱، ۳۰ زبان، اجرای بومی، گفتگوی سیمرغ |
+| اکستنشن | `extension/vscode/build.gh` | بخش اعلانی (گرامر، snippet)؛ بدون LSP |
 | رمزنگاری | `language/lib/qq/` (آزمون‌ها: `language/tests/crypto/`) | SHA-256، HMAC، HKDF، ChaCha20-Poly1305، X25519، TLS 1.3 کلاینت با بررسی گواهی X.509 و ECDSA P-256/P-384 (کامیت 0ff72f1، D-077)؛ ماژول‌های qq.crypto، qq.x509، qq.tls، qq.web از D-083 (شامل RSA، AES-GCM و AES-NI: D-087، D-095، D-097، D-099) |
 | آزمون‌ها | `scripts/ci.sh` و ۱۸ اسکریپت | مفسر، بومی، golden، selfhost، gfx، sys، net، crypto، tls، ide، package، verify-no-deps |
 
@@ -176,7 +176,7 @@ trait/impl (روی هر نوع)، محدودیت `T: A + B`، آرگومان ن�
 
 یک کار فقط وقتی «تمام» است که همه‌ی این‌ها درست باشد:
 - [ ] تست مثبت، تست خطا، تست تفاضلی (interp = run = build = مفسر خودمیزبان) در جای درست `language/tests/`.
-- [ ] پیام‌های تازه در ۳۰ کاتالوگ؛ `language/tools/i18n_compiler_check.qq` و `i18n_check.qq compiler` سبز.
+- [ ] پیام‌های تازه در ۳۰ کاتالوگ؛ `language/tools/i18n_compiler_check.gh` و `i18n_check.gh compiler` سبز.
 - [ ] `زبان ۲ scripts/build.sh --update-seed` در صورت تغییر کامپایلر؛ نقطه‌ی ثابت برقرار.
 - [ ] `زبان ۲ scripts/ci.sh` سبز (یا دلیل صریح برای هر بخش اجرانشده).
 - [ ] `scripts/verify-no-deps.sh` سبز.

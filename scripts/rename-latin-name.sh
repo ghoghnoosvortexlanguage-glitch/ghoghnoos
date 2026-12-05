@@ -11,7 +11,7 @@
 #   DRY=1 bash scripts/rename-latin-name.sh N   فقط فهرست فایل‌هایی که تغییر می‌کنند
 #
 # دست‌نخورده می‌مانند (تصمیم متنشان با صاحب پروژه است): LICENSE، NOTICE، TRADEMARK.md؛ فایل‌های دودویی و تصویری؛
-# فایل‌های تولیدی (language/compiler/embedded.qq را build.sh دوباره می‌سازد؛ golden.txt را QQ_BLESS=1 scripts/golden.sh)؛ پوشه‌ی بوت‌استرپ فقط جابه‌جا می‌شود.
+# فایل‌های تولیدی (language/compiler/embedded.gh را build.sh دوباره می‌سازد؛ golden.txt را QQ_BLESS=1 scripts/golden.sh)؛ پوشه‌ی بوت‌استرپ فقط جابه‌جا می‌شود.
 # بعد از هر مرحله: bash scripts/build.sh --update-seed ; QQ_BLESS=1 bash scripts/golden.sh ; bash scripts/ci.sh
 # (پیش از ثبت golden، git diff را ببین: باید فقط فایل‌های تغییرکرده‌ی همین اسکریپت باشند.)
 set -eu
@@ -30,7 +30,7 @@ if [ "$dry" != "1" ] && [ "${FORCE:-0}" != "1" ] && [ -n "$(git status --porcela
     exit 1
 fi
 
-EXCLUDE='^(LICENSE|NOTICE|TRADEMARK\.md|scripts/rename-latin-name\.sh|language/seed/.*|language/compiler/embedded\.qq|language/tests/selfhost/golden\.txt|assets/.*|.*\.(png|jpg|jpeg|gif|ico|woff|woff2|ttf|otf|zip|gz|tgz|vsix|wav|mp3|ogg|pdf))$'
+EXCLUDE='^(LICENSE|NOTICE|TRADEMARK\.md|scripts/rename-latin-name\.sh|language/seed/.*|language/compiler/embedded\.gh|language/tests/selfhost/golden\.txt|assets/.*|.*\.(png|jpg|jpeg|gif|ico|woff|woff2|ttf|otf|zip|gz|tgz|vsix|wav|mp3|ogg|pdf))$'
 
 case "$stage" in
     1) pat='Qoqnoos'

@@ -293,7 +293,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.ext_ok` | VS Code extension installed in {p}. Reload VS Code to use it. | Η επέκταση VS Code εγκαταστάθηκε στο {p}. Φορτώστε ξανά το VS Code. |  |
 | `msg.folder_missing` | Folder not found: {f} | Ο φάκελος δεν βρέθηκε: {f} |  |
 | `msg.language` | Display language: {l} | Γλώσσα εμφάνισης: {l} |  |
-| `msg.open_qq` | Open a .qq file first. | Ανοίξτε πρώτα ένα αρχείο .qq. |  |
+| `msg.open_qq` | Open a .gh file first. | Ανοίξτε πρώτα ένα αρχείο .gh. |  |
 | `msg.ready` | GhOGhNOOS IDE is ready. | Το IDE GhOGhNOOS είναι έτοιμο. |  |
 | `msg.run_ok` | Program finished successfully. | Το πρόγραμμα ολοκληρώθηκε με επιτυχία. |  |
 | `msg.running` | Running {f}: | Εκτέλεση {f}: |  |

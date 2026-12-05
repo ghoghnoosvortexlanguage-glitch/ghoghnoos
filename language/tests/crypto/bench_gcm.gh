@@ -1,0 +1,36 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Speed of AES-GCM sealing (D-104): 16 KB records, KB/s. Run it twice to see what the processor's instructions give:
+#   bin/ghoghnoos run language/tests/crypto/bench_gcm.gh
+#   QQ_NO_AESNI=1 bin/ghoghnoos run language/tests/crypto/bench_gcm.gh
+# Not part of scripts/ci.sh (a time measurement depends on the machine and its load).
+import qq.crypto
+
+fn bench(klen: Int, rounds: Int):
+    var key: [Int] = []
+    for i in 0..klen:
+        key.push(i)
+    var iv: [Int] = []
+    for i in 0..12:
+        iv.push(i + 1)
+    var plain: [Int] = []
+    for i in 0..16384:
+        plain.push(i & 255)
+    let rk = aes_keys(key)
+    var sealed: [Int] = []
+    let t0 = time_us()
+    for r in 0..rounds:
+        sealed = aes_gcm_seal_rk(rk, iv, [], plain)
+    let dt = time_us() - t0
+    var ms10 = 0
+    if rounds > 0:
+        ms10 = dt * 10 / rounds / 1000
+    var kbps = 0
+    if dt > 0:
+        kbps = rounds * 16 * 1000000 / dt
+    print("AES-" + str(klen * 8) + "-GCM 16KB: " + str(ms10 / 10) + "." + str(ms10 % 10) + " ms per record, " + str(kbps) + " KB/s")
+
+var rounds = 20
+if env("QQ_NO_AESNI") != "":
+    rounds = 2
+bench(16, rounds)
+bench(32, rounds)

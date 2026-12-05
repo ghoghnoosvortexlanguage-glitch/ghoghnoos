@@ -7,9 +7,9 @@ BIN=./bin/ghoghnoos
 same=0
 different=0
 skipped=0
-for f in language/tests/ok/*.qq; do
+for f in language/tests/ok/*.gh; do
     [ -e "$f" ] || continue
-    name="$(basename "${f%.qq}")"
+    name="$(basename "${f%.gh}")"
     exe="/tmp/ghoghnoos_dt_$name"
     i_out="$("$BIN" run "$f" 2>&1)"
     i_rc=$?

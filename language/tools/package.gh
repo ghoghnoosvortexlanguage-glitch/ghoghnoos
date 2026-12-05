@@ -1,0 +1,159 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Makes the download package of the language (D-073) and, when given the site's
+# public folder, puts the package and the page data there:
+#   ghoghnoos run language/tools/package.gh [SITE_PUBLIC_DIR]
+# Package (dist/ghoghnoos-<version>-linux-x86_64[.zip]): bin/ghoghnoos (data built in), bin/ghoghnoos-ide, lib/ide/i18n,
+# lib/ghoghnoos-icon.png, docs/SPEC.md, examples/, extension/*.vsix, editors/ghoghnoos.tmLanguage.json, LICENSE, README.txt.
+# Site (SITE_PUBLIC_DIR/downloads/ghoghnoos/): the zip, the .vsix, the grammar and site.json (version, sizes, texts of the page in
+# every language of docs/site/*.txt, example code). No source code of the compiler or the IDE is packaged.
+let repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
+var qq = env("QQ_BIN")
+if qq == "":
+    qq = join_path(repo, "bin/ghoghnoos")
+if abs_path(qq) == abs_path(self_exe()):
+    print_err("QQ_BIN must name the compiler, not this program")
+    exit(1)
+
+fn fail(msg: Str):
+    print_err("package: " + msg)
+    exit(1)
+
+fn put(src: Str, dst: Str):
+    make_dir(dir_name(dst))
+    if not copy_file(src, dst):
+        fail("cannot copy " + src)
+
+fn jq(s: Str) -> Str:
+    var parts: [Str] = ["\""]
+    for c in s:
+        let k = char_code(c)
+        if c == "\"":
+            parts.push("\\\"")
+        elif c == "\\":
+            parts.push("\\\\")
+        elif c == "\n":
+            parts.push("\\n")
+        elif c == "\t":
+            parts.push("\\t")
+        elif k < 32:
+            parts.push(" ")
+        else:
+            parts.push(c)
+    parts.push("\"")
+    return parts.join("")
+
+fn file_size(p: Str) -> Int:
+    return byte_len(read_raw(p))
+
+let ver = trim(part(run_cmd(qq, "version", 20000), " ", 1))
+if exit_code() != 0 or ver == "":
+    fail("cannot run " + qq + " version")
+let n_builtins = line_count(trim(run_cmd(qq, "builtins", 20000)))
+# the extension's version, from its builder
+var ext_ver = ""
+let eb = read_file(join_path(repo, "extension/vscode/build.gh"))
+for i in 0..line_count(eb):
+    let l = line_at(eb, i)
+    if starts_with(l, "global VERSION = \""):
+        ext_ver = part(l, "\"", 1)
+let vsix_name = "qoqnoos-lang-" + ext_ver + ".vsix"
+let vsix = join_path(repo, "extension/vscode/out/" + vsix_name)
+let grammar = join_path(repo, "extension/vscode/out/vsix/extension/syntaxes/ghoghnoos.tmLanguage.json")
+if not exists(vsix) or not exists(grammar):
+    fail("build the extension first: ghoghnoos run extension/vscode/build.gh")
+
+let name = "ghoghnoos-" + ver + "-linux-x86_64"
+let dist = join_path(repo, "dist/" + name)
+make_dir(dist)
+put(join_path(repo, "bin/ghoghnoos"), join_path(dist, "bin/ghoghnoos"))
+put(join_path(repo, "bin/ghoghnoos-ide"), join_path(dist, "bin/ghoghnoos-ide"))
+set_exec(join_path(dist, "bin/ghoghnoos"))
+set_exec(join_path(dist, "bin/ghoghnoos-ide"))
+let cats = list_dir(join_path(repo, "ide/i18n"))
+for i in 0..line_count(cats):
+    let f = line_at(cats, i)
+    if ends_with(f, ".txt"):
+        put(join_path(repo, "ide/i18n/" + f), join_path(dist, "lib/ide/i18n/" + f))
+put(join_path(repo, "assets/ghoghnoos-icon.png"), join_path(dist, "lib/ghoghnoos-icon.png"))
+put(join_path(repo, "docs/SPEC.md"), join_path(dist, "docs/SPEC.md"))
+let exs = list_dir(join_path(repo, "examples"))
+for i in 0..line_count(exs):
+    let f = line_at(exs, i)
+    if ends_with(f, ".gh"):
+        put(join_path(repo, "examples/" + f), join_path(dist, "examples/" + f))
+put(vsix, join_path(dist, "extension/" + vsix_name))
+put(grammar, join_path(dist, "editors/ghoghnoos.tmLanguage.json"))
+put(join_path(repo, "LICENSE"), join_path(dist, "LICENSE"))
+var readme: [Str] = []
+readme.push("زبان برنامه‌نویسی ققنوس " + ver + " — GhOGhNOOS programming language " + ver)
+readme.push("")
+readme.push("نصب / Install (Linux x86-64):")
+readme.push("    unzip " + name + ".zip -d ~/.local/share")
+readme.push("    ln -sf ~/.local/share/" + name + "/bin/ghoghnoos ~/.local/bin/ghoghnoos")
+readme.push("    ln -sf ~/.local/share/" + name + "/bin/ghoghnoos-ide ~/.local/bin/ghoghnoos-ide")
+readme.push("")
+readme.push("اجرا / Run:")
+readme.push("    ghoghnoos run examples/hello.gh        # کد ماشین / native code")
+readme.push("    ghoghnoos build examples/hello.gh -o hello")
+readme.push("    ghoghnoos --lang en check examples/types.gh")
+readme.push("    ghoghnoos-ide ~/my-project            # محیط ققنوس / the GhOGhNOOS IDE")
+readme.push("")
+readme.push("VS Code / VSCodium:   code --install-extension extension/" + vsix_name)
+readme.push("ویرایشگرهای دیگر / other editors: editors/ghoghnoos.tmLanguage.json (TextMate grammar)")
+readme.push("مشخصات زبان / language specification: docs/SPEC.md")
+readme.push("مجوز / license: LICENSE (استفاده‌ی رایگان، بدون حق تغییر / free to use, no right to modify)")
+if not write_file(join_path(dist, "README.txt"), readme.join("\n") + "\n"):
+    fail("cannot write README.txt")
+let zip = join_path(repo, "dist/" + name + ".zip")
+# the zip holds one top folder (name/...), so unzip makes ~/.local/share/<name>
+if not zip_dir_named(dist, name, zip):
+    fail("cannot make " + zip)
+print("package:", zip, file_size(zip), "bytes")
+
+# zip of `dir` with every path under `top/`
+fn zip_dir_named(dir: Str, top: Str, out: Str) -> Bool:
+    let holder = join_path(dir_name(dir), ".zip-" + top)
+    make_dir(holder)
+    let inner = join_path(holder, top)
+    if exists(inner):
+        remove_file(inner)
+    if not rename_file(dir, inner):
+        return false
+    let ok = zip_dir(holder, out)
+    rename_file(inner, dir)
+    return ok
+
+if arg(1) != "":
+    let site = join_path(abs_path(arg(1)), "downloads/ghoghnoos")
+    make_dir(site)
+    put(zip, join_path(site, name + ".zip"))
+    put(vsix, join_path(site, vsix_name))
+    put(grammar, join_path(site, "ghoghnoos.tmLanguage.json"))
+    let order = ["fa", "en", "ar", "tr", "ru", "zh-CN", "es", "de"]
+    var texts: [Str] = []
+    for code in order:
+        let t = read_file(join_path(repo, "docs/site/" + code + ".txt"))
+        if t == "":
+            fail("missing docs/site/" + code + ".txt")
+        var kv: [Str] = []
+        for i in 0..line_count(t):
+            let l = line_at(t, i)
+            let at = find(l, "=", 0)
+            if at > 0:
+                kv.push(jq(substr(l, 0, at)) + ":" + jq(substr(l, at + 1, len(l) - at - 1)))
+        texts.push(jq(code) + ":{" + kv.join(",") + "}")
+    var ol: [Str] = []
+    for c in order:
+        ol.push(jq(c))
+    var j = "{"
+    j = j + "\"version\":" + jq(ver)
+    j = j + ",\"package\":{\"file\":" + jq("/downloads/ghoghnoos/" + name + ".zip") + ",\"name\":" + jq(name) + ",\"size\":" + str(file_size(zip)) + "}"
+    j = j + ",\"vsix\":{\"file\":" + jq("/downloads/ghoghnoos/" + vsix_name) + ",\"version\":" + jq(ext_ver) + "}"
+    j = j + ",\"grammar\":{\"file\":\"/downloads/ghoghnoos/ghoghnoos.tmLanguage.json\"}"
+    j = j + ",\"builtins\":" + str(n_builtins)
+    j = j + ",\"messageLanguages\":30"
+    j = j + ",\"order\":[" + ol.join(",") + "]"
+    j = j + ",\"example\":" + jq(read_file(join_path(repo, "examples/types.gh")))
+    j = j + ",\"texts\":{" + texts.join(",") + "}}"
+    if not write_file(join_path(site, "site.json"), j + "\n"):
+        fail("cannot write site.json")
+    print("site:", site)

@@ -293,7 +293,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.ext_ok` | VS Code extension installed in {p}. Reload VS Code to use it. | VS Code 확장이 {p}에 설치되었습니다. 사용하려면 VS Code를 다시 로드하세요. |  |
 | `msg.folder_missing` | Folder not found: {f} | 폴더를 찾을 수 없음: {f} |  |
 | `msg.language` | Display language: {l} | 표시 언어: {l} |  |
-| `msg.open_qq` | Open a .qq file first. | 먼저 .qq 파일을 여세요. |  |
+| `msg.open_qq` | Open a .gh file first. | 먼저 .gh 파일을 여세요. |  |
 | `msg.ready` | GhOGhNOOS IDE is ready. | GhOGhNOOS IDE가 준비되었습니다. |  |
 | `msg.run_ok` | Program finished successfully. | 프로그램이 정상적으로 종료되었습니다. |  |
 | `msg.running` | Running {f}: | {f} 실행 중: |  |

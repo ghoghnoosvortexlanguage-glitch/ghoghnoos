@@ -1,0 +1,6 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# qq.web with a name that has two addresses, the first one dead: the answer comes from the second (https_two.gh <port>)
+import qq.web
+let body = web_request("GET", "https://two.ghoghnoos:" + arg(1) + "/", "", "", 3000)
+print("status:", web_status(), "error:", web_error())
+print("tls 1.3 page:", contains(body, "TLSv1.3"))

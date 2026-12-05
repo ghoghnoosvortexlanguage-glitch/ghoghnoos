@@ -273,3 +273,6 @@ check.borrow_return=pinjaman «&» tidak bisa dikembalikan dari fungsi; kembalik
 check.unsafe_only=panggilan «{1}» hanya diizinkan di dalam blok unsafe atau fungsi unsafe fn
 check.raw_type_only=tipe pointer mentah «{1}» hanya diizinkan di dalam blok unsafe
 check.for_index_type=for berindeks hanya bisa pada daftar, Map atau teks, bukan {1}
+
+main.retired_ext=Ekstensi .qq dihentikan; ganti nama berkas menjadi .gh
+main.bad_ext=Hanya berkas .gh yang diterima; berkas ini: {1}

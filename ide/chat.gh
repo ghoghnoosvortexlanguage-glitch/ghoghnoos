@@ -1,0 +1,1232 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Simorgh chat view of the GhOGhNOOS IDE: conversation, code help (with the open file), image, video and 3D animation,
+# all in one place, through the site's Simorgh API (the owner's key, ~/.config/ghoghnoos/settings.txt or QQ_SIMORGH_KEY).
+# Requests never block the window: web_begin (qq.web: http:// and https:// with full certificate checks) starts them and
+# chat_tick (called by the event loop) finishes them.
+import qq.audio
+import qq.json
+import qq.web
+
+# transcript: role ("user", "simorgh"), text, mode at the time, picture (image handle or -1), saved media file
+global chat_role: [Str] = []
+global chat_text: [Str] = []
+global chat_mode_of: [Str] = []
+global chat_img: [Int] = []
+global chat_file: [Str] = []
+global chat_input = ""
+global chat_mode = "chat"
+global chat_scroll = 0
+global chat_max_scroll = 0
+# the request in flight: handle, stage ("answer", "start", "poll", "fetch" or ""), message it fills, job address, next poll
+global chat_req = -1
+global chat_stage = ""
+global chat_slot = -1
+global chat_poll = ""
+global chat_next_ms = 0
+global chat_fetch_name = ""
+global chat_dots = 0
+
+fn chat_modes() -> Str:
+    return "chat,code,image,video,animation"
+
+fn chat_base() -> Str:
+    var b = trim(dict_get("cfg", "simorgh_url"))
+    if env("QQ_SIMORGH_URL") != "":
+        b = env("QQ_SIMORGH_URL")
+    if b == "":
+        b = "https://www.ghoghnoosvortex.com"
+    while ends_with(b, "/"):
+        b = substr(b, 0, len(b) - 1)
+    return b
+
+fn chat_key() -> Str:
+    if env("QQ_SIMORGH_KEY") != "":
+        return env("QQ_SIMORGH_KEY")
+    return trim(dict_get("cfg", "simorgh_key"))
+
+fn chat_busy() -> Bool:
+    return chat_stage != ""
+
+fn chat_headers() -> Str:
+    return "Content-Type: application/json\nAccept: application/json\nAuthorization: Bearer " + chat_key()
+
+fn chat_add(role: Str, text: Str, mode: Str) -> Int:
+    chat_role.push(role)
+    chat_text.push(text)
+    chat_mode_of.push(mode)
+    chat_img.push(-1)
+    chat_file.push("")
+    chat_scroll = 0
+    return len(chat_text) - 1
+
+fn chat_clear():
+    let no_s: [Str] = []
+    let no_i: [Int] = []
+    chat_pend_path = no_s
+    chat_pend_code = no_s
+    chat_pend_msg = -1
+    chat_role = no_s
+    chat_text = no_s
+    chat_mode_of = no_s
+    chat_img = no_i
+    chat_file = no_s
+    chat_scroll = 0
+    chat_stage = ""
+    chat_req = -1
+    voice_asked = false
+    voice_end_conversation()
+
+# the conversation so far as JSON messages (code mode adds the open file as context)
+fn chat_messages(mode: Str) -> Str:
+    var parts: [Str] = []
+    if mode == "code":
+        var ctx = t("chat.system_code")
+        if path != "":
+            var code = buffer
+            if len(code) > 12000:
+                code = substr(code, 0, 12000)
+            ctx = ctx + "\n\n" + tf("chat.open_file", "f", base_name(path)) + "\n```\n" + code + "\n```"
+        parts.push("{\"role\":\"system\",\"content\":" + json_quote(ctx) + "}")
+    var first = max(0, len(chat_text) - 20)
+    for i in first..len(chat_text) - 1:
+        let m = chat_mode_of[i]
+        if (m == "chat" or m == "code") and chat_text[i] != "":
+            let role = pick_str(chat_role[i] == "user", "user", "assistant")
+            var content = chat_text[i]
+            if i == len(chat_text) - 2 and chat_extra != "":
+                content = content + "\n\n" + chat_extra
+            parts.push("{\"role\":\"" + role + "\",\"content\":" + json_quote(content) + "}")
+    return "[" + parts.join(",") + "]"
+
+fn chat_send():
+    let text = trim(chat_input)
+    if text == "" or chat_busy():
+        return
+    # Simorgh talks only when the site can be reached (W-28)
+    if chat_online != 1:
+        chat_add("user", text, chat_mode)
+        chat_add("simorgh", pick_str(chat_online == 0, t("chat.offline_msg"), t("chat.checking")), chat_mode)
+        chat_wake()
+        return
+    if len(chat_pend_path) > 0:
+        let yes = chat_is_yes(text)
+        if yes or chat_is_no(text):
+            chat_input = ""
+            chat_add("user", text, chat_mode)
+            chat_pend_answer(yes)
+            return
+        # another question: the files that were waiting are not made
+        chat_pend_drop()
+    chat_bg_stop()
+    chat_input = ""
+    chat_mode = chat_detect(text)
+    chat_extra = chat_context(text)
+    chat_add("user", text, chat_mode)
+    chat_slot = chat_add("simorgh", "", chat_mode)
+    if chat_key() == "":
+        chat_text[chat_slot] = t("chat.need_key")
+        return
+    var url = chat_base()
+    var body = ""
+    var limit = 30000
+    if chat_mode == "chat" or chat_mode == "code":
+        url = url + "/api/simorgh/v1/chat/completions"
+        body = "{\"model\":\"simorgh\",\"messages\":" + chat_messages(chat_mode) + "}"
+        chat_stage = "answer"
+        limit = 180000
+    else:
+        let kind = pick_str(chat_mode == "image", "images", pick_str(chat_mode == "video", "videos", "animations"))
+        url = url + "/api/simorgh/v1/" + kind + "/generations"
+        body = "{\"prompt\":" + json_quote(text) + ",\"seconds\":5}"
+        chat_stage = "start"
+    chat_req = pick(web_begin("POST", url, chat_headers(), body, limit), 1, -1)
+    if chat_req < 0:
+        chat_stage = ""
+        chat_text[chat_slot] = tf("chat.no_server", "u", chat_base())
+
+# text of an error answer ({"error":{"message":...}}), or a general line with the status code
+fn chat_error(body: Str, status: Int) -> Str:
+    let m = json_text(json_get(json_get(json_of(body), "error"), "message"))
+    if m != "":
+        return m
+    if status < 0:
+        return tf("chat.no_server", "u", chat_base())
+    return tf("chat.http_error", "n", str(status))
+
+fn chat_poll_ms() -> Int:
+    if env("QQ_CHAT_POLL_MS") != "":
+        return int(env("QQ_CHAT_POLL_MS"))
+    return 2000
+
+# path part of an address ("https://host/a/b.png?x" -> "/a/b.png?x")
+fn url_path(u: Str) -> Str:
+    let s = find(u, "://", 0)
+    if s < 0:
+        return u
+    let p = find(u, "/", s + 3)
+    if p < 0:
+        return "/"
+    return substr(u, p, len(u) - p)
+
+fn media_dir() -> Str:
+    return join_path(root, "simorgh")
+
+# called by the event loop; true when something on screen changed
+fn chat_tick() -> Bool:
+    let voice = voice_tick()
+    if not chat_busy():
+        return chat_background() or voice
+    chat_dots += 1
+    if chat_req < 0:
+        # waiting for the next look at a long job
+        if chat_stage == "poll" and time_ms() >= chat_next_ms:
+            chat_req = pick(web_begin("GET", chat_base() + chat_poll, chat_headers(), "", 30000), 1, -1)
+            if chat_req < 0:
+                chat_next_ms = time_ms() + chat_poll_ms()
+        return true
+    if not web_done():
+        return true
+    let body = web_finish()
+    let status = web_status()
+    chat_req = -1
+    # voice requests fill no message
+    if chat_stage == "asr":
+        chat_stage = ""
+        voice_heard(body, status)
+        return true
+    if chat_stage == "tts":
+        chat_stage = ""
+        voice_play(body, status)
+        return true
+    if chat_slot < 0 or chat_slot >= len(chat_text):
+        chat_stage = ""
+        return true
+    if chat_stage == "answer":
+        chat_stage = ""
+        if status == 200:
+            match json_parse(body):
+                Some(j):
+                    let text = json_text(json_get(json_get(json_at(json_get(j, "choices"), 0), "message"), "content"))
+                    chat_text[chat_slot] = pick_str(text == "", t("chat.empty_answer"), chat_apply_code(text))
+                    if voice_asked and text != "":
+                        voice_say(chat_text[chat_slot])
+                None:
+                    chat_text[chat_slot] = t("chat.bad_answer")
+        else:
+            chat_text[chat_slot] = chat_error(body, status)
+    elif chat_stage == "start":
+        var poll = ""
+        if status == 202 or status == 200:
+            poll = json_text(json_get(json_of(body), "poll"))
+        if poll == "":
+            chat_stage = ""
+            chat_text[chat_slot] = chat_error(body, status)
+        else:
+            chat_poll = poll
+            chat_stage = "poll"
+            chat_next_ms = time_ms() + chat_poll_ms()
+            chat_text[chat_slot] = t("chat.queued")
+    elif chat_stage == "poll":
+        if status != 200:
+            chat_stage = ""
+            chat_text[chat_slot] = chat_error(body, status)
+            return true
+        match json_parse(body):
+            Some(j):
+                let st = json_text(json_get(j, "status"))
+                let msg = json_text(json_get(j, "message"))
+                var url = json_text(json_get(j, "url"))
+                if chat_mode_of[chat_slot] == "animation" and json_text(json_get(j, "glb")) != "":
+                    url = json_text(json_get(j, "glb"))
+                if st == "succeeded" and url != "":
+                    chat_text[chat_slot] = pick_str(msg == "", t("chat.downloading"), msg)
+                    let p = url_path(url)
+                    var name = base_name(part(p, "?", 0))
+                    if name == "":
+                        name = "simorgh-" + str(time_ms())
+                    chat_fetch_name = name
+                    chat_stage = "fetch"
+                    chat_req = pick(web_begin("GET", chat_base() + p, chat_headers(), "", 300000), 1, -1)
+                    if chat_req < 0:
+                        chat_stage = ""
+                        chat_text[chat_slot] = chat_text[chat_slot] + "\n" + url
+                elif st == "succeeded" or st == "refused":
+                    chat_stage = ""
+                    chat_text[chat_slot] = pick_str(msg == "", t("chat.refused"), msg)
+                else:
+                    chat_text[chat_slot] = t("chat.working") + pick_str(msg == "", "", "\n" + msg)
+                    chat_next_ms = time_ms() + chat_poll_ms()
+            None:
+                chat_stage = ""
+                chat_text[chat_slot] = t("chat.bad_answer")
+    elif chat_stage == "fetch":
+        chat_stage = ""
+        if status != 200 or byte_len(body) == 0:
+            chat_text[chat_slot] = chat_error(body, status)
+            return true
+        make_dir(media_dir())
+        let file = join_path(media_dir(), chat_fetch_name)
+        if not write_file(file, body):
+            chat_text[chat_slot] = tf("chat.save_failed", "f", file)
+            return true
+        chat_file[chat_slot] = file
+        chat_text[chat_slot] = tf("chat.saved", "f", rel_path(file))
+        let ext = lower(extension(file))
+        if ext == "png" or ext == "jpg" or ext == "jpeg":
+            chat_img[chat_slot] = load_image(file)
+    return true
+
+# waits for the request in flight (test pictures: --snapshot replays events, then lets the chat finish)
+fn chat_finish_all(limit_ms: Int):
+    let end = time_ms() + limit_ms
+    while (chat_busy() or voice_rec or voice_speaking) and time_ms() < end:
+        chat_tick()
+        sleep_ms(10)
+
+# the first ``` block of a message, or ""
+fn first_code_block(s: Str) -> Str:
+    let a = find(s, "```", 0)
+    if a < 0:
+        return ""
+    var start = find(s, "\n", a)
+    if start < 0:
+        return ""
+    start += 1
+    let b = find(s, "```", start)
+    if b < 0:
+        return substr(s, start, len(s) - start)
+    return substr(s, start, b - start)
+
+# ---------------- drawing ----------------
+# lines of a text that fit in `width` pixels (words kept whole when they fit)
+fn wrap_text(s: Str, width: Int, size: Int, style: Int) -> [Str]:
+    var out: [Str] = []
+    for para in split_text(s, "\n"):
+        if para == "" or text_width(para, size, style) <= width:
+            out.push(para)
+            continue
+        var cur = ""
+        for w in split_text(para, " "):
+            let next = pick_str(cur == "", w, cur + " " + w)
+            if text_width(next, size, style) <= width:
+                cur = next
+                continue
+            if cur != "":
+                out.push(cur)
+            cur = w
+            # a single word longer than the line: cut it
+            while text_width(cur, size, style) > width and len(cur) > 1:
+                var n = len(cur) - 1
+                while n > 1 and text_width(substr(cur, 0, n), size, style) > width:
+                    n -= 1
+                out.push(substr(cur, 0, n))
+                cur = substr(cur, n, len(cur) - n)
+        out.push(cur)
+    return out
+
+fn chat_chip(m: Str, x: Int, y: Int) -> Int:
+    let name = t("chat.mode." + m)
+    let w = text_width(name, 12, 0) + 16
+    let id = "chatmode|" + m
+    let on = chat_mode == m
+    fill_rrect(x, y, w, 22, 11, pick(on, C_STATUS, pick(is_hover(id), 0xFF33324A, C_INPUT)))
+    label(name, x + 8, y + 11, 12, pick(on, C_BRIGHT, C_TEXT), 0)
+    region(id, x, y, w, 22)
+    return w
+
+fn chat_button(id: Str, text: Str, x: Int, y: Int) -> Int:
+    let w = text_width(text, 12, 0) + 14
+    fill_rrect(x, y, w, 20, 3, pick(is_hover(id), 0xFF3A3955, 0xFF2C2B42))
+    label(text, x + 7, y + 10, 12, C_TEXT, 0)
+    region(id, x, y, w, 20)
+    return w
+
+# where the chat is drawn (the right panel sets these)
+global chat_x0 = 0
+global chat_w = 380
+
+# height of the character area (the divider under it can be dragged; kept in the settings)
+global chat_char_h = 0
+
+fn draw_chat_view():
+    let x0 = chat_x0
+    let w = chat_w
+    label(t("view.chat"), x0 + 20, TITLE_H + 17, UI_SMALL, C_TEXT, 0)
+    # "new chat" at the right edge, and the online state right next to it (W-28)
+    let nw = text_width(t("chat.new"), 12, 0) + 14
+    let nx = x0 + w - nw - 12
+    chat_button("chat_new", t("chat.new"), nx, TITLE_H + 7)
+    let state = pick_str(chat_online == 1, t("chat.online"), pick_str(chat_online == 0, t("chat.offline"), t("chat.checking")))
+    let sw = text_width(state, 11, 0)
+    let dot = pick(chat_online == 1, C_GREEN, pick(chat_online == 0, C_RED, C_YELLOW))
+    label(state, nx - 10 - sw, TITLE_H + 17, 11, C_DIM, 0)
+    fill_circle(nx - 18 - sw, TITLE_H + 17, 4, dot)
+    # the character: large, the divider under it sets the size
+    let top = TITLE_H + 34
+    let in_y = TITLE_H + body_h() - 62
+    let room = in_y - top
+    if chat_char_h <= 0:
+        chat_char_h = room * 55 / 100
+    chat_char_h = clampi(chat_char_h, 80, max(80, room - 120))
+    if chat_av_img >= 0:
+        var ih = chat_char_h - 8
+        var iw = ih * image_w(chat_av_img) / max(1, image_h(chat_av_img))
+        if iw > w - 16:
+            iw = w - 16
+            ih = iw * image_h(chat_av_img) / max(1, image_w(chat_av_img))
+        draw_image(chat_av_img, x0 + (w - iw) / 2, top + (chat_char_h - ih) / 2, iw, ih, 255)
+    else:
+        label_center(t("chat.simorgh"), x0 + w / 2, top + chat_char_h / 2, 16, C_DIM, 1)
+    let split_y = top + chat_char_h
+    fill_rect(x0 + 8, split_y, w - 16, 1, pick(is_hover("chat_split") or drag == "chat_split", C_FOCUS, C_BORDER))
+    region("chat_split", x0, split_y - 3, w, 7)
+    # the speaking mouth over the character's face (G2904)
+    if voice_speaking and chat_av_img >= 0:
+        voice_draw_mouth(x0, top, w)
+    # the line to type in, the microphone (G2908) and send
+    let send_w = 30
+    let mic_x = x0 + w - 12 - send_w - 6 - send_w
+    var hint = t("chat.placeholder.chat")
+    if voice_rec:
+        hint = t("chat.listening")
+    elif chat_stage == "asr":
+        hint = t("chat.hearing")
+    input_box("chat_input", x0 + 12, in_y, mic_x - 6 - x0 - 12, chat_input, hint, focus == "chat")
+    var mic_bg = pick(is_hover("chat_mic"), 0xFF3A3955, 0xFF2A2940)
+    if voice_rec:
+        mic_bg = C_RED
+    fill_rrect(mic_x, in_y, send_w, 24, 3, mic_bg)
+    voice_draw_mic(mic_x + send_w / 2, in_y + 12)
+    region("chat_mic", mic_x, in_y, send_w, 24)
+    let sx = x0 + w - 12 - send_w
+    fill_rrect(sx, in_y, send_w, 24, 3, pick(chat_busy(), 0xFF3A3955, pick(is_hover("chat_send"), 0xFF6A40E0, C_STATUS)))
+    icon("play", sx + 9, in_y + 6, 12, C_BRIGHT)
+    region("chat_send", sx, in_y, send_w, 24)
+    let key_line = pick_str(chat_key() == "", t("chat.key_missing"), t("chat.key_set"))
+    label(key_line + "  ·  " + chat_base(), x0 + 14, in_y + 40, 11, pick(chat_key() == "", C_YELLOW, C_DIM), 0)
+    region("chat_key", x0 + 12, in_y + 30, w - 24, 20)
+    # the conversation (text, pictures, films; code goes straight into the project), bottom-anchored
+    let pane_y = split_y + 2
+    let pane_h = in_y - 8 - pane_y
+    region("chatpane", x0, pane_y, w, pane_h)
+    let text_w = w - 40
+    if len(chat_text) == 0:
+        var y = pane_y + 12
+        for line in wrap_text(t("chat.welcome"), text_w, UI, 0):
+            label(line, x0 + 20, y + 9, UI, C_DIM, 0)
+            y += 19
+        return
+    # heights first
+    var heights: [Int] = []
+    var total = 0
+    for i in 0..len(chat_text):
+        var h = 24 + len(wrap_cached(chat_shown(i), text_w)) * 19
+        if chat_img[i] >= 0:
+            h += chat_img_h(i, text_w) + 8
+        if chat_role[i] == "simorgh" and (chat_file[i] != "" or chat_pend_ask(i)):
+            h += 26
+        heights.push(h + 10)
+        total += h + 10
+    chat_max_scroll = max(0, total - pane_h + 8)
+    chat_scroll = clampi(chat_scroll, 0, chat_max_scroll)
+    var y = pane_y + pane_h - total + chat_scroll
+    if total < pane_h:
+        y = pane_y + 8
+    clip(x0, pane_y, w, pane_h)
+    for i in 0..len(chat_text):
+        let h = heights[i]
+        if y + h >= pane_y and y <= pane_y + pane_h:
+            draw_chat_message(i, x0 + 12, y, w - 24, text_w)
+        y += h
+    unclip()
+
+fn chat_img_h(i: Int, text_w: Int) -> Int:
+    let iw = image_w(chat_img[i])
+    let ih = image_h(chat_img[i])
+    if iw <= 0:
+        return 0
+    return ih * min(iw, text_w) / iw
+
+# the text shown for a message (a dots animation while Simorgh works)
+fn chat_shown(i: Int) -> Str:
+    if i == chat_slot and chat_busy() and chat_stage != "tts":
+        let dots = substr("...", 0, 1 + (chat_dots / 3) % 3)
+        if chat_text[i] == "":
+            return t("chat.thinking") + dots
+        return chat_text[i] + dots
+    return chat_text[i]
+
+fn draw_chat_message(i: Int, x: Int, y: Int, w: Int, text_w: Int):
+    let me = chat_role[i] == "user"
+    if not me:
+        fill_rrect(x, y, w, 2, 1, 0x30FFFFFF)
+    let who = pick_str(me, t("chat.you"), t("chat.simorgh"))
+    label(who, x + 8, y + 12, 12, pick(me, C_DIM, C_ACCENT), 1)
+    var ly = y + 24
+    var in_code = false
+    for line in wrap_cached(chat_shown(i), text_w):
+        let fence = starts_with(trim(line), "```")
+        if fence:
+            in_code = not in_code
+        if in_code or fence:
+            # code on a dark band; the ``` lines themselves are only the band's edges
+            fill_rect(x + 4, ly, w - 8, 19, 0xFF15141E)
+            if not fence:
+                label(line, x + 10, ly + 9, 12, C_TEXT, 2)
+        elif has_rtl(line):
+            label_right(line, x + w - 8, ly + 9, UI, C_BRIGHT, 0)
+        else:
+            label(line, x + 8, ly + 9, UI, C_BRIGHT, 0)
+        ly += 19
+    if chat_img[i] >= 0:
+        let iw = min(image_w(chat_img[i]), text_w)
+        let ih = chat_img_h(i, text_w)
+        draw_image(chat_img[i], x + 8, ly + 4, iw, ih, 255)
+        ly += ih + 8
+    if not me:
+        var bx = x + 8
+        if chat_file[i] != "":
+            chat_button("chatopen|" + str(i), t("chat.open"), bx, ly + 3)
+        elif chat_pend_ask(i):
+            bx += chat_button("chatmake", t("chat.create"), bx, ly + 3) + 6
+            chat_button("chatskip", t("chat.skip"), bx, ly + 3)
+
+# ---------------- input ----------------
+fn chat_click(r: Str) -> Bool:
+    if r == "chat_split":
+        drag = "chat_split"
+    elif r == "chat_input":
+        focus = "chat"
+    elif r == "chat_send":
+        voice_end_conversation()
+        chat_send()
+    elif r == "chatmake":
+        chat_pend_answer(true)
+    elif r == "chatskip":
+        chat_pend_answer(false)
+    elif r == "chat_mic":
+        voice_toggle()
+    elif r == "chat_new":
+        chat_clear()
+    elif r == "chat_key":
+        open_quick_input("simorgh_key", "")
+    elif starts_with(r, "chatact|"):
+        chat_action(part(r, "|", 1))
+    elif starts_with(r, "chatrep|"):
+        chat_replace_file(int(part(r, "|", 1)))
+    elif starts_with(r, "chatmode|"):
+        chat_mode = part(r, "|", 1)
+        focus = "chat"
+    elif starts_with(r, "chatins|"):
+        let code = first_code_block(chat_text[int(part(r, "|", 1))])
+        if path == "":
+            new_file()
+        focus = "editor"
+        push_undo("paste")
+        insert_text(code)
+    elif starts_with(r, "chatopen|"):
+        let f = chat_file[int(part(r, "|", 1))]
+        let ext = lower(extension(f))
+        if ext == "qq" or ext == "txt" or ext == "json":
+            open_file(f)
+        else:
+            run_cmd("xdg-open", f, 5000)
+    else:
+        return false
+    return true
+
+fn chat_key_event(ev: Str):
+    let name = part(ev, ":", 1)
+    if name == "Return":
+        voice_end_conversation()
+        chat_send()
+    else:
+        chat_input = edit_field(chat_input, ev)
+
+# ---------------- helpers ----------------
+fn split_text(s: Str, sep: Str) -> [Str]:
+    var out: [Str] = []
+    for k in 0..part_count(s, sep):
+        out.push(part(s, sep, k))
+    return out
+
+# the parsed value, or null when the text is not JSON
+fn json_of(s: Str) -> Json:
+    match json_parse(s):
+        Some(j):
+            return j
+        None:
+            return json_null()
+    return json_null()
+
+global wrap_cache: Map[Str, [Str]] = {}
+global wrap_cache_n = 0
+
+# wrap_text with memory: the transcript is drawn every frame, its texts rarely change
+fn wrap_cached(s: Str, width: Int) -> [Str]:
+    let key = str(width) + "|" + s
+    if wrap_cache.has(key):
+        return wrap_cache[key]
+    if wrap_cache_n > 400:
+        let empty: Map[Str, [Str]] = {}
+        wrap_cache = empty
+        wrap_cache_n = 0
+    let r = wrap_text(s, width, UI, 0)
+    wrap_cache[key] = r
+    wrap_cache_n += 1
+    return r
+
+# ---------------- online check and the character (W-27, W-28) ----------------
+# chat_online: -1 not known yet, 0 offline, 1 online (the site answered). The character's picture comes from the site's
+# /api/simorgh/avatar (the same talking character as on the site) and is kept in ~/.cache/ghoghnoos.
+global chat_online = -1
+global chat_next_check = 0
+global chat_bg = ""
+global chat_av_state = ""
+global chat_av_version = ""
+global chat_av_img = -1
+
+# something is running (the event loop then looks ten times a second)
+fn chat_active() -> Bool:
+    return chat_busy() or chat_bg != "" or voice_rec or voice_speaking
+
+# look again now (panel opened, or a message while not known)
+fn chat_wake():
+    if env("QQ_CHAT_ASSUME_ONLINE") != "":
+        chat_online = 1
+        return
+    if snapshot_mode:
+        # pictures for tests replay events at once: look now, waiting
+        chat_bg_stop()
+        web_request("GET", chat_base() + "/api/health", "", "", 8000)
+        chat_online = pick(web_status() > 0, 1, 0)
+        chat_next_check = time_ms() + 30000
+        if chat_online == 1 and chat_av_state == "":
+            chat_av_state = "none"
+            let j = json_of(web_request("GET", chat_base() + "/api/simorgh/avatar", "", "", 15000))
+            voice_read_face(j)
+            let v = json_text(json_get(json_get(j, "avatar"), "version"))
+            if v != "":
+                let img = web_request("GET", chat_base() + "/api/simorgh/avatar?img=" + v, "", "", 30000)
+                let file = join_path(home_dir(), ".cache/ghoghnoos/simorgh-avatar-" + v + ".png")
+                make_dir(dir_name(file))
+                if web_status() == 200 and write_file(file, img):
+                    chat_av_img = load_image(file)
+                    chat_av_state = "done"
+        return
+    if chat_bg == "":
+        chat_next_check = 0
+
+fn chat_bg_stop():
+    if chat_bg != "":
+        web_finish()
+        chat_bg = ""
+
+fn chat_background() -> Bool:
+    if env("QQ_CHAT_ASSUME_ONLINE") != "":
+        chat_online = 1
+        return false
+    if chat_bg == "":
+        if not right_visible:
+            return false
+        if time_ms() >= chat_next_check:
+            if web_begin("GET", chat_base() + "/api/health", "", "", 8000):
+                chat_bg = "health"
+            else:
+                chat_online = 0
+                chat_next_check = time_ms() + 10000
+                return true
+        elif chat_online == 1 and chat_av_state == "":
+            if web_begin("GET", chat_base() + "/api/simorgh/avatar", "", "", 15000):
+                chat_bg = "avatar"
+                chat_av_state = "asking"
+        return false
+    if not web_done():
+        return false
+    let body = web_finish()
+    let st = web_status()
+    let kind = chat_bg
+    chat_bg = ""
+    if kind == "health":
+        let was = chat_online
+        chat_online = pick(st > 0, 1, 0)
+        chat_next_check = time_ms() + pick(chat_online == 1, 30000, 10000)
+        return was != chat_online
+    if kind == "avatar":
+        voice_read_face(json_of(body))
+        let v = json_text(json_get(json_get(json_of(body), "avatar"), "version"))
+        if st != 200 or v == "":
+            chat_av_state = "none"
+            return false
+        chat_av_version = v
+        let file = join_path(home_dir(), ".cache/ghoghnoos/simorgh-avatar-" + v + ".png")
+        if exists(file):
+            chat_av_img = load_image(file)
+            chat_av_state = "done"
+            return true
+        if web_begin("GET", chat_base() + "/api/simorgh/avatar?img=" + v, "", "", 30000):
+            chat_bg = "avatar-img"
+        return false
+    if kind == "avatar-img":
+        chat_av_state = "none"
+        if st == 200 and byte_len(body) > 0:
+            let dir = join_path(home_dir(), ".cache/ghoghnoos")
+            make_dir(dir)
+            let file = join_path(dir, "simorgh-avatar-" + chat_av_version + ".png")
+            if write_file(file, body):
+                chat_av_img = load_image(file)
+                if chat_av_img >= 0:
+                    chat_av_state = "done"
+        return true
+    return false
+
+# ---------------- code commands (W-29): read, fix, debug ----------------
+fn chat_action(kind: Str):
+    if path == "" or chat_busy():
+        return
+    save_file(path)
+    chat_mode = "code"
+    var text = ""
+    if kind == "read":
+        text = t("chat.ask.read")
+    elif kind == "fix":
+        let out = run_cmd(compiler(), qq_args("check\n" + path), 30000)
+        text = t("chat.ask.fix") + "\n\n" + trim(out)
+    else:
+        let out = run_cmd(compiler(), qq_args("run\n" + path), 20000)
+        text = t("chat.ask.debug") + "\n\n" + tf("chat.exit_code", "n", str(exit_code())) + "\n" + trim(out)
+    chat_input = text
+    chat_send()
+
+# the whole open file becomes the code of a Simorgh answer (one undo step)
+fn chat_replace_file(i: Int):
+    let code = first_code_block(chat_text[i])
+    if code == "" or path == "":
+        return
+    push_undo("paste")
+    buffer = code
+    row = 0
+    col = 0
+    top = 0
+    sel_on = false
+    mark_dirty()
+    focus = "editor"
+
+# ---------------- what the request is about (W-29: spoken or typed, no mode buttons) ----------------
+global chat_extra = ""
+
+fn has_any(s: Str, words: [Str]) -> Bool:
+    let l = lower(s)
+    for w in words:
+        if contains(l, w):
+            return true
+    return false
+
+fn chat_detect(text: Str) -> Str:
+    let make = has_any(text, ["بساز", "درست کن", "بکش", "make", "create", "draw", "generate"])
+    if make and has_any(text, ["انیمیشن", "animation", "سه‌بعدی", "سه بعدی", "3d"]):
+        return "animation"
+    if make and has_any(text, ["فیلم", "ویدیو", "ویدئو", "video", "film", "movie"]):
+        return "video"
+    if make and has_any(text, ["عکس", "تصویر", "نقاشی", "image", "picture", "photo"]):
+        return "image"
+    if path != "":
+        return "code"
+    return "chat"
+
+# what the compiler or a run says, added to the request (not shown) when the user asks to fix or debug
+fn chat_context(text: Str) -> Str:
+    if path == "":
+        return ""
+    if has_any(text, ["اصلاح", "تصحیح", "درست کن", "fix", "correct"]):
+        save_file(path)
+        return t("chat.ask.fix") + "\n" + trim(run_cmd(compiler(), qq_args("check\n" + path), 30000))
+    if has_any(text, ["دیباگ", "اشکال", "خطا", "اجرا", "debug", "run", "error"]):
+        save_file(path)
+        let out = run_cmd(compiler(), qq_args("run\n" + path), 20000)
+        return t("chat.ask.debug") + "\n" + tf("chat.exit_code", "n", str(exit_code())) + "\n" + trim(out)
+    return ""
+
+# ---------------- code goes straight into the project (W-29) ----------------
+# Each ``` block of an answer is written to a file of the project: the first line after the fence may name it
+# ("```qq src/main.gh" or "```src/main.gh"), otherwise the open file. The old text is kept in .ghoghnoos/history.
+# Paths outside the project folder are refused. The answer shown keeps the words and a line per file.
+fn chat_apply_code(answer: Str) -> Str:
+    var shown: [Str] = []
+    var notes: [Str] = []
+    var p = 0
+    while true:
+        let a = find(answer, "```", p)
+        if a < 0:
+            shown.push(substr(answer, p, len(answer) - p))
+            break
+        shown.push(substr(answer, p, a - p))
+        let nl = find(answer, "\n", a)
+        if nl < 0:
+            break
+        let head = trim(substr(answer, a + 3, nl - a - 3))
+        var b = find(answer, "```", nl + 1)
+        if b < 0:
+            b = len(answer)
+        let code = substr(answer, nl + 1, b - nl - 1)
+        p = min(len(answer), b + 3)
+        var target = ""
+        for w in split_text(replace(head, "\t", " "), " "):
+            if contains(w, "/") or contains(w, "."):
+                target = w
+        if target == "":
+            target = path
+        elif not starts_with(target, "/"):
+            target = join_path(root, target)
+        if target == "":
+            continue
+        let rel = rel_path(target)
+        if contains(target, "..") or not starts_with(abs_path(target), abs_path(root) + "/"):
+            notes.push(tf("chat.apply_refused", "f", target))
+            continue
+        # a file that is not there yet is made only after the user says yes (G2906)
+        if not exists(target):
+            chat_pend_path.push(target)
+            chat_pend_code.push(code)
+            notes.push(tf("chat.new_file_ask", "f", rel))
+            continue
+        # keep the old text, then write the new one
+        if exists(target):
+            let hist = join_path(root, ".ghoghnoos/history")
+            make_dir(hist)
+            write_file(join_path(hist, base_name(target) + "." + str(time_ms())), read_file(target))
+        make_dir(dir_name(target))
+        if write_file(target, code):
+            notes.push(tf("chat.applied", "f", rel))
+            if target == path:
+                push_undo("paste")
+                buffer = code
+                dict_set("dirty", path, "0")
+    if len(chat_pend_path) > 0:
+        # the message that asks (chat_slot: the answer being filled)
+        chat_pend_msg = chat_slot
+    var text = trim(shown.join(""))
+    for n in notes:
+        text = text + "\n" + n
+    return trim(text)
+
+# ---------------- new files wait for the user's yes (G2906) ----------------
+global chat_pend_path: [Str] = []
+global chat_pend_code: [Str] = []
+global chat_pend_msg = -1
+
+fn chat_pend_ask(i: Int) -> Bool:
+    return i == chat_pend_msg and len(chat_pend_path) > 0
+
+fn chat_pend_drop():
+    let no_s: [Str] = []
+    chat_pend_path = no_s
+    chat_pend_code = no_s
+    chat_pend_msg = -1
+
+# yes: make the files (each checked again: still inside the project, still not there); no: drop them
+fn chat_pend_answer(yes: Bool):
+    var notes: [Str] = []
+    for k in 0..len(chat_pend_path):
+        let target = chat_pend_path[k]
+        let rel = rel_path(target)
+        if not yes:
+            notes.push(tf("chat.skipped", "f", rel))
+        elif contains(target, "..") or not starts_with(abs_path(target), abs_path(root) + "/") or exists(target):
+            notes.push(tf("chat.apply_refused", "f", rel))
+        else:
+            make_dir(dir_name(target))
+            if write_file(target, chat_pend_code[k]):
+                notes.push(tf("chat.created", "f", rel))
+    chat_pend_drop()
+    chat_add("simorgh", notes.join("\n"), chat_mode)
+
+# short answers, typed or spoken (punctuation and case do not matter)
+fn chat_answer_word(text: Str) -> Str:
+    var w = lower(trim(text))
+    for c in [".", "!", "?", "؟", "،", ","]:
+        w = replace(w, c, "")
+    return trim(w)
+
+fn chat_is_yes(text: Str) -> Bool:
+    let w = chat_answer_word(text)
+    for y in ["بله", "بلی", "آره", "اره", "بساز", "باشه", "حتما", "حتماً", "آری", "yes", "y", "ok", "okay", "sure"]:
+        if w == y or starts_with(w, y + " "):
+            return true
+    return false
+
+fn chat_is_no(text: Str) -> Bool:
+    let w = chat_answer_word(text)
+    for n in ["نه", "نخیر", "لازم نیست", "نساز", "no", "n", "nope"]:
+        if w == n or starts_with(w, n + " "):
+            return true
+    return false
+
+# ---------------- voice (G2908, G2904, G2909): talk with Simorgh ----------------
+# The microphone listens after a press (red, at most voice_max_ms). The end of a sentence is found from silence: once
+# speech was heard (loudness over voice_loud), voice_end_ms of quiet sends it by itself (a second press sends at once).
+# The sound goes to the site's /api/simorgh/asr; the text comes back and is sent like a typed question. An answer to a
+# spoken question is spoken back (/api/simorgh/tts) while the mouth moves with the loudness. A spoken question starts a
+# conversation (voice_conv): when Simorgh has finished speaking, the microphone opens again by itself. The conversation
+# ends when nothing is said for voice_idle_ms, when the microphone is pressed while she speaks, or when the user types or
+# starts a new chat.
+# Tests: QQ_MIC_FILE (WAV files separated by ":", one per listening, played into the "microphone" at their real speed;
+# when they run out the microphone hears silence), QQ_AUDIO_OFF (nothing is played), QQ_VOICE_IDLE_MS.
+global voice_rec = false
+global voice_rec_start_ms = 0
+global voice_rec_end_ms = 0
+global voice_level = 0
+global voice_asked = false
+global voice_speaking = false
+global voice_max_ms = 30000
+global voice_end_ms = 1200
+# speech = louder than voice_loud and than 2.5 times the room's noise (measured while listening; the first
+# voice_settle_ms are skipped: a microphone clicks when it opens). Measured on the owner's laptop: room noise 900..1750.
+global voice_loud = 2500
+global voice_settle_ms = 400
+global voice_noise = 0
+# something above the noise was heard (perhaps a soft voice): a listening the user started is then not dropped
+global voice_maybe = false
+global voice_heard_any = false
+global voice_last_loud_ms = 0
+global voice_conv = false
+global voice_auto = false
+global voice_played_bytes = 0
+global voice_stop_ms = 0
+# the test microphone: the files still to be "said", the one being said and how much of it has been heard
+global voice_test_files = -1
+global voice_test_pcm = ""
+global voice_test_rate = 16000
+global voice_test_pos = 0
+
+fn voice_idle_ms() -> Int:
+    if env("QQ_VOICE_IDLE_MS") != "":
+        return int(env("QQ_VOICE_IDLE_MS"))
+    return 8000
+
+fn voice_testing() -> Bool:
+    return env("QQ_MIC_FILE") != ""
+
+# the next test file ("" sound when they ran out)
+fn voice_test_next():
+    if voice_test_files < 0:
+        voice_test_files = 0
+    let all = env("QQ_MIC_FILE")
+    voice_test_pcm = ""
+    voice_test_rate = audio_rate
+    voice_test_pos = 0
+    if voice_test_files < part_count(all, ":"):
+        voice_test_pcm = pcm_from_wav(read_raw(part(all, ":", voice_test_files)))
+        voice_test_rate = max(1, wav_rate)
+    voice_test_files += 1
+
+fn voice_toggle():
+    if voice_rec:
+        # send what was said so far
+        voice_stop()
+        return
+    if voice_speaking:
+        # quiet, and the conversation ends
+        voice_quiet()
+        voice_conv = false
+        return
+    if chat_busy():
+        return
+    if chat_online == -1:
+        chat_wake()
+    if chat_online != 1:
+        chat_add("simorgh", pick_str(chat_online == 0, t("chat.offline_msg"), t("chat.checking")), chat_mode)
+        chat_wake()
+        return
+    voice_listen(false)
+
+# opens the microphone (auto: reopened by the conversation, not by a press)
+fn voice_listen(auto: Bool):
+    chat_bg_stop()
+    if voice_testing():
+        voice_test_next()
+    elif not audio_rec_begin():
+        voice_conv = false
+        chat_add("simorgh", tf("chat.mic_failed", "e", audio_error), chat_mode)
+        return
+    voice_rec = true
+    voice_auto = auto
+    voice_level = 0
+    voice_heard_any = false
+    voice_noise = 0
+    voice_maybe = false
+    voice_rec_start_ms = time_ms()
+    voice_last_loud_ms = time_ms()
+    voice_rec_end_ms = time_ms() + voice_max_ms
+
+# what the microphone has taken in (the test microphone: the part of the file "said" so far, all of it after a press)
+fn voice_rec_take(all: Bool) -> Str:
+    if voice_testing():
+        if all:
+            return voice_test_pcm
+        return byte_slice(voice_test_pcm, 0, min(voice_test_pos, byte_len(voice_test_pcm)))
+    let pcm = audio_rec_end()
+    audio_close()
+    return pcm
+
+fn voice_rate() -> Int:
+    if voice_testing():
+        return voice_test_rate
+    return audio_rate
+
+# closes the microphone without sending anything
+fn voice_cancel():
+    if not voice_rec:
+        return
+    voice_rec = false
+    voice_level = 0
+    voice_rec_take(false)
+
+fn voice_stop():
+    voice_send(voice_rec_take(true))
+
+fn voice_send(pcm: Str):
+    voice_rec = false
+    voice_level = 0
+    let rate = voice_rate()
+    # less than a third of a second: nothing was said
+    if byte_len(pcm) < rate * 2 / 3:
+        voice_conv = false
+        chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
+        return
+    chat_stage = "asr"
+    chat_slot = -1
+    chat_req = 1
+    let url = chat_base() + "/api/simorgh/asr?lang=fa"
+    if not web_begin("POST", url, "Content-Type: audio/wav\nAccept: application/json", wav_from_pcm(pcm, rate), 120000):
+        chat_stage = ""
+        chat_req = -1
+        voice_conv = false
+        chat_add("simorgh", tf("chat.no_server", "u", chat_base()), chat_mode)
+
+# the text the site heard: sent as the question (spoken, so the answer is spoken too, and the conversation goes on)
+fn voice_heard(body: Str, status: Int):
+    let text = trim(json_text(json_get(json_of(body), "text")))
+    if status != 200:
+        voice_conv = false
+        chat_add("simorgh", chat_error(body, status), chat_mode)
+        return
+    if text == "":
+        if voice_conv:
+            # a noise, not words: listen again
+            voice_listen(true)
+            return
+        chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
+        return
+    chat_input = text
+    chat_send()
+    voice_asked = chat_busy()
+    voice_conv = voice_asked
+
+# the answer could not be spoken: the conversation still goes on
+fn voice_next_turn():
+    if voice_conv and not voice_rec and not voice_speaking and not chat_busy():
+        voice_listen(true)
+
+# what is read aloud: the text without code blocks, at most 1500 letters (the site's limit)
+fn voice_text(s: Str) -> Str:
+    var out = ""
+    var in_code = false
+    for k in 0..part_count(s, "\n"):
+        let line = part(s, "\n", k)
+        if starts_with(trim(line), "```"):
+            in_code = not in_code
+        elif not in_code and not starts_with(line, "✓"):
+            out = out + line + "\n"
+    out = trim(out)
+    if len(out) > 1500:
+        out = substr(out, 0, 1500)
+    return out
+
+fn voice_say(text: Str):
+    voice_asked = false
+    let say = voice_text(text)
+    if say == "":
+        voice_next_turn()
+        return
+    chat_stage = "tts"
+    chat_req = 1
+    if not web_begin("POST", chat_base() + "/api/simorgh/tts", "Content-Type: application/json", "{\"text\":" + json_quote(say) + "}", 120000):
+        chat_stage = ""
+        chat_req = -1
+        voice_next_turn()
+
+fn voice_play(body: Str, status: Int):
+    let pcm = pcm_from_wav(body)
+    if status != 200 or pcm == "":
+        voice_next_turn()
+        return
+    voice_played_bytes = byte_len(pcm)
+    if env("QQ_AUDIO_OFF") != "":
+        # tests: the mouth moves for as long as the sound would last
+        voice_speaking = true
+        voice_level = 9000
+        voice_stop_ms = time_ms() + byte_len(pcm) * 1000 / max(1, wav_rate * 2 * wav_channels)
+        return
+    if audio_play_begin(pcm, wav_rate, wav_channels):
+        voice_speaking = true
+    else:
+        audio_close()
+        voice_next_turn()
+
+fn voice_quiet():
+    voice_speaking = false
+    voice_level = 0
+    if audio_playing():
+        audio_close()
+        play_stage = ""
+
+# called by chat_tick: true when something on screen changed
+fn voice_tick() -> Bool:
+    if voice_rec:
+        let now = time_ms()
+        if voice_testing():
+            # the test file is "said" at its real speed; after its end, silence
+            let upto = (now - voice_rec_start_ms) * voice_test_rate / 1000 * 2
+            let n = byte_len(voice_test_pcm)
+            if upto > voice_test_pos and voice_test_pos < n:
+                voice_level = pcm_level(byte_slice(voice_test_pcm, voice_test_pos, min(upto, n) - voice_test_pos))
+            else:
+                voice_level = 0
+            voice_test_pos = max(voice_test_pos, upto)
+        else:
+            voice_level = audio_rec_step()
+            if audio_error != "":
+                voice_rec = false
+                voice_conv = false
+                audio_rec_end()
+                audio_close()
+                chat_add("simorgh", tf("chat.mic_failed", "e", audio_error), chat_mode)
+                return true
+        if now - voice_rec_start_ms >= voice_settle_ms and voice_is_speech(voice_level):
+            voice_heard_any = true
+            voice_last_loud_ms = now
+        if voice_heard_any and now - voice_last_loud_ms >= voice_end_ms:
+            # the sentence ended
+            voice_send(voice_rec_take(false))
+        elif not voice_heard_any and now - voice_rec_start_ms >= voice_idle_ms() and (voice_auto or not voice_maybe):
+            # nothing said: listening ends (and with it the conversation)
+            let auto = voice_auto
+            voice_cancel()
+            voice_conv = false
+            if not auto:
+                chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
+        elif now >= voice_rec_end_ms:
+            voice_send(voice_rec_take(false))
+        return true
+    if voice_speaking:
+        var done = false
+        if env("QQ_AUDIO_OFF") != "":
+            voice_level = pick(time_ms() / 120 % 2 == 0, 9000, 2000)
+            done = time_ms() >= voice_stop_ms
+        elif audio_play_step() or audio_error != "":
+            done = true
+            audio_close()
+        else:
+            voice_level = play_level
+        if done:
+            voice_speaking = false
+            voice_level = 0
+            # her turn is over: the user's turn
+            voice_next_turn()
+        return true
+    return false
+
+# is this loudness speech? (also follows the room's noise, slowly, from what is clearly not speech)
+fn voice_is_speech(level: Int) -> Bool:
+    if level <= 0:
+        return false
+    if voice_noise == 0:
+        # start from a quiet room and follow the real one (the first sound may already be speech)
+        voice_noise = voice_loud / 3
+    let speech = level >= max(voice_loud, voice_noise * 5 / 2)
+    if level >= voice_noise * 2:
+        voice_maybe = true
+    if not speech and level < voice_noise * 2:
+        voice_noise = (voice_noise * 7 + level) / 8
+    return speech
+
+# the user takes over with the keyboard or a new chat: the conversation ends
+fn voice_end_conversation():
+    voice_conv = false
+    voice_cancel()
+    voice_quiet()
+
+# the microphone sign (a rounded body on a stand); its light shows the loudness while listening
+fn voice_draw_mic(cx: Int, cy: Int):
+    let c = pick(voice_rec, C_BRIGHT, C_TEXT)
+    fill_rrect(cx - 3, cy - 8, 7, 11, 3, c)
+    fill_rect(cx - 6, cy + 1, 1, 3, c)
+    fill_rect(cx + 6, cy + 1, 1, 3, c)
+    fill_rect(cx - 5, cy + 4, 11, 1, c)
+    fill_rect(cx, cy + 5, 1, 3, c)
+    fill_rect(cx - 3, cy + 8, 7, 1, c)
+    if voice_rec and voice_level > 600:
+        fill_circle(cx + 9, cy - 8, 2, C_GREEN)
+
+# the face points of the character picture (468 points, 0..1), read once from the avatar answer
+global voice_face_x: [Float] = []
+global voice_face_y: [Float] = []
+
+# the jaw moves with the sound: inside a window from the inner upper lip (point 13) down past the chin (152), as wide as
+# the jaw (58, 288, 172, 397), the picture is drawn again a little higher, so the lower lip rises over the open mouth of
+# the photo; loud sound leaves the mouth as open as in the photo, silence closes it (gap = inner lips 13..14)
+global voice_mouth = 0
+
+fn voice_draw_mouth(x0: Int, top: Int, w: Int):
+    if len(voice_face_x) < 400:
+        return
+    var ih = chat_char_h - 8
+    var iw = ih * image_w(chat_av_img) / max(1, image_h(chat_av_img))
+    if iw > w - 16:
+        iw = w - 16
+        ih = iw * image_h(chat_av_img) / max(1, image_w(chat_av_img))
+    let ix = x0 + (w - iw) / 2
+    let iy = top + (chat_char_h - ih) / 2
+    let gap = int((voice_face_y[14] - voice_face_y[13]) * float(ih))
+    if gap < 2:
+        return
+    # 0..100: how open; smoothed so the jaw does not flicker
+    let want = min(100, voice_level * 100 / 9000)
+    voice_mouth = (voice_mouth + want) / 2
+    let shift = gap * (100 - voice_mouth) / 100
+    if shift < 1:
+        return
+    var left = 1.0
+    var right = 0.0
+    for k in [58, 288, 172, 397, 61, 291]:
+        left = fmin(left, voice_face_x[k])
+        right = fmax(right, voice_face_x[k])
+    let cx0 = ix + int(left * float(iw))
+    let cx1 = ix + int(right * float(iw))
+    let cy0 = iy + int(voice_face_y[13] * float(ih)) + 1
+    let cy1 = iy + int(voice_face_y[152] * float(ih)) + gap
+    clip(cx0, cy0, cx1 - cx0, cy1 - cy0)
+    draw_image(chat_av_img, ix, iy - shift, iw, ih, 255)
+    unclip()
+
+fn fmin(a: Float, b: Float) -> Float:
+    if a < b:
+        return a
+    return b
+
+fn fmax(a: Float, b: Float) -> Float:
+    if a > b:
+        return a
+    return b
+
+fn voice_read_face(j: Json):
+    voice_face_x = []
+    voice_face_y = []
+    let face = json_get(json_get(j, "avatar"), "face")
+    var k = 0
+    while k < json_len(face):
+        let p = json_at(face, k)
+        voice_face_x.push(json_num(json_at(p, 0)))
+        voice_face_y.push(json_num(json_at(p, 1)))
+        k += 1

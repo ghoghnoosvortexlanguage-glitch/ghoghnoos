@@ -6,7 +6,7 @@
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/ghoghnoos
-out="$("$BIN" run language/tests/camera/vectors_camera.qq 2>&1)"
+out="$("$BIN" run language/tests/camera/vectors_camera.gh 2>&1)"
 echo "$out"
 if echo "$out" | grep -q FAIL || ! echo "$out" | grep -q PASS; then
     echo "FAIL  camera"

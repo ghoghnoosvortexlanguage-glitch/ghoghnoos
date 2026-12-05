@@ -273,3 +273,6 @@ check.borrow_return=قرض («&») را نمی‌توان از تابع برگر
 check.unsafe_only=فراخوانی «{1}» فقط درون بلوک unsafe یا تابع unsafe fn مجاز است
 check.raw_type_only=نوع اشاره‌گر خام «{1}» فقط درون بلوک unsafe مجاز است
 check.for_index_type=for با اندیس فقط روی فهرست، Map و متن ممکن است، نه {1}
+
+main.retired_ext=پسوند .qq منسوخ شده؛ فایل را به .gh تغییر نام بده
+main.bad_ext=فقط فایل .gh پذیرفته می‌شود؛ این فایل: {1}

@@ -1,0 +1,644 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gen_unicode.gh: builds language/lib/qq/unicode_data.gh and the compact test-case files under
+# language/tests/unicode/ from the official Unicode Character Database (UCD) text files.
+#
+#   ghoghnoos run language/tools/gen_unicode.gh <ucd-dir>
+#
+# <ucd-dir> holds these files, downloaded from https://www.unicode.org/Public/UCD/latest/ucd/:
+#   auxiliary/GraphemeBreakProperty.txt   auxiliary/WordBreakProperty.txt   auxiliary/SentenceBreakProperty.txt
+#   auxiliary/GraphemeBreakTest.txt       auxiliary/WordBreakTest.txt       auxiliary/SentenceBreakTest.txt
+#   DerivedCoreProperties.txt (Indic_Conjunct_Break)   emoji/emoji-data.txt (Extended_Pictographic)
+#   UnicodeData.txt   CompositionExclusions.txt   NormalizationTest.txt   (modules 3 and 4: normalization)
+#   extracted/DerivedBidiClass.txt   BidiBrackets.txt   BidiTest.txt   BidiCharacterTest.txt   (bidi, UAX #9)
+# The generated files are committed, so building and testing the language needs no network; this tool is
+# only run when a new UCD version is adopted. property ranges are emitted as flat sorted [start, end, value]
+# triples, which unicode.gh binary-searches.
+
+fn ucd_arg() -> Str:
+    if len(arg(1)) > 0:
+        return arg(1)
+    let e = env("QQ_UCD")
+    if e == "":
+        print("usage: gen_unicode.gh <ucd-dir>   (or set QQ_UCD)")
+        exit(2)
+    return e
+
+fn hexv(s: Str) -> Int:
+    var n = 0
+    if s.is_empty():
+        return -1
+    for c in s:
+        let d = char_code(c)
+        if d >= 48 and d <= 57:
+            n = n * 16 + (d - 48)
+        elif d >= 65 and d <= 70:
+            n = n * 16 + (d - 55)
+        elif d >= 97 and d <= 102:
+            n = n * 16 + (d - 87)
+        else:
+            return -1
+    return n
+
+fn range_start(range: Str) -> Int:
+    if contains(range, ".."):
+        return hexv(trim(part(range, "..", 0)))
+    return hexv(trim(range))
+
+fn range_end(range: Str) -> Int:
+    if contains(range, ".."):
+        return hexv(trim(part(range, "..", 1)))
+    return hexv(trim(range))
+
+# the last ';'-separated field of a property line (Grapheme_Cluster_Break writes two, InCB three)
+fn range_value(head: Str) -> Str:
+    let n = part_count(head, ";")
+    return trim(part(head, ";", n - 1))
+
+# the property name a line is about, if the file mixes properties (DerivedCoreProperties)
+fn range_prop(head: Str) -> Str:
+    if part_count(head, ";") >= 3:
+        return trim(part(head, ";", 1))
+    return ""
+
+struct Ranges:
+    starts: [Int]
+    ends: [Int]
+    ids: [Int]
+
+fn class_id(name: Str, names: [Str]) -> Int:
+    var i = 0
+    while i < len(names):
+        if names[i] == name:
+            return i
+        i += 1
+    return -1
+
+fn parse_file(path: Str, prop: Str, names: [Str]) -> Ranges:
+    var starts: [Int] = []
+    var ends: [Int] = []
+    var ids: [Int] = []
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        let cut = find(line, "#", 0)
+        var head = line
+        if cut >= 0:
+            head = substr(line, 0, cut)
+        head = trim(head)
+        if head == "":
+            continue
+        # a mixed-property file names the property in the second field (InCB) or as the value (emoji-data)
+        if prop != "" and range_prop(head) != prop and range_value(head) != prop:
+            continue
+        let value = range_value(head)
+        let id = class_id(value, names)
+        if id < 0:
+            print("unknown " + prop + " value: " + value + " in " + path)
+            exit(1)
+        let rng = trim(part(head, ";", 0))
+        starts.push(range_start(rng))
+        ends.push(range_end(rng))
+        ids.push(id)
+    return Ranges(starts: starts, ends: ends, ids: ids)
+
+fn order_by_start(starts: [Int]) -> [Int]:
+    var res: [Int] = []
+    var done: [Int] = []
+    var i = 0
+    while i < len(starts):
+        done.push(0)
+        i += 1
+    var k = 0
+    while k < len(starts):
+        var best = -1
+        var j = 0
+        while j < len(starts):
+            if done[j] == 0 and (best < 0 or starts[j] < starts[best]):
+                best = j
+            j += 1
+        done[best] = 1
+        res.push(best)
+        k += 1
+    return res
+
+# InCB and Extended_Pictographic are written grouped by value, not by code point; sort before emitting
+fn reorder(r: Ranges) -> Ranges:
+    let order = order_by_start(r.starts)
+    var starts: [Int] = []
+    var ends: [Int] = []
+    var ids: [Int] = []
+    for i in order:
+        starts.push(r.starts[i])
+        ends.push(r.ends[i])
+        ids.push(r.ids[i])
+    return Ranges(starts: starts, ends: ends, ids: ids)
+
+fn check_sorted(r: Ranges, path: Str) -> Bool:
+    var i = 1
+    while i < len(r.starts):
+        if r.starts[i] <= r.ends[i - 1]:
+            print("ranges out of order or overlapping in " + path + " at line " + str(i))
+            return false
+        i += 1
+    return true
+
+fn emit_table(name: Str, r: Ranges) -> Str:
+    var out = "global " + name + ": [Int] = [\n"
+    var line = "   "
+    var i = 0
+    while i < len(r.starts):
+        line = line + " " + str(r.starts[i]) + ", " + str(r.ends[i]) + ", " + str(r.ids[i]) + ","
+        if len(line) > 96:
+            out = out + line + "\n"
+            line = "   "
+        i += 1
+    if trim(line) != "":
+        out = out + line + "\n"
+    return out + "]\n"
+
+fn ucd_version(dir: Str) -> Str:
+    let header = line_at(read_file(join_path(dir, "auxiliary/GraphemeBreakTest.txt")), 0)
+    # "# GraphemeBreakTest-18.0.0.txt"
+    let t = trim(part(part(header, "-", 1), ".txt", 0))
+    return t
+
+# ---- compact test cases: comments and blank lines removed, one case per line ----
+fn strip_cases(text: Str) -> Str:
+    var out = ""
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        let cut = find(line, "#", 0)
+        var head = line
+        if cut >= 0:
+            head = substr(line, 0, cut)
+        head = trim(head)
+        if head == "" or starts_with(head, "@"):
+            continue
+        out = out + head + "\n"
+    return out
+
+# ---- normalization (UAX #15): canonical combining classes, decompositions, primary composites ----
+
+struct DecTable:
+    keys: [Int]
+    offs: [Int]
+    data: [Int]
+
+fn parse_int_field(s: Str) -> Int:
+    var n = 0
+    var i = 0
+    while i < len(s):
+        n = n * 10 + (char_code(substr(s, i, 1)) - 48)
+        i += 1
+    return n
+
+# UnicodeData.txt field 3: every code point with a nonzero canonical combining class
+fn parse_ccc(path: Str) -> [Int]:
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var cps: [Int] = []
+    var vals: [Int] = []
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        if trim(line) == "":
+            continue
+        let cc = trim(part(line, ";", 3))
+        if cc == "" or cc == "0":
+            continue
+        cps.push(hexv(trim(part(line, ";", 0))))
+        vals.push(parse_int_field(cc))
+    var out: [Int] = []
+    var i = 0
+    while i < len(cps):
+        var j = i
+        while j + 1 < len(cps) and cps[j + 1] == cps[j] + 1 and vals[j + 1] == vals[i]:
+            j += 1
+        out.push(cps[i])
+        out.push(cps[j])
+        out.push(vals[i])
+        i = j + 1
+    return out
+
+fn ccc_of(table: [Int], cp: Int) -> Int:
+    var lo = 0
+    var hi = len(table) / 3 - 1
+    while lo <= hi:
+        let mid = (lo + hi) / 2
+        if cp < table[mid * 3]:
+            hi = mid - 1
+        elif cp > table[mid * 3 + 1]:
+            lo = mid + 1
+        else:
+            return table[mid * 3 + 2]
+    return 0
+
+# UnicodeData.txt field 5: canonical decompositions only (compat = false), or every decomposition with
+# its <tag> stripped (compat = true, the input to NFKD)
+fn parse_decomps(path: Str, compat: Bool) -> DecTable:
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var keys: [Int] = []
+    var offs: [Int] = []
+    var data: [Int] = []
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        if trim(line) == "":
+            continue
+        var d = trim(part(line, ";", 5))
+        if d == "":
+            continue
+        if starts_with(d, "<"):
+            if not compat:
+                continue
+            let gt = find(d, ">", 0)
+            if gt < 0:
+                print("bad decomposition tag: " + line)
+                exit(1)
+            d = trim(substr(d, gt + 1, len(d) - gt - 1))
+        if d == "":
+            continue
+        keys.push(hexv(trim(part(line, ";", 0))))
+        offs.push(len(data))
+        data.push(part_count(d, " "))
+        var j = 0
+        while j < part_count(d, " "):
+            data.push(hexv(trim(part(d, " ", j))))
+            j += 1
+    return DecTable(keys: keys, offs: offs, data: data)
+
+fn dec_lookup(t: DecTable, cp: Int) -> Int:
+    var lo = 0
+    var hi = len(t.keys) - 1
+    while lo <= hi:
+        let mid = (lo + hi) / 2
+        if cp < t.keys[mid]:
+            hi = mid - 1
+        elif cp > t.keys[mid]:
+            lo = mid + 1
+        else:
+            return mid
+    return -1
+
+# CompositionExclusions.txt: code points and ranges, one per line
+fn parse_exclusions(path: Str) -> [Int]:
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var out: [Int] = []
+    var k = 0
+    while k < line_count(text):
+        var line = line_at(text, k)
+        k += 1
+        let cut = find(line, "#", 0)
+        if cut >= 0:
+            line = substr(line, 0, cut)
+        line = trim(line)
+        if line == "":
+            continue
+        out.push(range_start(line))
+        out.push(range_end(line))
+    return out
+
+fn is_excluded(ex: [Int], cp: Int) -> Bool:
+    var i = 0
+    while i < len(ex):
+        if cp >= ex[i] and cp <= ex[i + 1]:
+            return true
+        i += 2
+    return false
+
+# primary composites: canonical decomposition of exactly two code points, code point not excluded and a
+# starter itself. Hangul is algorithmic and has no entries here.
+fn build_composition(ex: [Int], dec: DecTable, ccc: [Int]) -> [Int]:
+    var pairs: [Int] = []
+    var i = 0
+    while i < len(dec.keys):
+        let cp = dec.keys[i]
+        let off = dec.offs[i]
+        if dec.data[off] == 2 and ccc_of(ccc, cp) == 0 and not is_excluded(ex, cp):
+            let a = dec.data[off + 1]
+            let b = dec.data[off + 2]
+            if ccc_of(ccc, a) == 0:
+                pairs.push(a * 2097152 + b)
+                pairs.push(cp)
+        i += 1
+    # merge sort by pair key (replaces the quadratic insertion sort)
+    return merge_pairs(pairs)
+
+fn min_int(a: Int, b: Int) -> Int:
+    if a < b:
+        return a
+    return b
+
+# bottom-up merge sort of flat [key, value] pairs by key
+fn merge_pairs(xs: [Int]) -> [Int]:
+    let n = len(xs) / 2
+    var a = xs
+    var b: [Int] = []
+    var i = 0
+    while i < len(xs):
+        b.push(0)
+        i += 1
+    var width = 1
+    while width < n:
+        var lo = 0
+        while lo < n:
+            let mid = min_int(lo + width, n)
+            let hi = min_int(lo + 2 * width, n)
+            var p = lo
+            var q = mid
+            var k = lo
+            while p < mid and q < hi:
+                if a[p * 2] <= a[q * 2]:
+                    b[k * 2] = a[p * 2]
+                    b[k * 2 + 1] = a[p * 2 + 1]
+                    p += 1
+                else:
+                    b[k * 2] = a[q * 2]
+                    b[k * 2 + 1] = a[q * 2 + 1]
+                    q += 1
+                k += 1
+            while p < mid:
+                b[k * 2] = a[p * 2]
+                b[k * 2 + 1] = a[p * 2 + 1]
+                p += 1
+                k += 1
+            while q < hi:
+                b[k * 2] = a[q * 2]
+                b[k * 2 + 1] = a[q * 2 + 1]
+                q += 1
+                k += 1
+            lo += 2 * width
+        var z = 0
+        while z < len(a):
+            a[z] = b[z]
+            z += 1
+        width = width * 2
+    return a
+
+fn emit_ints(name: Str, xs: [Int]) -> Str:
+    var out = "global " + name + ": [Int] = [\n"
+    var line = "   "
+    var i = 0
+    while i < len(xs):
+        line = line + " " + str(xs[i]) + ","
+        if len(line) > 96:
+            out = out + line + "\n"
+            line = "   "
+        i += 1
+    if trim(line) != "":
+        out = out + line + "\n"
+    return out + "]\n"
+
+fn emit_dec_prefix(name: Str, t: DecTable) -> Str:
+    return emit_ints(name + "_keys", t.keys) + emit_ints(name + "_offs", t.offs) + emit_ints(name + "_data", t.data)
+
+# ---- bidi (UAX #9): Bidi_Class, bracket pairs and the conformance files ----
+# extracted/DerivedBidiClass.txt lists assigned code points only; its "# @missing" lines give the class of
+# every unassigned code point, so the gaps are filled from them and the table covers 0000..10FFFF.
+
+fn parse_missing(path: Str, names: [Str]) -> Ranges:
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var starts: [Int] = []
+    var ends: [Int] = []
+    var ids: [Int] = []
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        let at = find(line, "@missing:", 0)
+        if at < 0:
+            continue
+        let rest = trim(substr(line, at + 9, len(line) - at - 9))
+        let value = trim(part(rest, ";", 1))
+        let id = class_id(value, names)
+        if id < 0:
+            print("unknown default bidi class: " + value)
+            exit(1)
+        starts.push(range_start(trim(part(rest, ";", 0))))
+        ends.push(range_end(trim(part(rest, ";", 0))))
+        ids.push(id)
+    return Ranges(starts: starts, ends: ends, ids: ids)
+
+# the last matching @missing line wins: the file opens with the 0000..10FFFF catch-all and then narrows it
+fn missing_id(miss: Ranges, cp: Int) -> Int:
+    var id = 0
+    var i = 0
+    while i < len(miss.starts):
+        if cp >= miss.starts[i] and cp <= miss.ends[i]:
+            id = miss.ids[i]
+        i += 1
+    return id
+
+fn build_bc(ex: Ranges, miss: Ranges) -> Ranges:
+    var starts: [Int] = []
+    var ends: [Int] = []
+    var ids: [Int] = []
+    var prev = -1
+    var i = 0
+    while i < len(ex.starts):
+        var cur = prev + 1
+        while cur < ex.starts[i]:
+            let id = missing_id(miss, cur)
+            var stop = ex.starts[i] - 1
+            var j = 0
+            while j < len(miss.starts):
+                if cur >= miss.starts[j] and cur <= miss.ends[j] and miss.ends[j] < stop:
+                    stop = miss.ends[j]
+                j += 1
+            if len(ids) > 0 and ids[len(ids) - 1] == id and ends[len(ends) - 1] + 1 == cur:
+                ends[len(ends) - 1] = stop
+            else:
+                starts.push(cur)
+                ends.push(stop)
+                ids.push(id)
+            cur = stop + 1
+        if len(ids) > 0 and ids[len(ids) - 1] == ex.ids[i] and ends[len(ends) - 1] + 1 == ex.starts[i]:
+            ends[len(ends) - 1] = ex.ends[i]
+        else:
+            starts.push(ex.starts[i])
+            ends.push(ex.ends[i])
+            ids.push(ex.ids[i])
+        prev = ex.ends[i]
+        i += 1
+    var cur = prev + 1
+    while cur <= 1114111:
+        let id = missing_id(miss, cur)
+        var stop = 1114111
+        var j = 0
+        while j < len(miss.starts):
+            if cur >= miss.starts[j] and cur <= miss.ends[j] and miss.ends[j] < stop:
+                stop = miss.ends[j]
+            j += 1
+        if len(ids) > 0 and ids[len(ids) - 1] == id and ends[len(ends) - 1] + 1 == cur:
+            ends[len(ends) - 1] = stop
+        else:
+            starts.push(cur)
+            ends.push(stop)
+            ids.push(id)
+        cur = stop + 1
+    return Ranges(starts: starts, ends: ends, ids: ids)
+
+struct Brackets:
+    bpt: Ranges
+    pairs: [Int]
+
+# BidiBrackets.txt: "0028; 0029; o" — type triples for the bracket-type table and flat [cp, pair] pairs
+fn parse_brackets(path: Str) -> Brackets:
+    let text = read_file(path)
+    if text == "":
+        print("cannot read " + path + " (is the UCD directory complete?)")
+        exit(1)
+    var starts: [Int] = []
+    var ends: [Int] = []
+    var ids: [Int] = []
+    var pairs: [Int] = []
+    var k = 0
+    while k < line_count(text):
+        var line = line_at(text, k)
+        k += 1
+        let cut = find(line, "#", 0)
+        if cut >= 0:
+            line = substr(line, 0, cut)
+        line = trim(line)
+        if line == "":
+            continue
+        let cp = hexv(trim(part(line, ";", 0)))
+        let pair = hexv(trim(part(line, ";", 1)))
+        let t = trim(part(line, ";", 2))
+        var id = 0
+        if t == "o":
+            id = 1
+        elif t == "c":
+            id = 2
+        else:
+            print("unknown bracket type: " + t)
+            exit(1)
+        starts.push(cp)
+        ends.push(cp)
+        ids.push(id)
+        pairs.push(cp)
+        pairs.push(pair)
+    return Brackets(bpt: Ranges(starts: starts, ends: ends, ids: ids), pairs: pairs)
+
+# BidiTest.txt keeps its @Levels/@Reorder directives (they carry the expected results of the lines after
+# them); every other comment and blank line goes.
+fn strip_bidi_cases(text: Str, keep_at: Bool) -> Str:
+    var lines: [Str] = []
+    var k = 0
+    while k < line_count(text):
+        let line = line_at(text, k)
+        k += 1
+        if starts_with(trim(line), "@"):
+            if keep_at:
+                lines.push(trim(line))
+            continue
+        let cut = find(line, "#", 0)
+        var head = line
+        if cut >= 0:
+            head = substr(line, 0, cut)
+        head = trim(head)
+        if head == "":
+            continue
+        lines.push(head)
+    return lines.join("\n") + "\n"
+
+fn main():
+    let dir = ucd_arg()
+    let gcb_names = ["Other", "CR", "LF", "Control", "Extend", "ZWJ", "Regional_Indicator", "Prepend", "SpacingMark", "L", "V", "T", "LV", "LVT"]
+    let wb_names = ["Other", "CR", "LF", "Newline", "Extend", "ZWJ", "Regional_Indicator", "Format", "Katakana", "Hebrew_Letter", "ALetter", "Single_Quote", "Double_Quote", "MidNumLet", "MidLetter", "MidNum", "Numeric", "ExtendNumLet", "WSegSpace"]
+    let sb_names = ["Other", "CR", "LF", "Extend", "Sep", "Format", "Sp", "Lower", "Upper", "OLetter", "Numeric", "ATerm", "SContinue", "STerm", "Close"]
+    let incb_names = ["None", "Linker", "Consonant", "Extend"]
+    let ep_names = ["Other", "Extended_Pictographic"]
+    let bc_names = ["L", "R", "AL", "EN", "ES", "ET", "AN", "CS", "NSM", "BN", "B", "S", "WS", "ON", "LRE", "LRO", "RLE", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"]
+    let bc_long = ["Left_To_Right", "Right_To_Left", "Arabic_Letter", "European_Number", "European_Separator", "European_Terminator", "Arabic_Number", "Common_Separator", "Nonspacing_Mark", "Boundary_Neutral", "Paragraph_Separator", "Segment_Separator", "White_Space", "Other_Neutral", "Left_To_Right_Embedding", "Left_To_Right_Override", "Right_To_Left_Embedding", "Right_To_Left_Override", "Pop_Directional_Format", "Left_To_Right_Isolate", "Right_To_Left_Isolate", "First_Strong_Isolate", "Pop_Directional_Isolate"]
+
+    let gcb = reorder(parse_file(join_path(dir, "auxiliary/GraphemeBreakProperty.txt"), "", gcb_names))
+    let wb = reorder(parse_file(join_path(dir, "auxiliary/WordBreakProperty.txt"), "", wb_names))
+    let sb = reorder(parse_file(join_path(dir, "auxiliary/SentenceBreakProperty.txt"), "", sb_names))
+    let incb = reorder(parse_file(join_path(dir, "DerivedCoreProperties.txt"), "InCB", incb_names))
+    let ep = reorder(parse_file(join_path(dir, "emoji/emoji-data.txt"), "Extended_Pictographic", ep_names))
+    let bc = build_bc(reorder(parse_file(join_path(dir, "extracted/DerivedBidiClass.txt"), "", bc_names)), parse_missing(join_path(dir, "extracted/DerivedBidiClass.txt"), bc_long))
+    let brackets = parse_brackets(join_path(dir, "BidiBrackets.txt"))
+
+    if not check_sorted(gcb, "GraphemeBreakProperty"):
+        exit(1)
+    if not check_sorted(wb, "WordBreakProperty"):
+        exit(1)
+    if not check_sorted(sb, "SentenceBreakProperty"):
+        exit(1)
+    if not check_sorted(incb, "InCB"):
+        exit(1)
+    if not check_sorted(ep, "emoji-data"):
+        exit(1)
+    if not check_sorted(bc, "DerivedBidiClass"):
+        exit(1)
+
+    let version = ucd_version(dir)
+    var out = "# GhOGhNOOS language — GhOGhNOOS license (LICENSE)\n"
+    out = out + "# GENERATED by language/tools/gen_unicode.gh from the Unicode Character Database " + version + "\n"
+    out = out + "# (https://www.unicode.org/Public/UCD/latest/ucd/). Do not edit by hand.\n"
+    out = out + "# Each table is flat sorted triples [start, end, class]; unicode.gh binary-searches them.\n\n"
+    out = out + "global ud_version = \"" + version + "\"\n\n"
+    out = out + emit_table("ud_gcb", gcb) + "\n"
+    out = out + emit_table("ud_wb", wb) + "\n"
+    out = out + emit_table("ud_sb", sb) + "\n"
+    out = out + emit_table("ud_incb", incb) + "\n"
+    out = out + emit_table("ud_extpict", ep) + "\n"
+    let ccc = parse_ccc(join_path(dir, "UnicodeData.txt"))
+    let cdec = parse_decomps(join_path(dir, "UnicodeData.txt"), false)
+    let kdec = parse_decomps(join_path(dir, "UnicodeData.txt"), true)
+    let ex = parse_exclusions(join_path(dir, "CompositionExclusions.txt"))
+    let comp = build_composition(ex, cdec, ccc)
+    out = out + emit_ints("ud_ccc", ccc) + "\n"
+    out = out + emit_dec_prefix("ud_cdec", cdec) + "\n"
+    out = out + emit_dec_prefix("ud_kdec", kdec) + "\n"
+    out = out + emit_ints("ud_comp", comp) + "\n"
+    out = out + emit_table("ud_bc", bc) + "\n"
+    out = out + emit_table("ud_bpt", brackets.bpt) + "\n"
+    out = out + emit_ints("ud_bpb", brackets.pairs)
+    if not write_file("language/lib/qq/unicode_data.gh", out):
+        print("cannot write language/lib/qq/unicode_data.gh")
+        exit(1)
+
+    let pairs = [["auxiliary/GraphemeBreakTest.txt", "grapheme_cases.txt"], ["auxiliary/WordBreakTest.txt", "word_cases.txt"], ["auxiliary/SentenceBreakTest.txt", "sentence_cases.txt"], ["NormalizationTest.txt", "normalization_cases.txt"]]
+    for p in pairs:
+        let cases = strip_cases(read_file(join_path(dir, p[0])))
+        if not write_file(join_path("language/tests/unicode", p[1]), cases):
+            print("cannot write language/tests/unicode/" + p[1])
+            exit(1)
+
+    let bidi_pairs = [["BidiTest.txt", "bidi_test_cases.txt", "1"], ["BidiCharacterTest.txt", "bidi_char_cases.txt", "0"]]
+    for p in bidi_pairs:
+        var keep_at = false
+        if p[2] == "1":
+            keep_at = true
+        let cases = strip_bidi_cases(read_file(join_path(dir, p[0])), keep_at)
+        if not write_file(join_path("language/tests/unicode", p[1]), cases):
+            print("cannot write language/tests/unicode/" + p[1])
+            exit(1)
+
+    print("unicode " + version + ": gcb " + str(len(gcb.starts)) + ", wb " + str(len(wb.starts)) + ", sb " + str(len(sb.starts)) + ", incb " + str(len(incb.starts)) + ", extpict " + str(len(ep.starts)))
+    print("normalization: ccc " + str(len(ccc) / 3) + " ranges, canonical " + str(len(cdec.keys)) + ", compat " + str(len(kdec.keys)) + ", composites " + str(len(comp) / 2))
+    print("bidi: bc " + str(len(bc.starts)) + " ranges, bracket pairs " + str(len(brackets.pairs) / 2))
+
+main()

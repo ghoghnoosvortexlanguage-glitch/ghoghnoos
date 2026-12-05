@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # زبان ققنوس — مجوز ققنوس (LICENSE) — G313: هیچ نامی از زبان یا ابزار دیگر، نه در نام مسیرها و نه در متن‌ها.
 # دامنه: نام مسیرها + متن دیده‌شدنی سایت (docs/site و صفحه‌های تولیدشده) + آموزش + README + CLAUDE +
-#        همه‌ی docs/ + prompts/ + توضیحات و متن language/ (جز embedded.qq که ساخته می‌شود) + scripts/.
+#        همه‌ی docs/ + prompts/ + توضیحات و متن language/ (جز embedded.gh که ساخته می‌شود) + scripts/.
 # استثنا: دو فایل خودِ صاحب پروژه که «بی‌تغییر» علامت خورده‌اند (فهرست زبان‌های او و رونوشت گفت‌وگو).
 cd "$(dirname "$0")/.." || exit 2
 rc=0
@@ -22,7 +22,7 @@ fi
 
 # ۲) متن‌ها.
 files=(docs/site/*.txt docs/TUTORIAL.md README.md CLAUDE.md)
-while IFS= read -r f; do files+=("$f"); done < <(git ls-files 'docs/*.md' 'prompts/*.md' 'prompts/*.txt' 'language/*.qq' 'language/**/*.qq' 'scripts/*.sh' | grep -vE '^language/compiler/embedded\.qq$|^prompts/master/OWNER_LANGUAGE_LIST\.txt$|^prompts/master/owner/|^scripts/names-check\.sh$|^scripts/tutorial-check\.sh$')
+while IFS= read -r f; do files+=("$f"); done < <(git ls-files 'docs/*.md' 'prompts/*.md' 'prompts/*.txt' 'language/*.gh' 'language/**/*.gh' 'scripts/*.sh' | grep -vE '^language/compiler/embedded\.gh$|^prompts/master/OWNER_LANGUAGE_LIST\.txt$|^prompts/master/owner/|^scripts/names-check\.sh$|^scripts/tutorial-check\.sh$')
 [ -d "$SITE_ROOT/public/qoqnoos" ] && for f in "$SITE_ROOT"/public/qoqnoos/*.html; do files+=("$f"); done
 hits=$(grep -nE "$NAMES" "${files[@]}" 2>/dev/null)
 if [ -n "$hits" ]; then

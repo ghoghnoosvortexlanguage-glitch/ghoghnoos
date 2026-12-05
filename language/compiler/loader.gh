@@ -1,0 +1,169 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler: the main program and all imported modules, each file
+# once (same order and rules as the seed). Module lines are k * 1000000 + line (k = file number; 0 = main file).
+import lexer
+import ast
+import parser
+import inline
+import report
+
+# parse the derived impl/helper text and splice its declarations into the program
+# (structs stay so the checker reports them once; the second pass skips attribute-less ones)
+fn splice_program(p0: Node, text: Str) -> Node:
+    var p = p0
+    if text == "":
+        return p
+    let extra = parse_source(text)
+    p.kids[1].kids = p.kids[1].kids + extra.kids[1].kids
+    p.kids[6].kids = extra.kids[6].kids + p.kids[6].kids
+    var i = 0
+    while i < len(p.kids[3].kids):
+        let s = p.kids[3].kids[i]
+        if len(s.kids) >= 4:
+            p.kids[3].kids[i].kids = s.kids.slice(0, 3)
+        i = i + 1
+    return p
+
+fn parse_file(src: Str, index: Int) -> Node:
+    let r = lex(src)
+    if r.error != "":
+        if index == 0:
+            compile_fail(r.error)
+        compile_fail(replace_first(r.error, "[خط ", "[خط " + src_files[index] + ":"))
+    var toks = r.toks
+    if index > 0:
+        for k in 0..len(toks):
+            toks[k].line = toks[k].line + index * line_base
+    ptoks = toks
+    ppos = 0
+    let p = parse_program()
+    return splice_program(p, derive_expand(p))
+
+fn replace_first(s: Str, a: Str, b: Str) -> Str:
+    let at = find(s, a, 0)
+    if at < 0:
+        return s
+    return substr(s, 0, at) + b + substr(s, at + len(a), len(s) - at - len(a))
+
+fn strip_prefix_dir(file: Str, root: Str) -> Str:
+    if root == "":
+        return file
+    if starts_with(file, root + "/"):
+        return substr(file, len(root) + 1, len(file) - len(root) - 1)
+    return file
+
+fn first_line(st: Node, index: Int) -> Int:
+    if st.k == "Let" or st.k == "Assign" or st.k == "If" or st.k == "ExprStmt":
+        return st.line
+    return index * line_base
+
+fn load_program(src: Str, path: Str) -> Node:
+    src_files = [base_name(path)]
+    var prog = parse_file(src, 0)
+    let root = dir_name(path)
+    var loaded = [abs_path(path)]
+    # queue entries: module path segments, line, directory (taken from the end, like the seed)
+    var q_segs: [[Str]] = []
+    var q_line: [Int] = []
+    var q_dir: [Str] = []
+    # G211: `pub` names of every module (key = dotted module name; "" is the main file) and
+    # the names each `from m import x, y` asks for, checked once every module is loaded
+    var mod_pubs: Map[Str, [Str]] = {"": pub_list(prog, true)}
+    var mod_all: Map[Str, [Str]] = {"": pub_list(prog, false)}
+    var from_mod: [Str] = []
+    var from_names: [[Str]] = []
+    var from_line: [Int] = []
+    for imp in prog.kids[2].kids:
+        var segs: [Str] = []
+        var want: [Str] = []
+        for s in imp.kids:
+            if s.k == "Name":
+                segs.push(s.name)
+            else:
+                want.push(s.name)
+        if len(want) > 0:
+            from_mod.push(segs.join("."))
+            from_names.push(want)
+            from_line.push(imp.line)
+        q_segs.push(segs)
+        q_line.push(imp.line)
+        q_dir.push(root)
+    while len(q_segs) > 0:
+        let segs = q_segs.pop()
+        let line = q_line.pop()
+        let dir = q_dir.pop()
+        var file = join_path(dir, segs.join("/") + ".gh")
+        # qq.* is the language's own library (D-083): language/lib in the source tree, else the copy built into the compiler
+        let std = len(segs) > 1 and segs[0] == "qq"
+        if std:
+            file = std_lib_path(segs.join("/") + ".gh")
+        let canon = abs_path(file)
+        if loaded.contains(canon):
+            continue
+        let name = segs.join(".")
+        var text = ""
+        if std:
+            text = std_lib_text(segs.join("/") + ".gh")
+            if text == "":
+                compile_fail(fix_lines("خطا [خط " + str(line) + "]: ماژول «" + name + "» پیدا نشد (فایل " + file + ")"))
+        else:
+            if not exists(file) or is_dir(file):
+                compile_fail(fix_lines("خطا [خط " + str(line) + "]: ماژول «" + name + "» پیدا نشد (فایل " + file + ")"))
+            text = read_file(file)
+        loaded.push(canon)
+        src_files.push(strip_prefix_dir(file, root))
+        let index = len(src_files) - 1
+        let m = parse_file(text, index)
+        if len(m.kids[7].kids) > 0:
+            let l = first_line(m.kids[7].kids[0], index)
+            compile_fail(fix_lines("خطا [خط " + str(l) + "]: ماژول «" + name + "» فقط می‌تواند تعریف داشته باشد (fn، struct، enum، global، import)"))
+        let mdir = dir_name(file)
+        mod_pubs[name] = pub_list(m, true)
+        mod_all[name] = pub_list(m, false)
+        for imp in m.kids[2].kids:
+            var ss: [Str] = []
+            var mw: [Str] = []
+            for s in imp.kids:
+                if s.k == "Name":
+                    ss.push(s.name)
+                else:
+                    mw.push(s.name)
+            if len(mw) > 0:
+                from_mod.push(ss.join("."))
+                from_names.push(mw)
+                from_line.push(imp.line)
+            q_segs.push(ss)
+            q_line.push(imp.line)
+            q_dir.push(mdir)
+        # module globals get their values before those of the importer; traits and impls of modules are not
+        # merged (same as the seed)
+        prog.kids[5].kids = m.kids[5].kids + prog.kids[5].kids
+        prog.kids[3].kids = prog.kids[3].kids + m.kids[3].kids
+        prog.kids[4].kids = prog.kids[4].kids + m.kids[4].kids
+        prog.kids[6].kids = prog.kids[6].kids + m.kids[6].kids
+    var fi = 0
+    while fi < len(from_mod):
+        let mn = from_mod[fi]
+        let pl = mod_pubs.get(mn, [])
+        let al = mod_all.get(mn, [])
+        for nm in from_names[fi]:
+            if not al.contains(nm):
+                compile_fail(fix_lines("خطا [خط " + str(from_line[fi]) + "]: «" + nm + "» در ماژول «" + mn + "» نیست"))
+            if not pl.contains(nm):
+                compile_fail(fix_lines("خطا [خط " + str(from_line[fi]) + "]: «" + nm + "» در ماژول «" + mn + "» عمومی نیست (pub ندارد)"))
+        fi = fi + 1
+    return expand_inline(prog)
+
+fn pub_list(p: Node, only_pub: Bool) -> [Str]:
+    var out: [Str] = []
+    for q in p.kids[9].kids:
+        if only_pub == (q.k == "P"):
+            out.push(q.name)
+    return out
+
+# where a library module lives: language/lib/<rel> next to the compiler's source tree (also when only the built-in copy
+# exists, so messages and the run cache have a stable name)
+fn std_lib_path(rel: Str) -> Str:
+    return abs_path(join_path(dir_name(arg(0)), "../lib/" + rel))
+
+fn std_lib_text(rel: Str) -> Str:
+    return data_text("lib/" + rel)

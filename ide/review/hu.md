@@ -293,7 +293,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `msg.ext_ok` | VS Code extension installed in {p}. Reload VS Code to use it. | A VS Code-bővítmény telepítve: {p}. Töltse újra a VS Code-ot a használathoz. |  |
 | `msg.folder_missing` | Folder not found: {f} | A mappa nem található: {f} |  |
 | `msg.language` | Display language: {l} | Megjelenítési nyelv: {l} |  |
-| `msg.open_qq` | Open a .qq file first. | Először nyisson meg egy .qq fájlt. |  |
+| `msg.open_qq` | Open a .gh file first. | Először nyisson meg egy .gh fájlt. |  |
 | `msg.ready` | GhOGhNOOS IDE is ready. | A GhOGhNOOS IDE készen áll. |  |
 | `msg.run_ok` | Program finished successfully. | A program sikeresen befejeződött. |  |
 | `msg.running` | Running {f}: | {f} futtatása: |  |

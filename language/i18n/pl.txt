@@ -273,3 +273,6 @@ check.borrow_return=pożyczki „&” nie można zwrócić z funkcji; zwróć w�
 check.unsafe_only=wywołanie «{1}» jest dozwolone tylko wewnątrz bloku unsafe lub funkcji unsafe fn
 check.raw_type_only=typ surowego wskaźnika «{1}» jest dozwolony tylko wewnątrz bloku unsafe
 check.for_index_type=for z indeksem działa tylko na liście, Map lub tekście, nie na {1}
+
+main.retired_ext=Rozszerzenie .qq zostało wycofane; zmień nazwę pliku na .gh
+main.bad_ext=Akceptowane są tylko pliki .gh; ten plik to {1}

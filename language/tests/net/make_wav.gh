@@ -1,0 +1,13 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# a test WAV used instead of the microphone (make_wav.gh <file> <ms of tone> [<ms of silence after it>]): 16 kHz mono
+import qq.audio
+var b: [Int] = []
+for k in 0..16 * int(arg(2)):
+    let v = ((k * 37) % 12000) - 6000 + 65536
+    b.push(v & 255)
+    b.push((v >> 8) & 255)
+if arg(3) != "":
+    for k in 0..16 * int(arg(3)):
+        b.push(0)
+        b.push(0)
+write_file(arg(1), wav_from_pcm(bytes_from(b), 16000))

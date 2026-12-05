@@ -8,9 +8,9 @@ pass=0
 fail=0
 skip=0
 
-for f in language/tests/ok/*.qq language/tests/grammar/*.qq language/tests/regress/*.qq; do
-    name="$(basename "${f%.qq}")"
-    exp="${f%.qq}.out"
+for f in language/tests/ok/*.gh language/tests/grammar/*.gh language/tests/regress/*.gh; do
+    name="$(basename "${f%.gh}")"
+    exp="${f%.gh}.out"
     "$BIN" build --native-only "$f" -o "$TMP/$name" >"$TMP/$name.log" 2>&1
     rc=$?
     if [ $rc -eq 3 ]; then
@@ -40,8 +40,8 @@ for f in language/tests/ok/*.qq language/tests/grammar/*.qq language/tests/regre
 done
 
 # خطای زمان اجرا: پیام کامل (با خط و ترجمه) و کد خروج باید با مفسر یکی باشد
-for f in language/tests/rt_err/*.qq language/tests/rt_err_interp/*.qq; do
-    name="$(basename "${f%.qq}")"
+for f in language/tests/rt_err/*.gh language/tests/rt_err_interp/*.gh; do
+    name="$(basename "${f%.gh}")"
     iout="$("$BIN" run "$f" 2>&1)"
     irc=$?
     "$BIN" build --native-only "$f" -o "$TMP/$name" >"$TMP/$name.log" 2>&1

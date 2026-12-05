@@ -5,7 +5,7 @@
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/ghoghnoos
-out="$("$BIN" run language/tests/crypto/vectors_blake2.qq 2>&1)"
+out="$("$BIN" run language/tests/crypto/vectors_blake2.gh 2>&1)"
 echo "$out"
 if echo "$out" | grep -q FAIL || ! echo "$out" | grep -q PASS || echo "$out" | grep -q "^خطا"; then
     echo "FAIL  blake2"

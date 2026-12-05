@@ -4,8 +4,8 @@ cd "$(dirname "$0")/../.."
 BIN="${QQ_BIN:-./bin/ghoghnoos}"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
-for f in language/bench/*.qq; do
-    n="$(basename "${f%.qq}")"
+for f in language/bench/*.gh; do
+    n="$(basename "${f%.gh}")"
     "$BIN" build "$f" -o "$T/$n" > /dev/null || { echo "$n: ساخت ناموفق"; continue; }
     best=""
     for k in 1 2 3; do

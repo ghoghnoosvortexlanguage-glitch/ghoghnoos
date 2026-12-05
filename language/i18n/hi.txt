@@ -273,3 +273,6 @@ check.borrow_return=उधार «&» को फ़ंक्शन से व�
 check.unsafe_only=«{1}» कॉल केवल unsafe ब्लॉक या unsafe fn फ़ंक्शन के भीतर अनुमत है
 check.raw_type_only=कच्चा पॉइंटर प्रकार «{1}» केवल unsafe ब्लॉक के अंदर मान्य है
 check.for_index_type=इंडेक्स वाला for केवल सूची, Map या पाठ पर चलता है, {1} पर नहीं
+
+main.retired_ext=.qq एक्सटेंशन हटा दिया गया है; फ़ाइल का नाम .gh रखें
+main.bad_ext=केवल .gh फ़ाइलें स्वीकार की जाती हैं; यह फ़ाइल: {1}

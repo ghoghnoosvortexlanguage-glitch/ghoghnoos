@@ -10,7 +10,7 @@ trap 'rm -rf "$TMP"' EXIT
 rc=0
 check() { if eval "$2"; then echo "PASS  bounds: $1"; else echo "FAIL  bounds: $1"; rc=1; fi; }
 
-cat > "$TMP/proven.qq" <<'QQ'
+cat > "$TMP/proven.gh" <<'QQ'
 var xs: [Int] = []
 for i in 0..8:
     xs.push(i * i)
@@ -19,7 +19,7 @@ for i in 0..len(xs):
     s += xs[i]
 print(s)
 QQ
-cat > "$TMP/unproven.qq" <<'QQ'
+cat > "$TMP/unproven.gh" <<'QQ'
 var xs: [Int] = [1, 2, 3]
 var n = 5
 var s = 0
@@ -28,7 +28,7 @@ for i in 0..n:
 print(s)
 QQ
 # پیکره‌ای که تابع صدا می‌زند: بررسی محدوده باید بماند، نتیجه هم درست باشد
-cat > "$TMP/call_body.qq" <<'QQ'
+cat > "$TMP/call_body.gh" <<'QQ'
 var xs: [Int] = [2, 4, 6]
 var s = 0
 for i in 0..len(xs):
@@ -50,19 +50,19 @@ QQ
     echo 'for i in 0..n:'
     echo '    s += xs[i]'
     echo 'print(s)'
-} > "$TMP/size.qq"
+} > "$TMP/size.gh"
 
-on_out="$("$BIN" run "$TMP/proven.qq" 2>&1)"; on_rc=$?
+on_out="$("$BIN" run "$TMP/proven.gh" 2>&1)"; on_rc=$?
 check "خواندن اثبات‌شده درست است" '[ "$on_out" = "140" ] && [ '"$on_rc"' -eq 0 ]'
 
-unproven_out="$("$BIN" run "$TMP/unproven.qq" 2>&1)"; unproven_rc=$?
+unproven_out="$("$BIN" run "$TMP/unproven.gh" 2>&1)"; unproven_rc=$?
 check "کد غیرقابل‌اثبات هنوز خطای محدوده می‌دهد" '[ '"$unproven_rc"' -eq 1 ] && printf "%s" "$unproven_out" | grep -q "بیرون از محدوده"'
 
-call_out="$("$BIN" run "$TMP/call_body.qq" 2>&1)"; call_rc=$?
+call_out="$("$BIN" run "$TMP/call_body.gh" 2>&1)"; call_rc=$?
 check "پیکرهٔ دارای فراخوانی درست اجرا می‌شود" '[ '"$call_rc"' -eq 0 ] && [ "$(printf "%s" "$call_out" | tail -1)" = "12" ]'
 
-"$BIN" build "$TMP/size.qq" -o "$TMP/on" >/dev/null 2>&1
-QQ_NO_BND=1 "$BIN" build "$TMP/size.qq" -o "$TMP/off" >/dev/null 2>&1
+"$BIN" build "$TMP/size.gh" -o "$TMP/on" >/dev/null 2>&1
+QQ_NO_BND=1 "$BIN" build "$TMP/size.gh" -o "$TMP/off" >/dev/null 2>&1
 on_sz=$(stat -c %s "$TMP/on" 2>/dev/null || echo 0)
 off_sz=$(stat -c %s "$TMP/off" 2>/dev/null || echo 0)
 check "حذف بررسی‌ها کد ماشین را کوچک می‌کند ($on_sz < $off_sz)" '[ '"$on_sz"' -gt 0 ] && [ '"$off_sz"' -gt 0 ] && [ '"$on_sz"' -lt '"$off_sz"' ]'

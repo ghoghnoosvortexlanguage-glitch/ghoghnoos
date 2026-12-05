@@ -1,4 +1,4 @@
-# instruction script shared by the seed (src/asm.rs unit test) and selfhost/asm.qq; output = tests/selfhost/asm_expected.txt
+# instruction script shared by the seed (src/asm.rs unit test) and selfhost/asm.gh; output = tests/selfhost/asm_expected.txt
 label 0
 label 1
 label 2

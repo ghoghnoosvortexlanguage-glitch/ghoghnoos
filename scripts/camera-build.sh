@@ -2,8 +2,8 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Camera (G2907): the build in the two steps the compiler needs (see D-104: the seed compiler must know a function before the
 # compiler's own source may call it).
-#   step 1: prelude.qq has the camera functions and builtins.qq lists them  -> build, and the result becomes the new seed
-#   step 2: builtin_calls.qq (the interpreter) gets the calls to them        -> build, and the result becomes the new seed
+#   step 1: prelude.gh has the camera functions and builtins.gh lists them  -> build, and the result becomes the new seed
+#   step 2: builtin_calls.gh (the interpreter) gets the calls to them        -> build, and the result becomes the new seed
 # Nothing is lost if a step fails: the files before this change are in _backup/2026-11-11-camera/ (and in git).
 #   bash scripts/camera-build.sh
 set -eu
@@ -12,11 +12,11 @@ cd "$(dirname "$0")/.."
 echo "== step 1: build with the camera functions in the prelude and the table"
 bash scripts/build.sh --update-seed
 
-f=language/compiler/builtin_calls.qq
+f=language/compiler/builtin_calls.gh
 if grep -q '"camera_open"' "$f"; then
-    echo "== step 2: builtin_calls.qq already has the camera calls"
+    echo "== step 2: builtin_calls.gh already has the camera calls"
 else
-    echo "== step 2: the interpreter calls (builtin_calls.qq)"
+    echo "== step 2: the interpreter calls (builtin_calls.gh)"
     tmp="$(mktemp)"
     while IFS= read -r line || [ -n "$line" ]; do
         printf '%s\n' "$line" >> "$tmp"

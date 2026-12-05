@@ -1,0 +1,154 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Tested 2026-11-11 (D-108): bash scripts/kdf-test.sh, 11 checks green with the vectors of RFC 7914 (not the N = 16384 one; QQ_KDF_FULL=1 runs it).
+# Password-based key derivation (G1103): PBKDF2 with HMAC-SHA-256 (RFC 8018 / 2898) and scrypt (RFC 7914), written from the
+# algorithm descriptions of those RFCs; the test vectors of RFC 7914 (copied exactly from its text) are in
+# language/tests/crypto/vectors_kdf.gh. Argon2id (RFC 9106) and PBKDF2 with other hashes are not here yet.
+# Numbers are 64-bit, so a 32-bit word is kept masked to 32 bits after every addition.
+import qq.crypto
+
+# PBKDF2 (RFC 8018 section 5.2): DK = T1 || T2 || ..., T_i = U_1 xor U_2 xor ... xor U_c, with U_1 = PRF(P, S || INT(i)) and
+# U_j = PRF(P, U_(j-1)); INT(i) is i as 4 bytes, most significant first. PRF = HMAC-SHA-256. [] when the arguments are not valid.
+fn pbkdf2_sha256(password: [Int], salt: [Int], iterations: Int, dklen: Int) -> [Int]:
+    let none: [Int] = []
+    if iterations < 1 or dklen < 1:
+        return none
+    var out: [Int] = []
+    var block = 1
+    while len(out) < dklen:
+        var u = hmac_sha256(password, cat(salt, [(block >> 24) & 255, (block >> 16) & 255, (block >> 8) & 255, block & 255]))
+        var t = u
+        var j = 1
+        while j < iterations:
+            u = hmac_sha256(password, u)
+            for k in 0..32:
+                t[k] = t[k] ^ u[k]
+            j += 1
+        out = cat(out, t)
+        block += 1
+    return sub_bytes(out, 0, dklen)
+
+# (a + b) mod 2^32 rotated left by n bits: the R(a + b, n) of the Salsa20 description in RFC 7914 section 3
+fn sal_r(a: Int, b: Int, n: Int) -> Int:
+    let s = (a + b) & 4294967295
+    return ((s << n) | (s >> (32 - n))) & 4294967295
+
+fn sal_word(b: [Int], i: Int) -> Int:
+    return b[i * 4] | (b[i * 4 + 1] << 8) | (b[i * 4 + 2] << 16) | (b[i * 4 + 3] << 24)
+
+# the Salsa20/8 core (RFC 7914 section 3): 64 bytes to 64 bytes. 16 little-endian words x; 4 times (a column round, then a row
+# round), each round being four groups  x[b] ^= R(x[a] + x[d], 7); x[c] ^= R(x[b] + x[a], 9); x[d] ^= R(x[c] + x[b], 13);
+# x[a] ^= R(x[d] + x[c], 18)  over (a, b, c, d) as the RFC lists them; finally every word plus its input word.
+fn salsa20_8(inp: [Int]) -> [Int]:
+    var x0 = sal_word(inp, 0)
+    var x1 = sal_word(inp, 1)
+    var x2 = sal_word(inp, 2)
+    var x3 = sal_word(inp, 3)
+    var x4 = sal_word(inp, 4)
+    var x5 = sal_word(inp, 5)
+    var x6 = sal_word(inp, 6)
+    var x7 = sal_word(inp, 7)
+    var x8 = sal_word(inp, 8)
+    var x9 = sal_word(inp, 9)
+    var x10 = sal_word(inp, 10)
+    var x11 = sal_word(inp, 11)
+    var x12 = sal_word(inp, 12)
+    var x13 = sal_word(inp, 13)
+    var x14 = sal_word(inp, 14)
+    var x15 = sal_word(inp, 15)
+    for round in 0..4:
+        # column round: (a, b, c, d) = (0, 4, 8, 12), (5, 9, 13, 1), (10, 14, 2, 6), (15, 3, 7, 11)
+        x4 = x4 ^ sal_r(x0, x12, 7)
+        x8 = x8 ^ sal_r(x4, x0, 9)
+        x12 = x12 ^ sal_r(x8, x4, 13)
+        x0 = x0 ^ sal_r(x12, x8, 18)
+        x9 = x9 ^ sal_r(x5, x1, 7)
+        x13 = x13 ^ sal_r(x9, x5, 9)
+        x1 = x1 ^ sal_r(x13, x9, 13)
+        x5 = x5 ^ sal_r(x1, x13, 18)
+        x14 = x14 ^ sal_r(x10, x6, 7)
+        x2 = x2 ^ sal_r(x14, x10, 9)
+        x6 = x6 ^ sal_r(x2, x14, 13)
+        x10 = x10 ^ sal_r(x6, x2, 18)
+        x3 = x3 ^ sal_r(x15, x11, 7)
+        x7 = x7 ^ sal_r(x3, x15, 9)
+        x11 = x11 ^ sal_r(x7, x3, 13)
+        x15 = x15 ^ sal_r(x11, x7, 18)
+        # row round: (a, b, c, d) = (0, 1, 2, 3), (5, 6, 7, 4), (10, 11, 8, 9), (15, 12, 13, 14)
+        x1 = x1 ^ sal_r(x0, x3, 7)
+        x2 = x2 ^ sal_r(x1, x0, 9)
+        x3 = x3 ^ sal_r(x2, x1, 13)
+        x0 = x0 ^ sal_r(x3, x2, 18)
+        x6 = x6 ^ sal_r(x5, x4, 7)
+        x7 = x7 ^ sal_r(x6, x5, 9)
+        x4 = x4 ^ sal_r(x7, x6, 13)
+        x5 = x5 ^ sal_r(x4, x7, 18)
+        x11 = x11 ^ sal_r(x10, x9, 7)
+        x8 = x8 ^ sal_r(x11, x10, 9)
+        x9 = x9 ^ sal_r(x8, x11, 13)
+        x10 = x10 ^ sal_r(x9, x8, 18)
+        x12 = x12 ^ sal_r(x15, x14, 7)
+        x13 = x13 ^ sal_r(x12, x15, 9)
+        x14 = x14 ^ sal_r(x13, x12, 13)
+        x15 = x15 ^ sal_r(x14, x13, 18)
+    let xs = [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15]
+    var out: [Int] = []
+    for i in 0..16:
+        let w = (xs[i] + sal_word(inp, i)) & 4294967295
+        out.push(w & 255)
+        out.push((w >> 8) & 255)
+        out.push((w >> 16) & 255)
+        out.push((w >> 24) & 255)
+    return out
+
+# scryptBlockMix (RFC 7914 section 4): b is 2r blocks of 64 bytes. X = the last block; for each block T = X xor B[i], X = Salsa(T),
+# Y[i] = X; the result is Y[0], Y[2], ..., Y[2r-2], Y[1], Y[3], ..., Y[2r-1]
+fn scrypt_block_mix(b: [Int], r: Int) -> [Int]:
+    var x = sub_bytes(b, (2 * r - 1) * 64, 64)
+    var ys: [[Int]] = []
+    for i in 0..2 * r:
+        var t: [Int] = []
+        for k in 0..64:
+            t.push(x[k] ^ b[i * 64 + k])
+        x = salsa20_8(t)
+        ys.push(x)
+    var out: [Int] = []
+    for i in 0..r:
+        out = cat(out, ys[2 * i])
+    for i in 0..r:
+        out = cat(out, ys[2 * i + 1])
+    return out
+
+# scryptROMix (RFC 7914 section 5): X = B; N times V[i] = X, X = BlockMix(X); then N times j = Integerify(X) mod N (the last
+# 64-byte block read as a little-endian integer; the first 6 bytes are enough for any N below 2^48), T = X xor V[j],
+# X = BlockMix(T)
+fn scrypt_romix(b: [Int], n: Int, r: Int) -> [Int]:
+    var x = b
+    var v: [[Int]] = []
+    for i in 0..n:
+        v.push(x)
+        x = scrypt_block_mix(x, r)
+    let off = (2 * r - 1) * 64
+    for i in 0..n:
+        let k0 = x[off] | (x[off + 1] << 8) | (x[off + 2] << 16) | (x[off + 3] << 24) | (x[off + 4] << 32) | (x[off + 5] << 40)
+        let j = k0 % n
+        var t: [Int] = []
+        for k in 0..len(x):
+            t.push(x[k] ^ v[j][k])
+        x = scrypt_block_mix(t, r)
+    return x
+
+# scrypt (RFC 7914 section 6): B = PBKDF2-HMAC-SHA256(P, S, 1, p * 128 r); each of the p blocks goes through ROMix; then
+# DK = PBKDF2-HMAC-SHA256(P, B, 1, dkLen). N must be a power of two above 1. [] for bad parameters or when the memory needed
+# (N * 128 * r bytes of numbers) would pass 1 GiB.
+fn scrypt(password: [Int], salt: [Int], n: Int, r: Int, p: Int, dklen: Int) -> [Int]:
+    let none: [Int] = []
+    if n < 2 or (n & (n - 1)) != 0 or r < 1 or p < 1 or dklen < 1:
+        return none
+    if n * 128 * r > 1073741824:
+        return none
+    let blen = 128 * r
+    let bb = pbkdf2_sha256(password, salt, 1, p * blen)
+    var mixed: [Int] = []
+    for i in 0..p:
+        mixed = cat(mixed, scrypt_romix(sub_bytes(bb, i * blen, blen), n, r))
+    return pbkdf2_sha256(password, mixed, 1, dklen)

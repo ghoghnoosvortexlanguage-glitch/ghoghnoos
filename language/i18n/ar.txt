@@ -273,3 +273,6 @@ check.borrow_return=لا يمكن إرجاع الاستعارة «&» من دا�
 check.unsafe_only=نداء «{1}» مسموح فقط داخل كتلة unsafe أو دالة unsafe fn
 check.raw_type_only=نوع المؤشر الخام «{1}» مسموح به فقط داخل كتلة unsafe
 check.for_index_type=حلقة for بالفهرس ممكنة فقط على قائمة أو Map أو نص، وليس {1}
+
+main.retired_ext=امتداد .qq مهجور؛ أعد تسمية الملف إلى .gh
+main.bad_ext=تُقبل ملفات .gh فقط؛ هذا الملف: {1}
