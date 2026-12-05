@@ -17,3 +17,4 @@ if xs.last() is Some(v):
     print("آخر", v)
 let blank: [Char] = []
 print(blank.first().is_none(), blank.last().is_none())
+print(xs.get(0), xs.get(9).is_none(), xs.get(-1).is_none())

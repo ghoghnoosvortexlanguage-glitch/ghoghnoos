@@ -1607,6 +1607,11 @@ fn i_eval_method(e: Node) -> Val:
             if m == "first":
                 return vvariant("Some", "value", xs[0])
             return vvariant("Some", "value", xs[len(xs) - 1])
+        if m == "get" and len(vals) == 1 and vals[0].k == 0:
+            let gi = vals[0].i
+            if gi < 0 or gi >= len(xs):
+                return vvariant("None", "", vunit())
+            return vvariant("Some", "value", xs[gi])
         if m == "map" or m == "filter" or m == "any" or m == "all" or m == "find" or m == "reduce":
             return i_higher_order(xs, m, vals, line)
     if recv.k == 8 and (recv.s == "Some" or recv.s == "None" or recv.s == "Ok" or recv.s == "Err"):

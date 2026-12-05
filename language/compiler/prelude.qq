@@ -875,6 +875,12 @@ fn __list_last[T](xs: [T]) -> Option[T]:
         return None
     return Some(xs[len(xs) - 1])
 
+# «عضو i» به‌صورت امن: اندیس بیرون از محدوده، خطای زمان اجرا نمی‌دهد، None می‌دهد
+fn __list_get[T](xs: [T], i: Int) -> Option[T]:
+    if i < 0 or i >= len(xs):
+        return None
+    return Some(xs[i])
+
 fn from_code(n: Int) -> Str:
     let c = __clamp(n, 0, 1114111)
     if c >= 55296 and c <= 57343:

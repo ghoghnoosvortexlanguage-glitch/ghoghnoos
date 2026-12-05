@@ -1952,6 +1952,8 @@ fn builtin_method(bt: Node, m: Str) -> Option[[Node]]:
             return Some([b])
         if m == "first" or m == "last":
             return Some([tk1("TOption", t)])
+        if m == "get":
+            return Some([i, tk1("TOption", t)])
         if m == "push":
             c_mut = true
             return Some([t, u])
