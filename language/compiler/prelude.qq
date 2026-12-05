@@ -919,18 +919,9 @@ fn __lines(text: Str) -> [Str]:
     return out
 
 # خط‌های یک متن: هر خط جدا؛ متنِ پایانیافته با خط نو هم یک خط خالی آخر دارد،
-# پس join(lines(s), "\n") عیناً همان s را برمی‌گرداند.
+# پس lines(s).join("\n") عیناً همان s را برمی‌گرداند.
 fn lines(s: Str) -> [Str]:
     return __lines(s)
-
-# چسباندن فهرستی از متن با یک جداکننده: ["الف", "ب"].join("،") می‌شود «الف،ب».
-fn join(xs: [Str], sep: Str) -> Str:
-    var out = __sb_new(64)
-    for i in 0..len(xs):
-        if i > 0:
-            out = __sb_add(out, sep)
-        out = __sb_add(out, xs[i])
-    return out
 
 fn __join_lines(ls: [Str]) -> Str:
     var out = __sb_new(64)
