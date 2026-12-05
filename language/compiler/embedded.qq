@@ -22954,8 +22954,13 @@ fn emb_52() -> Str:
     p.push("# ساختن لوله (۲۹۳ = pipe2 با پرچم ۰): دو توصیف‌گر چهاربایتی پشت سر هم،")
     p.push("# اولی برای خواندن و دومی برای نوشتن. خروجی نشانی است؛ با `fd_at` بخوانش.")
     p.push("pub unsafe fn new_pipe() -> Int:")
+    p.push("    return new_pipe_flags(0)")
+    p.push("")
+    p.push("# همان لوله با پرچم‌های pipe2: 524288 = O_CLOEXEC (بستن هنگام exec)،")
+    p.push("# 2048 = O_NONBLOCK (خواندنِ لولهٔ خالی به‌جای منتظر ماندن، -11 برمی‌گرداند).")
+    p.push("pub unsafe fn new_pipe_flags(flags: Int) -> Int:")
     p.push("    let p = __buf(8)")
-    p.push("    if __syscall(293, __ptr(p), 0, 0, 0, 0, 0) != 0:")
+    p.push("    if __syscall(293, __ptr(p), flags, 0, 0, 0, 0) != 0:")
     p.push("        return 0 - 1")
     p.push("    return __ptr(p)")
     p.push("")
@@ -33832,7 +33837,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "353009263-741108973"
+    return "944178093-747242195"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
