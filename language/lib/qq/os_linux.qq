@@ -198,11 +198,20 @@ pub unsafe fn wait_ms(ms: Int) -> Int:
 # یک سطر از توصیف‌گر `fd`، بدون نویسهٔ پایان سطر.
 # پایان فایل ⇒ متن خالی؛ سطر آخرِ بدون `\n` هم همان‌طور برگردانده می‌شود.
 # بایت‌ها در یک بافر جمع می‌شوند و یک‌جا متن می‌شوند، وگرنه خواندنِ بایت‌به‌بایت نویسهٔ
-# چندبایتی (فارسی) را از هم می‌شکست. سطر بلندتر از ۴۰۹۵ بایت بریده می‌شود.
+# چندبایتی (فارسی) را از هم می‌شکست. بافر خودش رشد می‌کند، پس هیچ سطری بریده نمی‌شود.
 pub unsafe fn read_line(fd: Int) -> Str:
-    let buf = __buf(4096)
+    var cap = 256
+    var buf = __buf(cap)
     var got = 0
-    while got < 4096:
+    while true:
+        if got >= cap:
+            let bigger = __buf(cap * 2)
+            var i = 0
+            while i < got:
+                __poke(__ptr(bigger) + i, __peekb(__ptr(buf) + i))
+                i += 1
+            buf = bigger
+            cap = cap * 2
         let n = __syscall(0, fd, __ptr(buf) + got, 1, 0, 0, 0)
         if n <= 0:
             break

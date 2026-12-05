@@ -22972,11 +22972,20 @@ fn emb_52() -> Str:
     p.push("# یک سطر از توصیف‌گر `fd`، بدون نویسهٔ پایان سطر.")
     p.push("# پایان فایل ⇒ متن خالی؛ سطر آخرِ بدون `\\n` هم همان‌طور برگردانده می‌شود.")
     p.push("# بایت‌ها در یک بافر جمع می‌شوند و یک‌جا متن می‌شوند، وگرنه خواندنِ بایت‌به‌بایت نویسهٔ")
-    p.push("# چندبایتی (فارسی) را از هم می‌شکست. سطر بلندتر از ۴۰۹۵ بایت بریده می‌شود.")
+    p.push("# چندبایتی (فارسی) را از هم می‌شکست. بافر خودش رشد می‌کند، پس هیچ سطری بریده نمی‌شود.")
     p.push("pub unsafe fn read_line(fd: Int) -> Str:")
-    p.push("    let buf = __buf(4096)")
+    p.push("    var cap = 256")
+    p.push("    var buf = __buf(cap)")
     p.push("    var got = 0")
-    p.push("    while got < 4096:")
+    p.push("    while true:")
+    p.push("        if got >= cap:")
+    p.push("            let bigger = __buf(cap * 2)")
+    p.push("            var i = 0")
+    p.push("            while i < got:")
+    p.push("                __poke(__ptr(bigger) + i, __peekb(__ptr(buf) + i))")
+    p.push("                i += 1")
+    p.push("            buf = bigger")
+    p.push("            cap = cap * 2")
     p.push("        let n = __syscall(0, fd, __ptr(buf) + got, 1, 0, 0, 0)")
     p.push("        if n <= 0:")
     p.push("            break")
@@ -33812,7 +33821,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "957904301-155036910"
+    return "360844074-542081346"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
