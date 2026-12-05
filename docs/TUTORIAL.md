@@ -1373,6 +1373,30 @@ match json_parse(doc):
 
 ---
 
+## پله ۲ — کتابخانه‌ها: نقش میخی
+
+`qq.mikhi` دو کار می‌کند: نقش‌های هندسی تزئینی می‌سازد (SVG و CSS با رنگ از متغیرهای CSS) و لایه‌ای برای سخت‌کردن خواندن کد دارد. همه‌چیز از یک بذر قطعی می‌آید، پس بذر یکسان همیشه همان نقش را می‌دهد.
+
+```qq
+import qq.mikhi
+
+let s = mikhi_seed(7)
+let pattern = mikhi_tile(MikhiTile.Spiral, 48, s)
+print(starts_with(pattern, "<svg"), contains(pattern, "mk-tile-spiral"), len(pattern) > 300)
+
+let src = "fn secret(x: Int) -> Int:\n    return x + 41\n\nprint(secret(1))\n"
+let locked = mikhi_lock(src, s)
+print(contains(locked, "secret"), len(locked) > len(src), len(src))
+```
+```text
+true true true
+false true 62
+```
+
+خط دوم سه سنجه است: در کد قفل‌شده دیگر نام `secret` نیست، متن بلندتر شده (جای نام‌های اصلی، نام‌های بذرگرفته نشسته) و متن اصلی ۶۲ نویسه بود. قفل از دو لایه ساخته می‌شود — `mikhi_rename` برای نام‌ها و `mikhi_encode` برای رشته‌ها و اعداد — و برنامهٔ قفل‌شده هنوز همان نتیجه را می‌دهد. ولی این پوشاندن است نه رمزنگاری: هر کس برنامه را اجرا می‌کند، رمزگشایش را هم در دست دارد. نقش تزئینی با `mikhi_glyphs`، `mikhi_border`، `mikhi_tile`، `mikhi_pattern_css`، `mikhi_animate` و `mikhi_palette` می‌آید.
+
+---
+
 ## پله ۲ — نقشهٔ کتابخانه‌ها
 
 هر کتابخانه فقط از چیزهایی استفاده می‌کند که خود زبان دارد؛ هیچ بستهٔ بیرونی و هیچ پیوند به کتابخانهٔ زبان دیگری لازم نیست.
@@ -1389,6 +1413,7 @@ match json_parse(doc):
 - `qq.units` — واحد اندازه‌گیری با بررسی در زمان کامپایل: `Meters`، `Seconds`، `Grams` و خویشاوندانشان، بدون هزینه در زمان اجرا.
 - `qq.math` — حساب اعشاری: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f`، `round_f`، و مثلثات/نمایی/لگاریتم: `exp`، `ln`، `log10`، `log2`، `sin`، `cos`، `tan`، `sin_cos`، `atan`، `atan2`، با نوع `Complex` (پلهٔ ۱۳).
 - `qq.rand` — عدد شبه‌تصادفی قطعی با دانه: `srand_from`، `rand_u63`، `rand_below`، `rand_int`، `rand_float`، `shuffle_i`، `seed_from_os`، `csprng_bytes` (پلهٔ ۱۴).
+- `qq.mikhi` — نقش تزئینی: `mikhi_seed`، `mikhi_glyphs`، `mikhi_border`، `mikhi_tile`، `mikhi_pattern_css`، `mikhi_animate`، `mikhi_palette`؛ و لایهٔ قفل کد: `mikhi_rename`، `mikhi_encode`، `mikhi_lock`.
 - `qq.time` — ساعت و تقویم: `now_ms`، `mono_us`، `DateTime`، `iso`، تبدیل میلادی/شمسی/قمری روی JDN، `weekday_from_jdn`، `jalali_leap`، `days_in_month`، `jalali_fa` و `hijri_fa` (پلهٔ ۱۵).
 - `qq.test` — آزمون: `assert`، `assert_eq_int/str/list`، `assert_near`، `assert_ok/err`، چیدمان با `fixture`، ویژگی‌محور با `for_all_int/str/list` و آشفت‌سنجی با `fuzz_int`/`fuzz_bytes`، همه با دانهٔ قطعی و کوچک‌سازی نمونه (پلهٔ ۱۶).
 - `qq.unicode` — متن یونیکد روی دادهٔ UCD 18.0.0: خوشهٔ گرافیمی با `graphemes`/`grapheme_list`/`grapheme_count`/`grapheme_reverse`، مرز واژه با `words`/`word_list`/`word_breaks`، مرز جمله با `sentence_list`/`sentence_count`/`sentence_breaks`، نرمال‌سازی با `nfd`/`nfc`/`nfkd`/`nfkc` و `combining_class`، الگوریتم دوسویه با `bidi`/`bidi_levels`/`bidi_order`/`bidi_visual`، و صفت‌ها با `grapheme_class`/`word_class`/`sentence_class`/`is_extended_pictographic` (پلهٔ ۱۷).
