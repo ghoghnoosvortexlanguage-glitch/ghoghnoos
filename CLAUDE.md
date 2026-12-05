@@ -11,8 +11,8 @@ docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
 - پرامپت‌های قدیمی (۰۰ تا ۱۹) از `prompts/` برداشته شدند؛ متن کامل در `prompts/master/LEGACY_PHASES.md` و هنوز خواسته است. خواسته‌های صاحب پروژه با متن خودش: `prompts/master/OWNER_WISHES.md`.
 
 ## قواعد سخت (نقض‌شان ممنوع)
-1. **فقط ققنوس** (D-065): کامپایلر، مفسر، runtime و ابزارها همه با خود ققنوس نوشته و ساخته می‌شوند؛ هیچ کد Rust/C/Python/JS
-   و هیچ وابستگی خارجی در کد محصول (`scripts/verify-no-deps.sh`). بذر Rust حذف شد (پشتیبان: `_backup/2026-11-02-rust-removal/`). کتابخانه‌های
+1. **فقط ققنوس** (D-065): کامپایلر، مفسر، runtime و ابزارها همه با خود ققنوس نوشته و ساخته می‌شوند؛ هیچ کد از هیچ زبان دیگری
+   و هیچ وابستگی خارجی در کد محصول (`scripts/verify-no-deps.sh`). بذر نوشته‌شده به زبان دیگر حذف شد (پشتیبان در `_backup/`). کتابخانه‌های
    ققنوس فقط از زبان، API سیستم‌عامل و درایور استفاده می‌کنند. ابزارهای بیرونی (gdb، objdump، qemu، wine،
    node، spirv-val) فقط برای **تست و اشکال‌زدایی** مجازند و هیچ‌وقت برای ساخت یا استفاده از زبان لازم نیستند.
 2. **بدون اجرای واقعی تست نگو انجام شد.** نتیجه‌ی دقیق (دستور و خروجی) را در docs/PROGRESS.md بنویس.
@@ -38,8 +38,8 @@ docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
 
 ## دستورهای مهم
 - بسته و صفحه‌ی سایت: `bin/ghoghnoos run language/tools/package.qq /home/sadegh/karafzar/public` (بعد rebuild سایت). داده‌ی درونی: `language/compiler/embedded.qq` تولیدی است (build.sh خودش می‌سازد).
-- ساخت (فقط با ققنوس): `bash scripts/build.sh` ← `bin/ghoghnoos` و `bin/ghoghnoos-ide` (از `language/bootstrap/ghoghnoos`، با بررسی نقطه‌ی ثابت).
-  بعد از تغییر `language/compiler/`: `bash scripts/build.sh --update-bootstrap`. کامپایلر: `language/compiler/qq.qq`.
+- ساخت (فقط با ققنوس): `bash scripts/build.sh` ← `bin/ghoghnoos` و `bin/ghoghnoos-ide` (از `language/seed/ghoghnoos`، با بررسی نقطه‌ی ثابت).
+  بعد از تغییر `language/compiler/`: `bash scripts/build.sh --update-seed`. کامپایلر: `language/compiler/qq.qq`.
 - بخش‌ها (D-066): `language/` (کامپایلر، i18n، tests، tools، bootstrap)، `ide/`، `extension/vscode/`؛ جدول در README.md.
 - تست مفسر: `./run_tests.sh` ؛ تست بومی: `./run_native_tests.sh` ؛ گزارش یکجا: `./report.sh`
 

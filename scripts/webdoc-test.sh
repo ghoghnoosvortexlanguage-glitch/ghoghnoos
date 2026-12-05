@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # زبان ققنوس — مجوز ققنوس (LICENSE)
-# G310: کتابخانهٔ qq.html — ساخت HTML امن از داخل ققنوس.
+# G310: کتابخانهٔ qq.html — ساخت سند امن وب از داخل ققنوس.
 #   ۱) همهٔ متن‌ها escape می‌شوند (& < > " ') و خروجی در دو موتور یکی است.
 #   ۲) نام ویژگی فقط از فهرست مجاز؛ onerror و هر رویداد دیگر رد می‌شود.
 #   ۳) نام تگ اجراپذیر (script/iframe/object/style/embed) رد می‌شود.
@@ -12,9 +12,9 @@ T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 rc=0
 pass() { echo "PASS  html: $1"; }
-fail() { echo "FAIL  html: $1"; rc=1; }
+fail() { echo "FAIL  webdoc: $1"; rc=1; }
 
-[ -x "$BIN" ] || { echo "FAIL  html: bin/ghoghnoos ساخته نشده است (bash scripts/build.sh)"; exit 1; }
+[ -x "$BIN" ] || { echo "FAIL  webdoc: bin/ghoghnoos ساخته نشده است (bash scripts/build.sh)"; exit 1; }
 
 cat > "$T/esc.qq" <<'QQ'
 import qq.html
@@ -104,7 +104,7 @@ import qq.html
 print(document("سلام", "fa", "rtl", "", el("p", "", esc_text("x"))))
 QQ
 if out="$("$BIN" run "$T/doc.qq" 2>&1)" && echo "$out" | grep -q '<!doctype html>' && echo "$out" | grep -q 'dir="rtl"'; then
-    pass "صفحهٔ کامل HTML با کدگذاری و جهت"
+    pass "سند کامل وب با کدگذاری و جهت"
 else
     fail "document"; echo "$out"
 fi

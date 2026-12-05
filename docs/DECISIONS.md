@@ -413,7 +413,7 @@
   `pshufb`، `movdqa`، `por`، `psrld/pslld/psrldq/pslldq` در `language/compiler/asm.qq`، تابع `ghash_hw` در پیش‌فرض‌های زبان، و `ghash_add` در
   `language/lib/qq/crypto.qq` با `aes_hw()` آن را صدا می‌زند (جایگزین نرم‌افزاری بی‌جدول می‌ماند؛ `QQ_NO_AESNI` هر دو مسیر AES و
   GHASH را خاموش می‌کند). **درس بوت‌استرپ:** جدول builtin در خود باینریِ کامپایلر نوشته می‌شود، پس سه ساختِ
-  جدا لازم است: (۱) ذاتی و پیش‌فرض ← `--update-bootstrap`، (۲) ورودی جدول `builtins.qq` ← `--update-bootstrap`، (۳) فراخوانی
+  جدا لازم است: (۱) ذاتی و پیش‌فرض ← `--update-seed`، (۲) ورودی جدول `builtins.qq` ← `--update-seed`، (۳) فراخوانی
   در `builtin_calls.qq` و `crypto.qq`. اگر هر سه یک‌جا وارد شوند، ساخت با «تابع تعریف نشده» می‌شکند (همان خطایی که رخ داد).
   **آزمون:** `scripts/crypto-test.sh` و `scripts/tls-test.sh` همه PASS («software path = AES-NI path» با همه‌ی بردارها، TLS 18/18)،
   ساخت با نقطه‌ی ثابت. **انجام نشده:** اندازه‌گیری سرعت، آزمون ۱۰۰۰ ورودی تصادفی، بررسی کدگذاری با objdump، اجرای کل `scripts/ci.sh`.
@@ -429,7 +429,7 @@
   اندازه‌گیری زمان‌ثابت بودن (فقط در سطح الگوریتم)، اندازه‌گیری سرعت، بررسی `legacy_session_id_echo` در ServerHello.
 - **D-106 دوربین، بخش اول G2907 (2026-11-11):** API سطح‌انسانی در `language/compiler/prelude.qq` و جدول `builtins.qq`: `camera_open(مسیر)`، `camera_frame(دسته، مهلت)`، `camera_width`، `camera_height`، `camera_name`، `camera_close`، `yuyv_to_rgb(تصویر، عرض، ارتفاع)`.
   زیرش فقط `__syscall` (ioctl = 16، mmap = 9، open = 2، close = 3، munmap = 11) روی V4L2 با ۴ بافر mmap و فرمت YUYV ۶۴۰×۴۸۰؛ ذاتی تازه و پیام خطای تازه نیاز نشد (پس بدون کاتالوگ i18n). **حریم خصوصی:** دوربین فقط وقتی برنامه صریحاً
-  `camera_open` بزند روشن می‌شود و تصویر هیچ‌جا نمی‌رود؛ آزمون پیش‌فرض دوربین باز نمی‌کند. ساخت در دو گام طبق درس D-104 (`scripts/camera-build.sh`: گام ۱ prelude و جدول، گام ۲ فراخوانی‌های مفسر در `builtin_calls.qq`، هر کدام با `--update-bootstrap`).
+  `camera_open` بزند روشن می‌شود و تصویر هیچ‌جا نمی‌رود؛ آزمون پیش‌فرض دوربین باز نمی‌کند. ساخت در دو گام طبق درس D-104 (`scripts/camera-build.sh`: گام ۱ prelude و جدول، گام ۲ فراخوانی‌های مفسر در `builtin_calls.qq`، هر کدام با `--update-seed`).
   تبدیل YUYV به RGB: BT.601 با ضرایب صحیح ۲۹۸، ۴۰۹، ۱۰۰، ۲۰۸، ۵۱۶ (از تعریف استخراج شد). **آزمون:** `scripts/camera-test.sh` ۱۶ بررسی سبز بدون دوربین (وضعیت‌های خطا و تبدیل رنگ: سیاه، سفید، خاکستری، قرمز)؛ `scripts/ci.sh` سبز.
   **انجام نشده:** آزمون با دوربین واقعی (`QQ_CAMERA_LIVE=1 bash scripts/camera-test.sh`؛ اندازه‌ی ساختارهای V4L2 تا آن‌جا فقط از دانش نوشته شده)، پنل دوربین در محیط ققنوس با کلید روشن/خاموش (پیش‌فرض خاموش)، درخواست `MJPG` در `camera_open`.
 - **D-107 رمزگشای JPEG پایه (2026-11-11):** `language/lib/qq/jpeg.qq`، `jpeg_decode(داده) -> Jpeg(width، height، rgb)`؛ پایه‌ی ترتیبی، ۸ بیتی، هافمن، یک پویش، ۱ یا ۳ مؤلفه، نشانگر restart. ترتیب زیگزاگ با پیمایش قطرها و کسینوس‌های IDCT با بسط تیلور در اعداد صحیح تولید می‌شوند (تایپ نشده)؛

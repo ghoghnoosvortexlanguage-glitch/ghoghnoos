@@ -120,7 +120,7 @@
 | کدساز x86-64 | `gen.qq`، `gen_calls.qq`، `gen_types.qq`، `moves.qq`، `asm.qq`، `elf.qq`، `rt.qq` | مستقیم از درخت، بدون IR؛ ۴ متغیر در ثبات؛ ELF ایستا |
 | runtime | `prelude.qq` (۵۷۰۰+ خط) | GC علامت‌وجارو + rc دقیق + انتقال در آخرین استفاده؛ سیستم، فایل، پروسه، zip، X11، فونت، متن دوجهته، PNG، TCP، HTTP، SIMD بایت |
 | داده‌ی درونی | `embedded.qq` (تولیدی) | prelude، جدول‌های یونیکد، کاتالوگ‌ها؛ کامپایلر تک‌فایل |
-| bootstrap | `language/bootstrap/ghoghnoos`، `scripts/build.sh` | سه مرحله با نقطه‌ی ثابت |
+| bootstrap | `language/seed/ghoghnoos`، `scripts/build.sh` | سه مرحله با نقطه‌ی ثابت |
 | محیط | `ide/main.qq`، `ide/chat.qq` | شبیه VS Code، ۳۰ زبان، اجرای بومی، گفتگوی سیمرغ |
 | اکستنشن | `extension/vscode/build.qq` | بخش اعلانی (گرامر، snippet)؛ بدون LSP |
 | رمزنگاری | `language/lib/qq/` (آزمون‌ها: `language/tests/crypto/`) | SHA-256، HMAC، HKDF، ChaCha20-Poly1305، X25519، TLS 1.3 کلاینت با بررسی گواهی X.509 و ECDSA P-256/P-384 (کامیت 0ff72f1، D-077)؛ ماژول‌های qq.crypto، qq.x509، qq.tls، qq.web از D-083 (شامل RSA، AES-GCM و AES-NI: D-087، D-095، D-097، D-099) |
@@ -177,7 +177,7 @@ trait/impl (روی هر نوع)، محدودیت `T: A + B`، آرگومان ن�
 یک کار فقط وقتی «تمام» است که همه‌ی این‌ها درست باشد:
 - [ ] تست مثبت، تست خطا، تست تفاضلی (interp = run = build = مفسر خودمیزبان) در جای درست `language/tests/`.
 - [ ] پیام‌های تازه در ۳۰ کاتالوگ؛ `language/tools/i18n_compiler_check.qq` و `i18n_check.qq compiler` سبز.
-- [ ] `bash scripts/build.sh --update-bootstrap` در صورت تغییر کامپایلر؛ نقطه‌ی ثابت برقرار.
+- [ ] `bash scripts/build.sh --update-seed` در صورت تغییر کامپایلر؛ نقطه‌ی ثابت برقرار.
 - [ ] `bash scripts/ci.sh` سبز (یا دلیل صریح برای هر بخش اجرانشده).
 - [ ] `scripts/verify-no-deps.sh` سبز.
 - [ ] SPEC، GRAMMAR.ebnf، CAPABILITY_MATRIX، PROGRESS، DECISIONS، CHECKLIST، NEXT به‌روز.

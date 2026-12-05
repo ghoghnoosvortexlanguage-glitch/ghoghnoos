@@ -47,8 +47,8 @@ done
 "$BIN" build language/compiler/qq.qq -o "$TMP/q1" > /dev/null 2>&1
 "$TMP/q1" build language/compiler/qq.qq -o "$TMP/q2" > /dev/null 2>&1
 if cmp -s "$BIN" "$TMP/q1" && cmp -s "$TMP/q1" "$TMP/q2"; then
-    echo "selfhost bootstrap: bin/ghoghnoos = ساخته‌ی خودش = نسل بعد"
+    echo "selfhost: bin/ghoghnoos = ساخته‌ی خودش = نسل بعد"
 else
-    echo "FAIL  selfhost bootstrap"; rc=1
+    echo "FAIL  selfhost"; rc=1
 fi
 exit $rc

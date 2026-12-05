@@ -13,8 +13,9 @@ echo "== آزمون حذف بررسی محدودهٔ اثبات‌شده (G306) 
 echo "== آزمون مالکیت صریح Box/Cell (G307) =="; bash ./scripts/mem-test.sh || rc=1
 echo "== آزمون تخصیص‌دهندهٔ arena/bump (G308) =="; bash ./scripts/arena-test.sh || rc=1
 echo "== آزمون حالت debug حافظه: پر کردن و double free (G309) =="; bash ./scripts/memcheck-test.sh || rc=1
-echo "== آزمون HTML امن (G310) =="; bash ./scripts/html-test.sh || rc=1
+echo "== آزمون سند امن وب (G310) =="; bash ./scripts/webdoc-test.sh || rc=1
 echo "== آزمون صفحهٔ زبان سایت با ققنوس (G311) =="; bash ./scripts/site-page-test.sh || rc=1
+echo "== نام‌ها: هیچ نامی از زبان یا ابزار دیگر (G313) =="; bash ./scripts/names-check.sh || rc=1
 echo "== آزمون باینری تنها (بدون مفسر و بدون کد منبع) =="; bash ./scripts/standalone-test.sh || rc=1
 echo "== آزمون ترجمه‌ی کامپایلر =="; ./scripts/i18n-test.sh || rc=1
 echo "== آزمون کامپایلر خودمیزبان =="; ./scripts/selfhost-test.sh || rc=1

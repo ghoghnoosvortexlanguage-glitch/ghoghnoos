@@ -440,7 +440,7 @@
 - زنده با سایت (از راه پراکسی سیستم): `web_begin` + WAV 105KB ← `/api/simorgh/asr` ← «سلام سیمور پالت چطوره؟» در 13.9 ثانیه؛ در محیط،
   همین متن به‌عنوان پرسش در گفتگو آمد. پاسخ متنی زنده: کلید API سیمرغ روی این رایانه تنظیم نشده (کار صاحب پروژه).
 - یافته‌ی شبکه: مسیر مستقیم این رایانه به Cloudflare فرستادن 64KB را می‌اندازد (32KB سالم؛ curl هم)؛ با پراکسی سیستم سالم.
-- ساخت: `bash scripts/build.sh --update-bootstrap` ← 9.6s، نقطه‌ی ثابت برقرار.
+- ساخت: `bash scripts/build.sh --update-seed` ← 9.6s، نقطه‌ی ثابت برقرار.
 - تصویر: `progress-2026-11-03-7-ide-voice-lips.png` (پنل با میکروفون؛ دهان پیش و هنگام سخن).
 - راستی‌آزمایی نشده: شنیدن واقعی با گوش (پخش زنده در محیط با کارت صدا روی صفحه‌ی شما)؛ میکروفون واقعی در محیط (ضبط جدا آزموده شد)؛
   ویندوز/مک برای صدا (○)؛ دوربین (دستگاهی نیست).
@@ -471,10 +471,10 @@
 - `--time-file`: اجرای اول «compiled 132»، دوم «cached 21»؛ در محیط: «کامپایل: 134 میلی‌ثانیه · اجرا: 10 میلی‌ثانیه» و «بی‌تغییر، کامپایل قبلی
   به‌کار رفت · اجرا: 27 میلی‌ثانیه».
 - `scripts/ide-smoke.sh` ← ۱۸ PASS (۲ تازه)؛ `ide-chat-test` ۲۴ PASS؛ i18n محیط ۱۷۲ کلید، کامپایلر ۲۱۳ کلید، ۰ مشکل؛ پیام‌های کامپایلر ۴۲۱، ۰ بی‌ترجمه.
-- ساخت: `build.sh --update-bootstrap` 11.5s، نقطه‌ی ثابت برقرار.
+- ساخت: `build.sh --update-seed` 11.5s، نقطه‌ی ثابت برقرار.
 
 ## T10: AES-NI (2026-11-04، D-097)
-- ساخت سه‌مرحله‌ای با `build.sh --update-bootstrap`، هر بار نقطه‌ی ثابت برقرار.
+- ساخت سه‌مرحله‌ای با `build.sh --update-seed`، هر بار نقطه‌ی ثابت برقرار.
 - `aes_ctr_hw` با سه کلید FIPS 197 (128/192/256): 69c4e0d8…، dda97ca4…، 8ea2b7ca… در مفسر و بومی؛ دو بلوک با چرخش شمارنده 0xffffffff←0
   برابر مسیر نرم‌افزاری؛ کلید با اندازه‌ی نادرست ← "".
 - `vectors_aes.qq` ← ۳۱۶/۳۱۶ با AES-NI و ۳۱۶/۳۱۶ با `QQ_NO_AESNI=1` (خروجی دو مسیر یکسان؛ در crypto-test هم)؛ `vectors_tls13.qq` ۱۸/۱۸؛
@@ -518,7 +518,7 @@
 
 ## G2907، G1102، G1103: دوربین، JPEG، BLAKE2، Argon2 و KDF (2026-11-11 تا 2026-11-13)
 - [x] دوربین (V4L2، فقط `__syscall` در prelude): `camera_open`، `camera_frame`، `camera_width`، `camera_height`، `camera_name`، `camera_close`، `yuyv_to_rgb` در `language/compiler/prelude.qq`، `builtins.qq` و `builtin_calls.qq` (D-106)؛ MJPG هم پذیرفته می‌شود و `camera_picture` در `qq.jpeg` هر دو فرمت را به RGB می‌دهد (D-109).
-  دستور: `bash scripts/camera-build.sh` (دو گام با `--update-bootstrap`)؛ خروجی: «ساخته شد: bin/ghoghnoos (5615896 بایت، نقطه‌ی ثابت برقرار)»؛ `bash scripts/camera-test.sh` ← `PASS  camera: 16 checks` (بدون باز کردن دوربین).
+  دستور: `bash scripts/camera-build.sh` (دو گام با `--update-seed`)؛ خروجی: «ساخته شد: bin/ghoghnoos (5615896 بایت، نقطه‌ی ثابت برقرار)»؛ `bash scripts/camera-test.sh` ← `PASS  camera: 16 checks` (بدون باز کردن دوربین).
 - [x] رمزگشای JPEG پایه `language/lib/qq/jpeg.qq` (D-107): `bash scripts/jpeg-test.sh` ← `PASS  jpeg: 21 checks`.
 - [x] `language/lib/qq/kdf.qq` (D-108): PBKDF2-HMAC-SHA256 و scrypt؛ `bash scripts/kdf-test.sh` ← `PASS  kdf: 11 checks (native)` با بردارهای RFC 7914.
 - [x] `language/lib/qq/blake2.qq` (D-110): BLAKE2b و BLAKE2s؛ `bash scripts/blake2-test.sh` ← `PASS  blake2: 9 checks (native)` با بردارهای RFC 7693 (نمونه‌ی «abc» و خودآزمون پیوست E).
@@ -576,8 +576,8 @@
 
 - پیش از شروع، کار کامیت‌نشده‌ی نشست قبل (سند هویت D-112 و اصلاح آزمون pathLen با زمان زنده) در کامیت `52af6be` روشن شد تا درخت تمیز باشد.
 - `bash scripts/rename-latin-name.sh 1`: بدون تغییر — مرحله‌ی ۱ از قبل کامل بود؛ جز `LICENSE`/`NOTICE`/`TRADEMARK.md` (تصمیم صاحب پروژه) و خود اسکریپت، هیچ املای نمایشی قدیمی نمانده است.
-- `bash scripts/rename-latin-name.sh 2`: ۱۱۶ فایل فهرست و ۱۱۰ فایل تغییر کرد (‎+۴۱۴/−۴۱۴ سطر، فقط جایگزینی نام) به‌همراه دو تغییرنام: نماد پوشه‌ی assets (از املای قدیمی به ghoghnoos) و باینری بوت‌استرپ (`language/bootstrap/ghoghnoos`). `qoqnoos-lang` و `qoqnoos-site` عمداً ماندند (مرحله‌ی ۳، تصمیم صاحب پروژه).
-- `bash scripts/build.sh --update-bootstrap`: «language/bootstrap/ghoghnoos به‌روز شد» و «ساخته شد: bin/ghoghnoos (5851480 بایت، نقطه‌ی ثابت برقرار)»؛ exit code صفر.
+- `bash scripts/rename-latin-name.sh 2`: ۱۱۶ فایل فهرست و ۱۱۰ فایل تغییر کرد (‎+۴۱۴/−۴۱۴ سطر، فقط جایگزینی نام) به‌همراه دو تغییرنام: نماد پوشه‌ی assets (از املای قدیمی به ghoghnoos) و باینری بوت‌استرپ (`language/seed/ghoghnoos`). `qoqnoos-lang` و `qoqnoos-site` عمداً ماندند (مرحله‌ی ۳، تصمیم صاحب پروژه).
+- `bash scripts/build.sh --update-seed`: «language/seed/ghoghnoos به‌روز شد» و «ساخته شد: bin/ghoghnoos (5851480 بایت، نقطه‌ی ثابت برقرار)»؛ exit code صفر.
 - آزمون دستی: `./bin/ghoghnoos run` روی نمونه‌ی فارسی خروجی درست داد؛ `version` → «ghoghnoos 1.0.0 (self-hosted)»؛ پیام استفاده → «GhOGhNOOS 1.0.0».
 - `QQ_BLESS=1 bash scripts/golden.sh`: ۱۵۴۵ خروجی ثبت شد، exit code صفر؛ تنها ۲۴ سطر (هش‌های tokens/parse دوازده آزمون) عوض شد، چون رشتهٔ نام در آن آزمون‌ها بود.
 - `docs_check`: «241 paths checked, 0 missing»؛ `plan_check`: «146 paths checked, 0 missing» (دو مسیر قدیمی در NEXT و CLAUDE اصلاح شد).
@@ -795,7 +795,7 @@
 - **آزمون ثابت**: سه فایل `language/tests/ok/g208_impl_enum_generic.qq`، `g208_trait_default.qq` و `g208_self_signature.qq` با خروجی‌های `.out` که با اجرای واقعی مفسر گرفته شده‌اند (نه دستی).
 - **باگ واقعی که همین آزمون‌ها لو دادند**: `-> Self` در `impl Tag for Opt[T]:` رد می‌شد («با امضای رابط نمی‌خواند»). علت: `T` در سرآیند impl گره‌ی `TNamed` می‌ماند ولی نوع‌های متد `TParam("T")` هستند، پس `subst(Self)` هرگز با امضای رابط برابر نمی‌شد. رفع در `check.qq`: تابع `tp_norm` هر دو سمت مقایسه را یکسان می‌کند. آزمون منفی بررسی شد: `impl Tag for Opt[T]` با `-> Opt[Str]` هنوز رد می‌شود.
 - **دامنهٔ مرده**: پیش‌فرض آدرس سیمرغ در `ide/chat.qq` و نمونهٔ مستند `web.qq` به `https://www.karafzardigital.com` اشاره می‌کردند که پاسخی نمی‌دهد (curl: `000` پس از ۱۲ ثانیه). هر دو به `https://www.ghoghnoosvortex.com` تغییر کرد (curl: `200`؛ مسیر `/api/simorgh/v1/chat/completions` پاسخ `401` = مسیر هست).
-- **سرعت**: رگرسیونی پیدا نشد؛ ساخت خود کامپایلر با باینری دیروز (`language/bootstrap`, ۳.۳۲ ثانیه) و امروز (`bin/ghoghnoos`, ۳.۲۱ ثانیه) تقریباً یکسان است. کندی محسوس CI از `scripts/crypto-test.sh` است (بردارهای بومی P-256/ECDSA) نه از کامپایل.
+- **سرعت**: رگرسیونی پیدا نشد؛ ساخت خود کامپایلر با باینری دیروز (بذر ازپیش‌ساخته، ۳.۳۲ ثانیه) و امروز (`bin/ghoghnoos`, ۳.۲۱ ثانیه) تقریباً یکسان است. کندی محسوس CI از `scripts/crypto-test.sh` است (بردارهای بومی P-256/ECDSA) نه از کامپایل.
 - راستی‌آزمایی این دور: `scripts/build.sh` نقطهٔ ثابت؛ `run_tests.sh` → «موفق: 164 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 86 ناموفق 0 ردشده 0»؛ `golden.sh` → ۱۶۶۰ خروجی (تنها ۱۵ خط تازه، همه برای سه فایل نو)؛ `tutorial-check.sh` → ۵۴ نمونه؛ `i18n-test.sh` سبز (۳۰/۳۰).
 
 
@@ -843,7 +843,7 @@
 - **دو موتور**: در کدساز بومی `gen_types.apply` مقدار `TBytes` را به `TStr` می‌برد، پس جای متغیر، فیلد struct، آرایه و چاپ همان مسیر `Str` است. در مفسر، `builtin_calls.qq` از `gen_selfhost_builtins.qq` بازتولید شد: `bytes` همان رشته را برمی‌گرداند، `bytes_slice` روی `byte_slice` می‌نشیند و بررسی UTF-8 در خودِ دیسپچ انجام می‌شود (نه در prelude) تا خطا شمارهٔ خطِ برنامهٔ تفسیرشده را داشته باشد؛ برای همین `utf8_ok`/`utf8_len_at` به `value.qq` افزوده شد (کد بررسی‌شده نام‌های prelude را نمی‌بیند).
 - **نتیجهٔ آزمون دو موتور**: نمونه‌های `tmp/g215/` (ساخت struct با فیلد `Bytes`، آرایه، پارامتر تابع، برش از وسط نویسه، `--lang de`) خط‌به‌خط یکسان‌اند: `8/سلام/س/6/3`، خطای `خطای زمان اجرا [خط 2]: تبدیل نامعتبر` با کد خروج ۱ (در بومیِ ساخته‌شده با `--lang de`: `Laufzeitfehler [Zeile 2]: ungültige Umwandlung`).
 - **آموزش**: بخش «پله ۱ — بایت و متن: Bytes و Str» با شش نمونهٔ ```qq و خروجی دقیق.
-- راستی‌آزمایی این دور: `scripts/build.sh --update-bootstrap` نقطهٔ ثابت؛ `run_tests.sh` → «موفق: 178 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 92 ناموفق 0 ردشده 0»؛ `golden.sh` → 1730 خروجی برابر مرجع؛ `tutorial-check.sh` → ۷۲ نمونه؛ `i18n-test.sh` سبز (۳۰/۳۰).
+- راستی‌آزمایی این دور: `scripts/build.sh --update-seed` نقطهٔ ثابت؛ `run_tests.sh` → «موفق: 178 ناموفق: 0»؛ `run_native_tests.sh` → «موفق 92 ناموفق 0 ردشده 0»؛ `golden.sh` → 1730 خروجی برابر مرجع؛ `tutorial-check.sh` → ۷۲ نمونه؛ `i18n-test.sh` سبز (۳۰/۳۰).
 - **باز در همین بند**: (۱) «برش بی‌کپی» انجام نشد؛ `bytes_slice` مثل `slice` (G204) کپی می‌کند. نمای قرضی بدون کپی نیازمند تغییر چیدمان رشته در زمان اجرا (افست در سرآیند یا جفت اشاره‌گر/طول) است که هر جای خواندن بایت را لمس می‌کند و باید در هر دو موتور هم‌زمان انجام شود؛ در G204 هم به همین دلیل باز مانده. (۲) فایل آزمون ثابت برای این بند ساخته نشد (نیازمند اجازهٔ کاربر)؛ صحت با برنامه‌های موقت در `tmp/g215/` و مقایسهٔ مفسر/بومی سنجیده شد.
 
 ## G216 (newtype بی‌هزینه: نوع مستقل روی یک پایه) — 2026-12-03

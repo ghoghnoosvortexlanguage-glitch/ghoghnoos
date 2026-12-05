@@ -10,7 +10,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 echo "== step 1: build with the camera functions in the prelude and the table"
-bash scripts/build.sh --update-bootstrap
+bash scripts/build.sh --update-seed
 
 f=language/compiler/builtin_calls.qq
 if grep -q '"camera_open"' "$f"; then
@@ -46,7 +46,7 @@ EOF
         exit 1
     fi
     mv "$tmp" "$f"
-    bash scripts/build.sh --update-bootstrap
+    bash scripts/build.sh --update-seed
 fi
 
 echo "== camera tests (no camera is opened)"

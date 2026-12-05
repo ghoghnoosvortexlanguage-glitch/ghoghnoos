@@ -12,7 +12,7 @@
 #
 # دست‌نخورده می‌مانند (تصمیم متنشان با صاحب پروژه است): LICENSE، NOTICE، TRADEMARK.md؛ فایل‌های دودویی و تصویری؛
 # فایل‌های تولیدی (language/compiler/embedded.qq را build.sh دوباره می‌سازد؛ golden.txt را QQ_BLESS=1 scripts/golden.sh)؛ پوشه‌ی بوت‌استرپ فقط جابه‌جا می‌شود.
-# بعد از هر مرحله: bash scripts/build.sh --update-bootstrap ; QQ_BLESS=1 bash scripts/golden.sh ; bash scripts/ci.sh
+# بعد از هر مرحله: bash scripts/build.sh --update-seed ; QQ_BLESS=1 bash scripts/golden.sh ; bash scripts/ci.sh
 # (پیش از ثبت golden، git diff را ببین: باید فقط فایل‌های تغییرکرده‌ی همین اسکریپت باشند.)
 set -eu
 export LC_ALL=C
@@ -30,7 +30,7 @@ if [ "$dry" != "1" ] && [ "${FORCE:-0}" != "1" ] && [ -n "$(git status --porcela
     exit 1
 fi
 
-EXCLUDE='^(LICENSE|NOTICE|TRADEMARK\.md|scripts/rename-latin-name\.sh|language/bootstrap/.*|language/compiler/embedded\.qq|language/tests/selfhost/golden\.txt|assets/.*|.*\.(png|jpg|jpeg|gif|ico|woff|woff2|ttf|otf|zip|gz|tgz|vsix|wav|mp3|ogg|pdf))$'
+EXCLUDE='^(LICENSE|NOTICE|TRADEMARK\.md|scripts/rename-latin-name\.sh|language/seed/.*|language/compiler/embedded\.qq|language/tests/selfhost/golden\.txt|assets/.*|.*\.(png|jpg|jpeg|gif|ico|woff|woff2|ttf|otf|zip|gz|tgz|vsix|wav|mp3|ogg|pdf))$'
 
 case "$stage" in
     1) pat='Qoqnoos'
@@ -84,7 +84,7 @@ echo "== باقی‌مانده‌ی املای قدیمی در فایل‌های
 git grep -Iil -- 'qoqnoos' | grep -Ev "$EXCLUDE" | head -40 || true
 echo "فایل‌های حقوقی که دست نخوردند و تصمیمشان با صاحب پروژه است: LICENSE NOTICE TRADEMARK.md"
 case "$stage" in
-    1) echo "بعدی: bash scripts/build.sh --update-bootstrap ; QQ_BLESS=1 bash scripts/golden.sh ; bash scripts/ci.sh ; سپس مرحله‌ی ۲" ;;
-    2) echo "بعدی: bash scripts/build.sh --update-bootstrap (کامپایلر تازه bin/ghoghnoos می‌شود) ; QQ_BLESS=1 bash scripts/golden.sh ; bash scripts/ci.sh" ;;
+    1) echo "بعدی: bash scripts/build.sh --update-seed ; QQ_BLESS=1 bash scripts/golden.sh ; bash scripts/ci.sh ; سپس مرحله‌ی ۲" ;;
+    2) echo "بعدی: bash scripts/build.sh --update-seed (کامپایلر تازه bin/ghoghnoos می‌شود) ; QQ_BLESS=1 bash scripts/golden.sh ; bash scripts/ci.sh" ;;
     3) echo "بعدی: خارج از پوشه، پوشه را عوض کن (cd .. && mv qoqnoos-lang ghoghnoos-lang)، بعد در پوشه‌ی تازه: bash scripts/build.sh ; bash scripts/ci.sh" ;;
 esac
