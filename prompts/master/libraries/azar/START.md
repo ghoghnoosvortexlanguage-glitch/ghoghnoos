@@ -1,6 +1,6 @@
-# شروع کار با Claude Code در آذر
+# شروع کار با Claude زبان ۱ در آذر
 
-```bash
+```زبان ۲
 cd /home/sadegh/karafzar/azar
 claude
 ```
@@ -20,10 +20,10 @@ CLAUDE.md، REQUIREMENTS.md، PHASES.md، prompts/MASTER.md، prompts/_QUALITY.m
 CLAUDE.md و docs/design/STATUS.md را بخوان، طبق prompts/MASTER.md از اولین گام ناتمام prompts/ORDER.txt ادامه بده، و پایان کار STATUS.md را به‌روز کن.
 ```
 اجرای خودکار همه‌ی گام‌ها (با بازبین مستقل):
-```bash
+```زبان ۲
 export LANG_ROOT=/home/sadegh/karafzar/qoqnoos-lang
 tools/run-all.sh
 ```
 
 ## تا وقتی دروازه PASS نشده
-کار در مخزن زبان است: آنجا Claude Code را با پیام «شروع هر نشست» `prompts/master/SESSION_START.md` اجرا کن تا بندهای FAIL را بسازد.
+کار در مخزن زبان است: آنجا Claude زبان ۱ را با پیام «شروع هر نشست» `prompts/master/SESSION_START.md` اجرا کن تا بندهای FAIL را بسازد.

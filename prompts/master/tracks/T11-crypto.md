@@ -8,7 +8,7 @@ R-050: AES-GCM، ChaCha20-Poly1305 ✓، SHA-2 (۲۵۶ ✓)، SHA-3، Ed25519، 
 | G1102 | SHA-3، SHAKE | FIPS 202 | |
 | G1102 | BLAKE2b/s، BLAKE3 | RFC 7693، مشخصات BLAKE3 | |
 | G1103 | Argon2id، PBKDF2، scrypt | RFC 9106، RFC 8018، RFC 7914 | پیش‌فرض گذرواژه: Argon2id |
-| G1104 | ML-KEM، ML-DSA | FIPS 203، FIPS 204 | و ترکیب X25519MLKEM768 در TLS پس از پایداری |
+| G1104 | زبان ۱-KEM، زبان ۱-DSA | FIPS 203، FIPS 204 | و ترکیب X25519MLKEM768 در TLS پس از پایداری |
 | G1105 | آزمون ثابت‌زمان | روش آماری مقاله‌ی dudect (پیاده‌سازی خودمان) | در CI برای مقایسه، AEAD، اسکالر ضرب |
 | G1106 | `Secret[T]` | — | با T17: بدون Show، مقایسه‌ی ثابت‌زمان، پاک کردن در Drop (نوشتن volatile) |
 | G1107 | آماده‌سازی بازبینی | — | `docs/CRYPTO_REVIEW.md`: فهرست الگوریتم‌ها، منبع، بردارها، تصمیم‌های constant-time، محدودیت‌ها |

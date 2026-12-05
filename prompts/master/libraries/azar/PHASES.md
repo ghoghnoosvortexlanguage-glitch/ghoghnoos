@@ -1,4 +1,4 @@
-# پرامپت فازها (هر فاز را جداگانه به Claude Code بده)
+# پرامپت فازها (هر فاز را جداگانه به Claude زبان ۱ بده)
 
 قالب ثابت برای هر فاز:
 "CLAUDE.md و REQUIREMENTS.md را بخوان. docs/design/STATUS.md را بخوان. فاز N را اجرا کن.
@@ -20,7 +20,7 @@ B3 و B4. job system، async، فایل، پردازه، io ناهمگام.
 پذیرش: job system در بنچمارک مقیاس‌پذیری خطی تا تعداد هسته‌ها؛ تست stress بدون data race (با ابزار خودمان).
 
 ## فاز 3: متن، سریال‌سازی، فشرده‌سازی، رمزنگاری
-B6 تا B8. Unicode، regex، JSON/TOML/...، deflate/zstd-سطح، الگوریتم‌های رمز.
+B6 تا B8. Unicode، regex، زبان ۲/TOML/...، deflate/zstd-سطح، الگوریتم‌های رمز.
 پذیرش: همه‌ی بردارهای تست رسمی رمزنگاری پاس؛ fuzz هر parser حداقل 1 ساعت بدون crash؛
 shaping فارسی روی مجموعه‌ی golden تست.
 
@@ -29,7 +29,7 @@ D. X11 و Wayland و Windows (با نقشه‌ی بقیه). پنجره، روی�
 پذیرش: نمونه‌ی «پنجره‌ی خالی با ورودی» روی هر هدف؛ تأخیر ورودی اندازه‌گیری و ثبت.
 
 ## فاز 5: RHI + Vulkan
-A1 و A2 با بک‌اند Vulkan. bindingها از vk.xml با ابزار تولید کد خودمان. allocator.
+A1 و A2 با بک‌اند Vulkan. bindingها از vk.زبان ۳ با ابزار تولید کد خودمان. allocator.
 پذیرش: نمونه‌های مثلث، تکسچر، compute، چندپاس، bindless؛ لایه‌ی validation خودمان بدون هشدار.
 
 ## فاز 6: کامپایلر Shader
@@ -66,7 +66,7 @@ F. تنسور/autograd/کرنل‌ها (پایه‌ی آذر بینا)، DB embe
 پذیرش: آموزش یک شبکه‌ی کوچک روی GPU و CPU با نتیجه‌ی یکسان؛ تست ACID برای DB.
 
 ## فاز 14: ابزار، FFI، package manager، WASM
-G. package manager، cross-compile، bindingهای C/Python/Rust/WASM، LSP/DAP، sandbox.
+G. package manager، cross-compile، bindingهای C/زبان ۴/زبان ۵/WASM، LSP/DAP، sandbox.
 پذیرش: نصب بسته با امضا؛ ساخت reproducible؛ فراخوانی کتابخانه از پایتون و C.
 
 ## فاز 15: یکپارچه‌سازی و سخت‌سازی

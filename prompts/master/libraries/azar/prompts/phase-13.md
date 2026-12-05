@@ -12,7 +12,7 @@
    بهینه‌سازهای SGD/Adam-سطح؛ scheduler؛ loss.
 4. inference: fusion کرنل، کوانتیزه، KV-cache، batching، streaming توکن، بارگذاری وزن از فرمت
    ایمن (safetensors-سطح خودمان).
-5. DB embedded: B-tree/LSM، تراکنش MVCC، WAL، بازیابی خرابی، ایندکس، SQL-زیرمجموعه (parser،
+5. DB embedded: B-tree/LSM، تراکنش MVCC، WAL، بازیابی خرابی، ایندکس، زبان ۱-زیرمجموعه (parser،
    planner، executor)، فشرده‌سازی ستونی، رمزنگاری در حالت rest.
 6. جست‌وجو: full-text (BM25، توکنایزر فارسی/چندزبانه)، vector (HNSW/IVF)، ترکیب هیبرید.
 7. cache و صف: LRU/ARC، صف پایدار، pub/sub محلی.

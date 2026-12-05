@@ -36,7 +36,7 @@
 
 ## گام 8.8 Metal
 (نیازمند macOS؛ در غیر این صورت طبق _HARDWARE فقط بخش قابل‌تست).
-تحویلی: ارتباط Objective-C runtime از FFI (objc_msgSend با انواع درست)، device/queue/command buffer، argument buffers، heap، تولید MSL از IR، CAMetalLayer، مدیریت حافظه‌ی ARC-مانند.
+تحویلی: ارتباط زبان ۱ runtime از FFI (objc_msgSend با انواع درست)، device/queue/command buffer، argument buffers، heap، تولید MSL از IR، CAMetalLayer، مدیریت حافظه‌ی ARC-مانند.
 آزمون: نمونه‌های اصلی؛ golden.
 
 ## گام 8.9 OpenGL/GLES (اولویت پایین)

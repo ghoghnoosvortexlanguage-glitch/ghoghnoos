@@ -39,4 +39,4 @@
 ```
 
 ## معیار پایان
-G001–G009 تیک؛ `docs_check` سبز در CI؛ `bash scripts/ci.sh` سبز؛ کامیت «docs: sync with implementation».
+G001–G009 تیک؛ `docs_check` سبز در CI؛ `زبان ۱ scripts/ci.sh` سبز؛ کامیت «docs: sync with implementation».

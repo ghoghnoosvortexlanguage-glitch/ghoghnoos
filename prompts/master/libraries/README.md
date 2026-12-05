@@ -8,7 +8,7 @@
 | آذر | `libraries/azar/` | `/home/sadegh/karafzar/azar` |
 | آذر بینا | `libraries/azar-bina/` | `/home/sadegh/karafzar/azar-bina` |
 
-## قاعده‌ی مسیر (مهم برای Claude Code)
+## قاعده‌ی مسیر (مهم برای Claude زبان ۱)
 پرامپت‌های هر بخش از پوشه‌ی کد به این‌جا منتقل شدند. هر جا در متن پرامپت‌های آن بخش آمده:
 - `prompts/...` ← یعنی `/home/sadegh/karafzar/qoqnoos-lang/prompts/master/libraries/<بخش>/prompts/...`
 - `REQUIREMENTS.md`، `PHASES.md`، `START.md` و قواعد کامل `CLAUDE.md` ← در `libraries/<بخش>/`

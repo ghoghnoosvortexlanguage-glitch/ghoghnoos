@@ -18,7 +18,7 @@
 
 ## ۱. HTTPS کامل (T10)
 - [x] G101 تجزیه‌ی DER/ASN.1 و X.509 v3 (2026-12-01، `e7cb5d1`؛ پسوندها: SAN، basicConstraints، keyUsage، extKeyUsage، nameConstraints؛ DNS nameConstraints شامل permitted/excluded و مرز نام آزموده شده؛ GeneralName اکنون در هر پنج شکل — rfc822Name، dNSName، directoryName، uniformResourceIdentifier (فقط میزبان) و iPAddress (network/mask) — جدا اعمال می‌شود و هر قید تنها شکل خودش را محدود می‌کند؛ minimum/maximum صریح و شکل‌های تعریف‌نشده fail-closed رد می‌شوند؛ ترتیب کانونی DER SET، نسخه و فیلدهای اختیاری TBSCertificate، قواعد critical/default extension، ساختار Name، الزام SAN بحرانی برای subject خالی و wildcard تک‌برچسبی آزموده‌اند؛ `vectors_x509.qq` ۱۰۶ بررسی و `fuzz_x509.qq` ۱۱۵۱۵ ورودی (۲۶۸۸ ناوردای معنایی: dispatch، پذیرش بدون قید، برتری excluded، ماسک IP) دارند؛ باقی‌مانده: fuzz پوشش‌هدایت‌شده‌ی طولانی‌مدت)
-- [x] G102 ECDSA P-256 و P-384 (SEC 1، FIPS 186-5) با بردارهای Wycheproof-مانند از روی مشخصات رسمی (NIST CAVP) — پیاده‌سازی در `language/lib/qq/p256.qq`/`crypto.qq` (`ecdsa_verify` با `ct_*` بدون شاخه)؛ آزمون `language/tests/crypto/vectors_ecdsa.qq`: ۷ بردار RFC 6979 A.2.5/A.2.6 + ۴۴ بردار منتخب Wycheproof از `ecdsa_secp256r1_sha256_test.json` و `ecdsa_secp384r1_sha384_test.json` (امضای معتبر، کلید لبه، هش ویژه، و ردِ RangeCheck/ArithmeticError/PointDuplication/InvalidSignature)؛ ۵۱/۵۱ سبز. بردارها فقط در اجرای کامل بومی اجرا می‌شوند (تأیید امضای interp دقیقه‌ها طول می‌کشد).
+- [x] G102 ECDSA P-256 و P-384 (SEC 1، FIPS 186-5) با بردارهای Wycheproof-مانند از روی مشخصات رسمی (NIST CAVP) — پیاده‌سازی در `language/lib/qq/p256.qq`/`crypto.qq` (`ecdsa_verify` با `ct_*` بدون شاخه)؛ آزمون `language/tests/crypto/vectors_ecdsa.qq`: ۷ بردار RFC 6979 A.2.5/A.2.6 + ۴۴ بردار منتخب Wycheproof از `ecdsa_secp256r1_sha256_test.زبان ۱` و `ecdsa_secp384r1_sha384_test.زبان ۱` (امضای معتبر، کلید لبه، هش ویژه، و ردِ RangeCheck/ArithmeticError/PointDuplication/InvalidSignature)؛ ۵۱/۵۱ سبز. بردارها فقط در اجرای کامل بومی اجرا می‌شوند (تأیید امضای interp دقیقه‌ها طول می‌کشد).
 - [x] G103 RSA PKCS#1 v1.5 و RSA-PSS (فقط تأیید) با بردارهای NIST؛ عدد بزرگ constant-time (2026-11-03, D-087؛ بردار Wycheproof ۲۵۸+۱۰۸؛ تأیید روی داده‌ی عمومی، پس زمان‌ثابت لازم نیست)
 - [x] G104 SHA-384 و SHA-512 (FIPS 180-4) (2026-11-03, 0ff72f1؛ بردارهای FIPS)
 - [x] G105 Ed25519 (RFC 8032) — تأیید و امضا (2026-11-30، `f7946f9`؛ ۵ بردار رسمی بند 7.1 + ۴ بررسی هندسی + ۸ رد اجباری = ۲۷ بررسی، فقط بومی؛ D-115)
@@ -48,7 +48,7 @@
 - [~] G215 نوع `Bytes` جدا و `Str`ِ بررسی‌شده (پایان D-074)؛ برش بی‌کپی — انجام شد (۲۰۲۶-۱۲-۰۳): `Bytes` نوع جدا در تحلیل‌گر و مدقق (`TNamed` با نام `Bytes`)، چهار تابع `bytes(Str)->Bytes` (بی‌کپی)، `text(Bytes)->Str` (با بررسی UTF-8 و پیام ترجمه‌شده‌ی `rt.bad_conv`)، `bytes_len`، `bytes_slice`؛ `Str` جای `Bytes` می‌نشیند ولی برگشت فقط با `text()` است (خطای کامپایل با نام هر دو نوع)؛ در کد بومی `TBytes` همان `TStr` است (`gen_types.apply`) و مفسر از `builtin_calls.qq` بازتولیدشده از `gen_selfhost_builtins.qq` استفاده می‌کند تا هر دو موتور یک خروجی و یک پیام خطا بدهند؛ بخش آموزش «پله ۱ — بایت و متن» — `tutorial-check.sh` ۷۲ نمونه. باز: برش بی‌کپی (نمای قرضی روی همان حافظه؛ اکنون `bytes_slice` کپی می‌کند، مثل `slice` در G204)
 - [x] G216 `type` مستعار و نوع جدید (newtype) بی‌هزینه — انجام شد (۲۰۲۶-۱۲-۰۳): مستعار `type Meters = Int` (۲۰۲۶-۱۲-۰۱) و `newtype Meters = Int` با نوع مستقل، سازنده و فیلد `.value`، الگوی `Meters(value: v)`، چاپ مقدار درونی، و رد دوطرفهٔ تبدیل ضمنی («نوع اعلام‌شده Int با نوع مقدار Meters نمی‌خواند»)؛ در حافظه بدون پوشش (هزینهٔ صفر) در مفسر و کدساز بومی؛ نمونهٔ آموزش زیر `scripts/tutorial-check.sh` — `PASS tutorial: 74 نمونه`
 - [~] G217 `Dynamic` اختیاری (پله‌ی اسکریپت) با مرز صریح به نوع ایستا — **نیمه‌کاره** (۲۰۲۶-۱۲-۰۳: مفسر کامل — `dyn(x)` پوشش، `dyn_kind` نام نوع واقعی، `d as T` با بررسی زمان اجرا («تبدیل نامعتبر»)، فیلد struct/پارامتر/`Option[Dynamic]`؛ تبدیل خودکار در هیچ جهتی نیست. کدساز بومی صریح رد می‌کند: «پشتیبانی‌نشده: Dynamic (فقط در مفسر)». `as` روی آرایه، Map، `Option[T]`، `Result[T,E]` و نام struct/enum هم کار می‌کند و نوع واقعی را در زمان اجرا می‌سنجد؛ `newtype` عمداً رد می‌شود چون در حافظه همان پایه است. باز: پیاده‌سازی بومی (جعبه با برچسب و نگاهداشت rc)، و آزمون ثابت (نیازمند اجازهٔ کاربر و bless))
-- [x] G218 `Decimal` (دهدهی دقیق) و `BigInt` — `language/lib/qq/numeric.qq`: `BigInt` با پایهٔ ۱۰^۹ (جمع، تفریق، ضرب، تقسیم/باقی‌مانده، توان، مقایسه، به/از رشته و Int با `Option`) و `Decimal` با ممیز ثابت (جمع، تفریق، ضرب، مقایسه، گرد کردن نیم‌به‌دور-از-صفر)؛ ۱۴۵ مورد در برابر Python در هر دو موتور برابر؛ آموزش پلهٔ ۹
+- [x] G218 `Decimal` (دهدهی دقیق) و `BigInt` — `language/lib/qq/numeric.qq`: `BigInt` با پایهٔ ۱۰^۹ (جمع، تفریق، ضرب، تقسیم/باقی‌مانده، توان، مقایسه، به/از رشته و Int با `Option`) و `Decimal` با ممیز ثابت (جمع، تفریق، ضرب، مقایسه، گرد کردن نیم‌به‌دور-از-صفر)؛ ۱۴۵ مورد در برابر زبان ۲ در هر دو موتور برابر؛ آموزش پلهٔ ۹
 - [x] G219 نوع واحد اندازه‌گیری (متر، ثانیه) با بررسی زمان کامپایل، بی‌هزینه‌ی اجرا — `language/lib/qq/units.qq`: هشت `newtype` روی `Int` (`Meters`، `Kilometers`، `Seconds`، `Millis`، `Grams`، `Kilos`، `MetersPerSecond`، `SquareMeters`) با سازنده و تبدیل صریح؛ بررسی‌گر: `u+u`/`u-u`/`u%u` هم‌واحد، `u*n`/`n*u`/`u/n` با عدد ساده، `u*v` و جمع دو واحد مختلف خطای کامپایل، `let n: Int = u` خطا؛ کدساز عملگر را روی نوع پایه می‌زند و واحد را نگه می‌دارد (نوع merged، تقسیم بر ثابت، `-u`)؛ ۳۰ میلیون دور در ۴۳ms برابر `Int`؛ آموزش پلهٔ ۱۰
 - [x] G220 `defer` برای پاک‌سازی — واژه‌کلید `defer` با یک فراخوانی (تابع یا متد)؛ اجرا در خروج از تابع به ترتیب معکوس (LIFO)، در مفسر با فریم زنده و در بومی در پایان‌بند با نگه‌داشتن مقدار برگشتی روی پشته؛ فقط سطح بالای بدنهٔ تابع مجاز؛ دو پیام تازه `check.defer_not_call` و `check.defer_outside_fn` در ۳۰ کاتالوگ؛ آموزش پلهٔ ۱۱
 - [x] G221 panic با رد پشته (stack trace) فارسی و ۳۰ زبان؛ کد خروج ۱ — `panic(Str)` با نوع `Unit` که هرگز برنمی‌گردد؛ مفسر با `rt_panic` از `i_fn_names`/`i_fn_lines` و کدساز بومی با رد پشتهٔ سایه‌ای در بخش داده (`M_RSTACK`/`M_RDEPTH`) که `trace_push`/`trace_pop` آن را دور هر فراخوانی تابع کاربر نگه می‌دارد؛ قاب‌ها از درونی‌ترین اول با نام تابع و خط اجرا، خروج با کد ۱؛ سه کلید `rt.panic`/`rt.panic_frame`/`check.panic_arg` در ۳۰ کاتالوگ؛ ثبت رد پشته فقط وقتی برنامه `panic` دارد (هزینهٔ صفر در بقیه)؛ آموزش پلهٔ ۱۲
@@ -70,14 +70,14 @@
 
 ## ۴. عمق: unsafe، FFI، asm (T03)
 - [x] G401 بلوک `unsafe` و `unsafe fn`؛ ذاتی‌های `__peek/__poke/__syscall` فقط درون unsafe (جایگزین قاعده‌ی «فقط prelude») — **نیمه (۲۰۲۶-۱۲-۰۴):** بلوک `unsafe:` و `unsafe fn` کامل است: تجزیه، بررسی، هر دو موتور، پیام `check.unsafe_only` در ۳۰ کاتالوگ، پلهٔ ۲۱ آموزش با دو نمونهٔ اجراشده. **نیمهٔ دوم (۲۰۲۶-۱۲-۰۴):** دوازده ذاتی حافظهٔ خام (`__ptr`، `__buf`، `__str_at`، `__peek`، `__peekb`، `__peek32`، `__poke`، `__pokeb`، `__poke32`، `__memcpy`، `__fill32`، `__syscall`) به `builtin_table()` آمدند، دروازهٔ `is_raw_only` در `check.qq` بیرون `unsafe` ردشان می‌کند، و مفسر خودمیزبان آن‌ها را از همان جدول صدا می‌زند (مولّد `gen_selfhost_builtins.qq` فراخوانی را در `unsafe:` می‌نشاند). دانهٔ آغازین `language/seed/ghoghnoos` روز شد، چون کامپایلر آغازین نام‌های تازه را نمی‌شناخت. سه نمونهٔ اجراشده در پلهٔ ۲۱ آموزش، نتایج مفسر و بومی بایت‌به‌بایت یکی.
-- [x] G313 هیچ نامی از زبان یا ابزار دیگر: نام پوشه‌ها و فایل‌ها فقط از خود ققنوس، و متن دیده‌شدنی سایت (۸ کاتالوگ + صفحه‌های تولیدشده + آموزش + README + CLAUDE) بی‌نام دیگران — انجام شد (۲۰۲۶-۱۲-۰۴، `fe6a913`): `language/seed` → `language/seed` (و `--update-bootstrap` → `--update-seed`)، `scripts/webdoc-test.sh` → `scripts/webdoc-test.sh`، «HTML امن» → «سند امن وب» در هر ۸ کاتالوگ، و بازبین تازه‌ی `scripts/names-check.sh` در CI. **باز:** واژهٔ bootstrap و نام زبان‌ها در متن docs/، prompts/ و توضیحات کد؛ همان بازبین بخش‌به‌بخش گسترده می‌شود تا وقتی همه پاک شد.
+- [x] G313 هیچ نامی از زبان یا ابزار دیگر: نام پوشه‌ها و فایل‌ها فقط از خود ققنوس، و متن دیده‌شدنی سایت (۸ کاتالوگ + صفحه‌های تولیدشده + آموزش + README + CLAUDE) بی‌نام دیگران — انجام شد (۲۰۲۶-۱۲-۰۴، `fe6a913`): `language/seed` → `language/seed` (و `--update-زبان ۳` → `--update-seed`)، `scripts/webdoc-test.sh` → `scripts/webdoc-test.sh`، «زبان ۴ امن» → «سند امن وب» در هر ۸ کاتالوگ، و بازبین تازه‌ی `scripts/names-check.sh` در CI. **باز:** واژهٔ زبان ۳ و نام زبان‌ها در متن docs/، prompts/ و توضیحات کد؛ همان بازبین بخش‌به‌بخش گسترده می‌شود تا وقتی همه پاک شد.
 - [ ] G314 ساده‌تر و نزدیک‌تر به زبان انسان: اندازه‌گیری و کوتاه‌کردن شکل‌های پرتکرار نوشتار (نام‌گذاری، جمله‌بندی خطاها، میان‌برهای امن) با نمونه‌های پیش/پس در آموزش — طبق پرامپ‌ها.
 - [ ] G402 اشاره‌گر خام `*T`/`*mut T`، حساب اشاره‌گر، `size_of/align_of/offset_of`
 
 - [ ] G307b مالکیت مشترک صریح: `Rc[T]`، `Arc[T]`، `Weak[T]` (شمارنده‌های اتمی در `Arc`) — **پس از G402**، چون شمارندهٔ مشترک بدون حافظهٔ مشترکِ قابل‌نوشتن ساخته نمی‌شود؛ `Weak` برای شکستن چرخه‌ها.
 - [ ] G403 `@repr(C)`، `@packed`، `@align(n)`، union، bitfield نوع‌امن
 - [ ] G404 `extern "C"` (فراخوانی تابع C از کتابخانه‌ی پویا — نیازمند G903)، `@export("C")`، callback
-- [ ] G405 inline assembly نوع‌دار با عملوند ثبات/حافظه و clobber
+- [ ] G405 inline زبان ۵ نوع‌دار با عملوند ثبات/حافظه و clobber
 - [ ] G406 intrinsics: SSE/AVX/AVX2/AVX-512، NEON (با G905)، popcnt، bsf، crc32، rdtsc، cpuid
 - [ ] G407 `syscall` مستقیم نوع‌دار در کتابخانه‌ی `qq.os.linux`
 - [ ] G408 حالت `freestanding` (بدون runtime): نقطه‌ی ورود دلخواه، `@section`، `@address`، `@interrupt`، `@naked`
@@ -94,7 +94,7 @@
 - [ ] G508 سطح‌های بهینه‌سازی `-O0/-O1/-O2` با بودجه‌ی زمان کامپایل؛ debug تک‌گذر
 - [ ] G509 سخت‌سازی: W^X (بخش‌های جدا کد/داده/فقط‌خواندنی)، PIE، canary پشته، صفحه‌ی نگهبان، CET (endbr64، shadow stack)
 - [ ] G510 DWARF (خط، تابع، متغیر) تا gdb بتواند برنامه‌ی ققنوس را دنبال کند؛ `--emit-asm`
-- [ ] G511 بنچمارک `docs/BENCHMARKS.md`: fib، sieve، nbody، matmul، رشته، hash map، JSON، PNG — ققنوس در برابر C (`gcc -O2`، فقط مقایسه)
+- [ ] G511 بنچمارک `docs/BENCHMARKS.md`: fib، sieve، nbody، matmul، رشته، hash map، زبان ۱، PNG — ققنوس در برابر C (`gcc -O2`، فقط مقایسه)
 - [ ] G512 مفسر سریع‌تر (بایت‌کد) برای comptime و REPL
 
 ## ۶. همروندی (T05)
@@ -105,7 +105,7 @@
 - [ ] G605 GC/rc ایمن در چند ریسه (rc اتمی فقط برای مقدار مشترک بین ریسه‌ها)
 - [ ] G606 `async fn`/`await` با executor کتابخانه و epoll/io_uring؛ لغو و مهلت ساختاریافته (structured concurrency)
 - [ ] G607 سرور HTTP هم‌زمان (هزاران اتصال) + بنچمارک
-- [ ] G608 بازیگر و ناظر `qq.actor` (قابلیت Erlang، طراحی خود ققنوس)
+- [ ] G608 بازیگر و ناظر `qq.actor` (قابلیت زبان ۶، طراحی خود ققنوس)
 - [ ] G609 حلقه‌ی موازی داده (`par for` یا کتابخانه) با work-stealing
 - [ ] G610 آزمون: stress و آزمون قطعیت (deterministic scheduler در حالت آزمون)
 
@@ -118,7 +118,7 @@
 - [ ] G706 جاسازی فایل در زمان کامپایل (`embed("file")`) به‌جای `embedded.qq` تولیدی
 
 ## ۸. کتابخانه‌ی استاندارد (T08)
-- [ ] G801 شکستن `prelude.qq` به `qq.std.{core,mem,collections,string,fmt,io,fs,path,time,thread,sync,async,net,math,rand,env,process,os,ffi,unicode,json,test}` با بارگذاری فقط ماژول‌های استفاده‌شده (هزینه‌ی ساخت hello نباید بالا رود)
+- [ ] G801 شکستن `prelude.qq` به `qq.std.{core,mem,collections,string,fmt,io,fs,path,time,thread,sync,async,net,math,rand,env,process,os,ffi,unicode,زبان ۱,test}` با بارگذاری فقط ماژول‌های استفاده‌شده (هزینه‌ی ساخت hello نباید بالا رود)
 - [~] G802 `qq.std.time`: زمان یکنواخت، تاریخ، منطقه‌ی زمانی (tzdata سیستم)، **تقویم شمسی** و قمری، قالب‌بندی محلی — در `qq.time` (تا بند G801): `now_ms`/`mono_us`؛ `DateTime` با جزء میلی‌ثانیه و آفست دقیقه‌ای، `datetime_from_ms`/`ms_from_datetime` (رفت‌وبرگشت دقیق)، `iso`؛ تبدیل میلادی↔JDN↔شمسی↔قمری با حساب صحیح (`civil_from_jalali`، `jalali_from_civil`، `hijri_from_civil`، `civil_from_hijri`، `jdn_from_*`، `*_from_jdn`)، `weekday_from_jdn`، `jalali_leap`، `jalali_year_len`، `is_leap`، `days_in_month`، نام ماه‌ها و `jalali_fa`/`hijri_fa` با ارقام فارسی. تبدیل رفت‌وبرگشت هر روز ۱۸۰۰–۲۱۰۰ میلادی و ۱۱۷۸–۱۵۰۰ شمسی صفر خطا؛ مفسر و بومی بایت‌به‌بایت یکسان؛ نمونهٔ آموزش پلهٔ ۱۵. باز: خواندن tzdata سیستم (TZif از `/usr/share/zoneinfo`)، نوع `Duration` و قالب‌بندی عددی محلی (2026-12-03).
 - [x] G803 `qq.std.rand`: PRNG سریع (طراحی استاندارد مستند، مثل PCG/xoshiro از روی مقاله) + CSPRNG — تا بند G801 ماژول با نام `qq.rand` است: xoshiro256** با دانهٔ SplitMix64، ضرب ۶۴ بیتی با اندام ۱۶ بیتی (چون `Int` روی سرریز trap می‌کند)؛ `srand_from`، `rand_u63`، `rand_below`، `rand_int`، `rand_float`، `shuffle_i`، `seed_from_os` (getrandom، با `byte_len`/`byte_at` چون بایت‌های خام UTF-8 نیستند) و `csprng_bytes` (CSPRNG سیستم). برابری بایت‌به‌بایت با مرجع مستقل پایتون در هر دو موتور، ۱۰۰٬۰۰۰ قرعهٔ یکنواخت، نمونهٔ اجراشدنی در آموزش پلهٔ ۱۴ (2026-12-03).
 - [x] G804 `qq.std.math`: توابع کامل با دقت مستند (sin/cos/exp/log دقیق از روی الگوریتم‌های مستند)، BigInt، Decimal، عدد مختلط — در `qq.math` (تا بند G801): `exp`، `ln`، `log10`، `log2`، `sin`، `cos`، `tan`، `sin_cos`، `atan`، `atan2` با کاهش بازهٔ Cody–Waite/fdlibm (تقسیم دو/سه‌بخشی ln2 و π/2)؛ دقت اندازه‌گیری‌شده: exp/ln ≤۲ ulp، sin/cos ≤۴ ulp برای |x| ≤ ۱۰^۶ (در ۱۰^۹ خطای مطلق < ۵×۱۰^−۸)، atan ≤۲ ulp؛ `log2` توان‌های کامل دو را دقیق می‌دهد. `Complex` با `c_add/c_sub/c_mul/c_div/c_abs/c_arg/c_exp/c_log` (بدون تغییر در جا). `BigInt` و `Decimal` از قبل در `qq.numeric` بودند. نمونهٔ آموزش در پلهٔ ۱۳ (2026-12-03).
@@ -136,7 +136,7 @@
 - [ ] G905 ARM64: کدگذار (جدول تست در برابر objdump)، قرارداد AAPCS64، آزمون با qemu-aarch64
 - [ ] G906 PE/COFF برای Windows x64 + لایه‌ی سیستم روی kernel32/ntdll + آزمون با wine
 - [ ] G907 Mach-O (x86-64 و arm64) + امضای ad-hoc + لایه‌ی سیستم macOS — «راستی‌آزمایی نشده» بدون مک
-- [ ] G908 WebAssembly (ماژول دودویی، WASI، و پل DOM/JS کوچک تولیدشده با ققنوس) + آزمون با node/مرورگر
+- [ ] G908 زبان ۷ (ماژول دودویی، WASI، و پل DOM/JS کوچک تولیدشده با ققنوس) + آزمون با node/مرورگر
 - [ ] G909 RISC-V 64 (اختیاری، بعد از ARM64)
 - [ ] G910 هدف eBPF (زیرمجموعه‌ی سازگار با verifier)
 - [ ] G911 بیلد تکرارپذیر: یک ورودی ← یک خروجی بایت‌به‌بایت، روی هر میزبان
@@ -145,10 +145,10 @@
 - [ ] G1001 `ghoghnoos test` (کشف `@test`، موازی، خروجی ماشینی، پوشش)
 - [ ] G1002 `ghoghnoos fmt` (یک سبک، idempotent، آزمون روی کل مخزن)
 - [ ] G1003 `ghoghnoos lsp` (تشخیص، تکمیل، hover، رفتن به تعریف، تغییر نام، قالب‌بندی) روی stdio
-- [ ] G1004 کلاینت LSP در اکستنشن VS Code (پس از G908، JS تولیدشده با ققنوس)؛ محیط ققنوس هم از LSP استفاده کند
+- [ ] G1004 کلاینت LSP در اکستنشن زبان ۸ زبان ۹ (پس از G908، JS تولیدشده با ققنوس)؛ محیط ققنوس هم از LSP استفاده کند
 - [ ] G1005 آشیان: `par.toml` (تجزیه‌گر TOML، G1205)، حل وابستگی، قفل با هش، کش، `ashiyan new/add/build/publish`
 - [ ] G1006 مخزن قاف (سرور با خود ققنوس) + امضای بسته‌ها Ed25519 + لاگ شفافیت (با T17)
-- [ ] G1007 `ghoghnoos doc` (مولد مستندات HTML از کامنت مستند، به ۳۰ زبان برای رابط)
+- [ ] G1007 `ghoghnoos doc` (مولد مستندات زبان ۴ از کامنت مستند، به ۳۰ زبان برای رابط)
 - [ ] G1008 دیباگر: `ghoghnoos debug` روی ptrace (توقف، گام، متغیرها با DWARF) + رابط در محیط ققنوس
 - [ ] G1009 `ghoghnoos repl` و نوت‌بوک ساده
 - [ ] G1010 پروفایلر نمونه‌بردار (perf_event یا سیگنال) با نقشه‌ی تابع (QQ_MAP موجود)
@@ -159,7 +159,7 @@
 - [ ] G1101 AES (FIPS 197) با AES-NI + نرم‌افزاری bitsliced constant-time؛ GCM (SP 800-38D)
 - [x] G1102 SHA-3/SHAKE (FIPS 202)، BLAKE2/3 (از روی مشخصات) — هر سه با بردارهای رسمی و در `ci.sh`: SHA-3 (`sha3-test.sh`)، BLAKE2 (`blake2-test.sh`)، BLAKE3 (`blake3-test.sh`، هر ۳۵ بردار رسمی hash/keyed_hash/derive_key + خروجی گسترده، D-113).
 - [x] G1103 Argon2id (RFC 9106)، PBKDF2، scrypt (انجام شد 2026-11-13: D-108 و D-111؛ بردارهای رسمی RFC 7914 و RFC 9106 سبز، `scripts/kdf-test.sh` و `scripts/argon2-test.sh` در `ci.sh`)
-- [ ] G1104 ML-KEM و ML-DSA (FIPS 203، 204) پساکوانتومی
+- [ ] G1104 زبان ۱۰-KEM و زبان ۱۰-DSA (FIPS 203، 204) پساکوانتومی
 - [ ] G1105 اندازه‌گیری constant-time (آزمون آماری زمان، مثل روش dudect از روی مقاله) در CI
 - [ ] G1106 نوع `Secret[T]` (S2): بدون چاپ، مقایسه‌ی ثابت‌زمان، پاک‌سازی حافظه
 - [ ] G1107 بازبینی امنیتی بیرونی (کار صاحب پروژه؛ فقط آماده‌سازی مستندات)
@@ -168,13 +168,13 @@
 - [x] G1201a DEFLATE فشرده‌سازی (نه فقط بازکردن)، gzip، zlib (۲۰۲۶-۱۲-۰۱؛ `language/lib/qq/deflate.qq`، ۱۹۰ بررسی)
 - [x] G1201b zstd (RFC 8878): رمزگشا (۲۰۲۶-۱۲-۰۱؛ `language/lib/qq/zstd.qq`، ۱۱ بررسی دائمی + ۲۵۲ نمونهٔ ابزار سیستم)
 - [ ] G1201c brotli (RFC 7932): رمزگشا و رمزگذار
-- [ ] G1202 JSON در `qq.std.json` با `@derive`؛ JSON5
-- [ ] G1203 CSV، INI، XML (با محافظت از حمله‌ی entity)، YAML 1.2 (زیرمجموعه‌ی امن)
+- [ ] G1202 زبان ۱ در `qq.std.زبان ۱` با `@derive`؛ JSON5
+- [ ] G1203 CSV، INI، زبان ۱۱ (با محافظت از حمله‌ی entity)، زبان ۱۲ 1.2 (زیرمجموعه‌ی امن)
 - [ ] G1204 Protobuf، MessagePack، CBOR، Avro
 - [ ] G1205 TOML (برای `par.toml`)
 - [ ] G1206 تصویر: JPEG (رمزگشایی و رمزگذاری)، WebP، GIF، BMP، QOI؛ PNG رمزگذاری با فشرده‌سازی واقعی
 - [ ] G1207 فونت: WOFF2، فونت متغیر؛ شکل‌دهی کامل OpenType (GPOS، mark، kern)
-- [ ] G1208 پایگاه داده‌ی تعبیه‌شده: B-tree، WAL، تراکنش ACID، SQL زیرمجموعه، شاخص؛ آزمون خرابی (crash test)
+- [ ] G1208 پایگاه داده‌ی تعبیه‌شده: B-tree، WAL، تراکنش ACID، زبان ۱۳ زیرمجموعه، شاخص؛ آزمون خرابی (crash test)
 - [ ] G1209 پرس‌وجوی نوع‌دار در زبان (بررسی زمان کامپایل) — پیوند با T18
 - [ ] G1210 کلاینت پروتکل PostgreSQL/MySQL/Redis (فقط پروتکل، خودمان)
 - [ ] G1211 فرمت مدل AI امن (safetensors، GGUF خواندن؛ بدون pickle) — پیوند با T16
@@ -224,15 +224,15 @@
 - [ ] G1702 S2 typestate و قرارداد `requires`/`ensures` (بررسی زمان اجرا در debug؛ SMT بعداً)
 - [ ] G1703 S6 sandbox: seccomp + Landlock برای `ghoghnoos run --sandbox` و افزونه‌ها
 - [ ] G1704 S7: SBOM خودکار، بیلد تکرارپذیر مستقل، امضای انتشار
-- [ ] G1705 S8: fuzzer پوشش‌محور خود ققنوس؛ fuzz lexer/parser/checker/TLS/HTTP/PNG/JSON/zip
+- [ ] G1705 S8: fuzzer پوشش‌محور خود ققنوس؛ fuzz lexer/parser/checker/TLS/HTTP/PNG/زبان ۱/zip
 - [ ] G1706 مدل تهدید `docs/THREAT_MODEL.md` برای هر لایه؛ برنامه‌ی گزارش آسیب‌پذیری
 - [ ] G1707 بازبینی همه‌ی ذاتی‌های prelude برای ایمنی حافظه
 
 ## ۱۸. پوشش دامنه‌ها (T18) — «قابلیت همه‌ی زبان‌ها»
-- [ ] G1801 SQL/LINQ نوع‌دار در زبان (comptime)
-- [ ] G1802 HTML/CSS/SVG نوع‌دار و قالب امن بدون تزریق (ردیف ۶۲ ماتریس قابلیت)؛ توکن‌های طراحی به‌جای فریم‌ورک CSS
-- [ ] G1803 DSL پیکربندی نوع‌دار (تولید JSON/YAML برای Docker، Kubernetes، Terraform) و `build.qq`
-- [ ] G1804 حالت اسکریپت و پوسته: pipe، glob، اجرای خط‌به‌خط (جای Bash/AWK)
+- [ ] G1801 زبان ۱۳/LINQ نوع‌دار در زبان (comptime)
+- [ ] G1802 زبان ۴/زبان ۱۴/SVG نوع‌دار و قالب امن بدون تزریق (ردیف ۶۲ ماتریس قابلیت)؛ توکن‌های طراحی به‌جای فریم‌ورک زبان ۱۴
+- [ ] G1803 DSL پیکربندی نوع‌دار (تولید زبان ۱/زبان ۱۲ برای Docker، Kubernetes، Terraform) و `build.qq`
+- [ ] G1804 حالت اسکریپت و پوسته: pipe، glob، اجرای خط‌به‌خط (جای زبان ۱۵/زبان ۱۶)
 - [ ] G1805 `qq.logic` (یکسان‌سازی، عقب‌گرد)، `qq.actor`، `qq.data` (دیتافریم)، `qq.sim` (معادله‌ای)
 - [ ] G1806 قرارداد هوشمند روی WASM؛ EVM بعداً
 - [ ] G1807 تولید Verilog و Structured Text از زیرمجموعه (تحقیقاتی)
@@ -311,13 +311,13 @@
 
 ## ۲۳. جزئیات پرامپت‌های قدیمی که در ترک‌ها نبود (از `LEGACY_PHASES.md`)
 - [ ] G2501 `ghoghnoos bindgen`: از سرآیند C اتصال ققنوس و از ماژول ققنوس سرآیند C (فاز ۱۶ قدیم)
-- [ ] G2502 پوشش‌های C++، Kotlin/Java (JNI دوطرفه)، Swift؛ APK/AAB بدون Gradle با امضا
-- [ ] G2503 WASM با glue کامل JS و TypeScript typings و بسته‌ی npm
+- [ ] G2502 پوشش‌های زبان ۱۷، زبان ۱۸/زبان ۱۹ (JNI دوطرفه)، زبان ۲۰؛ APK/AAB بدون Gradle با امضا
+- [ ] G2503 WASM با glue کامل JS و زبان ۲۱ typings و بسته‌ی npm
 - [ ] G2504 پلاگین Unreal Engine 5.8 از راه C ABI با نمونه‌ی بازی (آزمون روی سیستم صاحب پروژه)
-- [ ] G2505 ماژول افزودنی Python و Node از راه C ABI؛ خروجی `.a`/`.lib` ایستا
+- [ ] G2505 ماژول افزودنی زبان ۲ و Node از راه C ABI؛ خروجی `.a`/`.lib` ایستا
 - [ ] G2506 سایت صاحب پروژه با خود ققنوس و رفع باگ در لحظه (فاز ۱۹ قدیم، R-062، R-064، `docs/SITE_REQUIREMENTS.md`)
 - [ ] G2507 playground با اشتراک لینک (کد در URL)، ۱۰ نمونه؛ دستورالعمل ادغام در سایت (CSP برای WASM)
-- [ ] G2508 CONTRIBUTING، CODE_OF_CONDUCT، فرایند RFC، قالب issue (با رعایت مدل مجوز R-090)
+- [ ] G2508 CONTRIBUTING، زبان ۹_OF_CONDUCT، فرایند RFC، قالب issue (با رعایت مدل مجوز R-090)
 - [ ] G2509 بسته‌ی نصب: tarball، .deb، نصب‌کننده‌ی ویندوز، brew، اسکریپت نصب تک‌خطی امن
 - [ ] G2510 ابزار سرآیند مجوز idempotent برای همه‌ی فایل‌های سورس
 - [ ] G2511 مولد برنامه‌ی تصادفی معتبر برای تست تفاضلی (مفسر، backend ها، سطوح بهینه‌سازی)
@@ -335,13 +335,13 @@
 - [ ] G2702 هر B001–B069: همه‌ی قابلیت‌ها VERIFIED و ستون «بهتر از مرجع؟» با عدد (قدرت، کیفیت، سرعت، گرافیک)
 - [ ] G2703 جدول وضعیت `LIBRARIES_LIST.md` با ابزار خودکار از فایل‌های ممیزی به‌روز شود
 
-## ۲۶. HTML، CSS و وب کامل (L031 HTML، L174 HTML5، L176 XHTML، L032 CSS، L177 SVG، L178 MathML، L175 XML)
+## ۲۶. زبان ۴، زبان ۱۴ و وب کامل (L031 زبان ۴، L174 HTML5، L176 XHTML، L032 زبان ۱۴، L177 SVG، L178 MathML، L175 زبان ۱۱)
 - [ ] G2801 تجزیه‌گر کامل HTML5 طبق استاندارد زنده‌ی WHATWG (توکن‌سازی و ساخت درخت با همه‌ی حالت‌ها و بازیابی خطا)، آزمون با مجموعه‌ی آزمون‌های رسمی/عمومی استاندارد
-- [ ] G2802 DOM کامل (گره، رویداد، انتخاب‌گر، تغییر درخت) و سریال‌سازی؛ XHTML و XML namespaces
-- [ ] G2803 CSS کامل: تجزیه‌گر، آبشار و وراثت، انتخاب‌گرها، متغیرها، media/container query، انیمیشن و transition
+- [ ] G2802 DOM کامل (گره، رویداد، انتخاب‌گر، تغییر درخت) و سریال‌سازی؛ XHTML و زبان ۱۱ namespaces
+- [ ] G2803 زبان ۱۴ کامل: تجزیه‌گر، آبشار و وراثت، انتخاب‌گرها، متغیرها، media/container query، انیمیشن و transition
 - [ ] G2804 موتور چیدمان: block، inline، flex، grid، جدول، position، float، متن چندخطی با شکل‌دهی فارسی و bidi کامل
-- [ ] G2805 رندر HTML/CSS/SVG/MathML روی آذر (GPU و نرم‌افزاری) با آزمون تصویری پیکسل‌به‌پیکسل
-- [ ] G2806 DSL نوع‌دار HTML و CSS در خود ققنوس (کامپوننت، قالب امن بدون تزریق، خروجی HTML/CSS استاندارد) — با G1802
+- [ ] G2805 رندر زبان ۴/زبان ۱۴/SVG/MathML روی آذر (GPU و نرم‌افزاری) با آزمون تصویری پیکسل‌به‌پیکسل
+- [ ] G2806 DSL نوع‌دار زبان ۴ و زبان ۱۴ در خود ققنوس (کامپوننت، قالب امن بدون تزریق، خروجی زبان ۴/زبان ۱۴ استاندارد) — با G1802
 - [ ] G2807 ققنوس در مرورگر: WASM با دسترسی DOM، رویداد و Canvas/WebGPU (با G908، G1406)
 - [ ] G2808 ساخت سایت کامل با ققنوس (سمت سرور و مرورگر)، دسترس‌پذیری و RTL — با G2506
 - [ ] G2809 قابلیت‌های همه‌ی فریم‌ورک‌های B024–B051 `libraries/LIBRARIES_LIST.md` روی همین پایه

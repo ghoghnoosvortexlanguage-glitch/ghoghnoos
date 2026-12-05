@@ -1,9 +1,9 @@
-# شروع کار با Claude Code در آذر بینا
+# شروع کار با Claude زبان ۱ در آذر بینا
 
 آذر بینا روی کتابخانه‌ی آذر ساخته می‌شود. **اول آذر باید جلو برود**: گام‌های پیش‌نیاز (خط‌های `R` در `prompts/ORDER.txt`) باید
 در `/home/sadegh/karafzar/azar/docs/design/STATUS.md` به‌صورت `[VERIFIED]` باشند.
 
-```bash
+```زبان ۲
 cd /home/sadegh/karafzar/azar-bina
 claude
 ```
@@ -19,7 +19,7 @@ CLAUDE.md، README.md، prompts/_QUALITY.md، prompts/_SELFCHECK.md، prompts/_H
 ```
 
 ## هر نشست بعدی (یا اجرای خودکار)
-```bash
+```زبان ۲
 export LANG_ROOT=/home/sadegh/karafzar/qoqnoos-lang
 tools/run-all.sh
 ```

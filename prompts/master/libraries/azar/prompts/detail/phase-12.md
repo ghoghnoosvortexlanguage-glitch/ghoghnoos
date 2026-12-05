@@ -31,7 +31,7 @@
 آزمون: تأخیر و glitch؛ 1000 voice بدون underrun.
 
 ## گام 12.8 UI: layout و رندر
-تحویلی: retained+immediate، layout flexbox/grid طبق مشخصات CSS (زیرمجموعه)، تم، انیمیشن، رندر GPU با batch و SDF، RTL کامل، ورودی لمس/ماوس/گیم‌پد، دسترس‌پذیری.
+تحویلی: retained+immediate، layout flexbox/grid طبق مشخصات زبان ۱ (زیرمجموعه)، تم، انیمیشن، رندر GPU با batch و SDF، RTL کامل، ورودی لمس/ماوس/گیم‌پد، دسترس‌پذیری.
 آزمون: ۱۰۰ layout golden از مشخصات؛ سرعت: ۱۰ هزار ویجت ۶۰fps.
 
 ## گام 12.9 UI: ویرایش متن و bidi

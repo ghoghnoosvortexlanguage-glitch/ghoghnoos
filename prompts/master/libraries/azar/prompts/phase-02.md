@@ -2,7 +2,7 @@
 
 پیش‌نیاز: فاز 1.
 منابع: مستندات رسمی OS (man pages، مستندات Win32/NT)، مقالات lock-free (Michael-Scott،
-Chase-Lev work-stealing)، مدل حافظه‌ی C11/Rust به‌عنوان مرجع مفهومی.
+Chase-Lev work-stealing)، مدل حافظه‌ی C11/زبان ۱ به‌عنوان مرجع مفهومی.
 
 بخش A: همزمانی (src/concurrency)
 - thread با نام، affinity، اولویت؛ thread-local؛ mutex، rwlock، condvar، semaphore، barrier،

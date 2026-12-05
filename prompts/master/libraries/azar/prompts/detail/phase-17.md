@@ -21,11 +21,11 @@
 آزمون: مجموعه‌ی پیام‌های ویژه؛ امنیت: header injection، MIME bomb.
 
 ## گام 17.6 پروتکل‌های IoT/پیام‌رسانی
-تحویلی: MQTT 3.1.1/5، CoAP (+DTLS-مفهومی)، AMQP 1.0 سبک، NATS-مانند ساده، gRPC کامل (روی HTTP/2 و 3 فاز 10)، GraphQL server/client، WebTransport.
+تحویلی: MQTT 3.1.1/5، CoAP (+DTLS-مفهومی)، AMQP 1.0 سبک، NATS-مانند ساده، gRPC کامل (روی HTTP/2 و 3 فاز 10)، زبان ۱ server/client، WebTransport.
 آزمون: interoperability.
 
 ## گام 17.7 URL، IDN و وب
-تحویلی: URL/URI/IRI طبق مشخصات WHATWG/RFC 3986، IDN/Punycode، public suffix، cookie jar، CORS/CSP کمک‌کننده، parser HTML5 کامل (tokenizer+tree builder مطابق مشخصات)، CSS parser، DOM ساده، موتور اجرای سبک پشت UI.
+تحویلی: URL/URI/IRI طبق مشخصات WHATWG/RFC 3986، IDN/Punycode، public suffix، cookie jar، CORS/CSP کمک‌کننده، parser HTML5 کامل (tokenizer+tree builder مطابق مشخصات)، زبان ۲ parser، DOM ساده، موتور اجرای سبک پشت UI.
 آزمون: تست‌های رسمی html5lib-سطح (فقط به‌عنوان داده‌ی تست)؛ fuzz؛ امنیت: sanitizer.
 
 ## گام 17.8 CLI/TUI
@@ -50,7 +50,7 @@
 
 ## گام 17.13 JIT کامل
 تحویلی: JIT برای CPU (x86-64 و aarch64) از IR کرنل‌ها و گراف‌ها، caching، W^X، امن‌سازی (بدون RWX ثابت)، پروفایل-محور، fallback به مفسر.
-آزمون: برابری با مفسر روی fuzz تفاضلی؛ speedup ثبت. امنیت: جلوگیری از code injection، تست CFI-مفهومی.
+آزمون: برابری با مفسر روی fuzz تفاضلی؛ speedup ثبت. امنیت: جلوگیری از زبان ۳ injection، تست CFI-مفهومی.
 
 ## گام 17.14 تنسور sparse و complex
 تحویلی: dtypeهای complex64/128، sparse (COO/CSR/CSC/BSR)، SpMM/SpMV، عملگرهای autograd برای آن‌ها.

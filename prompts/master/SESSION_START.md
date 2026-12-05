@@ -1,6 +1,6 @@
-# پیام‌هایی که به Claude Code می‌دهی
+# پیام‌هایی که به Claude زبان ۱ می‌دهی
 
-> **با VS Code:** File ← Open Folder ← پوشه‌ی پروژه (مثلاً `/home/sadegh/karafzar/qoqnoos-lang`) را باز کن، پنل Claude Code را باز کن و پیام را همان‌جا بفرست. دستورهای bash (مثل تغییر نام پوشه) را در Terminal خود VS Code بزن.
+> **با زبان ۲ زبان ۱:** File ← Open Folder ← پوشه‌ی پروژه (مثلاً `/home/sadegh/karafzar/qoqnoos-lang`) را باز کن، پنل Claude زبان ۱ را باز کن و پیام را همان‌جا بفرست. دستورهای زبان ۳ (مثل تغییر نام پوشه) را در Terminal خود زبان ۲ زبان ۱ بزن.
 
 ## ۱. اولین بار (فقط یک بار، بعد از کپی پوشه در مخزن)
 ```
@@ -40,7 +40,7 @@ T17 (S9 تا S16) و T03 (G410 تا G417). سپس:
 پاسخ سؤال Q1 (یا Q2...): <پاسخ تو>. این را در docs/REQUIREMENTS.md (بخش تازه) و docs/DECISIONS.md ثبت کن و برنامه‌ی ترک مربوط را با آن هماهنگ کن.
 ```
 
-## ۵. وقتی حس کردی Claude Code از مسیر خارج شده
+## ۵. وقتی حس کردی Claude زبان ۱ از مسیر خارج شده
 ```
 بایست. MASTER_PROMPT بخش ۳ (قواعد سخت) و ۷ (Definition of Done) را دوباره بخوان. بگو کدام قاعده را رعایت نکردی و اصلاحش کن.
 ```
@@ -52,10 +52,10 @@ STATE_AUDIT.md را از نو بساز: همه‌ی ویژگی‌های CHECKLIS
 ```
 
 ## ۷. کتابخانه‌ی آذر (`/home/sadegh/karafzar/azar`؛ تغییر نام پوشه‌ها انجام شده)
-در همان پوشه Claude Code را باز کن و پیام «اولین بار» فایل `prompts/master/libraries/azar/START.md` را بده. ترتیب: اول زبان (این مخزن) تا دروازه‌ی G.1 آذر PASS شود.
+در همان پوشه Claude زبان ۱ را باز کن و پیام «اولین بار» فایل `prompts/master/libraries/azar/START.md` را بده. ترتیب: اول زبان (این مخزن) تا دروازه‌ی G.1 آذر PASS شود.
 
 ## ۸. آذر بینا (`/home/sadegh/karafzar/azar-bina`)
-بعد از اینکه گام‌های پیش‌نیاز آذر VERIFIED شدند، در همان پوشه Claude Code را باز کن و پیام «اولین بار» فایل `prompts/master/libraries/azar-bina/START.md` را بده.
+بعد از اینکه گام‌های پیش‌نیاز آذر VERIFIED شدند، در همان پوشه Claude زبان ۱ را باز کن و پیام «اولین بار» فایل `prompts/master/libraries/azar-bina/START.md` را بده.
 
 ## ۹. وقتی خواسته‌ی تازه داری
 ```

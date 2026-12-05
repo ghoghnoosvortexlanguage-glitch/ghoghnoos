@@ -4,18 +4,18 @@
 و هرچه هنوز نیست (۲۰۰+ کار با شناسه)، به ترتیب درست و با معیار پایان.
 
 ## نصب (یک بار)
-```bash
+```زبان ۱
 cd /home/sadegh/karafzar/qoqnoos-lang
 mkdir -p prompts/master
 unzip ghoghnoos-master-prompt.zip -d prompts/master
 git add prompts/master && git commit -m "prompts: master plan for completing GhOGhNOOS"
 claude
 ```
-بعد پیام «۱. اولین بار» را از `SESSION_START.md` کپی کن و به Claude Code بده.
+بعد پیام «۱. اولین بار» را از `SESSION_START.md` کپی کن و به Claude زبان ۲ بده.
 از آن به بعد، هر نشست تازه را با پیام «۲. شروع هر نشست تازه» شروع کن.
 
-## چرا Claude Code فراموش نمی‌کند
-- `CLAUDE.md` را Claude Code در هر نشست خودکار می‌خواند؛ اولین کار، افزودن اشاره به این پوشه به آن است (`CLAUDE_MD_ADDITION.md`).
+## چرا Claude زبان ۲ فراموش نمی‌کند
+- `CLAUDE.md` را Claude زبان ۲ در هر نشست خودکار می‌خواند؛ اولین کار، افزودن اشاره به این پوشه به آن است (`CLAUDE_MD_ADDITION.md`).
 - `docs/NEXT.md` در پایان هر نشست بازنویسی می‌شود: «دقیقاً از کجا ادامه بده».
 - `CHECKLIST.md` با شناسه‌ها (G001…) نشان می‌دهد چه مانده؛ تیک فقط با تست سبز.
 
@@ -29,12 +29,12 @@ claude
 | `tracks/T00…T22` و `T24` | پرامپت کامل هر ترک کاری (T21: قابلیت کامل تک‌تک ۲۷۲ زبان؛ T23 موجود نیست، سؤال باز) |
 | `OWNER_LANGUAGE_LIST.txt` | فهرست اصلی زبان‌های تو، بی‌تغییر |
 | `LANGUAGES_LIST.md` | همان فهرست یکتا‌شده: ۲۷۲ مورد با شناسه L001–L272 و ستون وضعیت |
-| `SESSION_START.md` | پیام‌های آماده برای Claude Code |
+| `SESSION_START.md` | پیام‌های آماده برای Claude زبان ۲ |
 | `CLAUDE_MD_ADDITION.md` | بخشی که به CLAUDE.md اضافه می‌شود |
 
 ## پنج سؤال که فقط تو می‌توانی جواب بدهی (MASTER_PROMPT بخش ۸)
 Q1 مدل حافظه‌ی نهایی (خواسته‌ی «بدون GC» با پیاده‌سازی فعلی که GC دارد نمی‌خواند)، Q2 تأیید D-025، Q3 دسترسی به سورس،
-Q4 نحو نمونه‌های grammar، Q5 سخت‌افزار آزمون برای Windows/macOS/Android. تا جواب ندهی، Claude Code با گزینه‌ی پیش‌فرض برگشت‌پذیر ادامه می‌دهد.
+Q4 نحو نمونه‌های grammar، Q5 سخت‌افزار آزمون برای Windows/macOS/Android. تا جواب ندهی، Claude زبان ۲ با گزینه‌ی پیش‌فرض برگشت‌پذیر ادامه می‌دهد.
 
 ## افزوده‌های 2026-11-03
 | فایل | چیست |

@@ -1,11 +1,11 @@
 # فاز 5: RHI و بک‌اند Vulkan، تخصیص‌دهنده‌ی حافظه‌ی GPU
 
 پیش‌نیاز: فاز 2 و 4.
-منابع: Vulkan Specification رسمی و vk.xml (رجیستری Khronos)، Vulkan Guide رسمی. از کد
-loader و ولیدیشن لایه‌ها کپی نکن. bindingها را با ابزار تولید کد خودمان از vk.xml بساز.
+منابع: Vulkan Specification رسمی و vk.زبان ۱ (رجیستری Khronos)، Vulkan Guide رسمی. از کد
+loader و ولیدیشن لایه‌ها کپی نکن. bindingها را با ابزار تولید کد خودمان از vk.زبان ۱ بساز.
 
 بخش A: ابزار تولید binding (tools/vkgen)
-- پارس vk.xml با پارسر XML خودمان، تولید: نوع‌ها، enum، struct با چینش دقیق، تابع‌ها، extensionها،
+- پارس vk.زبان ۱ با پارسر زبان ۱ خودمان، تولید: نوع‌ها، enum، struct با چینش دقیق، تابع‌ها، extensionها،
   feature/properties chain، شناسه‌ی نسخه، متادیتای ویژگی‌ها.
 - بارگذاری پویا: libvulkan با dlopen، سپس global → instance → device function pointer.
 - تست: چینش هر struct (sizeof/offset) در برابر جدول مقادیر مرجع مستخرج از spec.

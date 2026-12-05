@@ -15,14 +15,14 @@
 
 ## گام 14.4 C ABI و تولید header
 تحویلی: صادرات تابع/ساختار با ABI پایدار، تولید header خودکار، نسخه‌ی ABI، مدیریت مالکیت و خطا در مرز (کد خطا + پیام)، callback.
-آزمون: برنامه‌ی C/C++ مرجع؛ ABI check ابزاری.
+آزمون: برنامه‌ی C/زبان ۱ مرجع؛ ABI check ابزاری.
 
-## گام 14.5 bindingها (Python، Rust، WASM/JS)
-تحویلی: تولید خودکار از متادیتا؛ Python (ctypes-سطح، بدون وابستگی)، Rust (-sys + wrapper امن)، JS/WASM؛ نمونه و تست هر کدام.
+## گام 14.5 bindingها (زبان ۲، زبان ۳، WASM/JS)
+تحویلی: تولید خودکار از متادیتا؛ زبان ۲ (ctypes-سطح، بدون وابستگی)، زبان ۳ (-sys + wrapper امن)، JS/WASM؛ نمونه و تست هر کدام.
 آزمون: تست یکسان سه زبان؛ نشت حافظه در مرز.
 
 ## گام 14.6 بک‌اند WASM/WASI
-تحویلی: کامپایل ققنوس به WebAssembly (core 2.0 + SIMD + threads + bulk memory)، WASI، ابزار ارتباط با JS.
+تحویلی: کامپایل ققنوس به زبان ۴ (core 2.0 + SIMD + threads + bulk memory)، WASI، ابزار ارتباط با JS.
 آزمون: اجرای تست‌های کتابخانه‌ی اصلی در WASM.
 
 ## گام 14.7 runtime WASM
@@ -30,7 +30,7 @@
 آزمون: testsuite رسمی WASM spec ۱۰۰٪؛ fuzz validator؛ امنیت: هیچ فرار از sandbox (تست مهاجم).
 
 ## گام 14.8 LSP
-تحویلی: تکمیل، تعریف/ارجاع، rename، رنگ‌آمیزی semantic، diagnostics افزایشی، code action، فرمت.
+تحویلی: تکمیل، تعریف/ارجاع، rename، رنگ‌آمیزی semantic، diagnostics افزایشی، زبان ۵ action، فرمت.
 سرعت: تکمیل < ۵۰ms روی پروژه‌ی بزرگ.
 
 ## گام 14.9 دیباگر (DAP + DWARF)
@@ -48,4 +48,4 @@
 تحویلی: ضبط ورودی/زمان‌بندی/شبکه و بازپخش قطعی؛ تله‌متری اختیاری و محلی؛ feature flag.
 
 ## گام 14.13 پذیرش فاز 14
-- نصب بسته‌ی امضاشده؛ ساخت reproducible؛ فراخوانی از Python و C؛ WASM spec-tests؛ LSP/DAP.
+- نصب بسته‌ی امضاشده؛ ساخت reproducible؛ فراخوانی از زبان ۲ و C؛ WASM spec-tests؛ LSP/DAP.

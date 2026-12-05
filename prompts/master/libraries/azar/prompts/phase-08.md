@@ -21,7 +21,7 @@ MSL spec رسمی اپل، مشخصات OpenGL/GLES (Khronos)، مستندات D
   در سند طراحی هر سه را بسنج، ریسک حقوقی/فنی را ثبت و تصمیم را در DECISIONS.md بنویس.
 
 بخش B: Metal (src/gpu/metal)
-- ارتباط با runtime اپل (Objective-C runtime از طریق FFI)، device/queue/command buffer،
+- ارتباط با runtime اپل (زبان ۱ runtime از طریق FFI)، device/queue/command buffer،
   argument buffers، تولید MSL از IR، heap و منابع.
 - (اگر دسترسی سخت‌افزار macOS نیست: اسکلت + تست با شبیه‌ساز مستندات؛ وضعیت را صادقانه ثبت کن.)
 

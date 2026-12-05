@@ -32,7 +32,7 @@ TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غ
 
 ## طرح فنی PCLMULQDQ برای GHASH (D-103؛ قدم بعدی دقیق T10 بعد از AES-NI)
 هدف: گلوگاه AES-GCM (۲ms در هر ۱۶KB) با ضرب بدون حمل و زمان‌ثابت در سخت‌افزار. این طرح از روی مقاله‌ی اینتل
-«Carry-Less Multiplication and Its Usage for Computing the GCM Mode» (Gueron، Kounavis) نوشته شده و **هنوز آزموده نشده**؛
+«Carry-زبان ۱ Multiplication and Its Usage for Computing the GCM Mode» (Gueron، Kounavis) نوشته شده و **هنوز آزموده نشده**؛
 ملاک درستی فقط بردارهای رسمی است (آزمون GCM در NIST SP 800-38D، Wycheproof)، نه این متن.
 
 **کدگذاری دستورها در `language/compiler/asm.qq`** (همه با پیشوند `66`، REX با `rex(false, x1, 0, x2)` مثل `aesenc`):

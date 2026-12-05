@@ -15,10 +15,10 @@
 صدا بزند؛ چینش struct با یک struct تست در کد C (فقط برای تست) مقایسه شود.
 پذیرش: تست‌ها پاس روی Linux و Windows.
 
-## گام 5.1 ابزار تولید binding از vk.xml (tools/vkgen)
-ورودی: vk.xml رسمی Khronos (به‌عنوان داده‌ی مشخصات، در docs/specs/ ذخیره، نسخه و هش ثبت).
+## گام 5.1 ابزار تولید binding از vk.زبان ۱ (tools/vkgen)
+ورودی: vk.زبان ۱ رسمی Khronos (به‌عنوان داده‌ی مشخصات، در docs/specs/ ذخیره، نسخه و هش ثبت).
 مراحل:
-1. پارسر XML ساده‌ی خودمان (بدون کتابخانه): تگ، attribute، متن، CDATA، entity.
+1. پارسر زبان ۱ ساده‌ی خودمان (بدون کتابخانه): تگ، attribute، متن، CDATA، entity.
 2. مدل داخلی: types (basetype، handle، enum، bitmask، struct، union، funcpointer، alias)، enums با
    مقدار و bitpos و extension-extend، commands (با alias و params)، features (نسخه‌ها)، extensions
    (platform، depends، promoted-to)، structextends (pNext chain)، `successcodes/errorcodes`.
@@ -33,7 +33,7 @@
 5. تست چینش: برای هر struct، جدول مقادیر sizeof/offset مورد انتظار را از قواعد ABI محاسبه کن
    (قانون ساده‌ی alignment C) و با خروجی ابزار مقایسه کن؛ برای ۱۰ struct بزرگ اضافه با درایور واقعی
    (vkGetPhysicalDeviceProperties) درستی سنجیده شود.
-پذیرش: تولید کامل ≤ ۲ ثانیه؛ دو اجرا → خروجی یکسان بایت‌به‌بایت؛ خطا در XML ناقص با پیام روشن.
+پذیرش: تولید کامل ≤ ۲ ثانیه؛ دو اجرا → خروجی یکسان بایت‌به‌بایت؛ خطا در زبان ۱ ناقص با پیام روشن.
 تله: aliasها، enum با مقدار منفی، struct با union و آرایه، فیلدهای optional، `len` وابسته به فیلد دیگر.
 
 ## گام 5.2 لودر Vulkan (src/gpu/vulkan/loader)

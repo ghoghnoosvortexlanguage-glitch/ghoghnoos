@@ -13,7 +13,7 @@
   بدون data race در کد امن؛ `unsafe` محدود و قابل‌ممیزی.
 - کنترل چینش: repr C، packed، align، آرایه‌ی ثابت در struct، bitfield، offsetof/sizeof زمان‌کامپایل.
 - FFI: calling conventionها (C، stdcall، win64، sysv)، اشاره‌گر تابع، callback، dlopen، variadic.
-- ماشین‌سطح: atomic با مدل حافظه، intrinsicهای SIMD (SSE/AVX/NEON/WASM)، inline assembly یا
+- ماشین‌سطح: atomic با مدل حافظه، intrinsicهای SIMD (SSE/AVX/NEON/WASM)، inline زبان ۱ یا
   intrinsic معادل، prefetch، rdtsc/cycle counter، سازوکار cpuid.
 - همزمانی: thread، TLS، atomics، (async/coroutine در سطح زبان یا قابل‌ساخت روی کتابخانه).
 - اجرای زمان‌کامپایل: const eval قوی، تولید کد (macro/comptime) برای bindingها و جدول‌ها.

@@ -2087,7 +2087,7 @@ fn __fabs(a: Float) -> Float:
 fn __fclamp(a: Float, lo: Float, hi: Float) -> Float:
     return __fmin(__fmax(a, lo), hi)
 
-# f32 -> u32 like Rust `as u32` for the values used here (truncation, negatives and NaN -> 0)
+# f32 -> u32 برای مقدارهای همین‌جا (بُرش، منفی و NaN -> 0)
 fn __f2u(a: Float) -> Int:
     if not (a > 0.0):
         return 0

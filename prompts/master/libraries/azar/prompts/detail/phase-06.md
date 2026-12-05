@@ -20,7 +20,7 @@
     struct VsOut { @builtin(position) pos: vec4, @location(0) uv: vec2 }
 
     @vertex
-    fn vs(@location(0) p: vec3, @location(1) uv: vec2) -> VsOut {
+    fn زبان ۱(@location(0) p: vec3, @location(1) uv: vec2) -> VsOut {
         return VsOut { pos: mvp * vec4(p, 1.0), uv: uv }
     }
 
@@ -91,7 +91,7 @@
   type، count، stageهای استفاده‌کننده)، push constant range، specialization constantها،
   workgroup size، حافظه‌ی shared، قابلیت‌های لازم.
 - ساخت خودکار PipelineLayout و DescriptorSetLayout از reflection (اتصال به گام 5.8).
-- فرمت قابل‌ذخیره (JSON/باینری) برای cache.
+- فرمت قابل‌ذخیره (زبان ۲/باینری) برای cache.
 
 ## گام 6.8 اعتبارسنج SPIR-V داخلی
 - قوانین: ساختار ماژول، ترتیب بخش‌ها، type، decoration، StorageClass، capability،
@@ -107,7 +107,7 @@
 ## گام 6.10 بهینه‌ساز
 پاس‌ها به ترتیب اولویت (هرکدام جدا، با تست معادل‌بودن):
 1. constant folding و propagation  2. DCE  3. inlining  4. mem2reg  5. CSE/GVN ساده
-6. loop-invariant code motion  7. loop unrolling (کوچک و ثابت)  8. strength reduction
+6. loop-invariant زبان ۳ motion  7. loop unrolling (کوچک و ثابت)  8. strength reduction
 9. تجزیه‌ی struct (SROA)  10. dead-binding elimination (حذف binding بی‌استفاده)
 11. ادغام عملیات vector.
 تست معادل‌بودن: هر shader نمونه با/بدون هر پاس اجرا شود (مفسر CPU) و خروجی یکسان باشد؛

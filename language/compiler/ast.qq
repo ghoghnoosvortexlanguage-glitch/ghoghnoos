@@ -73,7 +73,7 @@ fn for_iter_block(nm: Str, v: Str, stmts: [Node], label: Str, line: Int) -> Node
     lp.name = label
     return lp
 
-# ---------- debug form (Rust pretty debug layout) ----------
+# ---------- شکل خوانا برای اشکال‌زدایی ----------
 
 fn sp(n: Int) -> Str:
     return repeat(" ", n)

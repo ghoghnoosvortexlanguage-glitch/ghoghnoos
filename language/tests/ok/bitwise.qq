@@ -1,4 +1,4 @@
-# bitwise operators on Int: & | ^ ~ << >> (>> keeps the sign), precedence like C/Rust
+# bitwise operators on Int: & | ^ ~ << >> (>> keeps the sign), تقدم مانند ریاضی
 let a = 0xF0
 let b = 0x3C
 print(a & b, a | b, a ^ b, ~a, ~0, ~-1)

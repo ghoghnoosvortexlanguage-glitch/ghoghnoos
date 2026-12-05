@@ -9,7 +9,7 @@ extensionهای XInput2، XRandR، XKB، Present، MIT-SHM، DPI.
 
 ## گام 4.2 پنجره روی Wayland
 تحویلی: wire protocol، wl_display/registry/compositor/shm/seat، xdg-shell، decoration، fractional-scale،
-viewporter، text-input، primary-selection؛ تولید binding از XMLهای رسمی پروتکل با ابزار خودمان.
+viewporter، text-input، primary-selection؛ تولید binding از زبان ۱های رسمی پروتکل با ابزار خودمان.
 دقت: تست روی دو compositor (GNOME و KDE یا Sway)؛ مدیریت destroy و حالت‌های مرزی.
 امنیت: اعتبارسنجی fd ارسالی، بافر مشترک با حد اندازه؛ بدون اعتماد به شناسه‌ی سرور.
 سرعت: frame callback و pacing دقیق.

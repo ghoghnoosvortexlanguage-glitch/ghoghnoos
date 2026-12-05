@@ -76,7 +76,7 @@ SHA-2/3، BLAKE3، HMAC، HKDF، AES-GCM، ChaCha20-Poly1305، Ed25519، X25519�
 Argon2/scrypt، CSPRNG، X.509، مقایسه‌ی ثابت-زمان. هر الگوریتم با بردارهای تست رسمی تأیید شود.
 
 ### B7. فشرده‌سازی و سریال‌سازی
-deflate/gzip، zstd-سطح، lz4-سطح، brotli-سطح، zip/tar؛ JSON، TOML، YAML، XML، CSV،
+deflate/gzip، zstd-سطح، lz4-سطح، brotli-سطح، zip/tar؛ زبان ۱، TOML، زبان ۲، زبان ۳، CSV،
 MessagePack، Protobuf-سطح، فرمت باینری اختصاصی با schema و نسخه‌بندی، reflection خودکار.
 
 ### B8. متن
@@ -109,14 +109,14 @@ navigation/AI، UI (retained+immediate، layout flex/grid، theming، RTL)، ا�
 
 ## F. هوش مصنوعی و داده
 تنسور و autograd و کرنل‌های GPU (هم‌پوشان با پروژه آذر بینا؛ از طریق همین کتابخانه
-مصرف شود، نه تکرار)، استنتاج کوانتیزه، پایگاه داده‌ی embedded (B-tree/LSM، تراکنش، SQL-سطح)،
+مصرف شود، نه تکرار)، استنتاج کوانتیزه، پایگاه داده‌ی embedded (B-tree/LSM، تراکنش، زبان ۴-سطح)،
 موتور جست‌وجو (full-text و vector)، caching.
 
 ## G. قابلیت‌هایی که معمولاً فراموش می‌شوند (حتماً بساز)
 - باندل/بسته‌بندی و package manager اختصاصی با امضا و ورژن‌بندی معنایی
 - cross-compilation آسان به همه‌ی هدف‌ها، ساخت افزایشی و cache توزیع‌شده
 - hot reload کد، debugger-friendly، فرمت symbol، DAP/LSP اتصال
-- FFI: C ABI صادرات/ورودی، bindingهای خودکار (C, Python, Rust, WASM)
+- FFI: C ABI صادرات/ورودی، bindingهای خودکار (C, زبان ۵, زبان ۶, WASM)
 - ساخت قطعی (reproducible builds) و SBOM
 - sandbox و سیستم مجوزهای زمان‌اجرا (capability-based)
 - ماشین مجازی/WASM runtime برای افزونه‌ها
@@ -124,7 +124,7 @@ navigation/AI، UI (retained+immediate، layout flex/grid، theming، RTL)، ا�
 - هم‌زمانی قطعی و ضبط/بازپخش (record/replay) برای دیباگ
 - قابلیت مشاهده: دیتای تله‌متری اختیاری و محلی
 - سیستم پیکربندی و feature flag
-- ابزار مهاجرت: نمونه‌ها و راهنمای تبدیل از ++C/Rust/C#
+- ابزار مهاجرت: نمونه‌ها و راهنمای تبدیل از ++C/زبان ۶/زبان ۷
 
 ## H. معیارهای کیفیت
 - پوشش تست بالای ۹۰٪ در ماژول‌های هسته؛ fuzz برای همه‌ی parserها

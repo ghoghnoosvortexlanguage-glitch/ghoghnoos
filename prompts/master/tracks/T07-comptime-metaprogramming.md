@@ -19,4 +19,4 @@ comptime می‌تواند ساخت را کند کند. قواعد: کش با ه
 بنچمارک bench_compile با و بدون derive.
 
 ## معیار پایان
-G701–G706؛ JSON با `@derive(Serialize)` در T12 بدون کد دستی؛ `embedded.qq` حذف و bootstrap برقرار.
+G701–G706؛ زبان ۱ با `@derive(Serialize)` در T12 بدون کد دستی؛ `embedded.qq` حذف و زبان ۲ برقرار.
