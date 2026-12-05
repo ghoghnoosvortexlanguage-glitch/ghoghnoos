@@ -9,3 +9,5 @@ print(xs.contains(9))
 print(xs.slice(1, 3))
 xs.pop()
 print(xs)
+let none: [Int] = []
+print(none.is_empty(), xs.is_empty(), xs.filter((n) => n > 9).is_empty())

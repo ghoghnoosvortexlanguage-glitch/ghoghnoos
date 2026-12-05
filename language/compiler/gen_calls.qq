@@ -991,6 +991,18 @@ fn method(recv: Node, m: Str, args: [Node], want: Option[Node]) -> Node:
             ex = order(fn_param_names_after_self(g_funcs[impl_name]), args)
         return call_fn(impl_name, [t], ex, want)
     var pre = ""
+    if t.k == "TStr" and m == "len":
+        ld(RAX, RSP, 0)
+        load_rax_rax_8()
+        drop_under(t)
+        return t_int()
+    if t.k == "TStr" and m == "is_empty":
+        ld(RAX, RSP, 0)
+        load_rax_rax_8()
+        drop_under(t)
+        test(RAX, RAX)
+        setcc(SETE)
+        return t_bool()
     if t.k == "TArray":
         pre = "__list_"
     elif t.k == "TMap":
@@ -1006,6 +1018,14 @@ fn method(recv: Node, m: Str, args: [Node], want: Option[Node]) -> Node:
             ld(RAX, RAX, 16)
             drop_under(t)
             return t_int()
+        if m == "is_empty":
+            ld(RDI, RSP, 0)
+            call(rl_map_flush_any)
+            ld(RAX, RAX, 16)
+            drop_under(t)
+            test(RAX, RAX)
+            setcc(SETE)
+            return t_bool()
         let name = pre + m
         if g_funcs.has(name):
             return call_fn(name, [t], plain, want)

@@ -8,3 +8,5 @@ print(m.has("چهار"))
 print(m.has("پنج"))
 print(m.keys().sorted())
 print(m.values().sorted())
+let empty: Map[Str, Int] = {}
+print(empty.is_empty(), m.is_empty())

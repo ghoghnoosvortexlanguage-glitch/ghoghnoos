@@ -1566,6 +1566,8 @@ fn i_eval_method(e: Node) -> Val:
         let xs = recv.items
         if m == "len":
             return vint(len(xs))
+        if m == "is_empty":
+            return vbool(len(xs) == 0)
         if m == "contains":
             for x in xs:
                 if veq(x, vals[0]):
@@ -1620,6 +1622,8 @@ fn i_eval_method(e: Node) -> Val:
     if recv.k == 6:
         if m == "len":
             return vint(map_len(recv))
+        if m == "is_empty":
+            return vbool(map_len(recv) == 0)
         if m == "has":
             return vbool(map_has(recv, vals[0]))
         if m == "get":
@@ -1636,6 +1640,8 @@ fn i_eval_method(e: Node) -> Val:
     # «متن.lines()» — همان نتیجهٔ موتور بومی (تابع lines پیش‌درآمد)
     if recv.k == 3 and m == "lines" and len(vals) == 0:
         return varr(i_lines_str(recv.s))
+    if recv.k == 3 and m == "is_empty" and len(vals) == 0:
+        return vbool(len(recv.s) == 0)
     let key = value_key(recv) + "." + m
     if i_funcs.has(key):
         return i_call_user(key, [recv] + vals, line)
