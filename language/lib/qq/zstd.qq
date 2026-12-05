@@ -912,7 +912,7 @@ fn decode(data: Str) -> Option[Str]:
 # which decode() consumes — the consumed length comes back from a scan of the blocks themselves
 fn zstd_decode(data: Str) -> Option[Str]:
     cur_data = data
-    if byte_len(data) == 0:
+    if data.is_empty():
         df_error = "not a zstd frame"
         return None
     var whole: [Int] = []

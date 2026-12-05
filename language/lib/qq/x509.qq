@@ -314,7 +314,7 @@ fn valid_dns_constraint(value: Str) -> Bool:
     var name = lower(value)
     if starts_with(name, "."):
         name = substr(name, 1, byte_len(name) - 1)
-    if byte_len(name) == 0 or byte_len(name) > 253:
+    if name.is_empty() or byte_len(name) > 253:
         return false
     var label_len = 0
     var previous = 0
@@ -450,7 +450,7 @@ fn uri_host(value: Str) -> Str:
     return substr(value, start, end - start)
 
 fn valid_uri(value: Str) -> Bool:
-    if byte_len(value) == 0 or byte_len(value) > 2048:
+    if value.is_empty() or byte_len(value) > 2048:
         return false
     for i in 0..byte_len(value):
         let c = byte_at(value, i)
@@ -462,7 +462,7 @@ fn valid_uri(value: Str) -> Bool:
     if byte_len(value) < colon + 4 or byte_at(value, colon + 1) != 47 or byte_at(value, colon + 2) != 47:
         return true
     let host = uri_host(value)
-    if byte_len(host) == 0:
+    if host.is_empty():
         return false
     if byte_at(host, 0) == 91:
         if byte_len(host) < 3 or byte_at(host, byte_len(host) - 1) != 93:
@@ -558,9 +558,9 @@ fn email_in_subtree(mailbox: Str, constraint: Str) -> Bool:
 fn uri_in_subtree(uri: Str, constraint: Str) -> Bool:
     let host = lower(uri_host(uri))
     var rule = lower(uri_host(constraint))
-    if byte_len(rule) == 0:
+    if rule.is_empty():
         rule = lower(constraint)
-    if byte_len(host) == 0 or byte_len(rule) == 0:
+    if host.is_empty() or rule.is_empty():
         return false
     if byte_at(rule, 0) == 91:
         return host == rule
@@ -572,7 +572,7 @@ fn uri_in_subtree(uri: Str, constraint: Str) -> Bool:
 fn name_key(b: [Int], name_e: [Int]) -> Str:
     var key = ""
     for rdn in der_children(b, name_e):
-        if byte_len(key) > 0:
+        if not key.is_empty():
             key = key + "|"
         key = key + hex(sub_bytes(b, rdn[4], rdn[3] - rdn[4]))
     return key
@@ -889,7 +889,7 @@ fn parse_cert(b: [Int]) -> Cert:
                     if unused < 0 or unused > 7:
                         return bad_cert()
                     let bits = sub_bytes(inner, usage[1] + 1, usage[2] - 1)
-                    if len(bits) == 0 or (unused > 0 and (bits[len(bits) - 1] & ((1 << unused) - 1)) != 0):
+                    if bits.is_empty() or (unused > 0 and (bits[len(bits) - 1] & ((1 << unused) - 1)) != 0):
                         return bad_cert()
                     c.has_key_usage = true
                     c.key_usage = bits
@@ -1021,7 +1021,7 @@ fn parse_cert(b: [Int]) -> Cert:
                             if len(dir) != 1 or dir[0][0] != 48 or not valid_x509_name(inner, dir[0]):
                                 return bad_cert()
                             let key = name_key(inner, dir[0])
-                            if byte_len(key) > 0:
+                            if not key.is_empty():
                                 c.dir_names.push(key)
                         elif kind == 6:
                             if not valid_edi_party_name(inner, x):

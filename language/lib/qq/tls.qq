@@ -199,7 +199,7 @@ fn read_record(timeout_ms: Int) -> [Int]:
                 return rec
         # timeout 0: only what has already arrived
         let part = tcp_recv(tls_fd, max(0, end - time_ms()))
-        if byte_len(part) == 0:
+        if part.is_empty():
             let none: [Int] = []
             return none
         tls_rbuf = cat(tls_rbuf, bytes_of(part))

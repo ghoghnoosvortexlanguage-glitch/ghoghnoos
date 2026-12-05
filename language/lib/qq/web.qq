@@ -255,11 +255,11 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
     if byte_find(lower(headers), "user-agent", 0) < 0:
         req = req + "User-Agent: ghoghnoos\r\n"
     for h in split_lines(headers):
-        if byte_len(h) > 0:
+        if not h.is_empty():
             req = req + h + "\r\n"
     if byte_find(lower(headers), "accept-encoding", 0) < 0:
         req = req + "Accept-Encoding: gzip\r\n"
-    if byte_len(body) > 0 or method == "POST" or method == "PUT":
+    if not body.is_empty() or method == "POST" or method == "PUT":
         req = req + "Content-Length: " + str(byte_len(body)) + "\r\n"
     req = req + "\r\n" + body
     # each address of the name in turn: a path that fails or stops sending (some routes do) moves to the next one
@@ -347,7 +347,7 @@ fn split_lines(s: Str) -> [Str]:
 
 # "Name: v\r\n" keeps its "\r": a header sent as "v\r\r\n" is a bad request
 fn trim_cr(s: Str) -> Str:
-    if byte_len(s) > 0 and byte_at(s, byte_len(s) - 1) == 13:
+    if not s.is_empty() and byte_at(s, byte_len(s) - 1) == 13:
         return substr(s, 0, byte_len(s) - 1)
     return s
 
@@ -437,7 +437,7 @@ fn web_parse(r: Str) -> Str:
 fn web_decode_body(body: Str, head_text: Str) -> Str:
     let hl = replace(lower(head_text), "\n", "\r\n")
     let ce = trim(header_value(hl, "content-encoding"))
-    if ce == "" or ce == "identity" or byte_len(body) == 0:
+    if ce == "" or ce == "identity" or body.is_empty():
         return body
     if ce != "gzip" and ce != "x-gzip":
         return web_fail("content-encoding not supported: " + ce)
@@ -562,11 +562,11 @@ fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) ->
     if byte_find(lower(headers), "user-agent", 0) < 0:
         req = req + "User-Agent: ghoghnoos\r\n"
     for h in split_lines(headers):
-        if byte_len(h) > 0:
+        if not h.is_empty():
             req = req + h + "\r\n"
     if byte_find(lower(headers), "accept-encoding", 0) < 0:
         req = req + "Accept-Encoding: gzip\r\n"
-    if byte_len(body) > 0 or method == "POST" or method == "PUT":
+    if not body.is_empty() or method == "POST" or method == "PUT":
         req = req + "Content-Length: " + str(byte_len(body)) + "\r\n"
     wb_req = req + "\r\n" + body
     web_req_sent = false

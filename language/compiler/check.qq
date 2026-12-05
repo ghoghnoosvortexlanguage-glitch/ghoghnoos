@@ -2112,7 +2112,7 @@ fn check_method(e: Node, expect: Node) -> Node:
             return b.ret
     if m == "len" and (bt.k == "TStr" or bt.k == "TChar") and len(args) == 0:
         return ty("TInt")
-    if m == "is_empty" and (bt.k == "TStr" or bt.k == "TChar") and len(args) == 0:
+    if m == "is_empty" and (bt.k == "TStr" or bt.k == "TChar" or bt.k == "TBytes") and len(args) == 0:
         return ty("TBool")
     if m == "chars" and bt.k == "TStr" and len(args) == 0:
         return tk1("TArray", ty("TChar"))

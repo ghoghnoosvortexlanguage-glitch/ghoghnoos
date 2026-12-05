@@ -996,7 +996,7 @@ fn method(recv: Node, m: Str, args: [Node], want: Option[Node]) -> Node:
         load_rax_rax_8()
         drop_under(t)
         return t_int()
-    if t.k == "TStr" and m == "is_empty":
+    if (t.k == "TStr" or t.k == "TBytes") and m == "is_empty":
         ld(RAX, RSP, 0)
         load_rax_rax_8()
         drop_under(t)

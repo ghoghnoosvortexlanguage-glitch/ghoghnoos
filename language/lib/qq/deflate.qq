@@ -1003,7 +1003,7 @@ fn deflate_compress_bytes(data: Str, level: Int) -> [Int]:
     if lv < 0 or lv > 9:
         lv = 9
     wr_init()
-    if byte_len(data) == 0:
+    if data.is_empty():
         # the empty stream is still one (final, stored, empty) block
         wr_put(1)
         wr_put(0)

@@ -711,6 +711,20 @@ print(text(bytes_slice(b, 2, 4)))
 لا
 ```
 
+`Bytes` هم مثل متن و فهرست متد `is_empty()` دارد، پس «خالی است؟» یک شکل دارد و لازم نیست با `bytes_len(b) == 0` سنجیده شود:
+
+```qq
+let b = bytes("ققنوس")
+print(b.is_empty())
+print(bytes("").is_empty())
+print(bytes_slice(b, 0, 0).is_empty())
+```
+```text
+false
+true
+true
+```
+
 بریدن از وسط یک نویسه، متن معتبر نمی‌دهد و `text()` آن را رد می‌کند:
 
 ```qq
