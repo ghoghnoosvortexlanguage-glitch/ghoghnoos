@@ -25,3 +25,5 @@ for i, v in xs:
     if i == 1:
         continue
     print(v)
+for i, (a, b) in [(7, 8), (9, 10)]:
+    print("\{i}:\{a}+\{b}")

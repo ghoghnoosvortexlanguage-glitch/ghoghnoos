@@ -95,6 +95,16 @@ fn ident(what: Str) -> Str:
     pfail("انتظار " + what + " بود ولی " + tok_debug(peek()) + " دیده شد")
     return ""
 
+# (a, b) در سرِ for؛ پرانتز باز را خودش می‌خواند و الگوی زوج را برمی‌گرداند (G203/G314)
+fn for_tuple_pat(line: Int) -> Node:
+    advance()
+    var pat = with_kids("PTuple", [named("Name", ident("نام متغیر حلقه"), line)], line)
+    while pk() == "Comma":
+        advance()
+        pat.kids.push(named("Name", ident("نام متغیر حلقه"), line))
+    expect("RParen", "')'")
+    return pat
+
 fn parse_type() -> Node:
     # G402: `*T` and `*mut T` — `mut` is an ordinary name here, not a keyword
     if pk() == "Star":
@@ -880,13 +890,7 @@ fn parse_stmt() -> Node:
         var dest = node("None", 0)
         # for (a, b) in xs — unwrapped into the body as a tuple let (G203)
         if pk() == "LParen":
-            advance()
-            var pat = with_kids("PTuple", [named("Name", ident("نام متغیر حلقه"), line)], line)
-            while pk() == "Comma":
-                advance()
-                pat.kids.push(named("Name", ident("نام متغیر حلقه"), line))
-            expect("RParen", "')'")
-            dest = pat
+            dest = for_tuple_pat(line)
             v = "__qq_item"
         else:
             v = ident("نام متغیر حلقه")
@@ -895,7 +899,12 @@ fn parse_stmt() -> Node:
         if dest.k == "None" and pk() == "Comma":
             advance()
             idx = v
-            v = ident("نام متغیر حلقه")
+            # for i, (a, b) in xs — the index with a pair (G314)
+            if pk() == "LParen":
+                dest = for_tuple_pat(line)
+                v = "__qq_item"
+            else:
+                v = ident("نام متغیر حلقه")
         expect("In", "'in'")
         let start = parse_expr()
         if pk() != "DotDot":
