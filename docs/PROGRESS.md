@@ -1096,3 +1096,9 @@
 - رفتار سنجیده شد، نه فرض: `build.sh` rc=0 (باینری ۸,۸۵۰,۶۰۸ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۳ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۰ خروجی برابر مرجع (هیچ سطری عوض نشد)، `names-check` و `i18n-test` سبز. `embedded.qq` بازسازی و کامیت شد.
 - **عمداً دست‌نخورده:** `byte_len(x) == 0` در `web`/`zstd`/`tls` و هر جا گیرنده `Bytes` است — `is_empty` روی `Bytes` وجود ندارد (بند الف-۱۲۷، بند باز). تبدیل آن‌ها یا `text()` می‌خواهد (کپی و بررسی UTF-8 در مسیر داغ) یا یک متد تازه روی `Bytes`، پس به برش جدا موکول شد.
 - **باز:** ۱۵ جای `len(...) == 0` در `x509.qq` (برش ۱۴ شاید)، جاهای `Bytes`، ۲۹ جای `len(x) > 0` در کتابخانه، و ۹۹ جای `len(...) == 0` در `language/compiler` و `language/tools`.
+
+## G314 برش ۱۴ — خودآزمایی، بخش ۴: `qq.x509` — 2026-12-05
+- ۹ جای `len(...) == 0` در `x509.qq` به `.is_empty()` تبدیل شد: `attributes`، `permitted`، `subject_rdns`، `exts`، `groups`، `subtrees`، `general_names`، `name`، `chain`.
+- دست‌نخورده (گیرنده `Bytes`): پنج جای `byte_len(name/value/host/rule) == 0` و `len(bits) == 0` در تجزیهٔ bit-string — `bits` بایت است و متد `is_empty` روی `Bytes` وجود ندارد (الف-۱۳۰، مرز باز).
+- بررسی: `build.sh` rc=0 (۸,۸۵۰,۶۱۶ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۳ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۰ برابر مرجع بدون تغییر، `names-check` سبز.
+- **باقی کل برنامه:** ۱۰ جای `len(...) == 0` مانده در `language/lib/qq` و همه‌شان روی `Bytes` هستند؛ ۲۹ جای `len(x) > 0`؛ ۹۹ جای `len(...) == 0` در `language/compiler` و `language/tools`.

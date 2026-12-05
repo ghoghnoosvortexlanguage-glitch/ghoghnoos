@@ -202,7 +202,7 @@ fn valid_x509_name(b: [Int], e: [Int]) -> Bool:
         if rdn[0] != 49:
             return false
         let attributes = der_children(b, rdn)
-        if len(attributes) == 0:
+        if attributes.is_empty():
             return false
         for attribute in attributes:
             if attribute[0] != 48:
@@ -597,7 +597,7 @@ fn names_in_subtrees(value: Str, excluded: [Str], permitted: [Str], kind: Int) -
     for subtree in excluded:
         if general_in_subtree(kind, value, subtree):
             return false
-    if len(permitted) == 0:
+    if permitted.is_empty():
         return true
     for subtree in permitted:
         if general_in_subtree(kind, value, subtree):
@@ -818,7 +818,7 @@ fn parse_cert(b: [Int]) -> Cert:
         return c
     c.subject = sub_bytes(b, f[i + 4][4], f[i + 4][3] - f[i + 4][4])
     let subject_rdns = der_children(b, f[i + 4])
-    let subject_is_empty = len(subject_rdns) == 0
+    let subject_is_empty = subject_rdns.is_empty()
     if not subject_is_empty:
         c.dir_names.push(name_key(b, f[i + 4]))
     let spki = der_children(b, f[i + 5])
@@ -862,7 +862,7 @@ fn parse_cert(b: [Int]) -> Cert:
             if ext_sequence[0] != 48 or ext_sequence[3] != f[j][3]:
                 return bad_cert()
             let exts = der_children(b, ext_sequence)
-            if len(exts) == 0:
+            if exts.is_empty():
                 return bad_cert()
             for e in exts:
                 let ef = der_children(b, e)
@@ -909,7 +909,7 @@ fn parse_cert(b: [Int]) -> Cert:
                     if nc[0] != 48 or nc[3] != len(inner):
                         return bad_cert()
                     let groups = der_children(inner, nc)
-                    if len(groups) == 0 or len(groups) > 2:
+                    if groups.is_empty() or len(groups) > 2:
                         return bad_cert()
                     var seen_permitted = false
                     var seen_excluded = false
@@ -921,7 +921,7 @@ fn parse_cert(b: [Int]) -> Cert:
                         else:
                             return bad_cert()
                         let subtrees = der_children(inner, group)
-                        if len(subtrees) == 0:
+                        if subtrees.is_empty():
                             return bad_cert()
                         for subtree in subtrees:
                             let kind = general_subtree_kind(inner, subtree)
@@ -992,7 +992,7 @@ fn parse_cert(b: [Int]) -> Cert:
                     if san[0] != 48 or san[3] != len(inner):
                         return bad_cert()
                     let general_names = der_children(inner, san)
-                    if len(general_names) == 0:
+                    if general_names.is_empty():
                         return bad_cert()
                     for x in general_names:
                         let kind = general_name_kind(x)
@@ -1185,7 +1185,7 @@ fn load_roots_dir(dir: Str) -> Int:
     let names = list_dir(dir)
     for i in 0..part_count(names, "\n"):
         let name = part(names, "\n", i)
-        if len(name) == 0 or ends_with(name, "/"):
+        if name.is_empty() or ends_with(name, "/"):
             continue
         let p = join_path(dir, name)
         if is_dir(p):
@@ -1224,7 +1224,7 @@ fn cert_fail(msg: Str) -> Bool:
 # the server's chain (leaf first) for the name `host` at time `now` (seconds)
 fn verify_chain(chain: [[Int]], host: Str, now: Int) -> Bool:
     cert_error = ""
-    if len(chain) == 0:
+    if chain.is_empty():
         return cert_fail("گواهی‌ای فرستاده نشد")
     var certs: [Cert] = []
     for raw in chain:
