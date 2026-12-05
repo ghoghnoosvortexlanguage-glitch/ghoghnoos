@@ -89,3 +89,52 @@ impl WeakInt:
         unsafe:
             out = __peek(__ptr(self.block) + 16) != 0
         return out
+
+# ------------------------------- Rc[T] / Weak[T] -------------------------------
+# یک مقدار بی‌تغییر که چند مالک دارد. مقدار در خودِ ساختار می‌ماند (پس GC مرجعش را
+# می‌بیند) و شمارنده در بلوک مشترکِ بالا. رونوشت‌های یک Rc همه همان شمارنده را دارند.
+
+pub struct Rc[T]:
+    value: T
+    count: SharedInt
+
+pub struct Weak[T]:
+    value: T
+    count: WeakInt
+
+pub fn rc[T](v: T) -> Rc[T]:
+    return Rc(v, shared_int(1))
+
+impl Rc[T]:
+    fn get(self) -> T:
+        return self.value
+
+    fn strong(self) -> Int:
+        return self.count.strong()
+
+    fn is_unique(self) -> Bool:
+        return self.count.is_unique()
+
+    fn share(self) -> Rc[T]:
+        self.count.acquire()
+        return Rc(self.value, self.count)
+
+    fn release(self) -> Int:
+        return self.count.release()
+
+    fn is_alive(self) -> Bool:
+        return self.count.is_alive()
+
+    fn weak(self) -> Weak[T]:
+        return Weak(self.value, self.count.weak())
+
+impl Weak[T]:
+    fn is_alive(self) -> Bool:
+        return self.count.is_alive()
+
+    fn upgrade(self) -> Option[Rc[T]]:
+        var out: Option[Rc[T]] = None
+        let c: Option[SharedInt] = self.count.upgrade()
+        if c.is_some():
+            out = Some(Rc(self.value, c.unwrap()))
+        return out
