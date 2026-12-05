@@ -194,3 +194,17 @@ pub unsafe fn wait_ns(n: Int) -> Int:
 # همان، به میلی‌ثانیه؛ رایج‌ترین واحد در برنامه‌های کاربردی.
 pub unsafe fn wait_ms(ms: Int) -> Int:
     return wait_ns(ms * 1000000)
+
+# همهٔ فایل‌های زیر `path`، با مسیر کامل و به ترتیب پیمایش عمق‌اول.
+# پوشه‌ها خودشان در خروجی نمی‌آیند، فقط فایل‌ها؛ مسیر نبودنی فهرست خالی می‌دهد.
+# این تابع فراخوانی سیستمی تازه‌ای ندارد: همان `dir_names` و `is_dir` را بازگشتی به کار می‌برد.
+pub unsafe fn walk(path: Str) -> [Str]:
+    var out: [Str] = []
+    for name in dir_names(path):
+        let full = join_path(path, name)
+        if is_dir(full):
+            for sub in walk(full):
+                out.push(sub)
+        else:
+            out.push(full)
+    return out

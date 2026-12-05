@@ -22969,6 +22969,20 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn wait_ms(ms: Int) -> Int:")
     p.push("    return wait_ns(ms * 1000000)")
     p.push("")
+    p.push("# همهٔ فایل‌های زیر `path`، با مسیر کامل و به ترتیب پیمایش عمق‌اول.")
+    p.push("# پوشه‌ها خودشان در خروجی نمی‌آیند، فقط فایل‌ها؛ مسیر نبودنی فهرست خالی می‌دهد.")
+    p.push("# این تابع فراخوانی سیستمی تازه‌ای ندارد: همان `dir_names` و `is_dir` را بازگشتی به کار می‌برد.")
+    p.push("pub unsafe fn walk(path: Str) -> [Str]:")
+    p.push("    var out: [Str] = []")
+    p.push("    for name in dir_names(path):")
+    p.push("        let full = join_path(path, name)")
+    p.push("        if is_dir(full):")
+    p.push("            for sub in walk(full):")
+    p.push("                out.push(sub)")
+    p.push("        else:")
+    p.push("            out.push(full)")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -33778,7 +33792,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "745015913-231790324"
+    return "990678736-524396943"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
