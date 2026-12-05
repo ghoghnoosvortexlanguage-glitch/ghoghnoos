@@ -273,4 +273,3 @@ check.borrow_return=lånet „&” kan inte returneras från en funktion; return
 check.unsafe_only=anropet «{1}» är endast tillåtet i ett unsafe-block eller en unsafe-fn-funktion
 check.raw_type_only=typen rå pekare «{1}» är endast tillåten i ett unsafe-block
 check.for_index_type=en for med index går bara över en lista, en Map eller text, inte över {1}
-parse.is_else_only=efter «is» får bara «else» följa; skriv det andra villkoret i else-blocket

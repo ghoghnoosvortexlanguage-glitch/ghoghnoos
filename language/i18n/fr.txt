@@ -273,4 +273,3 @@ check.borrow_return=l'emprunt «&» ne peut pas être renvoyé par une fonction 
 check.unsafe_only=l’appel «{1}» n’est autorisé qu’à l’intérieur d’un bloc unsafe ou d’une fonction unsafe fn
 check.raw_type_only=le type pointeur brut «{1}» n'est autorisé que dans un bloc unsafe
 check.for_index_type=un for avec indice ne s'applique qu'à une liste, un Map ou un texte, pas à {1}
-parse.is_else_only=après «is», seul «else» est permis ; écris la seconde condition dans le bloc else

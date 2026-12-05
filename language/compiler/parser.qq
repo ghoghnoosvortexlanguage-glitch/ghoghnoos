@@ -105,6 +105,52 @@ fn for_tuple_pat(line: Int) -> Node:
     expect("RParen", "')'")
     return pat
 
+# `elif`/`else`های پس از یک شرط؛ روی گرهٔ If سوار می‌شوند (G314: مشترک بین if و if…is)
+fn if_tail(s: Node, line: Int) -> Node:
+    var out = s
+    var else_body = opt_none()
+    while true:
+        if pk() == "Elif":
+            advance()
+            let c = parse_expr()
+            let sub = branch_after_cond(c, line)
+            if sub.k == "If":
+                # یک زنجیرهٔ if معمولی: شاخه‌ها به همین گره اضافه می‌شوند
+                for kid in sub.kids:
+                    out.kids.push(kid)
+                return out
+            # elif با شرط «is»: شاخهٔ «_» همین match می‌شود
+            else_body = opt_some(with_kids("Block", [sub], line))
+            break
+        elif pk() == "Else":
+            advance()
+            else_body = opt_some(parse_block())
+            break
+        else:
+            break
+    out.kids.push(else_body)
+    return out
+
+# بعد از خواندن شرط: یا «:» و بلوک، یا «is» و یک الگو (G314)
+fn branch_after_cond(cond: Node, line: Int) -> Node:
+    if pk() == "Is":
+        advance()
+        let pat = parse_pattern()
+        let body = parse_block()
+        var altb = with_kids("Block", [], line)
+        if pk() == "Elif":
+            advance()
+            let c2 = parse_expr()
+            let sub2 = branch_after_cond(c2, line)
+            altb = with_kids("Block", [sub2], line)
+        elif pk() == "Else":
+            advance()
+            altb = parse_block()
+        return is_if(cond, pat, body, altb, line)
+    let body = parse_block()
+    let s = with_kids("If", [with_kids("Branch", [cond, body], 0)], line)
+    return if_tail(s, line)
+
 # `if x is Some(v):` به یک match دو شعبه‌ای فروکاسته می‌شود (G314)
 fn is_if(cond: Node, pat: Node, body: Node, alt: Node, line: Int) -> Node:
     var m = with_kids("Match", [cond], line)
@@ -862,35 +908,7 @@ fn parse_stmt() -> Node:
     if k == "If":
         advance()
         let cond = parse_expr()
-        # G314: `if x is Some(v):` — a one-arm match, read as a sentence
-        if pk() == "Is":
-            advance()
-            let pat = parse_pattern()
-            let body = parse_block()
-            var altb = with_kids("Block", [], line)
-            if pk() == "Elif":
-                pfail("پس از «is» فقط «else» می‌آید؛ شرط دوم را در بلوک else بنویس")
-            if pk() == "Else":
-                advance()
-                altb = parse_block()
-            return is_if(cond, pat, body, altb, line)
-        let body = parse_block()
-        var s = with_kids("If", [with_kids("Branch", [cond, body], 0)], line)
-        var else_body = opt_none()
-        while true:
-            if pk() == "Elif":
-                advance()
-                let c = parse_expr()
-                let b = parse_block()
-                s.kids.push(with_kids("Branch", [c, b], 0))
-            elif pk() == "Else":
-                advance()
-                else_body = opt_some(parse_block())
-                break
-            else:
-                break
-        s.kids.push(else_body)
-        return s
+        return branch_after_cond(cond, line)
     if k == "Loop":
         advance()
         var s = with_kids("Loop", [], line)

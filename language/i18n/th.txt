@@ -273,4 +273,3 @@ check.borrow_return=การยืม «&» ส่งคืนจากฟั�
 check.unsafe_only=การเรียก «{1}» อนุญาตเฉพาะในบล็อก unsafe หรือฟังก์ชัน unsafe fn เท่านั้น
 check.raw_type_only=ชนิดพอยน์เตอร์ดิบ «{1}» อนุญาตเฉพาะภายในบล็อก unsafe
 check.for_index_type=for แบบมีดัชนีใช้ได้กับลิสต์ Map หรือข้อความเท่านั้น ไม่ใช่ {1}
-parse.is_else_only=หลัง «is» ใช้ได้เพียง «else» เท่านั้น เงื่อนไขที่สองให้เขียนในบล็อก else

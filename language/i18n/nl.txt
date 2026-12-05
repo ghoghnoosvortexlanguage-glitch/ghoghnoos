@@ -273,4 +273,3 @@ check.borrow_return=de lening „&” kan niet uit een functie worden teruggegev
 check.unsafe_only=de aanroep «{1}» is alleen binnen een unsafe-blok of een unsafe-fn-functie toegestaan
 check.raw_type_only=het type ruwe pointer «{1}» is alleen toegestaan binnen een unsafe-blok
 check.for_index_type=een for met index kan alleen over een lijst, een Map of tekst, niet over {1}
-parse.is_else_only=na «is» mag alleen «else» volgen; schrijf de tweede voorwaarde in het else-blok

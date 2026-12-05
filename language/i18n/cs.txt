@@ -273,4 +273,3 @@ check.borrow_return=výpůjčku „&“ nelze vrátit z funkce; vrať vlastníka
 check.unsafe_only=volání «{1}» je povoleno pouze uvnitř bloku unsafe nebo funkce unsafe fn
 check.raw_type_only=typ surového ukazatele «{1}» je povolen jen uvnitř bloku unsafe
 check.for_index_type=for s indexem je možný jen nad seznamem, Map nebo textem, ne {1}
-parse.is_else_only=po «is» může následovat jen «else»; druhou podmínku napiš do bloku else

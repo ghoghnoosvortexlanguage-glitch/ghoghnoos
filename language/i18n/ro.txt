@@ -273,4 +273,3 @@ check.borrow_return=împrumutul «&» nu poate fi returnat dintr-o funcție; ret
 check.unsafe_only=apelul «{1}» este permis doar în interiorul unui bloc unsafe sau al unei funcții unsafe fn
 check.raw_type_only=tipul de pointer brut «{1}» este permis doar într-un bloc unsafe
 check.for_index_type=un for cu indice merge doar pe o listă, un Map sau un text, nu pe {1}
-parse.is_else_only=după «is» poate urma doar «else»; a doua condiție se scrie în blocul else

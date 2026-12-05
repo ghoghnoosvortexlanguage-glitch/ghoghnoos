@@ -48,3 +48,17 @@ if parse_pos("7") is Ok(n):
     print("n", n)
 else:
     print("bad")
+
+# G314: `elif` after `is` — the second branch runs only when the pattern did not match
+if find_age("nobody") is Some(age):
+    print("age", age)
+elif find_age("ali") is Some(age):
+    print("second", age)
+else:
+    print("none")
+if find_age("nobody") is Some(age):
+    print("age", age)
+elif true:
+    print("plain elif")
+else:
+    print("none")

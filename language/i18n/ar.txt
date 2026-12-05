@@ -273,4 +273,3 @@ check.borrow_return=لا يمكن إرجاع الاستعارة «&» من دا�
 check.unsafe_only=نداء «{1}» مسموح فقط داخل كتلة unsafe أو دالة unsafe fn
 check.raw_type_only=نوع المؤشر الخام «{1}» مسموح به فقط داخل كتلة unsafe
 check.for_index_type=حلقة for بالفهرس ممكنة فقط على قائمة أو Map أو نص، وليس {1}
-parse.is_else_only=بعد «is» لا يأتي إلا «else»؛ الشرط الثاني يُكتب داخل بلوک else
