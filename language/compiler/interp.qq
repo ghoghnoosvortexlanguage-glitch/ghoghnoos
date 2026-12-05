@@ -633,6 +633,14 @@ fn i_update(cur: Val, j: Int, line: Int) -> Val:
             if fi >= 0:
                 c.items[fi] = p_newval
             return c
+        # G402: `p[i] = v` writes one word at p + 8*i, the same word __poke writes. The pointer
+        # here is the value already taken out of its variable, so no second reference keeps a
+        # Map/Array shared and forces a copy of the whole container on every write.
+        if p_kinds[j] == 1 and c.k == 0 and p_index[j].k == 0:
+            if p_newval.k == 0 or p_newval.k == 2:
+                var pa: [Val] = [vint(c.i + p_index[j].i * 8), p_newval]
+                call_builtin("__poke", pa, line)
+                return c
         rt_fail(line, "نوع‌های ناسازگار (خطای داخلی)")
     if j == len(p_kinds):
         return i_mutate(c, line)
@@ -654,16 +662,6 @@ fn i_update(cur: Val, j: Int, line: Int) -> Val:
     return c
 
 fn i_assign_path(target: Node, v: Val, line: Int):
-    # G402: `p[i] = v` writes one word at the address p + 8*i, the same word __poke writes
-    if target.k == "Index":
-        let b = i_eval(target.kids[0])
-        let ix = i_eval(target.kids[1])
-        if b.k == 0 and ix.k == 0:
-            if v.k == 0 or v.k == 2:
-                var args: [Val] = [vint(b.i + ix.i * 8), v]
-                call_builtin("__poke", args, line)
-                return
-            rt_fail(line, "نوع‌های ناسازگار (خطای داخلی)")
     if not i_build_path(target):
         return
     p_op = "set"
