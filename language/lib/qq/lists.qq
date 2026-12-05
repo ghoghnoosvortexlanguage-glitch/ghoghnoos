@@ -1,0 +1,45 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# qq.lists: ساختن یک فهرست از فهرست دیگر، بی حلقهٔ دستی (G314 برش ۵).
+# تا امروز «هر عضو را روی چیزی اعمال کن» ۳۲۲ بار به شکل حلقه‌ای نوشته می‌شد که
+# تمام تنش یک push است؛ این سه تابع همان کار را با یک جمله می‌گویند.
+#   import qq.lists
+#   print(map_all([1, 2, 3], (n) => n * 2))   # [2, 4, 6]
+#   print(keep_if([1, 2, 3], (n) => n > 1))   # [2, 3]
+#   print(fold_all([1, 2, 3], 0, (a, b) => a + b))   # 6
+# هر سه، فهرست تازه برمی‌گردانند و به فهرست ورودی دست نمی‌زنند.
+
+# هر عضو فهرست را با f به عضوی از نوع تازه تبدیل می‌کند
+pub fn map_all[T, U](xs: [T], f: Fn(T) -> U) -> [U]:
+    var out: [U] = []
+    for x in xs:
+        out.push(f(x))
+    return out
+
+# فقط عضوهایی را نگه می‌دارد که شرط f درباره‌شان درست است
+pub fn keep_if[T](xs: [T], f: Fn(T) -> Bool) -> [T]:
+    var out: [T] = []
+    for x in xs:
+        if f(x):
+            out.push(x)
+    return out
+
+# فهرست را از یک مقدار آغازین به یک مقدار می‌رساند: acc = f(acc, x)
+pub fn fold_all[T, U](xs: [T], init: U, f: Fn(U, T) -> U) -> U:
+    var acc = init
+    for x in xs:
+        acc = f(acc, x)
+    return acc
+
+# آیا برای دست‌کم یک عضو شرط درست است؟
+pub fn any_of[T](xs: [T], f: Fn(T) -> Bool) -> Bool:
+    for x in xs:
+        if f(x):
+            return true
+    return false
+
+# آیا شرط برای همهٔ عضوها درست است؟ (فهرست خالی: درست)
+pub fn all_of[T](xs: [T], f: Fn(T) -> Bool) -> Bool:
+    for x in xs:
+        if not f(x):
+            return false
+    return true

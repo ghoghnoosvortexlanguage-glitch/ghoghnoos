@@ -1,5 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 import qq.collections
+import qq.lists
 
 let s = set([3, 1, 3, 2])
 print(s.len(), s.has(2), s.has(9))
@@ -15,3 +16,11 @@ print(d.push_front(0).to_list())
 let h = int_heap([5, 1, 9, 3])
 print(h.peek())
 print(h.len())
+
+# G314: building one list from another without a hand-written loop
+let nums = [1, 2, 3, 4]
+print(map_all(nums, (n) => n * 2))
+print(keep_if(nums, (n) => n % 2 == 0))
+print(fold_all(nums, 0, (a, b) => a + b))
+print(any_of(nums, (n) => n > 3), all_of(nums, (n) => n > 3))
+print(map_all(["a", "b"], (s) => s + "!"))
