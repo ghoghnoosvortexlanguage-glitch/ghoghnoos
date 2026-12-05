@@ -455,7 +455,7 @@ if md == "":
 
 let lines = lines_of(md)
 let heads = scan_heads(lines)
-if len(heads) == 0:
+if heads.is_empty():
     die("no sections in " + tut)
 
 var levels = 0

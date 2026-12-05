@@ -25,7 +25,7 @@ fn ucd_arg() -> Str:
 
 fn hexv(s: Str) -> Int:
     var n = 0
-    if len(s) == 0:
+    if s.is_empty():
         return -1
     for c in s:
         let d = char_code(c)
