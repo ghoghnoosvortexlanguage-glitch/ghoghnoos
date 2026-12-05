@@ -134,3 +134,46 @@ pub unsafe fn del_dir(path: Str) -> Int:
 # تغییر نام یا جابه‌جایی (۸۲ = rename)؛ هر دو مسیر می‌توانند فایل یا پوشه باشند.
 pub unsafe fn move_path(from_path: Str, to_path: Str) -> Int:
     return __syscall(82, __ptr(cstr(from_path)), __ptr(cstr(to_path)), 0, 0, 0, 0)
+
+# فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶
+# (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.
+pub unsafe fn dir_names(path: Str) -> [Str]:
+    var out: [Str] = []
+    let fd = open_read(path)
+    if fd < 0:
+        return out
+    let buf = __buf(4096)
+    var more = true
+    while more:
+        let n = __syscall(217, fd, __ptr(buf), 4096, 0, 0, 0)
+        if n <= 0:
+            more = false
+        else:
+            var off = 0
+            while off < n:
+                let base = __ptr(buf) + off
+                let reclen = __peekb(base + 16) + __peekb(base + 17) * 256
+                if reclen <= 0:
+                    off = n
+                else:
+                    var nl = 0
+                    while __peekb(base + 19 + nl) != 0:
+                        nl += 1
+                    let name = __str_at(base + 19, nl)
+                    if name != "." and name != "..":
+                        out.push(name)
+                    off += reclen
+    close(fd)
+    return out
+
+# ساختن لوله (۲۹۳ = pipe2 با پرچم ۰): دو توصیف‌گر چهاربایتی پشت سر هم،
+# اولی برای خواندن و دومی برای نوشتن. خروجی نشانی است؛ با `fd_at` بخوانش.
+pub unsafe fn new_pipe() -> Int:
+    let p = __buf(8)
+    if __syscall(293, __ptr(p), 0, 0, 0, 0, 0) != 0:
+        return 0 - 1
+    return __ptr(p)
+
+# خواندن توصیف‌گر شمارهٔ `i` از نشانی‌ای که `new_pipe` داد.
+pub unsafe fn fd_at(fds: Int, i: Int) -> Int:
+    return __peek32(fds + i * 4)
