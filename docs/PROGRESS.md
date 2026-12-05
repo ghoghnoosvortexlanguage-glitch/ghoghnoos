@@ -1175,3 +1175,11 @@
 - **آموزش:** پلهٔ ۳۱ نمونهٔ سوم گرفت (اندازهٔ فایل و فایل نبودنی) با خروجی واقعی؛ `tutorial-check` ۱۴۳ نمونه.
 - بررسی: `build.sh` rc=0 (۸,۸۸۷,۱۷۶ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق، `tutorial-check` ۱۴۳ PASS.
 - **باز:** `readdir`/`getdents`، `pipe2`.
+
+## `qq.os_linux` برش ۴: عملیات مسیر — 2026-12-05
+- **چه شد:** `new_dir(path)` (mkdir=۸۳)، `move_path(from, to)` (rename=۸۲)، `del_file(path)` (unlink=۸۷)، `del_dir(path)` (rmdir=۸۴).
+- **نام‌های رزروشده:** `make_dir`، `remove_file`، `remove_dir` و `rename_path` همه نام تابع داخلی‌اند و کامپایلر با «نام … برای تابع داخلی رزرو شده است» رد کرد؛ به `new_dir`/`del_file`/`del_dir`/`move_path` تغییر نام دادند. (`read_file`/`write_file` هم در برش ۲ همین‌طور.)
+- **آزمون در هر دو موتور یکسان:** `new_dir` = `0`، `file_write` = `4`، `move_path` = `0`، مسیر قدیمی `-1` و مسیر تازه `4`، `del_file`/`del_dir` = `0`، سپس مسیر پوشه `-1`.
+- **آموزش:** پلهٔ ۳۱ نمونهٔ چهارم گرفت (ساخت پوشه، جابه‌جایی، پاک‌کردن) با خروجی واقعی و تکرارپذیر؛ `tutorial-check` ۱۴۴ نمونه.
+- بررسی: `build.sh` rc=0 (۸,۸۸۹,۶۸۰ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۵ برابر مرجع، `tutorial-check` ۱۴۴ PASS، `i18n-test` PASS، `names-check` سبز، `site-page-test` PASS، سایت بازتولید شد (۱۴۴ نمونه).
+- **باز:** `readdir`/`getdents` و `pipe2`.

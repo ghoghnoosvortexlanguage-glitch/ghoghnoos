@@ -118,3 +118,19 @@ pub unsafe fn mmap_file(fd: Int, len: Int) -> Int:
 # برداشتن نقشه (۱۱ = munmap)؛ صفر یعنی موفق.
 pub unsafe fn unmap(addr: Int, len: Int) -> Int:
     return __syscall(11, addr, len, 0, 0, 0, 0)
+
+# ساختن پوشه (۸۳ = mkdir، حالت 0777 = 511)؛ صفر یعنی ساخته شد.
+pub unsafe fn new_dir(path: Str) -> Int:
+    return __syscall(83, __ptr(cstr(path)), 511, 0, 0, 0, 0)
+
+# حذف فایل (۸۷ = unlink)؛ صفر یعنی رفت.
+pub unsafe fn del_file(path: Str) -> Int:
+    return __syscall(87, __ptr(cstr(path)), 0, 0, 0, 0, 0)
+
+# برداشتن پوشهٔ خالی (۸۴ = rmdir).
+pub unsafe fn del_dir(path: Str) -> Int:
+    return __syscall(84, __ptr(cstr(path)), 0, 0, 0, 0, 0)
+
+# تغییر نام یا جابه‌جایی (۸۲ = rename)؛ هر دو مسیر می‌توانند فایل یا پوشه باشند.
+pub unsafe fn move_path(from_path: Str, to_path: Str) -> Int:
+    return __syscall(82, __ptr(cstr(from_path)), __ptr(cstr(to_path)), 0, 0, 0, 0)
