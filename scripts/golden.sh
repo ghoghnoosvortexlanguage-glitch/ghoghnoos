@@ -8,9 +8,12 @@ BIN="${QQ_BIN:-./bin/ghoghnoos}"
 G=language/tests/selfhost/golden.txt
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+ROOT="$(pwd -P)"
 for f in $(find language/tests -name "*.qq" | sort); do
     for mode in tokens parse check "--lang en check" "--lang ja --diag=lines check"; do
-        h="$( { "$BIN" $mode "$f" 2>&1; echo "rc=$?"; } | sha256sum | cut -c1-64)"
+        # پیام‌هایی که مسیر فایل را چاپ می‌کنند (مثل ماژول پیدا نشد) باید مستقل از جای نسخه باشند،
+        # وگرنه همین golden در هر کپی/شاخهٔ تازه قرمز می‌شود: ریشهٔ نسخه با <repo> جای‌گزین می‌شود.
+        h="$( { "$BIN" $mode "$f" 2>&1; echo "rc=$?"; } | sed "s|$ROOT|<repo>|g" | sha256sum | cut -c1-64)"
         printf '%s\t%s\t%s\n' "$mode" "$f" "$h"
     done
 done > "$TMP/now.txt"

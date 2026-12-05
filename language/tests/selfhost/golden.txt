@@ -565,9 +565,9 @@ check	language/tests/err/return_top.qq	ba78ef7a9f40d138e563719359afde9136afb7021
 --lang ja --diag=lines check	language/tests/err/return_top.qq	f9631fb4c63f5a6022508d907dbd3bee8f06f7776d5cd59a1b0a2620a8b8d78c
 tokens	language/tests/err/std_missing.qq	aa610e4623e57de426db0eda8a397a9cf0079b708926ead6ec67b50edf4bac5e
 parse	language/tests/err/std_missing.qq	e84967453b25fd0ea0e215b776138fc3e4cd93c80d8079f95831ab0dac31187e
-check	language/tests/err/std_missing.qq	f545e5acd9b2976e1937866770257c25a25088e20c8ef6bebfcf7e29cb3f5b43
---lang en check	language/tests/err/std_missing.qq	a7dc76729675e3d0943db3f0a0c30c8d899ddde2a90c123ef547444024c21319
---lang ja --diag=lines check	language/tests/err/std_missing.qq	b37e3926cbf95a11ac34faa95690d44e764c8d0a0e0f38aca8b12e57e4820ee4
+check	language/tests/err/std_missing.qq	96d5babac12ca736fd4cb480c50b70bff2ffceabf08c303594531e5de3342eaa
+--lang en check	language/tests/err/std_missing.qq	23763852bd62bf3bb65f3fd2b60b254a6834da8981bae5cc59cfd4e0b3887767
+--lang ja --diag=lines check	language/tests/err/std_missing.qq	8149ec0b52fc75f85cabee7a9450a66f9aa9fae9e1788d58622c00b7634f3d10
 tokens	language/tests/err/tab.qq	609a7419170247d276ec283b64df0083e2fe7e02c701db24824b6591709124ac
 parse	language/tests/err/tab.qq	609a7419170247d276ec283b64df0083e2fe7e02c701db24824b6591709124ac
 check	language/tests/err/tab.qq	609a7419170247d276ec283b64df0083e2fe7e02c701db24824b6591709124ac
