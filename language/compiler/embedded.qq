@@ -869,6 +869,17 @@ fn emb_0() -> Str:
     p.push("        i = i + 1")
     p.push("    return out")
     p.push("")
+    p.push("# «اولین/آخرین عضو» بدون حساب‌وکتاب اندیس: فهرست خالی Some ندارد، None می‌دهد")
+    p.push("fn __list_first[T](xs: [T]) -> Option[T]:")
+    p.push("    if len(xs) == 0:")
+    p.push("        return None")
+    p.push("    return Some(xs[0])")
+    p.push("")
+    p.push("fn __list_last[T](xs: [T]) -> Option[T]:")
+    p.push("    if len(xs) == 0:")
+    p.push("        return None")
+    p.push("    return Some(xs[len(xs) - 1])")
+    p.push("")
     p.push("fn from_code(n: Int) -> Str:")
     p.push("    let c = __clamp(n, 0, 1114111)")
     p.push("    if c >= 55296 and c <= 57343:")
@@ -33410,7 +33421,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "352191032-57355789"
+    return "316500907-573838535"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

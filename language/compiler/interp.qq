@@ -1601,6 +1601,12 @@ fn i_eval_method(e: Node) -> Val:
             for x in xs:
                 parts.push(display(x))
             return vstr(parts.join(sep))
+        if m == "first" or m == "last":
+            if len(xs) == 0:
+                return vvariant("None", "", vunit())
+            if m == "first":
+                return vvariant("Some", "value", xs[0])
+            return vvariant("Some", "value", xs[len(xs) - 1])
         if m == "map" or m == "filter" or m == "any" or m == "all" or m == "find" or m == "reduce":
             return i_higher_order(xs, m, vals, line)
     if recv.k == 8 and (recv.s == "Some" or recv.s == "None" or recv.s == "Ok" or recv.s == "Err"):

@@ -11,3 +11,9 @@ xs.pop()
 print(xs)
 let none: [Int] = []
 print(none.is_empty(), xs.is_empty(), xs.filter((n) => n > 9).is_empty())
+if xs.first() is Some(v):
+    print("اول", v)
+if xs.last() is Some(v):
+    print("آخر", v)
+let blank: [Char] = []
+print(blank.first().is_none(), blank.last().is_none())

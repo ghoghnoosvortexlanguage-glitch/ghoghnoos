@@ -864,6 +864,17 @@ fn chars(s: Str) -> [Char]:
         i = i + 1
     return out
 
+# «اولین/آخرین عضو» بدون حساب‌وکتاب اندیس: فهرست خالی Some ندارد، None می‌دهد
+fn __list_first[T](xs: [T]) -> Option[T]:
+    if len(xs) == 0:
+        return None
+    return Some(xs[0])
+
+fn __list_last[T](xs: [T]) -> Option[T]:
+    if len(xs) == 0:
+        return None
+    return Some(xs[len(xs) - 1])
+
 fn from_code(n: Int) -> Str:
     let c = __clamp(n, 0, 1114111)
     if c >= 55296 and c <= 57343:
