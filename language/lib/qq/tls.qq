@@ -308,7 +308,7 @@ fn tls_step(wait_ms: Int) -> Bool:
         if time_ms() > tls_deadline:
             return step_fail("دست‌دهی بیش از حد طول کشید")
         let rec = read_record(wait_ms)
-        if len(rec) == 0:
+        if rec.is_empty():
             if tls_closed_flag or tcp_closed():
                 return step_fail("اتصال در میانهٔ دست‌دهی بسته شد")
             return false
@@ -336,7 +336,7 @@ fn tls_step(wait_ms: Int) -> Bool:
             return step_fail("رکورد غیرمنتظره " + str(rec[0]))
         let inner = open_record(hs_s_key, hs_s_iv, tls_s_seq, rec)
         tls_s_seq += 1
-        if len(inner) == 0:
+        if inner.is_empty():
             return step_fail("رکورد دست‌دهی تأیید نشد")
         let kind = inner[len(inner) - 1]
         if kind == 21:
@@ -515,7 +515,7 @@ fn check_chain_cached() -> Str:
     let key = tls_name + "|" + hex(sha256(all))
     if tls_verified.has(key) and now <= tls_verified[key]:
         return ""
-    if len(trust_roots) == 0:
+    if trust_roots.is_empty():
         load_roots(tls_roots_path())
     if not verify_chain(tls_certs, tls_name, now):
         return "گواهی: " + cert_error
@@ -644,7 +644,7 @@ fn tls_send(data: Str) -> Bool:
 fn tls_recv(timeout_ms: Int) -> Str:
     while true:
         let rec = read_record(timeout_ms)
-        if len(rec) == 0:
+        if rec.is_empty():
             if tcp_closed() and not tls_closed_flag:
                 tls_error = "اتصال بدون close_notify بسته شد"
                 fail(tls_error)
@@ -657,7 +657,7 @@ fn tls_recv(timeout_ms: Int) -> Str:
             return ""
         let inner = open_record(tls_s_key, tls_s_iv, tls_s_seq, rec)
         tls_s_seq += 1
-        if len(inner) == 0:
+        if inner.is_empty():
             tls_error = "رکورد تأیید نشد"
             fail(tls_error)
             tls_state = -1

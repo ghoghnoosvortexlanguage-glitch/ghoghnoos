@@ -138,7 +138,7 @@ fn blake2b(msg: [Int], key: [Int], outlen: Int) -> [Int]:
     d = cat(d, msg)
     while len(d) % 128 != 0:
         d.push(0)
-    if len(d) == 0:
+    if d.is_empty():
         for i in 0..128:
             d.push(0)
     let dd = len(d) / 128
@@ -223,7 +223,7 @@ fn blake2s(msg: [Int], key: [Int], outlen: Int) -> [Int]:
     d = cat(d, msg)
     while len(d) % 64 != 0:
         d.push(0)
-    if len(d) == 0:
+    if d.is_empty():
         for i in 0..64:
             d.push(0)
     let dd = len(d) / 64

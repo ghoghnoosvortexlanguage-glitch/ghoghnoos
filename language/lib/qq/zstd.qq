@@ -698,7 +698,7 @@ fn read_sequences(at: Int, size: Int) -> Int:
             table_install(slot)
         else:
             # Repeat_Mode: reuse the table of the last block for this symbol type
-            if len(tab_sym[slot]) == 0:
+            if tab_sym[slot].is_empty():
                 df_error = "repeat mode without a table"
                 return 0
         k += 1

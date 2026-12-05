@@ -263,7 +263,7 @@ fn argon2_memory(pw: [Int], salt: [Int], p: Int, taglen: Int, m: Int, t: Int, se
 # the tag (figure 7): the last blocks of all lanes xored together, then H'^T of the result
 fn argon2_tag(mem: [[Int]], p: Int, taglen: Int) -> [Int]:
     let none: [Int] = []
-    if len(mem) == 0:
+    if mem.is_empty():
         return none
     let q = len(mem) / p
     var c = mem[q - 1]

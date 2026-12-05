@@ -248,7 +248,7 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
     var addrs: [Str] = [host]
     if proxy == "":
         addrs = web_addresses(host)
-    if len(addrs) == 0:
+    if addrs.is_empty():
         return web_fail("name not found: " + host)
     var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\n"
     # a caller's User-Agent replaces the default: two of them make servers answer 400
@@ -552,7 +552,7 @@ fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) ->
     wb_host = host
     wb_port = port
     wb_timeout = timeout_ms
-    if len(wb_addrs) == 0:
+    if wb_addrs.is_empty():
         wb_stage = ""
         web_last_error = "name not found: " + host
         return false

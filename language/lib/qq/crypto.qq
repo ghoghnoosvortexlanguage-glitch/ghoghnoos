@@ -138,7 +138,7 @@ fn hmac_sha256(key: [Int], msg: [Int]) -> [Int]:
 
 fn hkdf_extract(salt: [Int], ikm: [Int]) -> [Int]:
     var s = salt
-    if len(s) == 0:
+    if s.is_empty():
         for i in 0..32:
             s.push(0)
     return hmac_sha256(s, ikm)
@@ -183,7 +183,7 @@ fn hash_len(hash: Str) -> Int:
 
 fn hkdf_extract_h(hash: Str, salt: [Int], ikm: [Int]) -> [Int]:
     var s = salt
-    if len(s) == 0:
+    if s.is_empty():
         for i in 0..hash_len(hash):
             s.push(0)
     return hmac_h(hash, s, ikm)
@@ -1314,7 +1314,7 @@ fn gcm_tag(rk: [Int], h: [Int], j0: [Int], aad: [Int], ct: [Int]) -> [Int]:
 
 # AES-GCM with a 16-byte tag: ciphertext followed by the tag; [] when the key or nonce cannot be used (empty nonce)
 fn aes_gcm_seal_rk(rk: [Int], iv: [Int], aad: [Int], plain: [Int]) -> [Int]:
-    if len(rk) == 0 or len(iv) == 0:
+    if rk.is_empty() or iv.is_empty():
         return []
     let h = limbs_of(aes_encrypt_block(rk, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), 0)
     let j0 = gcm_j0(h, iv)
@@ -1323,7 +1323,7 @@ fn aes_gcm_seal_rk(rk: [Int], iv: [Int], aad: [Int], plain: [Int]) -> [Int]:
 
 # the plain text when the tag is right (compared in constant time), None otherwise
 fn aes_gcm_open_rk(rk: [Int], iv: [Int], aad: [Int], sealed: [Int]) -> Option[[Int]]:
-    if len(rk) == 0 or len(iv) == 0 or len(sealed) < 16:
+    if rk.is_empty() or iv.is_empty() or len(sealed) < 16:
         return None
     let n = len(sealed) - 16
     let ct = sub_bytes(sealed, 0, n)
