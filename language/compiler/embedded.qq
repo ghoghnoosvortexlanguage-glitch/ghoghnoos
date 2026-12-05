@@ -22772,6 +22772,59 @@ fn emb_51() -> Str:
 
 fn emb_52() -> Str:
     var p: [Str] = []
+    p.push("# qq.os_linux — فراخوانی سیستمی نوع‌دار روی شماره‌های ثابت معماری میزبان.")
+    p.push("#")
+    p.push("# چرا این ماژول: پیش از این هر جای کتابخانه که به هسته نیاز داشت، شمارهٔ خام و ترتیب")
+    p.push("# هفت آرگومان را خودش می‌نوشت (`__syscall(1, fd, __ptr(s) + off, n - off, 0, 0, 0)`).")
+    p.push("# یک شمارهٔ جابه‌جا خطای کامپایل نمی‌داد، فقط رفتار غلط. اکنون هر عملیات یک تابع")
+    p.push("# نام‌دار است و آرگومان‌هایش نوع دارند.")
+    p.push("#")
+    p.push("# همهٔ توابع `unsafe fn` هستند: توصیفگر و نشانی از بیرون زبان می‌آیند و مدقق نمی‌تواند")
+    p.push("# درباره‌شان قضاوت کند، پس هر فراخوان خودش باید درون `unsafe` باشد.")
+    p.push("#")
+    p.push("# قاعدهٔ خطا: هر تابع همان قرارداد خود سیستم را برمی‌گرداند — عدد منفی یعنی خطا")
+    p.push("# (منفی‌شدهٔ errno)، صفر یا مثبت یعنی موفقیت. هیچ خطایی بلعیده نمی‌شود.")
+    p.push("")
+    p.push("# نخستین فراخوانی: نوشتن بایت‌ها و برگرداندن شمار نوشته‌شده.")
+    p.push("# نوشتن جزئی رخ می‌دهد (لوله، ترمینال)، پس تا پایان متن حلقه می‌زند.")
+    p.push("pub unsafe fn write_all(fd: Int, text: Str) -> Int:")
+    p.push("    let n = bytes_len(bytes(text))")
+    p.push("    var off = 0")
+    p.push("    while off < n:")
+    p.push("        let w = __syscall(1, fd, __ptr(text) + off, n - off, 0, 0, 0)")
+    p.push("        if w <= 0:")
+    p.push("            if off == 0:")
+    p.push("                return w")
+    p.push("            return off")
+    p.push("        off += w")
+    p.push("    return off")
+    p.push("")
+    p.push("# خواندن تا `size` بایت از یک توصیفگر و برگرداندن آن به‌صورت متن.")
+    p.push("# پایان فایل یا خطا ⇒ همان چیزی که تا حالا خوانده شده (بدون خطا).")
+    p.push("pub unsafe fn read_all(fd: Int, size: Int) -> Str:")
+    p.push("    if size <= 0:")
+    p.push("        return \"\"")
+    p.push("    let buf = __buf(size)")
+    p.push("    var got = 0")
+    p.push("    while got < size:")
+    p.push("        let n = __syscall(0, fd, __ptr(buf) + got, size - got, 0, 0, 0)")
+    p.push("        if n <= 0:")
+    p.push("            break")
+    p.push("        got += n")
+    p.push("    return __str_at(__ptr(buf), got)")
+    p.push("")
+    p.push("# بستن توصیفگر؛ صفر یعنی موفق.")
+    p.push("pub unsafe fn close(fd: Int) -> Int:")
+    p.push("    return __syscall(3, fd, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# پایان فرایند با کد خروج؛ این تابع برنمی‌گردد.")
+    p.push("pub unsafe fn exit_now(code: Int) -> Int:")
+    p.push("    return __syscall(60, code, 0, 0, 0, 0, 0)")
+    p.push("")
+    return p.join("\n")
+
+fn emb_53() -> Str:
+    var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11: RFC 6979 and RFC 5903 vectors, the ladder against qq.crypto's double-and-add, refusal of bad input; scripts/p256-check.sh and scripts/ci.sh green (D-105).")
     p.push("# ECDH on P-256 (secp256r1) for the TLS 1.3 key_share (RFC 8446 4.2.8.2, group 0x0017), written from the standards and from")
@@ -23074,7 +23127,7 @@ fn emb_52() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_53() -> Str:
+fn emb_54() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.rand: deterministic pseudo-random numbers (xoshiro256** seeded with SplitMix64) and helpers.")
@@ -23270,7 +23323,7 @@ fn emb_53() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_54() -> Str:
+fn emb_55() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# NOT COMPILED AND NOT TESTED YET (written 2026-11-17 without being able to run the compiler). Run: bash scripts/sha3-test.sh")
@@ -23464,7 +23517,7 @@ fn emb_54() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_55() -> Str:
+fn emb_56() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.shared: one block of memory several values point at, with an explicit count (G307b).")
@@ -23614,7 +23667,7 @@ fn emb_55() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_56() -> Str:
+fn emb_57() -> Str:
     var p: [Str] = []
     p.push("# qq.site_css — شیوه‌نامهٔ صفحه‌های ققنوس در سایت، یک منبع برای همه (G312)")
     p.push("#")
@@ -24248,7 +24301,7 @@ fn emb_56() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_57() -> Str:
+fn emb_58() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.test: assertion‌ها، چیدمان (fixture)، آزمون ویژگی‌محور و آشفت‌سنجی (fuzz) روی زیرساخت")
@@ -24449,7 +24502,7 @@ fn emb_57() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_58() -> Str:
+fn emb_59() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.time: wall clock and calendars. The wall clock is CLOCK_REALTIME (`time_ms`), the")
@@ -24729,7 +24782,7 @@ fn emb_58() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_59() -> Str:
+fn emb_60() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection")
@@ -25454,7 +25507,7 @@ fn emb_59() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_60() -> Str:
+fn emb_61() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.unicode: Unicode text properties and segmentation (UAX #29) over the Unicode Character Database.")
@@ -26814,7 +26867,7 @@ fn emb_60() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_61() -> Str:
+fn emb_62() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# GENERATED by language/tools/gen_unicode.qq from the Unicode Character Database 18.0.0")
@@ -30513,7 +30566,7 @@ fn emb_61() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_62() -> Str:
+fn emb_63() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.units: units of measurement whose mismatches are compile errors (G219).")
@@ -30593,7 +30646,7 @@ fn emb_62() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_63() -> Str:
+fn emb_64() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses qq.tls: TLS 1.3 with the")
@@ -31315,7 +31368,7 @@ fn emb_63() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_64() -> Str:
+fn emb_65() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -32603,7 +32656,7 @@ fn emb_64() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_65() -> Str:
+fn emb_66() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only")
@@ -33573,11 +33626,11 @@ fn emb_65() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.qq", "compiler/fmt_text.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/collections.qq", "lib/qq/crypto.qq", "lib/qq/css.qq", "lib/qq/deflate.qq", "lib/qq/ed25519.qq", "lib/qq/html.qq", "lib/qq/iter.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/lists.qq", "lib/qq/math.qq", "lib/qq/mem.qq", "lib/qq/numeric.qq", "lib/qq/p256.qq", "lib/qq/rand.qq", "lib/qq/sha3.qq", "lib/qq/shared.qq", "lib/qq/site_css.qq", "lib/qq/test.qq", "lib/qq/time.qq", "lib/qq/tls.qq", "lib/qq/unicode.qq", "lib/qq/unicode_data.qq", "lib/qq/units.qq", "lib/qq/web.qq", "lib/qq/x509.qq", "lib/qq/zstd.qq"]
+    return ["compiler/prelude.qq", "compiler/fmt_text.qq", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.qq", "lib/qq/audio.qq", "lib/qq/blake2.qq", "lib/qq/blake3.qq", "lib/qq/collections.qq", "lib/qq/crypto.qq", "lib/qq/css.qq", "lib/qq/deflate.qq", "lib/qq/ed25519.qq", "lib/qq/html.qq", "lib/qq/iter.qq", "lib/qq/jpeg.qq", "lib/qq/json.qq", "lib/qq/kdf.qq", "lib/qq/lists.qq", "lib/qq/math.qq", "lib/qq/mem.qq", "lib/qq/numeric.qq", "lib/qq/os_linux.qq", "lib/qq/p256.qq", "lib/qq/rand.qq", "lib/qq/sha3.qq", "lib/qq/shared.qq", "lib/qq/site_css.qq", "lib/qq/test.qq", "lib/qq/time.qq", "lib/qq/tls.qq", "lib/qq/unicode.qq", "lib/qq/unicode_data.qq", "lib/qq/units.qq", "lib/qq/web.qq", "lib/qq/x509.qq", "lib/qq/zstd.qq"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "248969643-680686140"
+    return "2429228-630082813"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -33685,32 +33738,34 @@ fn embedded_text(name: Str) -> Str:
         return emb_50()
     if name == "lib/qq/numeric.qq":
         return emb_51()
-    if name == "lib/qq/p256.qq":
+    if name == "lib/qq/os_linux.qq":
         return emb_52()
-    if name == "lib/qq/rand.qq":
+    if name == "lib/qq/p256.qq":
         return emb_53()
-    if name == "lib/qq/sha3.qq":
+    if name == "lib/qq/rand.qq":
         return emb_54()
-    if name == "lib/qq/shared.qq":
+    if name == "lib/qq/sha3.qq":
         return emb_55()
-    if name == "lib/qq/site_css.qq":
+    if name == "lib/qq/shared.qq":
         return emb_56()
-    if name == "lib/qq/test.qq":
+    if name == "lib/qq/site_css.qq":
         return emb_57()
-    if name == "lib/qq/time.qq":
+    if name == "lib/qq/test.qq":
         return emb_58()
-    if name == "lib/qq/tls.qq":
+    if name == "lib/qq/time.qq":
         return emb_59()
-    if name == "lib/qq/unicode.qq":
+    if name == "lib/qq/tls.qq":
         return emb_60()
-    if name == "lib/qq/unicode_data.qq":
+    if name == "lib/qq/unicode.qq":
         return emb_61()
-    if name == "lib/qq/units.qq":
+    if name == "lib/qq/unicode_data.qq":
         return emb_62()
-    if name == "lib/qq/web.qq":
+    if name == "lib/qq/units.qq":
         return emb_63()
-    if name == "lib/qq/x509.qq":
+    if name == "lib/qq/web.qq":
         return emb_64()
-    if name == "lib/qq/zstd.qq":
+    if name == "lib/qq/x509.qq":
         return emb_65()
+    if name == "lib/qq/zstd.qq":
+        return emb_66()
     return ""

@@ -104,6 +104,7 @@
 - [ ] G405 inline زبان ۵ نوع‌دار با عملوند ثبات/حافظه و clobber
 - [ ] G406 intrinsics: SSE/AVX/AVX2/AVX-512، NEON (با G905)، popcnt، bsf، crc32، rdtsc، cpuid
 - [ ] G407 `syscall` مستقیم نوع‌دار در کتابخانه‌ی `qq.os.linux`
+  - [x] برش ۱ (۲۰۲۶-۱۲-۰۵): `language/lib/qq/os_linux.qq` — `write_all(fd, text)` (حلقه روی نوشتن جزئی، شمار بایتِ نوشته‌شده)، `read_all(fd, size)` (متن خوانده‌شده تا پایان فایل)، `close(fd)`، `exit_now(code)`؛ هر چهار تابع `unsafe fn` چون توصیفگر و نشانی از بیرون زبان می‌آیند. قاعدهٔ خطا همان قرارداد سیستم است (منفی = منفی‌شدهٔ errno). در هر دو موتور یکسان: «از راه هسته» / `بایت 21` / `بستن -9`. آموزش پلهٔ ۳۱ + سه واژهٔ تازهٔ واژه‌نامه، `tutorial-check` ۱۴۱ نمونه، `run_tests` ۲۱۴ PASS، golden ۱۹۰۵. **باز:** `openat`/`mmap`/`clock_gettime` و بقیهٔ فراخوانی‌های پرکاربرد.
 - [ ] G408 حالت `freestanding` (بدون runtime): نقطه‌ی ورود دلخواه، `@section`، `@address`، `@interrupt`، `@naked`
 - [ ] G409 آزمون عمق (DEPTH_AND_SAFETY): بوت‌لودر + هسته‌ی کوچک در qemu-system-x86_64 فقط با ققنوس
 
