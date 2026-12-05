@@ -273,3 +273,4 @@ check.borrow_return=उधार «&» को फ़ंक्शन से व�
 check.unsafe_only=«{1}» कॉल केवल unsafe ब्लॉक या unsafe fn फ़ंक्शन के भीतर अनुमत है
 check.raw_type_only=कच्चा पॉइंटर प्रकार «{1}» केवल unsafe ब्लॉक के अंदर मान्य है
 check.for_index_type=इंडेक्स वाला for केवल सूची, Map या पाठ पर चलता है, {1} पर नहीं
+parse.is_else_only=«is» के बाद केवल «else» आ सकता है; दूसरी शर्त else ब्लॉक में लिखें

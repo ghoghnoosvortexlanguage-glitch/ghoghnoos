@@ -105,6 +105,13 @@ fn for_tuple_pat(line: Int) -> Node:
     expect("RParen", "')'")
     return pat
 
+# `if x is Some(v):` به یک match دو شعبه‌ای فروکاسته می‌شود (G314)
+fn is_if(cond: Node, pat: Node, body: Node, alt: Node, line: Int) -> Node:
+    var m = with_kids("Match", [cond], line)
+    m.kids.push(with_kids("Arm", [pat, body], line))
+    m.kids.push(with_kids("Arm", [named("PWild", "_", line), alt], line))
+    return m
+
 fn parse_type() -> Node:
     # G402: `*T` and `*mut T` — `mut` is an ordinary name here, not a keyword
     if pk() == "Star":
@@ -855,6 +862,18 @@ fn parse_stmt() -> Node:
     if k == "If":
         advance()
         let cond = parse_expr()
+        # G314: `if x is Some(v):` — a one-arm match, read as a sentence
+        if pk() == "Is":
+            advance()
+            let pat = parse_pattern()
+            let body = parse_block()
+            var altb = with_kids("Block", [], line)
+            if pk() == "Elif":
+                pfail("پس از «is» فقط «else» می‌آید؛ شرط دوم را در بلوک else بنویس")
+            if pk() == "Else":
+                advance()
+                altb = parse_block()
+            return is_if(cond, pat, body, altb, line)
         let body = parse_block()
         var s = with_kids("If", [with_kids("Branch", [cond, body], 0)], line)
         var else_body = opt_none()

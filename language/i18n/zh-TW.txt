@@ -273,3 +273,4 @@ check.borrow_return=借用「&」不能從函式返回；請返回持有者或�
 check.unsafe_only=呼叫「{1}」只能在 unsafe 區塊或 unsafe fn 函式內進行
 check.raw_type_only=原始指標型別 «{1}» 只允許在 unsafe 區塊內使用
 check.for_index_type=帶索引的 for 只能用於清單、Map 或文字，不能用於 {1}
+parse.is_else_only=«is» 之後只能接 «else»；第二個條件請寫在 else 區塊中

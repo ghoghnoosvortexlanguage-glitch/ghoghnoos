@@ -273,3 +273,4 @@ check.borrow_return=azima «&» haiwezi kurudishwa kutoka function; rudisha mmil
 check.unsafe_only=uitaji wa «{1}» unaruhusiwa ndani ya unsafe block au unsafe fn pekee
 check.raw_type_only=aina ya kielekezi ghafi «{1}» inaruhusiwa tu ndani ya kizuizi cha unsafe
 check.for_index_type=for yenye kielezo inawezekana tu juu ya orodha, Map au maandishi, si {1}
+parse.is_else_only=baada ya «is» inaweza kuja «else» tu; sharti la pili liandikwe ndani ya blok ya else

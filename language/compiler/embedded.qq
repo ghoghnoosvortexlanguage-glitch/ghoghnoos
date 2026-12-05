@@ -7778,6 +7778,7 @@ fn emb_4() -> Str:
     p.push("check.unsafe_only=نداء «{1}» مسموح فقط داخل كتلة unsafe أو دالة unsafe fn")
     p.push("check.raw_type_only=نوع المؤشر الخام «{1}» مسموح به فقط داخل كتلة unsafe")
     p.push("check.for_index_type=حلقة for بالفهرس ممكنة فقط على قائمة أو Map أو نص، وليس {1}")
+    p.push("parse.is_else_only=بعد «is» لا يأتي إلا «else»؛ الشرط الثاني يُكتب داخل بلوک else")
     p.push("")
     return p.join("\n")
 
@@ -8058,6 +8059,7 @@ fn emb_5() -> Str:
     p.push("check.unsafe_only=«{1}» çağırışı yalnız unsafe blokunda və ya unsafe fn funksiyasında icazəlidir")
     p.push("check.raw_type_only=xam göstərici tipi «{1}» yalnız unsafe bloku daxilində icazəlidir")
     p.push("check.for_index_type=indeksli for yalnız siyahı, Map və mətn üzərində mümkündür, {1} üzərində yox")
+    p.push("parse.is_else_only=«is»-dən sonra yalnız «else» gələ bilər; ikinci şərti else blokunda yaz")
     p.push("")
     return p.join("\n")
 
@@ -8338,6 +8340,7 @@ fn emb_6() -> Str:
     p.push("check.unsafe_only=volání «{1}» je povoleno pouze uvnitř bloku unsafe nebo funkce unsafe fn")
     p.push("check.raw_type_only=typ surového ukazatele «{1}» je povolen jen uvnitř bloku unsafe")
     p.push("check.for_index_type=for s indexem je možný jen nad seznamem, Map nebo textem, ne {1}")
+    p.push("parse.is_else_only=po «is» může následovat jen «else»; druhou podmínku napiš do bloku else")
     p.push("")
     return p.join("\n")
 
@@ -8618,6 +8621,7 @@ fn emb_7() -> Str:
     p.push("check.unsafe_only=der Aufruf «{1}» ist nur innerhalb eines unsafe-Blocks oder einer unsafe-fn-Funktion erlaubt")
     p.push("check.raw_type_only=der Rohtyp-Zeiger «{1}» ist nur innerhalb eines unsafe-Blocks erlaubt")
     p.push("check.for_index_type=ein for mit Index geht nur über eine Liste, eine Map oder einen Text, nicht über {1}")
+    p.push("parse.is_else_only=nach «is» folgt nur «else»; die zweite Bedingung gehört in den else-Block")
     p.push("")
     return p.join("\n")
 
@@ -8898,6 +8902,7 @@ fn emb_8() -> Str:
     p.push("check.unsafe_only=η κλήση «{1}» επιτρέπεται μόνο μέσα σε μπλοκ unsafe ή σε συνάρτηση unsafe fn")
     p.push("check.raw_type_only=ο τύπος ακατέργαστου δείκτη «{1}» επιτρέπεται μόνο μέσα σε μπλοκ unsafe")
     p.push("check.for_index_type=ένα for με δείκτη γίνεται μόνο σε λίστα, Map ή κείμενο, όχι σε {1}")
+    p.push("parse.is_else_only=μετά το «is» μόνο «else» επιτρέπεται· τη δεύτερη συνθήκη γράψε μέσα στο else")
     p.push("")
     return p.join("\n")
 
@@ -9178,6 +9183,7 @@ fn emb_9() -> Str:
     p.push("check.unsafe_only=the call «{1}» is allowed only inside an unsafe block or an unsafe fn")
     p.push("check.raw_type_only=the raw pointer type «{1}» is allowed only inside an unsafe block")
     p.push("check.for_index_type=an indexed for works only over a list, a Map or a text, not over {1}")
+    p.push("parse.is_else_only=after «is» only «else» may follow; write the second condition inside the else block")
     p.push("")
     return p.join("\n")
 
@@ -9458,6 +9464,7 @@ fn emb_10() -> Str:
     p.push("check.unsafe_only=la llamada «{1}» solo se permite dentro de un bloque unsafe o una función unsafe fn")
     p.push("check.raw_type_only=el tipo de puntero crudo «{1}» solo se permite dentro de un bloque unsafe")
     p.push("check.for_index_type=un for con índice solo vale sobre una lista, un Map o un texto, no sobre {1}")
+    p.push("parse.is_else_only=tras «is» solo puede venir «else»; la segunda condición va dentro del bloque else")
     p.push("")
     return p.join("\n")
 
@@ -9738,6 +9745,7 @@ fn emb_11() -> Str:
     p.push("check.unsafe_only=فراخوانی «{1}» فقط درون بلوک unsafe یا تابع unsafe fn مجاز است")
     p.push("check.raw_type_only=نوع اشاره‌گر خام «{1}» فقط درون بلوک unsafe مجاز است")
     p.push("check.for_index_type=for با اندیس فقط روی فهرست، Map و متن ممکن است، نه {1}")
+    p.push("parse.is_else_only=پس از «is» فقط «else» می‌آید؛ شرط دوم را در بلوک else بنویس")
     p.push("")
     return p.join("\n")
 
@@ -10018,6 +10026,7 @@ fn emb_12() -> Str:
     p.push("check.unsafe_only=l’appel «{1}» n’est autorisé qu’à l’intérieur d’un bloc unsafe ou d’une fonction unsafe fn")
     p.push("check.raw_type_only=le type pointeur brut «{1}» n'est autorisé que dans un bloc unsafe")
     p.push("check.for_index_type=un for avec indice ne s'applique qu'à une liste, un Map ou un texte, pas à {1}")
+    p.push("parse.is_else_only=après «is», seul «else» est permis ; écris la seconde condition dans le bloc else")
     p.push("")
     return p.join("\n")
 
@@ -10298,6 +10307,7 @@ fn emb_13() -> Str:
     p.push("check.unsafe_only=הקריאה «{1}» מותרת רק בתוך בלוק unsafe או פונקציית unsafe fn")
     p.push("check.raw_type_only=טיפוס מצביע גולמי «{1}» מותר רק בתוך בלוק unsafe")
     p.push("check.for_index_type=for עם אינדקס אפשרי רק על רשימה, Map או טקסט, ולא על {1}")
+    p.push("parse.is_else_only=אחרי «is» יכול לבוא רק «else»; את התנאי השני כתוב בתוך בלוק else")
     p.push("")
     return p.join("\n")
 
@@ -10578,6 +10588,7 @@ fn emb_14() -> Str:
     p.push("check.unsafe_only=«{1}» कॉल केवल unsafe ब्लॉक या unsafe fn फ़ंक्शन के भीतर अनुमत है")
     p.push("check.raw_type_only=कच्चा पॉइंटर प्रकार «{1}» केवल unsafe ब्लॉक के अंदर मान्य है")
     p.push("check.for_index_type=इंडेक्स वाला for केवल सूची, Map या पाठ पर चलता है, {1} पर नहीं")
+    p.push("parse.is_else_only=«is» के बाद केवल «else» आ सकता है; दूसरी शर्त else ब्लॉक में लिखें")
     p.push("")
     return p.join("\n")
 
@@ -10858,6 +10869,7 @@ fn emb_15() -> Str:
     p.push("check.unsafe_only=a(z) «{1}» hívás csak unsafe blokkon vagy unsafe fn függvényen belül engedélyezett")
     p.push("check.raw_type_only=a nyers mutató típus «{1}» csak unsafe blokkon belül engedélyezett")
     p.push("check.for_index_type=indexelt for csak listán, Mapon vagy szövegen lehetséges, {1}-on nem")
+    p.push("parse.is_else_only=az «is» után csak «else» jöhet; a második feltételt az else blokkba írd")
     p.push("")
     return p.join("\n")
 
@@ -11138,6 +11150,7 @@ fn emb_16() -> Str:
     p.push("check.unsafe_only=panggilan «{1}» hanya diizinkan di dalam blok unsafe atau fungsi unsafe fn")
     p.push("check.raw_type_only=tipe pointer mentah «{1}» hanya diizinkan di dalam blok unsafe")
     p.push("check.for_index_type=for berindeks hanya bisa pada daftar, Map atau teks, bukan {1}")
+    p.push("parse.is_else_only=setelah «is» hanya «else» yang boleh menyusul; syarat kedua tulis di blok else")
     p.push("")
     return p.join("\n")
 
@@ -11418,6 +11431,7 @@ fn emb_17() -> Str:
     p.push("check.unsafe_only=la chiamata «{1}» è consentita solo dentro un blocco unsafe o una funzione unsafe fn")
     p.push("check.raw_type_only=il tipo puntatore grezzo «{1}» è consentito solo dentro un blocco unsafe")
     p.push("check.for_index_type=un for con indice vale solo su una lista, una Map o un testo, non su {1}")
+    p.push("parse.is_else_only=dopo «is» può seguire solo «else»; la seconda condizione va scritta nel blocco else")
     p.push("")
     return p.join("\n")
 
@@ -11698,6 +11712,7 @@ fn emb_18() -> Str:
     p.push("check.unsafe_only=呼び出し「{1}」は unsafe ブロックまたは unsafe fn 関数の中でのみ許されます")
     p.push("check.raw_type_only=生ポインタ型 «{1}» は unsafe ブロック内でのみ使用できます")
     p.push("check.for_index_type=添字付きの for はリスト・Map・テキストにだけ使え、{1} には使えません")
+    p.push("parse.is_else_only=«is» の後には «else» だけが続けます。二つ目の条件は else ブロックに書いてください")
     p.push("")
     return p.join("\n")
 
@@ -11978,6 +11993,7 @@ fn emb_19() -> Str:
     p.push("check.unsafe_only=「{1}」 호출은 unsafe 블록 또는 unsafe fn 함수 안에서만 허용됩니다")
     p.push("check.raw_type_only=원시 포인터 타입 «{1}»은(는) unsafe 블록 안에서만 허용됩니다")
     p.push("check.for_index_type=인덱스가 있는 for는 목록, Map, 텍스트에만 쓸 수 있고 {1}에는 쓸 수 없습니다")
+    p.push("parse.is_else_only=«is» 뒤에는 «else»만 올 수 있습니다. 두 번째 조건은 else 블록에 쓰십시오")
     p.push("")
     return p.join("\n")
 
@@ -12258,6 +12274,7 @@ fn emb_20() -> Str:
     p.push("check.unsafe_only=de aanroep «{1}» is alleen binnen een unsafe-blok of een unsafe-fn-functie toegestaan")
     p.push("check.raw_type_only=het type ruwe pointer «{1}» is alleen toegestaan binnen een unsafe-blok")
     p.push("check.for_index_type=een for met index kan alleen over een lijst, een Map of tekst, niet over {1}")
+    p.push("parse.is_else_only=na «is» mag alleen «else» volgen; schrijf de tweede voorwaarde in het else-blok")
     p.push("")
     return p.join("\n")
 
@@ -12538,6 +12555,7 @@ fn emb_21() -> Str:
     p.push("check.unsafe_only=wywołanie «{1}» jest dozwolone tylko wewnątrz bloku unsafe lub funkcji unsafe fn")
     p.push("check.raw_type_only=typ surowego wskaźnika «{1}» jest dozwolony tylko wewnątrz bloku unsafe")
     p.push("check.for_index_type=for z indeksem działa tylko na liście, Map lub tekście, nie na {1}")
+    p.push("parse.is_else_only=po «is» może wystąpić tylko «else»; drugi warunek napisz w bloku else")
     p.push("")
     return p.join("\n")
 
@@ -12818,6 +12836,7 @@ fn emb_22() -> Str:
     p.push("check.unsafe_only=a chamada «{1}» só é permitida dentro de um bloco unsafe ou de uma função unsafe fn")
     p.push("check.raw_type_only=o tipo de ponteiro bruto «{1}» só é permitido dentro de um bloco unsafe")
     p.push("check.for_index_type=um for com índice só vale sobre uma lista, um Map ou um texto, não sobre {1}")
+    p.push("parse.is_else_only=depois de «is» só pode vir «else»; escreva a segunda condição no bloco else")
     p.push("")
     return p.join("\n")
 
@@ -13098,6 +13117,7 @@ fn emb_23() -> Str:
     p.push("check.unsafe_only=apelul «{1}» este permis doar în interiorul unui bloc unsafe sau al unei funcții unsafe fn")
     p.push("check.raw_type_only=tipul de pointer brut «{1}» este permis doar într-un bloc unsafe")
     p.push("check.for_index_type=un for cu indice merge doar pe o listă, un Map sau un text, nu pe {1}")
+    p.push("parse.is_else_only=după «is» poate urma doar «else»; a doua condiție se scrie în blocul else")
     p.push("")
     return p.join("\n")
 
@@ -13378,6 +13398,7 @@ fn emb_24() -> Str:
     p.push("check.unsafe_only=вызов «{1}» разрешён только внутри блока unsafe или функции unsafe fn")
     p.push("check.raw_type_only=тип сырого указателя «{1}» допускается только внутри блока unsafe")
     p.push("check.for_index_type=for с индексом возможен только по списку, Map или тексту, но не по {1}")
+    p.push("parse.is_else_only=после «is» допустим только «else»; второе условие напиши в блоке else")
     p.push("")
     return p.join("\n")
 
@@ -13658,6 +13679,7 @@ fn emb_25() -> Str:
     p.push("check.unsafe_only=anropet «{1}» är endast tillåtet i ett unsafe-block eller en unsafe-fn-funktion")
     p.push("check.raw_type_only=typen rå pekare «{1}» är endast tillåten i ett unsafe-block")
     p.push("check.for_index_type=en for med index går bara över en lista, en Map eller text, inte över {1}")
+    p.push("parse.is_else_only=efter «is» får bara «else» följa; skriv det andra villkoret i else-blocket")
     p.push("")
     return p.join("\n")
 
@@ -13938,6 +13960,7 @@ fn emb_26() -> Str:
     p.push("check.unsafe_only=uitaji wa «{1}» unaruhusiwa ndani ya unsafe block au unsafe fn pekee")
     p.push("check.raw_type_only=aina ya kielekezi ghafi «{1}» inaruhusiwa tu ndani ya kizuizi cha unsafe")
     p.push("check.for_index_type=for yenye kielezo inawezekana tu juu ya orodha, Map au maandishi, si {1}")
+    p.push("parse.is_else_only=baada ya «is» inaweza kuja «else» tu; sharti la pili liandikwe ndani ya blok ya else")
     p.push("")
     return p.join("\n")
 
@@ -14218,6 +14241,7 @@ fn emb_27() -> Str:
     p.push("check.unsafe_only=การเรียก «{1}» อนุญาตเฉพาะในบล็อก unsafe หรือฟังก์ชัน unsafe fn เท่านั้น")
     p.push("check.raw_type_only=ชนิดพอยน์เตอร์ดิบ «{1}» อนุญาตเฉพาะภายในบล็อก unsafe")
     p.push("check.for_index_type=for แบบมีดัชนีใช้ได้กับลิสต์ Map หรือข้อความเท่านั้น ไม่ใช่ {1}")
+    p.push("parse.is_else_only=หลัง «is» ใช้ได้เพียง «else» เท่านั้น เงื่อนไขที่สองให้เขียนในบล็อก else")
     p.push("")
     return p.join("\n")
 
@@ -14498,6 +14522,7 @@ fn emb_28() -> Str:
     p.push("check.unsafe_only=«{1}» çağrısına yalnızca unsafe bloğu içinde ya da unsafe fn işlevinde izin verilir")
     p.push("check.raw_type_only=ham işaretçi türü «{1}» yalnızca unsafe bloğu içinde kullanılabilir")
     p.push("check.for_index_type=indeksli for yalnız liste, Map veya metin üzerinde olur, {1} üzerinde olmaz")
+    p.push("parse.is_else_only=«is» sonrası yalnızca «else» gelebilir; ikinci koşulu else bloğuna yaz")
     p.push("")
     return p.join("\n")
 
@@ -14778,6 +14803,7 @@ fn emb_29() -> Str:
     p.push("check.unsafe_only=виклик «{1}» дозволено лише всередині блоку unsafe або функції unsafe fn")
     p.push("check.raw_type_only=тип сирого покажчика «{1}» дозволений лише всередині блоку unsafe")
     p.push("check.for_index_type=for з індексом можливий лише по списку, Map або тексту, не по {1}")
+    p.push("parse.is_else_only=після «is» допустимий лише «else»; другу умову пиши в блоці else")
     p.push("")
     return p.join("\n")
 
@@ -15058,6 +15084,7 @@ fn emb_30() -> Str:
     p.push("check.unsafe_only=«{1}» کال صرف unsafe بلاک یا unsafe fn فنکشن کے اندر مجاز ہے")
     p.push("check.raw_type_only=خام پوائنٹر کی قسم «{1}» صرف unsafe بلاک کے اندر اجازت ہے")
     p.push("check.for_index_type=انڈیکس والا for صرف فہرست، Map یا متن پر چل سکتا ہے، {1} پر نہیں")
+    p.push("parse.is_else_only=«is» کے بعد صرف «else» آ سکتا ہے؛ دوسری شرط else بلاک میں لکھیں")
     p.push("")
     return p.join("\n")
 
@@ -15338,6 +15365,7 @@ fn emb_31() -> Str:
     p.push("check.unsafe_only=lời gọi «{1}» chỉ được phép bên trong khối unsafe hoặc hàm unsafe fn")
     p.push("check.raw_type_only=kiểu con trỏ thô «{1}» chỉ được phép bên trong khối unsafe")
     p.push("check.for_index_type=for có chỉ số chỉ chạy trên danh sách, Map hoặc văn bản, không chạy trên {1}")
+    p.push("parse.is_else_only=sau «is» chỉ được «else»; điều kiện thứ hai viết trong khối else")
     p.push("")
     return p.join("\n")
 
@@ -15618,6 +15646,7 @@ fn emb_32() -> Str:
     p.push("check.unsafe_only=调用「{1}」只能在 unsafe 块或 unsafe fn 函数内进行")
     p.push("check.raw_type_only=原始指针类型 «{1}» 只允许在 unsafe 块内使用")
     p.push("check.for_index_type=带下标的 for 只能用于列表、Map 或文本，不能用于 {1}")
+    p.push("parse.is_else_only=«is» 之后只能接 «else»；第二个条件请写在 else 块中")
     p.push("")
     return p.join("\n")
 
@@ -15898,6 +15927,7 @@ fn emb_33() -> Str:
     p.push("check.unsafe_only=呼叫「{1}」只能在 unsafe 區塊或 unsafe fn 函式內進行")
     p.push("check.raw_type_only=原始指標型別 «{1}» 只允許在 unsafe 區塊內使用")
     p.push("check.for_index_type=帶索引的 for 只能用於清單、Map 或文字，不能用於 {1}")
+    p.push("parse.is_else_only=«is» 之後只能接 «else»；第二個條件請寫在 else 區塊中")
     p.push("")
     return p.join("\n")
 
@@ -33360,7 +33390,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "715118553-301810051"
+    return "268548628-881534029"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

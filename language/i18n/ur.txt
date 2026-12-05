@@ -273,3 +273,4 @@ check.borrow_return=قرض «&» کو فنکشن سے واپس نہیں کیا �
 check.unsafe_only=«{1}» کال صرف unsafe بلاک یا unsafe fn فنکشن کے اندر مجاز ہے
 check.raw_type_only=خام پوائنٹر کی قسم «{1}» صرف unsafe بلاک کے اندر اجازت ہے
 check.for_index_type=انڈیکس والا for صرف فہرست، Map یا متن پر چل سکتا ہے، {1} پر نہیں
+parse.is_else_only=«is» کے بعد صرف «else» آ سکتا ہے؛ دوسری شرط else بلاک میں لکھیں

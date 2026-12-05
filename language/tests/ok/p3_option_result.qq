@@ -32,3 +32,19 @@ match parse_pos("7"):
         print("error", e)
 let empty: Option[Str] = None
 print(empty)
+
+# G314: `if x is Some(v):` reads the unwrap as a sentence
+if find_age("sara") is Some(age):
+    print("age", age)
+else:
+    print("no age")
+if find_age("x") is Some(age):
+    print("age", age)
+else:
+    print("no age")
+if find_age("x") is None:
+    print("empty")
+if parse_pos("7") is Ok(n):
+    print("n", n)
+else:
+    print("bad")

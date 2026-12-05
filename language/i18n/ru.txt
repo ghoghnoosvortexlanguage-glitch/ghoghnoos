@@ -273,3 +273,4 @@ check.borrow_return=заимствование «&» нельзя вернуть
 check.unsafe_only=вызов «{1}» разрешён только внутри блока unsafe или функции unsafe fn
 check.raw_type_only=тип сырого указателя «{1}» допускается только внутри блока unsafe
 check.for_index_type=for с индексом возможен только по списку, Map или тексту, но не по {1}
+parse.is_else_only=после «is» допустим только «else»; второе условие напиши в блоке else

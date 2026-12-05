@@ -1149,8 +1149,8 @@ fn g_gen_old_runtime():
     jmp(ps)
     let l_7 = rl_print_int
     bind(l_7)
-    let is = rl_int_to_str
-    call(is)
+    let i2s = rl_int_to_str
+    call(i2s)
     jmp(ps)
     # newline و space
     let nl_sp = [rl_newline, 10, rl_space, 32]

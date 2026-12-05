@@ -273,3 +273,4 @@ check.borrow_return=借用「&」は関数から返せません。所有者を�
 check.unsafe_only=呼び出し「{1}」は unsafe ブロックまたは unsafe fn 関数の中でのみ許されます
 check.raw_type_only=生ポインタ型 «{1}» は unsafe ブロック内でのみ使用できます
 check.for_index_type=添字付きの for はリスト・Map・テキストにだけ使え、{1} には使えません
+parse.is_else_only=«is» の後には «else» だけが続けます。二つ目の条件は else ブロックに書いてください

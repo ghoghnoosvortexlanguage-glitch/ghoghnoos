@@ -273,3 +273,4 @@ check.borrow_return=השאלה «&» אינה מוחזרת מפונקציה; ה�
 check.unsafe_only=הקריאה «{1}» מותרת רק בתוך בלוק unsafe או פונקציית unsafe fn
 check.raw_type_only=טיפוס מצביע גולמי «{1}» מותר רק בתוך בלוק unsafe
 check.for_index_type=for עם אינדקס אפשרי רק על רשימה, Map או טקסט, ולא על {1}
+parse.is_else_only=אחרי «is» יכול לבוא רק «else»; את התנאי השני כתוב בתוך בלוק else

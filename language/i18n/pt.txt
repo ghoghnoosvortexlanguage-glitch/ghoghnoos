@@ -273,3 +273,4 @@ check.borrow_return=o empréstimo «&» não pode ser devolvido por uma função
 check.unsafe_only=a chamada «{1}» só é permitida dentro de um bloco unsafe ou de uma função unsafe fn
 check.raw_type_only=o tipo de ponteiro bruto «{1}» só é permitido dentro de um bloco unsafe
 check.for_index_type=um for com índice só vale sobre uma lista, um Map ou um texto, não sobre {1}
+parse.is_else_only=depois de «is» só pode vir «else»; escreva a segunda condição no bloco else

@@ -273,3 +273,4 @@ check.borrow_return=pożyczki „&” nie można zwrócić z funkcji; zwróć w�
 check.unsafe_only=wywołanie «{1}» jest dozwolone tylko wewnątrz bloku unsafe lub funkcji unsafe fn
 check.raw_type_only=typ surowego wskaźnika «{1}» jest dozwolony tylko wewnątrz bloku unsafe
 check.for_index_type=for z indeksem działa tylko na liście, Map lub tekście, nie na {1}
+parse.is_else_only=po «is» może wystąpić tylko «else»; drugi warunek napisz w bloku else

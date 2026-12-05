@@ -273,3 +273,4 @@ check.borrow_return=a borrow («&») cannot be returned from a function; return 
 check.unsafe_only=the call «{1}» is allowed only inside an unsafe block or an unsafe fn
 check.raw_type_only=the raw pointer type «{1}» is allowed only inside an unsafe block
 check.for_index_type=an indexed for works only over a list, a Map or a text, not over {1}
+parse.is_else_only=after «is» only «else» may follow; write the second condition inside the else block

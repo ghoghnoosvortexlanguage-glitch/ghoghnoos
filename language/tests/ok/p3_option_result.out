@@ -3,3 +3,7 @@ Ok(42) Err("negative: -1") true
 Some(26) None
 ok 7
 None
+age 30
+no age
+empty
+n 7

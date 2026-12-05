@@ -273,3 +273,4 @@ check.borrow_return=το δάνειο «&» δεν επιστρέφεται απ
 check.unsafe_only=η κλήση «{1}» επιτρέπεται μόνο μέσα σε μπλοκ unsafe ή σε συνάρτηση unsafe fn
 check.raw_type_only=ο τύπος ακατέργαστου δείκτη «{1}» επιτρέπεται μόνο μέσα σε μπλοκ unsafe
 check.for_index_type=ένα for με δείκτη γίνεται μόνο σε λίστα, Map ή κείμενο, όχι σε {1}
+parse.is_else_only=μετά το «is» μόνο «else» επιτρέπεται· τη δεύτερη συνθήκη γράψε μέσα στο else
