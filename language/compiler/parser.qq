@@ -96,6 +96,16 @@ fn ident(what: Str) -> Str:
     return ""
 
 fn parse_type() -> Node:
+    # G402: `*T` and `*mut T` — `mut` is an ordinary name here, not a keyword
+    if pk() == "Star":
+        advance()
+        var mu = ""
+        if pk() == "Ident" and peek().text == "mut":
+            advance()
+            mu = "mut"
+        var r = with_kids("TRaw", [parse_type()], 0)
+        r.name = mu
+        return r
     if pk() == "LBracket":
         advance()
         let inner = parse_type()
@@ -1193,6 +1203,13 @@ fn parse_unary0() -> Node:
         let line = pline()
         advance()
         return with_kids("Borrow", [parse_unary0()], line)
+    # G402: `*p` reads the pointee — the same thing as `p[0]`, so it shares the index checking and codegen
+    if pk() == "Star":
+        let line = pline()
+        advance()
+        var zero = node("Int", line)
+        zero.num = 0
+        return with_kids("Index", [parse_unary0(), zero], line)
     if pk() == "Tilde" or pk() == "Minus":
         let line = pline()
         var op = "Neg"

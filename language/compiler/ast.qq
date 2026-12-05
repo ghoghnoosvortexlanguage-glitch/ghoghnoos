@@ -289,6 +289,10 @@ fn tname(t: Node) -> Str:
         return substr(k, 1, len(k) - 1)
     if k == "TArray":
         return "[" + tname(t.kids[0]) + "]"
+    if k == "TRaw":
+        if t.name == "mut":
+            return "*mut " + tname(t.kids[0])
+        return "*" + tname(t.kids[0])
     if k == "TMap":
         return "Map[" + tname(t.kids[0]) + ", " + tname(t.kids[1]) + "]"
     if k == "TOption":

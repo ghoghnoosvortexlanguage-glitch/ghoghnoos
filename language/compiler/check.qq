@@ -502,6 +502,11 @@ fn valid_type(t: Node, line: Int):
             valid_type(a, line)
     elif k == "TArray" or k == "TOption":
         valid_type(t.kids[0], line)
+    elif k == "TRaw":
+        # G402: a raw pointer is an unsafe type — it may not appear outside an `unsafe` block
+        if c_unsafe_depth == 0:
+            cerr(line, "نوع اشاره‌گر خام «" + tname(t) + "» فقط درون بلوک unsafe مجاز است")
+        valid_type(t.kids[0], line)
     elif k == "TMap":
         let kk = t.kids[0].k
         if not (kk == "TInt" or kk == "TStr" or kk == "TBool"):
@@ -1598,6 +1603,22 @@ fn check_expr(e: Node, expect: Node) -> Node:
             elif nb != "" and a.k == nb and e.name == "Mul":
                 return b
             bad_op(line, bin_sym(e.name), a)
+        # G402: a raw pointer moves by whole words — p + n, n + p, p - n; p - q is the word distance
+        if a.k == "TRaw" or b.k == "TRaw":
+            if e.name == "Add":
+                if a.k == "TRaw" and (b.k == "TInt" or teq(a, b)):
+                    return a
+                if b.k == "TRaw" and a.k == "TInt":
+                    return b
+            elif e.name == "Sub":
+                if a.k == "TRaw" and b.k == "TInt":
+                    return a
+                if a.k == "TRaw" and teq(a, b):
+                    return ty("TInt")
+            elif e.name == "Eq" or e.name == "Ne" or e.name == "Lt" or e.name == "Le" or e.name == "Gt" or e.name == "Ge":
+                if a.k == "TRaw" and teq(a, b):
+                    return ty("TBool")
+            bad_op(line, bin_sym(e.name), a)
         if not teq(a, b) and not (texty(a.k) and texty(b.k)):
             cerr(line, "نوع دو طرف عملگر یکی نیست: " + tname(a) + " و " + tname(b) + " (تبدیل خودکار وجود ندارد؛ از int() یا float() استفاده کنید)")
         let op = e.name
@@ -1685,6 +1706,12 @@ fn check_expr(e: Node, expect: Node) -> Node:
             if not teq(kt, bt.kids[0]):
                 cerr(line, "کلید Map باید " + tname(bt.kids[0]) + " باشد، نه " + tname(kt))
             return bt.kids[1]
+        if bt.k == "TRaw":
+            # G402: `p[i]` reads the i-th word at the address; the same node as `*(p + i)`
+            let it = check_expr(e.kids[1], no_type())
+            if it.k != "TInt":
+                cerr(line, "اندیس باید Int باشد، نه " + tname(it))
+            return bt.kids[0]
         cerr(line, "نوع " + tname(bt) + " اندیس‌پذیر نیست")
     if k == "Cast":
         let bt = check_expr(e.kids[0], no_type())
@@ -1698,6 +1725,21 @@ fn check_expr(e: Node, expect: Node) -> Node:
                 return t
             if not is_prim(t.k) or t.k == "TUnit" or t.k == "TDynamic":
                 bad_op(line, "as", t)
+            return t
+        # G402: an address and a raw pointer are one machine word; both directions of the cast are allowed
+        if t.k == "TRaw":
+            valid_type(t, line)
+            if e.kids[0].k == "Borrow":
+                # a borrow «&x» is a view of the value, not its address; a pointer needs __ptr
+                cerr(line, "قرض «&x» آدرس نمی‌دهد؛ آدرس را از __ptr بگیرید")
+            if bt.k == "TRaw" or bt.k == "TInt":
+                return t
+            bad_op(line, "as", bt)
+            return t
+        if bt.k == "TRaw":
+            if t.k == "TInt":
+                return t
+            bad_op(line, "as", bt)
             return t
         if bt.k != "TInt" and bt.k != "TFloat":
             bad_op(line, "as", bt)

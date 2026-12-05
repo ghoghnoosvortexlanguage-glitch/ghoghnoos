@@ -654,6 +654,16 @@ fn i_update(cur: Val, j: Int, line: Int) -> Val:
     return c
 
 fn i_assign_path(target: Node, v: Val, line: Int):
+    # G402: `p[i] = v` writes one word at the address p + 8*i, the same word __poke writes
+    if target.k == "Index":
+        let b = i_eval(target.kids[0])
+        let ix = i_eval(target.kids[1])
+        if b.k == 0 and ix.k == 0:
+            if v.k == 0 or v.k == 2:
+                var args: [Val] = [vint(b.i + ix.i * 8), v]
+                call_builtin("__poke", args, line)
+                return
+            rt_fail(line, "نوع‌های ناسازگار (خطای داخلی)")
     if not i_build_path(target):
         return
     p_op = "set"
@@ -1080,6 +1090,10 @@ fn i_eval(e: Node) -> Val:
             if i.i < 0 or i.i >= n:
                 i_index_error(e.line, i.i, n)
             return vstr(char_at(b.s, i.i))
+        # G402: an Int base is a raw address — p[i] reads the word at p + 8*i, as __peek does
+        if b.k == 0 and i.k == 0:
+            unsafe:
+                return vint(__peek(b.i + i.i * 8))
         if b.k == 6:
             if not map_has(b, i):
                 rt_fail(e.line, "کلید " + repr(i) + " در Map نیست")

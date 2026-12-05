@@ -531,6 +531,8 @@ fn peek_type(e: Node) -> Option[Node]:
                     return Some(bt.kids[0])
                 if bt.k == "TMap":
                     return Some(bt.kids[1])
+                if bt.k == "TRaw" and len(bt.kids) > 0:
+                    return Some(bt.kids[0])
                 return None
             None:
                 return None
@@ -1573,6 +1575,16 @@ fn bump(t: Node):
 fn value(e: Node, want: Option[Node]) -> Node:
     return gen_expr(e, want)
 
+# G402: Some(the raw pointer type) when the expression holds a pointer, else None
+fn raw_base_ty(e: Node) -> Option[Node]:
+    match peek_type(e):
+        Some(t):
+            if t.k == "TInt" and t.name == "raw":
+                return Some(t)
+            return None
+        None:
+            return None
+
 # rax = address of the slot holding the place's value; every container on the path made unique (copy on write).
 # insert: a missing Map key is created at the last step (for assignment)
 fn place(e: Node, insert: Bool) -> Node:
@@ -1610,6 +1622,23 @@ fn place(e: Node, insert: Bool) -> Node:
                 return g_mismatch()
     if e.k == "Index":
         g_set_line(e.line)
+        match raw_base_ty(e.kids[0]):
+            Some(rb):
+                # G402: the base is a pointer value, not a slot address — read it like any value so a
+                # register-held pointer works too
+                gen_expr(e.kids[0], None)
+                push_rax()
+                gen_expr(e.kids[1], Some(t_int()))
+                mov(RSI, RAX)
+                shli(RSI, 3)
+                pop(RAX)
+                add(RAX, RSI)
+                var pt = t_int()
+                if len(rb.kids) > 0:
+                    pt = rb.kids[0]
+                return pt
+            None:
+                g_set_line(e.line)
         let bt = place(e.kids[0], false)
         make_unique(bt)
         push_rax()
@@ -1621,6 +1650,17 @@ fn place(e: Node, insert: Bool) -> Node:
             ld(RDX, RDI, 32)
             leax(RAX, RDX, RSI, 0)
             return bt.kids[0]
+        if bt.k == "TInt" and bt.name == "raw":
+            # G402: `p[i] = v` stores one word at the address p + 8*i
+            gen_expr(e.kids[1], Some(t_int()))
+            mov(RSI, RAX)
+            shli(RSI, 3)
+            pop(RAX)
+            add(RAX, RSI)
+            var ret = t_int()
+            if len(bt.kids) > 0:
+                ret = bt.kids[0]
+            return ret
         if bt.k == "TMap":
             gen_expr(e.kids[1], Some(bt.kids[0]))
             push_rax()
@@ -2310,7 +2350,10 @@ fn index_into(bt: Node, base: Node, ix: Node, simple: Bool) -> Node:
 
 fn gen_cast(e: Node) -> Node:
     g_set_line(e.line)
-    let tt = e.kids[1]
+    var tt = e.kids[1]
+    # G402: a cast to a raw pointer is a no-op — same machine word, no int-to-float conversion
+    if tt.k == "TRaw":
+        tt = apply(tt, g_subst)
     let bt = gen_expr(e.kids[0], None)
     if tt.k == "TInt":
         if bt.k == "TFloat":
@@ -2467,6 +2510,19 @@ fn gen_index(e: Node) -> Node:
         return et
     let bt = gen_expr(e.kids[0], None)
     push_rax()
+    if bt.k == "TInt" and bt.name == "raw":
+        # G402: p[i] is the word at address p + 8*i — the same load the raw builtin __peek makes
+        var et = t_int()
+        if len(bt.kids) > 0:
+            et = bt.kids[0]
+        gen_expr(e.kids[1], Some(t_int()))
+        mov(RSI, RAX)
+        shli(RSI, 3)
+        pop(RAX)
+        add(RAX, RSI)
+        ld(RAX, RAX, 0)
+        bump(et)
+        return et
     if bt.k == "TArray":
         let et = bt.kids[0]
         gen_expr(e.kids[1], Some(t_int()))
@@ -2573,6 +2629,24 @@ fn binary(op: Str, l: Node, r: Node, line: Int) -> Node:
     let out = binary_emit(op, pt, line)
     if is_cmp(op):
         return out
+    # G402: moving a raw pointer by words keeps the pointer type (p + n, n + p, p - n)
+    if op == "Add" or op == "Sub":
+        match peek_type(l):
+            Some(lt):
+                if lt.k == "TInt" and lt.name == "raw":
+                    match peek_type(r):
+                        Some(rt):
+                            if not (rt.k == "TInt" and rt.name == "raw"):
+                                return lt
+                        None:
+                            return lt
+            None:
+                match peek_type(r):
+                    Some(rt):
+                        if op == "Add" and rt.k == "TInt" and rt.name == "raw":
+                            return rt
+                    None:
+                        return out
     match bunit(l, r):
         Some(u):
             return u

@@ -111,6 +111,13 @@ fn apply(t: Node, s: Map[Str, Node]) -> Node:
         g_unsup("Dynamic (فقط در مفسر)")
     if t.k == "TChar" or t.k == "TBytes":
         return t_str()
+    # G402: for codegen a raw pointer is one machine word — an Int carrying the marker `raw`,
+    # so every existing Int path (load, store, add, compare, drops) works unchanged
+    if t.k == "TRaw":
+        var r = t_int()
+        r.name = "raw"
+        r.kids = [apply(t.kids[0], s)]
+        return r
     if t.k == "TParam" or t.k == "TNamed":
         if s.has(t.name):
             return s[t.name]
