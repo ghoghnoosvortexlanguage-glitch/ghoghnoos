@@ -22952,6 +22952,23 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn fd_at(fds: Int, i: Int) -> Int:")
     p.push("    return __peek32(fds + i * 4)")
     p.push("")
+    p.push("# خوابیدن به اندازهٔ `n` نانوثانیه (۳۵ = nanosleep). ساختار زمان دو فیلد ۶۴بیتی")
+    p.push("# است (ثانیه در ۰، نانوثانیه در ۸) و نوشتن حافظه در زبان ۳۲بیتی است، پس هر فیلد")
+    p.push("# از دو نیمه نوشته می‌شود؛ نیمهٔ بالا صفر است چون `n` مثبت و ۶۴بیتی است.")
+    p.push("pub unsafe fn wait_ns(n: Int) -> Int:")
+    p.push("    if n <= 0:")
+    p.push("        return 0")
+    p.push("    let ts = __buf(16)")
+    p.push("    __poke32(__ptr(ts), n / 1000000000)")
+    p.push("    __poke32(__ptr(ts) + 4, 0)")
+    p.push("    __poke32(__ptr(ts) + 8, n % 1000000000)")
+    p.push("    __poke32(__ptr(ts) + 12, 0)")
+    p.push("    return __syscall(35, __ptr(ts), 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# همان، به میلی‌ثانیه؛ رایج‌ترین واحد در برنامه‌های کاربردی.")
+    p.push("pub unsafe fn wait_ms(ms: Int) -> Int:")
+    p.push("    return wait_ns(ms * 1000000)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -33761,7 +33778,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "571588386-531935969"
+    return "745015913-231790324"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

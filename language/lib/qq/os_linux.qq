@@ -177,3 +177,20 @@ pub unsafe fn new_pipe() -> Int:
 # خواندن توصیف‌گر شمارهٔ `i` از نشانی‌ای که `new_pipe` داد.
 pub unsafe fn fd_at(fds: Int, i: Int) -> Int:
     return __peek32(fds + i * 4)
+
+# خوابیدن به اندازهٔ `n` نانوثانیه (۳۵ = nanosleep). ساختار زمان دو فیلد ۶۴بیتی
+# است (ثانیه در ۰، نانوثانیه در ۸) و نوشتن حافظه در زبان ۳۲بیتی است، پس هر فیلد
+# از دو نیمه نوشته می‌شود؛ نیمهٔ بالا صفر است چون `n` مثبت و ۶۴بیتی است.
+pub unsafe fn wait_ns(n: Int) -> Int:
+    if n <= 0:
+        return 0
+    let ts = __buf(16)
+    __poke32(__ptr(ts), n / 1000000000)
+    __poke32(__ptr(ts) + 4, 0)
+    __poke32(__ptr(ts) + 8, n % 1000000000)
+    __poke32(__ptr(ts) + 12, 0)
+    return __syscall(35, __ptr(ts), 0, 0, 0, 0, 0)
+
+# همان، به میلی‌ثانیه؛ رایج‌ترین واحد در برنامه‌های کاربردی.
+pub unsafe fn wait_ms(ms: Int) -> Int:
+    return wait_ns(ms * 1000000)
