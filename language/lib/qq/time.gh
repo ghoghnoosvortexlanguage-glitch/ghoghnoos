@@ -370,3 +370,111 @@ fn datetime_shift(dt: DateTime, a: Duration) -> DateTime:
 
 fn datetime_gap(a: DateTime, b: DateTime) -> Duration:
     return Duration(ms: ms_from_datetime(b) - ms_from_datetime(a))
+
+# ---- TZif: offsets from the system's own zone files (RFC 8536) ----
+# Each zone file under /usr/share/zoneinfo carries its own history of offsets, so the
+# answer at any instant is exact without a C library. When the file has a 64-bit block
+# (version 2 and later) that block is used; otherwise the 32-bit block.
+# Every question about a missing zone answers None instead of inventing zero.
+
+global TZDIR = "/usr/share/zoneinfo"
+
+fn tz_u32(s: Str, at: Int) -> Int:
+    return byte_at(s, at) * 16777216 + byte_at(s, at + 1) * 65536 + byte_at(s, at + 2) * 256 + byte_at(s, at + 3)
+
+fn tz_i32(s: Str, at: Int) -> Int:
+    let v = tz_u32(s, at)
+    if v >= 2147483648:
+        return v - 4294967296
+    return v
+
+fn tz_i64(s: Str, at: Int) -> Int:
+    return tz_i32(s, at) * 4294967296 + tz_u32(s, at + 4)
+
+fn tz_path(zone: Str) -> Str:
+    if len(zone) > 0 and char_at(zone, 0) == "/":
+        return zone
+    return TZDIR + "/" + zone
+
+# counts of a header, in file order: isutcnt, isstdcnt, leapcnt, timecnt, typecnt, charcnt
+fn tz_counts(s: Str, base: Int) -> [Int]:
+    return [tz_u32(s, base + 20), tz_u32(s, base + 24), tz_u32(s, base + 28), tz_u32(s, base + 32), tz_u32(s, base + 36), tz_u32(s, base + 40)]
+
+# bytes of one data block, header excluded
+fn tz_block_len(c: [Int], wide: Bool) -> Int:
+    var tw = 4
+    var lw = 8
+    if wide:
+        tw = 8
+        lw = 12
+    return c[3] * tw + c[3] + c[4] * 6 + c[5] + c[2] * lw + c[1] + c[0]
+
+# [start of the block to use, 1 when its times are 8 bytes wide]
+fn tz_block_at(s: Str) -> [Int]:
+    let version = byte_at(s, 4)
+    if version < 50:
+        return [44, 0]
+    let c1 = tz_counts(s, 0)
+    return [44 + tz_block_len(c1, false) + 44, 1]
+
+fn tz_loaded(zone: Str) -> Str:
+    return read_raw(tz_path(zone))
+
+# The zone's offset in seconds at instant `t` (Unix seconds). Before the first
+# transition the first standard-time record applies, as the format requires.
+fn tz_offset_s(zone: Str, t: Int) -> Option[Int]:
+    let s = tz_loaded(zone)
+    if bytes_len(bytes(s)) < 44:
+        return None
+    let block = tz_block_at(s)
+    let start = block[0]
+    let wide = block[1] == 1
+    let c = tz_counts(s, start - 44)
+    let timecnt = c[3]
+    let typecnt = c[4]
+    if typecnt <= 0:
+        return None
+    var tw = 4
+    if wide:
+        tw = 8
+    let index_at = start + timecnt * tw
+    let types_at = index_at + timecnt
+    var last = 0 - 1
+    var i = 0
+    while i < timecnt:
+        var when = tz_i32(s, start + i * tw)
+        if wide:
+            when = tz_i64(s, start + i * tw)
+        if when <= t:
+            last = i
+        i = i + 1
+    if last >= 0:
+        return Some(tz_i32(s, types_at + byte_at(s, index_at + last) * 6))
+    var k = 0
+    while k < typecnt:
+        if byte_at(s, types_at + k * 6 + 4) == 0:
+            return Some(tz_i32(s, types_at + k * 6))
+        k = k + 1
+    return Some(tz_i32(s, types_at))
+
+# The same offset in whole minutes, truncated toward zero.
+fn tz_offset_min(zone: Str, t: Int) -> Option[Int]:
+    let secs = tz_offset_s(zone, t)
+    if secs is Some(v):
+        return Some(f_div(v, 60))
+    return None
+
+# "2026-12-06T12:30:00+03:30" — the instant as that zone's wall clock
+fn tz_iso(zone: Str, t: Int) -> Option[Str]:
+    let off = tz_offset_s(zone, t)
+    if off is Some(v):
+        return Some(iso(datetime_from_ms(t * 1000, f_div(v, 60))))
+    return None
+
+# The wall clock of the current moment in that zone.
+fn tz_now_iso(zone: Str) -> Option[Str]:
+    return tz_iso(zone, now_ms() / 1000)
+
+# Whether the named zone can be read at all.
+fn tz_exists(zone: Str) -> Bool:
+    return bytes_len(bytes(tz_loaded(zone))) >= 44

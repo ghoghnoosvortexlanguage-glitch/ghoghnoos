@@ -1442,7 +1442,7 @@ rejected
 - `qq.math` — حساب اعشاری: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f`، `round_f`، و مثلثات/نمایی/لگاریتم: `exp`، `ln`، `log10`، `log2`، `sin`، `cos`، `tan`، `sin_cos`، `atan`، `atan2`، با نوع `Complex` (پلهٔ ۱۳).
 - `qq.rand` — عدد شبه‌تصادفی قطعی با دانه: `srand_from`، `rand_u63`، `rand_below`، `rand_int`، `rand_float`، `shuffle_i`، `seed_from_os`، `csprng_bytes` (پلهٔ ۱۴).
 - `qq.mikhi` — نقش تزئینی: `mikhi_seed`، `mikhi_glyphs`، `mikhi_border`، `mikhi_tile`، `mikhi_pattern`، `mikhi_animate`، `mikhi_palette`؛ و لایهٔ مقاوم‌سازی: `mikhi_rename`، `mikhi_encode`، `mikhi_lock`، `mikhi_seal`، `mikhi_build` (سطح ۱ تا ۳، حالت decorative/security/both).
-- `qq.time` — ساعت و تقویم: `now_ms`، `mono_us`، `DateTime`، `iso`، تبدیل میلادی/شمسی/قمری روی JDN، `weekday_from_jdn`، `jalali_leap`، `days_in_month`، `jalali_fa` و `hijri_fa`، و `Duration` با `dur_add`/`dur_sub`/`dur_scale`، واحدهای `dur_secs`…`dur_days`، `dur_fa`/`dur_clock` و `datetime_shift`/`datetime_gap` (پلهٔ ۱۵).
+- `qq.time` — ساعت و تقویم: `now_ms`، `mono_us`، `DateTime`، `iso`، تبدیل میلادی/شمسی/قمری روی JDN، `weekday_from_jdn`، `jalali_leap`، `days_in_month`، `jalali_fa` و `hijri_fa`، `Duration` با `dur_*` و `datetime_shift`/`datetime_gap`، و منطقهٔ زمانی از پرونده‌های TZif سیستم با `tz_iso`/`tz_offset_min`/`tz_exists`/`tz_now_iso` (پلهٔ ۱۵).
 - `qq.test` — آزمون: `assert`، `assert_eq_int/str/list`، `assert_near`، `assert_ok/err`، چیدمان با `fixture`، ویژگی‌محور با `for_all_int/str/list` و آشفت‌سنجی با `fuzz_int`/`fuzz_bytes`، همه با دانهٔ قطعی و کوچک‌سازی نمونه (پلهٔ ۱۶).
 - `qq.unicode` — متن یونیکد روی دادهٔ UCD 18.0.0: خوشهٔ گرافیمی با `graphemes`/`grapheme_list`/`grapheme_count`/`grapheme_reverse`، مرز واژه با `words`/`word_list`/`word_breaks`، مرز جمله با `sentence_list`/`sentence_count`/`sentence_breaks`، نرمال‌سازی با `nfd`/`nfc`/`nfkd`/`nfkc` و `combining_class`، الگوریتم دوسویه با `bidi`/`bidi_levels`/`bidi_order`/`bidi_visual`، و صفت‌ها با `grapheme_class`/`word_class`/`sentence_class`/`is_extended_pictographic` (پلهٔ ۱۷).
 
@@ -2831,6 +2831,32 @@ print(dur_hours(datetime_gap(night, datetime_shift(night, duration_h(36)))))
 
 `dur_abs` و `dur_clock` اندازهٔ بازه را می‌دهند و منفی را با علامت نگه می‌دارند؛ بریدن جزءها به سمت
 صفر است، پس `dur_hours(duration_min(0 - 90))` منفی یک است نه منفی دو.
+
+ساعت دیوار همیشه به وقت یک منطقه است، نه به وقت جهانی: `tz_iso(zone, t)` لحظه را با آفست همان
+منطقه می‌نویسد و `tz_offset_min` خود آفست را به دقیقه می‌دهد. منبع آفست، پرونده‌های منطقهٔ خود سیستم
+زیر `/usr/share/zoneinfo` است، پس تاریخ تغییر ساعت هم درست خوانده می‌شود. منطقهٔ نبوده `None`
+می‌دهد، نه صفر:
+
+```qq
+import qq.time
+
+let t = 1796000000
+print(tz_iso("UTC", t))
+print(tz_iso("Asia/Tehran", t))
+print(tz_offset_min("Asia/Tehran", t))
+print(tz_exists("No/Such_Zone"))
+print(tz_iso("No/Such_Zone", t))
+```
+```text
+Some("2026-11-30T00:53:20+00:00")
+Some("2026-11-30T04:23:20+03:30")
+Some(210)
+false
+None
+```
+
+آفست را دقیقهٔ صحیح است (ایران ۲۱۰ دقیقه، یعنی سه‌ونیم ساعت) و `tz_now_iso(zone)` همین کار را برای
+لحظهٔ اکنون می‌کند.
 
 ## پلهٔ ۱۶ — آزمون: `qq.test`
 
