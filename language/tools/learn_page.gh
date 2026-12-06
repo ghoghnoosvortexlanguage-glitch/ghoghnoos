@@ -17,13 +17,9 @@ fn die(msg: Str):
 
 # ---------------- خط‌ها و شناسه ----------------
 fn lines_of(s: Str) -> [Str]:
-    var out: [Str] = []
-    let n = part_count(s, "\n")
-    var i = 0
-    while i < n:
-        out.push(part(s, "\n", i))
-        i = i + 1
-    return out
+    if s == "":
+        return []
+    return s.lines()
 
 # نویسه‌هایی که در شناسهٔ لنگر می‌مانند: حروف لاتین و فارسی، ارقام، خط تیره، زیرخط و نیم‌فاصله
 fn keep_ch(c: Str) -> Bool:
