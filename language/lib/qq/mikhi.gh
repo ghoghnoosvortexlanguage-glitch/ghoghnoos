@@ -1323,8 +1323,9 @@ fn mikhi_build(src: Str, s: MikhiSeed, level: Int, mode: Str) -> Result[Str, Str
     if level >= 2:
         let enc = mikhi_encode(out, s)
         out = enc.src + "\n" + enc.decoder
-    if level >= 3:
-        out = mikhi_seal(out, s, 3)
     if mode == "both":
         out = mikhi_banner(out, s)
+    # سنجش یکپارچگی باید آخرین گام باشد: هش روی همه‌ی متن پیش از نشانه حساب می‌شود.
+    if level >= 3:
+        out = mikhi_seal(out, s, 3)
     return Ok(out)

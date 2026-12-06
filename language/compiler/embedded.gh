@@ -23535,10 +23535,11 @@ fn emb_49() -> Str:
     p.push("    if level >= 2:")
     p.push("        let enc = mikhi_encode(out, s)")
     p.push("        out = enc.src + \"\\n\" + enc.decoder")
-    p.push("    if level >= 3:")
-    p.push("        out = mikhi_seal(out, s, 3)")
     p.push("    if mode == \"both\":")
     p.push("        out = mikhi_banner(out, s)")
+    p.push("    # سنجش یکپارچگی باید آخرین گام باشد: هش روی همه‌ی متن پیش از نشانه حساب می‌شود.")
+    p.push("    if level >= 3:")
+    p.push("        out = mikhi_seal(out, s, 3)")
     p.push("    return Ok(out)")
     p.push("")
     return p.join("\n")
@@ -26216,7 +26217,7 @@ fn emb_58() -> Str:
     p.push("    return c")
     p.push("")
     p.push("fn stamp() -> Str:")
-    p.push("    return \"/* ساخته‌شده با کامپایلر ققنوس — منبع: language/lib/qq/site_css.gh */\"")
+    p.push("    return \"/* ساخته‌شده با کامپایلر ققنوس — منبع: language/lib/qq/site_style.gh */\"")
     p.push("")
     p.push("# توکن‌ها و لایه‌های پایه، مشترک صفحهٔ زبان و صفحهٔ آموزش")
     p.push("fn foundation() -> [Str]:")
@@ -35834,7 +35835,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "249545924-217332106"
+    return "582232763-856226582"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

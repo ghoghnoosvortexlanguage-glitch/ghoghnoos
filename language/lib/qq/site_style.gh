@@ -377,7 +377,7 @@ fn base() -> [Str]:
     return c
 
 fn stamp() -> Str:
-    return "/* ساخته‌شده با کامپایلر ققنوس — منبع: language/lib/qq/site_css.gh */"
+    return "/* ساخته‌شده با کامپایلر ققنوس — منبع: language/lib/qq/site_style.gh */"
 
 # توکن‌ها و لایه‌های پایه، مشترک صفحهٔ زبان و صفحهٔ آموزش
 fn foundation() -> [Str]:
