@@ -1442,7 +1442,7 @@ rejected
 - `qq.math` — حساب اعشاری: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f`، `round_f`، و مثلثات/نمایی/لگاریتم: `exp`، `ln`، `log10`، `log2`، `sin`، `cos`، `tan`، `sin_cos`، `atan`، `atan2`، با نوع `Complex` (پلهٔ ۱۳).
 - `qq.rand` — عدد شبه‌تصادفی قطعی با دانه: `srand_from`، `rand_u63`، `rand_below`، `rand_int`، `rand_float`، `shuffle_i`، `seed_from_os`، `csprng_bytes` (پلهٔ ۱۴).
 - `qq.mikhi` — نقش تزئینی: `mikhi_seed`، `mikhi_glyphs`، `mikhi_border`، `mikhi_tile`، `mikhi_pattern`، `mikhi_animate`، `mikhi_palette`؛ و لایهٔ مقاوم‌سازی: `mikhi_rename`، `mikhi_encode`، `mikhi_lock`، `mikhi_seal`، `mikhi_build` (سطح ۱ تا ۳، حالت decorative/security/both).
-- `qq.time` — ساعت و تقویم: `now_ms`، `mono_us`، `DateTime`، `iso`، تبدیل میلادی/شمسی/قمری روی JDN، `weekday_from_jdn`، `jalali_leap`، `days_in_month`، `jalali_fa` و `hijri_fa` (پلهٔ ۱۵).
+- `qq.time` — ساعت و تقویم: `now_ms`، `mono_us`، `DateTime`، `iso`، تبدیل میلادی/شمسی/قمری روی JDN، `weekday_from_jdn`، `jalali_leap`، `days_in_month`، `jalali_fa` و `hijri_fa`، و `Duration` با `dur_add`/`dur_sub`/`dur_scale`، واحدهای `dur_secs`…`dur_days`، `dur_fa`/`dur_clock` و `datetime_shift`/`datetime_gap` (پلهٔ ۱۵).
 - `qq.test` — آزمون: `assert`، `assert_eq_int/str/list`، `assert_near`، `assert_ok/err`، چیدمان با `fixture`، ویژگی‌محور با `for_all_int/str/list` و آشفت‌سنجی با `fuzz_int`/`fuzz_bytes`، همه با دانهٔ قطعی و کوچک‌سازی نمونه (پلهٔ ۱۶).
 - `qq.unicode` — متن یونیکد روی دادهٔ UCD 18.0.0: خوشهٔ گرافیمی با `graphemes`/`grapheme_list`/`grapheme_count`/`grapheme_reverse`، مرز واژه با `words`/`word_list`/`word_breaks`، مرز جمله با `sentence_list`/`sentence_count`/`sentence_breaks`، نرمال‌سازی با `nfd`/`nfc`/`nfkd`/`nfkc` و `combining_class`، الگوریتم دوسویه با `bidi`/`bidi_levels`/`bidi_order`/`bidi_visual`، و صفت‌ها با `grapheme_class`/`word_class`/`sentence_class`/`is_extended_pictographic` (پلهٔ ۱۷).
 
@@ -2805,6 +2805,32 @@ print("mismatches: \{bad}")
 ```text
 mismatches: 0
 ```
+
+برای مدت هم عدد خام کافی نیست: `Duration` یک بازهٔ زمانی با میلی‌ثانیهٔ صحیح است، پس جمع و تفریقش
+دقیق است و با هم مقایسه می‌شود. `dur_fa` آن را به جملهٔ فارسی و `dur_clock` به ساعت:دقیقه:ثانیه
+برمی‌گرداند، و `datetime_shift`/`datetime_gap` بازه را به لحظه گره می‌زنند:
+
+```qq
+import qq.time
+
+let d = dur_add(duration_h(2), duration_min(30))
+print(dur_fa(d))
+print(dur_clock(d))
+print(dur_fa(dur_sub(duration_min(1), duration_min(91))))
+let night = datetime_utc(days_from_civil(2028, 2, 28) * 86400000 + 23 * 3600000)
+print(iso(datetime_shift(night, duration_h(2))))
+print(dur_hours(datetime_gap(night, datetime_shift(night, duration_h(36)))))
+```
+```text
+۲ ساعت و ۳۰ دقیقه
+02:30:00
+−۱ ساعت و ۳۰ دقیقه
+2028-02-29T01:00:00+00:00
+36
+```
+
+`dur_abs` و `dur_clock` اندازهٔ بازه را می‌دهند و منفی را با علامت نگه می‌دارند؛ بریدن جزءها به سمت
+صفر است، پس `dur_hours(duration_min(0 - 90))` منفی یک است نه منفی دو.
 
 ## پلهٔ ۱۶ — آزمون: `qq.test`
 

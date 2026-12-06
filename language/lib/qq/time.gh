@@ -273,3 +273,100 @@ global H_MONTHS = ["محرم", "صفر", "ربیع‌الاول", "ربیع‌ا
 
 fn hijri_fa(h: Hijri) -> Str:
     return "\{h.day:p} \{H_MONTHS[h.month - 1]} \{h.year:p}"
+
+# ---- Duration: an exact span of time, in signed milliseconds ----
+# A span is an integer count of milliseconds, so it is exact and compares exactly.
+# Extraction truncates toward zero: `dur_hours(duration_min(0 - 90))` is -1, not -2.
+# Formatting keeps every non-zero unit, largest first, with Persian digits.
+
+struct Duration:
+    ms: Int
+
+fn duration_ms(n: Int) -> Duration:
+    return Duration(ms: n)
+
+fn duration_s(n: Int) -> Duration:
+    return Duration(ms: n * 1000)
+
+fn duration_min(n: Int) -> Duration:
+    return Duration(ms: n * 60000)
+
+fn duration_h(n: Int) -> Duration:
+    return Duration(ms: n * 3600000)
+
+fn duration_d(n: Int) -> Duration:
+    return Duration(ms: n * 86400000)
+
+fn dur_add(a: Duration, b: Duration) -> Duration:
+    return Duration(ms: a.ms + b.ms)
+
+fn dur_sub(a: Duration, b: Duration) -> Duration:
+    return Duration(ms: a.ms - b.ms)
+
+fn dur_scale(a: Duration, k: Int) -> Duration:
+    return Duration(ms: a.ms * k)
+
+fn dur_abs(a: Duration) -> Duration:
+    if a.ms < 0:
+        return Duration(ms: 0 - a.ms)
+    return a
+
+fn dur_secs(a: Duration) -> Int:
+    return a.ms / 1000
+
+fn dur_mins(a: Duration) -> Int:
+    return a.ms / 60000
+
+fn dur_hours(a: Duration) -> Int:
+    return a.ms / 3600000
+
+fn dur_days(a: Duration) -> Int:
+    return a.ms / 86400000
+
+fn dur_lt(a: Duration, b: Duration) -> Bool:
+    return a.ms < b.ms
+
+fn dur_le(a: Duration, b: Duration) -> Bool:
+    return a.ms <= b.ms
+
+fn dur_gt(a: Duration, b: Duration) -> Bool:
+    return a.ms > b.ms
+
+# "02:30:05" — whole seconds, hours without a cap; a negative span gives its size
+fn dur_clock(a: Duration) -> Str:
+    let s = dur_abs(a).ms / 1000
+    return "\{s / 3600:02}:\{(s / 60) % 60:02}:\{s % 60:02}"
+
+# "۱ روز و ۲ ساعت و ۳ دقیقه" — zero gives "۰ ثانیه"; a negative span carries a minus sign
+fn dur_fa(a: Duration) -> Str:
+    var sign = ""
+    var left = a.ms
+    if left < 0:
+        sign = "−"
+        left = 0 - left
+    if left == 0:
+        return "۰ ثانیه"
+    let d = left / 86400000
+    let h = (left / 3600000) % 24
+    let m = (left / 60000) % 60
+    let s = (left / 1000) % 60
+    let r = left % 1000
+    var parts: [Str] = []
+    if d > 0:
+        parts.push("\{d:p} روز")
+    if h > 0:
+        parts.push("\{h:p} ساعت")
+    if m > 0:
+        parts.push("\{m:p} دقیقه")
+    if s > 0:
+        parts.push("\{s:p} ثانیه")
+    if r > 0:
+        parts.push("\{r:p} میلی‌ثانیه")
+    return sign + parts.join(" و ")
+
+# Shifting a moment by a span keeps its offset, so the wall clock moves by exactly the span.
+fn datetime_shift(dt: DateTime, a: Duration) -> DateTime:
+    return datetime_from_ms(ms_from_datetime(dt) + a.ms, dt.offset)
+
+fn datetime_gap(a: DateTime, b: DateTime) -> Duration:
+    return Duration(ms: ms_from_datetime(b) - ms_from_datetime(a))
