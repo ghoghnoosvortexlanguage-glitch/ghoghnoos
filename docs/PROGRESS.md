@@ -1321,3 +1321,10 @@
 - **نمونهٔ آموزش:** پلهٔ ۱۵ نمونهٔ سوم گرفت (`datetime_fa`، `num_fa`، `pct_fa`) با خروجی واقعی؛ `tutorial-check` ۱۶۱ نمونه.
 - **دروازه‌ها:** `build.sh` rc=0 با نقطه‌ی ثابت؛ `run_tests.sh` ۲۱۴/۰؛ `golden.sh` ۱۹۱۵؛ `i18n-test.sh` PASS؛ `names-check.sh` سبز (۶۶۷ فایل)؛ `site-page-test.sh` rc=0 (۱۶۵ میلی‌ثانیه)؛ `site-pages.sh` → «68 sections, 33 levels, 161 samples».
 - **بند:** G802 در `prompts/master/CHECKLIST.md` تیک خورد؛ ۶۳ از ۲۷۸ بند کامل است.
+
+## G314 بسته شد + یکدست‌سازی نام در پرامپت‌ها — 2026-12-06
+- **G314:** هر هفده زیربندش پیش‌تر انجام شده بود و اکنون بند مادر تیک خورد: `.split`/`%=`، `.lines()`، کوتاه‌سازی هشت پیام خطا (۴۹۱→۳۸۸ نویسه)، `if x is Some(v)`، `for i, v in xs`، `elif` پس از `is`، پنج تابع `qq.lists`، `is_empty()` روی فهرست/نقشه/متن/`Bytes`، `first()`/`last()`، `get(i)` و پنج برش خودآزمایی کتابخانه. هر شکل نمونهٔ اجراشدنی در آموزش دارد.
+- **پرامپت‌ها:** در `prompts/` نام `qoqnoos` و پسوند `qq` جای خود را به `ghoghnoos`/`.gh` داد؛ پنج فایل این دور: `LEGACY_PHASES.md`، `MASTER_PROMPT.md`، `OWNER_WISHES.md`، `README.md`، `tracks/T25-site-and-particles.md`. ۲۴ جای باقی‌مانده همه مسیر واقعی پوشه روی دیسک‌اند (`/home/sadegh/karafzar/qoqnoos-lang`) و دست‌نخورده ماندند، چون دستور اجرایی با مسیر نبوده کار نمی‌کند؛ همین استثنا در سطر محافظ `prompts/master/README.md` صریح نوشته شد. پسوند `qq` در `prompts/` جز فایل یادداشت خود صاحب پروژه (untracked) نمانده.
+- **شمارش:** ۶۴ از ۲۷۹ بند چک‌لیست کامل است (۲۲٫۹٪).
+- **آزمون:** `scripts/names-check.sh` PASS (۶۶۷ فایل)؛ `scripts/tutorial-check.sh` PASS (۱۶۱ نمونه)؛ `scripts/i18n-test.sh` PASS (۳۰/۳۰)؛ `run_tests.sh` ۲۱۴ موفق / ۰ ناموفق؛ `scripts/golden.sh` ۱۹۱۵ خروجی برابر مرجع.
+- **بعدی:** G402 نیمهٔ دوم (`size_of`/`align_of`/`offset_of`) تا بند چیدمان G403 مسدود است؛ `Arc` تا اتمیک‌های G406؛ گزینهٔ باز بعدی G403 یا G407.
