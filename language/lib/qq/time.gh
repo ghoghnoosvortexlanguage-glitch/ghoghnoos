@@ -478,3 +478,24 @@ fn tz_now_iso(zone: Str) -> Option[Str]:
 # Whether the named zone can be read at all.
 fn tz_exists(zone: Str) -> Bool:
     return bytes_len(bytes(tz_loaded(zone))) >= 44
+
+# ---- Locally formatted text for a moment ----
+# Month names come from the Jalali table above; the weekday names follow the numbering of
+# `weekday_from_jdn` (1 = Monday .. 7 = Sunday), so the two stay in one order.
+
+global W_FA = ["دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه"]
+
+fn weekday_fa(dt: DateTime) -> Str:
+    return W_FA[weekday_from_jdn(jdn_from_civil(dt.year, dt.month, dt.day)) - 1]
+
+# "۹ آذر ۱۴۰۵"
+fn date_fa(dt: DateTime) -> Str:
+    return jalali_fa(jalali_from_datetime(dt))
+
+# "۱۴:۳۰:۰۵"
+fn clock_fa(dt: DateTime) -> Str:
+    return "\{dt.hour:02p}:\{dt.minute:02p}:\{dt.second:02p}"
+
+# "یکشنبه ۹ آذر ۱۴۰۵، ساعت ۱۴:۳۰:۰۵"
+fn datetime_fa(dt: DateTime) -> Str:
+    return weekday_fa(dt) + " " + date_fa(dt) + "، ساعت " + clock_fa(dt)

@@ -468,3 +468,28 @@ pub fn dec_cmp(a: Decimal, b: Decimal) -> Int:
     let x = BigInt(neg: a.neg and not la.is_empty(), limbs: la)
     let y = BigInt(neg: b.neg and not lb.is_empty(), limbs: lb)
     return big_cmp(x, y)
+
+# ---- Locally formatted numbers ----
+# Persian digits with the Persian thousands separator, and a percentage with one
+# decimal place: both are text forms the language itself produces, no library call.
+
+pub fn num_fa(n: Int) -> Str:
+    if n < 0:
+        return "−" + "\{0 - n:,p}"
+    return "\{n:,p}"
+
+# "۱۲٫۵٪" — one decimal place, computed with whole numbers so no rounding floats appear.
+# A zero whole answers "—" instead of dividing by zero.
+pub fn pct_fa(part: Int, whole: Int) -> Str:
+    if whole == 0:
+        return "—"
+    var a = part
+    var w = whole
+    var sign = ""
+    if a < 0:
+        sign = "−"
+        a = 0 - a
+    if w < 0:
+        w = 0 - w
+    let tenths = (a * 1000) / w
+    return sign + "\{(tenths / 10):,p}٫\{(tenths % 10):p}٪"
