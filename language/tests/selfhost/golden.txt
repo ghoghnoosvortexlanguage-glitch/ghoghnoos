@@ -933,7 +933,7 @@ parse	language/tests/native_gfx/text.gh	b7eb79e2fd0dd3283ab58cd57b5cdda723c9404b
 check	language/tests/native_gfx/text.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/native_gfx/text.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/native_gfx/text.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/native_sys/os.gh	01643265f14b7b38173b38187ee73dd478915ce55090fd60d227ba3af9d4fb9e
+tokens	language/tests/native_sys/os.gh	8b27821a272280382d2508e7bd9a4f4a2f79bb062ecf93798becadde17d52508
 parse	language/tests/native_sys/os.gh	866f8424f975541dc6422d3b96f3fa52de89757500ad607ceacebdd9418dcd61
 check	language/tests/native_sys/os.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/native_sys/os.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228

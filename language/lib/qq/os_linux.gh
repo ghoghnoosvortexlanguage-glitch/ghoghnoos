@@ -198,17 +198,18 @@ pub unsafe fn del_dir(path: Str) -> Int:
 pub unsafe fn move_path(from_path: Str, to_path: Str) -> Int:
     return __syscall(82, __ptr(cstr(from_path)), __ptr(cstr(to_path)), 0, 0, 0, 0)
 
-# فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶
-# (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.
-pub unsafe fn dir_names(path: Str) -> [Str]:
+# خواندن نام‌های یک پوشه از توصیف‌گر بازِ آن (۲۱۷ = getdents64)، نه از مسیر.
+# پوشهٔ بازمانده به‌عهدهٔ فراخوان است: این تابع توصیف‌گر را نمی‌بندد و از جایی
+# می‌خواند که مکان‌نما ایستاده؛ برای خواندن دوباره از آغاز، پیش از آن
+# `seek_to(fd, 0)` بزن. توصیف‌گر نامعتبر فهرست خالی می‌دهد.
+pub unsafe fn names_in(dirfd: Int) -> [Str]:
     var out: [Str] = []
-    let fd = open_read(path)
-    if fd < 0:
+    if dirfd < 0:
         return out
     let buf = __buf(4096)
     var more = true
     while more:
-        let n = __syscall(217, fd, __ptr(buf), 4096, 0, 0, 0)
+        let n = __syscall(217, dirfd, __ptr(buf), 4096, 0, 0, 0)
         if n <= 0:
             more = false
         else:
@@ -226,7 +227,19 @@ pub unsafe fn dir_names(path: Str) -> [Str]:
                     if name != "." and name != "..":
                         out.push(name)
                     off += reclen
-    close(fd)
+    return out
+
+# حذف `name` نسبی به توصیف‌گر پوشه (۲۶۳ = unlinkat با پرچم ۰)، بدون ساختن مسیر کامل.
+pub unsafe fn del_in(dirfd: Int, name: Str) -> Int:
+    return __syscall(263, dirfd, __ptr(cstr(name)), 0, 0, 0, 0)
+
+# فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶
+# (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.
+pub unsafe fn dir_names(path: Str) -> [Str]:
+    let fd = open_read(path)
+    let out = names_in(fd)
+    if fd >= 0:
+        close(fd)
     return out
 
 # ساختن لوله (۲۹۳ = pipe2 با پرچم ۰): دو توصیف‌گر چهاربایتی پشت سر هم،

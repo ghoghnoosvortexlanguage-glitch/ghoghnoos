@@ -40,3 +40,9 @@ unsafe:
     let afd = open_in(dfd, "a.txt", 0)
     print(dfd >= 0, afd >= 0, "[", read_all(afd, 8), "]")
     print(close(afd), close(dfd), open_in(dfd, "a.txt", 0))
+
+    let rfd = open_dir(sub)
+    print(len(names_in(rfd)), seek_to(rfd, 0), len(names_in(rfd)))
+    print(del_in(rfd, "a.txt"), "[", file_text(join_path(sub, "a.txt")), "]")
+    print(del_in(rfd, "a.txt"))
+    print(close(rfd))
