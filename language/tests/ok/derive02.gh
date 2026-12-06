@@ -1,5 +1,5 @@
 # @derive(Serialize, Deserialize): text both ways, bad input gives None, no silent fallback
-import qq.json
+import gh.json
 
 @derive(Serialize, Deserialize, Show)
 struct Q:

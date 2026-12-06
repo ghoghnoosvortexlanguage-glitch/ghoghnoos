@@ -1,0 +1,31 @@
+# gh.style — سازندهٔ شیوه‌نامه برای صفحه‌های وب
+#
+# چرا: پیش از این، شیوه‌نامهٔ صفحه‌های غغنوس در سایت متن دست‌نویس بود؛ یعنی قاعده‌ها
+# به‌صورت رشتهٔ «گزینشگر{ویژگی:مقدار}» نوشته می‌شدند. اینجا هیچ متن خامی نوشته نمی‌شود:
+# هر اعلان یک فراخوانی `decl(ویژگی، مقدار)` است، هر قاعده یک `rule(گزینشگر، اعلان‌ها)` و
+# هر شرط رسانه‌ای یک `media(شرط، قاعده‌ها)`. متن نهایی شیوه‌نامه را همین چهار تابع می‌سازند،
+# پس ستون فقرات صفحه‌های سایت با خود زبان بیان می‌شود و یک جا نگه‌داری می‌شود.
+
+fn decl(prop: Str, value: Str) -> Str:
+    return prop + ":" + value
+
+fn rule(sel: Str, decls: [Str]) -> Str:
+    return sel + "{" + decls.join(";") + "}"
+
+fn rule1(sel: Str, prop: Str, value: Str) -> Str:
+    return sel + "{" + decl(prop, value) + "}"
+
+fn media(query: Str, rules: [Str]) -> Str:
+    return "@media " + query + "{" + rules.join("") + "}"
+
+fn font_face(family: Str, weight: Int, url: Str) -> Str:
+    var d: [Str] = []
+    d.push(decl("font-family", family))
+    d.push(decl("font-style", "normal"))
+    d.push(decl("font-weight", str(weight)))
+    d.push(decl("font-display", "swap"))
+    d.push(decl("src", "url(" + url + ") format('woff2')"))
+    return "@font-face{" + d.join(";") + "}"
+
+fn sheet(rules: [Str]) -> Str:
+    return rules.join("\n") + "\n"

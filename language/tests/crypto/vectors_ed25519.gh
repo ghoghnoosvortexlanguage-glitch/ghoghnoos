@@ -1,9 +1,9 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Official Ed25519 test vectors of RFC 8032 section 7.1, taken byte for byte from the RFC text file
 # (sha256 of that file: ed63657ff389301282b169b0abde9b5dd2c7e4d524fdfa5da6ff3094fc93c4c3), plus negative cases the RFC requires to be rejected.
-# QQ_CRYPTO_QUICK=1 keeps the first two vectors and the short checks (the interpreter is slow on 256-step ladders).
-import qq.ed25519
-import qq.crypto
+# GH_CRYPTO_QUICK=1 keeps the first two vectors and the short checks (the interpreter is slow on 256-step ladders).
+import gh.ed25519
+import gh.crypto
 
 struct EdVec:
     name: Str
@@ -89,7 +89,7 @@ fn ed_vectors() -> [EdVec]:
 
 var vecs = ed_vectors()
 var n = len(vecs)
-if env("QQ_CRYPTO_QUICK") != "":
+if env("GH_CRYPTO_QUICK") != "":
     n = 2
 for i in 0..n:
     let v = vecs[i]

@@ -1,0 +1,515 @@
+# gh.mlkem — ML-KEM (FIPS 203)، کلید عمومی پساکوانتومی (KEM).
+#
+# چرا این ماژول: پیش از این، رمزنگاری غغنوس کلاسیک بود (منحنی بیضوی، خم X25519، AES-GCM) و
+# همه‌شان با رایانهٔ کوانتومی بزرگ می‌شکنند. ML-KEM همان چیزی است که FIPS 203 استاندارد کرده و
+# از شبکهٔ مشبک استفاده می‌کند: نه لگاریتم گسسته، نه تجزیهٔ عدد.
+#
+# همه‌چیز از خود مشخصات آمده: چندجمله‌ای‌ها آرایه‌ای از ۲۵۶ عدد در پیمانهٔ ۳۳۲۹ = q،
+# NTT با ζ = ۱۷ و ζ^BitRev7(i) — بدون نمایش مانتگومری، پس هر عدد همان مقدار ریاضی است و
+# خواندن کد با کاغذ ممکن است. ۳۳۰۳ در پایان NTT^{-1} همان ۱۲۸^{-۱} در همین پیمانه است.
+import gh.sha3
+
+global mlkem_q = 3329
+global mlkem_n = 256
+
+# BitRev7: هفت بیت را برمی‌گرداند (ترتیب ریشه‌های واحد در NTT).
+pub fn mlkem_bitrev7(b: Int) -> Int:
+    var r = 0
+    var i = 0
+    while i < 7:
+        r = r * 2 + ((b >> i) & 1)
+        i += 1
+    return r
+
+# توان در پیمانهٔ q بدون سرریز: هر ضرب کمتر از ۳۳۲۹² است.
+pub fn mlkem_pow(base: Int, exp: Int) -> Int:
+    var r = 1
+    var b = base % mlkem_q
+    var e = exp
+    while e > 0:
+        if e % 2 == 1:
+            r = (r * b) % mlkem_q
+        b = (b * b) % mlkem_q
+        e = e / 2
+    return r
+
+# ۱۲۸ ریشهٔ NTT: ζ^BitRev7(i) mod q برای i = ۰ تا ۱۲۷.
+# یک بار ساخته و در حافظه می‌ماند: ساختنش ۱۲۸ توان است و NTT در هر فراخوانی به آن نیاز دارد.
+global mlkem_zeta_table: [Int] = []
+
+pub fn mlkem_zetas() -> [Int]:
+    if len(mlkem_zeta_table) == 0:
+        var i = 0
+        while i < 128:
+            mlkem_zeta_table.push(mlkem_pow(17, mlkem_bitrev7(i)))
+            i += 1
+    return mlkem_zeta_table
+
+# NTT (الگوریتم ۹ مشخصات): پروانهٔ Cooley–Tukey در جای خود.
+pub fn mlkem_ntt(f: [Int]) -> [Int]:
+    let zetas = mlkem_zetas()
+    var a = f
+    var len_ = 128
+    var k = 1
+    while len_ >= 2:
+        var start = 0
+        while start < mlkem_n:
+            let zeta = zetas[k]
+            k += 1
+            var j = start
+            while j < start + len_:
+                let t = (zeta * a[j + len_]) % mlkem_q
+                a[j + len_] = (a[j] - t + mlkem_q) % mlkem_q
+                a[j] = (a[j] + t) % mlkem_q
+                j += 1
+            start = start + 2 * len_
+        len_ = len_ / 2
+    return a
+
+# NTT^{-1} (الگوریتم ۱۰): همان ریشه‌ها به ترتیب وارونه، بعد ضرب در ۱۲۸^{-۱} = ۳۳۰۳.
+pub fn mlkem_intt(f: [Int]) -> [Int]:
+    let zetas = mlkem_zetas()
+    var a = f
+    var len_ = 2
+    var k = 127
+    while len_ <= 128:
+        var start = 0
+        while start < mlkem_n:
+            let zeta = zetas[k]
+            k -= 1
+            var j = start
+            while j < start + len_:
+                let t = a[j]
+                a[j] = (t + a[j + len_]) % mlkem_q
+                a[j + len_] = ((a[j + len_] - t + mlkem_q) % mlkem_q) * zeta % mlkem_q
+                j += 1
+            start = start + 2 * len_
+        len_ = 2 * len_
+    var i = 0
+    while i < mlkem_n:
+        a[i] = a[i] * 3303 % mlkem_q
+        i += 1
+    return a
+
+# نمونه‌گیری CBD_η از ۶۴·η بایت (الگوریتم ۷): تفاضل بیت‌های مثبت و منفی.
+pub fn mlkem_cbd(input_bytes: [Int], eta: Int) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < mlkem_n:
+        var a = 0
+        var b = 0
+        var j = 0
+        while j < eta:
+            let bit_x = i * 2 * eta + j
+            let bit_y = i * 2 * eta + eta + j
+            a += (input_bytes[bit_x / 8] >> (bit_x % 8)) & 1
+            b += (input_bytes[bit_y / 8] >> (bit_y % 8)) & 1
+            j += 1
+        out.push((a - b + mlkem_q) % mlkem_q)
+        i += 1
+    return out
+
+# نمونه‌گیری یکنواخت از یک جریان بایت (الگوریتم ۸، رانش ردّ): سه بایت، دو نامزد،
+# نامزدِ کمتر از q پذیرفته می‌شود.
+pub fn mlkem_sample_ntt(stream: [Int]) -> [Int]:
+    var out: [Int] = []
+    var pos = 0
+    while len(out) < mlkem_n:
+        let b0 = stream[pos]
+        let b1 = stream[pos + 1]
+        let b2 = stream[pos + 2]
+        pos += 3
+        let d1 = b0 + 256 * (b1 & 15)
+        let d2 = (b1 >> 4) + 16 * b2
+        if d1 < mlkem_q:
+            out.push(d1)
+        if d2 < mlkem_q and len(out) < mlkem_n:
+            out.push(d2)
+    return out
+
+# ByteEncode12: هر ضریب ۱۲ بیت، کم‌ارزش‌ترین بیت اول (الگوریتم ۵).
+pub fn mlkem_encode12(poly: [Int]) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < mlkem_n:
+        let a = poly[i] % 4096
+        let b = poly[i + 1] % 4096
+        out.push(a & 255)
+        out.push(((a >> 8) & 15) | ((b & 15) << 4))
+        out.push((b >> 4) & 255)
+        i += 2
+    return out
+
+# چندجمله‌ای صفر.
+pub fn mlkem_zero() -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < mlkem_n:
+        out.push(0)
+        i += 1
+    return out
+
+# جمع دو چندجمله‌ای در پیمانهٔ q.
+pub fn mlkem_add(a: [Int], b: [Int]) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < mlkem_n:
+        out.push((a[i] + b[i]) % mlkem_q)
+        i += 1
+    return out
+
+# ضرب پایه (الگوریتم ۱۲): جفت‌های ضرایب با ریشهٔ ζ^{2·BitRev7(i)+1}.
+pub fn mlkem_basemul(a: [Int], b: [Int]) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < 128:
+        let zeta = mlkem_pow(17, 2 * mlkem_bitrev7(i) + 1)
+        let a0 = a[2 * i]
+        let a1 = a[2 * i + 1]
+        let b0 = b[2 * i]
+        let b1 = b[2 * i + 1]
+        out.push((a0 * b0 + a1 * b1 % mlkem_q * zeta) % mlkem_q)
+        out.push((a0 * b1 + a1 * b0) % mlkem_q)
+        i += 1
+    return out
+
+# ضرب ماتریس در بردار در دامنهٔ NTT: (Â ∘ ŝ)[i] = Σ_j Â[i][j] ∘ ŝ[j].
+pub fn mlkem_mat_vec(a_hat: [[Int]], v: [[Int]], k: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    var i = 0
+    while i < k:
+        var acc = mlkem_zero()
+        var j = 0
+        while j < k:
+            acc = mlkem_add(acc, mlkem_basemul(a_hat[i * k + j], v[j]))
+            j += 1
+        out.push(acc)
+        i += 1
+    return out
+
+# الحاق دو آرایهٔ بایت.
+pub fn mlkem_cat(a: [Int], b: [Int]) -> [Int]:
+    var out = a
+    for x in b:
+        out.push(x)
+    return out
+
+# ۲ به توان b برای b کوچک (عرض بسته‌بندی و پیمانهٔ بیت).
+pub fn mlkem_pow2(b: Int) -> Int:
+    var r = 1
+    var i = 0
+    while i < b:
+        r = r * 2
+        i += 1
+    return r
+
+# ByteEncode_d (الگوریتم ۵): هر ضریب d بیت، کم‌ارزش‌ترین بیت اول، پیوسته در بایت‌ها.
+pub fn mlkem_encode_d(poly: [Int], d: Int) -> [Int]:
+    var out: [Int] = []
+    var acc = 0
+    var bits = 0
+    var i = 0
+    while i < mlkem_n:
+        acc = acc + poly[i] * mlkem_pow2(bits)
+        bits += d
+        while bits >= 8:
+            out.push(acc & 255)
+            acc = acc >> 8
+            bits -= 8
+        i += 1
+    if bits > 0:
+        out.push(acc & 255)
+    return out
+
+# ByteDecode_d (الگوریتم ۶): وارونهٔ بالا.
+pub fn mlkem_decode_d(data: [Int], d: Int) -> [Int]:
+    var out: [Int] = []
+    var acc = 0
+    var bits = 0
+    var pos = 0
+    let mask = mlkem_pow2(d) - 1
+    while len(out) < mlkem_n:
+        while bits < d:
+            acc = acc + data[pos] * mlkem_pow2(bits)
+            pos += 1
+            bits += 8
+        out.push(acc & mask)
+        acc = acc >> d
+        bits -= d
+    return out
+
+# Compress_d (الگوریتم ۴): گرد کردن x به d بیت.
+pub fn mlkem_compress(x: Int, d: Int) -> Int:
+    return (((x << d) + 1664) / mlkem_q) % mlkem_pow2(d)
+
+# Decompress_d: بازگرداندن به نزدیک‌ترین ضریب در پیمانهٔ q.
+pub fn mlkem_decompress(y: Int, d: Int) -> Int:
+    return (mlkem_q * y + mlkem_pow2(d - 1)) / mlkem_pow2(d)
+
+# تفاضل دو چندجمله‌ای در پیمانهٔ q.
+pub fn mlkem_sub(a: [Int], b: [Int]) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < mlkem_n:
+        out.push((a[i] - b[i] + mlkem_q) % mlkem_q)
+        i += 1
+    return out
+
+# ماتریس Â و بردار در دامنهٔ NTT، با ماتریس جای‌گشته: (Âᵀ ∘ ŷ)[i] = Σ_j Â[j][i] ∘ ŷ[j].
+pub fn mlkem_mat_t_vec(a_hat: [[Int]], v: [[Int]], k: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    var i = 0
+    while i < k:
+        var acc = mlkem_zero()
+        var j = 0
+        while j < k:
+            acc = mlkem_add(acc, mlkem_basemul(a_hat[j * k + i], v[j]))
+            j += 1
+        out.push(acc)
+        i += 1
+    return out
+
+# ماتریس Â از بذر ρ (الگوریتم ۱۳): Â[i][j] = SampleNTT(XOF(ρ, j, i)).
+pub fn mlkem_expand_a(rho: [Int], k: Int) -> [[Int]]:
+    var a_hat: [[Int]] = []
+    var i = 0
+    while i < k:
+        var j = 0
+        while j < k:
+            a_hat.push(mlkem_sample_ntt(shake128(mlkem_cat(mlkem_cat(rho, [j]), [i]), 2048)))
+            j += 1
+        i += 1
+    return a_hat
+
+# K-PKE.Encrypt (الگوریتم ۱۴): پیام m بایتی، بذر تصادفی r، کلید عمومی ek.
+# خروجی رمزنهشته (c1 || c2) است.
+pub fn mlkem_pke_encrypt(ek: [Int], m: [Int], r: [Int], k: Int, eta1: Int, eta2: Int, du: Int, dv: Int) -> [Int]:
+    var t_hat: [[Int]] = []
+    var rho: [Int] = []
+    var i = 0
+    while i < k:
+        t_hat.push(mlkem_decode_d(mlkem_slice(ek, 384 * i, 384 * i + 384), 12))
+        i += 1
+    i = 0
+    while i < 32:
+        rho.push(ek[384 * k + i])
+        i += 1
+    let a_hat = mlkem_expand_a(rho, k)
+    var y_hat: [[Int]] = []
+    var e1: [[Int]] = []
+    var ctr = 0
+    i = 0
+    while i < k:
+        y_hat.push(mlkem_ntt(mlkem_cbd(shake256(mlkem_cat(r, [ctr]), 64 * eta1), eta1)))
+        ctr += 1
+        i += 1
+    i = 0
+    while i < k:
+        e1.push(mlkem_cbd(shake256(mlkem_cat(r, [ctr]), 64 * eta2), eta2))
+        ctr += 1
+        i += 1
+    let e2 = mlkem_cbd(shake256(mlkem_cat(r, [ctr]), 64 * eta2), eta2)
+    var u_hat = mlkem_mat_t_vec(a_hat, y_hat, k)
+    var u: [[Int]] = []
+    i = 0
+    while i < k:
+        u.push(mlkem_add(mlkem_intt(u_hat[i]), e1[i]))
+        i += 1
+    var v_acc = mlkem_zero()
+    i = 0
+    while i < k:
+        v_acc = mlkem_add(v_acc, mlkem_basemul(t_hat[i], y_hat[i]))
+        i += 1
+    let m_bits = mlkem_decode_d(m, 1)
+    var v = mlkem_add(mlkem_intt(v_acc), e2)
+    i = 0
+    while i < mlkem_n:
+        v[i] = (v[i] + mlkem_decompress(m_bits[i], 1)) % mlkem_q
+        i += 1
+    var c: [Int] = []
+    i = 0
+    while i < k:
+        var cu: [Int] = []
+        var j = 0
+        while j < mlkem_n:
+            cu.push(mlkem_compress(u[i][j], du))
+            j += 1
+        c = mlkem_cat(c, mlkem_encode_d(cu, du))
+        i += 1
+    var cv: [Int] = []
+    i = 0
+    while i < mlkem_n:
+        cv.push(mlkem_compress(v[i], dv))
+        i += 1
+    return mlkem_cat(c, mlkem_encode_d(cv, dv))
+
+# برش یک بازه از آرایه (پایان بازنشده).
+pub fn mlkem_slice(data: [Int], from: Int, to: Int) -> [Int]:
+    var out: [Int] = []
+    var i = from
+    while i < to:
+        out.push(data[i])
+        i += 1
+    return out
+
+# K-PKE.Decrypt (الگوریتم ۱۵): از رمزنهشته پیام ۳۲ بایتی برمی‌گردد.
+pub fn mlkem_pke_decrypt(dk_pke: [Int], c: [Int], k: Int, du: Int, dv: Int) -> [Int]:
+    var u: [[Int]] = []
+    var i = 0
+    while i < k:
+        let part = mlkem_decode_d(mlkem_slice(c, 32 * du * i, 32 * du * (i + 1)), du)
+        var cu: [Int] = []
+        var j = 0
+        while j < mlkem_n:
+            cu.push(mlkem_decompress(part[j], du))
+            j += 1
+        u.push(cu)
+        i += 1
+    let c2 = mlkem_slice(c, 32 * du * k, 32 * du * k + 32 * dv)
+    let v_part = mlkem_decode_d(c2, dv)
+    var v: [Int] = []
+    i = 0
+    while i < mlkem_n:
+        v.push(mlkem_decompress(v_part[i], dv))
+        i += 1
+    var u_hat: [[Int]] = []
+    i = 0
+    while i < k:
+        u_hat.push(mlkem_ntt(u[i]))
+        i += 1
+    var acc = mlkem_zero()
+    i = 0
+    while i < k:
+        let s_hat = mlkem_decode_d(mlkem_slice(dk_pke, 384 * i, 384 * i + 384), 12)
+        acc = mlkem_add(acc, mlkem_basemul(s_hat, u_hat[i]))
+        i += 1
+    let w = mlkem_sub(v, mlkem_intt(acc))
+    var bits: [Int] = []
+    i = 0
+    while i < mlkem_n:
+        bits.push(mlkem_compress(w[i], 1))
+        i += 1
+    return mlkem_encode_d(bits, 1)
+pub fn mlkem_keygen(k: Int, eta: Int, d: [Int], z: [Int]) -> [[Int]]:
+    let g = sha3_512(mlkem_cat(d, [k]))
+    var rho: [Int] = []
+    var sigma: [Int] = []
+    var i = 0
+    while i < 32:
+        rho.push(g[i])
+        sigma.push(g[i + 32])
+        i += 1
+    var a_hat: [[Int]] = []
+    i = 0
+    while i < k:
+        var j = 0
+        while j < k:
+            a_hat.push(mlkem_sample_ntt(shake128(mlkem_cat(mlkem_cat(rho, [j]), [i]), 2048)))
+            j += 1
+        i += 1
+    var s_hat: [[Int]] = []
+    var e_hat: [[Int]] = []
+    var ctr = 0
+    i = 0
+    while i < 2 * k:
+        let poly = mlkem_cbd(shake256(mlkem_cat(sigma, [ctr]), 64 * eta), eta)
+        if i < k:
+            s_hat.push(mlkem_ntt(poly))
+        else:
+            e_hat.push(mlkem_ntt(poly))
+        ctr += 1
+        i += 1
+    let t_hat = mlkem_mat_vec(a_hat, s_hat, k)
+    var ek: [Int] = []
+    i = 0
+    while i < k:
+        ek = mlkem_cat(ek, mlkem_encode12(mlkem_add(t_hat[i], e_hat[i])))
+        i += 1
+    ek = mlkem_cat(ek, rho)
+    var dk: [Int] = []
+    i = 0
+    while i < k:
+        dk = mlkem_cat(dk, mlkem_encode12(s_hat[i]))
+        i += 1
+    dk = mlkem_cat(dk, ek)
+    dk = mlkem_cat(dk, sha3_256(ek))
+    dk = mlkem_cat(dk, z)
+    return [ek, dk]
+
+# برابری دو آرایهٔ بایت.
+pub fn mlkem_eq(a: [Int], b: [Int]) -> Bool:
+    if len(a) != len(b):
+        return false
+    var i = 0
+    while i < len(a):
+        if a[i] != b[i]:
+            return false
+        i += 1
+    return true
+
+# Encaps (الگوریتم ۱۷): از کلید عمومی و پیامِ تصادفیِ ۳۲ بایتی، [کلید مشترک، رمزنهشته].
+# پیام m را خودِ فراخواننده می‌دهد تا آزمون با بردار استاندارد قطعی شود؛ در کاربرد واقعی
+# همان ۳۲ بایتِ تصادفی است.
+pub fn mlkem_encaps(ek: [Int], m: [Int], k: Int, eta1: Int, eta2: Int, du: Int, dv: Int) -> [[Int]]:
+    let g = sha3_512(mlkem_cat(m, sha3_256(ek)))
+    var key: [Int] = []
+    var r: [Int] = []
+    var i = 0
+    while i < 32:
+        key.push(g[i])
+        r.push(g[i + 32])
+        i += 1
+    let c = mlkem_pke_encrypt(ek, m, r, k, eta1, eta2, du, dv)
+    return [key, c]
+
+# Decaps (الگوریتم ۱۸): از کلید خصوصی و رمزنهشته، کلید مشترک ۳۲ بایتی.
+# اگر رمزنهشته دست‌کاری شده باشد، به‌جای خطا کلیدِ ردِّ ضمنی برمی‌گردد (J(z || c)).
+pub fn mlkem_decaps(dk: [Int], c: [Int], k: Int, eta1: Int, eta2: Int, du: Int, dv: Int) -> [Int]:
+    let dk_pke = mlkem_slice(dk, 0, 384 * k)
+    let ek = mlkem_slice(dk, 384 * k, 768 * k + 32)
+    let h = mlkem_slice(dk, 768 * k + 32, 768 * k + 64)
+    let z = mlkem_slice(dk, 768 * k + 64, 768 * k + 96)
+    let m2 = mlkem_pke_decrypt(dk_pke, c, k, du, dv)
+    let g = sha3_512(mlkem_cat(m2, h))
+    var key: [Int] = []
+    var r: [Int] = []
+    var i = 0
+    while i < 32:
+        key.push(g[i])
+        r.push(g[i + 32])
+        i += 1
+    let c2 = mlkem_pke_encrypt(ek, m2, r, k, eta1, eta2, du, dv)
+    if mlkem_eq(c, c2):
+        return key
+    return shake256(mlkem_cat(z, c), 32)
+
+# ── سه پارامترست استاندارد ────────────────────────────────────────────────
+# ۵۱۲: k=۲، η₁=۳، η₂=۲، du=۱۰، dv=۴    ۷۶۸: k=۳، η₁=η₂=۲، du=۱۰، dv=۴
+# ۱۰۲۴: k=۴، η₁=η₂=۲، du=۱۱، dv=۵
+
+pub fn mlkem512_keygen(d: [Int], z: [Int]) -> [[Int]]:
+    return mlkem_keygen(2, 3, d, z)
+
+pub fn mlkem512_encaps(ek: [Int], m: [Int]) -> [[Int]]:
+    return mlkem_encaps(ek, m, 2, 3, 2, 10, 4)
+
+pub fn mlkem512_decaps(dk: [Int], c: [Int]) -> [Int]:
+    return mlkem_decaps(dk, c, 2, 3, 2, 10, 4)
+
+pub fn mlkem768_keygen(d: [Int], z: [Int]) -> [[Int]]:
+    return mlkem_keygen(3, 2, d, z)
+
+pub fn mlkem768_encaps(ek: [Int], m: [Int]) -> [[Int]]:
+    return mlkem_encaps(ek, m, 3, 2, 2, 10, 4)
+
+pub fn mlkem768_decaps(dk: [Int], c: [Int]) -> [Int]:
+    return mlkem_decaps(dk, c, 3, 2, 2, 10, 4)
+
+pub fn mlkem1024_keygen(d: [Int], z: [Int]) -> [[Int]]:
+    return mlkem_keygen(4, 2, d, z)
+
+pub fn mlkem1024_encaps(ek: [Int], m: [Int]) -> [[Int]]:
+    return mlkem_encaps(ek, m, 4, 2, 2, 11, 5)
+
+pub fn mlkem1024_decaps(dk: [Int], c: [Int]) -> [Int]:
+    return mlkem_decaps(dk, c, 4, 2, 2, 11, 5)

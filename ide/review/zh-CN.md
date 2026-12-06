@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | 列出内置函数 |  |
 | `main.u_check` | check syntax and types only | 仅检查语法和类型 |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | 以 error:LINE: 消息 的形式输出错误（供工具和 IDE 使用） |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | 消息语言: 30 种语言代码之一（默认: QQ_LANG 或 fa） |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | 消息语言: 30 种语言代码之一（默认: GH_LANG 或 fa） |  |
 | `main.u_run` | type-check and run with the interpreter | 检查类型并用解释器运行 |  |
 | `main.u_tokens` | show the tokens | 显示词法单元 |  |
 | `main.u_version` | show the version | 显示版本 |  |

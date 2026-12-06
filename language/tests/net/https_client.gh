@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# qq.web over https against the local test server of scripts/tls-test.sh: https_client.gh <port>
-import qq.web
+# gh.web over https against the local test server of scripts/tls-test.sh: https_client.gh <port>
+import gh.web
 let body = web_request("GET", "https://localhost:" + arg(1) + "/", "", "", 15000)
 print("status:", web_status())
 print("error:", web_error())

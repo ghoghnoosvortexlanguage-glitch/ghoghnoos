@@ -9,7 +9,7 @@ else:
     print("connect:", c >= 0)
     let s = tcp_accept(srv, 2000)
     print("accept:", s >= 0)
-    print("send:", tcp_send(c, "سلام ققنوس\n"))
+    print("send:", tcp_send(c, "سلام غغنوس\n"))
     print("server got:", tcp_recv(s, 2000))
     print("reply:", tcp_send(s, "pong"))
     print("client got:", tcp_recv(c, 2000))

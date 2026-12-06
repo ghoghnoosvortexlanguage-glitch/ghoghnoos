@@ -6,7 +6,7 @@ print("[\{n:#x}]")
 print("[\{n:#010b}]")
 print("[\{1234567:,}]")
 print("[\{3.14159:.2f}]")
-let name = "ققنوس"
+let name = "غغنوس"
 print("[\{name:>8}]")
 print("[\{name:^9}]")
 print("[\{n:p}]")

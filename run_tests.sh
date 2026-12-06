@@ -2,7 +2,7 @@
 set -u
 cd "$(dirname "$0")"
 [ -x ./bin/ghoghnoos ] || bash scripts/build.sh || { echo "ساخت ناموفق بود"; exit 1; }
-BIN="${QQ_BIN:-./bin/ghoghnoos}"
+BIN="${GH_BIN:-./bin/ghoghnoos}"
 pass=0
 fail=0
 

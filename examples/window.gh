@@ -9,7 +9,7 @@ var going = true
 while going:
     fill_rect(0, 0, 640, 400, 0xFF1E1D2C)
     gradient(0, 0, 640, 60, 0xFF5B2FC9, 0xFFFF9A2E, false)
-    draw_text("ققنوس — GhOGhNOOS", 20, 30, 22, 0xFFFFFFFF, 1)
+    draw_text("غغنوس — GhOGhNOOS", 20, 30, 22, 0xFFFFFFFF, 1)
     fill_circle(x, y, 30, 0xFFFF9A2E)
     present()
     let ev = next_event(1000)

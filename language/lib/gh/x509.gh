@@ -1,0 +1,1283 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,
+# chain signatures and dates, DNS SAN, basicConstraints, keyUsage, extendedKeyUsage and DNS nameConstraints.
+# Unsupported critical extensions and unsupported name-constraint forms are rejected. Signatures: ECDSA P-256/P-384
+# and RSA >=2048 bits.
+import gh.crypto
+
+# ---------------- DER ----------------
+# element at pos: [tag, content start, content length, end, header start]; tag -1 when malformed
+fn der(b: [Int], pos: Int) -> [Int]:
+    if pos < 0 or pos + 2 > len(b):
+        return [-1, 0, 0, 0, 0]
+    let tag = b[pos]
+    var p = pos + 1
+    if tag & 31 == 31:
+        if p >= len(b) or b[p] & 127 == 0:
+            return [-1, 0, 0, 0, 0]
+        var tag_num = 0
+        var first_tag_octet = true
+        var tag_done = false
+        while p < len(b) and not tag_done:
+            let t = b[p]
+            if first_tag_octet and t & 127 == 0:
+                return [-1, 0, 0, 0, 0]
+            first_tag_octet = false
+            if tag_num > 16777215:
+                return [-1, 0, 0, 0, 0]
+            tag_num = tag_num * 128 + (t & 127)
+            p += 1
+            tag_done = (t & 128) == 0
+        if not tag_done or tag_num < 31:
+            return [-1, 0, 0, 0, 0]
+    if p >= len(b):
+        return [-1, 0, 0, 0, 0]
+    var l = b[p]
+    p += 1
+    if l >= 128:
+        let k = l - 128
+        if k < 1 or k > 4 or p + k > len(b) or b[p] == 0:
+            return [-1, 0, 0, 0, 0]
+        l = 0
+        for i in 0..k:
+            l = l * 256 + b[p + i]
+        p += k
+        if l < 128:
+            return [-1, 0, 0, 0, 0]
+    if p + l > len(b):
+        return [-1, 0, 0, 0, 0]
+    return [tag, p, l, p + l, pos]
+
+fn der_compare_elements(b: [Int], left_start: Int, left_end: Int, right_start: Int, right_end: Int) -> Int:
+    var i = 0
+    while left_start + i < left_end and right_start + i < right_end:
+        if b[left_start + i] < b[right_start + i]:
+            return -1
+        if b[left_start + i] > b[right_start + i]:
+            return 1
+        i += 1
+    let left_len = left_end - left_start
+    let right_len = right_end - right_start
+    if left_len < right_len:
+        return -1
+    if left_len > right_len:
+        return 1
+    return 0
+
+# Validate a single, fully-consumed DER tree. This prevents child parsers from accepting a valid prefix.
+fn der_tree_valid(b: [Int], pos: Int, limit: Int, depth: Int) -> Bool:
+    if depth > 32 or pos < 0 or limit > len(b) or pos >= limit:
+        return false
+    let e = der(b, pos)
+    if e[0] < 0 or e[3] != limit:
+        return false
+    if e[0] & 32 != 0:
+        var p = e[1]
+        var previous_start = -1
+        var previous_end = -1
+        while p < e[3]:
+            let child = der(b, p)
+            if child[0] < 0 or child[3] <= p or not der_tree_valid(b, p, child[3], depth + 1):
+                return false
+            if e[0] & 192 == 0 and e[0] & 31 == 17 and previous_start >= 0 and der_compare_elements(b, previous_start, previous_end, p, child[3]) > 0:
+                return false
+            previous_start = p
+            previous_end = child[3]
+            p = child[3]
+        if p != e[3]:
+            return false
+    elif e[0] & 192 == 0:
+        let tag_number = e[0] & 31
+        if tag_number == 0 or tag_number == 16 or tag_number == 17:
+            return false
+        if tag_number == 1 and (e[2] != 1 or (b[e[1]] != 0 and b[e[1]] != 255)):
+            return false
+        if tag_number == 2:
+            if e[2] == 0:
+                return false
+            if e[2] > 1 and ((b[e[1]] == 0 and b[e[1] + 1] & 128 == 0) or (b[e[1]] == 255 and b[e[1] + 1] & 128 != 0)):
+                return false
+        if tag_number == 3:
+            if e[2] == 0 or b[e[1]] > 7:
+                return false
+            let unused = b[e[1]]
+            if e[2] == 1 and unused != 0:
+                return false
+            if e[2] > 1 and unused > 0 and (b[e[3] - 1] & ((1 << unused) - 1)) != 0:
+                return false
+        if tag_number == 5 and e[2] != 0:
+            return false
+        if tag_number == 6:
+            if e[2] == 0:
+                return false
+            var at_start = true
+            var ended = true
+            for i in 0..e[2]:
+                let octet = b[e[1] + i]
+                if at_start and octet == 128:
+                    return false
+                at_start = (octet & 128) == 0
+                ended = at_start
+            if not ended:
+                return false
+    return true
+
+fn der_nonnegative_int(b: [Int], e: [Int], max_bytes: Int) -> Int:
+    if e[0] != 2 or e[2] == 0 or e[2] > max_bytes:
+        return -1
+    let first = b[e[1]]
+    if first & 128 != 0:
+        return -1
+    if e[2] > 1 and first == 0 and b[e[1] + 1] & 128 == 0:
+        return -1
+    if e[2] > 4:
+        return 1
+    var value = 0
+    for i in 0..e[2]:
+        if value > 8388607:
+            return -1
+        value = value * 256 + b[e[1] + i]
+    return value
+
+fn der_valid_time(b: [Int], e: [Int]) -> Bool:
+    if (e[0] == 23 and e[2] != 13) or (e[0] == 24 and e[2] != 15) or (e[0] != 23 and e[0] != 24):
+        return false
+    if b[e[1] + e[2] - 1] != 90:
+        return false
+    for i in 0..e[2] - 1:
+        let c = b[e[1] + i]
+        if c < 48 or c > 57:
+            return false
+    var p = 0
+    var year = 0
+    if e[0] == 23:
+        year = (b[e[1]] - 48) * 10 + b[e[1] + 1] - 48
+        if year < 50:
+            year += 2000
+        else:
+            year += 1900
+        p = 2
+    else:
+        year = (b[e[1]] - 48) * 1000 + (b[e[1] + 1] - 48) * 100 + (b[e[1] + 2] - 48) * 10 + b[e[1] + 3] - 48
+        p = 4
+    let month = (b[e[1] + p] - 48) * 10 + b[e[1] + p + 1] - 48
+    let day = (b[e[1] + p + 2] - 48) * 10 + b[e[1] + p + 3] - 48
+    let hour = (b[e[1] + p + 4] - 48) * 10 + b[e[1] + p + 5] - 48
+    let minute = (b[e[1] + p + 6] - 48) * 10 + b[e[1] + p + 7] - 48
+    let second = (b[e[1] + p + 8] - 48) * 10 + b[e[1] + p + 9] - 48
+    if month < 1 or month > 12 or day < 1 or hour > 23 or minute > 59 or second > 59:
+        return false
+    var days = 31
+    if month == 4 or month == 6 or month == 9 or month == 11:
+        days = 30
+    elif month == 2:
+        days = 28
+        if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):
+            days = 29
+    return day <= days
+
+# the children of a constructed element (each as [tag, start, length, end])
+fn der_children(b: [Int], e: [Int]) -> [[Int]]:
+    var out: [[Int]] = []
+    var p = e[1]
+    while p < e[3]:
+        let c = der(b, p)
+        if c[0] < 0:
+            return out
+        out.push(c)
+        p = c[3]
+    return out
+
+fn der_bytes(b: [Int], e: [Int]) -> [Int]:
+    return sub_bytes(b, e[1], e[2])
+
+# the whole element including its header
+fn der_whole(b: [Int], pos: Int, e: [Int]) -> [Int]:
+    return sub_bytes(b, pos, e[3] - pos)
+
+fn valid_x509_name(b: [Int], e: [Int]) -> Bool:
+    if e[0] != 48 or e[1] < 0 or e[3] > len(b) or e[1] + e[2] != e[3]:
+        return false
+    for rdn in der_children(b, e):
+        if rdn[0] != 49:
+            return false
+        let attributes = der_children(b, rdn)
+        if attributes.is_empty():
+            return false
+        for attribute in attributes:
+            if attribute[0] != 48:
+                return false
+            let fields = der_children(b, attribute)
+            if len(fields) != 2 or fields[0][0] != 6 or fields[0][2] == 0:
+                return false
+            if fields[1][0] == 0:
+                return false
+    return true
+
+fn valid_x509_issuer_name(b: [Int], e: [Int]) -> Bool:
+    return valid_x509_name(b, e) and len(der_children(b, e)) > 0
+
+fn valid_subject_san(subject_is_empty: Bool, san_is_critical: Bool) -> Bool:
+    return not subject_is_empty or san_is_critical
+
+fn valid_dns_subtree(b: [Int], subtree: [Int]) -> Bool:
+    if subtree[0] != 48:
+        return false
+    let fields = der_children(b, subtree)
+    if len(fields) != 1 or fields[0][0] != 130:
+        return false
+    return valid_dns_constraint(lower(bytes_from(der_bytes(b, fields[0]))))
+
+fn valid_tbs_optional_fields(b: [Int], fields: [[Int]], start: Int, version: Int) -> Bool:
+    var previous = 0
+    for i in start..len(fields):
+        let tag = fields[i][0]
+        var rank = 0
+        if tag == 129:
+            rank = 1
+            if version < 1:
+                return false
+            let size = fields[i][2]
+            if size < 1:
+                return false
+            let unused = b[fields[i][1]]
+            if unused > 7 or (size == 1 and unused != 0):
+                return false
+            if size > 1 and unused > 0 and (b[fields[i][3] - 1] & ((1 << unused) - 1)) != 0:
+                return false
+        elif tag == 130:
+            rank = 2
+            if version < 1:
+                return false
+            let size = fields[i][2]
+            if size < 1:
+                return false
+            let unused = b[fields[i][1]]
+            if unused > 7 or (size == 1 and unused != 0):
+                return false
+            if size > 1 and unused > 0 and (b[fields[i][3] - 1] & ((1 << unused) - 1)) != 0:
+                return false
+        elif tag == 163:
+            rank = 3
+            if version != 2:
+                return false
+        else:
+            return false
+        if rank <= previous:
+            return false
+        previous = rank
+    return true
+
+# ---------------- certificate ----------------
+struct Cert:
+    ok: Bool
+    tbs: [Int]
+    sig_alg: Str
+    sig: [Int]
+    issuer: [Int]
+    subject: [Int]
+    not_before: Int
+    not_after: Int
+    key_alg: Str
+    curve: Str
+    key: [Int]
+    is_ca: Bool
+    path_len: Int
+    names: [Str]
+    emails: [Str]
+    uris: [Str]
+    ips: [Str]
+    dir_names: [Str]
+    has_name_constraints: Bool
+    permitted_dns: [Str]
+    excluded_dns: [Str]
+    permitted_email: [Str]
+    excluded_email: [Str]
+    permitted_uri: [Str]
+    excluded_uri: [Str]
+    permitted_ip: [Str]
+    excluded_ip: [Str]
+    permitted_dir: [Str]
+    excluded_dir: [Str]
+    has_key_usage: Bool
+    key_usage: [Int]
+    has_ext_key_usage: Bool
+    ext_key_usage: [Str]
+
+fn bad_cert() -> Cert:
+    let none: [Int] = []
+    let nn: [Str] = []
+    let ns: [Str] = []
+    return Cert(ok: false, tbs: none, sig_alg: "", sig: none, issuer: none, subject: none, not_before: 0, not_after: 0, key_alg: "", curve: "", key: none, is_ca: false, path_len: -1, names: nn, emails: nn, uris: nn, ips: nn, dir_names: nn, has_name_constraints: false, permitted_dns: ns, excluded_dns: ns, permitted_email: ns, excluded_email: ns, permitted_uri: ns, excluded_uri: ns, permitted_ip: ns, excluded_ip: ns, permitted_dir: ns, excluded_dir: ns, has_key_usage: false, key_usage: none, has_ext_key_usage: false, ext_key_usage: ns)
+
+fn valid_dns_constraint(value: Str) -> Bool:
+    var name = lower(value)
+    if starts_with(name, "."):
+        name = substr(name, 1, byte_len(name) - 1)
+    if name.is_empty() or byte_len(name) > 253:
+        return false
+    var label_len = 0
+    var previous = 0
+    for i in 0..byte_len(name):
+        let c = byte_at(name, i)
+        if c == 46:
+            if label_len == 0 or label_len > 63 or previous == 45:
+                return false
+            label_len = 0
+            previous = 0
+        else:
+            if not ((c >= 97 and c <= 122) or (c >= 48 and c <= 57) or c == 45):
+                return false
+            if label_len == 0 and c == 45:
+                return false
+            label_len += 1
+            previous = c
+    return label_len > 0 and label_len <= 63 and previous != 45
+
+fn valid_dns_name(value: Str) -> Bool:
+    if starts_with(value, "*."):
+        return valid_dns_constraint(substr(value, 2, byte_len(value) - 2))
+    if contains(value, "*"):
+        return false
+    return valid_dns_constraint(value)
+
+fn dns_in_subtree(name: Str, constraint: Str) -> Bool:
+    let host = lower(name)
+    let subtree_only = starts_with(constraint, ".")
+    var base = constraint
+    if subtree_only:
+        base = substr(constraint, 1, byte_len(constraint) - 1)
+    if host == base:
+        return not subtree_only
+    if byte_len(host) <= byte_len(base):
+        return false
+    let offset = byte_len(host) - byte_len(base)
+    return byte_at(host, offset - 1) == 46 and substr(host, offset, byte_len(base)) == base
+
+# ---------------- GeneralName (RFC 5280 §4.2.1.6) ----------------
+# the CHOICE alternative of a GeneralName element: 1 otherName, 2 rfc822Name, 3 dNSName, 4 x400Address,
+# 5 directoryName, 6 ediPartyName, 7 uniformResourceIdentifier, 8 iPAddress, 9 registeredID; 0 = none of them
+fn general_name_kind(e: [Int]) -> Int:
+    if e[0] == 160:
+        return 1
+    if e[0] == 129:
+        return 2
+    if e[0] == 130:
+        return 3
+    if e[0] == 163:
+        return 4
+    if e[0] == 164:
+        return 5
+    if e[0] == 165:
+        return 6
+    if e[0] == 134:
+        return 7
+    if e[0] == 135:
+        return 8
+    if e[0] == 136:
+        return 9
+    return 0
+
+fn valid_ia5(b: [Int], e: [Int]) -> Bool:
+    if e[2] == 0:
+        return false
+    for i in 0..e[2]:
+        if b[e[1] + i] == 0 or b[e[1] + i] > 127:
+            return false
+    return true
+
+# local@example.com, the only form RFC 5280 allows for an rfc822Name value
+fn valid_mailbox(value: Str) -> Bool:
+    let at = find(value, "@", 0)
+    if at <= 0 or at + 1 >= byte_len(value) or find(value, "@", at + 1) >= 0:
+        return false
+    for i in 0..at:
+        let c = byte_at(value, i)
+        if c <= 32 or c >= 127:
+            return false
+        if c == 34 or c == 40 or c == 41 or c == 44 or c == 58 or c == 59 or c == 60 or c == 62 or c == 64 or c == 91 or c == 92 or c == 93:
+            return false
+    if byte_at(value, 0) == 46 or byte_at(value, at - 1) == 46 or contains(substr(value, 0, at), ".."):
+        return false
+    return valid_dns_constraint(lower(substr(value, at + 1, byte_len(value) - at - 1)))
+
+fn valid_scheme(value: Str, stop: Int) -> Bool:
+    let first = byte_at(value, 0)
+    if not ((first >= 97 and first <= 122) or (first >= 65 and first <= 90)):
+        return false
+    for i in 0..stop:
+        let c = byte_at(value, i)
+        if not ((c >= 97 and c <= 122) or (c >= 65 and c <= 90) or (c >= 48 and c <= 57) or c == 43 or c == 45 or c == 46):
+            return false
+    return true
+
+# the authority's host of an absolute URI, "" when the URI has no authority; userinfo and port are dropped
+# and an IP literal keeps its brackets
+fn uri_host(value: Str) -> Str:
+    let colon = find(value, ":", 0)
+    if colon <= 0 or byte_len(value) < colon + 4:
+        return ""
+    if byte_at(value, colon + 1) != 47 or byte_at(value, colon + 2) != 47:
+        return ""
+    var stop = byte_len(value)
+    var seen_break = false
+    for i in colon + 3..byte_len(value):
+        let c = byte_at(value, i)
+        if not seen_break and (c == 47 or c == 63 or c == 35):
+            stop = i
+            seen_break = true
+    var start = colon + 3
+    for i in colon + 3..stop:
+        if byte_at(value, i) == 64:
+            start = i + 1
+    if start >= stop:
+        return ""
+    if byte_at(value, start) == 91:
+        var close = start
+        while close < stop and byte_at(value, close) != 93:
+            close += 1
+        if close >= stop:
+            return ""
+        return substr(value, start, close - start + 1)
+    var end = stop
+    var scanning = true
+    var i = start
+    while i < stop and scanning:
+        if byte_at(value, i) == 58:
+            end = i
+            scanning = false
+        i += 1
+    return substr(value, start, end - start)
+
+fn valid_uri(value: Str) -> Bool:
+    if value.is_empty() or byte_len(value) > 2048:
+        return false
+    for i in 0..byte_len(value):
+        let c = byte_at(value, i)
+        if c <= 32 or c >= 127:
+            return false
+    let colon = find(value, ":", 0)
+    if colon <= 0 or colon + 1 >= byte_len(value) or not valid_scheme(value, colon):
+        return false
+    if byte_len(value) < colon + 4 or byte_at(value, colon + 1) != 47 or byte_at(value, colon + 2) != 47:
+        return true
+    let host = uri_host(value)
+    if host.is_empty():
+        return false
+    if byte_at(host, 0) == 91:
+        if byte_len(host) < 3 or byte_at(host, byte_len(host) - 1) != 93:
+            return false
+        for i in 1..byte_len(host) - 1:
+            let c = byte_at(host, i)
+            if not ((c >= 48 and c <= 57) or (c >= 97 and c <= 102) or (c >= 65 and c <= 70) or c == 58 or c == 46):
+                return false
+        return true
+    return valid_dns_constraint(lower(host))
+
+fn valid_directory_string(b: [Int], e: [Int]) -> Bool:
+    let choices = der_children(b, e)
+    if len(choices) != 1:
+        return false
+    let tag = choices[0][0]
+    return tag == 12 or tag == 19 or tag == 20 or tag == 22 or tag == 26 or tag == 28 or tag == 30
+
+fn valid_other_name(b: [Int], e: [Int]) -> Bool:
+    let fields = der_children(b, e)
+    if len(fields) != 2 or fields[0][0] != 6 or fields[1][0] != 160:
+        return false
+    return len(der_children(b, fields[1])) == 1
+
+fn valid_edi_party_name(b: [Int], e: [Int]) -> Bool:
+    let fields = der_children(b, e)
+    if len(fields) == 2:
+        return fields[0][0] == 160 and fields[1][0] == 161 and valid_directory_string(b, fields[0]) and valid_directory_string(b, fields[1])
+    return len(fields) == 1 and fields[0][0] == 161 and valid_directory_string(b, fields[0])
+
+fn hex_nibble(c: Int) -> Int:
+    if c >= 48 and c <= 57:
+        return c - 48
+    if c >= 97 and c <= 102:
+        return c - 87
+    return -1
+
+fn hex_byte_at(s: Str, i: Int) -> Int:
+    if 2 * i + 1 >= byte_len(s):
+        return -1
+    let hi = hex_nibble(byte_at(s, 2 * i))
+    let lo = hex_nibble(byte_at(s, 2 * i + 1))
+    if hi < 0 or lo < 0:
+        return -1
+    return hi * 16 + lo
+
+# an iPAddress constraint holds the address and a mask (4+4 or 16+16 octets) and the host bits are zero;
+# an iPAddress of a subjectAltName holds the bare address (4 or 16 octets)
+fn ip_subtree_well_formed(b: [Int], e: [Int]) -> Bool:
+    if e[2] != 8 and e[2] != 32:
+        return false
+    let half = e[2] / 2
+    for i in 0..half:
+        if (b[e[1] + i] & (b[e[1] + half + i] ^ 255)) != 0:
+            return false
+    return true
+
+fn ip_in_subtree(address: Str, constraint: Str) -> Bool:
+    let slash = find(constraint, "/", 0)
+    if slash <= 0:
+        return false
+    let network = substr(constraint, 0, slash)
+    let mask = substr(constraint, slash + 1, byte_len(constraint) - slash - 1)
+    if byte_len(address) != 8 and byte_len(address) != 32:
+        return false
+    if byte_len(network) != byte_len(address) or byte_len(mask) != byte_len(network):
+        return false
+    for i in 0..byte_len(mask) / 2:
+        let a = hex_byte_at(address, i)
+        let n = hex_byte_at(network, i)
+        let m = hex_byte_at(mask, i)
+        if a < 0 or n < 0 or m < 0 or ((a ^ n) & m) != 0:
+            return false
+    return true
+
+# rfc822Name constraint: user@host is one mailbox, .example.com is any mailbox in that domain and
+# example.com is any mailbox at that host only (RFC 5280 §4.2.1.10)
+fn email_in_subtree(mailbox: Str, constraint: Str) -> Bool:
+    let value = lower(mailbox)
+    let rule = lower(constraint)
+    if contains(rule, "@"):
+        return value == rule
+    let at = find(value, "@", 0)
+    if at <= 0:
+        return false
+    let host = substr(value, at + 1, byte_len(value) - at - 1)
+    if starts_with(rule, "."):
+        return dns_in_subtree(host, rule)
+    return host == rule
+
+# the same host/domain rule applied to the host of a uniformResourceIdentifier; RFC 5280 writes a URI
+# constraint as a bare domain (".example.com"), so a constraint with no scheme is read as the host itself
+fn uri_in_subtree(uri: Str, constraint: Str) -> Bool:
+    let host = lower(uri_host(uri))
+    var rule = lower(uri_host(constraint))
+    if rule.is_empty():
+        rule = lower(constraint)
+    if host.is_empty() or rule.is_empty():
+        return false
+    if byte_at(rule, 0) == 91:
+        return host == rule
+    if starts_with(rule, "."):
+        return dns_in_subtree(host, rule)
+    return host == rule
+
+# a Name as its RDN encodings joined with "|": a directoryName subtree is then a prefix test on whole RDNs
+fn name_key(b: [Int], name_e: [Int]) -> Str:
+    var key = ""
+    for rdn in der_children(b, name_e):
+        if not key.is_empty():
+            key = key + "|"
+        key = key + hex(sub_bytes(b, rdn[4], rdn[3] - rdn[4]))
+    return key
+
+fn dn_in_subtree(name: Str, constraint: Str) -> Bool:
+    return name == constraint or starts_with(name, constraint + "|")
+
+fn general_in_subtree(kind: Int, value: Str, constraint: Str) -> Bool:
+    if kind == 2:
+        return email_in_subtree(value, constraint)
+    if kind == 3:
+        return dns_in_subtree(value, constraint)
+    if kind == 5:
+        return dn_in_subtree(value, constraint)
+    if kind == 7:
+        return uri_in_subtree(value, constraint)
+    if kind == 8:
+        return ip_in_subtree(value, constraint)
+    return false
+
+fn names_in_subtrees(value: Str, excluded: [Str], permitted: [Str], kind: Int) -> Bool:
+    for subtree in excluded:
+        if general_in_subtree(kind, value, subtree):
+            return false
+    if permitted.is_empty():
+        return true
+    for subtree in permitted:
+        if general_in_subtree(kind, value, subtree):
+            return true
+    return false
+
+# GeneralSubtree of nameConstraints: SEQUENCE { base GeneralName, minimum [0] DEFAULT 0, maximum [1] }.
+# An explicit maximum or a non-default minimum is refused, and so is a name form whose constraint
+# semantics RFC 5280 leaves undefined (otherName, x400Address, ediPartyName, registeredID).
+fn general_subtree_kind(b: [Int], subtree: [Int]) -> Int:
+    if subtree[0] != 48:
+        return 0
+    let fields = der_children(b, subtree)
+    if len(fields) != 1:
+        return 0
+    let kind = general_name_kind(fields[0])
+    if kind == 2:
+        if not valid_ia5(b, fields[0]):
+            return 0
+        let value = bytes_from(der_bytes(b, fields[0]))
+        if contains(value, "@"):
+            if not valid_mailbox(value):
+                return 0
+            return 2
+        if not valid_dns_constraint(lower(value)):
+            return 0
+        return 2
+    if kind == 3:
+        if not valid_ia5(b, fields[0]) or not valid_dns_constraint(lower(bytes_from(der_bytes(b, fields[0])))):
+            return 0
+        return 3
+    if kind == 5:
+        let names = der_children(b, fields[0])
+        if len(names) != 1 or names[0][0] != 48 or not valid_x509_issuer_name(b, names[0]):
+            return 0
+        return 5
+    if kind == 7:
+        if not valid_ia5(b, fields[0]) or not valid_uri(bytes_from(der_bytes(b, fields[0]))):
+            return 0
+        return 7
+    if kind == 8:
+        if not ip_subtree_well_formed(b, fields[0]):
+            return 0
+        return 8
+    return 0
+
+# name constraints apply per name form: an excluded subtree of the form wins, and when the issuer has
+# permitted subtrees of a form that the subject names, every such name must fall in one of them
+fn name_constraints_allow(issuer: Cert, below: [Cert]) -> Bool:
+    if not issuer.has_name_constraints:
+        return true
+    for c in below:
+        for name in c.names:
+            if contains(name, "*"):
+                return false
+            if not names_in_subtrees(name, issuer.excluded_dns, issuer.permitted_dns, 3):
+                return false
+        for email in c.emails:
+            if not names_in_subtrees(email, issuer.excluded_email, issuer.permitted_email, 2):
+                return false
+        for uri in c.uris:
+            if not names_in_subtrees(uri, issuer.excluded_uri, issuer.permitted_uri, 7):
+                return false
+        for ip in c.ips:
+            if not names_in_subtrees(ip, issuer.excluded_ip, issuer.permitted_ip, 8):
+                return false
+        for dn in c.dir_names:
+            if not names_in_subtrees(dn, issuer.excluded_dir, issuer.permitted_dir, 5):
+                return false
+    return true
+
+fn oid_name(o: [Int]) -> Str:
+    let h = hex(o)
+    if h == "2a8648ce3d040302":
+        return "ecdsa-sha256"
+    if h == "2a8648ce3d040303":
+        return "ecdsa-sha384"
+    if h == "2a8648ce3d0201":
+        return "ec"
+    if h == "2a8648ce3d030107":
+        return "p256"
+    if h == "2b81040022":
+        return "p384"
+    if h == "2a864886f70d010101":
+        return "rsa"
+    if h == "2a864886f70d01010b":
+        return "rsa-sha256"
+    if h == "2a864886f70d01010c":
+        return "rsa-sha384"
+    if h == "2a864886f70d01010d":
+        return "rsa-sha512"
+    if h == "551d13":
+        return "basicConstraints"
+    if h == "551d11":
+        return "subjectAltName"
+    if h == "551d0f":
+        return "keyUsage"
+    if h == "551d25":
+        return "extendedKeyUsage"
+    if h == "551d1e":
+        return "nameConstraints"
+    return h
+
+fn cert_usage(c: Cert, bit: Int) -> Bool:
+    let byte_index = bit / 8
+    let mask = 1 << (7 - bit % 8)
+    return byte_index < len(c.key_usage) and (c.key_usage[byte_index] & mask) != 0
+
+fn cert_eku_allows_server_auth(c: Cert) -> Bool:
+    if c.has_ext_key_usage:
+        var server_auth = false
+        for purpose in c.ext_key_usage:
+            if purpose == "2b06010505070301" or purpose == "551d2500":
+                server_auth = true
+        if not server_auth:
+            return false
+    return true
+
+fn cert_allows_server_auth(c: Cert) -> Bool:
+    return c.ok and (not c.has_key_usage or cert_usage(c, 0)) and cert_eku_allows_server_auth(c)
+
+# seconds since 1970 for a UTCTime (YYMMDDHHMMSSZ) or GeneralizedTime (YYYYMMDDHHMMSSZ)
+fn der_time(b: [Int], e: [Int]) -> Int:
+    var t: [Int] = []
+    for i in 0..e[2]:
+        t.push(b[e[1] + i] - 48)
+    var y = 0
+    var p = 0
+    if e[0] == 23:
+        y = t[0] * 10 + t[1]
+        if y < 50:
+            y += 2000
+        else:
+            y += 1900
+        p = 2
+    else:
+        y = t[0] * 1000 + t[1] * 100 + t[2] * 10 + t[3]
+        p = 4
+    let mo = t[p] * 10 + t[p + 1]
+    let d = t[p + 2] * 10 + t[p + 3]
+    let hh = t[p + 4] * 10 + t[p + 5]
+    let mi = t[p + 6] * 10 + t[p + 7]
+    let ss = t[p + 8] * 10 + t[p + 9]
+    # days from 1970-01-01 (civil calendar)
+    var yy = y
+    var m = mo
+    if m <= 2:
+        yy -= 1
+        m += 12
+    let era = yy / 400
+    let yoe = yy - era * 400
+    let doy = (153 * (m - 3) + 2) / 5 + d - 1
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    let days = era * 146097 + doe - 719468
+    return days * 86400 + hh * 3600 + mi * 60 + ss
+
+fn valid_rsa_public_key(key: [Int]) -> Bool:
+    if not der_tree_valid(key, 0, len(key), 0):
+        return false
+    let top = der(key, 0)
+    if top[0] != 48:
+        return false
+    let fields = der_children(key, top)
+    if len(fields) != 2 or fields[0][0] != 2 or fields[1][0] != 2:
+        return false
+    let modulus = strip_zeros(der_bytes(key, fields[0]))
+    let exponent = der_nonnegative_int(key, fields[1], 4)
+    if len(modulus) < 256:
+        return false
+    return modulus[0] & 128 != 0 and exponent >= 3 and exponent % 2 == 1
+
+fn parse_cert(b: [Int]) -> Cert:
+    var c = bad_cert()
+    let top = der(b, 0)
+    if top[0] != 48 or top[3] != len(b) or not der_tree_valid(b, 0, len(b), 0):
+        return c
+    let parts = der_children(b, top)
+    if len(parts) != 3 or parts[0][0] != 48 or parts[2][0] != 3:
+        return c
+    let outer_alg = der_children(b, parts[1])
+    if len(outer_alg) < 1 or len(outer_alg) > 2 or outer_alg[0][0] != 6:
+        return c
+    c.tbs = sub_bytes(b, parts[0][4], parts[0][3] - parts[0][4])
+    c.sig_alg = oid_name(der_bytes(b, outer_alg[0]))
+    let sv = der_bytes(b, parts[2])
+    if len(sv) < 2 or sv[0] != 0:
+        return c
+    c.sig = sub_bytes(sv, 1, len(sv) - 1)
+    let f = der_children(b, parts[0])
+    var i = 0
+    var version = 0
+    if not f.is_empty() and f[0][0] == 160:
+        let version_fields = der_children(b, f[0])
+        if len(version_fields) != 1:
+            return bad_cert()
+        let parsed_version = der_nonnegative_int(b, version_fields[0], 1)
+        if parsed_version < 1 or parsed_version > 2:
+            return bad_cert()
+        version = parsed_version
+        i = 1
+    if len(f) < i + 6:
+        return c
+    if f[i][0] != 2 or f[i + 1][0] != 48 or f[i + 2][0] != 48 or f[i + 3][0] != 48 or f[i + 4][0] != 48 or f[i + 5][0] != 48:
+        return c
+    if der_nonnegative_int(b, f[i], 20) <= 0:
+        return c
+    if hex(der_whole(b, f[i + 1][4], f[i + 1])) != hex(der_whole(b, parts[1][4], parts[1])):
+        return c
+    c.issuer = sub_bytes(b, f[i + 2][4], f[i + 2][3] - f[i + 2][4])
+    let val = der_children(b, f[i + 3])
+    if len(val) != 2 or not der_valid_time(b, val[0]) or not der_valid_time(b, val[1]):
+        return c
+    c.not_before = der_time(b, val[0])
+    c.not_after = der_time(b, val[1])
+    if c.not_before > c.not_after:
+        return c
+    if not valid_x509_issuer_name(b, f[i + 2]) or not valid_x509_name(b, f[i + 4]):
+        return c
+    c.subject = sub_bytes(b, f[i + 4][4], f[i + 4][3] - f[i + 4][4])
+    let subject_rdns = der_children(b, f[i + 4])
+    let subject_is_empty = subject_rdns.is_empty()
+    if not subject_is_empty:
+        c.dir_names.push(name_key(b, f[i + 4]))
+    let spki = der_children(b, f[i + 5])
+    if len(spki) != 2 or spki[0][0] != 48 or spki[1][0] != 3:
+        return c
+    let ka = der_children(b, spki[0])
+    if len(ka) < 1 or len(ka) > 2 or ka[0][0] != 6:
+        return c
+    c.key_alg = oid_name(der_bytes(b, ka[0]))
+    if len(ka) > 1 and ka[1][0] == 6:
+        c.curve = oid_name(der_bytes(b, ka[1]))
+    if c.key_alg == "rsa":
+        if len(ka) != 2 or ka[1][0] != 5 or ka[1][2] != 0:
+            return c
+    elif c.key_alg == "ec":
+        if len(ka) != 2 or ka[1][0] != 6 or (c.curve != "p256" and c.curve != "p384"):
+            return c
+    elif len(ka) != 1:
+        return c
+    let kb = der_bytes(b, spki[1])
+    if len(kb) < 2 or kb[0] != 0:
+        return c
+    c.key = sub_bytes(kb, 1, len(kb) - 1)
+    if c.key_alg == "rsa" and not valid_rsa_public_key(c.key):
+        return c
+    if c.key_alg == "ec":
+        var curve_bytes = 32
+        if c.curve == "p384":
+            curve_bytes = 48
+        if len(c.key) != 1 + 2 * curve_bytes or c.key[0] != 4:
+            return c
+    # extensions [3]
+    var j = i + 6
+    if not valid_tbs_optional_fields(b, f, j, version):
+        return bad_cert()
+    var seen_extensions: [Str] = []
+    var critical_subject_alt_name = false
+    while j < len(f):
+        if f[j][0] == 163:
+            let ext_sequence = der(b, f[j][1])
+            if ext_sequence[0] != 48 or ext_sequence[3] != f[j][3]:
+                return bad_cert()
+            let exts = der_children(b, ext_sequence)
+            if exts.is_empty():
+                return bad_cert()
+            for e in exts:
+                let ef = der_children(b, e)
+                if len(ef) < 2 or len(ef) > 3 or ef[0][0] != 6 or ef[len(ef) - 1][0] != 4:
+                    return bad_cert()
+                let name = oid_name(der_bytes(b, ef[0]))
+                if seen_extensions.contains(name):
+                    return bad_cert()
+                seen_extensions.push(name)
+                var critical = false
+                if len(ef) == 3:
+                    if ef[1][0] != 1 or ef[1][2] != 1 or b[ef[1][1]] != 255:
+                        return bad_cert()
+                    critical = true
+                let val_e = ef[len(ef) - 1]
+                let inner = der_bytes(b, val_e)
+                if name == "keyUsage":
+                    if not critical:
+                        return bad_cert()
+                    let usage = der(inner, 0)
+                    if usage[0] != 3 or usage[3] != len(inner) or usage[2] < 2:
+                        return bad_cert()
+                    let unused = inner[usage[1]]
+                    if unused < 0 or unused > 7:
+                        return bad_cert()
+                    let bits = sub_bytes(inner, usage[1] + 1, usage[2] - 1)
+                    if bits.is_empty() or (unused > 0 and (bits[len(bits) - 1] & ((1 << unused) - 1)) != 0):
+                        return bad_cert()
+                    c.has_key_usage = true
+                    c.key_usage = bits
+                elif name == "extendedKeyUsage":
+                    let purposes = der(inner, 0)
+                    if purposes[0] != 48 or purposes[3] != len(inner) or len(der_children(inner, purposes)) == 0:
+                        return bad_cert()
+                    c.has_ext_key_usage = true
+                    for purpose in der_children(inner, purposes):
+                        if purpose[0] != 6 or purpose[2] == 0:
+                            return bad_cert()
+                        c.ext_key_usage.push(hex(der_bytes(inner, purpose)))
+                elif name == "nameConstraints":
+                    if not critical:
+                        return bad_cert()
+                    let nc = der(inner, 0)
+                    if nc[0] != 48 or nc[3] != len(inner):
+                        return bad_cert()
+                    let groups = der_children(inner, nc)
+                    if groups.is_empty() or len(groups) > 2:
+                        return bad_cert()
+                    var seen_permitted = false
+                    var seen_excluded = false
+                    for group in groups:
+                        if group[0] == 160 and not seen_permitted and not seen_excluded:
+                            seen_permitted = true
+                        elif group[0] == 161 and not seen_excluded:
+                            seen_excluded = true
+                        else:
+                            return bad_cert()
+                        let subtrees = der_children(inner, group)
+                        if subtrees.is_empty():
+                            return bad_cert()
+                        for subtree in subtrees:
+                            let kind = general_subtree_kind(inner, subtree)
+                            if kind == 0:
+                                return bad_cert()
+                            let base = der_children(inner, subtree)[0]
+                            var key = ""
+                            if kind == 5:
+                                key = name_key(inner, der_children(inner, base)[0])
+                            elif kind == 8:
+                                # iPAddress keeps address and mask in one value; the match takes "network/mask"
+                                let raw = hex(der_bytes(inner, base))
+                                let network_len = byte_len(raw) / 2
+                                key = substr(raw, 0, network_len) + "/" + substr(raw, network_len, network_len)
+                            elif kind == 3:
+                                key = lower(bytes_from(der_bytes(inner, base)))
+                            else:
+                                key = bytes_from(der_bytes(inner, base))
+                            if group[0] == 160:
+                                if kind == 3:
+                                    c.permitted_dns.push(key)
+                                elif kind == 2:
+                                    c.permitted_email.push(key)
+                                elif kind == 7:
+                                    c.permitted_uri.push(key)
+                                elif kind == 8:
+                                    c.permitted_ip.push(key)
+                                else:
+                                    c.permitted_dir.push(key)
+                            else:
+                                if kind == 3:
+                                    c.excluded_dns.push(key)
+                                elif kind == 2:
+                                    c.excluded_email.push(key)
+                                elif kind == 7:
+                                    c.excluded_uri.push(key)
+                                elif kind == 8:
+                                    c.excluded_ip.push(key)
+                                else:
+                                    c.excluded_dir.push(key)
+                    c.has_name_constraints = true
+                if critical and name != "basicConstraints" and name != "subjectAltName" and name != "keyUsage" and name != "extendedKeyUsage" and name != "nameConstraints":
+                    return bad_cert()
+                if name == "basicConstraints":
+                    let bc = der(inner, 0)
+                    if bc[0] != 48 or bc[3] != len(inner):
+                        return bad_cert()
+                    let constraints = der_children(inner, bc)
+                    if len(constraints) > 2:
+                        return bad_cert()
+                    var constraint_index = 0
+                    for x in constraints:
+                        if x[0] == 1 and constraint_index == 0 and x[2] == 1 and inner[x[1]] == 255:
+                            c.is_ca = true
+                        elif x[0] == 2 and constraint_index == 1:
+                            c.path_len = der_nonnegative_int(inner, x, 4)
+                            if c.path_len < 0 or not c.is_ca:
+                                return bad_cert()
+                        else:
+                            return bad_cert()
+                        constraint_index += 1
+                    if c.is_ca and not critical:
+                        return bad_cert()
+                elif name == "subjectAltName":
+                    if critical:
+                        critical_subject_alt_name = true
+                    let san = der(inner, 0)
+                    if san[0] != 48 or san[3] != len(inner):
+                        return bad_cert()
+                    let general_names = der_children(inner, san)
+                    if general_names.is_empty():
+                        return bad_cert()
+                    for x in general_names:
+                        let kind = general_name_kind(x)
+                        if kind == 1:
+                            if not valid_other_name(inner, x):
+                                return bad_cert()
+                        elif kind == 2:
+                            if not valid_ia5(inner, x):
+                                return bad_cert()
+                            let mailbox = bytes_from(der_bytes(inner, x))
+                            if not valid_mailbox(mailbox):
+                                return bad_cert()
+                            c.emails.push(lower(mailbox))
+                        elif kind == 3:
+                            if not valid_ia5(inner, x):
+                                return bad_cert()
+                            let dns_name = lower(bytes_from(der_bytes(inner, x)))
+                            if not valid_dns_name(dns_name):
+                                return bad_cert()
+                            c.names.push(dns_name)
+                        elif kind == 4:
+                            if len(der_children(inner, x)) == 0:
+                                return bad_cert()
+                        elif kind == 5:
+                            let dir = der_children(inner, x)
+                            if len(dir) != 1 or dir[0][0] != 48 or not valid_x509_name(inner, dir[0]):
+                                return bad_cert()
+                            let key = name_key(inner, dir[0])
+                            if not key.is_empty():
+                                c.dir_names.push(key)
+                        elif kind == 6:
+                            if not valid_edi_party_name(inner, x):
+                                return bad_cert()
+                        elif kind == 7:
+                            if not valid_ia5(inner, x):
+                                return bad_cert()
+                            let uri = bytes_from(der_bytes(inner, x))
+                            if not valid_uri(uri):
+                                return bad_cert()
+                            c.uris.push(uri)
+                        elif kind == 8:
+                            if x[2] != 4 and x[2] != 16:
+                                return bad_cert()
+                            c.ips.push(hex(der_bytes(inner, x)))
+                        elif kind == 9:
+                            if x[2] == 0:
+                                return bad_cert()
+                        else:
+                            return bad_cert()
+        j += 1
+    if not valid_subject_san(subject_is_empty, critical_subject_alt_name):
+        return bad_cert()
+    if c.is_ca and c.has_key_usage and not cert_usage(c, 5):
+        return bad_cert()
+    if c.has_name_constraints and not c.is_ca:
+        return bad_cert()
+    c.ok = true
+    return c
+
+# ---------------- signatures ----------------
+# ECDSA signature value (DER SEQUENCE of two INTEGERs) checked with the key of `by` over `msg`
+fn check_sig(by: Cert, alg: Str, msg: [Int], sig: [Int]) -> Bool:
+    if by.key_alg == "rsa":
+        return check_rsa_sig(by, alg, msg, sig)
+    if by.key_alg != "ec" or len(by.key) < 1 or by.key[0] != 4:
+        return false
+    var cv = curve_p256()
+    if by.curve == "p384":
+        cv = curve_p384()
+    elif by.curve != "p256":
+        return false
+    if len(by.key) != 1 + 2 * cv.bytes:
+        return false
+    var h: [Int] = []
+    if alg == "ecdsa-sha256":
+        h = sha256(msg)
+    elif alg == "ecdsa-sha384":
+        h = sha384(msg)
+    else:
+        return false
+    let seq = der(sig, 0)
+    if seq[0] != 48:
+        return false
+    let rs = der_children(sig, seq)
+    if len(rs) != 2 or rs[0][0] != 2 or rs[1][0] != 2:
+        return false
+    var r = der_bytes(sig, rs[0])
+    var s = der_bytes(sig, rs[1])
+    while len(r) > 1 and r[0] == 0:
+        r = sub_bytes(r, 1, len(r) - 1)
+    while len(s) > 1 and s[0] == 0:
+        s = sub_bytes(s, 1, len(s) - 1)
+    return ecdsa_verify(cv, h, r, s, sub_bytes(by.key, 1, cv.bytes), sub_bytes(by.key, 1 + cv.bytes, cv.bytes))
+
+# RSA key (RSAPublicKey: SEQUENCE of modulus and exponent) and the signature algorithms of certificates (PKCS#1 v1.5)
+# and of TLS 1.3 CertificateVerify (PSS with MGF1 of the same hash, salt as long as the hash)
+fn check_rsa_sig(by: Cert, alg: Str, msg: [Int], sig: [Int]) -> Bool:
+    let top = der(by.key, 0)
+    if top[0] != 48:
+        return false
+    let parts = der_children(by.key, top)
+    if len(parts) != 2 or parts[0][0] != 2 or parts[1][0] != 2:
+        return false
+    let n = strip_zeros(der_bytes(by.key, parts[0]))
+    let e = strip_zeros(der_bytes(by.key, parts[1]))
+    # keys below 2048 bits are not accepted
+    if len(n) < 256:
+        return false
+    if alg == "rsa-sha256":
+        return rsa_verify_pkcs1(n, e, "SHA-256", msg, sig)
+    if alg == "rsa-sha384":
+        return rsa_verify_pkcs1(n, e, "SHA-384", msg, sig)
+    if alg == "rsa-sha512":
+        return rsa_verify_pkcs1(n, e, "SHA-512", msg, sig)
+    if alg == "rsa-pss-sha256":
+        return rsa_verify_pss(n, e, "SHA-256", msg, sig, 32)
+    if alg == "rsa-pss-sha384":
+        return rsa_verify_pss(n, e, "SHA-384", msg, sig, 48)
+    if alg == "rsa-pss-sha512":
+        return rsa_verify_pss(n, e, "SHA-512", msg, sig, 64)
+    return false
+
+# ---------------- trust store ----------------
+global B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+fn base64_decode(s: Str) -> [Int]:
+    var out: [Int] = []
+    var acc = 0
+    var bits = 0
+    for i in 0..byte_len(s):
+        let c = byte_at(s, i)
+        var v = -1
+        if c >= 65 and c <= 90:
+            v = c - 65
+        elif c >= 97 and c <= 122:
+            v = c - 71
+        elif c >= 48 and c <= 57:
+            v = c + 4
+        elif c == 43:
+            v = 62
+        elif c == 47:
+            v = 63
+        if v < 0:
+            continue
+        acc = ((acc << 6) | v) & 16777215
+        bits += 6
+        if bits >= 8:
+            bits -= 8
+            out.push((acc >> bits) & 255)
+    return out
+
+global trust_roots: [Cert] = []
+
+fn root_present(subject: [Int]) -> Bool:
+    for r in trust_roots:
+        if len(r.subject) == len(subject) and hex(r.subject) == hex(subject):
+            return true
+    return false
+
+fn clear_roots() -> Int:
+    trust_roots = []
+    return 0
+
+fn pem_certs(text: Str) -> [[Int]]:
+    var out: [[Int]] = []
+    var p = 0
+    while true:
+        let a = byte_find(text, "-----BEGIN CERTIFICATE-----", p)
+        if a < 0:
+            break
+        let z = byte_find(text, "-----END CERTIFICATE-----", a)
+        if z < 0:
+            break
+        out.push(base64_decode(byte_slice(text, a + 27, z - a - 27)))
+        p = z + 25
+    return out
+
+fn load_roots_text(text: Str) -> Int:
+    for raw in pem_certs(text):
+        let c = parse_cert(raw)
+        if c.ok and not root_present(c.subject):
+            trust_roots.push(c)
+    return len(trust_roots)
+
+fn load_roots(path: Str) -> Int:
+    return load_roots_text(read_file(path))
+
+# هر فایل PEM داخل یک پوشه (مثل /etc/ssl/certs) را می‌خواند؛ زیرپوشه و فایل بی‌گواهی رد می‌شود.
+fn load_roots_dir(dir: Str) -> Int:
+    let names = list_dir(dir)
+    for i in 0..part_count(names, "\n"):
+        let name = part(names, "\n", i)
+        if name.is_empty() or ends_with(name, "/"):
+            continue
+        let p = join_path(dir, name)
+        if is_dir(p):
+            continue
+        load_roots_text(read_file(p))
+    return len(trust_roots)
+
+# ریشه‌های CA سیستم: اول بستهٔ یکجا، وگرنه فایل‌های پوشه (Debian/Ubuntu، RHEL/Fedora، macOS).
+fn system_roots() -> Int:
+    for p in ["/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/cert.pem", "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem"]:
+        if exists(p):
+            load_roots_text(read_file(p))
+            return len(trust_roots)
+    if is_dir("/etc/ssl/certs"):
+        return load_roots_dir("/etc/ssl/certs")
+    return len(trust_roots)
+
+# ---------------- names and chains ----------------
+fn name_matches(pattern: Str, host: Str) -> Bool:
+    let p = lower(pattern)
+    let h = lower(host)
+    if p == h:
+        return true
+    # "*.example.com" covers exactly one leftmost label
+    if starts_with(p, "*.") and contains(h, "."):
+        let rest = substr(h, find(h, ".", 0), len(h) - find(h, ".", 0))
+        return rest == substr(p, 1, len(p) - 1) and find(h, ".", 0) > 0
+    return false
+
+global cert_error = ""
+
+fn cert_fail(msg: Str) -> Bool:
+    cert_error = msg
+    return false
+
+# the server's chain (leaf first) for the name `host` at time `now` (seconds)
+fn verify_chain(chain: [[Int]], host: Str, now: Int) -> Bool:
+    cert_error = ""
+    if chain.is_empty():
+        return cert_fail("گواهی‌ای فرستاده نشد")
+    var certs: [Cert] = []
+    for raw in chain:
+        let c = parse_cert(raw)
+        if not c.ok:
+            return cert_fail("گواهی خوانا نیست")
+        certs.push(c)
+    let leaf = certs[0]
+    if not cert_allows_server_auth(leaf):
+        return cert_fail("کاربرد کلید گواهی احراز هویت سرور TLS را مجاز نمی‌داند")
+    var named = false
+    for n in leaf.names:
+        if name_matches(n, host):
+            named = true
+    if not named:
+        return cert_fail("گواهی برای " + host + " صادر نشده است")
+    var cur = leaf
+    var below: [Cert] = [leaf]
+    var depth = 0
+    while depth < 8:
+        if now < cur.not_before or now > cur.not_after:
+            return cert_fail("گواهی بیرون از بازهٔ اعتبار است")
+        # a trusted root that issued the current certificate ends the chain
+        for r in trust_roots:
+            if hex(r.subject) == hex(cur.issuer) and check_sig(r, cur.sig_alg, cur.tbs, cur.sig):
+                if now < r.not_before or now > r.not_after:
+                    return cert_fail("گواهی ریشه بیرون از بازهٔ اعتبار است")
+                if not r.is_ca or (r.has_key_usage and not cert_usage(r, 5)):
+                    return cert_fail("گواهی ریشه اجازهٔ امضای گواهی ندارد")
+                if not cert_eku_allows_server_auth(r):
+                    return cert_fail("کاربرد توسعه‌یافتهٔ کلید ریشه احراز هویت سرور TLS را استثنا می‌کند")
+                if r.path_len >= 0 and r.path_len < depth:
+                    return cert_fail("محدودیت طول مسیر گواهی ریشه نقض شد")
+                if not name_constraints_allow(r, below):
+                    return cert_fail("محدودیت نام ریشه نام DNS گواهی را استثنا می‌کند")
+                return true
+        var next = -1
+        for k in 1..len(certs):
+            if next < 0 and hex(certs[k].subject) == hex(cur.issuer) and check_sig(certs[k], cur.sig_alg, cur.tbs, cur.sig):
+                next = k
+        if next < 0:
+            return cert_fail("صادرکنندهٔ مورد اعتماد یافت نشد برای " + hex(sub_bytes(cur.issuer, 0, 8)) + "… (امضا " + cur.sig_alg + ")")
+        cur = certs[next]
+        if not cur.is_ca:
+            return cert_fail("صادرکننده CA نیست")
+        if cur.has_key_usage and not cert_usage(cur, 5):
+            return cert_fail("کاربرد کلید صادرکننده امضای گواهی را مجاز نمی‌داند")
+        if not cert_eku_allows_server_auth(cur):
+            return cert_fail("کاربرد توسعه‌یافتهٔ کلید صادرکننده احراز هویت سرور TLS را استثنا می‌کند")
+        if cur.path_len >= 0 and cur.path_len < depth:
+            return cert_fail("مسیر گواهی بیش از حد طولانی است")
+        if not name_constraints_allow(cur, below):
+            return cert_fail("محدودیت نام صادرکننده نام DNS گواهی را استثنا می‌کند")
+        below.push(cur)
+        depth += 1
+    return cert_fail("زنجیرهٔ گواهی بیش از حد طولانی است")

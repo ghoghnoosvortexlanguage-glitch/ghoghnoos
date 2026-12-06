@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-import qq.math
+import gh.math
 
 struct Point:
     x: Float

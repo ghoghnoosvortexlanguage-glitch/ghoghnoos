@@ -1,0 +1,964 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gh.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only
+# (byte_at/byte_len/byte_slice/bytes_from), like gh.deflate. It decodes what the zstd tool and the reference
+# encoder write: frames (3.1.1), skippable frames (3.1.2), the three block types (3.1.1.2), raw/RLE/Huffman
+# literals (3.1.1.3.1), FSE (4.1) and Huffman (4.2) entropy, sequences with repeat offsets (3.1.1.5).
+# The encoder is not part of this step: the test streams come from the system zstd tool.
+
+global df_error = ""
+global cur_data: Str = ""
+global dbg = 0
+
+fn zstd_debug_on():
+    dbg = 1
+
+fn pow2(e: Int) -> Int:
+    var v = 1
+    var i = 0
+    while i < e:
+        v = v * 2
+        i += 1
+    return v
+
+# a 32-bit little-endian word at an absolute position
+fn u32le(data: Str, at: Int) -> Int:
+    return byte_at(data, at) + byte_at(data, at + 1) * 256 + byte_at(data, at + 2) * 65536 + byte_at(data, at + 3) * 16777216
+
+# ---------------- backward bit reader (FSE 4.1, Huffman 4.2.2) ----------------
+# the stream is consumed from the last byte to the first; the highest set bit of the last byte is
+# the final-bit-flag, and the useful bits are read from it downwards, high bit of a byte first
+global br_pos = 0
+global br_floor = 0
+
+fn br_start(at: Int, size: Int):
+    br_floor = at * 8
+    let last = byte_at(cur_data, at + size - 1)
+    var useful = 7
+    while useful > 0 and ((last / pow2(useful)) % 2) == 0:
+        useful -= 1
+    br_pos = (at + size - 1) * 8 + useful - 1
+
+fn br_bit() -> Int:
+    if br_pos < br_floor:
+        return 0
+    let b = byte_at(cur_data, br_pos / 8)
+    let bit = (b / pow2(br_pos % 8)) % 2
+    br_pos -= 1
+    return bit
+
+# the first bit read is the most significant one of the value (BIT_readBits)
+fn br_bits(n: Int) -> Int:
+    var v = 0
+    var i = 0
+    while i < n:
+        v = v * 2 + br_bit()
+        i += 1
+    return v
+
+fn br_done() -> Bool:
+    return br_pos < br_floor
+
+# the backing bytes left, for the "assume zero bits" overflow rule of 4.1
+fn br_left() -> Int:
+    if br_pos < br_floor:
+        return 0
+    return br_pos - br_floor + 1
+
+# a forward little-endian bit reader over absolute positions of cur_data: the FSE table description (4.1.1)
+global fr_bitpos = 0
+global fr_end = 0
+
+fn fr_start(from: Int, size: Int):
+    fr_bitpos = from * 8
+    fr_end = (from + size) * 8
+
+fn fr_bit() -> Int:
+    let b = byte_at(cur_data, fr_bitpos / 8)
+    let bit = (b / pow2(fr_bitpos % 8)) % 2
+    fr_bitpos += 1
+    return bit
+
+fn fr_bits(n: Int) -> Int:
+    var v = 0
+    var i = 0
+    while i < n:
+        v = v + fr_bit() * pow2(i)
+        i += 1
+    return v
+
+fn fr_bytepos() -> Int:
+    return (fr_bitpos + 7) / 8
+
+# ---------------- FSE 4.1.1: the decoding table ----------------
+global fse_sym: [Int] = []
+global fse_nbits: [Int] = []
+global fse_base: [Int] = []
+global fse_log = 0
+
+fn fse_build(norm: [Int], log: Int) -> Int:
+    fse_log = log
+    let size = pow2(log)
+    fse_sym = []
+    fse_nbits = []
+    fse_base = []
+    var i = 0
+    while i < size:
+        fse_sym.push(-1)
+        fse_nbits.push(0)
+        fse_base.push(0)
+        i += 1
+    # symbols with a "less than 1" probability take one cell each from the end of the table (4.1.1)
+    var high = size - 1
+    i = 0
+    while i < len(norm):
+        if norm[i] == -1:
+            fse_sym[high] = i
+            high -= 1
+        i += 1
+    # the rest are spread with the step of section 4.1.1, in natural order
+    var pos = 0
+    let step = (size >> 1) + (size >> 3) + 3
+    i = 0
+    while i < len(norm):
+        var c = 0
+        while c < norm[i]:
+            while fse_sym[pos] != -1:
+                pos = (pos + step) % size
+            fse_sym[pos] = i
+            pos = (pos + step) % size
+            c += 1
+        i += 1
+    # Number_of_Bits and Baseline per state, from Table 21: the states of a symbol are taken in
+    # natural order and get nextState = count, count+1, ...; bits = log - highbit(nextState),
+    # Baseline = nextState * 2^bits - tableSize
+    i = 0
+    while i < size:
+        if fse_sym[i] == -1:
+            var dbgsum = 0
+            var dn = 0
+            while dn < len(norm):
+                if norm[dn] == -1:
+                    dbgsum -= 1
+                else:
+                    dbgsum += norm[dn]
+                dn += 1
+            df_error = "fse: table not filled (log=" + str(log) + " cells=" + str(size) + " sym=" + str(len(norm)) + " sum=" + str(dbgsum) + " norm=" + str(norm) + ")"
+            return 0
+        i += 1
+    var symnext: [Int] = []
+    i = 0
+    while i < len(norm):
+        if norm[i] == -1:
+            symnext.push(1)
+        else:
+            symnext.push(norm[i])
+        i += 1
+    i = 0
+    while i < size:
+        let s = fse_sym[i]
+        let nxt = symnext[s]
+        symnext[s] = nxt + 1
+        var h = 0
+        var w = nxt
+        while w > 1:
+            w = w / 2
+            h += 1
+        let nb = log - h
+        fse_nbits[i] = nb
+        fse_base[i] = nxt * pow2(nb) - size
+        i += 1
+    return 1
+
+fn ceil_log2(n: Int) -> Int:
+    var p = 1
+    var e = 0
+    while p < n:
+        p = p * 2
+        e += 1
+    return e
+
+# read a normalized distribution from an FSE table description (4.1.1, Table 20); returns bytes consumed
+fn fse_read(from: Int, size: Int, max_sym: Int) -> Int:
+    fr_start(from, size)
+    let log = fr_bits(4) + 5
+    let space = pow2(log)
+    var norm: [Int] = []
+    var remaining = space + 1
+    var sym = 0
+    while remaining > 1:
+        if sym > max_sym or fr_bitpos - from * 8 >= size * 8:
+            df_error = "fse: table overrun"
+            return 0
+        # Table 20: `half` is the 1-bit strip; the first low_count values of the low bits read
+        # with one bit less, the rest with the full field
+        # 4.1.1: with `remaining` points still to distribute the width is log2sup(remaining),
+        # so the largest readable value is `remaining` itself
+        let maxval = remaining
+        var maxbits = 1
+        while pow2(maxbits) <= maxval:
+            maxbits += 1
+        let half = pow2(maxbits - 1)
+        let low_count = pow2(maxbits) - 1 - maxval
+        let v = fr_bits(maxbits)
+        var decoded = 0
+        let u = v % half
+        if u < low_count:
+            fr_bitpos -= 1
+            decoded = u
+        elif v >= half:
+            decoded = v - low_count
+        else:
+            decoded = v
+        if decoded < 0 or decoded > maxval:
+            df_error = "fse: bad probability"
+            return 0
+        norm.push(decoded - 1)
+        sym += 1
+        # P = decoded - 1; a "less than 1" probability (decoded 0) counts as one point (4.1.1)
+        if decoded == 0:
+            remaining -= 1
+        elif decoded > 1:
+            remaining -= decoded - 1
+        # a zero probability is followed by 2-bit repeat flags: each 3 adds 3 more zeros (4.1.1)
+        if decoded == 1:
+            var zeros = fr_bits(2)
+            var total0 = zeros
+            while zeros == 3:
+                zeros = fr_bits(2)
+                total0 += zeros
+            var z = 0
+            while z < total0:
+                if sym > max_sym:
+                    df_error = "fse: too many symbols"
+                    return 0
+                norm.push(0)
+                sym += 1
+                z += 1
+    if dbg == 1:
+        print("    fse at=" + str(from) + " log=" + str(log) + " norm=" + str(norm) + " bytes=" + str((fr_bitpos + 7) / 8 - from))
+    if fse_build(norm, log) == 0:
+        return 0
+    return (fr_bitpos + 7) / 8 - from
+
+# ---------------- the predefined distributions (3.1.1.3.2.2) ----------------
+fn predefined_ll() -> [Int]:
+    return [4, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 1, 1, 1, 1, 1, -1, -1, -1, -1]
+
+fn predefined_ml() -> [Int]:
+    return [1, 4, 3, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1]
+
+fn predefined_of() -> [Int]:
+    return [1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1]
+
+# one FSE table in use: its arrays plus the current state
+# ---------------- Huffman of the literals (4.2) ----------------
+# weights (4.2.1) become code lengths: Length = Max_Number_of_Bits + 1 - Weight; then a canonical
+# table sorted by (Weight desc, symbol asc) is walked with bits read from the backward reader
+global hf_weights: [Int] = []
+global hf_maxbits = 0
+
+fn hf_read_weights(from: Int, size: Int) -> Int:
+    # 4.2.1.1: headerByte >= 128 is the direct form — the first weight in the high nibble —
+    # and its length is 1 + ceiling(Number_of_Symbols/2); otherwise headerByte is the length of
+    # the FSE-compressed series (tree header included in the returned size)
+    let hb = byte_at(cur_data, from)
+    if hb >= 128:
+        let n = hb - 127
+        hf_maxbits = 0
+        hf_weights = []
+        var i = 0
+        var p = from + 1
+        while i < n:
+            let b = byte_at(cur_data, p)
+            hf_weights.push(b / 16)
+            if b / 16 > hf_maxbits:
+                hf_maxbits = b / 16
+            if i + 1 < n:
+                hf_weights.push(b % 16)
+                if b % 16 > hf_maxbits:
+                    hf_maxbits = b % 16
+            i += 2
+            p += 1
+        return 1 + (n + 1) / 2
+    # FSE form (4.2.1.2): the table description, then one backward bitstream with two interleaved
+    # states — State1 takes the even indices, State2 the odd ones
+    let used = fse_read(from + 1, hb, 255)
+    if used == 0 or fse_log > 6:
+        if df_error == "":
+            df_error = "bad huffman weights table (log=" + str(fse_log) + " used=" + str(used) + ")"
+        return 0
+    table_install(3)
+    br_start(from + 1 + used, hb - used)
+    hf_weights = []
+    hf_maxbits = 0
+    var st1 = br_bits(tab_log[3])
+    var st2 = 0
+    if br_left() >= tab_log[3]:
+        st2 = br_bits(tab_log[3])
+    var done = false
+    var turn = 0
+    while not done:
+        if turn == 0:
+            let s1 = tab_sym[3][st1]
+            hf_weights.push(s1)
+            if s1 > hf_maxbits:
+                hf_maxbits = s1
+            if br_left() < tab_nbits[3][st1]:
+                # the update would read past the start of the stream: the symbols of both final
+                # states are emitted and the series ends (4.2.1.2)
+                hf_weights.push(tab_sym[3][st2])
+                done = true
+            else:
+                st1 = fse_advance(3, st1)
+        else:
+            let s2 = tab_sym[3][st2]
+            hf_weights.push(s2)
+            if s2 > hf_maxbits:
+                hf_maxbits = s2
+            if br_left() < tab_nbits[3][st2]:
+                hf_weights.push(tab_sym[3][st1])
+                done = true
+            else:
+                st2 = fse_advance(3, st2)
+        if len(hf_weights) > 256:
+            done = true
+        turn = 1 - turn
+    return 1 + hb
+
+
+# the decoding table of 4.2.2: symbols sorted by weight descending then natural order; the number
+# of bits of a symbol is hf_maxbits + 1 - weight; the table maps (number of bits, code) → symbol
+global hf_syms: [Int] = []
+global hf_len: [Int] = []
+global hf_firstcode: [Int] = []
+global hf_firstsym: [Int] = []
+
+fn hf_build():
+    hf_syms = []
+    hf_len = []
+    # 4.2.1: only the literals before the last present one are listed; its weight is deduced by
+    # completing the sum of 2^(weight-1) to the next power of 2, and that power is the tree depth
+    var total = 0
+    var k = 0
+    while k < len(hf_weights):
+        if hf_weights[k] > 0:
+            total = total + pow2(hf_weights[k] - 1)
+        k += 1
+    if total == 0:
+        return
+    var target = 1
+    while target <= total:
+        target = target * 2
+    hf_weights.push(ceil_log2(target - total) + 1)
+    hf_maxbits = ceil_log2(target)
+    # count the symbols and their ranks; weight 0 means "not present"
+    var present: [Int] = []
+    var i = 0
+    while i < len(hf_weights):
+        if hf_weights[i] > 0:
+            present.push(i)
+        i += 1
+    # sort by weight descending, then by symbol ascending (4.2.1) — an insertion sort so the
+    # natural sequential order inside one weight is kept
+    var si = 1
+    while si < len(present):
+        let cur = present[si]
+        let cw = hf_weights[cur]
+        var j = si - 1
+        while j >= 0 and (hf_weights[present[j]] < cw or (hf_weights[present[j]] == cw and present[j] > cur)):
+            present[j + 1] = present[j]
+            j -= 1
+        present[j + 1] = cur
+        si += 1
+    hf_firstcode = []
+    hf_firstsym = []
+    # 4.2.1's example: the first code of each level is assigned from the longest down —
+    # first[maxbits] = 0 and first[nb] = (first[nb+1] + count[nb+1]) / 2
+    var cnt: [Int] = []
+    var nb = 0
+    while nb <= hf_maxbits + 1:
+        cnt.push(0)
+        nb += 1
+    var i2 = 0
+    while i2 < len(present):
+        cnt[hf_maxbits + 1 - hf_weights[present[i2]]] += 1
+        i2 += 1
+    var first: [Int] = []
+    nb = 0
+    while nb <= hf_maxbits + 1:
+        first.push(0)
+        nb += 1
+    nb = hf_maxbits
+    while nb > 0:
+        first[nb] = (first[nb + 1] + cnt[nb + 1]) / 2
+        nb -= 1
+    nb = 1
+    var idx = 0
+    while nb <= hf_maxbits:
+        hf_firstcode.push(first[nb])
+        hf_firstsym.push(idx)
+        idx += cnt[nb]
+        nb += 1
+    hf_syms = present
+    hf_len = []
+
+fn hf_decode_one() -> Int:
+    # read bits one at a time; after k bits the code must fall in the row of level k (4.2.2)
+    var code = 0
+    var level = 0
+    while level <= hf_maxbits + 1:
+        code = code * 2 + br_bit()
+        level += 1
+        if level > hf_maxbits + 1:
+            return -1
+        # does the code belong to this level?
+        let row = level - 1
+        if row < len(hf_firstcode):
+            let start = hf_firstcode[row]
+            let cnt = hf_count_of_level(row)
+            if cnt > 0 and code >= start and code < start + cnt:
+                let si = hf_firstsym[row] + code - start
+                return hf_syms[si]
+    return -1
+
+fn hf_count_of_level(row: Int) -> Int:
+    # how many symbols have number_of_bits == row+1
+    var c = 0
+    var i = 0
+    while i < len(hf_syms):
+        if hf_maxbits + 1 - hf_weights[hf_syms[i]] == row + 1:
+            c += 1
+        i += 1
+    return c
+
+
+# ---------------- literals section (3.1.1.3.1, Table 12) ----------------
+# decodes the literals of a block at `at` with `size` bytes into lit_out; returns bytes consumed
+global out_buf: [Int] = []
+global lit_out: [Int] = []
+global lit_used = 0
+global hf_valid = false
+
+# little-endian bit field at an absolute byte position (Literals_Section_Header, Table 12)
+fn le_bits(at: Int, bitoff: Int, n: Int) -> Int:
+    var v = 0
+    var i = 0
+    while i < n:
+        let bp = bitoff + i
+        let b = byte_at(cur_data, at + bp / 8)
+        v = v + ((b / pow2(bp % 8)) % 2) * pow2(i)
+        i += 1
+    return v
+
+fn u16le(at: Int) -> Int:
+    return byte_at(cur_data, at) + byte_at(cur_data, at + 1) * 256
+
+# decode `count` literals of one Huffman stream (4.2.2) into lit_out
+fn decode_stream(at: Int, size: Int, count: Int) -> Int:
+    br_start(at, size)
+    var i = 0
+    while i < count:
+        let s = hf_decode_one()
+        if s < 0:
+            df_error = "bad huffman stream"
+            return 0
+        lit_out.push(s)
+        i += 1
+    return 1
+
+fn read_literals(at: Int, size: Int) -> Int:
+    let t = byte_at(cur_data, at) % 4
+    let sf = (byte_at(cur_data, at) / 4) % 4
+    var p = at
+    if t == 0 or t == 1:
+        # Raw or RLE: Size_Format 1-2 bits, Regenerated_Size 5/12/20 bits (Table 12)
+        var regen = 0
+        if sf == 0 or sf == 2:
+            regen = byte_at(cur_data, at) / 8
+            p = at + 1
+        elif sf == 1:
+            regen = byte_at(cur_data, at) / 16 + byte_at(cur_data, at + 1) * 16
+            p = at + 2
+        else:
+            regen = byte_at(cur_data, at) / 16 + byte_at(cur_data, at + 1) * 16 + byte_at(cur_data, at + 2) * 4096
+            p = at + 3
+        lit_out = []
+        if t == 0:
+            var i = 0
+            while i < regen:
+                lit_out.push(byte_at(cur_data, p + i))
+                i += 1
+            lit_used = p - at + regen
+            return lit_used
+        var i = 0
+        while i < regen:
+            lit_out.push(byte_at(cur_data, p))
+            i += 1
+        lit_used = p - at + 1
+        return lit_used
+    # Compressed (2) or Treeless (3): both sizes 10, 14 or 18 bits, 1 or 4 streams (Table 12)
+    var nbits = 10
+    var hdr = 3
+    var streams = 1
+    if sf == 1:
+        streams = 4
+    elif sf == 2:
+        streams = 4
+        nbits = 14
+        hdr = 4
+    elif sf == 3:
+        streams = 4
+        nbits = 18
+        hdr = 5
+    let regen = le_bits(at, 4, nbits)
+    let csize = le_bits(at, 4 + nbits, nbits)
+    p = at + hdr
+    if csize > size - hdr:
+        df_error = "literals overrun the block"
+        return 0
+    if t == 2:
+        # a fresh Huffman tree description, then the streams
+        let tree = hf_read_weights(p, csize)
+        if tree == 0 and df_error != "":
+            return 0
+        hf_build()
+        hf_valid = true
+        p += tree
+    elif not hf_valid:
+        df_error = "treeless literals without a tree"
+        return 0
+    lit_out = []
+    let end = at + hdr + csize
+    if streams == 1:
+        if decode_stream(p, end - p, regen) == 0:
+            return 0
+        lit_used = hdr + csize
+        return lit_used
+    # 4 streams: a 6-byte jump table with the sizes of streams 1-3, stream 4 takes the rest (3.1.1.3.1.6)
+    let s1 = u16le(p)
+    let s2 = u16le(p + 2)
+    let s3 = u16le(p + 4)
+    let s4 = end - (p + 6) - s1 - s2 - s3
+    if s4 < 0:
+        df_error = "bad jump table"
+        return 0
+    let seg = (regen + 3) / 4
+    var pos = p + 6
+    if decode_stream(pos, s1, seg) == 0:
+        return 0
+    pos += s1
+    if decode_stream(pos, s2, seg) == 0:
+        return 0
+    pos += s2
+    if decode_stream(pos, s3, seg) == 0:
+        return 0
+    pos += s3
+    if decode_stream(pos, s4, regen - 3 * seg) == 0:
+        return 0
+    lit_used = hdr + csize
+    return lit_used
+
+
+# ---------------- sequences (3.1.1.3.2) ----------------
+# Baseline / Number_of_Bits of the codes (3.1.1.3.2.1.1, Tables 16 and 17):
+# LL codes 0-15 give their value directly, 16+ the table; ML codes 0-31 give value+3, 32+ the table;
+# the offset code gives value = 1 << code with `code` extra bits
+fn ll_baseline(c: Int) -> Int:
+    if c < 16:
+        return c
+    return [16, 18, 20, 22, 24, 28, 32, 40, 48, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536][c - 16]
+
+fn ll_bits(c: Int) -> Int:
+    if c < 16:
+        return 0
+    return [1, 1, 1, 1, 2, 2, 3, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16][c - 16]
+
+fn ml_baseline(c: Int) -> Int:
+    if c < 32:
+        return c + 3
+    return [35, 37, 39, 41, 43, 47, 51, 59, 67, 83, 99, 131, 259, 515, 1027, 2051, 4099, 8195, 16387, 32771, 65539][c - 32]
+
+fn ml_bits(c: Int) -> Int:
+    if c < 32:
+        return 0
+    return [1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16][c - 32]
+
+# three slots of tables in use, each with its arrays, state and accuracy log
+global tab_sym: [[Int]] = []
+global tab_nbits: [[Int]] = []
+global tab_base: [[Int]] = []
+global tab_log: [Int] = []
+global ll_state = 0
+global ml_state = 0
+global of_state = 0
+global seq_ll: [Int] = []
+global seq_ml: [Int] = []
+global seq_of: [Int] = []
+global last_off1 = 1
+global last_off2 = 4
+global last_off3 = 8
+
+fn tables_reset():
+    tab_sym = []
+    tab_nbits = []
+    tab_base = []
+    tab_log = []
+    var i = 0
+    while i < 4:
+        tab_sym.push([])
+        tab_nbits.push([])
+        tab_base.push([])
+        tab_log.push(0)
+        i += 1
+    last_off1 = 1
+    last_off2 = 4
+    last_off3 = 8
+
+fn table_install(slot: Int):
+    tab_sym[slot] = fse_sym
+    tab_nbits[slot] = fse_nbits
+    tab_base[slot] = fse_base
+    tab_log[slot] = fse_log
+
+fn predefined_install(slot: Int):
+    if slot == 0:
+        fse_build([4, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 1, 1, 1, 1, 1, -1, -1, -1, -1], 6)
+    elif slot == 1:
+        fse_build([1, 4, 3, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1], 6)
+    else:
+        fse_build([1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1], 5)
+    table_install(slot)
+
+fn fse_advance(slot: Int, state: Int) -> Int:
+    let nb = tab_nbits[slot][state]
+    var nxt = 0
+    if nb > 0:
+        nxt = br_bits(nb)
+    return tab_base[slot][state] + nxt
+
+fn read_sequences(at: Int, size: Int) -> Int:
+    # Number_of_Sequences: 1 byte < 128; 2 bytes < 0x400; 3 bytes (3.1.1.3.2.1)
+    let b0 = byte_at(cur_data, at)
+    var n = 0
+    var p = at + 1
+    if b0 < 128:
+        n = b0
+    elif b0 < 255:
+        n = (b0 - 128) * 256 + byte_at(cur_data, at + 1)
+        p = at + 2
+    else:
+        # Table 13: the three-byte form is byte0 == 255
+        n = byte_at(cur_data, at + 1) + byte_at(cur_data, at + 2) * 256 + 32512
+        p = at + 3
+    if n == 0:
+        # no sequences: the repeat-mode tables are left untouched (3.1.1.3.2.1)
+        seq_ll = []
+        seq_ml = []
+        seq_of = []
+        return p - at
+    # Table 14: bits 7-6 LL, 5-4 OF, 3-2 ML, 1-0 reserved; the table descriptions follow in
+    # the order LL, OF, ML (3.1.1.3.2.1)
+    let modes = byte_at(cur_data, p)
+    p += 1
+    if dbg == 1:
+        print("seq n=" + str(n) + " modes=" + str(modes))
+    if modes % 4 != 0:
+        df_error = "reserved sequence mode"
+        return 0
+    var order: [Int] = [0, 2, 1]
+    var mode_bits: [Int] = [6, 4, 2]
+    var k = 0
+    while k < 3:
+        let slot = order[k]
+        let mode = (modes / pow2(mode_bits[k])) % 4
+        if mode == 0:
+            predefined_install(slot)
+        elif mode == 1:
+            # RLE_Mode: a single byte is the only symbol, with log 0 (3.1.1.3.2.1.2)
+            fse_sym = []
+            fse_nbits = []
+            fse_base = []
+            fse_sym.push(byte_at(cur_data, p))
+            fse_nbits.push(0)
+            fse_base.push(0)
+            fse_log = 0
+            table_install(slot)
+            p += 1
+        elif mode == 2:
+            let maxsym = [35, 52, 31][slot]
+            let maxlog = [9, 9, 8][slot]
+            if dbg == 1:
+                print("    table slot " + str(slot) + " at p=" + str(p))
+            let used = fse_read(p, size - (p - at), maxsym)
+            if used == 0 or fse_log > maxlog:
+                if df_error == "":
+                    df_error = "bad fse table"
+                return 0
+            p += used
+            table_install(slot)
+        else:
+            # Repeat_Mode: reuse the table of the last block for this symbol type
+            if tab_sym[slot].is_empty():
+                df_error = "repeat mode without a table"
+                return 0
+        k += 1
+    # the FSE bitstream is the rest of the block; the initial states come in the order
+    # LL, OF, ML, each with its accuracy log (3.1.1.3.2.1.2)
+    let bs = size - (p - at)
+    br_start(p, bs)
+    ll_state = br_bits(tab_log[0])
+    of_state = br_bits(tab_log[2])
+    ml_state = br_bits(tab_log[1])
+    seq_ll = []
+    seq_ml = []
+    seq_of = []
+    var i = 0
+    while i < n:
+        # one sequence: read the offset bits first, then match length, then literals length
+        # (3.1.1.3.2.1.2); the codes come from the states
+        let llc = tab_sym[0][ll_state]
+        let mlc = tab_sym[1][ml_state]
+        let ofc = tab_sym[2][of_state]
+        let obits = ofc
+        let mbits = ml_bits(mlc)
+        let lbits = ll_bits(llc)
+        let ov = pow2(ofc) + br_bits(obits)
+        let mlv = ml_baseline(mlc) + br_bits(mbits)
+        let llv = ll_baseline(llc) + br_bits(lbits)
+        seq_of.push(ov)
+        seq_ml.push(mlv)
+        if dbg == 1 and i < 4:
+            print("  seq " + str(i) + " ll=" + str(llv) + " ml=" + str(mlv) + " of=" + str(ov) + " states ll=" + str(ll_state) + " of=" + str(of_state) + " ml=" + str(ml_state) + " log=" + str(tab_log[0]) + "/" + str(tab_log[2]) + "/" + str(tab_log[1]))
+        seq_ll.push(llv)
+        # update the states: LL first, then ML, then OF — but only if not the last sequence
+        if i + 1 < n:
+            ll_state = fse_advance(0, ll_state)
+            ml_state = fse_advance(1, ml_state)
+            of_state = fse_advance(2, of_state)
+        i += 1
+    return size
+
+# ---------------- sequence execution (3.1.1.4) and the frame ----------------
+fn apply_sequences():
+    var lit_pos = 0
+    var o1 = last_off1
+    var o2 = last_off2
+    var o3 = last_off3
+    var i = 0
+    while i < len(seq_ll):
+        let ll = seq_ll[i]
+        var ml = seq_ml[i]
+        let raw_of = seq_of[i]
+        # 3.1.1.5: with literals_length 0 the repeat list is shifted by one, so
+        # offset_value 1 means Repeated_Offset2, 2 means Repeated_Offset3 and
+        # 3 means Repeated_Offset1 - 1. rep_idx names the entry that was used
+        # (0 = a fresh offset, which pushes the list back).
+        var of = 0
+        var rep_idx = 0
+        if raw_of > 3:
+            of = raw_of - 3
+        elif ll == 0:
+            if raw_of == 1:
+                of = o2
+                rep_idx = 2
+            elif raw_of == 2:
+                of = o3
+                rep_idx = 3
+            else:
+                of = o1 - 1
+        else:
+            if raw_of == 1:
+                of = o1
+                rep_idx = 1
+            elif raw_of == 2:
+                of = o2
+                rep_idx = 2
+            else:
+                of = o3
+                rep_idx = 3
+        # copy the literals, then the match
+        if lit_pos + ll > len(lit_out):
+            df_error = "sequence needs " + str(ll) + " literals at " + str(lit_pos) + " of " + str(len(lit_out)) + " (of=" + str(of) + " ml=" + str(ml) + " i=" + str(i) + ")"
+            return
+        var k = 0
+        while k < ll:
+            out_buf.push(lit_out[lit_pos + k])
+            k += 1
+        lit_pos += ll
+        if of <= 0 or of > len(out_buf):
+            df_error = "bad offset " + str(of) + " seq " + str(i) + "/" + str(len(seq_ll)) + " raw=" + str(raw_of) + " ll=" + str(ll) + " ml=" + str(ml) + " out=" + str(len(out_buf))
+            return
+        k = 0
+        while k < ml:
+            out_buf.push(out_buf[len(out_buf) - of])
+            k += 1
+        # the used offset becomes Repeated_Offset1, older ones are pushed back
+        if rep_idx == 2:
+            o2 = o1
+            o1 = of
+        elif rep_idx != 1:
+            o3 = o2
+            o2 = o1
+            o1 = of
+        i += 1
+    while lit_pos < len(lit_out):
+        out_buf.push(lit_out[lit_pos])
+        lit_pos += 1
+    last_off1 = o1
+    last_off2 = o2
+    last_off3 = o3
+
+# Frame_Header_Descriptor bits (3.1.1.1.1, Table 2): FCS_Flag 0-1, Single_Segment 2,
+# unused 3, reserved 4, Content_Checksum 5, Dict_ID 6-7
+
+# ---------------- the frame (3.1.1) ----------------
+# Frame_Header_Descriptor (Table 2): FCS_Flag bits 0-1, Single_Segment bit 2, unused bit 3,
+# reserved bit 4, Content_Checksum bit 5, Dictionary_ID bits 6-7. All reads are absolute
+# positions of cur_data, so a block pointer is just an index.
+fn frame_content_size(at: Int, flag: Int) -> Int:
+    if flag == 0:
+        return byte_at(cur_data, at)  # 1 byte (only with Single_Segment; Table 3)
+    if flag == 1:
+        return byte_at(cur_data, at) + byte_at(cur_data, at + 1) * 256  # 2 bytes, value + 256
+    if flag == 2:
+        return u32le(cur_data, at)
+    return byte_at(cur_data, at) + byte_at(cur_data, at + 1) * 256 + byte_at(cur_data, at + 2) * 65536 + byte_at(cur_data, at + 3) * 16777216 + byte_at(cur_data, at + 4) * 4294967296
+
+fn decode(data: Str) -> Option[Str]:
+    cur_data = data
+    if byte_len(data) < 6:
+        df_error = "too short"
+        return None
+    if u32le(data, 0) != 4247762216:
+        df_error = "not a zstd frame"
+        return None
+    var p = 4
+    let fhd = byte_at(data, p)
+    p += 1
+    # 3.1.1.1.1: bits 7-6 FCS flag, bit 5 single segment, bit 3 reserved, bit 2 checksum, bits 1-0 dict id
+    let did_flag = fhd % 4
+    let checksum = (fhd / 4) % 2
+    let reserved = (fhd / 8) % 2
+    let single = (fhd / 32) % 2
+    let fcs_flag = (fhd / 64) % 4
+    if reserved == 1:
+        df_error = "reserved bit set"
+        return None
+    if did_flag > 0:
+        p += pow2(did_flag - 1)
+    var fcs = 0
+    if single == 1:
+        # no Window_Descriptor; Frame_Content_Size in fcs_flag's field size + 1 (Table 4)
+        let fsz = [1, 2, 4, 8][fcs_flag]
+        fcs = frame_content_size(p, fcs_flag)
+        if fcs_flag == 1:
+            fcs += 256
+        p += fsz
+    else:
+        p += 1  # Window_Descriptor
+        if fcs_flag > 0:
+            fcs = frame_content_size(p, fcs_flag)
+            if fcs_flag == 1:
+                fcs += 256
+            p += [0, 2, 4, 8][fcs_flag]
+    out_buf = []
+    tables_reset()
+    hf_valid = false
+    while true:
+        if p + 3 > byte_len(data):
+            df_error = "truncated frame"
+            return None
+        let bh = byte_at(data, p) + byte_at(data, p + 1) * 256 + byte_at(data, p + 2) * 65536
+        let last = bh % 2
+        let btype = (bh / 2) % 4
+        let bsize = bh / 8
+        p += 3
+        if p + bsize > byte_len(data):
+            df_error = "truncated frame"
+            return None
+        if btype == 0:
+            var i = 0
+            while i < bsize:
+                out_buf.push(byte_at(data, p + i))
+                i += 1
+            p += bsize
+        elif btype == 1:
+            var i = 0
+            while i < bsize:
+                out_buf.push(byte_at(data, p))
+                i += 1
+            p += 1
+        elif btype == 2:
+            if read_literals(p, bsize) == 0 and df_error != "":
+                return None
+            if read_sequences(p + lit_used, bsize - lit_used) == 0 and df_error != "":
+                return None
+            apply_sequences()
+            p += bsize
+        else:
+            df_error = "reserved block type"
+            return None
+        if last == 1:
+            break
+    if fcs > 0 and len(out_buf) != fcs:
+        if df_error == "":
+            df_error = "frame content size mismatch (got " + str(len(out_buf)) + " want " + str(fcs) + ")"
+        return None
+    # Content_Checksum (the low 4 bytes of xxhash64 of the clear content) is not verified:
+    # the regenerated-size check above covers the frame
+    return Some(bytes_from(out_buf))
+
+# several concatenated frames and skippable frames (3.1.2); each zstd frame ends at its last block,
+# which decode() consumes — the consumed length comes back from a scan of the blocks themselves
+fn zstd_decode(data: Str) -> Option[Str]:
+    cur_data = data
+    if data.is_empty():
+        df_error = "not a zstd frame"
+        return None
+    var whole: [Int] = []
+    var p = 0
+    while p < byte_len(data):
+        let magic = u32le(data, p)
+        if magic == 4247762216:
+            # decode one frame by slicing from p; decode() reads only what the frame needs
+            var e = p + 4
+            # walk the blocks here to learn where the frame ends, then decode the slice
+            var q = e
+            var fhd = byte_at(data, q)
+            q += 1
+            let ff = (fhd / 64) % 4
+            let sg = (fhd / 32) % 2
+            let ck = (fhd / 4) % 2
+            let df2 = fhd % 4
+            if df2 > 0:
+                q += pow2(df2 - 1)
+            if sg == 1:
+                q += [1, 2, 4, 8][ff]
+            else:
+                q += 1
+                if ff > 0:
+                    q += [0, 2, 4, 8][ff]
+            while true:
+                let bh = byte_at(data, q) + byte_at(data, q + 1) * 256 + byte_at(data, q + 2) * 65536
+                let lst = bh % 2
+                let bsz = bh / 8
+                q += 3 + bsz
+                if lst == 1:
+                    break
+            if ck == 1:
+                q += 4
+            match decode(byte_slice(data, p, q - p)):
+                Some(part):
+                    var i = 0
+                    while i < byte_len(part):
+                        whole.push(byte_at(part, i))
+                        i += 1
+                    p = q
+                None:
+                    return None
+        elif magic >= 407710288 and magic <= 407710303:
+            p += 8 + u32le(data, p + 4)
+        else:
+            df_error = "not a zstd frame"
+            return None
+    return Some(bytes_from(whole))

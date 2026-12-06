@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Checks that `ghoghnoos build` produces a standalone ELF: a program that imports qq.json, qq.sha3 and qq.crypto is
+# Checks that `ghoghnoos build` produces a standalone ELF: a program that imports gh.json, gh.sha3 and gh.crypto is
 # built, the source tree is removed, the binary is copied alone into an empty directory and run with `env -i`
 # (no interpreter, no libraries on disk, no environment).
 set -u
@@ -11,9 +11,9 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/src" "$TMP/run"
 cat > "$TMP/src/main.gh" <<'QQ'
-import qq.json
-import qq.sha3
-import qq.crypto
+import gh.json
+import gh.sha3
+import gh.crypto
 
 match json_parse("{\"n\": 7}"):
     Some(j):

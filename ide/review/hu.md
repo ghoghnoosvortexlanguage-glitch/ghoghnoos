@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | a beépített függvények listázása |  |
 | `main.u_check` | check syntax and types only | csak a szintaxis és a típusok ellenőrzése |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | hibák kiírása error:LINE: üzenet alakban (eszközök és az IDE számára) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | az üzenetek nyelve: a 30 nyelvkód egyike (alapértelmezés: QQ_LANG vagy fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | az üzenetek nyelve: a 30 nyelvkód egyike (alapértelmezés: GH_LANG vagy fa) |  |
 | `main.u_run` | type-check and run with the interpreter | típusellenőrzés és futtatás az értelmezővel |  |
 | `main.u_tokens` | show the tokens | a tokenek megjelenítése |  |
 | `main.u_version` | show the version | a verzió megjelenítése |  |

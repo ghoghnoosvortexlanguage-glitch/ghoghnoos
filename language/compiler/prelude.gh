@@ -2163,10 +2163,10 @@ fn canvas_open(w: Int, h: Int) -> Bool:
     __cv_open = true
     __x_close()
     __x_win = 0
-    __scripted = __map_has_env("QQ_EVENTS")
+    __scripted = __map_has_env("GH_EVENTS")
     __layers.clear()
     __events.clear()
-    let ev = env("QQ_EVENTS")
+    let ev = env("GH_EVENTS")
     for e in __split(ev, ";"):
         if __blen(e) > 0:
             __events.push(e)
@@ -4020,8 +4020,8 @@ fn __search_font(dir: Str, name: Str, depth: Int) -> Str:
 
 fn __load_font(names: [Str]) -> Int:
     var dirs: [Str] = []
-    if __map_has_env("QQ_FONT_DIR"):
-        dirs.push(env("QQ_FONT_DIR"))
+    if __map_has_env("GH_FONT_DIR"):
+        dirs.push(env("GH_FONT_DIR"))
     for d in ["/usr/share/fonts/truetype", "/usr/share/fonts/TTF", "/usr/share/fonts", "/usr/local/share/fonts"]:
         dirs.push(d)
     for name in names:
@@ -5275,7 +5275,7 @@ fn win_open(title: Str, w0: Int, h0: Int, icon_path: Str) -> Bool:
     let w = __clamp(w0, 16, 8192)
     let h = __clamp(h0, 16, 8192)
     canvas_open(w, h)
-    if __map_has_env("QQ_EVENTS"):
+    if __map_has_env("GH_EVENTS"):
         return true
     __x_close()
     let err = __x_connect()
@@ -5402,7 +5402,7 @@ fn clipboard_get(site: Str) -> Str:
         return __x_clip_text
     let sel = __x_atom("CLIPBOARD")
     let utf8 = __x_atom("UTF8_STRING")
-    let prop = __x_atom("QQ_SELECTION")
+    let prop = __x_atom("GH_SELECTION")
     var b = __sb_new(20)
     for v in [__x_win, sel, utf8, prop, 0]:
         b = __le(b, v, 4)
@@ -5940,14 +5940,14 @@ fn tcp_recv(fd: Int, timeout_ms: Int) -> Str:
 # ---- AES with the processor's own instructions (AES-NI), D-097 ----
 # aes_hw(): true when the processor has AES-NI. aes_ctr_hw(round keys, counter block, data): counter mode over the whole
 # 16-byte blocks of data (the rest is left to the caller): each block is data xor AES(counter block), the counter being the
-# block's last 4 bytes as a big-endian number. Round keys as qq.crypto's aes_keys gives them (16 * (rounds + 1) bytes,
+# block's last 4 bytes as a big-endian number. Round keys as gh.crypto's aes_keys gives them (16 * (rounds + 1) bytes,
 # 10, 12 or 14 rounds). "" when it cannot be used (no AES-NI, wrong sizes): the caller keeps its software path.
 global __aes_hw = -1
 
 fn aes_hw() -> Bool:
     if __aes_hw < 0:
         __aes_hw = __cpu_aes()
-        if env("QQ_NO_AESNI") != "":
+        if env("GH_NO_AESNI") != "":
             # tests: the software path on a machine that has AES-NI
             __aes_hw = 0
     return __aes_hw == 1
@@ -5972,13 +5972,13 @@ fn aes_ctr_hw(rk: Str, cb: Str, data: Str) -> Str:
 # ---- GHASH with PCLMULQDQ (D-103) ----
 # ghash_hw(h, y, data): for every whole 16-byte block b of data, y = (y xor b) * h in GF(2^128) (NIST SP 800-38D); h and y are
 # 16 bytes (as the GCM standard writes them, most significant byte first); returns the new y. "" when it cannot be used (no
-# PCLMULQDQ, wrong sizes, no whole block): the caller keeps its software path. QQ_NO_AESNI also turns this path off (tests).
+# PCLMULQDQ, wrong sizes, no whole block): the caller keeps its software path. GH_NO_AESNI also turns this path off (tests).
 global __clmul_hw = -1
 
 fn __clmul_ok() -> Bool:
     if __clmul_hw < 0:
         __clmul_hw = __cpu_clmul()
-        if env("QQ_NO_AESNI") != "":
+        if env("GH_NO_AESNI") != "":
             __clmul_hw = 0
     return __clmul_hw == 1
 
@@ -6092,7 +6092,7 @@ fn __cam_set_format(fd: Int, want: Int) -> Int:
 
 # opens the camera at `path`, asks for 640 x 480 in YUYV (or MJPEG when the camera has no YUYV) and starts it; -1 when it
 # cannot be done (no such device, not a camera, neither format). A picture from camera_frame is YUYV bytes or, for MJPEG,
-# a JPEG file (it starts with the bytes 255 216); qq.jpeg's camera_picture handles both.
+# a JPEG file (it starts with the bytes 255 216); gh.jpeg's camera_picture handles both.
 fn camera_open(path: Str) -> Int:
     if __blen(path) == 0:
         return -1
@@ -6118,7 +6118,7 @@ fn camera_open(path: Str) -> Int:
     let k = str(fd)
     __cam_name[k] = __lossy(__str_at(__ptr(cap) + 16, nlen))
     # VIDIOC_S_FMT asks for 640 x 480 in YUYV; a driver that has no YUYV hands back the format it has, and MJPEG ('MJPG') is
-    # accepted too (the pictures are then JPEG files: camera_frame gives their bytes, qq.jpeg decodes them)
+    # accepted too (the pictures are then JPEG files: camera_frame gives their bytes, gh.jpeg decodes them)
     let yuyv = 1448695129
     let mjpg = 1196444237
     var got = __cam_set_format(fd, yuyv)
@@ -6632,8 +6632,8 @@ fn __dns_resolve_type(name: Str, qtype: Int) -> Str:
     var servers: [Str] = []
     var timeout = 2000
     var attempts = 2
-    if env("QQ_DNS_SERVER") != "":
-        servers.push(env("QQ_DNS_SERVER"))
+    if env("GH_DNS_SERVER") != "":
+        servers.push(env("GH_DNS_SERVER"))
     else:
         for line in __split(read_file("/etc/resolv.conf"), "\n"):
             let f = __dns_fields(trim(line))

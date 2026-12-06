@@ -1,6 +1,6 @@
-# qq.os_linux: interpreter vs native
+# gh.os_linux: interpreter vs native
 # هر تابع با فایل واقعی و همان قرارداد خود سیستم آزموده می‌شود (منفی = خطا).
-import qq.os_linux
+import gh.os_linux
 
 let root = arg(1)
 let p = join_path(root, "t.txt")

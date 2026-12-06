@@ -1,7 +1,7 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # ECDSA verification against RFC 6979 A.2.5 (P-256, SHA-256) and A.2.6 (P-384, SHA-384), message "sample";
 # and the error cases: another message, a changed r, s = 0, r >= n
-import qq.crypto
+import gh.crypto
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:
@@ -29,9 +29,9 @@ let s3 = unhex("99EF4AEB15F178CEA1FE40DB2603138F130E740A19624526203B6351D0A3A94F
 check("p384 sha384 sample", ecdsa_verify(p384, sha384(text_bytes("sample")), r3, s3, qx3, qy3), true)
 check("p384 other message refused", ecdsa_verify(p384, sha384(text_bytes("test")), r3, s3, qx3, qy3), false)
 
-# در اجرای سریع (QQ_CRYPTO_QUICK) تأیید امضای ECDSA در مفسر دقیقه‌ها طول می‌کشد، پس بردارهای
+# در اجرای سریع (GH_CRYPTO_QUICK) تأیید امضای ECDSA در مفسر دقیقه‌ها طول می‌کشد، پس بردارهای
 # Wycheproof فقط در اجرای کامل بومی سنجیده می‌شوند (این بخش آخرِ فایل است).
-let wp_full = env("QQ_CRYPTO_QUICK") == ""
+let wp_full = env("GH_CRYPTO_QUICK") == ""
 if not wp_full:
     exit(0)
 

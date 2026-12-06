@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# زبان ققنوس — G306: بررسی محدودهٔ اثبات‌شده در کدساز بومی
+# زبان غغنوس — G306: بررسی محدودهٔ اثبات‌شده در کدساز بومی
 # حلقهٔ «for i in 0..len(xs)» که پیکره‌اش تابعی صدا نمی‌زند و xs را عوض نمی‌کند، بررسی محدوده لازم ندارد.
 # این آزمون: (۱) درستی نتیجه، (۲) ماندن خطای محدوده در کد غیرقابل‌اثبات، (۳) کوچک‌تر شدن کد ماشین با حذف.
 set -u
@@ -62,7 +62,7 @@ call_out="$("$BIN" run "$TMP/call_body.gh" 2>&1)"; call_rc=$?
 check "پیکرهٔ دارای فراخوانی درست اجرا می‌شود" '[ '"$call_rc"' -eq 0 ] && [ "$(printf "%s" "$call_out" | tail -1)" = "12" ]'
 
 "$BIN" build "$TMP/size.gh" -o "$TMP/on" >/dev/null 2>&1
-QQ_NO_BND=1 "$BIN" build "$TMP/size.gh" -o "$TMP/off" >/dev/null 2>&1
+GH_NO_BND=1 "$BIN" build "$TMP/size.gh" -o "$TMP/off" >/dev/null 2>&1
 on_sz=$(stat -c %s "$TMP/on" 2>/dev/null || echo 0)
 off_sz=$(stat -c %s "$TMP/off" 2>/dev/null || echo 0)
 check "حذف بررسی‌ها کد ماشین را کوچک می‌کند ($on_sz < $off_sz)" '[ '"$on_sz"' -gt 0 ] && [ '"$off_sz"' -gt 0 ] && [ '"$on_sz"' -lt '"$off_sz"' ]'

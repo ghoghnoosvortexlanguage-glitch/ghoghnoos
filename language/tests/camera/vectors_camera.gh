@@ -1,9 +1,9 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tests of the camera calls (camera_open, camera_frame, camera_width, camera_height, camera_name, camera_close, yuyv_to_rgb).
-# Without a camera only the checks that need none run. The live part (a real /dev/video0) runs only when QQ_CAMERA_LIVE=1,
+# Without a camera only the checks that need none run. The live part (a real /dev/video0) runs only when GH_CAMERA_LIVE=1,
 # because a camera is never turned on by default.
-import qq.crypto
-import qq.jpeg
+import gh.crypto
+import gh.jpeg
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:
@@ -41,7 +41,7 @@ check("yuyv short frame gives nothing", yuyv_to_rgb(bytes_from([16, 128]), 2, 1)
 check("yuyv odd width gives nothing", yuyv_to_rgb(bytes_from([16, 128, 16, 128]), 1, 2) == "", true)
 
 # a real camera, only on request
-if env("QQ_CAMERA_LIVE") == "1":
+if env("GH_CAMERA_LIVE") == "1":
     let cam = camera_open("/dev/video0")
     if cam < 0:
         print("SKIP no usable camera at /dev/video0")

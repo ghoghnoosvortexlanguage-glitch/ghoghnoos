@@ -1,8 +1,8 @@
-# qq.site_page — صفحهٔ زبان ققنوس در سایت، ساخته‌شده با خود ققنوس (G311)
+# gh.site_page — صفحهٔ زبان غغنوس در سایت، ساخته‌شده با خود غغنوس (G311)
 #
 # چرا: محتوای صفحهٔ /ghoghnoos در سایت باید از یک منبع باشد و با کامپایلر واقعی ساخته شود، نه با
-# قالب دست‌نویس. این برنامه متن‌ها را از docs/site/<کد>.txt می‌خواند، سند وب را با qq.page می‌سازد
-# (هر مقدار escape می‌شود) و شیوه‌نامه را از qq.site_style می‌گیرد تا با صفحهٔ آموزش یکی باشد.
+# قالب دست‌نویس. این برنامه متن‌ها را از docs/site/<کد>.txt می‌خواند، سند وب را با gh.page می‌سازد
+# (هر مقدار escape می‌شود) و شیوه‌نامه را از gh.site_style می‌گیرد تا با صفحهٔ آموزش یکی باشد.
 #
 # خروجی یک سند کامل (doctype، head، meta، شیوه‌نامهٔ درون‌خطی و body) است و مسیر Next آن را
 # بی‌هیچ React-ای همان‌طور که هست به مرورگر می‌دهد؛ پس هیچ hydration و خطای سمت کلاینت ندارد.
@@ -13,9 +13,9 @@
 # خروجی:
 #   <سایت>/public/ghoghnoos/page.<کد>.html   سند کامل برای هر زبان
 #   <سایت>/public/ghoghnoos/page.css         شیوه‌نامه (همان متن درون‌خطی)
-import qq.page
-import qq.json
-import qq.site_style
+import gh.page
+import gh.json
+import gh.site_style
 
 struct Exercise:
     title: Str
@@ -62,10 +62,10 @@ fn texts_or(m: Map[Str, Str], en: Map[Str, Str], key: Str) -> Str:
 
 # ---------------- کمک‌های سند وب ----------------
 fn sec(id: Str, inner: Str) -> Str:
-    return el("section", attr("class", "qq-sec") + attr("id", id), inner)
+    return el("section", attr("class", "gh-sec") + attr("id", id), inner)
 
 fn head2(t: Str) -> Str:
-    return el_text("h2", attr("class", "qq-h2"), t)
+    return el_text("h2", attr("class", "gh-h2"), t)
 
 fn para(t: Str, cls: Str) -> Str:
     return el_text("p", attr("class", cls), t)
@@ -78,7 +78,7 @@ fn rich(txt: Str) -> Str:
     while i < n:
         let seg = part(txt, "`", i)
         if i % 2 == 1:
-            out = out + el_text("code", attr("class", "qq-inline"), seg)
+            out = out + el_text("code", attr("class", "gh-inline"), seg)
         else:
             out = out + esc_text(seg)
         i = i + 1
@@ -98,8 +98,8 @@ fn fill(txt: Str, info: Map[Str, Str]) -> Str:
 fn cap_card(row: Str) -> Str:
     let title = trim(part(row, "|", 0))
     let body = trim(part(row, "|", 1))
-    let h = el_text("h3", attr("class", "qq-h3"), title)
-    return el("article", attr("class", "qq-card"), h + para_rich(body, "qq-card-p"))
+    let h = el_text("h3", attr("class", "gh-h3"), title)
+    return el("article", attr("class", "gh-card"), h + para_rich(body, "gh-card-p"))
 
 fn caps_grid(t: Map[Str, Str], en: Map[Str, Str], n: Int) -> Str:
     var rows: [Str] = []
@@ -109,16 +109,16 @@ fn caps_grid(t: Map[Str, Str], en: Map[Str, Str], n: Int) -> Str:
         if row != "":
             rows.push(cap_card(row))
         i = i + 1
-    return el("div", attr("class", "qq-grid"), rows.join(""))
+    return el("div", attr("class", "gh-grid"), rows.join(""))
 
 # ---------------- تمرین‌ها ----------------
 fn exercises_fa() -> [Exercise]:
     var xs: [Exercise] = []
     xs.push(Exercise(
         title: "۱. نخستین برنامه",
-        prompt: "متن «سلام، ققنوس» را چاپ کن.",
-        code: "print(\"سلام، ققنوس\")",
-        out: "سلام، ققنوس"))
+        prompt: "متن «سلام، غغنوس» را چاپ کن.",
+        code: "print(\"سلام، غغنوس\")",
+        out: "سلام، غغنوس"))
     xs.push(Exercise(
         title: "۲. حلقه و جمع",
         prompt: "جمع اعضای فهرست [4, 8, 15, 16, 23, 42] را با حلقه حساب کن.",
@@ -162,12 +162,12 @@ fn exercises_fa() -> [Exercise]:
     xs.push(Exercise(
         title: "۱۰. مالکیت صریح با Box",
         prompt: "یک جعبه بساز، محتوایش را با peek بخوان و بعد با unbox تحویل بگیر.",
-        code: "import qq.mem\n\nvar b = box(41)\nprint(peek(b))\nprint(unbox(b) + 1)",
+        code: "import gh.mem\n\nvar b = box(41)\nprint(peek(b))\nprint(unbox(b) + 1)",
         out: "41\n42"))
     xs.push(Exercise(
         title: "۱۱. سلول و کپی هنگام نوشتن",
         prompt: "دو سلول هم‌مقدار بساز، یکی را عوض کن و نشان بده دیگری تغییر نمی‌کند.",
-        code: "import qq.mem\n\nvar c = cell(5)\nvar d = c\ncell_set(c, 9)\nprint(cell_get(c), cell_get(d))",
+        code: "import gh.mem\n\nvar c = cell(5)\nvar d = c\ncell_set(c, 9)\nprint(cell_get(c), cell_get(d))",
         out: "9 5"))
     xs.push(Exercise(
         title: "۱۲. قالب‌بندی عدد اعشاری",
@@ -181,8 +181,8 @@ fn exercises_en() -> [Exercise]:
     xs.push(Exercise(
         title: "1. First program",
         prompt: "Print the text \"Hello, GhOGhNOOS\".",
-        code: "print(\"سلام، ققنوس\")",
-        out: "سلام، ققنوس"))
+        code: "print(\"سلام، غغنوس\")",
+        out: "سلام، غغنوس"))
     xs.push(Exercise(
         title: "2. Loop and sum",
         prompt: "Sum the list [4, 8, 15, 16, 23, 42] with a loop.",
@@ -226,12 +226,12 @@ fn exercises_en() -> [Exercise]:
     xs.push(Exercise(
         title: "10. Explicit ownership with Box",
         prompt: "Build a box, read it with peek, then take its value with unbox.",
-        code: "import qq.mem\n\nvar b = box(41)\nprint(peek(b))\nprint(unbox(b) + 1)",
+        code: "import gh.mem\n\nvar b = box(41)\nprint(peek(b))\nprint(unbox(b) + 1)",
         out: "41\n42"))
     xs.push(Exercise(
         title: "11. A cell and copy on write",
         prompt: "Make two equal cells, change one and show the other keeps its value.",
-        code: "import qq.mem\n\nvar c = cell(5)\nvar d = c\ncell_set(c, 9)\nprint(cell_get(c), cell_get(d))",
+        code: "import gh.mem\n\nvar c = cell(5)\nvar d = c\ncell_set(c, 9)\nprint(cell_get(c), cell_get(d))",
         out: "9 5"))
     xs.push(Exercise(
         title: "12. Formatting a decimal",
@@ -253,25 +253,25 @@ fn practice_block(lang: Str, t: Map[Str, Str], en: Map[Str, Str]) -> Str:
         ans_label = "Answer"
     var rows: [Str] = []
     for e in xs:
-        let head = el_text("h3", attr("class", "qq-h3"), e.title)
-        let ask = para_rich(e.prompt, "qq-card-p")
+        let head = el_text("h3", attr("class", "gh-h3"), e.title)
+        let ask = para_rich(e.prompt, "gh-card-p")
         let hint = el_text("summary", "", ans_label)
-        let det = el("details", attr("class", "qq-ans"), hint + code_block(e.out, "qq-out"))
-        let body = head + ask + code_block(e.code, "qq-code") + det
-        rows.push(el("article", attr("class", "qq-card qq-ex"), body))
-    let grid = el("div", attr("class", "qq-grid"), rows.join(""))
-    let intro = para_rich(pick(t, en, "practice.intro"), "qq-lead")
+        let det = el("details", attr("class", "gh-ans"), hint + code_block(e.out, "gh-out"))
+        let body = head + ask + code_block(e.code, "gh-code") + det
+        rows.push(el("article", attr("class", "gh-card gh-ex"), body))
+    let grid = el("div", attr("class", "gh-grid"), rows.join(""))
+    let intro = para_rich(pick(t, en, "practice.intro"), "gh-lead")
     return sec("practice", head2(title) + intro + grid)
 
 # ---------------- بخش‌ها ----------------
 fn download_block(t: Map[Str, Str], en: Map[Str, Str], info: Map[Str, Str]) -> Str:
     var btns: [Str] = []
-    btns.push(link(info.get("pkg", "/downloads/ghoghnoos/"), fill(pick(t, en, "dl.button"), info), "qq-btn qq-btn-main"))
-    btns.push(link(info.get("vsix", "/downloads/ghoghnoos/"), pick(t, en, "dl.vsix"), "qq-btn"))
-    btns.push(link(info.get("grammar", "/downloads/ghoghnoos/"), pick(t, en, "dl.grammar"), "qq-btn"))
-    let row = el("div", attr("class", "qq-actions"), btns.join(""))
-    let meta = para(fill(pick(t, en, "dl.meta"), info), "qq-meta")
-    return sec("download", head2(pick(t, en, "dl.title")) + para_rich(fill(pick(t, en, "dl.text"), info), "qq-lead") + row + meta)
+    btns.push(link(info.get("pkg", "/downloads/ghoghnoos/"), fill(pick(t, en, "dl.button"), info), "gh-btn gh-btn-main"))
+    btns.push(link(info.get("vsix", "/downloads/ghoghnoos/"), pick(t, en, "dl.vsix"), "gh-btn"))
+    btns.push(link(info.get("grammar", "/downloads/ghoghnoos/"), pick(t, en, "dl.grammar"), "gh-btn"))
+    let row = el("div", attr("class", "gh-actions"), btns.join(""))
+    let meta = para(fill(pick(t, en, "dl.meta"), info), "gh-meta")
+    return sec("download", head2(pick(t, en, "dl.title")) + para_rich(fill(pick(t, en, "dl.text"), info), "gh-lead") + row + meta)
 
 fn install_block(t: Map[Str, Str], en: Map[Str, Str]) -> Str:
     let keys = ["linux", "ide", "vscode", "jetbrains", "sublime", "vim", "other"]
@@ -279,53 +279,53 @@ fn install_block(t: Map[Str, Str], en: Map[Str, Str]) -> Str:
     for k in keys:
         let v = pick(t, en, "install." + k)
         if v != "":
-            let h = el_text("h3", attr("class", "qq-h3"), upper(k))
-            rows.push(el("div", attr("class", "qq-inst"), h + code_block(v, "qq-code")))
-    let grid = el("div", attr("class", "qq-grid"), rows.join(""))
+            let h = el_text("h3", attr("class", "gh-h3"), upper(k))
+            rows.push(el("div", attr("class", "gh-inst"), h + code_block(v, "gh-code")))
+    let grid = el("div", attr("class", "gh-grid"), rows.join(""))
     return sec("install", head2(pick(t, en, "install.title")) + grid)
 
 fn example_block(t: Map[Str, Str], en: Map[Str, Str], code: Str) -> Str:
-    return sec("example", head2(pick(t, en, "example.title")) + code_block(code, "qq-code qq-code-lg"))
+    return sec("example", head2(pick(t, en, "example.title")) + code_block(code, "gh-code gh-code-lg"))
 
 fn hero(t: Map[Str, Str], en: Map[Str, Str], info: Map[Str, Str], example: Str) -> Str:
     let ver = info.get("version", "1.0.0")
-    let meta = para("v" + ver + " · " + info.get("builtins", "134") + " · " + info.get("size", "9.0") + " MB · 30", "qq-meta")
-    let inner = el_text("span", attr("class", "qq-badge"), pick(t, en, "badge"))
-    let inner2 = inner + el_text("h1", attr("class", "qq-h1"), pick(t, en, "title"))
-    let inner3 = inner2 + para(pick(t, en, "subtitle"), "qq-sub") + meta
-    let left = el("div", attr("class", "qq-hero-copy"), inner3)
-    let shown = code_block(example, "qq-code qq-hero-code")
-    let right = el("div", attr("class", "qq-hero-demo"), shown)
-    let row = el("div", attr("class", "qq-hero-row"), left + right)
-    return el("header", attr("class", "qq-hero"), el("div", attr("class", "qq-wrap"), row))
+    let meta = para("v" + ver + " · " + info.get("builtins", "134") + " · " + info.get("size", "9.0") + " MB · 30", "gh-meta")
+    let inner = el_text("span", attr("class", "gh-badge"), pick(t, en, "badge"))
+    let inner2 = inner + el_text("h1", attr("class", "gh-h1"), pick(t, en, "title"))
+    let inner3 = inner2 + para(pick(t, en, "subtitle"), "gh-sub") + meta
+    let left = el("div", attr("class", "gh-hero-copy"), inner3)
+    let shown = code_block(example, "gh-code gh-hero-code")
+    let right = el("div", attr("class", "gh-hero-demo"), shown)
+    let row = el("div", attr("class", "gh-hero-row"), left + right)
+    return el("header", attr("class", "gh-hero"), el("div", attr("class", "gh-wrap"), row))
 
 # نوار بالا: لنگرهای همین صفحه، پیوند به بخش‌های سایت و به صفحهٔ آموزش
 fn nav(t: Map[Str, Str], en: Map[Str, Str], cur: Str, names: Map[Str, Str]) -> Str:
     var items: [Str] = []
-    items.push(link("#features", pick(t, en, "caps.title"), "qq-nav-a"))
-    items.push(link("#practice", pick(t, en, "practice.title"), "qq-nav-a"))
-    items.push(link("#install", pick(t, en, "install.title"), "qq-nav-a"))
-    items.push(link("#download", pick(t, en, "dl.title"), "qq-nav-a"))
+    items.push(link("#features", pick(t, en, "caps.title"), "gh-nav-a"))
+    items.push(link("#practice", pick(t, en, "practice.title"), "gh-nav-a"))
+    items.push(link("#install", pick(t, en, "install.title"), "gh-nav-a"))
+    items.push(link("#download", pick(t, en, "dl.title"), "gh-nav-a"))
     var site_items: [Str] = []
-    site_items.push(link("https://www.ghoghnoosvortex.com/", pick(t, en, "site.home"), "qq-nav-a"))
-    site_items.push(link("https://www.ghoghnoosvortex.com/ghoghnoos/learn", pick(t, en, "learn.link"), "qq-nav-a qq-nav-cta"))
-    let name = el_text("span", attr("class", "qq-nav-name"), pick(t, en, "title"))
-    let links = el("nav", attr("class", "qq-nav-links") + attr("aria-label", pick(t, en, "title")), items.join(""))
-    let site_links = el("nav", attr("class", "qq-nav-links") + attr("aria-label", pick(t, en, "learn.link")), site_items.join(""))
-    return el("div", attr("class", "qq-wrap"), el("div", attr("class", "qq-nav"), name + links + site_links))
+    site_items.push(link("https://www.ghoghnoosvortex.com/", pick(t, en, "site.home"), "gh-nav-a"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/ghoghnoos/learn", pick(t, en, "learn.link"), "gh-nav-a gh-nav-cta"))
+    let name = el_text("span", attr("class", "gh-nav-name"), pick(t, en, "title"))
+    let links = el("nav", attr("class", "gh-nav-links") + attr("aria-label", pick(t, en, "title")), items.join(""))
+    let site_links = el("nav", attr("class", "gh-nav-links") + attr("aria-label", pick(t, en, "learn.link")), site_items.join(""))
+    return el("div", attr("class", "gh-wrap"), el("div", attr("class", "gh-nav"), name + links + site_links))
 
 fn footer(t: Map[Str, Str], en: Map[Str, Str], cur: Str, names: Map[Str, Str]) -> Str:
-    let practice = link("#practice", pick(t, en, "practice.title"), "qq-btn qq-btn-main")
-    let actions = el("div", attr("class", "qq-actions"), practice)
-    let inner = el_text("h2", attr("class", "qq-h2"), pick(t, en, "next.title"))
-    let inner2 = inner + para(pick(t, en, "next.text"), "qq-lead") + actions
+    let practice = link("#practice", pick(t, en, "practice.title"), "gh-btn gh-btn-main")
+    let actions = el("div", attr("class", "gh-actions"), practice)
+    let inner = el_text("h2", attr("class", "gh-h2"), pick(t, en, "next.title"))
+    let inner2 = inner + para(pick(t, en, "next.text"), "gh-lead") + actions
     var site_items: [Str] = []
-    site_items.push(link("https://www.ghoghnoosvortex.com/", pick(t, en, "site.home"), "qq-btn"))
-    site_items.push(link("https://www.ghoghnoosvortex.com/3d", pick(t, en, "site.3d"), "qq-btn"))
-    site_items.push(link("https://www.ghoghnoosvortex.com/animations", pick(t, en, "site.anim"), "qq-btn"))
-    site_items.push(link("https://www.ghoghnoosvortex.com/about", pick(t, en, "site.about"), "qq-btn"))
-    site_items.push(link("https://www.ghoghnoosvortex.com/ghoghnoos/learn", pick(t, en, "learn.link"), "qq-btn"))
-    let site_box = el("div", attr("class", "qq-actions"), site_items.join(""))
+    site_items.push(link("https://www.ghoghnoosvortex.com/", pick(t, en, "site.home"), "gh-btn"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/3d", pick(t, en, "site.3d"), "gh-btn"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/animations", pick(t, en, "site.anim"), "gh-btn"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/about", pick(t, en, "site.about"), "gh-btn"))
+    site_items.push(link("https://www.ghoghnoosvortex.com/ghoghnoos/learn", pick(t, en, "learn.link"), "gh-btn"))
+    let site_box = el("div", attr("class", "gh-actions"), site_items.join(""))
     var lang_items: [Str] = []
     for c in ["fa", "en", "ar", "tr", "ru", "zh-CN", "es", "de"]:
         var href = "https://www.ghoghnoosvortex.com/ghoghnoos"
@@ -334,10 +334,10 @@ fn footer(t: Map[Str, Str], en: Map[Str, Str], cur: Str, names: Map[Str, Str]) -
         var extra = ""
         if c == cur:
             extra = attr("aria-current", "page")
-        lang_items.push(el_text("a", attr("class", "qq-lang") + attr("href", href) + attr("hreflang", c) + extra, names.get(c, c)))
-    let langs = el("div", attr("class", "qq-langs"), lang_items.join(""))
-    let inner3 = inner2 + site_box + langs + para(pick(t, en, "simorgh.text"), "qq-meta")
-    return el("footer", attr("class", "qq-foot"), el("div", attr("class", "qq-wrap"), inner3))
+        lang_items.push(el_text("a", attr("class", "gh-lang") + attr("href", href) + attr("hreflang", c) + extra, names.get(c, c)))
+    let langs = el("div", attr("class", "gh-langs"), lang_items.join(""))
+    let inner3 = inner2 + site_box + langs + para(pick(t, en, "simorgh.text"), "gh-meta")
+    return el("footer", attr("class", "gh-foot"), el("div", attr("class", "gh-wrap"), inner3))
 
 # ---------------- head ----------------
 fn doc_head(code: Str, t: Map[Str, Str], en: Map[Str, Str]) -> Str:
@@ -375,7 +375,7 @@ info["size"] = "9.0"
 info["pkg"] = "/downloads/ghoghnoos/"
 info["vsix"] = "/downloads/ghoghnoos/"
 info["grammar"] = "/downloads/ghoghnoos/"
-var example = "print(\"سلام، ققنوس\")"
+var example = "print(\"سلام، غغنوس\")"
 
 if exists(data_file):
     let parsed = json_parse(read_file(data_file))
@@ -409,7 +409,7 @@ for code in order:
     if dir == "":
         dir = "ltr"
     var page: [Str] = []
-    page.push(el_text("a", attr("class", "qq-skip") + attr("href", "#main"), pick(t, en, "site.skip")))
+    page.push(el_text("a", attr("class", "gh-skip") + attr("href", "#main"), pick(t, en, "site.skip")))
     page.push(nav(t, en, code, names))
     page.push(hero(t, en, info, example))
     let fa_head = head2(pick(t, en, "caps.title"))
@@ -417,9 +417,9 @@ for code in order:
     let main = download_block(t, en, info) + features
     let main2 = main + practice_block(code, t, en) + install_block(t, en)
     let main3 = main2 + example_block(t, en, example)
-    page.push(el("main", attr("class", "qq-wrap") + attr("id", "main"), main3))
+    page.push(el("main", attr("class", "gh-wrap") + attr("id", "main"), main3))
     page.push(footer(t, en, code, names))
-    let body = el("div", attr("class", "qq-page") + attr("dir", dir), page.join(""))
+    let body = el("div", attr("class", "gh-page") + attr("dir", dir), page.join(""))
     let doc = document(pick(t, en, "title"), code, dir, doc_head(code, t, en), body)
     let path = join_path(out_dir, "page." + code + ".html")
     if not write_file(path, doc + "\n"):

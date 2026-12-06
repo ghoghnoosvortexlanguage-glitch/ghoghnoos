@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# qq.web without waiting: start, keep doing other work, finish (https_async.gh <port>)
-import qq.web
+# gh.web without waiting: start, keep doing other work, finish (https_async.gh <port>)
+import gh.web
 var spins = 0
 if web_begin("GET", "https://localhost:" + arg(1) + "/", "", "", 15000):
     while not web_done():

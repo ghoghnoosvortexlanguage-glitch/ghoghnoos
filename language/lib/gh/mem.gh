@@ -1,0 +1,49 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE)
+# gh.mem: explicit ownership wrappers (G307).
+#
+# In GhOGhNOOS a value is copied on assignment and a container is copied on first write, so
+# ownership is already the default. These wrappers make that ownership *visible* in the type:
+# a `Box[T]` says "this is the one owner", a `Cell[T]` says "this is a storage slot meant to
+# be handed around with `inout`". Both are value types: nothing is shared behind them, and
+# dropping is still deterministic at end of scope.
+#
+# Rc[T]/Arc[T]/Weak[T] are not here on purpose: a shared reference count needs a shared,
+# mutable header, which needs the raw-pointer layer (G401/G402). Building them now would mean
+# a counter that lies. They follow G401.
+
+## One owner of a value. `box` takes it, `unbox` gives it back; nothing is shared.
+pub struct Box[T]:
+    value: T
+
+pub fn box[T](v: T) -> Box[T]:
+    return Box(value: v)
+
+## Take the value out of its box. The box is consumed (`sink`), so it cannot be used twice.
+pub fn unbox[T](sink b: Box[T]) -> T:
+    return b.value
+
+## Read a boxed value without consuming the box (a copy of the value comes out).
+pub fn peek[T](b: Box[T]) -> T:
+    return b.value
+
+## Replace the value inside a box, keeping the same owner.
+pub fn rebind[T](inout b: Box[T], v: T):
+    b.value = v
+
+## A storage slot handed around explicitly: `inout` is how a callee writes into it, and the
+## caller always sees the result because the slot is the caller's own.
+pub struct Cell[T]:
+    value: T
+
+pub fn cell[T](v: T) -> Cell[T]:
+    return Cell(value: v)
+
+pub fn cell_get[T](c: Cell[T]) -> T:
+    return c.value
+
+pub fn cell_set[T](inout c: Cell[T], v: T):
+    c.value = v
+
+## Update the cell from its current value: `cell_update(c, (n: Int) => n + 1)`.
+pub fn cell_update[T](inout c: Cell[T], f: Fn(T) -> T):
+    c.value = f(c.value)

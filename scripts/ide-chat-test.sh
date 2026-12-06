@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# آزمون گفتگوی سیمرغ در محیط ققنوس: یک سرور جانشین ققنوسی (language/tests/net/simorgh_mock.gh) به‌جای API سایت،
+# آزمون گفتگوی سیمرغ در محیط غغنوس: یک سرور جانشین غغنوسی (language/tests/net/simorgh_mock.gh) به‌جای API سایت،
 # و محیط بدون پنجره با رویدادهای اسکریپتی. گفتگو، حالت کد (فایل باز همراه درخواست)، تصویر (صف، پیگیری، دریافت و
 # ذخیره در پوشه‌ی simorgh پروژه)، بی‌کلید (هیچ درخواستی نرود) و بی‌سرور (بدون گیر کردن).
 set -u
@@ -9,12 +9,12 @@ BIN=./bin/ghoghnoos
 TMP="$(mktemp -d)"
 PORT=39431
 PNG=language/tests/native_gfx/img/rgb.png
-export QQ_SETTINGS="$TMP/settings.txt"
-export QQ_CHAT_POLL_MS=50
+export GH_SETTINGS="$TMP/settings.txt"
+export GH_CHAT_POLL_MS=50
 # the online check is tested on its own below; the other tests count requests exactly
-export QQ_CHAT_ASSUME_ONLINE=1
+export GH_CHAT_ASSUME_ONLINE=1
 # a voice conversation ends after this much silence (8 s for people)
-export QQ_VOICE_IDLE_MS=1000
+export GH_VOICE_IDLE_MS=1000
 rc=0
 srv=""
 cleanup() {
@@ -37,7 +37,7 @@ mock() {
     for _ in $(seq 1 100); do grep -q ready "$TMP/mock.out" && break; sleep 0.1; done
 }
 ide() {
-    QQ_EVENTS="$1" QQ_SIMORGH_URL="http://127.0.0.1:$PORT" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --lang fa --snapshot "$TMP/s.png" > "$TMP/ide.out" 2>&1
+    GH_EVENTS="$1" GH_SIMORGH_URL="http://127.0.0.1:$PORT" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --lang fa --snapshot "$TMP/s.png" > "$TMP/ide.out" 2>&1
 }
 # kill nothing else: wait for the mock to finish by itself
 mock_done() {
@@ -46,7 +46,7 @@ mock_done() {
 
 # ۱. گفتگو: Ctrl+Alt+I، نوشتن، Enter → یک درخواست chat/completions با پیام کاربر
 fresh; mock 1
-QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:س;char:ل;char:ا;char:م;key:Return:-"
+GH_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:س;char:ل;char:ا;char:م;key:Return:-"
 mock_done
 check "گفتگو: درخواست با پیام کاربر" 'grep -q "^POST /api/simorgh/v1/chat/completions" "$TMP/log.txt" && grep -q "\"role\":\"user\",\"content\":\"سلام\"" "$TMP/log.txt"'
 check "گفتگو: تصویر محیط ساخته شد" '[ -s "$TMP/s.png" ] && grep -q "snapshot:" "$TMP/ide.out"'
@@ -55,20 +55,20 @@ check "کد پاسخ در فایل پروژه، با پشتیبان" '[ "$(cat "
 
 # ۲. فایل باز همراه پیام سیستم می‌رود (بی‌دکمه: فایل باز = درخواست کد)
 fresh; mock 1
-QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:x;key:Return:-"
+GH_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:x;key:Return:-"
 mock_done
 check "کد: فایل باز همراه درخواست" 'grep -q "\"role\":\"system\"" "$TMP/log.txt" && grep -q "hello.gh" "$TMP/log.txt" && grep -q "return n \* 2" "$TMP/log.txt"'
 
 # ۳. «عکس بساز»: صف ← در حال ساخت ← آماده ← دریافت از همان سرور و ذخیره در proj/simorgh
 fresh; mock 4
-QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:ع;char:ک;char:س;char: ;char:ب;char:س;char:ا;char:ز;key:Return:-"
+GH_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:ع;char:ک;char:س;char: ;char:ب;char:س;char:ا;char:ز;key:Return:-"
 mock_done
 check "تصویر: چهار درخواست به ترتیب" '[ "$(grep -c "^POST /api/simorgh/v1/images/generations" "$TMP/log.txt")" = 1 ] && [ "$(grep -c "^GET /api/simorgh/v1/jobs/j1?t=tok" "$TMP/log.txt")" = 2 ] && grep -q "^GET /uploads/simorgh/pic.png" "$TMP/log.txt"'
 check "تصویر: فایل ذخیره‌شده بایت‌به‌بایت برابر" 'cmp -s "$PNG" "$TMP/proj/simorgh/pic.png"'
 
 # ۴. بی‌کلید: هیچ درخواستی نمی‌رود (سرور تا مهلتش منتظر نمی‌ماند: یک درخواست بی‌کلید خودمان می‌فرستیم تا تمام شود)
 fresh; mock 1
-QQ_SIMORGH_KEY= ide "key:i:alt+ctrl;char:a;key:Return:-"
+GH_SIMORGH_KEY= ide "key:i:alt+ctrl;char:a;key:Return:-"
 check "بی‌کلید: درخواستی نرفت" '[ ! -s "$TMP/log.txt" ]'
 "$BIN" run language/tests/net/client.gh $PORT > /dev/null 2>&1
 mock_done
@@ -76,21 +76,21 @@ check "بی‌کلید: سرور جانشین پاسخ 401 داد" 'grep -q "^GE
 
 # ۶. بررسی آنلاین بودن (W-28): اول GET /api/health، بعد عکس کاراکتر (این‌جا 404)، بعد پیام
 fresh; mock 3
-env -u QQ_CHAT_ASSUME_ONLINE QQ_SIMORGH_KEY=smk_test QQ_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" QQ_SIMORGH_URL="http://127.0.0.1:$PORT" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --snapshot "$TMP/o.png" > "$TMP/ide.out" 2>&1
+env -u GH_CHAT_ASSUME_ONLINE GH_SIMORGH_KEY=smk_test GH_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" GH_SIMORGH_URL="http://127.0.0.1:$PORT" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --snapshot "$TMP/o.png" > "$TMP/ide.out" 2>&1
 mock_done
 check "آنلاین: health، کاراکتر، سپس پیام" '[ "$(grep -E "^(GET|POST) " "$TMP/log.txt" | head -3 | tr "\n" "|")" = "GET /api/health|GET /api/simorgh/avatar|POST /api/simorgh/v1/chat/completions|" ]'
 
 # ۷. آفلاین: هیچ پیامی نمی‌رود و محیط گیر نمی‌کند
 fresh
-env -u QQ_CHAT_ASSUME_ONLINE QQ_SIMORGH_KEY=smk_test QQ_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" QQ_SIMORGH_URL="http://127.0.0.1:1" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --snapshot "$TMP/f.png" > "$TMP/ide.out" 2>&1
+env -u GH_CHAT_ASSUME_ONLINE GH_SIMORGH_KEY=smk_test GH_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" GH_SIMORGH_URL="http://127.0.0.1:1" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --snapshot "$TMP/f.png" > "$TMP/ide.out" 2>&1
 check "آفلاین: تصویر ساخته شد، بدون گیر" '[ -s "$TMP/f.png" ]'
 
 # ۸. صدا (G2908): میکروفون (Ctrl+Alt+M دو بار؛ به‌جای میکروفون یک WAV آزمون) ← گفتار به متن ← پرسش ← پاسخ (کد در
-#    فایل) ← صدای سیمرغ فقط برای متن، بی‌کد. پخش در آزمون خاموش است (QQ_AUDIO_OFF).
+#    فایل) ← صدای سیمرغ فقط برای متن، بی‌کد. پخش در آزمون خاموش است (GH_AUDIO_OFF).
 "$BIN" run language/tests/net/make_wav.gh "$TMP/mic.wav" 1000
 "$BIN" run language/tests/net/make_wav.gh "$TMP/short.wav" 100
 fresh; mock 3
-QQ_MIC_FILE="$TMP/mic.wav" QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl;key:m:alt+ctrl"
+GH_MIC_FILE="$TMP/mic.wav" GH_AUDIO_OFF=1 GH_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl;key:m:alt+ctrl"
 mock_done
 check "صدا: گفتار به متن، پرسش، صدای پاسخ به ترتیب" '[ "$(grep -E "^(GET|POST) " "$TMP/log.txt" | tr "\n" "|")" = "POST /api/simorgh/asr?lang=fa|POST /api/simorgh/v1/chat/completions|POST /api/simorgh/tts|" ]'
 check "صدا: فایل WAV کامل فرستاده شد" 'grep -q "^RIFF 32044$" "$TMP/log.txt"'
@@ -99,7 +99,7 @@ check "صدا: سیمرغ متن را می‌خواند، نه کد را" 'grep 
 
 # ۹. صدای خیلی کوتاه: هیچ درخواستی نمی‌رود (پیام «صدایی شنیده نشد»)
 fresh; mock 1
-QQ_MIC_FILE="$TMP/short.wav" QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl;key:m:alt+ctrl"
+GH_MIC_FILE="$TMP/short.wav" GH_AUDIO_OFF=1 GH_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl;key:m:alt+ctrl"
 check "صدای کوتاه: درخواستی نرفت" '[ ! -s "$TMP/log.txt" ] && [ -s "$TMP/s.png" ]'
 "$BIN" run language/tests/net/client.gh $PORT > /dev/null 2>&1
 mock_done
@@ -110,7 +110,7 @@ mock_done
 "$BIN" run language/tests/net/make_wav.gh "$TMP/s2.wav" 900 1600
 "$BIN" run language/tests/net/make_wav.gh "$TMP/quiet.wav" 0 2000
 fresh; mock 6
-QQ_MIC_FILE="$TMP/s1.wav:$TMP/s2.wav" QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl"
+GH_MIC_FILE="$TMP/s1.wav:$TMP/s2.wav" GH_AUDIO_OFF=1 GH_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl"
 mock_done
 check "گفتگوی پیوسته: دو نوبت با یک بار زدن" '[ "$(grep -E "^(GET|POST) " "$TMP/log.txt" | tr "\n" "|")" = "POST /api/simorgh/asr?lang=fa|POST /api/simorgh/v1/chat/completions|POST /api/simorgh/tts|POST /api/simorgh/asr?lang=fa|POST /api/simorgh/v1/chat/completions|POST /api/simorgh/tts|" ]'
 # پایان جمله با سکوت: فقط بخش گفته‌شده تا پایان جمله می‌رود، نه همه‌ی سکوت بعدش (۷۰۰ms صدا + ۱۲۰۰ms سکوت ≈ ۱۹۰۰ms ≈ ۶۰KB، نه ۷۲KB)
@@ -118,7 +118,7 @@ check "پایان جمله از سکوت: فقط تا پایان جمله" 'n=$(
 
 # ۱۲. سکوت از ابتدا: گوش دادن پس از مهلت تمام می‌شود و درخواستی نمی‌رود
 fresh; mock 1
-QQ_MIC_FILE="$TMP/quiet.wav" QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl"
+GH_MIC_FILE="$TMP/quiet.wav" GH_AUDIO_OFF=1 GH_SIMORGH_KEY=smk_test ide "key:m:alt+ctrl"
 check "سکوت: بدون درخواست" '[ ! -s "$TMP/log.txt" ] && [ -s "$TMP/s.png" ]'
 "$BIN" run language/tests/net/client.gh $PORT > /dev/null 2>&1
 mock_done
@@ -127,34 +127,34 @@ mock_done
 #     بی هیچ درخواست دیگری؛ «نه» ← ساخته نشد
 NEWQ="char:N;char:E;char:W;char:F;char:I;char:L;char:E;key:Return:-"
 fresh; mock 1
-QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;$NEWQ;wait;char:ب;char:ل;char:ه;key:Return:-"
+GH_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;$NEWQ;wait;char:ب;char:ل;char:ه;key:Return:-"
 mock_done
 check "فایل تازه: با «بله» ساخته شد" '[ "$(cat "$TMP/proj/src/extra.gh")" = "print(\"extra\")" ] && [ "$(grep -c "^POST " "$TMP/log.txt")" = 1 ]'
 fresh; mock 1
-QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;$NEWQ;key:Return:-"
+GH_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;$NEWQ;key:Return:-"
 mock_done
 check "فایل تازه: بی پاسخ ساخته نمی‌شود" '[ ! -e "$TMP/proj/src/extra.gh" ]'
 fresh; mock 1
-QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;$NEWQ;wait;char:ن;char:ه;key:Return:-"
+GH_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;$NEWQ;wait;char:ن;char:ه;key:Return:-"
 mock_done
 check "فایل تازه: با «نه» ساخته نشد" '[ ! -e "$TMP/proj/src/extra.gh" ]'
 
 # ۱۴. مسیر بیرون از پروژه (../ و مسیر مطلق) هرگز نوشته نمی‌شود، حتی با «بله»
-rm -f /tmp/qq-outside-test.gh
+rm -f /tmp/gh-outside-test.gh
 fresh; mock 1
-QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:O;char:U;char:T;char:S;char:I;char:D;char:E;key:Return:-;wait;char:ب;char:ل;char:ه;key:Return:-"
+GH_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:O;char:U;char:T;char:S;char:I;char:D;char:E;key:Return:-;wait;char:ب;char:ل;char:ه;key:Return:-"
 mock_done
-check "بیرون از پروژه: نوشته نشد" '[ ! -e "$TMP/outside.gh" ] && [ ! -e /tmp/qq-outside-test.gh ]'
+check "بیرون از پروژه: نوشته نشد" '[ ! -e "$TMP/outside.gh" ] && [ ! -e /tmp/gh-outside-test.gh ]'
 
 # ۱۰. پرسش تایپی پاسخ صوتی نمی‌گیرد (فقط پرسش صوتی)
 fresh; mock 1
-QQ_AUDIO_OFF=1 QQ_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:a;key:Return:-"
+GH_AUDIO_OFF=1 GH_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:a;key:Return:-"
 mock_done
 check "پرسش تایپی: بدون درخواست صدا" '! grep -q "^POST /api/simorgh/tts" "$TMP/log.txt" && grep -q "^POST /api/simorgh/v1/chat/completions" "$TMP/log.txt"'
 
 # ۵. بی‌سرور: محیط گیر نمی‌کند و تصویرش ساخته می‌شود
 fresh; srv=""
 start=$(date +%s)
-QQ_SIMORGH_KEY=smk_test QQ_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" QQ_SIMORGH_URL="http://127.0.0.1:1" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --snapshot "$TMP/n.png" > "$TMP/ide.out" 2>&1
+GH_SIMORGH_KEY=smk_test GH_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" GH_SIMORGH_URL="http://127.0.0.1:1" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --snapshot "$TMP/n.png" > "$TMP/ide.out" 2>&1
 check "بی‌سرور: بدون گیر کردن" '[ -s "$TMP/n.png" ] && [ $(( $(date +%s) - start )) -lt 30 ]'
 exit $rc

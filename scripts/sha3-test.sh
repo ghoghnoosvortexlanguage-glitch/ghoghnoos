@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Tests of qq.sha3 (SHA3-224/256/384/512, SHAKE128, SHAKE256; FIPS 202). Native only.
+# Tests of gh.sha3 (SHA3-224/256/384/512, SHAKE128, SHAKE256; FIPS 202). Native only.
 #   bash scripts/sha3-test.sh
 set -u
 cd "$(dirname "$0")/.."

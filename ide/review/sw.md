@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | orodhesha vitendakazi vilivyojengewa ndani |  |
 | `main.u_check` | check syntax and types only | kagua sintaksia na aina tu |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | chapisha hitilafu kama error:LINE: ujumbe (kwa zana na IDE) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | lugha ya ujumbe: mojawapo ya misimbo 30 ya lugha (chaguo-msingi: QQ_LANG au fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | lugha ya ujumbe: mojawapo ya misimbo 30 ya lugha (chaguo-msingi: GH_LANG au fa) |  |
 | `main.u_run` | type-check and run with the interpreter | kagua aina na uendeshe kwa kifasiri |  |
 | `main.u_tokens` | show the tokens | onyesha tokeni |  |
 | `main.u_version` | show the version | onyesha toleo |  |

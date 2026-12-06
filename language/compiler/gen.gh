@@ -59,8 +59,8 @@ fn new_frame() -> Frame:
     let bvo: [Int] = []
     return Frame(scopes: [sc], owned: no, zero_pos: 0, nslots: 0, loops: lp, names: nm, epilogue: 0, ret: t_unit(), defers: [], bnd_arr: ba, bnd_var: bv, bnd_aoff: bao, bnd_voff: bvo)
 
-# G306: کلید آزمون — با QQ_NO_BND=1 اثبات خاموش می‌شود تا اندازهٔ کد با و بدون حذف سنجیده شود
-global g_bnd_off = env("QQ_NO_BND") != ""
+# G306: کلید آزمون — با GH_NO_BND=1 اثبات خاموش می‌شود تا اندازهٔ کد با و بدون حذف سنجیده شود
+global g_bnd_off = env("GH_NO_BND") != ""
 # G304: نام پارامترهای `inout` از نوع شیء در تابع جاری (خواندنشان شمارنده را زیاد نمی‌کند)
 global g_inout_obj: [Str] = []
 
@@ -593,7 +593,7 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
     let old = gf
     gf = new_frame()
     bind(inst.label)
-    # profiling aid (QQ_MAP=file): code offset of every compiled function; does not change the output
+    # profiling aid (GH_MAP=file): code offset of every compiled function; does not change the output
     if g_map_on:
         g_map = g_map + str(code_len()) + " " + key + "\n"
     push_rbp()

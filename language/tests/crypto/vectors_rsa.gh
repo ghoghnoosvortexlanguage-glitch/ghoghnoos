@@ -1,10 +1,10 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # RSA signature checks against the Wycheproof test sets (data/wycheproof): PKCS#1 v1.5 (2048 bits, SHA-256) and PSS
 # (2048 bits, SHA-256, MGF1-SHA-256, salt 32). "valid" must verify, "invalid" must not; "acceptable" cases are listed
-# but not counted (the standard leaves them open). QQ_CRYPTO_QUICK: only the first 3 cases of each set (the interpreter is
+# but not counted (the standard leaves them open). GH_CRYPTO_QUICK: only the first 3 cases of each set (the interpreter is
 # slow for big numbers).
-import qq.crypto
-import qq.json
+import gh.crypto
+import gh.json
 
 fn run_set(file: Str, pss: Bool) -> [Int]:
     let here = dir_name(abs_path(arg(0)))
@@ -46,7 +46,7 @@ fn run_set(file: Str, pss: Bool) -> [Int]:
     return [good, bad]
 
 fn if_quick(a: Int, b: Int) -> Int:
-    if env("QQ_CRYPTO_QUICK") != "":
+    if env("GH_CRYPTO_QUICK") != "":
         return a
     return b
 

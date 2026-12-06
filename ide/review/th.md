@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | แสดงรายการฟังก์ชันในตัว |  |
 | `main.u_check` | check syntax and types only | ตรวจเฉพาะไวยากรณ์และชนิด |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | แสดงข้อผิดพลาดในรูปแบบ error:LINE: ข้อความ (สำหรับเครื่องมือและ IDE) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | ภาษาของข้อความ: หนึ่งใน 30 รหัสภาษา (ค่าเริ่มต้น: QQ_LANG หรือ fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | ภาษาของข้อความ: หนึ่งใน 30 รหัสภาษา (ค่าเริ่มต้น: GH_LANG หรือ fa) |  |
 | `main.u_run` | type-check and run with the interpreter | ตรวจชนิดแล้วเรียกใช้ด้วยตัวแปลภาษา |  |
 | `main.u_tokens` | show the tokens | แสดงโทเค็น |  |
 | `main.u_version` | show the version | แสดงเวอร์ชัน |  |

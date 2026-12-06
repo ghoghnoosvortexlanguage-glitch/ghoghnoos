@@ -1,7 +1,7 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# qq.web and slow or stalling paths (https_stall.gh <method> <url> <stall ms> [once [time limit ms]]): one request
+# gh.web and slow or stalling paths (https_stall.gh <method> <url> <stall ms> [once [time limit ms]]): one request
 # waiting, then (without "once") one without waiting
-import qq.web
+import gh.web
 web_stall_ms = int(arg(3))
 let t0 = time_ms()
 var limit = 15000

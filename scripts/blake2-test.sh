@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Tests of qq.blake2 (BLAKE2b, BLAKE2s) with the vectors of RFC 7693. Native only.
+# Tests of gh.blake2 (BLAKE2b, BLAKE2s) with the vectors of RFC 7693. Native only.
 #   bash scripts/blake2-test.sh
 set -u
 cd "$(dirname "$0")/.."

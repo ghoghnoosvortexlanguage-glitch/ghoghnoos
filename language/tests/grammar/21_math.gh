@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-import qq.math
+import gh.math
 
 print(sqrt(2.0))
 print(sqrt(144.0))

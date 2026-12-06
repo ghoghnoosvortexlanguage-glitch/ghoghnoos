@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | רשימת הפונקציות המובנות |  |
 | `main.u_check` | check syntax and types only | בדיקת תחביר וטיפוסים בלבד |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | הצגת שגיאות בתבנית error:LINE: הודעה (לכלים ולסביבה) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | שפת ההודעות: אחד מ-30 קודי השפות (ברירת מחדל: QQ_LANG או fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | שפת ההודעות: אחד מ-30 קודי השפות (ברירת מחדל: GH_LANG או fa) |  |
 | `main.u_run` | type-check and run with the interpreter | בדיקת טיפוסים והרצה במפרש |  |
 | `main.u_tokens` | show the tokens | הצגת האסימונים |  |
 | `main.u_version` | show the version | הצגת הגרסה |  |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 cd "$(dirname "$0")"
-BIN="${QQ_BIN:-./bin/ghoghnoos}"
+BIN="${GH_BIN:-./bin/ghoghnoos}"
 [ -x "$BIN" ] || { echo "باینری ghoghnoos ساخته نشده است"; exit 1; }
 TMP="$(mktemp -d)"
 pass=0

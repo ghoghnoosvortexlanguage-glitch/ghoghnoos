@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | 組み込み関数を一覧表示 |  |
 | `main.u_check` | check syntax and types only | 構文と型のみをチェック |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | エラーを error:LINE: メッセージ の形式で出力 (ツールと IDE 用) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | メッセージの言語: 30 言語コードのいずれか (既定: QQ_LANG または fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | メッセージの言語: 30 言語コードのいずれか (既定: GH_LANG または fa) |  |
 | `main.u_run` | type-check and run with the interpreter | 型チェックしてインタープリターで実行 |  |
 | `main.u_tokens` | show the tokens | トークンを表示 |  |
 | `main.u_version` | show the version | バージョンを表示 |  |

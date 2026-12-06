@@ -10,4 +10,4 @@ fn twice[T](x: T) -> (T, T):
 print(pick_first([7, 8, 9]).unwrap())
 print(pick_first(["الف", "ب"]).unwrap())
 print(twice(3))
-print(twice("ققنوس"))
+print(twice("غغنوس"))

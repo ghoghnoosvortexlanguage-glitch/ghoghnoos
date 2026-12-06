@@ -3,12 +3,12 @@
 # BLAKE3-team/BLAKE3, test_vectors/test_vectors.json (sha256 dcb91ea8accc77e6d6e632af7cdc1a99a9f3ae78cf648da595c7d064db32f624), read as is.
 # Every case of the file is checked: the hash, the keyed hash (the file's key) and derive_key with the file's context
 # string. The input of each case is the official pattern: b[i] = i % 251.
-import qq.crypto
-import qq.json
-import qq.blake3
+import gh.crypto
+import gh.json
+import gh.blake3
 
 fn if_quick(a: Int, b: Int) -> Int:
-    if env("QQ_CRYPTO_QUICK") != "":
+    if env("GH_CRYPTO_QUICK") != "":
         return a
     return b
 

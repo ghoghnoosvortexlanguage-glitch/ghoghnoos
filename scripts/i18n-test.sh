@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# زبان ققنوس — مجوز ققنوس (LICENSE)
+# زبان غغنوس — مجوز غغنوس (LICENSE)
 # آزمون ترجمه‌ی پیام‌های کامپایلر (۳۰ زبان) و حالت خروجی ماشینی.
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/ghoghnoos
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-unset QQ_LANG
+unset GH_LANG
 rc=0
 check() { if eval "$2"; then echo "PASS  i18n: $1"; else echo "FAIL  i18n: $1"; rc=1; fi; }
 printf 'print(1 / 0)\n' > "$TMP/div.gh"
 
 check "پیش‌فرض فارسی بدون تغییر" '[ "$("$BIN" check language/tests/err/undefined.gh 2>&1)" = "خطا [خط 1]: متغیر «y» تعریف نشده است" ]'
 check "انگلیسی با --lang en" '[ "$("$BIN" --lang en check language/tests/err/undefined.gh 2>&1)" = "error [line 1]: Variable «y» is not defined" ]'
-check "متغیر محیطی QQ_LANG" '[ "$(QQ_LANG=de "$BIN" check language/tests/err/undefined.gh 2>&1)" = "Fehler [Zeile 1]: Die Variable «y» ist nicht definiert" ]'
+check "متغیر محیطی GH_LANG" '[ "$(GH_LANG=de "$BIN" check language/tests/err/undefined.gh 2>&1)" = "Fehler [Zeile 1]: Die Variable «y» ist nicht definiert" ]'
 check "ترجمه‌ی تودرتو (انتظار … بود)" '"$BIN" --lang fr check language/tests/err/missing_return.gh 2>&1 | grep -q "doit renvoyer une valeur Int"'
 check "خروجی ماشینی --diag=lines" '[ "$("$BIN" --lang ja --diag=lines check language/tests/err/undefined.gh 2>&1)" = "error:1: 変数 «y» は定義されていません" ]'
 check "خطای زمان اجرا (مفسر)" '[ "$("$BIN" --lang es run "$TMP/div.gh" 2>&1)" = "error en tiempo de ejecución [línea 1]: división por cero" ]'

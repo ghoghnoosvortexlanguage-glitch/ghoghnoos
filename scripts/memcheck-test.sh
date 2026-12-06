@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# زبان ققنوس — G309: حالت debug حافظه — پر کردن حافظهٔ آزادشده با 0xDD و شناسایی double free
+# زبان غغنوس — G309: حالت debug حافظه — پر کردن حافظهٔ آزادشده با 0xDD و شناسایی double free
 # (۱) هر چهار حالت تخصیص (عادی، arena، memcheck، هر دو) خروجی یکسان و درست می‌دهند،
 # (۲) پرچم‌ها واقعاً به کدساز می‌رسند: بایت‌های خروجی با حالت عادی فرق دارد،
 # (۳) در حالت memcheck، فقط همان یک بار حلقهٔ پرکردن (rep stosd) و پرش double free (exit 70) تولید می‌شود
@@ -13,7 +13,7 @@ rc=0
 check() { if eval "$2"; then echo "PASS  memcheck: $1"; else echo "FAIL  memcheck: $1"; rc=1; fi; }
 
 cat > "$TMP/p.gh" <<'QQ'
-import qq.mem
+import gh.mem
 struct P:
     x: Int
     tag: Str
@@ -44,8 +44,8 @@ o0="$("$BIN" run "$TMP/p.gh" 2>&1)"; r0=$?
 o1="$("$BIN" run "$TMP/p.gh" --arena 2>&1)"; r1=$?
 o2="$("$BIN" run "$TMP/p.gh" --memcheck 2>&1)"; r2=$?
 o3="$("$BIN" run "$TMP/p.gh" --arena --memcheck 2>&1)"; r3=$?
-o4="$(QQ_MEMCHECK=1 "$BIN" run "$TMP/p.gh" 2>&1)"; r4=$?
-check "چهار حالت یک خروجی درست می‌دهند (و QQ_MEMCHECK هم)" '[ '"$r0$r1$r2$r3$r4"' -eq 0 ] && [ "$o0" = "$want" ] && [ "$o1" = "$want" ] && [ "$o2" = "$want" ] && [ "$o3" = "$want" ] && [ "$o4" = "$want" ]'
+o4="$(GH_MEMCHECK=1 "$BIN" run "$TMP/p.gh" 2>&1)"; r4=$?
+check "چهار حالت یک خروجی درست می‌دهند (و GH_MEMCHECK هم)" '[ '"$r0$r1$r2$r3$r4"' -eq 0 ] && [ "$o0" = "$want" ] && [ "$o1" = "$want" ] && [ "$o2" = "$want" ] && [ "$o3" = "$want" ] && [ "$o4" = "$want" ]'
 
 "$BIN" build "$TMP/p.gh" -o "$TMP/plain" >/dev/null 2>&1
 "$BIN" --arena build "$TMP/p.gh" -o "$TMP/arena" >/dev/null 2>&1

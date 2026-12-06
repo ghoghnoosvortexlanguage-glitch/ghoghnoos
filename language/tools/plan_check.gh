@@ -18,7 +18,7 @@ fn looks_like_path(t: Str) -> Bool:
         return false
     if starts_with(t, "~") or starts_with(t, "/") or starts_with(t, "-") or contains(t, "://") or contains(t, "=") or contains(t, "(") or contains(t, "|"):
         return false
-    if starts_with(t, "qq.") or starts_with(t, "."):
+    if starts_with(t, "gh.") or starts_with(t, "."):
         return false
     for top in ["language/", "ide/", "extension/", "docs/", "scripts/", "examples/", "prompts/", "assets/"]:
         if starts_with(t, top):

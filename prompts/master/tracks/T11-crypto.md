@@ -1,4 +1,4 @@
-# T11 — رمزنگاری کامل `qq.crypto` (M8)
+# T11 — رمزنگاری کامل `gh.crypto` (M8)
 
 R-050: AES-GCM، ChaCha20-Poly1305 ✓، SHA-2 (۲۵۶ ✓)، SHA-3، Ed25519، X25519 ✓، Argon2 — با بردارهای رسمی، constant-time، بدون ابداع.
 
@@ -14,7 +14,7 @@ R-050: AES-GCM، ChaCha20-Poly1305 ✓، SHA-2 (۲۵۶ ✓)، SHA-3، Ed25519، 
 | G1107 | آماده‌سازی بازبینی | — | `docs/CRYPTO_REVIEW.md`: فهرست الگوریتم‌ها، منبع، بردارها، تصمیم‌های constant-time، محدودیت‌ها |
 
 ## قواعد
-- API سطح بالا امن پیش‌فرض (`seal/open`، `sign/verify`، `hash_password/verify_password`)؛ سطح پایین در `qq.crypto.raw` با هشدار.
+- API سطح بالا امن پیش‌فرض (`seal/open`، `sign/verify`، `hash_password/verify_password`)؛ سطح پایین در `gh.crypto.raw` با هشدار.
 - هیچ تابع رمزنگاری بدون بردار رسمی ادغام نشود. فایل بردار با منبع و نسخه در سرآیند.
 - بعد از تکمیل: سرعت AEAD و هش در BENCHMARKS (GB/s).
 

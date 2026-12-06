@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Tests of qq.deflate: round trips of deflate (RFC 1951), gzip (RFC 1952) and zlib (RFC 1950) at every level,
+# Tests of gh.deflate: round trips of deflate (RFC 1951), gzip (RFC 1952) and zlib (RFC 1950) at every level,
 # the known CRC-32 and Adler-32 answers, streams written by the system gzip and zlib, and the refusal of damaged
 # input. Native only.
 set -u

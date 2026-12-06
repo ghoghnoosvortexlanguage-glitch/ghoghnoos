@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# زبان ققنوس — مجوز ققنوس (LICENSE). خروجی‌های مرجع کامپایلر روی همه‌ی آزمون‌ها (language/tests/): توکن‌ها، درخت نحو و پیام‌های
+# زبان غغنوس — مجوز غغنوس (LICENSE). خروجی‌های مرجع کامپایلر روی همه‌ی آزمون‌ها (language/tests/): توکن‌ها، درخت نحو و پیام‌های
 # بررسی نوع (فارسی، انگلیسی، ژاپنی با --diag=lines) همراه کد خروج. مرجع از بذر پیشین گرفته شد (پیش از حذفش، D-065) و در
-# language/tests/selfhost/golden.txt به‌صورت چکیده‌ی sha256 نگه داشته می‌شود. فایل آزمون تازه: QQ_BLESS=1 scripts/golden.sh
+# language/tests/selfhost/golden.txt به‌صورت چکیده‌ی sha256 نگه داشته می‌شود. فایل آزمون تازه: GH_BLESS=1 scripts/golden.sh
 set -u
 cd "$(dirname "$0")/.."
-BIN="${QQ_BIN:-./bin/ghoghnoos}"
+BIN="${GH_BIN:-./bin/ghoghnoos}"
 G=language/tests/selfhost/golden.txt
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -17,7 +17,7 @@ for f in $(find language/tests -name "*.gh" | sort); do
         printf '%s\t%s\t%s\n' "$mode" "$f" "$h"
     done
 done > "$TMP/now.txt"
-if [ "${QQ_BLESS:-}" != "" ] || [ ! -f "$G" ]; then
+if [ "${GH_BLESS:-}" != "" ] || [ ! -f "$G" ]; then
     cp "$TMP/now.txt" "$G"
     echo "golden: $(wc -l < "$G") خروجی ثبت شد"
     exit 0
@@ -27,7 +27,7 @@ same=0
 while IFS=$'\t' read -r mode f h; do
     want="$(awk -F'\t' -v m="$mode" -v f="$f" '$1 == m && $2 == f { print $3 }' "$G")"
     if [ -z "$want" ]; then
-        echo "NEW   golden: $mode $f (برای ثبت: QQ_BLESS=1 scripts/golden.sh)"; bad=1
+        echo "NEW   golden: $mode $f (برای ثبت: GH_BLESS=1 scripts/golden.sh)"; bad=1
     elif [ "$want" != "$h" ]; then
         echo "FAIL  golden: $mode $f"; bad=1
     else

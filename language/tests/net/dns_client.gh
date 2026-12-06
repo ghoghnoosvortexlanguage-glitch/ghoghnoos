@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# DNS client against language/tests/net/dns_mock.gh (QQ_DNS_SERVER is set by scripts/dns-test.sh)
+# DNS client against language/tests/net/dns_mock.gh (GH_DNS_SERVER is set by scripts/dns-test.sh)
 print("A:", dns_lookup("test.ghoghnoos"))
 print("case:", dns_lookup("TEST.GhOGhNOOS"))
 print("CNAME:", dns_lookup("cname.ghoghnoos"))

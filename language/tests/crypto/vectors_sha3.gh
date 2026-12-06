@@ -1,12 +1,12 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# NOT COMPILED AND NOT TESTED YET. Tests of qq.sha3 (FIPS 202). The expected values are the published results of the NIST
+# NOT COMPILED AND NOT TESTED YET. Tests of gh.sha3 (FIPS 202). The expected values are the published results of the NIST
 # examples as listed on https://di-mgt.com.au/sha_testvectors.html (SHA3-256 and SHA3-384 of the empty message, SHA3-512 of "abc"),
 # on the cryptohives FIPS 202 page (SHA3-256 of "abc", SHAKE128 of the empty message) and in the README of the keccakf1600
 # package (SHAKE128 and SHAKE256 of "test", 16 bytes). They are third-party listings of the NIST values, not the NIST PDF
 # itself: when a NIST text can be fetched, copy these from it. The last checks are consistency checks (squeezing past the rate,
 # prefix property of the XOFs, lengths), not official vectors.
-import qq.crypto
-import qq.sha3
+import gh.crypto
+import gh.sha3
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:

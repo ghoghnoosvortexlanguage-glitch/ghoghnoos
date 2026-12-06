@@ -1,0 +1,1331 @@
+# gh.mikhi — نقش میخی: طرح‌های تزئینی و لایهٔ مقاوم‌سازی کد
+#
+# چرا: صفحه‌های سایت به نقش‌های هندسی و میخی تزئینی نیاز دارند که با هر ساخت به شکل تازه‌ای
+# بازتولید شوند، و کاربران زبان هم ابزاری می‌خواهند که کد ساخته‌شده را از شکل خوانا بیرون بیاورد.
+# یک کتابخانه، دو حالت:
+#   Mode A (تزئینی): فقط متن می‌سازد — نقش، نوار، نشانه و انیمیشن، همه به‌شکل SVG و شیوه‌نامه.
+#                    هیچ ادعای امنیتی ندارد و هیچ چیزی را پنهان نمی‌کند.
+#   Mode B (مقاوم‌سازی): کد منبع غغنوس را با Seed بازنویسی می‌کند — نام‌ها، داده‌ها و بررسی
+#                    یکپارچگی، در سه سطح با mikhi_build. این کار هزینهٔ خواندن را بالا می‌برد، نه
+#                    اینکه تحلیل را ناممکن کند؛ در همین جمله، حد و مرز را می‌گوید.
+# همه چیز در خود زبان نوشته شده و به فونت نصب‌شده، تصویر بیرونی یا ابزار دیگری وابسته نیست.
+#
+#   import gh.mikhi
+#   let s = mikhi_seed(7)
+#   print(mikhi_glyphs("غغنوس", s))
+#
+# قاعده‌های ثابت این کتابخانه:
+#   - تکرارپذیری: با یک Seed، خروجی بایت‌به‌بایت یکی است؛ هیچ حالتی بیرون از Seed نگه داشته نمی‌شود.
+#   - دسترس‌پذیری: هر عنصر تزئینی aria-hidden دارد و برای کسی که حرکت کمتر می‌خواهد، انیمیشن خاموش می‌شود.
+#   - روشن/تیره: رنگ‌ها از متغیرهای شیوه‌نامه می‌آیند، نه از مقدار ثابت در نقش.
+
+import gh.blake3
+
+# ---------- Seed ----------
+
+struct MikhiSeed:
+    k: Int
+    salt: Str
+
+# آمیختن ۳۲ بیتی؛ هیچ مقدار میانی از بازهٔ Int بیرون نمی‌زند، پس در مفسر و بومی یکی است.
+fn mk_mix(x: Int) -> Int:
+    var h = x & 4294967295
+    h = (h ^ (h >> 15)) & 4294967295
+    h = (h * 16777619) & 4294967295
+    h = (h ^ (h >> 13)) & 4294967295
+    h = (h * 1000003) & 4294967295
+    h = (h ^ (h >> 16)) & 4294967295
+    return h
+
+# نمک رشته به عدد؛ ترتیب نویسه‌ها مهم است
+fn mk_mix_s(h: Int, s: Str) -> Int:
+    var v = h
+    for c in s:
+        v = mk_mix(v ^ char_code(c))
+    return v
+
+fn mk_max(a: Int, b: Int) -> Int:
+    if a > b:
+        return a
+    return b
+
+fn mk_pick(cond: Bool, a: Int, b: Int) -> Int:
+    if cond:
+        return a
+    return b
+
+fn mikhi_seed(n: Int) -> MikhiSeed:
+    return MikhiSeed(k: mk_mix(n & 4294967295), salt: "")
+
+# Seed هر ساخت: شمارهٔ ساخت + برچسب (مثلاً نام ناشر یا تاریخ) تا دو ساخت خروجی یکسان ندهند
+fn mikhi_build_seed(n: Int, label: Str) -> MikhiSeed:
+    let base = mikhi_seed(n)
+    return MikhiSeed(k: mk_mix_s(base.k, label), salt: label)
+
+fn mk_stream(s: MikhiSeed, i: Int) -> Int:
+    return mk_mix(s.k ^ mk_mix(i + 1))
+
+# ---------- نقش‌های پایه: ۳۶ نشانه ----------
+# ۱۲ نشانهٔ هندسی و ۲۴ نشانهٔ میخی، هر کدام مسیری در کادر ۱۰۰×۱۰۰. مسیر نوشته می‌شود تا نقش
+# به هیچ فونت نصب‌شده‌ای وابسته نباشد؛ همان کدپوینت‌های بلوک میخی و شکل‌های هندسی.
+
+global mk_shapes: [Str] = [
+    "M10 10 L90 10 L90 90 L10 90 Z",
+    "M50 8 L92 50 L50 92 L8 50 Z",
+    "M50 10 A40 40 0 1 1 49 10 Z",
+    "M10 10 L90 90 M90 10 L10 90",
+    "M10 30 L90 30 M10 50 L90 50 M10 70 L90 70",
+    "M50 10 L90 50 L50 90 L10 50 Z M50 30 L70 50 L50 70 L30 50 Z",
+    "M10 10 L90 10 L10 90 Z",
+    "M30 10 L70 10 L70 90 L30 90 Z M30 50 L70 50",
+    "M10 50 L50 10 L90 50 L50 90 Z",
+    "M20 20 L80 20 M20 40 L80 40 M20 60 L80 60 M20 80 L80 80 M20 20 L20 80",
+    "M50 10 L50 90 M10 50 L90 50 M22 22 L78 78 M78 22 L22 78",
+    "M10 90 L50 10 L90 90 Z M32 62 L68 62",
+    "M10 20 L60 20 L60 50 L20 50 L20 80 L90 80",
+    "M10 10 L40 10 L40 40 L70 40 L70 70 L90 70",
+    "M10 40 L40 40 L40 80 M40 60 L90 60 M90 20 L90 90 L10 90",
+    "M20 10 L20 90 M20 50 L70 50 M70 20 L70 80",
+    "M10 20 L90 20 M20 40 L80 40 M30 60 L70 60 M40 80 L60 80",
+    "M40 10 L40 30 L10 30 M60 10 L60 30 L90 30 M50 30 L50 90",
+    "M10 10 L30 10 L30 30 L10 30 Z M40 40 L60 40 L60 60 L40 60 Z M70 70 L90 70 L90 90 L70 90 Z",
+    "M10 70 L50 30 L90 70 M30 50 L30 90 M70 50 L70 90",
+    "M50 10 L50 40 M50 40 L20 70 M50 40 L80 70 M20 70 L80 70",
+    "M10 50 Q50 10 90 50 Q50 90 10 50",
+    "M30 10 L30 50 L70 50 L70 90 M30 50 L90 50",
+    "M10 30 L70 30 M40 30 L40 90 M40 60 L90 60",
+    "M10 10 L50 50 L10 90 M50 50 L90 10 M50 50 L90 90",
+    "M20 90 L20 30 L50 10 L80 30 L80 90 M35 90 L35 55 L65 55 L65 90",
+    "M10 60 L35 60 L35 20 L65 20 L65 70 L90 70",
+    "M50 10 L90 30 L90 70 L50 90 L10 70 L10 30 Z",
+    "M10 50 L30 20 L50 50 L70 20 L90 50 M10 70 L90 70",
+    "M25 10 L25 90 M25 50 L75 10 M25 50 L75 90",
+    "M10 20 L50 20 L50 60 L90 60 M30 60 L30 90 M70 20 L70 45",
+    "M10 35 L45 35 L45 65 L80 65 M45 65 L45 90 L90 90",
+    "M50 10 L50 30 M20 30 L80 30 M20 50 L80 50 M50 50 L50 90",
+    "M10 25 L90 25 L90 45 L10 45 Z M10 65 L90 65 M50 65 L50 90",
+    "M30 10 L30 40 L10 40 M30 40 L50 40 L50 10 M50 40 L90 40 M50 60 L90 60",
+    "M10 10 L90 10 L90 40 L30 40 L30 70 L90 70 L90 90 L10 90 Z",
+]
+
+fn mk_glyph_count() -> Int:
+    return len(mk_shapes)
+
+fn mikhi_glyph_path(idx: Int) -> Str:
+    let n = mk_glyph_count()
+    return mk_shapes[((idx % n) + n) % n]
+
+# نشانهٔ یک نویسه: هر نویسه یک نشانه می‌گیرد که فقط به Seed و خودِ نویسه بستگی دارد
+fn mikhi_glyph_index(c: Str, s: MikhiSeed) -> Int:
+    return mk_mix_s(s.k, c) % mk_glyph_count()
+
+# ---------- Mode A: نشانه‌ها ----------
+
+fn mk_esc(s: Str) -> Str:
+    var out = ""
+    for c in s:
+        if c == "\"":
+            out = out + "&#34;"
+        elif c == "<":
+            out = out + "&lt;"
+        elif c == ">":
+            out = out + "&gt;"
+        elif c == "&":
+            out = out + "&amp;"
+        else:
+            out = out + c
+    return out
+
+fn mk_num(v: Int) -> Str:
+    return str(v)
+
+# svg نشانه‌ها: هر نویسهٔ متن یک نشانه، کنار هم در یک ردیف
+fn mikhi_glyphs(text: Str, s: MikhiSeed) -> Str:
+    var chars: [Str] = []
+    for c in text:
+        if c != " ":
+            chars.push(c)
+    let n = len(chars)
+    if n == 0:
+        return ""
+    let w = n * 72
+    var out: [Str] = []
+    out.push("<svg class=\"mk-glyphs\" viewBox=\"0 0 " + mk_num(w) + " 100\" width=\"" + mk_num(w) + "\" height=\"100\" role=\"img\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\">")
+    for i in 0..n:
+        let idx = mikhi_glyph_index(chars[i], s)
+        let x = i * 72 + 10
+        out.push("<g transform=\"translate(" + mk_num(x) + ",0) scale(0.8)\"><path d=\"" + mikhi_glyph_path(idx) + "\"/></g>")
+    out.push("</svg>")
+    return out.join("")
+
+# ---------- Mode A: نوار ----------
+
+enum MikhiBand:
+    Wedge
+    Bead
+    Step
+
+fn mk_band_name(b: MikhiBand) -> Str:
+    match b:
+        Wedge:
+            return "wedge"
+        Bead:
+            return "bead"
+        Step:
+            return "step"
+
+# نوار دور یک کادر: نشانه‌ها روی لبه‌ها تکرار می‌شوند؛ گوشه‌ها نشانهٔ ثابت خود را دارند
+fn mikhi_border(width: Int, height: Int, band: MikhiBand, s: MikhiSeed) -> Str:
+    let w = mk_max(width, 120)
+    let h = mk_max(height, 120)
+    let step = 48
+    var out: [Str] = []
+    out.push("<svg class=\"mk-border mk-band-" + mk_band_name(band) + "\" viewBox=\"0 0 " + mk_num(w) + " " + mk_num(h) + "\" width=\"" + mk_num(w) + "\" height=\"" + mk_num(h) + "\" preserveAspectRatio=\"none\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\">")
+    out.push("<rect x=\"0\" y=\"0\" width=\"" + mk_num(w) + "\" height=\"" + mk_num(h) + "\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"/>")
+    var i = 0
+    while i * step + 40 < w:
+        let x = i * step + 8
+        let a = mk_stream(s, i) % mk_glyph_count()
+        out.push("<g transform=\"translate(" + mk_num(x) + ",4) scale(0.34)\"><path d=\"" + mikhi_glyph_path(a) + "\"/></g>")
+        let b = mk_stream(s, i + 1000) % mk_glyph_count()
+        out.push("<g transform=\"translate(" + mk_num(x) + "," + mk_num(h - 38) + ") scale(0.34)\"><path d=\"" + mikhi_glyph_path(b) + "\"/></g>")
+        i += 1
+    var j = 0
+    while j * step + 40 < h:
+        let y = j * step + 8
+        let c = mk_stream(s, j + 2000) % mk_glyph_count()
+        out.push("<g transform=\"translate(4," + mk_num(y) + ") scale(0.34)\"><path d=\"" + mikhi_glyph_path(c) + "\"/></g>")
+        let d = mk_stream(s, j + 3000) % mk_glyph_count()
+        out.push("<g transform=\"translate(" + mk_num(w - 38) + "," + mk_num(y) + ") scale(0.34)\"><path d=\"" + mikhi_glyph_path(d) + "\"/></g>")
+        j += 1
+    for k in 0..4:
+        let g = mk_stream(s, k + 4000) % mk_glyph_count()
+        let cx = mk_pick(k % 2 == 0, 2, w - 40)
+        let cy = mk_pick(k < 2, 2, h - 40)
+        out.push("<g transform=\"translate(" + mk_num(cx) + "," + mk_num(cy) + ") scale(0.38)\"><path d=\"" + mikhi_glyph_path(g) + "\"/></g>")
+    out.push("</svg>")
+    return out.join("")
+
+# ---------- Mode A: نقش کاشی ----------
+
+enum MikhiTile:
+    Grid
+    Weave
+    Spiral
+
+fn mk_tile_name(t: MikhiTile) -> Str:
+    match t:
+        Grid:
+            return "grid"
+        Weave:
+            return "weave"
+        Spiral:
+            return "spiral"
+
+# کاشی تکرارشونده: یک SVG کوچک که هم به‌شکل تصویر و هم (با mikhi_pattern) به‌شکل پس‌زمینهٔ شیوه‌نامه به‌کار می‌رود
+fn mikhi_tile(kind: MikhiTile, size: Int, s: MikhiSeed) -> Str:
+    let z = mk_max(size, 40)
+    var out: [Str] = []
+    out.push("<svg class=\"mk-tile mk-tile-" + mk_tile_name(kind) + "\" viewBox=\"0 0 " + mk_num(z) + " " + mk_num(z) + "\" width=\"" + mk_num(z) + "\" height=\"" + mk_num(z) + "\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\">")
+    let names = mk_tile_name(kind)
+    if names == "grid":
+        let c = mk_stream(s, 1) % 2
+        out.push("<path d=\"M0 0 L" + mk_num(z) + " 0 M0 0 L0 " + mk_num(z) + "\" stroke=\"currentColor\" stroke-width=\"" + mk_num(mk_pick(c == 0, 2, 1)) + "\" fill=\"none\"/>")
+        let g = mk_stream(s, 2) % mk_glyph_count()
+        out.push("<g transform=\"translate(" + mk_num(z / 4) + "," + mk_num(z / 4) + ") scale(" + mk_num(z) + "/200)\"><path d=\"" + mikhi_glyph_path(g) + "\"/></g>")
+    elif names == "weave":
+        out.push("<path d=\"M0 " + mk_num(z / 4) + " L" + mk_num(z) + " " + mk_num(z / 4) + " M0 " + mk_num(3 * z / 4) + " L" + mk_num(z) + " " + mk_num(3 * z / 4) + " M" + mk_num(z / 4) + " 0 L" + mk_num(z / 4) + " " + mk_num(z) + " M" + mk_num(3 * z / 4) + " 0 L" + mk_num(3 * z / 4) + " " + mk_num(z) + "\" stroke=\"currentColor\" stroke-width=\"1\" fill=\"none\"/>")
+        let g = mk_stream(s, 3) % mk_glyph_count()
+        out.push("<g transform=\"translate(" + mk_num(z / 3) + "," + mk_num(z / 3) + ") scale(" + mk_num(z) + "/260)\"><path d=\"" + mikhi_glyph_path(g) + "\"/></g>")
+    else:
+        out.push("<path d=\"M" + mk_num(z / 2) + " " + mk_num(z / 2) + " m-1 0 a11 11 0 1 1 22 0 a9 9 0 1 1 -18 0 a6 6 0 1 1 12 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/>")
+        let g = mk_stream(s, 4) % mk_glyph_count()
+        out.push("<g transform=\"translate(" + mk_num(z / 2 - 12) + "," + mk_num(z / 2 - 12) + ") scale(" + mk_num(z) + "/260)\"><path d=\"" + mikhi_glyph_path(g) + "\"/></g>")
+    out.push("</svg>")
+    return out.join("")
+
+# کدگذاری SVG برای data URI: بدون این کار، # و " در رشتهٔ شیوه‌نامه می‌شکنند
+fn mk_data_uri(svg: Str) -> Str:
+    var out = ""
+    for c in svg:
+        if c == "\"":
+            out = out + "'"
+        elif c == "#":
+            out = out + "%23"
+        elif c == "\n":
+            out = out + ""
+        elif c == " ":
+            out = out + "%20"
+        elif c == "<":
+            out = out + "%3C"
+        elif c == ">":
+            out = out + "%3E"
+        else:
+            out = out + c
+    return "data:image/svg+xml;utf8," + out
+
+fn mikhi_pattern(kind: MikhiTile, size: Int, s: MikhiSeed) -> Str:
+    let svg = mikhi_tile(kind, size, s)
+    return "background-image:url(\"" + mk_data_uri(svg) + "\");background-repeat:repeat;background-size:" + mk_num(size) + "px " + mk_num(size) + "px"
+
+# ---------- Mode A: انیمیشن ----------
+
+fn mk_count(hay: Str, needle: Str) -> Int:
+    var n = 0
+    let hn = len(hay)
+    let nn = len(needle)
+    if nn == 0 or nn > hn:
+        return 0
+    var i = 0
+    while i + nn <= hn:
+        if substr(hay, i, nn) == needle:
+            n += 1
+            i += nn
+        else:
+            i += 1
+    return n
+
+fn mk_add_class(svg: Str) -> Str:
+    return replace(svg, "class=\"", "class=\"mk-anim ")
+
+fn mk_find(hay: Str, needle: Str) -> Int:
+    let hn = len(hay)
+    let nn = len(needle)
+    if nn == 0 or nn > hn:
+        return -1
+    var i = 0
+    while i + nn <= hn:
+        if substr(hay, i, nn) == needle:
+            return i
+        i += 1
+    return -1
+
+# لایهٔ حرکت: SVG داده‌شده را با یک <style> برمی‌گرداند. اگر کاربر حرکت کمتر بخواهد، همه چیز ثابت می‌ماند.
+fn mikhi_animate(svg: Str, s: MikhiSeed) -> Str:
+    let paths = mk_count(svg, "<path")
+    if paths == 0:
+        return svg
+    let dur = 3000 + mk_stream(s, 1) % 4000
+    let stagger = 60 + mk_stream(s, 2) % 180
+    var css: [Str] = []
+    css.push("@media (prefers-reduced-motion:no-preference){")
+    css.push("svg.mk-anim path{animation:mk-spin " + mk_num(dur) + "ms ease-in-out infinite alternate}")
+    css.push("@keyframes mk-spin{from{opacity:.45;transform:rotate(0deg)}to{opacity:1;transform:rotate(" + mk_num(6 + mk_stream(s, 3) % 12) + "deg)}}")
+    var i = 0
+    while i < paths:
+        css.push("svg.mk-anim path:nth-of-type(" + mk_num(i + 1) + "){animation-delay:" + mk_num(i * stagger) + "ms}")
+        i += 1
+    css.push("}")
+    let style = "<style>" + css.join("") + "</style>"
+    let tagged = mk_add_class(svg)
+    let at = mk_find(tagged, ">")
+    if at < 0:
+        return svg
+    return substr(tagged, 0, at + 1) + style + substr(tagged, at + 1, len(tagged) - at - 1)
+
+# ---------- Mode A: برگهٔ رنگ ----------
+# رنگ‌ها متغیر شیوه‌نامه هستند تا در حالت تیره هم درست بمانند
+
+fn mikhi_palette(s: MikhiSeed) -> Str:
+    let hue = mk_stream(s, 11) % 360
+    let hue2 = (hue + 40 + mk_stream(s, 12) % 120) % 360
+    var out: [Str] = []
+    out.push(":root{--mk-ink:hsl(" + mk_num(hue) + " 62% 34%);--mk-accent:hsl(" + mk_num(hue2) + " 70% 46%)}")
+    out.push("@media (prefers-color-scheme:dark){:root{--mk-ink:hsl(" + mk_num(hue) + " 58% 72%);--mk-accent:hsl(" + mk_num(hue2) + " 74% 66%)}}")
+    out.push(".mk-glyphs path,.mk-border path,.mk-tile path{fill:var(--mk-ink);stroke:var(--mk-accent)}")
+    return out.join("")
+
+# =====================================================================
+# Mode B — مقاوم‌سازی کد منبع
+#
+# چرا پویشگر جدا: کتابخانه باید خودبسنده بماند (کامپایلر در بستهٔ نصب‌شده یک فایل است و
+# ماژول‌های داخلی‌اش در دسترس برنامهٔ کاربر نیستند)، پس برای شناختن مرز توکن‌ها یک پویشگر
+# کوچک همین‌جا هست. این پویشگر چیزی را تغییر نمی‌دهد؛ فقط می‌گوید هر توکن از کجا تا کجا است
+# تا بازنویسی، همهٔ فاصله‌ها، تو رفتگی‌ها و توضیح‌ها را دست‌نخورده بگذارد.
+#
+# حد و مرز: هیچ‌کدام از این لایه‌ها «رمزنگاری» نیست. کدی که اجرا می‌شود باید همان کد باشد،
+# پس هر کسی که بخواهد، می‌تواند آن را دنبال کند. کاری که می‌کند گران‌تر کردن خواندن است،
+# نه ناممکن کردنش.
+# =====================================================================
+
+struct MkTok:
+    kind: Str
+    text: Str
+    start: Int
+    end: Int
+    line: Int
+
+global mk_keywords: Map[Str, Int] = {
+    "fn": 1, "let": 1, "var": 1, "global": 1, "return": 1, "if": 1, "elif": 1, "else": 1,
+    "while": 1, "for": 1, "in": 1, "true": 1, "false": 1, "and": 1, "or": 1, "not": 1,
+    "break": 1, "continue": 1, "loop": 1, "defer": 1, "struct": 1, "enum": 1, "match": 1,
+    "import": 1, "trait": 1, "impl": 1, "type": 1, "const": 1, "as": 1, "newtype": 1, "is": 1,
+}
+
+# نام‌هایی که هرگز تغییر نمی‌کنند: کلمه‌های کلیدی زبان و سازنده‌های الگوی استاندارد
+global mk_never: Map[Str, Int] = {
+    "self": 1, "Some": 1, "None": 1, "Ok": 1, "Err": 1, "true": 1, "false": 1, "arg": 1,
+    "arg_count": 1, "print": 1, "main": 1,
+}
+
+fn mk_is_kw(w: Str) -> Bool:
+    return mk_keywords.get(w, 0) == 1
+
+fn mk_is_never(w: Str) -> Bool:
+    return mk_never.get(w, 0) == 1 or mk_keywords.get(w, 0) == 1
+
+fn mk_id_start(c: Str) -> Bool:
+    return is_letter(c) and char_code(c) != 8204
+
+fn mk_id_char(c: Str) -> Bool:
+    return is_alnum(c) or c == "_" or char_code(c) == 8204
+
+fn mk_is_num(c: Str) -> Bool:
+    let k = char_code(c)
+    return k >= 48 and k <= 57
+
+fn mk_tok(kind: Str, src: Str, a: Int, b: Int, line: Int) -> MkTok:
+    return MkTok(kind: kind, text: substr(src, a, b - a), start: a, end: b, line: line)
+
+# تورفتگی سطر این توکن، و آیا نخستین توکن معنادار سطر است
+fn mk_tail_spaces(t: Str) -> Int:
+    var ci: [Str] = []
+    for c in t:
+        ci.push(c)
+    var ln = -1
+    var k = 0
+    while k < len(ci):
+        if ci[k] == "\n":
+            ln = k
+        k += 1
+    return len(ci) - ln - 1
+
+fn mk_line_indent(toks: [MkTok], i: Int) -> Int:
+    var col = 0
+    if toks[i].kind == "ws" and not contains(toks[i].text, "\n"):
+        col = len(toks[i].text)
+    var q = i - 1
+    while q >= 0:
+        let t = toks[q]
+        if t.kind == "ws":
+            if contains(t.text, "\n"):
+                return col + mk_tail_spaces(t.text)
+            col += len(t.text)
+        else:
+            return 0
+        q -= 1
+    return col
+
+fn mk_first_on_line(toks: [MkTok], i: Int) -> Bool:
+    if i == 0:
+        return true
+    let p = toks[i - 1]
+    return p.kind == "ws" and contains(p.text, "\n")
+
+# پویش کامل: هر توکن با بازهٔ نویسه‌ای در متن اصلی. هیچ نویسه‌ای گم نمی‌شود:
+# به‌هم‌چسباندن text همهٔ توکن‌ها دوباره خودِ src را می‌دهد.
+fn mk_scan(src: Str) -> [MkTok]:
+    var chars: [Str] = []
+    for c in src:
+        chars.push(c)
+    let n = len(chars)
+    var out: [MkTok] = []
+    var i = 0
+    var line = 1
+    while i < n:
+        let c = chars[i]
+        if c == "\n":
+            out.push(mk_tok("ws", src, i, i + 1, line))
+            line += 1
+            i += 1
+        elif c == " " or c == "\t" or c == "\r":
+            let st = i
+            while i < n and (chars[i] == " " or chars[i] == "\t" or chars[i] == "\r"):
+                i += 1
+            out.push(mk_tok("ws", src, st, i, line))
+        elif c == "#":
+            let st = i
+            while i < n and chars[i] != "\n":
+                i += 1
+            out.push(mk_tok("comment", src, st, i, line))
+        elif c == "'":
+            let st = i
+            i += 1
+            while i < n:
+                if chars[i] == "\\" and i + 1 < n:
+                    i += 2
+                elif chars[i] == "'":
+                    i += 1
+                    break
+                else:
+                    i += 1
+            out.push(mk_tok("chr", src, st, i, line))
+        elif c == "\"":
+            let st = i
+            i += 1
+            var ins = 0
+            while i < n:
+                let ch = chars[i]
+                if ch == "\\" and i + 1 < n:
+                    if chars[i + 1] == "{":
+                        ins += 1
+                    i += 2
+                elif ch == "}" and ins > 0:
+                    ins -= 1
+                    i += 1
+                elif ch == "{" and ins > 0:
+                    ins += 1
+                    i += 1
+                elif ch == "\"" and ins == 0:
+                    i += 1
+                    break
+                elif ch == "\"":
+                    i += 1
+                    while i < n:
+                        if chars[i] == "\\" and i + 1 < n:
+                            i += 2
+                        elif chars[i] == "\"":
+                            i += 1
+                            break
+                        else:
+                            i += 1
+                elif ch == "\n" and ins == 0:
+                    break
+                else:
+                    i += 1
+            out.push(mk_tok("str", src, st, i, line))
+        elif mk_is_num(c):
+            let st = i
+            while i < n:
+                let d = chars[i]
+                if mk_is_num(d) or is_letter(d) or d == "_":
+                    i += 1
+                elif d == "." and i + 1 < n and mk_is_num(chars[i + 1]):
+                    i += 1
+                elif d == "." and i + 1 < n and chars[i + 1] == ".":
+                    break
+                else:
+                    break
+            out.push(mk_tok("num", src, st, i, line))
+        elif mk_id_start(c):
+            let st = i
+            while i < n and mk_id_char(chars[i]):
+                i += 1
+            let w = substr(src, st, i - st)
+            let kind = mk_pick_str(mk_is_kw(w), "kw", "id")
+            out.push(MkTok(kind: kind, text: w, start: st, end: i, line: line))
+        else:
+            out.push(mk_tok("op", src, i, i + 1, line))
+            i += 1
+    return out
+
+fn mk_pick_str(cond: Bool, a: Str, b: Str) -> Str:
+    if cond:
+        return a
+    return b
+
+# توکن‌های معنادار (بدون فاصله و توضیح) به ترتیب، با نمای اصلی‌شان
+fn mk_sig(toks: [MkTok]) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < len(toks):
+        let k = toks[i].kind
+        if k != "ws" and k != "comment":
+            out.push(i)
+        i += 1
+    return out
+
+# نام‌هایی که داخل \{...} رشته‌ها به‌کار رفته‌اند؛ این‌ها تغییر نمی‌کنند چون رشته
+# دست‌نخورده می‌ماند و درون‌یابی آن به نام قدیمی اشاره می‌کرد.
+fn mk_string_names(src: Str) -> Map[Str, Int]:
+    var names: Map[Str, Int] = {}
+    let toks = mk_scan(src)
+    for t in toks:
+        if t.kind != "str":
+            continue
+        let inner = t.text
+        var ci: [Str] = []
+        for c in inner:
+            ci.push(c)
+        var j = 0
+        while j + 1 < len(ci):
+            if ci[j] == "\\" and ci[j + 1] == "{":
+                var k = j + 2
+                var word = ""
+                while k < len(ci) and ci[k] != "}":
+                    if mk_id_char(ci[k]):
+                        word = word + ci[k]
+                    else:
+                        if word != "":
+                            names[word] = 1
+                        word = ""
+                    k += 1
+                if word != "":
+                    names[word] = 1
+                j = k + 1
+            else:
+                j += 1
+    return names
+
+struct MkDecls:
+    names: [Str]
+    at: [Int]
+
+# اعلان‌ها: fn، let، var، global، const، پارامترهای تابع و متغیرهای حلقه
+fn mk_collect_decls(toks: [MkTok], sig: [Int]) -> MkDecls:
+    var names: [Str] = []
+    var at: [Int] = []
+    var in_import = false
+    var fn_pending = false
+    var fn_skip = false
+    var impl_indent = -1
+    var impl_line = -1
+    var param_depth = -1
+    var depth = 0
+    var p = 0
+    while p < len(sig):
+        let ti = sig[p]
+        let t = toks[ti]
+        if in_import and t.line > toks[sig[p - 1]].line:
+            in_import = false
+        if t.kind == "kw" and t.text == "import":
+            in_import = true
+        elif t.kind == "kw" and t.text == "from":
+            in_import = true
+        if t.kind == "op":
+            if t.text == "(":
+                depth += 1
+                if fn_pending and param_depth < 0:
+                    param_depth = depth
+                    fn_pending = false
+            elif t.text == ")":
+                if param_depth == depth:
+                    param_depth = -1
+                depth -= 1
+        if in_import:
+            p += 1
+            continue
+        if t.kind == "kw" and (t.text == "impl" or t.text == "trait"):
+            impl_indent = mk_line_indent(toks, ti)
+            impl_line = t.line
+            p += 1
+            continue
+        if impl_indent >= 0 and t.line > impl_line and mk_first_on_line(toks, ti):
+            if mk_line_indent(toks, ti) <= impl_indent:
+                impl_indent = -1
+        if t.kind == "kw" and t.text == "fn":
+            fn_pending = true
+            fn_skip = impl_indent >= 0
+            p += 1
+            continue
+        if fn_pending and t.kind == "id":
+            if not fn_skip:
+                names.push(t.text)
+                at.push(ti)
+            p += 1
+            continue
+        if t.kind == "kw" and (t.text == "let" or t.text == "var" or t.text == "global" or t.text == "const"):
+            var q = p + 1
+            var expect_name = true
+            while q < len(sig):
+                let u = toks[sig[q]]
+                if expect_name and u.kind == "id":
+                    names.push(u.text)
+                    at.push(sig[q])
+                    expect_name = false
+                elif not expect_name and u.kind == "op" and u.text == ",":
+                    expect_name = true
+                else:
+                    break
+                q += 1
+            p += 1
+            continue
+        if t.kind == "kw" and t.text == "for" and mk_first_on_line(toks, ti):
+            var q = p + 1
+            while q < len(sig):
+                let u = toks[sig[q]]
+                if u.kind == "id":
+                    names.push(u.text)
+                    at.push(sig[q])
+                elif u.kind == "kw" and u.text == "in":
+                    break
+                elif u.kind == "op" and u.text == ":":
+                    break
+                elif u.line > t.line:
+                    break
+                q += 1
+            p = q
+            continue
+        if t.kind == "op" and t.text == "=>":
+            let lam = mk_lambda_params(toks, sig, p)
+            for w in lam.names:
+                names.push(w)
+            for a in lam.at:
+                at.push(a)
+            p += 1
+            continue
+        if t.kind == "id" and param_depth > 0 and depth == param_depth and p + 1 < len(sig) and toks[sig[p + 1]].text == ":":
+            names.push(t.text)
+            at.push(ti)
+        p += 1
+    return MkDecls(names: names, at: at)
+
+# پارامترهای تابع بی‌نام: پرانتز پیش از «=>» — (x) => ... یا (acc, n) => ...
+fn mk_lambda_params(toks: [MkTok], sig: [Int], p: Int) -> MkDecls:
+    var names: [Str] = []
+    var at: [Int] = []
+    if p == 0:
+        return MkDecls(names: names, at: at)
+    let close = sig[p - 1]
+    if toks[close].text != ")":
+        return MkDecls(names: names, at: at)
+    var depth = 0
+    var q = p - 1
+    var open = -1
+    while q >= 0:
+        let u = toks[sig[q]]
+        if u.kind == "op":
+            if u.text == ")":
+                depth += 1
+            elif u.text == "(":
+                depth -= 1
+                if depth == 0:
+                    open = q
+                    break
+        q -= 1
+    if open < 0:
+        return MkDecls(names: names, at: at)
+    var r = open + 1
+    var d = 0
+    while r < p - 1:
+        let u = toks[sig[r]]
+        if u.kind == "op":
+            if u.text == "(" or u.text == "[" or u.text == "{":
+                d += 1
+            elif u.text == ")" or u.text == "]" or u.text == "}":
+                d -= 1
+        if d == 0 and u.kind == "id":
+            var prev_colon = false
+            if r > open + 1:
+                prev_colon = toks[sig[r - 1]].text == ":"
+            if not prev_colon:
+                names.push(u.text)
+                at.push(sig[r])
+        r += 1
+    return MkDecls(names: names, at: at)
+
+# نام فیلدهای ساختار: تغییر نمی‌کنند، و اگر نامی با آن‌ها یکی باشد، دستهٔ «پس از نقطه» هم
+# دست‌نخورده می‌ماند تا فیلد و متد قاطی نشوند.
+fn mk_field_names(toks: [MkTok]) -> Map[Str, Int]:
+    var m: Map[Str, Int] = {}
+    var st_indent = -1
+    var st_line = -1
+    var i = 0
+    while i < len(toks):
+        let t = toks[i]
+        if t.kind == "kw" and t.text == "struct":
+            st_indent = mk_line_indent(toks, i)
+            st_line = t.line
+        elif st_indent >= 0 and t.line > st_line and mk_first_on_line(toks, i):
+            if mk_line_indent(toks, i) <= st_indent:
+                st_indent = -1
+        if st_indent >= 0 and t.kind == "id" and mk_first_on_line(toks, i):
+            var q = i + 1
+            while q < len(toks) and (toks[q].kind == "ws" or toks[q].kind == "comment"):
+                q += 1
+            if q < len(toks) and toks[q].kind == "op" and toks[q].text == ":":
+                m[t.text] = 1
+        i += 1
+    return m
+
+# نام‌هایی که در جای «کلید» می‌آیند: آرگومان نام‌دار، فیلد سازندهٔ ساختار و برچسب.
+# این‌ها به امضای تابع و نام فیلد گره خورده‌اند، پس تغییر نمی‌کنند.
+# سطرهای ویژگی (@test، @derive، ...) دست‌نخورده می‌مانند: آرگومان آن‌ها ثابت است، نه
+# عبارتی که کامپایلر در جای خودش قبول کند.
+fn mk_attr_lines(toks: [MkTok]) -> Map[Int, Int]:
+    var m: Map[Int, Int] = {}
+    var i = 0
+    while i < len(toks):
+        let t = toks[i]
+        if t.kind == "op" and t.text == "@" and mk_first_on_line(toks, i):
+            m[t.line] = 1
+        i += 1
+    return m
+
+fn mk_key_names(toks: [MkTok]) -> Map[Str, Int]:
+    var m: Map[Str, Int] = {}
+    var i = 0
+    while i < len(toks):
+        let t = toks[i]
+        if t.kind == "id":
+            var q = i + 1
+            while q < len(toks) and (toks[q].kind == "ws" or toks[q].kind == "comment"):
+                q += 1
+            if q < len(toks) and toks[q].kind == "op" and toks[q].text == ":":
+                var b = i - 1
+                while b >= 0 and (toks[b].kind == "ws" or toks[b].kind == "comment"):
+                    b -= 1
+                if b >= 0 and toks[b].kind == "op" and (toks[b].text == "(" or toks[b].text == "," or toks[b].text == "{"):
+                    m[t.text] = 1
+        i += 1
+    return m
+
+fn mk_in_list(xs: [Str], w: Str) -> Bool:
+    for x in xs:
+        if x == w:
+            return true
+    return false
+
+fn mk_hex(n: Int) -> Str:
+    let digits = "0123456789abcdef"
+    var v = n & 4294967295
+    if v == 0:
+        return "0"
+    var out = ""
+    while v > 0:
+        out = substr(digits, v % 16, 1) + out
+        v = v / 16
+    return out
+
+# نام تازه: از Seed ساخته می‌شود، پس دو ساخت نام یکسان نمی‌دهند و نام هیچ معنایی از
+# نقش اصلی کد را لو نمی‌دهد. اگر با نام موجودی تصادم کند، شمارنده جلو می‌رود.
+fn mk_fresh_name(s: MikhiSeed, n: Int, taken: Map[Str, Int]) -> Str:
+    let base = "m" + mk_hex(mk_stream(s, 7000) % 4294967296) + "_" + mk_hex(n)
+    var cand = base
+    var k = 0
+    while taken.get(cand, 0) == 1:
+        k += 1
+        cand = base + mk_hex(k)
+    return cand
+
+fn mk_all_ids(toks: [MkTok]) -> Map[Str, Int]:
+    var m: Map[Str, Int] = {}
+    for t in toks:
+        if t.kind == "id":
+            m[t.text] = 1
+    return m
+
+# لایهٔ ۱ — تغییر نام: نام تابع‌ها، پارامترها و متغیرهای محلی با Seed بازنویسی می‌شوند.
+# چیزهایی که دست نمی‌خورند: کلمه‌های کلیدی، نام فیلدها (پس از نقطه یا پیش از «:» در
+# سازندهٔ ساختار)، نام نوع‌ها و واریانت‌های شمارشی، نام‌های درون درون‌یابی رشته، و نام‌هایی
+# که به‌شکل الگو مقدار می‌گیرند.
+fn mikhi_rename(src: Str, s: MikhiSeed) -> Str:
+    let toks = mk_scan(src)
+    let sig = mk_sig(toks)
+    let decls = mk_collect_decls(toks, sig)
+    let str_names = mk_string_names(src)
+    let key_names = mk_key_names(toks)
+    let field_names = mk_field_names(toks)
+    var taken = mk_all_ids(toks)
+    var map: Map[Str, Int] = {}
+    var order: [Str] = []
+    for w in decls.names:
+        if mk_is_never(w):
+            continue
+        if str_names.get(w, 0) == 1:
+            continue
+        if key_names.get(w, 0) == 1:
+            continue
+        if map.get(w, 0) == 1:
+            continue
+        map[w] = 1
+        order.push(w)
+    var rename: Map[Str, Str] = {}
+    var is_decl: Map[Int, Int] = {}
+    for a in decls.at:
+        is_decl[a] = 1
+    var i = 0
+    for w in order:
+        let fresh = mk_fresh_name(s, i, taken)
+        taken[fresh] = 1
+        rename[w] = fresh
+        i += 1
+    var out: [Str] = []
+    var n = len(toks)
+    var p = 0
+    while p < n:
+        let t = toks[p]
+        if t.kind == "id" and rename.get(t.text, "") != "":
+            var prev_dot = false
+            if p > 0 and toks[p - 1].kind == "op" and toks[p - 1].text == ".":
+                if not (p > 1 and toks[p - 2].kind == "op" and toks[p - 2].text == "."):
+                    if field_names.get(t.text, 0) == 1:
+                        prev_dot = true
+            var next_colon = false
+            var q = p + 1
+            while q < n and (toks[q].kind == "ws" or toks[q].kind == "comment"):
+                q += 1
+            if q < n and toks[q].kind == "op" and toks[q].text == ":":
+                next_colon = true
+            var key_pos = false
+            if next_colon and p > 0:
+                let pv = toks[p - 1]
+                if pv.kind == "op" and (pv.text == "(" or pv.text == "," or pv.text == "{"):
+                    key_pos = true
+            if not prev_dot and (is_decl.get(p, 0) == 1 or not key_pos):
+                out.push(rename.get(t.text, t.text))
+                p += 1
+                continue
+        out.push(t.text)
+        p += 1
+    return out.join("")
+
+# ---------- لایهٔ ۲ — کدگذاری داده ----------
+# داده‌ی رشته‌ای و عددی در منبع به‌شکل یک محمولهٔ شش‌رقمی (برای هر نویسه) نوشته می‌شود و
+# تابع رمزگشا هم در همان فایل تولید می‌شود. هیچ کتابخانهٔ بیرونی لازم نیست: رمزگشا خودش
+# با همان تابع‌های زبان کار می‌کند.
+#
+# حد و مرز: این رمزگذاری داده‌ی ثابت را از چشم کنجکاو دور می‌کند؛ کسی که کد را دنبال کند
+# رمزگشا را می‌بیند و داده را بیرون می‌کشد. برای همین ادعای امنیتی روی آن نیست.
+
+fn mk_hexval(h: Str) -> Int:
+    var v = 0
+    for c in h:
+        let k = char_code(c)
+        var d = 0
+        if k >= 48 and k <= 57:
+            d = k - 48
+        elif k >= 97 and k <= 102:
+            d = k - 87
+        elif k >= 65 and k <= 70:
+            d = k - 55
+        v = v * 16 + d
+    return v
+
+fn mk_pad6(n: Int) -> Str:
+    return "\{n:06x}"
+
+# محموله: شش رقم اول کلید و پس از آن هر نویسه به شکل (نویسه + کلید چرخشی) با عرض ثابت شش رقم
+fn mk_payload(text: Str, key: Int) -> Str:
+    var out: [Str] = []
+    let k0 = key & 1048575
+    out.push(mk_pad6(k0))
+    var i = 0
+    for c in text:
+        let k = mk_rot_key(k0, i)
+        let cp = char_code(c)
+        out.push(mk_pad6((cp + k) % 1114112))
+        i += 1
+    return out.join("")
+
+fn mk_rot_key(key: Int, i: Int) -> Int:
+    let r = (i % 4) * 5
+    return ((key * 1000003) & 1048575) ^ r
+
+# متن رمزگشا که به انتهای برنامه اضافه می‌شود
+fn mk_decoder(name: Str, hname: Str) -> Str:
+    var b: [Str] = []
+    b.push("fn " + name + "(p: Str) -> Str:\n")
+    b.push("    var key = 0\n")
+    b.push("    var h = 0\n")
+    b.push("    while h < 6:\n")
+    b.push("        key = key * 16 + " + hname + "(p[h])\n")
+    b.push("        h += 1\n")
+    b.push("    var out: [Str] = []\n")
+    b.push("    var i = 6\n")
+    b.push("    var n = 0\n")
+    b.push("    while i + 6 <= len(p):\n")
+    b.push("        var v = 0\n")
+    b.push("        var j = 0\n")
+    b.push("        while j < 6:\n")
+    b.push("            v = v * 16 + " + hname + "(p[i + j])\n")
+    b.push("            j += 1\n")
+    b.push("        let r = ((n % 4) * 5)\n")
+    b.push("        let k = ((key * 1000003) & 1048575) ^ r\n")
+    b.push("        out.push(from_code((v - k + 1114112) % 1114112))\n")
+    b.push("        i += 6\n")
+    b.push("        n += 1\n")
+    b.push("    return out.join(\"\")\n")
+    return b.join("")
+
+# mk_hd در تولید همراه رمزگشا نوشته می‌شود؛ این نسخه برای آزمون درون خود کتابخانه است
+fn mk_hd_src(name: Str) -> Str:
+    var b: [Str] = []
+    b.push("fn " + name + "(c: Str) -> Int:\n")
+    b.push("    let k = char_code(c)\n")
+    b.push("    if k >= 48 and k <= 57:\n")
+    b.push("        return k - 48\n")
+    b.push("    if k >= 97 and k <= 102:\n")
+    b.push("        return k - 87\n")
+    b.push("    if k >= 65 and k <= 70:\n")
+    b.push("        return k - 55\n")
+    b.push("    return 0\n")
+    return b.join("")
+
+fn mk_hd(c: Str) -> Int:
+    let k = char_code(c)
+    if k >= 48 and k <= 57:
+        return k - 48
+    if k >= 97 and k <= 102:
+        return k - 87
+    if k >= 65 and k <= 70:
+        return k - 55
+    return 0
+
+# مقدار عددی توکن: ۰x، ۰b، ۰o و ده‌دهی؛ هر شکل دیگری (اعشاری، نمایی) −۱ می‌دهد و دست‌نخورده می‌ماند
+fn mk_parse_int(t: Str) -> Int:
+    if contains(t, "."):
+        return -1
+    var base = 10
+    var body = t
+    if starts_with(t, "0x") or starts_with(t, "0X"):
+        base = 16
+        body = substr(t, 2, len(t) - 2)
+    elif starts_with(t, "0b") or starts_with(t, "0B"):
+        base = 2
+        body = substr(t, 2, len(t) - 2)
+    elif starts_with(t, "0o") or starts_with(t, "0O"):
+        base = 8
+        body = substr(t, 2, len(t) - 2)
+    if len(body) == 0:
+        return -1
+    var v = 0
+    for c in body:
+        if c == "_":
+            continue
+        let k = char_code(c)
+        var d = -1
+        if k >= 48 and k <= 57:
+            d = k - 48
+        elif k >= 97 and k <= 102:
+            d = k - 87
+        elif k >= 65 and k <= 70:
+            d = k - 55
+        if d < 0 or d >= base:
+            return -1
+        v = v * base + d
+    return v
+
+# جمع بستن عدد به دو بخش که xor آن عدد اصلی است؛ چون هر دو بخش از Seed می‌آیند،
+# جست‌وجوی «عدد ۱۰۰» در منبع دیگر نتیجه نمی‌دهد.
+fn mk_split_num(v: Int, s: MikhiSeed) -> Str:
+    let a = mk_stream(s, v & 65535) & 1048575
+    let b = a ^ v
+    return "(" + mk_num(a) + " ^ " + mk_num(b) + ")"
+
+# مقدار واقعی رشتهٔ نوشته‌شده: رشته‌ها در منبع escape دارند و رمزگشا نویسهٔ خام برمی‌گرداند،
+# پس پیش از کدگذاری باید همان مقداری را گرفت که کامپایلر می‌سازد.
+fn mk_unescape(b: Str) -> Str:
+    var out: [Str] = []
+    var i = 0
+    var n = len(b)
+    while i < n:
+        let c = b[i]
+        if c == "\\" and i + 1 < n:
+            let e = b[i + 1]
+            if e == "n":
+                out.push("\n")
+            elif e == "t":
+                out.push("\t")
+            elif e == "r":
+                out.push("\r")
+            elif e == "\"":
+                out.push("\"")
+            elif e == "\\":
+                out.push("\\")
+            elif e == "0":
+                out.push("\0")
+            else:
+                out.push("\\")
+                out.push(e)
+            i += 2
+        else:
+            out.push(c)
+            i += 1
+    return out.join("")
+
+# آیا این نویسهٔ عدد در جای «الگو» است (اول خط، یا پس از «:» در match)؟
+# سطرهای الگو: داخل بلوک match، و سطرهایی که پیوند الگو دارند (x @ ...). داده‌ها آنجا
+# الگو هستند نه عبارت، پس دست‌نخورده می‌مانند.
+fn mk_pattern_lines(toks: [MkTok]) -> Map[Int, Int]:
+    var m: Map[Int, Int] = {}
+    var mt_indent = -1
+    var mt_line = -1
+    var i = 0
+    while i < len(toks):
+        let t = toks[i]
+        if t.kind == "kw" and t.text == "match":
+            mt_indent = mk_line_indent(toks, i)
+            mt_line = t.line
+        elif mt_indent >= 0 and t.line > mt_line and mk_first_on_line(toks, i):
+            if mk_line_indent(toks, i) <= mt_indent:
+                mt_indent = -1
+        if mt_indent >= 0:
+            m[t.line] = 1
+        if t.kind == "op" and t.text == "@":
+            m[t.line] = 1
+        i += 1
+    return m
+
+fn mk_is_pattern_pos(toks: [MkTok], i: Int) -> Bool:
+    var q = i - 1
+    while q >= 0:
+        let t = toks[q]
+        if t.kind == "ws" or t.kind == "comment":
+            if contains(t.text, "\n"):
+                return true
+            q -= 1
+            continue
+        if t.kind == "op" and (t.text == ":" or t.text == "|"):
+            return true
+        if t.kind == "kw" and (t.text == "import" or t.text == "from"):
+            return true
+        return false
+    return true
+
+fn mk_on_import_line(toks: [MkTok], i: Int) -> Bool:
+    var q = i - 1
+    while q >= 0:
+        let t = toks[q]
+        if t.kind == "ws" and contains(t.text, "\n"):
+            return false
+        if t.kind == "comment" and contains(t.text, "\n"):
+            return false
+        if (t.kind == "kw" and (t.text == "import" or t.text == "from")):
+            return true
+        q -= 1
+    return false
+
+struct MkEnc:
+    src: Str
+    decoder: Str
+    strings: Int
+    nums: Int
+    skipped: Int
+
+fn mk_on_line(m: Map[Int, Int], line: Int) -> Bool:
+    return m.get(line, 0) == 1
+
+fn mk_prev_sig(toks: [MkTok], i: Int) -> Int:
+    var q = i - 1
+    while q >= 0:
+        if toks[q].kind != "ws" and toks[q].kind != "comment":
+            return q
+        q -= 1
+    return -1
+
+# سطرهای اعلان ثابت (const) و ادامهٔ آن: مقدار ثابت باید خودِ ثابت بماند، پس داده‌اش
+# کدگذاری نمی‌شود؛ فقط نامش تغییر می‌کند.
+fn mk_const_lines(toks: [MkTok]) -> Map[Int, Int]:
+    var m: Map[Int, Int] = {}
+    var c_indent = -1
+    var c_line = -1
+    var i = 0
+    while i < len(toks):
+        let t = toks[i]
+        if t.kind == "kw" and t.text == "const":
+            c_indent = mk_line_indent(toks, i)
+            c_line = t.line
+        elif c_indent >= 0 and t.line > c_line and mk_first_on_line(toks, i):
+            if mk_line_indent(toks, i) <= c_indent:
+                c_indent = -1
+        if c_indent >= 0:
+            m[t.line] = 1
+        i += 1
+    return m
+
+fn mikhi_encode(src: Str, s: MikhiSeed) -> MkEnc:
+    let toks = mk_scan(src)
+    let taken = mk_all_ids(toks)
+    let dname = mk_fresh_name(s, 90000, taken)
+    let hname = mk_fresh_name(s, 90001, taken)
+    var out: [Str] = []
+    var nstr = 0
+    var nnum = 0
+    var skipped = 0
+    let attr = mk_attr_lines(toks)
+    let pat_lines = mk_pattern_lines(toks)
+    let const_lines = mk_const_lines(toks)
+    var i = 0
+    while i < len(toks):
+        let t = toks[i]
+        if attr.get(t.line, 0) == 1 and (t.kind == "str" or t.kind == "num"):
+            out.push(t.text)
+            skipped += 1
+            i += 1
+            continue
+        if (t.kind == "str" or t.kind == "num") and mk_on_line(const_lines, t.line):
+            out.push(t.text)
+            skipped += 1
+            i += 1
+            continue
+        if (t.kind == "str" or t.kind == "num") and mk_on_line(pat_lines, t.line):
+            out.push(t.text)
+            skipped += 1
+            i += 1
+            continue
+        if t.kind == "str":
+            if contains(t.text, "\\{") or mk_on_import_line(toks, i) or mk_is_pattern_pos(toks, i):
+                skipped += 1
+                out.push(t.text)
+            else:
+                let body = mk_unescape(substr(t.text, 1, len(t.text) - 2))
+                let key = mk_stream(s, 8000 + i)
+                out.push(dname + "(\"" + mk_payload(body, key) + "\")")
+                nstr += 1
+            i += 1
+            continue
+        if t.kind == "num":
+            let v = mk_parse_int(t.text)
+            let pv = mk_prev_sig(toks, i)
+            var after_dot = false
+            if pv >= 0 and toks[pv].kind == "op" and toks[pv].text == ".":
+                after_dot = true
+            if after_dot or v < 0 or mk_on_import_line(toks, i) or mk_is_pattern_pos(toks, i):
+                skipped += 1
+                out.push(t.text)
+            else:
+                out.push(mk_split_num(v, s))
+                nnum += 1
+            i += 1
+            continue
+        out.push(t.text)
+        i += 1
+    var dec = mk_decoder(dname, hname) + mk_hd_src(hname)
+    return MkEnc(src: out.join(""), decoder: dec, strings: nstr, nums: nnum, skipped: skipped)
+
+# ---------- خط تولید ----------
+# ترتیب لایه‌ها: نام‌ها، سپس داده‌ها، و در پایان بررسی یکپارچگی (mikhi_seal).
+fn mikhi_lock(src: Str, s: MikhiSeed) -> Str:
+    let renamed = mikhi_rename(src, s)
+    let enc = mikhi_encode(renamed, s)
+    return enc.src + "\n" + enc.decoder
+
+# ---------- لایهٔ ۳: بررسی یکپارچگی ----------
+# متن برنامه پیش از نشانهٔ سنجش با BLAKE3 هش می‌شود و هش به چند سهم XOR شکسته می‌شود؛
+# هر بررسی یک پنجرهٔ ۱۶ نویسه‌ای جدا از هش را با سهم‌های خودش می‌سنجد. بررسی‌ها توابع
+# مستقل‌اند تا یک نقطهٔ وصله‌کردن، همه را خاموش نکند. پاسخ به ناسازگاری، ثبت رویداد است
+# (چاپ هشدار) نه خراب‌کردن دادهٔ کاربر.
+
+fn mk_bytes(s: Str) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    let n = byte_len(s)
+    while i < n:
+        out.push(byte_at(s, i))
+        i += 1
+    return out
+
+fn mk_seal_marker() -> Str:
+    return "# @@mikhi-seal@@"
+
+fn mk_hex8(s: Str, at: Int) -> Int:
+    var v = 0
+    var j = 0
+    while j < 8:
+        v = v * 16 + mk_hexval(byte_slice(s, at + j, 1))
+        j += 1
+    return v
+
+fn mk_seal_helpers() -> Str:
+    var b: [Str] = []
+    b.push("# ابزار سنجش یکپارچگی: خواندن متن تا نشانه، تبدیل بایت، خواندن رقم شانزده‌شانزدهی\n")
+    b.push("fn __mk_part() -> Str:\n")
+    b.push("    let t = read_file(abs_path(arg(0)))\n")
+    b.push("    let m = \"" + mk_seal_marker() + "\"\n")
+    b.push("    var i = 0\n")
+    b.push("    let n = byte_len(t)\n")
+    b.push("    while i + byte_len(m) <= n:\n")
+    b.push("        if byte_slice(t, i, byte_len(m)) == m:\n")
+    b.push("            return byte_slice(t, 0, i)\n")
+    b.push("        i += 1\n")
+    b.push("    return \"\"\n\n")
+    b.push("fn __mk_b(s: Str) -> [Int]:\n")
+    b.push("    var out: [Int] = []\n")
+    b.push("    var i = 0\n")
+    b.push("    let n = byte_len(s)\n")
+    b.push("    while i < n:\n")
+    b.push("        out.push(byte_at(s, i))\n")
+    b.push("        i += 1\n")
+    b.push("    return out\n\n")
+    b.push("fn __mk_hx(c: Str) -> Int:\n")
+    b.push("    let k = char_code(c)\n")
+    b.push("    if k >= 48 and k <= 57:\n")
+    b.push("        return k - 48\n")
+    b.push("    if k >= 97 and k <= 102:\n")
+    b.push("        return k - 87\n")
+    b.push("    if k >= 65 and k <= 70:\n")
+    b.push("        return k - 55\n")
+    b.push("    return 0\n\n")
+    b.push("fn __mk_h8(s: Str, at: Int) -> Int:\n")
+    b.push("    var v = 0\n")
+    b.push("    var j = 0\n")
+    b.push("    while j < 8:\n")
+    b.push("        v = v * 16 + __mk_hx(byte_slice(s, at + j, 1))\n")
+    b.push("        j += 1\n")
+    b.push("    return v\n\n")
+    return b.join("")
+
+fn mk_seal_check(i: Int, off: Int, share: Int, key: Int) -> Str:
+    var b: [Str] = []
+    let name = "__mk_k" + str(i)
+    let tag = str(i + 1)
+    b.push("fn " + name + "() -> Bool:\n")
+    b.push("    var x = " + str(share) + "\n")
+    b.push("    var y = " + str(key) + "\n")
+    b.push("    x = x ^ y\n")
+    b.push("    let part = __mk_part()\n")
+    b.push("    if len(part) == 0:\n")
+    b.push("        print(\"هشدار میکخی " + tag + ": متن برنامه برای سنجش خوانده نشد\")\n")
+    b.push("        return false\n")
+    b.push("    let hh = hex(blake3(__mk_b(part)))\n")
+    b.push("    if __mk_h8(hh, " + str(off) + ") != x:\n")
+    b.push("        print(\"هشدار میکخی " + tag + ": یکپارچگی برنامه به‌هم خورده؛ قفل خوانا نیست\")\n")
+    b.push("        return false\n")
+    b.push("    return true\n\n")
+    return b.join("")
+
+fn mikhi_seal(src: Str, s: MikhiSeed, checks: Int) -> Str:
+    if checks < 1:
+        return src
+    var calls: [Str] = []
+    var body: [Str] = []
+    body.push("import gh.blake3\n")
+    body.push(src + "\n")
+    var i = 0
+    while i < checks:
+        body.push("__mk_k" + str(i) + "()\n")
+        i += 1
+    let prefix = body.join("")
+    let h = hex(blake3(mk_bytes(prefix)))
+    var out: [Str] = []
+    out.push(prefix)
+    out.push(mk_seal_marker())
+    out.push("\n")
+    out.push(mk_seal_helpers())
+    var j = 0
+    while j < checks:
+        let off = (j * 8) % 56
+        let v = mk_hex8(h, off)
+        let key = mk_mix_s(s.k, "seal" + str(j)) & 268435455
+        out.push(mk_seal_check(j, off, v ^ key, key))
+        j += 1
+    return out.join("")
+
+# ---------- ساخت یکپارچهٔ دو حالت ----------
+# سطح ۱: تغییر نام؛ سطح ۲: افزون بر آن رمزگذاری داده؛ سطح ۳: افزون بر آن سنجش یکپارچگی.
+# هر خطا با Result برمی‌گردد، نه با فروپاشی برنامه.
+
+fn mikhi_banner(src: Str, s: MikhiSeed) -> Str:
+    let row = mikhi_glyphs("غغنوس", s)
+    return "# " + row + "\n# نقش میخی: تزئینی، بدون تغییر در رفتار برنامه\n" + src
+
+fn mikhi_build(src: Str, s: MikhiSeed, level: Int, mode: Str) -> Result[Str, Str]:
+    if mode != "decorative" and mode != "security" and mode != "both":
+        return Err("حالت نامعتبر: " + mode + "؛ یکی از decorative، security یا both را بده")
+    if level < 1 or level > 3:
+        return Err("سطح نامعتبر: " + str(level) + "؛ سطح از ۱ تا ۳ است")
+    if mode == "decorative":
+        return Ok(mikhi_banner(src, s))
+    var out = src
+    if level >= 1:
+        out = mikhi_rename(out, s)
+    if level >= 2:
+        let enc = mikhi_encode(out, s)
+        out = enc.src + "\n" + enc.decoder
+    if mode == "both":
+        out = mikhi_banner(out, s)
+    # سنجش یکپارچگی باید آخرین گام باشد: هش روی همه‌ی متن پیش از نشانه حساب می‌شود.
+    if level >= 3:
+        out = mikhi_seal(out, s, 3)
+    return Ok(out)

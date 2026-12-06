@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# زبان ققنوس — G308: تخصیص‌دهندهٔ arena/bump
-# با `--arena` (یا `QQ_ARENA=1`) هر تخصیص از بالا رفتن اشاره‌گر می‌آید و هیچ بلوکی بازپس داده نمی‌شود؛
+# زبان غغنوس — G308: تخصیص‌دهندهٔ arena/bump
+# با `--arena` (یا `GH_ARENA=1`) هر تخصیص از بالا رفتن اشاره‌گر می‌آید و هیچ بلوکی بازپس داده نمی‌شود؛
 # پس برنامه باید همان خروجی حالت عادی را بدهد، حافظهٔ زیادی بگیرد و هرگز crash نکند.
 set -u
 cd "$(dirname "$0")/.."
@@ -48,8 +48,8 @@ want_b="$(printf "2000\n300 301")"
 
 def_n="$("$BIN" run "$TMP/a.gh" 2>&1)"; def_rc=$?
 arena_n="$("$BIN" run "$TMP/a.gh" --arena 2>&1)"; arena_rc=$?
-env_n="$(QQ_ARENA=1 "$BIN" run "$TMP/a.gh" 2>&1)"; env_rc=$?
-check "خروجی arena، --arena و QQ_ARENA یکی و درست است" '[ '"$def_rc"' -eq 0 ] && [ '"$arena_rc"' -eq 0 ] && [ '"$env_rc"' -eq 0 ] && [ "$def_n" = "$want_a" ] && [ "$arena_n" = "$want_a" ] && [ "$env_n" = "$want_a" ]'
+env_n="$(GH_ARENA=1 "$BIN" run "$TMP/a.gh" 2>&1)"; env_rc=$?
+check "خروجی arena، --arena و GH_ARENA یکی و درست است" '[ '"$def_rc"' -eq 0 ] && [ '"$arena_rc"' -eq 0 ] && [ '"$env_rc"' -eq 0 ] && [ "$def_n" = "$want_a" ] && [ "$arena_n" = "$want_a" ] && [ "$env_n" = "$want_a" ]'
 
 def_b="$("$BIN" run "$TMP/b.gh" 2>&1)"; defb_rc=$?
 arena_b="$("$BIN" run "$TMP/b.gh" --arena 2>&1)"; arenab_rc=$?

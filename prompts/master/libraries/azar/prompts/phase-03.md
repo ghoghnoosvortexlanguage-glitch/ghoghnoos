@@ -20,7 +20,7 @@ RFC 9106 (Argon2)، مشخصات BLAKE3، مشخصات OpenType برای shaping
 بخش B: سریال‌سازی (src/serialize)
 - زبان ۱ (parser با SIMD، streaming، خطای موقعیت‌دار)، TOML، زبان ۲-زیرمجموعه‌ی امن، زبان ۳، CSV،
   MessagePack، CBOR، فرمت باینری اختصاصی با schema، نسخه‌بندی و سازگاری عقب‌رو، zero-copy.
-- reflection خودکار: derive سریال‌سازی از تعریف نوع در ققنوس.
+- reflection خودکار: derive سریال‌سازی از تعریف نوع در غغنوس.
 
 بخش C: فشرده‌سازی (src/compress)
 - deflate/gzip/zlib، zstd-سطح (دیکشنری، سطح‌ها)، lz4-سطح، brotli-سطح (اگر زمان شد)، zip/tar

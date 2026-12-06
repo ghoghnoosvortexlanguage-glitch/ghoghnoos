@@ -1,14 +1,14 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Tests of p256.gh (ECDH on P-256):
 #   1. the private key of RFC 6979 A.2.5 gives the public key already used by vectors_ecdsa.gh (an official pair)
-#   2. the constant-time ladder equals the plain double-and-add of qq.crypto (whose group law the ECDSA vectors check)
+#   2. the constant-time ladder equals the plain double-and-add of gh.crypto (whose group law the ECDSA vectors check)
 #      for edge scalars (1, 2, 3, n-1, n-2) and 20 scalars derived by SHA-256
 #   3. both sides of an exchange get the same secret
 #   4. invalid input is refused: scalar 0, scalar n, wrong length, wrong prefix, x = p, a point off the curve
 # Additional P-256 ECDH test cases are copied from C2SP Wycheproof:
 # https://github.com/C2SP/wycheproof/blob/main/testvectors_v1/ecdh_secp256r1_test.json
-import qq.crypto
-import qq.p256
+import gh.crypto
+import gh.p256
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:
@@ -25,7 +25,7 @@ fn zeros_bn_bytes(n: Int) -> [Int]:
         z.push(0)
     return z
 
-# reference: plain double and add with the variable-time code of qq.crypto (public inputs only); x || y as 64 bytes
+# reference: plain double and add with the variable-time code of gh.crypto (public inputs only); x || y as 64 bytes
 fn ref_xy(k: [Int]) -> [Int]:
     let c = curve_p256()
     let pm = c.p

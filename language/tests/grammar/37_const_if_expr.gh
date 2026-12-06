@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 const SIZE: Int = 4
-const NAME: Str = "ققنوس"
+const NAME: Str = "غغنوس"
 
 fn classify(n: Int) -> Str:
     let big = if n > SIZE * 10:

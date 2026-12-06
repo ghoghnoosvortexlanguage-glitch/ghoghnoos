@@ -1,0 +1,629 @@
+# gh.site_style — شیوه‌نامهٔ صفحه‌های غغنوس در سایت، یک منبع برای همه (G312)
+#
+# چرا: صفحهٔ زبان و صفحهٔ آموزش هر دو یک هویت تصویری دارند؛ اگر هر ابزار شیوه‌نامهٔ خودش را
+# می‌نوشت، رنگ و فاصله و اندازه دو جا از هم جدا می‌شد. اینجا یک مجموعه توکن و یک لایهٔ
+# پایه هست و هر صفحه فقط تکه‌های خودش را روی آن می‌گذارد.
+#
+# شکل نوشتار: هیچ متن خامی در این فایل نیست. هر قاعده با `rule(گزینشگر، اعلان‌ها)` و هر
+# اعلان با `decl(ویژگی، مقدار)` از کتابخانهٔ `gh.style` ساخته می‌شود و متن شیوه‌نامه را همان
+# کتابخانه تولید می‌کند؛ پس ستون فقرات صفحه با خود زبان غغنوس بیان شده است.
+#
+# ترتیب لایه‌ها (هر لایه یک تابع کوچک، به همین ترتیب در سند می‌نشیند):
+#   ۱) tokens          رنگ، قلم و پس‌زمینهٔ ریشه
+#   ۲) page_root       ریشهٔ صفحه و عرض ستون
+#   ۳) nav_bar         نوار بالای صفحه، پیوندها و زبان‌ها
+#   ۴) hero_block      سرصفحهٔ صفحه
+#   ۵) section_type    تیترها و متن مقدمه
+#   ۶) cards           کارت‌های شبکه‌ای
+#   ۷) buttons         دکمه‌ها و حلقهٔ تمرکز
+#   ۸) code_blocks     بلوک کد، کد درون‌خطی و خروجی
+#   ۹) footer_block    پانویس
+#  ۱۰) a11y_helpers    پرش به محتوا و متن فقط‌برای‌خوانندهٔ صفحه
+#  ۱۱) responsive      شرط‌های عرض کم و کاهش حرکت
+# لایه‌های صفحهٔ آموزش (learn_*) هم به همین ترتیب بعد از لایه‌های پایه می‌آیند.
+#
+# توکن‌ها: یک رنگ تأکید (نارنجی)، خاکستری‌های آرام، دو شعاع، دو سطح سایه، مقیاس فاصلهٔ ۴/۸.
+# کنتراست متن روی پس‌زمینه با همین مقدارها آزموده شده است (بالای ۴٫۵ به ۱).
+#
+# این رنگ‌ها همان توکن‌های شیوه‌نامهٔ سایت اصلی‌اند (app/globals.css): --stage-bg، --stage-bg-elev،
+# --stage-fg، --stage-heading، --stage-muted و نارنجی #ff8c42.
+
+import gh.style
+
+# ---------------- ۱) توکن‌ها ----------------
+fn tokens() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(":root", [
+        decl("--gh-bg", "#070b14"),
+        decl("--gh-bg-elev", "#0c1220"),
+        decl("--gh-fg", "#e9ecf4"),
+        decl("--gh-heading", "#f5f7fc"),
+        decl("--gh-muted", "#a7b0c4"),
+        decl("--gh-accent", "#ff8c42"),
+        decl("--gh-accent-2", "#ffd08a"),
+        decl("--gh-ink", "#0e0d13"),
+        decl("--gh-line", "rgba(233,236,244,.12)"),
+        decl("--gh-elev", "rgba(12,18,32,.55)"),
+    ]))
+    c.push(rule("html", [decl("background", "var(--gh-bg)"), decl("color-scheme", "dark")]))
+    c.push(rule("body", [
+        decl("margin", "0"),
+        decl("background", "var(--gh-bg)"),
+        decl("color", "var(--gh-fg)"),
+        decl("font-family", "Vazirmatn,'Segoe UI',Tahoma,system-ui,sans-serif"),
+        decl("-webkit-font-smoothing", "antialiased"),
+    ]))
+    c.push(font_face("Vazirmatn", 400, "/fonts/vazirmatn-regular.woff2"))
+    c.push(font_face("Vazirmatn", 700, "/fonts/vazirmatn-bold.woff2"))
+    return c
+
+# دو فهرست را پشت هم می‌گذارد و فهرست تازه برمی‌گرداند
+fn append(to: [Str], more: [Str]) -> [Str]:
+    var out: [Str] = []
+    for x in to:
+        out.push(x)
+    for x in more:
+        out.push(x)
+    return out
+
+# ---------------- ۲) ریشهٔ صفحه ----------------
+fn page_root() -> [Str]:
+    var c: [Str] = []
+    c.push(rule1(".gh-h1,.gh-h2,.gh-step-h", "color", "var(--gh-heading)"))
+    c.push(rule(".gh-page", [
+        decl("color", "var(--gh-fg)"),
+        decl("font-family", "Vazirmatn,'Segoe UI',Tahoma,system-ui,sans-serif"),
+        decl("line-height", "1.75"),
+        decl("-webkit-font-smoothing", "antialiased"),
+    ]))
+    c.push(rule(".gh-page .gh-wrap", [
+        decl("max-width", "1120px"),
+        decl("margin", "0 auto"),
+        decl("padding", "0 1.1rem"),
+    ]))
+    return c
+
+# ---------------- ۳) نوار بالا، پیوندها و زبان‌ها ----------------
+fn nav_bar() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-nav", [
+        decl("position", "sticky"),
+        decl("top", "0"),
+        decl("z-index", "20"),
+        decl("display", "flex"),
+        decl("gap", "1rem"),
+        decl("align-items", "center"),
+        decl("justify-content", "space-between"),
+        decl("flex-wrap", "wrap"),
+        decl("padding", ".7rem 0"),
+        decl("backdrop-filter", "blur(10px)"),
+        decl("border-bottom", "1px solid var(--gh-line)"),
+    ]))
+    c.push(rule(".gh-nav-name", [decl("font-weight", "700"), decl("letter-spacing", ".01em")]))
+    c.push(rule(".gh-nav-links", [decl("display", "flex"), decl("gap", ".35rem"), decl("flex-wrap", "wrap")]))
+    c.push(rule(".gh-nav-a", [
+        decl("display", "inline-flex"),
+        decl("align-items", "center"),
+        decl("min-height", "44px"),
+        decl("padding", ".35rem .7rem"),
+        decl("border-radius", "9px"),
+        decl("color", "var(--gh-muted)"),
+        decl("text-decoration", "none"),
+        decl("font-size", ".92rem"),
+        decl("transition", "color .18s,background .18s"),
+    ]))
+    c.push(rule(".gh-nav-a:hover", [decl("color", "var(--gh-accent)"), decl("background", "rgba(255,140,66,.08)")]))
+    c.push(rule1(".gh-nav-a[aria-current=page]", "color", "var(--gh-accent)"))
+    c.push(rule(".gh-nav-cta", [decl("color", "var(--gh-accent)"), decl("border", "1px solid rgba(255,140,66,.5)")]))
+    c.push(rule(".gh-langs", [decl("display", "flex"), decl("gap", ".2rem"), decl("flex-wrap", "wrap"), decl("align-items", "center")]))
+    c.push(rule(".gh-lang", [
+        decl("display", "inline-flex"),
+        decl("align-items", "center"),
+        decl("min-height", "44px"),
+        decl("padding", ".2rem .5rem"),
+        decl("border-radius", "8px"),
+        decl("color", "var(--gh-muted)"),
+        decl("text-decoration", "none"),
+        decl("font-size", ".82rem"),
+        decl("border", "1px solid transparent"),
+        decl("transition", "color .16s,border-color .16s"),
+    ]))
+    c.push(rule(".gh-lang:hover", [decl("color", "var(--gh-accent)"), decl("border-color", "rgba(255,140,66,.35)")]))
+    c.push(rule(".gh-lang[aria-current=page]", [
+        decl("color", "#14131a"),
+        decl("background", "var(--gh-accent)"),
+        decl("font-weight", "700"),
+    ]))
+    c.push(rule1("#main", "scroll-margin-top", "4rem"))
+    return c
+
+# ---------------- ۴) سرصفحه ----------------
+fn hero_block() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-hero", [
+        decl("padding", "4.5rem 0 3rem"),
+        decl("border-bottom", "1px solid var(--gh-line)"),
+        decl("background", "radial-gradient(900px 320px at 15% -10%,rgba(255,140,66,.16),transparent 65%)"),
+    ]))
+    c.push(rule(".gh-hero-row", [
+        decl("display", "grid"),
+        decl("gap", "2rem"),
+        decl("grid-template-columns", "minmax(0,1.05fr) minmax(0,.95fr)"),
+        decl("align-items", "center"),
+    ]))
+    c.push(rule(".gh-badge", [
+        decl("display", "inline-block"),
+        decl("padding", ".25rem .7rem"),
+        decl("border", "1px solid var(--gh-accent)"),
+        decl("border-radius", "999px"),
+        decl("color", "var(--gh-accent)"),
+        decl("font-size", ".8rem"),
+    ]))
+    c.push(rule(".gh-h1", [
+        decl("font-size", "clamp(2rem,4.4vw,3.1rem)"),
+        decl("margin", ".8rem 0"),
+        decl("line-height", "1.22"),
+        decl("letter-spacing", "-.01em"),
+    ]))
+    c.push(rule(".gh-h1::after", [
+        decl("content", "''"),
+        decl("display", "block"),
+        decl("width", "72px"),
+        decl("height", "3px"),
+        decl("margin-top", "1rem"),
+        decl("border-radius", "3px"),
+        decl("background", "linear-gradient(90deg,var(--gh-accent),var(--gh-accent-2))"),
+    ]))
+    c.push(rule(".gh-sub", [decl("font-size", "1.05rem"), decl("color", "var(--gh-muted)"), decl("max-width", "56ch")]))
+    c.push(rule(".gh-hero-code", [
+        decl("max-height", "none"),
+        decl("margin", "0"),
+        decl("box-shadow", "0 18px 48px -28px rgba(0,0,0,.9)"),
+    ]))
+    return c
+
+# ---------------- ۵) تیترها و متن مقدمه ----------------
+fn section_type() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-sec", [decl("padding", "3.4rem 0"), decl("border-bottom", "1px solid var(--gh-line)")]))
+    c.push(rule(".gh-h2", [
+        decl("font-size", "clamp(1.3rem,2.4vw,1.7rem)"),
+        decl("margin", "0 0 1rem"),
+        decl("letter-spacing", "-.01em"),
+    ]))
+    c.push(rule(".gh-h3", [decl("font-size", "1.02rem"), decl("margin", "0 0 .5rem"), decl("color", "var(--gh-accent)")]))
+    c.push(rule(".gh-lead", [decl("color", "var(--gh-muted)"), decl("max-width", "72ch"), decl("margin", "0 0 1.3rem")]))
+    c.push(rule(".gh-meta", [decl("color", "var(--gh-muted)"), decl("font-size", ".9rem")]))
+    return c
+
+# ---------------- ۶) کارت‌ها ----------------
+fn cards() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-grid", [
+        decl("display", "grid"),
+        decl("gap", "1rem"),
+        decl("grid-template-columns", "repeat(auto-fit,minmax(270px,1fr))"),
+    ]))
+    c.push(rule(".gh-card", [
+        decl("background", "var(--gh-elev)"),
+        decl("border", "1px solid var(--gh-line)"),
+        decl("border-radius", "16px"),
+        decl("padding", "1.15rem"),
+        decl("transition", "transform .18s,border-color .18s,background .18s"),
+    ]))
+    c.push(rule(".gh-card:hover", [
+        decl("transform", "translateY(-2px)"),
+        decl("border-color", "rgba(255,140,66,.45)"),
+        decl("background", "rgba(255,255,255,.05)"),
+    ]))
+    c.push(rule(".gh-card-p", [decl("margin", "0"), decl("color", "var(--gh-muted)"), decl("font-size", ".95rem")]))
+    c.push(rule(".gh-ex", [decl("display", "flex"), decl("flex-direction", "column")]))
+    return c
+
+# ---------------- ۷) دکمه‌ها و حلقهٔ تمرکز ----------------
+fn buttons() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-actions", [decl("display", "flex"), decl("flex-wrap", "wrap"), decl("gap", ".7rem"), decl("margin", "1.2rem 0")]))
+    c.push(rule(".gh-btn", [
+        decl("display", "inline-flex"),
+        decl("align-items", "center"),
+        decl("min-height", "44px"),
+        decl("padding", ".6rem 1rem"),
+        decl("border", "1px solid var(--gh-line)"),
+        decl("border-radius", "11px"),
+        decl("color", "inherit"),
+        decl("text-decoration", "none"),
+        decl("transition", "border-color .18s,color .18s,transform .18s"),
+    ]))
+    c.push(rule(".gh-btn:hover", [
+        decl("border-color", "var(--gh-accent)"),
+        decl("color", "var(--gh-accent)"),
+        decl("transform", "translateY(-1px)"),
+    ]))
+    c.push(rule(".gh-page a:focus-visible,.gh-ans summary:focus-visible", [
+        decl("outline", "2px solid var(--gh-accent)"),
+        decl("outline-offset", "3px"),
+        decl("border-radius", "8px"),
+    ]))
+    c.push(rule(".gh-btn-main", [
+        decl("background", "linear-gradient(180deg,var(--gh-accent-2),var(--gh-accent))"),
+        decl("border-color", "transparent"),
+        decl("color", "#14131a"),
+        decl("font-weight", "700"),
+    ]))
+    c.push(rule(".gh-btn-main:hover", [
+        decl("color", "#14131a"),
+        decl("border-color", "transparent"),
+        decl("transform", "translateY(-1px)"),
+    ]))
+    return c
+
+# ---------------- ۸) بلوک کد، کد درون‌خطی و خروجی ----------------
+fn code_blocks() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-code", [
+        decl("margin", ".7rem 0 0"),
+        decl("padding", ".85rem 1rem"),
+        decl("background", "rgba(0,0,0,.4)"),
+        decl("border", "1px solid var(--gh-line)"),
+        decl("border-radius", "12px"),
+        decl("overflow-x", "auto"),
+        decl("font-size", ".86rem"),
+        decl("direction", "ltr"),
+        decl("text-align", "left"),
+        decl("font-variant-ligatures", "none"),
+    ]))
+    c.push(rule(".gh-code code", [
+        decl("font-family", "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"),
+        decl("white-space", "pre"),
+    ]))
+    c.push(rule1(".gh-code-lg", "max-height", "26rem"))
+    c.push(rule(".gh-inline", [
+        decl("padding", ".1em .35em"),
+        decl("background", "rgba(255,140,66,.12)"),
+        decl("border", "1px solid rgba(255,140,66,.25)"),
+        decl("border-radius", "6px"),
+        decl("font-family", "ui-monospace,SFMono-Regular,Menlo,monospace"),
+        decl("font-size", ".9em"),
+        decl("direction", "ltr"),
+        decl("unicode-bidi", "isolate"),
+    ]))
+    c.push(rule(".gh-out", [decl("background", "rgba(255,140,66,.07)"), decl("border-color", "rgba(255,140,66,.32)")]))
+    c.push(rule1(".gh-ans", "margin-top", ".7rem"))
+    c.push(rule(".gh-ans summary", [
+        decl("cursor", "pointer"),
+        decl("color", "var(--gh-accent)"),
+        decl("font-size", ".9rem"),
+        decl("min-height", "32px"),
+    ]))
+    c.push(rule(".gh-inst .gh-h3", [
+        decl("font-size", ".86rem"),
+        decl("letter-spacing", ".06em"),
+        decl("text-transform", "uppercase"),
+    ]))
+    return c
+
+# ---------------- ۹) پانویس ----------------
+fn footer_block() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-foot", [
+        decl("padding", "3.4rem 0 4.5rem"),
+        decl("background", "radial-gradient(700px 260px at 80% 110%,rgba(255,140,66,.12),transparent 70%)"),
+    ]))
+    return c
+
+# ---------------- ۱۰) دسترس‌پذیری ----------------
+fn a11y_helpers() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-sr", [
+        decl("position", "absolute"),
+        decl("width", "1px"),
+        decl("height", "1px"),
+        decl("padding", "0"),
+        decl("margin", "-1px"),
+        decl("overflow", "hidden"),
+        decl("clip", "rect(0,0,0,0)"),
+        decl("white-space", "nowrap"),
+        decl("border", "0"),
+    ]))
+    c.push(rule(".gh-skip", [
+        decl("position", "absolute"),
+        decl("top", ".5rem"),
+        decl("right", ".5rem"),
+        decl("transform", "translateY(-200%)"),
+        decl("background", "var(--gh-accent)"),
+        decl("color", "#14131a"),
+        decl("padding", ".5rem .9rem"),
+        decl("border-radius", "9px"),
+        decl("font-weight", "700"),
+        decl("text-decoration", "none"),
+        decl("z-index", "60"),
+    ]))
+    c.push(rule1(".gh-skip:focus", "transform", "none"))
+    return c
+
+# ---------------- ۱۱) شرط‌های عرض و حرکت ----------------
+fn responsive() -> [Str]:
+    var c: [Str] = []
+    c.push(media("(max-width:900px)", [
+        rule1(".gh-hero-row", "grid-template-columns", "minmax(0,1fr)"),
+        rule1(".gh-hero", "padding", "2.6rem 0 2rem"),
+    ]))
+    c.push(media("(max-width:600px)", [
+        rule1(".gh-sec", "padding", "2.2rem 0"),
+        rule1(".gh-code", "font-size", ".8rem"),
+        rule(".gh-nav-links", [decl("width", "100%"), decl("overflow-x", "auto"), decl("flex-wrap", "nowrap")]),
+        rule1(".gh-h1", "font-size", "1.75rem"),
+    ]))
+    c.push(media("(prefers-reduced-motion:reduce)", [
+        rule(".gh-card,.gh-btn", [decl("transition", "none")]),
+        rule(".gh-card:hover,.gh-btn:hover", [decl("transform", "none")]),
+    ]))
+    return c
+
+# لایه‌های پایه به ترتیب سند
+fn base() -> [Str]:
+    var c: [Str] = []
+    c = append(c, page_root())
+    c = append(c, nav_bar())
+    c = append(c, hero_block())
+    c = append(c, section_type())
+    c = append(c, cards())
+    c = append(c, buttons())
+    c = append(c, code_blocks())
+    c = append(c, footer_block())
+    c = append(c, a11y_helpers())
+    c = append(c, responsive())
+    return c
+
+fn stamp() -> Str:
+    return "/* ساخته‌شده با کامپایلر غغنوس — منبع: language/lib/gh/site_style.gh */"
+
+# توکن‌ها و لایه‌های پایه، مشترک صفحهٔ زبان و صفحهٔ آموزش
+fn foundation() -> [Str]:
+    return append(tokens(), base())
+
+fn page_css() -> Str:
+    return stamp() + "\n" + foundation().join("\n") + "\n"
+
+# ---------------- صفحهٔ آموزش ----------------
+fn learn_hero() -> [Str]:
+    var c: [Str] = []
+    c.push(rule1(".gh-learn-hero", "padding-bottom", "2.2rem"))
+    c.push(rule(".gh-stats", [
+        decl("display", "flex"),
+        decl("flex-wrap", "wrap"),
+        decl("gap", ".5rem 1.4rem"),
+        decl("margin", "1.4rem 0 0"),
+        decl("padding", "0"),
+        decl("list-style", "none"),
+        decl("color", "var(--gh-muted)"),
+        decl("font-size", ".92rem"),
+    ]))
+    c.push(rule(".gh-stats b", [
+        decl("color", "var(--gh-accent)"),
+        decl("font-variant-numeric", "tabular-nums"),
+        decl("font-size", "1.15rem"),
+        decl("margin-left", ".35rem"),
+    ]))
+    return c
+
+fn learn_layout() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-learn-grid", [
+        decl("display", "grid"),
+        decl("gap", "2.2rem"),
+        decl("grid-template-columns", "minmax(0,246px) minmax(0,1fr)"),
+        decl("align-items", "start"),
+        decl("padding-top", "2.2rem"),
+        decl("padding-bottom", "3rem"),
+    ]))
+    c.push(rule(".gh-rail", [
+        decl("position", "sticky"),
+        decl("top", "1rem"),
+        decl("max-height", "calc(100vh - 2rem)"),
+        decl("overflow", "auto"),
+        decl("border", "1px solid var(--gh-line)"),
+        decl("border-radius", "16px"),
+        decl("padding", ".9rem"),
+        decl("background", "var(--gh-elev)"),
+    ]))
+    return c
+
+fn learn_rail() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-rail-title", [
+        decl("margin", "0 0 .6rem"),
+        decl("font-size", ".8rem"),
+        decl("letter-spacing", ".08em"),
+        decl("text-transform", "uppercase"),
+        decl("color", "var(--gh-muted)"),
+    ]))
+    c.push(rule1(".gh-rail-group", "margin", "0 0 .9rem"))
+    c.push(rule(".gh-rail-g", [decl("margin", "0 0 .3rem"), decl("font-size", ".86rem"), decl("color", "var(--gh-accent)")]))
+    c.push(rule(".gh-rail-a", [
+        decl("display", "flex"),
+        decl("gap", ".5rem"),
+        decl("align-items", "center"),
+        decl("padding", ".3rem .45rem"),
+        decl("border-radius", "8px"),
+        decl("color", "var(--gh-fg)"),
+        decl("text-decoration", "none"),
+        decl("font-size", ".86rem"),
+        decl("line-height", "1.55"),
+        decl("transition", "background .16s,color .16s"),
+    ]))
+    c.push(rule(".gh-rail-a:hover,.gh-rail-a:focus-visible", [
+        decl("background", "rgba(255,140,66,.1)"),
+        decl("color", "var(--gh-accent)"),
+    ]))
+    return c
+
+fn learn_steps() -> [Str]:
+    var c: [Str] = []
+    c.push(rule1(".gh-main", "min-width", "0"))
+    c.push(rule(".gh-step", [
+        decl("padding", "1.6rem 0 2rem"),
+        decl("border-bottom", "1px solid var(--gh-line)"),
+        decl("scroll-margin-top", "4.5rem"),
+    ]))
+    c.push(rule1(".gh-step:last-child", "border-bottom", "0"))
+    c.push(rule(".gh-step-head", [
+        decl("display", "flex"),
+        decl("align-items", "baseline"),
+        decl("gap", ".7rem"),
+        decl("flex-wrap", "wrap"),
+        decl("margin", "0 0 .9rem"),
+    ]))
+    c.push(rule(".gh-step-no", [
+        decl("display", "inline-flex"),
+        decl("align-items", "center"),
+        decl("justify-content", "center"),
+        decl("min-width", "2.4rem"),
+        decl("height", "2.4rem"),
+        decl("padding", "0 .5rem"),
+        decl("border-radius", "12px"),
+        decl("border", "1px solid rgba(255,140,66,.5)"),
+        decl("color", "var(--gh-accent)"),
+        decl("font-size", ".8rem"),
+        decl("font-variant-numeric", "tabular-nums"),
+    ]))
+    c.push(rule(".gh-step-h", [decl("font-size", "clamp(1.15rem,2.1vw,1.5rem)"), decl("margin", "0"), decl("letter-spacing", "-.01em")]))
+    c.push(rule(".gh-step p", [decl("margin", "0 0 1rem"), decl("max-width", "74ch")]))
+    c.push(rule(".gh-step ul,.gh-step ol", [
+        decl("margin", "0 0 1rem"),
+        decl("padding-inline-start", "1.4rem"),
+        decl("max-width", "74ch"),
+    ]))
+    c.push(rule1(".gh-step li", "margin", ".25rem 0"))
+    c.push(rule(".gh-step blockquote", [
+        decl("margin", "1rem 0"),
+        decl("padding", ".6rem 1rem"),
+        decl("border-inline-start", "3px solid var(--gh-accent)"),
+        decl("background", "rgba(255,140,66,.06)"),
+        decl("border-radius", "0 10px 10px 0"),
+        decl("color", "var(--gh-muted)"),
+    ]))
+    return c
+
+fn learn_tables() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-tbl", [
+        decl("width", "100%"),
+        decl("border-collapse", "collapse"),
+        decl("margin", "1rem 0"),
+        decl("font-size", ".9rem"),
+        decl("display", "block"),
+        decl("overflow-x", "auto"),
+    ]))
+    c.push(rule(".gh-tbl th,.gh-tbl td", [
+        decl("border", "1px solid var(--gh-line)"),
+        decl("padding", ".45rem .6rem"),
+        decl("text-align", "start"),
+        decl("vertical-align", "top"),
+    ]))
+    c.push(rule(".gh-tbl th", [
+        decl("background", "rgba(255,255,255,.05)"),
+        decl("color", "var(--gh-accent)"),
+        decl("font-weight", "600"),
+    ]))
+    c.push(rule(".gh-tag", [
+        decl("display", "inline-block"),
+        decl("margin", ".9rem 0 0"),
+        decl("font-size", ".74rem"),
+        decl("letter-spacing", ".08em"),
+        decl("text-transform", "uppercase"),
+        decl("color", "var(--gh-muted)"),
+    ]))
+    c.push(rule1(".gh-code+p", "margin-top", "1rem"))
+    return c
+
+fn learn_responsive() -> [Str]:
+    var c: [Str] = []
+    c.push(media("(max-width:900px)", [
+        rule(".gh-learn-grid", [
+            decl("grid-template-columns", "minmax(0,1fr)"),
+            decl("gap", "1.2rem"),
+        ]),
+        rule(".gh-rail", [decl("position", "static"), decl("max-height", "none")]),
+        rule1(".gh-rail-group", "display", "none"),
+        rule(".gh-rail-chips", [
+            decl("display", "flex"),
+            decl("gap", ".4rem"),
+            decl("overflow-x", "auto"),
+            decl("padding-bottom", ".3rem"),
+        ]),
+        rule(".gh-rail-chips .gh-rail-g", [
+            decl("margin", "0"),
+            decl("white-space", "nowrap"),
+            decl("border", "1px solid var(--gh-line)"),
+            decl("border-radius", "999px"),
+            decl("padding", ".4rem .75rem"),
+            decl("min-height", "44px"),
+            decl("display", "inline-flex"),
+            decl("align-items", "center"),
+            decl("text-decoration", "none"),
+        ]),
+    ]))
+    c.push(media("(min-width:901px)", [rule1(".gh-rail-chips", "display", "none")]))
+    c.push(media("(prefers-reduced-motion:reduce)", [rule1(".gh-rail-a", "transition", "none")]))
+    return c
+
+# نشانه‌گذاری هر بخش: نشانی کوتاه، شمارهٔ ردیف در فهرست کنار صفحه، و پیمایش پیش/پس
+fn learn_nav_css() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-crumb", [
+        decl("margin", "0 0 .3rem"),
+        decl("font-size", ".78rem"),
+        decl("letter-spacing", ".04em"),
+        decl("color", "var(--gh-muted)"),
+        decl("font-variant-numeric", "tabular-nums"),
+    ]))
+    c.push(rule(".gh-rail-n", [
+        decl("min-width", "1.6rem"),
+        decl("height", "1.6rem"),
+        decl("border", "1px solid var(--gh-line)"),
+        decl("border-radius", "8px"),
+        decl("display", "inline-flex"),
+        decl("align-items", "center"),
+        decl("justify-content", "center"),
+        decl("font-size", ".72rem"),
+        decl("font-variant-numeric", "tabular-nums"),
+        decl("color", "var(--gh-muted)"),
+    ]))
+    c.push(rule(".gh-pn", [
+        decl("display", "flex"),
+        decl("justify-content", "space-between"),
+        decl("gap", "1rem"),
+        decl("margin", "1.6rem 0 0"),
+        decl("padding-top", "1rem"),
+        decl("border-top", "1px solid var(--gh-line)"),
+    ]))
+    c.push(rule(".gh-pn-a", [
+        decl("display", "inline-flex"),
+        decl("align-items", "center"),
+        decl("min-height", "44px"),
+        decl("padding", ".45rem .8rem"),
+        decl("border", "1px solid var(--gh-line)"),
+        decl("border-radius", "11px"),
+        decl("color", "var(--gh-fg)"),
+        decl("text-decoration", "none"),
+        decl("font-size", ".9rem"),
+        decl("max-width", "48%"),
+        decl("transition", "border-color .18s,color .18s"),
+    ]))
+    c.push(rule(".gh-pn-a:hover", [decl("border-color", "var(--gh-accent)"), decl("color", "var(--gh-accent)")]))
+    c.push(rule1(".gh-pn-next", "text-align", "end"))
+    c.push(rule1(".gh-pn-gap", "min-width", "1rem"))
+    return c
+
+fn learn_css() -> Str:
+    var c = foundation()
+    c = append(c, learn_hero())
+    c = append(c, learn_layout())
+    c = append(c, learn_rail())
+    c = append(c, learn_steps())
+    c = append(c, learn_tables())
+    c = append(c, learn_nav_css())
+    c = append(c, learn_responsive())
+    return stamp() + "\n" + c.join("\n") + "\n"

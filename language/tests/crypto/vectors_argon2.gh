@@ -1,11 +1,11 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# NOT COMPILED AND NOT TESTED YET. Tests of qq.argon2 with the vectors of RFC 9106 section 5, copied exactly from its text:
+# NOT COMPILED AND NOT TESTED YET. Tests of gh.argon2 with the vectors of RFC 9106 section 5, copied exactly from its text:
 # the pre-hashing digest (H0) and the tag of Argon2d, Argon2i and Argon2id (32 KiB, 3 passes, 4 lanes, 32-byte tag, password
 # 32 x 01, salt 16 x 02, secret 8 x 03, associated data 12 x 04), and for Argon2id also the first words of block 0 and the last
 # words of block 31 after the last pass, as the RFC prints them.
-import qq.crypto
-import qq.blake2
-import qq.argon2
+import gh.crypto
+import gh.blake2
+import gh.argon2
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:

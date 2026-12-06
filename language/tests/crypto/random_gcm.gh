@@ -1,9 +1,9 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Random AES-GCM inputs (D-104): a fixed generator gives the same keys, nonces, headers and messages on every machine, every case
 # is sealed and opened again, and a digest of all sealed bytes is printed. scripts/crypto-test.sh runs this with and without the
-# processor's AES/PCLMULQDQ instructions (QQ_NO_AESNI=1): both runs must print exactly the same lines.
-# QQ_CRYPTO_QUICK: fewer cases (the interpreter is slow).
-import qq.crypto
+# processor's AES/PCLMULQDQ instructions (GH_NO_AESNI=1): both runs must print exactly the same lines.
+# GH_CRYPTO_QUICK: fewer cases (the interpreter is slow).
+import gh.crypto
 
 global rng = 12345
 
@@ -22,7 +22,7 @@ fn rnd_len(top: Int) -> Int:
     return ((rnd() << 8) | rnd()) % (top + 1)
 
 var cases = 300
-if env("QQ_CRYPTO_QUICK") != "":
+if env("GH_CRYPTO_QUICK") != "":
     cases = 20
 var acc: [Int] = []
 var failures = 0

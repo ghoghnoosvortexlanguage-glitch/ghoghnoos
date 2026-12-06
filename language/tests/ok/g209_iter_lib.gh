@@ -1,5 +1,5 @@
-# G209: qq.iter — range/skip/take are lazy value-type iterators, no allocation per step.
-import qq.iter
+# G209: gh.iter — range/skip/take are lazy value-type iterators, no allocation per step.
+import gh.iter
 
 for x in range(0, 3):
     print(x)

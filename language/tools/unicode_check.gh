@@ -1,9 +1,9 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # unicode_check.gh: runs the official UAX #29 conformance files (GraphemeBreakTest, WordBreakTest,
-# SentenceBreakTest) through qq.unicode and reports every mismatch.
+# SentenceBreakTest) through gh.unicode and reports every mismatch.
 #   ghoghnoos run language/tools/unicode_check.gh [cases-dir]
 # scripts/unicode-test.sh runs it with the interpreter and the native binary and compares the two.
-import qq.unicode
+import gh.unicode
 
 fn hexv(s: Str) -> Int:
     var n = 0
@@ -324,7 +324,7 @@ fn main():
     var dir = "language/tests/unicode"
     if len(arg(1)) > 0:
         dir = arg(1)
-    var limit = deci(env("QQ_BIDI_LIMIT"))
+    var limit = deci(env("GH_BIDI_LIMIT"))
     print("UCD " + unicode_version())
     var rc = 0
     rc += run_file(dir, "grapheme_cases.txt", "grapheme")

@@ -1,7 +1,7 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # An invalid KeyUpdate request must cause and report a peer fatal alert.
-import qq.crypto
-import qq.tls
+import gh.crypto
+import gh.tls
 
 if not tls_connect(arg(1), int(arg(2)), arg(3), 10000):
     print("handshake failed:", tls_error)

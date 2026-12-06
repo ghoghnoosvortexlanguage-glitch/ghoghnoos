@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A certificate with an unsupported critical extension must not be accepted by the parser.
-import qq.x509
+import gh.x509
 
 let pem = read_file(arg(1))
 let start = byte_find(pem, "-----BEGIN CERTIFICATE-----", 0)

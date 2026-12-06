@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Tests of qq.argon2 (Argon2d, Argon2i, Argon2id) with the vectors of RFC 9106 section 5. Native only.
+# Tests of gh.argon2 (Argon2d, Argon2i, Argon2id) with the vectors of RFC 9106 section 5. Native only.
 #   bash scripts/argon2-test.sh
 set -u
 cd "$(dirname "$0")/.."

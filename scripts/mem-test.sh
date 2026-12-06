@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# زبان ققنوس — G307: مالکیت صریح در `qq.mem` (`Box[T]` و `Cell[T]`)
+# زبان غغنوس — G307: مالکیت صریح در `gh.mem` (`Box[T]` و `Cell[T]`)
 # (۱) هر دو موتور خروجی یکسان می‌دهند، (۲) `unbox` جعبه را مصرف می‌کند و استفادهٔ بعدی خطای کامپایل است،
 # (۳) نوشتن از راه پارامتر `inout` در حافظهٔ خود فراخوان می‌نشیند حتی وقتی نسخهٔ دیگری هم وجود دارد
 #     (نوشتن روی کپی نمی‌رود و کالی هم چیزی را آزاد نمی‌کند)، (۴) کپیِ `Cell` از `Cell` جدا می‌شود.
@@ -12,7 +12,7 @@ rc=0
 check() { if eval "$2"; then echo "PASS  mem: $1"; else echo "FAIL  mem: $1"; rc=1; fi; }
 
 cat > "$TMP/basic.gh" <<'QQ'
-import qq.mem
+import gh.mem
 
 var b = box(41)
 print(unbox(b))
@@ -26,7 +26,7 @@ print(cell_get(c))
 QQ
 
 cat > "$TMP/alias.gh" <<'QQ'
-import qq.mem
+import gh.mem
 
 # c و d ابتدا یک حافظه را شریک‌اند (کپی هنگام نوشتن)؛ نوشتن از راه inout باید در حافظهٔ c بنشیند
 var c = cell(1)
@@ -39,7 +39,7 @@ print(cell_get(c), cell_get(e))
 QQ
 
 cat > "$TMP/rebind.gh" <<'QQ'
-import qq.mem
+import gh.mem
 
 var b = box("a")
 var old = b
@@ -48,7 +48,7 @@ print(peek(b), peek(old))
 QQ
 
 cat > "$TMP/moved.gh" <<'QQ'
-import qq.mem
+import gh.mem
 
 var b = box(1)
 print(unbox(b))

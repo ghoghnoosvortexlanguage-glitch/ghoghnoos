@@ -1,8 +1,8 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # X.509 chain checks on a real chain (www.karafzardigital.com, saved 2026-11-03) with the ISRG Root X2 anchor, at a fixed
 # time; and the refusals: another name, after expiry, a changed byte, a missing intermediate, no trusted root
-import qq.crypto
-import qq.x509
+import gh.crypto
+import gh.x509
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:
@@ -196,8 +196,8 @@ check("intermediate key usage permits certificate signing", intermediate.ok and 
 check("intermediate path length constraint is parsed", intermediate.path_len == 0, true)
 check("no roots loaded: refused", verify_chain(chain, "www.karafzardigital.com", now), false)
 print("roots:", load_roots(join_path(here, "data/isrg-root-x2.pem")))
-# QQ_CRYPTO_QUICK (the interpreter's run): only the checks that end before the P-384 signature work
-let full = env("QQ_CRYPTO_QUICK") == ""
+# GH_CRYPTO_QUICK (the interpreter's run): only the checks that end before the P-384 signature work
+let full = env("GH_CRYPTO_QUICK") == ""
 if full:
     check("chain to ISRG Root X2", verify_chain(chain, "www.karafzardigital.com", now), true)
     check("bare domain also named", verify_chain(chain, "karafzardigital.com", now), true)

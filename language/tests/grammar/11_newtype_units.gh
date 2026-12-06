@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-import qq.units
+import gh.units
 
 let m = meters(1500)
 print(meters_to_km(m).value)

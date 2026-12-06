@@ -1,4 +1,4 @@
-# مشخصات رسمی زبان ققنوس، نسخه‌ی ۱٫۰ (پیش‌نویس)
+# مشخصات رسمی زبان غغنوس، نسخه‌ی ۱٫۰ (پیش‌نویس)
 
 وضعیت: **پیش‌نویس برای بازبینی صاحب پروژه.** هر تصمیم با شناسه‌ی زبان الف-xxx در `docs/DECISIONS.md` ثبت شده است.
 دستور زبان رسمی در `docs/GRAMMAR.ebnf` و نمونه‌های هدف در `tests/grammar/` است.
@@ -119,7 +119,7 @@
 - **متد بدون کلاس (زبان الف-046):** `x.f(a)` یعنی متد داخلی نوع، وگرنه `f(x, a)` (تابع کاربر یا تابع داخلی): `p.area()`، `"hi".upper()`.
 - **آرگومان نام‌دار:** برای struct و هر تابع: `greet(greeting: "Hi", name: "Sara")`.
 - **برابری ساختاری:** `==` و `!=` روی همه‌ی نوع‌ها (جز Unit)؛ ترتیب (`<`...) فقط روی Int، Float، Str.
-- **`Option[T]` و `Result[T, E]`:** ققنوس null و استثنا ندارد. `Some(x)`، `None`، `Ok(x)`، `Err(e)`؛ نوع `None` و `Ok/Err` از بافت
+- **`Option[T]` و `Result[T, E]`:** غغنوس null و استثنا ندارد. `Some(x)`، `None`، `Ok(x)`، `Err(e)`؛ نوع `None` و `Ok/Err` از بافت
   (نوع اعلام‌شده، نوع برگشتی یا پارامتر) معلوم می‌شود. با `match` (کامل) یا متدهای `is_some is_none is_ok is_err unwrap unwrap_or`.
 - **`?` (پخش خطا):** `let x = parse(s)?` اگر None/Err باشد همان را فوراً از تابع برمی‌گرداند؛ فقط در تابعی که Option یا Result
   (با همان نوع خطا) برمی‌گرداند.
@@ -307,14 +307,14 @@
 - `async fn` و `await`: وظایف سبک روی executor کتابخانه‌ی استاندارد.
 
 ## ۹. ماژول و بسته [جزئی]
-- **کتابخانه‌ی زبان (زبان الف-083) [پیاده‌شده]:** `import qq.<نام>` از کتابخانه‌ی خود ققنوس (درون کامپایلر). امروز: `qq.crypto` (SHA-256/384/512،
-  HMAC، HKDF، ChaCha20-Poly1305، X25519، ECDSA P-256/P-384)، `qq.x509` (گواهی، زنجیره، ریشه‌های سیستم)، `qq.tls` (کلاینت TLS 1.3)،
-  `qq.web` (`web_request(method, url, headers, body, timeout_ms)` برای `http://` و `https://`؛ `web_status()`، `web_headers()`، `web_error()`).
+- **کتابخانه‌ی زبان (زبان الف-083) [پیاده‌شده]:** `import gh.<نام>` از کتابخانه‌ی خود غغنوس (درون کامپایلر). امروز: `gh.crypto` (SHA-256/384/512،
+  HMAC، HKDF، ChaCha20-Poly1305، X25519، ECDSA P-256/P-384)، `gh.x509` (گواهی، زنجیره، ریشه‌های سیستم)، `gh.tls` (کلاینت TLS 1.3)،
+  `gh.web` (`web_request(method, url, headers, body, timeout_ms)` برای `http://` و `https://`؛ `web_status()`، `web_headers()`، `web_error()`).
 - هر فایل یک ماژول است؛ پوشه‌ی دارای `mod.gh` ماژول پوشه‌ای است.
-- `import qq.std.io` و `import qq.std.io as io` و `from qq.std.io import read_file, write_file`.
+- `import gh.std.io` و `import gh.std.io as io` و `from gh.std.io import read_file, write_file`.
 - نام‌های `pub` بیرون ماژول دیده می‌شوند، بقیه خصوصی‌اند. وابستگی دوری بین ماژول‌ها خطاست.
 - **بسته (`par`):** پوشه‌ای با فایل `par.toml` (نام، نسخه سه‌قسمتی معنایی، وابستگی‌ها، هدف‌ها). مدیریت با `ashiyan`. (زبان الف-013)
-- کتابخانه‌ی استاندارد زیر `qq.std`، و کتابخانه‌های یکپارچه‌ی ققنوس زیر `qq.*` (مثل `qq.gpu`، `qq.ai`).
+- کتابخانه‌ی استاندارد زیر `gh.std`، و کتابخانه‌های یکپارچه‌ی غغنوس زیر `gh.*` (مثل `gh.gpu`، `gh.ai`).
 
 ## ۱۰. FFI، ویژگی‌ها (attribute) و GPU [طراحی]
 - `@name(args)` قبل از اعلان. ویژگی‌های اولیه: `@repr(زبان ب)`، `@copy`، `@derive(...)`، `@test`، `@inline`، `@export("زبان ب")`، `@gpu(...)`، `@simd`.
@@ -360,11 +360,11 @@
     20. بازگشت مرجع به چند پارامتر مبهم است؛ کدام پارامتر مبدأ است؟
 
 ## ۱۲. کتابخانه‌ی استاندارد (فقط رابط) [جزئی]
-`qq.std.core` (انواع پایه، Option، Result، panic)، `mem` (allocator، Box، Rc، Arc)، `collections` (Vec، Map، Set، Deque، Heap)،
+`gh.std.core` (انواع پایه، Option، Result، panic)، `mem` (allocator، Box، Rc، Arc)، `collections` (Vec، Map، Set، Deque، Heap)،
 `string` (Str، Char، یونیکد)، `fmt` (قالب‌بندی)، `io`، `fs`، `path`، `time` (شامل تقویم شمسی)، `thread`، `sync`، `async`،
 `net`، `math`، `rand`، `env`، `process`، `os`، `ffi`، `unicode`، `زبان ت`، `test`.
 - **رشته‌ها:** `len(s)` تعداد scalar های یونیکد (زبان الف-009)، `s.byte_len()` تعداد بایت. پیمایش `for زبان ب in s` به‌صورت scalar.
-  خوشه‌های گرافیمی در `qq.std.unicode`.
+  خوشه‌های گرافیمی در `gh.std.unicode`.
 - `print(a, b, ...)` ارزش‌ها را با یک فاصله جدا و با خط جدید پایان می‌دهد.
 - **پروسه و فایل (زبان الف-070):** `exec(program, args) -> Bool` جای همین پروسه برنامه‌ی دیگری را اجرا می‌کند (آرگومان‌ها هر کدام در یک خط؛
   ورودی، خروجی و کد خروج مال آن برنامه می‌شود؛ false فقط اگر اجرا نشد)؛ `remove_file(path) -> Bool`؛ `rename_file(from, to) -> Bool`
@@ -372,7 +372,7 @@
 - **خط فرمان:** `ghoghnoos run` برنامه را به کد ماشین می‌سازد (در `~/.cache/ghoghnoos/run` تا وقتی برنامه، ماژول‌ها، کامپایلر و زبان پیام‌ها
   عوض نشده‌اند نگه داشته می‌شود) و جای خودش اجرا می‌کند؛ `ghoghnoos interp` با مفسر اجرا می‌کند. خروجی و خطاها در هر دو یکی است.
 - **بایت‌های خام (زبان الف-063):** `read_bytes(path) -> [Int]` (فهرست خالی اگر خوانده نشد)، `write_bytes(path, data: [Int]) -> Bool`
-  (هر عضو یک بایت، ۸ بیت پایین)، `set_exec(path) -> Bool` (مجوز اجرا مثل chmod +x). پایه‌ی نوشتن فایل اجرایی با خود ققنوس.
+  (هر عضو یک بایت، ۸ بیت پایین)، `set_exec(path) -> Bool` (مجوز اجرا مثل chmod +x). پایه‌ی نوشتن فایل اجرایی با خود غغنوس.
   `read_raw(path) -> Str` بایت‌های فایل همان‌طور که هست (تصویر، بایگانی، داده‌ی شبکه)؛ `read_file` نسخه‌ی بررسی‌شده است و برای هر چیزی جز
   متن UTF-8 "" می‌دهد. `write_file` بایت‌ها را همان‌طور می‌نویسد.
 - **شبکه (زبان الف-071):** `tcp_connect(host, port, timeout_ms) -> Int` (سوکت یا -1؛ host نشانی IPv4 یا "localhost")،

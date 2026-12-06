@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Official test vectors: SHA-256 (FIPS 180-4 / NIST examples), HMAC-SHA256 and HMAC-SHA384 (RFC 4231 cases 1, 2, 6), HKDF (RFC 5869 case 1)
-import qq.crypto
+import gh.crypto
 
 fn check(name: Str, got: Str, want: Str):
     if got == want:
@@ -14,7 +14,7 @@ check("sha256 448 bits", hex(sha256(text_bytes("abcdbcdecdefdefgefghfghighijhijk
 check("sha256 896 bits", hex(sha256(text_bytes("abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu"))), "cf5b16a778af8380036ce59e7b0492370b249b11e8f07a51afac45037afee9d1")
 var mil: [Int] = []
 var n_a = 1000000
-if env("QQ_CRYPTO_QUICK") != "":
+if env("GH_CRYPTO_QUICK") != "":
     n_a = 1000
 for i in 0..n_a:
     mil.push(97)

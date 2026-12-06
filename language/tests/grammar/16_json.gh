@@ -1,7 +1,7 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-import qq.json
+import gh.json
 
-let j = json_parse("{\"name\": \"ققنوس\", \"year\": 1400, \"tags\": [1, 2, 3]}").unwrap()
+let j = json_parse("{\"name\": \"غغنوس\", \"year\": 1400, \"tags\": [1, 2, 3]}").unwrap()
 print(json_text(json_get(j, "name")))
 print(json_num(json_get(j, "year")))
 print(json_len(json_get(j, "tags")))

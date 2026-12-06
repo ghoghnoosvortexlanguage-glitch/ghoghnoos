@@ -139,8 +139,8 @@ fn language_name(code: Str) -> Str:
 
 # ---------------- settings (~/.config/ghoghnoos/settings.txt) ----------------
 fn settings_path() -> Str:
-    if env("QQ_SETTINGS") != "":
-        return env("QQ_SETTINGS")
+    if env("GH_SETTINGS") != "":
+        return env("GH_SETTINGS")
     return join_path(home_dir(), ".config/ghoghnoos/settings.txt")
 
 fn cfg_int(key: Str, def: Int) -> Int:
@@ -370,9 +370,9 @@ fn icon(name: Str, x: Int, y: Int, s: Int, c: Int):
 
 fn file_icon(name: Str, x: Int, y: Int):
     let e = extension(name)
-    if e == "qq":
+    if e == "gh":
         fill_rrect(x, y + 2, 16, 12, 3, 0xFFE8742A)
-        draw_text("qq", x + 2, y, 10, 0xFFFFFFFF, 1)
+        draw_text("gh", x + 2, y, 10, 0xFFFFFFFF, 1)
     elif e == "md" or e == "txt":
         fill_rrect(x + 2, y, 12, 16, 2, 0xFF4A8FE7)
         for i in 0..3:
@@ -1696,10 +1696,10 @@ fn record_output(header: Str, text: Str, success: Str, p: Str):
 fn qq_args(rest: Str) -> Str:
     return "--lang\n" + lang + "\n--diag=lines\n" + rest
 
-# the GhOGhNOOS compiler: QQ_BIN, this program when it is the compiler (run by the interpreter),
+# the GhOGhNOOS compiler: GH_BIN, this program when it is the compiler (run by the interpreter),
 # a ghoghnoos next to this program (native build of the environment), otherwise ghoghnoos from PATH
 fn compiler() -> Str:
-    let forced = env("QQ_BIN")
+    let forced = env("GH_BIN")
     if forced != "":
         return forced
     let me = self_exe()
@@ -1711,10 +1711,10 @@ fn compiler() -> Str:
     return "ghoghnoos"
 
 # a time for the output panel in seconds with decimals (owner: "0.001", "0.0001"): 4 decimals from a millisecond up,
-# 6 (microseconds) below, trailing zeros dropped. QQ_IDE_FIXED_MS: always that text (tests compare pictures of two runs)
+# 6 (microseconds) below, trailing zeros dropped. GH_IDE_FIXED_MS: always that text (tests compare pictures of two runs)
 fn shown_secs(us0: Int) -> Str:
-    if env("QQ_IDE_FIXED_MS") != "":
-        return env("QQ_IDE_FIXED_MS")
+    if env("GH_IDE_FIXED_MS") != "":
+        return env("GH_IDE_FIXED_MS")
     let us = max(0, us0)
     var frac = str(us % 1000000)
     while len(frac) < 6:
@@ -1730,13 +1730,13 @@ fn run_compiler(job: Str):
         toast(t("msg.open_qq"))
         return
     save_all()
-    let qq = compiler()
+    let ghoghnoos = compiler()
     let name = base_name(path)
     panel_visible = true
     panel_tab = "output"
     let t0 = time_us()
     if job == "compile":
-        var o = run_cmd(qq, qq_args("check\n" + path), 20000)
+        var o = run_cmd(ghoghnoos, qq_args("check\n" + path), 20000)
         let us = time_us() - t0
         if exit_code() == 0:
             o = ""
@@ -1747,7 +1747,7 @@ fn run_compiler(job: Str):
         # compiler writes how long the compile took to a file before the program starts
         let tf_path = join_path(home_dir(), ".cache/ghoghnoos/ide-run-time-" + str(time_ms()))
         make_dir(dir_name(tf_path))
-        let o = run_cmd(qq, "--time-file\n" + tf_path + "\n" + qq_args("run\n" + path), 30000)
+        let o = run_cmd(ghoghnoos, "--time-file\n" + tf_path + "\n" + qq_args("run\n" + path), 30000)
         let total = time_us() - t0
         record_output(tf("msg.running", "f", name), o, t("msg.run_ok"), path)
         let timing = trim(read_file(tf_path))
@@ -1761,12 +1761,12 @@ fn run_compiler(job: Str):
         let dir = join_path(root, "build")
         make_dir(dir)
         let stem = substr(name, 0, len(name) - 3)
-        let o = run_cmd(qq, qq_args("build\n" + path + "\n-o\n" + join_path(dir, stem)), 30000)
+        let o = run_cmd(ghoghnoos, qq_args("build\n" + path + "\n-o\n" + join_path(dir, stem)), 30000)
         let us = time_us() - t0
         record_output(tf("msg.building", "f", stem), o, tf("msg.build_ok", "f", stem), path)
         output = output + "\n" + tf("msg.compile_time", "s", shown_secs(us))
     else:
-        record_output(tf("msg.debug", "m", job), run_cmd(qq, qq_args(job + "\n" + path), 20000), t("msg.done"), path)
+        record_output(tf("msg.debug", "m", job), run_cmd(ghoghnoos, qq_args(job + "\n" + path), 20000), t("msg.done"), path)
 
 fn run_terminal_line():
     let cmd = trim(term_input)
@@ -1791,7 +1791,7 @@ fn run_search():
     for i in 0..line_count(files):
         let f = line_at(files, i)
         let e = extension(f)
-        if f != "" and (e == "qq" or e == "md" or e == "txt") and count < 500:
+        if f != "" and (e == "gh" or e == "md" or e == "txt") and count < 500:
             let text = read_file(f)
             for r in 0..line_count(text):
                 let l = line_at(text, r)
@@ -1839,7 +1839,7 @@ fn install_desktop_entry(icon: Str):
         return
     let dir = join_path(home_dir(), ".local/share/applications")
     let file = join_path(dir, wm + ".desktop")
-    let text = "[Desktop Entry]\nType=Application\nName=GhOGhNOOS\nName[fa]=ققنوس\nComment=GhOGhNOOS IDE\nExec=" + exe + " %F\nIcon=" + icon + "\nTerminal=false\nCategories=Development;IDE;\nStartupWMClass=" + wm + "\n"
+    let text = "[Desktop Entry]\nType=Application\nName=GhOGhNOOS\nName[fa]=غغنوس\nComment=GhOGhNOOS IDE\nExec=" + exe + " %F\nIcon=" + icon + "\nTerminal=false\nCategories=Development;IDE;\nStartupWMClass=" + wm + "\n"
     if read_file(file) != text:
         make_dir(dir)
         write_file(file, text)
@@ -2558,7 +2558,7 @@ if exists(first):
 message(t("msg.ready"))
 
 if snapshot_mode:
-    # test mode: replay QQ_EVENTS, then save the picture
+    # test mode: replay GH_EVENTS, then save the picture
     var ev = next_event(0)
     while ev != "close":
         if ev == "key:wait:-" or ev == "wait":

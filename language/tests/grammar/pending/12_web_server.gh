@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# needs: import ... as, async/await, the qq.net.http library (G211, G606, G110)
-import qq.net.http as http
+# needs: import ... as, async/await, the gh.net.http library (G211, G606, G110)
+import gh.net.http as http
 
 async fn user(req: http.Request) -> http.Response:
     let id = req.param("id")?

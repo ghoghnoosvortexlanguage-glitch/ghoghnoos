@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | daftar fungsi bawaan |  |
 | `main.u_check` | check syntax and types only | periksa sintaks dan tipe saja |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | cetak kesalahan sebagai error:LINE: pesan (untuk alat dan IDE) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | bahasa pesan: salah satu dari 30 kode bahasa (bawaan: QQ_LANG atau fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | bahasa pesan: salah satu dari 30 kode bahasa (bawaan: GH_LANG atau fa) |  |
 | `main.u_run` | type-check and run with the interpreter | periksa tipe lalu jalankan dengan interpreter |  |
 | `main.u_tokens` | show the tokens | tampilkan token |  |
 | `main.u_version` | show the version | tampilkan versi |  |

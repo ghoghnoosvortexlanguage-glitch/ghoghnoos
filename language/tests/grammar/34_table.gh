@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-let rows = [("ققنوس", 1400), ("سیمُرغ", 1399), ("آذرخش", 1401)]
+let rows = [("غغنوس", 1400), ("سیمُرغ", 1399), ("آذرخش", 1401)]
 var out: [Str] = []
 for (name, year) in rows:
     out.push("\{name:<10}| \{year:>6}|")

@@ -1,7 +1,7 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # A CA certificate made by OpenSSL carrying nameConstraints with an IP subtree (RFC 5280 §4.2.1.10): it must
 # parse instead of failing closed, and the constraint must be enforced on the leaf's iPAddress SANs.
-import qq.x509
+import gh.x509
 
 fn ip_leaf(ip: Str) -> Cert:
     let no_bytes: [Int] = []

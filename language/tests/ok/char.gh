@@ -10,7 +10,7 @@ t = 'y'
 print(a, q, heart)
 print(ord('A'), chr(66), ord('ق'))
 
-let s = "ققنوس"
+let s = "غغنوس"
 print(len(s))
 for c in s:
     print(c, ord(c))

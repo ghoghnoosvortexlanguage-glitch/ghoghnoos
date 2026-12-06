@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# زبان ققنوس — مجوز ققنوس (LICENSE). کامپایلر ققنوس (language/compiler/، نوشته‌شده با خود ققنوس) بعد از کنار رفتن بذر پیشین (D-065):
+# زبان غغنوس — مجوز غغنوس (LICENSE). کامپایلر غغنوس (language/compiler/، نوشته‌شده با خود غغنوس) بعد از کنار رفتن بذر پیشین (D-065):
 #   - رمزگذار دستورها و نویسنده‌ی ELF در هر سه حالت (مفسر، بومی، مفسرِ درون کامپایلر) بایت‌به‌بایت برابر مرجع
 #     language/tests/selfhost/asm_expected.txt (مرجع از بذر پیشین گرفته شد)
-#   - هر برنامه‌ی آزمون، ابزارها، محیط ققنوس و خود کامپایلر بومی ساخته می‌شوند
+#   - هر برنامه‌ی آزمون، ابزارها، محیط غغنوس و خود کامپایلر بومی ساخته می‌شوند
 #   - کامپایلر ساخته‌شده با خودش همان کامپایلر است (نقطه‌ی ثابت؛ scripts/build.sh هم هر بار بررسی می‌کند)
 # توکن‌ها، درخت نحو و پیام‌های خطا: scripts/golden.sh
 set -u
@@ -44,8 +44,8 @@ for mode in "" "--lang en"; do
     done
     echo "selfhost $mode build: $n برنامه بومی ساخته شد"
 done
-"$BIN" build language/compiler/qq.gh -o "$TMP/q1" > /dev/null 2>&1
-"$TMP/q1" build language/compiler/qq.gh -o "$TMP/q2" > /dev/null 2>&1
+"$BIN" build language/compiler/ghoghnoos.gh -o "$TMP/q1" > /dev/null 2>&1
+"$TMP/q1" build language/compiler/ghoghnoos.gh -o "$TMP/q2" > /dev/null 2>&1
 if cmp -s "$BIN" "$TMP/q1" && cmp -s "$TMP/q1" "$TMP/q2"; then
     echo "selfhost: bin/ghoghnoos = ساخته‌ی خودش = نسل بعد"
 else

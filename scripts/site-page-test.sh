@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# زبان ققنوس — صفحه‌های زبان و آموزش در سایت، ساخته‌شده با خود ققنوس (G311، G312)
+# زبان غغنوس — صفحه‌های زبان و آموزش در سایت، ساخته‌شده با خود غغنوس (G311، G312)
 #   ۱) برای هر ۸ کاتالوگ docs/site یک page.<code>.html و یک page.css ساخته می‌شود و یک learn.fa.html.
 #   ۲) هر خروجی یک سند کامل است (doctype، html با lang/dir، head با meta، شیوه‌نامهٔ درون‌خطی).
 #   ۳) جای‌نگهدارهای dl.* پر می‌شوند؛ هیچ {v}/{size}/{n} در خروجی نمی‌ماند.
 #   ۴) متن خصمانه escape می‌شود: تگ خام و onerror در خروجی نیست.
-#   ۵) بخش تمرین (qq-practice) و پاسخ‌ها (qq-ans) و پیوند آموزش در هر صفحه هست.
+#   ۵) بخش تمرین (gh-practice) و پاسخ‌ها (gh-ans) و پیوند آموزش در هر صفحه هست.
 #   ۶) هر پیوند یک مقصد واقعی دارد: لنگرِ موجود در همان سند، یا مسیری که در پروژهٔ Next
 #      (app/<path>/page.tsx یا route.ts) وجود دارد.
-#   ۷) صفحهٔ آموزش: هر پله بخش دارد، هر لنگر فهرست به بخشی می‌رسد، هر نمونهٔ qq خروجی دارد.
+#   ۷) صفحهٔ آموزش: هر پله بخش دارد، هر لنگر فهرست به بخشی می‌رسد، هر نمونهٔ ghoghnoos خروجی دارد.
 cd "$(dirname "$0")/.." || exit 2
 BIN=./bin/ghoghnoos
 SITE_ROOT="${SITE_ROOT:-$(cd .. && pwd)}"
@@ -90,7 +90,7 @@ for code in fa en ar tr ru zh-CN es de; do
     grep -q "<html lang=\"$code\"" "$f" || fail "$code: lang در html نیست"
     grep -q '<style>' "$f" || fail "$code: شیوه‌نامهٔ درون‌خطی نیست"
     grep -q 'id="practice"' "$f" || fail "$code: بخش تمرین نیست"
-    grep -q 'class="qq-ans"' "$f" || fail "$code: پاسخ تمرین نیست"
+    grep -q 'class="gh-ans"' "$f" || fail "$code: پاسخ تمرین نیست"
     grep -q 'href="https://www.ghoghnoosvortex.com/ghoghnoos/learn"' "$f" || fail "$code: پیوند آموزش نیست"
     grep -q 'href="/downloads/ghoghnoos/' "$f" || fail "$code: پیوند دانلود نیست"
     size=$(wc -c < "$f")
@@ -104,12 +104,12 @@ grep -q 'dir="ltr"' "$out/page.en.html" && pass "جهت چپ‌به‌راست �
 
 # صفحهٔ آموزش: پله‌ها، فهرست و خروجی هر نمونه
 learn="$out/learn.fa.html"
-sections=$(grep -o 'class="qq-step"' "$learn" | wc -l)
+sections=$(grep -o 'class="gh-step"' "$learn" | wc -l)
 [ "$sections" -ge 40 ] && pass "صفحهٔ آموزش: $sections بخش" || fail "صفحهٔ آموزش: تنها $sections بخش"
-grep -q 'class="qq-step-no"' "$learn" && pass "نشان پله روی هر بخش" || fail "نشان پله نیست"
-grep -q 'class="qq-rail"' "$learn" && pass "فهرست پله‌ها در کنار صفحه" || fail "فهرست پله‌ها نیست"
-outs=$(grep -o 'qq-code qq-out' "$learn" | wc -l)
-samples=$(grep -c '^```qq' "$T/repo/docs/TUTORIAL.md")
+grep -q 'class="gh-step-no"' "$learn" && pass "نشان پله روی هر بخش" || fail "نشان پله نیست"
+grep -q 'class="gh-rail"' "$learn" && pass "فهرست پله‌ها در کنار صفحه" || fail "فهرست پله‌ها نیست"
+outs=$(grep -o 'gh-code gh-out' "$learn" | wc -l)
+samples=$(grep -c '^```ghoghnoos' "$T/repo/docs/TUTORIAL.md")
 [ "$outs" -ge "$samples" ] && pass "خروجی هر نمونه: $outs بلوک برای $samples نمونه" || fail "خروجی نمونه‌ها: $outs برای $samples نمونه"
 
 if grep -q '<!--email_off-->' "$learn" && grep -q '<!--email_on-->' "$learn"; then

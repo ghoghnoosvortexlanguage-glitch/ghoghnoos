@@ -1,0 +1,299 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# Tested 2026-11-11: RFC 6979 and RFC 5903 vectors, the ladder against gh.crypto's double-and-add, refusal of bad input; scripts/p256-check.sh and scripts/ci.sh green (D-105).
+# ECDH on P-256 (secp256r1) for the TLS 1.3 key_share (RFC 8446 4.2.8.2, group 0x0017), written from the standards and from
+# our own derivation, with no code or formula list taken from any other library or paper:
+#   - SEC 1 point encoding (04 || X || Y), SP 800-56A public key validation, shared secret = X coordinate (RFC 8446 7.4.2)
+#   - the group law is derived below from the chord and tangent rule of y^2 = x^3 - 3x + b (affine), then written for
+#     Jacobian coordinates (X : Y : Z) = (X / Z^2, Y / Z^3); every step of the derivation is in the comments
+#   - the special cases (a point at infinity, two equal points, a point and its negative) are not branches: both the general
+#     sum and the doubling are always computed, and the right one is chosen by arithmetic select
+#   - Montgomery ladder over the 256 scalar bits, the swap also by arithmetic select (no branch, no index by a secret bit)
+# The existing big-number code in gh.crypto is for public data only (its comments say so): mont_mul, mod_add, mod_sub and
+# bn_cmp branch on the values. So this file has its own field operations (ct_*) with fixed steps. They use the same
+# representation (16 limbs of 16 bits, little endian, Montgomery form) and the same Mod / Pt / Curve structs.
+# The curve constant b is not typed in: it is computed from the generator (b = gy^2 - gx^3 + 3gx), whose digits are the
+# ones the ECDSA tests already check, so a wrong digit cannot hide here.
+import gh.crypto
+
+# ---------------- constant-time field arithmetic (no branch or index depends on the values) ----------------
+# the limbs of a - b modulo 2^(16n), then the final borrow (0 or 1) as one more element
+fn ct_sub_borrow(a: [Int], b: [Int]) -> [Int]:
+    var o: [Int] = []
+    var borrow = 0
+    for i in 0..len(a):
+        let d = a[i] - b[i] - borrow + 65536
+        o.push(d & 65535)
+        borrow = 1 - (d >> 16)
+    o.push(borrow)
+    return o
+
+# a when take_b = 0, b when take_b = 1 (take_b is 0 or 1; limbs stay in 0..65535)
+fn ct_select(a: [Int], b: [Int], take_b: Int) -> [Int]:
+    var o: [Int] = []
+    for i in 0..len(a):
+        o.push(a[i] + (b[i] - a[i]) * take_b)
+    return o
+
+# 1 when every limb is 0, else 0 (a reduced number is 0 exactly when all its limbs are)
+fn ct_is_zero(a: [Int]) -> Int:
+    var v = 0
+    for x in a:
+        v = v | x
+    return (65536 - v) >> 16
+
+fn ct_mod_add(a: [Int], b: [Int], md: Mod) -> [Int]:
+    let n = len(a)
+    var s: [Int] = []
+    var carry = 0
+    for i in 0..n:
+        let t = a[i] + b[i] + carry
+        s.push(t & 65535)
+        carry = t >> 16
+    let d = ct_sub_borrow(s, md.m)
+    # subtract m when the sum overflowed 16n bits or is not below m
+    let take = carry | (1 - d[n])
+    return ct_select(s, sub_bytes(d, 0, n), take)
+
+fn ct_mod_sub(a: [Int], b: [Int], md: Mod) -> [Int]:
+    let n = len(a)
+    let d = ct_sub_borrow(a, b)
+    let borrow = d[n]
+    # add m back when a < b
+    var o: [Int] = []
+    var carry = 0
+    for i in 0..n:
+        let t = d[i] + md.m[i] * borrow + carry
+        o.push(t & 65535)
+        carry = t >> 16
+    return o
+
+# a * b / R mod m: the word-by-word loop of mont_mul (fixed steps), but the last subtraction is selected, not branched
+fn ct_mont_mul(a: [Int], b: [Int], md: Mod) -> [Int]:
+    let n = len(md.m)
+    var t: [Int] = []
+    for i in 0..n + 2:
+        t.push(0)
+    for i in 0..n:
+        let bi = b[i]
+        var c = 0
+        for j in 0..n:
+            let x = t[j] + a[j] * bi + c
+            t[j] = x & 65535
+            c = x >> 16
+        var x = t[n] + c
+        t[n] = x & 65535
+        t[n + 1] = x >> 16
+        let q = (t[0] * md.minv) & 65535
+        x = t[0] + q * md.m[0]
+        c = x >> 16
+        for j in 1..n:
+            x = t[j] + q * md.m[j] + c
+            t[j - 1] = x & 65535
+            c = x >> 16
+        x = t[n] + c
+        t[n - 1] = x & 65535
+        t[n] = t[n + 1] + (x >> 16)
+        t[n + 1] = 0
+    let o = sub_bytes(t, 0, n)
+    let d = ct_sub_borrow(o, md.m)
+    let take = t[n] | (1 - d[n])
+    return ct_select(o, sub_bytes(d, 0, n), take)
+
+# 1 / a for a prime modulus (Montgomery form in and out): a^(m-2); the exponent is public, so its bits may steer the loop
+fn ct_mont_inv(a: [Int], md: Mod) -> [Int]:
+    var two: [Int] = []
+    for k in 0..len(md.m):
+        two.push(0)
+    two[0] = 2
+    let e = bn_sub(md.m, two)
+    var r = to_mont(md.one, md)
+    var i = 16 * len(e) - 1
+    while i >= 0:
+        r = ct_mont_mul(r, r, md)
+        if ((e[i / 16] >> (i % 16)) & 1) == 1:
+            r = ct_mont_mul(r, a, md)
+        i -= 1
+    return r
+
+# short names for the point formulas
+fn fm(a: [Int], b: [Int], md: Mod) -> [Int]:
+    return ct_mont_mul(a, b, md)
+
+fn fa(a: [Int], b: [Int], md: Mod) -> [Int]:
+    return ct_mod_add(a, b, md)
+
+fn fs(a: [Int], b: [Int], md: Mod) -> [Int]:
+    return ct_mod_sub(a, b, md)
+
+# ---------------- curve constant ----------------
+# b of y^2 = x^3 - 3x + b, in Montgomery form, from the generator (b = gy^2 - gx^3 + 3gx)
+fn p256_b(c: Curve) -> [Int]:
+    let md = c.p
+    let x = to_mont(c.gx, md)
+    let y = to_mont(c.gy, md)
+    let x3 = fm(fm(x, x, md), x, md)
+    let y2 = fm(y, y, md)
+    let three_x = fa(fa(x, x, md), x, md)
+    return fa(fs(y2, x3, md), three_x, md)
+
+# ---------------- group law, derived here ----------------
+# Affine rule on y^2 = x^3 + a x + b (a = -3). For P1 = (x1, y1), P2 = (x2, y2) with x1 != x2: the chord has slope
+# l = (y2 - y1) / (x2 - x1), the third crossing is x3 = l^2 - x1 - x2, y3 = l (x1 - x3) - y1 (the sum is (x3, y3)).
+# For P1 = P2 with y1 != 0 the tangent has slope l = (3 x1^2 + a) / (2 y1), and x3, y3 are given by the same two formulas
+# with x2 = x1. Jacobian coordinates (X : Y : Z) mean x = X / Z^2, y = Y / Z^3; Z = 0 is the point at infinity.
+#
+# DOUBLING. With x = X/Z^2, y = Y/Z^3 and a = -3:
+#   3 x^2 - 3 = 3 (X^2 - Z^4) / Z^4 = 3 (X - Z^2)(X + Z^2) / Z^4,  2 y = 2 Y / Z^3,
+#   so l = M / D with M = 3 (X - Z^2)(X + Z^2) and D = 2 Y Z. Take Z3 = D.
+#   x3 = l^2 - 2x = (M^2 - 2 X D^2 / Z^2) / D^2, and D^2 / Z^2 = 4 Y^2, so X3 = M^2 - 8 X Y^2 = M^2 - 2 S with S = 4 X Y^2.
+#   Y3 = y3 * D^3 = M D^2 (X / Z^2) - M X3 - Y D^3 / Z^3 = M S - M X3 - 8 Y^4 = M (S - X3) - 8 Y^4.
+# A point with Y = 0 would give Z3 = 0 (infinity, as it should); P-256 has no such point (its order is prime and odd).
+# From Z = 0 the result keeps Z3 = 0, so the doubling of infinity is infinity.
+fn jac_double(p: Pt, md: Mod) -> Pt:
+    let a = fm(p.y, p.y, md)
+    var s = fm(p.x, a, md)
+    s = fa(s, s, md)
+    s = fa(s, s, md)
+    let zz = fm(p.z, p.z, md)
+    let t = fm(fs(p.x, zz, md), fa(p.x, zz, md), md)
+    let m = fa(fa(t, t, md), t, md)
+    let x3 = fs(fm(m, m, md), fa(s, s, md), md)
+    var a4 = fm(a, a, md)
+    a4 = fa(a4, a4, md)
+    a4 = fa(a4, a4, md)
+    a4 = fa(a4, a4, md)
+    let y3 = fs(fm(m, fs(s, x3, md), md), a4, md)
+    var z3 = fm(p.y, p.z, md)
+    z3 = fa(z3, z3, md)
+    return Pt(x: x3, y: y3, z: z3)
+
+fn pt_select(a: Pt, b: Pt, take_b: Int) -> Pt:
+    return Pt(x: ct_select(a.x, b.x, take_b), y: ct_select(a.y, b.y, take_b), z: ct_select(a.z, b.z, take_b))
+
+# ADDITION of P1 = (X1 : Y1 : Z1) and P2 = (X2 : Y2 : Z2). Bring both to the common denominator (Z1 Z2):
+#   U1 = X1 Z2^2, U2 = X2 Z1^2 (x1 = U1 / (Z1 Z2)^2, x2 = U2 / (Z1 Z2)^2),  S1 = Y1 Z2^3, S2 = Y2 Z1^3 (y = S / (Z1 Z2)^3).
+#   H = U2 - U1, R = S2 - S1: then x2 - x1 = H / (Z1 Z2)^2 and y2 - y1 = R / (Z1 Z2)^3, so l = R / (H Z1 Z2). Take Z3 = H Z1 Z2.
+#   x3 = l^2 - x1 - x2 = (R^2 - (U1 + U2) H^2) / Z3^2, because (Z1 Z2)^2 = Z3^2 / H^2; and U1 + U2 = 2 U1 + H, so
+#   X3 = R^2 - H^3 - 2 U1 H^2.
+#   y3 = l (x1 - x3) - y1, and Z3^2 x1 = H^2 U1, Z3^2 x3 = X3, Z3^3 y1 = S1 H^3, so Y3 = R (U1 H^2 - X3) - S1 H^3.
+# These formulas are right when P1 and P2 are finite and x1 != x2 (H != 0). When H = 0 they give Z3 = 0: for P1 = -P2 that is
+# the right answer (infinity). The other cases (P1 or P2 at infinity, P1 = P2) are chosen below by select.
+fn pt_add_ct(p: Pt, q: Pt, md: Mod) -> Pt:
+    let z1z1 = fm(p.z, p.z, md)
+    let z2z2 = fm(q.z, q.z, md)
+    let u1 = fm(p.x, z2z2, md)
+    let u2 = fm(q.x, z1z1, md)
+    let s1 = fm(fm(p.y, q.z, md), z2z2, md)
+    let s2 = fm(fm(q.y, p.z, md), z1z1, md)
+    let h = fs(u2, u1, md)
+    let r = fs(s2, s1, md)
+    let hh = fm(h, h, md)
+    let hhh = fm(hh, h, md)
+    let v = fm(u1, hh, md)
+    let x3 = fs(fs(fm(r, r, md), hhh, md), fa(v, v, md), md)
+    let y3 = fs(fm(r, fs(v, x3, md), md), fm(s1, hhh, md), md)
+    let z3 = fm(fm(h, p.z, md), q.z, md)
+    let sum = Pt(x: x3, y: y3, z: z3)
+    let dbl = jac_double(p, md)
+    let z1_zero = ct_is_zero(p.z)
+    let z2_zero = ct_is_zero(q.z)
+    # two equal finite points: H = 0 and R = 0 (and neither is at infinity) -> the tangent rule
+    let same = ct_is_zero(h) * ct_is_zero(r) * (1 - z1_zero) * (1 - z2_zero)
+    var out = pt_select(sum, dbl, same)
+    # infinity + Q = Q, P + infinity = P (these override the two lines above)
+    out = pt_select(out, q, z1_zero)
+    out = pt_select(out, p, z2_zero)
+    return out
+
+# k * P for a 256-bit scalar k (16 little-endian limbs): always 256 steps, each one addition and one doubling,
+# the pair (R0, R1) swapped by select before and after. Invariant: R1 - R0 = P. For a step with bit b:
+#   b = 0: (R0, R1) -> (2 R0, R0 + R1);  b = 1: (R0, R1) -> (R0 + R1, 2 R1).
+# Swapping first (b = 1 swaps the pair) turns both into "a1 = R0' + R1', a0 = 2 R0'", then swapping back restores the order.
+fn p256_mul(k: [Int], pt: Pt, md: Mod) -> Pt:
+    let one = to_mont(md.one, md)
+    var r0 = Pt(x: zeros_bn(16), y: one, z: zeros_bn(16))
+    var r1 = pt
+    var i = 255
+    while i >= 0:
+        let bit = (k[i / 16] >> (i % 16)) & 1
+        let a0 = pt_select(r0, r1, bit)
+        let a1 = pt_select(r1, r0, bit)
+        let sum = pt_add_ct(a0, a1, md)
+        let dbl = jac_double(a0, md)
+        r0 = pt_select(dbl, sum, bit)
+        r1 = pt_select(sum, dbl, bit)
+        i -= 1
+    return r0
+
+# ---------------- ECDH for TLS ----------------
+# true when the 32-byte big-endian scalar is in 1..n-1 (checked without early exit)
+fn p256_scalar_ok(priv: [Int], c: Curve) -> Bool:
+    if len(priv) != 32:
+        return false
+    let k = bn_from_bytes(priv, 16)
+    let d = ct_sub_borrow(k, c.n.m)
+    var nonzero = 0
+    for x in k:
+        nonzero = nonzero | x
+    return d[16] == 1 and nonzero != 0
+
+# affine x and y (plain, 32 bytes each) of a Jacobian point, or [] for the point at infinity
+fn p256_affine(r: Pt, md: Mod) -> [Int]:
+    if bn_is_zero(r.z):
+        let none: [Int] = []
+        return none
+    let zinv = ct_mont_inv(r.z, md)
+    let zinv2 = fm(zinv, zinv, md)
+    let zinv3 = fm(zinv2, zinv, md)
+    let x = from_mont(fm(r.x, zinv2, md), md)
+    let y = from_mont(fm(r.y, zinv3, md), md)
+    return cat(bn_to_bytes(x, 32), bn_to_bytes(y, 32))
+
+# the public key 04 || X || Y (65 bytes) of a private scalar; [] when the scalar is not in 1..n-1
+fn p256_pub(priv: [Int]) -> [Int]:
+    let c = curve_p256()
+    if not p256_scalar_ok(priv, c):
+        let none: [Int] = []
+        return none
+    let md = c.p
+    let one = to_mont(md.one, md)
+    let g = Pt(x: to_mont(c.gx, md), y: to_mont(c.gy, md), z: one)
+    let r = p256_mul(bn_from_bytes(priv, 16), g, md)
+    let xy = p256_affine(r, md)
+    if len(xy) != 64:
+        let none: [Int] = []
+        return none
+    return cat([4], xy)
+
+# SP 800-56A 5.6.2.3.3 for an uncompressed point: coordinates below p and y^2 = x^3 - 3x + b (inputs are public)
+fn p256_point_ok(x: [Int], y: [Int], c: Curve, b: [Int]) -> Bool:
+    let md = c.p
+    if bn_cmp(x, md.m) >= 0 or bn_cmp(y, md.m) >= 0:
+        return false
+    let xm = to_mont(x, md)
+    let ym = to_mont(y, md)
+    let x3 = fm(fm(xm, xm, md), xm, md)
+    let three_x = fa(fa(xm, xm, md), xm, md)
+    let rhs = fa(fs(x3, three_x, md), b, md)
+    return bn_cmp(fm(ym, ym, md), rhs) == 0
+
+# the ECDH shared secret (the X coordinate, 32 bytes, RFC 8446 7.4.2) from our scalar and the server's 65-byte key_exchange;
+# [] when the scalar or the peer point is invalid (the handshake must then fail, RFC 8446 4.2.8.2)
+fn p256_shared(priv: [Int], peer: [Int]) -> [Int]:
+    let none: [Int] = []
+    let c = curve_p256()
+    if not p256_scalar_ok(priv, c):
+        return none
+    if len(peer) != 65 or peer[0] != 4:
+        return none
+    let md = c.p
+    let x = bn_from_bytes(sub_bytes(peer, 1, 32), 16)
+    let y = bn_from_bytes(sub_bytes(peer, 33, 32), 16)
+    if not p256_point_ok(x, y, c, p256_b(c)):
+        return none
+    let q = Pt(x: to_mont(x, md), y: to_mont(y, md), z: to_mont(md.one, md))
+    let r = p256_mul(bn_from_bytes(priv, 16), q, md)
+    let xy = p256_affine(r, md)
+    if len(xy) != 64:
+        return none
+    return sub_bytes(xy, 0, 32)

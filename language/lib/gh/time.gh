@@ -1,0 +1,501 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gh.time: wall clock and calendars. The wall clock is CLOCK_REALTIME (`time_ms`), the
+# steady clock is CLOCK_MONOTONIC (`time_us`). Dates are converted with integer JDN (Julian
+# day number) arithmetic, so no float rounding is involved.
+#
+# Calendars:
+#   - civil (proleptic Gregorian), the system's wall clock
+#   - Jalali (Solar Hijri): the arithmetic algorithm of Borkowski, valid for 1178..3177
+#   - Hijri (tabular Islamic, Kuwaiti arithmetic): may differ from an observed moon by a day
+#
+# Time zones: there is no tzdata reader yet. Every function takes an offset in minutes
+# (Iran is +210, see `IRAN_OFFSET`) or works in UTC.
+
+struct Date:
+    year: Int
+    month: Int
+    day: Int
+
+struct DateTime:
+    year: Int
+    month: Int
+    day: Int
+    hour: Int
+    minute: Int
+    second: Int
+    ms: Int
+    offset: Int
+
+struct Jalali:
+    year: Int
+    month: Int
+    day: Int
+
+struct Hijri:
+    year: Int
+    month: Int
+    day: Int
+
+global EPOCH_JDN = 2440588
+global IRAN_OFFSET = 210
+
+# floor division and floored modulo: ghoghnoos's `/` and `%` truncate toward zero
+fn f_div(a: Int, b: Int) -> Int:
+    var q = a / b
+    if (a % b != 0) and ((a < 0) != (b < 0)):
+        q = q - 1
+    return q
+
+fn f_mod(a: Int, b: Int) -> Int:
+    return a - f_div(a, b) * b
+
+fn now_ms() -> Int:
+    return time_ms()
+
+fn mono_us() -> Int:
+    return time_us()
+
+# ---- civil (proleptic Gregorian) <-> days since 1970-01-01, and <-> JDN ----
+
+# days since 1970-01-01 of a civil date (Howard Hinnant's algorithm, truncating division)
+fn days_from_civil(y0: Int, m: Int, d: Int) -> Int:
+    var y = y0
+    if m <= 2:
+        y = y - 1
+    var era = y / 400
+    if y < 0 and y % 400 != 0:
+        era = era - 1
+    let yoe = y - era * 400
+    var mp = m + 9
+    if m > 2:
+        mp = m - 3
+    let doy = (153 * mp + 2) / 5 + d - 1
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    return era * 146097 + doe - 719468
+
+fn civil_from_days(z0: Int) -> Date:
+    let z = z0 + 719468
+    var era = z / 146097
+    if z < 0 and z % 146097 != 0:
+        era = era - 1
+    let doe = z - era * 146097
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
+    var y = yoe + era * 400
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+    let mp = (5 * doy + 2) / 153
+    let d = doy - (153 * mp + 2) / 5 + 1
+    var m = mp + 3
+    if mp > 9:
+        m = mp - 9
+    if m <= 2:
+        y = y + 1
+    return Date(year: y, month: m, day: d)
+
+fn jdn_from_civil(y: Int, m: Int, d: Int) -> Int:
+    return days_from_civil(y, m, d) + EPOCH_JDN
+
+fn civil_from_jdn(jdn: Int) -> Date:
+    return civil_from_days(jdn - EPOCH_JDN)
+
+# ISO weekday: 1 = Monday .. 7 = Sunday
+fn weekday_from_jdn(jdn: Int) -> Int:
+    return f_mod(jdn - EPOCH_JDN + 3, 7) + 1
+
+fn is_leap(y: Int) -> Bool:
+    return (f_mod(y, 4) == 0 and f_mod(y, 100) != 0) or f_mod(y, 400) == 0
+
+fn days_in_month(y: Int, m: Int) -> Int:
+    if m == 2:
+        if is_leap(y):
+            return 29
+        return 28
+    if m == 4 or m == 6 or m == 9 or m == 11:
+        return 30
+    return 31
+
+# ---- wall clock <-> DateTime ----
+
+fn datetime_from_ms(ms: Int, offset_min: Int) -> DateTime:
+    let secs = f_div(ms, 1000) + offset_min * 60
+    let msec = ms - f_div(ms, 1000) * 1000
+    let days = f_div(secs, 86400)
+    let rem = secs - days * 86400
+    let d = civil_from_days(days)
+    return DateTime(
+        year: d.year,
+        month: d.month,
+        day: d.day,
+        hour: rem / 3600,
+        minute: (rem % 3600) / 60,
+        second: rem % 60,
+        ms: msec,
+        offset: offset_min)
+
+fn datetime_utc(ms: Int) -> DateTime:
+    return datetime_from_ms(ms, 0)
+
+fn datetime_local(ms: Int) -> DateTime:
+    return datetime_from_ms(ms, IRAN_OFFSET)
+
+fn now_datetime(offset_min: Int) -> DateTime:
+    return datetime_from_ms(now_ms(), offset_min)
+
+fn ms_from_datetime(dt: DateTime) -> Int:
+    let days = days_from_civil(dt.year, dt.month, dt.day)
+    let secs = days * 86400 + dt.hour * 3600 + dt.minute * 60 + dt.second - dt.offset * 60
+    return secs * 1000 + dt.ms
+
+fn iso(dt: DateTime) -> Str:
+    let off0 = dt.offset
+    var sign = "+"
+    var off = off0
+    if off < 0:
+        sign = "-"
+        off = 0 - off
+    return "\{dt.year:04}-\{dt.month:02}-\{dt.day:02}T\{dt.hour:02}:\{dt.minute:02}:\{dt.second:02}\{sign}\{off / 60:02}:\{off % 60:02}"
+
+# ---- Jalali (Solar Hijri): Borkowski's arithmetic algorithm ----
+
+global J_BREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178]
+
+struct JalCal:
+    leap: Int
+    gy: Int
+    march: Int
+
+fn jal_cal(jy: Int) -> JalCal:
+    let bl = len(J_BREAKS)
+    var gy = jy + 621
+    var leap_j = -14
+    var jp = J_BREAKS[0]
+    var jump = 0
+    var i = 1
+    var done = false
+    while i < bl and not done:
+        let jm = J_BREAKS[i]
+        jump = jm - jp
+        if jy < jm:
+            done = true
+        else:
+            leap_j = leap_j + f_div(jump, 33) * 8 + f_div(f_mod(jump, 33), 4)
+            jp = jm
+            i = i + 1
+    var n = jy - jp
+    leap_j = leap_j + f_div(n, 33) * 8 + f_div(f_mod(n, 33) + 3, 4)
+    if f_mod(jump, 33) == 4 and jump - n == 4:
+        leap_j = leap_j + 1
+    let leap_g = f_div(gy, 4) - f_div((f_div(gy, 100) + 1) * 3, 4) - 150
+    let march = 20 + leap_j - leap_g
+    if jump - n < 6:
+        n = n - jump + f_div(jump + 4, 33) * 33
+    var leap = f_mod(f_mod(n + 1, 33) - 1, 4)
+    if leap == -1:
+        leap = 4
+    return JalCal(leap: leap, gy: gy, march: march)
+
+fn jdn_from_jalali(jy: Int, jm: Int, jd: Int) -> Int:
+    let r = jal_cal(jy)
+    return jdn_from_civil(r.gy, 3, r.march) + (jm - 1) * 31 - f_div(jm, 7) * (jm - 7) + jd - 1
+
+fn jalali_from_jdn(jdn: Int) -> Jalali:
+    let gy = civil_from_jdn(jdn).year
+    var jy = gy - 621
+    let r = jal_cal(jy)
+    let jdn1f = jdn_from_civil(gy, 3, r.march)
+    var k = jdn - jdn1f
+    var jm = 0
+    var jd = 0
+    if k >= 0:
+        if k <= 185:
+            jm = 1 + k / 31
+            jd = f_mod(k, 31) + 1
+            return Jalali(year: jy, month: jm, day: jd)
+        else:
+            k = k - 186
+    else:
+        jy = jy - 1
+        k = k + 179
+        if r.leap == 1:
+            k = k + 1
+    jm = 7 + k / 30
+    jd = f_mod(k, 30) + 1
+    return Jalali(year: jy, month: jm, day: jd)
+
+fn jalali_from_civil(y: Int, m: Int, d: Int) -> Jalali:
+    return jalali_from_jdn(jdn_from_civil(y, m, d))
+
+fn civil_from_jalali(jy: Int, jm: Int, jd: Int) -> Date:
+    return civil_from_jdn(jdn_from_jalali(jy, jm, jd))
+
+fn jalali_from_datetime(dt: DateTime) -> Jalali:
+    return jalali_from_jdn(jdn_from_civil(dt.year, dt.month, dt.day))
+
+fn jalali_leap(jy: Int) -> Bool:
+    return jal_cal(jy).leap == 0
+
+fn jalali_year_len(jy: Int) -> Int:
+    if jalali_leap(jy):
+        return 366
+    return 365
+
+global J_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
+
+# "۳ آذر ۱۴۰۵" — Persian digits, no leading zeros
+fn jalali_fa(j: Jalali) -> Str:
+    return "\{j.day:p} \{J_MONTHS[j.month - 1]} \{j.year:p}"
+
+# ---- Hijri (tabular Islamic, Kuwaiti arithmetic) ----
+
+global ISLAMIC_EPOCH = 1948440
+
+fn jdn_from_hijri(hy: Int, hm: Int, hd: Int) -> Int:
+    return hd + f_div(59 * (hm - 1) + 1, 2) + (hy - 1) * 354 + f_div(3 + 11 * hy, 30) + ISLAMIC_EPOCH - 1
+
+fn hijri_from_jdn(jdn: Int) -> Hijri:
+    let year = f_div(30 * (jdn - ISLAMIC_EPOCH) + 10646, 10631)
+    let first = jdn_from_hijri(year, 1, 1)
+    let a = jdn - first - 29
+    var month = f_div(2 * a + 58, 59) + 1
+    if month < 1:
+        month = 1
+    if month > 12:
+        month = 12
+    let day = jdn - jdn_from_hijri(year, month, 1) + 1
+    return Hijri(year: year, month: month, day: day)
+
+fn hijri_from_civil(y: Int, m: Int, d: Int) -> Hijri:
+    return hijri_from_jdn(jdn_from_civil(y, m, d))
+
+fn civil_from_hijri(hy: Int, hm: Int, hd: Int) -> Date:
+    return civil_from_jdn(jdn_from_hijri(hy, hm, hd))
+
+global H_MONTHS = ["محرم", "صفر", "ربیع‌الاول", "ربیع‌الثانی", "جمادی‌الاول", "جمادی‌الثانی", "رجب", "شعبان", "رمضان", "شوال", "ذی‌القعده", "ذی‌الحجه"]
+
+fn hijri_fa(h: Hijri) -> Str:
+    return "\{h.day:p} \{H_MONTHS[h.month - 1]} \{h.year:p}"
+
+# ---- Duration: an exact span of time, in signed milliseconds ----
+# A span is an integer count of milliseconds, so it is exact and compares exactly.
+# Extraction truncates toward zero: `dur_hours(duration_min(0 - 90))` is -1, not -2.
+# Formatting keeps every non-zero unit, largest first, with Persian digits.
+
+struct Duration:
+    ms: Int
+
+fn duration_ms(n: Int) -> Duration:
+    return Duration(ms: n)
+
+fn duration_s(n: Int) -> Duration:
+    return Duration(ms: n * 1000)
+
+fn duration_min(n: Int) -> Duration:
+    return Duration(ms: n * 60000)
+
+fn duration_h(n: Int) -> Duration:
+    return Duration(ms: n * 3600000)
+
+fn duration_d(n: Int) -> Duration:
+    return Duration(ms: n * 86400000)
+
+fn dur_add(a: Duration, b: Duration) -> Duration:
+    return Duration(ms: a.ms + b.ms)
+
+fn dur_sub(a: Duration, b: Duration) -> Duration:
+    return Duration(ms: a.ms - b.ms)
+
+fn dur_scale(a: Duration, k: Int) -> Duration:
+    return Duration(ms: a.ms * k)
+
+fn dur_abs(a: Duration) -> Duration:
+    if a.ms < 0:
+        return Duration(ms: 0 - a.ms)
+    return a
+
+fn dur_secs(a: Duration) -> Int:
+    return a.ms / 1000
+
+fn dur_mins(a: Duration) -> Int:
+    return a.ms / 60000
+
+fn dur_hours(a: Duration) -> Int:
+    return a.ms / 3600000
+
+fn dur_days(a: Duration) -> Int:
+    return a.ms / 86400000
+
+fn dur_lt(a: Duration, b: Duration) -> Bool:
+    return a.ms < b.ms
+
+fn dur_le(a: Duration, b: Duration) -> Bool:
+    return a.ms <= b.ms
+
+fn dur_gt(a: Duration, b: Duration) -> Bool:
+    return a.ms > b.ms
+
+# "02:30:05" — whole seconds, hours without a cap; a negative span gives its size
+fn dur_clock(a: Duration) -> Str:
+    let s = dur_abs(a).ms / 1000
+    return "\{s / 3600:02}:\{(s / 60) % 60:02}:\{s % 60:02}"
+
+# "۱ روز و ۲ ساعت و ۳ دقیقه" — zero gives "۰ ثانیه"; a negative span carries a minus sign
+fn dur_fa(a: Duration) -> Str:
+    var sign = ""
+    var left = a.ms
+    if left < 0:
+        sign = "−"
+        left = 0 - left
+    if left == 0:
+        return "۰ ثانیه"
+    let d = left / 86400000
+    let h = (left / 3600000) % 24
+    let m = (left / 60000) % 60
+    let s = (left / 1000) % 60
+    let r = left % 1000
+    var parts: [Str] = []
+    if d > 0:
+        parts.push("\{d:p} روز")
+    if h > 0:
+        parts.push("\{h:p} ساعت")
+    if m > 0:
+        parts.push("\{m:p} دقیقه")
+    if s > 0:
+        parts.push("\{s:p} ثانیه")
+    if r > 0:
+        parts.push("\{r:p} میلی‌ثانیه")
+    return sign + parts.join(" و ")
+
+# Shifting a moment by a span keeps its offset, so the wall clock moves by exactly the span.
+fn datetime_shift(dt: DateTime, a: Duration) -> DateTime:
+    return datetime_from_ms(ms_from_datetime(dt) + a.ms, dt.offset)
+
+fn datetime_gap(a: DateTime, b: DateTime) -> Duration:
+    return Duration(ms: ms_from_datetime(b) - ms_from_datetime(a))
+
+# ---- TZif: offsets from the system's own zone files (RFC 8536) ----
+# Each zone file under /usr/share/zoneinfo carries its own history of offsets, so the
+# answer at any instant is exact without a C library. When the file has a 64-bit block
+# (version 2 and later) that block is used; otherwise the 32-bit block.
+# Every question about a missing zone answers None instead of inventing zero.
+
+global TZDIR = "/usr/share/zoneinfo"
+
+fn tz_u32(s: Str, at: Int) -> Int:
+    return byte_at(s, at) * 16777216 + byte_at(s, at + 1) * 65536 + byte_at(s, at + 2) * 256 + byte_at(s, at + 3)
+
+fn tz_i32(s: Str, at: Int) -> Int:
+    let v = tz_u32(s, at)
+    if v >= 2147483648:
+        return v - 4294967296
+    return v
+
+fn tz_i64(s: Str, at: Int) -> Int:
+    return tz_i32(s, at) * 4294967296 + tz_u32(s, at + 4)
+
+fn tz_path(zone: Str) -> Str:
+    if len(zone) > 0 and char_at(zone, 0) == "/":
+        return zone
+    return TZDIR + "/" + zone
+
+# counts of a header, in file order: isutcnt, isstdcnt, leapcnt, timecnt, typecnt, charcnt
+fn tz_counts(s: Str, base: Int) -> [Int]:
+    return [tz_u32(s, base + 20), tz_u32(s, base + 24), tz_u32(s, base + 28), tz_u32(s, base + 32), tz_u32(s, base + 36), tz_u32(s, base + 40)]
+
+# bytes of one data block, header excluded
+fn tz_block_len(c: [Int], wide: Bool) -> Int:
+    var tw = 4
+    var lw = 8
+    if wide:
+        tw = 8
+        lw = 12
+    return c[3] * tw + c[3] + c[4] * 6 + c[5] + c[2] * lw + c[1] + c[0]
+
+# [start of the block to use, 1 when its times are 8 bytes wide]
+fn tz_block_at(s: Str) -> [Int]:
+    let version = byte_at(s, 4)
+    if version < 50:
+        return [44, 0]
+    let c1 = tz_counts(s, 0)
+    return [44 + tz_block_len(c1, false) + 44, 1]
+
+fn tz_loaded(zone: Str) -> Str:
+    return read_raw(tz_path(zone))
+
+# The zone's offset in seconds at instant `t` (Unix seconds). Before the first
+# transition the first standard-time record applies, as the format requires.
+fn tz_offset_s(zone: Str, t: Int) -> Option[Int]:
+    let s = tz_loaded(zone)
+    if bytes_len(bytes(s)) < 44:
+        return None
+    let block = tz_block_at(s)
+    let start = block[0]
+    let wide = block[1] == 1
+    let c = tz_counts(s, start - 44)
+    let timecnt = c[3]
+    let typecnt = c[4]
+    if typecnt <= 0:
+        return None
+    var tw = 4
+    if wide:
+        tw = 8
+    let index_at = start + timecnt * tw
+    let types_at = index_at + timecnt
+    var last = 0 - 1
+    var i = 0
+    while i < timecnt:
+        var when = tz_i32(s, start + i * tw)
+        if wide:
+            when = tz_i64(s, start + i * tw)
+        if when <= t:
+            last = i
+        i = i + 1
+    if last >= 0:
+        return Some(tz_i32(s, types_at + byte_at(s, index_at + last) * 6))
+    var k = 0
+    while k < typecnt:
+        if byte_at(s, types_at + k * 6 + 4) == 0:
+            return Some(tz_i32(s, types_at + k * 6))
+        k = k + 1
+    return Some(tz_i32(s, types_at))
+
+# The same offset in whole minutes, truncated toward zero.
+fn tz_offset_min(zone: Str, t: Int) -> Option[Int]:
+    let secs = tz_offset_s(zone, t)
+    if secs is Some(v):
+        return Some(f_div(v, 60))
+    return None
+
+# "2026-12-06T12:30:00+03:30" — the instant as that zone's wall clock
+fn tz_iso(zone: Str, t: Int) -> Option[Str]:
+    let off = tz_offset_s(zone, t)
+    if off is Some(v):
+        return Some(iso(datetime_from_ms(t * 1000, f_div(v, 60))))
+    return None
+
+# The wall clock of the current moment in that zone.
+fn tz_now_iso(zone: Str) -> Option[Str]:
+    return tz_iso(zone, now_ms() / 1000)
+
+# Whether the named zone can be read at all.
+fn tz_exists(zone: Str) -> Bool:
+    return bytes_len(bytes(tz_loaded(zone))) >= 44
+
+# ---- Locally formatted text for a moment ----
+# Month names come from the Jalali table above; the weekday names follow the numbering of
+# `weekday_from_jdn` (1 = Monday .. 7 = Sunday), so the two stay in one order.
+
+global W_FA = ["دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه"]
+
+fn weekday_fa(dt: DateTime) -> Str:
+    return W_FA[weekday_from_jdn(jdn_from_civil(dt.year, dt.month, dt.day)) - 1]
+
+# "۹ آذر ۱۴۰۵"
+fn date_fa(dt: DateTime) -> Str:
+    return jalali_fa(jalali_from_datetime(dt))
+
+# "۱۴:۳۰:۰۵"
+fn clock_fa(dt: DateTime) -> Str:
+    return "\{dt.hour:02p}:\{dt.minute:02p}:\{dt.second:02p}"
+
+# "یکشنبه ۹ آذر ۱۴۰۵، ساعت ۱۴:۳۰:۰۵"
+fn datetime_fa(dt: DateTime) -> Str:
+    return weekday_fa(dt) + " " + date_fa(dt) + "، ساعت " + clock_fa(dt)

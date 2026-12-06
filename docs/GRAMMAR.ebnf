@@ -1,4 +1,4 @@
-(* دستور زبان رسمی ققنوس، نسخه‌ی ۱٫۰ پیش‌نویس. نشانه‌ها: NEWLINE INDENT DEDENT از lexer می‌آیند. *)
+(* دستور زبان رسمی غغنوس، نسخه‌ی ۱٫۰ پیش‌نویس. نشانه‌ها: NEWLINE INDENT DEDENT از lexer می‌آیند. *)
 
 program      = { NEWLINE | item } ;
 item         = { attribute } [ "pub" ] ( fn_decl | struct_decl | enum_decl | impl_decl

@@ -10,7 +10,7 @@ expressly granted below.
 1. DEFINITIONS
    "Licensor" means the owner of the Software and of the GhOGhNOOS trademarks.
    "Software" means the GhOGhNOOS compiler, interpreter, standard library
-   (qq.std), integrated libraries (qq.*), tools, specifications and
+   (gh.std), integrated libraries (gh.*), tools, specifications and
    documentation distributed by the Licensor under this license.
    "Your Programs" means programs, libraries and other works that you create
    using the Software, excluding the Software itself.
@@ -53,7 +53,7 @@ expressly granted below.
    are licensed by their own authors. This license does not apply to them.
 
 6. TRADEMARKS
-   This license grants no right to use the names GhOGhNOOS, ققنوس, ashiyan, par,
+   This license grants no right to use the names GhOGhNOOS, غغنوس, ashiyan, par,
    or related logos, except to truthfully state that Your Programs were built
    with, or are compatible with, the Software. See TRADEMARK.md.
 

@@ -5,7 +5,7 @@
 
 ## گام 6.0 طراحی زبان shader (سند docs/design/shader-language.md)
 تصمیم‌هایی که باید قبل از کد ثبت شوند:
-- سبک نحو: همان خانواده‌ی ققنوس (زیرمجموعه) تا یادگیری یکی باشد؛ کلیدواژه‌های مخصوص GPU.
+- سبک نحو: همان خانواده‌ی غغنوس (زیرمجموعه) تا یادگیری یکی باشد؛ کلیدواژه‌های مخصوص GPU.
 - انواع: bool, i8/i16/i32/i64, u8..u64, f16/f32/f64, vecN/matNxM، آرایه‌ی ثابت، struct،
   sampler/texture/storage-image/buffer، acceleration structure (فاز 9)، atomic انواع.
 - stageها: vertex, fragment, compute, mesh, task، RT stages (فاز 9).

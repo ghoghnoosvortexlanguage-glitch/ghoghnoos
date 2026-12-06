@@ -4,15 +4,15 @@
 let repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
 # the compiler is found explicitly: under `ghoghnoos run` this program runs as its own machine code, so self_exe() is this
 # program, and calling it would start itself again and again
-var qq = env("QQ_BIN")
-if qq == "":
-    qq = join_path(repo, "bin/ghoghnoos")
-if abs_path(qq) == abs_path(self_exe()):
-    print_err("QQ_BIN must name the compiler, not this program")
+var ghoghnoos = env("GH_BIN")
+if ghoghnoos == "":
+    ghoghnoos = join_path(repo, "bin/ghoghnoos")
+if abs_path(ghoghnoos) == abs_path(self_exe()):
+    print_err("GH_BIN must name the compiler, not this program")
     exit(1)
-let table = run_cmd(qq, "builtins-sig", 20000)
+let table = run_cmd(ghoghnoos, "builtins-sig", 20000)
 if exit_code() != 0 or table == "":
-    print_err("could not run " + qq + " builtins-sig")
+    print_err("could not run " + ghoghnoos + " builtins-sig")
     exit(1)
 # functions handled by the interpreter itself (arguments, recursion limit), not called directly
 let special = ["arg", "arg_count", "set_recursion_limit"]

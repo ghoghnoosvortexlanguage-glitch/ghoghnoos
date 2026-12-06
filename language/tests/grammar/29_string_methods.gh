@@ -1,12 +1,12 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-let a = "ققنوس"
+let a = "غغنوس"
 let b = "زبان"
 print(a + " " + b)
-print(a == "ققنوس")
+print(a == "غغنوس")
 print(a < b)
 print(a.chars())
 print(len(a + b))
-print(is_digit("12"), is_letter("ققنوس"))
+print(is_digit("12"), is_letter("غغنوس"))
 print(char_at(a, 0))
 let e = ""
 print(e.is_empty(), a.is_empty(), a.len())

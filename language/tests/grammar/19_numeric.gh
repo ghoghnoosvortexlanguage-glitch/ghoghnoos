@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-import qq.numeric
+import gh.numeric
 
 let a = big_from_str("123456789012345678901234567890")
 let b = big_from_int(42)

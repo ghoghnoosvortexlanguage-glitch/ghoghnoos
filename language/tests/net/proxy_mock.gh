@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# A stand-in HTTP proxy and relay for the qq.web tests (scripts/tls-test.sh):
+# A stand-in HTTP proxy and relay for the gh.web tests (scripts/tls-test.sh):
 #   proxy_mock.gh <host> <port> <count> <target port> <mode> <log file>
 # Every connection goes to 127.0.0.1:<target port>. Modes:
 #   ok      CONNECT proxy: whatever name is asked (written to the log), so a name no DNS knows works only through it

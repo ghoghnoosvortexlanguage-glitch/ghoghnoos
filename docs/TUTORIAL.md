@@ -1,4 +1,4 @@
-# آموزش صفر تا صد ققنوس برای دانشجو
+# آموزش صفر تا صد غغنوس برای دانشجو
 
 این فایل برای کسی نوشته شده که **هیچ چیزی از برنامه‌نویسی نمی‌داند**. از «چطور تایپ کنم» شروع می‌شود و به جایی می‌رسد
 که می‌توانی برنامهٔ واقعی بنویسی، آزمون بنویسی، و از کتابخانه‌های خود زبان استفاده کنی.
@@ -52,11 +52,11 @@ CI قرمز می‌شود. یعنی: **اگر این صفحه سبز است، ن
 - [پله ۱۰ — واحد اندازه‌گیری: متر، ثانیه، گرم](#پله-۱۰--واحد-اندازهگیری-متر-ثانیه-گرم)
 - [پلهٔ ۱۱ — پاک‌سازی مطمئن با `defer`](#پلهٔ-۱۱--پاکسازی-مطمئن-با-defer)
 - [پلهٔ ۱۲ — `panic` و رد پشته](#پلهٔ-۱۲--panic-و-رد-پشته)
-- [پلهٔ ۱۳ — حساب اعشاری: `qq.math`](#پلهٔ-۱۳--حساب-اعشاری-qqmath)
-- [پلهٔ ۱۴ — عدد تصادفی: `qq.rand`](#پلهٔ-۱۴--عدد-تصادفی-qqrand)
-- [پلهٔ ۱۵ — زمان و تقویم: `qq.time`](#پلهٔ-۱۵--زمان-و-تقویم-qqtime)
-- [پلهٔ ۱۶ — آزمون: `qq.test`](#پلهٔ-۱۶--آزمون-qqtest)
-- [پلهٔ ۱۷ — متن یونیکد: `qq.unicode`](#پلهٔ-۱۷--متن-یونیکد-qqunicode)
+- [پلهٔ ۱۳ — حساب اعشاری: `gh.math`](#پلهٔ-۱۳--حساب-اعشاری-qqmath)
+- [پلهٔ ۱۴ — عدد تصادفی: `gh.rand`](#پلهٔ-۱۴--عدد-تصادفی-qqrand)
+- [پلهٔ ۱۵ — زمان و تقویم: `gh.time`](#پلهٔ-۱۵--زمان-و-تقویم-qqtime)
+- [پلهٔ ۱۶ — آزمون: `gh.test`](#پلهٔ-۱۶--آزمون-qqtest)
+- [پلهٔ ۱۷ — متن یونیکد: `gh.unicode`](#پلهٔ-۱۷--متن-یونیکد-qqunicode)
 - [پلهٔ ۲۰ — پایان عمر مقدار: `Drop`](#پلهٔ-۲۰--پایان-عمر-مقدار-drop)
 - [پلهٔ ۲۱ — بلوک `unsafe` و `unsafe fn`](#پلهٔ-۲۱--بلوک-unsafe-و-unsafe-fn)
 - [پلهٔ ۲۲ — اشاره‌گر تایپ‌شده: `*T` و `*mut T`](#پلهٔ-۲۲--اشارهگر-تایپشده-t-و-mut-t)
@@ -70,7 +70,7 @@ CI قرمز می‌شود. یعنی: **اگر این صفحه سبز است، ن
 
 ## پیش از شروع: ساخت و اجرا
 
-ققنوس خودش را با خودش می‌سازد و هیچ ابزار دیگری لازم ندارد. روی Linux x86-64:
+غغنوس خودش را با خودش می‌سازد و هیچ ابزار دیگری لازم ندارد. روی Linux x86-64:
 
 ```bash
 bash scripts/build.sh        # ساخت bin/ghoghnoos
@@ -86,16 +86,16 @@ bin/ghoghnoos check hello.gh # فقط بررسی: آیا برنامه درست �
 
 برنامه از بالا به پایین اجرا می‌شود. `print` چیزی روی صفحه می‌نویسد و چند مقدار را با فاصله کنار هم می‌گذارد.
 
-```qq
+```ghoghnoos
 # اولین برنامهٔ من
-print("سلام، ققنوس!")
+print("سلام، غغنوس!")
 let name = "دانشجو"
 print("خوش آمدی", name)
 for i in 1..4:
     print(i, "×", i, "=", i * i)
 ```
 ```text
-سلام، ققنوس!
+سلام، غغنوس!
 خوش آمدی دانشجو
 1 × 1 = 1
 2 × 2 = 4
@@ -115,7 +115,7 @@ for i in 1..4:
 `let` یک نام می‌سازد که **دیگر عوض نمی‌شود**؛ `var` نامی که می‌شود عوضش کرد. این تفکیک به تو کمک می‌کند
 اشتباهی چیزی را که نباید، تغییر ندهی.
 
-```qq
+```ghoghnoos
 let age = 20          # ثابت
 var score = 10        # متغیر
 score = score + 5
@@ -136,7 +136,7 @@ let xs = [3, 1, 4]
 for x in xs:
     print("عضو", x)
 
-let text = "ققنوس"
+let text = "غغنوس"
 print(len(text), byte_len(text))
 ```
 ```text
@@ -154,7 +154,7 @@ print(len(text), byte_len(text))
 - `if` / `elif` / `else` و `while` همان چیزی هستند که از ریاضی می‌شناسی: شرط، بعد بدنهٔ تودرتو.
 - روی رشته‌ها هم می‌شود حلقه زد: `for ch in text:` هر بار یک حرف می‌دهد.
 
-**نوع‌ها** در ققنوس صریح‌اند و تبدیل خودکار نیست:
+**نوع‌ها** در غغنوس صریح‌اند و تبدیل خودکار نیست:
 
 | نوع | نمونه | تبدیل |
 |---|---|---|
@@ -163,7 +163,7 @@ print(len(text), byte_len(text))
 | `Str` | `"سلام"` | `str(7)` |
 | `Bool` | `true`، `false` | — |
 
-```qq
+```ghoghnoos
 let pi = 3.14
 print(pi, pi * float(2), int(pi))
 print(7 / 2, 7 % 2, float(7) / float(2))
@@ -181,7 +181,7 @@ print(7 / 2, 7 % 2, float(7) / float(2))
 
 تابع یعنی «کاری که نام دارد». ورودی می‌گیرد، کار می‌کند، خروجی می‌دهد. تابع می‌تواند خودش را صدا بزند (بازگشتی).
 
-```qq
+```ghoghnoos
 fn square(x: Int) -> Int:
     return x * x
 
@@ -213,9 +213,9 @@ print(fact(5))
 | `const` | نه؛ انتساب دوباره خطای کامپایل است | عدد و رشته‌های ثابت برنامه: محدودیت، نسخه، نام |
 | `global` | بله | شمارنده و وضعیتی که همهٔ تابع‌ها می‌بینند |
 
-```qq
+```ghoghnoos
 const PI2: Int = 314
-const app = "ققنوس"
+const app = "غغنوس"
 const greeting: Str = app + " " + "خوش آمدی"
 
 fn radius_box(r: Int) -> Int:
@@ -225,12 +225,12 @@ print(greeting)
 print(radius_box(2))
 ```
 ```text
-ققنوس خوش آمدی
+غغنوس خوش آمدی
 628
 ```
 
 - نوع را می‌توانی بنویسی (`PI2: Int`) یا ننویسی (`app`)، که آن‌وقت از مقدار حدس زده می‌شود.
-- مقدار `const` باید یک **عبارت ثابت** باشد: عدد، رشته، بول، یا ترکیب آن‌ها با عملگر — مثلاً `3 * 4` یا `"qq" + "-" + "205"`.
+- مقدار `const` باید یک **عبارت ثابت** باشد: عدد، رشته، بول، یا ترکیب آن‌ها با عملگر — مثلاً `3 * 4` یا `"gh" + "-" + "205"`.
   فراخوانی تابع در مقدار `const` هنوز مجاز نیست (`comptime` در برنامه است و هنوز پیاده نشده).
 - یک `const` می‌تواند به `const` قبلی خود تکیه کند؛ ولی به ثابتی که **بعد از آن** آمده نه.
 - `N = 4` روی یک `const`، خطای کامپایل می‌دهد: «ثابت سراسری «N» را نمی‌توان تغییر داد».
@@ -239,12 +239,12 @@ print(radius_box(2))
 
 ## پله ۰ — if و match به‌عنوان مقدار
 
-در ققنوس `if` و `match` فقط دستور نیستند؛ **مقدار** هم می‌دهند. یعنی می‌توانی نتیجه‌شان را مستقیم در `let`،
+در غغنوس `if` و `match` فقط دستور نیستند؛ **مقدار** هم می‌دهند. یعنی می‌توانی نتیجه‌شان را مستقیم در `let`،
 در `return`، یا داخل `+` بگذاری و به‌جای چند خط انتساب، یک عبارت خوانا بنویسی.
 
 قاعدهٔ شکل: شاخه‌ها با `:` و تورفتگی نوشته می‌شوند و **مقدار هر شاخه، آخرین عبارت آن است**.
 
-```qq
+```ghoghnoos
 enum Light:
     Red
     Yellow
@@ -288,7 +288,7 @@ print(label(-5), label(0), label(7))
 
 یک نویسه (حرف) نه رشته: نوع `Char`. در تک‌کوتیشن می‌آید و **همیشه یک scalar یونیکد** است، پس حرف فارسی هم یک نویسهٔ کامل است.
 
-```qq
+```ghoghnoos
 let letter = 'ق'
 let quote = '\''
 let heart = '\u{2764}'
@@ -305,37 +305,37 @@ print(ord(letter), chr(65))
 
 رشته فهرستی از نویسه‌هاست؛ با `s[i]` نویسه می‌گیری (نه بایت)، و `for c in s` نویسه‌به‌نویسه می‌گردد:
 
-```qq
-let word = "ققنوس"
+```ghoghnoos
+let word = "غغنوس"
 print(len(word), word[0], word[4])
 
 for c in word:
     print(ord(c))
 ```
 ```text
-5 ق س
-1602
-1602
+5 غ س
+1594
+1594
 1606
 1608
 1587
 ```
 
-- `len` روی رشته شمار نویسه‌هاست، نه بایت‌ها؛ `"ققنوس"` پنج نویسه دارد هرچند روی دیسک بیشتر بایت است.
+- `len` روی رشته شمار نویسه‌هاست، نه بایت‌ها؛ `"غغنوس"` پنج نویسه دارد هرچند روی دیسک بیشتر بایت است.
 - `match` روی نویسه هم کار می‌کند، پس تشخیص طبقهٔ نویسه ساده است. رشته + نویسه هم رشته می‌دهد:
 
-```qq
-let word = "ققنوس"
+```ghoghnoos
+let word = "غغنوس"
 match word[0]:
-    'ق':
-        print("حرف اول قاف است")
+    'غ':
+        print("حرف اول غین است")
     _:
         print("حرف اول چیز دیگری است")
 print("کلمه: " + word[1])
 ```
 ```text
-حرف اول قاف است
-کلمه: ق
+حرف اول غین است
+کلمه: غ
 ```
 
 ---
@@ -345,7 +345,7 @@ print("کلمه: " + word[1])
 گاهی چند مقدار باید با هم جابه‌جا شوند بدون آن‌که لازم باشد برایشان `struct` بسازی: مختصات، جفت کلید/مقدار،
 نتیجهٔ یک تابع که هم خارج‌قسمت می‌دهد هم باقی‌مانده. برای این کار **چندتایی** یا `tuple` هست: `(17, 5)`.
 
-```qq
+```ghoghnoos
 let p = (17, 5)
 print(p)
 print(p.0, p.1)
@@ -365,7 +365,7 @@ print(a + b)
 
 تابع می‌تواند tuple برگرداند، و این طبیعی‌ترین راه برگرداندن دو نتیجه از یک تابع است:
 
-```qq
+```ghoghnoos
 fn divmod(n: Int, d: Int) -> (Int, Int):
     return (n / d, n - (n / d) * d)
 
@@ -378,7 +378,7 @@ print(q, r)
 
 در `match` هم می‌شود روی tuple الگو گذاشت، و `for` هم آن را باز می‌کند؛ پس پیمایش جفت‌ها خوانا می‌شود:
 
-```qq
+```ghoghnoos
 let rows = [(1, "یک"), (2, "دو")]
 for (n, name) in rows:
     print(n, name)
@@ -409,7 +409,7 @@ match (1, "الف"):
 برش یک تکه از آرایه یا رشته را برمی‌گرداند. بازه **نیم‌باز** است: `xs[a..b]` از خانهٔ `a` تا پیش از `b`.
 یک کرانه را هم می‌شود جا انداخت: `xs[..b]` از آغاز، `xs[a..]` تا پایان.
 
-```qq
+```ghoghnoos
 let xs = [10, 20, 30, 40, 50]
 print(xs[1..3])
 print(xs[..2])
@@ -429,7 +429,7 @@ print(xs[1..=3])
 
 روی رشته هم برش کار می‌کند و شمارش بر پایهٔ **نویسه** است، نه بایت؛ پس متن فارسی هم درست بریده می‌شود:
 
-```qq
+```ghoghnoos
 let s = "سلام دنیا"
 print(s[0..4])
 print(s[5..])
@@ -443,7 +443,7 @@ print(s[1..3])
 
 کرانه‌های بیرون از محدوده بریده می‌شوند و بازهٔ وارونه تهی می‌شود؛ برنامه نمی‌شکند:
 
-```qq
+```ghoghnoos
 let xs = [1, 2, 3]
 print(xs[2..9])
 print(xs[2..1])
@@ -462,9 +462,9 @@ print(xs[0..3].len())
 
 ## پله ۰ — تبدیل نوع: as
 
-ققنوس تبدیل خودکار نوع انجام نمی‌دهد: جمع `Int` با `Float` خطاست. وقتی واقعاً تبدیل می‌خواهید، صریح بنویسید:
+غغنوس تبدیل خودکار نوع انجام نمی‌دهد: جمع `Int` با `Float` خطاست. وقتی واقعاً تبدیل می‌خواهید، صریح بنویسید:
 
-```qq
+```ghoghnoos
 let n = 7
 print(n as Float)
 print(n as Float / 2.0)
@@ -483,7 +483,7 @@ print((f / 2.0) as Int)
 - `n as Float` عدد صحیح را به اعشاری تبدیل می‌کند.
 - `f as Int` به‌سوی **صفر** می‌برد، نه به نزدیک‌ترین: `3.99` می‌شود `3` و `-3.99` می‌شود `-3`.
 
-```qq
+```ghoghnoos
 print((-3.99) as Int)
 print(2.5 as Int)
 print(0.99 as Int)
@@ -498,7 +498,7 @@ print(1.0 as Int)
 
 تبدیل زنجیره‌ای هم مجاز است و `as` از جمع و ضرب محکم‌تر می‌بندد؛ پس برای تبدیل نتیجهٔ یک عبارت پرانتز بگذارید:
 
-```qq
+```ghoghnoos
 let x = 5
 print(x as Float as Int)
 print((x as Float) * 2.0)
@@ -527,7 +527,7 @@ true
 
 تابع بی‌نام (closure) شکل کوتاه یک تابع است که همان‌جا نوشته می‌شود. تا پیش از این فقط یک عبارت داشت؛ حالا اگر بعد از `=>` خط را بشکنید و بدنه را تورفته بنویسید، بدنه چند دستور می‌گیرد و **مقدارِ آخرین عبارت** خروجی است:
 
-```qq
+```ghoghnoos
 let k = 10
 let add = (x: Int) =>
     let y = x + k
@@ -546,7 +546,7 @@ print(add(5))
 
 محیط هنگام **ساختن** تابع کپی می‌شود (D-050): اگر متغیر بیرونی بعداً عوض شود، تابع همان مقدار قدیمی را می‌بیند:
 
-```qq
+```ghoghnoos
 var g = 1
 let hold = () =>
     g + 100
@@ -559,7 +559,7 @@ print(hold())
 
 داخل بدنه می‌توانید متغیر محلی، حلقه و حتی تابع بی‌نام دیگر بنویسید:
 
-```qq
+```ghoghnoos
 let count = (limit: Int) =>
     var i = 0
     while i < limit:
@@ -597,7 +597,7 @@ print(count(7))
 
 عرض بر اساس نویسه شمرده می‌شود، نه بایت؛ پس متن فارسی هم درست تراز می‌شود:
 
-```qq
+```ghoghnoos
 let n = 42
 print("[\{n:04}]")
 print("[\{n:+}]")
@@ -613,23 +613,23 @@ print("[\{-42:05d}]")
 [-0042]
 ```
 
-```qq
-let name = "ققنوس"
+```ghoghnoos
+let name = "غغنوس"
 print("[\{name:>8}]")
 print("[\{name:^8}]")
 print("[\{name:*<8}]")
 print("[\{"abcdef":.3}]")
 ```
 ```text
-[   ققنوس]
-[ ققنوس  ]
-[ققنوس***]
+[   غغنوس]
+[ غغنوس  ]
+[غغنوس***]
 [abc]
 ```
 
 جداکننده، دقت اعشار و نماد علمی:
 
-```qq
+```ghoghnoos
 let price = 1234567
 let ratio = 0.000123
 print("\{price:,}")
@@ -646,7 +646,7 @@ print("\{ratio:.2e}")
 
 `p` ارقام را فارسی می‌کند و ممیز و جداکننده را هم فارسی می‌گذارد:
 
-```qq
+```ghoghnoos
 let total = 1234567
 print("\{total:,p}")
 print("\{1234.5:,.2fp}")
@@ -661,7 +661,7 @@ print("\{42:p}")
 عدد اعشاری بدون `.precision` و بدون `f`/`e` کوتاه‌ترین شکلش را چاپ می‌کند؛ `,` فقط جداکننده اضافه می‌کند و
 مقدار را عوض نمی‌کند:
 
-```qq
+```ghoghnoos
 print("\{12.3456}")
 print("\{12.3456:,}")
 print("\{12.3456:.2f}")
@@ -684,8 +684,8 @@ print("\{12.3456:.2f}")
 بایت خام‌اند (بدنهٔ یک HTTP response، محتوای یک فایل دودویی، نتیجهٔ `read_raw`). برای همین یک نوع جدا هست: `Bytes`.
 تفاوت دو نوع فقط در تایپ است، نه در حافظه: `bytes(s)` هیچ چیزی کپی نمی‌کند و همان رشته را با نوع `Bytes` برمی‌گرداند.
 
-```qq
-let s = "ققنوس"
+```ghoghnoos
+let s = "غغنوس"
 print(len(s))
 print(bytes_len(bytes(s)))
 ```
@@ -694,12 +694,12 @@ print(bytes_len(bytes(s)))
 10
 ```
 
-`len` نویسه می‌شمارد و `bytes_len` بایت؛ «ققنوس» پنج نویسه دارد و هر نویسهٔ فارسی دو بایت است.
+`len` نویسه می‌شمارد و `bytes_len` بایت؛ «غغنوس» پنج نویسه دارد و هر نویسهٔ فارسی دو بایت است.
 
 `bytes_slice(b, start, count)` از بایت `start` به اندازهٔ `count` بایت می‌برد (اگر از انتها بگذرد، تا انتها کوتاه می‌شود).
 نتیجه `Bytes` است؛ برای برگشتن به متن `text()` لازم است، که محتوای بایت‌ها را بررسی می‌کند:
 
-```qq
+```ghoghnoos
 let b = bytes("سلام")
 print(bytes_len(b))
 print(text(bytes_slice(b, 0, 2)))
@@ -713,8 +713,8 @@ print(text(bytes_slice(b, 2, 4)))
 
 `Bytes` هم مثل متن و فهرست متد `is_empty()` دارد، پس «خالی است؟» یک شکل دارد و لازم نیست با `bytes_len(b) == 0` سنجیده شود:
 
-```qq
-let b = bytes("ققنوس")
+```ghoghnoos
+let b = bytes("غغنوس")
 print(b.is_empty())
 print(bytes("").is_empty())
 print(bytes_slice(b, 0, 0).is_empty())
@@ -727,7 +727,7 @@ true
 
 بریدن از وسط یک نویسه، متن معتبر نمی‌دهد و `text()` آن را رد می‌کند:
 
-```qq
+```ghoghnoos
 let b = bytes("سلام")
 print(text(bytes_slice(b, 1, 2)))
 ```
@@ -735,20 +735,20 @@ print(text(bytes_slice(b, 1, 2)))
 خطای زمان اجرا [خط 2]: تبدیل نامعتبر
 ```
 
-همین قاعده یک جهت دارد: متن همیشه بایت معتبر است، پس `Str` را می‌شود جای `Bytes` گذاشت (مثل `head("ققنوس")` زیر)؛
+همین قاعده یک جهت دارد: متن همیشه بایت معتبر است، پس `Str` را می‌شود جای `Bytes` گذاشت (مثل `head("غغنوس")` زیر)؛
 ولی `Bytes` را بدون `text()` نمی‌شود به `Str` داد — کامپایلر جلویش را می‌گیرد، نه اجرا:
 
-```qq
+```ghoghnoos
 fn head(b: Bytes) -> Bytes:
     return bytes_slice(b, 0, 2)
 
-print(text(head("ققنوس")))
+print(text(head("غغنوس")))
 ```
 ```text
-ق
+غ
 ```
 
-```qq
+```ghoghnoos
 let b = bytes("x")
 let s: Str = b
 print(s)
@@ -768,7 +768,7 @@ print(s)
 `struct` چند مقدار مرتبط را یک بسته می‌کند. `impl` رفتار به آن بسته اضافه می‌کند. آرایه فهرست مرتب است و
 تابع‌هایی مثل `map` و `filter` روی آن کار می‌کنند.
 
-```qq
+```ghoghnoos
 struct Point:
     x: Int
     y: Int
@@ -809,7 +809,7 @@ print(ages["رضا"], len(ages))
 یک `struct` می‌تواند نوعش را باز بگذارد: `Meter[T]` یعنی «یک بستهٔ Meter که داخلش هر نوعی می‌تواند باشد».
 وقتی `impl` روی چنین ساختاری می‌نویسی، پارامترهای نوعِ هدف به خودِ متدها می‌رسند و لازم نیست دوباره بنویسی‌شان.
 
-```qq
+```ghoghnoos
 struct Meter[T]:
     v: T
 
@@ -848,7 +848,7 @@ Pair(first: "one", second: 1)
 `enum` یعنی «یکی از چند حالت». `match` حالت را باز می‌کند و هر حالت را جدا می‌نویسد؛ کامپایلر مطمئن می‌شود
 هیچ حالتی جا نیفتد. `Option` یعنی «شاید مقدار باشد، شاید هیچ»: `Some(x)` یا `None`.
 
-```qq
+```ghoghnoos
 enum Shape:
     Circle(r: Int)
     Rect(w: Int, h: Int)
@@ -887,7 +887,7 @@ match first_big([4, 8, 15]):
 سه ابزار `match` را قوی می‌کنند: **نگهبان** (`if` بعد از الگو)، **بازه** (`1..9` و `10..=99`) و **چند الگو با `|`**.
 نگهبان می‌تواند به نام‌هایی که الگو بسته است نگاه کند؛ اگر شرطش رد شود، همان مقدار به شاخهٔ بعدی می‌رود.
 
-```qq
+```ghoghnoos
 enum Shape:
     Rect(w: Int, h: Int)
     Circle(r: Int)
@@ -942,7 +942,7 @@ zero digit of 3 big 50
 
 الگوی `struct` هم با نام فیلدها می‌آید و می‌تواند داخل حالت enum تودرتو شود:
 
-```qq
+```ghoghnoos
 struct Point:
     x: Int
     y: Int
@@ -984,7 +984,7 @@ zero-x 7 at 2,5 none
 
 مثل `struct`، یک `enum` هم می‌تواند نوعش را باز بگذارد. `Opt[T]` یعنی «یا مقدارِ T دارد، یا ندارد».
 
-```qq
+```ghoghnoos
 enum Opt[T]:
     Some(value: T)
     None
@@ -1015,7 +1015,7 @@ Some(5) None some none
 یک `trait` می‌تواند متدی را فقط اعلام کند (`fn name(self) -> Str`) یا بدنه هم بدهد. متدی که بدنه دارد
 «پیش‌فرض» است: هر `impl` آن را به ارث می‌برد، و اگر بخواهد می‌تواند بازنویسی‌اش کند.
 
-```qq
+```ghoghnoos
 trait Greet:
     fn name(self) -> Str
     fn hi(self) -> Str:
@@ -1055,7 +1055,7 @@ print(Kind.Cat.hi())
 داخل `trait` و `impl`، نام `Self` یعنی «همان نوعی که `impl` برایش نوشته شده». به کارش می‌آید وقتی متد
 می‌خواهد خودش را برگرداند:
 
-```qq
+```ghoghnoos
 trait Tag:
     fn tag(self) -> Str
     fn same(self) -> Self:
@@ -1083,7 +1083,7 @@ x
 
 `Result` برای کاری است که **می‌تواند شکست بخورد** و شکستش دلیل دارد: `Ok(مقدار)` یا `Err(دلیل)`.
 
-```qq
+```ghoghnoos
 fn half(x: Int) -> Result[Int, Str]:
     if x % 2 != 0:
         return Err("فرد است")
@@ -1117,9 +1117,9 @@ match quarter(6):
 
 ## پله ۱ — حلقه با برچسب
 
-`while` و `for` برای بیشتر کارها کافی‌اند، ولی وقتی دو حلقه تودرتو داری و می‌خواهی از **هر دو** یک‌جا بیرون بیایی، `break` بی‌برچسب فقط داخلی را می‌شکند. ققنوس برای همین `loop` با برچسب دارد: `loop <برچسب>:` تا بی‌نهایت می‌چرخد و فقط `break` آن را می‌بندد.
+`while` و `for` برای بیشتر کارها کافی‌اند، ولی وقتی دو حلقه تودرتو داری و می‌خواهی از **هر دو** یک‌جا بیرون بیایی، `break` بی‌برچسب فقط داخلی را می‌شکند. غغنوس برای همین `loop` با برچسب دارد: `loop <برچسب>:` تا بی‌نهایت می‌چرخد و فقط `break` آن را می‌بندد.
 
-```qq
+```ghoghnoos
 let grid: [[Int]] = [[1, 2, 3], [4, 5, 6]]
 loop rows:
     var i = 0
@@ -1152,7 +1152,7 @@ n = 3
 
 گاهی نوع درست را داری ولی نامش گویا نیست: `Map[Str, Int]` همه‌جا تکرار می‌شود و خواننده نمی‌داند این «جدول امتیاز» است یا «تعداد بازدید». با `type` یک نام کوتاه و گویا برای همان نوع می‌سازی:
 
-```qq
+```ghoghnoos
 type Meters = Int
 type Table = Map[Str, Int]
 type Row = [Int]
@@ -1185,7 +1185,7 @@ print(len(r))
 
 `type` نامی دیگر برای همان نوع است؛ وقتی می‌خواهی دو مقدار با پایهٔ مشترک **دیگر با هم قاطی نشوند**، `newtype` بساز. `newtype Meters = Int` نوعی مستقل می‌سازد که فقط از طریق سازندهٔ `Meters(...)` و فیلد `.value` خوانده می‌شود:
 
-```qq
+```ghoghnoos
 newtype Meters = Int
 
 fn walk(d: Meters) -> Meters:
@@ -1200,7 +1200,7 @@ print(d, walk(d).value)
 
 چون `Meters` و `Int` دو نوع جدا هستند، هیچ‌کدام بی‌اجازه در جای دیگری نمی‌نشیند — نه `Int` در جای `Meters` و نه `Meters` در جای `Int`. هر دو جهت خطای کامپایل می‌دهد: «نوع اعلام‌شده Int با نوع مقدار Meters نمی‌خواند». پس هر جا امضای تابع `Meters` می‌خواهد، یعنی همان مفهوم:
 
-```qq
+```ghoghnoos
 newtype Meters = Int
 newtype Tag = Str
 
@@ -1292,7 +1292,7 @@ some 4
 
 ## پله ۱ — چه چیزی هنوز نیست
 
-این بخش عمداً صادق است: ققنوس امروز این‌ها را ندارد، پس اگر در آموزشی بیرون دیدی که با آن‌ها نمونه می‌نویسد، آن نمونه روی این نسخه کامپایل نمی‌شود.
+این بخش عمداً صادق است: غغنوس امروز این‌ها را ندارد، پس اگر در آموزشی بیرون دیدی که با آن‌ها نمونه می‌نویسد، آن نمونه روی این نسخه کامپایل نمی‌شود.
 
 - بازه به‌عنوان مقدار (`let r = 1..5`). بازه فقط داخل `for` و در برش (`xs[a..b]`) کار می‌کند.
 - `iterator`/`yield`، تابع بی‌نام، و تابع پویا در مقدار `const` (`comptime`). (ژنریک برای تابع آزاد کار می‌کند: `fn first[T](xs: [T]) -> T`.)
@@ -1306,7 +1306,7 @@ some 4
 
 ## پله ۲ — فایل
 
-```qq
+```ghoghnoos
 make_dir("/tmp/tut")
 write_file("/tmp/tut/note.txt", "خط اول\nخط دوم\n")
 let text = read_file("/tmp/tut/note.txt")
@@ -1323,11 +1323,11 @@ print(text.trim(), part_count(text, "\n"))
 
 ## پله ۲ — کتابخانه‌ها: هش
 
-کتابخانه‌های خود زبان با `import qq.<نام>` می‌آیند. نمونه: هش SHA3-256 از متن «abc».
+کتابخانه‌های خود زبان با `import gh.<نام>` می‌آیند. نمونه: هش SHA3-256 از متن «abc».
 
-```qq
-import qq.sha3
-import qq.crypto
+```ghoghnoos
+import gh.sha3
+import gh.crypto
 
 fn utf8(s: Str) -> [Int]:
     var out: [Int] = []
@@ -1342,8 +1342,8 @@ print(hex(sha3_256(utf8("abc"))))
 ```
 
 این عدد را می‌توانی با هر ابزار مستقل SHA3-256 هم بسنجی؛ همان است. کتابخانه‌های موجود:
-`qq.crypto`، `qq.sha3`، `qq.blake2`، `qq.blake3`، `qq.ed25519`، `qq.p256`، `qq.argon2`، `qq.kdf`، `qq.x509`،
-`qq.tls`، `qq.json`، `qq.jpeg`، `qq.audio`، `qq.web`، `qq.deflate` (فشرده‌سازی و بازکردن gzip/zlib) و `qq.zstd`.
+`gh.crypto`، `gh.sha3`، `gh.blake2`، `gh.blake3`، `gh.ed25519`، `gh.p256`، `gh.argon2`، `gh.kdf`، `gh.x509`،
+`gh.tls`، `gh.json`، `gh.jpeg`، `gh.audio`، `gh.web`، `gh.deflate` (فشرده‌سازی و بازکردن gzip/zlib) و `gh.zstd`.
 
 ---
 
@@ -1351,10 +1351,10 @@ print(hex(sha3_256(utf8("abc"))))
 
 هر کتابخانه چند تابع کوچک با نام روشن بیرون می‌دهد. `json_parse` مقدار `Option[Json]` می‌دهد، چون متن خراب باید رد شود؛ بعد با `json_get` کلید، با `json_at` اندیس و با `json_text`/`json_num` مقدار را می‌گیری.
 
-```qq
-import qq.json
+```ghoghnoos
+import gh.json
 
-let doc = "{\"name\": \"ققنوس\", \"year\": 1404, \"fast\": true}"
+let doc = "{\"name\": \"غغنوس\", \"year\": 1404, \"fast\": true}"
 match json_parse(doc):
     Some(j):
         print(json_text(json_get(j, "name")))
@@ -1364,7 +1364,7 @@ match json_parse(doc):
         print("JSON خراب است")
 ```
 ```text
-ققنوس
+غغنوس
 1404.0
 3
 ```
@@ -1375,10 +1375,10 @@ match json_parse(doc):
 
 ## پله ۲ — کتابخانه‌ها: نقش میخی
 
-`qq.mikhi` دو کار می‌کند: نقش‌های هندسی تزئینی می‌سازد (SVG و شیوه‌نامه با رنگ از متغیرهای شیوه‌نامه) و لایه‌ای برای سخت‌کردن خواندن کد دارد. همه‌چیز از یک بذر قطعی می‌آید، پس بذر یکسان همیشه همان نقش را می‌دهد.
+`gh.mikhi` دو کار می‌کند: نقش‌های هندسی تزئینی می‌سازد (SVG و شیوه‌نامه با رنگ از متغیرهای شیوه‌نامه) و لایه‌ای برای سخت‌کردن خواندن کد دارد. همه‌چیز از یک بذر قطعی می‌آید، پس بذر یکسان همیشه همان نقش را می‌دهد.
 
-```qq
-import qq.mikhi
+```ghoghnoos
+import gh.mikhi
 
 let s = mikhi_seed(7)
 let pattern = mikhi_tile(MikhiTile.Spiral, 48, s)
@@ -1399,8 +1399,8 @@ false true 62
 
 `mikhi_seal(code, s, checks)` متن برنامه را پیش از نشانهٔ سنجش با BLAKE3 هش می‌کند و هش را به چند سهم XOR می‌شکند؛ هر بررسی یک پنجرهٔ جدا از هش را با سهم‌های خودش می‌سنجد، پس وصله‌کردن یک نقطه همه را خاموش نمی‌کند. پاسخ به ناسازگاری، چاپ هشدار و ادامهٔ کار است، نه خراب‌کردن داده. `mikhi_build(src, s, level, mode)` هر دو حالت را یک‌جا می‌دهد: حالت `decorative`، `security` یا `both`، و سطح ۱ (نام‌ها) تا ۳ (نام‌ها + داده + یکپارچگی)؛ ورودی نامعتبر با `Result` برمی‌گردد، نه با فروپاشی.
 
-```qq
-import qq.mikhi
+```ghoghnoos
+import gh.mikhi
 
 let s = mikhi_seed(7)
 let src = "print(\"hi\")\n"
@@ -1429,33 +1429,33 @@ rejected
 
 هر کتابخانه فقط از چیزهایی استفاده می‌کند که خود زبان دارد؛ هیچ بستهٔ بیرونی و هیچ پیوند به کتابخانهٔ زبان دیگری لازم نیست.
 
-- `qq.crypto` — هش و رمزنگاری پایه: SHA-256/384/512، HMAC، HKDF، ChaCha20-Poly1305، AES-GCM، X25519، ECDSA روی P-256 و P-384، بررسی امضای RSA (PKCS#1 و PSS).
-- `qq.sha3` — SHA3-256/SHAKE. `qq.blake2` و `qq.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
-- `qq.argon2` و `qq.kdf` — مشتق‌گیری کلید از گذرواژه.
-- `qq.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `qq.tls` — کلاینت TLS 1.3.
-- `qq.web` — درخواست HTTP/1.1 با gzip و redirect و سقف بدنه.
-- `qq.json` — خواندن و نوشتن JSON. `qq.jpeg` و `qq.audio` — تصویر و صدا.
-- `qq.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `qq.zstd` — بازکردن فایل‌های `.zst`.
-- `qq.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `qq.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
-- `qq.numeric` — عدد دقیق: `BigInt` (صحیح با طول دلخواه) و `Decimal` (دهدهی با ممیز ثابت)، و نمایش فارسی `num_fa`/`pct_fa`.
-- `qq.units` — واحد اندازه‌گیری با بررسی در زمان کامپایل: `Meters`، `Seconds`، `Grams` و خویشاوندانشان، بدون هزینه در زمان اجرا.
-- `qq.math` — حساب اعشاری: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f`، `round_f`، و مثلثات/نمایی/لگاریتم: `exp`، `ln`، `log10`، `log2`، `sin`، `cos`، `tan`، `sin_cos`، `atan`، `atan2`، با نوع `Complex` (پلهٔ ۱۳).
-- `qq.rand` — عدد شبه‌تصادفی قطعی با دانه: `srand_from`، `rand_u63`، `rand_below`، `rand_int`، `rand_float`، `shuffle_i`، `seed_from_os`، `csprng_bytes` (پلهٔ ۱۴).
-- `qq.mikhi` — نقش تزئینی: `mikhi_seed`، `mikhi_glyphs`، `mikhi_border`، `mikhi_tile`، `mikhi_pattern`، `mikhi_animate`، `mikhi_palette`؛ و لایهٔ مقاوم‌سازی: `mikhi_rename`، `mikhi_encode`، `mikhi_lock`، `mikhi_seal`، `mikhi_build` (سطح ۱ تا ۳، حالت decorative/security/both).
-- `qq.time` — ساعت و تقویم: `now_ms`، `mono_us`، `DateTime`، `iso`، تبدیل میلادی/شمسی/قمری روی JDN، `weekday_from_jdn`، `jalali_leap`، `days_in_month`، `jalali_fa` و `hijri_fa`، `Duration` با `dur_*` و `datetime_shift`/`datetime_gap`، و منطقهٔ زمانی از پرونده‌های TZif سیستم با `tz_iso`/`tz_offset_min`/`tz_exists`/`tz_now_iso`، و متن محلی با `weekday_fa`/`date_fa`/`clock_fa`/`datetime_fa` (پلهٔ ۱۵).
-- `qq.test` — آزمون: `assert`، `assert_eq_int/str/list`، `assert_near`، `assert_ok/err`، چیدمان با `fixture`، ویژگی‌محور با `for_all_int/str/list` و آشفت‌سنجی با `fuzz_int`/`fuzz_bytes`، همه با دانهٔ قطعی و کوچک‌سازی نمونه (پلهٔ ۱۶).
-- `qq.unicode` — متن یونیکد روی دادهٔ UCD 18.0.0: خوشهٔ گرافیمی با `graphemes`/`grapheme_list`/`grapheme_count`/`grapheme_reverse`، مرز واژه با `words`/`word_list`/`word_breaks`، مرز جمله با `sentence_list`/`sentence_count`/`sentence_breaks`، نرمال‌سازی با `nfd`/`nfc`/`nfkd`/`nfkc` و `combining_class`، الگوریتم دوسویه با `bidi`/`bidi_levels`/`bidi_order`/`bidi_visual`، و صفت‌ها با `grapheme_class`/`word_class`/`sentence_class`/`is_extended_pictographic` (پلهٔ ۱۷).
+- `gh.crypto` — هش و رمزنگاری پایه: SHA-256/384/512، HMAC، HKDF، ChaCha20-Poly1305، AES-GCM، X25519، ECDSA روی P-256 و P-384، بررسی امضای RSA (PKCS#1 و PSS).
+- `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
+- `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
+- `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
+- `gh.web` — درخواست HTTP/1.1 با gzip و redirect و سقف بدنه.
+- `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
+- `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
+- `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
+- `gh.numeric` — عدد دقیق: `BigInt` (صحیح با طول دلخواه) و `Decimal` (دهدهی با ممیز ثابت)، و نمایش فارسی `num_fa`/`pct_fa`.
+- `gh.units` — واحد اندازه‌گیری با بررسی در زمان کامپایل: `Meters`، `Seconds`، `Grams` و خویشاوندانشان، بدون هزینه در زمان اجرا.
+- `gh.math` — حساب اعشاری: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f`، `round_f`، و مثلثات/نمایی/لگاریتم: `exp`، `ln`، `log10`، `log2`، `sin`، `cos`، `tan`، `sin_cos`، `atan`، `atan2`، با نوع `Complex` (پلهٔ ۱۳).
+- `gh.rand` — عدد شبه‌تصادفی قطعی با دانه: `srand_from`، `rand_u63`، `rand_below`، `rand_int`، `rand_float`، `shuffle_i`، `seed_from_os`، `csprng_bytes` (پلهٔ ۱۴).
+- `gh.mikhi` — نقش تزئینی: `mikhi_seed`، `mikhi_glyphs`، `mikhi_border`، `mikhi_tile`، `mikhi_pattern`، `mikhi_animate`، `mikhi_palette`؛ و لایهٔ مقاوم‌سازی: `mikhi_rename`، `mikhi_encode`، `mikhi_lock`، `mikhi_seal`، `mikhi_build` (سطح ۱ تا ۳، حالت decorative/security/both).
+- `gh.time` — ساعت و تقویم: `now_ms`، `mono_us`، `DateTime`، `iso`، تبدیل میلادی/شمسی/قمری روی JDN، `weekday_from_jdn`، `jalali_leap`، `days_in_month`، `jalali_fa` و `hijri_fa`، `Duration` با `dur_*` و `datetime_shift`/`datetime_gap`، و منطقهٔ زمانی از پرونده‌های TZif سیستم با `tz_iso`/`tz_offset_min`/`tz_exists`/`tz_now_iso`، و متن محلی با `weekday_fa`/`date_fa`/`clock_fa`/`datetime_fa` (پلهٔ ۱۵).
+- `gh.test` — آزمون: `assert`، `assert_eq_int/str/list`، `assert_near`، `assert_ok/err`، چیدمان با `fixture`، ویژگی‌محور با `for_all_int/str/list` و آشفت‌سنجی با `fuzz_int`/`fuzz_bytes`، همه با دانهٔ قطعی و کوچک‌سازی نمونه (پلهٔ ۱۶).
+- `gh.unicode` — متن یونیکد روی دادهٔ UCD 18.0.0: خوشهٔ گرافیمی با `graphemes`/`grapheme_list`/`grapheme_count`/`grapheme_reverse`، مرز واژه با `words`/`word_list`/`word_breaks`، مرز جمله با `sentence_list`/`sentence_count`/`sentence_breaks`، نرمال‌سازی با `nfd`/`nfc`/`nfkd`/`nfkc` و `combining_class`، الگوریتم دوسویه با `bidi`/`bidi_levels`/`bidi_order`/`bidi_visual`، و صفت‌ها با `grapheme_class`/`word_class`/`sentence_class`/`is_extended_pictographic` (پلهٔ ۱۷).
 
-شکل کار همه یکی است: `import qq.<نام>` در خط اول، بعد صدا زدن تابع. اگر تابعی `Option` برگرداند، با `match` بازش کن تا دادهٔ خراب برنامه را بی‌صدا نشکند.
+شکل کار همه یکی است: `import gh.<نام>` در خط اول، بعد صدا زدن تابع. اگر تابعی `Option` برگرداند، با `match` بازش کن تا دادهٔ خراب برنامه را بی‌صدا نشکند.
 
 ---
 
 ## پله ۲ — کتابخانه‌ها: ظرف‌های مقدارمحور
 
-`qq.collections` ظرف‌های آماده دارد: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap` و `SortedStrMap`. هیچ‌کدام محتوای خود را در جا عوض نمی‌کند؛ هر عملیات یک مقدار تازه برمی‌گرداند، پس نسخهٔ قبلی همیشه دست‌نخورده می‌ماند.
+`gh.collections` ظرف‌های آماده دارد: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap` و `SortedStrMap`. هیچ‌کدام محتوای خود را در جا عوض نمی‌کند؛ هر عملیات یک مقدار تازه برمی‌گرداند، پس نسخهٔ قبلی همیشه دست‌نخورده می‌ماند.
 
-```qq
-import qq.collections
+```ghoghnoos
+import gh.collections
 
 var q = deque([2])
 q = q.push_front(1)
@@ -1489,12 +1489,12 @@ Some("two")
 
 ## پله ۲ — فشرده‌سازی: zlib و zstd
 
-فشرده‌سازی همان کاری است که مرورگر و سرور پشت هر صفحهٔ وب می‌کنند. کتابخانهٔ `qq.deflate` هم فشرده می‌کند و هم باز می‌کند؛ `qq.zstd` فقط باز می‌کند (فایل‌های `.zst` که ابزار `zstd` ساخته است). نمونه:
+فشرده‌سازی همان کاری است که مرورگر و سرور پشت هر صفحهٔ وب می‌کنند. کتابخانهٔ `gh.deflate` هم فشرده می‌کند و هم باز می‌کند؛ `gh.zstd` فقط باز می‌کند (فایل‌های `.zst` که ابزار `zstd` ساخته است). نمونه:
 
-```qq
-import qq.deflate
+```ghoghnoos
+import gh.deflate
 
-let text = "ققنوس: زبان آزادی. ققنوس: زبان آزادی. ققنوس: زبان آزادی."
+let text = "غغنوس: زبان آزادی. غغنوس: زبان آزادی. غغنوس: زبان آزادی."
 let packed = zlib_compress(text, 9)
 print("خام", byte_len(text), "فشرده", byte_len(packed))
 match zlib_decompress(packed):
@@ -1504,7 +1504,7 @@ match zlib_decompress(packed):
         print("خراب شد")
 ```
 ```text
-خام 98 فشرده 56
+خام 98 فشرده 54
 برگشت برابر است: true
 ```
 
@@ -1516,12 +1516,12 @@ match zlib_decompress(packed):
 
 ## پله ۲ — آزمون نوشتن
 
-ققنوس `@test` دارد: تابعی با ویژگی `@test` و بدون پارامتر می‌نویسی و با `ghoghnoos test file.gh`
+غغنوس `@test` دارد: تابعی با ویژگی `@test` و بدون پارامتر می‌نویسی و با `ghoghnoos test file.gh`
 اجرایش می‌کنی — هر آزمون در مفسری تازه، و در پایان شمارش موفق/ناموفق با کد خروج ۱ اگر یکی شکست
 بخورد (پلهٔ ۸، «ویژگی‌ها با `@`»، نمونه‌اش را دارد). بدون `@test` هم آزمون در این پروژه یک **برنامهٔ معمولی** است که خودش بررسی می‌کند و
 `PASS` یا `FAIL` چاپ می‌کند؛ اگر همه سبز بودند با کد ۰ و اگر یکی قرمز بود با کد ۱ تمام می‌شود تا CI بفهمد.
 
-```qq
+```ghoghnoos
 fn check(name: Str, got: Int, want: Int) -> Int:
     if got == want:
         print("PASS", name)
@@ -1549,7 +1549,7 @@ PASS تقسیم صحیح
 
 پیام خطا محل دقیق (خط)، دلیل، و راه درست را می‌گوید. سه نمونهٔ واقعی:
 
-```qq
+```ghoghnoos
 let n = 3
 print(m)
 ```
@@ -1561,7 +1561,7 @@ print(m)
 
 روی متن هم متد می‌نویسی هم تابع: `t.len()` و `len(t)` هر دو تعداد حرف را می‌دهند و `byte_len(t)` تعداد بایت را؛ `t.is_empty()` هم می‌گوید متن خالی است یا نه.
 
-```qq
+```ghoghnoos
 fn greet(name: Str, mark: Str = "!") -> Str:
     return "سلام " + name + mark
 ```
@@ -1571,7 +1571,7 @@ fn greet(name: Str, mark: Str = "!") -> Str:
 
 یعنی پارامتر پیش‌فرض پشتیبانی نمی‌شود؛ مقدار پیش‌فرض را داخل بدنه بگذار.
 
-```qq
+```ghoghnoos
 let pi = 3.14
 print(pi * 2)
 ```
@@ -1621,7 +1621,7 @@ print(pi * 2)
 
 **۱) مجموع ۱ تا ۱۰۰ را حساب کن.**
 
-```qq
+```ghoghnoos
 var sum = 0
 for i in 1..101:
     sum = sum + i
@@ -1633,7 +1633,7 @@ print(sum)
 
 **۲) جدول ضرب ۳ را چاپ کن.**
 
-```qq
+```ghoghnoos
 for i in 1..6:
     print("3 ×", i, "=", 3 * i)
 ```
@@ -1647,7 +1647,7 @@ for i in 1..6:
 
 **۳) تابعی بنویس که بزرگ‌ترین عدد یک آرایه را بدهد.**
 
-```qq
+```ghoghnoos
 fn biggest(xs: [Int]) -> Int:
     var best = xs[0]
     for x in xs:
@@ -1663,7 +1663,7 @@ print(biggest([4, 9, 2, 7]))
 
 **۴) از یک فهرست نام، فقط نام‌های بلندتر از ۳ حرف را جدا کن.**
 
-```qq
+```ghoghnoos
 let names = ["علی", "سارا", "رضا", "محمد"]
 let long = names.filter((n) => len(n) > 3)
 print(long)
@@ -1674,7 +1674,7 @@ print(long)
 
 **۵) برنامه‌ای بنویس که خطا را با `Result` برگرداند و با `?` بالا ببرد: تقسیم ایمن.**
 
-```qq
+```ghoghnoos
 fn safe_div(a: Int, b: Int) -> Result[Int, Str]:
     if b == 0:
         return Err("تقسیم بر صفر")
@@ -1696,8 +1696,8 @@ match average(10, 4):
 
 **۶) یک دفترچهٔ تلفن کوچک را در فایل JSON ذخیره کن و شمارهٔ یک نفر را از آن بخوان.**
 
-```qq
-import qq.json
+```ghoghnoos
+import gh.json
 
 write_file("/tmp/tut/phone.json", "{\"ali\":\"0912\",\"sara\":\"0935\"}")
 match json_parse(read_file("/tmp/tut/phone.json")):
@@ -1712,9 +1712,9 @@ match json_parse(read_file("/tmp/tut/phone.json")):
 
 **۷) درستی یک فایل را با هش بسنج: اگر یک بایت عوض شود، هش عوض می‌شود.**
 
-```qq
-import qq.sha3
-import qq.crypto
+```ghoghnoos
+import gh.sha3
+import gh.crypto
 
 fn utf8(s: Str) -> [Int]:
     var out: [Int] = []
@@ -1787,10 +1787,10 @@ proj/
 └── geometry.gh    ← import می‌شود
 ```
 
-کتابخانه‌های خود زبان هم همین‌طورند، فقط با پیشوند `qq.`. مثلاً `import qq.json` کتابخانهٔ JSON زبان را می‌آورد:
+کتابخانه‌های خود زبان هم همین‌طورند، فقط با پیشوند `gh.`. مثلاً `import gh.json` کتابخانهٔ JSON زبان را می‌آورد:
 
-```qq
-import qq.json
+```ghoghnoos
+import gh.json
 
 match json_parse("{\"ok\": true}"):
     Some(x):
@@ -1814,7 +1814,7 @@ next(self) -> (Option[T], Self)
 
 حالت در خود مقدار می‌ماند و به بیرون نمی‌ریزد، پس هر گام فقط یک کپی از یک struct تخت است — بدون تخصیص حافظه.
 
-```qq
+```ghoghnoos
 struct Rng:
     i: Int
     n: Int
@@ -1836,10 +1836,10 @@ for x in Rng(0, 9, 3):
 6
 ```
 
-کتابخانهٔ آمادهٔ `qq.iter` چند تکرارگر تنبل دارد: `range(a, b)`، `skip(it, k)` و `take(it, k)`.
+کتابخانهٔ آمادهٔ `gh.iter` چند تکرارگر تنبل دارد: `range(a, b)`، `skip(it, k)` و `take(it, k)`.
 
-```qq
-import qq.iter
+```ghoghnoos
+import gh.iter
 
 for x in skip(range(0, 6), 4):
     print(x)
@@ -1911,19 +1911,19 @@ $ ghoghnoos check main.gh
 JSON یک قالب متنی برای داده است که همهٔ زبان‌ها می‌فهمند:
 
 ```text
-{"name": "ققنوس", "version": 2, "tags": ["lang", "crypto"]}
+{"name": "غغنوس", "version": 2, "tags": ["lang", "crypto"]}
 ```
 
 مقدارها یا در گیومه‌اند (رشته)، یا عددند، یا `true`/`false`، یا آرایه `[ ]`، یا شیء `{ }` تودرتو.
 
-خواندنش با `qq.json`: `json_parse` متن را می‌گیرد و `Option` برمی‌گرداند (یا JSON سالم، یا هیچ). بعد با
+خواندنش با `gh.json`: `json_parse` متن را می‌گیرد و `Option` برمی‌گرداند (یا JSON سالم، یا هیچ). بعد با
 `json_get` کلید را می‌گیری، `json_text` رشته را می‌دهد، `json_num` عدد را، `json_len` تعداد اعضای آرایه را و
 `json_at` عضو شماره‌دار آرایه را.
 
-```qq
-import qq.json
+```ghoghnoos
+import gh.json
 
-let text = "{\"name\":\"ققنوس\",\"version\":2,\"tags\":[\"lang\",\"crypto\"]}"
+let text = "{\"name\":\"غغنوس\",\"version\":2,\"tags\":[\"lang\",\"crypto\"]}"
 match json_parse(text):
     Some(j):
         print("نام:", json_text(json_get(j, "name")))
@@ -1934,7 +1934,7 @@ match json_parse(text):
         print("JSON خراب است")
 ```
 ```text
-نام: ققنوس
+نام: غغنوس
 نسخه: 2.0
 تعداد برچسب: 2
 برچسب دوم: crypto
@@ -1943,7 +1943,7 @@ match json_parse(text):
 دو چیز را حتماً به یاد داشته باش:
 
 - در داخل متن JSON، **کلیدها** باید در گیومهٔ دوتایی و معمولاً انگلیسی باشند. متن فارسی در **مقدارها** اشکالی ندارد.
-- اگر متنی که می‌نویسی خودش شامل `"` است، باید قبلش `\` بگذاری: `"{\"name\":\"ققنوس\"}"`. این را **escape** می‌گویند.
+- اگر متنی که می‌نویسی خودش شامل `"` است، باید قبلش `\` بگذاری: `"{\"name\":\"غغنوس\"}"`. این را **escape** می‌گویند.
 
 ### پوشه و فایل
 
@@ -1951,7 +1951,7 @@ match json_parse(text):
 `copy_file`، `rename_file`، `remove_file`، `is_dir`، `join_path` (چسباندن مسیر)، `dir_name` (پوشهٔ پدر)،
 `byte_len` (اندازهٔ بایتی) و `list_dir` (فهرست محتوای پوشه).
 
-```qq
+```ghoghnoos
 make_dir("/tmp/tut/lab")
 write_file("/tmp/tut/lab/note.txt", "سلام\n")
 print("پوشه است:", is_dir("/tmp/tut/lab"))
@@ -1989,7 +1989,7 @@ note.txt در فهرست پوشه هست: true
 
 ## پله ۵ — سرعت: مفسر و بومی
 
-ققنوس سه راه اجرا دارد و هر کدام جایی به کار می‌آید:
+غغنوس سه راه اجرا دارد و هر کدام جایی به کار می‌آید:
 
 | دستور | کار | سرعت شروع | سرعت اجرا |
 |---|---|---|---|
@@ -2000,7 +2000,7 @@ note.txt در فهرست پوشه هست: true
 برای سنجش زمان، `time_ms()` و `time_us()` ساعت سیستم را برمی‌گردانند (میلی‌ثانیه و میکروثانیه). این نمونه جمع
 یک میلیون عدد را حساب می‌کند و می‌گوید زیر پنج ثانیه تمام شد:
 
-```qq
+```ghoghnoos
 let t0 = time_ms()
 var s = 0
 for i in 1..1000000:
@@ -2041,7 +2041,7 @@ real	0m0.001s          # ۱ میلی‌ثانیه: فقط اجرا
 دور یک بار انجام می‌شود جمع می‌شود؛ برای همین کدساز حالت‌هایی را که **خودش می‌تواند اثبات کند** اندیس در
 محدوده است، بدون مقایسه می‌نویسد:
 
-```qq
+```ghoghnoos
 var xs: [Int] = [10, 20, 30, 40]
 var sum = 0
 for i in 0..len(xs):
@@ -2058,7 +2058,7 @@ print(sum)
 و همان خطای «بیرون از محدوده است» را می‌گیری. اثبات از حلقه بیرون نمی‌رود: هر جا شک باشد، بررسی نوشته می‌شود.
 
 اندازه‌گیری روی همین رایانه: برنامه‌ای با ده حلقهٔ اثبات‌شده و یک حلقهٔ غیرقابل‌اثبات، با حذف ۱۵۸۰۰ بایت و
-بدون حذف ۱۸۳۰۴ بایت شد — یعنی هر خواندن اثبات‌شده حدود ۲۲۶ بایت کد ماشین کم می‌کند. با `QQ_NO_BND=1` حذف
+بدون حذف ۱۸۳۰۴ بایت شد — یعنی هر خواندن اثبات‌شده حدود ۲۲۶ بایت کد ماشین کم می‌کند. با `GH_NO_BND=1` حذف
 خاموش می‌شود (همان کلید آزمون) و `bash scripts/bounds-test.sh` درستی، ماندن خطای محدوده و همین اختلاف اندازه را
 می‌سنجد.
 
@@ -2093,9 +2093,9 @@ print(sum)
 همان مقدار را بازتولید کند. **KDF** از یک رمز عبور و یک «نمک» تصادفی، کلید رمزنگاری می‌سازد تا دو کاربر با رمز
 یکسان، کلید یکسان نداشته باشند.
 
-```qq
-import qq.blake2
-import qq.kdf
+```ghoghnoos
+import gh.blake2
+import gh.kdf
 
 fn utf8(s: Str) -> [Int]:
     var out: [Int] = []
@@ -2119,8 +2119,8 @@ c81c797653aaa03b36b22122b8d97ef77a3d29c57d511d755ae1938b72e2739c
 امضا ثابت می‌کند یک پیام از صاحب کلید خصوصی آمده و دست نخورده است. برای **بررسی** امضا فقط کلید عمومی لازم است —
 همان کاری که سرورها هر روز می‌کنند. این بردار رسمی RFC 6979 است (منحنی P-256، پیام `sample`):
 
-```qq
-import qq.crypto
+```ghoghnoos
+import gh.crypto
 
 fn utf8(s: Str) -> [Int]:
     var out: [Int] = []
@@ -2147,10 +2147,10 @@ print("پیام دستکاری‌شده رد می‌شود:", not ecdsa_verify(p
 ### گواهی و HTTPS
 
 هر سایتی که با `https` باز می‌کنی یک **گواهی X.509** دارد که با همین امضاها زنجیره‌ای به یک «ریشهٔ مورد اعتماد»
-می‌رسد. کتابخانهٔ `qq.x509` می‌تواند ریشه‌های CA خود سیستم را بخواند:
+می‌رسد. کتابخانهٔ `gh.x509` می‌تواند ریشه‌های CA خود سیستم را بخواند:
 
-```qq
-import qq.x509
+```ghoghnoos
+import gh.x509
 
 let n = system_roots()
 print("انبار ریشه‌های CA سیستم خوانده شد:", n > 0)
@@ -2160,10 +2160,10 @@ clear_roots()
 انبار ریشه‌های CA سیستم خوانده شد: true
 ```
 
-توابع آماده در `qq.x509`: `pem_certs` (جدا کردن گواهی‌ها از متن PEM)، `load_roots` / `load_roots_dir`
+توابع آماده در `gh.x509`: `pem_certs` (جدا کردن گواهی‌ها از متن PEM)، `load_roots` / `load_roots_dir`
 (بار کردن ریشه‌ها از فایل یا پوشه)، `verify_chain(chain, host, now)` (بررسی زنجیره برای یک دامنه در یک زمان) و
 `cert_usage` / `cert_allows_server_auth` (کاربرد مجاز گواهی). نحوهٔ استفادهٔ واقعی‌شان در
-`language/lib/qq/tls.gh` است.
+`language/lib/gh/tls.gh` است.
 
 ---
 
@@ -2172,7 +2172,7 @@ clear_roots()
 وقتی `impl` برای `Eq` یا `Show` می‌نویسی، بدنه‌اش همیشه یک شکل است: برای هر فیلد مقایسه یا چاپ کن. `@derive` همین را
 خودش می‌نویسد؛ تو فقط نام traitها را بالای `struct` می‌آوری:
 
-```qq
+```ghoghnoos
 @derive(Eq, Ord, Hash, Show, Clone, Default)
 struct Point:
     x: Int
@@ -2201,8 +2201,8 @@ print("پیش‌فرض:", Point_default().show())
 `Serialize` و `Deserialize` متن JSON می‌سازند و می‌خوانند؛ خواندن همیشه `Option` برمی‌گرداند، پس ورودی خراب به `None`
 می‌رسد و برنامه بی‌صدا مقدار جعلی نمی‌سازد:
 
-```qq
-import qq.json
+```ghoghnoos
+import gh.json
 
 @derive(Serialize, Deserialize, Show)
 struct User:
@@ -2234,7 +2234,7 @@ JSON: {"id": 7, "email": "a@b.c"}
 
 `@deprecated` متن دلیل می‌خواهد و هر جا تابع صدا زده شود، پیش از اجرا یک هشدار می‌دهد؛ برنامه با کد ۰ ادامه می‌دهد:
 
-```qq
+```ghoghnoos
 @deprecated("از add_new استفاده کنید")
 fn add_old(a: Int, b: Int) -> Int:
     return a + b
@@ -2255,7 +2255,7 @@ print(str(add_new(1, 2)))
 عبارت باشد (بدون `let` و بدون صدا زدن خودش)، و آرگومان‌ها عدد یا متغیر باشند. با `ghoghnoos ast` می‌بینی که `sq(6)`
 به `6 * 6` تبدیل شده است؛ صدا زدنی که آرگومانش یک عبارت محاسبه‌شده است (مثل `sq(n + 1)`) همان `Call` می‌ماند:
 
-```qq
+```ghoghnoos
 @inline
 fn sq(x: Int) -> Int:
     return x * x
@@ -2277,7 +2277,7 @@ print(str(total(3)))
 `PASS` یا `FAIL` می‌گیرد و کد خروج ۱ می‌شود اگر یکی شکست بخورد. آزمونِ بدون برگشت وقتی موفق است که خطای زمان اجرا
 نده؛ آزمونِ `Result` وقتی شکست می‌خورد که `Err` برگرداند:
 
-```qq
+```ghoghnoos
 @test
 fn add_works():
     let s = 2 + 2
@@ -2312,12 +2312,12 @@ add: 4
 ## پله ۹ — عدد دقیق: BigInt و Decimal
 
 `Int` محدود است و `Float` گرد می‌کند؛ برای پول، سود بانکی و اعداد علمی به دقت دهدهی نیاز داری. کتابخانهٔ
-`qq.numeric` هر دو را دارد و چون فقط از struct و آرایهٔ خود زبان ساخته شده، خروجی‌اش در مفسر و بومی یکی است.
+`gh.numeric` هر دو را دارد و چون فقط از struct و آرایهٔ خود زبان ساخته شده، خروجی‌اش در مفسر و بومی یکی است.
 
 `BigInt` عدد صحیح با طول دلخواه است؛ ورودش با `big_from_str` و `big_from_int` است و خروجش با `big_to_str`:
 
-```qq
-import qq.numeric
+```ghoghnoos
+import gh.numeric
 
 let a = big_from_str("123456789012345678901234567890")
 print(big_to_str(big_mul(a, big_from_str("987654321098765432109876543210"))))
@@ -2339,8 +2339,8 @@ print(big_to_str(dm.0), big_to_str(dm.1))
 `Decimal` همان عدد را با ممیز ثابتِ دقیق دارد: مقدارش «صحیح × ۱۰^-scale» است، پس `0.1 + 0.2` همان چیزی می‌شود
 که انتظار داری، نه `0.30000000000000004`:
 
-```qq
-import qq.numeric
+```ghoghnoos
+import gh.numeric
 
 print(dec_to_str(dec_add(dec_from_str("0.1"), dec_from_str("0.2"))))
 print(dec_to_str(dec_mul(dec_from_str("1.5"), dec_from_str("2.25"))))
@@ -2360,12 +2360,12 @@ print(dec_to_str(dec_round(dec_from_str("2.355"), 2)))
 ## پله ۱۰ — واحد اندازه‌گیری: متر، ثانیه، گرم
 
 فرض کن طول و زمان را با هم جمع می‌کنی یا سرعت را جای فاصله می‌گذاری؛ برنامه اجرا می‌شود و عددی بی‌معنا می‌دهد.
-`qq.units` هر واحد را یک `newtype` روی `Int` می‌سازد، پس **کامپایلر واحدها را از هم جدا می‌داند**: جمع متر با ثانیه
+`gh.units` هر واحد را یک `newtype` روی `Int` می‌سازد، پس **کامپایلر واحدها را از هم جدا می‌داند**: جمع متر با ثانیه
 خطای کامپایل است، نه عدد غلط. در عوض برنامهٔ خروجی همان کد عدد صحیح است — هیچ بسته‌بندی، هیچ تخصیص و هیچ کندی
 در زمان اجرا ندارد؛ یک حلقه با سی میلیون جمعِ `Meters` همان‌قدر یک حلقه با `Int` طول می‌کشد.
 
-```qq
-import qq.units
+```ghoghnoos
+import gh.units
 
 let d = meters(120)
 let t = seconds(60)
@@ -2390,8 +2390,8 @@ print(km_to_meters(kilometers(2)).value)
 - جمع، تفریق و مقایسهٔ دو واحد مختلف خطاست.
 - گذاشتن واحد در متغیر `Int` خطاست؛ برای بیرون آوردن عدد ساده `.value` را بنویس.
 
-```qq
-import qq.units
+```ghoghnoos
+import gh.units
 
 let d = meters(100)
 print((d + meters(5)).value)
@@ -2406,8 +2406,8 @@ true true
 
 حالا همان اشتباهی که اول گفتم؛ این بار برنامه اجرا نمی‌شود:
 
-```qq
-import qq.units
+```ghoghnoos
+import gh.units
 
 let d = meters(5)
 let t = seconds(3)
@@ -2419,8 +2419,8 @@ print((d + t).value)
 
 همین محافظ روی آرگومان تابع هم هست؛ اگر جای متر ثانیه بدهی، خطا نام تابع و شمارهٔ آرگومان را می‌گوید:
 
-```qq
-import qq.units
+```ghoghnoos
+import gh.units
 
 fn pace(m: Meters, s: Seconds) -> MetersPerSecond:
     return MetersPerSecond(m.value / s.value)
@@ -2445,7 +2445,7 @@ print(pace(seconds(2), seconds(2)).value)
 داری یک‌بار جداگانه پاک‌سازی بنویسی، دیر یا زود یک مسیر فراموش می‌شود. `defer` می‌گوید «این فراخوانی را موقع
 خروج از تابع اجرا کن»، مهم نیست از کدام راه خارج شوی. اگر چند `defer` باشد، آخرین اول اجرا می‌شود:
 
-```qq
+```ghoghnoos
 global trace: [Str] = []
 
 fn note(s: Str):
@@ -2471,7 +2471,7 @@ for x in trace:
 دو قاعده دارد و هر دو در زمان کامپایل بررسی می‌شوند. اول، بعد از `defer` باید یک فراخوانی تابع بیاید؛
 هر چیز دیگری خطاست:
 
-```qq
+```ghoghnoos
 fn f():
     defer 5
 ```
@@ -2482,7 +2482,7 @@ fn f():
 دوم، `defer` فقط در سطح بالای بدنهٔ تابع معنا دارد؛ همان‌جایی که خروج تابع یعنی پایان آن. داخل `if` یا حلقه
 نمی‌شود نوشت، چون دیگر معلوم نیست «پایان تابع» کجاست:
 
-```qq
+```ghoghnoos
 fn f(n: Int) -> Int:
     if n > 0:
         defer print("درون شرط")
@@ -2506,7 +2506,7 @@ print(f(1))
 رسیده که ادامه دادن با آن بی‌معناست. برای همین حالت‌ها `panic` هست: پیام را روی خطای استاندارد می‌نویسد،
 رد پشتهٔ فراخوانی‌ها را نشان می‌دهد و برنامه را با کد خروج ۱ می‌بندد.
 
-```qq
+```ghoghnoos
 fn inner(n: Int) -> Int:
     if n > 2:
         panic("مقدار زیاد است")
@@ -2529,7 +2529,7 @@ panic [خط 3]: مقدار زیاد است
 
 `panic` دقیقاً یک آرگومان متنی می‌گیرد؛ هر چیز دیگری در زمان کامپایل رد می‌شود:
 
-```qq
+```ghoghnoos
 panic(5)
 ```
 ```text
@@ -2538,7 +2538,7 @@ panic(5)
 
 پیام می‌تواند ساخته‌شده باشد؛ هر متنی که به `panic` برسد همان چاپ می‌شود:
 
-```qq
+```ghoghnoos
 fn half(x: Int) -> Int:
     if x % 2 != 0:
         panic("عدد " + str(x) + " فرد است")
@@ -2558,7 +2558,7 @@ panic [خط 3]: عدد 7 فرد است
 رد پشته در بازگشت هم درست است: هر فراخوانی یک قاب می‌گذارد و با برگشت برمی‌دارد. اگر تابعی خودش را
 بازگشتی صدا بزند، به تعداد قاب‌های زنده، خط تکراری می‌بینی:
 
-```qq
+```ghoghnoos
 fn deep(n: Int) -> Int:
     if n == 0:
         panic("رسید به صفر")
@@ -2585,14 +2585,14 @@ panic [خط 3]: رسید به صفر
 ---
 
 
-## پلهٔ ۱۳ — حساب اعشاری: `qq.math`
+## پلهٔ ۱۳ — حساب اعشاری: `gh.math`
 
-`abs`، `min` و `max` فقط برای عدد صحیح‌اند و اعشاری نمی‌پذیرند؛ به جایش کتابخانهٔ `qq.math` نسخهٔ اعشاری
-هر کدام را با پسوند `_f` دارد، به‌همراه ریشهٔ دوم و توان. همه در ققنوس نوشته شده‌اند و خروجی‌شان در
+`abs`، `min` و `max` فقط برای عدد صحیح‌اند و اعشاری نمی‌پذیرند؛ به جایش کتابخانهٔ `gh.math` نسخهٔ اعشاری
+هر کدام را با پسوند `_f` دارد، به‌همراه ریشهٔ دوم و توان. همه در غغنوس نوشته شده‌اند و خروجی‌شان در
 مفسر و بومی یکی است.
 
-```qq
-import qq.math
+```ghoghnoos
+import gh.math
 print(sqrt(2.0))
 print(sqrt(144.0))
 print(pow_f(2.0, 10))
@@ -2613,8 +2613,8 @@ print(pow_f(2.0, -2))
 گرد کردن قاعدهٔ روشن دارد: `.5` همیشه دور از صفر گرد می‌شود و `floor`/`ceil` برای عدد منفی هم درست
 کار می‌کنند:
 
-```qq
-import qq.math
+```ghoghnoos
+import gh.math
 print(round_f(2.5), round_f(-2.5))
 print(floor_f(-2.5), ceil_f(-2.5))
 print(clamp_f(9.0, 1.0, 5.0))
@@ -2629,8 +2629,8 @@ print(min_f(2.5, 1.5), max_f(2.5, 1.5))
 
 با همین چند تابع می‌شود هندسهٔ واقعی نوشت؛ فاصلهٔ دو نقطه ریشهٔ دوم مجموع مربع‌هاست:
 
-```qq
-import qq.math
+```ghoghnoos
+import gh.math
 struct Point:
     x: Float
     y: Float
@@ -2648,17 +2648,17 @@ print("\{distance(Point(x: 0.0, y: 0.0), Point(x: 1.0, y: 1.0)):.4f}")
 1.4142
 ```
 
-`qq.math` عمداً کوچک است: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f` و
+`gh.math` عمداً کوچک است: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f` و
 `round_f`. توابع مثلثاتی و لگاریتم با دقت مستند در بند G804 می‌آیند، نه پیش از آن.
 
 ---
 
 ### مثلثات، نمایی و لگاریتم
 
-`qq.math` توابع مثلثاتی و نمایی را هم دارد. دقتشان از روی الگوریتم‌های منتشرشده با کاهش بازه (Cody–Waite با تقسیم ثابت‌ها به دو و سه بخش) ساخته شده و روی همین ماشین اندازه‌گیری شده است: `exp` و `ln` حداکثر ۲ واحد آخر (ulp)، `sin` و `cos` برای |x| ≤ ۱۰^۶ حداکثر ۴ واحد آخر، و `atan` حداکثر ۲ واحد آخر خطا دارند. برای زاویه‌های بسیار بزرگ، خطای `sin`/`cos` با اندازهٔ زاویه بالا می‌رود (در ۱۰^۹ کمتر از ۵×۱۰^-۸)؛ اگر دقت بیشتری خواستید، خودتان زاویه را به بازهٔ کوچک کاهش دهید.
+`gh.math` توابع مثلثاتی و نمایی را هم دارد. دقتشان از روی الگوریتم‌های منتشرشده با کاهش بازه (Cody–Waite با تقسیم ثابت‌ها به دو و سه بخش) ساخته شده و روی همین ماشین اندازه‌گیری شده است: `exp` و `ln` حداکثر ۲ واحد آخر (ulp)، `sin` و `cos` برای |x| ≤ ۱۰^۶ حداکثر ۴ واحد آخر، و `atan` حداکثر ۲ واحد آخر خطا دارند. برای زاویه‌های بسیار بزرگ، خطای `sin`/`cos` با اندازهٔ زاویه بالا می‌رود (در ۱۰^۹ کمتر از ۵×۱۰^-۸)؛ اگر دقت بیشتری خواستید، خودتان زاویه را به بازهٔ کوچک کاهش دهید.
 
-```qq
-import qq.math
+```ghoghnoos
+import gh.math
 print(sin(0.5))
 print(cos(0.5))
 print(exp(1.0))
@@ -2680,18 +2680,18 @@ print(c_arg(z))
 
 توابع تازه: `exp`، `ln`، `log10`، `log2`، `sin`، `cos`، `tan`، `sin_cos` (هر دو را با یک بار کاهش بازه می‌دهد)، `atan`، `atan2`. عدد مختلط هم نوع `Complex` است با `c_add`، `c_sub`، `c_mul`، `c_div`، `c_abs`، `c_arg`، `c_exp` و `c_log`؛ هر کدام مقدار تازه برمی‌گرداند و چیزی را در جای خود عوض نمی‌کند. `log2` توان‌های کامل دو را دقیق می‌دهد (`log2(8.0)` برابر ۳٫۰ است) و برای بقیهٔ مقادیر خطایش از حداکثر یک واحد آخر بیشتر نیست.
 
-`BigInt` و `Decimal` هم در `qq.numeric` هستند و پیش‌تر در پلهٔ عدد دقیق معرفی شدند.
+`BigInt` و `Decimal` هم در `gh.numeric` هستند و پیش‌تر در پلهٔ عدد دقیق معرفی شدند.
 
 ---
 
-## پلهٔ ۱۴ — عدد تصادفی: `qq.rand`
+## پلهٔ ۱۴ — عدد تصادفی: `gh.rand`
 
 تا اینجا هر برنامه‌ای که نوشتیم هر بار همان نتیجه را می‌داد. برای بازی، شبیه‌سازی و آزمونِ الگوریتم عدد
-تصادفی لازم است. `qq.rand` یک مولد شبه‌تصادفیِ **قطعی** دارد: با یک دانهٔ یکسان همیشه همان دنباله را می‌دهد،
+تصادفی لازم است. `gh.rand` یک مولد شبه‌تصادفیِ **قطعی** دارد: با یک دانهٔ یکسان همیشه همان دنباله را می‌دهد،
 پس می‌شود روی آن آزمون نوشت؛ و برای کارهای حساس، `seed_from_os` دانه را از منبع تصادفی سیستم می‌گیرد.
 
-```qq
-import qq.rand
+```ghoghnoos
+import gh.rand
 srand_from(42)
 print(rand_below(100))
 print(rand_below(100))
@@ -2711,9 +2711,9 @@ print(dice[0])
 یک کپی از آرایه را با روش فیشر–ییتس به هم می‌ریزد و کپی اصلی دست‌نخورده می‌ماند.
 
 مولد `xoshiro256**` است که دانه‌اش با `SplitMix64` گسترده می‌شود؛ هر دو الگوریتم‌های منتشرشده‌اند و همین‌جا در
-ققنوس پیاده شده‌اند. برای کلید و نانس، این مولد به کار نمی‌آید (کسی که دانه را بداند دنباله را می‌داند)؛
+غغنوس پیاده شده‌اند. برای کلید و نانس، این مولد به کار نمی‌آید (کسی که دانه را بداند دنباله را می‌داند)؛
 `seed_from_os` دانه را از منبع تصادفی سیستم می‌گیرد و `csprng_bytes(n)` فهرستی از n بایت (۰ تا ۲۵۵) از
-همان منبع می‌دهد که تکرارپذیر نیست. یک نکتهٔ پیاده‌سازی که به کار می‌آید: `Int` در ققنوس روی سرریز خطا می‌دهد، پس ضرب
+همان منبع می‌دهد که تکرارپذیر نیست. یک نکتهٔ پیاده‌سازی که به کار می‌آید: `Int` در غغنوس روی سرریز خطا می‌دهد، پس ضرب
 ۶۴ بیتی نمی‌تواند با یک `*` انجام شود؛ هر واژهٔ ۶۴ بیتی جفت `[lo, hi]` از دو نیمهٔ ۳۲ بیتی است و ضرب در
 اندام‌های ۱۶ بیتی انجام می‌شود تا هیچ مقدار میانی از بازهٔ مجاز بیرون نزند. همین پیاده‌سازی در مفسر و بومی
 خروجی یکسان می‌دهد و با دنبالهٔ مرجع بایت‌به‌بایت برابر است.
@@ -2722,14 +2722,14 @@ print(dice[0])
 (یکصد هزار قرعه در ۰٫۲۶ ثانیه). برای بازی و شبیه‌سازی کافی است؛ اگر روزی حجمی بزرگ‌تر لازم شد، نسخهٔ
 بومیِ سریع‌تر می‌تواند در همین کتابخانه جا بگیرد بی‌آنکه رابطش عوض شود.
 
-## پلهٔ ۱۵ — زمان و تقویم: `qq.time`
+## پلهٔ ۱۵ — زمان و تقویم: `gh.time`
 
 تا این پله هر عددی را خودمان می‌ساختیم. ساعت و تاریخ را سیستم دارد: `now_ms()` زمان دیوار ساعت را
 به میلی‌ثانیه از مبدأ ۱۹۷۰ (UTC) می‌دهد و `mono_us()` ساعت یکنواخت را به میکروثانیه که هرگز عقب
-نمی‌رود و برای اندازه‌گیری مدت درست است. بقیهٔ کار در `qq.time` است.
+نمی‌رود و برای اندازه‌گیری مدت درست است. بقیهٔ کار در `gh.time` است.
 
-```qq
-import qq.time
+```ghoghnoos
+import gh.time
 
 let t = datetime_from_ms(1700000000000, IRAN_OFFSET)
 print(iso(t))
@@ -2750,8 +2750,8 @@ weekday: 3
 تبدیل تقویم با شمارهٔ روز ژولیوسی (JDN) و حساب صحیح انجام می‌شود؛ نه اعشاری، نه گردکردن. شمسی و قمری
 هر دو از میلادی و به میلادی برمی‌گردند و در هر دو جهت هیچ روزی گم نمی‌شود:
 
-```qq
-import qq.time
+```ghoghnoos
+import gh.time
 
 let d = civil_from_jalali(1403, 1, 1)
 print("\{d.year:04}-\{d.month:02}-\{d.day:02}")
@@ -2783,8 +2783,8 @@ days 2024-02: 29
 رفت‌وبرگشت برای هر روز سال‌های ۱۸۰۰ تا ۲۱۰۰ میلادی و هر روز سال‌های ۱۱۷۸ تا ۱۵۰۰ شمسی صفر خطا
 دارد. نمونهٔ کوچک‌ترش را خودت هم می‌توانی بنویسی:
 
-```qq
-import qq.time
+```ghoghnoos
+import gh.time
 
 var bad = 0
 var y = 2020
@@ -2810,8 +2810,8 @@ mismatches: 0
 دقیق است و با هم مقایسه می‌شود. `dur_fa` آن را به جملهٔ فارسی و `dur_clock` به ساعت:دقیقه:ثانیه
 برمی‌گرداند، و `datetime_shift`/`datetime_gap` بازه را به لحظه گره می‌زنند:
 
-```qq
-import qq.time
+```ghoghnoos
+import gh.time
 
 let d = dur_add(duration_h(2), duration_min(30))
 print(dur_fa(d))
@@ -2837,8 +2837,8 @@ print(dur_hours(datetime_gap(night, datetime_shift(night, duration_h(36)))))
 زیر `/usr/share/zoneinfo` است، پس تاریخ تغییر ساعت هم درست خوانده می‌شود. منطقهٔ نبوده `None`
 می‌دهد، نه صفر:
 
-```qq
-import qq.time
+```ghoghnoos
+import gh.time
 
 let t = 1796000000
 print(tz_iso("UTC", t))
@@ -2862,9 +2862,9 @@ None
 عددها با `num_fa` گروه‌بندی و با ارقام فارسی نوشته می‌شوند. درصد هم بدون اعشاری شناور ساخته می‌شود —
 یک رقم اعشار از تقسیم صحیح:
 
-```qq
-import qq.time
-import qq.numeric
+```ghoghnoos
+import gh.time
+import gh.numeric
 
 let dt = datetime_from_ms(1796000000 * 1000, 210)
 print(datetime_fa(dt))
@@ -2879,15 +2879,15 @@ print(pct_fa(1, 8))
 
 `date_fa` و `clock_fa` همین دو تکه را جدا می‌دهند، و `pct_fa` برای مخرج صفر «—» می‌نویسد، نه تقسیم بر صفر.
 
-## پلهٔ ۱۶ — آزمون: `qq.test`
+## پلهٔ ۱۶ — آزمون: `gh.test`
 
 زیرساخت آزمون دو لایه دارد. لایهٔ اول در خود کامپایلر است: `ghoghnoos test file.gh` هر تابع
 `@test` را در مفسر جدا اجرا می‌کند و خروجی، `Result[Bool, Str]` است — `Ok` یعنی موفق، `Err` یعنی
-شکست با پیام. لایهٔ دوم کتابخانهٔ `qq.test` است که پیام‌های خطای خوانا، چیدمان (fixture)، آزمون
+شکست با پیام. لایهٔ دوم کتابخانهٔ `gh.test` است که پیام‌های خطای خوانا، چیدمان (fixture)، آزمون
 ویژگی‌محور و آشفت‌سنجی (fuzz) را روی همین زیرساخت می‌سازد.
 
-```qq
-import qq.test
+```ghoghnoos
+import gh.test
 
 let r1 = assert_eq_int(2 + 2, 5, "جمع")
 match r1:
@@ -2913,7 +2913,7 @@ match r2:
 «انتظار» را جدا می‌نویسد، پس اشکال را خود پیام لو می‌دهد. دیگری اینکه `for_all_int` صد عدد
 تصادفی را امتحان کرد و در نخستین شکست، نمونه را کوچک کرد: ویژگی روی ۹۷ شکست خورد ولی کمینهٔ
 نمونه‌ای که ویژگی را خراب می‌کند ۱۲ است (هر عددی بزرگ‌تر یا مساوی ۱۰ ویژگی را می‌شکند و جست‌وجوی
-دوگانه به ۱۲ می‌رسد). این کوچک‌سازی (shrinking) تکرارپذیر است، چون دانهٔ `qq.rand` ثابت است؛
+دوگانه به ۱۲ می‌رسد). این کوچک‌سازی (shrinking) تکرارپذیر است، چون دانهٔ `gh.rand` ثابت است؛
 همین اجرا دوباره همان ۹۷ و همان ۱۲ را می‌دهد.
 
 تعداد تکرار و بازه در دست توست؛ `for_all_str` و `for_all_list` همین کار را روی رشته‌های
@@ -2922,8 +2922,8 @@ match r2:
 
 یک فایل آزمون واقعی با یک ویژگی:
 
-```qq
-import qq.test
+```ghoghnoos
+import gh.test
 
 @test
 fn prop_even_double() -> Result[Bool, Str]:
@@ -2945,16 +2945,16 @@ PASS  prop_even_double
 `FAIL` با پیام، و در پایان شمارش موفق/ناموفق می‌نویسد؛ کد خروج ۱ اگر یکی شکست بخورد. پس همان
 تابع‌هایی که اینجا صدا زدیم، در خط فرمان هم خودکار اجرا می‌شوند و همین نتیجه را می‌دهند.
 
-## پلهٔ ۱۷ — متن یونیکد: `qq.unicode`
+## پلهٔ ۱۷ — متن یونیکد: `gh.unicode`
 
 متن فارسی با بایت یا حتی با «نویسه» شمرده نمی‌شود: نیم‌فاصله (ZWNJ) بخشی از واژه است، اعراب و
-تشدید روی حرف می‌نشینند، پرچم یک ایموجی است و پرچم کشورها از دو نویسه ساخته می‌شود. `qq.unicode`
+تشدید روی حرف می‌نشینند، پرچم یک ایموجی است و پرچم کشورها از دو نویسه ساخته می‌شود. `gh.unicode`
 همین مرزها را می‌دهد و روی دادهٔ رسمی یونیکد (UCD 18.0.0) کار می‌کند؛ داده در
-`language/lib/qq/unicode_data.gh` است و با `language/tools/gen_unicode.gh` از فایل‌های UCD بازتولید
+`language/lib/gh/unicode_data.gh` است و با `language/tools/gen_unicode.gh` از فایل‌های UCD بازتولید
 می‌شود.
 
-```qq
-import qq.unicode
+```ghoghnoos
+import gh.unicode
 
 print(grapheme_count("می‌رود"))
 print(grapheme_list("ای🇮🇷ن"))
@@ -2987,8 +2987,8 @@ print(sentence_count("این یک جمله است. این جملهٔ دوم اس
 می‌کند، NFD برعکس بازشان می‌کند، و NFKC/NFKD شکل‌های سازگاری (لیگاتور «fi»، عدد محصور ①) را هم به
 حروف ساده می‌شکنند. هجاهای هانگول الگوریتمی‌اند و جدول نمی‌خواهند.
 
-```qq
-import qq.unicode
+```ghoghnoos
+import gh.unicode
 
 let decomposed = "e" + from_code(769)
 print(nfc(decomposed) == from_code(233))
@@ -3010,8 +3010,8 @@ true
 نویسه‌هایی مثل علامت‌های جهت که خودشان در متن نمی‌مانند)، `bidi_order` ترتیب نمایش را بر حسب
 اندیس منطقی، و `bidi_visual` خودِ رشتهٔ مرتب‌شده را.
 
-```qq
-import qq.unicode
+```ghoghnoos
+import gh.unicode
 
 let line = "سلام abc 123"
 print(bidi_levels(line, 1))
@@ -3046,7 +3046,7 @@ I1/I2 و L1/L2. صحت‌سنج همان روش بقیهٔ بخش است: `bash 
 هم‌زمان تغییر می‌دهند. `sink` همین را در زمان کامپایل می‌بندد: پارامتر با `sink` اعلام می‌شود و آرگومانش باید
 متغیر باشد؛ از آن لحظه، آن متغیر دیگر قابل استفاده نیست:
 
-```qq
+```ghoghnoos
 fn consume(sink a: Str) -> Str:
     return a
 
@@ -3060,7 +3060,7 @@ print(b)
 
 استفادهٔ دوباره از همان متغیر، حتی برای چاپ، خطای زمان کامپایل است — نه افتادن در زمان اجرا:
 
-```qq
+```ghoghnoos
 fn consume(sink a: Str) -> Str:
     return a
 
@@ -3075,7 +3075,7 @@ print(a)
 اگر قبل از فراخوانی از مقدار نسخه بگیری، همان نسخه سالم می‌ماند و مالکیت اصل مقدار منتقل می‌شود. و آرگومان
 `sink` نمی‌تواند متن ثابت یا عبارت باشد، چون مالکیتی ندارد که منتقل شود:
 
-```qq
+```ghoghnoos
 fn consume(sink a: Str) -> Str:
     return a
 
@@ -3094,7 +3094,7 @@ print(consume("سلام"))
 مقدار نهایی‌اش هنگام بازگشت داخل همان متغیر تو نوشته می‌شود. آرگومانش باید متغیر `var` باشد، چون چیزی است که
 عوض می‌شود:
 
-```qq
+```ghoghnoos
 fn bump(inout n: Int):
     n = n + 1
 
@@ -3110,7 +3110,7 @@ print(x)
 مفسر و در کدساز بومی یکسان. اگر متغیر را با `let` تعریف کرده باشی، `inout` رد می‌شود، و متن ثابت هم آرگومان
 معتبری نیست:
 
-```qq
+```ghoghnoos
 fn bump(inout n: Int):
     n = n + 1
 
@@ -3129,7 +3129,7 @@ bump(1)
 قرض است: نگاهی به همان جای مشخص، بی‌کپی، بی‌افزایش شمارش ارجاع و بی‌انتقال مالکیت. مالک سر جایش می‌ماند و
 بعد از فراخوانی کاملاً سالم است:
 
-```qq
+```ghoghnoos
 fn total(items: [Int]) -> Int:
     var s = 0
     for x in items:
@@ -3150,7 +3150,7 @@ print(len(nums))
 قرض فقط از یک «جای مشخص» گرفته می‌شود — متغیر، فیلد struct یا اندیس آرایه — نه از مقداری که همین حالا ساخته
 شده و جایی ندارد:
 
-```qq
+```ghoghnoos
 fn take(s: Str) -> Int:
     return len(s)
 
@@ -3163,7 +3163,7 @@ print(take(&("a" + "b")))
 و چون قرض چیزی را مالک نیست، عمرش به همان فراخوانی است: نه می‌شود در متغیر نگهش داشت و نه می‌شود از تابع
 برگرداند. این قاعده، به‌جای lifetime صریح در امضا (D-016)، همه‌ی استفاده‌های خطرناک را در زمان کامپایل می‌بندد:
 
-```qq
+```ghoghnoos
 var nums: [Int] = []
 let r = &nums
 print(len(r))
@@ -3181,7 +3181,7 @@ print(len(r))
 `xs[a..b]` که خودش یک آرایه می‌سازد، اگر همان‌جا خوانده شود کپی نمی‌سازد: `len(xs[a..b])` و `xs[a..b][i]`
 مستقیم روی بافر آرایه‌ی پایه حساب می‌شوند، مثل `xs[i]`. مرزها هم مثل قبل در بازه بسته می‌شوند:
 
-```qq
+```ghoghnoos
 var xs: [Int] = []
 for i in 0..6:
     xs.push(i * 10)
@@ -3199,7 +3199,7 @@ print(len(xs[20..30]))
 این میان‌بر فقط برای خواندن در همان عبارت است. اگر برش را در متغیر نگه داری، مثل هر مقدار دیگری آرایه‌ی تازه
 است و کپی می‌ماند — چون بدون lifetime، نگه‌داشتن نما به بافری که ممکن است رشد کند ناایمن است:
 
-```qq
+```ghoghnoos
 var xs: [Int] = []
 xs.push(1)
 xs.push(2)
@@ -3221,13 +3221,13 @@ print(len(xs))
 
 ## پلهٔ ۱۹ — مالکیت صریح: `Box[T]` و `Cell[T]`
 
-دو پوشش کوچک در `qq.mem` مالکیت را در امضای تابع می‌نویسند، نه فقط در ذهن نویسنده. `Box[T]` جعبه‌ای با
+دو پوشش کوچک در `gh.mem` مالکیت را در امضای تابع می‌نویسند، نه فقط در ذهن نویسنده. `Box[T]` جعبه‌ای با
 یک صاحب است: `box(v)` می‌سازد، `unbox(sink b)` جعبه را **مصرف** می‌کند و مقدارش را می‌دهد، `peek(b)` نگاه
 بی‌مصرف می‌اندازد و `rebind(inout b, v)` محتوای همان جعبه را عوض می‌کند. `Cell[T]` جای نوشتنی است:
 `cell(v)`، `cell_get(c)`، `cell_set(inout c, v)` و `cell_update(inout c, f)`.
 
-```qq
-import qq.mem
+```ghoghnoos
+import gh.mem
 
 var b = box(41)
 print(unbox(b))
@@ -3255,8 +3255,8 @@ print(peek(q), peek(p))
 
 مصرف‌کردن جعبه هم بررسی می‌شود؛ استفادهٔ دوباره خطای زمان کامپایل است:
 
-```qq
-import qq.mem
+```ghoghnoos
+import gh.mem
 
 var b = box(1)
 print(unbox(b))
@@ -3272,11 +3272,11 @@ print(peek(b))
 
 تخصیص‌دهنده را می‌توان هنگام ساخت برنامه عوض کرد، بی‌آنکه یک خط از برنامه تغییر کند:
 
-- `--arena` (یا `QQ_ARENA=1`): هر بلوک از بالا رفتن یک اشاره‌گر می‌آید و هیچ بلوکی بازپس داده نمی‌شود. جمع‌آورنده
+- `--arena` (یا `GH_ARENA=1`): هر بلوک از بالا رفتن یک اشاره‌گر می‌آید و هیچ بلوکی بازپس داده نمی‌شود. جمع‌آورنده
   هم خاموش می‌شود، چون چیزی برای جمع‌کردن نیست؛ حافظه هنگام پایان برنامه به سیستم برمی‌گردد. مناسب برنامه‌های
   کوتاه و محاسباتی است: در یک سنجش روی این ماشین، همان برنامه با تخصیص عادی ۸۰ مگابایت و با arena ۲۲ مگابایت
   اوج مصرف داشت و سریع‌تر تمام شد.
-- `--memcheck` (یا `QQ_MEMCHECK=1`): حالت debug. هر بلوک آزادشده با الگوی `0xDD` پر می‌شود، پس اگر جایی حافظهٔ
+- `--memcheck` (یا `GH_MEMCHECK=1`): حالت debug. هر بلوک آزادشده با الگوی `0xDD` پر می‌شود، پس اگر جایی حافظهٔ
   آزادشده خوانده شود دادهٔ آشکارا کهنه می‌بینی، نه دادهٔ تصادفیِ گمراه‌کننده؛ و آزادکردن دوبارهٔ همان بلوک به‌جای
   خراب‌کردن فهرست آزاد، برنامه را با کد خروج ۷۰ پایان می‌دهد.
 
@@ -3286,7 +3286,7 @@ print(peek(b))
 
 ---
 
-رمزنگاری و امضا، impl خودکار با `@derive`، ویژگی‌های `@` با آزمون خودکار، عدد دقیق، واحد اندازه‌گیری، پاک‌سازی مطمئن با `defer`، `panic` با رد پشته، حساب اعشاری با `qq.math`، عدد تصادفی با `qq.rand`، زمان و تقویم با `qq.time`، آزمون با `qq.test`، مرزبندی متن یونیکد با `qq.unicode` و انتقال مالکیت با `sink`. هر چیزی که در این هجده پله گفتم در زبان
+رمزنگاری و امضا، impl خودکار با `@derive`، ویژگی‌های `@` با آزمون خودکار، عدد دقیق، واحد اندازه‌گیری، پاک‌سازی مطمئن با `defer`، `panic` با رد پشته، حساب اعشاری با `gh.math`، عدد تصادفی با `gh.rand`، زمان و تقویم با `gh.time`، آزمون با `gh.test`، مرزبندی متن یونیکد با `gh.unicode` و انتقال مالکیت با `sink`. هر چیزی که در این هجده پله گفتم در زبان
 پیاده شده، آزمون دارد و نمونه‌اش در همین فایل اجرا می‌شود.
 
 پله‌های بالاتر از این (ژنریک و trait، مالکیت، همروندی و `async`، `unsafe` و asm، شیدر و GPU) هر کدام وضعیت خودشان را
@@ -3301,7 +3301,7 @@ print(peek(b))
 متغیری از آن نوع که در تابع ساخته شود، وقتی تابع برمی‌گردد destructor خودش را صدا می‌زند — بدون آنکه جایی
 صدایش بزنی. ایمپل `Drop` لازم نیست trait جدا اعلان شود؛ توکار است و فقط یک امضا می‌پذیرد: `fn drop(self):`.
 
-```qq
+```ghoghnoos
 struct Job:
     n: Int
 
@@ -3328,7 +3328,7 @@ print("تمام")
 ترتیب در هر دو موتور یکی است و destructor فقط وقتی اجرا می‌شود که آخرین ارجاع به مقدار در حال آزادشدن باشد؛
 اگر همان مقدار را در متغیر دیگری هم داشته باشی، destructor یک‌بار صدا می‌زند، نه دوبار.
 
-```qq
+```ghoghnoos
 struct Once:
     n: Int
 
@@ -3351,7 +3351,7 @@ share()
 امضا سخت‌گیرانه است: `drop` فقط `self` می‌گیرد، چیزی برنمی‌گرداند و `inout` یا `sink` نمی‌پذیرد. هر چیز
 دیگری در زمان کامپایل رد می‌شود:
 
-```qq
+```ghoghnoos
 struct Bad:
     n: Int
 
@@ -3376,7 +3376,7 @@ impl Drop for Bad:
 دارد: بلوک `unsafe:` و تابع `unsafe fn`. هر دو فقط یک دروازه‌اند: داخلشان همان قواعد همیشگی برقرار است، ولی
 فراخوانی‌هایی که برچسب «خطرناک» دارند اجازه پیدا می‌کنند؛ بیرونشان، همان فراخوانی خطای زمان کامپایل است.
 
-```qq
+```ghoghnoos
 unsafe fn half(n: Int) -> Int:
     return n / 2
 
@@ -3395,7 +3395,7 @@ print(widest(40))
 خطر را کوچک نگه دار: تابع `unsafe fn` را همان‌جا صدایش بزن که لازم است، و بلوک `unsafe:` را دور همان چند
 خطی بکش که واقعاً به آن نیاز دارند — نه دور کل تابع. فراخوانی از کد امن، از هر جای دیگری، رد می‌شود:
 
-```qq
+```ghoghnoos
 unsafe fn half(n: Int) -> Int:
     return n / 2
 
@@ -3410,7 +3410,7 @@ print(half(40))
 `__str_at`، `__peek`/`__peekb`/`__peek32` (خواندن ۸، ۱ و ۴ بایت)، `__poke`/`__pokeb`/`__poke32`،
 `__memcpy`، `__fill32` و `__syscall`. بیرون `unsafe` همه رد می‌شوند:
 
-```qq
+```ghoghnoos
 print(str(__peek(0)))
 ```
 ```text
@@ -3420,7 +3420,7 @@ print(str(__peek(0)))
 داخل `unsafe` اما کار می‌کنند و هر دو موتور یک نتیجه می‌دهند: یک ناحیه بگیر، آدرسش را بردار، دو عدد ۸ بایتی
 بنویس و بخوان —
 
-```qq
+```ghoghnoos
 unsafe:
     let b = __buf(16)
     let a = __ptr(b)
@@ -3450,7 +3450,7 @@ unsafe:
 هر دو یک ماشین‌کلمه‌اند و با `as` از `Int` ساخته می‌شوند یا به آن برمی‌گردند. آدرس را جایی بگیر که واقعاً
 حافظه دارد — مثلاً `__ptr` روی یک متن — نه از یک مقدار موقت:
 
-```qq
+```ghoghnoos
 unsafe:
     var buf: Str = __buf(32)
     var p: *mut Int = (__ptr(buf)) as *mut Int
@@ -3475,7 +3475,7 @@ unsafe:
 نوعِ نوشته‌شده اختیاری است: خودِ `as` نوع اشاره‌گر را می‌آورد و متغیر همان را می‌گیرد. برای نوشتن `var` لازم است،
 چون `let` یک‌بار بسته می‌شود:
 
-```qq
+```ghoghnoos
 unsafe:
     var buf: Str = __buf(24)
     let q = (__ptr(buf)) as *Int
@@ -3489,7 +3489,7 @@ unsafe:
 
 با یک حلقه می‌شود یک تکه حافظه را مثل آرایه پر و جمع کرد:
 
-```qq
+```ghoghnoos
 unsafe:
     var buf: Str = __buf(32)
     var p: *mut Int = (__ptr(buf)) as *mut Int
@@ -3513,14 +3513,14 @@ sum=14
 
 ---
 
-## پلهٔ ۲۲٫۵ — حافظهٔ مشترک: `qq.shared`
+## پلهٔ ۲۲٫۵ — حافظهٔ مشترک: `gh.shared`
 
 مالکیت معمولی یک مالک دارد. وقتی دو بخش برنامه باید یک مقدار را ببینند، یک بلوک حافظه با یک شمارندهٔ صریح
 لازم است: `shared_int(n)` چنین بلوکی می‌سازد، کپی‌هایش همان بلوک‌اند، و شمارنده را خودت بالا و پایین می‌بری.
 نوشتن از هر کپی، از بقیه هم دیده می‌شود.
 
-```qq
-import qq.shared
+```ghoghnoos
+import gh.shared
 let s = shared_int(7)
 let w = s.weak()
 s.acquire()
@@ -3542,9 +3542,9 @@ false false
 بالای همین شمارنده، `rc(v)` و `share()` یک مقدار را بی‌تغییر میان چند مالک تقسیم می‌کند: هر رونوشت همان شمارنده
 را دارد و `get()` همان مقدار را می‌دهد.
 
-```qq
-import qq.shared
-let a = rc("ققنوس")
+```ghoghnoos
+import gh.shared
+let a = rc("غغنوس")
 let b = a.share()
 print(a.get(), b.get(), a.strong(), a.is_unique())
 a.release()
@@ -3553,7 +3553,7 @@ b.release()
 print(b.is_alive())
 ```
 ```text
-ققنوس ققنوس 2 false
+غغنوس غغنوس 2 false
 1 true
 false
 ```
@@ -3565,8 +3565,8 @@ false
 تابعی که یک رونوشت محلی می‌سازد، با بازگشتش آن را آزاد می‌کند — و پارامتری که تنها به آن نگاه می‌کند
 دست‌نخورده به صاحب اصلی برمی‌گردد.
 
-```qq
-import qq.shared
+```ghoghnoos
+import gh.shared
 
 fn hold(r: Rc[Int]) -> Int:
     let extra = r.share()
@@ -3590,7 +3590,7 @@ print(base.strong(), hold(base), base.strong())
 یک متن را با یک جداکننده به تکه‌ها می‌شکنی؛ نتیجه فهرستی از متن است و هر تکه با `[شماره]` خوانده می‌شود.
 جداکنندهٔ خالی یعنی «هر نویسه جدا»:
 
-```qq
+```ghoghnoos
 let words = "ساده،کوتاه،روشن".split("،")
 print(len(words), words[0], words[2])
 print("abc".split(""))
@@ -3618,7 +3618,7 @@ print(n)
 `lines` خط‌های یک متن را جدا می‌کند و `join` فهرستی از متن را با یک جداکننده به هم می‌چسباند؛ این دو
 دقیقاً برعکس هم‌اند و رفت‌وبرگشت با آن‌ها متن را تغییر نمی‌دهد:
 
-```qq
+```ghoghnoos
 let text = "سلام\nدنیا"
 let ls = text.lines()
 print(len(ls), ls[0], ls[1])
@@ -3643,10 +3643,10 @@ print("یک\n".lines())
 
 ## پلهٔ ۲۵ — حلقه با اندیس: `for i, v in xs`
 
-پرتکرارترین شکل نوشتاری تا امروز `for i in 0..len(xs):` بود؛ ۲۵۹ بار در خود کد ققنوس. حالا همان کار
+پرتکرارترین شکل نوشتاری تا امروز `for i in 0..len(xs):` بود؛ ۲۵۹ بار در خود کد غغنوس. حالا همان کار
 با یک سطر کوتاه‌تر و بی‌`len` نوشته می‌شود: دو نام بنویس، اولی اندیس و دومی خودِ عضو.
 
-```qq
+```ghoghnoos
 let xs = [10, 20, 30]
 for i, v in xs:
     print("\{i}:\{v}")
@@ -3677,7 +3677,7 @@ for i, v in xs:
 - همان `for i in xs` ساده دست‌نخورده مانده است؛ این شکل فقط وقتی معنا پیدا می‌کند که دو نام بنویسی.
 - زوج‌ها هم همان‌جا باز می‌شوند: `for i, (a, b) in ps` هم اندیس می‌دهد و هم دو عضو زوج را — مثل `for (a, b) in ps`.
 
-```qq
+```ghoghnoos
 let ps = [(1, "الف"), (2, "ب")]
 for i, (n, s) in ps:
     print("\{i}: \{n} \{s}")
@@ -3691,10 +3691,10 @@ for i, (n, s) in ps:
 
 ## پلهٔ ۲۶ — باز کردن با یک جمله: `if x is Some(v)`
 
-شکل پرتکرار بعدی در کد خود ققنوس، `match` دو شعبه‌ای برای باز کردن `Option` بود: ۱۰۸ جا. حالا همان کار
+شکل پرتکرار بعدی در کد خود غغنوس، `match` دو شعبه‌ای برای باز کردن `Option` بود: ۱۰۸ جا. حالا همان کار
 یک جمله است: مقدار را با الگو مقایسه کن و اگر جور بود، درونش را همان‌جا نام بگذار.
 
-```qq
+```ghoghnoos
 fn where_of(xs: [Int], want: Int) -> Option[Int]:
     for i, v in xs:
         if v == want:
@@ -3723,7 +3723,7 @@ else:
 - `elif` هم می‌آید و مثل همیشه فقط وقتی سنجیده می‌شود که شاخهٔ پیشین جور نشده باشد — حتی اگر خودِ `elif`
   هم شرطِ `is` داشته باشد؛ زنجیره هر جا تمام شود، تا ته یک `match` است:
 
-```qq
+```ghoghnoos
 fn grade(n: Int) -> Option[Str]:
     if n > 90:
         return Some("الف")
@@ -3748,13 +3748,13 @@ else:
 
 ---
 
-## پلهٔ ۲۷ — فهرست از فهرست: `qq.lists`
+## پلهٔ ۲۷ — فهرست از فهرست: `gh.lists`
 
-پیمایشی که تمام تنش «یک عضو را به فهرست تازه اضافه کن» است، ۳۲۲ بار در کد خود ققنوس تکرار شده بود.
-کتابخانهٔ `qq.lists` همان سه کار را با یک جمله می‌گوید و فهرست ورودی را دست نمی‌زند:
+پیمایشی که تمام تنش «یک عضو را به فهرست تازه اضافه کن» است، ۳۲۲ بار در کد خود غغنوس تکرار شده بود.
+کتابخانهٔ `gh.lists` همان سه کار را با یک جمله می‌گوید و فهرست ورودی را دست نمی‌زند:
 
-```qq
-import qq.lists
+```ghoghnoos
+import gh.lists
 
 let nums = [1, 2, 3, 4]
 print(map_all(nums, (n) => n * 2))
@@ -3781,10 +3781,10 @@ true false
 
 ## پلهٔ ۲۸ — خالی یا نه: `is_empty`
 
-پرسش «چیزی درونش هست؟» در کد خود ققنوس ۲۹۹ بار به شکل `len(x) == 0` یا `len(x) > 0` نوشته شده بود.
+پرسش «چیزی درونش هست؟» در کد خود غغنوس ۲۹۹ بار به شکل `len(x) == 0` یا `len(x) > 0` نوشته شده بود.
 الان خودِ ظرف پاسخ می‌دهد، بدون شمردن:
 
-```qq
+```ghoghnoos
 let nums = [1, 2, 3]
 print(nums.is_empty(), nums.filter((n) => n > 9).is_empty())
 let empty: [Int] = []
@@ -3792,7 +3792,7 @@ print(empty.is_empty())
 let counts = {"fa": 3}
 print(counts.is_empty())
 let title = ""
-print(title.is_empty(), "ققنوس".is_empty())
+print(title.is_empty(), "غغنوس".is_empty())
 ```
 ```text
 false true
@@ -3815,7 +3815,7 @@ true false
 نوشتن `xs[0]` و `xs[len(xs) - 1]` دو ایراد دارد: دومی حساب‌وکتاب دارد، و هر دو روی فهرست خالی منفجر می‌شوند.
 `first()` و `last()` هر دو `Option` می‌دهند، پس خالی بودن بخشی از پاسخ است، نه سقوط برنامه:
 
-```qq
+```ghoghnoos
 let parts = ["سر", "میانه", "پایان"]
 if parts.first() is Some(v):
     print("اول:", v)
@@ -3843,7 +3843,7 @@ true true
 `xs[i]` وقتی `i` بیرون از محدوده باشد برنامه را می‌اندازد. `xs.get(i)` همان عضو را می‌دهد، ولی وقتی اندیس نیست
 پاسخ `None` است — پس مرزها بخشی از منطق می‌شوند، نه چیزی که فراموش شود:
 
-```qq
+```ghoghnoos
 let days = ["شنبه", "یکشنبه"]
 print(days.get(1))
 if days.get(0) is Some(v):
@@ -3865,15 +3865,15 @@ Some("یکشنبه")
 
 ---
 
-## پلهٔ ۳۱ — گفتن مستقیم با هسته: `qq.os_linux`
+## پلهٔ ۳۱ — گفتن مستقیم با هسته: `gh.os_linux`
 
 برنامه‌ای که فقط با خود زبان نوشته شده، برای کارهایی مثل «این متن را روی خروجی خطا بنویس» یا
 «این فایل را بخوان» در نهایت باید از سیستم‌عامل بخواهد. زبان شمارهٔ خام هر درخواست را می‌شناسد
 (`__syscall`، پلهٔ ۲۲)، ولی نوشتن شماره و هفت صفر جلوی چشم خواننده هیچ معنایی ندارد؛ یک شماره
-جابه‌جا هم خطای کامپایل نمی‌داد. ماژول `qq.os_linux` این شماره‌ها را به تابع‌های نام‌دار تبدیل می‌کند.
+جابه‌جا هم خطای کامپایل نمی‌داد. ماژول `gh.os_linux` این شماره‌ها را به تابع‌های نام‌دار تبدیل می‌کند.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
     let n = write_all(1, "از راه هسته\n")
@@ -3904,14 +3904,14 @@ unsafe:
 `open_read`/`open_write` این تبدیل را خودشان انجام می‌دهند. دو تابع آمادهٔ فایل هم روی همین‌ها ساخته شده‌اند:
 `file_write(path, text)` و `file_text(path)`.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
-    let n = file_write("/tmp/qq-tutorial.txt", "سلام")
+    let n = file_write("/tmp/gh-tutorial.txt", "سلام")
     print("نوشت", n)
-    print("خواند", file_text("/tmp/qq-tutorial.txt"))
-    print("نبود", len(file_text("/tmp/qq-tutorial-nist.txt")))
+    print("خواند", file_text("/tmp/gh-tutorial.txt"))
+    print("نبود", len(file_text("/tmp/gh-tutorial-nist.txt")))
     let a = mono_ns()
     let b = mono_ns()
     print("زمان جلو رفت", b > a)
@@ -3932,13 +3932,13 @@ unsafe:
 می‌خواند (فایل نبودنی منفی می‌دهد)، و `mmap_file(fd, len)` نشانی می‌دهد که مستقیم می‌شود خواند — بدون
 کپی‌کردن کل فایل در یک متن.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
-    file_write("/tmp/qq-size.txt", "ده بایت!")
-    print("بایت‌های فایل", file_size("/tmp/qq-size.txt"))
-    print("فایل نبودنی", file_size("/tmp/qq-nope-b.txt"))
+    file_write("/tmp/gh-size.txt", "ده بایت!")
+    print("بایت‌های فایل", file_size("/tmp/gh-size.txt"))
+    print("فایل نبودنی", file_size("/tmp/gh-nope-b.txt"))
 ```
 ```text
 بایت‌های فایل 14
@@ -3950,17 +3950,17 @@ unsafe:
 
 پوشه ساختن و فایل جابه‌جا کردن هم چهار تابع دارد: `new_dir(path)`، `move_path(from, to)`، `del_file(path)` و `del_dir(path)`.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
-    del_file("/tmp/qq-l3/b.txt")
-    del_dir("/tmp/qq-l3")
-    print("پوشه", new_dir("/tmp/qq-l3"))
-    print("فایل", file_write("/tmp/qq-l3/a.txt", "یک"))
-    print("جابه‌جایی", move_path("/tmp/qq-l3/a.txt", "/tmp/qq-l3/b.txt"))
-    print("قدیمی", file_size("/tmp/qq-l3/a.txt"))
-    print("تازه", file_size("/tmp/qq-l3/b.txt"))
+    del_file("/tmp/gh-l3/b.txt")
+    del_dir("/tmp/gh-l3")
+    print("پوشه", new_dir("/tmp/gh-l3"))
+    print("فایل", file_write("/tmp/gh-l3/a.txt", "یک"))
+    print("جابه‌جایی", move_path("/tmp/gh-l3/a.txt", "/tmp/gh-l3/b.txt"))
+    print("قدیمی", file_size("/tmp/gh-l3/a.txt"))
+    print("تازه", file_size("/tmp/gh-l3/b.txt"))
 ```
 ```text
 پوشه 0
@@ -3977,17 +3977,17 @@ unsafe:
 فهرست پوشه و لولهٔ بین دو فرایند هم همین‌جا هستند: `dir_names(path)` نام‌ها را می‌دهد (بدون «.» و «..»)،
 و `new_pipe()` نشانی دو توصیف‌گر را که با `fd_at(p, 0)` (خواندن) و `fd_at(p, 1)` (نوشتن) خوانده می‌شوند.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
-    del_file("/tmp/qq-l6/b.txt")
-    del_file("/tmp/qq-l6/a.txt")
-    del_dir("/tmp/qq-l6")
-    new_dir("/tmp/qq-l6")
-    file_write("/tmp/qq-l6/a.txt", "a")
-    file_write("/tmp/qq-l6/b.txt", "b")
-    print("شمار", len(dir_names("/tmp/qq-l6")))
+    del_file("/tmp/gh-l6/b.txt")
+    del_file("/tmp/gh-l6/a.txt")
+    del_dir("/tmp/gh-l6")
+    new_dir("/tmp/gh-l6")
+    file_write("/tmp/gh-l6/a.txt", "a")
+    file_write("/tmp/gh-l6/b.txt", "b")
+    print("شمار", len(dir_names("/tmp/gh-l6")))
     let p = new_pipe()
     write_all(fd_at(p, 1), "لوله")
     close(fd_at(p, 1))
@@ -4005,8 +4005,8 @@ unsafe:
 خواباندن برنامه هم دو تابع دارد: `wait_ns(n)` و `wait_ms(ms)`، روی `nanosleep`. با `mono_ns` می‌شود
 سنجید که واقعاً خوابیده است:
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
     let a = mono_ns()
@@ -4024,26 +4024,26 @@ unsafe:
 پیمایش یک درخت پوشه کار رایج دیگری است و تابع تازه‌ای هم لازم ندارد: `walk(path)` همان `dir_names` و
 `is_dir` را بازگشتی به کار می‌برد و مسیر کامل همهٔ فایل‌های زیر آن پوشه را می‌دهد.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
-    del_file("/tmp/qq-walk1/one.txt")
-    del_file("/tmp/qq-walk1/sub/two.txt")
-    del_dir("/tmp/qq-walk1/sub")
-    del_dir("/tmp/qq-walk1")
-    new_dir("/tmp/qq-walk1")
-    new_dir("/tmp/qq-walk1/sub")
-    file_write("/tmp/qq-walk1/one.txt", "1")
-    file_write("/tmp/qq-walk1/sub/two.txt", "2")
-    let fs = walk("/tmp/qq-walk1")
+    del_file("/tmp/gh-walk1/one.txt")
+    del_file("/tmp/gh-walk1/sub/two.txt")
+    del_dir("/tmp/gh-walk1/sub")
+    del_dir("/tmp/gh-walk1")
+    new_dir("/tmp/gh-walk1")
+    new_dir("/tmp/gh-walk1/sub")
+    file_write("/tmp/gh-walk1/one.txt", "1")
+    file_write("/tmp/gh-walk1/sub/two.txt", "2")
+    let fs = walk("/tmp/gh-walk1")
     var deep = 0
     for f in fs:
         if ends_with(f, "two.txt"):
             deep = 1
     print("شمار", len(fs))
     print("ژرف", deep)
-    print("نبودنی", len(walk("/tmp/qq-walk-nope")))
+    print("نبودنی", len(walk("/tmp/gh-walk-nope")))
 ```
 ```text
 شمار 2
@@ -4058,14 +4058,14 @@ unsafe:
 خواندنِ سطر هم همین‌جا هست: `read_line(fd)` یک سطر می‌دهد، بدون نویسهٔ پایان سطر، و در پایان فایل
 متن خالی. برای ورودی استاندارد `stdin_line()` همان است با توصیف‌گر ۰.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
-    let fd = open_write("/tmp/qq-line.txt")
+    let fd = open_write("/tmp/gh-line.txt")
     write_all(fd, "سلام دنیا\nسطر دوم\nبی‌پایان")
     close(fd)
-    let r = open_read("/tmp/qq-line.txt")
+    let r = open_read("/tmp/gh-line.txt")
     print("[" + read_line(r) + "]")
     print("[" + read_line(r) + "]")
     print("[" + read_line(r) + "]")
@@ -4085,8 +4085,8 @@ unsafe:
 بافرِ این خواندن اندازه‌اش ثابت نیست: هر جا پر شود دو برابر می‌شود و بایت‌های خوانده‌شده را با خود
 می‌برد. پس سطر بلند هم بریده نمی‌شود.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
     var line = ""
@@ -4094,10 +4094,10 @@ unsafe:
     while i < 300:
         line = line + "هجده‌نویسه‌ای! "
         i += 1
-    let fd = open_write("/tmp/qq-long.txt")
+    let fd = open_write("/tmp/gh-long.txt")
     write_all(fd, line + "\n")
     close(fd)
-    let r = open_read("/tmp/qq-long.txt")
+    let r = open_read("/tmp/gh-long.txt")
     let got = read_line(r)
     print(len(line), len(got), bytes_len(bytes(got)))
     close(r)
@@ -4113,14 +4113,14 @@ unsafe:
 افزودن به پایان فایل هم همین‌جاست: `file_append(path, text)` فایل را نمی‌خواند و از نو نمی‌نویسد،
 هسته خودش نشانگر را به پایان می‌برد (`O_APPEND`). فایل نبودنی ساخته می‌شود و خروجی شمار بایت‌هاست.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
-    print(file_write("/tmp/qq-log.txt", "خط یک\n"))
-    print(file_append("/tmp/qq-log.txt", "خط دو\n"))
-    print(file_append("/tmp/qq-log.txt", "خط سه\n"))
-    let r = open_read("/tmp/qq-log.txt")
+    print(file_write("/tmp/gh-log.txt", "خط یک\n"))
+    print(file_append("/tmp/gh-log.txt", "خط دو\n"))
+    print(file_append("/tmp/gh-log.txt", "خط سه\n"))
+    let r = open_read("/tmp/gh-log.txt")
     print(read_line(r), read_line(r), read_line(r))
     close(r)
 ```
@@ -4138,8 +4138,8 @@ unsafe:
 لوله هم پرچم می‌گیرد: `new_pipe_flags(2048)` همان لوله است با `O_NONBLOCK`، یعنی خواندنِ لولهٔ خالی
 منتظر نمی‌ماند و زودتر برمی‌گردد. `new_pipe()` خودش `new_pipe_flags(0)` است.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 unsafe:
     let p = new_pipe_flags(2048)
@@ -4165,8 +4165,8 @@ unsafe:
 `from` و `len` بر حسب **بایت** شمرده می‌شوند، نه نویسه؛ پس برشی که وسط یک نویسهٔ فارسی بیفتد
 نویسهٔ شکسته می‌دهد. مرزها را روی بایت بشمار.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 let p = "/tmp/qq_slice.txt"
 unsafe:
@@ -4190,8 +4190,8 @@ unsafe:
 اگر فایل بزرگ‌تر باشد فقط آخرش بریده می‌شود و بایت‌های ابتدایی دست نمی‌خورند، و اگر کوچک‌تر
 باشد تا همان اندازه کشیده می‌شود. خروجی صفر یعنی انجام شد و عدد منفی یعنی سیستم رد کرد.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 let p = "/tmp/qq_trunc.txt"
 unsafe:
@@ -4215,8 +4215,8 @@ unsafe:
 (`420` یعنی `0644`)، `chmod_path(path, mode)` آن را عوض می‌کند و `sync_file(fd)` مطمئن می‌شود
 داده‌ها پیش از برگشتن روی دیسک نشسته‌اند.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 let p = "/tmp/qq_mode.txt"
 unsafe:
@@ -4241,8 +4241,8 @@ sync 0 0
 `open_in(dirfd, name, flags)` فایلی را با نام کوتاه درون همان پوشه باز می‌کند، بی‌آنکه مسیر
 کامل هر بار از نو ساخته شود.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 let dir = "/tmp/qq_dir15"
 unsafe:
@@ -4270,8 +4270,8 @@ unsafe:
 نمونهٔ شانزدهم: خواندن و حذف با توصیف‌گر پوشه. `names_in(dirfd)` نام‌ها را از خودِ توصیف‌گر
 می‌خواند و `del_in(dirfd, name)` فایل را نسبی به همان پوشه حذف می‌کند — بدون ساختن مسیر کامل.
 
-```qq
-import qq.os_linux
+```ghoghnoos
+import gh.os_linux
 
 let dir = "/tmp/qq_dir16"
 unsafe:
@@ -4296,10 +4296,10 @@ unsafe:
 
 ---
 
-## پلهٔ ۳۲ — کلید پساکوانتومی: `qq.mlkem`
+## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در
-زمان کوتاه حل می‌کند. `qq.mlkem` روشی می‌دهد که سختی‌اش به مسئلهٔ دیگری وابسته است و در برابر آن
+زمان کوتاه حل می‌کند. `gh.mlkem` روشی می‌دهد که سختی‌اش به مسئلهٔ دیگری وابسته است و در برابر آن
 رایانه هم ایستادگی می‌کند: دو طرف، بدون اینکه کلید مشترک را رد و بدل کنند، به یک کلید مشترک
 ۳۲ بایتی می‌رسند.
 
@@ -4307,9 +4307,9 @@ unsafe:
 می‌گیری)، **کیسه‌سازی** (با کلید عمومی و یک پیام تصادفی ۳۲ بایتی، کلید مشترک و «رمزنهشته» می‌گیری) و
 **بازکردن** (با کلید خصوصی و همان رمزنهشته، دقیقاً همان کلید مشترک برمی‌گردد).
 
-```qq
-import qq.mlkem
-import qq.crypto
+```ghoghnoos
+import gh.mlkem
+import gh.crypto
 
 let d = unhex("000102030405060708090A0B0C0D0E0F000102030405060708090A0B0C0D0E0F")
 let z = unhex("101112131415161718191A1B1C1D1E1F101112131415161718191A1B1C1D1E1F")

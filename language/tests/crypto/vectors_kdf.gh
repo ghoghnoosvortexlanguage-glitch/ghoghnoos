@@ -1,8 +1,8 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# NOT COMPILED AND NOT TESTED YET. Tests of qq.kdf with the vectors of RFC 7914 (sections 8 to 12), copied exactly from the RFC text.
-# Slow vectors: scrypt N = 16384 only when QQ_KDF_FULL=1 (about 128 MB of numbers); N = 1048576 is left out (1 GiB).
-import qq.crypto
-import qq.kdf
+# NOT COMPILED AND NOT TESTED YET. Tests of gh.kdf with the vectors of RFC 7914 (sections 8 to 12), copied exactly from the RFC text.
+# Slow vectors: scrypt N = 16384 only when GH_KDF_FULL=1 (about 128 MB of numbers); N = 1048576 is left out (1 GiB).
+import gh.crypto
+import gh.kdf
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:
@@ -47,6 +47,6 @@ check("scrypt refuses N that is no power of two", len(scrypt(text_bytes("a"), te
 check("scrypt refuses N = 1", len(scrypt(text_bytes("a"), text_bytes("b"), 1, 1, 1, 16)) == 0, true)
 check("scrypt refuses a size of memory above 1 GiB", len(scrypt(text_bytes("a"), text_bytes("b"), 1048576, 16, 1, 16)) == 0, true)
 check("pbkdf2 refuses zero iterations", len(pbkdf2_sha256(text_bytes("a"), text_bytes("b"), 0, 16)) == 0, true)
-if env("QQ_KDF_FULL") == "1":
+if env("GH_KDF_FULL") == "1":
     let sc3 = unhex("7023bdcb3afd7348461c06cd81fd38ebfda8fbba904f8e3ea9b543f6545da1f2d5432955613f0fcf62d49705242a9af9e61e85dc0d651e40dfcf017b45575887")
     check("rfc7914 12 scrypt pleaseletmein N=16384 r=8 p=1", same(scrypt(text_bytes("pleaseletmein"), text_bytes("SodiumChloride"), 16384, 8, 1, 64), sc3), true)

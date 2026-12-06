@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | λίστα των ενσωματωμένων συναρτήσεων |  |
 | `main.u_check` | check syntax and types only | έλεγχος μόνο σύνταξης και τύπων |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | εμφάνιση σφαλμάτων ως error:LINE: μήνυμα (για εργαλεία και το IDE) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | γλώσσα μηνυμάτων: ένας από τους 30 κωδικούς γλώσσας (προεπιλογή: QQ_LANG ή fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | γλώσσα μηνυμάτων: ένας από τους 30 κωδικούς γλώσσας (προεπιλογή: GH_LANG ή fa) |  |
 | `main.u_run` | type-check and run with the interpreter | έλεγχος τύπων και εκτέλεση με τον διερμηνέα |  |
 | `main.u_tokens` | show the tokens | εμφάνιση των διακριτικών |  |
 | `main.u_version` | show the version | εμφάνιση της έκδοσης |  |

@@ -1,11 +1,11 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Simorgh chat view of the GhOGhNOOS IDE: conversation, code help (with the open file), image, video and 3D animation,
-# all in one place, through the site's Simorgh API (the owner's key, ~/.config/ghoghnoos/settings.txt or QQ_SIMORGH_KEY).
-# Requests never block the window: web_begin (qq.web: http:// and https:// with full certificate checks) starts them and
+# all in one place, through the site's Simorgh API (the owner's key, ~/.config/ghoghnoos/settings.txt or GH_SIMORGH_KEY).
+# Requests never block the window: web_begin (gh.web: http:// and https:// with full certificate checks) starts them and
 # chat_tick (called by the event loop) finishes them.
-import qq.audio
-import qq.json
-import qq.web
+import gh.audio
+import gh.json
+import gh.web
 
 # transcript: role ("user", "simorgh"), text, mode at the time, picture (image handle or -1), saved media file
 global chat_role: [Str] = []
@@ -31,8 +31,8 @@ fn chat_modes() -> Str:
 
 fn chat_base() -> Str:
     var b = trim(dict_get("cfg", "simorgh_url"))
-    if env("QQ_SIMORGH_URL") != "":
-        b = env("QQ_SIMORGH_URL")
+    if env("GH_SIMORGH_URL") != "":
+        b = env("GH_SIMORGH_URL")
     if b == "":
         b = "https://www.ghoghnoosvortex.com"
     while ends_with(b, "/"):
@@ -40,8 +40,8 @@ fn chat_base() -> Str:
     return b
 
 fn chat_key() -> Str:
-    if env("QQ_SIMORGH_KEY") != "":
-        return env("QQ_SIMORGH_KEY")
+    if env("GH_SIMORGH_KEY") != "":
+        return env("GH_SIMORGH_KEY")
     return trim(dict_get("cfg", "simorgh_key"))
 
 fn chat_busy() -> Bool:
@@ -154,8 +154,8 @@ fn chat_error(body: Str, status: Int) -> Str:
     return tf("chat.http_error", "n", str(status))
 
 fn chat_poll_ms() -> Int:
-    if env("QQ_CHAT_POLL_MS") != "":
-        return int(env("QQ_CHAT_POLL_MS"))
+    if env("GH_CHAT_POLL_MS") != "":
+        return int(env("GH_CHAT_POLL_MS"))
     return 2000
 
 # path part of an address ("https://host/a/b.png?x" -> "/a/b.png?x")
@@ -527,7 +527,7 @@ fn chat_click(r: Str) -> Bool:
     elif starts_with(r, "chatopen|"):
         let f = chat_file[int(part(r, "|", 1))]
         let ext = lower(extension(f))
-        if ext == "qq" or ext == "txt" or ext == "json":
+        if ext == "gh" or ext == "txt" or ext == "json":
             open_file(f)
         else:
             run_cmd("xdg-open", f, 5000)
@@ -592,7 +592,7 @@ fn chat_active() -> Bool:
 
 # look again now (panel opened, or a message while not known)
 fn chat_wake():
-    if env("QQ_CHAT_ASSUME_ONLINE") != "":
+    if env("GH_CHAT_ASSUME_ONLINE") != "":
         chat_online = 1
         return
     if snapshot_mode:
@@ -623,7 +623,7 @@ fn chat_bg_stop():
         chat_bg = ""
 
 fn chat_background() -> Bool:
-    if env("QQ_CHAT_ASSUME_ONLINE") != "":
+    if env("GH_CHAT_ASSUME_ONLINE") != "":
         chat_online = 1
         return false
     if chat_bg == "":
@@ -749,7 +749,7 @@ fn chat_context(text: Str) -> Str:
 
 # ---------------- code goes straight into the project (W-29) ----------------
 # Each ``` block of an answer is written to a file of the project: the first line after the fence may name it
-# ("```qq src/main.gh" or "```src/main.gh"), otherwise the open file. The old text is kept in .ghoghnoos/history.
+# ("```ghoghnoos src/main.gh" or "```src/main.gh"), otherwise the open file. The old text is kept in .ghoghnoos/history.
 # Paths outside the project folder are refused. The answer shown keeps the words and a line per file.
 fn chat_apply_code(answer: Str) -> Str:
     var shown: [Str] = []
@@ -870,8 +870,8 @@ fn chat_is_no(text: Str) -> Bool:
 # conversation (voice_conv): when Simorgh has finished speaking, the microphone opens again by itself. The conversation
 # ends when nothing is said for voice_idle_ms, when the microphone is pressed while she speaks, or when the user types or
 # starts a new chat.
-# Tests: QQ_MIC_FILE (WAV files separated by ":", one per listening, played into the "microphone" at their real speed;
-# when they run out the microphone hears silence), QQ_AUDIO_OFF (nothing is played), QQ_VOICE_IDLE_MS.
+# Tests: GH_MIC_FILE (WAV files separated by ":", one per listening, played into the "microphone" at their real speed;
+# when they run out the microphone hears silence), GH_AUDIO_OFF (nothing is played), GH_VOICE_IDLE_MS.
 global voice_rec = false
 global voice_rec_start_ms = 0
 global voice_rec_end_ms = 0
@@ -900,18 +900,18 @@ global voice_test_rate = 16000
 global voice_test_pos = 0
 
 fn voice_idle_ms() -> Int:
-    if env("QQ_VOICE_IDLE_MS") != "":
-        return int(env("QQ_VOICE_IDLE_MS"))
+    if env("GH_VOICE_IDLE_MS") != "":
+        return int(env("GH_VOICE_IDLE_MS"))
     return 8000
 
 fn voice_testing() -> Bool:
-    return env("QQ_MIC_FILE") != ""
+    return env("GH_MIC_FILE") != ""
 
 # the next test file ("" sound when they ran out)
 fn voice_test_next():
     if voice_test_files < 0:
         voice_test_files = 0
-    let all = env("QQ_MIC_FILE")
+    let all = env("GH_MIC_FILE")
     voice_test_pcm = ""
     voice_test_rate = audio_rate
     voice_test_pos = 0
@@ -1062,7 +1062,7 @@ fn voice_play(body: Str, status: Int):
         voice_next_turn()
         return
     voice_played_bytes = byte_len(pcm)
-    if env("QQ_AUDIO_OFF") != "":
+    if env("GH_AUDIO_OFF") != "":
         # tests: the mouth moves for as long as the sound would last
         voice_speaking = true
         voice_level = 9000
@@ -1121,7 +1121,7 @@ fn voice_tick() -> Bool:
         return true
     if voice_speaking:
         var done = false
-        if env("QQ_AUDIO_OFF") != "":
+        if env("GH_AUDIO_OFF") != "":
             voice_level = pick(time_ms() / 120 % 2 == 0, 9000, 2000)
             done = time_ms() >= voice_stop_ms
         elif audio_play_step() or audio_error != "":

@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# the language library (import qq.*, D-083): the same module for the interpreter and machine code
-import qq.crypto
+# the language library (import gh.*, D-083): the same module for the interpreter and machine code
+import gh.crypto
 print(hex(sha256(text_bytes("abc"))))
 print(hex(hmac_sha256(text_bytes("key"), text_bytes("سلام"))))

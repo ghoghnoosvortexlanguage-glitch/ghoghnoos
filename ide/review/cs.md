@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | vypsat vestavěné funkce |  |
 | `main.u_check` | check syntax and types only | zkontrolovat jen syntaxi a typy |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | vypisovat chyby jako error:LINE: zpráva (pro nástroje a IDE) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | jazyk zpráv: jeden z 30 kódů jazyků (výchozí: QQ_LANG nebo fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | jazyk zpráv: jeden z 30 kódů jazyků (výchozí: GH_LANG nebo fa) |  |
 | `main.u_run` | type-check and run with the interpreter | zkontrolovat typy a spustit v interpretu |  |
 | `main.u_tokens` | show the tokens | zobrazit tokeny |  |
 | `main.u_version` | show the version | zobrazit verzi |  |

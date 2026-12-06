@@ -3,7 +3,7 @@
 # آزمون مرزبندی، نرمال‌سازی و دوسویه‌نویسی متن یونیکد (G805) با فایل‌های رسمی UCD 18.0.0:
 # GraphemeBreakTest، WordBreakTest، SentenceBreakTest، NormalizationTest، BidiTest و
 # BidiCharacterTest.
-# کد بومی هر شش فایل را کامل می‌گذراند. مفسر همان برنامه را با QQ_BIDI_LIMIT اجرا می‌کند (چند هزار
+# کد بومی هر شش فایل را کامل می‌گذراند. مفسر همان برنامه را با GH_BIDI_LIMIT اجرا می‌کند (چند هزار
 # مورد اول فایل‌های دوسویه، از ۸۶۱٬۹۴۸ مورد) چون اجرای کامل در مفسر ساعت‌ها طول می‌کشد؛ خروجی‌اش با
 # اجرای بومیِ همان محدودیت سنجیده می‌شود تا برابری دو موتور روی همان نمونه ثابت شود.
 set -u
@@ -21,10 +21,10 @@ else
 fi
 
 sample="$(
-    QQ_BIDI_LIMIT=$INTERP_BIDI_LIMIT "$BIN" run language/tools/unicode_check.gh 2>&1
+    GH_BIDI_LIMIT=$INTERP_BIDI_LIMIT "$BIN" run language/tools/unicode_check.gh 2>&1
 )"
 interp="$(
-    QQ_BIDI_LIMIT=$INTERP_BIDI_LIMIT "$BIN" interp language/tools/unicode_check.gh 2>&1
+    GH_BIDI_LIMIT=$INTERP_BIDI_LIMIT "$BIN" interp language/tools/unicode_check.gh 2>&1
 )"
 if [ "$sample" == "$interp" ]; then
     echo "PASS  unicode: مفسر = بومی (دوسویه: $INTERP_BIDI_LIMIT مورد اول)"

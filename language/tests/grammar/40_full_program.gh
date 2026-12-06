@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-import qq.math
-import qq.units
+import gh.math
+import gh.units
 
 enum Kind:
     Circle(radius: Float)

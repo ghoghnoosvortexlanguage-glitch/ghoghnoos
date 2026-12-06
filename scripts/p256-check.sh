@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# G107: ساخت و آزمون ECDH روی P-256 و HelloRetryRequest (qq.p256 + tls.gh). هر گام که شکست بخورد، همان‌جا می‌ایستد.
+# G107: ساخت و آزمون ECDH روی P-256 و HelloRetryRequest (gh.p256 + tls.gh). هر گام که شکست بخورد، همان‌جا می‌ایستد.
 #   bash scripts/p256-check.sh
 set -u
 cd "$(dirname "$0")/.."
@@ -12,8 +12,8 @@ step() {
     local r=$?
     if [ $r -ne 0 ]; then echo "STOP: شکست در «$name» (کد $r)"; exit $r; fi
 }
-# 1. the compiler and the data built into it (the new library file language/lib/qq/p256.gh is picked up by gen_embedded)
-step "build (three-stage fixed point, embeds qq.p256)" bash scripts/build.sh
+# 1. the compiler and the data built into it (the new library file language/lib/gh/p256.gh is picked up by gen_embedded)
+step "build (three-stage fixed point, embeds gh.p256)" bash scripts/build.sh
 # 2. the P-256 tests (native; the interpreter is too slow for 256-step ladders)
 echo "== vectors_p256 (native)"
 out="$("$BIN" run language/tests/crypto/vectors_p256.gh 2>&1)"

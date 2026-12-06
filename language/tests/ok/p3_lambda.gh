@@ -14,5 +14,5 @@ var k = 10
 let add_k = (x: Int) => x + k
 k = 100
 print(add_k(1), apply(add_k, 2), apply((x) => x - 1, 2))
-let words = ["phoenix", "qq", "simorgh"]
+let words = ["phoenix", "gh", "simorgh"]
 print(words.map((w: Str) => len(w)), words.filter((w) => w.contains("o")))

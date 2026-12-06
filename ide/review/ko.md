@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | 기본 제공 함수 목록 |  |
 | `main.u_check` | check syntax and types only | 구문과 형식만 검사 |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | 오류를 error:LINE: 메시지 형식으로 출력(도구와 IDE용) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | 메시지 언어: 30개 언어 코드 중 하나(기본값: QQ_LANG 또는 fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | 메시지 언어: 30개 언어 코드 중 하나(기본값: GH_LANG 또는 fa) |  |
 | `main.u_run` | type-check and run with the interpreter | 형식 검사 후 인터프리터로 실행 |  |
 | `main.u_tokens` | show the tokens | 토큰 표시 |  |
 | `main.u_version` | show the version | 버전 표시 |  |

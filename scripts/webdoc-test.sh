@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# زبان ققنوس — مجوز ققنوس (LICENSE)
-# G310: کتابخانهٔ qq.page — ساخت سند امن وب از داخل ققنوس.
+# زبان غغنوس — مجوز غغنوس (LICENSE)
+# G310: کتابخانهٔ gh.page — ساخت سند امن وب از داخل غغنوس.
 #   ۱) همهٔ متن‌ها escape می‌شوند (& < > " ') و خروجی در دو موتور یکی است.
 #   ۲) نام ویژگی فقط از فهرست مجاز؛ onerror و هر رویداد دیگر رد می‌شود.
 #   ۳) نام تگ اجراپذیر (script/iframe/object/style/embed) رد می‌شود.
@@ -17,17 +17,17 @@ fail() { echo "FAIL  webdoc: $1"; rc=1; }
 [ -x "$BIN" ] || { echo "FAIL  webdoc: bin/ghoghnoos ساخته نشده است (bash scripts/build.sh)"; exit 1; }
 
 cat > "$T/esc.gh" <<'QQ'
-import qq.page
+import gh.page
 
 print(esc("<b>a & b</b> \"x\" 'y'"))
 print(el_text("h2", attr("class", "t"), "سلام <دنیا>"))
-print(code_block("let x = 1 < 2", "lang-qq"))
+print(code_block("let x = 1 < 2", "lang-ghoghnoos"))
 print(list([esc_text("یک"), esc_text("دو")], "items"))
 print(link("/ghoghnoos/learn", "آموزش", "btn"))
 QQ
 want='&lt;b&gt;a &amp; b&lt;/b&gt; &quot;x&quot; &#39;y&#39;
 <h2 class="t">سلام &lt;دنیا&gt;</h2>
-<pre class="lang-qq"><code>let x = 1 &lt; 2</code></pre>
+<pre class="lang-ghoghnoos"><code>let x = 1 &lt; 2</code></pre>
 <ul class="items"><li>یک</li><li>دو</li></ul>
 <a href="/ghoghnoos/learn" class="btn">آموزش</a>'
 
@@ -44,7 +44,7 @@ else
 fi
 
 cat > "$T/attr.gh" <<'QQ'
-import qq.page
+import gh.page
 
 fn bad() -> Str:
     return attr("onerror", "alert(1)")
@@ -58,7 +58,7 @@ else
 fi
 
 cat > "$T/tag.gh" <<'QQ'
-import qq.page
+import gh.page
 
 fn bad() -> Str:
     return el_text("script", "", "alert(1)")
@@ -72,7 +72,7 @@ else
 fi
 
 cat > "$T/href.gh" <<'QQ'
-import qq.page
+import gh.page
 
 fn bad() -> Str:
     return link("javascript:alert(1)", "کلیک", "b")
@@ -86,7 +86,7 @@ else
 fi
 
 cat > "$T/data.gh" <<'QQ'
-import qq.page
+import gh.page
 
 print(attr("data-x", "a\" onmouseover=\"x"))
 print(attr("aria-label", "سلام"))
@@ -99,7 +99,7 @@ else
 fi
 
 cat > "$T/doc.gh" <<'QQ'
-import qq.page
+import gh.page
 
 print(document("سلام", "fa", "rtl", "", el("p", "", esc_text("x"))))
 QQ

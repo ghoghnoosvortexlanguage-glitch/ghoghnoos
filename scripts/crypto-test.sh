@@ -14,8 +14,8 @@ for v in sha chacha x25519 ecdsa x509 rsa aes blake3 mlkem; do
     else
         echo "PASS  crypto $v: $(echo "$full" | grep -c PASS) vectors (native)"
     fi
-    qn="$(QQ_CRYPTO_QUICK=1 "$BIN" run "$f" 2>&1)"
-    qi="$(QQ_CRYPTO_QUICK=1 "$BIN" interp "$f" 2>&1)"
+    qn="$(GH_CRYPTO_QUICK=1 "$BIN" run "$f" 2>&1)"
+    qi="$(GH_CRYPTO_QUICK=1 "$BIN" interp "$f" 2>&1)"
     if [ "$qn" == "$qi" ] && ! echo "$qi" | grep -q FAIL; then
         echo "PASS  crypto $v: interp = native"
     else
@@ -32,7 +32,7 @@ else
 fi
 # AES-GCM goes through the processor's AES instructions when it has them (D-097): the table-free software path is
 # tested too, with the same vectors, and both must agree
-sw="$(QQ_NO_AESNI=1 "$BIN" run language/tests/crypto/vectors_aes.gh 2>&1)"
+sw="$(GH_NO_AESNI=1 "$BIN" run language/tests/crypto/vectors_aes.gh 2>&1)"
 hw="$("$BIN" run language/tests/crypto/vectors_aes.gh 2>&1)"
 if [ "$sw" == "$hw" ] && echo "$sw" | grep -q "PASS aes-gcm wycheproof"; then
     echo "PASS  crypto aes: software path = AES-NI path (all vectors)"
@@ -40,7 +40,7 @@ else
     echo "FAIL  crypto aes: software and AES-NI paths differ"; diff <(echo "$sw") <(echo "$hw") | head; rc=1
 fi
 # the same with random inputs (D-104): GHASH by PCLMULQDQ and by software, AES by AES-NI and by software, must print the same lines
-sw="$(QQ_NO_AESNI=1 "$BIN" run language/tests/crypto/random_gcm.gh 2>&1)"
+sw="$(GH_NO_AESNI=1 "$BIN" run language/tests/crypto/random_gcm.gh 2>&1)"
 hw="$("$BIN" run language/tests/crypto/random_gcm.gh 2>&1)"
 if [ "$sw" == "$hw" ] && echo "$hw" | grep -q "round-trip failures 0"; then
     echo "PASS  crypto aes: random inputs, software path = hardware path ($(echo "$hw" | head -1))"

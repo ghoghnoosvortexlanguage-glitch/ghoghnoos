@@ -5,7 +5,7 @@
 مشخصات SPDX/CycloneDX، TUF/Sigstore-مفهومی، مشخصات ABI سیستم‌ها (System V، Win64، AAPCS).
 
 گام‌ها:
-1. package manager (نام اختصاصی ققنوس): registry، نسخه‌ی معنایی، حل وابستگی (PubGrub-مفهومی)،
+1. package manager (نام اختصاصی غغنوس): registry، نسخه‌ی معنایی، حل وابستگی (PubGrub-مفهومی)،
    lockfile، امضای بسته، تأیید یکپارچگی، mirror، قابلیت آفلاین، گزارش آسیب‌پذیری.
 2. cross-compile: هدف‌ها: Linux/Windows/macOS/Android/iOS/WASM؛ sysroot خودکار؛ تست روی QEMU؛
    ساخت قطعی (reproducible) و گزارش SBOM.
@@ -15,7 +15,7 @@
    sandbox با مدل capability.
 5. ابزار توسعه: LSP کامل (تکمیل، رنگ‌آمیزی، رفتن به تعریف، refactor)، DAP debugger، فرمت DWARF،
    formatter، linter، profiler یکپارچه (CPU/GPU/حافظه)، doc generator دوزبانه.
-6. مهاجرت: راهنما و مبدل‌های کمکی از C/زبان ۴/زبان ۳/زبان ۵ به ققنوس برای APIهای رایج.
+6. مهاجرت: راهنما و مبدل‌های کمکی از C/زبان ۴/زبان ۳/زبان ۵ به غغنوس برای APIهای رایج.
 7. تله‌متری اختیاری و محلی؛ feature flag؛ سیستم پیکربندی.
 8. record/replay: ضبط ورودی و زمان‌بندی برای بازتولید باگ.
 

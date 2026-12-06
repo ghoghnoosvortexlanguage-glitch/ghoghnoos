@@ -4,7 +4,7 @@
 # chat/completions answers with code; images/generations gives a job that is "running" once, then "succeeded" with an
 # address on another host (the IDE must use only its path); the picture itself is <png file>. Every request is
 # appended to <log file>. A missing or wrong key gets 401 like the real site.
-import qq.audio
+import gh.audio
 let port = int(arg(1))
 let count = int(arg(2))
 let log = arg(3)
@@ -87,10 +87,10 @@ while served < count:
         tcp_send(s, json_answer("401 Unauthorized", "{\"error\":{\"message\":\"Invalid API key.\",\"code\":\"invalid_api_key\"}}"))
     elif target == "/api/simorgh/v1/chat/completions" and contains(body, "NEWFILE"):
         # code for a file that is not there yet (the IDE must ask first)
-        tcp_send(s, json_answer("200 OK", "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"فایل تازه:\\n```qq src/extra.gh\\nprint(\\\"extra\\\")\\n```\"}}]}"))
+        tcp_send(s, json_answer("200 OK", "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"فایل تازه:\\n```ghoghnoos src/extra.gh\\nprint(\\\"extra\\\")\\n```\"}}]}"))
     elif target == "/api/simorgh/v1/chat/completions" and contains(body, "OUTSIDE"):
         # code for paths outside the project (the IDE must refuse them)
-        tcp_send(s, json_answer("200 OK", "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"```qq ../outside.gh\\nprint(1)\\n```\\n```qq /tmp/qq-outside-test.gh\\nprint(2)\\n```\"}}]}"))
+        tcp_send(s, json_answer("200 OK", "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"```ghoghnoos ../outside.gh\\nprint(1)\\n```\\n```ghoghnoos /tmp/gh-outside-test.gh\\nprint(2)\\n```\"}}]}"))
     elif target == "/api/simorgh/v1/chat/completions":
         tcp_send(s, json_answer("200 OK", "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"سلام! این کد:\\n```\\nprint(\\\"from simorgh\\\")\\n```\"}}]}"))
     elif target == "/api/simorgh/v1/images/generations":

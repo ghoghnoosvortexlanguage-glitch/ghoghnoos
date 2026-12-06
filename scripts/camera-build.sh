@@ -53,4 +53,4 @@ echo "== camera tests (no camera is opened)"
 bash scripts/camera-test.sh
 echo "== all tests"
 bash scripts/ci.sh
-echo "the camera calls are built; for a real camera: QQ_CAMERA_LIVE=1 bash scripts/camera-test.sh"
+echo "the camera calls are built; for a real camera: GH_CAMERA_LIVE=1 bash scripts/camera-test.sh"

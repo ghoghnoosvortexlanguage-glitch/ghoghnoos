@@ -1,4 +1,4 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # error: a library module that does not exist
-import qq.nothing_here
+import gh.nothing_here
 print(1)

@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# gen_unicode.gh: builds language/lib/qq/unicode_data.gh and the compact test-case files under
+# gen_unicode.gh: builds language/lib/gh/unicode_data.gh and the compact test-case files under
 # language/tests/unicode/ from the official Unicode Character Database (UCD) text files.
 #
 #   ghoghnoos run language/tools/gen_unicode.gh <ucd-dir>
@@ -17,9 +17,9 @@
 fn ucd_arg() -> Str:
     if len(arg(1)) > 0:
         return arg(1)
-    let e = env("QQ_UCD")
+    let e = env("GH_UCD")
     if e == "":
-        print("usage: gen_unicode.gh <ucd-dir>   (or set QQ_UCD)")
+        print("usage: gen_unicode.gh <ucd-dir>   (or set GH_UCD)")
         exit(2)
     return e
 
@@ -616,8 +616,8 @@ fn main():
     out = out + emit_table("ud_bc", bc) + "\n"
     out = out + emit_table("ud_bpt", brackets.bpt) + "\n"
     out = out + emit_ints("ud_bpb", brackets.pairs)
-    if not write_file("language/lib/qq/unicode_data.gh", out):
-        print("cannot write language/lib/qq/unicode_data.gh")
+    if not write_file("language/lib/gh/unicode_data.gh", out):
+        print("cannot write language/lib/gh/unicode_data.gh")
         exit(1)
 
     let pairs = [["auxiliary/GraphemeBreakTest.txt", "grapheme_cases.txt"], ["auxiliary/WordBreakTest.txt", "word_cases.txt"], ["auxiliary/SentenceBreakTest.txt", "sentence_cases.txt"], ["NormalizationTest.txt", "normalization_cases.txt"]]

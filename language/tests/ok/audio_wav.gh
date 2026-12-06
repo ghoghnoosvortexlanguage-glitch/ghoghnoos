@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# qq.audio without a sound device: WAV made and read back, its errors, loudness, and the protocol's tag structures
-import qq.audio
+# gh.audio without a sound device: WAV made and read back, its errors, loudness, and the protocol's tag structures
+import gh.audio
 var b: [Int] = []
 for k in 0..400:
     let v = ((k * 97) % 2000) - 1000 + 65536

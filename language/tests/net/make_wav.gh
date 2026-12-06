@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # a test WAV used instead of the microphone (make_wav.gh <file> <ms of tone> [<ms of silence after it>]): 16 kHz mono
-import qq.audio
+import gh.audio
 var b: [Int] = []
 for k in 0..16 * int(arg(2)):
     let v = ((k * 37) % 12000) - 6000 + 65536

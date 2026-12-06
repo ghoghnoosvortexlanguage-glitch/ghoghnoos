@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-import qq.numeric
+import gh.numeric
 
 let price = dec_from_str("12.75")
 print(dec_to_str(price))

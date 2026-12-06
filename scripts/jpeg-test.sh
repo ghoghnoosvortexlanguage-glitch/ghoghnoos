@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Tests of qq.jpeg (baseline JPEG decoder). Needs a build that knows the library: bash scripts/build.sh first.
+# Tests of gh.jpeg (baseline JPEG decoder). Needs a build that knows the library: bash scripts/build.sh first.
 #   bash scripts/jpeg-test.sh
 set -u
 cd "$(dirname "$0")/.."

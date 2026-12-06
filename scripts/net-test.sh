@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# آزمون شبکه: سرور HTTP ققنوسی (language/tests/net/server.gh) در پس‌زمینه، و کلاینت با مفسر و با کد ماشین؛
+# آزمون شبکه: سرور HTTP غغنوسی (language/tests/net/server.gh) در پس‌زمینه، و کلاینت با مفسر و با کد ماشین؛
 # هر دو باید دقیقاً language/tests/net/client.out را بدهند.
 set -u
 cd "$(dirname "$0")/.."
@@ -23,12 +23,12 @@ for mode in interp run; do
         echo "$out"
         fail=1
     fi
-    # qq.web: redirect، حلقه‌ی redirect (سقف ۵)، سقف اندازه‌ی بدنه، پاسخ chunked فریبنده (۱۲ درخواست)
+    # gh.web: redirect، حلقه‌ی redirect (سقف ۵)، سقف اندازه‌ی بدنه، پاسخ chunked فریبنده (۱۲ درخواست)
     out="$("$BIN" $mode language/tests/net/web_client.gh $PORT 2>&1)"
     if [ "$out" == "$(cat language/tests/net/web_client.out)" ]; then
-        echo "PASS  net qq.web ($mode)"
+        echo "PASS  net gh.web ($mode)"
     else
-        echo "FAIL  net qq.web ($mode)"
+        echo "FAIL  net gh.web ($mode)"
         echo "$out"
         fail=1
     fi

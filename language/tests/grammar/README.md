@@ -1,4 +1,4 @@
-# ۴۰ نمونه‌ی نحو ققنوس (R-02)
+# ۴۰ نمونه‌ی نحو غغنوس (R-02)
 
 هر فایل یک برنامه‌ی کامل و اجراشدنی است: `./bin/ghoghnoos interp language/tests/grammar/NN_name.gh`.
 خروجی مورد انتظار در کنار هر فایل، در `NN_name.out` است و باید **دقیقاً** با خروجی مفسر یکی باشد
@@ -12,13 +12,13 @@
 - نمونه‌ای که به ویژگی‌ای نیاز دارد که هنوز ساخته نشده، در `pending/` می‌ماند؛ هرگز با کامنت
   خالی نمی‌شود.
 - هر نمونه که اضافه یا عوض می‌شود، `.out` آن با خروجی واقعی مفسر دوباره ساخته می‌شود
-  (`./bin/ghoghnoos interp FILE > FILE.out 2>&1`) و سپس `QQ_BLESS=1 bash scripts/golden.sh`.
+  (`./bin/ghoghnoos interp FILE > FILE.out 2>&1`) و سپس `GH_BLESS=1 bash scripts/golden.sh`.
 
 فهرست:
 
 | # | موضوع | # | موضوع |
 |---|---|---|---|
-| 01 | سلام دنیا و درون‌یابی | 21 | qq.math: sqrt/pow/round |
+| 01 | سلام دنیا و درون‌یابی | 21 | gh.math: sqrt/pow/round |
 | 02 | struct و impl با متد | 22 | Option و unwrap_or |
 | 03 | enum با فیلد نام‌دار و match | 23 | تابع جنریک |
 | 04 | trait و قید جنریک | 24 | struct جنریک و impl |
@@ -33,8 +33,8 @@
 | 13 | متن فارسی و نویسه‌ها | 33 | while و حلقه‌ی تو در تو |
 | 14 | Bytes و Char | 34 | جدول‌بندی با عرض قالب |
 | 15 | Map و تغییر با var | 35 | struct تودرتو و الگو |
-| 16 | qq.json | 36 | الگوی struct در match |
-| 17 | qq.collections: set/deque/heap | 37 | const و if/match به‌عنوان عبارت |
+| 16 | gh.json | 36 | الگوی struct در match |
+| 17 | gh.collections: set/deque/heap | 37 | const و if/match به‌عنوان عبارت |
 | 18 | continue و break | 38 | کار با نویسه و is_digit |
-| 19 | qq.numeric: BigInt | 39 | تابع مرتبه‌بالا |
-| 20 | qq.numeric: Decimal | 40 | برنامه‌ی کامل چندماژولی |
+| 19 | gh.numeric: BigInt | 39 | تابع مرتبه‌بالا |
+| 20 | gh.numeric: Decimal | 40 | برنامه‌ی کامل چندماژولی |

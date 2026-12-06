@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Tests of qq.blake3 (hash, extended output, keyed hash, derive_key) with all 35 official vectors of the BLAKE3
+# Tests of gh.blake3 (hash, extended output, keyed hash, derive_key) with all 35 official vectors of the BLAKE3
 # repository (language/tests/crypto/blake3_test_vectors.json). Native only.
-#   bash scripts/blake3-test.sh        (QQ_CRYPTO_QUICK=1 keeps to inputs of at most 129 bytes)
+#   bash scripts/blake3-test.sh        (GH_CRYPTO_QUICK=1 keeps to inputs of at most 129 bytes)
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/ghoghnoos

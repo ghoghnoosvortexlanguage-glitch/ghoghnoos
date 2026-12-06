@@ -1,9 +1,9 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Tests of qq.zstd: the Zstandard frame format (RFC 8878) decoded from streams written by the system
+# Tests of gh.zstd: the Zstandard frame format (RFC 8878) decoded from streams written by the system
 # `zstd` 1.5.7 — raw and compressed literals, the four Huffman stream layouts, FSE table descriptions,
 # repeated offsets, several blocks, a frame without a content size, a frame with a checksum and a
 # skippable frame in front. Native only.
-import qq.zstd
+import gh.zstd
 
 global pass = 0
 global fail = 0

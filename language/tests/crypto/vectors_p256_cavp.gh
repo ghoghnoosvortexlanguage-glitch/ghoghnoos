@@ -2,8 +2,8 @@
 # NIST CAVS 14.1 ECC CDH PrimitiveTest, P-256, COUNT 0..24.
 # Source: https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/components/ecccdhtestvectors.zip
 # Each record concatenates dIUT, QCAVSx, QCAVSy, QIUTx, QIUTy, and ZIUT (32 bytes each).
-import qq.crypto
-import qq.p256
+import gh.crypto
+import gh.p256
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:

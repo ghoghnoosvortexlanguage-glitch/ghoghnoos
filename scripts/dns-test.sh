@@ -18,13 +18,13 @@ for mode in run interp; do
     "$BIN" run language/tests/net/dns_mock.gh $PORT 100 > "$TMP/srv.log" 2>&1 &
     srv=$!
     for _ in $(seq 1 100); do grep -q ready "$TMP/srv.log" && break; sleep 0.1; done
-    out="$(QQ_DNS_SERVER="127.0.0.1:$PORT" timeout 120 "$BIN" $mode language/tests/net/dns_client.gh 2>&1)"
+    out="$(GH_DNS_SERVER="127.0.0.1:$PORT" timeout 120 "$BIN" $mode language/tests/net/dns_client.gh 2>&1)"
     if [ "$out" == "$(cat language/tests/net/dns_client.out)" ]; then
         echo "PASS  dns ($mode)"
     else
         echo "FAIL  dns ($mode)"; echo "$out"; rc=1
     fi
-    extended="$(QQ_DNS_SERVER="127.0.0.1:$PORT" timeout 120 "$BIN" $mode language/tests/net/dns_extended_client.gh 2>&1)"
+    extended="$(GH_DNS_SERVER="127.0.0.1:$PORT" timeout 120 "$BIN" $mode language/tests/net/dns_extended_client.gh 2>&1)"
     if [ "$extended" == "$(cat language/tests/net/dns_extended_client.out)" ]; then
         echo "PASS  dns extended ($mode)"
     else

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# زبان ققنوس — مجوز ققنوس (LICENSE)
-# آزمون دود محیط ققنوس (چیدمان VS Code): بدون پنجره، با رویدادهای اسکریپتی QQ_EVENTS.
+# زبان غغنوس — مجوز غغنوس (LICENSE)
+# آزمون دود محیط غغنوس (چیدمان VS Code): بدون پنجره، با رویدادهای اسکریپتی GH_EVENTS.
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/ghoghnoos
@@ -8,7 +8,7 @@ BIN=./bin/ghoghnoos
 export PATH="$PWD/bin:$PATH"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-export QQ_SETTINGS="$TMP/settings.txt"
+export GH_SETTINGS="$TMP/settings.txt"
 rc=0
 check() { if eval "$2"; then echo "PASS  ide: $1"; else echo "FAIL  ide: $1"; rc=1; fi; }
 fresh() {
@@ -16,7 +16,7 @@ fresh() {
     printf '# test\nprint("hello")\n' > "$TMP/proj/src/hello.gh"
     printf 'fn f(n: Int) -> Int:\n    return n * 2\n\nprint(f(21))\n' > "$TMP/proj/src/fibonacci.gh"
 }
-run() { QQ_EVENTS="$1" "$BIN" run ide/main.gh "$TMP/proj" ${2:-} --snapshot "$TMP/s.png" >/dev/null 2>&1; }
+run() { GH_EVENTS="$1" "$BIN" run ide/main.gh "$TMP/proj" ${2:-} --snapshot "$TMP/s.png" >/dev/null 2>&1; }
 
 fresh
 out="$("$BIN" run ide/main.gh "$TMP/proj" --snapshot "$TMP/a.png" 2>&1)"
@@ -62,12 +62,12 @@ check "فهرست فرمان‌ها (Ctrl+Shift+P)" '[ "$(head -1 "$TMP/proj/src
 
 fresh
 for l in fa ar zh-CN ja ko hi th he ru; do
-    QQ_EVENTS="" "$BIN" run ide/main.gh "$TMP/proj" --lang $l --snapshot "$TMP/l.png" >/dev/null 2>&1 || rc=1
+    GH_EVENTS="" "$BIN" run ide/main.gh "$TMP/proj" --lang $l --snapshot "$TMP/l.png" >/dev/null 2>&1 || rc=1
 done
 check "رسم با ۹ زبان نمونه (فارسی، عربی، چینی، ژاپنی، کره‌ای، هندی، تایلندی، عبری، روسی)" '[ $rc -eq 0 ]'
 
 check "کامل بودن ۳۰ فایل ترجمه" '"$BIN" run language/tools/i18n_check.gh >/dev/null'
-check "ساخت اکستنشن VS Code با ققنوس" '"$BIN" run extension/vscode/build.gh >"$TMP/vsix.log" 2>&1 && f="$(sed -n "s/^built: //p" "$TMP/vsix.log")" && [ -s "$f" ]'
+check "ساخت اکستنشن VS Code با غغنوس" '"$BIN" run extension/vscode/build.gh >"$TMP/vsix.log" 2>&1 && f="$(sed -n "s/^built: //p" "$TMP/vsix.log")" && [ -s "$f" ]'
 # زمان کامپایل (درخواست صاحب پروژه): `run --time-file` بار اول «compiled <ms>» و بار دوم بی‌تغییر «cached <ms>» می‌نویسد؛ خروجی برنامه
 # همان می‌ماند؛ محیط پس از F5 فایل زمانش را پاک می‌کند
 printf 'print("t1")\n' > "$TMP/timed.gh"
@@ -75,7 +75,7 @@ o1="$(HOME="$TMP" "$BIN" --time-file "$TMP/t1.txt" run "$TMP/timed.gh" 2>&1)"
 o2="$(HOME="$TMP" "$BIN" --time-file "$TMP/t2.txt" run "$TMP/timed.gh" 2>&1)"
 check "زمان کامپایل: compiled سپس cached" '[ "$o1" = "t1" ] && [ "$o2" = "t1" ] && grep -qE "^compiled [0-9]+$" "$TMP/t1.txt" && grep -qE "^cached [0-9]+$" "$TMP/t2.txt"'
 mkdir -p "$TMP/home"
-HOME="$TMP/home" QQ_EVENTS="key:F5:-" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --snapshot "$TMP/r.png" > /dev/null 2>&1
+HOME="$TMP/home" GH_EVENTS="key:F5:-" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --snapshot "$TMP/r.png" > /dev/null 2>&1
 check "زمان کامپایل: محیط فایل زمان را پاک کرد" '[ -s "$TMP/r.png" ] && [ -z "$(ls "$TMP/home/.cache/ghoghnoos" 2>/dev/null | grep ide-run-time)" ]'
 
 exit $rc

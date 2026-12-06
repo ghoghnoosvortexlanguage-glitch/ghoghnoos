@@ -2,8 +2,8 @@
 # All 330 valid cases from C2SP Wycheproof ECDH/secp256r1 testvectors_v1.
 # Source: https://github.com/C2SP/wycheproof/blob/main/testvectors_v1/ecdh_secp256r1_test.json
 # Each record is tcId (2 bytes), private scalar (32), uncompressed SEC1 point (65), expected secret (32).
-import qq.crypto
-import qq.p256
+import gh.crypto
+import gh.p256
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:

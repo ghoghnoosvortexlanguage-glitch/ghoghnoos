@@ -1,4 +1,4 @@
-# learn_stats — سنجش نمونه‌های ```qq در docs/TUTORIAL.md.
+# learn_stats — سنجش نمونه‌های ```ghoghnoos در docs/TUTORIAL.md.
 #
 # چرا این ابزار: پیش از کوتاه‌کردن شکل‌های نوشتار (G314) باید بدانیم کدام شکل واقعاً پرتکرار
 # است. حدس، تغییر را به جای درست نمی‌برد؛ این شمارش داده می‌دهد.
@@ -23,7 +23,7 @@ var print_n = 0
 var colon_n = 0
 
 for ln in ls:
-    if starts_with(ln, "```qq"):
+    if starts_with(ln, "```ghoghnoos"):
         in_code = 1
         blocks = blocks + 1
     else:

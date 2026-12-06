@@ -6,7 +6,7 @@ Vulkan برای interface، مستندات رسمی HLSL/DXIL (برای فاز 8
 کپی گرامر یا کد کامپایلرهای دیگر ممنوع.
 
 بخش A: زبان shader
-- زیرمجموعه‌ی ققنوس با انواع GPU (vec/mat/half/int8، sampler، image، buffer، atomic)،
+- زیرمجموعه‌ی غغنوس با انواع GPU (vec/mat/half/int8، sampler، image، buffer، atomic)،
   توابع، struct، generic ساده، ماژول و import، compile-time constant، permutation/specialization
   (به‌جای #define)، attribute برای stage، binding، workgroup.
 - امنیت و سادگی: بدون pointer خام، بررسی دامنه‌ی index به‌صورت اختیاری، پیام خطای فارسی/انگلیسی

@@ -1,8 +1,8 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# NOT COMPILED AND NOT TESTED YET. Tests of qq.jpeg: the pieces derived here (zigzag, cosines), the default tables, two tiny
+# NOT COMPILED AND NOT TESTED YET. Tests of gh.jpeg: the pieces derived here (zigzag, cosines), the default tables, two tiny
 # pictures whose entropy-coded data is worked out by hand from the standard Huffman tables, and files that must be refused.
-import qq.crypto
-import qq.jpeg
+import gh.crypto
+import gh.jpeg
 
 fn check(name: Str, got: Bool, want: Bool):
     if got == want:

@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | listar las funciones integradas |  |
 | `main.u_check` | check syntax and types only | comprobar solo sintaxis y tipos |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | mostrar los errores como error:LINE: mensaje (para herramientas y el IDE) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | idioma de los mensajes: uno de los 30 códigos de idioma (predeterminado: QQ_LANG o fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | idioma de los mensajes: uno de los 30 códigos de idioma (predeterminado: GH_LANG o fa) |  |
 | `main.u_run` | type-check and run with the interpreter | comprobar tipos y ejecutar con el intérprete |  |
 | `main.u_tokens` | show the tokens | mostrar los tokens |  |
 | `main.u_version` | show the version | mostrar la versión |  |

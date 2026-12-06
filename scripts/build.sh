@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# زبان ققنوس — مجوز ققنوس (LICENSE). ساخت کامپایلر و محیط ققنوس فقط با خود ققنوس (D-065): هیچ زبان یا ابزار دیگری لازم نیست.
-#   مرحله‌ی ۰: language/seed/ghoghnoos (کامپایلر ققنوسِ ازپیش‌ساخته در مخزن)
-#   مرحله‌ی ۱ = مرحله‌ی ۰(language/compiler/qq.gh)، مرحله‌ی ۲ = مرحله‌ی ۱(همان)، مرحله‌ی ۳ = مرحله‌ی ۲(همان)؛ مرحله‌ی ۲ و ۳ باید
+# زبان غغنوس — مجوز غغنوس (LICENSE). ساخت کامپایلر و محیط غغنوس فقط با خود غغنوس (D-065): هیچ زبان یا ابزار دیگری لازم نیست.
+#   مرحله‌ی ۰: language/seed/ghoghnoos (کامپایلر غغنوسِ ازپیش‌ساخته در مخزن)
+#   مرحله‌ی ۱ = مرحله‌ی ۰(language/compiler/ghoghnoos.gh)، مرحله‌ی ۲ = مرحله‌ی ۱(همان)، مرحله‌ی ۳ = مرحله‌ی ۲(همان)؛ مرحله‌ی ۲ و ۳ باید
 #   بایت‌به‌بایت یکی باشند (نقطه‌ی ثابت). نتیجه: bin/ghoghnoos و bin/ghoghnoos-ide.
 #   --update-seed: کامپایلر تازه جای language/seed/ghoghnoos را هم می‌گیرد (بعد از تغییر language/compiler/).
 set -eu
@@ -12,10 +12,10 @@ trap 'rm -rf "$T"' EXIT
 STAGE0=./language/seed/ghoghnoos
 [ -x "$STAGE0" ] || { echo "language/seed/ghoghnoos پیدا نشد"; exit 1; }
 # the data built into the compiler (D-073), regenerated only when a data file changed
-QQ_BIN="$STAGE0" "$STAGE0" run language/tools/gen_embedded.gh > /dev/null
-"$STAGE0" build language/compiler/qq.gh -o "$T/s1" > /dev/null
-"$T/s1" build language/compiler/qq.gh -o "$T/s2" > /dev/null
-"$T/s2" build language/compiler/qq.gh -o "$T/s3" > /dev/null
+GH_BIN="$STAGE0" "$STAGE0" run language/tools/gen_embedded.gh > /dev/null
+"$STAGE0" build language/compiler/ghoghnoos.gh -o "$T/s1" > /dev/null
+"$T/s1" build language/compiler/ghoghnoos.gh -o "$T/s2" > /dev/null
+"$T/s2" build language/compiler/ghoghnoos.gh -o "$T/s3" > /dev/null
 if ! cmp -s "$T/s2" "$T/s3"; then
     echo "نقطه‌ی ثابت برقرار نیست: مرحله‌ی ۲ و ۳ یکی نیستند"
     exit 1

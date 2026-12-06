@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Tests of qq.zstd: frames written by the system zstd (RFC 8878) carrying raw and Huffman literals, FSE-compressed
+# Tests of gh.zstd: frames written by the system zstd (RFC 8878) carrying raw and Huffman literals, FSE-compressed
 # sequences, repeated offsets, several blocks and concatenated/skippable frames, and the refusal of damaged input.
 # Native only.
 set -u

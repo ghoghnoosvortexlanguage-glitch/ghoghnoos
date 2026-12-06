@@ -4,7 +4,7 @@
 R-022، R-024، R-033: از Ubuntu برای همه‌ی هدف‌ها cross-compile، بدون linker یا ابزار بیرونی. پیش‌نیاز: IR (T04) و لایه‌ی انتزاع backend.
 
 ## کارها
-1. **G902** رابط backend: `Target` = {معماری، قرارداد فراخوانی، قالب فایل، لایه‌ی سیستم‌عامل در `qq.os.<os>`}. runtime ققنوس (prelude و rt)
+1. **G902** رابط backend: `Target` = {معماری، قرارداد فراخوانی، قالب فایل، لایه‌ی سیستم‌عامل در `gh.os.<os>`}. runtime غغنوس (prelude و rt)
    به سه لایه شکسته شود: مستقل از سیستم‌عامل / وابسته به سیستم‌عامل / وابسته به معماری.
 2. **G901** `--target`؛ `ghoghnoos targets` فهرست و وضعیت راستی‌آزمایی هر هدف.
 3. **G903** ELF پویا: PT_INTERP و PT_DYNAMIC، بخش‌های `.dynsym/.dynstr/.rela`، PLT/GOT، و `dlopen`ِ خودمان برای بارگذاری
@@ -13,10 +13,10 @@ R-022، R-024، R-033: از Ubuntu برای همه‌ی هدف‌ها cross-comp
 5. **G905** ARM64: کدگذار A64 از روی دفترچه‌ی Arm (جدول تست با `aarch64-linux-gnu-objdump` اگر نصب است، فقط تست)، AAPCS64، syscall لینوکس
    arm64، NEON برای SIMD. اجرای کل مجموعه‌ی آزمون با `qemu-aarch64`. سپس اندروید (bionic syscall، APK در T14).
 6. **G906** Windows x64: PE32+ (سرآیندها، بخش‌ها، جدول import از kernel32/ntdll، reloc)، قرارداد Win64، SEH جدول unwind،
-   لایه‌ی `qq.os.windows` (فایل، پروسه، ریسه، شبکه با Winsock یا AFD — تصمیم ثبت)، کنسول UTF-16. آزمون با wine.
+   لایه‌ی `gh.os.windows` (فایل، پروسه، ریسه، شبکه با Winsock یا AFD — تصمیم ثبت)، کنسول UTF-16. آزمون با wine.
 7. **G907** macOS: Mach-O 64 (load command ها، LC_MAIN، dyld chained fixups، امضای ad-hoc کد که روی arm64 الزامی است)،
    syscall از راه libSystem (macOS syscall مستقیم پایدار نیست — ثبت در DECISIONS)، x86-64 و arm64. **راستی‌آزمایی نشده** تا صاحب پروژه مک بدهد.
-8. **G908** زبان ۱: قالب دودویی، WASI preview برای خط فرمان، پل کوچک DOM/JS که **خود ققنوس تولید می‌کند** (متن JS تولیدی خروجی
+8. **G908** زبان ۱: قالب دودویی، WASI preview برای خط فرمان، پل کوچک DOM/JS که **خود غغنوس تولید می‌کند** (متن JS تولیدی خروجی
    کامپایلر است، نه کد دست‌نویس در محصول — ثبت در DECISIONS در کنار قاعده‌ی ۱). آزمون با node و مرورگر بی‌سر (فقط تست).
    خود کامپایلر به WASM ← playground (G2001).
 9. **G909** RISC-V 64 (پس از ARM64؛ اختیاری).

@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # Official test vectors of RFC 7748: section 5.2 (two scalar/u pairs, 1 and 1000 iterations) and 6.1 (Diffie-Hellman)
-import qq.crypto
+import gh.crypto
 
 fn check(name: Str, got: Str, want: Str):
     if got == want:
@@ -14,7 +14,7 @@ var k = unhex("0900000000000000000000000000000000000000000000000000000000000000"
 var u = k
 let rounds = 1000
 var n_rounds = rounds
-if env("QQ_CRYPTO_QUICK") != "":
+if env("GH_CRYPTO_QUICK") != "":
     n_rounds = 1
 for i in 0..n_rounds:
     let r = x25519(k, u)

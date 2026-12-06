@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Tests of qq.kdf (PBKDF2-HMAC-SHA256, scrypt) with the vectors of RFC 7914. Native only (the interpreter is far too slow).
+# Tests of gh.kdf (PBKDF2-HMAC-SHA256, scrypt) with the vectors of RFC 7914. Native only (the interpreter is far too slow).
 #   bash scripts/kdf-test.sh                    (without the 128 MB vector N = 16384)
-#   QQ_KDF_FULL=1 bash scripts/kdf-test.sh      (with it)
+#   GH_KDF_FULL=1 bash scripts/kdf-test.sh      (with it)
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/ghoghnoos

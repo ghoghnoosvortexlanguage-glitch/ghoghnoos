@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# qq.web over http against language/tests/net/server.gh: redirects, redirect loop, body size cap (web_client.gh <port>)
-import qq.web
+# gh.web over http against language/tests/net/server.gh: redirects, redirect loop, body size cap (web_client.gh <port>)
+import gh.web
 let base = "http://127.0.0.1:" + arg(1)
 print("redirect:", web_request("GET", base + "/go", "", "", 5000), web_status())
 print("loop:", web_request("GET", base + "/loop", "", "", 5000) == "", web_error())

@@ -92,8 +92,8 @@ fn load_program(src: Str, path: Str) -> Node:
         let line = q_line.pop()
         let dir = q_dir.pop()
         var file = join_path(dir, segs.join("/") + ".gh")
-        # qq.* is the language's own library (D-083): language/lib in the source tree, else the copy built into the compiler
-        let std = len(segs) > 1 and segs[0] == "qq"
+        # gh.* is the language's own library (D-083): language/lib in the source tree, else the copy built into the compiler
+        let std = len(segs) > 1 and segs[0] == "gh"
         if std:
             file = std_lib_path(segs.join("/") + ".gh")
         let canon = abs_path(file)

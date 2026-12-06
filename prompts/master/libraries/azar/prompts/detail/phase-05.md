@@ -3,7 +3,7 @@
 قانون کلی: هر گام جدا اجرا، تست و commit می‌شود. گام بعدی فقط بعد از پاس شدن معیارهای گام قبلی.
 
 ## گام 5.0 بررسی پیش‌نیازهای زبان (قبل از هر چیز)
-کامپایلر ققنوس باید این قابلیت‌های FFI را داشته باشد؛ هرکدام کم بود همین‌جا به زبان اضافه کن:
+کامپایلر غغنوس باید این قابلیت‌های FFI را داشته باشد؛ هرکدام کم بود همین‌جا به زبان اضافه کن:
 - اعلام struct با چینش C (repr C): ترتیب فیلد، alignment، padding، union، آرایه‌ی ثابت در struct.
 - bitfield و enumهای با اندازه‌ی مشخص (u32/i32)، flagهای ۶۴ بیتی.
 - نوع اشاره‌گر خام و تابع‌اشاره‌گر با calling convention (C، stdcall ویندوز).
@@ -22,10 +22,10 @@
 2. مدل داخلی: types (basetype، handle، enum، bitmask، struct، union، funcpointer، alias)، enums با
    مقدار و bitpos و extension-extend، commands (با alias و params)، features (نسخه‌ها)، extensions
    (platform، depends، promoted-to)، structextends (pNext chain)، `successcodes/errorcodes`.
-3. تولید کد ققنوس: 
+3. تولید کد غغنوس: 
    - handleها به‌صورت نوع مبهم ۶۴ بیتی (dispatchable و non-dispatchable)؛
    - struct با چینش دقیق و فیلد sType با مقدار پیش‌فرض خودکار؛
-   - enum و flagها با نام‌گذاری یکدست (حذف پیشوند VK_، سبک ققنوس)؛
+   - enum و flagها با نام‌گذاری یکدست (حذف پیشوند VK_، سبک غغنوس)؛
    - جدول تابع به تفکیک سطح: global / instance / device، با بارگذار خودکار؛
    - ثابت‌های نسخه و extension name؛
    - جدول «کدام extension چه feature struct را لازم دارد».

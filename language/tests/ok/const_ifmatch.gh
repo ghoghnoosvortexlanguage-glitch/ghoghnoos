@@ -1,6 +1,6 @@
 # G205: global constants and if/match in expression position
 const limit: Int = 3 * 4
-const tag: Str = "qq" + "-" + "205"
+const tag: Str = "gh" + "-" + "205"
 
 fn kind(n: Int) -> Str:
     return if n > 10:

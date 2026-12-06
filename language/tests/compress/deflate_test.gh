@@ -1,8 +1,8 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Tests of qq.deflate: round trips of deflate, gzip (RFC 1952) and zlib (RFC 1950) at every level, the
+# Tests of gh.deflate: round trips of deflate, gzip (RFC 1952) and zlib (RFC 1950) at every level, the
 # known CRC-32 and Adler-32 answers, streams produced by the system gzip and zlib (a cross check that the
 # decoder is not only the mirror of this encoder) and the rejections of damaged input.
-import qq.deflate
+import gh.deflate
 
 global pass = 0
 global fail = 0

@@ -6,11 +6,11 @@
 # Site (SITE_PUBLIC_DIR/downloads/ghoghnoos/): the zip, the .vsix, the grammar and site.json (version, sizes, texts of the page in
 # every language of docs/site/*.txt, example code). No source code of the compiler or the IDE is packaged.
 let repo = abs_path(join_path(dir_name(abs_path(arg(0))), "../.."))
-var qq = env("QQ_BIN")
-if qq == "":
-    qq = join_path(repo, "bin/ghoghnoos")
-if abs_path(qq) == abs_path(self_exe()):
-    print_err("QQ_BIN must name the compiler, not this program")
+var ghoghnoos = env("GH_BIN")
+if ghoghnoos == "":
+    ghoghnoos = join_path(repo, "bin/ghoghnoos")
+if abs_path(ghoghnoos) == abs_path(self_exe()):
+    print_err("GH_BIN must name the compiler, not this program")
     exit(1)
 
 fn fail(msg: Str):
@@ -44,10 +44,10 @@ fn jq(s: Str) -> Str:
 fn file_size(p: Str) -> Int:
     return byte_len(read_raw(p))
 
-let ver = trim(part(run_cmd(qq, "version", 20000), " ", 1))
+let ver = trim(part(run_cmd(ghoghnoos, "version", 20000), " ", 1))
 if exit_code() != 0 or ver == "":
-    fail("cannot run " + qq + " version")
-let n_builtins = line_count(trim(run_cmd(qq, "builtins", 20000)))
+    fail("cannot run " + ghoghnoos + " version")
+let n_builtins = line_count(trim(run_cmd(ghoghnoos, "builtins", 20000)))
 # the extension's version, from its builder
 var ext_ver = ""
 let eb = read_file(join_path(repo, "extension/vscode/build.gh"))
@@ -84,7 +84,7 @@ put(vsix, join_path(dist, "extension/" + vsix_name))
 put(grammar, join_path(dist, "editors/ghoghnoos.tmLanguage.json"))
 put(join_path(repo, "LICENSE"), join_path(dist, "LICENSE"))
 var readme: [Str] = []
-readme.push("زبان برنامه‌نویسی ققنوس " + ver + " — GhOGhNOOS programming language " + ver)
+readme.push("زبان برنامه‌نویسی غغنوس " + ver + " — GhOGhNOOS programming language " + ver)
 readme.push("")
 readme.push("نصب / Install (Linux x86-64):")
 readme.push("    unzip " + name + ".zip -d ~/.local/share")
@@ -95,7 +95,7 @@ readme.push("اجرا / Run:")
 readme.push("    ghoghnoos run examples/hello.gh        # کد ماشین / native code")
 readme.push("    ghoghnoos build examples/hello.gh -o hello")
 readme.push("    ghoghnoos --lang en check examples/types.gh")
-readme.push("    ghoghnoos-ide ~/my-project            # محیط ققنوس / the GhOGhNOOS IDE")
+readme.push("    ghoghnoos-ide ~/my-project            # محیط غغنوس / the GhOGhNOOS IDE")
 readme.push("")
 readme.push("VS Code / VSCodium:   code --install-extension extension/" + vsix_name)
 readme.push("ویرایشگرهای دیگر / other editors: editors/ghoghnoos.tmLanguage.json (TextMate grammar)")

@@ -136,7 +136,7 @@ Rules: keep `{1}`, `{n}`... placeholders and «» marks; keep code words (fn, In
 | `main.u_builtins` | list the built-in functions | liệt kê các hàm dựng sẵn |  |
 | `main.u_check` | check syntax and types only | chỉ kiểm tra cú pháp và kiểu |  |
 | `main.u_diag` | print errors as error:LINE: message (for tools and the IDE) | in lỗi dạng error:LINE: thông báo (cho công cụ và IDE) |  |
-| `main.u_lang` | message language: one of 30 language codes (default: QQ_LANG or fa) | ngôn ngữ thông báo: một trong 30 mã ngôn ngữ (mặc định: QQ_LANG hoặc fa) |  |
+| `main.u_lang` | message language: one of 30 language codes (default: GH_LANG or fa) | ngôn ngữ thông báo: một trong 30 mã ngôn ngữ (mặc định: GH_LANG hoặc fa) |  |
 | `main.u_run` | type-check and run with the interpreter | kiểm tra kiểu và chạy bằng trình thông dịch |  |
 | `main.u_tokens` | show the tokens | hiển thị token |  |
 | `main.u_version` | show the version | hiển thị phiên bản |  |
