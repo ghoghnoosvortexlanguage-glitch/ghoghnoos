@@ -5,9 +5,9 @@
 # یک کتابخانه، دو حالت:
 #   Mode A (تزئینی): فقط متن می‌سازد — نقش، نوار، نشانه و انیمیشن، همه به‌شکل SVG و شیوه‌نامه.
 #                    هیچ ادعای امنیتی ندارد و هیچ چیزی را پنهان نمی‌کند.
-#   Mode B (مقاوم‌سازی): کد منبع ققنوس را با Seed بازنویسی می‌کند — نام‌ها، داده‌ها، جریان
-#                    کنترل و بررسی یکپارچگی. این کار هزینهٔ خواندن را بالا می‌برد، نه اینکه
-#                    تحلیل را ناممکن کند؛ در همین جمله، حد و مرز را می‌گوید.
+#   Mode B (مقاوم‌سازی): کد منبع ققنوس را با Seed بازنویسی می‌کند — نام‌ها، داده‌ها و بررسی
+#                    یکپارچگی، در سه سطح با mikhi_build. این کار هزینهٔ خواندن را بالا می‌برد، نه
+#                    اینکه تحلیل را ناممکن کند؛ در همین جمله، حد و مرز را می‌گوید.
 # همه چیز در خود زبان نوشته شده و به فونت نصب‌شده، تصویر بیرونی یا ابزار دیگری وابسته نیست.
 #
 #   import qq.mikhi
@@ -18,6 +18,8 @@
 #   - تکرارپذیری: با یک Seed، خروجی بایت‌به‌بایت یکی است؛ هیچ حالتی بیرون از Seed نگه داشته نمی‌شود.
 #   - دسترس‌پذیری: هر عنصر تزئینی aria-hidden دارد و برای کسی که حرکت کمتر می‌خواهد، انیمیشن خاموش می‌شود.
 #   - روشن/تیره: رنگ‌ها از متغیرهای شیوه‌نامه می‌آیند، نه از مقدار ثابت در نقش.
+
+import qq.blake3
 
 # ---------- Seed ----------
 
@@ -1188,3 +1190,141 @@ fn mikhi_lock(src: Str, s: MikhiSeed) -> Str:
     let renamed = mikhi_rename(src, s)
     let enc = mikhi_encode(renamed, s)
     return enc.src + "\n" + enc.decoder
+
+# ---------- لایهٔ ۳: بررسی یکپارچگی ----------
+# متن برنامه پیش از نشانهٔ سنجش با BLAKE3 هش می‌شود و هش به چند سهم XOR شکسته می‌شود؛
+# هر بررسی یک پنجرهٔ ۱۶ نویسه‌ای جدا از هش را با سهم‌های خودش می‌سنجد. بررسی‌ها توابع
+# مستقل‌اند تا یک نقطهٔ وصله‌کردن، همه را خاموش نکند. پاسخ به ناسازگاری، ثبت رویداد است
+# (چاپ هشدار) نه خراب‌کردن دادهٔ کاربر.
+
+fn mk_bytes(s: Str) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    let n = byte_len(s)
+    while i < n:
+        out.push(byte_at(s, i))
+        i += 1
+    return out
+
+fn mk_seal_marker() -> Str:
+    return "# @@mikhi-seal@@"
+
+fn mk_hex8(s: Str, at: Int) -> Int:
+    var v = 0
+    var j = 0
+    while j < 8:
+        v = v * 16 + mk_hexval(byte_slice(s, at + j, 1))
+        j += 1
+    return v
+
+fn mk_seal_helpers() -> Str:
+    var b: [Str] = []
+    b.push("# ابزار سنجش یکپارچگی: خواندن متن تا نشانه، تبدیل بایت، خواندن رقم شانزده‌شانزدهی\n")
+    b.push("fn __mk_part() -> Str:\n")
+    b.push("    let t = read_file(abs_path(arg(0)))\n")
+    b.push("    let m = \"" + mk_seal_marker() + "\"\n")
+    b.push("    var i = 0\n")
+    b.push("    let n = byte_len(t)\n")
+    b.push("    while i + byte_len(m) <= n:\n")
+    b.push("        if byte_slice(t, i, byte_len(m)) == m:\n")
+    b.push("            return byte_slice(t, 0, i)\n")
+    b.push("        i += 1\n")
+    b.push("    return \"\"\n\n")
+    b.push("fn __mk_b(s: Str) -> [Int]:\n")
+    b.push("    var out: [Int] = []\n")
+    b.push("    var i = 0\n")
+    b.push("    let n = byte_len(s)\n")
+    b.push("    while i < n:\n")
+    b.push("        out.push(byte_at(s, i))\n")
+    b.push("        i += 1\n")
+    b.push("    return out\n\n")
+    b.push("fn __mk_hx(c: Str) -> Int:\n")
+    b.push("    let k = char_code(c)\n")
+    b.push("    if k >= 48 and k <= 57:\n")
+    b.push("        return k - 48\n")
+    b.push("    if k >= 97 and k <= 102:\n")
+    b.push("        return k - 87\n")
+    b.push("    if k >= 65 and k <= 70:\n")
+    b.push("        return k - 55\n")
+    b.push("    return 0\n\n")
+    b.push("fn __mk_h8(s: Str, at: Int) -> Int:\n")
+    b.push("    var v = 0\n")
+    b.push("    var j = 0\n")
+    b.push("    while j < 8:\n")
+    b.push("        v = v * 16 + __mk_hx(byte_slice(s, at + j, 1))\n")
+    b.push("        j += 1\n")
+    b.push("    return v\n\n")
+    return b.join("")
+
+fn mk_seal_check(i: Int, off: Int, share: Int, key: Int) -> Str:
+    var b: [Str] = []
+    let name = "__mk_k" + str(i)
+    let tag = str(i + 1)
+    b.push("fn " + name + "() -> Bool:\n")
+    b.push("    var x = " + str(share) + "\n")
+    b.push("    var y = " + str(key) + "\n")
+    b.push("    x = x ^ y\n")
+    b.push("    let part = __mk_part()\n")
+    b.push("    if len(part) == 0:\n")
+    b.push("        print(\"هشدار میکخی " + tag + ": متن برنامه برای سنجش خوانده نشد\")\n")
+    b.push("        return false\n")
+    b.push("    let hh = hex(blake3(__mk_b(part)))\n")
+    b.push("    if __mk_h8(hh, " + str(off) + ") != x:\n")
+    b.push("        print(\"هشدار میکخی " + tag + ": یکپارچگی برنامه به‌هم خورده؛ قفل خوانا نیست\")\n")
+    b.push("        return false\n")
+    b.push("    return true\n\n")
+    return b.join("")
+
+fn mikhi_seal(src: Str, s: MikhiSeed, checks: Int) -> Str:
+    if checks < 1:
+        return src
+    var calls: [Str] = []
+    var body: [Str] = []
+    body.push("import qq.blake3\n")
+    body.push(src + "\n")
+    var i = 0
+    while i < checks:
+        body.push("__mk_k" + str(i) + "()\n")
+        i += 1
+    let prefix = body.join("")
+    let h = hex(blake3(mk_bytes(prefix)))
+    var out: [Str] = []
+    out.push(prefix)
+    out.push(mk_seal_marker())
+    out.push("\n")
+    out.push(mk_seal_helpers())
+    var j = 0
+    while j < checks:
+        let off = (j * 8) % 56
+        let v = mk_hex8(h, off)
+        let key = mk_mix_s(s.k, "seal" + str(j)) & 268435455
+        out.push(mk_seal_check(j, off, v ^ key, key))
+        j += 1
+    return out.join("")
+
+# ---------- ساخت یکپارچهٔ دو حالت ----------
+# سطح ۱: تغییر نام؛ سطح ۲: افزون بر آن رمزگذاری داده؛ سطح ۳: افزون بر آن سنجش یکپارچگی.
+# هر خطا با Result برمی‌گردد، نه با فروپاشی برنامه.
+
+fn mikhi_banner(src: Str, s: MikhiSeed) -> Str:
+    let row = mikhi_glyphs("ققنوس", s)
+    return "# " + row + "\n# نقش میخی: تزئینی، بدون تغییر در رفتار برنامه\n" + src
+
+fn mikhi_build(src: Str, s: MikhiSeed, level: Int, mode: Str) -> Result[Str, Str]:
+    if mode != "decorative" and mode != "security" and mode != "both":
+        return Err("حالت نامعتبر: " + mode + "؛ یکی از decorative، security یا both را بده")
+    if level < 1 or level > 3:
+        return Err("سطح نامعتبر: " + str(level) + "؛ سطح از ۱ تا ۳ است")
+    if mode == "decorative":
+        return Ok(mikhi_banner(src, s))
+    var out = src
+    if level >= 1:
+        out = mikhi_rename(out, s)
+    if level >= 2:
+        let enc = mikhi_encode(out, s)
+        out = enc.src + "\n" + enc.decoder
+    if level >= 3:
+        out = mikhi_seal(out, s, 3)
+    if mode == "both":
+        out = mikhi_banner(out, s)
+    return Ok(out)

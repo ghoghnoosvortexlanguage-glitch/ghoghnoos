@@ -1395,6 +1395,34 @@ false true 62
 
 خط دوم سه سنجه است: در کد قفل‌شده دیگر نام `secret` نیست، متن بلندتر شده (جای نام‌های اصلی، نام‌های بذرگرفته نشسته) و متن اصلی ۶۲ نویسه بود. قفل از دو لایه ساخته می‌شود — `mikhi_rename` برای نام‌ها و `mikhi_encode` برای رشته‌ها و اعداد — و برنامهٔ قفل‌شده هنوز همان نتیجه را می‌دهد. ولی این پوشاندن است نه رمزنگاری: هر کس برنامه را اجرا می‌کند، رمزگشایش را هم در دست دارد. نقش تزئینی با `mikhi_glyphs`، `mikhi_border`، `mikhi_tile`، `mikhi_pattern`، `mikhi_animate` و `mikhi_palette` می‌آید.
 
+### لایهٔ سوم و ساخت یکپارچه
+
+`mikhi_seal(code, s, checks)` متن برنامه را پیش از نشانهٔ سنجش با BLAKE3 هش می‌کند و هش را به چند سهم XOR می‌شکند؛ هر بررسی یک پنجرهٔ جدا از هش را با سهم‌های خودش می‌سنجد، پس وصله‌کردن یک نقطه همه را خاموش نمی‌کند. پاسخ به ناسازگاری، چاپ هشدار و ادامهٔ کار است، نه خراب‌کردن داده. `mikhi_build(src, s, level, mode)` هر دو حالت را یک‌جا می‌دهد: حالت `decorative`، `security` یا `both`، و سطح ۱ (نام‌ها) تا ۳ (نام‌ها + داده + یکپارچگی)؛ ورودی نامعتبر با `Result` برمی‌گردد، نه با فروپاشی.
+
+```qq
+import qq.mikhi
+
+let s = mikhi_seed(7)
+let src = "print(\"hi\")\n"
+match mikhi_build(src, s, 3, "security"):
+    Ok(code):
+        print(len(code) > len(src), contains(code, "mikhi-seal"))
+    Err(e):
+        print("err", e)
+
+match mikhi_build(src, s, 4, "security"):
+    Ok(_):
+        print("accepted")
+    Err(e):
+        print("rejected")
+```
+```text
+true true
+rejected
+```
+
+**حدها / Limits.** این لایه هزینهٔ خواندن و دست‌کاری را بالا می‌برد؛ تحلیل را ناممکن نمی‌کند. هر چیزی که روی ماشین خودِ مهاجم اجرا می‌شود، با وقت کافی و دیباگر در دست خودش، در نهایت خوانا می‌شود — پس هیچ ادعای «نشکستنی» در این کتابخانه نیست. چیزی که واقعاً می‌دهد: جلوگیری از کپی راحت، سخت‌کردن تحلیل ایستای ساده و بی‌اثرکردن diff ساده بین دو ساخت. چیزی که نمی‌دهد: مقاومت در برابر مهاجم مصمم با دیباگر و کنترل کامل ماشین خودش. This raises the cost of reading and tampering; it does not make analysis impossible. Anything that runs on an attacker's own machine is eventually readable by that attacker, given time and a debugger, so this library makes no "unbreakable" claim. What it does give: friction against casual copying, naive static analysis and simple diffing between builds. What it does not give: resistance to a determined attacker with a debugger and full control of their own machine.
+
 ---
 
 ## پله ۲ — نقشهٔ کتابخانه‌ها
@@ -1413,7 +1441,7 @@ false true 62
 - `qq.units` — واحد اندازه‌گیری با بررسی در زمان کامپایل: `Meters`، `Seconds`، `Grams` و خویشاوندانشان، بدون هزینه در زمان اجرا.
 - `qq.math` — حساب اعشاری: `sqrt`، `pow_f`، `abs_f`، `min_f`، `max_f`، `clamp_f`، `floor_f`، `ceil_f`، `round_f`، و مثلثات/نمایی/لگاریتم: `exp`، `ln`، `log10`، `log2`، `sin`، `cos`، `tan`، `sin_cos`، `atan`، `atan2`، با نوع `Complex` (پلهٔ ۱۳).
 - `qq.rand` — عدد شبه‌تصادفی قطعی با دانه: `srand_from`، `rand_u63`، `rand_below`، `rand_int`، `rand_float`، `shuffle_i`، `seed_from_os`، `csprng_bytes` (پلهٔ ۱۴).
-- `qq.mikhi` — نقش تزئینی: `mikhi_seed`، `mikhi_glyphs`، `mikhi_border`، `mikhi_tile`، `mikhi_pattern`، `mikhi_animate`، `mikhi_palette`؛ و لایهٔ قفل کد: `mikhi_rename`، `mikhi_encode`، `mikhi_lock`.
+- `qq.mikhi` — نقش تزئینی: `mikhi_seed`، `mikhi_glyphs`، `mikhi_border`، `mikhi_tile`، `mikhi_pattern`، `mikhi_animate`، `mikhi_palette`؛ و لایهٔ مقاوم‌سازی: `mikhi_rename`، `mikhi_encode`، `mikhi_lock`، `mikhi_seal`، `mikhi_build` (سطح ۱ تا ۳، حالت decorative/security/both).
 - `qq.time` — ساعت و تقویم: `now_ms`، `mono_us`، `DateTime`، `iso`، تبدیل میلادی/شمسی/قمری روی JDN، `weekday_from_jdn`، `jalali_leap`، `days_in_month`، `jalali_fa` و `hijri_fa` (پلهٔ ۱۵).
 - `qq.test` — آزمون: `assert`، `assert_eq_int/str/list`، `assert_near`، `assert_ok/err`، چیدمان با `fixture`، ویژگی‌محور با `for_all_int/str/list` و آشفت‌سنجی با `fuzz_int`/`fuzz_bytes`، همه با دانهٔ قطعی و کوچک‌سازی نمونه (پلهٔ ۱۶).
 - `qq.unicode` — متن یونیکد روی دادهٔ UCD 18.0.0: خوشهٔ گرافیمی با `graphemes`/`grapheme_list`/`grapheme_count`/`grapheme_reverse`، مرز واژه با `words`/`word_list`/`word_breaks`، مرز جمله با `sentence_list`/`sentence_count`/`sentence_breaks`، نرمال‌سازی با `nfd`/`nfc`/`nfkd`/`nfkc` و `combining_class`، الگوریتم دوسویه با `bidi`/`bidi_levels`/`bidi_order`/`bidi_visual`، و صفت‌ها با `grapheme_class`/`word_class`/`sentence_class`/`is_extended_pictographic` (پلهٔ ۱۷).
