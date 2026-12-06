@@ -40,7 +40,7 @@ if ! "$T/learn-page" "$T/repo" "$T/site" >"$T/run2.log" 2>&1; then
     fail "اجرای مولد آموزش"; tail -5 "$T/run2.log"; exit 1
 fi
 ms=$(( ($(date +%s%N) - start) / 1000000 ))
-out="$T/site/public/qoqnoos"
+out="$T/site/public/ghoghnoos"
 
 count=$(find "$out" -name 'page.*.html' | wc -l)
 [ "$count" -eq 8 ] && pass "۸ صفحه ساخته شد" || fail "تعداد صفحه‌ها: $count (باید ۸ باشد)"
@@ -92,7 +92,7 @@ for code in fa en ar tr ru zh-CN es de; do
     grep -q 'id="practice"' "$f" || fail "$code: بخش تمرین نیست"
     grep -q 'class="qq-ans"' "$f" || fail "$code: پاسخ تمرین نیست"
     grep -q 'href="https://www.ghoghnoosvortex.com/ghoghnoos/learn"' "$f" || fail "$code: پیوند آموزش نیست"
-    grep -q 'href="/downloads/qoqnoos/' "$f" || fail "$code: پیوند دانلود نیست"
+    grep -q 'href="/downloads/ghoghnoos/' "$f" || fail "$code: پیوند دانلود نیست"
     size=$(wc -c < "$f")
     [ "$size" -lt 65536 ] || fail "$code: حجم $size بایت"
 done

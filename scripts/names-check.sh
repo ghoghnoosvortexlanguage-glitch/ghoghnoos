@@ -23,7 +23,7 @@ fi
 # ۲) متن‌ها.
 files=(docs/site/*.txt docs/TUTORIAL.md README.md CLAUDE.md)
 while IFS= read -r f; do files+=("$f"); done < <(git ls-files 'docs/*.md' 'prompts/*.md' 'prompts/*.txt' 'language/*.gh' 'language/**/*.gh' 'scripts/*.sh' | grep -vE '^language/compiler/embedded\.gh$|^prompts/master/OWNER_LANGUAGE_LIST\.txt$|^prompts/master/owner/|^scripts/names-check\.sh$|^scripts/tutorial-check\.sh$')
-[ -d "$SITE_ROOT/public/qoqnoos" ] && for f in "$SITE_ROOT"/public/qoqnoos/*.html; do files+=("$f"); done
+[ -d "$SITE_ROOT/public/ghoghnoos" ] && for f in "$SITE_ROOT"/public/ghoghnoos/*.html; do files+=("$f"); done
 hits=$(grep -nE "$NAMES" "${files[@]}" 2>/dev/null)
 if [ -n "$hits" ]; then
     n=$(printf '%s\n' "$hits" | wc -l)

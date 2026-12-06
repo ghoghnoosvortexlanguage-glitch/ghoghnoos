@@ -36,7 +36,7 @@
 `ghoghnoos run tools/vscode/build.gh [--install]` یک `.vsix` می‌سازد: گرامر رنگ‌آمیزی (فهرست توابع داخلی از `ghoghnoos builtins`)،
 تنظیمات زبان (توضیح `#`، پرانتزها، تورفتگی بعد از `:`)، ۸ snippet، آیکون ققنوس برای فایل‌های `.gh`، و نام/توضیح به ۳۰ زبان.
 بسته‌بندی zip و آیکون‌ها با توابع داخلی ققنوس ساخته می‌شوند؛ هیچ ابزار Node لازم نیست. نصب روی این سیستم انجام و تأیید شد
-(`code --list-extensions` → `ghoghnoos.qoqnoos-lang@0.2.0`). حذف: `code --uninstall-extension ghoghnoos.qoqnoos-lang`.
+(`code --list-extensions` → `ghoghnoos.ghoghnoos-lang@0.2.0`). حذف: `code --uninstall-extension ghoghnoos.ghoghnoos-lang`.
 
 ![آیکون اکستنشن](vscode-extension-icon.png)
 

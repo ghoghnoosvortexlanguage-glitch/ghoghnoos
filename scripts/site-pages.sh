@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # زبان ققنوس — بازسازی صفحه‌های زبان سایت با خود ققنوس (G311، G312)
 #   bash scripts/site-pages.sh [ریشهٔ سایت]
-# پیش‌فرض ریشهٔ سایت، پوشهٔ بالای همین مخزن است (qoqnoos-lang کنار پروژهٔ Next).
-# خروجی: <سایت>/public/qoqnoos/page.<کد>.html  برای ۸ کاتالوگ، page.css و learn.fa.html
+# پیش‌فرض ریشهٔ سایت، پوشهٔ بالای همین مخزن است (ghoghnoos-lang کنار پروژهٔ Next).
+# خروجی: <سایت>/public/ghoghnoos/page.<کد>.html  برای ۸ کاتالوگ، page.css و learn.fa.html
 cd "$(dirname "$0")/.." || exit 2
 repo="$(pwd)"
 site="${1:-$(cd .. && pwd)}"

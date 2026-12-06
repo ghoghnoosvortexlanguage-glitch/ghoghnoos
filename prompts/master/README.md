@@ -5,12 +5,12 @@
 > پسوند قدیمی (qq) هیچ‌جا نوشته نمی‌شوند. تنها استثنا مسیر واقعی پوشه روی دیسک است که تا تغییر نام آن
 > توسط صاحب پروژه، در دستورهای اجرایی همان‌طور که هست می‌ماند؛ دستورِ کارکردنی بر دستورِ زیبا مقدم است.
 
-این بسته بعد از بررسی کامل مخزن `qoqnoos-lang` (کامیت `f560524`، 2026-11-03) ساخته شده: هرچه ساخته شده، هرچه نیمه‌کاره است،
+این بسته بعد از بررسی کامل مخزن `ghoghnoos-lang` (کامیت `f560524`، 2026-11-03) ساخته شده: هرچه ساخته شده، هرچه نیمه‌کاره است،
 و هرچه هنوز نیست (۲۰۰+ کار با شناسه)، به ترتیب درست و با معیار پایان.
 
 ## نصب (یک بار)
 ```زبان ۱
-cd /home/sadegh/karafzar/qoqnoos-lang
+cd /home/sadegh/karafzar/ghoghnoos-lang
 mkdir -p prompts/master
 unzip ghoghnoos-master-prompt.zip -d prompts/master
 git add prompts/master && git commit -m "prompts: master plan for completing GhOGhNOOS"

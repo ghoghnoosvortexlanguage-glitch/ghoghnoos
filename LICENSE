@@ -1,15 +1,15 @@
-QOQNOOS FREE USE LICENSE (QFUL) - DRAFT v0.1
-=============================================
+GHOGHNOOS FREE USE LICENSE (GFUL) - DRAFT v0.1
+================================================
 
 NOTE: This is a DRAFT written without legal review. It must be reviewed by a
 qualified lawyer in the Licensor's jurisdiction before public release.
 
-Copyright (c) 2026 Qoqnoos Language Authors. All rights reserved, except as
+Copyright (c) 2026 GhOGhNOOS Language Authors. All rights reserved, except as
 expressly granted below.
 
 1. DEFINITIONS
-   "Licensor" means the owner of the Software and of the Qoqnoos trademarks.
-   "Software" means the Qoqnoos compiler, interpreter, standard library
+   "Licensor" means the owner of the Software and of the GhOGhNOOS trademarks.
+   "Software" means the GhOGhNOOS compiler, interpreter, standard library
    (qq.std), integrated libraries (qq.*), tools, specifications and
    documentation distributed by the Licensor under this license.
    "Your Programs" means programs, libraries and other works that you create
@@ -53,7 +53,7 @@ expressly granted below.
    are licensed by their own authors. This license does not apply to them.
 
 6. TRADEMARKS
-   This license grants no right to use the names Qoqnoos, ققنوس, ashiyan, par,
+   This license grants no right to use the names GhOGhNOOS, ققنوس, ashiyan, par,
    or related logos, except to truthfully state that Your Programs were built
    with, or are compatible with, the Software. See TRADEMARK.md.
 

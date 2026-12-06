@@ -10,8 +10,8 @@ claude
 ## اولین بار
 ```
 CLAUDE.md، REQUIREMENTS.md، PHASES.md، prompts/MASTER.md، prompts/_QUALITY.md، prompts/_SELFCHECK.md، prompts/_HARDWARE.md و docs/design/STATUS.md را کامل بخوان.
-بعد /home/sadegh/karafzar/qoqnoos-lang/prompts/master/OWNER_WISHES.md و tracks/T24-ecosystem-azar.md را بخوان.
-اگر مخزن git نیست، git init و کامیت اولیه بزن. سپس دروازه‌ی زبان را اجرا کن: prompts/detail/gate-language.md با LANG_ROOT=/home/sadegh/karafzar/qoqnoos-lang.
+بعد /home/sadegh/karafzar/ghoghnoos-lang/prompts/master/OWNER_WISHES.md و tracks/T24-ecosystem-azar.md را بخوان.
+اگر مخزن git نیست، git init و کامیت اولیه بزن. سپس دروازه‌ی زبان را اجرا کن: prompts/detail/gate-language.md با LANG_ROOT=/home/sadegh/karafzar/ghoghnoos-lang.
 نتیجه را در docs/design/LANGUAGE_GATE.md بنویس. هر بند FAIL را با شناسه‌ی چک‌لیست زبان (جدول T24) گزارش کن و کد کتابخانه ننویس تا GATE: PASS شود.
 ```
 
@@ -21,7 +21,7 @@ CLAUDE.md و docs/design/STATUS.md را بخوان، طبق prompts/MASTER.md ا
 ```
 اجرای خودکار همه‌ی گام‌ها (با بازبین مستقل):
 ```زبان ۲
-export LANG_ROOT=/home/sadegh/karafzar/qoqnoos-lang
+export LANG_ROOT=/home/sadegh/karafzar/ghoghnoos-lang
 tools/run-all.sh
 ```
 

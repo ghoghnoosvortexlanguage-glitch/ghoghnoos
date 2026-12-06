@@ -7,7 +7,7 @@
 #
 # اجرا (کدساز بومی، نه مفسر):
 #   bash scripts/site-pages.sh [ریشهٔ سایت]
-# خروجی: <سایت>/public/qoqnoos/learn.fa.html
+# خروجی: <سایت>/public/ghoghnoos/learn.fa.html
 import qq.page
 import qq.site_style
 
@@ -440,7 +440,7 @@ if arg_count() < 2:
 let repo = arg(1)
 let site = arg(2)
 let tut = join_path(repo, "docs/TUTORIAL.md")
-let out_dir = join_path(site, "public/qoqnoos")
+let out_dir = join_path(site, "public/ghoghnoos")
 if not make_dir(out_dir):
     die("cannot create " + out_dir)
 if not exists(tut):

@@ -2,7 +2,7 @@
 # Builds the GhOGhNOOS VS Code extension (.vsix). This builder is itself a GhOGhNOOS program.
 # Run:  ghoghnoos run extension/vscode/build.gh [--install]
 #   --install  also installs the .vsix into VS Code with `code --install-extension`.
-# Output: extension/vscode/out/qoqnoos-lang-<version>.vsix
+# Output: extension/vscode/out/ghoghnoos-lang-<version>.vsix
 
 global VERSION = "0.6.0"
 global here = ""
@@ -52,7 +52,7 @@ fn pick_str(c: Bool, a: Str, b: Str) -> Str:
 
 fn package_json() -> Str:
     var s = "{\n"
-    s = s + "  \"name\": \"qoqnoos-lang\",\n"
+    s = s + "  \"name\": \"ghoghnoos-lang\",\n"
     s = s + "  \"displayName\": \"%displayName%\",\n"
     s = s + "  \"description\": \"%description%\",\n"
     s = s + "  \"version\": \"" + VERSION + "\",\n"
@@ -180,7 +180,7 @@ fn vsix_manifest() -> Str:
     var s = "<?xml version='1.0' encoding='utf-8'?>\n"
     s = s + "<PackageManifest Version='2.0.0' xmlns='http://schemas.microsoft.com/developer/vsx-schema/2011' xmlns:d='http://schemas.microsoft.com/developer/vsx-schema-design/2011'>\n"
     s = s + "  <Metadata>\n"
-    s = s + "    <Identity Language='en-US' Id='qoqnoos-lang' Version='" + VERSION + "' Publisher='ghoghnoos' />\n"
+    s = s + "    <Identity Language='en-US' Id='ghoghnoos-lang' Version='" + VERSION + "' Publisher='ghoghnoos' />\n"
     s = s + "    <DisplayName>GhOGhNOOS</DisplayName>\n"
     s = s + "    <Description xml:space='preserve'>GhOGhNOOS language support</Description>\n"
     s = s + "    <Tags>ghoghnoos,qq</Tags>\n"
@@ -243,7 +243,7 @@ draw_icons()
 write_file(join_path(stage, "extension.vsixmanifest"), vsix_manifest())
 write_file(join_path(stage, "[Content_Types].xml"), content_types())
 
-let vsix = join_path(out, "qoqnoos-lang-" + VERSION + ".vsix")
+let vsix = join_path(out, "ghoghnoos-lang-" + VERSION + ".vsix")
 if not zip_dir(stage, vsix):
     print("packaging failed")
 else:

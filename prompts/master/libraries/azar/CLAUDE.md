@@ -42,15 +42,15 @@ Vulkan و DirectX و Metal در یک لایه‌ی واحد)، سیستم‌عا
 
 
 ## خواسته‌های تازه‌ی صاحب پروژه (2026-11-03) — بالاتر از هر دستور فاز، پایین‌تر از _QUALITY
-متن کامل: `/home/sadegh/karafzar/qoqnoos-lang/prompts/master/OWNER_WISHES.md` (W-07 تا W-19). خلاصه:
+متن کامل: `/home/sadegh/karafzar/ghoghnoos-lang/prompts/master/OWNER_WISHES.md` (W-07 تا W-19). خلاصه:
 - **کاربرد همه‌ی کتابخانه‌ها، بدون کپی کد:** ممیزی برابری (`prompts/_PARITY.md`) باید ۱۰۰٪ شود؛ هیچ قابلیت عمومی مرجعی جا نماند.
 - **بهتر از کتابخانه‌های موجود** در سرعت، کیفیت، دقت، امنیت و گرافیک — فقط با مقایسه‌ی اندازه‌گیری‌شده روی همان ماشین (`_QUALITY.md` ج و ه).
 - **سرعت در حد سقف سخت‌افزار:** راه‌اندازی ماژول در حد میکروثانیه؛ پردازش جریانی ≥ ۹۰٪ پهنای باند حافظه؛ ۱ گیگابایت در ≤ ۱۰ms هرجا
   سخت‌افزار اجازه می‌دهد (GPU، حافظه‌ی پرسرعت)؛ استفاده از **همه‌ی هسته‌ها** با کارایی موازی ≥ ۹۰٪ (`benchmarks/TARGETS.md`).
-- **امنیت چندلایه:** همان لایه‌های S1 تا S16 زبان (`qoqnoos-lang/prompts/master/tracks/T17-security-layers.md`).
-- **یک‌بار ساختن بین سه مخزن:** `qoqnoos-lang/prompts/master/tracks/T24-ecosystem-azar.md` (مرز زبان/آذر/UV، کامپایلر شیدر
+- **امنیت چندلایه:** همان لایه‌های S1 تا S16 زبان (`ghoghnoos-lang/prompts/master/tracks/T17-security-layers.md`).
+- **یک‌بار ساختن بین سه مخزن:** `ghoghnoos-lang/prompts/master/tracks/T24-ecosystem-azar.md` (مرز زبان/آذر/UV، کامپایلر شیدر
   واحد، انتقال کد موجود زبان به‌جای بازنویسی).
 - اگر git نیست: `git init` و کامیت اولیه؛ کامیت کوچک و مکرر.
 
 ## فهرست نام‌دار (W-23)
-همه‌ی کتابخانه‌های `/home/sadegh/karafzar/qoqnoos-lang/prompts/master/libraries/LIBRARIES_LIST.md` که محلشان این بخش است، در ممیزی برابری **نام‌به‌نام** آمده و کامل ساخته شوند؛ هیچ‌کدام کم گذاشته نشود.
+همه‌ی کتابخانه‌های `/home/sadegh/karafzar/ghoghnoos-lang/prompts/master/libraries/LIBRARIES_LIST.md` که محلشان این بخش است، در ممیزی برابری **نام‌به‌نام** آمده و کامل ساخته شوند؛ هیچ‌کدام کم گذاشته نشود.

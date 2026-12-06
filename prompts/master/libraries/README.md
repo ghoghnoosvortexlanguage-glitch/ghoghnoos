@@ -10,7 +10,7 @@
 
 ## قاعده‌ی مسیر (مهم برای Claude زبان ۱)
 پرامپت‌های هر بخش از پوشه‌ی کد به این‌جا منتقل شدند. هر جا در متن پرامپت‌های آن بخش آمده:
-- `prompts/...` ← یعنی `/home/sadegh/karafzar/qoqnoos-lang/prompts/master/libraries/<بخش>/prompts/...`
+- `prompts/...` ← یعنی `/home/sadegh/karafzar/ghoghnoos-lang/prompts/master/libraries/<بخش>/prompts/...`
 - `REQUIREMENTS.md`، `PHASES.md`، `START.md` و قواعد کامل `CLAUDE.md` ← در `libraries/<بخش>/`
 - بقیه‌ی مسیرها (`docs/`، `benchmarks/`، `tools/`، `datasets/`، `models/`، `documentation/`، کد) ← در پوشه‌ی کد همان بخش.
 گام‌های تازه‌ی ممیزی برابری (phase-19 آذر، phase-16 آذر بینا) و خط‌های تازه‌ی `ORDER.txt` در **همین‌جا** نوشته می‌شوند.

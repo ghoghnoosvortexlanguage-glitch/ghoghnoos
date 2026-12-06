@@ -204,7 +204,7 @@ if len(args) < 3:
     usage()
     exit(0)
 let file = args[2]
-# .qq is retired (G408): qoqnoos sources are .gh only — no fallback, no warning-then-continue, no compatibility mode
+# .qq is retired (G408): ghoghnoos sources are .gh only — no fallback, no warning-then-continue, no compatibility mode
 if ends_with(file, ".qq"):
     report(tr("پسوند .qq منسوخ شده؛ فایل را به .gh تغییر نام بده"))
     exit(2)

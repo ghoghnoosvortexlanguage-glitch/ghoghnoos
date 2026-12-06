@@ -11,8 +11,8 @@
 #   bash scripts/site-pages.sh            # ریشهٔ سایت پیش‌فرض: پوشهٔ بالای مخزن
 #   bash scripts/site-pages.sh <ریشهٔ سایت>
 # خروجی:
-#   <سایت>/public/qoqnoos/page.<کد>.html   سند کامل برای هر زبان
-#   <سایت>/public/qoqnoos/page.css         شیوه‌نامه (همان متن درون‌خطی)
+#   <سایت>/public/ghoghnoos/page.<کد>.html   سند کامل برای هر زبان
+#   <سایت>/public/ghoghnoos/page.css         شیوه‌نامه (همان متن درون‌خطی)
 import qq.page
 import qq.json
 import qq.site_style
@@ -180,7 +180,7 @@ fn exercises_en() -> [Exercise]:
     var xs: [Exercise] = []
     xs.push(Exercise(
         title: "1. First program",
-        prompt: "Print the text \"Hello, Qoqnoos\".",
+        prompt: "Print the text \"Hello, GhOGhNOOS\".",
         code: "print(\"سلام، ققنوس\")",
         out: "سلام، ققنوس"))
     xs.push(Exercise(
@@ -266,9 +266,9 @@ fn practice_block(lang: Str, t: Map[Str, Str], en: Map[Str, Str]) -> Str:
 # ---------------- بخش‌ها ----------------
 fn download_block(t: Map[Str, Str], en: Map[Str, Str], info: Map[Str, Str]) -> Str:
     var btns: [Str] = []
-    btns.push(link(info.get("pkg", "/downloads/qoqnoos/"), fill(pick(t, en, "dl.button"), info), "qq-btn qq-btn-main"))
-    btns.push(link(info.get("vsix", "/downloads/qoqnoos/"), pick(t, en, "dl.vsix"), "qq-btn"))
-    btns.push(link(info.get("grammar", "/downloads/qoqnoos/"), pick(t, en, "dl.grammar"), "qq-btn"))
+    btns.push(link(info.get("pkg", "/downloads/ghoghnoos/"), fill(pick(t, en, "dl.button"), info), "qq-btn qq-btn-main"))
+    btns.push(link(info.get("vsix", "/downloads/ghoghnoos/"), pick(t, en, "dl.vsix"), "qq-btn"))
+    btns.push(link(info.get("grammar", "/downloads/ghoghnoos/"), pick(t, en, "dl.grammar"), "qq-btn"))
     let row = el("div", attr("class", "qq-actions"), btns.join(""))
     let meta = para(fill(pick(t, en, "dl.meta"), info), "qq-meta")
     return sec("download", head2(pick(t, en, "dl.title")) + para_rich(fill(pick(t, en, "dl.text"), info), "qq-lead") + row + meta)
@@ -363,8 +363,8 @@ if arg_count() < 2:
 let repo = arg(1)
 let site = arg(2)
 let site_dir = join_path(repo, "docs/site")
-let data_file = join_path(site, "public/downloads/qoqnoos/site.json")
-let out_dir = join_path(site, "public/qoqnoos")
+let data_file = join_path(site, "public/downloads/ghoghnoos/site.json")
+let out_dir = join_path(site, "public/ghoghnoos")
 if not make_dir(out_dir):
     die("cannot create " + out_dir)
 
@@ -372,9 +372,9 @@ var info: Map[Str, Str] = {}
 info["version"] = "1.0.0"
 info["builtins"] = "134"
 info["size"] = "9.0"
-info["pkg"] = "/downloads/qoqnoos/"
-info["vsix"] = "/downloads/qoqnoos/"
-info["grammar"] = "/downloads/qoqnoos/"
+info["pkg"] = "/downloads/ghoghnoos/"
+info["vsix"] = "/downloads/ghoghnoos/"
+info["grammar"] = "/downloads/ghoghnoos/"
 var example = "print(\"سلام، ققنوس\")"
 
 if exists(data_file):

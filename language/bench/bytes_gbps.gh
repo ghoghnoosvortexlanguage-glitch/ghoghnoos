@@ -24,7 +24,7 @@ for k in 0..5:
     let a = time_ms()
     lines = byte_count(data, 10)
     let b = time_ms()
-    at = byte_find(data, "QOQNOOS-END", 0)
+    at = byte_find(data, "GHOGHNOOS-END", 0)
     let c = time_ms()
     best_c = min(best_c, b - a)
     best_f = min(best_f, c - b)

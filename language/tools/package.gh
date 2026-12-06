@@ -55,7 +55,7 @@ for i in 0..line_count(eb):
     let l = line_at(eb, i)
     if starts_with(l, "global VERSION = \""):
         ext_ver = part(l, "\"", 1)
-let vsix_name = "qoqnoos-lang-" + ext_ver + ".vsix"
+let vsix_name = "ghoghnoos-lang-" + ext_ver + ".vsix"
 let vsix = join_path(repo, "extension/vscode/out/" + vsix_name)
 let grammar = join_path(repo, "extension/vscode/out/vsix/extension/syntaxes/ghoghnoos.tmLanguage.json")
 if not exists(vsix) or not exists(grammar):
