@@ -1,8 +1,8 @@
 # qq.site_page — صفحهٔ زبان ققنوس در سایت، ساخته‌شده با خود ققنوس (G311)
 #
 # چرا: محتوای صفحهٔ /ghoghnoos در سایت باید از یک منبع باشد و با کامپایلر واقعی ساخته شود، نه با
-# قالب دست‌نویس. این برنامه متن‌ها را از docs/site/<کد>.txt می‌خواند، سند وب را با qq.html می‌سازد
-# (هر مقدار escape می‌شود) و شیوه‌نامه را از qq.site_css می‌گیرد تا با صفحهٔ آموزش یکی باشد.
+# قالب دست‌نویس. این برنامه متن‌ها را از docs/site/<کد>.txt می‌خواند، سند وب را با qq.page می‌سازد
+# (هر مقدار escape می‌شود) و شیوه‌نامه را از qq.site_style می‌گیرد تا با صفحهٔ آموزش یکی باشد.
 #
 # خروجی یک سند کامل (doctype، head، meta، شیوه‌نامهٔ درون‌خطی و body) است و مسیر Next آن را
 # بی‌هیچ React-ای همان‌طور که هست به مرورگر می‌دهد؛ پس هیچ hydration و خطای سمت کلاینت ندارد.
@@ -13,9 +13,9 @@
 # خروجی:
 #   <سایت>/public/qoqnoos/page.<کد>.html   سند کامل برای هر زبان
 #   <سایت>/public/qoqnoos/page.css         شیوه‌نامه (همان متن درون‌خطی)
-import qq.html
+import qq.page
 import qq.json
-import qq.site_css
+import qq.site_style
 
 struct Exercise:
     title: Str
@@ -428,4 +428,4 @@ for code in order:
 
 if not write_file(join_path(out_dir, "page.css"), css_text()):
     die("cannot write page.css")
-print("site_page: " + str(written) + " languages, css ok")
+print("site_page: " + str(written) + " languages, style ok")

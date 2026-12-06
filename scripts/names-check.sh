@@ -5,17 +5,17 @@
 # استثنا: دو فایل خودِ صاحب پروژه که «بی‌تغییر» علامت خورده‌اند (فهرست زبان‌های او و رونوشت گفت‌وگو).
 cd "$(dirname "$0")/.." || exit 2
 rc=0
-WORDS='Rust|Python|JavaScript|TypeScript|Golang|Java|C\+\+|C#|Lua|Ruby|Haskell|Kotlin|Swift|Zig|PHP|Perl|Node\.js|OCaml|Scala|Clojure|Elixir|Erlang|Dart|Julia|Nim|Crystal|Odin|Fortran|COBOL|Smalltalk|Scheme|Lisp|Prolog|Forth|Awk|Tcl|Solidity|WebAssembly|CoffeeScript|QML'
+WORDS='Rust|Python|JavaScript|TypeScript|Golang|Java|C\+\+|C#|Lua|Ruby|Haskell|Kotlin|Swift|Zig|PHP|Perl|Node\.js|OCaml|Scala|Clojure|Elixir|Erlang|Dart|Julia|Nim|Crystal|Odin|Fortran|COBOL|Smalltalk|Scheme|Lisp|Prolog|Forth|Awk|Tcl|Solidity|WebAssembly|CoffeeScript|QML|Bootstrap'
 NAMES="(^|[^A-Za-z0-9])($WORDS)([^A-Za-z0-9]|$)"
 SITE_ROOT="${SITE_ROOT:-$(cd .. && pwd)}"
 
 pass() { echo "PASS  names: $1"; }
 fail() { echo "FAIL  names: $1"; rc=1; }
 
-# ۱) نام پوشه یا فایل: b ‌ootstrap و هر بخشی که نام ابزار دیگر داشته باشد.
-bad=$(git ls-files | grep -vE '^(_backup|bin)/' | grep -iE '(^|/)bootstrap(/|\.|$)')
+# ۱) نام پوشه یا فایل: هیچ فایل یا پوشه‌ای به نام زبان یا ابزار دیگر (bootstrap، html، css).
+bad=$(git ls-files | grep -vE '^(_backup|bin)/' | grep -iE '(^|/)(bootstrap|html|css|site_css)(/|\.|$)')
 if [ -n "$bad" ]; then
-    fail "مسیر با نام ابزار دیگر (bootstrap)"; printf '%s\n' "$bad" | sed -n 1,10p
+    fail "مسیر با نام زبان یا ابزار دیگر (bootstrap/html/css)"; printf '%s\n' "$bad" | sed -n 1,10p
 else
     pass "نام پوشه‌ها و فایل‌ها فقط از خود ققنوس است"
 fi

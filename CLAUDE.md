@@ -40,7 +40,7 @@ docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
 - بسته و صفحه‌ی سایت: `bin/ghoghnoos run language/tools/package.gh /home/sadegh/karafzar/public` (بعد rebuild سایت). داده‌ی درونی: `language/compiler/embedded.gh` تولیدی است (build.sh خودش می‌سازد).
 - ساخت (فقط با ققنوس): `bash scripts/build.sh` ← `bin/ghoghnoos` و `bin/ghoghnoos-ide` (از `language/seed/ghoghnoos`، با بررسی نقطه‌ی ثابت).
   بعد از تغییر `language/compiler/`: `bash scripts/build.sh --update-seed`. کامپایلر: `language/compiler/qq.gh`.
-- بخش‌ها (D-066): `language/` (کامپایلر، i18n، tests، tools، bootstrap)، `ide/`، `extension/vscode/`؛ جدول در README.md.
+- بخش‌ها (D-066): `language/` (کامپایلر، i18n، tests، tools، seed)، `ide/`، `extension/vscode/`؛ جدول در README.md.
 - تست مفسر: `./run_tests.sh` ؛ تست بومی: `./run_native_tests.sh` ؛ گزارش یکجا: `./report.sh`
 
 ## قاعده‌ی dogfooding (R-062، R-064 تا R-067)

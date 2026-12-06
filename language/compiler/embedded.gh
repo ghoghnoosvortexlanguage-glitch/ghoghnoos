@@ -19202,42 +19202,6 @@ fn emb_39() -> Str:
 
 fn emb_40() -> Str:
     var p: [Str] = []
-    p.push("# qq.css — سازندهٔ شیوه‌نامه برای صفحه‌های وب")
-    p.push("#")
-    p.push("# چرا: پیش از این، شیوه‌نامهٔ صفحه‌های ققنوس در سایت متن دست‌نویس بود؛ یعنی قاعده‌ها")
-    p.push("# به‌صورت رشتهٔ «گزینشگر{ویژگی:مقدار}» نوشته می‌شدند. اینجا هیچ متن خامی نوشته نمی‌شود:")
-    p.push("# هر اعلان یک فراخوانی `decl(ویژگی، مقدار)` است، هر قاعده یک `rule(گزینشگر، اعلان‌ها)` و")
-    p.push("# هر شرط رسانه‌ای یک `media(شرط، قاعده‌ها)`. متن نهایی شیوه‌نامه را همین چهار تابع می‌سازند،")
-    p.push("# پس ستون فقرات صفحه‌های سایت با خود زبان بیان می‌شود و یک جا نگه‌داری می‌شود.")
-    p.push("")
-    p.push("fn decl(prop: Str, value: Str) -> Str:")
-    p.push("    return prop + \":\" + value")
-    p.push("")
-    p.push("fn rule(sel: Str, decls: [Str]) -> Str:")
-    p.push("    return sel + \"{\" + decls.join(\";\") + \"}\"")
-    p.push("")
-    p.push("fn rule1(sel: Str, prop: Str, value: Str) -> Str:")
-    p.push("    return sel + \"{\" + decl(prop, value) + \"}\"")
-    p.push("")
-    p.push("fn media(query: Str, rules: [Str]) -> Str:")
-    p.push("    return \"@media \" + query + \"{\" + rules.join(\"\") + \"}\"")
-    p.push("")
-    p.push("fn font_face(family: Str, weight: Int, url: Str) -> Str:")
-    p.push("    var d: [Str] = []")
-    p.push("    d.push(decl(\"font-family\", family))")
-    p.push("    d.push(decl(\"font-style\", \"normal\"))")
-    p.push("    d.push(decl(\"font-weight\", str(weight)))")
-    p.push("    d.push(decl(\"font-display\", \"swap\"))")
-    p.push("    d.push(decl(\"src\", \"url(\" + url + \") format('woff2')\"))")
-    p.push("    return \"@font-face{\" + d.join(\";\") + \"}\"")
-    p.push("")
-    p.push("fn sheet(rules: [Str]) -> Str:")
-    p.push("    return rules.join(\"\\n\") + \"\\n\"")
-    p.push("")
-    return p.join("\n")
-
-fn emb_41() -> Str:
-    var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# DEFLATE (RFC 1951), gzip (RFC 1952) and zlib (RFC 1950), written from the structure of the standards;")
     p.push("# no code of another implementation was used.")
@@ -20320,7 +20284,7 @@ fn emb_41() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_42() -> Str:
+fn emb_41() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Ed25519 signatures (RFC 8032 5.1): key generation, sign and verify, written from RFC 8032 alone.")
@@ -20683,148 +20647,7 @@ fn emb_42() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_43() -> Str:
-    var p: [Str] = []
-    p.push("# qq.html — ساخت سند وب امن از داخل ققنوس (G310)")
-    p.push("#")
-    p.push("# چرا: هر متنی که از داده یا فایل می‌آید ممکن است `<`، `&` یا `\"` داشته باشد؛ اگر خام در صفحه بنشیند،")
-    p.push("# صفحه می‌شکند و راه تزریق باز می‌شود. اینجا هر مقدار پیش از نشستن در عنصر یا ویژگی escape می‌شود و")
-    p.push("# ویژگی‌ها فقط با نام‌های سادهٔ [a-z-] پذیرفته می‌شوند، تا `onerror=` و مانند آن نتواند از داده ساخته شود.")
-    p.push("#")
-    p.push("# قاعده: برای متن از `text(s)` و برای ویژگی از `attr(name, value)` استفاده کن؛ `raw(s)` فقط برای")
-    p.push("# تکه‌های ثابتی است که خودت نوشته‌ای و می‌دانی امن‌اند.")
-    p.push("")
-    p.push("# متن را برای نشستن میان تگ‌ها امن می‌کند: & < > \" '")
-    p.push("fn esc(s: Str) -> Str:")
-    p.push("    if s == \"\":")
-    p.push("        return \"\"")
-    p.push("    var out: [Str] = []")
-    p.push("    for c in s:")
-    p.push("        if c == \"&\":")
-    p.push("            out.push(\"&amp;\")")
-    p.push("        elif c == \"<\":")
-    p.push("            out.push(\"&lt;\")")
-    p.push("        elif c == \">\":")
-    p.push("            out.push(\"&gt;\")")
-    p.push("        elif c == \"\\\"\":")
-    p.push("            out.push(\"&quot;\")")
-    p.push("        elif c == \"'\":")
-    p.push("            out.push(\"&#39;\")")
-    p.push("        else:")
-    p.push("            out.push(c)")
-    p.push("    return out.join(\"\")")
-    p.push("")
-    p.push("# نام تگ: فقط حروف/ارقام/خط تیره و شروع با حرف؛ تگ‌های اجراپذیر (script، iframe، object، style) هم رد می‌شوند")
-    p.push("fn __tag_ok(tag: Str) -> Bool:")
-    p.push("    if tag == \"\":")
-    p.push("        return false")
-    p.push("    let n = lower(tag)")
-    p.push("    let first = n[0]")
-    p.push("    if not (first >= \"a\" and first <= \"z\"):")
-    p.push("        return false")
-    p.push("    for c in n:")
-    p.push("        if c == \"-\":")
-    p.push("            continue")
-    p.push("        if not (c >= \"a\" and c <= \"z\") and not (c >= \"0\" and c <= \"9\"):")
-    p.push("            return false")
-    p.push("    if n == \"script\" or n == \"iframe\" or n == \"object\" or n == \"style\" or n == \"embed\":")
-    p.push("        return false")
-    p.push("    return true")
-    p.push("# رویدادها (onerror و مانند آن) و هر نام دیگر، خطا می‌دهند — نه اینکه خام بنشینند.")
-    p.push("fn __attr_name_ok(name: Str) -> Bool:")
-    p.push("    if name == \"\":")
-    p.push("        return false")
-    p.push("    let n = lower(name)")
-    p.push("    let first = n[0]")
-    p.push("    if not (first >= \"a\" and first <= \"z\"):")
-    p.push("        return false")
-    p.push("    for c in n:")
-    p.push("        if c == \"-\":")
-    p.push("            continue")
-    p.push("        if not (c >= \"a\" and c <= \"z\") and not (c >= \"0\" and c <= \"9\"):")
-    p.push("            return false")
-    p.push("    if __in_safe(n):")
-    p.push("        return true")
-    p.push("    return starts_with(n, \"aria-\") or starts_with(n, \"data-\")")
-    p.push("")
-    p.push("fn __in_safe(n: Str) -> Bool:")
-    p.push("    for a in [\"class\", \"id\", \"href\", \"src\", \"alt\", \"title\", \"dir\", \"lang\", \"type\", \"value\", \"name\", \"placeholder\", \"rel\", \"target\", \"width\", \"height\", \"open\", \"hidden\", \"colspan\", \"rowspan\", \"hreflang\", \"download\", \"loading\", \"charset\", \"content\", \"for\", \"property\", \"role\", \"tabindex\", \"scope\", \"start\"]:")
-    p.push("        if a == n:")
-    p.push("            return true")
-    p.push("    return false")
-    p.push("")
-    p.push("# یک ویژگی؛ مقدار همیشه escape می‌شود. نام نامعتبر پیام خطا می‌دهد، نه ویژگی خام.")
-    p.push("fn attr(name: Str, value: Str) -> Str:")
-    p.push("    if not __attr_name_ok(name):")
-    p.push("        panic(\"html: نام ویژگی نامعتبر: \" + name)")
-    p.push("    return \" \" + name + \"=\\\"\" + esc(value) + \"\\\"\"")
-    p.push("")
-    p.push("# ویژگی بولین (بدون مقدار) مثل `open` یا `hidden`")
-    p.push("fn attr_on(name: Str) -> Str:")
-    p.push("    if not __attr_name_ok(name):")
-    p.push("        panic(\"html: نام ویژگی نامعتبر: \" + name)")
-    p.push("    return \" \" + name")
-    p.push("")
-    p.push("# متن امن")
-    p.push("fn esc_text(s: Str) -> Str:")
-    p.push("    return esc(s)")
-    p.push("")
-    p.push("# تکهٔ ثابتِ خودنوشته")
-    p.push("fn raw(s: Str) -> Str:")
-    p.push("    return s")
-    p.push("")
-    p.push("# عنصری با محتوای از پیش امن‌شده")
-    p.push("fn el(tag: Str, attrs: Str, inner: Str) -> Str:")
-    p.push("    if not __tag_ok(tag):")
-    p.push("        panic(\"html: نام تگ نامعتبر: \" + tag)")
-    p.push("    if inner == \"\":")
-    p.push("        return \"<\" + tag + attrs + \"></\" + tag + \">\"")
-    p.push("    return \"<\" + tag + attrs + \">\" + inner + \"</\" + tag + \">\"")
-    p.push("")
-    p.push("# میان‌بر: متن خام را escape می‌کند و در تگ می‌گذارد")
-    p.push("fn el_text(tag: Str, attrs: Str, s: Str) -> Str:")
-    p.push("    return el(tag, attrs, esc(s))")
-    p.push("")
-    p.push("# عنصر خالی مثل <br> و <img>")
-    p.push("fn void_el(tag: Str, attrs: Str) -> Str:")
-    p.push("    if not __tag_ok(tag):")
-    p.push("        panic(\"html: نام تگ نامعتبر: \" + tag)")
-    p.push("    return \"<\" + tag + attrs + \">\"")
-    p.push("")
-    p.push("# فهرست آیتم‌ها را در <ul> می‌گذارد (§ هر آیتم را خودت می‌سازی)")
-    p.push("fn list(items: [Str], cls: Str) -> Str:")
-    p.push("    var out: [Str] = []")
-    p.push("    for it in items:")
-    p.push("        out.push(el(\"li\", \"\", it))")
-    p.push("    return el(\"ul\", attr(\"class\", cls), out.join(\"\"))")
-    p.push("")
-    p.push("# کد چندخطی: همیشه escape می‌شود، پس هر نمونهٔ کد بی‌خطر است")
-    p.push("fn code_block(code: Str, cls: Str) -> Str:")
-    p.push("    return el(\"pre\", attr(\"class\", cls), el(\"code\", \"\", esc(code)))")
-    p.push("")
-    p.push("# پیوند امن: نشانی باید http(s)، mailto، / یا # باشد؛ هر چیز دیگر (javascript:، data:) رد می‌شود")
-    p.push("fn link(href: Str, label: Str, cls: Str) -> Str:")
-    p.push("    let h = trim(href)")
-    p.push("    let l = lower(h)")
-    p.push("    var ok = h != \"\"")
-    p.push("    if ok:")
-    p.push("        ok = starts_with(h, \"/\") or starts_with(h, \"#\") or starts_with(l, \"https://\") or starts_with(l, \"http://\") or starts_with(l, \"mailto:\")")
-    p.push("    if not ok:")
-    p.push("        panic(\"html: نشانی ناامن: \" + href)")
-    p.push("    return el(\"a\", attr(\"href\", h) + attr(\"class\", cls), esc(label))")
-    p.push("")
-    p.push("# سند کامل وب با کدگذاری و بدون اسکریپت درون‌خطی")
-    p.push("fn document(title: Str, lang: Str, dir: Str, head_extra: Str, body: Str) -> Str:")
-    p.push("    var head: [Str] = []")
-    p.push("    head.push(void_el(\"meta\", attr(\"charset\", \"utf-8\")))")
-    p.push("    head.push(void_el(\"meta\", attr(\"name\", \"viewport\") + attr(\"content\", \"width=device-width, initial-scale=1\")))")
-    p.push("    head.push(el_text(\"title\", \"\", title))")
-    p.push("    head.push(head_extra)")
-    p.push("    return \"<!doctype html>\\n\" + el(\"html\", attr(\"lang\", lang) + attr(\"dir\", dir), el(\"head\", \"\", head.join(\"\")) + el(\"body\", \"\", body))")
-    p.push("")
-    return p.join("\n")
-
-fn emb_44() -> Str:
+fn emb_42() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.iter: lazy iterators (G209). An iterator is any value type whose method is")
@@ -20894,7 +20717,7 @@ fn emb_44() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_45() -> Str:
+fn emb_43() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11 (D-107): bash scripts/jpeg-test.sh, 17 checks green. The AC coefficients and the 3-component colour path are only exercised by a real picture.")
@@ -21508,7 +21331,7 @@ fn emb_45() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_46() -> Str:
+fn emb_44() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.json (moved from ide/, D-087): a full JSON reader (objects, arrays, strings with \\uXXXX and surrogate pairs, numbers,")
@@ -21756,7 +21579,7 @@ fn emb_46() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_47() -> Str:
+fn emb_45() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11 (D-108): bash scripts/kdf-test.sh, 11 checks green with the vectors of RFC 7914 (not the N = 16384 one; QQ_KDF_FULL=1 runs it).")
@@ -21915,7 +21738,7 @@ fn emb_47() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_48() -> Str:
+fn emb_46() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.lists: ساختن یک فهرست از فهرست دیگر، بی حلقهٔ دستی (G314 برش ۵).")
@@ -21965,7 +21788,7 @@ fn emb_48() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_49() -> Str:
+fn emb_47() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.math: floating-point helpers that the core language keeps out of the compiler")
@@ -22331,7 +22154,7 @@ fn emb_49() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_50() -> Str:
+fn emb_48() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS — GhOGhNOOS License (LICENSE)")
     p.push("# qq.mem: explicit ownership wrappers (G307).")
@@ -22385,14 +22208,14 @@ fn emb_50() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_51() -> Str:
+fn emb_49() -> Str:
     var p: [Str] = []
     p.push("# qq.mikhi — نقش میخی: طرح‌های تزئینی و لایهٔ مقاوم‌سازی کد")
     p.push("#")
     p.push("# چرا: صفحه‌های سایت به نقش‌های هندسی و میخی تزئینی نیاز دارند که با هر ساخت به شکل تازه‌ای")
     p.push("# بازتولید شوند، و کاربران زبان هم ابزاری می‌خواهند که کد ساخته‌شده را از شکل خوانا بیرون بیاورد.")
     p.push("# یک کتابخانه، دو حالت:")
-    p.push("#   Mode A (تزئینی): فقط متن می‌سازد — نقش، نوار، نشانه و انیمیشن، همه به‌شکل SVG و CSS.")
+    p.push("#   Mode A (تزئینی): فقط متن می‌سازد — نقش، نوار، نشانه و انیمیشن، همه به‌شکل SVG و شیوه‌نامه.")
     p.push("#                    هیچ ادعای امنیتی ندارد و هیچ چیزی را پنهان نمی‌کند.")
     p.push("#   Mode B (مقاوم‌سازی): کد منبع ققنوس را با Seed بازنویسی می‌کند — نام‌ها، داده‌ها، جریان")
     p.push("#                    کنترل و بررسی یکپارچگی. این کار هزینهٔ خواندن را بالا می‌برد، نه اینکه")
@@ -22406,7 +22229,7 @@ fn emb_51() -> Str:
     p.push("# قاعده‌های ثابت این کتابخانه:")
     p.push("#   - تکرارپذیری: با یک Seed، خروجی بایت‌به‌بایت یکی است؛ هیچ حالتی بیرون از Seed نگه داشته نمی‌شود.")
     p.push("#   - دسترس‌پذیری: هر عنصر تزئینی aria-hidden دارد و برای کسی که حرکت کمتر می‌خواهد، انیمیشن خاموش می‌شود.")
-    p.push("#   - روشن/تیره: رنگ‌ها از متغیرهای CSS می‌آیند، نه از مقدار ثابت در نقش.")
+    p.push("#   - روشن/تیره: رنگ‌ها از متغیرهای شیوه‌نامه می‌آیند، نه از مقدار ثابت در نقش.")
     p.push("")
     p.push("# ---------- Seed ----------")
     p.push("")
@@ -22609,7 +22432,7 @@ fn emb_51() -> Str:
     p.push("        Spiral:")
     p.push("            return \"spiral\"")
     p.push("")
-    p.push("# کاشی تکرارشونده: یک SVG کوچک که هم به‌شکل تصویر و هم (با mikhi_pattern_css) به‌شکل پس‌زمینهٔ CSS به‌کار می‌رود")
+    p.push("# کاشی تکرارشونده: یک SVG کوچک که هم به‌شکل تصویر و هم (با mikhi_pattern) به‌شکل پس‌زمینهٔ شیوه‌نامه به‌کار می‌رود")
     p.push("fn mikhi_tile(kind: MikhiTile, size: Int, s: MikhiSeed) -> Str:")
     p.push("    let z = mk_max(size, 40)")
     p.push("    var out: [Str] = []")
@@ -22631,7 +22454,7 @@ fn emb_51() -> Str:
     p.push("    out.push(\"</svg>\")")
     p.push("    return out.join(\"\")")
     p.push("")
-    p.push("# کدگذاری SVG برای data URI: بدون این کار، # و \" در رشتهٔ CSS می‌شکنند")
+    p.push("# کدگذاری SVG برای data URI: بدون این کار، # و \" در رشتهٔ شیوه‌نامه می‌شکنند")
     p.push("fn mk_data_uri(svg: Str) -> Str:")
     p.push("    var out = \"\"")
     p.push("    for c in svg:")
@@ -22651,7 +22474,7 @@ fn emb_51() -> Str:
     p.push("            out = out + c")
     p.push("    return \"data:image/svg+xml;utf8,\" + out")
     p.push("")
-    p.push("fn mikhi_pattern_css(kind: MikhiTile, size: Int, s: MikhiSeed) -> Str:")
+    p.push("fn mikhi_pattern(kind: MikhiTile, size: Int, s: MikhiSeed) -> Str:")
     p.push("    let svg = mikhi_tile(kind, size, s)")
     p.push("    return \"background-image:url(\\\"\" + mk_data_uri(svg) + \"\\\");background-repeat:repeat;background-size:\" + mk_num(size) + \"px \" + mk_num(size) + \"px\"")
     p.push("")
@@ -22711,7 +22534,7 @@ fn emb_51() -> Str:
     p.push("    return substr(tagged, 0, at + 1) + style + substr(tagged, at + 1, len(tagged) - at - 1)")
     p.push("")
     p.push("# ---------- Mode A: برگهٔ رنگ ----------")
-    p.push("# رنگ‌ها متغیر CSS هستند تا در حالت تیره هم درست بمانند")
+    p.push("# رنگ‌ها متغیر شیوه‌نامه هستند تا در حالت تیره هم درست بمانند")
     p.push("")
     p.push("fn mikhi_palette(s: MikhiSeed) -> Str:")
     p.push("    let hue = mk_stream(s, 11) % 360")
@@ -23580,7 +23403,7 @@ fn emb_51() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_52() -> Str:
+fn emb_50() -> Str:
     var p: [Str] = []
     p.push("# qq.mlkem — ML-KEM (FIPS 203)، کلید عمومی پساکوانتومی (KEM).")
     p.push("#")
@@ -24100,7 +23923,7 @@ fn emb_52() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_53() -> Str:
+fn emb_51() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.numeric: exact arithmetic that does not fit an Int (G218).")
@@ -24575,7 +24398,7 @@ fn emb_53() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_54() -> Str:
+fn emb_52() -> Str:
     var p: [Str] = []
     p.push("# qq.os_linux — فراخوانی سیستمی نوع‌دار روی شماره‌های ثابت معماری میزبان.")
     p.push("#")
@@ -24887,7 +24710,7 @@ fn emb_54() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_55() -> Str:
+fn emb_53() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11: RFC 6979 and RFC 5903 vectors, the ladder against qq.crypto's double-and-add, refusal of bad input; scripts/p256-check.sh and scripts/ci.sh green (D-105).")
@@ -25191,7 +25014,148 @@ fn emb_55() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_56() -> Str:
+fn emb_54() -> Str:
+    var p: [Str] = []
+    p.push("# qq.page — ساخت سند وب امن از داخل ققنوس (G310)")
+    p.push("#")
+    p.push("# چرا: هر متنی که از داده یا فایل می‌آید ممکن است `<`، `&` یا `\"` داشته باشد؛ اگر خام در صفحه بنشیند،")
+    p.push("# صفحه می‌شکند و راه تزریق باز می‌شود. اینجا هر مقدار پیش از نشستن در عنصر یا ویژگی escape می‌شود و")
+    p.push("# ویژگی‌ها فقط با نام‌های سادهٔ [a-z-] پذیرفته می‌شوند، تا `onerror=` و مانند آن نتواند از داده ساخته شود.")
+    p.push("#")
+    p.push("# قاعده: برای متن از `text(s)` و برای ویژگی از `attr(name, value)` استفاده کن؛ `raw(s)` فقط برای")
+    p.push("# تکه‌های ثابتی است که خودت نوشته‌ای و می‌دانی امن‌اند.")
+    p.push("")
+    p.push("# متن را برای نشستن میان تگ‌ها امن می‌کند: & < > \" '")
+    p.push("fn esc(s: Str) -> Str:")
+    p.push("    if s == \"\":")
+    p.push("        return \"\"")
+    p.push("    var out: [Str] = []")
+    p.push("    for c in s:")
+    p.push("        if c == \"&\":")
+    p.push("            out.push(\"&amp;\")")
+    p.push("        elif c == \"<\":")
+    p.push("            out.push(\"&lt;\")")
+    p.push("        elif c == \">\":")
+    p.push("            out.push(\"&gt;\")")
+    p.push("        elif c == \"\\\"\":")
+    p.push("            out.push(\"&quot;\")")
+    p.push("        elif c == \"'\":")
+    p.push("            out.push(\"&#39;\")")
+    p.push("        else:")
+    p.push("            out.push(c)")
+    p.push("    return out.join(\"\")")
+    p.push("")
+    p.push("# نام تگ: فقط حروف/ارقام/خط تیره و شروع با حرف؛ تگ‌های اجراپذیر (script، iframe، object، style) هم رد می‌شوند")
+    p.push("fn __tag_ok(tag: Str) -> Bool:")
+    p.push("    if tag == \"\":")
+    p.push("        return false")
+    p.push("    let n = lower(tag)")
+    p.push("    let first = n[0]")
+    p.push("    if not (first >= \"a\" and first <= \"z\"):")
+    p.push("        return false")
+    p.push("    for c in n:")
+    p.push("        if c == \"-\":")
+    p.push("            continue")
+    p.push("        if not (c >= \"a\" and c <= \"z\") and not (c >= \"0\" and c <= \"9\"):")
+    p.push("            return false")
+    p.push("    if n == \"script\" or n == \"iframe\" or n == \"object\" or n == \"style\" or n == \"embed\":")
+    p.push("        return false")
+    p.push("    return true")
+    p.push("# رویدادها (onerror و مانند آن) و هر نام دیگر، خطا می‌دهند — نه اینکه خام بنشینند.")
+    p.push("fn __attr_name_ok(name: Str) -> Bool:")
+    p.push("    if name == \"\":")
+    p.push("        return false")
+    p.push("    let n = lower(name)")
+    p.push("    let first = n[0]")
+    p.push("    if not (first >= \"a\" and first <= \"z\"):")
+    p.push("        return false")
+    p.push("    for c in n:")
+    p.push("        if c == \"-\":")
+    p.push("            continue")
+    p.push("        if not (c >= \"a\" and c <= \"z\") and not (c >= \"0\" and c <= \"9\"):")
+    p.push("            return false")
+    p.push("    if __in_safe(n):")
+    p.push("        return true")
+    p.push("    return starts_with(n, \"aria-\") or starts_with(n, \"data-\")")
+    p.push("")
+    p.push("fn __in_safe(n: Str) -> Bool:")
+    p.push("    for a in [\"class\", \"id\", \"href\", \"src\", \"alt\", \"title\", \"dir\", \"lang\", \"type\", \"value\", \"name\", \"placeholder\", \"rel\", \"target\", \"width\", \"height\", \"open\", \"hidden\", \"colspan\", \"rowspan\", \"hreflang\", \"download\", \"loading\", \"charset\", \"content\", \"for\", \"property\", \"role\", \"tabindex\", \"scope\", \"start\"]:")
+    p.push("        if a == n:")
+    p.push("            return true")
+    p.push("    return false")
+    p.push("")
+    p.push("# یک ویژگی؛ مقدار همیشه escape می‌شود. نام نامعتبر پیام خطا می‌دهد، نه ویژگی خام.")
+    p.push("fn attr(name: Str, value: Str) -> Str:")
+    p.push("    if not __attr_name_ok(name):")
+    p.push("        panic(\"page: نام ویژگی نامعتبر: \" + name)")
+    p.push("    return \" \" + name + \"=\\\"\" + esc(value) + \"\\\"\"")
+    p.push("")
+    p.push("# ویژگی بولین (بدون مقدار) مثل `open` یا `hidden`")
+    p.push("fn attr_on(name: Str) -> Str:")
+    p.push("    if not __attr_name_ok(name):")
+    p.push("        panic(\"page: نام ویژگی نامعتبر: \" + name)")
+    p.push("    return \" \" + name")
+    p.push("")
+    p.push("# متن امن")
+    p.push("fn esc_text(s: Str) -> Str:")
+    p.push("    return esc(s)")
+    p.push("")
+    p.push("# تکهٔ ثابتِ خودنوشته")
+    p.push("fn raw(s: Str) -> Str:")
+    p.push("    return s")
+    p.push("")
+    p.push("# عنصری با محتوای از پیش امن‌شده")
+    p.push("fn el(tag: Str, attrs: Str, inner: Str) -> Str:")
+    p.push("    if not __tag_ok(tag):")
+    p.push("        panic(\"page: نام تگ نامعتبر: \" + tag)")
+    p.push("    if inner == \"\":")
+    p.push("        return \"<\" + tag + attrs + \"></\" + tag + \">\"")
+    p.push("    return \"<\" + tag + attrs + \">\" + inner + \"</\" + tag + \">\"")
+    p.push("")
+    p.push("# میان‌بر: متن خام را escape می‌کند و در تگ می‌گذارد")
+    p.push("fn el_text(tag: Str, attrs: Str, s: Str) -> Str:")
+    p.push("    return el(tag, attrs, esc(s))")
+    p.push("")
+    p.push("# عنصر خالی مثل <br> و <img>")
+    p.push("fn void_el(tag: Str, attrs: Str) -> Str:")
+    p.push("    if not __tag_ok(tag):")
+    p.push("        panic(\"page: نام تگ نامعتبر: \" + tag)")
+    p.push("    return \"<\" + tag + attrs + \">\"")
+    p.push("")
+    p.push("# فهرست آیتم‌ها را در <ul> می‌گذارد (§ هر آیتم را خودت می‌سازی)")
+    p.push("fn list(items: [Str], cls: Str) -> Str:")
+    p.push("    var out: [Str] = []")
+    p.push("    for it in items:")
+    p.push("        out.push(el(\"li\", \"\", it))")
+    p.push("    return el(\"ul\", attr(\"class\", cls), out.join(\"\"))")
+    p.push("")
+    p.push("# کد چندخطی: همیشه escape می‌شود، پس هر نمونهٔ کد بی‌خطر است")
+    p.push("fn code_block(code: Str, cls: Str) -> Str:")
+    p.push("    return el(\"pre\", attr(\"class\", cls), el(\"code\", \"\", esc(code)))")
+    p.push("")
+    p.push("# پیوند امن: نشانی باید http(s)، mailto، / یا # باشد؛ هر چیز دیگر (javascript:، data:) رد می‌شود")
+    p.push("fn link(href: Str, label: Str, cls: Str) -> Str:")
+    p.push("    let h = trim(href)")
+    p.push("    let l = lower(h)")
+    p.push("    var ok = h != \"\"")
+    p.push("    if ok:")
+    p.push("        ok = starts_with(h, \"/\") or starts_with(h, \"#\") or starts_with(l, \"https://\") or starts_with(l, \"http://\") or starts_with(l, \"mailto:\")")
+    p.push("    if not ok:")
+    p.push("        panic(\"page: نشانی ناامن: \" + href)")
+    p.push("    return el(\"a\", attr(\"href\", h) + attr(\"class\", cls), esc(label))")
+    p.push("")
+    p.push("# سند کامل وب با کدگذاری و بدون اسکریپت درون‌خطی")
+    p.push("fn document(title: Str, lang: Str, dir: Str, head_extra: Str, body: Str) -> Str:")
+    p.push("    var head: [Str] = []")
+    p.push("    head.push(void_el(\"meta\", attr(\"charset\", \"utf-8\")))")
+    p.push("    head.push(void_el(\"meta\", attr(\"name\", \"viewport\") + attr(\"content\", \"width=device-width, initial-scale=1\")))")
+    p.push("    head.push(el_text(\"title\", \"\", title))")
+    p.push("    head.push(head_extra)")
+    p.push("    return \"<!doctype html>\\n\" + el(\"html\", attr(\"lang\", lang) + attr(\"dir\", dir), el(\"head\", \"\", head.join(\"\")) + el(\"body\", \"\", body))")
+    p.push("")
+    return p.join("\n")
+
+fn emb_55() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.rand: deterministic pseudo-random numbers (xoshiro256** seeded with SplitMix64) and helpers.")
@@ -25387,7 +25351,7 @@ fn emb_56() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_57() -> Str:
+fn emb_56() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# NOT COMPILED AND NOT TESTED YET (written 2026-11-17 without being able to run the compiler). Run: bash scripts/sha3-test.sh")
@@ -25581,7 +25545,7 @@ fn emb_57() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_58() -> Str:
+fn emb_57() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# qq.shared: one block of memory several values point at, with an explicit count (G307b).")
@@ -25731,16 +25695,16 @@ fn emb_58() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_59() -> Str:
+fn emb_58() -> Str:
     var p: [Str] = []
-    p.push("# qq.site_css — شیوه‌نامهٔ صفحه‌های ققنوس در سایت، یک منبع برای همه (G312)")
+    p.push("# qq.site_style — شیوه‌نامهٔ صفحه‌های ققنوس در سایت، یک منبع برای همه (G312)")
     p.push("#")
     p.push("# چرا: صفحهٔ زبان و صفحهٔ آموزش هر دو یک هویت تصویری دارند؛ اگر هر ابزار شیوه‌نامهٔ خودش را")
     p.push("# می‌نوشت، رنگ و فاصله و اندازه دو جا از هم جدا می‌شد. اینجا یک مجموعه توکن و یک لایهٔ")
     p.push("# پایه هست و هر صفحه فقط تکه‌های خودش را روی آن می‌گذارد.")
     p.push("#")
     p.push("# شکل نوشتار: هیچ متن خامی در این فایل نیست. هر قاعده با `rule(گزینشگر، اعلان‌ها)` و هر")
-    p.push("# اعلان با `decl(ویژگی، مقدار)` از کتابخانهٔ `qq.css` ساخته می‌شود و متن شیوه‌نامه را همان")
+    p.push("# اعلان با `decl(ویژگی، مقدار)` از کتابخانهٔ `qq.style` ساخته می‌شود و متن شیوه‌نامه را همان")
     p.push("# کتابخانه تولید می‌کند؛ پس ستون فقرات صفحه با خود زبان ققنوس بیان شده است.")
     p.push("#")
     p.push("# ترتیب لایه‌ها (هر لایه یک تابع کوچک، به همین ترتیب در سند می‌نشیند):")
@@ -25760,10 +25724,10 @@ fn emb_59() -> Str:
     p.push("# توکن‌ها: یک رنگ تأکید (نارنجی)، خاکستری‌های آرام، دو شعاع، دو سطح سایه، مقیاس فاصلهٔ ۴/۸.")
     p.push("# کنتراست متن روی پس‌زمینه با همین مقدارها آزموده شده است (بالای ۴٫۵ به ۱).")
     p.push("#")
-    p.push("# این رنگ‌ها همان توکن‌های سایت اصلی‌اند (app/globals.css): --stage-bg، --stage-bg-elev،")
+    p.push("# این رنگ‌ها همان توکن‌های شیوه‌نامهٔ سایت اصلی‌اند (app/globals.css): --stage-bg، --stage-bg-elev،")
     p.push("# --stage-fg، --stage-heading، --stage-muted و نارنجی #ff8c42.")
     p.push("")
-    p.push("import qq.css")
+    p.push("import qq.style")
     p.push("")
     p.push("# ---------------- ۱) توکن‌ها ----------------")
     p.push("fn tokens() -> [Str]:")
@@ -26362,6 +26326,42 @@ fn emb_59() -> Str:
     p.push("    c = append(c, learn_nav_css())")
     p.push("    c = append(c, learn_responsive())")
     p.push("    return stamp() + \"\\n\" + c.join(\"\\n\") + \"\\n\"")
+    p.push("")
+    return p.join("\n")
+
+fn emb_59() -> Str:
+    var p: [Str] = []
+    p.push("# qq.style — سازندهٔ شیوه‌نامه برای صفحه‌های وب")
+    p.push("#")
+    p.push("# چرا: پیش از این، شیوه‌نامهٔ صفحه‌های ققنوس در سایت متن دست‌نویس بود؛ یعنی قاعده‌ها")
+    p.push("# به‌صورت رشتهٔ «گزینشگر{ویژگی:مقدار}» نوشته می‌شدند. اینجا هیچ متن خامی نوشته نمی‌شود:")
+    p.push("# هر اعلان یک فراخوانی `decl(ویژگی، مقدار)` است، هر قاعده یک `rule(گزینشگر، اعلان‌ها)` و")
+    p.push("# هر شرط رسانه‌ای یک `media(شرط، قاعده‌ها)`. متن نهایی شیوه‌نامه را همین چهار تابع می‌سازند،")
+    p.push("# پس ستون فقرات صفحه‌های سایت با خود زبان بیان می‌شود و یک جا نگه‌داری می‌شود.")
+    p.push("")
+    p.push("fn decl(prop: Str, value: Str) -> Str:")
+    p.push("    return prop + \":\" + value")
+    p.push("")
+    p.push("fn rule(sel: Str, decls: [Str]) -> Str:")
+    p.push("    return sel + \"{\" + decls.join(\";\") + \"}\"")
+    p.push("")
+    p.push("fn rule1(sel: Str, prop: Str, value: Str) -> Str:")
+    p.push("    return sel + \"{\" + decl(prop, value) + \"}\"")
+    p.push("")
+    p.push("fn media(query: Str, rules: [Str]) -> Str:")
+    p.push("    return \"@media \" + query + \"{\" + rules.join(\"\") + \"}\"")
+    p.push("")
+    p.push("fn font_face(family: Str, weight: Int, url: Str) -> Str:")
+    p.push("    var d: [Str] = []")
+    p.push("    d.push(decl(\"font-family\", family))")
+    p.push("    d.push(decl(\"font-style\", \"normal\"))")
+    p.push("    d.push(decl(\"font-weight\", str(weight)))")
+    p.push("    d.push(decl(\"font-display\", \"swap\"))")
+    p.push("    d.push(decl(\"src\", \"url(\" + url + \") format('woff2')\"))")
+    p.push("    return \"@font-face{\" + d.join(\";\") + \"}\"")
+    p.push("")
+    p.push("fn sheet(rules: [Str]) -> Str:")
+    p.push("    return rules.join(\"\\n\") + \"\\n\"")
     p.push("")
     return p.join("\n")
 
@@ -35690,11 +35690,11 @@ fn emb_68() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.gh", "lib/qq/audio.gh", "lib/qq/blake2.gh", "lib/qq/blake3.gh", "lib/qq/collections.gh", "lib/qq/crypto.gh", "lib/qq/css.gh", "lib/qq/deflate.gh", "lib/qq/ed25519.gh", "lib/qq/html.gh", "lib/qq/iter.gh", "lib/qq/jpeg.gh", "lib/qq/json.gh", "lib/qq/kdf.gh", "lib/qq/lists.gh", "lib/qq/math.gh", "lib/qq/mem.gh", "lib/qq/mikhi.gh", "lib/qq/mlkem.gh", "lib/qq/numeric.gh", "lib/qq/os_linux.gh", "lib/qq/p256.gh", "lib/qq/rand.gh", "lib/qq/sha3.gh", "lib/qq/shared.gh", "lib/qq/site_css.gh", "lib/qq/test.gh", "lib/qq/time.gh", "lib/qq/tls.gh", "lib/qq/unicode.gh", "lib/qq/unicode_data.gh", "lib/qq/units.gh", "lib/qq/web.gh", "lib/qq/x509.gh", "lib/qq/zstd.gh"]
+    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/qq/argon2.gh", "lib/qq/audio.gh", "lib/qq/blake2.gh", "lib/qq/blake3.gh", "lib/qq/collections.gh", "lib/qq/crypto.gh", "lib/qq/deflate.gh", "lib/qq/ed25519.gh", "lib/qq/iter.gh", "lib/qq/jpeg.gh", "lib/qq/json.gh", "lib/qq/kdf.gh", "lib/qq/lists.gh", "lib/qq/math.gh", "lib/qq/mem.gh", "lib/qq/mikhi.gh", "lib/qq/mlkem.gh", "lib/qq/numeric.gh", "lib/qq/os_linux.gh", "lib/qq/p256.gh", "lib/qq/page.gh", "lib/qq/rand.gh", "lib/qq/sha3.gh", "lib/qq/shared.gh", "lib/qq/site_style.gh", "lib/qq/style.gh", "lib/qq/test.gh", "lib/qq/time.gh", "lib/qq/tls.gh", "lib/qq/unicode.gh", "lib/qq/unicode_data.gh", "lib/qq/units.gh", "lib/qq/web.gh", "lib/qq/x509.gh", "lib/qq/zstd.gh"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "213843984-635827660"
+    return "976293352-664976915"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -35778,45 +35778,45 @@ fn embedded_text(name: Str) -> Str:
         return emb_38()
     if name == "lib/qq/crypto.gh":
         return emb_39()
-    if name == "lib/qq/css.gh":
-        return emb_40()
     if name == "lib/qq/deflate.gh":
-        return emb_41()
+        return emb_40()
     if name == "lib/qq/ed25519.gh":
-        return emb_42()
-    if name == "lib/qq/html.gh":
-        return emb_43()
+        return emb_41()
     if name == "lib/qq/iter.gh":
-        return emb_44()
+        return emb_42()
     if name == "lib/qq/jpeg.gh":
-        return emb_45()
+        return emb_43()
     if name == "lib/qq/json.gh":
-        return emb_46()
+        return emb_44()
     if name == "lib/qq/kdf.gh":
-        return emb_47()
+        return emb_45()
     if name == "lib/qq/lists.gh":
-        return emb_48()
+        return emb_46()
     if name == "lib/qq/math.gh":
-        return emb_49()
+        return emb_47()
     if name == "lib/qq/mem.gh":
-        return emb_50()
+        return emb_48()
     if name == "lib/qq/mikhi.gh":
-        return emb_51()
+        return emb_49()
     if name == "lib/qq/mlkem.gh":
-        return emb_52()
+        return emb_50()
     if name == "lib/qq/numeric.gh":
-        return emb_53()
+        return emb_51()
     if name == "lib/qq/os_linux.gh":
-        return emb_54()
+        return emb_52()
     if name == "lib/qq/p256.gh":
-        return emb_55()
+        return emb_53()
+    if name == "lib/qq/page.gh":
+        return emb_54()
     if name == "lib/qq/rand.gh":
-        return emb_56()
+        return emb_55()
     if name == "lib/qq/sha3.gh":
-        return emb_57()
+        return emb_56()
     if name == "lib/qq/shared.gh":
+        return emb_57()
+    if name == "lib/qq/site_style.gh":
         return emb_58()
-    if name == "lib/qq/site_css.gh":
+    if name == "lib/qq/style.gh":
         return emb_59()
     if name == "lib/qq/test.gh":
         return emb_60()

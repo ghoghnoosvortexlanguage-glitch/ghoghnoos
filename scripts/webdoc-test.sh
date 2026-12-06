@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # زبان ققنوس — مجوز ققنوس (LICENSE)
-# G310: کتابخانهٔ qq.html — ساخت سند امن وب از داخل ققنوس.
+# G310: کتابخانهٔ qq.page — ساخت سند امن وب از داخل ققنوس.
 #   ۱) همهٔ متن‌ها escape می‌شوند (& < > " ') و خروجی در دو موتور یکی است.
 #   ۲) نام ویژگی فقط از فهرست مجاز؛ onerror و هر رویداد دیگر رد می‌شود.
 #   ۳) نام تگ اجراپذیر (script/iframe/object/style/embed) رد می‌شود.
@@ -11,13 +11,13 @@ BIN=./bin/ghoghnoos
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 rc=0
-pass() { echo "PASS  html: $1"; }
+pass() { echo "PASS  page: $1"; }
 fail() { echo "FAIL  webdoc: $1"; rc=1; }
 
 [ -x "$BIN" ] || { echo "FAIL  webdoc: bin/ghoghnoos ساخته نشده است (bash scripts/build.sh)"; exit 1; }
 
 cat > "$T/esc.gh" <<'QQ'
-import qq.html
+import qq.page
 
 print(esc("<b>a & b</b> \"x\" 'y'"))
 print(el_text("h2", attr("class", "t"), "سلام <دنیا>"))
@@ -44,7 +44,7 @@ else
 fi
 
 cat > "$T/attr.gh" <<'QQ'
-import qq.html
+import qq.page
 
 fn bad() -> Str:
     return attr("onerror", "alert(1)")
@@ -58,7 +58,7 @@ else
 fi
 
 cat > "$T/tag.gh" <<'QQ'
-import qq.html
+import qq.page
 
 fn bad() -> Str:
     return el_text("script", "", "alert(1)")
@@ -72,7 +72,7 @@ else
 fi
 
 cat > "$T/href.gh" <<'QQ'
-import qq.html
+import qq.page
 
 fn bad() -> Str:
     return link("javascript:alert(1)", "کلیک", "b")
@@ -86,7 +86,7 @@ else
 fi
 
 cat > "$T/data.gh" <<'QQ'
-import qq.html
+import qq.page
 
 print(attr("data-x", "a\" onmouseover=\"x"))
 print(attr("aria-label", "سلام"))
@@ -99,7 +99,7 @@ else
 fi
 
 cat > "$T/doc.gh" <<'QQ'
-import qq.html
+import qq.page
 
 print(document("سلام", "fa", "rtl", "", el("p", "", esc_text("x"))))
 QQ

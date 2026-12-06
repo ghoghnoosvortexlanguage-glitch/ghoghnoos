@@ -6,7 +6,7 @@ runtime، جمع‌آوری زباله، گرافیک و پنجره، محیط �
 ## ساخت و اجرا (Linux x86-64)
 
 ```bash
-bash scripts/build.sh            # bin/ghoghnoos و bin/ghoghnoos-ide، فقط با ققنوس (از bootstrap/ghoghnoos)
+bash scripts/build.sh            # bin/ghoghnoos و bin/ghoghnoos-ide، فقط با ققنوس (از language/seed/ghoghnoos)
 bin/ghoghnoos run برنامه.gh        # بررسی نوع و اجرا
 bin/ghoghnoos build برنامه.gh      # فایل اجرایی بومی
 bin/ghoghnoos-ide [پوشه‌ی پروژه]    # محیط ققنوس

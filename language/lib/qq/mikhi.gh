@@ -3,7 +3,7 @@
 # چرا: صفحه‌های سایت به نقش‌های هندسی و میخی تزئینی نیاز دارند که با هر ساخت به شکل تازه‌ای
 # بازتولید شوند، و کاربران زبان هم ابزاری می‌خواهند که کد ساخته‌شده را از شکل خوانا بیرون بیاورد.
 # یک کتابخانه، دو حالت:
-#   Mode A (تزئینی): فقط متن می‌سازد — نقش، نوار، نشانه و انیمیشن، همه به‌شکل SVG و CSS.
+#   Mode A (تزئینی): فقط متن می‌سازد — نقش، نوار، نشانه و انیمیشن، همه به‌شکل SVG و شیوه‌نامه.
 #                    هیچ ادعای امنیتی ندارد و هیچ چیزی را پنهان نمی‌کند.
 #   Mode B (مقاوم‌سازی): کد منبع ققنوس را با Seed بازنویسی می‌کند — نام‌ها، داده‌ها، جریان
 #                    کنترل و بررسی یکپارچگی. این کار هزینهٔ خواندن را بالا می‌برد، نه اینکه
@@ -17,7 +17,7 @@
 # قاعده‌های ثابت این کتابخانه:
 #   - تکرارپذیری: با یک Seed، خروجی بایت‌به‌بایت یکی است؛ هیچ حالتی بیرون از Seed نگه داشته نمی‌شود.
 #   - دسترس‌پذیری: هر عنصر تزئینی aria-hidden دارد و برای کسی که حرکت کمتر می‌خواهد، انیمیشن خاموش می‌شود.
-#   - روشن/تیره: رنگ‌ها از متغیرهای CSS می‌آیند، نه از مقدار ثابت در نقش.
+#   - روشن/تیره: رنگ‌ها از متغیرهای شیوه‌نامه می‌آیند، نه از مقدار ثابت در نقش.
 
 # ---------- Seed ----------
 
@@ -220,7 +220,7 @@ fn mk_tile_name(t: MikhiTile) -> Str:
         Spiral:
             return "spiral"
 
-# کاشی تکرارشونده: یک SVG کوچک که هم به‌شکل تصویر و هم (با mikhi_pattern_css) به‌شکل پس‌زمینهٔ CSS به‌کار می‌رود
+# کاشی تکرارشونده: یک SVG کوچک که هم به‌شکل تصویر و هم (با mikhi_pattern) به‌شکل پس‌زمینهٔ شیوه‌نامه به‌کار می‌رود
 fn mikhi_tile(kind: MikhiTile, size: Int, s: MikhiSeed) -> Str:
     let z = mk_max(size, 40)
     var out: [Str] = []
@@ -242,7 +242,7 @@ fn mikhi_tile(kind: MikhiTile, size: Int, s: MikhiSeed) -> Str:
     out.push("</svg>")
     return out.join("")
 
-# کدگذاری SVG برای data URI: بدون این کار، # و " در رشتهٔ CSS می‌شکنند
+# کدگذاری SVG برای data URI: بدون این کار، # و " در رشتهٔ شیوه‌نامه می‌شکنند
 fn mk_data_uri(svg: Str) -> Str:
     var out = ""
     for c in svg:
@@ -262,7 +262,7 @@ fn mk_data_uri(svg: Str) -> Str:
             out = out + c
     return "data:image/svg+xml;utf8," + out
 
-fn mikhi_pattern_css(kind: MikhiTile, size: Int, s: MikhiSeed) -> Str:
+fn mikhi_pattern(kind: MikhiTile, size: Int, s: MikhiSeed) -> Str:
     let svg = mikhi_tile(kind, size, s)
     return "background-image:url(\"" + mk_data_uri(svg) + "\");background-repeat:repeat;background-size:" + mk_num(size) + "px " + mk_num(size) + "px"
 
@@ -322,7 +322,7 @@ fn mikhi_animate(svg: Str, s: MikhiSeed) -> Str:
     return substr(tagged, 0, at + 1) + style + substr(tagged, at + 1, len(tagged) - at - 1)
 
 # ---------- Mode A: برگهٔ رنگ ----------
-# رنگ‌ها متغیر CSS هستند تا در حالت تیره هم درست بمانند
+# رنگ‌ها متغیر شیوه‌نامه هستند تا در حالت تیره هم درست بمانند
 
 fn mikhi_palette(s: MikhiSeed) -> Str:
     let hue = mk_stream(s, 11) % 360

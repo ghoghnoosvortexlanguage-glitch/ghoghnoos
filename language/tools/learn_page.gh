@@ -8,8 +8,8 @@
 # اجرا (کدساز بومی، نه مفسر):
 #   bash scripts/site-pages.sh [ریشهٔ سایت]
 # خروجی: <سایت>/public/qoqnoos/learn.fa.html
-import qq.html
-import qq.site_css
+import qq.page
+import qq.site_style
 
 fn die(msg: Str):
     print("learn_page: " + msg)
