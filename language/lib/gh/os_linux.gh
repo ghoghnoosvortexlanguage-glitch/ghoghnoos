@@ -794,3 +794,55 @@ pub unsafe fn walk(path: Str) -> [Str]:
         else:
             out.push(full)
     return out
+
+# نوشتن پراکنده (۲۰ = writev): همهٔ قطعه‌ها در یک فراخوان به هسته داده می‌شوند،
+# بی‌آنکه برنامه آن‌ها را در حافظه به هم بچسباند — سرآیند و بدنهٔ یک پیام بدون کپی.
+# خروجی شمار بایت‌های نوشته‌شده است؛ روی لوله و پایانه می‌تواند کمتر از مجموع باشد
+# (نوشتن جزئی) و تکمیل آن به عهدهٔ فراخوان است. عدد منفی خطای سیستم است.
+pub unsafe fn write_vec(fd: Int, parts: [Str]) -> Int:
+    let n = len(parts)
+    if n <= 0:
+        return 0
+    let iov = __buf(n * 16)
+    var i = 0
+    while i < n:
+        __poke(__ptr(iov) + i * 16, __ptr(parts[i]))
+        __poke(__ptr(iov) + i * 16 + 8, bytes_len(bytes(parts[i])))
+        i += 1
+    return __syscall(20, fd, __ptr(iov), n, 0, 0, 0)
+
+# خواندن پراکنده (۱۹ = readv): در یک فراخوان چند تکه با اندازه‌های خواسته‌شده
+# خوانده می‌شود، پس سرآیند و بدنه با هم می‌آیند و شمار فراخوان‌ها کم می‌شود.
+# خروجی یک متن برای هر تکه است، به ترتیب و به اندازهٔ بایت‌هایی که واقعاً رسیده؛
+# تکه‌ای که هیچ بایتی نگرفت در خروجی نمی‌آید، پس `len` خروجی می‌گوید چند تکه پر شد.
+# پایان فایل یا خطا فهرست خالی می‌دهد. هسته آرایهٔ iovec را عوض نمی‌کند، پس
+# نشانی و اندازهٔ هر تکه پس از فراخوان همان است که پیش از آن نوشتیم.
+pub unsafe fn read_vec(fd: Int, sizes: [Int]) -> [Str]:
+    var out: [Str] = []
+    let n = len(sizes)
+    if n <= 0:
+        return out
+    let iov = __buf(n * 16)
+    var i = 0
+    while i < n:
+        var want = sizes[i]
+        if want < 0:
+            want = 0
+        __poke(__ptr(iov) + i * 16, __ptr(__buf(want + 1)))
+        __poke(__ptr(iov) + i * 16 + 8, want)
+        i += 1
+    let got = __syscall(19, fd, __ptr(iov), n, 0, 0, 0)
+    if got <= 0:
+        return out
+    var left = got
+    i = 0
+    while i < n and left > 0:
+        let base = __peek(__ptr(iov) + i * 16)
+        let want = __peek(__ptr(iov) + i * 16 + 8)
+        var used = want
+        if used > left:
+            used = left
+        out.push(__str_at(base, used))
+        left -= used
+        i += 1
+    return out
