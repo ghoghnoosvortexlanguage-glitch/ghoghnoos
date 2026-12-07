@@ -25107,6 +25107,19 @@ fn emb_52() -> Str:
     p.push("        return -1")
     p.push("    return read_u64(__ptr(b))")
     p.push("")
+    p.push("# مصرف منابع همین فرایند (۹۸ = getrusage؛ آرگومان ۰ یعنی خودم). خروجی سه عدد است:")
+    p.push("# زمان کاربر و زمان سامانه در نانوثانیه، و بیشینهٔ حافظهٔ مقیم در کیلوبایت. زمان‌ها")
+    p.push("# جمعِ همهٔ رشته‌ها هستند، پس با ساعت دیواری یکی نیستند.")
+    p.push("pub unsafe fn self_usage() -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    let ru = __buf(288)")
+    p.push("    if __syscall(98, 0, __ptr(ru), 0, 0, 0, 0) < 0:")
+    p.push("        return out")
+    p.push("    out.push(read_u64(__ptr(ru)) * 1000000000 + read_u64(__ptr(ru) + 8))")
+    p.push("    out.push(read_u64(__ptr(ru) + 16) * 1000000000 + read_u64(__ptr(ru) + 24))")
+    p.push("    out.push(read_u64(__ptr(ru) + 32))")
+    p.push("    return out")
+    p.push("")
     p.push("# شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.")
     p.push("pub unsafe fn cstr_len(p: Int) -> Int:")
     p.push("    var n = 0")
@@ -36785,7 +36798,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "438463679-113096527"
+    return "476228733-680837556"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

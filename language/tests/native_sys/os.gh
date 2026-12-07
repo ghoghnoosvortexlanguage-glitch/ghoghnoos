@@ -294,3 +294,7 @@ unsafe:
     print(close(ef))
     let tf = timer_new(1, 0)
     print(tf >= 0, timer_set(tf, 20000000, 0), timer_wait(tf), close(tf))
+
+unsafe:
+    let ru = self_usage()
+    print(len(ru), ru[0] >= 0, ru[1] >= 0, ru[2] > 0)

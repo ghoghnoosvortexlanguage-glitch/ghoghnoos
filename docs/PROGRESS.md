@@ -1397,3 +1397,10 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — `true` / `8 8 7 -1` / `0` / `true 0 1 0`؛ `native-sys-test.sh` PASS در دو موتور و دو زبان.
 - **بررسی‌ها:** `build.sh` rc=0، `run_tests.sh` ۲۱۴/۰، `golden.sh` ۱۹۱۵ برابر (bless فقط دو سطر tokens/parse)، `tutorial-check.sh` PASS (۱۹۰ نمونه، نمونهٔ سی‌ونهم)، `site-pages.sh` ۶۸ بخش/۳۳ پله/۱۹۰ نمونه، `site-page-test.sh` PASS.
 - **بعدی:** G407 باز — `getdents64` مستقیم با ساختار نوع‌دار (۲۱۷)، `signalfd` (۲۸۲)، یا `msync`/`madvise` (۲۶/۲۸).
+
+## G407 برش ۴۷ — مصرف منابع فرایند: getrusage — 2026-12-07
+- **افزوده:** `self_usage() -> [Int]` در `language/lib/gh/os_linux.gh` (۹۸ = getrusage، آرگومان ۰ = خودم) که [زمان کاربر (ns)، زمان سامانه (ns)، بیشینهٔ حافظهٔ مقیم (KB)] می‌دهد. ساختار rusage ۱۴۴ بایت است و `__buf(288)` جای کافی دارد.
+- **چرا:** عددهای کارایی (این‌که یک برنامه چقدر CPU خورد و چقدر حافظه گرفت) پیش از این فقط از بیرون با `time` به‌دست می‌آمد، نه از درون خود برنامه.
+- **آزمون:** `language/tests/native_sys/os.gh` — `3 true true true`؛ `native-sys-test.sh` PASS در دو موتور و دو زبان. مقدار بیشینهٔ حافظهٔ مقیم روی همین ماشین ۸۷٬۵۸۰ کیلوبایت بود.
+- **بررسی‌ها:** `build.sh` rc=0، `run_tests.sh` ۲۱۴/۰، `golden.sh` ۱۹۱۵ برابر (bless فقط دو سطر tokens/parse)، `tutorial-check.sh` PASS (۱۹۱ نمونه، نمونهٔ چهلم)، `site-pages.sh` ۶۸ بخش/۳۳ پله/۱۹۱ نمونه، `site-page-test.sh` PASS.
+- **بعدی:** G407 باز — `getdents64` مستقیم با ساختار نوع‌دار (۲۱۷)، `signalfd` (۲۸۲)، یا `msync`/`madvise` (۲۶/۲۸).

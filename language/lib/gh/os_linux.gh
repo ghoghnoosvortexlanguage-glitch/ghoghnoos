@@ -507,6 +507,19 @@ pub unsafe fn timer_wait(fd: Int) -> Int:
         return -1
     return read_u64(__ptr(b))
 
+# مصرف منابع همین فرایند (۹۸ = getrusage؛ آرگومان ۰ یعنی خودم). خروجی سه عدد است:
+# زمان کاربر و زمان سامانه در نانوثانیه، و بیشینهٔ حافظهٔ مقیم در کیلوبایت. زمان‌ها
+# جمعِ همهٔ رشته‌ها هستند، پس با ساعت دیواری یکی نیستند.
+pub unsafe fn self_usage() -> [Int]:
+    var out: [Int] = []
+    let ru = __buf(288)
+    if __syscall(98, 0, __ptr(ru), 0, 0, 0, 0) < 0:
+        return out
+    out.push(read_u64(__ptr(ru)) * 1000000000 + read_u64(__ptr(ru) + 8))
+    out.push(read_u64(__ptr(ru) + 16) * 1000000000 + read_u64(__ptr(ru) + 24))
+    out.push(read_u64(__ptr(ru) + 32))
+    return out
+
 # شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.
 pub unsafe fn cstr_len(p: Int) -> Int:
     var n = 0
