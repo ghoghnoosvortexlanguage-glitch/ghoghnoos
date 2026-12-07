@@ -1101,7 +1101,7 @@
 - ۹ جای `len(...) == 0` در `x509.gh` به `.is_empty()` تبدیل شد: `attributes`، `permitted`، `subject_rdns`، `exts`، `groups`، `subtrees`، `general_names`، `name`، `chain`.
 - دست‌نخورده (گیرنده `Bytes`): پنج جای `byte_len(name/value/host/rule) == 0` و `len(bits) == 0` در تجزیهٔ bit-string — `bits` بایت است و متد `is_empty` روی `Bytes` وجود ندارد (الف-۱۳۰، مرز باز).
 - بررسی: `build.sh` rc=0 (۸,۸۵۰,۶۱۶ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۳ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۰ برابر مرجع بدون تغییر، `names-check` سبز.
-- **باقی کل برنامه:** ۱۰ جای `len(...) == 0` مانده در `language/lib/ghoghnoos` و همه‌شان روی `Bytes` هستند؛ ۲۹ جای `len(x) > 0`؛ ۹۹ جای `len(...) == 0` در `language/compiler` و `language/tools`.
+- **باقی کل برنامه:** ۱۰ جای `len(...) == 0` مانده در `language/lib/gh` و همه‌شان روی `Bytes` هستند؛ ۲۹ جای `len(x) > 0`؛ ۹۹ جای `len(...) == 0` در `language/compiler` و `language/tools`.
 
 ## G314 برش ۱۵ — خودآزمایی، بخش ۵: `len(x) > 0` → `not x.is_empty()` — 2026-12-05
 - ۲۲ جا `len(x) > 0` در کتابخانه به `not x.is_empty()` تبدیل شد: `collections` (۲)، `crypto` (۲: `SHA512_K`، `data`)، `deflate` (۱: `stack`)، `tls` (۱: `cookie`)، `unicode` (۳: `siso` ×۲، `ostack`)، `x509` (۱: `f`)، `numeric` (۱۲: `limbs`/`la`/`lb`/`s`/`l`) — در `numeric` تمام شرایط منفیِ `BigInt(neg: …)` هم یک‌دست شد.
@@ -1111,7 +1111,7 @@
 ## G314 برش ۱۶ — `is_empty()` روی `Bytes` و پایان یک‌دست‌سازی کتابخانه — 2026-12-05
 - **افزودهٔ زبان:** `Bytes` هم `is_empty()` دارد. مدقق (`check.gh`، شاخهٔ متدهای `TBytes`)، کدساز (`gen_calls.gh`) و مفسر (مسیر `recv.k == 3` که متن و بایت هر دو روی آن‌اند) هر سه همان مسیر متن را می‌روند، پس هیچ کار تازه‌ای در مفسر لازم نشد. پروب روی هر دو موتور: `bytes("").is_empty()` → `true`، `bytes("سلام").is_empty()` → `false`، `bytes_len` → `۸`.
 - **تصحیح ادعای برش‌های ۱۳–۱۵:** نوشته بودم ۱۷ جای مانده گیرنده‌شان `Bytes` است. غلط بود: `byte_len` فقط `Str` می‌پذیرد (پروب: «آرگومان ۱ تابع داخلی byte_len باید Str باشد ولی Bytes است»)، پس آن ۱۷ جا روی متن بودند و همه به `.is_empty()`/`not x.is_empty()` تبدیل شدند — `web` (۵: `body` ×۳، `h` ×۲، `s`)، `x509` (۷: `name`، `value`، `host`، `rule`، `host`/`rule`، `key` ×۲)، `tls` (۱)، `deflate` (۱)، `zstd` (۱ و از قبل). همچنین `x509:892` که `bits` را بایت پنداشته بودم در واقع `[Int]` است (امضای `sub_bytes` در `crypto.gh:41`) و `.is_empty()` شد.
-- **نتیجه:** در سراسر `language/lib/ghoghnoos` دیگر هیچ `len(x) == 0`، `len(x) > 0`، `byte_len(x) == 0` و `byte_len(x) > 0` نمانده؛ «خالی است؟» یک شکل دارد.
+- **نتیجه:** در سراسر `language/lib/gh` دیگر هیچ `len(x) == 0`، `len(x) > 0`، `byte_len(x) == 0` و `byte_len(x) > 0` نمانده؛ «خالی است؟» یک شکل دارد.
 - **آزمون:** یک سطر به `language/tests/grammar/14_bytes_char.gh` افزوده شد (`print(b.is_empty(), bytes("").is_empty(), bytes_slice(b, 0, 0).is_empty())` → `false true true`)؛ golden با `GH_BLESS=1` بازثبت شد و diff فقط دو سطر مورد انتظار (`tokens`/`parse` همان فایل) بود.
 - **آموزش:** بخش `Bytes` در `docs/TUTORIAL.md` نمونهٔ `is_empty()` را با خروجی واقعی گرفت؛ `tutorial-check.sh` ۱۳۷ نمونه PASS.
 - بررسی: `build.sh` rc=0 (۸,۸۵۰,۷۶۸ بایت، نقطه‌ی ثابت برقرار)، `run_tests.sh` ۲۱۳ موفق / ۰ ناموفق، `golden.sh` ۱۹۰۰ برابر مرجع، `i18n-test.sh` PASS، `names-check` سبز.
