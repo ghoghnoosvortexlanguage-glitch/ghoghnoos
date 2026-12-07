@@ -186,6 +186,40 @@ pub unsafe fn file_mode(path: Str) -> Int:
         return 0 - 1
     return __peek32(__ptr(st) + 24) & 4095
 
+# زمان تغییر فایل (ثانیه از مبدأ یونیکس) از همان ساختار `stat`: `st_mtim` در بایت ۸۸
+# و هر ثانیه ۶۴بیتی است، پس از دو نیمه ساخته می‌شود. فایل نبودنی `0 - 1` می‌دهد.
+pub unsafe fn file_mtime(path: Str) -> Int:
+    let st = __buf(144)
+    if __syscall(262, 0 - 100, __ptr(cstr(path)), __ptr(st), 0, 0, 0) != 0:
+        return 0 - 1
+    return __peek32(__ptr(st) + 88) + __peek32(__ptr(st) + 92) * 4294967296
+
+# گذاشتن زمان دسترسی و تغییر فایل (۲۸۰ = utimensat با AT_FDCWD و بی‌پرچم).
+# هر زمان ثانیه از مبدأ یونیکس است: عدد مثبت زمان دقیق، `0` یعنی «همین حالا»
+# و `0 - 1` یعنی «دست نزن». چون هر ثانیه ۶۴بیتی است، نیمهٔ بالا هم نوشته می‌شود؛
+# و در فیلد نانوثانیه مقدار جادویی 1073741823 همان «حالا» و 1073741822 «دست نزن» است.
+pub unsafe fn set_file_times(path: Str, atime: Int, mtime: Int) -> Int:
+    let ts = __buf(32)
+    __poke32(__ptr(ts), atime & 4294967295)
+    __poke32(__ptr(ts) + 4, 0)
+    if atime < 0:
+        __poke32(__ptr(ts) + 8, 1073741822)
+    elif atime == 0:
+        __poke32(__ptr(ts) + 8, 1073741823)
+    else:
+        __poke32(__ptr(ts) + 8, 0)
+    __poke32(__ptr(ts) + 12, 0)
+    __poke32(__ptr(ts) + 16, mtime & 4294967295)
+    __poke32(__ptr(ts) + 20, 0)
+    if mtime < 0:
+        __poke32(__ptr(ts) + 24, 1073741822)
+    elif mtime == 0:
+        __poke32(__ptr(ts) + 24, 1073741823)
+    else:
+        __poke32(__ptr(ts) + 24, 0)
+    __poke32(__ptr(ts) + 28, 0)
+    return __syscall(280, 0 - 100, __ptr(cstr(path)), __ptr(ts), 0, 0, 0)
+
 # تغییر حالت دسترسی فایل (۲۶۸ = fchmodat با AT_FDCWD و بدون پرچم).
 # حالت به شکل عدد هشتی نوشته می‌شود: 420 = 0644، 493 = 0755، 384 = 0600.
 # خروجی صفر یا منفی.

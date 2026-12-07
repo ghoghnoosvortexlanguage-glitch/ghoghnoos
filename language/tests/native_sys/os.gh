@@ -143,3 +143,9 @@ unsafe:
     print(write_all(sa, "ping"), read_all(sb, 4))
     print(write_all(sb, "pong"), read_all(sa, 4), close(sa), close(sb))
     print(new_socket_pair(99) < 0)
+
+    let tp = "/tmp/ghos32_times.txt"
+    print(file_write(tp, "abc"), file_size(tp))
+    print(set_file_times(tp, 1700000000, 1700000000))
+    print(file_mtime(tp))
+    print(set_file_times("/tmp/ghos32_none/x", 5, 5) < 0, file_mtime("/tmp/ghos32_none/x") < 0, del_file(tp))
