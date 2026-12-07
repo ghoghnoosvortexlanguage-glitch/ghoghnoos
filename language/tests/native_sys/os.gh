@@ -91,3 +91,7 @@ unsafe:
     let sdf = create_new(sdp, 384)
     print(write_all(sdf, "d"), sync_data(sdf), close(sdf), file_size(sdp))
     print(del_file(sdp))
+
+    print(getppid() > 0, getppid() != getpid())
+    let om = umask(63)
+    print(om >= 0, umask(om) == 63)

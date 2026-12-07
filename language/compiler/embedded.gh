@@ -24944,6 +24944,15 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn getegid() -> Int:")
     p.push("    return __syscall(108, 0, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# شناسهٔ فرایند پدر (۱۱۰ = getppid)؛ برای ریشه صفر است.")
+    p.push("pub unsafe fn getppid() -> Int:")
+    p.push("    return __syscall(110, 0, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# گذاشتن ماسک مجوز فایل‌های تازه (۹۵ = umask)؛ مقدار قبلی را برمی‌گرداند،")
+    p.push("# پس برای برگرداندن حالت کافی است خروجی را دوباره به آن بدهی. بیت ۹ تا ۰.")
+    p.push("pub unsafe fn umask(mask: Int) -> Int:")
+    p.push("    return __syscall(95, mask, 0, 0, 0, 0, 0)")
+    p.push("")
     p.push("# مسیر مطلق پوشهٔ جاری (۷۹ = getcwd)؛ خطا ⇒ متن خالی.")
     p.push("pub unsafe fn getcwd() -> Str:")
     p.push("    let buf = __buf(4096)")
@@ -36264,7 +36273,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "889169411-667491662"
+    return "398506892-168777054"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

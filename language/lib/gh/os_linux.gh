@@ -344,6 +344,15 @@ pub unsafe fn getgid() -> Int:
 pub unsafe fn getegid() -> Int:
     return __syscall(108, 0, 0, 0, 0, 0, 0)
 
+# شناسهٔ فرایند پدر (۱۱۰ = getppid)؛ برای ریشه صفر است.
+pub unsafe fn getppid() -> Int:
+    return __syscall(110, 0, 0, 0, 0, 0, 0)
+
+# گذاشتن ماسک مجوز فایل‌های تازه (۹۵ = umask)؛ مقدار قبلی را برمی‌گرداند،
+# پس برای برگرداندن حالت کافی است خروجی را دوباره به آن بدهی. بیت ۹ تا ۰.
+pub unsafe fn umask(mask: Int) -> Int:
+    return __syscall(95, mask, 0, 0, 0, 0, 0)
+
 # مسیر مطلق پوشهٔ جاری (۷۹ = getcwd)؛ خطا ⇒ متن خالی.
 pub unsafe fn getcwd() -> Str:
     let buf = __buf(4096)

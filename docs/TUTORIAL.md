@@ -4494,7 +4494,9 @@ true
 شناسهٔ کاربر و گروهِ همین فرایند هم در دسترس است: `getuid()` و `getgid()` مقدار حقیقی و
 `geteuid()`/`getegid()` مقدار مؤثر را می‌دهند؛ در اجرای معمولی هر دو یکی‌اند و تفاوتشان فقط
 در فایل‌های `setuid` دیده می‌شود. برای پایداری هم `sync_file(fd)` داده و فراداده را با هم
-روی دیسک می‌نویسد و `sync_data(fd)` فقط خودِ داده را.
+روی دیسک می‌نویسد و `sync_data(fd)` فقط خودِ داده را. `getppid()` شناسهٔ فرایند پدر است، و
+`umask(mask)` ماسک مجوز فایل‌های تازه را می‌گذارد و مقدار قبلی را برمی‌گرداند — پس با دادن
+همان خروجی به آن، حالت پیشین برمی‌گردد و نیازی به دانستن مقدار اولیه نیست.
 
 ```ghoghnoos
 import gh.os_linux
@@ -4506,11 +4508,16 @@ unsafe:
     let fd = open_write(p)
     print(write_all(fd, "x"), sync_data(fd), close(fd))
     print(file_size(p), del_file(p))
+    print(getppid() > 0, getppid() != getpid())
+    let om = umask(63)
+    print(om >= 0, umask(om) == 63)
 ```
 ```text
 true true
 1 0 0
 1 0
+true true
+true true
 ```
 
 نمونهٔ بیست‌وسوم: شمار بیت‌های روشن. `popcount(x)` بیت‌های روشن مقدار ۶۴بیتی را می‌شمارد؛ در
