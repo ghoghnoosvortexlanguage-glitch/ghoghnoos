@@ -137,6 +137,19 @@ pub unsafe fn file_at(path: Str, from: Int, len: Int) -> Str:
     close(fd)
     return part
 
+# نوشتن متن در فایل از بایت `from`، بی‌آنکه اشاره‌گر فایل تکان بخورد
+# (۱۸ = pwrite). تفاوتش با `seek_to` + `write_all` همین است: نوشتن‌های هم‌زمان
+# روی یک توصیف‌گر جای یکدیگر را خراب نمی‌کنند. فایل باید برای نوشتن باز شده باشد.
+pub unsafe fn write_at(fd: Int, from: Int, text: Str) -> Int:
+    let n = bytes_len(bytes(text))
+    return __syscall(18, fd, __ptr(text), n, from, 0, 0)
+
+# ریختن بایت‌های یک فایل در توصیف‌گر دیگر، مستقیم در هسته (۴۰ = sendfile).
+# `count` سقف بایت‌هاست؛ تا پایان فایل خودش متوقف می‌شود. کاربردش انتقال فایل
+# به لوله یا سوکت است، بی‌آنکه محتوا در حافظهٔ برنامه بیاید.
+pub unsafe fn sendfile_fd(out_fd: Int, in_fd: Int, count: Int) -> Int:
+    return __syscall(40, out_fd, in_fd, 0, count, 0, 0)
+
 # کوتاه‌کردن فایل به `len` بایت (۷۶ = truncate). اگر فایل بزرگ‌تر باشد آخرش بریده
 # می‌شود و اگر کوچک‌تر باشد تا همان اندازه با بایت صفر پر می‌شود؛ محتوای ابتدایی
 # دست نمی‌خورد. خروجی صفر یا منفی (خطای سیستم).

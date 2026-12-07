@@ -112,3 +112,18 @@ unsafe:
     let d2 = dup_fd(rd)
     let d3 = dup2_fd(d2, 40)
     print(d2 > rd, d3, read_all(d3, 8), read_all(rd, 8), close(40), close(rd), close(d2))
+
+    let wap = join_path(root, "wa.txt")
+    let waf = open_write(wap)
+    print(write_all(waf, "0123456789"), write_at(waf, 2, "XY"), close(waf))
+    print(file_text(wap), file_size(wap), write_at(0 - 1, 0, "z") < 0)
+
+    let sfr = join_path(root, "sf.txt")
+    file_write(sfr, "سلام")
+    let sfs = open_read(sfr)
+    let sfp = new_pipe()
+    let sfw = fd_at(sfp, 1)
+    let sfd = fd_at(sfp, 0)
+    print(sendfile_fd(sfw, sfs, 16), close(sfs), close(sfw))
+    print("[", read_all(sfd, 16), "]", close(sfd))
+    print(sendfile_fd(0 - 1, 0 - 1, 4) < 0, del_file(sfr), del_file(wap))

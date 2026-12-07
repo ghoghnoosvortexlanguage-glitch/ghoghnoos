@@ -24737,6 +24737,19 @@ fn emb_52() -> Str:
     p.push("    close(fd)")
     p.push("    return part")
     p.push("")
+    p.push("# نوشتن متن در فایل از بایت `from`، بی‌آنکه اشاره‌گر فایل تکان بخورد")
+    p.push("# (۱۸ = pwrite). تفاوتش با `seek_to` + `write_all` همین است: نوشتن‌های هم‌زمان")
+    p.push("# روی یک توصیف‌گر جای یکدیگر را خراب نمی‌کنند. فایل باید برای نوشتن باز شده باشد.")
+    p.push("pub unsafe fn write_at(fd: Int, from: Int, text: Str) -> Int:")
+    p.push("    let n = bytes_len(bytes(text))")
+    p.push("    return __syscall(18, fd, __ptr(text), n, from, 0, 0)")
+    p.push("")
+    p.push("# ریختن بایت‌های یک فایل در توصیف‌گر دیگر، مستقیم در هسته (۴۰ = sendfile).")
+    p.push("# `count` سقف بایت‌هاست؛ تا پایان فایل خودش متوقف می‌شود. کاربردش انتقال فایل")
+    p.push("# به لوله یا سوکت است، بی‌آنکه محتوا در حافظهٔ برنامه بیاید.")
+    p.push("pub unsafe fn sendfile_fd(out_fd: Int, in_fd: Int, count: Int) -> Int:")
+    p.push("    return __syscall(40, out_fd, in_fd, 0, count, 0, 0)")
+    p.push("")
     p.push("# کوتاه‌کردن فایل به `len` بایت (۷۶ = truncate). اگر فایل بزرگ‌تر باشد آخرش بریده")
     p.push("# می‌شود و اگر کوچک‌تر باشد تا همان اندازه با بایت صفر پر می‌شود؛ محتوای ابتدایی")
     p.push("# دست نمی‌خورد. خروجی صفر یا منفی (خطای سیستم).")
@@ -36309,7 +36322,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "947079888-951200257"
+    return "816098585-723493258"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

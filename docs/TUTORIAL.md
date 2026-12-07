@@ -4550,6 +4550,42 @@ false 0 0
 true 40 xyz  0 0 0
 ```
 
+برای نوشتن در جای دلخواهِ فایل بی‌آنکه نشانگر جابه‌جا شود، `write_at(fd, from, text)` هست
+(همان `pwrite`): چند نوشتن روی یک توصیف‌گر باز، جای یکدیگر را خراب نمی‌کند. و
+`sendfile_fd(out_fd, in_fd, count)` بایت‌های یک فایل را مستقیم در توصیف‌گر دیگری می‌ریزد،
+بی‌آنکه محتوا به حافظهٔ برنامه بیاید؛ برای فرستادن فایل به لوله یا سوکت ساخته شده است و
+تا پایان فایل یا سقف `count` می‌رود و شمار بایت‌های منتقل‌شده را برمی‌گرداند.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let p = "/tmp/gh-wa.txt"
+    del_file(p)
+    let f = open_write(p)
+    print(write_all(f, "0123456789"), write_at(f, 2, "XY"), close(f))
+    print("[", file_text(p), "]", file_size(p))
+    let s = "/tmp/gh-sf.txt"
+    file_write(s, "سلام")
+    let sfd = open_read(s)
+    let pip = new_pipe()
+    let out = fd_at(pip, 1)
+    let inn = fd_at(pip, 0)
+    print(sendfile_fd(out, sfd, 16), close(sfd), close(out))
+    print("[", read_all(inn, 16), "]", close(inn))
+    print(sendfile_fd(0 - 1, 0 - 1, 4) < 0, del_file(s), del_file(p))
+```
+```text
+10 2 0
+[ 01XY456789 ] 10
+8 0 0
+[ سلام ] 0
+true 0 0
+```
+
+`write_at` نشانگر فایل را تکان نمی‌دهد و برای توصیف‌گر نامعتبر عدد منفی می‌دهد. متن `سلام`
+هشت بایت است، پس `sendfile_fd` همان ۸ را گزارش می‌کند و هنوز به سقف ۱۶ نرسیده است.
+
 نمونهٔ بیست‌وسوم: شمار بیت‌های روشن. `popcount(x)` بیت‌های روشن مقدار ۶۴بیتی را می‌شمارد؛ در
 برنامهٔ بومی این کار با دستور پردازنده انجام می‌شود و در مفسر همان نتیجه.
 
