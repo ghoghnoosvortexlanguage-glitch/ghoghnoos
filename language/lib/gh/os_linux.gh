@@ -512,6 +512,41 @@ pub unsafe fn new_socket_pair(kind: Int) -> Int:
         return 0 - 1
     return __ptr(p)
 
+# نشانی یک پریز دامنهٔ یونیکس: خانواده (AF_UNIX = 1) در بایت‌های اول، بعد مسیر و یک صفر.
+# ساختار ۱۱۰ بایت است و هسته فقط تا طولی که می‌دهیم می‌خواند، پس بقیه لازم نیست صفر شود.
+unsafe fn unix_addr(path: Str) -> Str:
+    let n = bytes_len(bytes(path))
+    let a = __buf(110)
+    __poke32(__ptr(a), 1)
+    __memcpy(__ptr(a) + 2, __ptr(path), n)
+    __pokeb(__ptr(a) + 2 + n, 0)
+    return a
+
+# یک پریز تازه در دامنهٔ یونیکس (۴۱ = socket). `kind` مثل `new_socket_pair`:
+# ۱ جریانی (SOCK_STREAM) و ۲ داده‌نگاری (SOCK_DGRAM). توصیف‌گر یا عدد منفی.
+pub unsafe fn new_socket(kind: Int) -> Int:
+    return __syscall(41, 1, kind, 0, 0, 0, 0)
+
+# نام‌گذاری پریز با یک مسیر (۴۹ = bind). مسیر پوشیده شود نامش را می‌گیرد و
+# پیش از آن باید پاک شده باشد؛ وگرنه «نشانی در استفاده» می‌دهد.
+pub unsafe fn bind_path(fd: Int, path: Str) -> Int:
+    let n = bytes_len(bytes(path))
+    return __syscall(49, fd, __ptr(unix_addr(path)), n + 3, 0, 0, 0)
+
+# گوش‌دادن روی پریزِ نام‌دار (۵۰ = listen). `backlog` صف انتظارِ اتصال‌های نپذیرفته است.
+pub unsafe fn listen_fd(fd: Int, backlog: Int) -> Int:
+    return __syscall(50, fd, backlog, 0, 0, 0, 0)
+
+# وصل‌شدن به پریزی که با همان مسیر نام گرفته (۴۲ = connect). صفر یعنی وصل شد.
+pub unsafe fn connect_path(fd: Int, path: Str) -> Int:
+    let n = bytes_len(bytes(path))
+    return __syscall(42, fd, __ptr(unix_addr(path)), n + 3, 0, 0, 0)
+
+# پذیرفتن یک اتصال از صف (۴۳ = accept). توصیف‌گر تازه برای همان گفت‌وگو برمی‌گردد
+# و پریز گوش‌دهنده باز می‌ماند تا اتصال بعدی.
+pub unsafe fn accept_fd(fd: Int) -> Int:
+    return __syscall(43, fd, 0, 0, 0, 0, 0)
+
 # خوابیدن به اندازهٔ `n` نانوثانیه (۳۵ = nanosleep). ساختار زمان دو فیلد ۶۴بیتی
 # است (ثانیه در ۰، نانوثانیه در ۸) و نوشتن حافظه در زبان ۳۲بیتی است، پس هر فیلد
 # از دو نیمه نوشته می‌شود؛ نیمهٔ بالا صفر است چون `n` مثبت و ۶۴بیتی است.

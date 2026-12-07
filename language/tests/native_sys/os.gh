@@ -149,3 +149,17 @@ unsafe:
     print(set_file_times(tp, 1700000000, 1700000000))
     print(file_mtime(tp))
     print(set_file_times("/tmp/ghos32_none/x", 5, 5) < 0, file_mtime("/tmp/ghos32_none/x") < 0, del_file(tp))
+
+    let spath = "/tmp/ghos33.sock"
+    del_file(spath)
+    let srv = new_socket(1)
+    print(srv > 0, bind_path(srv, spath), listen_fd(srv, 4))
+    let cli = new_socket(1)
+    print(connect_path(cli, spath))
+    let acc = accept_fd(srv)
+    print(acc > 0)
+    print(write_all(acc, "ping\n"), read_line(cli))
+    close(cli)
+    close(acc)
+    close(srv)
+    print(del_file(spath), connect_path(new_socket(1), "/tmp/ghos33_none.sock") < 0)
