@@ -20715,6 +20715,23 @@ fn emb_42() -> Str:
     p.push("            next_k = 0")
     p.push("        return (r.0, Take(r.1, next_k))")
     p.push("")
+    p.push("pub struct Step:")
+    p.push("    r: Range")
+    p.push("    k: Int")
+    p.push("")
+    p.push("pub fn step(r: Range, k: Int) -> Step:")
+    p.push("    return Step(r, k)")
+    p.push("")
+    p.push("impl Step:")
+    p.push("    fn next(self) -> (Option[Int], Step):")
+    p.push("        # گام صفر یا منفی چیزی نمی‌دهد؛ بدون این نگهبان حلقه تمام نمی‌شد")
+    p.push("        if self.k <= 0 or self.r.i >= self.r.n:")
+    p.push("            let z: Option[Int] = None")
+    p.push("            return (z, self)")
+    p.push("        let v = self.r.i")
+    p.push("        let nr = Range(v + self.k, self.r.n)")
+    p.push("        return (Some(v), Step(nr, self.k))")
+    p.push("")
     return p.join("\n")
 
 fn emb_43() -> Str:
@@ -36202,7 +36219,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "766484071-618828957"
+    return "62084473-208280607"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

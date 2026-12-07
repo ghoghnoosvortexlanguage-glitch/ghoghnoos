@@ -14,3 +14,5 @@ var n = 0
 for x in range(0, 5):
     n = n + x
 print(n)
+for x in step(range(0, 10), 3):
+    print(x)

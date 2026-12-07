@@ -1836,7 +1836,7 @@ for x in Rng(0, 9, 3):
 6
 ```
 
-کتابخانهٔ آمادهٔ `gh.iter` چند تکرارگر تنبل دارد: `range(a, b)`، `skip(it, k)` و `take(it, k)`.
+کتابخانهٔ آمادهٔ `gh.iter` چند تکرارگر تنبل دارد: `range(a, b)`، `skip(it, k)`، `take(it, k)` و `step(it, k)`.
 
 ```ghoghnoos
 import gh.iter
@@ -1846,12 +1846,19 @@ for x in skip(range(0, 6), 4):
 
 for x in take(range(0, 9), 2):
     print(x)
+
+for x in step(range(0, 10), 3):
+    print(x)
 ```
 ```text
 4
 5
 0
 1
+0
+3
+6
+9
 ```
 
 اگر نوعی متد `next` نداشته باشد، خطای روشن می‌گیری، نه حلقهٔ خالی.

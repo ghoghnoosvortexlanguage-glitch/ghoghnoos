@@ -63,3 +63,20 @@ impl Take:
         if self.k <= 0:
             next_k = 0
         return (r.0, Take(r.1, next_k))
+
+pub struct Step:
+    r: Range
+    k: Int
+
+pub fn step(r: Range, k: Int) -> Step:
+    return Step(r, k)
+
+impl Step:
+    fn next(self) -> (Option[Int], Step):
+        # گام صفر یا منفی چیزی نمی‌دهد؛ بدون این نگهبان حلقه تمام نمی‌شد
+        if self.k <= 0 or self.r.i >= self.r.n:
+            let z: Option[Int] = None
+            return (z, self)
+        let v = self.r.i
+        let nr = Range(v + self.k, self.r.n)
+        return (Some(v), Step(nr, self.k))
