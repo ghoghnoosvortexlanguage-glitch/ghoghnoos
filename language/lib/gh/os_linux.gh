@@ -335,6 +335,16 @@ pub unsafe fn is_tty(fd: Int) -> Bool:
     let ws = __buf(64)
     return __syscall(16, fd, 21505, __ptr(ws), 0, 0, 0) == 0
 
+# گرفتن یا آزاد کردن قفل مشورتی روی فایلِ باز (۷۳ = flock)؛ صفر یعنی موفق و ۱۱- یعنی
+# درخواست بی‌انتظار (`op` با بیت ۴) به قفل دیگری خورد. `op`: ۱ اشتراکی، ۲ انحصاری، ۸ آزادسازی.
+pub unsafe fn lock_fd(fd: Int, op: Int) -> Int:
+    return __syscall(73, fd, op, 0, 0, 0, 0)
+
+# فرستادن سیگنال به یک فرایند (۶۲ = kill)؛ سیگنال صفر چیزی نمی‌فرستد و فقط می‌پرسد
+# آیا چنین فرایندی هست که بتوان به آن سیگنال داد (۰ یعنی هست، ۳- یعنی نیست).
+pub unsafe fn signal_to(pid: Int, sig: Int) -> Int:
+    return __syscall(62, pid, sig, 0, 0, 0, 0)
+
 # شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.
 pub unsafe fn cstr_len(p: Int) -> Int:
     var n = 0

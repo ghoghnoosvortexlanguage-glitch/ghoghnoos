@@ -100,3 +100,8 @@ unsafe:
 
     let ttyf = open_write(p)
     print(is_tty(ttyf), is_tty(ttyf) == false, close(ttyf))
+
+    print(signal_to(getpid(), 0), signal_to(getppid(), 0))
+    let la = open_write(p)
+    let lb = open_write(p)
+    print(lock_fd(la, 2), lock_fd(lb, 6), lock_fd(la, 8), lock_fd(lb, 2), close(la), close(lb))

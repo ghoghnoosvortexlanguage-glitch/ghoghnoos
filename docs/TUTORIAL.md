@@ -4501,7 +4501,9 @@ true
 نام عوض کند یا جایش برود هم به همان فایل می‌رسند.
 
 در همان حال `is_tty(fd)` می‌گوید این توصیف‌گر به یک پایانه وصل است یا نه — با یک درخواست
-پرسشیِ `ioctl`، پس چیزی عوض نمی‌شود و فایل معمولی و لوله پاسخ منفی می‌دهند.
+پرسشیِ `ioctl`، پس چیزی عوض نمی‌شود و فایل معمولی و لوله پاسخ منفی می‌دهند. `lock_fd(fd, op)`
+قفل مشورتی روی فایلِ باز می‌گیرد (۲ انحصاری، ۱ اشتراکی، ۸ آزادسازی، و با افزودن ۴ بی‌انتظار)
+و `signal_to(pid, sig)` سیگنال می‌فرستد؛ با سیگنال صفر فقط می‌پرسد چنین فرایندی هست یا نه.
 
 ```ghoghnoos
 import gh.os_linux
@@ -4520,6 +4522,10 @@ unsafe:
     print(chmod_fd(fm, 384), mode_fd(fm), close(fm), del_file(p))
     let ft = open_write(p)
     print(is_tty(ft), close(ft), del_file(p))
+    print(signal_to(getpid(), 0), signal_to(getppid(), 0))
+    let la = open_write(p)
+    let lb = open_write(p)
+    print(lock_fd(la, 2), lock_fd(lb, 6), lock_fd(la, 8), close(la), close(lb))
 ```
 ```text
 true true
@@ -4529,6 +4535,8 @@ true true
 true true
 0 384 0 0
 false 0 0
+0 0
+0 -11 0 0 0
 ```
 
 نمونهٔ بیست‌وسوم: شمار بیت‌های روشن. `popcount(x)` بیت‌های روشن مقدار ۶۴بیتی را می‌شمارد؛ در

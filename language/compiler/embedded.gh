@@ -24935,6 +24935,16 @@ fn emb_52() -> Str:
     p.push("    let ws = __buf(64)")
     p.push("    return __syscall(16, fd, 21505, __ptr(ws), 0, 0, 0) == 0")
     p.push("")
+    p.push("# گرفتن یا آزاد کردن قفل مشورتی روی فایلِ باز (۷۳ = flock)؛ صفر یعنی موفق و ۱۱- یعنی")
+    p.push("# درخواست بی‌انتظار (`op` با بیت ۴) به قفل دیگری خورد. `op`: ۱ اشتراکی، ۲ انحصاری، ۸ آزادسازی.")
+    p.push("pub unsafe fn lock_fd(fd: Int, op: Int) -> Int:")
+    p.push("    return __syscall(73, fd, op, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# فرستادن سیگنال به یک فرایند (۶۲ = kill)؛ سیگنال صفر چیزی نمی‌فرستد و فقط می‌پرسد")
+    p.push("# آیا چنین فرایندی هست که بتوان به آن سیگنال داد (۰ یعنی هست، ۳- یعنی نیست).")
+    p.push("pub unsafe fn signal_to(pid: Int, sig: Int) -> Int:")
+    p.push("    return __syscall(62, pid, sig, 0, 0, 0, 0)")
+    p.push("")
     p.push("# شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.")
     p.push("pub unsafe fn cstr_len(p: Int) -> Int:")
     p.push("    var n = 0")
@@ -36289,7 +36299,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "341142555-216121404"
+    return "404588718-418768497"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
