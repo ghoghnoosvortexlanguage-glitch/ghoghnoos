@@ -74,6 +74,16 @@ pub unsafe fn open_dir(path: Str) -> Int:
 pub unsafe fn open_in(dirfd: Int, name: Str, flags: Int) -> Int:
     return __syscall(257, dirfd, __ptr(cstr(name)), flags, 420, 0, 0)
 
+# ساختن فایلِ تازه و انحصاری: O_WRONLY|O_CREAT|O_EXCL = 193. اگر فایل از پیش باشد
+# هیچ چیز باز یا بریده نمی‌شود و ۱۷- (EEXIST) برمی‌گردد، پس دو فرایند نمی‌توانند
+# هم‌زمان «مالک» یک نام شوند — پایهٔ فایل قفل و فایل موقت امن.
+pub unsafe fn create_new(path: Str, mode: Int) -> Int:
+    return __syscall(257, 0 - 100, __ptr(cstr(path)), 193, mode, 0, 0)
+
+# همان ساختن انحصاری، با نام کوتاه در پوشهٔ بازِ `dirfd`؛ مسیر کامل ساخته نمی‌شود.
+pub unsafe fn create_new_in(dirfd: Int, name: Str, mode: Int) -> Int:
+    return __syscall(257, dirfd, __ptr(cstr(name)), 193, mode, 0, 0)
+
 # همهٔ فایل به‌صورت متن؛ فایل نبودنی متن خالی می‌دهد، نه خطا.
 pub unsafe fn file_text(path: Str) -> Str:
     let fd = open_read(path)

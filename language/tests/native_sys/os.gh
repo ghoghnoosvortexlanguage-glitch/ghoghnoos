@@ -76,3 +76,12 @@ unsafe:
     print(getpid() > 0, len(getcwd()) > 0)
     print(chdir("/tmp"), getcwd() == "/tmp")
     print(chdir("/nope-qq"), starts_with(uname(), "Linux"))
+
+    let xl = join_path(root, "lk.txt")
+    let xf = create_new(xl, 384)
+    print(xf >= 0, write_all(xf, "ab"), sync_file(xf), close(xf))
+    print(create_new(xl, 384), file_text(xl), file_size(xl))
+    print(del_file(xl))
+    let xd = open_dir(root)
+    let xf2 = create_new_in(xd, "lk2.txt", 384)
+    print(xf2 >= 0, create_new_in(xd, "lk2.txt", 384), del_in(xd, "lk2.txt"), close(xf2), close(xd))
