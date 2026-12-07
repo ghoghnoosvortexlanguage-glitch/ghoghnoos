@@ -450,6 +450,24 @@ pub unsafe fn new_pipe_flags(flags: Int) -> Int:
 pub unsafe fn fd_at(fds: Int, i: Int) -> Int:
     return __peek32(fds + i * 4)
 
+# پرچم‌های باز بودن توصیف‌گر (۷۲ = fcntl با فرمان F_GETFL). مقدار منفی یعنی خطا.
+pub unsafe fn fd_flags(fd: Int) -> Int:
+    return __syscall(72, fd, 3, 0, 0, 0, 0)
+
+# گذاشتن پرچم‌های تازه روی توصیف‌گر باز (F_SETFL = 4). صفر یعنی موفق.
+pub unsafe fn set_fd_flags(fd: Int, flags: Int) -> Int:
+    return __syscall(72, fd, 4, flags, 0, 0, 0)
+
+# روشن یا خاموش کردن حالت بی‌انتظار (O_NONBLOCK = 2048) روی توصیف‌گر باز،
+# با نگه‌داشتن بقیهٔ پرچم‌ها. برای خواندن از لوله یا سوکت بدون قفل‌شدن.
+pub unsafe fn set_nonblock(fd: Int, on: Bool) -> Int:
+    let f = fd_flags(fd)
+    if f < 0:
+        return f
+    if on:
+        return set_fd_flags(fd, f | 2048)
+    return set_fd_flags(fd, f - (f & 2048))
+
 # خوابیدن به اندازهٔ `n` نانوثانیه (۳۵ = nanosleep). ساختار زمان دو فیلد ۶۴بیتی
 # است (ثانیه در ۰، نانوثانیه در ۸) و نوشتن حافظه در زبان ۳۲بیتی است، پس هر فیلد
 # از دو نیمه نوشته می‌شود؛ نیمهٔ بالا صفر است چون `n` مثبت و ۶۴بیتی است.

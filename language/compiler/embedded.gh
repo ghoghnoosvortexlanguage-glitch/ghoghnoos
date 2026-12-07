@@ -25050,6 +25050,24 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn fd_at(fds: Int, i: Int) -> Int:")
     p.push("    return __peek32(fds + i * 4)")
     p.push("")
+    p.push("# پرچم‌های باز بودن توصیف‌گر (۷۲ = fcntl با فرمان F_GETFL). مقدار منفی یعنی خطا.")
+    p.push("pub unsafe fn fd_flags(fd: Int) -> Int:")
+    p.push("    return __syscall(72, fd, 3, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# گذاشتن پرچم‌های تازه روی توصیف‌گر باز (F_SETFL = 4). صفر یعنی موفق.")
+    p.push("pub unsafe fn set_fd_flags(fd: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(72, fd, 4, flags, 0, 0, 0)")
+    p.push("")
+    p.push("# روشن یا خاموش کردن حالت بی‌انتظار (O_NONBLOCK = 2048) روی توصیف‌گر باز،")
+    p.push("# با نگه‌داشتن بقیهٔ پرچم‌ها. برای خواندن از لوله یا سوکت بدون قفل‌شدن.")
+    p.push("pub unsafe fn set_nonblock(fd: Int, on: Bool) -> Int:")
+    p.push("    let f = fd_flags(fd)")
+    p.push("    if f < 0:")
+    p.push("        return f")
+    p.push("    if on:")
+    p.push("        return set_fd_flags(fd, f | 2048)")
+    p.push("    return set_fd_flags(fd, f - (f & 2048))")
+    p.push("")
     p.push("# خوابیدن به اندازهٔ `n` نانوثانیه (۳۵ = nanosleep). ساختار زمان دو فیلد ۶۴بیتی")
     p.push("# است (ثانیه در ۰، نانوثانیه در ۸) و نوشتن حافظه در زبان ۳۲بیتی است، پس هر فیلد")
     p.push("# از دو نیمه نوشته می‌شود؛ نیمهٔ بالا صفر است چون `n` مثبت و ۶۴بیتی است.")
@@ -36322,7 +36340,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "816098585-723493258"
+    return "4216996-705774700"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

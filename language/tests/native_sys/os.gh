@@ -127,3 +127,11 @@ unsafe:
     print(sendfile_fd(sfw, sfs, 16), close(sfs), close(sfw))
     print("[", read_all(sfd, 16), "]", close(sfd))
     print(sendfile_fd(0 - 1, 0 - 1, 4) < 0, del_file(sfr), del_file(wap))
+
+    let fpp = new_pipe()
+    let fpr = fd_at(fpp, 0)
+    let fpw = fd_at(fpp, 1)
+    let fpf = fd_flags(fpr)
+    print(fpf >= 0, set_nonblock(fpr, true), fd_flags(fpr) >= 2048)
+    print(read_all(fpr, 4) == "", set_nonblock(fpr, false), fd_flags(fpr) < 2048)
+    print(write_all(fpw, "okay"), read_all(fpr, 4), fd_flags(0 - 1) < 0, close(fpw), close(fpr))
