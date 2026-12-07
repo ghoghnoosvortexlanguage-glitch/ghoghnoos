@@ -24846,6 +24846,22 @@ fn emb_52() -> Str:
     p.push("        return \"\"")
     p.push("    return __str_at(__ptr(buf), n)")
     p.push("")
+    p.push("# اندازهٔ فایلِ باز با خودِ توصیف‌گر (۵ = fstat)؛ هیچ مسیری خوانده نمی‌شود. خطا ⇒ ۱-.")
+    p.push("pub unsafe fn size_fd(fd: Int) -> Int:")
+    p.push("    let st = __buf(144)")
+    p.push("    if __syscall(5, fd, __ptr(st), 0, 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    let lo = __peek32(__ptr(st) + 48)")
+    p.push("    let hi = __peek32(__ptr(st) + 52)")
+    p.push("    return lo + hi * 4294967296")
+    p.push("")
+    p.push("# حالت دسترسی فایلِ باز (۹ بیت پایین `st_mode`، مثلاً 384 = 0o600)؛ خطا ⇒ ۱-.")
+    p.push("pub unsafe fn mode_fd(fd: Int) -> Int:")
+    p.push("    let st = __buf(144)")
+    p.push("    if __syscall(5, fd, __ptr(st), 0, 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek32(__ptr(st) + 24) & 4095")
+    p.push("")
     p.push("# فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶")
     p.push("# (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.")
     p.push("pub unsafe fn dir_names(path: Str) -> [Str]:")
@@ -36144,7 +36160,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "626921411-482900205"
+    return "250507532-3992366"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

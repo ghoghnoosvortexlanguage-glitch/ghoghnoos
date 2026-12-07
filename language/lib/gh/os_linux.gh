@@ -278,6 +278,22 @@ pub unsafe fn readlink_in(dirfd: Int, name: Str) -> Str:
         return ""
     return __str_at(__ptr(buf), n)
 
+# اندازهٔ فایلِ باز با خودِ توصیف‌گر (۵ = fstat)؛ هیچ مسیری خوانده نمی‌شود. خطا ⇒ ۱-.
+pub unsafe fn size_fd(fd: Int) -> Int:
+    let st = __buf(144)
+    if __syscall(5, fd, __ptr(st), 0, 0, 0, 0) != 0:
+        return 0 - 1
+    let lo = __peek32(__ptr(st) + 48)
+    let hi = __peek32(__ptr(st) + 52)
+    return lo + hi * 4294967296
+
+# حالت دسترسی فایلِ باز (۹ بیت پایین `st_mode`، مثلاً 384 = 0o600)؛ خطا ⇒ ۱-.
+pub unsafe fn mode_fd(fd: Int) -> Int:
+    let st = __buf(144)
+    if __syscall(5, fd, __ptr(st), 0, 0, 0, 0) != 0:
+        return 0 - 1
+    return __peek32(__ptr(st) + 24) & 4095
+
 # فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶
 # (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.
 pub unsafe fn dir_names(path: Str) -> [Str]:

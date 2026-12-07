@@ -105,6 +105,7 @@
 - [ ] G405 inline زبان ۵ نوع‌دار با عملوند ثبات/حافظه و clobber
 - [ ] G406 intrinsics: SSE/AVX/AVX2/AVX-512، NEON (با G905)، popcnt، bsf، crc32، rdtsc، cpuid
 - [ ] G407 `syscall` مستقیم نوع‌دار در کتابخانه‌ی `gh.os.linux`
+  - [x] برش ۱۹ (۲۰۲۶-۱۲-۰۷): `size_fd(fd)` و `mode_fd(fd)` (fstat = ۵) — اندازه و حالت از خودِ توصیف‌گرِ باز، بی‌خواندن هیچ مسیری. آزمون هر دو موتور: `3 true 0 0` (`sync_file` هم در همان خط سنجیده شد). آموزش نمونهٔ بیستم. **باز:** `Arc` (اتمیک G406)، G403.
   - [x] برش ۱۸ (۲۰۲۶-۱۲-۰۷): `link_in(from_fd, from, to_fd, to)` (linkat = ۲۶۵)، `symlink_in(target, dirfd, name)` (symlinkat = ۲۶۶) و `readlink_in(dirfd, name)` (readlinkat = ۲۶۷) — پیوند سخت و نرم نسبت به توصیف‌گر پوشه. آزمون هر دو موتور: `0 3` / `0 s.txt abc` / `0 0 0`. آموزش نمونهٔ نوزدهم. **باز:** `Arc` (اتمیک G406)، G403.
   - [x] برش ۱۷ (۲۰۲۶-۱۲-۰۷): `size_in(dirfd, name)` و `mode_in(dirfd, name)` — `newfstatat` با خودِ توصیف‌گر پوشه به‌جای AT_FDCWD، پس اندازه و حالت بی‌ساختن مسیر کامل خوانده می‌شود. آزمون در `language/tests/native_sys/os.gh`: `3 3` / `0 384` / `-1 -1 0`. آموزش نمونهٔ هجدهم. **باز:** `Arc` (اتمیک G406)، G403.
   - [x] برش ۱۶ (۲۰۲۶-۱۲-۰۷): `new_dir_in(dirfd, name, mode)` (mkdirat = ۲۵۸) و `move_in(from_fd, from, to_fd, to)` (renameat = ۲۶۴) — ساختن پوشه و جابه‌جایی نام، هر دو نسبت به توصیف‌گر بازِ پوشه، بدون بازسازی مسیر کامل. آزمون در `language/tests/native_sys/os.gh` هر دو موتور یکسان: `ساخت 0 true` / `جابه‌جایی 0 [ یک ]` / `حذف 0 0`. آموزش نمونهٔ هفدهم پلهٔ ۳۱. **باز:** `Arc` (اتمیک G406)، `readdir` نوع‌دار، `unlinkat` نسبی.

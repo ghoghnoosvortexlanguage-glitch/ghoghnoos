@@ -63,3 +63,6 @@ unsafe:
     print(link_in(lk, "s.txt", lk, "hard.txt"), size_in(lk, "hard.txt"))
     print(symlink_in("s.txt", lk, "soft.txt"), readlink_in(lk, "soft.txt"), file_text(join_path(sub, "soft.txt")))
     print(del_in(lk, "hard.txt"), del_in(lk, "soft.txt"), close(lk))
+
+    let rf = open_read(join_path(sub, "s.txt"))
+    print(size_fd(rf), mode_fd(rf) > 256, sync_file(rf), close(rf))

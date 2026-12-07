@@ -4380,6 +4380,29 @@ abc
 همان `abc` را می‌دهد. `readlink_in` متن مقصد را می‌دهد نه محتوای فایل؛ برای فایلی که پیوند
 نیست، متن خالی برمی‌گرداند.
 
+نمونهٔ بیستم: پرس‌وجو از خودِ توصیف‌گر. `size_fd(fd)` و `mode_fd(fd)` همان اطلاعات
+`size_in`/`mode_in` را از توصیف‌گرِ بازِ فایل می‌گیرند؛ هیچ مسیری خوانده یا ساخته نمی‌شود.
+
+```ghoghnoos
+import gh.os_linux
+
+let dir = "/tmp/qq_dir20"
+unsafe:
+    new_dir(dir)
+    file_write(join_path(dir, "s.txt"), "abc")
+    let f = open_read(join_path(dir, "s.txt"))
+    print(size_fd(f), mode_fd(f) > 256, close(f))
+    del_file(join_path(dir, "s.txt"))
+    del_dir(dir)
+```
+```text
+3 true 0
+```
+
+فایل تازه‌ساخته `0o600` دارد، یعنی `384`؛ پس `mode_fd(f) > 256` درست است. این دو تابع
+پس از `open_read` هم کار می‌کنند، در حالی که `size_in`/`mode_in` نام را نسبی به پوشهٔ باز
+می‌خوانند و به مسیر کامل یا پوشهٔ جاری کاری ندارند.
+
 
 ---
 
