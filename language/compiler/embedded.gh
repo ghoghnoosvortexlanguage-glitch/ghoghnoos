@@ -22519,16 +22519,16 @@ fn emb_49() -> Str:
     p.push("        return svg")
     p.push("    let dur = 3000 + mk_stream(s, 1) % 4000")
     p.push("    let stagger = 60 + mk_stream(s, 2) % 180")
-    p.push("    var css: [Str] = []")
-    p.push("    css.push(\"@media (prefers-reduced-motion:no-preference){\")")
-    p.push("    css.push(\"svg.mk-anim path{animation:mk-spin \" + mk_num(dur) + \"ms ease-in-out infinite alternate}\")")
-    p.push("    css.push(\"@keyframes mk-spin{from{opacity:.45;transform:rotate(0deg)}to{opacity:1;transform:rotate(\" + mk_num(6 + mk_stream(s, 3) % 12) + \"deg)}}\")")
+    p.push("    var rules: [Str] = []")
+    p.push("    rules.push(\"@media (prefers-reduced-motion:no-preference){\")")
+    p.push("    rules.push(\"svg.mk-anim path{animation:mk-spin \" + mk_num(dur) + \"ms ease-in-out infinite alternate}\")")
+    p.push("    rules.push(\"@keyframes mk-spin{from{opacity:.45;transform:rotate(0deg)}to{opacity:1;transform:rotate(\" + mk_num(6 + mk_stream(s, 3) % 12) + \"deg)}}\")")
     p.push("    var i = 0")
     p.push("    while i < paths:")
-    p.push("        css.push(\"svg.mk-anim path:nth-of-type(\" + mk_num(i + 1) + \"){animation-delay:\" + mk_num(i * stagger) + \"ms}\")")
+    p.push("        rules.push(\"svg.mk-anim path:nth-of-type(\" + mk_num(i + 1) + \"){animation-delay:\" + mk_num(i * stagger) + \"ms}\")")
     p.push("        i += 1")
-    p.push("    css.push(\"}\")")
-    p.push("    let style = \"<style>\" + css.join(\"\") + \"</style>\"")
+    p.push("    rules.push(\"}\")")
+    p.push("    let style = \"<style>\" + rules.join(\"\") + \"</style>\"")
     p.push("    let tagged = mk_add_class(svg)")
     p.push("    let at = mk_find(tagged, \">\")")
     p.push("    if at < 0:")
@@ -25903,7 +25903,7 @@ fn emb_58() -> Str:
     p.push("# توکن‌ها: یک رنگ تأکید (نارنجی)، خاکستری‌های آرام، دو شعاع، دو سطح سایه، مقیاس فاصلهٔ ۴/۸.")
     p.push("# کنتراست متن روی پس‌زمینه با همین مقدارها آزموده شده است (بالای ۴٫۵ به ۱).")
     p.push("#")
-    p.push("# این رنگ‌ها همان توکن‌های شیوه‌نامهٔ سایت اصلی‌اند (app/globals.css): --stage-bg، --stage-bg-elev،")
+    p.push("# این رنگ‌ها همان توکن‌های شیوه‌نامهٔ سایت اصلی‌اند (شیوه‌نامهٔ سراسری سایت): --stage-bg، --stage-bg-elev،")
     p.push("# --stage-fg، --stage-heading، --stage-muted و نارنجی #ff8c42.")
     p.push("")
     p.push("import gh.style")
@@ -36099,7 +36099,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "575098994-96116848"
+    return "828274003-549931054"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -307,16 +307,16 @@ fn mikhi_animate(svg: Str, s: MikhiSeed) -> Str:
         return svg
     let dur = 3000 + mk_stream(s, 1) % 4000
     let stagger = 60 + mk_stream(s, 2) % 180
-    var css: [Str] = []
-    css.push("@media (prefers-reduced-motion:no-preference){")
-    css.push("svg.mk-anim path{animation:mk-spin " + mk_num(dur) + "ms ease-in-out infinite alternate}")
-    css.push("@keyframes mk-spin{from{opacity:.45;transform:rotate(0deg)}to{opacity:1;transform:rotate(" + mk_num(6 + mk_stream(s, 3) % 12) + "deg)}}")
+    var rules: [Str] = []
+    rules.push("@media (prefers-reduced-motion:no-preference){")
+    rules.push("svg.mk-anim path{animation:mk-spin " + mk_num(dur) + "ms ease-in-out infinite alternate}")
+    rules.push("@keyframes mk-spin{from{opacity:.45;transform:rotate(0deg)}to{opacity:1;transform:rotate(" + mk_num(6 + mk_stream(s, 3) % 12) + "deg)}}")
     var i = 0
     while i < paths:
-        css.push("svg.mk-anim path:nth-of-type(" + mk_num(i + 1) + "){animation-delay:" + mk_num(i * stagger) + "ms}")
+        rules.push("svg.mk-anim path:nth-of-type(" + mk_num(i + 1) + "){animation-delay:" + mk_num(i * stagger) + "ms}")
         i += 1
-    css.push("}")
-    let style = "<style>" + css.join("") + "</style>"
+    rules.push("}")
+    let style = "<style>" + rules.join("") + "</style>"
     let tagged = mk_add_class(svg)
     let at = mk_find(tagged, ">")
     if at < 0:

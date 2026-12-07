@@ -350,11 +350,11 @@ fn doc_head(code: Str, t: Map[Str, Str], en: Map[Str, Str]) -> Str:
     h.push(void_el("meta", attr("property", "og:title") + attr("content", pick(t, en, "title"))))
     h.push(void_el("meta", attr("property", "og:description") + attr("content", descr)))
     h.push(void_el("meta", attr("property", "og:locale") + attr("content", code)))
-    h.push(raw("<style>" + css_text() + "</style>"))
+    h.push(raw("<style>" + style_text() + "</style>"))
     return h.join("")
 
 # ---------------- شیوه‌نامه ----------------
-fn css_text() -> Str:
+fn style_text() -> Str:
     return page_css()
 
 # ---------------- اجرا ----------------
@@ -426,6 +426,6 @@ for code in order:
         die("cannot write " + path)
     written = written + 1
 
-if not write_file(join_path(out_dir, "page.css"), css_text()):
+if not write_file(join_path(out_dir, "page.css"), style_text()):
     die("cannot write page.css")
 print("site_page: " + str(written) + " languages, style ok")
