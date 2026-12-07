@@ -25189,6 +25189,23 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn shutdown_fd(fd: Int, how: Int) -> Int:")
     p.push("    return __syscall(48, fd, how, 0, 0, 0, 0)")
     p.push("")
+    p.push("# گذاشتن یک گزینهٔ عددی روی پریز (۵۴ = setsockopt در سطح ۱ = SOL_SOCKET).")
+    p.push("# `opt` شمارهٔ گزینه است: ۲ = SO_REUSEADDR که نشاندن دوباره روی همان پورت را")
+    p.push("# بلافاصله ممکن می‌کند، ۶ = SO_KEEPALIVE که اتصال بی‌کار را می‌پایدارد.")
+    p.push("pub unsafe fn set_socket_opt(fd: Int, opt: Int, value: Int) -> Int:")
+    p.push("    let v = __buf(4)")
+    p.push("    __poke32(__ptr(v), value)")
+    p.push("    return __syscall(54, fd, 1, opt, __ptr(v), 4, 0)")
+    p.push("")
+    p.push("# خواندن همان گزینه (۵۵ = getsockopt). گزینه‌ای که نباشد `0 - 1` می‌دهد.")
+    p.push("pub unsafe fn get_socket_opt(fd: Int, opt: Int) -> Int:")
+    p.push("    let v = __buf(4)")
+    p.push("    let n = __buf(4)")
+    p.push("    __poke32(__ptr(n), 4)")
+    p.push("    if __syscall(55, fd, 1, opt, __ptr(v), __ptr(n), 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek32(__ptr(v))")
+    p.push("")
     p.push("# نام‌گذاری پریز با یک مسیر (۴۹ = bind). مسیر پوشیده شود نامش را می‌گیرد و")
     p.push("# پیش از آن باید پاک شده باشد؛ وگرنه «نشانی در استفاده» می‌دهد.")
     p.push("pub unsafe fn bind_path(fd: Int, path: Str) -> Int:")
@@ -36509,7 +36526,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "551310522-940008073"
+    return "854970574-819346606"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -200,3 +200,8 @@ unsafe:
     print(shutdown_fd(fd_at(dv, 0), 1), read_line(fd_at(dv, 1)))
     close(fd_at(dv, 0))
     close(fd_at(dv, 1))
+
+    let so = new_socket_domain(2, 1)
+    print(get_socket_opt(so, 2), set_socket_opt(so, 2, 1), get_socket_opt(so, 2))
+    print(get_socket_opt(so, 999) < 0)
+    close(so)

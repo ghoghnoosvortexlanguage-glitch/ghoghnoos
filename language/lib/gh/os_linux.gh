@@ -589,6 +589,23 @@ pub unsafe fn recv_text(fd: Int, max_len: Int) -> Str:
 pub unsafe fn shutdown_fd(fd: Int, how: Int) -> Int:
     return __syscall(48, fd, how, 0, 0, 0, 0)
 
+# گذاشتن یک گزینهٔ عددی روی پریز (۵۴ = setsockopt در سطح ۱ = SOL_SOCKET).
+# `opt` شمارهٔ گزینه است: ۲ = SO_REUSEADDR که نشاندن دوباره روی همان پورت را
+# بلافاصله ممکن می‌کند، ۶ = SO_KEEPALIVE که اتصال بی‌کار را می‌پایدارد.
+pub unsafe fn set_socket_opt(fd: Int, opt: Int, value: Int) -> Int:
+    let v = __buf(4)
+    __poke32(__ptr(v), value)
+    return __syscall(54, fd, 1, opt, __ptr(v), 4, 0)
+
+# خواندن همان گزینه (۵۵ = getsockopt). گزینه‌ای که نباشد `0 - 1` می‌دهد.
+pub unsafe fn get_socket_opt(fd: Int, opt: Int) -> Int:
+    let v = __buf(4)
+    let n = __buf(4)
+    __poke32(__ptr(n), 4)
+    if __syscall(55, fd, 1, opt, __ptr(v), __ptr(n), 0) != 0:
+        return 0 - 1
+    return __peek32(__ptr(v))
+
 # نام‌گذاری پریز با یک مسیر (۴۹ = bind). مسیر پوشیده شود نامش را می‌گیرد و
 # پیش از آن باید پاک شده باشد؛ وگرنه «نشانی در استفاده» می‌دهد.
 pub unsafe fn bind_path(fd: Int, path: Str) -> Int:
