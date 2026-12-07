@@ -58,3 +58,8 @@ unsafe:
     print(file_write(join_path(sub, "s.txt"), "abc"), size_in(sd, "s.txt"))
     print(chmod_path(join_path(sub, "s.txt"), 384), mode_in(sd, "s.txt"))
     print(mode_in(sd, "nope.txt"), size_in(sd, "nope.txt"), close(sd))
+
+    let lk = open_dir(sub)
+    print(link_in(lk, "s.txt", lk, "hard.txt"), size_in(lk, "hard.txt"))
+    print(symlink_in("s.txt", lk, "soft.txt"), readlink_in(lk, "soft.txt"), file_text(join_path(sub, "soft.txt")))
+    print(del_in(lk, "hard.txt"), del_in(lk, "soft.txt"), close(lk))

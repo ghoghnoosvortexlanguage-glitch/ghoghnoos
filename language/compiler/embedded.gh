@@ -24828,6 +24828,24 @@ fn emb_52() -> Str:
     p.push("        return 0 - 1")
     p.push("    return __peek32(__ptr(st) + 24) & 4095")
     p.push("")
+    p.push("# پیوند سخت: نام دومی برای همان داده، از `from_name` در `from_fd` به `to_name` در `to_fd`")
+    p.push("# (۲۶۵ = linkat با پرچم ۰). تنها درون یک سامانه‌ی فایل کار می‌کند.")
+    p.push("pub unsafe fn link_in(from_fd: Int, from_name: Str, to_fd: Int, to_name: Str) -> Int:")
+    p.push("    return __syscall(265, from_fd, __ptr(cstr(from_name)), to_fd, __ptr(cstr(to_name)), 0, 0)")
+    p.push("")
+    p.push("# پیوند نرم: `target` هنگام باز شدنِ `name` در `dirfd` دنبال می‌شود (۲۶۶ = symlinkat).")
+    p.push("# مقصد لازم نیست وجود داشته باشد؛ فقط متن مسیر ذخیره می‌شود.")
+    p.push("pub unsafe fn symlink_in(target: Str, dirfd: Int, name: Str) -> Int:")
+    p.push("    return __syscall(266, __ptr(cstr(target)), dirfd, __ptr(cstr(name)), 0, 0, 0)")
+    p.push("")
+    p.push("# مقصد پیوند نرم `name` در `dirfd` (۲۶۷ = readlinkat)؛ خطا ⇒ متن خالی.")
+    p.push("pub unsafe fn readlink_in(dirfd: Int, name: Str) -> Str:")
+    p.push("    let buf = __buf(4096)")
+    p.push("    let n = __syscall(267, dirfd, __ptr(cstr(name)), __ptr(buf), 4096, 0, 0)")
+    p.push("    if n <= 0:")
+    p.push("        return \"\"")
+    p.push("    return __str_at(__ptr(buf), n)")
+    p.push("")
     p.push("# فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶")
     p.push("# (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.")
     p.push("pub unsafe fn dir_names(path: Str) -> [Str]:")
@@ -36126,7 +36144,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "222532583-761490356"
+    return "626921411-482900205"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

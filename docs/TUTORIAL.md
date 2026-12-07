@@ -4348,6 +4348,38 @@ unsafe:
 `> 256` یعنی «دسترسی نوشتن برای مالک روشن است». اندازه و حالت فایلِ نبودنی هر دو `-1` است،
 همان قراردادی که بقیهٔ توابع این کتابخانه دارند.
 
+نمونهٔ نوزدهم: پیوند سخت و نرم نسبی. `link_in` نام دومی برای همان داده می‌سازد و
+`symlink_in` تنها متن یک مسیر را ذخیره می‌کند؛ `readlink_in` همان متن را پس می‌دهد.
+هر سه نسبت به توصیف‌گرِ بازِ پوشه کار می‌کنند، پس مسیر کامل لازم نیست.
+
+```ghoghnoos
+import gh.os_linux
+
+let dir = "/tmp/qq_dir19"
+unsafe:
+    new_dir(dir)
+    file_write(join_path(dir, "s.txt"), "abc")
+    let d = open_dir(dir)
+    print(link_in(d, "s.txt", d, "hard.txt"), size_in(d, "hard.txt"))
+    print(symlink_in("s.txt", d, "soft.txt"), readlink_in(d, "soft.txt"))
+    print(file_text(join_path(dir, "soft.txt")))
+    del_in(d, "hard.txt")
+    del_in(d, "soft.txt")
+    close(d)
+    del_file(join_path(dir, "s.txt"))
+    del_dir(dir)
+```
+```text
+0 3
+0 s.txt
+abc
+```
+
+پیوند سخت همان داده را با نام دوم می‌دهد، پس اندازه‌اش همان `3` است و دو نام جداگانه حذف
+می‌شوند. پیوند نرم فقط متن `s.txt` را نگه می‌دارد، ولی خواندنش مسیر را دنبال می‌کند و
+همان `abc` را می‌دهد. `readlink_in` متن مقصد را می‌دهد نه محتوای فایل؛ برای فایلی که پیوند
+نیست، متن خالی برمی‌گرداند.
+
 
 ---
 
