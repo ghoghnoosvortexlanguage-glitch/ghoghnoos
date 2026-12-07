@@ -25068,6 +25068,16 @@ fn emb_52() -> Str:
     p.push("        return set_fd_flags(fd, f | 2048)")
     p.push("    return set_fd_flags(fd, f - (f & 2048))")
     p.push("")
+    p.push("# جفت سوکتِ به‌هم‌وصل در یک فرایند (۵۳ = socketpair). دامنه همیشه AF_UNIX (۱)")
+    p.push("# است و `kind` نوع سوکت: ۱ جریانی، ۲ داده‌نگاری. نشانی دو توصیف‌گر را می‌دهد و")
+    p.push("# شماره‌ها با `fd_at` خوانده می‌شوند؛ هر بایتی که در یکی نوشته شود از دیگری")
+    p.push("# خوانده می‌شود. عدد منفی یعنی خطا.")
+    p.push("pub unsafe fn new_socket_pair(kind: Int) -> Int:")
+    p.push("    let p = __buf(8)")
+    p.push("    if __syscall(53, 1, kind, 0, __ptr(p), 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __ptr(p)")
+    p.push("")
     p.push("# خوابیدن به اندازهٔ `n` نانوثانیه (۳۵ = nanosleep). ساختار زمان دو فیلد ۶۴بیتی")
     p.push("# است (ثانیه در ۰، نانوثانیه در ۸) و نوشتن حافظه در زبان ۳۲بیتی است، پس هر فیلد")
     p.push("# از دو نیمه نوشته می‌شود؛ نیمهٔ بالا صفر است چون `n` مثبت و ۶۴بیتی است.")
@@ -36340,7 +36350,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "4216996-705774700"
+    return "205508489-197195172"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

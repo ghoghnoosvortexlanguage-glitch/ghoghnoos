@@ -135,3 +135,11 @@ unsafe:
     print(fpf >= 0, set_nonblock(fpr, true), fd_flags(fpr) >= 2048)
     print(read_all(fpr, 4) == "", set_nonblock(fpr, false), fd_flags(fpr) < 2048)
     print(write_all(fpw, "okay"), read_all(fpr, 4), fd_flags(0 - 1) < 0, close(fpw), close(fpr))
+
+    let sp = new_socket_pair(1)
+    let sa = fd_at(sp, 0)
+    let sb = fd_at(sp, 1)
+    print(sa >= 0, sb >= 0, sa != sb)
+    print(write_all(sa, "ping"), read_all(sb, 4))
+    print(write_all(sb, "pong"), read_all(sa, 4), close(sa), close(sb))
+    print(new_socket_pair(99) < 0)
