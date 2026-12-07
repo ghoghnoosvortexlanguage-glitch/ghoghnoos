@@ -205,3 +205,13 @@ unsafe:
     print(get_socket_opt(so, 2), set_socket_opt(so, 2, 1), get_socket_opt(so, 2))
     print(get_socket_opt(so, 999) < 0)
     close(so)
+
+    let ep = epoll_new()
+    let epp = new_pipe()
+    print(ep > 0, epoll_watch(ep, fd_at(epp, 0), false))
+    print(len(epoll_wait(ep, 4, 30)))
+    write_all(fd_at(epp, 1), "z")
+    print(len(epoll_wait(ep, 4, 100)), epoll_unwatch(ep, fd_at(epp, 0)))
+    close(fd_at(epp, 0))
+    close(fd_at(epp, 1))
+    close(ep)

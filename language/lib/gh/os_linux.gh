@@ -606,6 +606,43 @@ pub unsafe fn get_socket_opt(fd: Int, opt: Int) -> Int:
         return 0 - 1
     return __peek32(__ptr(v))
 
+# ساختن یک گردانندهٔ epoll (۲۹۱ = epoll_create1 بی‌پرچم). یک توصیف‌گر است که
+# هزاران توصیف‌گر دیگر را می‌پاید؛ هسته فقط آماده‌ها را برمی‌گرداند، نه همه را.
+pub unsafe fn epoll_new() -> Int:
+    return __syscall(291, 0, 0, 0, 0, 0, 0)
+
+# سپردن یک توصیف‌گر به گرداننده (۲۳۳ = epoll_ctl با عملیات ۱ = افزودن).
+# رویداد ۱ خواندن‌پذیر است و ۴ نوشتن‌پذیر؛ `for_write` دومی را می‌خواهد.
+pub unsafe fn epoll_watch(ep: Int, fd: Int, for_write: Bool) -> Int:
+    let ev = __buf(12)
+    var mask = 1
+    if for_write:
+        mask = 4
+    __poke32(__ptr(ev), mask)
+    __poke32(__ptr(ev) + 4, fd)
+    __poke32(__ptr(ev) + 8, 0)
+    return __syscall(233, ep, 1, fd, __ptr(ev), 0, 0)
+
+# برداشتن یک توصیف‌گر از گرداننده (عملیات ۲ = حذف).
+pub unsafe fn epoll_unwatch(ep: Int, fd: Int) -> Int:
+    return __syscall(233, ep, 2, fd, 0, 0, 0)
+
+# انتظار برای رویدادها (۲۸۱ = epoll_pwait بی‌نقاب سیگنال). حداکثر `max_events`
+# توصیف‌گر آماده در یک فراخوانی، و مهلت بر حسب میلی‌ثانیه (منفی = تا ابد).
+# خروجی فهرست توصیف‌گرهای آماده است.
+# هر رویداد ۱۲ بایت است: بیت‌های رویداد (۴)، بعد شناسه‌ای که خودمان داده بودیم (۸).
+pub unsafe fn epoll_wait(ep: Int, max_events: Int, timeout_ms: Int) -> [Int]:
+    var out: [Int] = []
+    let b = __buf(max_events * 12)
+    let n = __syscall(281, ep, __ptr(b), max_events, timeout_ms, 0, 0)
+    if n <= 0:
+        return out
+    var i = 0
+    while i < n:
+        out.push(__peek32(__ptr(b) + i * 12 + 4))
+        i = i + 1
+    return out
+
 # نام‌گذاری پریز با یک مسیر (۴۹ = bind). مسیر پوشیده شود نامش را می‌گیرد و
 # پیش از آن باید پاک شده باشد؛ وگرنه «نشانی در استفاده» می‌دهد.
 pub unsafe fn bind_path(fd: Int, path: Str) -> Int:
