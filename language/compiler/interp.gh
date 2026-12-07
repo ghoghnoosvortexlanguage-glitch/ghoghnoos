@@ -116,6 +116,24 @@ fn i_declare(name: Str, v: Val):
     if len(i_drops) > 0 and i_has_dtor(v):
         i_drops[len(i_drops) - 1].push(v)
 
+# G307b: a temporary made by a statement (`rc(41).weak()`) is released at the end of that
+# statement — the same point the native backend drops it — so a weak seen later is dead.
+global i_temps: [Val] = []
+
+fn i_drop_temps():
+    if len(i_temps) == 0:
+        return
+    let vs = i_temps
+    i_temps = []
+    # a drop is itself a call: it leaves its own value in the shared `ret_val` slot and clears
+    # `early`, so a return that is in flight is kept aside and restored afterwards
+    let keep = ret_val
+    let was_early = early
+    i_drop_scope(vs, 0)
+    ret_val = keep
+    if was_early:
+        early = true
+
 # set an existing variable (frame first, then globals); false if not found
 fn i_set_var(name: Str, v: Val) -> Bool:
     var i = len(fr) - 1
@@ -159,6 +177,7 @@ fn i_exec_stmts(stmts: [Node]) -> Int:
         if s.line > 0 and len(i_fn_lines) > 0:
             i_fn_lines[len(i_fn_lines) - 1] = s.line
         let f = i_exec(s)
+        i_drop_temps()
         if early:
             return F_RETURN
         if f != F_NORMAL:
@@ -1658,7 +1677,14 @@ fn i_eval_method(e: Node) -> Val:
         return vbool(len(recv.s) == 0)
     let key = value_key(recv) + "." + m
     if i_funcs.has(key):
-        return i_call_user(key, [recv] + vals, line)
+        let out = i_call_user(key, [recv] + vals, line)
+        # G307b: a receiver that is a fresh rvalue (`rc(41).weak()`) is a temporary; the native
+        # backend drops it at the end of the statement, so release it here as well. A method
+        # result is not included: `unwrap()` hands back a copy without acquiring, so releasing
+        # such a receiver would lower a count that no slot owns.
+        if i_has_dtor(recv) and (base.k == "Call" or base.k == "CallNamed"):
+            i_temps.push(recv)
+        return out
     return i_call_named(m, [recv] + vals, line)
 
 fn i_clamp_i(v: Int, lo: Int, hi: Int) -> Int:
