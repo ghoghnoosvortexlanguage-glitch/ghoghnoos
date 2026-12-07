@@ -163,3 +163,12 @@ unsafe:
     close(acc)
     close(srv)
     print(del_file(spath), connect_path(new_socket(1), "/tmp/ghos33_none.sock") < 0)
+
+    let pp = new_pipe()
+    let ppr = fd_at(pp, 0)
+    let ppw = fd_at(pp, 1)
+    print(len(poll_ready([ppr], false, 0)))
+    print(write_all(ppw, "x"))
+    print(len(poll_ready([ppr, ppw], false, 100)), len(poll_ready([ppw], true, 0)))
+    close(ppr)
+    close(ppw)

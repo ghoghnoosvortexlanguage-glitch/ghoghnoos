@@ -25147,6 +25147,34 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn accept_fd(fd: Int) -> Int:")
     p.push("    return __syscall(43, fd, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# انتظار برای آماده‌شدن چند توصیف‌گر با یک فراخوانی (۷ = poll). `for_write` می‌گوید")
+    p.push("# منتظر «نوشتن ممکن» باشیم نه «خواندن ممکن»؛ `timeout_ms` منفی یعنی تا ابد، صفر یعنی")
+    p.push("# فقط یک‌بار بپرس. خروجی فهرست توصیف‌گرهای آماده است، به همان ترتیبی که داده شد؛")
+    p.push("# فهرست خالی یعنی هیچ‌کدام در این مدت آماده نشد.")
+    p.push("# ساختار pollfd هشت بایت است: توصیف‌گر (۴)، رویداد خواسته‌شده (۲)، رویداد رخ‌داده (۲).")
+    p.push("pub unsafe fn poll_ready(fds: [Int], for_write: Bool, timeout_ms: Int) -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    let n = len(fds)")
+    p.push("    if n == 0:")
+    p.push("        return out")
+    p.push("    var ev = 1")
+    p.push("    if for_write:")
+    p.push("        ev = 4")
+    p.push("    let b = __buf(n * 8)")
+    p.push("    var i = 0")
+    p.push("    for fd in fds:")
+    p.push("        __poke32(__ptr(b) + i * 8, fd)")
+    p.push("        __poke32(__ptr(b) + i * 8 + 4, ev)")
+    p.push("        i = i + 1")
+    p.push("    if __syscall(7, __ptr(b), n, timeout_ms, 0, 0, 0) < 0:")
+    p.push("        return out")
+    p.push("    i = 0")
+    p.push("    for fd in fds:")
+    p.push("        if __peek32(__ptr(b) + i * 8 + 4) / 65536 != 0:")
+    p.push("            out.push(fd)")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     p.push("# خوابیدن به اندازهٔ `n` نانوثانیه (۳۵ = nanosleep). ساختار زمان دو فیلد ۶۴بیتی")
     p.push("# است (ثانیه در ۰، نانوثانیه در ۸) و نوشتن حافظه در زبان ۳۲بیتی است، پس هر فیلد")
     p.push("# از دو نیمه نوشته می‌شود؛ نیمهٔ بالا صفر است چون `n` مثبت و ۶۴بیتی است.")
@@ -36419,7 +36447,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "806655717-16561339"
+    return "662878760-888166837"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

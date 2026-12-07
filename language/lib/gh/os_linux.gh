@@ -547,6 +547,34 @@ pub unsafe fn connect_path(fd: Int, path: Str) -> Int:
 pub unsafe fn accept_fd(fd: Int) -> Int:
     return __syscall(43, fd, 0, 0, 0, 0, 0)
 
+# انتظار برای آماده‌شدن چند توصیف‌گر با یک فراخوانی (۷ = poll). `for_write` می‌گوید
+# منتظر «نوشتن ممکن» باشیم نه «خواندن ممکن»؛ `timeout_ms` منفی یعنی تا ابد، صفر یعنی
+# فقط یک‌بار بپرس. خروجی فهرست توصیف‌گرهای آماده است، به همان ترتیبی که داده شد؛
+# فهرست خالی یعنی هیچ‌کدام در این مدت آماده نشد.
+# ساختار pollfd هشت بایت است: توصیف‌گر (۴)، رویداد خواسته‌شده (۲)، رویداد رخ‌داده (۲).
+pub unsafe fn poll_ready(fds: [Int], for_write: Bool, timeout_ms: Int) -> [Int]:
+    var out: [Int] = []
+    let n = len(fds)
+    if n == 0:
+        return out
+    var ev = 1
+    if for_write:
+        ev = 4
+    let b = __buf(n * 8)
+    var i = 0
+    for fd in fds:
+        __poke32(__ptr(b) + i * 8, fd)
+        __poke32(__ptr(b) + i * 8 + 4, ev)
+        i = i + 1
+    if __syscall(7, __ptr(b), n, timeout_ms, 0, 0, 0) < 0:
+        return out
+    i = 0
+    for fd in fds:
+        if __peek32(__ptr(b) + i * 8 + 4) / 65536 != 0:
+            out.push(fd)
+        i = i + 1
+    return out
+
 # خوابیدن به اندازهٔ `n` نانوثانیه (۳۵ = nanosleep). ساختار زمان دو فیلد ۶۴بیتی
 # است (ثانیه در ۰، نانوثانیه در ۸) و نوشتن حافظه در زبان ۳۲بیتی است، پس هر فیلد
 # از دو نیمه نوشته می‌شود؛ نیمهٔ بالا صفر است چون `n` مثبت و ۶۴بیتی است.
