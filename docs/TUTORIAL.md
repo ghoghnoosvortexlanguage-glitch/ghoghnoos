@@ -4947,6 +4947,36 @@ unsafe:
 می‌تواند جزئی باشد، پس `write_vec` شمار بایت‌های نوشته‌شده را می‌دهد و تکمیل بقیه به عهدهٔ
 فراخوان است — `write_all` این حلقه را برای یک متن می‌زند، `write_vec` برای چند قطعه نه.
 
+نمونهٔ سی‌وپنجم: جابه‌جایی بی‌کپی. `splice_fd(from, to, len, flags)` بایت‌ها را میان یک لوله
+و سر دیگری (فایل، پایانه، پریز) مستقیم در هسته جابه‌جا می‌کند، بی‌آنکه به حافظهٔ برنامه بیایند؛
+یکی از دو سر باید لوله باشد. جای خواندن و نوشتن هر دو سر خودکار جلو می‌رود.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let p = "/tmp/gh-splice.txt"
+    file_write(p, "splice moves bytes")
+    let pipe = new_pipe()
+    let fd = open_read(p)
+    print(splice_fd(fd, fd_at(pipe, 1), 9, 0), read_all(fd_at(pipe, 0), 9))
+    print(splice_fd(fd, fd_at(pipe, 1), 6, 0), read_all(fd_at(pipe, 0), 6))
+    let out = open_write("/tmp/gh-splice-out.txt")
+    print(splice_fd(fd_at(pipe, 0), out, 4, 2) < 0)
+    print(close(fd), close(out), close(fd_at(pipe, 0)), close(fd_at(pipe, 1)))
+```
+```text
+9 splice mo
+6 ves by
+true
+0 0 0 0
+```
+
+بار اول ۹ بایت و بار دوم ۶ بایت رفت: فراخوان دوم از همان جای فایل ادامه داد، نه از آغازش —
+همین تفاوت `splice` با `sendfile` است که هر بار از نشانگر فعلی همان فایل می‌خواند. پرچم `2`
+می‌گوید منتظر نمان: لولهٔ خالی داده ندارد، پس عدد منفی گرفتیم نه قفل‌شدن برنامه. پرچم `1`
+هم هست که به هسته اجازه می‌دهد صفحه‌های حافظه را جابه‌جا کند نه محتوا را.
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`

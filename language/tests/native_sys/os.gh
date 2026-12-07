@@ -237,3 +237,17 @@ unsafe:
     print(write_vec(999999, ["z"]) < 0)
     close(fd_at(vp, 0))
     close(fd_at(vp, 1))
+
+unsafe:
+    let spf = join_path(root, "splice.txt")
+    file_write(spf, "splice moves bytes")
+    let sp = new_pipe()
+    let spfd = open_read(spf)
+    let n1 = splice_fd(spfd, fd_at(sp, 1), 9, 0)
+    print(n1, read_all(fd_at(sp, 0), n1))
+    let n2 = splice_fd(spfd, fd_at(sp, 1), 6, 0)
+    print(n2, read_all(fd_at(sp, 0), n2))
+    let spout = open_write(join_path(root, "splice_out.txt"))
+    print(splice_fd(fd_at(sp, 0), spout, 4, 2) < 0)
+    print(splice_fd(999999, fd_at(sp, 1), 4, 0) < 0)
+    print(close(spfd), close(spout), close(fd_at(sp, 0)), close(fd_at(sp, 1)))

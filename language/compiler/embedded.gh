@@ -24750,6 +24750,13 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn sendfile_fd(out_fd: Int, in_fd: Int, count: Int) -> Int:")
     p.push("    return __syscall(40, out_fd, in_fd, 0, count, 0, 0)")
     p.push("")
+    p.push("# جابه‌جایی بایت‌ها میان یک لوله و یک توصیف‌گر دیگر، مستقیم در هسته (۲۷۵ = splice).")
+    p.push("# یکی از دو سر باید لوله باشد؛ سر دیگر فایل، پایانه یا پریز. جای خواندن و نوشتن")
+    p.push("# هر دو خودکار جلو می‌رود، پس فراخوان بعدی از همان‌جا ادامه می‌دهد. `flags`: ۱ = move،")
+    p.push("# ۲ = بی‌انتظار (لولهٔ خالی ۱۱- می‌دهد). خروجی شمار بایت‌های جابه‌جاشده، یا منفی.")
+    p.push("pub unsafe fn splice_fd(from: Int, to: Int, len: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(275, from, 0, to, 0, len, flags)")
+    p.push("")
     p.push("# کوتاه‌کردن فایل به `len` بایت (۷۶ = truncate). اگر فایل بزرگ‌تر باشد آخرش بریده")
     p.push("# می‌شود و اگر کوچک‌تر باشد تا همان اندازه با بایت صفر پر می‌شود؛ محتوای ابتدایی")
     p.push("# دست نمی‌خورد. خروجی صفر یا منفی (خطای سیستم).")
@@ -36659,7 +36666,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "708203147-226110082"
+    return "884160527-892314581"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
