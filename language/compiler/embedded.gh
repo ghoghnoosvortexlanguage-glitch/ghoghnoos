@@ -24862,6 +24862,15 @@ fn emb_52() -> Str:
     p.push("        return 0 - 1")
     p.push("    return __peek32(__ptr(st) + 24) & 4095")
     p.push("")
+    p.push("# تغییر حالت دسترسی `name` در پوشهٔ بازِ `dirfd` (۲۶۸ = fchmodat با خودِ توصیف‌گر)؛")
+    p.push("# صفر یعنی موفق. مسیر کامل ساخته نمی‌شود.")
+    p.push("pub unsafe fn chmod_in(dirfd: Int, name: Str, mode: Int) -> Int:")
+    p.push("    return __syscall(268, dirfd, __ptr(cstr(name)), mode, 0, 0, 0)")
+    p.push("")
+    p.push("# بریدن فایلِ باز به `len` بایت با خودِ توصیف‌گر (۷۷ = ftruncate)؛ صفر یعنی موفق.")
+    p.push("pub unsafe fn truncate_fd(fd: Int, len: Int) -> Int:")
+    p.push("    return __syscall(77, fd, len, 0, 0, 0, 0)")
+    p.push("")
     p.push("# فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶")
     p.push("# (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.")
     p.push("pub unsafe fn dir_names(path: Str) -> [Str]:")
@@ -36160,7 +36169,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "250507532-3992366"
+    return "44384933-340294204"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -4403,6 +4403,34 @@ unsafe:
 پس از `open_read` هم کار می‌کنند، در حالی که `size_in`/`mode_in` نام را نسبی به پوشهٔ باز
 می‌خوانند و به مسیر کامل یا پوشهٔ جاری کاری ندارند.
 
+نمونهٔ بیست‌ویکم: تغییر دسترسی و بریدن، نسبی به توصیف‌گر. `chmod_in` حالتِ نامِ درون پوشهٔ
+باز را عوض می‌کند و `truncate_fd` فایلِ باز را به طول دلخواه می‌برد؛ هیچ‌کدام مسیر کامل
+نمی‌سازند.
+
+```ghoghnoos
+import gh.os_linux
+
+let dir = "/tmp/qq_dir21"
+unsafe:
+    new_dir(dir)
+    file_write(join_path(dir, "s.txt"), "abc")
+    let d = open_dir(dir)
+    print(chmod_in(d, "s.txt", 384), mode_in(d, "s.txt"))
+    let f = open_in(d, "s.txt", 2)
+    print(truncate_fd(f, 1), size_fd(f), close(f))
+    print(file_text(join_path(dir, "s.txt")), del_file(join_path(dir, "s.txt")), close(d))
+    del_dir(dir)
+```
+```text
+0 384
+0 1 0
+a 0 0
+```
+
+`open_in(d, "s.txt", 2)` همان فایل را برای خواندن و نوشتن باز می‌کند (`2` یعنی O_RDWR) و
+`truncate_fd(f, 1)` طولش را به یک بایت می‌رساند؛ پس متن پایانی فقط `a` است. نامی که وجود
+ندارد در `chmod_in` عدد منفی می‌دهد (`-2`)، همان قرارداد «منفی یعنی خطای سیستم».
+
 
 ---
 

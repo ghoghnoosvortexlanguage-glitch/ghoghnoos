@@ -66,3 +66,9 @@ unsafe:
 
     let rf = open_read(join_path(sub, "s.txt"))
     print(size_fd(rf), mode_fd(rf) > 256, sync_file(rf), close(rf))
+
+    let cd2 = open_dir(sub)
+    print(chmod_in(cd2, "s.txt", 384), mode_in(cd2, "s.txt"))
+    let wf = open_in(cd2, "s.txt", 2)
+    print(truncate_fd(wf, 1), size_fd(wf), close(wf))
+    print(chmod_in(cd2, "nope.txt", 384), close(cd2))

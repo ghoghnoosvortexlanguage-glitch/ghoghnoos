@@ -294,6 +294,15 @@ pub unsafe fn mode_fd(fd: Int) -> Int:
         return 0 - 1
     return __peek32(__ptr(st) + 24) & 4095
 
+# تغییر حالت دسترسی `name` در پوشهٔ بازِ `dirfd` (۲۶۸ = fchmodat با خودِ توصیف‌گر)؛
+# صفر یعنی موفق. مسیر کامل ساخته نمی‌شود.
+pub unsafe fn chmod_in(dirfd: Int, name: Str, mode: Int) -> Int:
+    return __syscall(268, dirfd, __ptr(cstr(name)), mode, 0, 0, 0)
+
+# بریدن فایلِ باز به `len` بایت با خودِ توصیف‌گر (۷۷ = ftruncate)؛ صفر یعنی موفق.
+pub unsafe fn truncate_fd(fd: Int, len: Int) -> Int:
+    return __syscall(77, fd, len, 0, 0, 0, 0)
+
 # فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶
 # (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.
 pub unsafe fn dir_names(path: Str) -> [Str]:
