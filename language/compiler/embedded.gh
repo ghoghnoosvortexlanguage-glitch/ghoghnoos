@@ -24811,6 +24811,23 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn move_in(from_fd: Int, from_name: Str, to_fd: Int, to_name: Str) -> Int:")
     p.push("    return __syscall(264, from_fd, __ptr(cstr(from_name)), to_fd, __ptr(cstr(to_name)), 0, 0)")
     p.push("")
+    p.push("# اندازهٔ فایل `name` در پوشهٔ بازِ `dirfd` (۲۶۲ = newfstatat، این بار با خودِ توصیف‌گر")
+    p.push("# به‌جای AT_FDCWD)؛ مسیر کامل ساخته نمی‌شود. نبودِ فایل ⇒ ۱-.")
+    p.push("pub unsafe fn size_in(dirfd: Int, name: Str) -> Int:")
+    p.push("    let st = __buf(144)")
+    p.push("    if __syscall(262, dirfd, __ptr(cstr(name)), __ptr(st), 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    let lo = __peek32(__ptr(st) + 48)")
+    p.push("    let hi = __peek32(__ptr(st) + 52)")
+    p.push("    return lo + hi * 4294967296")
+    p.push("")
+    p.push("# حالت دسترسی فایل `name` در پوشهٔ بازِ `dirfd` (۹ بیت پایین `st_mode`)؛ نبودِ فایل ⇒ ۱-.")
+    p.push("pub unsafe fn mode_in(dirfd: Int, name: Str) -> Int:")
+    p.push("    let st = __buf(144)")
+    p.push("    if __syscall(262, dirfd, __ptr(cstr(name)), __ptr(st), 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek32(__ptr(st) + 24) & 4095")
+    p.push("")
     p.push("# فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶")
     p.push("# (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.")
     p.push("pub unsafe fn dir_names(path: Str) -> [Str]:")
@@ -36109,7 +36126,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "395715666-197813924"
+    return "222532583-761490356"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

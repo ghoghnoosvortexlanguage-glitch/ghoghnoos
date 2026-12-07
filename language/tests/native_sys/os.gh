@@ -53,3 +53,8 @@ unsafe:
     print(move_in(md, "inner", md, "inner2"), "[", file_text(join_path(join_path(sub, "inner2"), "b.txt")), "]")
     print(del_in(md, "inner2/b.txt"), del_dir(join_path(sub, "inner2")))
     print(close(md))
+
+    let sd = open_dir(sub)
+    print(file_write(join_path(sub, "s.txt"), "abc"), size_in(sd, "s.txt"))
+    print(chmod_path(join_path(sub, "s.txt"), 384), mode_in(sd, "s.txt"))
+    print(mode_in(sd, "nope.txt"), size_in(sd, "nope.txt"), close(sd))
