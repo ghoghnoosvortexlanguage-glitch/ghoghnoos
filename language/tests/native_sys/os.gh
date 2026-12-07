@@ -97,3 +97,6 @@ unsafe:
     print(getppid() > 0, getppid() != getpid())
     let om = umask(63)
     print(om >= 0, umask(om) == 63)
+
+    let ttyf = open_write(p)
+    print(is_tty(ttyf), is_tty(ttyf) == false, close(ttyf))

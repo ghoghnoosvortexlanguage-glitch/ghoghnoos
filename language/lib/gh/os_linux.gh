@@ -329,6 +329,12 @@ pub unsafe fn chmod_fd(fd: Int, mode: Int) -> Int:
 pub unsafe fn chown_fd(fd: Int, uid: Int, gid: Int) -> Int:
     return __syscall(93, fd, uid, gid, 0, 0, 0)
 
+# آیا این توصیف‌گر به یک پایانه (ترمینال) وصل است؟ (۱۶ = ioctl با درخواست TCGETS = 21505)
+# فقط درخواست پرسشی است و چیزی عوض نمی‌کند؛ فایل معمولی، لوله و سوکت پاسخ منفی می‌دهند.
+pub unsafe fn is_tty(fd: Int) -> Bool:
+    let ws = __buf(64)
+    return __syscall(16, fd, 21505, __ptr(ws), 0, 0, 0) == 0
+
 # شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.
 pub unsafe fn cstr_len(p: Int) -> Int:
     var n = 0

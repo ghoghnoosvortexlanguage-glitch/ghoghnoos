@@ -4500,6 +4500,9 @@ true
 و `chown_fd(fd, uid, gid)` همان کار را روی فایلِ باز انجام می‌دهند، پس اگر فایل میان کار
 نام عوض کند یا جایش برود هم به همان فایل می‌رسند.
 
+در همان حال `is_tty(fd)` می‌گوید این توصیف‌گر به یک پایانه وصل است یا نه — با یک درخواست
+پرسشیِ `ioctl`، پس چیزی عوض نمی‌شود و فایل معمولی و لوله پاسخ منفی می‌دهند.
+
 ```ghoghnoos
 import gh.os_linux
 
@@ -4515,6 +4518,8 @@ unsafe:
     print(om >= 0, umask(om) == 63)
     let fm = open_write(p)
     print(chmod_fd(fm, 384), mode_fd(fm), close(fm), del_file(p))
+    let ft = open_write(p)
+    print(is_tty(ft), close(ft), del_file(p))
 ```
 ```text
 true true
@@ -4523,6 +4528,7 @@ true true
 true true
 true true
 0 384 0 0
+false 0 0
 ```
 
 نمونهٔ بیست‌وسوم: شمار بیت‌های روشن. `popcount(x)` بیت‌های روشن مقدار ۶۴بیتی را می‌شمارد؛ در
