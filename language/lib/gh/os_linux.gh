@@ -303,6 +303,39 @@ pub unsafe fn chmod_in(dirfd: Int, name: Str, mode: Int) -> Int:
 pub unsafe fn truncate_fd(fd: Int, len: Int) -> Int:
     return __syscall(77, fd, len, 0, 0, 0, 0)
 
+# شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.
+pub unsafe fn cstr_len(p: Int) -> Int:
+    var n = 0
+    while __peekb(p + n) != 0:
+        n += 1
+    return n
+
+# شناسهٔ فرایند جاری (۳۹ = getpid).
+pub unsafe fn getpid() -> Int:
+    return __syscall(39, 0, 0, 0, 0, 0, 0)
+
+# مسیر مطلق پوشهٔ جاری (۷۹ = getcwd)؛ خطا ⇒ متن خالی.
+pub unsafe fn getcwd() -> Str:
+    let buf = __buf(4096)
+    if __syscall(79, __ptr(buf), 4096, 0, 0, 0, 0) <= 0:
+        return ""
+    return __str_at(__ptr(buf), cstr_len(__ptr(buf)))
+
+# جابه‌جایی به پوشهٔ `path` (۸۰ = chdir)؛ صفر یعنی موفق.
+pub unsafe fn chdir(path: Str) -> Int:
+    return __syscall(80, __ptr(cstr(path)), 0, 0, 0, 0, 0)
+
+# «سیستم نسخه ماشین» از uname (۶۳) — ساختارش شش فیلد ۶۵بایتی است:
+# sysname، nodename، release، version، machine، domainname.
+pub unsafe fn uname() -> Str:
+    let u = __buf(390)
+    if __syscall(63, __ptr(u), 0, 0, 0, 0, 0) != 0:
+        return ""
+    let sysname = __str_at(__ptr(u), cstr_len(__ptr(u)))
+    let release = __str_at(__ptr(u) + 130, cstr_len(__ptr(u) + 130))
+    let machine = __str_at(__ptr(u) + 260, cstr_len(__ptr(u) + 260))
+    return sysname + " " + release + " " + machine
+
 # فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶
 # (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.
 pub unsafe fn dir_names(path: Str) -> [Str]:

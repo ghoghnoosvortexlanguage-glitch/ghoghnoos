@@ -72,3 +72,7 @@ unsafe:
     let wf = open_in(cd2, "s.txt", 2)
     print(truncate_fd(wf, 1), size_fd(wf), close(wf))
     print(chmod_in(cd2, "nope.txt", 384), close(cd2))
+
+    print(getpid() > 0, len(getcwd()) > 0)
+    print(chdir("/tmp"), getcwd() == "/tmp")
+    print(chdir("/nope-qq"), starts_with(uname(), "Linux"))
