@@ -25168,6 +25168,27 @@ fn emb_52() -> Str:
     p.push("        return 0 - 1")
     p.push("    return __peekb(__ptr(x) + 2) * 256 + __peekb(__ptr(x) + 3)")
     p.push("")
+    p.push("# فرستادن یک بسته با نشانی مقصد (۴۴ = sendto). برای پریز جریانی می‌شود نوشتن،")
+    p.push("# برای داده‌نگاری یک بستهٔ مستقل می‌فرستد؛ نشانی هم مثل `connect_ip` چهار عدد است.")
+    p.push("# خروجی تعداد بایت‌های فرستاده‌شده یا عدد منفی.")
+    p.push("pub unsafe fn send_to(fd: Int, message: Str, a: Int, b: Int, c: Int, d: Int, port: Int) -> Int:")
+    p.push("    return __syscall(44, fd, __ptr(message), bytes_len(bytes(message)), 0, __ptr(inet_addr(port, a, b, c, d)), 16)")
+    p.push("")
+    p.push("# گرفتن یک بسته یا تکه (۴۵ = recvfrom) تا `max_len` بایت. نشانی فرستنده لازم نیست،")
+    p.push("# پس خواندن در یک خط است؛ اگر چیزی نرسیده باشد متن خالی برمی‌گردد.")
+    p.push("pub unsafe fn recv_text(fd: Int, max_len: Int) -> Str:")
+    p.push("    let b = __buf(max_len + 1)")
+    p.push("    let n = __syscall(45, fd, __ptr(b), max_len, 0, 0, 0)")
+    p.push("    if n <= 0:")
+    p.push("        return \"\"")
+    p.push("    return text(bytes_slice(bytes(b), 0, n))")
+    p.push("")
+    p.push("# بستن یک طرفِ گفت‌وگو (۴۸ = shutdown) بی‌آنکه توصیف‌گر بسته شود: ۰ برای خواندن،")
+    p.push("# ۱ برای نوشتن، ۲ برای هر دو. جریانِ نوشتن طرف مقابل به پایان می‌رسد و `read_line`")
+    p.push("# او متن خالی می‌گیرد، که همان «تمام شد» است.")
+    p.push("pub unsafe fn shutdown_fd(fd: Int, how: Int) -> Int:")
+    p.push("    return __syscall(48, fd, how, 0, 0, 0, 0)")
+    p.push("")
     p.push("# نام‌گذاری پریز با یک مسیر (۴۹ = bind). مسیر پوشیده شود نامش را می‌گیرد و")
     p.push("# پیش از آن باید پاک شده باشد؛ وگرنه «نشانی در استفاده» می‌دهد.")
     p.push("pub unsafe fn bind_path(fd: Int, path: Str) -> Int:")
@@ -36488,7 +36509,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "188429718-678807996"
+    return "551310522-940008073"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

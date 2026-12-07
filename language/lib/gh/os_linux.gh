@@ -568,6 +568,27 @@ pub unsafe fn local_port(fd: Int) -> Int:
         return 0 - 1
     return __peekb(__ptr(x) + 2) * 256 + __peekb(__ptr(x) + 3)
 
+# فرستادن یک بسته با نشانی مقصد (۴۴ = sendto). برای پریز جریانی می‌شود نوشتن،
+# برای داده‌نگاری یک بستهٔ مستقل می‌فرستد؛ نشانی هم مثل `connect_ip` چهار عدد است.
+# خروجی تعداد بایت‌های فرستاده‌شده یا عدد منفی.
+pub unsafe fn send_to(fd: Int, message: Str, a: Int, b: Int, c: Int, d: Int, port: Int) -> Int:
+    return __syscall(44, fd, __ptr(message), bytes_len(bytes(message)), 0, __ptr(inet_addr(port, a, b, c, d)), 16)
+
+# گرفتن یک بسته یا تکه (۴۵ = recvfrom) تا `max_len` بایت. نشانی فرستنده لازم نیست،
+# پس خواندن در یک خط است؛ اگر چیزی نرسیده باشد متن خالی برمی‌گردد.
+pub unsafe fn recv_text(fd: Int, max_len: Int) -> Str:
+    let b = __buf(max_len + 1)
+    let n = __syscall(45, fd, __ptr(b), max_len, 0, 0, 0)
+    if n <= 0:
+        return ""
+    return text(bytes_slice(bytes(b), 0, n))
+
+# بستن یک طرفِ گفت‌وگو (۴۸ = shutdown) بی‌آنکه توصیف‌گر بسته شود: ۰ برای خواندن،
+# ۱ برای نوشتن، ۲ برای هر دو. جریانِ نوشتن طرف مقابل به پایان می‌رسد و `read_line`
+# او متن خالی می‌گیرد، که همان «تمام شد» است.
+pub unsafe fn shutdown_fd(fd: Int, how: Int) -> Int:
+    return __syscall(48, fd, how, 0, 0, 0, 0)
+
 # نام‌گذاری پریز با یک مسیر (۴۹ = bind). مسیر پوشیده شود نامش را می‌گیرد و
 # پیش از آن باید پاک شده باشد؛ وگرنه «نشانی در استفاده» می‌دهد.
 pub unsafe fn bind_path(fd: Int, path: Str) -> Int:
