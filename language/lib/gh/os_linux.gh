@@ -465,6 +465,48 @@ pub unsafe fn sys_info() -> [Int]:
     out.push(__peek32(__ptr(si) + 80))
     return out
 
+# شمارندهٔ رویداد هسته (۲۹۰ = eventfd2): یک توصیف‌گر ۸بایتی که با هر نوشتن جمع می‌شود
+# و خواندن آن را صفر می‌کند. راه ارزانِ بیدار کردن یک حلقهٔ انتظار از راه دیگر است.
+# `flags` ۲۰۴۸ = بی‌انتظار.
+pub unsafe fn event_new(init: Int, flags: Int) -> Int:
+    return __syscall(290, init, flags, 0, 0, 0, 0)
+
+# افزودن به شمارنده؛ هر نوشتن ۸ بایت است، پس خروجی ۸ یا منفی.
+pub unsafe fn event_add(fd: Int, n: Int) -> Int:
+    let b = __buf(16)
+    __poke(__ptr(b), n)
+    return __syscall(1, fd, __ptr(b), 8, 0, 0, 0)
+
+# خواندن و صفر کردن شمارنده؛ تا وقتی کسی ننوشته باشد می‌ایستد (مگر پرچم بی‌انتظار).
+pub unsafe fn event_take(fd: Int) -> Int:
+    let b = __buf(16)
+    if __syscall(0, fd, __ptr(b), 8, 0, 0, 0) != 8:
+        return -1
+    return read_u64(__ptr(b))
+
+# تایمرِ هسته به‌شکل توصیف‌گر (۲۸۳ = timerfd_create). `clock` ۱ = یکنواخت (کلید
+# زمان بیداری سامانه) و ۰ = دیواری؛ ۲۰۴۸ = بی‌انتظار.
+pub unsafe fn timer_new(clock: Int, flags: Int) -> Int:
+    return __syscall(283, clock, flags, 0, 0, 0, 0)
+
+# کوک تایمر (۲۸۶ = timerfd_settime). `first_ns` نانوثانیه تا نخستین بیدارباش و
+# `every_ns` دورهٔ تکرار است؛ صفر یعنی یک‌بار. هر دو باید کمتر از یک میلیارد باشند.
+pub unsafe fn timer_set(fd: Int, first_ns: Int, every_ns: Int) -> Int:
+    let spec = __buf(64)
+    __poke(__ptr(spec), 0)
+    __poke(__ptr(spec) + 8, every_ns)
+    __poke(__ptr(spec) + 16, 0)
+    __poke(__ptr(spec) + 24, first_ns)
+    return __syscall(286, fd, 0, __ptr(spec), 0, 0, 0)
+
+# انتظار تا بیدارباش بعدی تایمر؛ خروجی شمار بیدارباش‌های جمع‌شده از خواندن پیشین
+# است (۸ بایت). خطا یا خواندن ناتمام ⇒ ۱-.
+pub unsafe fn timer_wait(fd: Int) -> Int:
+    let b = __buf(16)
+    if __syscall(0, fd, __ptr(b), 8, 0, 0, 0) != 8:
+        return -1
+    return read_u64(__ptr(b))
+
 # شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.
 pub unsafe fn cstr_len(p: Int) -> Int:
     var n = 0

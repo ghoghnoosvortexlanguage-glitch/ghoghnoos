@@ -1390,3 +1390,10 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — `4 true true true true true`؛ `native-sys-test.sh` PASS در دو موتور و دو زبان.
 - **بررسی‌ها:** `build.sh` rc=0، `run_tests.sh` ۲۱۴/۰، `golden.sh` ۱۹۱۵ برابر (bless فقط دو سطر tokens/parse)، `tutorial-check.sh` PASS (۱۸۹ نمونه، نمونهٔ سی‌وهشتم)، `site-pages.sh` ۶۸ بخش/۳۳ پله/۱۸۹ نمونه، `site-page-test.sh` PASS.
 - **بعدی:** G407 باز — `getdents64` مستقیم با ساختار نوع‌دار (۲۱۷)، `eventfd`/`timerfd` (۲۹۰/۲۸۳)، یا `madvise`/`msync`.
+
+## G407 برش ۴۶ — شمارنده و تایمرِ هسته: eventfd و timerfd — 2026-12-07
+- **افزوده:** شش تابع در `language/lib/gh/os_linux.gh`: `event_new(init, flags)` (۲۹۰ = eventfd2)، `event_add(fd, n)`، `event_take(fd)`، `timer_new(clock, flags)` (۲۸۳ = timerfd_create)، `timer_set(fd, first_ns, every_ns)` (۲۸۶؛ ساختار ۳۲بایتی itimerspec با `__poke` که یک کلمهٔ ۸بایتی کامل می‌نویسد) و `timer_wait(fd)`.
+- **چرا:** گرداننده‌های بی‌پرونده راه ارزان بیدار کردن یک حلقهٔ انتظار و نگه داشتن چند چیز هم‌زمان‌اند؛ `epoll_wait` بی‌آن‌ها فقط روی پریز و لوله کار می‌کرد.
+- **آزمون:** `language/tests/native_sys/os.gh` — `true` / `8 8 7 -1` / `0` / `true 0 1 0`؛ `native-sys-test.sh` PASS در دو موتور و دو زبان.
+- **بررسی‌ها:** `build.sh` rc=0، `run_tests.sh` ۲۱۴/۰، `golden.sh` ۱۹۱۵ برابر (bless فقط دو سطر tokens/parse)، `tutorial-check.sh` PASS (۱۹۰ نمونه، نمونهٔ سی‌ونهم)، `site-pages.sh` ۶۸ بخش/۳۳ پله/۱۹۰ نمونه، `site-page-test.sh` PASS.
+- **بعدی:** G407 باز — `getdents64` مستقیم با ساختار نوع‌دار (۲۱۷)، `signalfd` (۲۸۲)، یا `msync`/`madvise` (۲۶/۲۸).
