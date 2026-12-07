@@ -429,6 +429,26 @@ pub unsafe fn dup_fd(fd: Int) -> Int:
 pub unsafe fn dup2_fd(fd: Int, into: Int) -> Int:
     return __syscall(33, fd, into, 0, 0, 0, 0)
 
+# خواندن یک عدد ۶۴بیتی بی‌علامت از حافظه؛ زبان فقط ۳۲ بیت می‌خواند، پس دو نیمه
+# خوانده و بالا در ۲³² ضرب می‌شود.
+unsafe fn read_u64(p: Int) -> Int:
+    return __peek32(p) + __peek32(p + 4) * 4294967296
+
+# فضای سامانه‌ی فایلی که `path` در آن است (۱۳۷ = statfs). خروجی چهار عدد است:
+# [اندازهٔ بلاک، بلاک کل، بلاک آزاد، بلاک در دسترس کاربر]. «آزاد» آن چیزی است که
+# هسته می‌تواند بدهد و «در دسترس» آن چیزی که بدون رد شدن از سهمیهٔ کاربر می‌شود؛
+# این دو برای ریشه یکی‌اند. مسیر ناموجود ⇒ فهرست خالی.
+pub unsafe fn disk_space(path: Str) -> [Int]:
+    var out: [Int] = []
+    let st = __buf(256)
+    if __syscall(137, __ptr(cstr(path)), __ptr(st), 0, 0, 0, 0) < 0:
+        return out
+    out.push(read_u64(__ptr(st) + 8))
+    out.push(read_u64(__ptr(st) + 16))
+    out.push(read_u64(__ptr(st) + 24))
+    out.push(read_u64(__ptr(st) + 32))
+    return out
+
 # شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.
 pub unsafe fn cstr_len(p: Int) -> Int:
     var n = 0

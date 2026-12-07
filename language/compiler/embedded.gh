@@ -25029,6 +25029,26 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn dup2_fd(fd: Int, into: Int) -> Int:")
     p.push("    return __syscall(33, fd, into, 0, 0, 0, 0)")
     p.push("")
+    p.push("# خواندن یک عدد ۶۴بیتی بی‌علامت از حافظه؛ زبان فقط ۳۲ بیت می‌خواند، پس دو نیمه")
+    p.push("# خوانده و بالا در ۲³² ضرب می‌شود.")
+    p.push("unsafe fn read_u64(p: Int) -> Int:")
+    p.push("    return __peek32(p) + __peek32(p + 4) * 4294967296")
+    p.push("")
+    p.push("# فضای سامانه‌ی فایلی که `path` در آن است (۱۳۷ = statfs). خروجی چهار عدد است:")
+    p.push("# [اندازهٔ بلاک، بلاک کل، بلاک آزاد، بلاک در دسترس کاربر]. «آزاد» آن چیزی است که")
+    p.push("# هسته می‌تواند بدهد و «در دسترس» آن چیزی که بدون رد شدن از سهمیهٔ کاربر می‌شود؛")
+    p.push("# این دو برای ریشه یکی‌اند. مسیر ناموجود ⇒ فهرست خالی.")
+    p.push("pub unsafe fn disk_space(path: Str) -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    let st = __buf(256)")
+    p.push("    if __syscall(137, __ptr(cstr(path)), __ptr(st), 0, 0, 0, 0) < 0:")
+    p.push("        return out")
+    p.push("    out.push(read_u64(__ptr(st) + 8))")
+    p.push("    out.push(read_u64(__ptr(st) + 16))")
+    p.push("    out.push(read_u64(__ptr(st) + 24))")
+    p.push("    out.push(read_u64(__ptr(st) + 32))")
+    p.push("    return out")
+    p.push("")
     p.push("# شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.")
     p.push("pub unsafe fn cstr_len(p: Int) -> Int:")
     p.push("    var n = 0")
@@ -36707,7 +36727,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "971627719-9859020"
+    return "291511382-244828175"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

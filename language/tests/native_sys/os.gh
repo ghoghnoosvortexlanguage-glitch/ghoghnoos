@@ -277,3 +277,8 @@ unsafe:
         print(ev2[0])
     print(watch_remove(w, wf), watch_remove(w, wd), close(w))
     print(watch_add(999999, wroot, 8) < 0)
+
+unsafe:
+    let ds = disk_space(root)
+    print(len(ds), ds[0], ds[1] > 0, ds[2] > 0, ds[2] <= ds[1], ds[3] <= ds[2])
+    print(len(disk_space(join_path(root, "nope-dir"))))
