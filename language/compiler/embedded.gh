@@ -25168,6 +25168,30 @@ fn emb_52() -> Str:
     p.push("        return 0 - 1")
     p.push("    return __peekb(__ptr(x) + 2) * 256 + __peekb(__ptr(x) + 3)")
     p.push("")
+    p.push("# چهار عدد نشانی و یک پورت به متن خوانا («127.0.0.1:8080») برای لاگ و پاسخ.")
+    p.push("unsafe fn inet_text(a: Int, b: Int, c: Int, d: Int, port: Int) -> Str:")
+    p.push("    return str(a) + \".\" + str(b) + \".\" + str(c) + \".\" + str(d) + \":\" + str(port)")
+    p.push("")
+    p.push("# خواندن نشانی از ساختار ۱۶بایتی `sockaddr_in` با فراخوانی داده‌شده: ۵۱ نام خود")
+    p.push("# پریز است و ۵۲ نام طرف مقابل. هر ناکامی متن خالی می‌دهد، تا برنامه بی‌استثنا بپرسد.")
+    p.push("unsafe fn inet_from(fd: Int, call: Int) -> Str:")
+    p.push("    let x = __buf(16)")
+    p.push("    let n = __buf(4)")
+    p.push("    __poke32(__ptr(n), 16)")
+    p.push("    if __syscall(call, fd, __ptr(x), __ptr(n), 0, 0, 0) != 0:")
+    p.push("        return \"\"")
+    p.push("    return inet_text(__peekb(__ptr(x) + 4), __peekb(__ptr(x) + 5), __peekb(__ptr(x) + 6), __peekb(__ptr(x) + 7), __peekb(__ptr(x) + 2) * 256 + __peekb(__ptr(x) + 3))")
+    p.push("")
+    p.push("# نشانی محلی پریز به شکل متن (۵۱ = getsockname): همان چیزی که `local_port` می‌گوید")
+    p.push("# به‌اضافهٔ نشانی چهارعددی، مثل «0.0.0.0:41234».")
+    p.push("pub unsafe fn local_addr(fd: Int) -> Str:")
+    p.push("    return inet_from(fd, 51)")
+    p.push("")
+    p.push("# نشانی طرف مقابل اتصال به شکل متن (۵۲ = getpeername)، مثل «127.0.0.1:52100».")
+    p.push("# این همان چیزی است که یک سرور برای لاگ یا محدودکردن مشتری لازم دارد.")
+    p.push("pub unsafe fn peer_addr(fd: Int) -> Str:")
+    p.push("    return inet_from(fd, 52)")
+    p.push("")
     p.push("# فرستادن یک بسته با نشانی مقصد (۴۴ = sendto). برای پریز جریانی می‌شود نوشتن،")
     p.push("# برای داده‌نگاری یک بستهٔ مستقل می‌فرستد؛ نشانی هم مثل `connect_ip` چهار عدد است.")
     p.push("# خروجی تعداد بایت‌های فرستاده‌شده یا عدد منفی.")
@@ -36563,7 +36587,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "115784147-480829045"
+    return "772112797-332740837"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

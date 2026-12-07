@@ -568,6 +568,30 @@ pub unsafe fn local_port(fd: Int) -> Int:
         return 0 - 1
     return __peekb(__ptr(x) + 2) * 256 + __peekb(__ptr(x) + 3)
 
+# چهار عدد نشانی و یک پورت به متن خوانا («127.0.0.1:8080») برای لاگ و پاسخ.
+unsafe fn inet_text(a: Int, b: Int, c: Int, d: Int, port: Int) -> Str:
+    return str(a) + "." + str(b) + "." + str(c) + "." + str(d) + ":" + str(port)
+
+# خواندن نشانی از ساختار ۱۶بایتی `sockaddr_in` با فراخوانی داده‌شده: ۵۱ نام خود
+# پریز است و ۵۲ نام طرف مقابل. هر ناکامی متن خالی می‌دهد، تا برنامه بی‌استثنا بپرسد.
+unsafe fn inet_from(fd: Int, call: Int) -> Str:
+    let x = __buf(16)
+    let n = __buf(4)
+    __poke32(__ptr(n), 16)
+    if __syscall(call, fd, __ptr(x), __ptr(n), 0, 0, 0) != 0:
+        return ""
+    return inet_text(__peekb(__ptr(x) + 4), __peekb(__ptr(x) + 5), __peekb(__ptr(x) + 6), __peekb(__ptr(x) + 7), __peekb(__ptr(x) + 2) * 256 + __peekb(__ptr(x) + 3))
+
+# نشانی محلی پریز به شکل متن (۵۱ = getsockname): همان چیزی که `local_port` می‌گوید
+# به‌اضافهٔ نشانی چهارعددی، مثل «0.0.0.0:41234».
+pub unsafe fn local_addr(fd: Int) -> Str:
+    return inet_from(fd, 51)
+
+# نشانی طرف مقابل اتصال به شکل متن (۵۲ = getpeername)، مثل «127.0.0.1:52100».
+# این همان چیزی است که یک سرور برای لاگ یا محدودکردن مشتری لازم دارد.
+pub unsafe fn peer_addr(fd: Int) -> Str:
+    return inet_from(fd, 52)
+
 # فرستادن یک بسته با نشانی مقصد (۴۴ = sendto). برای پریز جریانی می‌شود نوشتن،
 # برای داده‌نگاری یک بستهٔ مستقل می‌فرستد؛ نشانی هم مثل `connect_ip` چهار عدد است.
 # خروجی تعداد بایت‌های فرستاده‌شده یا عدد منفی.

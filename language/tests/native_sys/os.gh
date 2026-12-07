@@ -181,6 +181,8 @@ unsafe:
     print(connect_ip(c4, 127, 0, 0, 1, port))
     let a4 = accept_fd(s4)
     print(a4 > 0, write_all(a4, "hi\n"), read_line(c4))
+    print(peer_addr(a4) == local_addr(c4), len(peer_addr(a4)) > 0)
+    print(peer_addr(999999) == "")
     close(a4)
     close(c4)
     close(s4)
