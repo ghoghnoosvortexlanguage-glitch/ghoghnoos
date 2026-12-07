@@ -527,6 +527,47 @@ unsafe fn unix_addr(path: Str) -> Str:
 pub unsafe fn new_socket(kind: Int) -> Int:
     return __syscall(41, 1, kind, 0, 0, 0, 0)
 
+# همان `socket` با دامنهٔ دلخواه (۴۱): ۱ دامنهٔ یونیکس (پریز مسیری)، ۲ شبکهٔ IPv4.
+pub unsafe fn new_socket_domain(domain: Int, kind: Int) -> Int:
+    return __syscall(41, domain, kind, 0, 0, 0, 0)
+
+# نشانی IPv4: خانواده (AF_INET = 2) در دو بایت اول، بعد پورت به ترتیب شبکه
+# (بایت بزرگ اول) و چهار بایت نشانی. ساختار ۱۶ بایت است و بقیه‌اش صفر می‌ماند.
+unsafe fn inet_addr(port: Int, a: Int, b: Int, c: Int, d: Int) -> Str:
+    let x = __buf(16)
+    var i = 0
+    while i < 16:
+        __pokeb(__ptr(x) + i, 0)
+        i = i + 1
+    __pokeb(__ptr(x), 2)
+    __pokeb(__ptr(x) + 2, port / 256)
+    __pokeb(__ptr(x) + 3, port % 256)
+    __pokeb(__ptr(x) + 4, a)
+    __pokeb(__ptr(x) + 5, b)
+    __pokeb(__ptr(x) + 6, c)
+    __pokeb(__ptr(x) + 7, d)
+    return x
+
+# نام‌گذاری پریز شبکه روی یک پورت (۴۹ = bind) روی همهٔ نشانی‌های این ماشین.
+# پورت ۰ یعنی «هسته یکی انتخاب کن»؛ شمارهٔ واقعی را `local_port` می‌گوید.
+pub unsafe fn bind_ip(fd: Int, port: Int) -> Int:
+    return __syscall(49, fd, __ptr(inet_addr(port, 0, 0, 0, 0)), 16, 0, 0, 0)
+
+# وصل‌شدن به یک نشانی IPv4 (۴۲ = connect). چهار عدد نشانی جدا داده می‌شود
+# تا خواندن کد ساده بماند: `connect_ip(fd, 127, 0, 0, 1, 8080)`. صفر یعنی وصل شد.
+pub unsafe fn connect_ip(fd: Int, a: Int, b: Int, c: Int, d: Int, port: Int) -> Int:
+    return __syscall(42, fd, __ptr(inet_addr(port, a, b, c, d)), 16, 0, 0, 0)
+
+# شمارهٔ پورتی که این پریز واقعاً روی آن نشسته (۵۱ = getsockname)، وگرنه عدد منفی.
+# با پورت ۰ موقع bind تنها راه دانستن شمارهٔ انتخابی همین است.
+pub unsafe fn local_port(fd: Int) -> Int:
+    let x = __buf(16)
+    let n = __buf(4)
+    __poke32(__ptr(n), 16)
+    if __syscall(51, fd, __ptr(x), __ptr(n), 0, 0, 0) != 0:
+        return 0 - 1
+    return __peekb(__ptr(x) + 2) * 256 + __peekb(__ptr(x) + 3)
+
 # نام‌گذاری پریز با یک مسیر (۴۹ = bind). مسیر پوشیده شود نامش را می‌گیرد و
 # پیش از آن باید پاک شده باشد؛ وگرنه «نشانی در استفاده» می‌دهد.
 pub unsafe fn bind_path(fd: Int, path: Str) -> Int:
