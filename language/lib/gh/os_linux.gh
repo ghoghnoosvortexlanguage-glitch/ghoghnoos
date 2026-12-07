@@ -233,6 +233,16 @@ pub unsafe fn names_in(dirfd: Int) -> [Str]:
 pub unsafe fn del_in(dirfd: Int, name: Str) -> Int:
     return __syscall(263, dirfd, __ptr(cstr(name)), 0, 0, 0, 0)
 
+# ساختن پوشهٔ `name` نسبی به توصیف‌گر پوشه (۲۵۸ = mkdirat با حالت دسترسی `mode`)،
+# بدون ساختن مسیر کامل. صفر یعنی ساخته شد.
+pub unsafe fn new_dir_in(dirfd: Int, name: Str, mode: Int) -> Int:
+    return __syscall(258, dirfd, __ptr(cstr(name)), mode, 0, 0, 0)
+
+# جابه‌جایی `from_name` در `from_fd` به `to_name` در `to_fd` (۲۶۴ = renameat).
+# هر دو توصیف‌گر می‌توانند یکی باشند؛ صفر یعنی انجام شد.
+pub unsafe fn move_in(from_fd: Int, from_name: Str, to_fd: Int, to_name: Str) -> Int:
+    return __syscall(264, from_fd, __ptr(cstr(from_name)), to_fd, __ptr(cstr(to_name)), 0, 0)
+
 # فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶
 # (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.
 pub unsafe fn dir_names(path: Str) -> [Str]:

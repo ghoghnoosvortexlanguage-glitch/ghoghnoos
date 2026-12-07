@@ -46,3 +46,10 @@ unsafe:
     print(del_in(rfd, "a.txt"), "[", file_text(join_path(sub, "a.txt")), "]")
     print(del_in(rfd, "a.txt"))
     print(close(rfd))
+
+    let md = open_dir(sub)
+    print(new_dir_in(md, "inner", 493), is_dir(join_path(sub, "inner")))
+    print(file_write(join_path(join_path(sub, "inner"), "b.txt"), "پ"))
+    print(move_in(md, "inner", md, "inner2"), "[", file_text(join_path(join_path(sub, "inner2"), "b.txt")), "]")
+    print(del_in(md, "inner2/b.txt"), del_dir(join_path(sub, "inner2")))
+    print(close(md))

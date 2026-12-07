@@ -4294,6 +4294,35 @@ unsafe:
 هر دو خواندن `1` است چون پوشه یک فایل دارد و «.» و «..» شمرده نمی‌شوند. حذف دوم `-2` می‌دهد،
 یعنی «چنین فایلی نیست» — همان قرارداد منفی این ماژول.
 
+نمونهٔ هفدهم: ساختن و جابه‌جایی نسبی. `new_dir_in(dirfd, name, mode)` پوشه می‌سازد و
+`move_in(from_fd, from_name, to_fd, to_name)` نام را از یک توصیف‌گر به دیگری می‌برد — هر دو
+نسبی به توصیف‌گر، بی‌آنکه مسیر کامل ساخته شود.
+
+```ghoghnoos
+import gh.os_linux
+
+let dir = "/tmp/qq_dir17"
+unsafe:
+    new_dir(dir)
+    let d = open_dir(dir)
+    print("ساخت", new_dir_in(d, "in", 493), is_dir(join_path(dir, "in")))
+    file_write(join_path(join_path(dir, "in"), "b.txt"), "یک")
+    print("جابه‌جایی", move_in(d, "in", d, "out"), "[", file_text(join_path(join_path(dir, "out"), "b.txt")), "]")
+    print("حذف", del_in(d, "out/b.txt"), del_dir(join_path(dir, "out")))
+    close(d)
+    del_dir(dir)
+```
+```text
+ساخت 0 true
+جابه‌جایی 0 [ یک ]
+حذف 0 0
+```
+
+`493` همان `0o755` است؛ اگر پوشه از پیش باشد، `new_dir_in` منفی برمی‌گرداند. `move_in` وقتی
+صفر می‌دهد که نام تازه آزاد باشد، و پس از آن فایل با نام تازه خوانده می‌شود. `del_in` مسیر
+کوتاه با `/` را هم می‌پذیرد (`out/b.txt`)، چون هسته آن را نسبی به همان توصیف‌گر باز می‌کند.
+
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
