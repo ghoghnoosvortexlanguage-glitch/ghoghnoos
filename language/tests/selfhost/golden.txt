@@ -1048,8 +1048,8 @@ parse	language/tests/ok/audio_wav.gh	f5f25b12fcc459a11f2056e63a9d1a09f9bd1a0f886
 check	language/tests/ok/audio_wav.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/audio_wav.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/audio_wav.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/ok/bitwise.gh	61072b4749838086426ca417f762d9979c1a1058306b0bac0f9276f57aac9ac7
-parse	language/tests/ok/bitwise.gh	faf4f6de414870e454b0997a41f09c83feb9e8f21c85417886d3a767e3de527d
+tokens	language/tests/ok/bitwise.gh	a638a546c2c378f1a4b285defdeadd9507327d6b70cd8131eaae9f57b58a5755
+parse	language/tests/ok/bitwise.gh	b39f9d1da1979246983a7617602e3589ea23f580797aa916b20a9e5e71a8ec2f
 check	language/tests/ok/bitwise.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/bitwise.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/bitwise.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c

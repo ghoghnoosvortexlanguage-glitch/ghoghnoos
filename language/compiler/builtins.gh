@@ -151,6 +151,9 @@ fn builtin_table() -> [Str]:
         "clipboard_get () -> Str",
         # عملیات بیتی: یک پیاده‌سازی مشترک، پس هر دو موتور و هر معماری یک نتیجه می‌دهند
         "popcount (Int) -> Int",
+        # جای نخستین/آخرین بیت روشن؛ برای صفر مقدار مشخص دارند (۶۴ و −۱)، پس دستور خام کافی نیست
+        "lowbit (Int) -> Int",
+        "highbit (Int) -> Int",
         "win_minimize () -> Unit",
         "win_maximize () -> Unit",
         # خام: حافظه‌ی بی‌واسطه؛ فقط درون unsafe (دروازه در check.gh، جدول c_raw_only)

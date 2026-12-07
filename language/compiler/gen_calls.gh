@@ -569,6 +569,17 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
         gen_expr(args[0], Some(t_int()))
         raw([243, 72, 15, 184, 192])
         return t_int()
+    # G406: جای نخستین/آخرین بیت روشن؛ bsf/bsr برای ورودی صفر تعریف‌نشده‌اند، پس با cmovz مقدار صریح می‌گذاریم
+    if name == "lowbit" or name == "highbit":
+        gen_expr(args[0], Some(t_int()))
+        if name == "lowbit":
+            movi(RCX, 64)
+            raw([72, 15, 188, 192])
+        else:
+            movi(RCX, 0 - 1)
+            raw([72, 15, 189, 192])
+        raw([72, 15, 68, 193])
+        return t_int()
     if name == "__poke32":
         gen_expr(args[0], Some(t_int()))
         push_rax()

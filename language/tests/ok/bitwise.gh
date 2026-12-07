@@ -19,3 +19,6 @@ fn count_bits(x: Int) -> Int:
 print(count_bits(0), count_bits(255), count_bits(-1))
 # تابع داخلی popcount (دستور CPU در بومی) همان را می‌دهد؛ ۶۴ بیت برای منفی
 print(popcount(0), popcount(255), popcount(-1), popcount(1023), popcount(65536))
+# جای نخستین و آخرین بیت روشن؛ برای صفر ۶۴ و −۱ (نه مقدار تعریف‌نشده)
+print(lowbit(0), lowbit(1), lowbit(8), lowbit(12))
+print(highbit(0), highbit(1), highbit(8), highbit(12), highbit(-1))
