@@ -78,8 +78,7 @@ impl Step:
             let z: Option[Int] = None
             return (z, self)
         let v = self.r.i
-        let nr = Range(v + self.k, self.r.n)
-        return (Some(v), Step(nr, self.k))
+        return (Some(v), Step(Range(v + self.k, self.r.n), self.k))
 
 pub struct Rev:
     r: Range
@@ -95,6 +94,4 @@ impl Rev:
             let z: Option[Int] = None
             return (z, self)
         let v = self.i
-        let base = self.r
-        let ni = v - 1
-        return (Some(v), Rev(base, ni))
+        return (Some(v), Rev(self.r, v - 1))

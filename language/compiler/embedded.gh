@@ -20729,8 +20729,7 @@ fn emb_42() -> Str:
     p.push("            let z: Option[Int] = None")
     p.push("            return (z, self)")
     p.push("        let v = self.r.i")
-    p.push("        let nr = Range(v + self.k, self.r.n)")
-    p.push("        return (Some(v), Step(nr, self.k))")
+    p.push("        return (Some(v), Step(Range(v + self.k, self.r.n), self.k))")
     p.push("")
     p.push("pub struct Rev:")
     p.push("    r: Range")
@@ -20746,9 +20745,7 @@ fn emb_42() -> Str:
     p.push("            let z: Option[Int] = None")
     p.push("            return (z, self)")
     p.push("        let v = self.i")
-    p.push("        let base = self.r")
-    p.push("        let ni = v - 1")
-    p.push("        return (Some(v), Rev(base, ni))")
+    p.push("        return (Some(v), Rev(self.r, v - 1))")
     p.push("")
     return p.join("\n")
 
@@ -36237,7 +36234,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "95546298-186344935"
+    return "679466437-976003794"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

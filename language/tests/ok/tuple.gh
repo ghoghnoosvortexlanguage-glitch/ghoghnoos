@@ -33,3 +33,30 @@ print(m.0, m.1)
 let (x, y) = both(4)
 print(x, y)
 print((1, 2) == (1, 2), (1, 2) == (1, 3))
+
+# G315: خواندن یک متغیر درون tuple هم در تحلیل move شمرده می‌شود؛ وگرنه self در خواندن
+# زودتر برداشت می‌شود، جای آن صفر می‌ماند و موتور بومی سقوط می‌کند
+struct Rg:
+    i: Int
+    n: Int
+
+struct Rw:
+    r: Rg
+    i: Int
+
+fn rw(r: Rg) -> Rw:
+    return Rw(r, r.n - 1)
+
+impl Rw:
+    fn next(self) -> (Option[Int], Rw):
+        if self.i < self.r.i:
+            let z: Option[Int] = None
+            return (z, self)
+        let v = self.i
+        return (Some(v), Rw(self.r, v - 1))
+
+for v in rw(Rg(0, 3)):
+    print(v)
+
+let s = (7, Rw(Rg(1, 4), 9))
+print(s.1.r.n, s.1.i)

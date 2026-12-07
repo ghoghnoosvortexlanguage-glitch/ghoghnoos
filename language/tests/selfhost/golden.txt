@@ -1368,8 +1368,8 @@ parse	language/tests/ok/strs.gh	4796bdf4aee3a135bb685c47d9459523a1ef9ec117293097
 check	language/tests/ok/strs.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/strs.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/strs.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/ok/tuple.gh	6dfb95f910abf324839848674f629e34650b9ba3a86a286d3fbc5f33b0175a31
-parse	language/tests/ok/tuple.gh	71af21d26c0c96d65eca6670de5e1e12a161b8bfbc84498398279ee1e9579acd
+tokens	language/tests/ok/tuple.gh	a60116b438a026163c8d8ae0f280ab2e318014f8f5af0b0d15126583746c9502
+parse	language/tests/ok/tuple.gh	3bdcbc39956145d3e11cbf3e7e621645488096839a750d3fba00302f42778a98
 check	language/tests/ok/tuple.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/tuple.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/tuple.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c

@@ -207,7 +207,7 @@ fn mv_expr(e: Node, value: Bool):
         mv_add_occ(e.name, 0, false)
         for a in e.kids:
             mv_expr(a.kids[0], true)
-    elif k == "Array":
+    elif k == "Array" or k == "Tuple":
         for x in e.kids:
             mv_expr(x, true)
     elif k == "MapLit":
@@ -219,6 +219,22 @@ fn mv_expr(e: Node, value: Bool):
         mv_expr(e.kids[1], true)
     elif k == "Field":
         mv_expr(e.kids[0], value)
+    elif k == "Cast":
+        mv_expr(e.kids[0], true)
+    elif k == "Borrow":
+        # a borrow reads a place; the value stays with its owner
+        mv_expr(e.kids[0], false)
+    elif k == "Slice":
+        mv_expr(e.kids[0], value)
+        if e.kids[1].k != "Absent":
+            mv_expr(e.kids[1], true)
+        if e.kids[2].k != "Absent":
+            mv_expr(e.kids[2], true)
+    elif k == "If" or k == "Match":
+        # an if/match in expression position reads the same way it does as a statement
+        mv_stmt(e)
+    elif k == "Block":
+        mv_stmts(e.kids)
     elif k == "Method":
         # the receiver may be a place (push, remove, ...): never moved
         mv_expr(e.kids[0], false)
@@ -259,9 +275,26 @@ fn mv_count_reads(e: Node, n: Str, lam: Bool):
             mv_found_lam.push(true)
         for a in e.kids:
             mv_count_reads(a.kids[0], n, lam)
-    elif k == "Array":
+    elif k == "Array" or k == "Tuple":
         for x in e.kids:
             mv_count_reads(x, n, lam)
+    elif k == "Slice":
+        mv_count_reads(e.kids[0], n, lam)
+        if e.kids[1].k != "Absent":
+            mv_count_reads(e.kids[1], n, lam)
+        if e.kids[2].k != "Absent":
+            mv_count_reads(e.kids[2], n, lam)
+    elif k == "Cast":
+        mv_count_reads(e.kids[0], n, lam)
+    elif k == "Borrow":
+        # a borrow keeps the value with its owner: never one of the reads that may move
+        let before_b = len(mv_found)
+        mv_count_reads(e.kids[0], n, true)
+        var jb = before_b
+        while jb < len(mv_found):
+            mv_found[jb] = 0
+            mv_found_lam[jb] = true
+            jb += 1
     elif k == "MapLit":
         for p in e.kids:
             mv_count_reads(p.kids[0], n, lam)
