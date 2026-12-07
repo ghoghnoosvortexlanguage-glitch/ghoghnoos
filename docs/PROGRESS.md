@@ -1404,3 +1404,10 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — `3 true true true`؛ `native-sys-test.sh` PASS در دو موتور و دو زبان. مقدار بیشینهٔ حافظهٔ مقیم روی همین ماشین ۸۷٬۵۸۰ کیلوبایت بود.
 - **بررسی‌ها:** `build.sh` rc=0، `run_tests.sh` ۲۱۴/۰، `golden.sh` ۱۹۱۵ برابر (bless فقط دو سطر tokens/parse)، `tutorial-check.sh` PASS (۱۹۱ نمونه، نمونهٔ چهلم)، `site-pages.sh` ۶۸ بخش/۳۳ پله/۱۹۱ نمونه، `site-page-test.sh` PASS.
 - **بعدی:** G407 باز — `getdents64` مستقیم با ساختار نوع‌دار (۲۱۷)، `signalfd` (۲۸۲)، یا `msync`/`madvise` (۲۶/۲۸).
+
+## G407 برش ۴۸ — فهرست پوشه با نوع عضو: dir_entries — 2026-12-07
+- **افزوده:** سه تابع در `language/lib/gh/os_linux.gh`: `entry_kind(dtype) -> Str` که بایت ۱۸ رکورد getdents64 را به نام نوع برمی‌گرداند (`file`، `dir`، `link`، `fifo`، `socket`، `char`، `block`، `unknown`)، `typed_in(dirfd) -> [[Str]]` که همان پیمایش `names_in` است ولی برای هر عضو جفت `[نام، نوع]` می‌دهد، و `dir_entries(path) -> [[Str]]` که از مسیر باز می‌کند.
+- **چرا:** پیش از این `dir_names` فقط نام می‌داد و برای دانستن فایل/پوشه/پیوند هر عضو باید یک `stat` جداگانه زده می‌شد؛ نوع را خودِ هسته در همان رکورد می‌دهد. پیوند نمادین هم از هدفش جدا می‌شود، چون d_type سرِ پیوند را دنبال نمی‌کند.
+- **آزمون:** `language/tests/native_sys/os.gh` — پوشه‌ای با یک فایل، یک پوشه و یک پیوند نمادین: `3` / `1 1 1` / `0` (مسیر ناموجود فهرست خالی). `native-sys-test.sh` PASS در دو موتور و دو زبان.
+- **بررسی‌ها:** `build.sh` rc=0، `run_tests.sh` ۲۱۴/۰، `golden.sh` ۱۹۱۵ برابر (bless فقط دو سطر tokens/parse)، `tutorial-check.sh` PASS (۱۹۲ نمونه، نمونهٔ چهل‌ویکم).
+- **بعدی:** G407 باز — `signalfd` (۲۸۲)، `msync`/`madvise` (۲۶/۲۸)، یا `memfd_create` (۳۱۹).

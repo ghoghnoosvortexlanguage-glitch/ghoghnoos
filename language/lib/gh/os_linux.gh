@@ -585,6 +585,64 @@ pub unsafe fn dir_names(path: Str) -> [Str]:
         close(fd)
     return out
 
+# نوع یک عضو از بایت ۱۸ رکورد getdents64 (`d_type`). عددها همان DT_* در
+# `dirent.h`اند: ۱ لوله، ۲ گرهٔ نویسه، ۴ پوشه، ۶ گرهٔ بلاک، ۸ فایل عادی،
+# ۱۰ پیوند نمادین، ۱۲ سوکت. صفر یعنی سامانهٔ فایلی نوع را نمی‌دهد.
+pub fn entry_kind(dtype: Int) -> Str:
+    if dtype == 8:
+        return "file"
+    if dtype == 4:
+        return "dir"
+    if dtype == 10:
+        return "link"
+    if dtype == 1:
+        return "fifo"
+    if dtype == 12:
+        return "socket"
+    if dtype == 2:
+        return "char"
+    if dtype == 6:
+        return "block"
+    return "unknown"
+
+# همان پیمایش `names_in`، ولی با نوع هر عضو: خروجی برای هر عضو یک جفت
+# [نام، نوع] است. نوع را خودِ هسته در همان رکورد می‌دهد، پس برای دانستن
+# فایل/پوشه/پیوند لازم نیست برای هر عضو یک `stat` جداگانه زده شود.
+pub unsafe fn typed_in(dirfd: Int) -> [[Str]]:
+    var out: [[Str]] = []
+    if dirfd < 0:
+        return out
+    let buf = __buf(4096)
+    var more = true
+    while more:
+        let n = __syscall(217, dirfd, __ptr(buf), 4096, 0, 0, 0)
+        if n <= 0:
+            more = false
+        else:
+            var off = 0
+            while off < n:
+                let base = __ptr(buf) + off
+                let reclen = __peekb(base + 16) + __peekb(base + 17) * 256
+                if reclen <= 0:
+                    off = n
+                else:
+                    var nl = 0
+                    while __peekb(base + 19 + nl) != 0:
+                        nl += 1
+                    let name = __str_at(base + 19, nl)
+                    if name != "." and name != "..":
+                        out.push([name, entry_kind(__peekb(base + 18))])
+                    off += reclen
+    return out
+
+# فهرست پوشه با نوع، از مسیر؛ مسیر نبودنی فهرست خالی می‌دهد.
+pub unsafe fn dir_entries(path: Str) -> [[Str]]:
+    let fd = open_read(path)
+    let out = typed_in(fd)
+    if fd >= 0:
+        close(fd)
+    return out
+
 # ساختن لوله (۲۹۳ = pipe2 با پرچم ۰): دو توصیف‌گر چهاربایتی پشت سر هم،
 # اولی برای خواندن و دومی برای نوشتن. خروجی نشانی است؛ با `fd_at` بخوانش.
 pub unsafe fn new_pipe() -> Int:

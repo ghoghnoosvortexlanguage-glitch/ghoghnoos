@@ -5095,6 +5095,45 @@ true true true
 دو عدد اول نانوثانیه‌اند و جمعِ زمان همهٔ رشته‌های برنامه، نه ساعت دیواری؛ عدد سوم کیلوبایت
 است. همین سه عدد چیزی است که `time` و `top` نشان می‌دهند.
 
+نمونهٔ چهل‌ویکم: فهرست پوشه با نوع هر عضو. `dir_entries(path)` همان پیمایش `dir_names` است، ولی
+برای هر عضو یک جفت `[نام، نوع]` می‌دهد و نوع را از همان رکوردِ هسته برمی‌دارد، نه از `stat` جداگانه.
+نوع‌ها این‌هایند: `file`، `dir`، `link`، `fifo`، `socket`، `char`، `block` و `unknown`.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    del_file("/tmp/gh-l8/soft")
+    del_file("/tmp/gh-l8/a.txt")
+    del_dir("/tmp/gh-l8/sub")
+    del_dir("/tmp/gh-l8")
+    new_dir("/tmp/gh-l8")
+    file_write("/tmp/gh-l8/a.txt", "a")
+    new_dir("/tmp/gh-l8/sub")
+    let d = open_dir("/tmp/gh-l8")
+    symlink_in("a.txt", d, "soft")
+    close(d)
+    let es = dir_entries("/tmp/gh-l8")
+    var files = 0
+    var dirs = 0
+    var links = 0
+    for e in es:
+        if e[1] == "file":
+            files += 1
+        if e[1] == "dir":
+            dirs += 1
+        if e[1] == "link":
+            links += 1
+    print(len(es), files, dirs, links)
+```
+```text
+3 1 1 1
+```
+
+پیوند نمادین `soft` از نوع `link` شمرده شد، نه `file`، چون هسته نوعِ خودِ پیوند را می‌دهد و سرِ
+آن را دنبال نمی‌کند؛ برای همین پیمایش یک درخت لازم نیست هر عضو را دوباره `stat` کند. اگر سامانهٔ
+فایلی نوع را ندهد، `unknown` برمی‌گردد و آن‌جاست که باید `stat` زد.
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`

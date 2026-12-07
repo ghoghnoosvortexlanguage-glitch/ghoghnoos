@@ -298,3 +298,26 @@ unsafe:
 unsafe:
     let ru = self_usage()
     print(len(ru), ru[0] >= 0, ru[1] >= 0, ru[2] > 0)
+
+unsafe:
+    let ed = join_path(root, "ent")
+    new_dir(ed)
+    file_write(join_path(ed, "a.txt"), "a")
+    new_dir(join_path(ed, "d1"))
+    let edf = open_dir(ed)
+    symlink_in("a.txt", edf, "l1")
+    close(edf)
+    let es = dir_entries(ed)
+    print(len(es))
+    var files = 0
+    var dirs = 0
+    var links = 0
+    for e in es:
+        if e[1] == "file":
+            files += 1
+        if e[1] == "dir":
+            dirs += 1
+        if e[1] == "link":
+            links += 1
+    print(files, dirs, links)
+    print(len(dir_entries(join_path(root, "no-such-dir"))))
