@@ -4504,6 +4504,9 @@ true
 پرسشیِ `ioctl`، پس چیزی عوض نمی‌شود و فایل معمولی و لوله پاسخ منفی می‌دهند. `lock_fd(fd, op)`
 قفل مشورتی روی فایلِ باز می‌گیرد (۲ انحصاری، ۱ اشتراکی، ۸ آزادسازی، و با افزودن ۴ بی‌انتظار)
 و `signal_to(pid, sig)` سیگنال می‌فرستد؛ با سیگنال صفر فقط می‌پرسد چنین فرایندی هست یا نه.
+`dup_fd(fd)` یک توصیف‌گر تازه روی همان فایل می‌سازد که نشانگرِ جای خواندنش با اصل مشترک است،
+و `dup2_fd(fd, into)` همان کار را روی شمارهٔ دلخواه می‌کند — برای وصل کردن خروجی به یک جای
+شناخته‌شده پیش از اجرای برنامهٔ دیگر.
 
 ```ghoghnoos
 import gh.os_linux
@@ -4526,6 +4529,12 @@ unsafe:
     let la = open_write(p)
     let lb = open_write(p)
     print(lock_fd(la, 2), lock_fd(lb, 6), lock_fd(la, 8), close(la), close(lb))
+    let duf = open_write(p)
+    print(write_all(duf, "xyz"), close(duf))
+    let rd = open_read(p)
+    let d2 = dup_fd(rd)
+    let d3 = dup2_fd(d2, 40)
+    print(d2 > rd, d3, read_all(d3, 8), read_all(rd, 8), close(40), close(rd), close(d2))
 ```
 ```text
 true true
@@ -4537,6 +4546,8 @@ true true
 false 0 0
 0 0
 0 -11 0 0 0
+3 0
+true 40 xyz  0 0 0
 ```
 
 نمونهٔ بیست‌وسوم: شمار بیت‌های روشن. `popcount(x)` بیت‌های روشن مقدار ۶۴بیتی را می‌شمارد؛ در

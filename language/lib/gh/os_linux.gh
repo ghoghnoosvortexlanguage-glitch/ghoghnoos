@@ -345,6 +345,16 @@ pub unsafe fn lock_fd(fd: Int, op: Int) -> Int:
 pub unsafe fn signal_to(pid: Int, sig: Int) -> Int:
     return __syscall(62, pid, sig, 0, 0, 0, 0)
 
+# ساختن توصیف‌گر تازه روی همان فایلِ باز (۳۲ = dup)؛ هر دو یک نشانگر جای خواندن دارند،
+# پس خواندن از یکی جای خواندن آن یکی را هم جلو می‌برد. شمارهٔ تازه را برمی‌گرداند.
+pub unsafe fn dup_fd(fd: Int) -> Int:
+    return __syscall(32, fd, 0, 0, 0, 0, 0)
+
+# کپی کردن توصیف‌گر روی شمارهٔ دلخواه (۳۳ = dup2)؛ اگر آن شماره باز بود اول بسته می‌شود.
+# خروجی همان شمارهٔ `into` است، و خطا ۱-.
+pub unsafe fn dup2_fd(fd: Int, into: Int) -> Int:
+    return __syscall(33, fd, into, 0, 0, 0, 0)
+
 # شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.
 pub unsafe fn cstr_len(p: Int) -> Int:
     var n = 0

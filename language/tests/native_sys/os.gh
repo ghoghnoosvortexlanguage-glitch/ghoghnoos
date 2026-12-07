@@ -105,3 +105,10 @@ unsafe:
     let la = open_write(p)
     let lb = open_write(p)
     print(lock_fd(la, 2), lock_fd(lb, 6), lock_fd(la, 8), lock_fd(lb, 2), close(la), close(lb))
+
+    let duf = open_write(p)
+    print(write_all(duf, "xyz"), close(duf))
+    let rd = open_read(p)
+    let d2 = dup_fd(rd)
+    let d3 = dup2_fd(d2, 40)
+    print(d2 > rd, d3, read_all(d3, 8), read_all(rd, 8), close(40), close(rd), close(d2))
