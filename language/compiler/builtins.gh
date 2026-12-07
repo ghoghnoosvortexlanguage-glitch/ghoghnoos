@@ -149,6 +149,8 @@ fn builtin_table() -> [Str]:
         "set_cursor (Str) -> Unit",
         "clipboard_set (Str) -> Unit",
         "clipboard_get () -> Str",
+        # عملیات بیتی: یک پیاده‌سازی مشترک، پس هر دو موتور و هر معماری یک نتیجه می‌دهند
+        "popcount (Int) -> Int",
         "win_minimize () -> Unit",
         "win_maximize () -> Unit",
         # خام: حافظه‌ی بی‌واسطه؛ فقط درون unsafe (دروازه در check.gh، جدول c_raw_only)

@@ -361,6 +361,8 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
     if name == "clipboard_get":
         need_canvas(line)
         return vstr(clipboard_get())
+    if name == "popcount":
+        return vint(popcount(a[0].i))
     if name == "win_minimize":
         need_canvas(line)
         win_minimize()

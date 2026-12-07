@@ -564,6 +564,11 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
         gen_expr(args[0], Some(t_int()))
         raw([139, 0])
         return t_int()
+    # G406: شمار بیت‌های روشن با دستور CPU (popcnt rax, rax؛ نیازمند SSE4.2)
+    if name == "popcount":
+        gen_expr(args[0], Some(t_int()))
+        raw([243, 72, 15, 184, 192])
+        return t_int()
     if name == "__poke32":
         gen_expr(args[0], Some(t_int()))
         push_rax()
