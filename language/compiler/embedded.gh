@@ -24786,6 +24786,15 @@ fn emb_52() -> Str:
     p.push("        return 0 - 1")
     p.push("    return __peek32(__ptr(st) + 24) & 4095")
     p.push("")
+    p.push("# نوع فایل: همان `st_mode` کامل، بی‌ماسک، تا چهار بیت بالا هم دیده شود.")
+    p.push("# 8192 فایل عادی است، 16384 پوشه، 4096 لولهٔ نام‌دار و 49152 پریز. با تقسیم بر")
+    p.push("# 4096 همان شمارهٔ نوع می‌ماند و با `& 4095` بیت‌های دسترسی. فایل نبودنی ۱-.")
+    p.push("pub unsafe fn file_type(path: Str) -> Int:")
+    p.push("    let st = __buf(144)")
+    p.push("    if __syscall(262, 0 - 100, __ptr(cstr(path)), __ptr(st), 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek32(__ptr(st) + 24)")
+    p.push("")
     p.push("# زمان تغییر فایل (ثانیه از مبدأ یونیکس) از همان ساختار `stat`: `st_mtim` در بایت ۸۸")
     p.push("# و هر ثانیه ۶۴بیتی است، پس از دو نیمه ساخته می‌شود. فایل نبودنی `0 - 1` می‌دهد.")
     p.push("pub unsafe fn file_mtime(path: Str) -> Int:")
@@ -24975,6 +24984,17 @@ fn emb_52() -> Str:
     p.push("# می‌گذارد آن یکی دست‌نخورده بماند؛ مالک عادی فقط می‌تواند گروه را عوض کند.")
     p.push("pub unsafe fn chown_fd(fd: Int, uid: Int, gid: Int) -> Int:")
     p.push("    return __syscall(93, fd, uid, gid, 0, 0, 0)")
+    p.push("")
+    p.push("# ساختن یک گرهٔ تازه در سیستم فایل (۱۳۳ = mknod). `mode` نوع گره و بیت‌های دسترسی")
+    p.push("# را با هم دارد و `dev` شمارهٔ دستگاه است (برای لوله و فایل عادی بی‌اثر). صفر یعنی ساخته شد.")
+    p.push("pub unsafe fn new_node(path: Str, mode: Int, dev: Int) -> Int:")
+    p.push("    return __syscall(133, __ptr(cstr(path)), mode, dev, 0, 0, 0)")
+    p.push("")
+    p.push("# ساختن لولهٔ نام‌دار یا FIFO: مثل لوله یک سو می‌نویسد و سوی دیگر می‌خواند، ولی")
+    p.push("# نامش در سیستم فایل دیده می‌شود، پس دو فرایند جدا می‌توانند به آن برسند. 4096 = S_IFIFO")
+    p.push("# و `mode` بیت‌های دسترسی است، مثل 438 برای 0666.")
+    p.push("pub unsafe fn new_fifo(path: Str, mode: Int) -> Int:")
+    p.push("    return __syscall(133, __ptr(cstr(path)), 4096 + mode, 0, 0, 0, 0)")
     p.push("")
     p.push("# آیا این توصیف‌گر به یک پایانه (ترمینال) وصل است؟ (۱۶ = ioctl با درخواست TCGETS = 21505)")
     p.push("# فقط درخواست پرسشی است و چیزی عوض نمی‌کند؛ فایل معمولی، لوله و سوکت پاسخ منفی می‌دهند.")
@@ -36587,7 +36607,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "772112797-332740837"
+    return "43246284-630702910"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

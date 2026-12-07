@@ -217,3 +217,10 @@ unsafe:
     close(fd_at(epp, 0))
     close(fd_at(epp, 1))
     close(ep)
+
+    let fp = "/tmp/ghos40.fifo"
+    del_file(fp)
+    print(new_fifo(fp, 438))
+    print(file_type(fp) / 4096)
+    print(del_file(fp))
+    print(new_fifo("/tmp/ghos40_none/x", 438) < 0)
