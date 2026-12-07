@@ -1366,3 +1366,11 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — `9 splice mo` / `6 ves by` / `true` / `true` / `0 0 0 0`؛ `scripts/native-sys-test.sh` PASS در هر دو موتور و هر دو زبان.
 - **بررسی‌ها:** `build.sh` rc=0، `run_tests.sh` ۲۱۴/۰، `golden.sh` ۱۹۱۵ برابر (bless فقط دو سطر tokens/parse همان پروندهٔ آزمون)، `tutorial-check.sh` PASS (۱۸۶ نمونه، نمونهٔ سی‌وپنجم)، `i18n-test.sh` PASS، `site-pages.sh` ۶۸ بخش/۳۳ پله/۱۸۶ نمونه، `site-page-test.sh` PASS. `names-check.sh` فقط روی یادداشت خود صاحب پروژه قرمز است، نه روی کد.
 - **بعدی:** G407 باز — `dup_to` (۳۳ = dup2 به شمارهٔ دلخواه)، `getdents64` مستقیم با ساختار نوع‌دار، یا `mmap`/`munmap` با پرچم‌های کامل.
+
+## G407 برش ۴۳ — پایش فایل با inotify — 2026-12-07
+- **افزوده:** چهار تابع در `language/lib/gh/os_linux.gh`: `watch_new(flags)` (۲۹۴ = inotify_init1؛ پرچم ۰ قفل‌شدنی، ۲۰۴۸ بی‌انتظار)، `watch_add(fd, path, mask)` (۲۵۴؛ خروجی شناسهٔ دیده‌بان `wd` یا منفی)، `watch_remove(fd, wd)` (۲۵۵) و `watch_events(fd, max_events) -> [Str]` که روی خودِ گرداننده `read` می‌زند و برای هر رویداد یک متن «mask نام» می‌دهد.
+- **چرا:** تا امروز تنها راه فهمیدن تغییر فایل، پرسیدن دوره‌ای (`stat`) بود؛ هسته هیچ راهی نداشت که خودش خبر بدهد. `dup2_fd` که کاندید قبلی بود از برش ۲۸ موجود است، پس کاندید تازه انتخاب شد.
+- **نکتهٔ پیاده‌سازی:** سرآیند هر رویداد ۱۶ بایت است — `wd` (۴)، `mask` (۴)، `cookie` (۴)، `len` (۴) — و نام فایل با صفر پایانی پس از آن تا مرز ۱۶ بایت؛ حلقه با `off += 16 + len` جلو می‌رود، نه با گام ثابت. نام برای رویدادِ خودِ فایلِ دیده‌شده خالی است و برای رویدادِ پوشه نام عضوِ درونش.
+- **آزمون:** `language/tests/native_sys/os.gh` — `true` / `true` / `1 true` / `8 a.txt` / `0 0` / `true` / `true` / `2 ` / `0 0 0` / `true`؛ `scripts/native-sys-test.sh` PASS در هر دو موتور و هر دو زبان.
+- **بررسی‌ها:** `build.sh` rc=0 (نقطه‌ی ثابت برقرار، ۹٬۳۳۲٬۰۸۸ بایت)، `run_tests.sh` ۲۱۴/۰، `golden.sh` ۱۹۱۵ برابر (bless فقط دو سطر tokens/parse همان پروندهٔ آزمون)، `tutorial-check.sh` PASS (۱۸۷ نمونه، نمونهٔ سی‌وششم)، `i18n-test.sh` PASS، `site-pages.sh` ۶۸ بخش/۳۳ پله/۱۸۷ نمونه، `site-page-test.sh` PASS. `names-check.sh` تنها روی یادداشت خود صاحب پروژه (`prompts/master/Notes_261205_200042.txt`) قرمز است، نه روی کد.
+- **بعدی:** G407 باز — `getdents64` مستقیم با ساختار نوع‌دار (۲۱۷)، `eventfd`/`timerfd` (۲۹۰/۲۸۳)، یا `statfs` (۱۳۷) برای فضای آزاد.

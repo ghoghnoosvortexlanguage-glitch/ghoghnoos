@@ -694,6 +694,47 @@ pub unsafe fn epoll_wait(ep: Int, max_events: Int, timeout_ms: Int) -> [Int]:
         i = i + 1
     return out
 
+# ساختن گردانندهٔ پایش فایل (۲۹۴ = inotify_init1). یک توصیف‌گر است که هسته
+# رویدادهای فایل و پوشه را رویش می‌نویسد. `flags` ۰ یعنی خواندن قفل‌شدنی،
+# ۲۰۴۸ = بی‌انتظار: خواندن روی گردانندهٔ خالی صفر می‌دهد نه این‌که بایستد.
+pub unsafe fn watch_new(flags: Int) -> Int:
+    return __syscall(294, flags, 0, 0, 0, 0, 0)
+
+# سپردن یک مسیر به گرداننده (۲۵۴ = inotify_add_watch). `mask` می‌گوید کدام رویدادها
+# دیده شوند: ۲ = تغییر محتوا، ۴ = تغییر فراداده، ۸ = بستن پس از نوشتن، ۲۵۶ = ساخت،
+# ۵۱۲ = حذف، ۱۲۸ = جابه‌جایی به این‌جا؛ ۴۰۹۵ = همه. خروجی شناسهٔ همان دیده‌بان
+# (wd) است یا عدد منفی. سپردن دوبارهٔ همان مسیر همان wd را می‌دهد و ماسک را عوض می‌کند.
+pub unsafe fn watch_add(fd: Int, path: Str, mask: Int) -> Int:
+    return __syscall(254, fd, __ptr(cstr(path)), mask, 0, 0, 0)
+
+# برداشتن یک دیده‌بان (۲۵۵ = inotify_rm_watch)؛ صفر یعنی رفت.
+pub unsafe fn watch_remove(fd: Int, wd: Int) -> Int:
+    return __syscall(255, fd, wd, 0, 0, 0, 0)
+
+# خواندن رویدادهای آماده (read روی خودِ گرداننده). هر رویداد ۱۶ بایت سرآیند دارد:
+# wd (۴)، mask (۴)، cookie (۴)، len (۴) و سپس نام فایل با صفر پایانی، تا مرز ۱۶ بایت.
+# خروجی برای هر رویداد یک متن است: «mask نام»؛ نام برای رویدادِ خودِ فایلِ دیده‌شده
+# خالی است و برای رویدادِ پوشه، نام عضوِ درونش. بی‌رویداد و بی‌انتظار ⇒ فهرست خالی.
+pub unsafe fn watch_events(fd: Int, max_events: Int) -> [Str]:
+    var out: [Str] = []
+    if max_events <= 0:
+        return out
+    let size = max_events * 272
+    let b = __buf(size)
+    let n = __syscall(0, fd, __ptr(b), size, 0, 0, 0)
+    if n <= 0:
+        return out
+    var off = 0
+    while off + 16 <= n:
+        let mask = __peek32(__ptr(b) + off + 4)
+        let nlen = __peek32(__ptr(b) + off + 12)
+        var name = ""
+        if nlen > 0:
+            name = __str_at(__ptr(b) + off + 16, cstr_len(__ptr(b) + off + 16))
+        out.push(str(mask) + " " + name)
+        off = off + 16 + nlen
+    return out
+
 # نام‌گذاری پریز با یک مسیر (۴۹ = bind). مسیر پوشیده شود نامش را می‌گیرد و
 # پیش از آن باید پاک شده باشد؛ وگرنه «نشانی در استفاده» می‌دهد.
 pub unsafe fn bind_path(fd: Int, path: Str) -> Int:
