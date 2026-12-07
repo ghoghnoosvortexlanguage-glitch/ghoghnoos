@@ -183,6 +183,12 @@ pub unsafe fn chmod_path(path: Str, mode: Int) -> Int:
 pub unsafe fn sync_file(fd: Int) -> Int:
     return __syscall(74, fd, 0, 0, 0, 0, 0)
 
+# همان پایداری برای خودِ داده، بدون وادار کردن سیستم به نوشتن فراداده (۷۵ = fdatasync).
+# وقتی اندازه و زمان فایل مهم نیست (مثلاً لاگ) از sync_file کم‌هزینه‌تر است.
+pub unsafe fn sync_data(fd: Int) -> Int:
+    return __syscall(75, fd, 0, 0, 0, 0, 0)
+
+
 # نقشه‌کردن `len` بایت از توصیف‌گر در حافظه (۹ = mmap، نقشهٔ خواندنی و اشتراکی = 1).
 # خروجی نشانی است به‌صورت عدد؛ منفی یعنی خطا. با `munmap` آزادش کن.
 pub unsafe fn mmap_file(fd: Int, len: Int) -> Int:
@@ -323,6 +329,20 @@ pub unsafe fn cstr_len(p: Int) -> Int:
 # شناسهٔ فرایند جاری (۳۹ = getpid).
 pub unsafe fn getpid() -> Int:
     return __syscall(39, 0, 0, 0, 0, 0, 0)
+
+# شناسهٔ کاربر و گروهِ فرایند: مؤثر و حقیقی (۱۰۲/۱۰۷ = getuid/geteuid، ۱۰۴/۱۰۸ = getgid/getegid).
+# بدون آرگومان و بی‌خطا؛ تفاوتشان وقتی معنا دارد که فایل مجوز setuid داشته باشد.
+pub unsafe fn getuid() -> Int:
+    return __syscall(102, 0, 0, 0, 0, 0, 0)
+
+pub unsafe fn geteuid() -> Int:
+    return __syscall(107, 0, 0, 0, 0, 0, 0)
+
+pub unsafe fn getgid() -> Int:
+    return __syscall(104, 0, 0, 0, 0, 0, 0)
+
+pub unsafe fn getegid() -> Int:
+    return __syscall(108, 0, 0, 0, 0, 0, 0)
 
 # مسیر مطلق پوشهٔ جاری (۷۹ = getcwd)؛ خطا ⇒ متن خالی.
 pub unsafe fn getcwd() -> Str:

@@ -85,3 +85,9 @@ unsafe:
     let xd = open_dir(root)
     let xf2 = create_new_in(xd, "lk2.txt", 384)
     print(xf2 >= 0, create_new_in(xd, "lk2.txt", 384), del_in(xd, "lk2.txt"), close(xf2), close(xd))
+
+    print(getuid() >= 0, getuid() == geteuid(), getgid() >= 0, getgid() == getegid())
+    let sdp = join_path(root, "sd.txt")
+    let sdf = create_new(sdp, 384)
+    print(write_all(sdf, "d"), sync_data(sdf), close(sdf), file_size(sdp))
+    print(del_file(sdp))

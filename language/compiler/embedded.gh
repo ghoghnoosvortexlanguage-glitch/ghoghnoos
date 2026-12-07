@@ -24783,6 +24783,12 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn sync_file(fd: Int) -> Int:")
     p.push("    return __syscall(74, fd, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# همان پایداری برای خودِ داده، بدون وادار کردن سیستم به نوشتن فراداده (۷۵ = fdatasync).")
+    p.push("# وقتی اندازه و زمان فایل مهم نیست (مثلاً لاگ) از sync_file کم‌هزینه‌تر است.")
+    p.push("pub unsafe fn sync_data(fd: Int) -> Int:")
+    p.push("    return __syscall(75, fd, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("")
     p.push("# نقشه‌کردن `len` بایت از توصیف‌گر در حافظه (۹ = mmap، نقشهٔ خواندنی و اشتراکی = 1).")
     p.push("# خروجی نشانی است به‌صورت عدد؛ منفی یعنی خطا. با `munmap` آزادش کن.")
     p.push("pub unsafe fn mmap_file(fd: Int, len: Int) -> Int:")
@@ -24923,6 +24929,20 @@ fn emb_52() -> Str:
     p.push("# شناسهٔ فرایند جاری (۳۹ = getpid).")
     p.push("pub unsafe fn getpid() -> Int:")
     p.push("    return __syscall(39, 0, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# شناسهٔ کاربر و گروهِ فرایند: مؤثر و حقیقی (۱۰۲/۱۰۷ = getuid/geteuid، ۱۰۴/۱۰۸ = getgid/getegid).")
+    p.push("# بدون آرگومان و بی‌خطا؛ تفاوتشان وقتی معنا دارد که فایل مجوز setuid داشته باشد.")
+    p.push("pub unsafe fn getuid() -> Int:")
+    p.push("    return __syscall(102, 0, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("pub unsafe fn geteuid() -> Int:")
+    p.push("    return __syscall(107, 0, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("pub unsafe fn getgid() -> Int:")
+    p.push("    return __syscall(104, 0, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("pub unsafe fn getegid() -> Int:")
+    p.push("    return __syscall(108, 0, 0, 0, 0, 0, 0)")
     p.push("")
     p.push("# مسیر مطلق پوشهٔ جاری (۷۹ = getcwd)؛ خطا ⇒ متن خالی.")
     p.push("pub unsafe fn getcwd() -> Str:")
@@ -36244,7 +36264,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "390557546-109757428"
+    return "889169411-667491662"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
