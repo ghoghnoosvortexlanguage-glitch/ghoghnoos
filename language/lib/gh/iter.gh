@@ -80,3 +80,21 @@ impl Step:
         let v = self.r.i
         let nr = Range(v + self.k, self.r.n)
         return (Some(v), Step(nr, self.k))
+
+pub struct Rev:
+    r: Range
+    i: Int
+
+pub fn rev(r: Range) -> Rev:
+    let start = r.n - 1
+    return Rev(r, start)
+
+impl Rev:
+    fn next(self) -> (Option[Int], Rev):
+        if self.i < self.r.i:
+            let z: Option[Int] = None
+            return (z, self)
+        let v = self.i
+        let base = self.r
+        let ni = v - 1
+        return (Some(v), Rev(base, ni))
