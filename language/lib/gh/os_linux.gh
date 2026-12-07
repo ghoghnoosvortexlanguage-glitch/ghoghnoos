@@ -449,6 +449,22 @@ pub unsafe fn disk_space(path: Str) -> [Int]:
     out.push(read_u64(__ptr(st) + 32))
     return out
 
+# حال سامانه (۹۹ = sysinfo): خروجی [ثانیهٔ بیداری، حافظهٔ کل، حافظهٔ آزاد، شمار فرایندها]
+# است. حافظه در بایت است، چون شمارش هسته در واحد `mem_unit` است و همان‌جا ضرب می‌شود.
+pub unsafe fn sys_info() -> [Int]:
+    var out: [Int] = []
+    let si = __buf(192)
+    if __syscall(99, __ptr(si), 0, 0, 0, 0, 0) < 0:
+        return out
+    var unit = __peek32(__ptr(si) + 104)
+    if unit <= 0:
+        unit = 1
+    out.push(read_u64(__ptr(si)))
+    out.push(read_u64(__ptr(si) + 32) * unit)
+    out.push(read_u64(__ptr(si) + 40) * unit)
+    out.push(__peek32(__ptr(si) + 80))
+    return out
+
 # شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.
 pub unsafe fn cstr_len(p: Int) -> Int:
     var n = 0

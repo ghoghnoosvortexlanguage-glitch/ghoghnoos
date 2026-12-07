@@ -25049,6 +25049,22 @@ fn emb_52() -> Str:
     p.push("    out.push(read_u64(__ptr(st) + 32))")
     p.push("    return out")
     p.push("")
+    p.push("# حال سامانه (۹۹ = sysinfo): خروجی [ثانیهٔ بیداری، حافظهٔ کل، حافظهٔ آزاد، شمار فرایندها]")
+    p.push("# است. حافظه در بایت است، چون شمارش هسته در واحد `mem_unit` است و همان‌جا ضرب می‌شود.")
+    p.push("pub unsafe fn sys_info() -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    let si = __buf(192)")
+    p.push("    if __syscall(99, __ptr(si), 0, 0, 0, 0, 0) < 0:")
+    p.push("        return out")
+    p.push("    var unit = __peek32(__ptr(si) + 104)")
+    p.push("    if unit <= 0:")
+    p.push("        unit = 1")
+    p.push("    out.push(read_u64(__ptr(si)))")
+    p.push("    out.push(read_u64(__ptr(si) + 32) * unit)")
+    p.push("    out.push(read_u64(__ptr(si) + 40) * unit)")
+    p.push("    out.push(__peek32(__ptr(si) + 80))")
+    p.push("    return out")
+    p.push("")
     p.push("# شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.")
     p.push("pub unsafe fn cstr_len(p: Int) -> Int:")
     p.push("    var n = 0")
@@ -36727,7 +36743,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "291511382-244828175"
+    return "557646746-681743884"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

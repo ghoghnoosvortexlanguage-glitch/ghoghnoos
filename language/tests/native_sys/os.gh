@@ -282,3 +282,7 @@ unsafe:
     let ds = disk_space(root)
     print(len(ds), ds[0], ds[1] > 0, ds[2] > 0, ds[2] <= ds[1], ds[3] <= ds[2])
     print(len(disk_space(join_path(root, "nope-dir"))))
+
+unsafe:
+    let si = sys_info()
+    print(len(si), si[0] > 0, si[1] > 0, si[2] > 0, si[2] <= si[1], si[3] > 0)

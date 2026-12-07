@@ -1382,3 +1382,11 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — `4 4096 true true true true` و `0`؛ `native-sys-test.sh` PASS در دو موتور و دو زبان.
 - **بررسی‌ها:** `build.sh` rc=0 (۹٬۳۳۵٬۳۳۶ بایت)، `run_tests.sh` ۲۱۴/۰، `golden.sh` ۱۹۱۵ برابر (bless فقط دو سطر tokens/parse)، `tutorial-check.sh` PASS (۱۸۸ نمونه، نمونهٔ سی‌وهفتم)، `site-pages.sh` ۶۸ بخش/۳۳ پله/۱۸۸ نمونه، `site-page-test.sh` PASS. `names-check.sh` همان یک مورد یادداشت خود صاحب پروژه.
 - **بعدی:** G407 باز — `getdents64` مستقیم با ساختار نوع‌دار (۲۱۷)، `eventfd`/`timerfd` (۲۹۰/۲۸۳)، یا `sysinfo` (۹۹) برای حافظه و زمان بیداری.
+
+## G407 برش ۴۵ — حال سامانه: sysinfo — 2026-12-07
+- **افزوده:** `sys_info() -> [Int]` در `language/lib/gh/os_linux.gh` (۹۹ = sysinfo) که [ثانیهٔ بیداری، حافظهٔ کل، حافظهٔ آزاد، شمار فرایندها] می‌دهد. حافظه در بایت است: شمارش خام در واحد `mem_unit` است و همان‌جا ضرب می‌شود.
+- **چرا:** پس از فضای دیسک (برش ۴۴)، فضای حافظه و عمر سامانه تنها عددهای بنیادی‌ای بودند که کتابخانه نمی‌دانست.
+- **درستی‌سنجی:** با `/proc/meminfo` مقایسه شد — ۳۲٬۷۲۹٬۶۸۶٬۰۱۶ بایت = `MemTotal: 31962584 kB`، تطابق کامل.
+- **آزمون:** `language/tests/native_sys/os.gh` — `4 true true true true true`؛ `native-sys-test.sh` PASS در دو موتور و دو زبان.
+- **بررسی‌ها:** `build.sh` rc=0، `run_tests.sh` ۲۱۴/۰، `golden.sh` ۱۹۱۵ برابر (bless فقط دو سطر tokens/parse)، `tutorial-check.sh` PASS (۱۸۹ نمونه، نمونهٔ سی‌وهشتم)، `site-pages.sh` ۶۸ بخش/۳۳ پله/۱۸۹ نمونه، `site-page-test.sh` PASS.
+- **بعدی:** G407 باز — `getdents64` مستقیم با ساختار نوع‌دار (۲۱۷)، `eventfd`/`timerfd` (۲۹۰/۲۸۳)، یا `madvise`/`msync`.
