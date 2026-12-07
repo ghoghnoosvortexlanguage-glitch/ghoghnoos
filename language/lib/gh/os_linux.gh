@@ -319,6 +319,16 @@ pub unsafe fn chmod_in(dirfd: Int, name: Str, mode: Int) -> Int:
 pub unsafe fn truncate_fd(fd: Int, len: Int) -> Int:
     return __syscall(77, fd, len, 0, 0, 0, 0)
 
+# گذاشتن حالت دسترسی روی فایلِ باز با خودِ توصیف‌گر (۹۱ = fchmod)؛ صفر یعنی موفق.
+# چون مسیری خوانده نمی‌شود، جای فایل عوض‌شدن یا نام تازه اثری ندارد.
+pub unsafe fn chmod_fd(fd: Int, mode: Int) -> Int:
+    return __syscall(91, fd, mode, 0, 0, 0, 0)
+
+# گذاشتن مالک و گروه روی فایلِ باز (۹۳ = fchown)؛ صفر یعنی موفق. ۱- برای uid یا gid
+# می‌گذارد آن یکی دست‌نخورده بماند؛ مالک عادی فقط می‌تواند گروه را عوض کند.
+pub unsafe fn chown_fd(fd: Int, uid: Int, gid: Int) -> Int:
+    return __syscall(93, fd, uid, gid, 0, 0, 0)
+
 # شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.
 pub unsafe fn cstr_len(p: Int) -> Int:
     var n = 0

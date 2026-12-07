@@ -24919,6 +24919,16 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn truncate_fd(fd: Int, len: Int) -> Int:")
     p.push("    return __syscall(77, fd, len, 0, 0, 0, 0)")
     p.push("")
+    p.push("# گذاشتن حالت دسترسی روی فایلِ باز با خودِ توصیف‌گر (۹۱ = fchmod)؛ صفر یعنی موفق.")
+    p.push("# چون مسیری خوانده نمی‌شود، جای فایل عوض‌شدن یا نام تازه اثری ندارد.")
+    p.push("pub unsafe fn chmod_fd(fd: Int, mode: Int) -> Int:")
+    p.push("    return __syscall(91, fd, mode, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# گذاشتن مالک و گروه روی فایلِ باز (۹۳ = fchown)؛ صفر یعنی موفق. ۱- برای uid یا gid")
+    p.push("# می‌گذارد آن یکی دست‌نخورده بماند؛ مالک عادی فقط می‌تواند گروه را عوض کند.")
+    p.push("pub unsafe fn chown_fd(fd: Int, uid: Int, gid: Int) -> Int:")
+    p.push("    return __syscall(93, fd, uid, gid, 0, 0, 0)")
+    p.push("")
     p.push("# شمار بایت‌های یک رشتهٔ پایانه‌دار در حافظه، تا نخستین صفر.")
     p.push("pub unsafe fn cstr_len(p: Int) -> Int:")
     p.push("    var n = 0")
@@ -36273,7 +36283,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "398506892-168777054"
+    return "417933491-433612969"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
