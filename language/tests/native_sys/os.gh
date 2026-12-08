@@ -534,3 +534,13 @@ unsafe:
     print(ur2[1] != "")
     close(ua)
     close(ub)
+
+unsafe:
+    let fp = join_path(root, "named.fifo")
+    print(make_fifo(fp, 420))
+    print(exists(fp))
+    var fk = ""
+    for e in dir_entries(root):
+        if e[0] == "named.fifo":
+            fk = e[1]
+    print(fk)

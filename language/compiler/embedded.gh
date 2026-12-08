@@ -25065,6 +25065,12 @@ fn emb_52() -> Str:
     p.push("    out.push(read_u64(__ptr(st) + 32))")
     p.push("    return out")
     p.push("")
+    p.push("# ساخت لولهٔ نام‌دار (۱۳۳ = mknod با بیت ۴۰۹۶ = S_IFIFO). بعد از ساخت، هر کس آن مسیر را")
+    p.push("# برای خواندن باز کند تا نویسنده‌ای پیدا شود منتظر می‌ماند؛ برای همین در آزمون فقط هستی و")
+    p.push("# نوعش را می‌سنجیم. صفر یعنی ساخته شد، ۱- یعنی نتوانست (مسیر تکراری یا بدون اجازه).")
+    p.push("pub unsafe fn make_fifo(path: Str, mode: Int) -> Int:")
+    p.push("    return __syscall(133, __ptr(cstr(path)), 4096 + mode, 0, 0, 0, 0)")
+    p.push("")
     p.push("# حال سامانه (۹۹ = sysinfo): خروجی [ثانیهٔ بیداری، حافظهٔ کل، حافظهٔ آزاد، شمار فرایندها]")
     p.push("# است. حافظه در بایت است، چون شمارش هسته در واحد `mem_unit` است و همان‌جا ضرب می‌شود.")
     p.push("pub unsafe fn sys_info() -> [Int]:")
@@ -37338,7 +37344,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "244269815-531845860"
+    return "792647391-489083002"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
