@@ -824,3 +824,11 @@ unsafe:
     let nice = get_priority()
     print(nice <= 19, set_priority(nice))
     print(get_priority() == nice)
+
+# getresuid (۱۱۸) و getresgid (۱۲۰): سه شناسهٔ کاربر و سه شناسهٔ گروه. برای فرایند
+# عادی این سه‌تا یکی‌اند؛ فهرست خالی یعنی فراخوانی رد شد.
+unsafe:
+    let u = user_ids()
+    print(len(u), u[0] == u[1], u[1] == u[2])
+    let g = group_ids()
+    print(len(g), g[0] == g[1])

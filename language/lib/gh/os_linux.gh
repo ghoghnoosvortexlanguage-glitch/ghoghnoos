@@ -776,6 +776,30 @@ pub unsafe fn get_priority() -> Int:
 pub unsafe fn set_priority(prio: Int) -> Int:
     return __syscall(141, 0, 0, prio, 0, 0, 0)
 
+# شناسه‌های کاربر فرایند (۱۱۸ = getresuid): واقعی، مؤثر و ذخیره‌شده. هسته سه
+# عدد ۳۲بیتی را در سه نشانی جدا می‌نویسد، پس برخلاف `getuid` هر سه‌تا را یک‌جا
+# می‌دهد. فهرست سه‌عضوی؛ خطا فهرست خالی.
+pub unsafe fn user_ids() -> [Int]:
+    var out: [Int] = []
+    let b = __buf(32)
+    if __syscall(118, __ptr(b), __ptr(b) + 8, __ptr(b) + 16, 0, 0, 0) < 0:
+        return out
+    out.push(__peek32(__ptr(b)))
+    out.push(__peek32(__ptr(b) + 8))
+    out.push(__peek32(__ptr(b) + 16))
+    return out
+
+# همان سه شناسه برای گروه‌ها (۱۲۰ = getresgid).
+pub unsafe fn group_ids() -> [Int]:
+    var out: [Int] = []
+    let b = __buf(32)
+    if __syscall(120, __ptr(b), __ptr(b) + 8, __ptr(b) + 16, 0, 0, 0) < 0:
+        return out
+    out.push(__peek32(__ptr(b)))
+    out.push(__peek32(__ptr(b) + 8))
+    out.push(__peek32(__ptr(b) + 16))
+    return out
+
 # نوشتن چند تکه در یک فراخوانی، در جای دلخواه فایل (۳۲۸ = pwritev2). هر تکه یک
 # جفت (نشانی، طول) در آرایهٔ iovec می‌گیرد؛ جای نوشتن با `at` تعیین می‌شود و
 # نشانگر فایل تکان نمی‌خورد. مجموع بایت‌های نوشته‌شده برمی‌گردد، منفی یعنی خطا.
