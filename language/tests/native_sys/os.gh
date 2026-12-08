@@ -455,3 +455,15 @@ unsafe:
     print(len(wi) == 2)
     print(wi[0])
     print(wi[1])
+
+unsafe:
+    let jail = join_path(root, "jail")
+    new_dir(jail)
+    write_file(join_path(jail, "in.txt"), "ok")
+    let jd = open_dir(jail)
+    let jf = open_beneath(jd, "in.txt", 0)
+    print(jf >= 0)
+    print(read_all(jf, 2))
+    close(jf)
+    print(open_beneath(jd, "../t.txt", 0) < 0)
+    close(jd)

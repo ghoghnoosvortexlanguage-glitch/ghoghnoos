@@ -1312,3 +1312,15 @@ pub unsafe fn wait_info(pid: Int) -> [Int]:
     if __syscall(247, 1, pid, __ptr(b), 4, 0, 0) < 0:
         return []
     return [__peek32(__ptr(b) + 8), __peek32(__ptr(b) + 24)]
+
+# بازکردن `name` نسبی به پوشهٔ `dirfd` بی‌آنکه از آن بیرون بزند (۴۳۷ = openat2).
+# ساختار open_how سه میدان ۶۴بیتی است: پرچم‌ها، حالت، و قاعده‌های حل مسیر.
+# قاعدهٔ ۸ = RESOLVE_BENEATH: هر `..` یا پیوند نمادینی که به بیرون پوشه برسد رد
+# می‌شود (EXDEV)، پس نامی که از بیرون می‌آید نمی‌تواند از مرز پوشه فرار کند.
+# `flags` مثل open_read (۰) یا open_write (۵۷۷)؛ برای پوشهٔ درونی ۶۵۵۳۶ (O_DIRECTORY).
+pub unsafe fn open_beneath(dirfd: Int, name: Str, flags: Int) -> Int:
+    let b = __buf(24)
+    __poke(__ptr(b), flags)
+    __poke(__ptr(b) + 8, 0)
+    __poke(__ptr(b) + 16, 8)
+    return __syscall(437, dirfd, __ptr(cstr(name)), __ptr(b), 24, 0, 0)

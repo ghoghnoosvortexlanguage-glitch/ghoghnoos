@@ -25913,6 +25913,18 @@ fn emb_52() -> Str:
     p.push("        return []")
     p.push("    return [__peek32(__ptr(b) + 8), __peek32(__ptr(b) + 24)]")
     p.push("")
+    p.push("# بازکردن `name` نسبی به پوشهٔ `dirfd` بی‌آنکه از آن بیرون بزند (۴۳۷ = openat2).")
+    p.push("# ساختار open_how سه میدان ۶۴بیتی است: پرچم‌ها، حالت، و قاعده‌های حل مسیر.")
+    p.push("# قاعدهٔ ۸ = RESOLVE_BENEATH: هر `..` یا پیوند نمادینی که به بیرون پوشه برسد رد")
+    p.push("# می‌شود (EXDEV)، پس نامی که از بیرون می‌آید نمی‌تواند از مرز پوشه فرار کند.")
+    p.push("# `flags` مثل open_read (۰) یا open_write (۵۷۷)؛ برای پوشهٔ درونی ۶۵۵۳۶ (O_DIRECTORY).")
+    p.push("pub unsafe fn open_beneath(dirfd: Int, name: Str, flags: Int) -> Int:")
+    p.push("    let b = __buf(24)")
+    p.push("    __poke(__ptr(b), flags)")
+    p.push("    __poke(__ptr(b) + 8, 0)")
+    p.push("    __poke(__ptr(b) + 16, 8)")
+    p.push("    return __syscall(437, dirfd, __ptr(cstr(name)), __ptr(b), 24, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37125,7 +37137,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "284960661-600127911"
+    return "433131515-146480719"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

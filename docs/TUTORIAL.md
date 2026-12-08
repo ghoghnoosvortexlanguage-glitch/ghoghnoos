@@ -5581,6 +5581,34 @@ true
 کشته می‌شد، `si_code` برابر ۲ می‌شد و `si_status` شمارهٔ سیگنال را می‌داد — تفکیکی که از
 وضعیت فشردهٔ `wait4` بیرون نمی‌آمد.
 
+نمونهٔ شصتم: باز کردن مسیر در محدودهٔ یک پوشه. `open_beneath(dirfd, name, flags)` با
+`openat2` (۴۳۷) و قاعدهٔ `RESOLVE_BENEATH` کار می‌کند: هر `..` یا پیوند نمادینی که به
+بیرون پوشه برسد رد می‌شود، پس نامی که از بیرون می‌آید نمی‌تواند از مرز پوشه فرار کند.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    new_dir("jail")
+    write_file("jail/in.txt", "ok")
+    let jd = open_dir("jail")
+    let jf = open_beneath(jd, "in.txt", 0)
+    print(jf >= 0)
+    print(read_all(jf, 2))
+    close(jf)
+    print(open_beneath(jd, "../t.txt", 0) < 0)
+    close(jd)
+```
+```text
+true
+ok
+true
+```
+
+`true` اول یعنی فایل درونی باز شد و `ok` محتوایش است؛ `true` آخر یعنی درخواست بیرون‌رو
+با خطا رد شد. همین یک قاعده است که «نامِ رسیده از کاربر» را در پوشهٔ خودش حبس می‌کند،
+بی‌آنکه لازم باشد رشته را دستی بازرسی کرد.
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
