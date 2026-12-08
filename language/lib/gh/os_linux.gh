@@ -1280,6 +1280,41 @@ pub unsafe fn cpu_count() -> Int:
         i += 1
     return n
 
+# چسباندن فرایند به یک پردازنده (۲۰۳ = sched_setaffinity): ماسک ۱۲۸ بایتی با تنها یک
+# بیت روشن، پس فرایند از همان پردازنده بیرون نمی‌رود. صفر یعنی موفق و منفی یعنی
+# پردازنده در دسترس نیست. سقف `cpu_count()` را رعایت کنید.
+pub unsafe fn pin_cpu(cpu: Int) -> Int:
+    let b = __buf(128)
+    var z = 0
+    while z < 128:
+        __pokeb(__ptr(b) + z, 0)
+        z = z + 1
+    var v = 1
+    var k = cpu % 8
+    while k > 0:
+        v = v * 2
+        k = k - 1
+    __pokeb(__ptr(b) + cpu / 8, v)
+    return __syscall(203, 0, 128, __ptr(b), 0, 0, 0)
+
+# پردازنده‌ای که کم‌شماره‌ترین بیتِ ماسک است (با ۲۰۴ = sched_getaffinity): پس از
+# `pin_cpu(c)` همین c برمی‌گردد. ۱- یعنی فراخوان شکست خورد.
+pub unsafe fn first_cpu() -> Int:
+    let b = __buf(128)
+    if __syscall(204, 0, 128, __ptr(b), 0, 0, 0) < 0:
+        return 0 - 1
+    var i = 0
+    while i < 128:
+        var v = __peekb(__ptr(b) + i)
+        var j = 0
+        while v > 0:
+            if v & 1 != 0:
+                return i * 8 + j
+            v = v >> 1
+            j += 1
+        i += 1
+    return 0 - 1
+
 # واگذاری نوبت به رشتهٔ دیگری روی همین پردازنده (۲۴ = sched_yield). در انتظارِ کوتاه
 # بهتر از چرخیدنِ خالی است و برخلاف خواب، حداقل تأخیر ندارد. صفر یعنی موفق.
 pub unsafe fn yield_cpu() -> Int:
