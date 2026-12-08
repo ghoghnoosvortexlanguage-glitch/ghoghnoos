@@ -25778,6 +25778,21 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn yield_cpu() -> Int:")
     p.push("    return __syscall(24, 0, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# اولویت این فرایند (۱۴۰ = getpriority با PRIO_PROCESS). هسته به‌جای مقدار منفیِ niceness")
+    p.push("# عدد ۲۰ منها را می‌دهد، پس همان‌جا برمی‌گردانیم تا بازهٔ آشنا ‎-۲۰ تا ۱۹‎ دیده شود؛")
+    p.push("# منفی یعنی خطا.")
+    p.push("pub unsafe fn get_nice(pid: Int) -> Int:")
+    p.push("    let r = __syscall(140, 0, pid, 0, 0, 0, 0)")
+    p.push("    if r < 0:")
+    p.push("        return 0 - 1")
+    p.push("    return 20 - r")
+    p.push("")
+    p.push("# گذاشتن niceness (۱۴۱ = setpriority). عدد بزرگ‌تر یعنی مؤدب‌تر: کمتر از پردازنده")
+    p.push("# استفاده می‌کند. هر فرایندی می‌تواند خودش را مؤدب‌تر کند، ولی برای گرفتن سهم بیشتر")
+    p.push("# باید مدیر باشد، وگرنه ۱- برمی‌گردد. صفر یعنی موفق.")
+    p.push("pub unsafe fn set_nice(pid: Int, nice: Int) -> Int:")
+    p.push("    return __syscall(141, 0, pid, nice, 0, 0, 0)")
+    p.push("")
     p.push("# کپی `len` بایت از یک توصیف‌گر به دیگری (۳۲۶ = copy_file_range؛ آفست‌های صفر یعنی")
     p.push("# «از جای فعلی هر دو»). داده از حافظهٔ کاربر عبور نمی‌کند، پس برای فایل بزرگ از حلقهٔ")
     p.push("# خواندن/نوشتن ارزان‌تر است و می‌تواند بازه‌ای از یک فایل را جابه‌جا کند. خروجی شمار")
@@ -37307,7 +37322,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "27769329-564480475"
+    return "970986752-67626379"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

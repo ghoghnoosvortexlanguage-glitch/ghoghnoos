@@ -513,3 +513,11 @@ unsafe:
     print(readable_bytes(pr))
     close(pr)
     close(pw)
+
+unsafe:
+    let nc = fork_child()
+    if nc == 0:
+        set_nice(0, 12)
+        print(get_nice(0))
+        exit_now(0)
+    wait_child(nc)
