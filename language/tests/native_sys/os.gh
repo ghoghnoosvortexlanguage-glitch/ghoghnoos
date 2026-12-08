@@ -906,3 +906,10 @@ unsafe:
     print(limit_set(7, nl[0], nl[1]))
     print(limit_set(7, 1000000000, 1) < 0)
     print(len(limit_get(99)))
+
+# sched_getscheduler (۱۴۵) و sched_setscheduler (۱۴۴): فرایند تازه سیاست عادی
+# (۰) دارد، گذاشتن همان سیاست صفر می‌دهد، سیاست ۹ نامعتبر و فرایند ۹۹۹۹۹۹ ناموجود منفی‌اند.
+unsafe:
+    print(scheduler_of(0) == 0, scheduler_of(getpid()) == 0)
+    print(set_scheduler(0, 0, 0))
+    print(scheduler_of(999999) < 0, set_scheduler(0, 9, 0) < 0)

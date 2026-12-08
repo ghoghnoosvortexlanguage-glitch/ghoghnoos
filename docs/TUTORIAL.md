@@ -6851,6 +6851,30 @@ true
 0
 ```
 
+## پلهٔ ۳۱٫۲۵ — سیاست زمان‌بندی: `scheduler_of` و `set_scheduler`
+
+هر فرایند می‌گوید هسته چطور نوبتش را بدهد: ۰ عادی، ۱ هم‌زمانی‌اولویت (FIFO)،
+۲ نوبتی (RR)، ۳ بیکاری، ۵ مهلت‌دار. `scheduler_of(pid)` همان را می‌خواند
+(sched_getscheduler، ۱۴۵؛ صفر یعنی خودم) و `set_scheduler(pid, policy, prio)`
+عوضش می‌کند (sched_setscheduler، ۱۴۴)؛ برای سیاست عادی اولویت باید صفر باشد و
+بالا بردنش بدون امتیاز EPERM می‌دهد.
+
+نمونهٔ صد و ششم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(scheduler_of(0) == 0, scheduler_of(getpid()) == 0)
+    print(set_scheduler(0, 0, 0))
+    print(scheduler_of(999999) < 0, set_scheduler(0, 9, 0) < 0)
+```
+```text
+true true
+0
+true true
+```
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`

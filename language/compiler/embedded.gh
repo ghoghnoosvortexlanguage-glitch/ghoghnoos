@@ -25364,6 +25364,20 @@ fn emb_53() -> Str:
     p.push("    __poke(__ptr(rl) + 8, hard)")
     p.push("    return __syscall(160, resource, __ptr(rl), 0, 0, 0, 0)")
     p.push("")
+    p.push("# سیاست زمان‌بندی فرایند (۱۴۵ = sched_getscheduler). سیاست‌ها: ۰ = عادی")
+    p.push("# (SCHED_OTHER)، ۱ = هم‌زمانی‌اولویت (FIFO)، ۲ = نوبتی (RR)، ۳ = بیکاری")
+    p.push("# (SCHED_IDLE)، ۵ = مهلت‌دار (SCHED_DEADLINE). فرایند ناموجود منفی می‌دهد.")
+    p.push("pub unsafe fn scheduler_of(pid: Int) -> Int:")
+    p.push("    return __syscall(145, pid, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# گذاشتن سیاست زمان‌بندی (۱۴۴ = sched_setscheduler) با اولویت آن (برای عادی و")
+    p.push("# بیکاری باید صفر باشد). سیاست نامعتبر EINVAL و بالا بردن اولویت بدون امتیاز")
+    p.push("# EPERM می‌دهد؛ صفر یعنی موفق.")
+    p.push("pub unsafe fn set_scheduler(pid: Int, policy: Int, prio: Int) -> Int:")
+    p.push("    let sp = __buf(8)")
+    p.push("    __poke(__ptr(sp), prio)")
+    p.push("    return __syscall(144, pid, policy, __ptr(sp), 0, 0, 0)")
+    p.push("")
     p.push("# خواندن یک عدد ۶۴بیتی بی‌علامت از حافظه؛ زبان فقط ۳۲ بیت می‌خواند، پس دو نیمه")
     p.push("# خوانده و بالا در ۲³² ضرب می‌شود.")
     p.push("unsafe fn read_u64(p: Int) -> Int:")
@@ -38872,7 +38886,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "940367743-440654320"
+    return "446202495-492558476"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

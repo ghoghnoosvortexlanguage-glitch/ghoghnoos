@@ -659,6 +659,20 @@ pub unsafe fn limit_set(resource: Int, soft: Int, hard: Int) -> Int:
     __poke(__ptr(rl) + 8, hard)
     return __syscall(160, resource, __ptr(rl), 0, 0, 0, 0)
 
+# سیاست زمان‌بندی فرایند (۱۴۵ = sched_getscheduler). سیاست‌ها: ۰ = عادی
+# (SCHED_OTHER)، ۱ = هم‌زمانی‌اولویت (FIFO)، ۲ = نوبتی (RR)، ۳ = بیکاری
+# (SCHED_IDLE)، ۵ = مهلت‌دار (SCHED_DEADLINE). فرایند ناموجود منفی می‌دهد.
+pub unsafe fn scheduler_of(pid: Int) -> Int:
+    return __syscall(145, pid, 0, 0, 0, 0, 0)
+
+# گذاشتن سیاست زمان‌بندی (۱۴۴ = sched_setscheduler) با اولویت آن (برای عادی و
+# بیکاری باید صفر باشد). سیاست نامعتبر EINVAL و بالا بردن اولویت بدون امتیاز
+# EPERM می‌دهد؛ صفر یعنی موفق.
+pub unsafe fn set_scheduler(pid: Int, policy: Int, prio: Int) -> Int:
+    let sp = __buf(8)
+    __poke(__ptr(sp), prio)
+    return __syscall(144, pid, policy, __ptr(sp), 0, 0, 0)
+
 # خواندن یک عدد ۶۴بیتی بی‌علامت از حافظه؛ زبان فقط ۳۲ بیت می‌خواند، پس دو نیمه
 # خوانده و بالا در ۲³² ضرب می‌شود.
 unsafe fn read_u64(p: Int) -> Int:
