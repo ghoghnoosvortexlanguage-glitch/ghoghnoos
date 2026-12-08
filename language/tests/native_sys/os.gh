@@ -417,3 +417,12 @@ unsafe:
     let st = wait_child(cp)
     print(len(st) == 2)
     print(st[0])
+
+unsafe:
+    let sp = join_path(root, "statx.txt")
+    write_file(sp, "abc")
+    let i1 = file_ino(sp)
+    print(i1 > 0)
+    print(i1 == file_ino(sp))
+    print(file_nlink(sp))
+    print(file_ino(join_path(root, "nope.txt")))

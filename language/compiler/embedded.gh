@@ -25852,6 +25852,23 @@ fn emb_52() -> Str:
     p.push("    let st = __peek(__ptr(b))")
     p.push("    return [(st / 256) % 256, st % 256]")
     p.push("")
+    p.push("# فرادادهٔ تازهٔ فایل (۳۳۲ = statx؛ ۱۰۰- = AT_FDCWD، ماسک ۴۰۹۵ = همهٔ میدان‌ها).")
+    p.push("# شمارهٔ inode در بایت ۳۲ و شمار پیوندها در بایت ۱۶ نشسته‌اند. مسیر ناموجود ۱- می‌دهد.")
+    p.push("pub unsafe fn file_ino(path: Str) -> Int:")
+    p.push("    let p = cstr(path)")
+    p.push("    let b = __buf(256)")
+    p.push("    if __syscall(332, -100, __ptr(p), 0, 4095, __ptr(b), 0) != 0:")
+    p.push("        return -1")
+    p.push("    return __peek32(__ptr(b) + 32) + __peek32(__ptr(b) + 36) * 4294967296")
+    p.push("")
+    p.push("# شمار پیوندهای مسیر: فایل معمولی یک، پوشه چند (یکی برای خودش و یکی برای هر زیرپوشه).")
+    p.push("pub unsafe fn file_nlink(path: Str) -> Int:")
+    p.push("    let p = cstr(path)")
+    p.push("    let b = __buf(256)")
+    p.push("    if __syscall(332, -100, __ptr(p), 0, 4095, __ptr(b), 0) != 0:")
+    p.push("        return -1")
+    p.push("    return __peek32(__ptr(b) + 16)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37064,7 +37081,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "740077082-262121317"
+    return "190977951-634177715"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -5480,6 +5480,30 @@ true
 `true` یعنی جفت وضعیت دو عضوی است و `7` همان کدی است که فرزند با `exit_now` داد. عمر فرزند
 از پدر جداست: فرزند نسخهٔ خودش از حافظه را دارد و پدر منتظر می‌ماند تا پایانش را بشنود.
 
+نمونهٔ پنجاه‌وششم: هویت فایل در هسته. `file_ino(path)` شمارهٔ inode و `file_nlink(path)` شمار
+پیوندها را با `statx` می‌دهد (۳۳۲ = `statx`).
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    write_file("statx.txt", "abc")
+    let i1 = file_ino("statx.txt")
+    print(i1 > 0)
+    print(i1 == file_ino("statx.txt"))
+    print(file_nlink("statx.txt"))
+    print(file_ino("nope.txt"))
+```
+```text
+true
+true
+1
+-1
+```
+
+`true` اول یعنی inode واقعی گرفتیم و `true` دوم یعنی دو بار پرسیدن یک جواب می‌دهد. `1` شمار
+پیوندهای فایل تازه است و `-1` نشانهٔ مسیر ناموجود — خطا را با مقدار برمی‌گردانیم، نه با سقوط.
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`

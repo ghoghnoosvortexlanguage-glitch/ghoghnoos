@@ -1251,3 +1251,20 @@ pub unsafe fn wait_child(pid: Int) -> [Int]:
         return []
     let st = __peek(__ptr(b))
     return [(st / 256) % 256, st % 256]
+
+# فرادادهٔ تازهٔ فایل (۳۳۲ = statx؛ ۱۰۰- = AT_FDCWD، ماسک ۴۰۹۵ = همهٔ میدان‌ها).
+# شمارهٔ inode در بایت ۳۲ و شمار پیوندها در بایت ۱۶ نشسته‌اند. مسیر ناموجود ۱- می‌دهد.
+pub unsafe fn file_ino(path: Str) -> Int:
+    let p = cstr(path)
+    let b = __buf(256)
+    if __syscall(332, -100, __ptr(p), 0, 4095, __ptr(b), 0) != 0:
+        return -1
+    return __peek32(__ptr(b) + 32) + __peek32(__ptr(b) + 36) * 4294967296
+
+# شمار پیوندهای مسیر: فایل معمولی یک، پوشه چند (یکی برای خودش و یکی برای هر زیرپوشه).
+pub unsafe fn file_nlink(path: Str) -> Int:
+    let p = cstr(path)
+    let b = __buf(256)
+    if __syscall(332, -100, __ptr(p), 0, 4095, __ptr(b), 0) != 0:
+        return -1
+    return __peek32(__ptr(b) + 16)
