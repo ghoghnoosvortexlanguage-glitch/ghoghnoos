@@ -25756,6 +25756,28 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn pid_signal(fd: Int, sig: Int) -> Int:")
     p.push("    return __syscall(424, fd, sig, 0, 0, 0, 0)")
     p.push("")
+    p.push("# شمار پردازنده‌هایی که این فرایند اجازهٔ اجرا رویشان را دارد (۲۰۴ = sched_getaffinity).")
+    p.push("# ماسک ۱۲۸ بایتی جا برای ۱۰۲۴ پردازنده دارد و هر بیت یک پردازنده است، پس بیت‌ها شمرده")
+    p.push("# می‌شوند نه بایت‌ها. صفر یعنی فراخوان شکست خورد یا هیچ پردازنده‌ای باز نمانده.")
+    p.push("pub unsafe fn cpu_count() -> Int:")
+    p.push("    let b = __buf(128)")
+    p.push("    if __syscall(204, 0, 128, __ptr(b), 0, 0, 0) < 0:")
+    p.push("        return 0")
+    p.push("    var n = 0")
+    p.push("    var i = 0")
+    p.push("    while i < 128:")
+    p.push("        var v = __peekb(__ptr(b) + i)")
+    p.push("        while v > 0:")
+    p.push("            n += v & 1")
+    p.push("            v = v >> 1")
+    p.push("        i += 1")
+    p.push("    return n")
+    p.push("")
+    p.push("# واگذاری نوبت به رشتهٔ دیگری روی همین پردازنده (۲۴ = sched_yield). در انتظارِ کوتاه")
+    p.push("# بهتر از چرخیدنِ خالی است و برخلاف خواب، حداقل تأخیر ندارد. صفر یعنی موفق.")
+    p.push("pub unsafe fn yield_cpu() -> Int:")
+    p.push("    return __syscall(24, 0, 0, 0, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -36968,7 +36990,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "156548809-782073982"
+    return "51563278-190496320"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

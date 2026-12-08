@@ -369,3 +369,7 @@ unsafe:
     print(pid_signal(pfd, 0))
     print(close(pfd))
     print(pid_fd(999999) < 0)
+
+unsafe:
+    print(cpu_count() >= 1)
+    print(yield_cpu())

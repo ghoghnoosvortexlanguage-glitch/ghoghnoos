@@ -1155,3 +1155,25 @@ pub unsafe fn pid_fd(pid: Int) -> Int:
 # فرایندی نیست، ۱- = اجازه ندارم).
 pub unsafe fn pid_signal(fd: Int, sig: Int) -> Int:
     return __syscall(424, fd, sig, 0, 0, 0, 0)
+
+# شمار پردازنده‌هایی که این فرایند اجازهٔ اجرا رویشان را دارد (۲۰۴ = sched_getaffinity).
+# ماسک ۱۲۸ بایتی جا برای ۱۰۲۴ پردازنده دارد و هر بیت یک پردازنده است، پس بیت‌ها شمرده
+# می‌شوند نه بایت‌ها. صفر یعنی فراخوان شکست خورد یا هیچ پردازنده‌ای باز نمانده.
+pub unsafe fn cpu_count() -> Int:
+    let b = __buf(128)
+    if __syscall(204, 0, 128, __ptr(b), 0, 0, 0) < 0:
+        return 0
+    var n = 0
+    var i = 0
+    while i < 128:
+        var v = __peekb(__ptr(b) + i)
+        while v > 0:
+            n += v & 1
+            v = v >> 1
+        i += 1
+    return n
+
+# واگذاری نوبت به رشتهٔ دیگری روی همین پردازنده (۲۴ = sched_yield). در انتظارِ کوتاه
+# بهتر از چرخیدنِ خالی است و برخلاف خواب، حداقل تأخیر ندارد. صفر یعنی موفق.
+pub unsafe fn yield_cpu() -> Int:
+    return __syscall(24, 0, 0, 0, 0, 0, 0)
