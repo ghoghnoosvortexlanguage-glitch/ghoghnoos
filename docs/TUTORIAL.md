@@ -7503,6 +7503,30 @@ unsafe:
 
 ---
 
+## پلهٔ ۳۱٫۴۷ — پردازندهٔ جاری: `current_cpu`
+
+`allowed_cpus()` می‌گفت کجا *می‌توانیم* اجرا شویم؛ `current_cpu()` (۳۰۹ = getcpu)
+می‌گوید همین حالا کجا اجرا می‌شویم و گرهٔ NUMA را هم می‌دهد: `[cpu، node]`. پس از
+بستن فرایند به یک پردازنده با `pin_cpu`، همان را گزارش می‌کند.
+
+نمونهٔ صد و بیست‌وهشتم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let cpus = allowed_cpus()
+    print(pin_cpu(cpus[0]))
+    let cur = current_cpu()
+    print(cur[0] == cpus[0], cur[1] >= 0)
+```
+```text
+0
+true true
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

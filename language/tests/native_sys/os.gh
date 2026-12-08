@@ -1094,6 +1094,14 @@ unsafe:
     print(signal_wait_value(12))
     print(queue_thread_signal(getpid(), 999999, 12, 1) < 0)
 
+# پردازندهٔ جاری (۳۰۹ = getcpu): پس از بستن فرایند به یک پردازنده، همان را گزارش
+# می‌کند و گرهٔ NUMA نا‌منفی است.
+unsafe:
+    let cpus = allowed_cpus()
+    print(pin_cpu(cpus[0]))
+    let cur = current_cpu()
+    print(cur[0] == cpus[0], cur[1] >= 0)
+
 # انتظار خواندنی (۲۳ = select با مهلت صفر): فایل باز آماده است، توصیف‌گر نامعتبر
 # ۱- می‌دهد و مهلت کوچک هم بی‌آنکه بخوابد برمی‌گردد.
 unsafe:

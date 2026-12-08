@@ -1839,6 +1839,16 @@ pub unsafe fn queue_thread_signal(tgid: Int, tid: Int, sig: Int, value: Int) -> 
     __poke(__ptr(info) + 24, value)
     return __syscall(297, tgid, tid, sig, __ptr(info), 0, 0)
 
+# پردازنده‌ای که این فراخوانی روی آن اجرا شده و گرهٔ NUMA آن (۳۰۹ = getcpu).
+# خروجی `[cpu، node]` است؛ `cpu` همیشه از شمار پردازنده‌های مجاز کمتر است.
+# برخلاف `allowed_cpus` که فهرست اجازه را می‌دهد، این یکی می‌گوید کجا اجرا شدیم.
+pub unsafe fn current_cpu() -> [Int]:
+    let out = __buf(16)
+    let r = __syscall(309, __ptr(out), __ptr(out) + 4, 0, 0, 0, 0)
+    if r < 0:
+        return [0 - 1, 0 - 1]
+    return [__peek32(__ptr(out)), __peek32(__ptr(out) + 4)]
+
 # انتظار برای آماده شدن یک توصیف‌گر (۲۳ = select): `usec` میکروثانیه مهلت است و ۰
 # یعنی همان لحظه بپرس بی‌آنکه بخوابی. خروجی ۱ یعنی آماده است، ۰ یعنی مهلت گذشت و
 # ۱- یعنی خطا (توصیف‌گر نامعتبر). مجموعهٔ ۱۲۸ بایتی fd_set است: خانهٔ `fd / 64` و
