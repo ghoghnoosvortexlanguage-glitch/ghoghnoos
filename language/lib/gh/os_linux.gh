@@ -1722,6 +1722,25 @@ pub unsafe fn clock_shift(ns: Int) -> Int:
     __poke(__ptr(buf) + 8, ns)
     return __syscall(159, __ptr(buf), 0, 0, 0, 0, 0)
 
+# ساختن پیوند نمادین `path` که به `target` اشاره می‌کند (۸۸ = symlink). برخلاف
+# پیوند سخت به فایل موجود نیاز ندارد. صفر یعنی ساخته شد.
+pub unsafe fn make_link(target: Str, path: Str) -> Int:
+    return __syscall(88, __ptr(cstr(target)), __ptr(cstr(path)), 0, 0, 0, 0)
+
+# خواندن مقصد یک پیوند نمادین (۸۹ = readlink). `size` اندازهٔ بافر است و متن
+# برگشتی کوتاه‌تر از آن اگر مقصد بلندتر باشد بریده می‌شود؛ خطا متن خالی می‌دهد.
+pub unsafe fn link_target(path: Str, size: Int) -> Str:
+    let buf = __buf(size + 1)
+    let n = __syscall(89, __ptr(cstr(path)), __ptr(buf), size, 0, 0, 0)
+    if n < 0:
+        return ""
+    return __str_at(__ptr(buf), n)
+
+# گذاشتن مجوز فایل با عدد هشت‌هشتی‌مانند 644 (۹۰ = chmod). صفر یعنی گذاشته شد.
+# پیوند نمادین را دنبال می‌کند؛ برای تغییر خودِ پیوند راهی در این سطح نیست.
+pub unsafe fn set_mode(path: Str, mode: Int) -> Int:
+    return __syscall(90, __ptr(cstr(path)), mode, 0, 0, 0, 0)
+
 # آیا دو توصیف‌گر به یک چیز اشاره می‌کنند؟ (۳۱۲ = kcmp با نوع ۰ = KCMP_FILE).
 # صفر یعنی هر دو همان توصیف‌گر مشترک‌اند (مثل نتیجهٔ `dup_fd`)، ۱ یعنی جدا هستند
 # و منفی خطاست. در هسته‌های سخت‌شده ممکن است ۱- (EPERM) بدهد.

@@ -1154,3 +1154,18 @@ unsafe:
     print(fds_same(ka, 4095) < 0)
     close(ka)
     close(kb)
+
+# پیوند نمادین و مجوز (۸۸ = symlink، ۸۹ = readlink، ۹۰ = chmod): پیوند به فایل
+# هدف اشاره می‌کند، مقصدش خوانده می‌شود، مسیر بی‌پیوند متن خالی می‌دهد و مجوز
+# ۰۶۴۴ (۴۲۰) گذاشته و خوانده می‌شود.
+unsafe:
+    let lp = root + "/link-target.txt"
+    let ll = root + "/link-alias.txt"
+    print(file_write(lp, "abc") > 0)
+    del_file(ll)
+    print(make_link(lp, ll))
+    print(link_target(ll, 256) == lp)
+    print(link_target(root + "/no-such-link", 64) == "")
+    print(set_mode(lp, 420))
+    print(file_mode(lp))
+    del_file(ll)

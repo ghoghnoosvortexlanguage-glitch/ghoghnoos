@@ -26427,6 +26427,25 @@ fn emb_53() -> Str:
     p.push("    __poke(__ptr(buf) + 8, ns)")
     p.push("    return __syscall(159, __ptr(buf), 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# ساختن پیوند نمادین `path` که به `target` اشاره می‌کند (۸۸ = symlink). برخلاف")
+    p.push("# پیوند سخت به فایل موجود نیاز ندارد. صفر یعنی ساخته شد.")
+    p.push("pub unsafe fn make_link(target: Str, path: Str) -> Int:")
+    p.push("    return __syscall(88, __ptr(cstr(target)), __ptr(cstr(path)), 0, 0, 0, 0)")
+    p.push("")
+    p.push("# خواندن مقصد یک پیوند نمادین (۸۹ = readlink). `size` اندازهٔ بافر است و متن")
+    p.push("# برگشتی کوتاه‌تر از آن اگر مقصد بلندتر باشد بریده می‌شود؛ خطا متن خالی می‌دهد.")
+    p.push("pub unsafe fn link_target(path: Str, size: Int) -> Str:")
+    p.push("    let buf = __buf(size + 1)")
+    p.push("    let n = __syscall(89, __ptr(cstr(path)), __ptr(buf), size, 0, 0, 0)")
+    p.push("    if n < 0:")
+    p.push("        return \"\"")
+    p.push("    return __str_at(__ptr(buf), n)")
+    p.push("")
+    p.push("# گذاشتن مجوز فایل با عدد هشت‌هشتی‌مانند 644 (۹۰ = chmod). صفر یعنی گذاشته شد.")
+    p.push("# پیوند نمادین را دنبال می‌کند؛ برای تغییر خودِ پیوند راهی در این سطح نیست.")
+    p.push("pub unsafe fn set_mode(path: Str, mode: Int) -> Int:")
+    p.push("    return __syscall(90, __ptr(cstr(path)), mode, 0, 0, 0, 0)")
+    p.push("")
     p.push("# آیا دو توصیف‌گر به یک چیز اشاره می‌کنند؟ (۳۱۲ = kcmp با نوع ۰ = KCMP_FILE).")
     p.push("# صفر یعنی هر دو همان توصیف‌گر مشترک‌اند (مثل نتیجهٔ `dup_fd`)، ۱ یعنی جدا هستند")
     p.push("# و منفی خطاست. در هسته‌های سخت‌شده ممکن است ۱- (EPERM) بدهد.")
@@ -39290,7 +39309,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "41442573-187987254"
+    return "726376242-604449913"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

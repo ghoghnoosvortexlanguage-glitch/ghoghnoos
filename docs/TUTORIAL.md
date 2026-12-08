@@ -7587,6 +7587,38 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۵۰ — پیوند نمادین و مجوز: `make_link`، `link_target`، `set_mode`
+
+`make_link(target, path)` (۸۸) پیوند نمادین می‌سازد و به فایل موجود نیاز ندارد؛
+`link_target(path, size)` (۸۹) مقصدش را می‌خواند و برای مسیر بی‌پیوند متن خالی
+می‌دهد. `set_mode(path, 420)` (۹۰) مجوز می‌گذارد؛ ۴۲۰ همان ۰۶۴۴ است و `file_mode`
+بازش می‌خواند.
+
+نمونهٔ صد و سی‌ویکم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let p = "/tmp/link-demo-target.txt"
+    let l = "/tmp/link-demo-alias.txt"
+    file_write(p, "abc")
+    del_file(l)
+    print(make_link(p, l))
+    print(link_target(l, 256) == p)
+    print(set_mode(p, 420))
+    print(file_mode(p))
+    del_file(l)
+```
+```text
+0
+true
+0
+420
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در
