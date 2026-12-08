@@ -852,3 +852,13 @@ unsafe:
     print(interval_set(1, 3600, 0))
     let v = interval_left(1)
     print(v[0] == 3600)
+
+# ppoll با ماسک سیگنال (۲۷۱): ماسک صفر مثل poll_ready_ns، و ماسکی که SIGUSR1
+# (بیت ۹) را می‌بندد فقط در طول انتظار اثر دارد؛ fd آماده فوراً برمی‌گردد و
+# fd ناآماده با مهلت صفر فهرست خالی می‌دهد.
+unsafe:
+    let ev = event_new(0, 0)
+    event_add(ev, 1)
+    print(poll_ready_mask([ev], false, 0, 0) == [ev])
+    let ev2 = event_new(0, 0)
+    print(poll_ready_mask([ev2], false, 0, 1 << 9) == [])

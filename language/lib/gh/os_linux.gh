@@ -1377,6 +1377,41 @@ pub unsafe fn poll_ready_ns(fds: [Int], for_write: Bool, timeout_ns: Int) -> [In
         i = i + 1
     return out
 
+# همان انتظار با ماسک سیگنال (۲۷۱ = ppoll): تا وقتی منتظریم، ماسک سیگنال موقتاً
+# با `mask` عوض می‌شود و پس از بازگشت به حال قبل برمی‌گردد. هر بیتی که روشن باشد
+# آن سیگنال در طول انتظار بسته است (بیت سیگنال n = 1 << (n-1)). ماسک صفر مثل
+# `poll_ready_ns` است. فهرست خالی یعنی هیچ‌کدام آماده نشد یا خطا.
+pub unsafe fn poll_ready_mask(fds: [Int], for_write: Bool, timeout_ns: Int, mask: Int) -> [Int]:
+    var out: [Int] = []
+    let n = len(fds)
+    if n == 0:
+        return out
+    var ev = 1
+    if for_write:
+        ev = 4
+    let b = __buf(n * 8)
+    var i = 0
+    for fd in fds:
+        __poke32(__ptr(b) + i * 8, fd)
+        __poke32(__ptr(b) + i * 8 + 4, ev)
+        i = i + 1
+    let ts = __buf(16)
+    var tsp = 0
+    if timeout_ns >= 0:
+        __poke(__ptr(ts), timeout_ns / 1000000000)
+        __poke(__ptr(ts) + 8, timeout_ns % 1000000000)
+        tsp = __ptr(ts)
+    let m = __buf(8)
+    __poke(__ptr(m), mask)
+    if __syscall(271, __ptr(b), n, tsp, __ptr(m), 8, 0) < 0:
+        return out
+    i = 0
+    for fd in fds:
+        if __peek32(__ptr(b) + i * 8 + 4) / 65536 != 0:
+            out.push(fd)
+        i = i + 1
+    return out
+
 # خوابیدن به اندازهٔ `n` نانوثانیه (۳۵ = nanosleep). ساختار زمان دو فیلد ۶۴بیتی
 # است (ثانیه در ۰، نانوثانیه در ۸) و نوشتن حافظه در زبان ۳۲بیتی است، پس هر فیلد
 # از دو نیمه نوشته می‌شود؛ نیمهٔ بالا صفر است چون `n` مثبت و ۶۴بیتی است.
