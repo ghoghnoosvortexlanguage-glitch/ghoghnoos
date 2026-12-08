@@ -130,6 +130,19 @@ pub unsafe fn file_append(path: Str, text: Str) -> Int:
 pub unsafe fn seek_to(fd: Int, offset: Int) -> Int:
     return __syscall(8, fd, offset, 0, 0, 0, 0)
 
+# اندازهٔ فایلِ باز، از راه رفتن به انتها (۸ = lseek با حالت ۲ = از انتها). برای لوله و
+# سوکت معنی ندارد و `-1` می‌دهد. جایش را به نشانیِ `from` می‌برد، پس `file_at` را
+# خراب نمی‌کند اگر بعدش دوباره نشانی داده شود.
+pub unsafe fn file_len(fd: Int) -> Int:
+    return __syscall(8, fd, 0, 2, 0, 0, 0)
+
+# جا دادنِ جای خالی برای فایل (۲۸۵ = fallocate). `mode` صفر یعنی فایل تا `offset+len`
+# بزرگ می‌شود؛ `1` (نگه‌داشتن اندازه) بزرگ نمی‌کند؛ `3` یعنی `1|2` سوراخ می‌کند و
+# داده را صفر می‌کند؛ `4` بازه را صفر می‌کند و اگر لازم باشد بزرگ هم می‌کند. برخلاف
+# نوشتنِ صفر، داده واقعاً نوشته نمی‌شود، پس برای فایل بزرگ ارزان است. صفر یعنی موفق.
+pub unsafe fn alloc_range(fd: Int, mode: Int, offset: Int, len: Int) -> Int:
+    return __syscall(285, fd, mode, offset, len, 0, 0)
+
 # خواندن `len` بایت از میانهٔ فایل، از بایت `from`. کل فایل در حافظه نمی‌آید،
 # پس برای فایل بزرگ هم همان اندازهٔ خواسته‌شده خوانده می‌شود.
 pub unsafe fn file_at(path: Str, from: Int, len: Int) -> Str:

@@ -588,3 +588,15 @@ unsafe:
     print(read_all(fd, 6))
     print(seal_fd(fd, 8))
     print(write_all(fd, "x"))
+
+unsafe:
+    let fd = mem_fd("sparse", 2)
+    print(write_all(fd, "abcd"))
+    print(seek_to(fd, 0))
+    print(file_len(fd))
+    print(alloc_range(fd, 0, 0, 12))
+    print(file_len(fd))
+    print(seek_to(fd, 0))
+    print(read_all(fd, 4))
+    print(alloc_range(fd, 3, 0, 4))
+    print(file_len(fd))

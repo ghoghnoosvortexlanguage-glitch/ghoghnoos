@@ -24730,6 +24730,19 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn seek_to(fd: Int, offset: Int) -> Int:")
     p.push("    return __syscall(8, fd, offset, 0, 0, 0, 0)")
     p.push("")
+    p.push("# اندازهٔ فایلِ باز، از راه رفتن به انتها (۸ = lseek با حالت ۲ = از انتها). برای لوله و")
+    p.push("# سوکت معنی ندارد و `-1` می‌دهد. جایش را به نشانیِ `from` می‌برد، پس `file_at` را")
+    p.push("# خراب نمی‌کند اگر بعدش دوباره نشانی داده شود.")
+    p.push("pub unsafe fn file_len(fd: Int) -> Int:")
+    p.push("    return __syscall(8, fd, 0, 2, 0, 0, 0)")
+    p.push("")
+    p.push("# جا دادنِ جای خالی برای فایل (۲۸۵ = fallocate). `mode` صفر یعنی فایل تا `offset+len`")
+    p.push("# بزرگ می‌شود؛ `1` (نگه‌داشتن اندازه) بزرگ نمی‌کند؛ `3` یعنی `1|2` سوراخ می‌کند و")
+    p.push("# داده را صفر می‌کند؛ `4` بازه را صفر می‌کند و اگر لازم باشد بزرگ هم می‌کند. برخلاف")
+    p.push("# نوشتنِ صفر، داده واقعاً نوشته نمی‌شود، پس برای فایل بزرگ ارزان است. صفر یعنی موفق.")
+    p.push("pub unsafe fn alloc_range(fd: Int, mode: Int, offset: Int, len: Int) -> Int:")
+    p.push("    return __syscall(285, fd, mode, offset, len, 0, 0)")
+    p.push("")
     p.push("# خواندن `len` بایت از میانهٔ فایل، از بایت `from`. کل فایل در حافظه نمی‌آید،")
     p.push("# پس برای فایل بزرگ هم همان اندازهٔ خواسته‌شده خوانده می‌شود.")
     p.push("pub unsafe fn file_at(path: Str, from: Int, len: Int) -> Str:")
@@ -37514,7 +37527,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "754110483-489093630"
+    return "209891097-150137151"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
