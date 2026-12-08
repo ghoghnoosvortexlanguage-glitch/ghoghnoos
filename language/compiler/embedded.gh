@@ -24643,6 +24643,12 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn close(fd: Int) -> Int:")
     p.push("    return __syscall(3, fd, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# بستن یک بازهٔ پیوسته از توصیف‌گرها (۴۳۶ = close_range): هر توصیف‌گر از `first` تا")
+    p.push("# `last`، خودشان هم، بسته می‌شود. پرچم ۴ (CLOSE_RANGE_CLOEXEC) به‌جای بستن، آن‌ها را")
+    p.push("# «فقط هنگام exec» می‌بندد. یک فراخوانی جای حلقهٔ `close` است. خروجی ۰ یا منفی.")
+    p.push("pub unsafe fn close_range(first: Int, last: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(436, first, last, flags, 0, 0, 0)")
+    p.push("")
     p.push("# پایان فرایند با کد خروج؛ این تابع برنمی‌گردد.")
     p.push("pub unsafe fn exit_now(code: Int) -> Int:")
     p.push("    return __syscall(60, code, 0, 0, 0, 0, 0)")
@@ -37423,7 +37429,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "117723765-259078129"
+    return "453232398-170830305"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -43,6 +43,12 @@ pub unsafe fn read_all(fd: Int, size: Int) -> Str:
 pub unsafe fn close(fd: Int) -> Int:
     return __syscall(3, fd, 0, 0, 0, 0, 0)
 
+# بستن یک بازهٔ پیوسته از توصیف‌گرها (۴۳۶ = close_range): هر توصیف‌گر از `first` تا
+# `last`، خودشان هم، بسته می‌شود. پرچم ۴ (CLOSE_RANGE_CLOEXEC) به‌جای بستن، آن‌ها را
+# «فقط هنگام exec» می‌بندد. یک فراخوانی جای حلقهٔ `close` است. خروجی ۰ یا منفی.
+pub unsafe fn close_range(first: Int, last: Int, flags: Int) -> Int:
+    return __syscall(436, first, last, flags, 0, 0, 0)
+
 # پایان فرایند با کد خروج؛ این تابع برنمی‌گردد.
 pub unsafe fn exit_now(code: Int) -> Int:
     return __syscall(60, code, 0, 0, 0, 0, 0)
