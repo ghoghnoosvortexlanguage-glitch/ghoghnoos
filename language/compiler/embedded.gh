@@ -26050,6 +26050,42 @@ fn emb_52() -> Str:
     p.push("        return \"\"")
     p.push("    return __str_at(__ptr(buf), got)")
     p.push("")
+    p.push("# نوشتن متن در فایل روی همان صف io_uring (عملیات ۲ = WRITEV): یک SQE با اشاره‌گر")
+    p.push("# به iovecِ متن نوشته می‌شود و با یک `io_uring_enter` هسته خودش می‌نویسد.")
+    p.push("# شمار بایت نوشته‌شده برمی‌گردد؛ اگر صف یا نقشه‌کردن یا بازکردن فایل شکست بخورد −۱.")
+    p.push("pub unsafe fn uring_write(path: Str, text: Str) -> Int:")
+    p.push("    let p = __buf(120)")
+    p.push("    let rf = uring_setup(4, __ptr(p))")
+    p.push("    if rf < 0:")
+    p.push("        return 0 - 1")
+    p.push("    let sq_n = __peek32(__ptr(p))")
+    p.push("    let cq_n = __peek32(__ptr(p) + 4)")
+    p.push("    let sq_tail = __peek32(__ptr(p) + 44)")
+    p.push("    let array_at = __peek32(__ptr(p) + 64)")
+    p.push("    let cqes_at = __peek32(__ptr(p) + 100)")
+    p.push("    let sq = __syscall(9, 0, array_at + sq_n * 4, 3, 1, rf, 0)")
+    p.push("    let cq = __syscall(9, 0, cqes_at + cq_n * 16, 3, 1, rf, 134217728)")
+    p.push("    let se = __syscall(9, 0, sq_n * 64, 3, 1, rf, 268435456)")
+    p.push("    let f = open_write(path)")
+    p.push("    if sq < 0 or cq < 0 or se < 0 or f < 0:")
+    p.push("        close(f)")
+    p.push("        close(rf)")
+    p.push("        return 0 - 1")
+    p.push("    let n = bytes_len(bytes(text))")
+    p.push("    let iov = __buf(16)")
+    p.push("    __poke(__ptr(iov), __ptr(text))")
+    p.push("    __poke(__ptr(iov) + 8, n)")
+    p.push("    __pokeb(se, 2)")
+    p.push("    __poke(se + 4, f)")
+    p.push("    __poke(se + 16, __ptr(iov))")
+    p.push("    __pokeb(se + 24, 1)")
+    p.push("    __pokeb(sq + sq_tail, 1)")
+    p.push("    __syscall(426, rf, 1, 1, 1, 0, 0)")
+    p.push("    let got = __peek32(cq + cqes_at + 8)")
+    p.push("    close(f)")
+    p.push("    close(rf)")
+    p.push("    return got")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37262,7 +37298,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "705580757-12667225"
+    return "741286672-28369315"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

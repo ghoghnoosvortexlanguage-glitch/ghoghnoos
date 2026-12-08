@@ -497,3 +497,8 @@ unsafe:
     let rp = join_path(root, "ring.txt")
     write_file(rp, "hello")
     print(uring_read(rp, 32))
+
+unsafe:
+    let wp = join_path(root, "ringw.txt")
+    print(uring_write(wp, "hi"))
+    print(read_file(wp))
