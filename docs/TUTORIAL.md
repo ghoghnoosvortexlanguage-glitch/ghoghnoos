@@ -6824,6 +6824,33 @@ true
 0 0
 ```
 
+## پلهٔ ۳۱٫۲۴ — سقف منابع: `limit_get` و `limit_set`
+
+هر فرایند سقف دارد: چند توصیف‌گر فایل، چقدر پشته، چند فرایند. هر سقف دو عدد است:
+«نرم» که خودِ فرایند می‌تواند پایین بیاورد و «سخت» که فقط با امتیاز بالا بالا
+می‌رود. `limit_get(resource)` جفت `[نرم، سخت]` را می‌دهد (getrlimit، ۹۷) و
+`limit_set(resource, soft, hard)` عوضش می‌کند (setrlimit، ۱۶۰). منبع ۷ سقف
+توصیف‌گرهای فایل است. مقدار ۱- یعنی بی‌سقف.
+
+نمونهٔ صد و پنجم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let nl = limit_get(7)
+    print(len(nl), nl[0] > 0, nl[1] >= nl[0])
+    print(limit_set(7, nl[0], nl[1]))
+    print(limit_set(7, 1000000000, 1) < 0)
+    print(len(limit_get(99)))
+```
+```text
+2 true true
+0
+true
+0
+```
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`

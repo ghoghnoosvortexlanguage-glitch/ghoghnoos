@@ -639,6 +639,26 @@ pub unsafe fn dup2_fd(fd: Int, into: Int) -> Int:
 pub unsafe fn dup3_fd(fd: Int, into: Int, flags: Int) -> Int:
     return __syscall(292, fd, into, flags, 0, 0, 0)
 
+# سقف منابع فرایند (۹۷ = getrlimit): [نرم، سخت]. نرم را خود فرایند می‌تواند
+# پایین بیاورد، سخت را فقط با امتیاز بالا. مقدار ۱- یعنی بی‌سقف (RLIM_INFINITY).
+# منابع: ۰ پردازنده، ۱ اندازهٔ فایل، ۴ هسته، ۶ فرایند، ۷ توصیف‌گر فایل،
+# ۳ پشته، ۸ حافظهٔ مقیم. منبع نامعتبر فهرست خالی می‌دهد.
+pub unsafe fn limit_get(resource: Int) -> [Int]:
+    let rl = __buf(16)
+    if __syscall(97, resource, __ptr(rl), 0, 0, 0, 0) != 0:
+        return []
+    let soft = __peek32(__ptr(rl)) + __peek32(__ptr(rl) + 4) * 4294967296
+    let hard = __peek32(__ptr(rl) + 8) + __peek32(__ptr(rl) + 12) * 4294967296
+    return [soft, hard]
+
+# گذاشتن سقف یک منبع (۱۶۰ = setrlimit). نرم بزرگ‌تر از سخت EINVAL (منفی) می‌دهد،
+# و بالا بردن سخت بدون امتیاز EPERM. صفر یعنی موفق.
+pub unsafe fn limit_set(resource: Int, soft: Int, hard: Int) -> Int:
+    let rl = __buf(16)
+    __poke(__ptr(rl), soft)
+    __poke(__ptr(rl) + 8, hard)
+    return __syscall(160, resource, __ptr(rl), 0, 0, 0, 0)
+
 # خواندن یک عدد ۶۴بیتی بی‌علامت از حافظه؛ زبان فقط ۳۲ بیت می‌خواند، پس دو نیمه
 # خوانده و بالا در ۲³² ضرب می‌شود.
 unsafe fn read_u64(p: Int) -> Int:

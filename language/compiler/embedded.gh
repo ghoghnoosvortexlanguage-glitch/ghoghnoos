@@ -25340,9 +25340,29 @@ fn emb_53() -> Str:
     p.push("")
     p.push("# همان کار dup2 (۳۳) ولی یک‌مرحله‌ای با پرچم (۲۹۲ = dup3): `into` را می‌بندد و")
     p.push("# `fd` را روی آن می‌نشاند، و در همین یک فراخوانی پرچم می‌گیرد. پرچم‌ها: ۰ = هیچ،")
-    p.push("# ۲۰۰۰۰۰۰ (O_CLOEXEC) = هنگام exec بسته شود. `fd` و `into` یکی نباشند (EINVAL).")
+    p.push("# ۲۰۰۰۰۰۰_هشت‌هشتی (۵۲۴۲۸۸ = O_CLOEXEC) = هنگام exec بسته شود. `fd` و `into` یکی نباشند (EINVAL).")
     p.push("pub unsafe fn dup3_fd(fd: Int, into: Int, flags: Int) -> Int:")
     p.push("    return __syscall(292, fd, into, flags, 0, 0, 0)")
+    p.push("")
+    p.push("# سقف منابع فرایند (۹۷ = getrlimit): [نرم، سخت]. نرم را خود فرایند می‌تواند")
+    p.push("# پایین بیاورد، سخت را فقط با امتیاز بالا. مقدار ۱- یعنی بی‌سقف (RLIM_INFINITY).")
+    p.push("# منابع: ۰ پردازنده، ۱ اندازهٔ فایل، ۴ هسته، ۶ فرایند، ۷ توصیف‌گر فایل،")
+    p.push("# ۳ پشته، ۸ حافظهٔ مقیم. منبع نامعتبر فهرست خالی می‌دهد.")
+    p.push("pub unsafe fn limit_get(resource: Int) -> [Int]:")
+    p.push("    let rl = __buf(16)")
+    p.push("    if __syscall(97, resource, __ptr(rl), 0, 0, 0, 0) != 0:")
+    p.push("        return []")
+    p.push("    let soft = __peek32(__ptr(rl)) + __peek32(__ptr(rl) + 4) * 4294967296")
+    p.push("    let hard = __peek32(__ptr(rl) + 8) + __peek32(__ptr(rl) + 12) * 4294967296")
+    p.push("    return [soft, hard]")
+    p.push("")
+    p.push("# گذاشتن سقف یک منبع (۱۶۰ = setrlimit). نرم بزرگ‌تر از سخت EINVAL (منفی) می‌دهد،")
+    p.push("# و بالا بردن سخت بدون امتیاز EPERM. صفر یعنی موفق.")
+    p.push("pub unsafe fn limit_set(resource: Int, soft: Int, hard: Int) -> Int:")
+    p.push("    let rl = __buf(16)")
+    p.push("    __poke(__ptr(rl), soft)")
+    p.push("    __poke(__ptr(rl) + 8, hard)")
+    p.push("    return __syscall(160, resource, __ptr(rl), 0, 0, 0, 0)")
     p.push("")
     p.push("# خواندن یک عدد ۶۴بیتی بی‌علامت از حافظه؛ زبان فقط ۳۲ بیت می‌خواند، پس دو نیمه")
     p.push("# خوانده و بالا در ۲³² ضرب می‌شود.")
@@ -38852,7 +38872,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "385690591-654739525"
+    return "940367743-440654320"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
