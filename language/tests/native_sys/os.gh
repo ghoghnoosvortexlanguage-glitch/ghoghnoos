@@ -1059,3 +1059,12 @@ unsafe:
     print(signal_handle(13, 0, 0))
     print(signal_handle(9, 0, 0) < 0)
     print(signal_handle(0, 0, 0) < 0)
+
+# برداشتن سیگنال بسته‌شده (۱۲۸ = rt_sigtimedwait با مهلت صفر): صف خالی ۱۱- می‌دهد،
+# بعد از بستن و فرستادن SIGUSR1 شمارهٔ ۱۰ برمی‌گردد و صف دوباره خالی است.
+unsafe:
+    print(signal_wait(10) < 0)
+    print(block_signal(10))
+    print(signal_to(getpid(), 10))
+    print(signal_wait(10))
+    print(signal_wait(10) < 0)

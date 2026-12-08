@@ -26438,6 +26438,18 @@ fn emb_53() -> Str:
     p.push("    __poke(__ptr(act) + 24, 0)")
     p.push("    return __syscall(13, sig, __ptr(act), 0, 8, 0, 0)")
     p.push("")
+    p.push("# برداشتن یک سیگنالِ بسته‌شده (۱۲۸ = rt_sigtimedwait بی‌مهلت: ساختار زمانی صفر).")
+    p.push("# سیگنالی که با `block_signal` بسته شده کشنده نیست و این‌جا در صف می‌ماند؛ خروجی")
+    p.push("# شمارهٔ همان سیگنال است. اگر چیزی در صف نباشد ۱۱- (EAGAIN) می‌دهد بی‌آنکه منتظر")
+    p.push("# بماند، پس در حلقهٔ رویداد می‌شود هر بار یک‌بار صدا زد و صف را خالی کرد.")
+    p.push("# `info` ساختار ۱۲۸ بایتی siginfo است و می‌شود بعدش با `__peek` خواند.")
+    p.push("pub unsafe fn signal_wait(sig: Int) -> Int:")
+    p.push("    let set = __buf(8)")
+    p.push("    let info = __buf(128)")
+    p.push("    let ts = __buf(16)")
+    p.push("    __poke(__ptr(set), 1 << (sig - 1))")
+    p.push("    return __syscall(128, __ptr(set), __ptr(info), __ptr(ts), 8, 0, 0)")
+    p.push("")
     p.push("# خواباندن همین رشته برای `ns` نانوثانیه (۳۵ = nanosleep). رکورد timespec دو عدد")
     p.push("# ۶۴بیتی است: ثانیه و نانوثانیه؛ عدد بزرگ‌تر را خودمان به ثانیه می‌شکنیم، چون هسته")
     p.push("# نانوثانیهٔ بزرگ‌تر از یک ثانیه را رد می‌کند. صفر یعنی کامل خوابید، ۴- یعنی با")
@@ -39141,7 +39153,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "606751299-979801321"
+    return "586569117-990042196"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
