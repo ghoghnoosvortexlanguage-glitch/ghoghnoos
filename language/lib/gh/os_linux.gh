@@ -1763,3 +1763,54 @@ pub unsafe fn uring_write(path: Str, text: Str) -> Int:
     close(f)
     close(rf)
     return got
+
+# برش بایتی از یک متن، برای آفست‌هایی که روی نویسه نمی‌افتند (محیط بایت‌محور است):
+# بایت‌ها در بافر تازه کپی می‌شوند چون متن زبان طول دارد و صفر پایانی لازم دارد.
+unsafe fn str_span(s: Str, from: Int, cnt: Int) -> Str:
+    if cnt <= 0:
+        return ""
+    let buf = __buf(cnt + 1)
+    __memcpy(__ptr(buf), __ptr(s) + from, cnt)
+    __pokeb(__ptr(buf) + cnt, 0)
+    return __str_at(__ptr(buf), cnt)
+
+# یک تکه از محیط («نام=مقدار») را به جفت [نام، مقدار] می‌شکند؛ تکهٔ بی‌علامت مساوی
+# نام کامل و مقدار خالی می‌گیرد.
+fn env_pair(item: Str) -> [Str]:
+    let n = bytes_len(bytes(item))
+    let eq = find(item, "=", 0)
+    if eq <= 0:
+        return [item, ""]
+    var out: [Str] = [item, ""]
+    unsafe:
+        out = [str_span(item, 0, eq), str_span(item, eq + 1, n - eq - 1)]
+    return out
+
+# محیطِ همین فرایند به‌صورت جفت‌های [نام، مقدار]. محل آن `/proc/self/environ` است چون
+# فضای محیط هنگام exec ساخته می‌شود و در آرگومان‌های برنامه نمی‌آید؛ هسته تکه‌ها را پشت
+# سر هم و با بایت صفر جدا می‌گذارد. فایل نخواندنی ⇒ فهرست خالی.
+pub unsafe fn env_list() -> [[Str]]:
+    var out: [[Str]] = []
+    let fd = open_read("/proc/self/environ")
+    if fd < 0:
+        return out
+    let raw = read_all(fd, 262144)
+    close(fd)
+    let n = bytes_len(bytes(raw))
+    var off = 0
+    while off < n:
+        var ln = 0
+        while off + ln < n and __peekb(__ptr(raw) + off + ln) != 0:
+            ln += 1
+        if ln > 0:
+            out.push(env_pair(__str_at(__ptr(raw) + off, ln)))
+        off += ln + 1
+    return out
+
+# مقدار یک متغیر محیطی؛ نبودنش متن خالی است (نه خطا)، چون نبودِ متغیر در محیط
+# حالت عادی است و برنامه باید خودش تصمیم بگیرد چه پیش‌فرضی بگذارد.
+pub unsafe fn env_of(name: Str) -> Str:
+    for pair in env_list():
+        if pair[0] == name:
+            return pair[1]
+    return ""

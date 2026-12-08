@@ -622,3 +622,19 @@ unsafe:
     print(this_cpu() >= 0)
     print(pin_cpu(c))
     print(this_cpu() == c)
+
+# متغیرهای محیطی: نیاز به exec ندارند و از `/proc/self/environ` خوانده می‌شوند.
+# آزمون به مقدار ماشین وابسته نیست: نامی که وجود ندارد باید خالی باشد و هر جفت
+# باید نامی ناتهی و دو تکه داشته باشد؛ متغیری که آزمون‌گر ست می‌کند، اگر رسیده باشد،
+# باید همان مقدار را بدهد.
+unsafe:
+    print("[", env_of("__GH_NO_SUCH_VAR_9X"), "]")
+    let tv = env_of("GH_TEST_VAR")
+    print(tv == "" or tv == "val")
+    var bad = 0
+    var seen = 0
+    for pair in env_list():
+        seen += 1
+        if len(pair) != 2 or pair[0] == "":
+            bad += 1
+    print(bad, seen >= bad)
