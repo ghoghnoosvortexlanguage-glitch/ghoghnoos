@@ -25802,6 +25802,16 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn futex_wake(addr: Int, n: Int) -> Int:")
     p.push("    return __syscall(202, addr, 1, n, 0, 0, 0)")
     p.push("")
+    p.push("# گروه فرایندِ یک فرایند (۱۲۱ = getpgid؛ صفر یعنی همین فرایند). گروه همان چیزی است که")
+    p.push("# یک سیگنال به همهٔ اعضایش می‌رسد و پایانه با Ctrl-C به آن می‌فرستد. منفی یعنی خطا.")
+    p.push("pub unsafe fn proc_group(pid: Int) -> Int:")
+    p.push("    return __syscall(121, pid, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# گذاشتن گروه فرایند (۱۰۹ = setpgid). با صفر برای هر دو، فرایند گروه تازه‌ای به نام")
+    p.push("# خودش می‌سازد و از گروه پایانه جدا می‌شود، پس Ctrl-C دیگر به آن نمی‌رسد. صفر یعنی موفق.")
+    p.push("pub unsafe fn set_proc_group(pid: Int, pgid: Int) -> Int:")
+    p.push("    return __syscall(109, pid, pgid, 0, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37014,7 +37024,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "434043329-155003347"
+    return "40363098-781008224"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -1201,3 +1201,13 @@ pub unsafe fn futex_wait(addr: Int, expect: Int, timeout_ns: Int) -> Int:
 # خروجی شمار رشته‌های بیدارشده است؛ صفر یعنی کسی منتظر نبود و این خطا نیست.
 pub unsafe fn futex_wake(addr: Int, n: Int) -> Int:
     return __syscall(202, addr, 1, n, 0, 0, 0)
+
+# گروه فرایندِ یک فرایند (۱۲۱ = getpgid؛ صفر یعنی همین فرایند). گروه همان چیزی است که
+# یک سیگنال به همهٔ اعضایش می‌رسد و پایانه با Ctrl-C به آن می‌فرستد. منفی یعنی خطا.
+pub unsafe fn proc_group(pid: Int) -> Int:
+    return __syscall(121, pid, 0, 0, 0, 0, 0)
+
+# گذاشتن گروه فرایند (۱۰۹ = setpgid). با صفر برای هر دو، فرایند گروه تازه‌ای به نام
+# خودش می‌سازد و از گروه پایانه جدا می‌شود، پس Ctrl-C دیگر به آن نمی‌رسد. صفر یعنی موفق.
+pub unsafe fn set_proc_group(pid: Int, pgid: Int) -> Int:
+    return __syscall(109, pid, pgid, 0, 0, 0, 0)

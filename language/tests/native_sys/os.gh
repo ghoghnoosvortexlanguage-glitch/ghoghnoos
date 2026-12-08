@@ -389,3 +389,7 @@ unsafe:
     print(futex_wait(__ptr(fb), 0, 2000000))
     print(futex_wake(__ptr(fb), 1))
     print(futex_wait(__ptr(fb), 7, 0))
+
+unsafe:
+    print(set_proc_group(0, 0))
+    print(proc_group(0) == getpid())
