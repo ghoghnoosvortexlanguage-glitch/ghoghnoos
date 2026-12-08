@@ -929,3 +929,12 @@ unsafe:
     print(prio_max(0), prio_min(0))
     print(prio_max(9) < 0)
     print(rr_interval(0) >= 0)
+
+# capget (۱۲۵): دو عدد ۶۴بیتی [مؤثر، مجاز]؛ مجاز همیشه مؤثر را در خود دارد و
+# فرایند ناموجود فهرست خالی می‌دهد. (setsid اینجا آزمون‌پذیر نیست: فرایند خودش
+# سرگروه است و EPERM می‌گیرد.)
+unsafe:
+    let caps = capabilities(0)
+    print(len(caps) == 2)
+    print((caps[1] & caps[0]) == caps[0])
+    print(len(capabilities(999999)))

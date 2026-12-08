@@ -25379,7 +25379,7 @@ fn emb_53() -> Str:
     p.push("    return __syscall(144, pid, policy, __ptr(sp), 0, 0, 0)")
     p.push("")
     p.push("# بالاترین و پایین‌ترین اولویت مجاز یک سیاست (۱۴۶/۱۴۷ = sched_get_priority_max/min).")
-    p.push("# برای سیاست عادی هر دو صفر است و برای FIFO و نوبتی بازهٔ ۰ تا ۹۹. سیاست نامعتبر")
+    p.push("# برای سیاست عادی هر دو صفر است و برای FIFO و نوبتی بازهٔ ۱ تا ۹۹. سیاست نامعتبر")
     p.push("# EINVAL (منفی) می‌دهد.")
     p.push("pub unsafe fn prio_max(policy: Int) -> Int:")
     p.push("    return __syscall(146, policy, 0, 0, 0, 0, 0)")
@@ -25692,6 +25692,20 @@ fn emb_53() -> Str:
     p.push("# شناسهٔ فرایند پدر (۱۱۰ = getppid)؛ برای ریشه صفر است.")
     p.push("pub unsafe fn getppid() -> Int:")
     p.push("    return __syscall(110, 0, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# توان‌های فرایند (۱۲۵ = capget): [مؤثر، مجاز]. هر کدام یک عدد ۶۴بیتی است که بیت")
+    p.push("# n یعنی توان شمارهٔ n. نسخهٔ ساختار هشت‌هشتی 0x20080522 (۵۳۷۳۹۶۵۱۴) است و")
+    p.push("# هسته نسخهٔ دیگری نمی‌پذیرد. فرایند ناموجود فهرست خالی می‌دهد.")
+    p.push("pub unsafe fn capabilities(pid: Int) -> [Int]:")
+    p.push("    let hdr = __buf(8)")
+    p.push("    __poke32(__ptr(hdr), 537396514)")
+    p.push("    __poke32(__ptr(hdr) + 4, pid)")
+    p.push("    let data = __buf(16)")
+    p.push("    if __syscall(125, __ptr(hdr), __ptr(data), 0, 0, 0, 0) != 0:")
+    p.push("        return []")
+    p.push("    let eff = __peek32(__ptr(data)) + __peek32(__ptr(data) + 4) * 4294967296")
+    p.push("    let perm = __peek32(__ptr(data) + 8) + __peek32(__ptr(data) + 12) * 4294967296")
+    p.push("    return [eff, perm]")
     p.push("")
     p.push("# گذاشتن ماسک مجوز فایل‌های تازه (۹۵ = umask)؛ مقدار قبلی را برمی‌گرداند،")
     p.push("# پس برای برگرداندن حالت کافی است خروجی را دوباره به آن بدهی. بیت ۹ تا ۰.")
@@ -38912,7 +38926,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "271888231-179158403"
+    return "387459686-167500617"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

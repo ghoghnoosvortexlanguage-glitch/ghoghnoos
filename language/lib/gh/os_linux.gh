@@ -988,6 +988,20 @@ pub unsafe fn getegid() -> Int:
 pub unsafe fn getppid() -> Int:
     return __syscall(110, 0, 0, 0, 0, 0, 0)
 
+# توان‌های فرایند (۱۲۵ = capget): [مؤثر، مجاز]. هر کدام یک عدد ۶۴بیتی است که بیت
+# n یعنی توان شمارهٔ n. نسخهٔ ساختار هشت‌هشتی 0x20080522 (۵۳۷۳۹۶۵۱۴) است و
+# هسته نسخهٔ دیگری نمی‌پذیرد. فرایند ناموجود فهرست خالی می‌دهد.
+pub unsafe fn capabilities(pid: Int) -> [Int]:
+    let hdr = __buf(8)
+    __poke32(__ptr(hdr), 537396514)
+    __poke32(__ptr(hdr) + 4, pid)
+    let data = __buf(16)
+    if __syscall(125, __ptr(hdr), __ptr(data), 0, 0, 0, 0) != 0:
+        return []
+    let eff = __peek32(__ptr(data)) + __peek32(__ptr(data) + 4) * 4294967296
+    let perm = __peek32(__ptr(data) + 8) + __peek32(__ptr(data) + 12) * 4294967296
+    return [eff, perm]
+
 # گذاشتن ماسک مجوز فایل‌های تازه (۹۵ = umask)؛ مقدار قبلی را برمی‌گرداند،
 # پس برای برگرداندن حالت کافی است خروجی را دوباره به آن بدهی. بیت ۹ تا ۰.
 pub unsafe fn umask(mask: Int) -> Int:
