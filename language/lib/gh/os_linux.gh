@@ -2319,3 +2319,21 @@ pub unsafe fn shm_detach(addr: Int) -> Int:
 pub unsafe fn shm_control(id: Int, cmd: Int) -> Int:
     let info = __buf(64)
     return __syscall(31, id, cmd, __ptr(info), 0, 0, 0)
+
+# پشتهٔ جانشینِ سیگنال (۱۳۱ = sigaltstack) را می‌نشاند. ساختار ۲۴ بایتی است:
+# نشانی در بایت ۰، پرچم در ۸ و اندازه در ۱۶. پرچم صفر یعنی پشتهٔ عادی؛ `SS_DISABLE`
+# (۲) خاموشش می‌کند و `SS_AUTODISARM` (۲۱۴۷۴۸۳۶۴۸) پس از هر سیگنال خودش خاموش می‌شود.
+pub unsafe fn alt_stack_set(sp: Int, size: Int, flags: Int) -> Int:
+    let st = __buf(24)
+    __poke(__ptr(st), sp)
+    __poke(__ptr(st) + 8, flags)
+    __poke(__ptr(st) + 16, size)
+    return __syscall(131, __ptr(st), 0, 0, 0, 0, 0)
+
+# تنظیم فعلی پشتهٔ سیگنال را می‌خواند و [نشانی، پرچم، اندازه] می‌دهد؛ خطا فهرست
+# خالی. اندازه در حالت خاموش صفر است، پس تنها راه فهمیدنِ روشن بودن، پرچم است.
+pub unsafe fn alt_stack_get() -> [Int]:
+    let st = __buf(24)
+    if __syscall(131, 0, __ptr(st), 0, 0, 0, 0) != 0:
+        return []
+    return [__peek(__ptr(st)), __peek32(__ptr(st) + 8), __peek(__ptr(st) + 16)]

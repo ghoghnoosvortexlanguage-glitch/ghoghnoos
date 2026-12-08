@@ -954,3 +954,14 @@ unsafe:
     let a2 = shm_attach(id2, 0, 0)
     print(__peek32(a2))
     print(shm_control(id2, 0))
+
+# پشتهٔ سیگنال جانشین (۱۳۱ = sigaltstack): نشاندن پشته، خواندن اندازه‌اش و
+# خاموش کردنش با SS_DISABLE. اندازه در حالت خاموش صفر می‌شود و پرچم ۲ می‌ماند.
+unsafe:
+    let mem = __buf(8192)
+    print(alt_stack_set(__ptr(mem), 8192, 0))
+    let s = alt_stack_get()
+    print(len(s))
+    print(s[2])
+    print(alt_stack_set(0, 0, 2))
+    print(alt_stack_get()[1])
