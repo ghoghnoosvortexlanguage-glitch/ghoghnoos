@@ -633,6 +633,12 @@ pub unsafe fn dup_fd(fd: Int) -> Int:
 pub unsafe fn dup2_fd(fd: Int, into: Int) -> Int:
     return __syscall(33, fd, into, 0, 0, 0, 0)
 
+# همان کار dup2 (۳۳) ولی یک‌مرحله‌ای با پرچم (۲۹۲ = dup3): `into` را می‌بندد و
+# `fd` را روی آن می‌نشاند، و در همین یک فراخوانی پرچم می‌گیرد. پرچم‌ها: ۰ = هیچ،
+# ۲۰۰۰۰۰۰_هشت‌هشتی (۵۲۴۲۸۸ = O_CLOEXEC) = هنگام exec بسته شود. `fd` و `into` یکی نباشند (EINVAL).
+pub unsafe fn dup3_fd(fd: Int, into: Int, flags: Int) -> Int:
+    return __syscall(292, fd, into, flags, 0, 0, 0)
+
 # خواندن یک عدد ۶۴بیتی بی‌علامت از حافظه؛ زبان فقط ۳۲ بیت می‌خواند، پس دو نیمه
 # خوانده و بالا در ۲³² ضرب می‌شود.
 unsafe fn read_u64(p: Int) -> Int:

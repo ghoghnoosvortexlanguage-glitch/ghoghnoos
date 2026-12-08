@@ -888,3 +888,12 @@ unsafe:
     print(clock_ns(0) > 1600000000000000000)
     print(clock_ns(2) >= 0, clock_res_ns(1) > 0)
     print(clock_res_ns(99) < 0, clock_ns(99) < 0)
+
+# dup3 (۲۹۲): کپی یک‌مرحله‌ای با پرچم. شمارهٔ دلخواه ۱۰۰ هر دو بار برمی‌گردد
+# (با O_CLOEXEC = ۵۲۴۲۸۸ هم)، و `into` برابر خود `fd` به EINVAL می‌خورد.
+unsafe:
+    let fd = open_read("/etc/hostname")
+    print(fd > 0)
+    print(dup3_fd(fd, 100, 0) == 100, dup3_fd(fd, 100, 524288) == 100)
+    print(dup3_fd(fd, fd, 0) < 0)
+    print(close(100), close(fd))

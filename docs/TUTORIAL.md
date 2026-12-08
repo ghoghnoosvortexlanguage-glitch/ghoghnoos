@@ -6797,6 +6797,33 @@ true true
 true true
 ```
 
+## پلهٔ ۳۱٫۲۳ — کپی توصیف‌گر با پرچم: `dup3_fd`
+
+`dup2_fd` توصیف‌گر را روی شمارهٔ دلخواه می‌نشاند، ولی پرچمی نمی‌گیرد. اگر
+می‌خواهید همان جا بگویید «این کپی هنگام `exec` بسته شود»، `dup3_fd(fd, into,
+flags)` یک فراخوانی است (dup3، ۲۹۲): اول `into` را می‌بندد، بعد `fd` را روی آن
+می‌نشاند و پرچم را اعمال می‌کند. `O_CLOEXEC` مقدار هشت‌هشتی `0o2000000` است،
+یعنی ۵۲۴۲۸۸. `into` برابر خود `fd` مردود است.
+
+نمونهٔ صد و چهارم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let fd = open_read("/etc/hostname")
+    print(fd > 0)
+    print(dup3_fd(fd, 100, 0) == 100, dup3_fd(fd, 100, 524288) == 100)
+    print(dup3_fd(fd, fd, 0) < 0)
+    print(close(100), close(fd))
+```
+```text
+true
+true true
+true
+0 0
+```
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`

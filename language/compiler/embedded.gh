@@ -25338,6 +25338,12 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn dup2_fd(fd: Int, into: Int) -> Int:")
     p.push("    return __syscall(33, fd, into, 0, 0, 0, 0)")
     p.push("")
+    p.push("# همان کار dup2 (۳۳) ولی یک‌مرحله‌ای با پرچم (۲۹۲ = dup3): `into` را می‌بندد و")
+    p.push("# `fd` را روی آن می‌نشاند، و در همین یک فراخوانی پرچم می‌گیرد. پرچم‌ها: ۰ = هیچ،")
+    p.push("# ۲۰۰۰۰۰۰ (O_CLOEXEC) = هنگام exec بسته شود. `fd` و `into` یکی نباشند (EINVAL).")
+    p.push("pub unsafe fn dup3_fd(fd: Int, into: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(292, fd, into, flags, 0, 0, 0)")
+    p.push("")
     p.push("# خواندن یک عدد ۶۴بیتی بی‌علامت از حافظه؛ زبان فقط ۳۲ بیت می‌خواند، پس دو نیمه")
     p.push("# خوانده و بالا در ۲³² ضرب می‌شود.")
     p.push("unsafe fn read_u64(p: Int) -> Int:")
@@ -38846,7 +38852,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "406747316-225785308"
+    return "385690591-654739525"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
