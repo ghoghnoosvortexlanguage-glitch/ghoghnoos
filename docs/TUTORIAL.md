@@ -6953,6 +6953,44 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۲۹ — حافظهٔ اشتراکی: `shm_new`، `shm_attach`، `shm_detach` و `shm_control`
+
+دو فرایند می‌توانند یک صفحهٔ حافظه را هم‌زمان ببینند: `shm_new(key, size, flags)`
+(۲۹ = shmget) قطعه را می‌سازد، `shm_attach(id, 0, 0)` (۳۰ = shmat) اشاره‌گری
+می‌دهد که با `__poke` و `__peek` خوانده و نوشته می‌شود، `shm_detach` (۶۷) جدا
+می‌کند و `shm_control(id, 0)` (۳۱ = shmctl با `IPC_RMID`) قطعه را برای پاک‌شدن
+نشانه می‌زند. کلید صفر یعنی قطعهٔ خصوصی و بی‌نام، و پرچم `IPC_CREAT|0600` عدد ۸۹۶
+است. صفحه‌های قطعهٔ تازه صفرند، پس خواندن پیش از نوشتن صفر می‌دهد.
+
+نمونهٔ صد و دهم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let id = shm_new(0, 4096, 896)
+    print(id > 0)
+    let addr = shm_attach(id, 0, 0)
+    __poke32(addr, 305419896)
+    print(__peek32(addr))
+    print(shm_detach(addr))
+    print(shm_control(id, 0))
+    let id2 = shm_new(0, 4096, 896)
+    let a2 = shm_attach(id2, 0, 0)
+    print(__peek32(a2))
+    print(shm_control(id2, 0))
+```
+```text
+true
+305419896
+0
+0
+0
+0
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

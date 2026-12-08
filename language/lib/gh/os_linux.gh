@@ -2294,3 +2294,28 @@ pub unsafe fn env_of(name: Str) -> Str:
         if pair[0] == name:
             return pair[1]
     return ""
+
+# ساختن یا یافتن قطعهٔ حافظهٔ اشتراکی SysV (۲۹ = shmget). `key` صفر یعنی قطعهٔ
+# خصوصی و بی‌نام که تنها شناسه‌اش در اختیار همین فرایند است. اندازه به مضرب صفحه
+# گرد می‌شود و پرچم `IPC_CREAT|0600` عدد ۸۹۶ است. شناسهٔ نامنفی یعنی ساخته شد و
+# منفی خطا (`ENOSPC` وقتی سهم حافظهٔ اشتراکی سامانه پر است).
+pub unsafe fn shm_new(key: Int, size: Int, flags: Int) -> Int:
+    return __syscall(29, key, size, flags, 0, 0, 0)
+
+# نگاشتِ قطعه در حافظهٔ این فرایند (۳۰ = shmat). آدرس صفر یعنی هسته خودش جا بدهد؛
+# خروجی اشاره‌گر است و ۱- خطا. خواندن و نوشتن روی همان اشاره‌گر با `__poke` و
+# `__peek` انجام می‌شود، پس دو فرایندِ وصل‌شده یک صفحه را می‌بینند.
+pub unsafe fn shm_attach(id: Int, addr: Int, flags: Int) -> Int:
+    return __syscall(30, id, addr, flags, 0, 0, 0)
+
+# جدا کردن نقشه (۶۷ = shmdt)؛ صفر یعنی موفق. قطعه تا وقتی کسی وصل است زنده
+# می‌ماند، پس جدا شدن برابر پاک کردن نیست.
+pub unsafe fn shm_detach(addr: Int) -> Int:
+    return __syscall(67, addr, 0, 0, 0, 0, 0)
+
+# فرمان روی قطعه (۳۱ = shmctl). فرمان ۰ = `IPC_RMID`، یعنی پس از جدا شدن آخرین
+# کاربر پاکش کن؛ فرمان ۲ = `IPC_STAT` که توصیف‌گرِ قطعه را در بافر می‌ریزد. بافر
+# ۶۴ بایتی همیشه ساخته می‌شود، چون هسته برای فرمان‌های آماری آن را پر می‌کند.
+pub unsafe fn shm_control(id: Int, cmd: Int) -> Int:
+    let info = __buf(64)
+    return __syscall(31, id, cmd, __ptr(info), 0, 0, 0)

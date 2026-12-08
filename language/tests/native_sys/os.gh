@@ -938,3 +938,19 @@ unsafe:
     print(len(caps) == 2)
     print((caps[1] & caps[0]) == caps[0])
     print(len(capabilities(999999)))
+
+# حافظهٔ اشتراکی SysV (۲۹/۳۰/۶۷/۳۱): قطعهٔ خصوصی ساخته می‌شود، وصل می‌شود،
+# نوشتن روی نقشه خوانده می‌شود، جدا و سپس با IPC_RMID پاک می‌شود. قطعهٔ تازه
+# صفر است چون هسته صفحه‌هایش را صفر می‌دهد.
+unsafe:
+    let id = shm_new(0, 4096, 896)
+    print(id > 0)
+    let addr = shm_attach(id, 0, 0)
+    __poke32(addr, 305419896)
+    print(__peek32(addr))
+    print(shm_detach(addr))
+    print(shm_control(id, 0))
+    let id2 = shm_new(0, 4096, 896)
+    let a2 = shm_attach(id2, 0, 0)
+    print(__peek32(a2))
+    print(shm_control(id2, 0))
