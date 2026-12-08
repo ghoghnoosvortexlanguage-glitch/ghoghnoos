@@ -25812,6 +25812,18 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn set_proc_group(pid: Int, pgid: Int) -> Int:")
     p.push("    return __syscall(109, pid, pgid, 0, 0, 0, 0)")
     p.push("")
+    p.push("# نقشه‌کردن حافظهٔ بی‌نام (۹ = mmap؛ حفاظت ۳ = خواندن|نوشتن، پرچم ۳۴ = MAP_PRIVATE +")
+    p.push("# MAP_ANONYMOUS). برخلاف `__buf` که از پشتهٔ خود زبان می‌آید، این حافظه در صفحه‌های تازهٔ")
+    p.push("# هسته است و با صفر پر شده. با `unmap` آزادش کن؛ منفی یعنی خطا.")
+    p.push("pub unsafe fn anon_map(len: Int) -> Int:")
+    p.push("    return __syscall(9, 0, len, 3, 34, 0 - 1, 0)")
+    p.push("")
+    p.push("# گفتن یک توصیه به هسته دربارهٔ بازه‌ای از حافظه (۲۸ = madvise). `advice` عدد است:")
+    p.push("# ۰ = عادی، ۱ = تصادفی، ۲ = ترتیبی، ۴ = DONTNEED یعنی «صفحه‌ها را همین حالا دور بریز».")
+    p.push("# برخلاف munmap نقشه سر جایش می‌ماند و خواندن بعدی دوباره از فایل یا صفر پر می‌شود.")
+    p.push("pub unsafe fn advise(addr: Int, len: Int, advice: Int) -> Int:")
+    p.push("    return __syscall(28, addr, len, advice, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37024,7 +37036,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "40363098-781008224"
+    return "446099934-632295905"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

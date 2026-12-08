@@ -393,3 +393,12 @@ unsafe:
 unsafe:
     print(set_proc_group(0, 0))
     print(proc_group(0) == getpid())
+
+unsafe:
+    let an = anon_map(4096)
+    print(an > 0)
+    __poke(an, 12345)
+    print(__peek32(an) == 12345)
+    print(advise(an, 4096, 4))
+    print(__peek32(an) == 0)
+    print(unmap(an, 4096))

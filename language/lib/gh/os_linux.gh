@@ -1211,3 +1211,15 @@ pub unsafe fn proc_group(pid: Int) -> Int:
 # خودش می‌سازد و از گروه پایانه جدا می‌شود، پس Ctrl-C دیگر به آن نمی‌رسد. صفر یعنی موفق.
 pub unsafe fn set_proc_group(pid: Int, pgid: Int) -> Int:
     return __syscall(109, pid, pgid, 0, 0, 0, 0)
+
+# نقشه‌کردن حافظهٔ بی‌نام (۹ = mmap؛ حفاظت ۳ = خواندن|نوشتن، پرچم ۳۴ = MAP_PRIVATE +
+# MAP_ANONYMOUS). برخلاف `__buf` که از پشتهٔ خود زبان می‌آید، این حافظه در صفحه‌های تازهٔ
+# هسته است و با صفر پر شده. با `unmap` آزادش کن؛ منفی یعنی خطا.
+pub unsafe fn anon_map(len: Int) -> Int:
+    return __syscall(9, 0, len, 3, 34, 0 - 1, 0)
+
+# گفتن یک توصیه به هسته دربارهٔ بازه‌ای از حافظه (۲۸ = madvise). `advice` عدد است:
+# ۰ = عادی، ۱ = تصادفی، ۲ = ترتیبی، ۴ = DONTNEED یعنی «صفحه‌ها را همین حالا دور بریز».
+# برخلاف munmap نقشه سر جایش می‌ماند و خواندن بعدی دوباره از فایل یا صفر پر می‌شود.
+pub unsafe fn advise(addr: Int, len: Int, advice: Int) -> Int:
+    return __syscall(28, addr, len, advice, 0, 0, 0)
