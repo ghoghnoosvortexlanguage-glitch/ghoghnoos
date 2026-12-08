@@ -1235,3 +1235,19 @@ pub unsafe fn term_size(fd: Int) -> [Int]:
     let rows = __peekb(p) + __peekb(p + 1) * 256
     let cols = __peekb(p + 2) + __peekb(p + 3) * 256
     return [rows, cols]
+
+# ساختن فرزند (۵۷ = fork). به پدر شناسهٔ فرزند را می‌دهد و به خود فرزند صفر؛ منفی یعنی
+# فرزندی ساخته نشد. فرزند نشانی از حافظهٔ پدر را به ارث می‌برد و با `exit_now` بیرون می‌رود.
+pub unsafe fn fork_child() -> Int:
+    return __syscall(57, 0, 0, 0, 0, 0, 0)
+
+# چشم‌به‌راهِ پایان فرزند (۶۱ = wait4). جفت ِ [کد خروج، شمارهٔ سیگنالِ پایان‌دهنده] می‌دهد.
+# وضعیت ۱۶بیتی است: بایت کم سیگنال است و کد خروج در بایت بالاست. اگر فرزندی در کار نباشد
+# هسته ۱۰- (ECHILD) می‌دهد و فهرست خالی می‌آید، نه سقوط.
+pub unsafe fn wait_child(pid: Int) -> [Int]:
+    let b = __buf(8)
+    __poke(__ptr(b), 0)
+    if __syscall(61, pid, __ptr(b), 0, 0, 0, 0) < 0:
+        return []
+    let st = __peek(__ptr(b))
+    return [(st / 256) % 256, st % 256]

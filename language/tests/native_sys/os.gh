@@ -409,3 +409,11 @@ unsafe:
     let tf = open_read(tw)
     print(len(term_size(tf)) == 0)
     print(close(tf))
+
+unsafe:
+    let cp = fork_child()
+    if cp == 0:
+        exit_now(7)
+    let st = wait_child(cp)
+    print(len(st) == 2)
+    print(st[0])

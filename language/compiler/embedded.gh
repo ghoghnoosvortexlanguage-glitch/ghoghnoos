@@ -25836,6 +25836,22 @@ fn emb_52() -> Str:
     p.push("    let cols = __peekb(p + 2) + __peekb(p + 3) * 256")
     p.push("    return [rows, cols]")
     p.push("")
+    p.push("# ساختن فرزند (۵۷ = fork). به پدر شناسهٔ فرزند را می‌دهد و به خود فرزند صفر؛ منفی یعنی")
+    p.push("# فرزندی ساخته نشد. فرزند نشانی از حافظهٔ پدر را به ارث می‌برد و با `exit_now` بیرون می‌رود.")
+    p.push("pub unsafe fn fork_child() -> Int:")
+    p.push("    return __syscall(57, 0, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# چشم‌به‌راهِ پایان فرزند (۶۱ = wait4). جفت ِ [کد خروج، شمارهٔ سیگنالِ پایان‌دهنده] می‌دهد.")
+    p.push("# وضعیت ۱۶بیتی است: بایت کم سیگنال است و کد خروج در بایت بالاست. اگر فرزندی در کار نباشد")
+    p.push("# هسته ۱۰- (ECHILD) می‌دهد و فهرست خالی می‌آید، نه سقوط.")
+    p.push("pub unsafe fn wait_child(pid: Int) -> [Int]:")
+    p.push("    let b = __buf(8)")
+    p.push("    __poke(__ptr(b), 0)")
+    p.push("    if __syscall(61, pid, __ptr(b), 0, 0, 0, 0) < 0:")
+    p.push("        return []")
+    p.push("    let st = __peek(__ptr(b))")
+    p.push("    return [(st / 256) % 256, st % 256]")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37048,7 +37064,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "784720429-122536873"
+    return "740077082-262121317"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
