@@ -1,0 +1,667 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gh.regex — الگوی نمطی در زمان خطی (G806).
+# الگو یک بار به ماشین حالت متناهی ترجمه می‌شود و اجرا یک گذر روی متن است؛
+# «بازگشت به عقب» وجود ندارد، پس الگوی بدخیم هم زمان نمایی نمی‌گیرد.
+# پشتیبانی: متن، .، [abc]، [^abc]، [a-z]، \d \w \s \D \W \S، * + ?، |، ()، ^، $
+# پشتیبانی نمی‌شود: \1، lookaround، {m,n}
+#   import gh.regex
+#   print(regex_matches("^[a-z]+\\d+$", "ghoghnoos7"))   # true
+#   print(regex_span("\\d+", "ab42cd"))                  # (2, 4)
+#   print(regex_spans("\\d", "a1b2"))                 # [1, 2, 3, 4]
+#   print(regex_count("\\d", "a1b2"))                    # 2
+
+# ------------------------- نشانه‌های جریان پسوندی -------------------------
+# نشانه‌های بزرگ‌تر از ۱۰۰ یعنی «مجموعهٔ نشانهٔ شماره tok - 100»
+global rx_tok_set = 100
+global rx_tok_any = 99
+global rx_tok_bol = 98
+global rx_tok_eol = 97
+global rx_tok_nop = 12
+global rx_op_cat = 8
+global rx_op_alt = 9
+global rx_op_star = 5
+global rx_op_plus = 6
+global rx_op_opt = 7
+
+# ------------------------------ الگو در حال تجزیه ------------------------------
+struct Prog:
+    cps: [Int]
+    i: Int
+    out: [Int]
+    rg: [Int]
+    sb: [Int]
+    bad: Int
+
+# ------------------------------ ماشین حالت ------------------------------
+# هر حالت چهار عدد در st: نوع، a، b، c
+#   ۰ نویسه (a = بعدی، b = شمارهٔ مجموعه)، ۱ دوشاخه (a و b)، ۲ پذیرش،
+#   ۳ آغاز متن (a = بعدی)، ۴ پایان متن (a = بعدی)، ۵ پوچ (a = بعدی)، ۶ هر نویسه
+struct Mach:
+    st: [Int]
+    rg: [Int]
+    sb: [Int]
+    fs: [Int]
+    fo: [Int]
+    fl: [Int]
+    start: Int
+    bad: Int
+
+fn rx_ord(s: Str) -> Int:
+    return ord(chars(s)[0])
+
+# ------------------------------ مجموعه‌های نویسه ------------------------------
+# هر مجموعه در rg یک بلوک است: بلوک[۰] شمار بازه‌ها، سپس جفت‌های کمینه/بیشینه.
+fn rx_sb_add(p: Prog, pairs: [Int]) -> Prog:
+    var q = p
+    q.sb.push(len(q.rg))
+    q.rg.push(len(pairs) / 2)
+    for v in pairs:
+        q.rg.push(v)
+    return q
+
+fn rx_sort_pairs(ps: [Int]) -> [Int]:
+    var out = ps
+    let n = len(out) / 2
+    var i = 1
+    while i < n:
+        var j = i
+        while j > 0 and out[(j - 1) * 2] > out[j * 2]:
+            let alo = out[(j - 1) * 2]
+            let ahi = out[(j - 1) * 2 + 1]
+            out[(j - 1) * 2] = out[j * 2]
+            out[(j - 1) * 2 + 1] = out[j * 2 + 1]
+            out[j * 2] = alo
+            out[j * 2 + 1] = ahi
+            j = j - 1
+        i = i + 1
+    return out
+
+fn rx_negate_pairs(ps: [Int]) -> [Int]:
+    let s = rx_sort_pairs(ps)
+    var out: [Int] = []
+    var next = 0
+    let n = len(s) / 2
+    var k = 0
+    while k < n:
+        let lo = s[k * 2]
+        let hi = s[k * 2 + 1]
+        if lo > next:
+            out.push(next)
+            out.push(lo - 1)
+        if hi + 1 > next:
+            next = hi + 1
+        k = k + 1
+    if next <= 1114111:
+        out.push(next)
+        out.push(1114111)
+    return out
+
+# \d \w \s و وارونه‌هایشان؛ برای هر نویسهٔ دیگر فهرست خالی
+fn rx_short_pairs(e: Int) -> [Int]:
+    let digit = [48, 57]
+    let word = [48, 57, 65, 90, 95, 95, 97, 122]
+    let space = [9, 10, 11, 13, 32, 32]
+    if e == rx_ord("d"):
+        return digit
+    if e == rx_ord("w"):
+        return word
+    if e == rx_ord("s"):
+        return space
+    if e == rx_ord("D"):
+        return rx_negate_pairs(digit)
+    if e == rx_ord("W"):
+        return rx_negate_pairs(word)
+    if e == rx_ord("S"):
+        return rx_negate_pairs(space)
+    var none: [Int] = []
+    return none
+
+# ------------------------------ تجزیه به جریان پسوندی ------------------------------
+fn px_peek(p: Prog) -> Int:
+    if p.i >= len(p.cps):
+        return -1
+    return p.cps[p.i]
+
+fn px_class(p: Prog) -> Prog:
+    var q = p
+    q.i = q.i + 1
+    var neg = 0
+    if px_peek(q) == rx_ord("^"):
+        neg = 1
+        q.i = q.i + 1
+    var pairs: [Int] = []
+    var first = 1
+    while true:
+        if q.i >= len(q.cps):
+            q.bad = 1
+            return q
+        let cp = q.cps[q.i]
+        if cp == rx_ord("]") and first == 0:
+            q.i = q.i + 1
+            break
+        first = 0
+        var lo = cp
+        if cp == rx_ord("\\"):
+            q.i = q.i + 1
+            if q.i >= len(q.cps):
+                q.bad = 1
+                return q
+            let e = q.cps[q.i]
+            let sp = rx_short_pairs(e)
+            if not sp.is_empty():
+                for v in sp:
+                    pairs.push(v)
+                q.i = q.i + 1
+                continue
+            lo = e
+        q.i = q.i + 1
+        if q.i + 1 < len(q.cps) and q.cps[q.i] == rx_ord("-") and q.cps[q.i + 1] != rx_ord("]"):
+            pairs.push(lo)
+            pairs.push(q.cps[q.i + 1])
+            q.i = q.i + 2
+        else:
+            pairs.push(lo)
+            pairs.push(lo)
+    if neg == 1:
+        pairs = rx_negate_pairs(pairs)
+    q = rx_sb_add(q, pairs)
+    q.out.push(rx_tok_set + len(q.sb) - 1)
+    return q
+
+fn px_atom(p: Prog) -> Prog:
+    var q = p
+    if q.i >= len(q.cps):
+        q.bad = 1
+        return q
+    let cp = q.cps[q.i]
+    if cp == rx_ord("("):
+        q.i = q.i + 1
+        q = px_alt(q)
+        if q.bad == 1:
+            return q
+        if q.i >= len(q.cps) or q.cps[q.i] != rx_ord(")"):
+            q.bad = 1
+            return q
+        q.i = q.i + 1
+        return q
+    if cp == rx_ord("["):
+        return px_class(q)
+    if cp == rx_ord("."):
+        q.i = q.i + 1
+        q.out.push(rx_tok_any)
+        return q
+    if cp == rx_ord("^"):
+        q.i = q.i + 1
+        q.out.push(rx_tok_bol)
+        return q
+    if cp == rx_ord("$"):
+        q.i = q.i + 1
+        q.out.push(rx_tok_eol)
+        return q
+    if cp == rx_ord("\\"):
+        q.i = q.i + 1
+        if q.i >= len(q.cps):
+            q.bad = 1
+            return q
+        let e = q.cps[q.i]
+        q.i = q.i + 1
+        var pairs = rx_short_pairs(e)
+        if pairs.is_empty():
+            pairs = [e, e]
+        q = rx_sb_add(q, pairs)
+        q.out.push(rx_tok_set + len(q.sb) - 1)
+        return q
+    q.i = q.i + 1
+    q = rx_sb_add(q, [cp, cp])
+    q.out.push(rx_tok_set + len(q.sb) - 1)
+    return q
+
+fn px_rep(p: Prog) -> Prog:
+    var q = px_atom(p)
+    while q.bad == 0 and q.i < len(q.cps):
+        let cp = q.cps[q.i]
+        if cp == rx_ord("*"):
+            q.out.push(rx_op_star)
+        elif cp == rx_ord("+"):
+            q.out.push(rx_op_plus)
+        elif cp == rx_ord("?"):
+            q.out.push(rx_op_opt)
+        else:
+            break
+        q.i = q.i + 1
+    return q
+
+fn px_cat(p: Prog) -> Prog:
+    var q = p
+    var count = 0
+    while q.i < len(q.cps):
+        let cp = q.cps[q.i]
+        if cp == rx_ord("|") or cp == rx_ord(")"):
+            break
+        if cp == rx_ord("*") or cp == rx_ord("+") or cp == rx_ord("?"):
+            q.bad = 1
+            return q
+        q = px_rep(q)
+        if q.bad == 1:
+            return q
+        if count > 0:
+            q.out.push(rx_op_cat)
+        count = count + 1
+    if count == 0:
+        q.out.push(rx_tok_nop)
+    return q
+
+fn px_alt(p: Prog) -> Prog:
+    var q = px_cat(p)
+    while q.bad == 0 and q.i < len(q.cps) and q.cps[q.i] == rx_ord("|"):
+        q.i = q.i + 1
+        q = px_cat(q)
+        q.out.push(rx_op_alt)
+    return q
+
+fn rx_cps(s: Str) -> [Int]:
+    var out: [Int] = []
+    for c in chars(s):
+        out.push(ord(c))
+    return out
+
+fn px_parse(pattern: Str) -> Prog:
+    var e0: [Int] = []
+    var g0: [Int] = []
+    var s0: [Int] = []
+    var q = Prog(rx_cps(pattern), 0, e0, g0, s0, 0)
+    q = px_alt(q)
+    if q.bad == 0 and q.i < len(q.cps):
+        q.bad = 1
+        return q
+    if len(q.out) == 0:
+        q.out.push(rx_tok_nop)
+    return q
+
+# ------------------------------ ساختن ماشین از جریان پسوندی ------------------------------
+fn mc_emit(m: Mach, kind: Int, a: Int, b: Int) -> (Mach, Int):
+    var q = m
+    let s = len(q.st) / 4
+    q.st.push(kind)
+    q.st.push(a)
+    q.st.push(b)
+    q.st.push(0)
+    return (q, s)
+
+fn mc_push(m: Mach, start: Int, outs: [Int]) -> Mach:
+    var q = m
+    q.fs.push(start)
+    for v in outs:
+        q.fo.push(v)
+    q.fl.push(len(outs) / 2)
+    return q
+
+fn mc_pop(m: Mach) -> (Mach, Int, [Int]):
+    var q = m
+    let k = len(q.fl) - 1
+    var none: [Int] = []
+    if k < 0:
+        q.bad = 1
+        return (q, -1, none)
+    let cnt = q.fl[k]
+    let start = q.fs[k]
+    let off = len(q.fo) - cnt * 2
+    var outs: [Int] = []
+    var j = 0
+    while j < cnt * 2:
+        outs.push(q.fo[off + j])
+        j = j + 1
+    var fs2: [Int] = []
+    var fl2: [Int] = []
+    var t = 0
+    while t < k:
+        fs2.push(q.fs[t])
+        fl2.push(q.fl[t])
+        t = t + 1
+    var fo2: [Int] = []
+    var u = 0
+    while u < off:
+        fo2.push(q.fo[u])
+        u = u + 1
+    q.fs = fs2
+    q.fl = fl2
+    q.fo = fo2
+    return (q, start, outs)
+
+fn mc_char(m: Mach, kind: Int, setno: Int) -> Mach:
+    let r = mc_emit(m, kind, -1, setno)
+    var outs: [Int] = [r.1, 1]
+    return mc_push(r.0, r.1, outs)
+
+fn mc_link(m: Mach, outs: [Int], target: Int) -> Mach:
+    var q = m
+    var st = q.st
+    var k = 0
+    while k < len(outs) / 2:
+        st[outs[k * 2] * 4 + outs[k * 2 + 1]] = target
+        k = k + 1
+    q.st = st
+    return q
+
+fn mc_cat(m: Mach) -> Mach:
+    let a = mc_pop(m)
+    var q = a.0
+    if q.bad == 1:
+        return q
+    let b = mc_pop(q)
+    q = b.0
+    if q.bad == 1:
+        return q
+    # a دومین عملوند است (پایین‌تر روی پشته) و b نخستین؛ رشته از a تا b
+    q = mc_link(q, b.2, a.1)
+    return mc_push(q, b.1, a.2)
+
+fn mc_alt(m: Mach) -> Mach:
+    let a = mc_pop(m)
+    var q = a.0
+    if q.bad == 1:
+        return q
+    let b = mc_pop(q)
+    q = b.0
+    if q.bad == 1:
+        return q
+    let e = mc_emit(q, 1, b.1, a.1)
+    q = e.0
+    var outs: [Int] = []
+    for v in a.2:
+        outs.push(v)
+    for v in b.2:
+        outs.push(v)
+    return mc_push(q, e.1, outs)
+
+fn mc_star(m: Mach) -> Mach:
+    let a = mc_pop(m)
+    var q = a.0
+    if q.bad == 1:
+        return q
+    let e = mc_emit(q, 1, a.1, -1)
+    q = e.0
+    q = mc_link(q, a.2, e.1)
+    var outs: [Int] = [e.1, 2]
+    return mc_push(q, e.1, outs)
+
+fn mc_plus(m: Mach) -> Mach:
+    let a = mc_pop(m)
+    var q = a.0
+    if q.bad == 1:
+        return q
+    let e = mc_emit(q, 1, a.1, -1)
+    q = e.0
+    q = mc_link(q, a.2, e.1)
+    var outs: [Int] = [e.1, 2]
+    return mc_push(q, a.1, outs)
+
+fn mc_opt(m: Mach) -> Mach:
+    let a = mc_pop(m)
+    var q = a.0
+    if q.bad == 1:
+        return q
+    let e = mc_emit(q, 1, a.1, -1)
+    q = e.0
+    var outs: [Int] = []
+    for v in a.2:
+        outs.push(v)
+    outs.push(e.1)
+    outs.push(2)
+    return mc_push(q, e.1, outs)
+
+fn rx_build(p: Prog) -> Mach:
+    var e0: [Int] = []
+    var f0: [Int] = []
+    var l0: [Int] = []
+    var m = Mach(e0, p.rg, p.sb, e0, f0, l0, -1, 0)
+    var k = 0
+    while k < len(p.out) and m.bad == 0:
+        let tok = p.out[k]
+        if tok >= rx_tok_set:
+            m = mc_char(m, 0, tok - rx_tok_set)
+        elif tok == rx_tok_any:
+            m = mc_char(m, 6, 0)
+        elif tok == rx_tok_bol:
+            let r = mc_emit(m, 3, -1, 0)
+            var outs: [Int] = [r.1, 1]
+            m = mc_push(r.0, r.1, outs)
+        elif tok == rx_tok_eol:
+            let r = mc_emit(m, 4, -1, 0)
+            var outs: [Int] = [r.1, 1]
+            m = mc_push(r.0, r.1, outs)
+        elif tok == rx_tok_nop:
+            let r = mc_emit(m, 5, -1, 0)
+            var outs: [Int] = [r.1, 1]
+            m = mc_push(r.0, r.1, outs)
+        elif tok == rx_op_cat:
+            m = mc_cat(m)
+        elif tok == rx_op_alt:
+            m = mc_alt(m)
+        elif tok == rx_op_star:
+            m = mc_star(m)
+        elif tok == rx_op_plus:
+            m = mc_plus(m)
+        elif tok == rx_op_opt:
+            m = mc_opt(m)
+        else:
+            m.bad = 1
+        k = k + 1
+    if m.bad == 1 or len(m.fs) != 1:
+        m.bad = 1
+        return m
+    let f = mc_pop(m)
+    m = f.0
+    let e = mc_emit(m, 2, -1, 0)
+    m = e.0
+    m = mc_link(m, f.2, e.1)
+    m.start = f.1
+    return m
+
+# ------------------------------ اجرا: یک گذر روی متن ------------------------------
+fn rx_has(xs: [Int], v: Int) -> Bool:
+    var k = 0
+    while k < len(xs):
+        if xs[k] == v:
+            return true
+        k = k + 1
+    return false
+
+fn rx_set_hit(rg: [Int], sb: [Int], sid: Int, cp: Int) -> Bool:
+    if sid < 0 or sid >= len(sb):
+        return false
+    let base = sb[sid]
+    let n = rg[base]
+    var k = 0
+    while k < n:
+        if cp >= rg[base + 1 + k * 2] and cp <= rg[base + 2 + k * 2]:
+            return true
+        k = k + 1
+    return false
+
+fn rx_close(m: Mach, cur: [Int], sos: [Int], pos: Int, tlen: Int) -> ([Int], [Int]):
+    var cs = cur
+    var ss = sos
+    var k = 0
+    while k < len(cs):
+        let s = cs[k]
+        let kind = m.st[s * 4]
+        var go = -1
+        if kind == 1:
+            let a = m.st[s * 4 + 1]
+            let b = m.st[s * 4 + 2]
+            var ata = -1
+            var ja = 0
+            while ja < len(cs):
+                if cs[ja] == a:
+                    ata = ja
+                ja = ja + 1
+            if ata < 0:
+                cs.push(a)
+                ss.push(ss[k])
+            elif ss[ata] > ss[k]:
+                ss[ata] = ss[k]
+            var atb = -1
+            var jb = 0
+            while jb < len(cs):
+                if cs[jb] == b:
+                    atb = jb
+                jb = jb + 1
+            if atb < 0:
+                cs.push(b)
+                ss.push(ss[k])
+            elif ss[atb] > ss[k]:
+                ss[atb] = ss[k]
+        elif kind == 5:
+            go = m.st[s * 4 + 1]
+        elif kind == 3:
+            if pos == 0:
+                go = m.st[s * 4 + 1]
+        elif kind == 4:
+            if pos == tlen:
+                go = m.st[s * 4 + 1]
+        if go >= 0:
+            var at = -1
+            var j = 0
+            while j < len(cs):
+                if cs[j] == go:
+                    at = j
+                j = j + 1
+            if at < 0:
+                cs.push(go)
+                ss.push(ss[k])
+            elif ss[at] > ss[k]:
+                ss[at] = ss[k]
+        k = k + 1
+    return (cs, ss)
+
+fn rx_step(m: Mach, t: [Int], pos: Int, cur: [Int], sos: [Int]) -> ([Int], [Int]):
+    var nxt: [Int] = []
+    var ns: [Int] = []
+    let cp = t[pos]
+    var k = 0
+    while k < len(cur):
+        let s = cur[k]
+        let kind = m.st[s * 4]
+        var hit = 0
+        if kind == 0:
+            if rx_set_hit(m.rg, m.sb, m.st[s * 4 + 2], cp):
+                hit = 1
+        elif kind == 6:
+            hit = 1
+        if hit == 1:
+            let a = m.st[s * 4 + 1]
+            var at = -1
+            var j2 = 0
+            while j2 < len(nxt):
+                if nxt[j2] == a:
+                    at = j2
+                j2 = j2 + 1
+            if at < 0:
+                nxt.push(a)
+                ns.push(sos[k])
+            elif ns[at] > sos[k]:
+                ns[at] = sos[k]
+        k = k + 1
+    var at2 = -1
+    var j3 = 0
+    while j3 < len(nxt):
+        if nxt[j3] == m.start:
+            at2 = j3
+        j3 = j3 + 1
+    if at2 < 0:
+        nxt.push(m.start)
+        ns.push(pos + 1)
+    elif ns[at2] > pos + 1:
+        ns[at2] = pos + 1
+    return rx_close(m, nxt, ns, pos + 1, len(t))
+
+fn rx_run(m: Mach, t: [Int], from: Int) -> (Int, Int):
+    if m.bad == 1 or m.start < 0:
+        return (-1, -1)
+    var cur: [Int] = [m.start]
+    var sos: [Int] = [from]
+    let tlen = len(t)
+    let c0 = rx_close(m, cur, sos, from, tlen)
+    cur = c0.0
+    sos = c0.1
+    var pos = from
+    var best_start = -1
+    var best_end = -1
+    loop:
+        var k = 0
+        while k < len(cur):
+            if m.st[cur[k] * 4] == 2:
+                if best_start < 0 or sos[k] < best_start:
+                    best_start = sos[k]
+                    best_end = pos
+                elif sos[k] == best_start:
+                    best_end = pos
+            k = k + 1
+        # رشته‌ای با آغاز کوچک‌تر از یافته ممکن نیست؛ هرچه مانده دورتر است
+        if best_start >= 0:
+            var alive = 0
+            var j = 0
+            while j < len(sos):
+                if sos[j] <= best_start:
+                    alive = 1
+                j = j + 1
+            if alive == 0:
+                return (best_start, best_end)
+        if pos >= tlen:
+            break
+        let n = rx_step(m, t, pos, cur, sos)
+        cur = n.0
+        sos = n.1
+        pos = pos + 1
+    if best_start >= 0:
+        return (best_start, best_end)
+    return (-1, -1)
+
+fn rx_prep(pattern: Str) -> Mach:
+    let p = px_parse(pattern)
+    var e0: [Int] = []
+    if p.bad == 1:
+        var bad = Mach(e0, e0, e0, e0, e0, e0, -1, 1)
+        return bad
+    return rx_build(p)
+
+# ------------------------------ آنچه به بیرون داده می‌شود ------------------------------
+# آیا الگو جایی در متن پیدا می‌شود؟ یک گذر پیوسته، بی بازگشت به عقب.
+pub fn regex_matches(pattern: Str, text: Str) -> Bool:
+    let m = rx_prep(pattern)
+    if m.bad == 1:
+        return false
+    let r = rx_run(m, rx_cps(text), 0)
+    return r.0 >= 0
+
+# چپ‌ترین جا: (آغاز، پایان) بر پایهٔ کد نویسه؛ اگر نبود (-1، -1)
+pub fn regex_span(pattern: Str, text: Str) -> (Int, Int):
+    let m = rx_prep(pattern)
+    if m.bad == 1:
+        return (-1, -1)
+    return rx_run(m, rx_cps(text), 0)
+
+# همهٔ جاهای ناهم‌پوشان، به شکل [آغاز، پایان، آغاز، پایان، …]
+pub fn regex_spans(pattern: Str, text: Str) -> [Int]:
+    let m = rx_prep(pattern)
+    var out: [Int] = []
+    if m.bad == 1:
+        return out
+    let t = rx_cps(text)
+    var at = 0
+    while at <= len(t):
+        let r = rx_run(m, t, at)
+        if r.0 < 0:
+            break
+        out.push(r.0)
+        out.push(r.1)
+        if r.1 > r.0:
+            at = r.1
+        else:
+            at = r.1 + 1
+    return out
+
+# شمار جاهای پیدا‌شده
+pub fn regex_count(pattern: Str, text: Str) -> Int:
+    return len(regex_spans(pattern, text)) / 2

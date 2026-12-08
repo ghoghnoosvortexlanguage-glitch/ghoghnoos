@@ -680,3 +680,19 @@ unsafe:
     print(lf >= 0, second)
     print(unlock(lf), remove(fp))
     print(watch(root) >= 0)
+
+# ماژول `gh.regex`: الگو یک بار به ماشین حالت ترجمه می‌شود و اجرا یک گذر روی متن است.
+# الگوی بدخیم `(a+)+b` روی ۴۰۰ نویسه هم باید سریع و بی‌پاسخ باشد؛ همین نکتهٔ G806 است.
+import gh.regex
+
+print(regex_matches("^[a-z]+\\d+$", "ghoghnoos7"), regex_matches("^[a-z]+\\d+$", "7ghoghnoos"))
+print(regex_matches("(cat|dog)s?", "hotdogs"), regex_matches("(cat|dog)s?", "cat"))
+print(regex_span("\\d+", "ab42cd7"), regex_span("abc$", "abcxabc"))
+print(regex_spans("[a-z]+", "ab12cd"), regex_count("o", "ghoghnoos"))
+print(regex_matches("[^\\d]+", "abc"), regex_matches("[ا-ی]+", "سلام"))
+var evil = ""
+var ei = 0
+while ei < 400:
+    evil = evil + "a"
+    ei = ei + 1
+print(regex_matches("(a+)+b", evil), regex_matches("(a+)+b", evil + "b"))
