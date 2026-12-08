@@ -673,6 +673,13 @@ pub unsafe fn set_scheduler(pid: Int, policy: Int, prio: Int) -> Int:
     __poke(__ptr(sp), prio)
     return __syscall(144, pid, policy, __ptr(sp), 0, 0, 0)
 
+# حصار حافظهٔ سراسری (۳۲۴ = membarrier): همهٔ رشته‌های فرایند را وامی‌دارد تا
+# نوشتن‌های پیش از این نقطه را ببینند، بی‌آنکه رشته‌ای سیگنال بگیرد. `cmd` ۰ پرسش
+# است و بیت‌ماسک فرمان‌های پشتیبانی‌شده را برمی‌گرداند (بیت ۱ = سراسری)، ۱ اجرای
+# سراسری. صفر یعنی موفق؛ فرمان پشتیبانی‌نشده EINVAL (منفی).
+pub unsafe fn memory_barrier(cmd: Int, flags: Int) -> Int:
+    return __syscall(324, cmd, flags, 0, 0, 0, 0)
+
 # خواندن یک عدد ۶۴بیتی بی‌علامت از حافظه؛ زبان فقط ۳۲ بیت می‌خواند، پس دو نیمه
 # خوانده و بالا در ۲³² ضرب می‌شود.
 unsafe fn read_u64(p: Int) -> Int:

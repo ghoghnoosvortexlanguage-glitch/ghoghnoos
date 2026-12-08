@@ -25378,6 +25378,13 @@ fn emb_53() -> Str:
     p.push("    __poke(__ptr(sp), prio)")
     p.push("    return __syscall(144, pid, policy, __ptr(sp), 0, 0, 0)")
     p.push("")
+    p.push("# حصار حافظهٔ سراسری (۳۲۴ = membarrier): همهٔ رشته‌های فرایند را وامی‌دارد تا")
+    p.push("# نوشتن‌های پیش از این نقطه را ببینند، بی‌آنکه رشته‌ای سیگنال بگیرد. `cmd` ۰ پرسش")
+    p.push("# است و بیت‌ماسک فرمان‌های پشتیبانی‌شده را برمی‌گرداند (بیت ۱ = سراسری)، ۱ اجرای")
+    p.push("# سراسری. صفر یعنی موفق؛ فرمان پشتیبانی‌نشده EINVAL (منفی).")
+    p.push("pub unsafe fn memory_barrier(cmd: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(324, cmd, flags, 0, 0, 0, 0)")
+    p.push("")
     p.push("# خواندن یک عدد ۶۴بیتی بی‌علامت از حافظه؛ زبان فقط ۳۲ بیت می‌خواند، پس دو نیمه")
     p.push("# خوانده و بالا در ۲³² ضرب می‌شود.")
     p.push("unsafe fn read_u64(p: Int) -> Int:")
@@ -38886,7 +38893,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "446202495-492558476"
+    return "434876807-788252952"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

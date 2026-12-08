@@ -913,3 +913,11 @@ unsafe:
     print(scheduler_of(0) == 0, scheduler_of(getpid()) == 0)
     print(set_scheduler(0, 0, 0))
     print(scheduler_of(999999) < 0, set_scheduler(0, 9, 0) < 0)
+
+# membarrier (۳۲۴): پرسش (۰) بیت‌ماسک می‌دهد و بیت ۱ (سراسری) در آن هست؛ اجرای
+# سراسری (۱) صفر می‌دهد و فرمان ۹۹ نامعتبر منفی است.
+unsafe:
+    let sup = memory_barrier(0, 0)
+    print(sup > 0, (sup & 1) == 1)
+    print(memory_barrier(1, 0))
+    print(memory_barrier(99, 0) < 0)
