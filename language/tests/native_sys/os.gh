@@ -478,3 +478,11 @@ unsafe:
     print(file_size(hp))
     print(len(read_all(hf, 4)))
     close(hf)
+
+unsafe:
+    let ec = fork_child()
+    if ec == 0:
+        exec_env("/bin/sh", ["-c", "printf %s $FOO > " + join_path(root, "env.txt")], ["FOO=bar"])
+        exit_now(9)
+    wait_child(ec)
+    print(read_file(join_path(root, "env.txt")))

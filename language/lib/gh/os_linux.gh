@@ -1287,6 +1287,36 @@ pub unsafe fn exec_now(path: Str, args: [Str]) -> Int:
     __poke(__ptr(v) + len(cs) * 8, 0)
     return __syscall(59, __ptr(p), __ptr(v), 0, 0, 0, 0)
 
+# همان exec_now، ولی محیط برنامه را صریح می‌دهد (۵۹ = execve، آرگومان سوم envp).
+# هر عضو `env` به شکل "NAME=VALUE" است. محیط پیشین به ارث نمی‌رسد، پس فرزند فقط
+# همان متغیرها را می‌بیند و چیزی از محیط پدر (توکن، کلید، PATH) به او نمی‌رسد.
+# اگر اجرا شکست بخورد منفی برمی‌گردد؛ در غیر این صورت اصلاً برنمی‌گردد.
+pub unsafe fn exec_env(path: Str, args: [Str], env: [Str]) -> Int:
+    let p = cstr(path)
+    var cs = [p]
+    var i = 0
+    while i < len(args):
+        cs.push(cstr(args[i]))
+        i = i + 1
+    let v = __buf((len(cs) + 1) * 8)
+    var j = 0
+    while j < len(cs):
+        __poke(__ptr(v) + j * 8, __ptr(cs[j]))
+        j = j + 1
+    __poke(__ptr(v) + len(cs) * 8, 0)
+    var es: [Str] = []
+    var k = 0
+    while k < len(env):
+        es.push(cstr(env[k]))
+        k = k + 1
+    let e = __buf((len(es) + 1) * 8)
+    var m = 0
+    while m < len(es):
+        __poke(__ptr(e) + m * 8, __ptr(es[m]))
+        m = m + 1
+    __poke(__ptr(e) + len(es) * 8, 0)
+    return __syscall(59, __ptr(p), __ptr(v), __ptr(e), 0, 0, 0)
+
 # جابه‌جایی اتمی دو مسیر (۳۱۶ = renameat2 با پرچم ۲ = RENAME_EXCHANGE). هیچ لحظه‌ای نیست
 # که یکی از دو نام وجود نداشته باشد، پس خواننده‌ای که هم‌زمان نگاه می‌کند فایل نیمه‌کاره
 # نمی‌بیند. صفر یعنی انجام شد؛ منفی خطای هسته است.
