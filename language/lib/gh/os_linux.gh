@@ -1184,3 +1184,20 @@ pub unsafe fn yield_cpu() -> Int:
 # بایت‌های کپی‌شده است؛ کمتر از `len` یعنی به پایان فایل رسیدیم و منفی یعنی خطا.
 pub unsafe fn copy_range(in_fd: Int, out_fd: Int, len: Int) -> Int:
     return __syscall(326, in_fd, 0, out_fd, 0, len, 0)
+
+# خواب تا وقتی مقدار یک عدد ۳۲بیتی عوض شود (۲۰۲ = futex؛ کار ۰ = FUTEX_WAIT). اگر
+# مقدار کنونی با `expect` یکی نباشد بی‌آنکه بخوابد ۱۱- (EAGAIN) می‌دهد؛ اگر
+# `timeout_ns` صفر باشد تا بی‌نهایت می‌خوابد و وگرنه پس از آن -۱۱۰ (ETIMEDOUT) می‌دهد.
+# `addr` باید نشانی ۴ بایتی هم‌تراز باشد؛ همان نشانی با `futex_wake` بیدار می‌شود.
+pub unsafe fn futex_wait(addr: Int, expect: Int, timeout_ns: Int) -> Int:
+    if timeout_ns <= 0:
+        return __syscall(202, addr, 0, expect, 0, 0, 0)
+    let b = __buf(16)
+    __poke(__ptr(b), timeout_ns / 1000000000)
+    __poke(__ptr(b) + 8, timeout_ns % 1000000000)
+    return __syscall(202, addr, 0, expect, __ptr(b), 0, 0)
+
+# بیدار کردن حداکثر `n` رشتهٔ خوابیده روی همان نشانی (۲۰۲ = futex؛ کار ۱ = FUTEX_WAKE).
+# خروجی شمار رشته‌های بیدارشده است؛ صفر یعنی کسی منتظر نبود و این خطا نیست.
+pub unsafe fn futex_wake(addr: Int, n: Int) -> Int:
+    return __syscall(202, addr, 1, n, 0, 0, 0)

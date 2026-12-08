@@ -383,3 +383,9 @@ unsafe:
     print(copy_range(fda, fdb, 11))
     print(close(fda), close(fdb))
     print(read_file(cb))
+
+unsafe:
+    let fb = __buf(8)
+    print(futex_wait(__ptr(fb), 0, 2000000))
+    print(futex_wake(__ptr(fb), 1))
+    print(futex_wait(__ptr(fb), 7, 0))
