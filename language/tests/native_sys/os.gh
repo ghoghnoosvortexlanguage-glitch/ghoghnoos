@@ -486,3 +486,9 @@ unsafe:
         exit_now(9)
     wait_child(ec)
     print(read_file(join_path(root, "env.txt")))
+
+unsafe:
+    let ur = uring_nop(8)
+    print(len(ur))
+    print(ur[0])
+    print(ur[1])

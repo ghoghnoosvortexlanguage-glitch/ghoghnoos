@@ -1366,3 +1366,45 @@ pub unsafe fn reserve_space(fd: Int, bytes: Int) -> Int:
 # نمی‌افتد. برای پاک‌کردن سریع بخشی از یک فایل بزرگ بی‌بازنویسی کل آن.
 pub unsafe fn punch_hole(fd: Int, from: Int, len: Int) -> Int:
     return __syscall(285, fd, 3, from, len, 0, 0)
+
+# راه‌اندازی صف io_uring (۴۲۵). `params` اشاره‌گر به دست‌کم ۱۲۰ بایت است که
+# هسته با آفست‌های حلقه‌ها پر می‌کند؛ `entries` اندازهٔ صف است. صفر یا مثبت یعنی
+# توصیف‌گر صف، منفی یعنی خطا (برای نمونه seccomp آن را می‌بندد).
+pub unsafe fn uring_setup(entries: Int, params: Int) -> Int:
+    var z = 0
+    while z < 120:
+        __pokeb(params + z, 0)
+        z = z + 1
+    return __syscall(425, entries, params, 0, 0, 0, 0)
+
+# یک عملیات NOP در io_uring: راه‌اندازی، نقشه‌کردن سه حلقه، نوشتن یک SQE،
+# فرستادن و منتظر ماندن تا CQE برسد؛ جفت [res، user_data] برمی‌گردد.
+# res صفر یعنی عملیات بی‌خطا تمام شد و user_data همان عددی است که خودمان
+# در SQE گذاشتیم — یعنی رفت‌وبرگشت از میان هسته درست انجام شد.
+# این کوتاه‌ترین نشانهٔ کارکردن io_uring است؛ برای خواندن و نوشتن واقعی
+# کافی است opcode و میدان‌های SQE عوض شوند.
+pub unsafe fn uring_nop(entries: Int) -> [Int]:
+    let p = __buf(120)
+    let fd = uring_setup(entries, __ptr(p))
+    if fd < 0:
+        return [fd, 0]
+    let sq_n = __peek32(__ptr(p))
+    let cq_n = __peek32(__ptr(p) + 4)
+    let sq_tail = __peek32(__ptr(p) + 44)
+    let array_at = __peek32(__ptr(p) + 64)
+    let cqes_at = __peek32(__ptr(p) + 100)
+    let sq_sz = array_at + sq_n * 4
+    let cq_sz = cqes_at + cq_n * 16
+    let sq = __syscall(9, 0, sq_sz, 3, 1, fd, 0)
+    let cq = __syscall(9, 0, cq_sz, 3, 1, fd, 134217728)
+    let se = __syscall(9, 0, sq_n * 64, 3, 1, fd, 268435456)
+    if sq < 0 or cq < 0 or se < 0:
+        close(fd)
+        return [0 - 1, 0]
+    __poke(se + 32, 7)
+    __pokeb(sq + sq_tail, 1)
+    __syscall(426, fd, 1, 1, 1, 0, 0)
+    let res = __peek32(cq + cqes_at + 8)
+    let ud = __peek32(cq + cqes_at)
+    close(fd)
+    return [res, ud]
