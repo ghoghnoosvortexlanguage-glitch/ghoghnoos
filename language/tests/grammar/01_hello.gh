@@ -1,4 +1,4 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-print("سلام، غغنوس!")
+print("سلام، ققنوس!")
 let name = "دنیا"
 print("سلام \{name}")

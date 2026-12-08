@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-let s = "غغنوس 2024"
+let s = "ققنوس 2024"
 var c = 'ق'
 print(c, ord(c))
 print(chr(1606))
@@ -10,4 +10,4 @@ for ch in s:
     if is_digit(ch):
         digits += 1
 print("رقم‌ها:", digits)
-print(ord(chars("غغنوس")[3]))
+print(ord(chars("ققنوس")[3]))

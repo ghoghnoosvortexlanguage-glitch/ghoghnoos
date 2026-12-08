@@ -12,7 +12,7 @@ fn distance(a: Point, b: Point) -> Float:
     return sqrt(dx * dx + dy * dy)
 
 print("فاصله:", distance(Point(x: 0.0, y: 0.0), Point(x: 3.0, y: 4.0)))
-let text = "غغنوس زبان فارسی"
+let text = "ققنوس زبان فارسی"
 print("طول متن:", len(text))
 print("نویسه‌ها:", text.chars())
 print("جدا شده:", ["سلام", "دنیا"].join(" "))

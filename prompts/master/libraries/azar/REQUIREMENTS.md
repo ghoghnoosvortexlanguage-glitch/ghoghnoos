@@ -28,7 +28,7 @@
 sub-allocation، defragmentation، budget، residency، suballocation خطی/pool/buddy.
 
 ### A3. کامپایلر Shader اختصاصی (یک زبان shader برای همه)
-- یک زبان shader به سبک غغنوس (یا زیرمجموعه‌ی غغنوس) که به همه‌ی بک‌اندها کامپایل شود:
+- یک زبان shader به سبک ققنوس (یا زیرمجموعه‌ی ققنوس) که به همه‌ی بک‌اندها کامپایل شود:
   SPIR-V (Vulkan)، DXIL یا DXBC (D3D12)، MSL (Metal)، GLSL (GL)، و بایت‌کد CPU
 - IR میانی خودمان، بهینه‌ساز (constant folding، DCE، inlining، loop opts)، reflection
 - hot reload، cache پایدار شیدر، تشخیص خطا با پیام روشن
@@ -104,7 +104,7 @@ drag&drop، دیالوگ‌های بومی، اعلان، منو/تری، دست
 ## E. موتور (لایه‌ی بالاتر، ماژولار و اختیاری)
 ECS با ذخیره‌ی ستونی و موازی، صحنه‌ی سلسله‌مراتبی، سیستم asset با pipeline و cache و hot reload،
 انیمیشن (اسکلتی، blend، IK)، فیزیک (rigid body، collision، ray cast، مفصل، soft-body)،
-navigation/AI، UI (retained+immediate، layout flex/grid، theming، RTL)، اسکریپت‌نویسی با غغنوس،
+navigation/AI، UI (retained+immediate، layout flex/grid، theming، RTL)، اسکریپت‌نویسی با ققنوس،
 شبکه‌ی بازی (rollback، replication)، ذخیره/بارگذاری، mod support.
 
 ## F. هوش مصنوعی و داده

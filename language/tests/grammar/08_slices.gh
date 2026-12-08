@@ -5,5 +5,5 @@ print(xs[..2])
 print(xs[3..])
 print(xs[..])
 print(len(xs[1..4]))
-let s = "غغنوس"
+let s = "ققنوس"
 print(s[1..3])

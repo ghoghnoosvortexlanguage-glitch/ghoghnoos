@@ -361,7 +361,7 @@ fn lex(src: Str) -> LexResult:
                 if char_code(c) > 127:
                     en = old_persian(word)
                 if en != "":
-                    return lex_error(line, "کلمه‌ی کلیدی «" + word + "» در زبان نیست؛ کد غغنوس انگلیسی است: از «" + en + "» استفاده کنید")
+                    return lex_error(line, "کلمه‌ی کلیدی «" + word + "» در زبان نیست؛ کد ققنوس انگلیسی است: از «" + en + "» استفاده کنید")
                 let k = keyword_kind(word)
                 if k != "":
                     toks.push(tok(k, line))

@@ -59,7 +59,7 @@ while served < count:
     elif path == "/chunked":
         tcp_send(s, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n")
         tcp_send(s, "6\r\nhello \r\n")
-        tcp_send(s, "A\r\nغغنوس\r\n")
+        tcp_send(s, "A\r\nققنوس\r\n")
         tcp_send(s, "0\r\n\r\n")
     elif path == "/tricky":
         # regression (G110): a chunk whose data ends with "0\r\n"; after its CRLF the buffer ends with "0\r\n\r\n"

@@ -19,7 +19,7 @@
 7. UI: هر دو retained و immediate، layout flex/grid، RTL کامل و bidi، تم، انیمیشن، ورودی
    لمسی/ماوس/گیم‌پد، دسترس‌پذیری، رندر روی GPU با batch و SDF، ویرایشگر متن (انتخاب، IME).
 8. Navigation/AI: navmesh، A*/HPA*، steering، behavior tree، utility AI، پرسش جهان.
-9. اسکریپت: اجرای غغنوس در زمان اجرا (hot reload) و VM امن (WASM-سطح) برای مود.
+9. اسکریپت: اجرای ققنوس در زمان اجرا (hot reload) و VM امن (WASM-سطح) برای مود.
 10. شبکه‌ی بازی: rollback netcode، replication، prediction، lag compensation، voice.
 11. ویرایشگر پایه: inspector، scene view، profiler (روی ابزارهای فاز 0)، undo/redo.
 

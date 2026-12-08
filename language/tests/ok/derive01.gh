@@ -4,9 +4,9 @@ struct P:
     x: Int
     name: Str
 
-let a = P(3, "غغنوس")
-let b = P(3, "غغنوس")
-let c = P(4, "غغنوس")
+let a = P(3, "ققنوس")
+let b = P(3, "ققنوس")
+let c = P(4, "ققنوس")
 print("eq: " + str(a == b) + " " + str(a == c))
 print("cmp: " + str(a.cmp(c)) + " " + str(c.cmp(a)) + " " + str(a.cmp(b)))
 print("show: " + a.show())

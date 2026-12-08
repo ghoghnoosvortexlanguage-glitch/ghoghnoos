@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-let b = bytes("غغنوس")
+let b = bytes("ققنوس")
 print(bytes_len(b))
 print(text(b))
 let c = 'ق'

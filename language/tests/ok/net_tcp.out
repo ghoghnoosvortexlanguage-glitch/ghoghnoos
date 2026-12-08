@@ -1,7 +1,7 @@
 connect: true
 accept: true
 send: true
-server got: سلام غغنوس
+server got: سلام ققنوس
 
 reply: true
 client got: pong

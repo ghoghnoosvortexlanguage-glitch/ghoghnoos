@@ -1,6 +1,6 @@
 eq: true false
 cmp: -1 1 0
-show: P{x: 3, name: "غغنوس"}
+show: P{x: 3, name: "ققنوس"}
 hash same: true diff: false
 clone eq: true
 default: P{x: 0, name: ""}

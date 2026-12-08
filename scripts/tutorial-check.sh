@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# زبان غغنوس — مجوز غغنوس (LICENSE). بازبینی آموزش (docs/TUTORIAL.md): هر نمونهٔ ```ghoghnoos باید با کامپایلر واقعی اجرا شود و
+# زبان ققنوس — مجوز ققنوس (LICENSE). بازبینی آموزش (docs/TUTORIAL.md): هر نمونهٔ ```ghoghnoos باید با کامپایلر واقعی اجرا شود و
 # همان خروجی ```text را بدهد، تا آموزش هیچ‌وقت از زبان عقب نماند. خروجی مقایسه‌شده ترکیب stdout و stderr است.
 cd "$(dirname "$0")/.."
 BIN=bin/ghoghnoos
@@ -17,7 +17,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p /tmp/tut
 
 # قاعدهٔ نام‌بردن: هیچ زبان برنامه‌نویسی دیگری در آموزش نام برده نمی‌شود و ادعای «الگوگیری» نمی‌شود.
-# مقایسهٔ غغنوس با زبان‌ها و کتابخانه‌های دیگر فقط در صفحهٔ مقایسهٔ سایت و در پایان کار انجام می‌شود.
+# مقایسهٔ ققنوس با زبان‌ها و کتابخانه‌های دیگر فقط در صفحهٔ مقایسهٔ سایت و در پایان کار انجام می‌شود.
 banned='(Rust|Python|JavaScript|TypeScript|Golang|Go lang|C\+\+|Java\b|Kotlin|Swift|Zig|Elixir|Erlang|Haskell|OCaml|Ruby|PHP|Lua|Julia|Dart|Lisp|Perl|Node\.js|Deno|Bun\b|V8\b|LLVM|CPython|JVM)'
 if grep -nE "$banned" "$DOC" > "$tmp/banned.txt"; then
     echo "FAIL  tutorial: نام زبان دیگر یا ادعای الگوگیری در $DOC آمده است"

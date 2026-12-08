@@ -41,6 +41,6 @@ check "run (کد ماشین) بدون پوشه‌ی منبع" 'grep -q "Hello fr
 check "interp بدون پوشه‌ی منبع" 'grep -q "first > 10: 15" "$TMP/interp.txt"'
 check "پیام انگلیسی و ژاپنی از داده‌ی درونی" 'grep -q "no errors" "$TMP/check.txt" && grep -q "エラー" "$TMP/bad.txt"'
 check "build و اجرای فایل ساخته‌شده" 'grep -q "Hello from GhOGhNOOS" "$TMP/built.txt"'
-check "محیط غغنوس از بسته" 'grep -q "snapshot:" "$TMP/ide.txt" && [ -s "$TMP/ide.png" ]'
+check "محیط ققنوس از بسته" 'grep -q "snapshot:" "$TMP/ide.txt" && [ -s "$TMP/ide.png" ]'
 check "کتابخانه‌ی gh.* از داده‌ی درونی" 'grep -q "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" "$TMP/lib.txt"'
 exit $rc

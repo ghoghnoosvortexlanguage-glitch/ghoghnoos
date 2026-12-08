@@ -43,7 +43,7 @@ if arg_count() > 1:
         sizes.push(int(trim(part(arg(1), ",", k))))
 let tmp = join_path(repo, "bin/bench")
 make_dir(tmp)
-print("=== خط پایه‌ی سرعت کامپایل غغنوس (کامپایلر نوشته‌شده با غغنوس) ===")
+print("=== خط پایه‌ی سرعت کامپایل ققنوس (کامپایلر نوشته‌شده با ققنوس) ===")
 print("بدون کامپایل افزایشی و موازی؛ هر ساخت کامل است.")
 var bad = 0
 for size in sizes:

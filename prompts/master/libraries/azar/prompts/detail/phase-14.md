@@ -22,7 +22,7 @@
 آزمون: تست یکسان سه زبان؛ نشت حافظه در مرز.
 
 ## گام 14.6 بک‌اند WASM/WASI
-تحویلی: کامپایل غغنوس به زبان ۴ (core 2.0 + SIMD + threads + bulk memory)، WASI، ابزار ارتباط با JS.
+تحویلی: کامپایل ققنوس به زبان ۴ (core 2.0 + SIMD + threads + bulk memory)، WASI، ابزار ارتباط با JS.
 آزمون: اجرای تست‌های کتابخانه‌ی اصلی در WASM.
 
 ## گام 14.7 runtime WASM
@@ -34,7 +34,7 @@
 سرعت: تکمیل < ۵۰ms روی پروژه‌ی بزرگ.
 
 ## گام 14.9 دیباگر (DAP + DWARF)
-تحویلی: تولید DWARF 5 درست، DAP server، breakpoint/step/inspect/watch، دیباگ چندنخی و coroutine، نمایش نوع‌های غغنوس.
+تحویلی: تولید DWARF 5 درست، DAP server، breakpoint/step/inspect/watch، دیباگ چندنخی و coroutine، نمایش نوع‌های ققنوس.
 آزمون: سناریوهای دیباگ ۵۰گانه.
 
 ## گام 14.10 formatter، linter، docs

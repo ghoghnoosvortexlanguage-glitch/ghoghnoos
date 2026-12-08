@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# آزمون شبکه: سرور HTTP غغنوسی (language/tests/net/server.gh) در پس‌زمینه، و کلاینت با مفسر و با کد ماشین؛
+# آزمون شبکه: سرور HTTP ققنوسی (language/tests/net/server.gh) در پس‌زمینه، و کلاینت با مفسر و با کد ماشین؛
 # هر دو باید دقیقاً language/tests/net/client.out را بدهند.
 set -u
 cd "$(dirname "$0")/.."

@@ -1,6 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 # First program. Run: ghoghnoos run hello.gh
-let name = "غغنوس"
+let name = "ققنوس"
 print("سلام از", name, "— Hello from GhOGhNOOS!")
 for i in 1..4:
     print(i, "×", i, "=", i * i)

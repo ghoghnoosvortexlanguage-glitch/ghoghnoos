@@ -1839,7 +1839,7 @@ fn install_desktop_entry(icon: Str):
         return
     let dir = join_path(home_dir(), ".local/share/applications")
     let file = join_path(dir, wm + ".desktop")
-    let text = "[Desktop Entry]\nType=Application\nName=GhOGhNOOS\nName[fa]=غغنوس\nComment=GhOGhNOOS IDE\nExec=" + exe + " %F\nIcon=" + icon + "\nTerminal=false\nCategories=Development;IDE;\nStartupWMClass=" + wm + "\n"
+    let text = "[Desktop Entry]\nType=Application\nName=GhOGhNOOS\nName[fa]=ققنوس\nComment=GhOGhNOOS IDE\nExec=" + exe + " %F\nIcon=" + icon + "\nTerminal=false\nCategories=Development;IDE;\nStartupWMClass=" + wm + "\n"
     if read_file(file) != text:
         make_dir(dir)
         write_file(file, text)

@@ -1,6 +1,6 @@
 # Globals: visible and mutable in every function
 global counter = 0
-global name = "غغنوس"
+global name = "ققنوس"
 
 fn add(n: Int):
     counter += n

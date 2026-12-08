@@ -1,7 +1,7 @@
 # UV فاز 3: موتور مدل و آموزش
 
 ## گام 3.1 IR مدل
-تحویلی: گراف محاسباتی مدل (عملگرها، shape inference، dtype)، تبدیل از/به کد غغنوس، بررسی اعتبار، چاپ/تجسم.
+تحویلی: گراف محاسباتی مدل (عملگرها، shape inference، dtype)، تبدیل از/به کد ققنوس، بررسی اعتبار، چاپ/تجسم.
 
 ## گام 3.2 مجموعه‌ی عملگرها
 تحویلی: conv (dw/grouped/dilated/transposed)، norm (BN/GN/LN)، attention (window/deformable-مفهومی)، pooling، upsample، roi-align، nms، deform-conv-مفهومی، فعال‌سازها؛ هرکدام forward/backward روی CPU و GPU از آذر.

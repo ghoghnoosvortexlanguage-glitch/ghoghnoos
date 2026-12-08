@@ -3,7 +3,7 @@
 ## وضعیت
 TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غیرمسدود، redirect، سقف بدنه)، TLS 1.3 کلاینت با ChaCha20-Poly1305، AES-128-GCM و AES-256-GCM
 (AES-NI و PCLMULQDQ)، X25519، زنجیره‌ی CA و CertificateVerify (ECDSA P-256/P-384، RSA PKCS#1 و PSS). **X.509 هنوز کامل RFC 5280 نیست**: DNS nameConstraints پیاده شده، اما GeneralNameهای غیر-DNS و maximum/minimum غیرصفر fail-closed رد می‌شوند؛ قواعد کامل Name/extension و fuzz هدایت‌شده هنوز نمانده‌اند. https زنده
-(`gh.web`، محیط غغنوس). P-256/HRR، KeyUpdate، و مدیریت `close_notify`/alertهای fatal پیاده‌سازی و آزموده شده‌اند؛ G107 با ۲۵ بردار NIST CAVS 14.1،
+(`gh.web`، محیط ققنوس). P-256/HRR، KeyUpdate، و مدیریت `close_notify`/alertهای fatal پیاده‌سازی و آزموده شده‌اند؛ G107 با ۲۵ بردار NIST CAVS 14.1،
 ۳۳۰ مورد معتبر و ۱۶ نقطه‌ی حمله‌ی منحنی نامعتبر Wycheproof، و آزمون زنده‌ی fatal alert تکمیل شد. این بردارها آزمون درستی‌اند، نه گواهی اعتبارسنجی رسمی NIST.
 
 ## قاعده‌ی رمزنگاری (CLAUDE.md ۴)
@@ -24,7 +24,7 @@ TCP/UDP IPv4 و IPv6، DNS با A/AAAA، HTTP/1.1 کلاینت (همگام و غ
    بستن تمیز. TLS 1.2 **پیاده نشود** مگر صاحب پروژه بخواهد (ثبت).
 8. **G108** DNS stub resolver (UDP، سپس TCP برای پاسخ بزرگ)، `/etc/resolv.conf` و `/etc/hosts`، کش با TTL؛ نیازمند UDP (`udp_*` در gh.net). **تکمیل 2026-11-14**؛ آزمون‌های `dns-test.sh` و `ipv6-test.sh`.
 9. **G109** IPv6 و الگوریتم انتخاب نشانی ساده (Happy Eyeballs سبک، از روی RFC 8305). **تکمیل 2026-11-14**؛ انتخاب IPv6-first با مهلت اتصال ۲۵۰ms و fallback ترتیبی، نه race هم‌زمان کامل.
-10. **G110** `http_request` با `https://`، redirect محدود، gzip (پس از G1201)، سقف بدنه، مهلت کلی؛ محیط غغنوس پیش‌فرض را به `https://www.ghoghnoosvortex.com` ببرد
+10. **G110** `http_request` با `https://`، redirect محدود، gzip (پس از G1201)، سقف بدنه، مهلت کلی؛ محیط ققنوس پیش‌فرض را به `https://www.ghoghnoosvortex.com` ببرد
     (کلید همچنان فقط در settings).
 11. **G111** آزمون منفی: با `openssl s_server` و گواهی‌های آزمون ساخته‌شده با openssl (فقط تست): منقضی، نام غلط، CA ناشناس، امضای خراب،
     زنجیره‌ی ناقص، کلید ضعیف — همه با پیام فارسی رد شوند.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# زبان غغنوس — مجوز غغنوس (LICENSE)
-# آزمون دود محیط غغنوس (چیدمان VS Code): بدون پنجره، با رویدادهای اسکریپتی GH_EVENTS.
+# زبان ققنوس — مجوز ققنوس (LICENSE)
+# آزمون دود محیط ققنوس (چیدمان VS Code): بدون پنجره، با رویدادهای اسکریپتی GH_EVENTS.
 set -u
 cd "$(dirname "$0")/.."
 BIN=./bin/ghoghnoos
@@ -67,7 +67,7 @@ done
 check "رسم با ۹ زبان نمونه (فارسی، عربی، چینی، ژاپنی، کره‌ای، هندی، تایلندی، عبری، روسی)" '[ $rc -eq 0 ]'
 
 check "کامل بودن ۳۰ فایل ترجمه" '"$BIN" run language/tools/i18n_check.gh >/dev/null'
-check "ساخت اکستنشن VS Code با غغنوس" '"$BIN" run extension/vscode/build.gh >"$TMP/vsix.log" 2>&1 && f="$(sed -n "s/^built: //p" "$TMP/vsix.log")" && [ -s "$f" ]'
+check "ساخت اکستنشن VS Code با ققنوس" '"$BIN" run extension/vscode/build.gh >"$TMP/vsix.log" 2>&1 && f="$(sed -n "s/^built: //p" "$TMP/vsix.log")" && [ -s "$f" ]'
 # زمان کامپایل (درخواست صاحب پروژه): `run --time-file` بار اول «compiled <ms>» و بار دوم بی‌تغییر «cached <ms>» می‌نویسد؛ خروجی برنامه
 # همان می‌ماند؛ محیط پس از F5 فایل زمانش را پاک می‌کند
 printf 'print("t1")\n' > "$TMP/timed.gh"
