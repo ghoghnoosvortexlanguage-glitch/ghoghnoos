@@ -492,3 +492,8 @@ unsafe:
     print(len(ur))
     print(ur[0])
     print(ur[1])
+
+unsafe:
+    let rp = join_path(root, "ring.txt")
+    write_file(rp, "hello")
+    print(uring_read(rp, 32))
