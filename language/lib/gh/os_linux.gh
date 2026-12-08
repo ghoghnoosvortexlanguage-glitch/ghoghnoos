@@ -1029,6 +1029,19 @@ pub unsafe fn uname() -> Str:
     let machine = __str_at(__ptr(u) + 260, cstr_len(__ptr(u) + 260))
     return sysname + " " + release + " " + machine
 
+# نام میزبان از فیلد دوم uname (بایت ۶۵) — «سیستم نسخه ماشین» آن را ندارد.
+pub unsafe fn host_name() -> Str:
+    let u = __buf(390)
+    if __syscall(63, __ptr(u), 0, 0, 0, 0, 0) != 0:
+        return ""
+    return __str_at(__ptr(u) + 65, cstr_len(__ptr(u) + 65))
+
+# گذاشتن نام میزبان (۱۷۰ = sethostname). کارِ مدیر سامانه است، پس برنامهٔ معمولی ۱-
+# می‌گیرد و نام دست‌نخورده می‌ماند؛ نام بلندتر از ۶۴ نویسه ۲۲- (EINVAL) می‌دهد و
+# صفر یعنی عوض شد. برای اطمینان، بعدش با `host_name` بخوان.
+pub unsafe fn set_host_name(name: Str) -> Int:
+    return __syscall(170, __ptr(name), len(name), 0, 0, 0, 0)
+
 # فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶
 # (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.
 pub unsafe fn dir_names(path: Str) -> [Str]:

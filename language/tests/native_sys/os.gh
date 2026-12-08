@@ -1077,3 +1077,11 @@ unsafe:
     print(wait_readable(0 - 1, 0) < 0)
     print(wait_readable(wfd, 1000))
     close_range(wfd, wfd, 0)
+
+# نام میزبان (فیلد دوم uname و ۱۷۰ = sethostname): خواندن نام ناتهی، گذاشتن نام
+# برای کاربر غیرریشه ۱- می‌دهد و نام دست‌نخورده می‌ماند.
+unsafe:
+    let h = host_name()
+    print(len(h) > 0)
+    print(set_host_name("nope") < 0)
+    print(host_name() == h)

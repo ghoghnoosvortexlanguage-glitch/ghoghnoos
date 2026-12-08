@@ -25734,6 +25734,19 @@ fn emb_53() -> Str:
     p.push("    let machine = __str_at(__ptr(u) + 260, cstr_len(__ptr(u) + 260))")
     p.push("    return sysname + \" \" + release + \" \" + machine")
     p.push("")
+    p.push("# نام میزبان از فیلد دوم uname (بایت ۶۵) — «سیستم نسخه ماشین» آن را ندارد.")
+    p.push("pub unsafe fn host_name() -> Str:")
+    p.push("    let u = __buf(390)")
+    p.push("    if __syscall(63, __ptr(u), 0, 0, 0, 0, 0) != 0:")
+    p.push("        return \"\"")
+    p.push("    return __str_at(__ptr(u) + 65, cstr_len(__ptr(u) + 65))")
+    p.push("")
+    p.push("# گذاشتن نام میزبان (۱۷۰ = sethostname). کارِ مدیر سامانه است، پس برنامهٔ معمولی ۱-")
+    p.push("# می‌گیرد و نام دست‌نخورده می‌ماند؛ نام بلندتر از ۶۴ نویسه ۲۲- (EINVAL) می‌دهد و")
+    p.push("# صفر یعنی عوض شد. برای اطمینان، بعدش با `host_name` بخوان.")
+    p.push("pub unsafe fn set_host_name(name: Str) -> Int:")
+    p.push("    return __syscall(170, __ptr(name), len(name), 0, 0, 0, 0)")
+    p.push("")
     p.push("# فهرست پوشه (۲۱۷ = getdents64): هر رکورد طول متغیر دارد — طول رکورد در بایت ۱۶")
     p.push("# (دو بایت، کم‌ارزش اول) و نام از بایت ۱۹ تا نخستین صفر. «.» و «..» بیرون می‌مانند.")
     p.push("pub unsafe fn dir_names(path: Str) -> [Str]:")
@@ -39167,7 +39180,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "11024239-959018429"
+    return "217190566-500496285"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
