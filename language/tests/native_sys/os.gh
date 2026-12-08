@@ -713,3 +713,19 @@ unsafe:
     close(fd_at(pa, 1))
     close(fd_at(pb, 0))
     close(fd_at(pb, 1))
+
+# ppoll (۲۷۱): همان انتظارِ poll با مهلت نانوثانیه‌ای؛ لولهٔ خالی با ۲۰ میلی‌ثانیه
+# صفر می‌دهد و لولهٔ پر بیدرنگ یک. timer_left (۲۸۷) دورهٔ تایمر را از خود هسته
+# می‌خواند: دوره یک ثانیه و صفر نانوثانیه، و مانده هر چه باشد در بازهٔ [۰، ۱] است.
+unsafe:
+    let pq = new_pipe()
+    print(len(poll_ready_ns([fd_at(pq, 0)], false, 20000000)))
+    write_all(fd_at(pq, 1), "x")
+    print(len(poll_ready_ns([fd_at(pq, 0)], false, 0)))
+    let tq = timer_new(1, 0)
+    print(timer_set(tq, 1000000000, 1000000000))
+    let ql = timer_left(tq)
+    print(ql[0] <= 1 and ql[0] >= 0, ql[2], ql[3])
+    close(tq)
+    close(fd_at(pq, 0))
+    close(fd_at(pq, 1))

@@ -600,13 +600,15 @@ pub unsafe fn timer_new(clock: Int, flags: Int) -> Int:
     return __syscall(283, clock, flags, 0, 0, 0, 0)
 
 # کوک تایمر (۲۸۶ = timerfd_settime). `first_ns` نانوثانیه تا نخستین بیدارباش و
-# `every_ns` دورهٔ تکرار است؛ صفر یعنی یک‌بار. هر دو باید کمتر از یک میلیارد باشند.
+# `every_ns` دورهٔ تکرار است؛ صفر یعنی یک‌بار. هر دو عدد نانوثانیه‌اند و ثانیه و
+# نانوثانیه‌شان جدا نوشته می‌شود، پس مهلت یک‌ثانیه‌ای هم مجاز است (پیش‌تر فقط
+# کمتر از یک ثانیه پذیرفته می‌شد و هسته `EINVAL` می‌داد).
 pub unsafe fn timer_set(fd: Int, first_ns: Int, every_ns: Int) -> Int:
     let spec = __buf(64)
-    __poke(__ptr(spec), 0)
-    __poke(__ptr(spec) + 8, every_ns)
-    __poke(__ptr(spec) + 16, 0)
-    __poke(__ptr(spec) + 24, first_ns)
+    __poke(__ptr(spec), every_ns / 1000000000)
+    __poke(__ptr(spec) + 8, every_ns % 1000000000)
+    __poke(__ptr(spec) + 16, first_ns / 1000000000)
+    __poke(__ptr(spec) + 24, first_ns % 1000000000)
     return __syscall(286, fd, 0, __ptr(spec), 0, 0, 0)
 
 # انتظار تا بیدارباش بعدی تایمر؛ خروجی شمار بیدارباش‌های جمع‌شده از خواندن پیشین
@@ -616,6 +618,20 @@ pub unsafe fn timer_wait(fd: Int) -> Int:
     if __syscall(0, fd, __ptr(b), 8, 0, 0, 0) != 8:
         return -1
     return read_u64(__ptr(b))
+
+# فاصلهٔ مانده تا بیدارباش بعدی تایمر (۲۸۷ = timerfd_gettime). ساختار itimerspec دو
+# رکورد زمان است: دوره در ۰ و مانده در ۱۶. خروجی چهار عدد است — [ثانیهٔ مانده،
+# نانوثانیهٔ مانده، ثانیهٔ دوره، نانوثانیهٔ دوره] — و فهرست خالی یعنی خطا.
+pub unsafe fn timer_left(fd: Int) -> [Int]:
+    var out: [Int] = []
+    let b = __buf(32)
+    if __syscall(287, fd, __ptr(b), 0, 0, 0, 0) != 0:
+        return out
+    out.push(read_u64(__ptr(b) + 16))
+    out.push(read_u64(__ptr(b) + 24))
+    out.push(read_u64(__ptr(b)))
+    out.push(read_u64(__ptr(b) + 8))
+    return out
 
 # مصرف منابع همین فرایند (۹۸ = getrusage؛ آرگومان ۰ یعنی خودم). خروجی سه عدد است:
 # زمان کاربر و زمان سامانه در نانوثانیه، و بیشینهٔ حافظهٔ مقیم در کیلوبایت. زمان‌ها
@@ -1129,6 +1145,38 @@ pub unsafe fn poll_ready(fds: [Int], for_write: Bool, timeout_ms: Int) -> [Int]:
         __poke32(__ptr(b) + i * 8 + 4, ev)
         i = i + 1
     if __syscall(7, __ptr(b), n, timeout_ms, 0, 0, 0) < 0:
+        return out
+    i = 0
+    for fd in fds:
+        if __peek32(__ptr(b) + i * 8 + 4) / 65536 != 0:
+            out.push(fd)
+        i = i + 1
+    return out
+
+# انتظار نانوثانیه‌ای: همان `poll_ready` با مهلت دقیق‌تر و بی‌رقابت روی سیگنال
+# (۲۷۱ = ppoll). مهلت منفی یعنی تا ابد و صفر یعنی فقط یک‌بار بپرس. ستِ سیگنال صفر
+# می‌ماند، پس رفتار سیگنال‌ها دست نمی‌خورد؛ مزیتش دقت نانوثانیه است.
+pub unsafe fn poll_ready_ns(fds: [Int], for_write: Bool, timeout_ns: Int) -> [Int]:
+    var out: [Int] = []
+    let n = len(fds)
+    if n == 0:
+        return out
+    var ev = 1
+    if for_write:
+        ev = 4
+    let b = __buf(n * 8)
+    var i = 0
+    for fd in fds:
+        __poke32(__ptr(b) + i * 8, fd)
+        __poke32(__ptr(b) + i * 8 + 4, ev)
+        i = i + 1
+    let ts = __buf(16)
+    var tsp = 0
+    if timeout_ns >= 0:
+        __poke(__ptr(ts), timeout_ns / 1000000000)
+        __poke(__ptr(ts) + 8, timeout_ns % 1000000000)
+        tsp = __ptr(ts)
+    if __syscall(271, __ptr(b), n, tsp, 0, 0, 0) < 0:
         return out
     i = 0
     for fd in fds:
