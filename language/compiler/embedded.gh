@@ -27130,6 +27130,23 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn set_all_gids(gid: Int) -> Int:")
     p.push("    return __syscall(119, gid, gid, gid, 0, 0, 0)")
     p.push("")
+    p.push("# زمان دیوار (۹۶ = gettimeofday) بر حسب میلی‌ثانیه. ساختار ۱۶ بایتی است: ثانیه در")
+    p.push("# هشت بایت نخست و میکروثانیه در هشت بایت بعد (هر دو ۶۴بیتی، پس دیگر محدود به ۲۰۳۸")
+    p.push("# نیستند). این ساعت را می‌شود عقب و جلو برد؛ برای اندازه‌گیری فاصله `clock_ns`")
+    p.push("# با ساعت یکنواخت (۱) درست است. خطا ۱- می‌دهد.")
+    p.push("pub unsafe fn wall_ms() -> Int:")
+    p.push("    let tv = __buf(16)")
+    p.push("    if __syscall(96, __ptr(tv), 0, 0, 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek(__ptr(tv)) * 1000 + __peek(__ptr(tv) + 8) / 1000")
+    p.push("")
+    p.push("# تیک‌های CPU از روشن شدن سامانه (۱۰۰ = times). هر تیک معمولاً یک‌صدم ثانیه است،")
+    p.push("# پس این عدد با `self_usage` فرق دارد: آن سهمِ همین فرایند است و این شمارندهٔ")
+    p.push("# سراسری. ساختار اختیاری ۳۲ بایتی چهار زمان (خود، فرزندان، و کاربر/سامانه) را")
+    p.push("# نگه می‌دارد و اینجا لازم نیست؛ خطا ۱- می‌دهد.")
+    p.push("pub unsafe fn cpu_ticks() -> Int:")
+    p.push("    return __syscall(100, 0, 0, 0, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -39056,7 +39073,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "199754277-732594657"
+    return "597735148-800689707"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -1007,3 +1007,14 @@ unsafe:
     print(set_all_gids(getgid()))
     print(set_uid(getuid() + 1) < 0)
     print(set_gid(getgid() + 1) < 0)
+
+# ساعت دیوار (۹۶ = gettimeofday) و تیک‌های CPU (۱۰۰ = times): میلی‌ثانیهٔ دیوار
+# بزرگ‌تر از یک میلیارد ثانیه است، دو خواندن پیاپی عقب نمی‌رود، با clock_gettime
+# هم‌خوان است (کمتر از پنج ثانیه اختلاف) و شمارندهٔ تیک مثبت است.
+unsafe:
+    let w = wall_ms()
+    print(w > 1600000000000)
+    let w2 = wall_ms()
+    print(w2 >= w)
+    print(abs(w - clock_ns(0) / 1000000) < 5000)
+    print(cpu_ticks() > 0)
