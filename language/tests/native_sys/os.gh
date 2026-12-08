@@ -1139,3 +1139,18 @@ unsafe:
     print(read_ahead(adv_fd, 0, 32))
     print(read_ahead(0 - 1, 0, 32) < 0)
     close(adv_fd)
+
+# یکی بودن دو توصیف‌گر (۳۱۲ = kcmp، نوع ۰ = KCMP_FILE): نتیجهٔ `dup_fd` همان توصیف‌گر
+# است (۰)، دو `open` جدا روی یک فایل یکی نیستند، و توصیف‌گر نامعتبر ۹- (EBADF) می‌گیرد.
+# هسته برای «یکی نیست» گاه ۱ و گاه ۲ می‌دهد (۲ یعنی هم‌نوع نیستند)، پس آزمون `> ۰`
+# می‌سنجد نه عدد دقیق.
+unsafe:
+    let kp = root + "/kcmp.txt"
+    print(file_write(kp, "abc") > 0)
+    let ka = open_read(kp)
+    let kb = open_read(kp)
+    print(fds_same(ka, dup_fd(ka)))
+    print(fds_same(ka, kb) > 0)
+    print(fds_same(ka, 4095) < 0)
+    close(ka)
+    close(kb)
