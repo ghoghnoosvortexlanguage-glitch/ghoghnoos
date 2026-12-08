@@ -342,3 +342,13 @@ unsafe:
     print(write_all(mfd, "hello"), seek_to(mfd, 0), read_all(mfd, 5))
     print(close(mfd))
     print(sleep_ns(2000000))
+
+unsafe:
+    let mp = join_path(root, "map.txt")
+    write_file(mp, "abcde")
+    let mfd2 = open_rw(mp)
+    let maddr = mmap_file_rw(mfd2, 5)
+    print(maddr > 0)
+    __pokeb(maddr, 90)
+    print(sync_map(maddr, 5), unmap(maddr, 5), close(mfd2))
+    print(read_file(mp))
