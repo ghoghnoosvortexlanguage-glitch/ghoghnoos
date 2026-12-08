@@ -773,3 +773,12 @@ unsafe:
     print(advise_map(0, 10, 2) < 0)
     print(unmap(map_addr, 10))
     close(adv_fd)
+
+# sched_getaffinity (۲۰۴) و sched_setaffinity (۲۰۳): فهرست پردازنده‌های مجاز و
+# بستن فرایند به یکی از آن‌ها. پس از بستن، فهرست باید همان یک پردازنده باشد.
+unsafe:
+    let cpus = allowed_cpus()
+    print(len(cpus) > 0, cpus[0] >= 0)
+    print(pin_cpu(cpus[0]))
+    let after = allowed_cpus()
+    print(len(after), after[0] == cpus[0])
