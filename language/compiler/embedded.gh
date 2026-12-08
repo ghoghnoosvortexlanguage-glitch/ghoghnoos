@@ -26450,6 +26450,20 @@ fn emb_53() -> Str:
     p.push("    __poke(__ptr(set), 1 << (sig - 1))")
     p.push("    return __syscall(128, __ptr(set), __ptr(info), __ptr(ts), 8, 0, 0)")
     p.push("")
+    p.push("# انتظار برای آماده شدن یک توصیف‌گر (۲۳ = select): `usec` میکروثانیه مهلت است و ۰")
+    p.push("# یعنی همان لحظه بپرس بی‌آنکه بخوابی. خروجی ۱ یعنی آماده است، ۰ یعنی مهلت گذشت و")
+    p.push("# ۱- یعنی خطا (توصیف‌گر نامعتبر). مجموعهٔ ۱۲۸ بایتی fd_set است: خانهٔ `fd / 64` و")
+    p.push("# بیت `fd % 64`. select فقط انتظار خواندن را می‌پرسد، نوشتن نیست.")
+    p.push("pub unsafe fn wait_readable(fd: Int, usec: Int) -> Int:")
+    p.push("    if fd < 0:")
+    p.push("        return 0 - 1")
+    p.push("    let set = __buf(128)")
+    p.push("    let tv = __buf(16)")
+    p.push("    __poke(__ptr(tv), usec / 1000000)")
+    p.push("    __poke(__ptr(tv) + 8, usec % 1000000)")
+    p.push("    __poke(__ptr(set) + (fd / 64) * 8, 1 << (fd % 64))")
+    p.push("    return __syscall(23, fd + 1, __ptr(set), 0, 0, __ptr(tv), 0)")
+    p.push("")
     p.push("# خواباندن همین رشته برای `ns` نانوثانیه (۳۵ = nanosleep). رکورد timespec دو عدد")
     p.push("# ۶۴بیتی است: ثانیه و نانوثانیه؛ عدد بزرگ‌تر را خودمان به ثانیه می‌شکنیم، چون هسته")
     p.push("# نانوثانیهٔ بزرگ‌تر از یک ثانیه را رد می‌کند. صفر یعنی کامل خوابید، ۴- یعنی با")
@@ -39153,7 +39167,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "586569117-990042196"
+    return "11024239-959018429"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

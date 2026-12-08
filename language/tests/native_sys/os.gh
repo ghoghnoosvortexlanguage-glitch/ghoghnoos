@@ -1068,3 +1068,12 @@ unsafe:
     print(signal_to(getpid(), 10))
     print(signal_wait(10))
     print(signal_wait(10) < 0)
+
+# انتظار خواندنی (۲۳ = select با مهلت صفر): فایل باز آماده است، توصیف‌گر نامعتبر
+# ۱- می‌دهد و مهلت کوچک هم بی‌آنکه بخوابد برمی‌گردد.
+unsafe:
+    let wfd = open_read("/tmp/os_test_sync.txt")
+    print(wait_readable(wfd, 0))
+    print(wait_readable(0 - 1, 0) < 0)
+    print(wait_readable(wfd, 1000))
+    close_range(wfd, wfd, 0)
