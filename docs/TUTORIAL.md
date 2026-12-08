@@ -7711,6 +7711,47 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۵۴ — توصیف‌گر از فرایند دیگر و مجوز با پرچم
+
+`pid_fd` توصیف‌گر یک فرایند را می‌دهد و `pid_get_fd` توصیف‌گر بازِ آن فرایند را در
+این فرایند هم باز می‌کند (۴۳۸ = `pidfd_getfd`): شمارهٔ تازه‌ای که به همان فایل اشاره
+می‌کند و باید بسته شود. برای فرایند خودی اجازه همیشه هست؛ برای فرایند دیگری ۱- می‌دهد.
+
+`set_mode_at(dirfd, path, mode, flags)` (۴۵۲ = `fchmodat2`) مثل `set_mode` مجوز
+می‌گذارد، ولی مسیر می‌تواند نسبی به `dirfd` باشد و پرچم دارد: ۲۵۶ یعنی پیوند نمادین
+را دنبال نکن. روی خود پیوند نمادین این پرچم رد می‌شود، چون پیوند مجوز جدا ندارد.
+
+```gh
+import gh.os_linux
+
+unsafe:
+    let p = "/tmp/gh141.txt"
+    let l = "/tmp/gh141.link"
+    del_file(p)
+    del_file(l)
+    file_append(p, "abc")
+    let fd = pid_get_fd(pid_fd(getpid()), open_read(p))
+    print(fd > 0)
+    print("[", read_all(fd, 3), "]")
+    close(fd)
+    print(set_mode_at(-100, p, 384, 0), file_mode(p) % 512)
+    print(make_link(p, l))
+    print(set_mode_at(-100, l, 384, 256) < 0)
+    print(set_mode_at(-100, l, 420, 0), file_mode(p) % 512)
+    del_file(l)
+    del_file(p)
+```
+```text
+true
+[ abc ]
+0 384
+0
+true
+0 420
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

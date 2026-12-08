@@ -26690,6 +26690,20 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn pid_signal(fd: Int, sig: Int) -> Int:")
     p.push("    return __syscall(424, fd, sig, 0, 0, 0, 0)")
     p.push("")
+    p.push("# گرفتن یک توصیف‌گر باز از فرایند دیگر (۴۳۸ = pidfd_getfd). `fd` توصیف‌گر فرایند است")
+    p.push("# (از `pid_fd`) و `target` شمارهٔ توصیف‌گر در آن فرایند؛ نتیجه شمارهٔ تازه‌ای در همین")
+    p.push("# فرایند است که به همان چیز اشاره می‌کند، و باید مثل هر توصیف‌گر دیگری بسته شود.")
+    p.push("# منفی یعنی خطا: ۹- = آن توصیف‌گر باز نیست، ۱- = اجازه ندارم (فرایند دیگر مال من نیست).")
+    p.push("pub unsafe fn pid_get_fd(fd: Int, target: Int) -> Int:")
+    p.push("    return __syscall(438, fd, target, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# گذاشتن مجوز روی یک مسیر نسبی به `dirfd` و با پرچم (۴۵۲ = fchmodat2). پرچم ۰ مثل")
+    p.push("# `set_mode` پیوند نمادین را دنبال می‌کند، ۲۵۶ (AT_SYMLINK_NOFOLLOW) نه — روی خود پیوند")
+    p.push("# عمل می‌کند و برای پیوند نمادین ۹۵- (EOPNOTSUPP) می‌دهد چون پیوند مجوز جدا ندارد.")
+    p.push("# مقدار مجوز اعشاری است: ۰۶۴۴ یعنی ۴۲۰. `dirfd` = ۱۰۰- یعنی مسیر از ریشهٔ جاری.")
+    p.push("pub unsafe fn set_mode_at(dirfd: Int, path: Str, mode: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(452, dirfd, __ptr(cstr(path)), mode, flags, 0, 0)")
+    p.push("")
     p.push("# شمار پردازنده‌هایی که این فرایند اجازهٔ اجرا رویشان را دارد (۲۰۴ = sched_getaffinity).")
     p.push("# ماسک ۱۲۸ بایتی جا برای ۱۰۲۴ پردازنده دارد و هر بیت یک پردازنده است، پس بیت‌ها شمرده")
     p.push("# می‌شوند نه بایت‌ها. صفر یعنی فراخوان شکست خورد یا هیچ پردازنده‌ای باز نمانده.")
@@ -39348,7 +39362,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "830463742-795054055"
+    return "580751349-630604328"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

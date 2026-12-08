@@ -1215,3 +1215,36 @@ unsafe:
     close(a4c)
     close(a4s)
     print(del_file(a4p))
+
+# گرفتن توصیف‌گر از فرایند خود (۴۳۸ = pidfd_getfd): فایل باز در همین فرایند از راه
+# توصیف‌گر فرایند دوباره باز می‌شود و از آن خوانده می‌شود؛ توصیف‌گر ناموجود ۹- می‌دهد.
+unsafe:
+    let gfp = join_path(root, "f438.txt")
+    print(file_append(gfp, "abc"))
+    let gfpid = pid_fd(getpid())
+    print(gfpid > 0)
+    let gf = open_read(gfp)
+    let gfd = pid_get_fd(gfpid, gf)
+    print(gfd > 0, "[", read_all(gfd, 3), "]")
+    print(pid_get_fd(gfpid, 9999) < 0)
+    print(pid_get_fd(-1, 0) < 0)
+    close(gfd)
+    close(gf)
+    close(gfpid)
+    print(del_file(gfp))
+
+# مجوز با پرچم (۴۵۲ = fchmodat2): مجوز عوض می‌شود، ۰۶۰۰ یعنی ۳۸۴، و پرچم
+# «پیوند را دنبال نکن» روی پیوند نمادین رد می‌شود چون پیوند مجوز جدا ندارد.
+unsafe:
+    let m2p = join_path(root, "f452.txt")
+    let m2l = join_path(root, "f452.link")
+    print(file_append(m2p, "x"))
+    print(set_mode_at(-100, m2p, 384, 0), file_mode(m2p) % 512)
+    print(set_mode_at(-100, m2p, 420, 0), file_mode(m2p) % 512)
+    del_file(m2l)
+    print(make_link(m2p, m2l))
+    print(set_mode_at(-100, m2l, 384, 256) < 0)
+    print(set_mode_at(-100, m2l, 384, 0), file_mode(m2p) % 512)
+    print(set_mode_at(-100, join_path(root, "none.txt"), 384, 0) < 0)
+    print(del_file(m2l))
+    print(del_file(m2p))
