@@ -1039,3 +1039,14 @@ unsafe:
     print(set_time(0, 0) < 0)
     print(clock_set_ns(0, 0, 0) < 0)
     print(wall_ms() >= before)
+
+# همگام‌کردن با دیسک (۱۶۲ = sync و ۳۰۶ = syncfs): نوشتن در فایل و بعد همگام‌کردن
+# همان توصیف‌گر و کل سامانه صفر می‌دهد؛ توصیف‌گر نامعتبر ۱- می‌دهد.
+unsafe:
+    let p = "/tmp/os_test_sync.txt"
+    let fd = open_write(p)
+    write_all(fd, "salam")
+    print(sync_fd(fd))
+    close_range(fd, fd, 0)
+    print(sync_files())
+    print(sync_fd(0 - 1) < 0)
