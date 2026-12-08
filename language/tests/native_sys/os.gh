@@ -832,3 +832,14 @@ unsafe:
     print(len(u), u[0] == u[1], u[1] == u[2])
     let g = group_ids()
     print(len(g), g[0] == g[1])
+
+# mincore (۲۷): گزارش اقامت صفحه‌های نقشهٔ بی‌نام. تازه همه صفر است، پس از دست
+# زدن به صفحهٔ اول آن ۱ می‌شود؛ نشانی نامعتبر فهرست خالی می‌دهد.
+unsafe:
+    let mm = mmap_anon(8192)
+    let r = map_resident(mm, 8192)
+    print(len(r), r[0], r[1])
+    __poke(mm, 42)
+    print(map_resident(mm, 8192)[0])
+    print(map_resident(12345, 4096) == [])
+    unmap(mm, 8192)

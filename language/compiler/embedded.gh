@@ -26302,6 +26302,21 @@ fn emb_53() -> Str:
     p.push("    __pokeb(__ptr(b) + cpu / 8, v)")
     p.push("    return __syscall(203, 0, 128, __ptr(b), 0, 0, 0)")
     p.push("")
+    p.push("# گزارش اقامت صفحه‌های یک نقشه (۲۷ = mincore): برای هر صفحهٔ ۴۰۹۶ بایتیِ بازه،")
+    p.push("# ۱ یعنی در حافظهٔ فیزیکی هست، ۰ یعنی ممکن است باید از دیسک بیاید. فهرست صفر و")
+    p.push("# یک‌ها را به‌ترتیب صفحه می‌دهد؛ برای نقشهٔ بی‌نام تازه همه صفر است.")
+    p.push("pub unsafe fn map_resident(addr: Int, len: Int) -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    let n = (len + 4095) / 4096")
+    p.push("    let b = __buf(n + 8)")
+    p.push("    if __syscall(27, addr, len, __ptr(b), 0, 0, 0) < 0:")
+    p.push("        return out")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        out.push(__peekb(__ptr(b) + i) & 1)")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     p.push("# پردازنده‌ای که کم‌شماره‌ترین بیتِ ماسک است (با ۲۰۴ = sched_getaffinity): پس از")
     p.push("# `pin_cpu(c)` همین c برمی‌گردد. ۱- یعنی فراخوان شکست خورد.")
     p.push("pub unsafe fn first_cpu() -> Int:")
@@ -38719,7 +38734,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "131800744-991950925"
+    return "194890612-956284346"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

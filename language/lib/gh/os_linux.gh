@@ -1597,6 +1597,21 @@ pub unsafe fn pin_cpu(cpu: Int) -> Int:
     __pokeb(__ptr(b) + cpu / 8, v)
     return __syscall(203, 0, 128, __ptr(b), 0, 0, 0)
 
+# گزارش اقامت صفحه‌های یک نقشه (۲۷ = mincore): برای هر صفحهٔ ۴۰۹۶ بایتیِ بازه،
+# ۱ یعنی در حافظهٔ فیزیکی هست، ۰ یعنی ممکن است باید از دیسک بیاید. فهرست صفر و
+# یک‌ها را به‌ترتیب صفحه می‌دهد؛ برای نقشهٔ بی‌نام تازه همه صفر است.
+pub unsafe fn map_resident(addr: Int, len: Int) -> [Int]:
+    var out: [Int] = []
+    let n = (len + 4095) / 4096
+    let b = __buf(n + 8)
+    if __syscall(27, addr, len, __ptr(b), 0, 0, 0) < 0:
+        return out
+    var i = 0
+    while i < n:
+        out.push(__peekb(__ptr(b) + i) & 1)
+        i = i + 1
+    return out
+
 # پردازنده‌ای که کم‌شماره‌ترین بیتِ ماسک است (با ۲۰۴ = sched_getaffinity): پس از
 # `pin_cpu(c)` همین c برمی‌گردد. ۱- یعنی فراخوان شکست خورد.
 pub unsafe fn first_cpu() -> Int:
