@@ -1551,6 +1551,13 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — فایل `ring.txt` با `hello`، `uring_read(path, 32)` همان `hello` را برمی‌گرداند؛ در دو موتور و دو زبان خروجی یکی است.
 - **بعدی:** G407 باز — نوشتن روی صف (`WRITEV`، opcode ۲۳)، یا `IORING_SETUP_SQPOLL` برای فرستادن بی‌فراخوانی.
 
+## G407 برش ۱۳۱ — سیگنال همراه با داده — 2026-12-08
+- **افزوده:** `queue_signal(pid, sig, value)` (۱۲۹ = rt_sigqueueinfo) و `signal_wait_value(sig)` (۱۲۸ = rt_sigtimedwait با نگه‌داشتن siginfo) در `language/lib/gh/os_linux.gh`.
+- **چرا:** `send_signal` و `signal_wait` فقط شمارهٔ سیگنال را جابه‌جا می‌کردند؛ دادهٔ همراهِ سیگنال (si_value) راهی نداشت.
+- **دام:** در siginfo شماره، errno و کد سه فیلد ۴ بایتی‌اند و اتحادیهٔ `_sifields` با شکاف ۴ بایتی از بایت ۱۶ شروع می‌شود، پس `si_value` در بایت ۲۴ است نه ۱۲؛ و کد باید منفی باشد (`-1` = SI_QUEUE)، وگرنه هسته ۱- می‌دهد. سیگنال باید در گیرنده بسته باشد وگرنه پیش از خواندن اجرا می‌شود.
+- **آزمون:** `language/tests/native_sys/os.gh` — `0`، `0`، `[12, 4242]`، `true`، `true`. دو موتور و دو زبان یکسان.
+- **بعدی:** G407 باز — `clone` (۵۶)/`vfork` (۵۸)، `adjtimex` (۱۵۹)، `setns` (۳۰۸)، `rt_tgsigqueueinfo` (۲۹۷).
+
 ## G407 برش ۱۳۰ — اولویت زمان‌بند — 2026-12-08
 - **افزوده:** `sched_priority(pid)` (۱۴۳ = sched_getparam) و `set_sched_priority(pid, prio)` (۱۴۲ = sched_setparam) در `language/lib/gh/os_linux.gh`؛ ساختار ۴ بایتی sched_param.
 - **چرا:** سیاست و امتیاز nice بود ولی اولویت درونِ سیاست (FIFO/نوبتی) خوانده و گذاشته نمی‌شد.

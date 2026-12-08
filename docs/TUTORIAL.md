@@ -7426,6 +7426,34 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۴۴ — سیگنال همراه با داده: `queue_signal` و `signal_wait_value`
+
+`kill` و `send_signal` فقط شمارهٔ سیگنال را می‌برند. `queue_signal(pid, sig, value)`
+(۱۲۹ = rt_sigqueueinfo) یک عدد هم با سیگنال می‌فرستد و گیرنده آن را با
+`signal_wait_value(sig)` می‌خواند که جفت `[شمارهٔ سیگنال، مقدار]` می‌دهد. سیگنال باید
+در گیرنده بسته باشد (`block_signal`)، وگرنه پیش از خواندن اجرا می‌شود و مقدار از دست
+می‌رود. فرایند ناموجود ۳- (ESRCH) می‌گیرد.
+
+نمونهٔ صد و بیست‌وپنجم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(block_signal(12))
+    print(queue_signal(getpid(), 12, 4242))
+    print(signal_wait_value(12))
+    print(signal_wait_value(12)[0] < 0)
+```
+```text
+0
+0
+[12, 4242]
+true
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

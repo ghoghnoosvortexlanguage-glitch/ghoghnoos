@@ -1775,6 +1775,36 @@ pub unsafe fn signal_wait(sig: Int) -> Int:
     __poke(__ptr(set), 1 << (sig - 1))
     return __syscall(128, __ptr(set), __ptr(info), __ptr(ts), 8, 0, 0)
 
+# برداشتن سیگنال بسته‌شده همراه با دادهٔ همراه‌اش: مثل `signal_wait` ولی ساختار
+# siginfo را نگه می‌دارد و جفت `[شمارهٔ سیگنال، مقدار]` می‌دهد. مقدار همان عددی است
+# که فرستنده با `queue_signal` گذاشته؛ اگر سیگنالی در صف نباشد هر دو ۱- هستند.
+# در siginfo، `si_value` برای سیگنال صف‌شده در بایت ۲۴ است (سه فیلد ۴ بایتی و یک
+# شکاف ۴ بایتی پیش از اتحادیهٔ `_sifields`).
+pub unsafe fn signal_wait_value(sig: Int) -> [Int]:
+    let set = __buf(8)
+    let info = __buf(128)
+    let ts = __buf(16)
+    __poke(__ptr(set), 1 << (sig - 1))
+    let r = __syscall(128, __ptr(set), __ptr(info), __ptr(ts), 8, 0, 0)
+    if r < 0:
+        return [0 - 1, 0 - 1]
+    return [r, __peek(__ptr(info) + 24)]
+
+# فرستادن سیگنال همراه با یک عدد به یک فرایند (۱۲۹ = rt_sigqueueinfo). برخلاف ۶۲
+# (kill) که فقط شمارهٔ سیگنال را می‌برد، این‌جا گیرنده می‌تواند همان عدد را با
+# `signal_wait_value` بخواند. سیگنال باید در گیرنده بسته باشد وگرنه پیش از خواندن
+# اجرا می‌شود و مقدار از دست می‌رود؛ صفر یعنی فرستاده شد و ۳- یعنی چنین فرایندی نیست.
+# ساختار ۱۲۸ بایتی siginfo: شماره، errno، کد و سپس pid و uid فرستنده و `si_value`.
+# کد باید منفی باشد (`-1` یعنی SI_QUEUE)، وگرنه هسته ۱- می‌دهد.
+pub unsafe fn queue_signal(pid: Int, sig: Int, value: Int) -> Int:
+    let info = __buf(128)
+    __poke(__ptr(info), sig)
+    __poke(__ptr(info) + 4, 0)
+    __poke(__ptr(info) + 8, 0 - 1)
+    __poke(__ptr(info) + 16, getpid())
+    __poke(__ptr(info) + 24, value)
+    return __syscall(129, pid, sig, __ptr(info), 0, 0, 0)
+
 # انتظار برای آماده شدن یک توصیف‌گر (۲۳ = select): `usec` میکروثانیه مهلت است و ۰
 # یعنی همان لحظه بپرس بی‌آنکه بخوابی. خروجی ۱ یعنی آماده است، ۰ یعنی مهلت گذشت و
 # ۱- یعنی خطا (توصیف‌گر نامعتبر). مجموعهٔ ۱۲۸ بایتی fd_set است: خانهٔ `fd / 64` و

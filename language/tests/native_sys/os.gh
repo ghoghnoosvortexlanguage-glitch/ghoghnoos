@@ -651,6 +651,7 @@ unsafe:
     close(afd)
     print(can_read(ap), can_write(ap), can_exec(ap))
     print(can_access(ap + ".missing", 0), can_access("/", 1))
+    print(del_file(ap))
 
 # اجرای فرمان شل: لوله + fork + execve + wait4. خروجی `echo` با `trim` بی‌خط‌پایان
 # سنجیده می‌شود و کد خروج غیرصفر هم آزموده می‌شود، چون تفکیک «کد» از «خروجی» کارِ اصلی
@@ -1068,6 +1069,14 @@ unsafe:
     print(signal_to(getpid(), 10))
     print(signal_wait(10))
     print(signal_wait(10) < 0)
+
+# سیگنال همراه با داده (۱۲۹ = rt_sigqueueinfo و ۱۲۸ = rt_sigtimedwait): مقدار صف‌شده
+# دست‌نخورده برمی‌گردد، صف دوباره خالی می‌شود و فرایند ناموجود ۳- می‌دهد.
+unsafe:
+    print(block_signal(12))
+    print(queue_signal(getpid(), 12, 4242))
+    print(signal_wait_value(12), signal_wait_value(12)[0] < 0)
+    print(queue_signal(999999, 12, 1) < 0)
 
 # انتظار خواندنی (۲۳ = select با مهلت صفر): فایل باز آماده است، توصیف‌گر نامعتبر
 # ۱- می‌دهد و مهلت کوچک هم بی‌آنکه بخوابد برمی‌گردد.
