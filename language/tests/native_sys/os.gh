@@ -335,3 +335,10 @@ unsafe:
     print(signal_to(getpid(), 10))
     print(signal_take(sfd))
     print(close(sfd))
+
+unsafe:
+    let mfd = memfd_create("probe", 1)
+    print(mfd > 0)
+    print(write_all(mfd, "hello"), seek_to(mfd, 0), read_all(mfd, 5))
+    print(close(mfd))
+    print(sleep_ns(2000000))
