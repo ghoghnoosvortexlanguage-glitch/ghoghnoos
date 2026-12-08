@@ -1078,6 +1078,15 @@ unsafe:
     print(signal_wait_value(12), signal_wait_value(12)[0] < 0)
     print(queue_signal(999999, 12, 1) < 0)
 
+# وضعیت ساعت هسته (۱۵۹ = adjtimex): خواندن بدون پروانه ممکن است و tick روی این
+# هسته ۱۰۰ هرتزی ۱۰۰۰۰ است؛ جابه‌جا کردن ساعت بی CAP_SYS_TIME ۱- (EPERM) می‌دهد
+# و ساعت دست‌نخورده می‌ماند.
+unsafe:
+    let st = clock_state()
+    print(st[1] > 0, st[3] > 0)
+    print(clock_shift(1000))
+    print(clock_state()[3] == st[3])
+
 # انتظار خواندنی (۲۳ = select با مهلت صفر): فایل باز آماده است، توصیف‌گر نامعتبر
 # ۱- می‌دهد و مهلت کوچک هم بی‌آنکه بخوابد برمی‌گردد.
 unsafe:

@@ -1700,6 +1700,28 @@ pub unsafe fn resource_limit(res: Int) -> [Int]:
         return [0 - 1, 0 - 1]
     return [read_u64(__ptr(b)), read_u64(__ptr(b) + 8)]
 
+# خواندن وضعیت ساعت هسته (۱۵۹ = adjtimex با حالت صفر). خروجی `[freq، maxerror،
+# constant، tick]` است؛ واحد `freq` ذره‌در‌میلیون (ppm) و واحد `tick` میکروثانیه
+# در هر تیک است (روی هستهٔ ۱۰۰ هرتزی ۱۰۰۰۰). خطا چهار ۱- می‌دهد.
+# ساختار timex ۲۰۸ بایت است و چون جلوی هر `long` تراز ۸ بایتی است، `freq` در
+# بایت ۱۶ و `constant` در ۴۸ و `tick` در ۸۸ می‌نشیند، نه پشت سر هم.
+pub unsafe fn clock_state() -> [Int]:
+    let buf = __buf(208)
+    __poke(__ptr(buf), 0)
+    let r = __syscall(159, __ptr(buf), 0, 0, 0, 0, 0)
+    if r < 0:
+        return [0 - 1, 0 - 1, 0 - 1, 0 - 1]
+    return [__peek(__ptr(buf) + 16), __peek(__ptr(buf) + 24), __peek(__ptr(buf) + 48), __peek(__ptr(buf) + 88)]
+
+# جابه‌جا کردن ساعت تا `ns` نانوبایت‌ثانیه (۱۵۹ = adjtimex با ADJ_OFFSET|ADJ_NANO).
+# این کار پروانهٔ CAP_SYS_TIME می‌خواهد؛ بی آن ۱- (EPERM) می‌دهد و ساعت دست‌نخورده
+# می‌ماند — همان چیزی که آزمون بررسی می‌کند. صفر یعنی اعمال شد.
+pub unsafe fn clock_shift(ns: Int) -> Int:
+    let buf = __buf(208)
+    __poke(__ptr(buf), 8193)
+    __poke(__ptr(buf) + 8, ns)
+    return __syscall(159, __ptr(buf), 0, 0, 0, 0, 0)
+
 # گذاشتن سقف نرم و سخت یک منبع برای همین فرایند (۳۰۲). صفر یعنی موفق.
 # بالا بردن سقف سخت فقط از ریشه ممکن است و پایین آوردنش برنمی‌گردد.
 pub unsafe fn set_resource_limit(res: Int, soft: Int, hard: Int) -> Int:

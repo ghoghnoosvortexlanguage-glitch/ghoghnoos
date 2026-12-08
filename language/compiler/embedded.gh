@@ -26405,6 +26405,28 @@ fn emb_53() -> Str:
     p.push("        return [0 - 1, 0 - 1]")
     p.push("    return [read_u64(__ptr(b)), read_u64(__ptr(b) + 8)]")
     p.push("")
+    p.push("# خواندن وضعیت ساعت هسته (۱۵۹ = adjtimex با حالت صفر). خروجی `[freq، maxerror،")
+    p.push("# constant، tick]` است؛ واحد `freq` ذره‌در‌میلیون (ppm) و واحد `tick` میکروثانیه")
+    p.push("# در هر تیک است (روی هستهٔ ۱۰۰ هرتزی ۱۰۰۰۰). خطا چهار ۱- می‌دهد.")
+    p.push("# ساختار timex ۲۰۸ بایت است و چون جلوی هر `long` تراز ۸ بایتی است، `freq` در")
+    p.push("# بایت ۱۶ و `constant` در ۴۸ و `tick` در ۸۸ می‌نشیند، نه پشت سر هم.")
+    p.push("pub unsafe fn clock_state() -> [Int]:")
+    p.push("    let buf = __buf(208)")
+    p.push("    __poke(__ptr(buf), 0)")
+    p.push("    let r = __syscall(159, __ptr(buf), 0, 0, 0, 0, 0)")
+    p.push("    if r < 0:")
+    p.push("        return [0 - 1, 0 - 1, 0 - 1, 0 - 1]")
+    p.push("    return [__peek(__ptr(buf) + 16), __peek(__ptr(buf) + 24), __peek(__ptr(buf) + 48), __peek(__ptr(buf) + 88)]")
+    p.push("")
+    p.push("# جابه‌جا کردن ساعت تا `ns` نانوبایت‌ثانیه (۱۵۹ = adjtimex با ADJ_OFFSET|ADJ_NANO).")
+    p.push("# این کار پروانهٔ CAP_SYS_TIME می‌خواهد؛ بی آن ۱- (EPERM) می‌دهد و ساعت دست‌نخورده")
+    p.push("# می‌ماند — همان چیزی که آزمون بررسی می‌کند. صفر یعنی اعمال شد.")
+    p.push("pub unsafe fn clock_shift(ns: Int) -> Int:")
+    p.push("    let buf = __buf(208)")
+    p.push("    __poke(__ptr(buf), 8193)")
+    p.push("    __poke(__ptr(buf) + 8, ns)")
+    p.push("    return __syscall(159, __ptr(buf), 0, 0, 0, 0, 0)")
+    p.push("")
     p.push("# گذاشتن سقف نرم و سخت یک منبع برای همین فرایند (۳۰۲). صفر یعنی موفق.")
     p.push("# بالا بردن سقف سخت فقط از ریشه ممکن است و پایین آوردنش برنمی‌گردد.")
     p.push("pub unsafe fn set_resource_limit(res: Int, soft: Int, hard: Int) -> Int:")
@@ -39227,7 +39249,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "455667489-223474538"
+    return "707062622-207122273"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

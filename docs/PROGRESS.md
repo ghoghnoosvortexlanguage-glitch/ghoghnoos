@@ -1551,6 +1551,13 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — فایل `ring.txt` با `hello`، `uring_read(path, 32)` همان `hello` را برمی‌گرداند؛ در دو موتور و دو زبان خروجی یکی است.
 - **بعدی:** G407 باز — نوشتن روی صف (`WRITEV`، opcode ۲۳)، یا `IORING_SETUP_SQPOLL` برای فرستادن بی‌فراخوانی.
 
+## G407 برش ۱۳۲ — وضعیت ساعت هسته — 2026-12-08
+- **افزوده:** `clock_state()` و `clock_shift(ns)` (۱۵۹ = adjtimex) در `language/lib/gh/os_linux.gh`.
+- **چرا:** ساعت از پیش فقط خواندنی بود (`wall_ns`/`mono_ns`)؛ وضعیت سامانهٔ زمان (`freq`، `maxerror`، `constant`، `tick`) و جابه‌جایی کنترل‌شده راهی نداشت.
+- **دام:** ساختار timex ۲۰۸ بایتی است ولی فیلدها پشت سر هم نیستند: هر `long` تراز ۸ بایتی می‌خواهد، پس `offset` در ۸، `freq` در ۱۶، `status` در ۴۰، `constant` در ۴۸ و `tick` در ۸۸ است. نوشتن `ADJ_OFFSET|ADJ_NANO` (= ۸۱۹۳) بی CAP_SYS_TIME با ۱- (EPERM) رد می‌شود و ساعت دست‌نخورده می‌ماند.
+- **آزمون:** `language/tests/native_sys/os.gh` — `true true`، `-1`، `true`. دو موتور و دو زبان یکسان.
+- **بعدی:** G407 باز — `clone` (۵۶)/`vfork` (۵۸)، `rt_tgsigqueueinfo` (۲۹۷)، `setns` (۳۰۸)، `fanotify_init` (۳۰۰).
+
 ## G407 برش ۱۳۱ — سیگنال همراه با داده — 2026-12-08
 - **افزوده:** `queue_signal(pid, sig, value)` (۱۲۹ = rt_sigqueueinfo) و `signal_wait_value(sig)` (۱۲۸ = rt_sigtimedwait با نگه‌داشتن siginfo) در `language/lib/gh/os_linux.gh`.
 - **چرا:** `send_signal` و `signal_wait` فقط شمارهٔ سیگنال را جابه‌جا می‌کردند؛ دادهٔ همراهِ سیگنال (si_value) راهی نداشت.

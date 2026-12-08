@@ -7454,6 +7454,30 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۴۵ — وضعیت ساعت هسته: `clock_state` و `clock_shift`
+
+`clock_state()` (۱۵۹ = adjtimex با حالت صفر) چهار عدد می‌دهد: `freq` به
+ذره‌در‌میلیون، `maxerror`، `constant` و `tick` به میکروثانیه. خواندنش پروانه
+نمی‌خواهد. `clock_shift(ns)` ساعت را جابه‌جا می‌کند و CAP_SYS_TIME می‌خواهد؛ بی آن
+۱- (EPERM) می‌دهد و ساعت دست‌نخورده می‌ماند.
+
+نمونهٔ صد و بیست‌وششم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let st = clock_state()
+    print(st[1] > 0, st[3] > 0)
+    print(clock_shift(1000))
+```
+```text
+true true
+-1
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در
