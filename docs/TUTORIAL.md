@@ -6900,6 +6900,31 @@ true true
 true
 ```
 
+## پلهٔ ۳۱٫۲۷ — بازهٔ اولویت: `prio_max`، `prio_min` و `rr_interval`
+
+پیش از آنکه با `set_scheduler` سیاستی بگذارید، باید بدانید اولویتش چه بازه‌ای
+می‌پذیرد: سیاست عادی فقط ۰، و FIFO و نوبتی از ۱ تا ۹۹. `prio_max(policy)` و
+`prio_min(policy)` همین را می‌پرسند (۱۴۶/۱۴۷) و `rr_interval(pid)` بازهٔ زمانی
+هر نوبت در سیاست نوبتی را به نانوثانیه می‌دهد (۱۴۸).
+
+نمونهٔ صد و هشتم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(prio_max(1), prio_min(1))
+    print(prio_max(0), prio_min(0))
+    print(prio_max(9) < 0)
+    print(rr_interval(0) >= 0)
+```
+```text
+99 1
+0 0
+true
+true
+```
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`

@@ -921,3 +921,11 @@ unsafe:
     print(sup > 0, (sup & 1) == 1)
     print(memory_barrier(1, 0))
     print(memory_barrier(99, 0) < 0)
+
+# sched_get_priority_max/min (۱۴۶/۱۴۷) و sched_rr_get_interval (۱۴۸): بازهٔ FIFO
+# ۱ تا ۹۹، سیاست عادی ۰ تا ۰، سیاست ۹ نامعتبر و بازهٔ نوبت برای فرایند عادی نامنفی.
+unsafe:
+    print(prio_max(1), prio_min(1))
+    print(prio_max(0), prio_min(0))
+    print(prio_max(9) < 0)
+    print(rr_interval(0) >= 0)

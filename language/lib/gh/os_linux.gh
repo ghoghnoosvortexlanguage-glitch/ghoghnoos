@@ -673,6 +673,25 @@ pub unsafe fn set_scheduler(pid: Int, policy: Int, prio: Int) -> Int:
     __poke(__ptr(sp), prio)
     return __syscall(144, pid, policy, __ptr(sp), 0, 0, 0)
 
+# بالاترین و پایین‌ترین اولویت مجاز یک سیاست (۱۴۶/۱۴۷ = sched_get_priority_max/min).
+# برای سیاست عادی هر دو صفر است و برای FIFO و نوبتی بازهٔ ۱ تا ۹۹. سیاست نامعتبر
+# EINVAL (منفی) می‌دهد.
+pub unsafe fn prio_max(policy: Int) -> Int:
+    return __syscall(146, policy, 0, 0, 0, 0, 0)
+
+pub unsafe fn prio_min(policy: Int) -> Int:
+    return __syscall(147, policy, 0, 0, 0, 0, 0)
+
+# بازهٔ زمانی هر نوبت در سیاست نوبتی (۱۴۸ = sched_rr_get_interval) بر حسب
+# نانوثانیه. برای سیاست‌های دیگر صفر می‌دهد؛ فرایند ناموجود منفی.
+pub unsafe fn rr_interval(pid: Int) -> Int:
+    let ts = __buf(16)
+    if __syscall(148, pid, __ptr(ts), 0, 0, 0, 0) != 0:
+        return 0 - 1
+    let sec = __peek32(__ptr(ts)) + __peek32(__ptr(ts) + 4) * 4294967296
+    let nsec = __peek32(__ptr(ts) + 8) + __peek32(__ptr(ts) + 12) * 4294967296
+    return sec * 1000000000 + nsec
+
 # حصار حافظهٔ سراسری (۳۲۴ = membarrier): همهٔ رشته‌های فرایند را وامی‌دارد تا
 # نوشتن‌های پیش از این نقطه را ببینند، بی‌آنکه رشته‌ای سیگنال بگیرد. `cmd` ۰ پرسش
 # است و بیت‌ماسک فرمان‌های پشتیبانی‌شده را برمی‌گرداند (بیت ۱ = سراسری)، ۱ اجرای
