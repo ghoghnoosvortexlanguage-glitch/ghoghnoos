@@ -25449,6 +25449,25 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn getpid() -> Int:")
     p.push("    return __syscall(39, 0, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# نام فرایند در هسته (۱۵۷ = prctl). PR_SET_NAME = ۱۵ نام را تا ۱۵ نویسه می‌گیرد")
+    p.push("# (باقی بریده می‌شود) و PR_GET_NAME = ۱۶ همان را در بافر می‌خواند. این نام در")
+    p.push("# `htop` و پرشکافی‌ها دیده می‌شود و ربطی به نام فایل ندارد. صفر یعنی موفق.")
+    p.push("const pr_set_name = 15")
+    p.push("const pr_get_name = 16")
+    p.push("")
+    p.push("pub unsafe fn set_task_name(name: Str) -> Int:")
+    p.push("    return __syscall(157, pr_set_name, __ptr(cstr(name)), 0, 0, 0, 0)")
+    p.push("")
+    p.push("pub unsafe fn task_name() -> Str:")
+    p.push("    let buf = __buf(17)")
+    p.push("    if __syscall(157, pr_get_name, __ptr(buf), 0, 0, 0, 0) < 0:")
+    p.push("        return \"\"")
+    p.push("    var out = \"\"")
+    p.push("    var n = 0")
+    p.push("    while __peekb(__ptr(buf) + n) != 0:")
+    p.push("        n += 1")
+    p.push("    return text(bytes_slice(bytes(buf), 0, n))")
+    p.push("")
     p.push("# شناسهٔ کاربر و گروهِ فرایند: مؤثر و حقیقی (۱۰۲/۱۰۷ = getuid/geteuid، ۱۰۴/۱۰۸ = getgid/getegid).")
     p.push("# بدون آرگومان و بی‌خطا؛ تفاوتشان وقتی معنا دارد که فایل مجوز setuid داشته باشد.")
     p.push("pub unsafe fn getuid() -> Int:")
@@ -38636,7 +38655,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "47908992-944622556"
+    return "213212940-812381089"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

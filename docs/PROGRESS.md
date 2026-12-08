@@ -1551,6 +1551,12 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — فایل `ring.txt` با `hello`، `uring_read(path, 32)` همان `hello` را برمی‌گرداند؛ در دو موتور و دو زبان خروجی یکی است.
 - **بعدی:** G407 باز — نوشتن روی صف (`WRITEV`، opcode ۲۳)، یا `IORING_SETUP_SQPOLL` برای فرستادن بی‌فراخوانی.
 
+## G407 برش ۱۰۰ — نام فرایند در هسته — 2026-12-08
+- **افزوده:** `set_task_name(name)` و `task_name()` (۱۵۷ = prctl؛ PR_SET_NAME=۱۵، PR_GET_NAME=۱۶) در `language/lib/gh/os_linux.gh`.
+- **چرا:** پرشکاف‌ها و `htop` نام هسته‌ای فرایند را نشان می‌دهند، نه نام فایل؛ تا امروز هیچ راهی برای گذاشتن آن نبود.
+- **آزمون:** `language/tests/native_sys/os.gh` — `set_task_name("qq-probe")` صفر و `task_name()` همان رشته را در دو موتور و دو زبان برمی‌گرداند. `task_name` خواندن را تا بایت صفر ادامه می‌دهد و با `text(bytes_slice(...))` به Str تبدیل می‌کند.
+- **بعدی:** G407 باز — `pwritev2` (۳۲۸)، `ppoll` با ماسک سیگنال، `signalfd` (۲۸۲).
+
 ## G407 برش ۹۹ — قفل همهٔ حافظه — 2026-12-08
 - **افزوده:** `lock_all(flags)` (۱۵۱ = mlockall) و `unlock_all()` (۱۵۲ = munlockall) در `language/lib/gh/os_linux.gh`.
 - **چرا:** `page_lock` فقط بازهٔ داده‌شده را قفل می‌کرد؛ برای برنامه‌هایی که کل حافظه‌شان حساس است (کلیدها، بافرهای شبکه) هیچ راه یک‌جایی نبود. mlockall با پرچم ۲ نگاشت‌های تازهٔ آینده را هم می‌پوشاند.

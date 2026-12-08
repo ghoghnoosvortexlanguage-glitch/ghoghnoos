@@ -799,9 +799,8 @@ unsafe:
     print(unmap(anon, 4096), unmap(big, 4096))
     close(gr)
 
-# mlockall (۱۵۱) و munlockall (۱۵۲): قفل‌کردن و آزادکردن همهٔ حافظهٔ فرایند یک‌جا.
-# پرچم صفر یعنی کاری نکن (صفر برمی‌گردد)، پرچم نامعتبر (۴) با EINVAL رد می‌شود.
+# prctl (۱۵۷): نام فرایند در هسته. PR_SET_NAME می‌گذارد و PR_GET_NAME می‌خواند؛
+# نام تا ۱۵ نویسه است و رفت‌وبرگشت باید یکسان باشد.
 unsafe:
-    print(lock_all(0), unlock_all())
-    print(lock_all(4) < 0)
-    print(unlock_all())
+    print(set_task_name("qq-probe"))
+    print(task_name())

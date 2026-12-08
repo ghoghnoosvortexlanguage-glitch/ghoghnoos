@@ -744,6 +744,25 @@ pub unsafe fn cstr_len(p: Int) -> Int:
 pub unsafe fn getpid() -> Int:
     return __syscall(39, 0, 0, 0, 0, 0, 0)
 
+# نام فرایند در هسته (۱۵۷ = prctl). PR_SET_NAME = ۱۵ نام را تا ۱۵ نویسه می‌گیرد
+# (باقی بریده می‌شود) و PR_GET_NAME = ۱۶ همان را در بافر می‌خواند. این نام در
+# `htop` و پرشکافی‌ها دیده می‌شود و ربطی به نام فایل ندارد. صفر یعنی موفق.
+const pr_set_name = 15
+const pr_get_name = 16
+
+pub unsafe fn set_task_name(name: Str) -> Int:
+    return __syscall(157, pr_set_name, __ptr(cstr(name)), 0, 0, 0, 0)
+
+pub unsafe fn task_name() -> Str:
+    let buf = __buf(17)
+    if __syscall(157, pr_get_name, __ptr(buf), 0, 0, 0, 0) < 0:
+        return ""
+    var out = ""
+    var n = 0
+    while __peekb(__ptr(buf) + n) != 0:
+        n += 1
+    return text(bytes_slice(bytes(buf), 0, n))
+
 # شناسهٔ کاربر و گروهِ فرایند: مؤثر و حقیقی (۱۰۲/۱۰۷ = getuid/geteuid، ۱۰۴/۱۰۸ = getgid/getegid).
 # بدون آرگومان و بی‌خطا؛ تفاوتشان وقتی معنا دارد که فایل مجوز setuid داشته باشد.
 pub unsafe fn getuid() -> Int:
