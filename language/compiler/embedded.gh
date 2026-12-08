@@ -25887,6 +25887,21 @@ fn emb_52() -> Str:
     p.push("    __poke(__ptr(v) + len(cs) * 8, 0)")
     p.push("    return __syscall(59, __ptr(p), __ptr(v), 0, 0, 0, 0)")
     p.push("")
+    p.push("# جابه‌جایی اتمی دو مسیر (۳۱۶ = renameat2 با پرچم ۲ = RENAME_EXCHANGE). هیچ لحظه‌ای نیست")
+    p.push("# که یکی از دو نام وجود نداشته باشد، پس خواننده‌ای که هم‌زمان نگاه می‌کند فایل نیمه‌کاره")
+    p.push("# نمی‌بیند. صفر یعنی انجام شد؛ منفی خطای هسته است.")
+    p.push("pub unsafe fn swap_paths(a: Str, b: Str) -> Int:")
+    p.push("    let pa = cstr(a)")
+    p.push("    let pb = cstr(b)")
+    p.push("    return __syscall(316, -100, __ptr(pa), -100, __ptr(pb), 2, 0)")
+    p.push("")
+    p.push("# جابه‌جایی نام بدون بازنویسی (۳۱۶ با پرچم ۱ = RENAME_NOREPLACE). اگر نام مقصد گرفته باشد")
+    p.push("# ۱۷- (EEXIST) می‌دهد و چیزی عوض نمی‌شود؛ برای «اولین نویسنده برنده است» همین کافی است.")
+    p.push("pub unsafe fn claim_path(a: Str, b: Str) -> Int:")
+    p.push("    let pa = cstr(a)")
+    p.push("    let pb = cstr(b)")
+    p.push("    return __syscall(316, -100, __ptr(pa), -100, __ptr(pb), 1, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37099,7 +37114,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "198926843-183239729"
+    return "896388147-588277879"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

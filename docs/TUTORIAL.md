@@ -5525,6 +5525,34 @@ unsafe:
 `3` کد خروج همان فرمان است: فرزند خودش را به `sh` سپرد و `sh` با کد ۳ بیرون رفت. اگر `execve`
 شکست می‌خورد، فرزند به خط بعدی می‌رسید و با ۹۹ بیرون می‌رفت — همان نگهبان کوچک.
 
+نمونهٔ پنجاه‌وهشتم: جابه‌جایی اتمی دو نام. `swap_paths(a, b)` با `renameat2` و پرچم
+`RENAME_EXCHANGE` جای دو فایل را یک‌جا عوض می‌کند و `claim_path(a, b)` نام را فقط وقتی
+می‌برد که مقصد آزاد باشد.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    write_file("ra.txt", "A")
+    write_file("rb.txt", "B")
+    print(swap_paths("ra.txt", "rb.txt"))
+    print(file_text("ra.txt"))
+    print(file_text("rb.txt"))
+    print(claim_path("rb.txt", "rc.txt"))
+    print(claim_path("ra.txt", "rc.txt") < 0)
+```
+```text
+0
+B
+A
+0
+true
+```
+
+`0` اول یعنی جابه‌جایی انجام شد و محتواها (`B` و `A`) هم عوض شدند. `0` دوم یعنی نام `rc.txt`
+آزاد بود و `claim_path` آن را گرفت؛ `true` آخر یعنی بار دوم رد شد، چون `rc.txt` دیگر گرفته
+شده بود — همان چیزی که برای «اولین نویسنده برنده است» لازم است.
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`

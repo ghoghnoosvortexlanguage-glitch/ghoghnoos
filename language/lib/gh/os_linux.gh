@@ -1286,3 +1286,18 @@ pub unsafe fn exec_now(path: Str, args: [Str]) -> Int:
         j = j + 1
     __poke(__ptr(v) + len(cs) * 8, 0)
     return __syscall(59, __ptr(p), __ptr(v), 0, 0, 0, 0)
+
+# جابه‌جایی اتمی دو مسیر (۳۱۶ = renameat2 با پرچم ۲ = RENAME_EXCHANGE). هیچ لحظه‌ای نیست
+# که یکی از دو نام وجود نداشته باشد، پس خواننده‌ای که هم‌زمان نگاه می‌کند فایل نیمه‌کاره
+# نمی‌بیند. صفر یعنی انجام شد؛ منفی خطای هسته است.
+pub unsafe fn swap_paths(a: Str, b: Str) -> Int:
+    let pa = cstr(a)
+    let pb = cstr(b)
+    return __syscall(316, -100, __ptr(pa), -100, __ptr(pb), 2, 0)
+
+# جابه‌جایی نام بدون بازنویسی (۳۱۶ با پرچم ۱ = RENAME_NOREPLACE). اگر نام مقصد گرفته باشد
+# ۱۷- (EEXIST) می‌دهد و چیزی عوض نمی‌شود؛ برای «اولین نویسنده برنده است» همین کافی است.
+pub unsafe fn claim_path(a: Str, b: Str) -> Int:
+    let pa = cstr(a)
+    let pb = cstr(b)
+    return __syscall(316, -100, __ptr(pa), -100, __ptr(pb), 1, 0)

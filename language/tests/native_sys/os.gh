@@ -434,3 +434,15 @@ unsafe:
         exit_now(99)
     let es = wait_child(ec)
     print(es[0])
+
+unsafe:
+    let ra = join_path(root, "ra.txt")
+    let rb = join_path(root, "rb.txt")
+    let rc = join_path(root, "rc.txt")
+    write_file(ra, "A")
+    write_file(rb, "B")
+    print(swap_paths(ra, rb))
+    print(file_text(ra))
+    print(file_text(rb))
+    print(claim_path(ra, rc))
+    print(claim_path(rb, rc) < 0)
