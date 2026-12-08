@@ -6773,6 +6773,30 @@ true
 0
 ```
 
+## پلهٔ ۳۱٫۲۲ — ساعت‌ها: `clock_ns` و `clock_res_ns`
+
+`mono_ns` فقط یک ساعت را می‌خواند. `clock_ns(clock)` هر ساعتی را می‌خواند
+(clock_gettime، ۲۲۸): صفر دیوار (CLOCK_REALTIME)، یک یکنواخت، دو زمان پردازندهٔ
+همین فرایند، سه همین رشته، چهار یکنواختِ خام که تنظیم ساعت رویش اثر ندارد.
+`clock_res_ns(clock)` رزولوشن همان ساعت را می‌دهد (clock_getres، ۲۲۹): هیچ
+اندازه‌گیری دقیق‌تر از آن معنا ندارد.
+
+نمونهٔ صد و سوم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(clock_ns(0) > 1600000000000000000)
+    print(clock_ns(2) >= 0, clock_res_ns(1) > 0)
+    print(clock_res_ns(99) < 0, clock_ns(99) < 0)
+```
+```text
+true
+true true
+true true
+```
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`

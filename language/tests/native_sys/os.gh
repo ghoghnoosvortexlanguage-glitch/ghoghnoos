@@ -881,3 +881,10 @@ unsafe:
     print(protect(map, 4096, 3), protect(map, 4096, 0), protect(map, 4096, 3))
     print(protect(0, 4096, 3) < 0)
     print(unmap(map, 4096))
+
+# clock_gettime (۲۲۸) و clock_getres (۲۲۹) برای ساعت‌های دیگر: دیوار بعد از ۲۰۲۰،
+# زمان پردازندهٔ فرایند نامنفی، رزولوشن مثبت و ساعت نامعتبر منفی در هر دو.
+unsafe:
+    print(clock_ns(0) > 1600000000000000000)
+    print(clock_ns(2) >= 0, clock_res_ns(1) > 0)
+    print(clock_res_ns(99) < 0, clock_ns(99) < 0)

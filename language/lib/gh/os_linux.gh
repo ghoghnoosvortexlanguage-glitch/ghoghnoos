@@ -239,6 +239,27 @@ pub unsafe fn mono_ns() -> Int:
     let nsec = __peek32(__ptr(ts) + 8) + __peek32(__ptr(ts) + 12) * 4294967296
     return sec * 1000000000 + nsec
 
+# زمان هر ساعت (۲۲۸ = clock_gettime) بر حسب نانوثانیه. ساعت‌ها: ۰ = دیوار
+# (CLOCK_REALTIME)، ۱ = یکنواخت، ۲ = پردازندهٔ همین فرایند، ۳ = همین رشته،
+# ۴ = یکنواختِ خام (بی‌اثر از تنظیم ساعت). ساعت نامعتبر EINVAL (منفی) می‌دهد.
+pub unsafe fn clock_ns(clock: Int) -> Int:
+    let ts = __buf(16)
+    if __syscall(228, clock, __ptr(ts), 0, 0, 0, 0) != 0:
+        return 0 - 1
+    let sec = __peek32(__ptr(ts)) + __peek32(__ptr(ts) + 4) * 4294967296
+    let nsec = __peek32(__ptr(ts) + 8) + __peek32(__ptr(ts) + 12) * 4294967296
+    return sec * 1000000000 + nsec
+
+# رزولوشن یک ساعت (۲۲۹ = clock_getres) بر حسب نانوثانیه: کوچک‌ترین فاصله‌ای که
+# آن ساعت می‌تواند نشان دهد، پس هیچ اندازه‌گیری دقیق‌تر از آن معنا ندارد.
+pub unsafe fn clock_res_ns(clock: Int) -> Int:
+    let ts = __buf(16)
+    if __syscall(229, clock, __ptr(ts), 0, 0, 0, 0) != 0:
+        return 0 - 1
+    let sec = __peek32(__ptr(ts)) + __peek32(__ptr(ts) + 4) * 4294967296
+    let nsec = __peek32(__ptr(ts) + 8) + __peek32(__ptr(ts) + 12) * 4294967296
+    return sec * 1000000000 + nsec
+
 # اندازهٔ فایل از روی جدول اطلاعات فایل: ۲۶۲ = newfstatat، و در آن ساختار
 # اندازه در بایت ۴۸ است (هشت‌بایتی). فایل نبودنی `0 - 1` می‌دهد.
 pub unsafe fn file_size(path: Str) -> Int:
