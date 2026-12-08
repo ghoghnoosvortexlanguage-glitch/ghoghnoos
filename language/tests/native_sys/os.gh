@@ -502,3 +502,14 @@ unsafe:
     let wp = join_path(root, "ringw.txt")
     print(uring_write(wp, "hi"))
     print(read_file(wp))
+
+unsafe:
+    let pp = new_pipe()
+    let pr = fd_at(pp, 0)
+    let pw = fd_at(pp, 1)
+    write_all(pw, "hello")
+    print(readable_bytes(pr))
+    print(read_all(pr, 5))
+    print(readable_bytes(pr))
+    close(pr)
+    close(pw)

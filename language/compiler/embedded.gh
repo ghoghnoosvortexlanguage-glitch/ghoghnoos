@@ -25836,6 +25836,15 @@ fn emb_52() -> Str:
     p.push("    let cols = __peekb(p + 2) + __peekb(p + 3) * 256")
     p.push("    return [rows, cols]")
     p.push("")
+    p.push("# چند بایت آمادهٔ خواندن است (۱۶ = ioctl، درخواست ۲۱۵۳۱ = FIONREAD).")
+    p.push("# روی لوله، سوکت یا پایانه شمار بایت‌های منتظر در صف را می‌دهد بی‌آنکه چیزی خوانده شود؛")
+    p.push("# روی توصیف‌گری که این درخواست را نمی‌فهمد −۱.")
+    p.push("pub unsafe fn readable_bytes(fd: Int) -> Int:")
+    p.push("    let b = __buf(8)")
+    p.push("    if __syscall(16, fd, 21531, __ptr(b), 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek32(__ptr(b))")
+    p.push("")
     p.push("# ساختن فرزند (۵۷ = fork). به پدر شناسهٔ فرزند را می‌دهد و به خود فرزند صفر؛ منفی یعنی")
     p.push("# فرزندی ساخته نشد. فرزند نشانی از حافظهٔ پدر را به ارث می‌برد و با `exit_now` بیرون می‌رود.")
     p.push("pub unsafe fn fork_child() -> Int:")
@@ -37298,7 +37307,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "741286672-28369315"
+    return "27769329-564480475"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -1236,6 +1236,15 @@ pub unsafe fn term_size(fd: Int) -> [Int]:
     let cols = __peekb(p + 2) + __peekb(p + 3) * 256
     return [rows, cols]
 
+# چند بایت آمادهٔ خواندن است (۱۶ = ioctl، درخواست ۲۱۵۳۱ = FIONREAD).
+# روی لوله، سوکت یا پایانه شمار بایت‌های منتظر در صف را می‌دهد بی‌آنکه چیزی خوانده شود؛
+# روی توصیف‌گری که این درخواست را نمی‌فهمد −۱.
+pub unsafe fn readable_bytes(fd: Int) -> Int:
+    let b = __buf(8)
+    if __syscall(16, fd, 21531, __ptr(b), 0, 0, 0) != 0:
+        return 0 - 1
+    return __peek32(__ptr(b))
+
 # ساختن فرزند (۵۷ = fork). به پدر شناسهٔ فرزند را می‌دهد و به خود فرزند صفر؛ منفی یعنی
 # فرزندی ساخته نشد. فرزند نشانی از حافظهٔ پدر را به ارث می‌برد و با `exit_now` بیرون می‌رود.
 pub unsafe fn fork_child() -> Int:
