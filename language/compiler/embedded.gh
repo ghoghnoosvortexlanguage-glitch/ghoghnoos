@@ -25503,6 +25503,33 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn set_priority(prio: Int) -> Int:")
     p.push("    return __syscall(141, 0, 0, prio, 0, 0, 0)")
     p.push("")
+    p.push("# شمارهٔ گروه فرایند جاری (۱۱۱ = getpgrp). گروه، مجموعهٔ فرایندهایی است که با هم")
+    p.push("# سیگنال دریافت می‌کنند (Ctrl-C به کل گروه می‌رسد).")
+    p.push("pub unsafe fn process_group() -> Int:")
+    p.push("    return __syscall(111, 0, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# نشست (session) فرایند `pid` (۱۲۴ = getsid)؛ صفر یعنی خودم. نشست، گروه فرایندهایی")
+    p.push("# است که یک پایانه را شریک‌اند.")
+    p.push("pub unsafe fn session_of(pid: Int) -> Int:")
+    p.push("    return __syscall(124, pid, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# فهرست گروه‌های تکمیلی فرایند (۱۱۵ = getgroups). نخست با اندازهٔ صفر شمار آن‌ها")
+    p.push("# پرسیده می‌شود، بعد خود فهرست خوانده می‌شود؛ هر شناسه ۳۲بیتی است. فهرست خالی")
+    p.push("# یعنی خطا یا نبود گروه تکمیلی.")
+    p.push("pub unsafe fn group_list() -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    let n = __syscall(115, 0, 0, 0, 0, 0, 0)")
+    p.push("    if n <= 0:")
+    p.push("        return out")
+    p.push("    let b = __buf(n * 4 + 8)")
+    p.push("    if __syscall(115, n, __ptr(b), 0, 0, 0, 0) < 0:")
+    p.push("        return out")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        out.push(__peek32(__ptr(b) + i * 4))")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     p.push("# شناسه‌های کاربر فرایند (۱۱۸ = getresuid): واقعی، مؤثر و ذخیره‌شده. هسته سه")
     p.push("# عدد ۳۲بیتی را در سه نشانی جدا می‌نویسد، پس برخلاف `getuid` هر سه‌تا را یک‌جا")
     p.push("# می‌دهد. فهرست سه‌عضوی؛ خطا فهرست خالی.")
@@ -38791,7 +38818,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "851699053-980349550"
+    return "478982451-880080230"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -798,6 +798,33 @@ pub unsafe fn get_priority() -> Int:
 pub unsafe fn set_priority(prio: Int) -> Int:
     return __syscall(141, 0, 0, prio, 0, 0, 0)
 
+# شمارهٔ گروه فرایند جاری (۱۱۱ = getpgrp). گروه، مجموعهٔ فرایندهایی است که با هم
+# سیگنال دریافت می‌کنند (Ctrl-C به کل گروه می‌رسد).
+pub unsafe fn process_group() -> Int:
+    return __syscall(111, 0, 0, 0, 0, 0, 0)
+
+# نشست (session) فرایند `pid` (۱۲۴ = getsid)؛ صفر یعنی خودم. نشست، گروه فرایندهایی
+# است که یک پایانه را شریک‌اند.
+pub unsafe fn session_of(pid: Int) -> Int:
+    return __syscall(124, pid, 0, 0, 0, 0, 0)
+
+# فهرست گروه‌های تکمیلی فرایند (۱۱۵ = getgroups). نخست با اندازهٔ صفر شمار آن‌ها
+# پرسیده می‌شود، بعد خود فهرست خوانده می‌شود؛ هر شناسه ۳۲بیتی است. فهرست خالی
+# یعنی خطا یا نبود گروه تکمیلی.
+pub unsafe fn group_list() -> [Int]:
+    var out: [Int] = []
+    let n = __syscall(115, 0, 0, 0, 0, 0, 0)
+    if n <= 0:
+        return out
+    let b = __buf(n * 4 + 8)
+    if __syscall(115, n, __ptr(b), 0, 0, 0, 0) < 0:
+        return out
+    var i = 0
+    while i < n:
+        out.push(__peek32(__ptr(b) + i * 4))
+        i = i + 1
+    return out
+
 # شناسه‌های کاربر فرایند (۱۱۸ = getresuid): واقعی، مؤثر و ذخیره‌شده. هسته سه
 # عدد ۳۲بیتی را در سه نشانی جدا می‌نویسد، پس برخلاف `getuid` هر سه‌تا را یک‌جا
 # می‌دهد. فهرست سه‌عضوی؛ خطا فهرست خالی.

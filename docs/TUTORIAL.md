@@ -6723,6 +6723,30 @@ true
 true
 ```
 
+## پلهٔ ۳۱٫۲۰ — گروه فرایند و نشست: `process_group`، `session_of` و `group_list`
+
+هر فرایند در یک *گروه فرایند* است و هر گروه در یک *نشست*. سیگنال Ctrl-C به کل
+گروه می‌رسد، و پایانه میان نشست‌ها بخش می‌شود. `process_group()` شمارهٔ گروه
+خودم را می‌دهد (getpgrp، ۱۱۱)، `session_of(pid)` نشست یک فرایند را (getsid،
+۱۲۴؛ صفر یعنی خودم)، و `group_list()` گروه‌های تکمیلی را (getgroups، ۱۱۵).
+
+نمونهٔ صد و یکم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let pg = process_group()
+    let sid = session_of(0)
+    print(pg > 0, sid > 0, sid == session_of(pg))
+    let g1 = group_list()
+    print(g1 == group_list())
+```
+```text
+true true true
+true
+```
+
 ---
 
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`

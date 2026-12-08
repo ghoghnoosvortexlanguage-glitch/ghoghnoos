@@ -862,3 +862,13 @@ unsafe:
     print(poll_ready_mask([ev], false, 0, 0) == [ev])
     let ev2 = event_new(0, 0)
     print(poll_ready_mask([ev2], false, 0, 1 << 9) == [])
+
+# getpgrp (۱۱۱)، getsid (۱۲۴) و getgroups (۱۱۵): گروه فرایند، نشست و گروه‌های
+# تکمیلی. هر دو شناسه مثبت‌اند و نشست سرگروه با نشست خودم یکی است؛ فهرست گروه‌ها
+# پایدار است (دو بار خواندن یکی است).
+unsafe:
+    let pg = process_group()
+    let sid = session_of(0)
+    print(pg > 0, sid > 0, sid == session_of(pg))
+    let g1 = group_list()
+    print(g1 == group_list())
