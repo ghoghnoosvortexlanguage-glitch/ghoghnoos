@@ -1,0 +1,100 @@
+# کار روزمرهٔ فایل در یک جا: خواندن و نوشتن کل فایل، افزودن، اندازه، نقشهٔ حافظه، قفل و
+# دیدن تغییرهای پوشه. سطح‌پایین (بازکردن، بستن، mmap، flock، inotify) در `gh.os_linux` است؛
+# این ماژول خطاها را به مقدار امن تبدیل می‌کند (متن خالی، `false`، `-1`) تا برنامه‌ی
+# روزمره برای هر بازکردن، شاخهٔ خطا ننویسد.
+import gh.os_linux
+
+# کل فایل به‌صورت متن (تا یک مگابایت). فایل نبودنی یا نخواندنی ⇒ متن خالی.
+pub unsafe fn read(path: Str) -> Str:
+    let fd = open_read(path)
+    if fd < 0:
+        return ""
+    let text = read_all(fd, 1048576)
+    close(fd)
+    return text
+
+# نوشتن متن در فایل: می‌سازد یا از نو می‌نویسد. `true` یعنی همهٔ بایت‌ها نوشته شد؛
+# مقایسه با `len(text)` لازم است چون `write` می‌تواند ناقص بنویسد.
+pub unsafe fn write(path: Str, text: Str) -> Bool:
+    let fd = open_write(path)
+    if fd < 0:
+        return false
+    let n = write_all(fd, text)
+    close(fd)
+    return n == len(text)
+
+# افزودن به پایان فایل (می‌سازد اگر نبود)؛ `true` یعنی نوشته شد.
+pub unsafe fn append(path: Str, text: Str) -> Bool:
+    let r = file_append(path, text)
+    return r >= 0
+
+# اندازهٔ فایل به بایت؛ فایل نبودنی `-1`.
+pub unsafe fn size(path: Str) -> Int:
+    return file_size(path)
+
+# حذف فایل؛ `true` یعنی رفت.
+pub unsafe fn remove(path: Str) -> Bool:
+    return del_file(path) == 0
+
+# کل فایل با نقشهٔ حافظه خوانده می‌شود: برای فایل بزرگ یک کپی کمتر از `read` دارد.
+# نقشه پیش از برگشتن آزاد می‌شود، پس متن برگشتی به فایل وابسته نیست.
+pub unsafe fn map_text(path: Str) -> Str:
+    let fd = open_read(path)
+    if fd < 0:
+        return ""
+    let n = file_len(fd)
+    if n <= 0:
+        close(fd)
+        return ""
+    let addr = mmap_file(fd, n)
+    if addr < 0:
+        close(fd)
+        return ""
+    let out = __str_at(addr, n)
+    unmap(addr, n)
+    close(fd)
+    return out
+
+# قفل انحصاری فایل (flock، op = 2|4 = 6: انحصاری و بی‌صبر) و برگرداندن توصیف‌گرش.
+# بی‌صبر مهم است: قفلِ حاجز، برنامه را تا آزادشدن قفلِ فرایندی دیگر متوقف می‌کند و
+# برنامه‌نویس فکر می‌کند برنامه «گیر کرده». فایل مشغول ⇒ `-1`؛ برای انتظار، در حلقه
+# دوباره صدا بزنید. تا توصیف‌گر باز بماند قفل دستِ ماست.
+pub unsafe fn lock_exclusive(path: Str) -> Int:
+    let fd = open_rw(path)
+    if fd < 0:
+        return -1
+    if lock_fd(fd, 6) != 0:
+        close(fd)
+        return -1
+    return fd
+
+# قفل اشتراکی (op = 1|4 = 5): چند خواننده با هم، ولی نویسندهٔ انحصاری نمی‌آید. مشغول ⇒ `-1`.
+pub unsafe fn lock_shared(path: Str) -> Int:
+    let fd = open_read(path)
+    if fd < 0:
+        return -1
+    if lock_fd(fd, 5) != 0:
+        close(fd)
+        return -1
+    return fd
+
+# آزادکردن قفل (op=8) و بستن توصیف‌گر. بستن به‌تنهایی هم قفل را آزاد می‌کند؛ این تابع
+# آن را صریح می‌کند تا رویه خوانا بماند.
+pub unsafe fn unlock(fd: Int) -> Int:
+    lock_fd(fd, 8)
+    return close(fd)
+
+# دیدن تغییرهای یک پوشه: توصیف‌گر inotify که با `changes` خوانده می‌شود. ماسک پیش‌فرض
+# نوشتن، ساختن، حذف و جابه‌جایی‌ست (2+8+128+256+512 = 906). شکست ⇒ `-1`.
+pub unsafe fn watch(path: Str) -> Int:
+    let fd = watch_new(0)
+    if fd < 0:
+        return -1
+    if watch_add(fd, path, 906) < 0:
+        close(fd)
+        return -1
+    return fd
+
+# رخدادهای آماده به‌صورت «ماسک نام»؛ حداکثر `max` رخداد. چیزی نبودن ⇒ فهرست خالی.
+pub unsafe fn changes(fd: Int, max: Int) -> [Str]:
+    return watch_events(fd, max)

@@ -2,6 +2,7 @@
 # هر تابع با فایل واقعی و همان قرارداد خود سیستم آزموده می‌شود (منفی = خطا).
 import gh.os_linux
 import gh.process
+import gh.fs
 
 let root = arg(1)
 let p = join_path(root, "t.txt")
@@ -667,3 +668,15 @@ unsafe:
     print(pr[0], trim(pr[1]))
     let bp = spawn("false")
     print(bp > 0, wait(bp))
+
+# ماژول `gh.fs`: نوشتن، افزودن، اندازه، نقشهٔ حافظه، قفلِ بی‌صبر و راه‌اندازی دیدن پوشه.
+# قفل دوم باید `-1` بدهد بی‌آنکه برنامه بایستد؛ همین بی‌صبری نکتهٔ آزمون است.
+unsafe:
+    let fp = join_path(root, "fs.probe")
+    print(write(fp, "abc"), append(fp, "de"))
+    print(size(fp), map_text(fp))
+    let lf = lock_exclusive(fp)
+    let second = lock_exclusive(fp)
+    print(lf >= 0, second)
+    print(unlock(lf), remove(fp))
+    print(watch(root) >= 0)
