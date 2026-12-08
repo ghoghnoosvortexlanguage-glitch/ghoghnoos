@@ -6423,6 +6423,38 @@ hello
 
 ---
 
+## پلهٔ ۳۱٫۱۰ — کنترل صفحه‌های حافظه: `advise_map`، `page_lock` و `page_unlock`
+
+نقشهٔ حافظه فقط نشانی نیست؛ به هسته می‌توان گفت با آن چگونه رفتار کند. `advise_map`
+راهنمایی می‌دهد (۲ = ترتیبی، یعنی خواندنِ پیش‌رو؛ ۱ = تصادفی؛ ۴ = به‌زودی لازم نیست)،
+`page_lock` صفحه‌ها را در حافظهٔ فیزیکی نگه می‌دارد تا به swap نروند — برای کلیدها و
+بافرهای حساس — و `page_unlock` همان قفل را برمی‌دارد.
+
+نمونهٔ نودم: هر سه روی نقشهٔ یک فایل ده‌بایتی صفر می‌دهند؛ `advise_map` روی نشانی
+نامعتبر منفی است و `unmap` نقشه را با صفر برمی‌گرداند:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let f = open_write("/tmp/ghoghnoos-adv.txt")
+    write_all(f, "0123456789")
+    close(f)
+    let rf = open_read("/tmp/ghoghnoos-adv.txt")
+    let m = mmap_file(rf, 10)
+    print(m > 0, advise_map(m, 10, 2), page_lock(m, 10), page_unlock(m, 10))
+    print(advise_map(0, 10, 2) < 0)
+    print(unmap(m, 10))
+    close(rf)
+```
+```text
+true 0 0 0
+true
+0
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

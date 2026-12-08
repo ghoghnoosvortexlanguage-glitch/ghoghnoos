@@ -759,3 +759,17 @@ unsafe:
     print(reserve_range(af, 0, 0, 100), file_size(root + "/fall.txt"))
     print(reserve_range(0 - 1, 0, 0, 10))
     close(af)
+
+# madvise (۲۸)، mlock (۱۴۹) و munlock (۱۵۰): کنترل صفحه‌های یک نقشه. روی نقشهٔ
+# فایل هر سه صفر می‌دهند و madvise روی نشانی نامعتبر منفی است (ENOMEM).
+unsafe:
+    let adv_path = root + "/adv.txt"
+    let af2 = open_write(adv_path)
+    write_all(af2, "0123456789")
+    close(af2)
+    let adv_fd = open_read(adv_path)
+    let map_addr = mmap_file(adv_fd, 10)
+    print(map_addr > 0, advise_map(map_addr, 10, 2), page_lock(map_addr, 10), page_unlock(map_addr, 10))
+    print(advise_map(0, 10, 2) < 0)
+    print(unmap(map_addr, 10))
+    close(adv_fd)

@@ -358,6 +358,22 @@ pub unsafe fn mmap_file_rw(fd: Int, len: Int) -> Int:
 pub unsafe fn sync_map(addr: Int, len: Int) -> Int:
     return __syscall(26, addr, len, 4, 0, 0, 0)
 
+# راهنمایی به هسته دربارهٔ چگونگی استفاده از یک نقشه (۲۸ = madvise). پرچم‌های
+# پرکاربرد: ۰ = عادی، ۱ = تصادفی، ۲ = ترتیبی (خواندنِ پیش‌رو)، ۴ = به‌زودی لازم
+# نیست (هسته می‌تواند بیرون بیندازد)، ۳ = دیگر لازم نیست. صفر یعنی پذیرفت.
+pub unsafe fn advise_map(addr: Int, len: Int, advice: Int) -> Int:
+    return __syscall(28, addr, len, advice, 0, 0, 0)
+
+# نگه‌داشتن صفحه‌ها در حافظهٔ فیزیکی تا بیرون انداخته نشوند (۱۴۹ = mlock). برای
+# کلیدها و بافرهای حساس است: جلوی رفتنشان به swap را می‌گیرد. سقفش را
+# `resource_limit(8)` (RLIMIT_MEMLOCK) نشان می‌دهد.
+pub unsafe fn page_lock(addr: Int, len: Int) -> Int:
+    return __syscall(149, addr, len, 0, 0, 0, 0)
+
+# آزادکردن همان قفل (۱۵۰ = munlock).
+pub unsafe fn page_unlock(addr: Int, len: Int) -> Int:
+    return __syscall(150, addr, len, 0, 0, 0, 0)
+
 # ساختن پوشه (۸۳ = mkdir، حالت 0777 = 511)؛ صفر یعنی ساخته شد.
 pub unsafe fn new_dir(path: Str) -> Int:
     return __syscall(83, __ptr(cstr(path)), 511, 0, 0, 0, 0)
