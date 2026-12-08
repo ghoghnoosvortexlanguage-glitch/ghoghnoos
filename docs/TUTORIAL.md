@@ -7527,6 +7527,36 @@ true true
 
 ---
 
+## پلهٔ ۳۱٫۴۸ — راهنمایی حافظهٔ نهان فایل: `advise_file` و `read_ahead`
+
+`advise_file(fd, offset, len, advice)` (۲۲۱ = fadvise64) به هسته می‌گوید این محدوده
+را چگونه بخواند: ۰ عادی، ۳ همین حالا بخوان، ۴ نخوان، ۶ یک‌بار مصرف. `read_ahead`
+(۱۸۷) محدوده‌ای را پیش‌دستانه به حافظهٔ نهان می‌آورد؛ صفر یعنی پذیرفت، نه این‌که
+داده را خواند. advice ناشناخته ۲۲- (EINVAL) می‌گیرد.
+
+نمونهٔ صد و بیست‌ونهم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let p = "/tmp/adv-demo.txt"
+    print(file_write(p, "hello world 0123456789"))
+    let fd = open_read(p)
+    print(advise_file(fd, 0, 0, 3))
+    print(advise_file(fd, 0, 0, 99) < 0)
+    print(read_ahead(fd, 0, 32))
+    close(fd)
+```
+```text
+22
+0
+true
+0
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

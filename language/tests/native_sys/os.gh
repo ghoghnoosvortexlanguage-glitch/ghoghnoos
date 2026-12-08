@@ -1126,3 +1126,16 @@ unsafe:
     print(set_sched_priority(getpid(), 0))
     print(set_sched_priority(getpid(), 50) < 0)
     print(sched_priority(999999) < 0)
+
+# راهنمایی حافظهٔ نهان فایل (۲۲۱ = fadvise64) و پیش‌خوانی (۱۸۷ = readahead): advice
+# شناخته‌شده پذیرفته می‌شود، ناشناخته ۲۲- (EINVAL) می‌گیرد و توصیف‌گر نامعتبر رد
+# می‌شود.
+unsafe:
+    let adv_path = root + "/adv.txt"
+    print(file_write(adv_path, "hello world 0123456789") > 0)
+    let adv_fd = open_read(adv_path)
+    print(advise_file(adv_fd, 0, 0, 3))
+    print(advise_file(adv_fd, 0, 0, 99) < 0)
+    print(read_ahead(adv_fd, 0, 32))
+    print(read_ahead(0 - 1, 0, 32) < 0)
+    close(adv_fd)

@@ -26427,6 +26427,18 @@ fn emb_53() -> Str:
     p.push("    __poke(__ptr(buf) + 8, ns)")
     p.push("    return __syscall(159, __ptr(buf), 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# راهنمایی حافظهٔ نهان فایل (۲۲۱ = fadvise64): به هسته می‌گوید این محدودهٔ فایل را")
+    p.push("# چه‌گونه بخواند. `advice` عدد POSIX است: ۰ عادی، ۱ رشته‌ای، ۲ تصادفی، ۳ همین حالا")
+    p.push("# بخوان، ۴ همین حالا نخوان، ۵ کنار بگذار، ۶ یک‌بار مصرف. صفر یعنی پذیرفت و ۲۲-")
+    p.push("# (EINVAL) یعنی advice ناشناخته.")
+    p.push("pub unsafe fn advise_file(fd: Int, offset: Int, len: Int, advice: Int) -> Int:")
+    p.push("    return __syscall(221, fd, offset, len, advice, 0, 0)")
+    p.push("")
+    p.push("# خواندن پیش‌دستانهٔ محدوده‌ای از فایل به حافظهٔ نهان (۱۸۷ = readahead)؛ برای")
+    p.push("# گرم‌کردن حافظه پیش از خواندن‌های بعدی. صفر یعنی پذیرفت، نه این‌که خوانده شد.")
+    p.push("pub unsafe fn read_ahead(fd: Int, offset: Int, count: Int) -> Int:")
+    p.push("    return __syscall(187, fd, offset, count, 0, 0, 0)")
+    p.push("")
     p.push("# گذاشتن سقف نرم و سخت یک منبع برای همین فرایند (۳۰۲). صفر یعنی موفق.")
     p.push("# بالا بردن سقف سخت فقط از ریشه ممکن است و پایین آوردنش برنمی‌گردد.")
     p.push("pub unsafe fn set_resource_limit(res: Int, soft: Int, hard: Int) -> Int:")
@@ -39271,7 +39283,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "215485266-578292183"
+    return "748318457-615079919"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -1551,6 +1551,13 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — فایل `ring.txt` با `hello`، `uring_read(path, 32)` همان `hello` را برمی‌گرداند؛ در دو موتور و دو زبان خروجی یکی است.
 - **بعدی:** G407 باز — نوشتن روی صف (`WRITEV`، opcode ۲۳)، یا `IORING_SETUP_SQPOLL` برای فرستادن بی‌فراخوانی.
 
+## G407 برش ۱۳۵ — راهنمایی حافظهٔ نهان فایل — 2026-12-08
+- **افزوده:** `advise_file(fd, offset, len, advice)` (۲۲۱ = fadvise64) و `read_ahead(fd, offset, count)` (۱۸۷ = readahead) در `language/lib/gh/os_linux.gh`.
+- **چرا:** پیش‌خوانی فایل و کنارگذاشتن حافظهٔ نهان راهی نداشت؛ همهٔ خواندن‌ها با policy پیش‌فرض هسته بود.
+- **دام:** ترتیب آرگومان fadvise64 `(fd, offset, len, advice)` است نه `(fd, advice, ...)`؛ جابه‌جا گذاشتنشان ۲۲- می‌دهد نه خطای آشکار. `readahead` صفر می‌دهد حتی اگر فایل کوچک‌تر از محدوده باشد، پس صفر را نباید «خوانده شد» خواند.
+- **آزمون:** `language/tests/native_sys/os.gh` — `true`، `0`، `true`، `0`، `true`. دو موتور و دو زبان یکسان.
+- **بعدی:** G407 باز — `setns` (۳۰۸)، `perf_event_open` (۲۹۸)، `eventfd` (۲۸۴)، `clone` (۵۶)/`vfork` (۵۸).
+
 ## G407 برش ۱۳۴ — پردازندهٔ جاری — 2026-12-08
 - **افزوده:** `current_cpu()` (۳۰۹ = getcpu) در `language/lib/gh/os_linux.gh`.
 - **چرا:** `allowed_cpus` فقط فهرست اجازه را می‌داد؛ دانستن این‌که کد روی کدام پردازنده و کدام گرهٔ NUMA اجرا می‌شود راهی نداشت.
