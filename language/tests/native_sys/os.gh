@@ -321,3 +321,9 @@ unsafe:
             links += 1
     print(files, dirs, links)
     print(len(dir_entries(join_path(root, "no-such-dir"))))
+
+unsafe:
+    let nf = resource_limit(7)
+    print(len(nf), nf[0] > 0, nf[1] >= nf[0])
+    print(set_resource_limit(4, 0, 0), resource_limit(4)[0], resource_limit(4)[1])
+    print(resource_limit(999)[0])

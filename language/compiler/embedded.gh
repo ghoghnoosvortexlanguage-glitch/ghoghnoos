@@ -25644,6 +25644,25 @@ fn emb_52() -> Str:
     p.push("        i += 1")
     p.push("    return out")
     p.push("")
+    p.push("# سقف منابع همین فرایند (۳۰۲ = prlimit64؛ آرگومان اول ۰ یعنی خودم). `res` شمارهٔ")
+    p.push("# منبع است: ۰ زمان پردازنده، ۱ اندازهٔ فایل، ۲ اندازهٔ داده، ۳ اندازهٔ پشتهٔ مقیم،")
+    p.push("# ۴ اندازهٔ هستهٔ crash، ۷ تعداد توصیف‌گر باز، ۸ تعداد فرایند. خروجی [سقف نرم، سقف سخت]")
+    p.push("# است؛ سقف نرم آن است که اکنون اعمال می‌شود و سقف سخت بالاترین چیزی است که می‌شود")
+    p.push("# بی‌اجازهٔ ریشه نرم را تا آن بالا برد. شمارهٔ نامعتبر [−۱، −۱] می‌دهد.")
+    p.push("pub unsafe fn resource_limit(res: Int) -> [Int]:")
+    p.push("    let b = __buf(16)")
+    p.push("    if __syscall(302, 0, res, 0, __ptr(b), 0, 0) < 0:")
+    p.push("        return [0 - 1, 0 - 1]")
+    p.push("    return [read_u64(__ptr(b)), read_u64(__ptr(b) + 8)]")
+    p.push("")
+    p.push("# گذاشتن سقف نرم و سخت یک منبع برای همین فرایند (۳۰۲). صفر یعنی موفق.")
+    p.push("# بالا بردن سقف سخت فقط از ریشه ممکن است و پایین آوردنش برنمی‌گردد.")
+    p.push("pub unsafe fn set_resource_limit(res: Int, soft: Int, hard: Int) -> Int:")
+    p.push("    let b = __buf(16)")
+    p.push("    __poke(__ptr(b), soft)")
+    p.push("    __poke(__ptr(b) + 8, hard)")
+    p.push("    return __syscall(302, 0, res, __ptr(b), 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -36856,7 +36875,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "876083704-302706749"
+    return "959818532-834395443"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
