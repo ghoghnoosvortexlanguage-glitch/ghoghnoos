@@ -616,3 +616,9 @@ unsafe:
     print(del_xattr(p, "user.k"))
     print(get_xattr(p, "user.k") == "")
     del_file(p)
+
+unsafe:
+    let c = first_cpu()
+    print(this_cpu() >= 0)
+    print(pin_cpu(c))
+    print(this_cpu() == c)
