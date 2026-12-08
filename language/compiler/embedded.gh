@@ -25902,6 +25902,17 @@ fn emb_52() -> Str:
     p.push("    let pb = cstr(b)")
     p.push("    return __syscall(316, -100, __ptr(pa), -100, __ptr(pb), 1, 0)")
     p.push("")
+    p.push("# گزارش کامل پایان فرزند (۲۴۷ = waitid؛ نوع ۱ = P_PID، پرچم ۴ = WEXITED).")
+    p.push("# جفت ِ [si_code، si_status] می‌دهد: si_code می‌گوید چرا (۱ = با کد خروج، ۲ = با سیگنال،")
+    p.push("# ۳ = با dump) و si_status یا کد خروج است یا شمارهٔ سیگنال. `wait_child` فقط وضعیت فشردهٔ")
+    p.push("# ۱۶بیتی می‌داد و علت را از هم جدا نمی‌کرد.")
+    p.push("pub unsafe fn wait_info(pid: Int) -> [Int]:")
+    p.push("    let b = __buf(128)")
+    p.push("    __poke(__ptr(b), 0)")
+    p.push("    if __syscall(247, 1, pid, __ptr(b), 4, 0, 0) < 0:")
+    p.push("        return []")
+    p.push("    return [__peek32(__ptr(b) + 8), __peek32(__ptr(b) + 24)]")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37114,7 +37125,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "896388147-588277879"
+    return "284960661-600127911"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

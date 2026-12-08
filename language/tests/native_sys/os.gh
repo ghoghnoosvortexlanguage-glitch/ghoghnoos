@@ -446,3 +446,12 @@ unsafe:
     print(file_text(rb))
     print(claim_path(ra, rc))
     print(claim_path(rb, rc) < 0)
+
+unsafe:
+    let wc = fork_child()
+    if wc == 0:
+        exit_now(5)
+    let wi = wait_info(wc)
+    print(len(wi) == 2)
+    print(wi[0])
+    print(wi[1])

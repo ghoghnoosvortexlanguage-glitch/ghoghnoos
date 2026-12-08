@@ -5533,6 +5533,9 @@ unsafe:
 import gh.os_linux
 
 unsafe:
+    del_file("ra.txt")
+    del_file("rb.txt")
+    del_file("rc.txt")
     write_file("ra.txt", "A")
     write_file("rb.txt", "B")
     print(swap_paths("ra.txt", "rb.txt"))
@@ -5552,6 +5555,31 @@ true
 `0` اول یعنی جابه‌جایی انجام شد و محتواها (`B` و `A`) هم عوض شدند. `0` دوم یعنی نام `rc.txt`
 آزاد بود و `claim_path` آن را گرفت؛ `true` آخر یعنی بار دوم رد شد، چون `rc.txt` دیگر گرفته
 شده بود — همان چیزی که برای «اولین نویسنده برنده است» لازم است.
+
+نمونهٔ پنجاه‌ونهم: علت پایان فرزند، جدا از کدش. `wait_info(pid)` با `waitid` (۲۴۷) جفت
+[`si_code`، `si_status`] می‌دهد؛ `si_code` می‌گوید فرزند با کد خروج رفت یا با سیگنال.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let wc = fork_child()
+    if wc == 0:
+        exit_now(5)
+    let wi = wait_info(wc)
+    print(len(wi) == 2)
+    print(wi[0])
+    print(wi[1])
+```
+```text
+true
+1
+5
+```
+
+`1` یعنی `CLD_EXITED` (با کد خروج، نه با سیگنال) و `5` همان کد است. اگر فرزند با سیگنال
+کشته می‌شد، `si_code` برابر ۲ می‌شد و `si_status` شمارهٔ سیگنال را می‌داد — تفکیکی که از
+وضعیت فشردهٔ `wait4` بیرون نمی‌آمد.
 
 ---
 

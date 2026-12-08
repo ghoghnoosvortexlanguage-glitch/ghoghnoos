@@ -1301,3 +1301,14 @@ pub unsafe fn claim_path(a: Str, b: Str) -> Int:
     let pa = cstr(a)
     let pb = cstr(b)
     return __syscall(316, -100, __ptr(pa), -100, __ptr(pb), 1, 0)
+
+# گزارش کامل پایان فرزند (۲۴۷ = waitid؛ نوع ۱ = P_PID، پرچم ۴ = WEXITED).
+# جفت ِ [si_code، si_status] می‌دهد: si_code می‌گوید چرا (۱ = با کد خروج، ۲ = با سیگنال،
+# ۳ = با dump) و si_status یا کد خروج است یا شمارهٔ سیگنال. `wait_child` فقط وضعیت فشردهٔ
+# ۱۶بیتی می‌داد و علت را از هم جدا نمی‌کرد.
+pub unsafe fn wait_info(pid: Int) -> [Int]:
+    let b = __buf(128)
+    __poke(__ptr(b), 0)
+    if __syscall(247, 1, pid, __ptr(b), 4, 0, 0) < 0:
+        return []
+    return [__peek32(__ptr(b) + 8), __peek32(__ptr(b) + 24)]
