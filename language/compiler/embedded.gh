@@ -25920,7 +25920,8 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn yield_cpu() -> Int:")
     p.push("    return __syscall(24, 0, 0, 0, 0, 0, 0)")
     p.push("")
-    p.push("# خواندن حافظهٔ یک فرایند دیگر (۳۱۰ = process_vm_readv). `pid` صفر یعنی همین فرایند،")
+    p.push("# خواندن حافظهٔ یک فرایند دیگر (۳۱۰ = process_vm_readv). `pid` شمارهٔ همان فرایند است")
+    p.push("# (صفر پذیرفته نمی‌شود و `-3` برمی‌گردد) و `getpid()` معادلِ خودِ فرایند جاری است.")
     p.push("# `addr` نشانی در آن فرایند است و خروجی متنِ خوانده‌شده. هسته یک‌بار داده را از فضای")
     p.push("# آن فرایند برمی‌دارد و در بافر ما می‌گذارد، پس لوله یا فایل میانی لازم نیست. رشتهٔ")
     p.push("# خالی یعنی خواندن نشد: نشانی نگاشت نشده یا اجازه نداریم (فرایند دیگر باید هم‌مالک")
@@ -25968,6 +25969,21 @@ fn emb_52() -> Str:
     p.push("# باید مدیر باشد، وگرنه ۱- برمی‌گردد. صفر یعنی موفق.")
     p.push("pub unsafe fn set_nice(pid: Int, nice: Int) -> Int:")
     p.push("    return __syscall(141, 0, pid, nice, 0, 0, 0)")
+    p.push("")
+    p.push("# فایلِ بی‌نام در حافظه (۳۱۹ = memfd_create). فایل روی هیچ مسیری در دیسک نیست و با")
+    p.push("# بسته شدنِ آخرین توصیف‌گرش محو می‌شود، پس برای دادهٔ موقت بی‌آنکه چیزی جا بماند")
+    p.push("# مناسب است و می‌شود با `send_fd` به فرایند فرزند هم فرستاد. `name` در `/proc` دیده")
+    p.push("# می‌شود و نباید `/` داشته باشد. `flags`: صفر، `1` (بستن در exec) یا `2` (اجازهٔ مهر).")
+    p.push("# خروجی توصیف‌گر است یا عددی منفی.")
+    p.push("pub unsafe fn mem_fd(name: Str, flags: Int) -> Int:")
+    p.push("    return __syscall(319, __ptr(name), flags, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# مهر و مومِ فایلِ `mem_fd` (۱۰۳۳ = `fcntl` با `F_ADD_SEALS`). ماسک‌ها: ۱ ممنوعیت")
+    p.push("# مهرهای بعدی، ۲ ممنوعیت کوچک‌شدن، ۴ ممنوعیتِ رشد، ۸ ممنوعیت نوشتن. مهر یک‌طرفه است و")
+    p.push("# تنها راه بازگشت بستنِ فایل است؛ برای داده‌ای که باید تغییرناپذیر بماند. صفر یعنی مهر")
+    p.push("# خورد و منفی یعنی خطا (بدون `mem_fd(..., 2)` با `EPERM` رد می‌شود).")
+    p.push("pub unsafe fn seal_fd(fd: Int, mask: Int) -> Int:")
+    p.push("    return __syscall(72, fd, 1033, mask, 0, 0, 0)")
     p.push("")
     p.push("# کپی `len` بایت از یک توصیف‌گر به دیگری (۳۲۶ = copy_file_range؛ آفست‌های صفر یعنی")
     p.push("# «از جای فعلی هر دو»). داده از حافظهٔ کاربر عبور نمی‌کند، پس برای فایل بزرگ از حلقهٔ")
@@ -37498,7 +37514,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "300261932-363811319"
+    return "754110483-489093630"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -579,3 +579,12 @@ unsafe:
     print(vm_write(me, __ptr(box) + 2, "!"))
     print(vm_read(me, __ptr(box), 3))
     print(vm_read(me, 8, 4) == "")
+
+unsafe:
+    let fd = mem_fd("box", 2)
+    print(fd > 2)
+    print(write_all(fd, "sealed"))
+    print(seek_to(fd, 0))
+    print(read_all(fd, 6))
+    print(seal_fd(fd, 8))
+    print(write_all(fd, "x"))
