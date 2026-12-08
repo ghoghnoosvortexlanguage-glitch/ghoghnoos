@@ -1133,3 +1133,13 @@ pub unsafe fn thread_name() -> Str:
     if __syscall(157, 16, __ptr(b), 0, 0, 0, 0) < 0:
         return ""
     return __str_at(__ptr(b), cstr_len(__ptr(b)))
+
+# خواب تا یک لحظهٔ مطلق روی ساعت یکنواخت (۲۳۰ = clock_nanosleep؛ ساعت ۱ = CLOCK_MONOTONIC
+# و پرچم ۱ = TIMER_ABSTIME). برخلاف `sleep_ns` که می‌گوید «این‌قدر بخواب»، این‌جا می‌گویی
+# «تا این لحظه بیدار باش»، پس تأخیر کارهای قبلی جمع نمی‌شود و حلقهٔ زمان‌بندی‌شده
+# دقیق می‌ماند. لحظه را با `mono_ns` بساز. صفر یعنی رسید، ۴- یعنی سیگنالی بیدارش کرد.
+pub unsafe fn sleep_until(deadline_ns: Int) -> Int:
+    let b = __buf(16)
+    __poke(__ptr(b), deadline_ns / 1000000000)
+    __poke(__ptr(b) + 8, deadline_ns % 1000000000)
+    return __syscall(230, 1, 1, __ptr(b), 0, 0, 0)

@@ -357,3 +357,8 @@ unsafe:
     print(set_thread_name("gh-worker"))
     print(thread_name())
     print(thread_name() == "gh-worker")
+
+unsafe:
+    let t0 = mono_ns()
+    print(sleep_until(t0 + 3000000))
+    print((mono_ns() - t0) >= 3000000)

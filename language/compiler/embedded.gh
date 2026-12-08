@@ -25734,6 +25734,16 @@ fn emb_52() -> Str:
     p.push("        return \"\"")
     p.push("    return __str_at(__ptr(b), cstr_len(__ptr(b)))")
     p.push("")
+    p.push("# خواب تا یک لحظهٔ مطلق روی ساعت یکنواخت (۲۳۰ = clock_nanosleep؛ ساعت ۱ = CLOCK_MONOTONIC")
+    p.push("# و پرچم ۱ = TIMER_ABSTIME). برخلاف `sleep_ns` که می‌گوید «این‌قدر بخواب»، این‌جا می‌گویی")
+    p.push("# «تا این لحظه بیدار باش»، پس تأخیر کارهای قبلی جمع نمی‌شود و حلقهٔ زمان‌بندی‌شده")
+    p.push("# دقیق می‌ماند. لحظه را با `mono_ns` بساز. صفر یعنی رسید، ۴- یعنی سیگنالی بیدارش کرد.")
+    p.push("pub unsafe fn sleep_until(deadline_ns: Int) -> Int:")
+    p.push("    let b = __buf(16)")
+    p.push("    __poke(__ptr(b), deadline_ns / 1000000000)")
+    p.push("    __poke(__ptr(b) + 8, deadline_ns % 1000000000)")
+    p.push("    return __syscall(230, 1, 1, __ptr(b), 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -36946,7 +36956,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "288406975-102283440"
+    return "917465096-585056339"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

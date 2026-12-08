@@ -1442,3 +1442,9 @@
 - **دام واقعی:** `prctl` رشتهٔ C می‌خواهد. با `__ptr(name)` خام، هسته تا ۱۶ بایت خواند و حرف بعدیِ حافظه به نام چسبید (`gh-workerp`)؛ با `cstr(name)` درست شد. آزمون همین را می‌سنجد.
 - **آزمون:** `language/tests/native_sys/os.gh` — `0` / `gh-worker` / `true`؛ `native-sys-test.sh` PASS در دو موتور و دو زبان.
 - **بعدی:** G407 باز — `clock_nanosleep` (۲۳۰)، `madvise` (۲۸)، `getdents64` با بافر بزرگ‌تر.
+
+## G407 برش ۵۴ — خواب تا لحظهٔ مطلق: clock_nanosleep — 2026-12-07
+- **افزوده:** `sleep_until(deadline_ns)` (۲۳۰ = clock_nanosleep با CLOCK_MONOTONIC و TIMER_ABSTIME) در `language/lib/gh/os_linux.gh`؛ لحظه را با `mono_ns` می‌سازد.
+- **چرا:** `sleep_ns` نسبی است و در حلقه خطایش جمع می‌شود؛ برای زمان‌بندی دقیق باید مهلت مطلق داد تا هر دور از همان مبدأ شمرده شود.
+- **آزمون:** `language/tests/native_sys/os.gh` — `0` و `true` (دست‌کم سه میلی‌ثانیه گذشته)؛ `native-sys-test.sh` PASS در دو موتور و دو زبان.
+- **بعدی:** G407 باز — `madvise` (۲۸)، `getdents64` با بافر بزرگ‌تر، یا `futex` (۲۰۲) برای قفل در حافظهٔ مشترک.
