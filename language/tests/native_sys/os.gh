@@ -1169,3 +1169,17 @@ unsafe:
     print(set_mode(lp, 420))
     print(file_mode(lp))
     del_file(ll)
+
+# مالکیت فایل (۹۲ = chown و ۹۴ = lchown): «دست نزن» (۱-) همیشه پذیرفته می‌شود،
+# گذاشتن همان مالک فعلی هم، ولی بردن مالکیت به ریشه برای غیرریشه ۱- (EPERM) است.
+unsafe:
+    let op = root + "/own.txt"
+    let ol = root + "/own-link"
+    print(file_write(op, "abc") > 0)
+    print(set_owner(op, 0 - 1, 0 - 1))
+    print(set_owner(op, getuid(), 0 - 1))
+    print(set_owner(op, 0, 0 - 1) < 0)
+    del_file(ol)
+    print(make_link(op, ol))
+    print(set_link_owner(ol, 0 - 1, 0 - 1))
+    del_file(ol)

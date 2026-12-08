@@ -26427,6 +26427,17 @@ fn emb_53() -> Str:
     p.push("    __poke(__ptr(buf) + 8, ns)")
     p.push("    return __syscall(159, __ptr(buf), 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# عوض کردن مالک فایل (۹۲ = chown). `uid` یا `gid` منفی یعنی دست نزن. صفر یعنی")
+    p.push("# گذاشته شد؛ برای غیر‌ریشه فقط وقتی `uid` همان مالک فعلی باشد یا منفی باشد مجاز")
+    p.push("# است، وگرنه ۱- (EPERM) می‌دهد.")
+    p.push("pub unsafe fn set_owner(path: Str, uid: Int, gid: Int) -> Int:")
+    p.push("    return __syscall(92, __ptr(cstr(path)), uid, gid, 0, 0, 0)")
+    p.push("")
+    p.push("# مثل `set_owner` ولی پیوند نمادین را دنبال نمی‌کند (۹۴ = lchown) — روی خودِ")
+    p.push("# پیوند عمل می‌کند، نه فایلی که به آن اشاره می‌کند.")
+    p.push("pub unsafe fn set_link_owner(path: Str, uid: Int, gid: Int) -> Int:")
+    p.push("    return __syscall(94, __ptr(cstr(path)), uid, gid, 0, 0, 0)")
+    p.push("")
     p.push("# ساختن پیوند نمادین `path` که به `target` اشاره می‌کند (۸۸ = symlink). برخلاف")
     p.push("# پیوند سخت به فایل موجود نیاز ندارد. صفر یعنی ساخته شد.")
     p.push("pub unsafe fn make_link(target: Str, path: Str) -> Int:")
@@ -39309,7 +39320,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "726376242-604449913"
+    return "490460483-709539691"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -1722,6 +1722,17 @@ pub unsafe fn clock_shift(ns: Int) -> Int:
     __poke(__ptr(buf) + 8, ns)
     return __syscall(159, __ptr(buf), 0, 0, 0, 0, 0)
 
+# عوض کردن مالک فایل (۹۲ = chown). `uid` یا `gid` منفی یعنی دست نزن. صفر یعنی
+# گذاشته شد؛ برای غیر‌ریشه فقط وقتی `uid` همان مالک فعلی باشد یا منفی باشد مجاز
+# است، وگرنه ۱- (EPERM) می‌دهد.
+pub unsafe fn set_owner(path: Str, uid: Int, gid: Int) -> Int:
+    return __syscall(92, __ptr(cstr(path)), uid, gid, 0, 0, 0)
+
+# مثل `set_owner` ولی پیوند نمادین را دنبال نمی‌کند (۹۴ = lchown) — روی خودِ
+# پیوند عمل می‌کند، نه فایلی که به آن اشاره می‌کند.
+pub unsafe fn set_link_owner(path: Str, uid: Int, gid: Int) -> Int:
+    return __syscall(94, __ptr(cstr(path)), uid, gid, 0, 0, 0)
+
 # ساختن پیوند نمادین `path` که به `target` اشاره می‌کند (۸۸ = symlink). برخلاف
 # پیوند سخت به فایل موجود نیاز ندارد. صفر یعنی ساخته شد.
 pub unsafe fn make_link(target: Str, path: Str) -> Int:
