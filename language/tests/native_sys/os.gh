@@ -729,3 +729,13 @@ unsafe:
     close(tq)
     close(fd_at(pq, 0))
     close(fd_at(pq, 1))
+
+# fsync (۷۴)، fdatasync (۷۵) و sync_file_range (۲۷۷): سه اندازهٔ ماندگاری — کل فایل،
+# فقط داده، و تنها یک بازه. هر سه روی توصیف‌گر باز صفر می‌دهند و روی توصیف‌گر نامعتبر
+# ۹- (EBADF).
+unsafe:
+    let sd = open_write(root + "/sync2.txt")
+    write_all(sd, "abc")
+    print(fsync_fd(sd), fdatasync_fd(sd), sync_range(sd, 0, 3, 0))
+    print(fsync_fd(0 - 1), fdatasync_fd(0 - 1), sync_range(0 - 1, 0, 0, 0))
+    close(sd)

@@ -189,6 +189,22 @@ pub unsafe fn tee_fd(from: Int, to: Int, len: Int, flags: Int) -> Int:
 pub unsafe fn sync_fs(fd: Int) -> Int:
     return __syscall(306, fd, 0, 0, 0, 0, 0)
 
+# نوشتنِ همهٔ داده و فرادادهٔ یک فایل روی دیسک (۷۴ = fsync). تا صفر برنگردد، آنچه
+# نوشته‌ای در برابر قطع برق ماندگار نیست.
+pub unsafe fn fsync_fd(fd: Int) -> Int:
+    return __syscall(74, fd, 0, 0, 0, 0, 0)
+
+# همان `fsync_fd` بی‌فرادادهٔ غیرلازم (۷۵ = fdatasync) — ارزان‌تر است چون مهر زمان
+# و اندازهٔ فایل را هر بار نمی‌نویسد.
+pub unsafe fn fdatasync_fd(fd: Int) -> Int:
+    return __syscall(75, fd, 0, 0, 0, 0, 0)
+
+# نوشتنِ تنها یک بازه از فایل روی دیسک (۲۷۷ = sync_file_range). `flags` را صفر بده
+# تا نوشتن پس‌زمینه باشد و بایستد تا پایانش؛ بیت‌های دیگر پیش از پایان نوشتن
+# برمی‌گردند. برای فایل‌های بزرگ راهِ ارزان‌تری از `sync_fs` است.
+pub unsafe fn sync_range(fd: Int, from: Int, len: Int, flags: Int) -> Int:
+    return __syscall(277, fd, from, len, flags, 0, 0)
+
 # کوتاه‌کردن فایل به `len` بایت (۷۶ = truncate). اگر فایل بزرگ‌تر باشد آخرش بریده
 # می‌شود و اگر کوچک‌تر باشد تا همان اندازه با بایت صفر پر می‌شود؛ محتوای ابتدایی
 # دست نمی‌خورد. خروجی صفر یا منفی (خطای سیستم).
