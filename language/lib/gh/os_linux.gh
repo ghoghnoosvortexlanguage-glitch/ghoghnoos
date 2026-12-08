@@ -673,6 +673,23 @@ pub unsafe fn set_scheduler(pid: Int, policy: Int, prio: Int) -> Int:
     __poke(__ptr(sp), prio)
     return __syscall(144, pid, policy, __ptr(sp), 0, 0, 0)
 
+# اولویت زمان‌بندیِ فرایند (۱۴۳ = sched_getparam) با ساختار ۴ بایتی sched_param.
+# برای سیاست عادی (SCHED_OTHER) همیشه صفر است و معنا ندارد؛ برای FIFO و نوبتی ۱ تا
+# ۹۹. فرایند ناموجود منفی می‌دهد.
+pub unsafe fn sched_priority(pid: Int) -> Int:
+    let sp = __buf(8)
+    if __syscall(143, pid, __ptr(sp), 0, 0, 0, 0) != 0:
+        return 0 - 1
+    return __peek32(__ptr(sp))
+
+# گذاشتن اولویت با سیاست فعلی (۱۴۲ = sched_setparam). برای سیاست عادی فقط صفر
+# پذیرفته است و بقیه ۲۲- (EINVAL) می‌دهد؛ بالا بردن اولویت در FIFO/نوبتی بدون
+# امتیاز ۱- (EPERM) می‌دهد. صفر یعنی موفق.
+pub unsafe fn set_sched_priority(pid: Int, prio: Int) -> Int:
+    let sp = __buf(8)
+    __poke(__ptr(sp), prio)
+    return __syscall(142, pid, __ptr(sp), 0, 0, 0, 0)
+
 # بالاترین و پایین‌ترین اولویت مجاز یک سیاست (۱۴۶/۱۴۷ = sched_get_priority_max/min).
 # برای سیاست عادی هر دو صفر است و برای FIFO و نوبتی بازهٔ ۱ تا ۹۹. سیاست نامعتبر
 # EINVAL (منفی) می‌دهد.

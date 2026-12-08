@@ -1085,3 +1085,11 @@ unsafe:
     print(len(h) > 0)
     print(set_host_name("nope") < 0)
     print(host_name() == h)
+
+# اولویت زمان‌بند (۱۴۳/۱۴۲): برای سیاست عادی صفر است، گذاشتن صفر موفق، گذاشتن ۵۰
+# برای سیاست عادی ۲۲- و فرایند ناموجود ۱-.
+unsafe:
+    print(sched_priority(getpid()))
+    print(set_sched_priority(getpid(), 0))
+    print(set_sched_priority(getpid(), 50) < 0)
+    print(sched_priority(999999) < 0)

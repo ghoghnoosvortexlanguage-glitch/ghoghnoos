@@ -25378,6 +25378,23 @@ fn emb_53() -> Str:
     p.push("    __poke(__ptr(sp), prio)")
     p.push("    return __syscall(144, pid, policy, __ptr(sp), 0, 0, 0)")
     p.push("")
+    p.push("# اولویت زمان‌بندیِ فرایند (۱۴۳ = sched_getparam) با ساختار ۴ بایتی sched_param.")
+    p.push("# برای سیاست عادی (SCHED_OTHER) همیشه صفر است و معنا ندارد؛ برای FIFO و نوبتی ۱ تا")
+    p.push("# ۹۹. فرایند ناموجود منفی می‌دهد.")
+    p.push("pub unsafe fn sched_priority(pid: Int) -> Int:")
+    p.push("    let sp = __buf(8)")
+    p.push("    if __syscall(143, pid, __ptr(sp), 0, 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek32(__ptr(sp))")
+    p.push("")
+    p.push("# گذاشتن اولویت با سیاست فعلی (۱۴۲ = sched_setparam). برای سیاست عادی فقط صفر")
+    p.push("# پذیرفته است و بقیه ۲۲- (EINVAL) می‌دهد؛ بالا بردن اولویت در FIFO/نوبتی بدون")
+    p.push("# امتیاز ۱- (EPERM) می‌دهد. صفر یعنی موفق.")
+    p.push("pub unsafe fn set_sched_priority(pid: Int, prio: Int) -> Int:")
+    p.push("    let sp = __buf(8)")
+    p.push("    __poke(__ptr(sp), prio)")
+    p.push("    return __syscall(142, pid, __ptr(sp), 0, 0, 0, 0)")
+    p.push("")
     p.push("# بالاترین و پایین‌ترین اولویت مجاز یک سیاست (۱۴۶/۱۴۷ = sched_get_priority_max/min).")
     p.push("# برای سیاست عادی هر دو صفر است و برای FIFO و نوبتی بازهٔ ۱ تا ۹۹. سیاست نامعتبر")
     p.push("# EINVAL (منفی) می‌دهد.")
@@ -39180,7 +39197,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "217190566-500496285"
+    return "563516160-480692360"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

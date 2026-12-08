@@ -1551,6 +1551,13 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — فایل `ring.txt` با `hello`، `uring_read(path, 32)` همان `hello` را برمی‌گرداند؛ در دو موتور و دو زبان خروجی یکی است.
 - **بعدی:** G407 باز — نوشتن روی صف (`WRITEV`، opcode ۲۳)، یا `IORING_SETUP_SQPOLL` برای فرستادن بی‌فراخوانی.
 
+## G407 برش ۱۳۰ — اولویت زمان‌بند — 2026-12-08
+- **افزوده:** `sched_priority(pid)` (۱۴۳ = sched_getparam) و `set_sched_priority(pid, prio)` (۱۴۲ = sched_setparam) در `language/lib/gh/os_linux.gh`؛ ساختار ۴ بایتی sched_param.
+- **چرا:** سیاست و امتیاز nice بود ولی اولویت درونِ سیاست (FIFO/نوبتی) خوانده و گذاشته نمی‌شد.
+- **دام:** نام `set_priority` از پیش برای nice (۱۴۱) بود، پس تابع تازه `set_sched_priority` نام گرفت؛ و برای سیاست عادی فقط صفر پذیرفته است، پس آزمون مثبت همان گذاشتنِ صفر است.
+- **آزمون:** `language/tests/native_sys/os.gh` — `0`، `0`، `true`، `true`. دو موتور و دو زبان یکسان.
+- **بعدی:** G407 باز — `clone` (۵۶)/`vfork` (۵۸)، `adjtimex` (۱۵۹)، `setns` (۳۰۸)، `rt_sigqueueinfo` (۱۲۹).
+
 ## G407 برش ۱۲۹ — نام میزبان — 2026-12-08
 - **افزوده:** `host_name()` و `set_host_name(name)` (۱۷۰ = sethostname) در `language/lib/gh/os_linux.gh`.
 - **چرا:** `uname()` سه فیلد را می‌خواند و نام میزبان (بایت ۶۵) را جا انداخته بود؛ خواندنِ کامل uname نیمه‌کاره بود.

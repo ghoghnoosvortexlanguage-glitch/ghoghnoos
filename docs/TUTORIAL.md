@@ -7398,6 +7398,34 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۴۳ — اولویت زمان‌بند: `sched_priority` و `set_sched_priority`
+
+`scheduler_of`/`set_scheduler` سیاست را می‌گفتند و می‌گذاشتند؛ اولویتِ درونِ آن
+سیاست این‌جاست. `sched_priority(pid)` (۱۴۳ = sched_getparam) اولویت را می‌خواند و
+`set_sched_priority(pid, prio)` (۱۴۲ = sched_setparam) با سیاستِ فعلی می‌گذارد.
+برای سیاست عادی اولویت همیشه صفر است و هر مقدار دیگر ۲۲- می‌گیرد؛ برای FIFO و
+نوبتی بازهٔ ۱ تا ۹۹ است و بالا بردنش بدون امتیاز ۱- (EPERM) می‌دهد.
+
+نمونهٔ صد و بیست‌وچهارم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(sched_priority(getpid()))
+    print(set_sched_priority(getpid(), 0))
+    print(set_sched_priority(getpid(), 50) < 0)
+    print(sched_priority(999999) < 0)
+```
+```text
+0
+0
+true
+true
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در
