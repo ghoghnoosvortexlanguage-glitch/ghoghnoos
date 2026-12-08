@@ -1320,6 +1320,41 @@ pub unsafe fn first_cpu() -> Int:
 pub unsafe fn yield_cpu() -> Int:
     return __syscall(24, 0, 0, 0, 0, 0, 0)
 
+# خواندن حافظهٔ یک فرایند دیگر (۳۱۰ = process_vm_readv). `pid` شمارهٔ همان فرایند است
+# (صفر پذیرفته نمی‌شود و `-3` برمی‌گردد) و `getpid()` معادلِ خودِ فرایند جاری است.
+# `addr` نشانی در آن فرایند است و خروجی متنِ خوانده‌شده. هسته یک‌بار داده را از فضای
+# آن فرایند برمی‌دارد و در بافر ما می‌گذارد، پس لوله یا فایل میانی لازم نیست. رشتهٔ
+# خالی یعنی خواندن نشد: نشانی نگاشت نشده یا اجازه نداریم (فرایند دیگر باید هم‌مالک
+# باشد). ساختار iovec شانزده بایت است: نشانی و سپس طول.
+pub unsafe fn vm_read(pid: Int, addr: Int, len: Int) -> Str:
+    if len <= 0:
+        return ""
+    let dst = __buf(len + 1)
+    let local = __buf(16)
+    let remote = __buf(16)
+    __poke(__ptr(local), __ptr(dst))
+    __poke(__ptr(local) + 8, len)
+    __poke(__ptr(remote), addr)
+    __poke(__ptr(remote) + 8, len)
+    let got = __syscall(310, pid, __ptr(local), 1, __ptr(remote), 1, 0)
+    if got <= 0:
+        return ""
+    return __str_at(__ptr(dst), got)
+
+# نوشتن متن در حافظهٔ یک فرایند دیگر (۳۱۱ = process_vm_writev). خروجی شمار بایت‌های
+# نوشته‌شده است یا عددی منفی؛ مقصد باید نوشتنی باشد و فرایند دیگر هم‌مالک ما.
+pub unsafe fn vm_write(pid: Int, addr: Int, s: Str) -> Int:
+    let n = bytes_len(bytes(s))
+    if n == 0:
+        return 0
+    let local = __buf(16)
+    let remote = __buf(16)
+    __poke(__ptr(local), __ptr(s))
+    __poke(__ptr(local) + 8, n)
+    __poke(__ptr(remote), addr)
+    __poke(__ptr(remote) + 8, n)
+    return __syscall(311, pid, __ptr(local), 1, __ptr(remote), 1, 0)
+
 # اولویت این فرایند (۱۴۰ = getpriority با PRIO_PROCESS). هسته به‌جای مقدار منفیِ niceness
 # عدد ۲۰ منها را می‌دهد، پس همان‌جا برمی‌گردانیم تا بازهٔ آشنا ‎-۲۰ تا ۱۹‎ دیده شود؛
 # منفی یعنی خطا.

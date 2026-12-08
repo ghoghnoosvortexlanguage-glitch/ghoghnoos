@@ -569,3 +569,13 @@ unsafe:
         if e[0] == "named.fifo":
             fk = e[1]
     print(fk)
+
+unsafe:
+    let me = getpid()
+    let box = __buf(32)
+    __pokeb(__ptr(box), 72)
+    __pokeb(__ptr(box) + 1, 105)
+    print(vm_read(me, __ptr(box), 2))
+    print(vm_write(me, __ptr(box) + 2, "!"))
+    print(vm_read(me, __ptr(box), 3))
+    print(vm_read(me, 8, 4) == "")
