@@ -763,6 +763,33 @@ pub unsafe fn task_name() -> Str:
         n += 1
     return text(bytes_slice(bytes(buf), 0, n))
 
+# نوشتن چند تکه در یک فراخوانی، در جای دلخواه فایل (۳۲۸ = pwritev2). هر تکه یک
+# جفت (نشانی، طول) در آرایهٔ iovec می‌گیرد؛ جای نوشتن با `at` تعیین می‌شود و
+# نشانگر فایل تکان نمی‌خورد. مجموع بایت‌های نوشته‌شده برمی‌گردد، منفی یعنی خطا.
+pub unsafe fn write_parts_at(fd: Int, parts: [Str], at: Int) -> Int:
+    let n = len(parts)
+    let iov = __buf(n * 16 + 16)
+    let base = __ptr(iov)
+    var i = 0
+    while i < n:
+        __poke(base + i * 16, __ptr(parts[i]))
+        __poke(base + i * 16 + 8, bytes_len(bytes(parts[i])))
+        i = i + 1
+    return __syscall(328, fd, base, n, at, 0, 0)
+
+# خواندن از جای دلخواه فایل در یک فراخوانی (۳۲۷ = preadv2). حداکثر `size`
+# بایت از نشانی `at` خوانده و به‌صورت Str برگردانده می‌شود؛ پایان فایل رشتهٔ
+# خالی می‌دهد.
+pub unsafe fn read_part_at(fd: Int, size: Int, at: Int) -> Str:
+    let buf = __buf(size + 8)
+    let iov = __buf(32)
+    __poke(__ptr(iov), __ptr(buf))
+    __poke(__ptr(iov) + 8, size)
+    let r = __syscall(327, fd, __ptr(iov), 1, at, 0, 0)
+    if r <= 0:
+        return ""
+    return text(bytes_slice(bytes(buf), 0, r))
+
 # شناسهٔ کاربر و گروهِ فرایند: مؤثر و حقیقی (۱۰۲/۱۰۷ = getuid/geteuid، ۱۰۴/۱۰۸ = getgid/getegid).
 # بدون آرگومان و بی‌خطا؛ تفاوتشان وقتی معنا دارد که فایل مجوز setuid داشته باشد.
 pub unsafe fn getuid() -> Int:

@@ -6562,6 +6562,38 @@ qq-probe
 
 ---
 
+## پلهٔ ۳۱٫۱۴ — خواندن و نوشتن پراکنده: `write_parts_at` و `read_part_at`
+
+`write_all` از نشانگر فایل می‌نوشت و هر تکه یک فراخوانی می‌خواست. `write_parts_at`
+چند تکه را در **یک** فراخوانی روی جای دلخواه فایل می‌نویسد (۳۲۸ = pwritev2) و
+`read_part_at` از هر نشانی می‌خواند (۳۲۷ = preadv2) — نشانگر فایل تکان نمی‌خورد،
+پس چند کار هم‌زمان روی یک فایل به هم نمی‌ریزند.
+
+نمونهٔ نودوپنجم: فایل شش‌بایتی، دو تکه «ab» و «cd» روی نشانی ۲ نوشته می‌شود
+(چهار بایت)، سپس کل فایل خوانده می‌شود و همان دو بایت از نشانی ۲:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let p = "/tmp/vec-sample.txt"
+    let c = open_write(p)
+    write_all(c, "XXXXXX")
+    close(c)
+    let fd = open_rw(p)
+    print(write_parts_at(fd, ["ab", "cd"], 2))
+    print(read_part_at(fd, 8, 0))
+    print(read_part_at(fd, 2, 2))
+    close(fd)
+```
+```text
+4
+XXabcd
+ab
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

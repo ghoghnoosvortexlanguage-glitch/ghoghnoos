@@ -804,3 +804,16 @@ unsafe:
 unsafe:
     print(set_task_name("qq-probe"))
     print(task_name())
+
+# pwritev2 (۳۲۸) و preadv2 (۳۲۷): نوشتن دو تکه در یک فراخوانی روی جای دلخواه
+# فایل، سپس خواندن از هر جای دلخواه بی‌آنکه نشانگر تکان بخورد.
+unsafe:
+    let vp = root + "/vec.txt"
+    let vc = open_write(vp)
+    write_all(vc, "XXXXXX")
+    close(vc)
+    let vf = open_rw(vp)
+    print(write_parts_at(vf, ["ab", "cd"], 2))
+    print(read_part_at(vf, 8, 0))
+    print(read_part_at(vf, 2, 2))
+    close(vf)

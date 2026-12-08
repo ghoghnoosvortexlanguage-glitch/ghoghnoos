@@ -25468,6 +25468,33 @@ fn emb_53() -> Str:
     p.push("        n += 1")
     p.push("    return text(bytes_slice(bytes(buf), 0, n))")
     p.push("")
+    p.push("# نوشتن چند تکه در یک فراخوانی، در جای دلخواه فایل (۳۲۸ = pwritev2). هر تکه یک")
+    p.push("# جفت (نشانی، طول) در آرایهٔ iovec می‌گیرد؛ جای نوشتن با `at` تعیین می‌شود و")
+    p.push("# نشانگر فایل تکان نمی‌خورد. مجموع بایت‌های نوشته‌شده برمی‌گردد، منفی یعنی خطا.")
+    p.push("pub unsafe fn write_parts_at(fd: Int, parts: [Str], at: Int) -> Int:")
+    p.push("    let n = len(parts)")
+    p.push("    let iov = __buf(n * 16 + 16)")
+    p.push("    let base = __ptr(iov)")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        __poke(base + i * 16, __ptr(parts[i]))")
+    p.push("        __poke(base + i * 16 + 8, bytes_len(bytes(parts[i])))")
+    p.push("        i = i + 1")
+    p.push("    return __syscall(328, fd, base, n, at, 0, 0)")
+    p.push("")
+    p.push("# خواندن از جای دلخواه فایل در یک فراخوانی (۳۲۷ = preadv2). حداکثر `size`")
+    p.push("# بایت از نشانی `at` خوانده و به‌صورت Str برگردانده می‌شود؛ پایان فایل رشتهٔ")
+    p.push("# خالی می‌دهد.")
+    p.push("pub unsafe fn read_part_at(fd: Int, size: Int, at: Int) -> Str:")
+    p.push("    let buf = __buf(size + 8)")
+    p.push("    let iov = __buf(32)")
+    p.push("    __poke(__ptr(iov), __ptr(buf))")
+    p.push("    __poke(__ptr(iov) + 8, size)")
+    p.push("    let r = __syscall(327, fd, __ptr(iov), 1, at, 0, 0)")
+    p.push("    if r <= 0:")
+    p.push("        return \"\"")
+    p.push("    return text(bytes_slice(bytes(buf), 0, r))")
+    p.push("")
     p.push("# شناسهٔ کاربر و گروهِ فرایند: مؤثر و حقیقی (۱۰۲/۱۰۷ = getuid/geteuid، ۱۰۴/۱۰۸ = getgid/getegid).")
     p.push("# بدون آرگومان و بی‌خطا؛ تفاوتشان وقتی معنا دارد که فایل مجوز setuid داشته باشد.")
     p.push("pub unsafe fn getuid() -> Int:")
@@ -38655,7 +38682,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "213212940-812381089"
+    return "220056136-471266601"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
