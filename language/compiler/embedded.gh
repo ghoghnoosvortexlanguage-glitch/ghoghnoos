@@ -26211,6 +26211,32 @@ fn emb_52() -> Str:
     p.push("    __poke(__ptr(e) + len(es) * 8, 0)")
     p.push("    return __syscall(59, __ptr(p), __ptr(v), __ptr(e), 0, 0, 0)")
     p.push("")
+    p.push("# اجرای یک فرمان شل و برگرداندن [کد خروج، خروجی]. فرمان با `/bin/sh -c` اجرا می‌شود،")
+    p.push("# پس لوله و تغییر مسیر و `&&` همان‌طور کار می‌کنند که در ترمینال؛ stderr هم به همان")
+    p.push("# لوله می‌رود تا ترتیب خطاها و خروجی درست بماند. لوله پیش از `exec` بسته می‌شود تا")
+    p.push("# `read_all` تا پایان فایل بخواند و منتظر نماند. ساخت لوله نشد یا فرزندی نماند ⇒ کد `-1`.")
+    p.push("pub unsafe fn run_shell(command: Str) -> [Str]:")
+    p.push("    let p = new_pipe()")
+    p.push("    if p < 0:")
+    p.push("        return [\"-1\", \"\"]")
+    p.push("    let rd = fd_at(p, 0)")
+    p.push("    let wr = fd_at(p, 1)")
+    p.push("    let pid = fork_child()")
+    p.push("    if pid == 0:")
+    p.push("        dup2_fd(wr, 1)")
+    p.push("        dup2_fd(wr, 2)")
+    p.push("        close(rd)")
+    p.push("        close(wr)")
+    p.push("        exec_now(\"/bin/sh\", [\"-c\", command])")
+    p.push("        exit_now(127)")
+    p.push("    close(wr)")
+    p.push("    let out = read_all(rd, 262144)")
+    p.push("    close(rd)")
+    p.push("    let st = wait_child(pid)")
+    p.push("    if len(st) == 0:")
+    p.push("        return [\"-1\", out]")
+    p.push("    return [\"\\{st[0]}\", out]")
+    p.push("")
     p.push("# جابه‌جایی اتمی دو مسیر (۳۱۶ = renameat2 با پرچم ۲ = RENAME_EXCHANGE). هیچ لحظه‌ای نیست")
     p.push("# که یکی از دو نام وجود نداشته باشد، پس خواننده‌ای که هم‌زمان نگاه می‌کند فایل نیمه‌کاره")
     p.push("# نمی‌بیند. صفر یعنی انجام شد؛ منفی خطای هسته است.")
@@ -37643,7 +37669,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "370038848-659388028"
+    return "495135736-257562004"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

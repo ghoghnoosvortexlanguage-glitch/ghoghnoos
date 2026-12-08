@@ -649,3 +649,12 @@ unsafe:
     close(afd)
     print(can_read(ap), can_write(ap), can_exec(ap))
     print(can_access(ap + ".missing", 0), can_access("/", 1))
+
+# اجرای فرمان شل: لوله + fork + execve + wait4. خروجی `echo` با `trim` بی‌خط‌پایان
+# سنجیده می‌شود و کد خروج غیرصفر هم آزموده می‌شود، چون تفکیک «کد» از «خروجی» کارِ اصلی
+# این تابع است.
+unsafe:
+    let r = run_shell("echo hi")
+    print(r[0], trim(r[1]))
+    let e = run_shell("exit 3")
+    print(e[0], len(e[1]))

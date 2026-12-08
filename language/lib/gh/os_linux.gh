@@ -1611,6 +1611,32 @@ pub unsafe fn exec_env(path: Str, args: [Str], env: [Str]) -> Int:
     __poke(__ptr(e) + len(es) * 8, 0)
     return __syscall(59, __ptr(p), __ptr(v), __ptr(e), 0, 0, 0)
 
+# اجرای یک فرمان شل و برگرداندن [کد خروج، خروجی]. فرمان با `/bin/sh -c` اجرا می‌شود،
+# پس لوله و تغییر مسیر و `&&` همان‌طور کار می‌کنند که در ترمینال؛ stderr هم به همان
+# لوله می‌رود تا ترتیب خطاها و خروجی درست بماند. لوله پیش از `exec` بسته می‌شود تا
+# `read_all` تا پایان فایل بخواند و منتظر نماند. ساخت لوله نشد یا فرزندی نماند ⇒ کد `-1`.
+pub unsafe fn run_shell(command: Str) -> [Str]:
+    let p = new_pipe()
+    if p < 0:
+        return ["-1", ""]
+    let rd = fd_at(p, 0)
+    let wr = fd_at(p, 1)
+    let pid = fork_child()
+    if pid == 0:
+        dup2_fd(wr, 1)
+        dup2_fd(wr, 2)
+        close(rd)
+        close(wr)
+        exec_now("/bin/sh", ["-c", command])
+        exit_now(127)
+    close(wr)
+    let out = read_all(rd, 262144)
+    close(rd)
+    let st = wait_child(pid)
+    if len(st) == 0:
+        return ["-1", out]
+    return ["\{st[0]}", out]
+
 # جابه‌جایی اتمی دو مسیر (۳۱۶ = renameat2 با پرچم ۲ = RENAME_EXCHANGE). هیچ لحظه‌ای نیست
 # که یکی از دو نام وجود نداشته باشد، پس خواننده‌ای که هم‌زمان نگاه می‌کند فایل نیمه‌کاره
 # نمی‌بیند. صفر یعنی انجام شد؛ منفی خطای هسته است.
