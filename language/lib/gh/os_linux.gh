@@ -2337,3 +2337,15 @@ pub unsafe fn alt_stack_get() -> [Int]:
     if __syscall(131, 0, __ptr(st), 0, 0, 0, 0) != 0:
         return []
     return [__peek(__ptr(st)), __peek32(__ptr(st) + 8), __peek(__ptr(st) + 16)]
+
+# شناسهٔ رشتهٔ جاری (۱۸۶ = gettid). در برنامهٔ تک‌رشته‌ای با `process_id()` یکی است،
+# ولی پس از `fork_shared`-مانند هر رشته شناسهٔ جدا دارد و هسته با همین شناسه
+# زمان‌بندی می‌کند. صفر برنمی‌گردد.
+pub unsafe fn thread_id() -> Int:
+    return __syscall(186, 0, 0, 0, 0, 0, 0)
+
+# نشانی‌ای که هسته هنگام پایان رشته صفرش می‌کند (۲۱۸ = set_tid_address) و در عوض
+# شناسهٔ رشته را برمی‌گرداند. ابزار ساخت رشته برای بیدار کردن منتظر به آن تکیه می‌کند؛
+# نشانی صفر یعنی هیچ‌جا نوشته نشود.
+pub unsafe fn set_tid_address(addr: Int) -> Int:
+    return __syscall(218, addr, 0, 0, 0, 0, 0)

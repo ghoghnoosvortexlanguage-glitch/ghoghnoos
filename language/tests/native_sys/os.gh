@@ -965,3 +965,11 @@ unsafe:
     print(s[2])
     print(alt_stack_set(0, 0, 2))
     print(alt_stack_get()[1])
+
+# شناسهٔ رشته (۱۸۶ = gettid) و نشانی صفرکردن هنگام پایان (۲۱۸ = set_tid_address):
+# در برنامهٔ تک‌رشته‌ای شناسهٔ رشته با شناسهٔ فرایند یکی است و set_tid_address همان
+# شناسه را برمی‌گرداند.
+unsafe:
+    print(thread_id() > 0)
+    print(thread_id() == getpid())
+    print(set_tid_address(0) == thread_id())

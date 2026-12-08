@@ -27043,6 +27043,18 @@ fn emb_53() -> Str:
     p.push("        return []")
     p.push("    return [__peek(__ptr(st)), __peek32(__ptr(st) + 8), __peek(__ptr(st) + 16)]")
     p.push("")
+    p.push("# شناسهٔ رشتهٔ جاری (۱۸۶ = gettid). در برنامهٔ تک‌رشته‌ای با `process_id()` یکی است،")
+    p.push("# ولی پس از `fork_shared`-مانند هر رشته شناسهٔ جدا دارد و هسته با همین شناسه")
+    p.push("# زمان‌بندی می‌کند. صفر برنمی‌گردد.")
+    p.push("pub unsafe fn thread_id() -> Int:")
+    p.push("    return __syscall(186, 0, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# نشانی‌ای که هسته هنگام پایان رشته صفرش می‌کند (۲۱۸ = set_tid_address) و در عوض")
+    p.push("# شناسهٔ رشته را برمی‌گرداند. ابزار ساخت رشته برای بیدار کردن منتظر به آن تکیه می‌کند؛")
+    p.push("# نشانی صفر یعنی هیچ‌جا نوشته نشود.")
+    p.push("pub unsafe fn set_tid_address(addr: Int) -> Int:")
+    p.push("    return __syscall(218, addr, 0, 0, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -38969,7 +38981,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "805188277-627317396"
+    return "240700198-573767992"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
