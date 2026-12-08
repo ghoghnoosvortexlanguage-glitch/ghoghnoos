@@ -933,8 +933,8 @@ parse	language/tests/native_gfx/text.gh	b7eb79e2fd0dd3283ab58cd57b5cdda723c9404b
 check	language/tests/native_gfx/text.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/native_gfx/text.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/native_gfx/text.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/native_sys/os.gh	ee8a1254c9939aa66d9a29487489295f6a8689be0a72566c1707ac62ed8632ca
-parse	language/tests/native_sys/os.gh	2f781fe2b9ef86c0375fb760d303fe2402b530627bdc03a26889eaf6a473f5f2
+tokens	language/tests/native_sys/os.gh	ea59ab7164bce44064a35bf69d68330b9dcad40b5c584a0139669bbd7ebd8005
+parse	language/tests/native_sys/os.gh	795424dfbe62f101d16a5f6699c4d155ce1c8c103ba5ad75da20d080c9b24b3c
 check	language/tests/native_sys/os.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/native_sys/os.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/native_sys/os.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c

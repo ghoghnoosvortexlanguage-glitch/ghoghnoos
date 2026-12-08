@@ -25778,6 +25778,13 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn yield_cpu() -> Int:")
     p.push("    return __syscall(24, 0, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# کپی `len` بایت از یک توصیف‌گر به دیگری (۳۲۶ = copy_file_range؛ آفست‌های صفر یعنی")
+    p.push("# «از جای فعلی هر دو»). داده از حافظهٔ کاربر عبور نمی‌کند، پس برای فایل بزرگ از حلقهٔ")
+    p.push("# خواندن/نوشتن ارزان‌تر است و می‌تواند بازه‌ای از یک فایل را جابه‌جا کند. خروجی شمار")
+    p.push("# بایت‌های کپی‌شده است؛ کمتر از `len` یعنی به پایان فایل رسیدیم و منفی یعنی خطا.")
+    p.push("pub unsafe fn copy_range(in_fd: Int, out_fd: Int, len: Int) -> Int:")
+    p.push("    return __syscall(326, in_fd, 0, out_fd, 0, len, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -36990,7 +36997,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "51563278-190496320"
+    return "102167435-338489049"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

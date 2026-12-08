@@ -373,3 +373,13 @@ unsafe:
 unsafe:
     print(cpu_count() >= 1)
     print(yield_cpu())
+
+unsafe:
+    let ca = join_path(root, "copy-a.txt")
+    let cb = join_path(root, "copy-b.txt")
+    write_file(ca, "hello world")
+    let fda = open_read(ca)
+    let fdb = open_write(cb)
+    print(copy_range(fda, fdb, 11))
+    print(close(fda), close(fdb))
+    print(read_file(cb))
