@@ -2469,3 +2469,20 @@ pub unsafe fn persona() -> Int:
 
 pub unsafe fn persona_set(p: Int) -> Int:
     return __syscall(127, p, 0, 0, 0, 0, 0)
+
+# جلو و عقب بردن ساعت دیوار: ۱۶۴ = settimeofday با ساختار ۱۶ بایتی {ثانیه، میکروثانیه}
+# و ۲۲۷ = clock_settime برای ساعت شمارهٔ داده‌شده (۰ = دیوار) با ساختار {ثانیه،
+# نانوثانیه}. هر دو کارِ مدیر سامانه‌اند؛ برنامهٔ معمولی ۱- می‌گیرد و ساعت دست‌نخورده
+# می‌ماند. ساعت دیوار را می‌شود آزادانه عوض کرد، پس برای اندازه‌گیری فاصله همان
+# ساعت یکنواخت `clock_ns(1)` درست است.
+pub unsafe fn set_time(sec: Int, usec: Int) -> Int:
+    let tv = __buf(16)
+    __poke(__ptr(tv), sec)
+    __poke(__ptr(tv) + 8, usec)
+    return __syscall(164, __ptr(tv), 0, 0, 0, 0, 0)
+
+pub unsafe fn clock_set_ns(clock: Int, sec: Int, nsec: Int) -> Int:
+    let ts = __buf(16)
+    __poke(__ptr(ts), sec)
+    __poke(__ptr(ts) + 8, nsec)
+    return __syscall(227, clock, __ptr(ts), 0, 0, 0, 0)

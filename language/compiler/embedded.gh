@@ -27175,6 +27175,23 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn persona_set(p: Int) -> Int:")
     p.push("    return __syscall(127, p, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# جلو و عقب بردن ساعت دیوار: ۱۶۴ = settimeofday با ساختار ۱۶ بایتی {ثانیه، میکروثانیه}")
+    p.push("# و ۲۲۷ = clock_settime برای ساعت شمارهٔ داده‌شده (۰ = دیوار) با ساختار {ثانیه،")
+    p.push("# نانوثانیه}. هر دو کارِ مدیر سامانه‌اند؛ برنامهٔ معمولی ۱- می‌گیرد و ساعت دست‌نخورده")
+    p.push("# می‌ماند. ساعت دیوار را می‌شود آزادانه عوض کرد، پس برای اندازه‌گیری فاصله همان")
+    p.push("# ساعت یکنواخت `clock_ns(1)` درست است.")
+    p.push("pub unsafe fn set_time(sec: Int, usec: Int) -> Int:")
+    p.push("    let tv = __buf(16)")
+    p.push("    __poke(__ptr(tv), sec)")
+    p.push("    __poke(__ptr(tv) + 8, usec)")
+    p.push("    return __syscall(164, __ptr(tv), 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("pub unsafe fn clock_set_ns(clock: Int, sec: Int, nsec: Int) -> Int:")
+    p.push("    let ts = __buf(16)")
+    p.push("    __poke(__ptr(ts), sec)")
+    p.push("    __poke(__ptr(ts) + 8, nsec)")
+    p.push("    return __syscall(227, clock, __ptr(ts), 0, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -39101,7 +39118,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "835858151-204277397"
+    return "217095791-154655437"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

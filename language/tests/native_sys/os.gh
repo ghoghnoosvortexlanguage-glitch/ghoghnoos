@@ -1031,3 +1031,11 @@ unsafe:
     print(parent_death_signal())
     print(persona() >= 0)
     print(persona_set(persona()))
+
+# تنظیم ساعت (۱۶۴ = settimeofday و ۲۲۷ = clock_settime): برنامهٔ معمولی اجازه
+# ندارد، پس هر دو ۱- می‌دهند و ساعت دیوار دست‌نخورده می‌ماند.
+unsafe:
+    let before = wall_ms()
+    print(set_time(0, 0) < 0)
+    print(clock_set_ns(0, 0, 0) < 0)
+    print(wall_ms() >= before)
