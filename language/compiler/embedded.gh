@@ -27055,6 +27055,30 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn set_tid_address(addr: Int) -> Int:")
     p.push("    return __syscall(218, addr, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# ساختن مجموعهٔ سمافور SysV (۶۴ = semget). `nsems` تعداد سمافورهای مجموعه است و")
+    p.push("# پرچم `IPC_CREAT|0600` عدد ۸۹۶؛ کلید صفر مجموعهٔ خصوصی می‌سازد. شناسهٔ نامنفی")
+    p.push("# موفق است و ۱- خطا.")
+    p.push("pub unsafe fn sem_new(key: Int, count: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(64, key, count, flags, 0, 0, 0)")
+    p.push("")
+    p.push("# فرمان روی سمافور شمارهٔ `num` از مجموعه (۶۶ = semctl). فرمان ۰ = `IPC_RMID`")
+    p.push("# (پاک‌کردن مجموعه)، ۱۶ = `SETVAL` (گذاشتن مقدار `val`)، ۱۲ = `GETVAL` (خواندن")
+    p.push("# مقدار، بی‌نیاز از `val`) و ۱۳ = `GETPID` (شناسهٔ آخرین دستکار). مقدار بازگشتی")
+    p.push("# برای خواندن‌ها خودِ مقدار است و برای بقیه صفر یا ۱-.")
+    p.push("pub unsafe fn sem_control(id: Int, num: Int, cmd: Int, val: Int) -> Int:")
+    p.push("    return __syscall(66, id, num, cmd, val, 0, 0)")
+    p.push("")
+    p.push("# یک عمل اتمی روی سمافور (۶۵ = semop). `num` شمارهٔ سمافور، `delta` تغییر مقدار")
+    p.push("# (مثبت آزادسازی، منفی گرفتن، صفر آزمون) و `flags` صفر یعنی اگر گرفتن ممکن نبود")
+    p.push("# منتظر بماند؛ `IPC_NOWAIT` (۲۰۴۸) یعنی بی‌انتظار با خطای `EAGAIN` برگرد. صفر")
+    p.push("# موفق است. ساختار `sembuf` شش بایت است: بایت ۰-۱ شماره، ۲-۳ مقدار با علامت")
+    p.push("# (دوصدتایی) و ۴-۵ پرچم؛ پس هر دو در یک واژهٔ چهاربایتی بسته می‌شوند.")
+    p.push("pub unsafe fn sem_change(id: Int, num: Int, delta: Int, flags: Int) -> Int:")
+    p.push("    let op = __buf(8)")
+    p.push("    __poke32(__ptr(op), num + (delta & 65535) * 65536)")
+    p.push("    __poke32(__ptr(op) + 4, flags & 65535)")
+    p.push("    return __syscall(65, id, __ptr(op), 1, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -38981,7 +39005,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "240700198-573767992"
+    return "599437058-741302330"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

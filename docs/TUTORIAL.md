@@ -7051,6 +7051,44 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۳۲ — سمافور: `sem_new`، `sem_control` و `sem_change`
+
+سمافور شمارنده‌ای اتمی است که دو فرایند با آن نوبت را هم‌زمان نمی‌گیرند. `sem_new`
+(۶۴ = semget) مجموعه‌ای با تعداد مشخص می‌سازد، `sem_control(id, num, 16, 5)` (۶۶ =
+semctl با `SETVAL`) مقدار می‌گذارد و فرمان ۱۲ (`GETVAL`) می‌خواند، و `sem_change`
+(۶۵ = semop) مقدار را می‌گیرد یا آزاد می‌کند. گرفتن بیش از موجود با پرچم ۲۰۴۸
+(`IPC_NOWAIT`) بی‌درنگ با خطای `EAGAIN` برمی‌گردد و شمارنده را دست نمی‌زند؛ بدون آن
+پرچم فرایند منتظر می‌ماند. فرمان ۰ (`IPC_RMID`) مجموعه را پاک می‌کند.
+
+نمونهٔ صد و سیزدهم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let sem = sem_new(0, 1, 896)
+    print(sem >= 0)
+    print(sem_control(sem, 0, 16, 5))
+    print(sem_control(sem, 0, 12, 0))
+    print(sem_change(sem, 0, -2, 0))
+    print(sem_control(sem, 0, 12, 0))
+    print(sem_change(sem, 0, -9, 2048) < 0)
+    print(sem_control(sem, 0, 12, 0))
+    print(sem_control(sem, 0, 0, 0))
+```
+```text
+true
+0
+5
+0
+3
+true
+3
+0
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

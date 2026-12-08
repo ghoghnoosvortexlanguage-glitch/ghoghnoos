@@ -2349,3 +2349,27 @@ pub unsafe fn thread_id() -> Int:
 # نشانی صفر یعنی هیچ‌جا نوشته نشود.
 pub unsafe fn set_tid_address(addr: Int) -> Int:
     return __syscall(218, addr, 0, 0, 0, 0, 0)
+
+# ساختن مجموعهٔ سمافور SysV (۶۴ = semget). `nsems` تعداد سمافورهای مجموعه است و
+# پرچم `IPC_CREAT|0600` عدد ۸۹۶؛ کلید صفر مجموعهٔ خصوصی می‌سازد. شناسهٔ نامنفی
+# موفق است و ۱- خطا.
+pub unsafe fn sem_new(key: Int, count: Int, flags: Int) -> Int:
+    return __syscall(64, key, count, flags, 0, 0, 0)
+
+# فرمان روی سمافور شمارهٔ `num` از مجموعه (۶۶ = semctl). فرمان ۰ = `IPC_RMID`
+# (پاک‌کردن مجموعه)، ۱۶ = `SETVAL` (گذاشتن مقدار `val`)، ۱۲ = `GETVAL` (خواندن
+# مقدار، بی‌نیاز از `val`) و ۱۳ = `GETPID` (شناسهٔ آخرین دستکار). مقدار بازگشتی
+# برای خواندن‌ها خودِ مقدار است و برای بقیه صفر یا ۱-.
+pub unsafe fn sem_control(id: Int, num: Int, cmd: Int, val: Int) -> Int:
+    return __syscall(66, id, num, cmd, val, 0, 0)
+
+# یک عمل اتمی روی سمافور (۶۵ = semop). `num` شمارهٔ سمافور، `delta` تغییر مقدار
+# (مثبت آزادسازی، منفی گرفتن، صفر آزمون) و `flags` صفر یعنی اگر گرفتن ممکن نبود
+# منتظر بماند؛ `IPC_NOWAIT` (۲۰۴۸) یعنی بی‌انتظار با خطای `EAGAIN` برگرد. صفر
+# موفق است. ساختار `sembuf` شش بایت است: بایت ۰-۱ شماره، ۲-۳ مقدار با علامت
+# (دوصدتایی) و ۴-۵ پرچم؛ پس هر دو در یک واژهٔ چهاربایتی بسته می‌شوند.
+pub unsafe fn sem_change(id: Int, num: Int, delta: Int, flags: Int) -> Int:
+    let op = __buf(8)
+    __poke32(__ptr(op), num + (delta & 65535) * 65536)
+    __poke32(__ptr(op) + 4, flags & 65535)
+    return __syscall(65, id, __ptr(op), 1, 0, 0, 0)

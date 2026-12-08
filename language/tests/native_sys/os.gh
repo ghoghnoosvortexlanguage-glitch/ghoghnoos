@@ -973,3 +973,16 @@ unsafe:
     print(thread_id() > 0)
     print(thread_id() == getpid())
     print(set_tid_address(0) == thread_id())
+
+# سمافور SysV (۶۴/۶۶/۶۵): مجموعه‌ای یک‌عضوی، گذاشتن مقدار ۵، گرفتن ۲، گرفتن ۹
+# به‌صورت بی‌انتظار که باید EAGAIN بدهد و مقدار را دست نزند، سپس پاک‌کردن.
+unsafe:
+    let sem = sem_new(0, 1, 896)
+    print(sem >= 0)
+    print(sem_control(sem, 0, 16, 5))
+    print(sem_control(sem, 0, 12, 0))
+    print(sem_change(sem, 0, -2, 0))
+    print(sem_control(sem, 0, 12, 0))
+    print(sem_change(sem, 0, -9, 2048) < 0)
+    print(sem_control(sem, 0, 12, 0))
+    print(sem_control(sem, 0, 0, 0))
