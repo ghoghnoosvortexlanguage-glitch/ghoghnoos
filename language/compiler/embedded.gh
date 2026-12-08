@@ -25468,6 +25468,19 @@ fn emb_53() -> Str:
     p.push("        n += 1")
     p.push("    return text(bytes_slice(bytes(buf), 0, n))")
     p.push("")
+    p.push("# اولویت زمان‌بندی فرایند (۱۴۰ = getpriority). `which` ۰ = فرایند، `who` ۰ = خودم.")
+    p.push("# خروجی «nice» است: کوچک‌تر یعنی زودتر نوبت می‌گیرد، دامنه ۲۰- تا ۱۹.")
+    p.push("pub unsafe fn get_priority() -> Int:")
+    p.push("    let r = __syscall(140, 0, 0, 0, 0, 0, 0)")
+    p.push("    if r < 0:")
+    p.push("        return r")
+    p.push("    return 20 - r")
+    p.push("")
+    p.push("# گذاشتن اولویت (۱۴۱ = setpriority)؛ صفر یعنی موفق. بالا بردن اولویت (کوچک‌کردن")
+    p.push("# nice) بی‌اجازهٔ root با EACCES رد می‌شود، پایین‌بردن آزاد است.")
+    p.push("pub unsafe fn set_priority(prio: Int) -> Int:")
+    p.push("    return __syscall(141, 0, 0, prio, 0, 0, 0)")
+    p.push("")
     p.push("# نوشتن چند تکه در یک فراخوانی، در جای دلخواه فایل (۳۲۸ = pwritev2). هر تکه یک")
     p.push("# جفت (نشانی، طول) در آرایهٔ iovec می‌گیرد؛ جای نوشتن با `at` تعیین می‌شود و")
     p.push("# نشانگر فایل تکان نمی‌خورد. مجموع بایت‌های نوشته‌شده برمی‌گردد، منفی یعنی خطا.")
@@ -38682,7 +38695,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "220056136-471266601"
+    return "412274952-39982028"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

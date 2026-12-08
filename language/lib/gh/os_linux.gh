@@ -763,6 +763,19 @@ pub unsafe fn task_name() -> Str:
         n += 1
     return text(bytes_slice(bytes(buf), 0, n))
 
+# اولویت زمان‌بندی فرایند (۱۴۰ = getpriority). `which` ۰ = فرایند، `who` ۰ = خودم.
+# خروجی «nice» است: کوچک‌تر یعنی زودتر نوبت می‌گیرد، دامنه ۲۰- تا ۱۹.
+pub unsafe fn get_priority() -> Int:
+    let r = __syscall(140, 0, 0, 0, 0, 0, 0)
+    if r < 0:
+        return r
+    return 20 - r
+
+# گذاشتن اولویت (۱۴۱ = setpriority)؛ صفر یعنی موفق. بالا بردن اولویت (کوچک‌کردن
+# nice) بی‌اجازهٔ root با EACCES رد می‌شود، پایین‌بردن آزاد است.
+pub unsafe fn set_priority(prio: Int) -> Int:
+    return __syscall(141, 0, 0, prio, 0, 0, 0)
+
 # نوشتن چند تکه در یک فراخوانی، در جای دلخواه فایل (۳۲۸ = pwritev2). هر تکه یک
 # جفت (نشانی، طول) در آرایهٔ iovec می‌گیرد؛ جای نوشتن با `at` تعیین می‌شود و
 # نشانگر فایل تکان نمی‌خورد. مجموع بایت‌های نوشته‌شده برمی‌گردد، منفی یعنی خطا.

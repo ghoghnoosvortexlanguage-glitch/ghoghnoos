@@ -817,3 +817,10 @@ unsafe:
     print(read_part_at(vf, 8, 0))
     print(read_part_at(vf, 2, 2))
     close(vf)
+
+# getpriority (۱۴۰) و setpriority (۱۴۱): اولویت زمان‌بندی خودم. گذاشتن همان مقدار
+# کنونی همیشه اجازه دارد، پس رفت‌وبرگشت بی‌نیاز از دست‌زدن به اولویت آزموده می‌شود.
+unsafe:
+    let nice = get_priority()
+    print(nice <= 19, set_priority(nice))
+    print(get_priority() == nice)
