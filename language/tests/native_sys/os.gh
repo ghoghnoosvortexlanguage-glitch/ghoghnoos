@@ -1,6 +1,7 @@
 # gh.os_linux: interpreter vs native
 # هر تابع با فایل واقعی و همان قرارداد خود سیستم آزموده می‌شود (منفی = خطا).
 import gh.os_linux
+import gh.process
 
 let root = arg(1)
 let p = join_path(root, "t.txt")
@@ -658,3 +659,11 @@ unsafe:
     print(r[0], trim(r[1]))
     let e = run_shell("exit 3")
     print(e[0], len(e[1]))
+
+# ماژول `gh.process`: همان `run_shell` با نام روزمره، و فرزند پس‌زمینه که کد خروجش
+# با `wait` گرفته می‌شود. `false` همیشه کد ۱ می‌دهد، پس نتیجە وابسته به ماشین نیست.
+unsafe:
+    let pr = run("echo ok")
+    print(pr[0], trim(pr[1]))
+    let bp = spawn("false")
+    print(bp > 0, wait(bp))

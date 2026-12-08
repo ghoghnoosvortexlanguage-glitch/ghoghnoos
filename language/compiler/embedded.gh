@@ -26906,6 +26906,48 @@ fn emb_54() -> Str:
 
 fn emb_55() -> Str:
     var p: [Str] = []
+    p.push("# اجرای فرایندها در یک جا: پیش‌زمینه، پس‌زمینه و پوشهٔ اجرا. هر چیز سطح‌پایین (لوله،")
+    p.push("# `fork`، `execve`، `wait4`، `dup2`) در `gh.os_linux` است؛ این ماژول همان‌ها را به")
+    p.push("# شکلی می‌دهد که در برنامهٔ روزمره لازم است، تا هر برنامه چیدمان را از نو ننویسد.")
+    p.push("import gh.os_linux")
+    p.push("")
+    p.push("# نقل‌قول امن برای شل: یک تک‌نقل‌قول دور متن و هر تک‌نقلقولِ درونش به شکل `'\\''`. این")
+    p.push("# تنها راهی است که فاصله و `$` و `;` در نام پوشه یا فرمان، دستور را نشکند؛ چون")
+    p.push("# `cd` بدون نقل‌قول، نام پوشهٔ دارای فاصله را دو کلمه می‌بیند.")
+    p.push("pub fn shell_quote(s: Str) -> Str:")
+    p.push("    return \"'\" + replace(s, \"'\", \"'\\\\''\") + \"'\"")
+    p.push("")
+    p.push("# اجرای فرمان در پوشهٔ جاری: جفت ِ [کد خروج، خروجی]. خروجی، stdout و stderr با هم است")
+    p.push("# (چون هر دو به یک لوله می‌روند) و خط پایانیِ فرمان را دارد.")
+    p.push("pub unsafe fn run(command: Str) -> [Str]:")
+    p.push("    return run_shell(command)")
+    p.push("")
+    p.push("# اجرای فرمان در پوشهٔ دیگر. پوشه با نقل‌قول امن می‌آید، پس فاصله در نامش مشکلی نیست؛")
+    p.push("# پوشهٔ ناموجود همان خطای شل را می‌دهد (کد ۲)، نه سقوط برنامه.")
+    p.push("pub unsafe fn run_in(dir: Str, command: Str) -> [Str]:")
+    p.push("    return run_shell(\"cd \" + shell_quote(dir) + \" && \" + command)")
+    p.push("")
+    p.push("# گذاشتن فرمان در پس‌زمینه و برگرداندن شمارهٔ فرزند؛ stdout و stderr به `/dev/null`")
+    p.push("# می‌روند تا لولهٔ کس دیگری پر نشود و برنامه منتظر خواننده نماند. شکست `fork` ⇒ `-1`.")
+    p.push("pub unsafe fn spawn(command: Str) -> Int:")
+    p.push("    let pid = fork_child()")
+    p.push("    if pid == 0:")
+    p.push("        let nul = open_write(\"/dev/null\")")
+    p.push("        if nul >= 0:")
+    p.push("            dup2_fd(nul, 1)")
+    p.push("            dup2_fd(nul, 2)")
+    p.push("        exec_now(\"/bin/sh\", [\"-c\", command])")
+    p.push("        exit_now(127)")
+    p.push("    return pid")
+    p.push("")
+    p.push("# چشم‌به‌راهِ پایان فرزندِ پس‌زمینه: جفت ِ [کد خروج، شمارهٔ سیگنال]. فرزندی نبودن ⇒ فهرست خالی.")
+    p.push("pub unsafe fn wait(pid: Int) -> [Int]:")
+    p.push("    return wait_child(pid)")
+    p.push("")
+    return p.join("\n")
+
+fn emb_56() -> Str:
+    var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.rand: deterministic pseudo-random numbers (xoshiro256** seeded with SplitMix64) and helpers.")
     p.push("# Both algorithms are the published ones: Blackman & Vigna, \"Scrambled Linear Pseudorandom")
@@ -27100,7 +27142,7 @@ fn emb_55() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_56() -> Str:
+fn emb_57() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# NOT COMPILED AND NOT TESTED YET (written 2026-11-17 without being able to run the compiler). Run: bash scripts/sha3-test.sh")
@@ -27294,7 +27336,7 @@ fn emb_56() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_57() -> Str:
+fn emb_58() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.shared: one block of memory several values point at, with an explicit count (G307b).")
@@ -27444,7 +27486,7 @@ fn emb_57() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_58() -> Str:
+fn emb_59() -> Str:
     var p: [Str] = []
     p.push("# gh.site_style — شیوه‌نامهٔ صفحه‌های ققنوس در سایت، یک منبع برای همه (G312)")
     p.push("#")
@@ -28078,7 +28120,7 @@ fn emb_58() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_59() -> Str:
+fn emb_60() -> Str:
     var p: [Str] = []
     p.push("# gh.style — سازندهٔ شیوه‌نامه برای صفحه‌های وب")
     p.push("#")
@@ -28114,7 +28156,7 @@ fn emb_59() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_60() -> Str:
+fn emb_61() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.test: assertion‌ها، چیدمان (fixture)، آزمون ویژگی‌محور و آشفت‌سنجی (fuzz) روی زیرساخت")
@@ -28315,7 +28357,7 @@ fn emb_60() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_61() -> Str:
+fn emb_62() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.time: wall clock and calendars. The wall clock is CLOCK_REALTIME (`time_ms`), the")
@@ -28821,7 +28863,7 @@ fn emb_61() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_62() -> Str:
+fn emb_63() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection")
@@ -29546,7 +29588,7 @@ fn emb_62() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_63() -> Str:
+fn emb_64() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.unicode: Unicode text properties and segmentation (UAX #29) over the Unicode Character Database.")
@@ -30906,7 +30948,7 @@ fn emb_63() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_64() -> Str:
+fn emb_65() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# GENERATED by language/tools/gen_unicode.gh from the Unicode Character Database 18.0.0")
@@ -34605,7 +34647,7 @@ fn emb_64() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_65() -> Str:
+fn emb_66() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.units: units of measurement whose mismatches are compile errors (G219).")
@@ -34685,7 +34727,7 @@ fn emb_65() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_66() -> Str:
+fn emb_67() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses gh.tls: TLS 1.3 with the")
@@ -35407,7 +35449,7 @@ fn emb_66() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_67() -> Str:
+fn emb_68() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -36695,7 +36737,7 @@ fn emb_67() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_68() -> Str:
+fn emb_69() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only")
@@ -37665,11 +37707,11 @@ fn emb_68() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/gh/argon2.gh", "lib/gh/audio.gh", "lib/gh/blake2.gh", "lib/gh/blake3.gh", "lib/gh/collections.gh", "lib/gh/crypto.gh", "lib/gh/deflate.gh", "lib/gh/ed25519.gh", "lib/gh/iter.gh", "lib/gh/jpeg.gh", "lib/gh/json.gh", "lib/gh/kdf.gh", "lib/gh/lists.gh", "lib/gh/math.gh", "lib/gh/mem.gh", "lib/gh/mikhi.gh", "lib/gh/mlkem.gh", "lib/gh/numeric.gh", "lib/gh/os_linux.gh", "lib/gh/p256.gh", "lib/gh/page.gh", "lib/gh/rand.gh", "lib/gh/sha3.gh", "lib/gh/shared.gh", "lib/gh/site_style.gh", "lib/gh/style.gh", "lib/gh/test.gh", "lib/gh/time.gh", "lib/gh/tls.gh", "lib/gh/unicode.gh", "lib/gh/unicode_data.gh", "lib/gh/units.gh", "lib/gh/web.gh", "lib/gh/x509.gh", "lib/gh/zstd.gh"]
+    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/gh/argon2.gh", "lib/gh/audio.gh", "lib/gh/blake2.gh", "lib/gh/blake3.gh", "lib/gh/collections.gh", "lib/gh/crypto.gh", "lib/gh/deflate.gh", "lib/gh/ed25519.gh", "lib/gh/iter.gh", "lib/gh/jpeg.gh", "lib/gh/json.gh", "lib/gh/kdf.gh", "lib/gh/lists.gh", "lib/gh/math.gh", "lib/gh/mem.gh", "lib/gh/mikhi.gh", "lib/gh/mlkem.gh", "lib/gh/numeric.gh", "lib/gh/os_linux.gh", "lib/gh/p256.gh", "lib/gh/page.gh", "lib/gh/process.gh", "lib/gh/rand.gh", "lib/gh/sha3.gh", "lib/gh/shared.gh", "lib/gh/site_style.gh", "lib/gh/style.gh", "lib/gh/test.gh", "lib/gh/time.gh", "lib/gh/tls.gh", "lib/gh/unicode.gh", "lib/gh/unicode_data.gh", "lib/gh/units.gh", "lib/gh/web.gh", "lib/gh/x509.gh", "lib/gh/zstd.gh"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "495135736-257562004"
+    return "656273398-803046267"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -37783,32 +37825,34 @@ fn embedded_text(name: Str) -> Str:
         return emb_53()
     if name == "lib/gh/page.gh":
         return emb_54()
-    if name == "lib/gh/rand.gh":
+    if name == "lib/gh/process.gh":
         return emb_55()
-    if name == "lib/gh/sha3.gh":
+    if name == "lib/gh/rand.gh":
         return emb_56()
-    if name == "lib/gh/shared.gh":
+    if name == "lib/gh/sha3.gh":
         return emb_57()
-    if name == "lib/gh/site_style.gh":
+    if name == "lib/gh/shared.gh":
         return emb_58()
-    if name == "lib/gh/style.gh":
+    if name == "lib/gh/site_style.gh":
         return emb_59()
-    if name == "lib/gh/test.gh":
+    if name == "lib/gh/style.gh":
         return emb_60()
-    if name == "lib/gh/time.gh":
+    if name == "lib/gh/test.gh":
         return emb_61()
-    if name == "lib/gh/tls.gh":
+    if name == "lib/gh/time.gh":
         return emb_62()
-    if name == "lib/gh/unicode.gh":
+    if name == "lib/gh/tls.gh":
         return emb_63()
-    if name == "lib/gh/unicode_data.gh":
+    if name == "lib/gh/unicode.gh":
         return emb_64()
-    if name == "lib/gh/units.gh":
+    if name == "lib/gh/unicode_data.gh":
         return emb_65()
-    if name == "lib/gh/web.gh":
+    if name == "lib/gh/units.gh":
         return emb_66()
-    if name == "lib/gh/x509.gh":
+    if name == "lib/gh/web.gh":
         return emb_67()
-    if name == "lib/gh/zstd.gh":
+    if name == "lib/gh/x509.gh":
         return emb_68()
+    if name == "lib/gh/zstd.gh":
+        return emb_69()
     return ""
