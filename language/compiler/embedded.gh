@@ -24881,6 +24881,19 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn splice_fd(from: Int, to: Int, len: Int, flags: Int) -> Int:")
     p.push("    return __syscall(275, from, 0, to, 0, len, flags)")
     p.push("")
+    p.push("# کپی کردن محتوای یک لوله در لولهٔ دیگر بدون برداشتن چیزی از لولهٔ نخست")
+    p.push("# (۲۷۶ = tee). هر دو سر باید لوله باشند و تخلیه‌شدن لولهٔ دوم مانع کار نیست؛")
+    p.push("# پس یک پیام را می‌توان بی‌آنکه از دست برود، به دو خواننده داد. `flags` همان")
+    p.push("# پرچم‌های splice است (۲ = بی‌انتظار). خروجی شمار بایت‌های کپی‌شده، یا منفی.")
+    p.push("pub unsafe fn tee_fd(from: Int, to: Int, len: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(276, from, to, len, flags, 0, 0)")
+    p.push("")
+    p.push("# نوشتن همهٔ صفحه‌های کثیفِ همان نظام‌فایلی که `fd` رویش باز است (۳۰۶ = syncfs).")
+    p.push("# برخلاف fsync که فقط خودِ فایل را می‌نویسد، همهٔ فایل‌های آن سامانه را می‌نویسد؛")
+    p.push("# برای جایی که چند فایل پشت سر هم نوشته و باید یک‌جا پایدار شوند. صفر یا منفی.")
+    p.push("pub unsafe fn sync_fs(fd: Int) -> Int:")
+    p.push("    return __syscall(306, fd, 0, 0, 0, 0, 0)")
+    p.push("")
     p.push("# کوتاه‌کردن فایل به `len` بایت (۷۶ = truncate). اگر فایل بزرگ‌تر باشد آخرش بریده")
     p.push("# می‌شود و اگر کوچک‌تر باشد تا همان اندازه با بایت صفر پر می‌شود؛ محتوای ابتدایی")
     p.push("# دست نمی‌خورد. خروجی صفر یا منفی (خطای سیستم).")
@@ -38488,7 +38501,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "249581385-938425047"
+    return "781021407-739798410"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

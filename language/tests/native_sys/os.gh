@@ -696,3 +696,20 @@ while ei < 400:
     evil = evil + "a"
     ei = ei + 1
 print(regex_matches("(a+)+b", evil), regex_matches("(a+)+b", evil + "b"))
+
+# tee (۲۷۶): کپی محتوا از لوله‌ای به لولهٔ دیگر بدون برداشتن؛ هر دو خواننده «hello»
+# می‌بینند. syncfs (۳۰۶): صفر روی فایل باز و ۹- (EBADF) روی توصیف‌گر نامعتبر.
+unsafe:
+    let pa = new_pipe()
+    let pb = new_pipe()
+    write_all(fd_at(pa, 1), "hello")
+    let copied = tee_fd(fd_at(pa, 0), fd_at(pb, 1), 5, 0)
+    print(copied, read_all(fd_at(pb, 0), 5), read_all(fd_at(pa, 0), 5))
+    let sf = open_write(root + "/syncfs.txt")
+    write_all(sf, "abc")
+    print(sync_fs(sf), sync_fs(0 - 1))
+    close(sf)
+    close(fd_at(pa, 0))
+    close(fd_at(pa, 1))
+    close(fd_at(pb, 0))
+    close(fd_at(pb, 1))
