@@ -1050,3 +1050,12 @@ unsafe:
     close_range(fd, fd, 0)
     print(sync_files())
     print(sync_fd(0 - 1) < 0)
+
+# رفتار سیگنال (۱۳ = rt_sigaction): نادیده گرفتن SIGPIPE برنامه را از مرگ نجات می‌دهد،
+# بازگرداندن رفتار پیش‌فرض صفر می‌دهد و SIGKILL و شمارهٔ صفر ۱- می‌دهند.
+unsafe:
+    print(signal_handle(13, 1, 0))
+    print(signal_to(getpid(), 13))
+    print(signal_handle(13, 0, 0))
+    print(signal_handle(9, 0, 0) < 0)
+    print(signal_handle(0, 0, 0) < 0)
