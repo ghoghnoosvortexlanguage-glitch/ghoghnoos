@@ -1248,3 +1248,40 @@ unsafe:
     print(set_mode_at(-100, join_path(root, "none.txt"), 384, 0) < 0)
     print(del_file(m2l))
     print(del_file(m2p))
+
+# پیوند سخت با dirfd (۲۶۵ = linkat): نام دوم به همان فایل اشاره می‌کند و محتوا را
+# می‌بیند؛ نام تکراری ۱۷- و مسیر بی‌وجود منفی است. ۱۸- برای دو سامانهٔ فایل جداست.
+unsafe:
+    let la1 = join_path(root, "la-a.txt")
+    let la2 = join_path(root, "la-b.txt")
+    del_file(la2)
+    print(file_append(la1, "hi"))
+    print(link_at(-100, la1, -100, la2, 0), "[", file_text(la2), "]")
+    print(link_at(-100, la1, -100, la2, 0) < 0)
+    print(link_at(-100, join_path(root, "none.txt"), -100, join_path(root, "la-c.txt"), 0) < 0)
+    print(del_file(la2))
+
+# پیوند نمادین با مسیر نسبی (۲۶۶ = symlinkat): مقصد متنی ذخیره می‌شود، لازم نیست
+# وجود داشته باشد؛ پس خواندنش می‌شود همان متن، و فایلِ آن مسیر هم باز می‌شود.
+unsafe:
+    let sa1 = join_path(root, "sa.txt")
+    let sa2 = join_path(root, "sa.link")
+    del_file(sa2)
+    print(file_append(sa1, "ok"))
+    print(symlink_at(sa1, -100, sa2))
+    print("[", link_target(sa2, 256), "]")
+    print(file_text(sa2), link_target(sa2, 256) == sa1)
+    print(del_file(sa2))
+
+# جابه‌جایی دو نام (۳۱۶ = renameat2): با پرچم ۲ محتوای دو فایل عوض می‌شود، با پرچم ۱
+# نام موجود رد می‌شود، و پرچم نامعتبر ۲۲- است.
+unsafe:
+    let rn1 = join_path(root, "rn-a.txt")
+    let rn2 = join_path(root, "rn-b.txt")
+    print(file_append(rn1, "A"), file_append(rn2, "B"))
+    print(rename_at2(-100, rn1, -100, rn2, 2), "[", file_text(rn1), file_text(rn2), "]")
+    print(rename_at2(-100, rn1, -100, rn2, 1) < 0)
+    print(rename_at2(-100, rn1, -100, rn2, 8) < 0)
+    print(rename_at2(-100, rn1, -100, join_path(root, "rn-c.txt"), 1))
+    print(file_text(join_path(root, "rn-c.txt")))
+    print(del_file(rn1), del_file(rn2), del_file(join_path(root, "rn-c.txt")))

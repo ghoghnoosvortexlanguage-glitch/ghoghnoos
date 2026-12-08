@@ -26471,6 +26471,24 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn make_link(target: Str, path: Str) -> Int:")
     p.push("    return __syscall(88, __ptr(cstr(target)), __ptr(cstr(path)), 0, 0, 0, 0)")
     p.push("")
+    p.push("# پیوند سخت با مسیر نسبی به `dirfd` (۲۶۵ = linkat). پرچم ۰ مثل `make_link` است؛")
+    p.push("# ۱۰۲۴ (AT_SYMLINK_FOLLOW) مقصد را اگر خودش پیوند نمادین باشد دنبال می‌کند.")
+    p.push("# ۱۷- = نام دوم از قبل هست، ۱۸- = فایل و پیوند در دو سامانهٔ فایل مختلف‌اند.")
+    p.push("pub unsafe fn link_at(old_dirfd: Int, target: Str, new_dirfd: Int, path: Str, flags: Int) -> Int:")
+    p.push("    return __syscall(265, old_dirfd, __ptr(cstr(target)), new_dirfd, __ptr(cstr(path)), flags, 0)")
+    p.push("")
+    p.push("# ساختن پیوند نمادین با مسیر نسبی (۲۶۶ = symlinkat). `target` متنی است که در پیوند")
+    p.push("# ذخیره می‌شود و لازم نیست وجود داشته باشد؛ مسیر تازه هم نسبی به `new_dirfd` است.")
+    p.push("pub unsafe fn symlink_at(target: Str, new_dirfd: Int, path: Str) -> Int:")
+    p.push("    return __syscall(266, __ptr(cstr(target)), new_dirfd, __ptr(cstr(path)), 0, 0, 0)")
+    p.push("")
+    p.push("# عوض کردن نام و جای دو نام (۳۱۶ = renameat2). پرچم‌ها: ۰ = مثل `rename` و نام")
+    p.push("# مقصد را بازنویسی می‌کند، ۱ = «اگر مقصد هست رد کن» (۱۷-)، ۲ = دو نام را جابه‌جا کن")
+    p.push("# (هر دو باید باشند)، ۴ = جای نام قدیم نشان سفید بگذارد (فقط روی overlayfs).")
+    p.push("# هر دو مسیر نسبی به `dirfd` خودشان‌اند.")
+    p.push("pub unsafe fn rename_at2(old_dirfd: Int, old_path: Str, new_dirfd: Int, new_path: Str, flags: Int) -> Int:")
+    p.push("    return __syscall(316, old_dirfd, __ptr(cstr(old_path)), new_dirfd, __ptr(cstr(new_path)), flags, 0)")
+    p.push("")
     p.push("# خواندن مقصد یک پیوند نمادین (۸۹ = readlink). `size` اندازهٔ بافر است و متن")
     p.push("# برگشتی کوتاه‌تر از آن اگر مقصد بلندتر باشد بریده می‌شود؛ خطا متن خالی می‌دهد.")
     p.push("pub unsafe fn link_target(path: Str, size: Int) -> Str:")
@@ -39362,7 +39380,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "580751349-630604328"
+    return "874318490-205673406"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

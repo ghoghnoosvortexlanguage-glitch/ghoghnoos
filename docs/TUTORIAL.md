@@ -7752,6 +7752,52 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۵۵ — نام و پیوند با مسیر نسبی: `link_at`، `symlink_at`، `rename_at2`
+
+سه فراخوان که مسیرشان نسبی به `dirfd` است (۱۰۰- یعنی از ریشهٔ جاری):
+
+- `link_at(old_dirfd, target, new_dirfd, path, flags)` (۲۶۵ = `linkat`): پیوند سخت؛
+  نام دوم به همان فایل اشاره می‌کند. نام تکراری ۱۷- می‌دهد و دو سامانهٔ فایل جدا ۱۸-.
+- `symlink_at(target, new_dirfd, path)` (۲۶۶ = `symlinkat`): پیوند نمادین؛ متنی که
+  ذخیره می‌شود لازم نیست وجود داشته باشد.
+- `rename_at2(old_dirfd, old_path, new_dirfd, new_path, flags)` (۳۱۶ = `renameat2`):
+  با پرچم ۰ بازنویسی می‌کند، با ۱ اگر مقصد هست رد می‌کند، و با ۲ دو نام را جابه‌جا
+  می‌کند؛ پرچم ناشناخته ۲۲- است.
+
+```gh
+import gh.os_linux
+
+unsafe:
+    let a = "/tmp/gh142-a.txt"
+    let b = "/tmp/gh142-b.txt"
+    let l = "/tmp/gh142.link"
+    let h = "/tmp/gh142-hard.txt"
+    del_file(a)
+    del_file(b)
+    del_file(l)
+    del_file(h)
+    file_append(a, "A")
+    file_append(b, "B")
+    print(link_at(-100, a, -100, h, 0))
+    print(link_at(-100, a, -100, h, 0) < 0)
+    print(symlink_at(a, -100, l), "[", link_target(l, 256), "]")
+    print(rename_at2(-100, a, -100, b, 2), "[", file_text(a), file_text(b), "]")
+    print(rename_at2(-100, a, -100, b, 1) < 0)
+    del_file(h)
+    del_file(l)
+    del_file(a)
+    del_file(b)
+```
+```text
+0
+true
+0 [ /tmp/gh142-a.txt ]
+0 [ B A ]
+true
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در
