@@ -710,6 +710,55 @@ pub unsafe fn new_socket_pair(kind: Int) -> Int:
         return 0 - 1
     return __ptr(p)
 
+# فرستادن یک توصیف‌گر باز روی پریز یونیکس (۴۶ = sendmsg) با پیام کمکی
+# SCM_RIGHTS: گیرنده همان فایلِ باز را می‌گیرد، بی‌آنکه مسیر را بداند یا دسترسی
+# تازه‌ای بگیرد. پیام کمکی `cmsghdr` است: طول ۲۰ (۱۶ سرآیند + ۴ بایت توصیف‌گر)،
+# سطح ۱ (SOL_SOCKET) و نوع ۱ (SCM_RIGHTS)؛ یک بایت داده هم همراه آن می‌رود چون
+# هسته پیام کمکیِ تنها را با پیام یک‌جا تحویل می‌دهد. خروجی شمار بایت یا منفی.
+pub unsafe fn send_fd(sock: Int, fd: Int) -> Int:
+    let ctl = __buf(32)
+    __poke(__ptr(ctl), 20)
+    __poke(__ptr(ctl) + 8, 1)
+    __poke(__ptr(ctl) + 12, 1)
+    __poke(__ptr(ctl) + 16, fd)
+    let byte = __buf(8)
+    let iov = __buf(16)
+    __poke(__ptr(iov), __ptr(byte))
+    __poke(__ptr(iov) + 8, 1)
+    let m = __buf(64)
+    __poke(__ptr(m), 0)
+    __poke(__ptr(m) + 8, 0)
+    __poke(__ptr(m) + 16, __ptr(iov))
+    __poke(__ptr(m) + 24, 1)
+    __poke(__ptr(m) + 32, __ptr(ctl))
+    __poke(__ptr(m) + 40, 24)
+    __poke(__ptr(m) + 48, 0)
+    return __syscall(46, sock, __ptr(m), 0, 0, 0, 0)
+
+# گرفتن توصیف‌گرِ فرستاده‌شده (۴۷ = recvmsg) از پریز یونیکس. توصیف‌گر تازه مال همین
+# پردازه است و باید با `close` بسته شود؛ اگر پیامی در کار نباشد یا پیام کمکی نداشته
+# باشد عدد منفی برمی‌گردد.
+pub unsafe fn recv_fd(sock: Int) -> Int:
+    let byte = __buf(8)
+    let iov = __buf(16)
+    __poke(__ptr(iov), __ptr(byte))
+    __poke(__ptr(iov) + 8, 1)
+    let ctl = __buf(32)
+    __poke(__ptr(ctl), 0)
+    let m = __buf(64)
+    __poke(__ptr(m), 0)
+    __poke(__ptr(m) + 8, 0)
+    __poke(__ptr(m) + 16, __ptr(iov))
+    __poke(__ptr(m) + 24, 1)
+    __poke(__ptr(m) + 32, __ptr(ctl))
+    __poke(__ptr(m) + 40, 24)
+    __poke(__ptr(m) + 48, 0)
+    if __syscall(47, sock, __ptr(m), 0, 0, 0, 0) < 0:
+        return 0 - 1
+    if __peek(__ptr(ctl)) < 20:
+        return 0 - 1
+    return __peek32(__ptr(ctl) + 16)
+
 # نشانی یک پریز دامنهٔ یونیکس: خانواده (AF_UNIX = 1) در بایت‌های اول، بعد مسیر و یک صفر.
 # ساختار ۱۱۰ بایت است و هسته فقط تا طولی که می‌دهیم می‌خواند، پس بقیه لازم نیست صفر شود.
 unsafe fn unix_addr(path: Str) -> Str:
