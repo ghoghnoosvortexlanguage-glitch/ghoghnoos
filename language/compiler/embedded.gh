@@ -25399,6 +25399,22 @@ fn emb_52() -> Str:
     p.push("        return \"\"")
     p.push("    return text(bytes_slice(bytes(b), 0, n))")
     p.push("")
+    p.push("# همان خواندن، ولی نشانی فرستنده هم برمی‌گردد (۴۵ = recvfrom با ساختار نشانی).")
+    p.push("# خروجی `[متن، «ip:port»]` است یا فهرست خالی اگر چیزی نرسیده باشد. سروری که باید")
+    p.push("# به همان فرستنده پاسخ دهد به این نشانی نیاز دارد؛ `recv_text` آن را دور می‌ریخت.")
+    p.push("pub unsafe fn recv_from_text(fd: Int, max_len: Int) -> [Str]:")
+    p.push("    var out: [Str] = []")
+    p.push("    let b = __buf(max_len + 1)")
+    p.push("    let x = __buf(16)")
+    p.push("    let n = __buf(4)")
+    p.push("    __poke32(__ptr(n), 16)")
+    p.push("    let got = __syscall(45, fd, __ptr(b), max_len, 0, __ptr(x), __ptr(n))")
+    p.push("    if got <= 0:")
+    p.push("        return out")
+    p.push("    out.push(text(bytes_slice(bytes(b), 0, got)))")
+    p.push("    out.push(inet_text(__peekb(__ptr(x) + 4), __peekb(__ptr(x) + 5), __peekb(__ptr(x) + 6), __peekb(__ptr(x) + 7), __peekb(__ptr(x) + 2) * 256 + __peekb(__ptr(x) + 3)))")
+    p.push("    return out")
+    p.push("")
     p.push("# بستن یک طرفِ گفت‌وگو (۴۸ = shutdown) بی‌آنکه توصیف‌گر بسته شود: ۰ برای خواندن،")
     p.push("# ۱ برای نوشتن، ۲ برای هر دو. جریانِ نوشتن طرف مقابل به پایان می‌رسد و `read_line`")
     p.push("# او متن خالی می‌گیرد، که همان «تمام شد» است.")
@@ -37322,7 +37338,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "970986752-67626379"
+    return "244269815-531845860"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

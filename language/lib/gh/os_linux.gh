@@ -799,6 +799,22 @@ pub unsafe fn recv_text(fd: Int, max_len: Int) -> Str:
         return ""
     return text(bytes_slice(bytes(b), 0, n))
 
+# همان خواندن، ولی نشانی فرستنده هم برمی‌گردد (۴۵ = recvfrom با ساختار نشانی).
+# خروجی `[متن، «ip:port»]` است یا فهرست خالی اگر چیزی نرسیده باشد. سروری که باید
+# به همان فرستنده پاسخ دهد به این نشانی نیاز دارد؛ `recv_text` آن را دور می‌ریخت.
+pub unsafe fn recv_from_text(fd: Int, max_len: Int) -> [Str]:
+    var out: [Str] = []
+    let b = __buf(max_len + 1)
+    let x = __buf(16)
+    let n = __buf(4)
+    __poke32(__ptr(n), 16)
+    let got = __syscall(45, fd, __ptr(b), max_len, 0, __ptr(x), __ptr(n))
+    if got <= 0:
+        return out
+    out.push(text(bytes_slice(bytes(b), 0, got)))
+    out.push(inet_text(__peekb(__ptr(x) + 4), __peekb(__ptr(x) + 5), __peekb(__ptr(x) + 6), __peekb(__ptr(x) + 7), __peekb(__ptr(x) + 2) * 256 + __peekb(__ptr(x) + 3)))
+    return out
+
 # بستن یک طرفِ گفت‌وگو (۴۸ = shutdown) بی‌آنکه توصیف‌گر بسته شود: ۰ برای خواندن،
 # ۱ برای نوشتن، ۲ برای هر دو. جریانِ نوشتن طرف مقابل به پایان می‌رسد و `read_line`
 # او متن خالی می‌گیرد، که همان «تمام شد» است.

@@ -521,3 +521,16 @@ unsafe:
         print(get_nice(0))
         exit_now(0)
     wait_child(nc)
+
+unsafe:
+    let ua = new_socket_domain(2, 2)
+    bind_ip(ua, 0)
+    let uap = local_port(ua)
+    let ub = new_socket_domain(2, 2)
+    send_to(ub, "ping", 127, 0, 0, 1, uap)
+    let ur2 = recv_from_text(ua, 64)
+    print(len(ur2))
+    print(ur2[0])
+    print(ur2[1] != "")
+    close(ua)
+    close(ub)
