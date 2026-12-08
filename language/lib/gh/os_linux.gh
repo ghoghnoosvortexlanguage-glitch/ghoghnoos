@@ -2408,3 +2408,19 @@ pub unsafe fn msg_recv(id: Int, kind: Int, size: Int, flags: Int) -> Str:
 pub unsafe fn msg_control(id: Int, cmd: Int) -> Int:
     let info = __buf(64)
     return __syscall(71, id, cmd, __ptr(info), 0, 0, 0)
+
+# گذاشتن شناسهٔ کاربر (۱۰۵ = setuid)، گروهِ اصلی (۱۰۶ = setgid) و نسخهٔ سه‌گانه‌شان
+# (۱۱۷ = setresuid با هر سه یکسان، ۱۱۹ = setresgid). بدون توان `CAP_SETUID` تنها
+# گذاشتنِ همان شناسهٔ فعلی پذیرفته می‌شود و بقیه `EPERM` می‌دهند؛ صفر موفق و ۱- خطا.
+# کاهش دسترسی یک‌طرفه است: پس از رفتن به شناسهٔ کم‌توان، بازگشت به ریشه ممکن نیست.
+pub unsafe fn set_uid(uid: Int) -> Int:
+    return __syscall(105, uid, 0, 0, 0, 0, 0)
+
+pub unsafe fn set_gid(gid: Int) -> Int:
+    return __syscall(106, gid, 0, 0, 0, 0, 0)
+
+pub unsafe fn set_all_uids(uid: Int) -> Int:
+    return __syscall(117, uid, uid, uid, 0, 0, 0)
+
+pub unsafe fn set_all_gids(gid: Int) -> Int:
+    return __syscall(119, gid, gid, gid, 0, 0, 0)

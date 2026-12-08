@@ -996,3 +996,14 @@ unsafe:
     print(msg_recv(q, 0, 16, 0))
     print(msg_recv(q, 0, 16, 2048) == "")
     print(msg_control(q, 0))
+
+# تغییر شناسه (۱۰۵/۱۰۶/۱۱۷/۱۱۹): گذاشتن همان شناسهٔ فعلی پذیرفته می‌شود و ۰
+# می‌دهد، ولی شناسهٔ دیگر بدون CAP_SETUID خطا می‌دهد. این آزمون برای کاربر غیرریشه
+# است (در این ماشین شناسهٔ فرایند ۱۰۰۰ است).
+unsafe:
+    print(set_uid(getuid()))
+    print(set_gid(getgid()))
+    print(set_all_uids(getuid()))
+    print(set_all_gids(getgid()))
+    print(set_uid(getuid() + 1) < 0)
+    print(set_gid(getgid() + 1) < 0)
