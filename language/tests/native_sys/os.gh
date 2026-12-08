@@ -638,3 +638,14 @@ unsafe:
         if len(pair) != 2 or pair[0] == "":
             bad += 1
     print(bad, seen >= bad)
+
+# آزمون دسترسی بی‌بازکردن فایل (۴۳۹ = faccessat2): فایلی که همین حالا ساختیم خواندنی و
+# نوشتنی است ولی اجراشدنی نیست (حالت ساخت پیش‌فرض 0644)، و مسیری که وجود ندارد
+# حتی «وجود» را هم نمی‌دهد.
+unsafe:
+    let ap = "access.probe"
+    let afd = open_write(ap)
+    write_all(afd, "x")
+    close(afd)
+    print(can_read(ap), can_write(ap), can_exec(ap))
+    print(can_access(ap + ".missing", 0), can_access("/", 1))

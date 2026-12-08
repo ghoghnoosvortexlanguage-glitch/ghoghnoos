@@ -261,6 +261,22 @@ pub unsafe fn set_file_times(path: Str, atime: Int, mtime: Int) -> Int:
 pub unsafe fn chmod_path(path: Str, mode: Int) -> Int:
     return __syscall(268, 0 - 100, __ptr(cstr(path)), mode, 0, 0, 0)
 
+# آزمون دسترسی به یک مسیر بی بازکردنش (۴۳۹ = faccessat2). `mode` بیت‌های دسترسی است:
+# 0 وجود، 4 خواندن، 2 نوشتن، 1 اجرا و ترکیبشان با `|`. پرچم صفر یعنی با شناسهٔ واقعی
+# کاربر سنجیده شود؛ `512` (AT_EACCESS) با شناسهٔ مؤثر. نبودن یا نداشتن دسترسی ⇒ false.
+pub unsafe fn can_access(path: Str, mode: Int) -> Bool:
+    return __syscall(439, 0 - 100, __ptr(cstr(path)), mode, 0, 0, 0) == 0
+
+# میان‌بُرهای خواندن/نوشتن/اجرا روی `can_access`.
+pub unsafe fn can_read(path: Str) -> Bool:
+    return can_access(path, 4)
+
+pub unsafe fn can_write(path: Str) -> Bool:
+    return can_access(path, 2)
+
+pub unsafe fn can_exec(path: Str) -> Bool:
+    return can_access(path, 1)
+
 # نوشتن داده‌های فایل روی دیسک پیش از برگشتن (۷۴ = fsync)؛ صفر یعنی موفق.
 pub unsafe fn sync_file(fd: Int) -> Int:
     return __syscall(74, fd, 0, 0, 0, 0, 0)

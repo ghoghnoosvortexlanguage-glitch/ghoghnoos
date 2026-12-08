@@ -24861,6 +24861,22 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn chmod_path(path: Str, mode: Int) -> Int:")
     p.push("    return __syscall(268, 0 - 100, __ptr(cstr(path)), mode, 0, 0, 0)")
     p.push("")
+    p.push("# آزمون دسترسی به یک مسیر بی بازکردنش (۴۳۹ = faccessat2). `mode` بیت‌های دسترسی است:")
+    p.push("# 0 وجود، 4 خواندن، 2 نوشتن، 1 اجرا و ترکیبشان با `|`. پرچم صفر یعنی با شناسهٔ واقعی")
+    p.push("# کاربر سنجیده شود؛ `512` (AT_EACCESS) با شناسهٔ مؤثر. نبودن یا نداشتن دسترسی ⇒ false.")
+    p.push("pub unsafe fn can_access(path: Str, mode: Int) -> Bool:")
+    p.push("    return __syscall(439, 0 - 100, __ptr(cstr(path)), mode, 0, 0, 0) == 0")
+    p.push("")
+    p.push("# میان‌بُرهای خواندن/نوشتن/اجرا روی `can_access`.")
+    p.push("pub unsafe fn can_read(path: Str) -> Bool:")
+    p.push("    return can_access(path, 4)")
+    p.push("")
+    p.push("pub unsafe fn can_write(path: Str) -> Bool:")
+    p.push("    return can_access(path, 2)")
+    p.push("")
+    p.push("pub unsafe fn can_exec(path: Str) -> Bool:")
+    p.push("    return can_access(path, 1)")
+    p.push("")
     p.push("# نوشتن داده‌های فایل روی دیسک پیش از برگشتن (۷۴ = fsync)؛ صفر یعنی موفق.")
     p.push("pub unsafe fn sync_file(fd: Int) -> Int:")
     p.push("    return __syscall(74, fd, 0, 0, 0, 0, 0)")
@@ -37627,7 +37643,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "990870919-326148508"
+    return "370038848-659388028"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
