@@ -205,6 +205,23 @@ pub unsafe fn fdatasync_fd(fd: Int) -> Int:
 pub unsafe fn sync_range(fd: Int, from: Int, len: Int, flags: Int) -> Int:
     return __syscall(277, fd, from, len, flags, 0, 0)
 
+# رونوشتِ یک بازه از فایلی به فایلی دیگر، بی‌آنکه بایت‌ها از حافظهٔ برنامه بگذرند
+# (۳۲۶ = copy_file_range) — همان `copy_range` ولی با جای دلخواه در هر دو سو، پس
+# جای خود فایل دست نمی‌خورد. خروجی شمار بایت‌های رونوشت‌شده است، پس با فایل‌های
+# بزرگ چند بار صدا بزن.
+pub unsafe fn copy_range_at(from_fd: Int, from_at: Int, to_fd: Int, to_at: Int, len: Int) -> Int:
+    let a = __buf(8)
+    let b = __buf(8)
+    __poke(__ptr(a), from_at)
+    __poke(__ptr(b), to_at)
+    return __syscall(326, from_fd, __ptr(a), to_fd, __ptr(b), len, 0)
+
+# جا گرفتن پیشاپیش روی دیسک برای `len` بایت از `off` (۲۸۵ = fallocate). با `mode`
+# صفر فایل همان‌جا بزرگ می‌شود و با ۱ (= KEEP_SIZE) جا گرفته می‌شود ولی اندازه دست
+# نمی‌خورد؛ ۳ (= PUNCH_HOLE|KEEP_SIZE) بازه را سوراخ می‌کند و صفر می‌گذارد.
+pub unsafe fn reserve_range(fd: Int, mode: Int, off: Int, len: Int) -> Int:
+    return __syscall(285, fd, mode, off, len, 0, 0)
+
 # کوتاه‌کردن فایل به `len` بایت (۷۶ = truncate). اگر فایل بزرگ‌تر باشد آخرش بریده
 # می‌شود و اگر کوچک‌تر باشد تا همان اندازه با بایت صفر پر می‌شود؛ محتوای ابتدایی
 # دست نمی‌خورد. خروجی صفر یا منفی (خطای سیستم).

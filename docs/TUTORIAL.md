@@ -6385,6 +6385,44 @@ unsafe:
 
 ---
 
+## پلهٔ ۳۱٫۹ — رونوشت و جا گرفتن: `copy_range_at` و `reserve_range`
+
+`copy_range` فایل را از جای فعلی می‌خواند و می‌نویسد؛ `copy_range_at` همان کار را با
+جای دلخواه می‌کند و جای فایل را جابه‌جا نمی‌کند و پس داده هرگز از حافظهٔ برنامه
+نمی‌گذرد. `reserve_range` هم پیشاپیش روی دیسک جا می‌گیرد (`fallocate`) تا نوشتن‌های
+بعدی جایی برای «فضا تمام شد» نگذارند.
+
+نمونهٔ هشتادونهم: رونوشت پنج بایت `5` می‌دهد و محتوای فایل دوم همان «hello» است؛
+`reserve_range` با `mode` صفر اندازهٔ فایل را به ۱۰۰ می‌برد و روی توصیف‌گر نامعتبر ۹-
+می‌دهد:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let fd = open_write("/tmp/ghoghnoos-a.txt")
+    write_all(fd, "hello")
+    close(fd)
+    let rf = open_read("/tmp/ghoghnoos-a.txt")
+    let wf = open_write("/tmp/ghoghnoos-b.txt")
+    print(copy_range_at(rf, 0, wf, 0, 5))
+    close(rf)
+    close(wf)
+    print(file_text("/tmp/ghoghnoos-b.txt"))
+    let fd2 = open_write("/tmp/ghoghnoos-c.txt")
+    print(reserve_range(fd2, 0, 0, 100), file_size("/tmp/ghoghnoos-c.txt"))
+    print(reserve_range(0 - 1, 0, 0, 10))
+    close(fd2)
+```
+```text
+5
+hello
+0 100
+-9
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

@@ -739,3 +739,23 @@ unsafe:
     print(fsync_fd(sd), fdatasync_fd(sd), sync_range(sd, 0, 3, 0))
     print(fsync_fd(0 - 1), fdatasync_fd(0 - 1), sync_range(0 - 1, 0, 0, 0))
     close(sd)
+
+# copy_file_range (۳۲۶) و fallocate (۲۸۵): رونوشت درون هسته بی‌گذر از حافظهٔ برنامه،
+# و جا گرفتن پیشاپیش. رونوشت پنج بایت می‌دهد و محتوا همان «hello» است؛ fallocate با
+# mode صفر اندازه را به ۱۰۰ می‌برد و روی توصیف‌گر نامعتبر ۹- (EBADF) می‌دهد.
+unsafe:
+    let src = root + "/cp-src.txt"
+    let dst = root + "/cp-dst.txt"
+    let sf2 = open_write(src)
+    write_all(sf2, "hello")
+    close(sf2)
+    let rf = open_read(src)
+    let wf2 = open_write(dst)
+    print(copy_range_at(rf, 0, wf2, 0, 5))
+    close(rf)
+    close(wf2)
+    print(file_text(dst))
+    let af = open_write(root + "/fall.txt")
+    print(reserve_range(af, 0, 0, 100), file_size(root + "/fall.txt"))
+    print(reserve_range(0 - 1, 0, 0, 10))
+    close(af)
