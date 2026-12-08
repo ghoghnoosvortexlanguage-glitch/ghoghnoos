@@ -339,7 +339,7 @@
 
 ## ۱۷. ایمنی چندلایه (T17)
 - [ ] G1701 S3 قابلیت و اثر: اعلام قابلیت‌های تابع (`fs`، `net`، `unsafe`، `ffi`، `asm`، `syscall`، `process`) و انتشار در زمان کامپایل؛ سقف قابلیت در `par.toml`
-- [ ] G1702 S2 typestate و قرارداد `requires`/`ensures` (بررسی زمان اجرا در debug؛ SMT بعداً)
+- [ ] G1702 S2 typestate و قرارداد `requires`/`ensures` (بررسی زمان اجرا در debug؛ SMT بعداً) — **طراحی نوشته شد: SPEC §۱۰ب**
 - [ ] G1703 S6 sandbox: seccomp + Landlock برای `ghoghnoos run --sandbox` و افزونه‌ها
 - [ ] G1704 S7: SBOM خودکار، بیلد تکرارپذیر مستقل، امضای انتشار
 - [ ] G1705 S8: fuzzer پوشش‌محور خود ققنوس؛ fuzz lexer/parser/checker/TLS/HTTP/PNG/زبان ۱/zip
