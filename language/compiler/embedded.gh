@@ -25063,6 +25063,18 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn sync_map(addr: Int, len: Int) -> Int:")
     p.push("    return __syscall(26, addr, len, 4, 0, 0, 0)")
     p.push("")
+    p.push("# بزرگ‌کردن یا کوچک‌کردن نقشهٔ موجود (۲۵ = mremap). با پرچم ۱ (= MAYMOVE) هسته")
+    p.push("# اجازه دارد نقشه را جای دیگری ببرد، و آنگاه نشانی تازه را برمی‌گرداند؛ محتوای")
+    p.push("# بخش قدیم دست نمی‌خورد. منفی یعنی خطا.")
+    p.push("pub unsafe fn map_grow(addr: Int, old_len: Int, new_len: Int) -> Int:")
+    p.push("    return __syscall(25, addr, old_len, new_len, 1, 0, 0)")
+    p.push("")
+    p.push("# نقشهٔ بی‌نام که به هیچ فایلی وصل نیست (۹ = mmap؛ خواندن|نوشتن ۳، نقشهٔ خصوصی و")
+    p.push("# بی‌نام ۳۴ = 2|32). هسته همهٔ بایت‌هایش را صفر می‌دهد، پس بافری است که بی‌فایل به")
+    p.push("# دست می‌آید و می‌توان صفحه‌هایش را قفل یا راهنمایی کرد. با `unmap` آزادش کن.")
+    p.push("pub unsafe fn mmap_anon(len: Int) -> Int:")
+    p.push("    return __syscall(9, 0, len, 3, 34, 0 - 1, 0)")
+    p.push("")
     p.push("# راهنمایی به هسته دربارهٔ چگونگی استفاده از یک نقشه (۲۸ = madvise). پرچم‌های")
     p.push("# پرکاربرد: ۰ = عادی، ۱ = تصادفی، ۲ = ترتیبی (خواندنِ پیش‌رو)، ۴ = به‌زودی لازم")
     p.push("# نیست (هسته می‌تواند بیرون بیندازد)، ۳ = دیگر لازم نیست. صفر یعنی پذیرفت.")
@@ -38613,7 +38625,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "690716704-627322020"
+    return "774610397-222911629"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

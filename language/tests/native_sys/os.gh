@@ -782,3 +782,19 @@ unsafe:
     print(pin_cpu(cpus[0]))
     let after = allowed_cpus()
     print(len(after), after[0] == cpus[0])
+
+# mremap (۲۵) و نقشهٔ بی‌نام (۹ با MAP_ANONYMOUS): بزرگ‌کردن نقشهٔ فایل بی‌ازدست‌دادن
+# محتوا، و بافری بی‌فایل که هسته صفرش کرده است.
+unsafe:
+    let grow_path = root + "/grow.txt"
+    let gf = open_write(grow_path)
+    write_all(gf, "0123456789")
+    close(gf)
+    let gr = open_read(grow_path)
+    let gmap = mmap_file(gr, 10)
+    let big = map_grow(gmap, 10, 4096)
+    print(big > 0, __peekb(big) == 48)
+    let anon = mmap_anon(4096)
+    print(anon > 0, __peekb(anon))
+    print(unmap(anon, 4096), unmap(big, 4096))
+    close(gr)

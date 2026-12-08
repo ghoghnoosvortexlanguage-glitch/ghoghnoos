@@ -6482,6 +6482,40 @@ true true
 
 ---
 
+## پلهٔ ۳۱٫۱۲ — رشد نقشه و بافر بی‌نام: `map_grow` و `mmap_anon`
+
+`mmap_file` اندازه‌اش را یک‌بار می‌گیرد؛ `map_grow` بعداً بزرگش می‌کند و با پرچم
+«جابه‌جایی مجاز» هسته نشانی تازه می‌دهد و محتوای قدیم را با خودش می‌برد. `mmap_anon`
+هم نقشه‌ای می‌دهد که به هیچ فایلی وصل نیست و هسته همهٔ بایت‌هایش را صفر کرده است —
+بافرِ کارِ موقت بی‌آنکه فایلی ساخته شود.
+
+نمونهٔ نودودوم: نقشهٔ «0123456789» پس از رشد، بایت نخستش را نگه داشته است (`48` کد
+نویسهٔ «0»)، نقشهٔ بی‌نام صفر است و هر دو با `unmap` صفر می‌دهند:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let f = open_write("/tmp/ghoghnoos-grow.txt")
+    write_all(f, "0123456789")
+    close(f)
+    let r = open_read("/tmp/ghoghnoos-grow.txt")
+    let m = mmap_file(r, 10)
+    let big = map_grow(m, 10, 4096)
+    print(big > 0, __peekb(big) == 48)
+    let anon = mmap_anon(4096)
+    print(anon > 0, __peekb(anon))
+    print(unmap(anon, 4096), unmap(big, 4096))
+    close(r)
+```
+```text
+true true
+true 0
+0 0
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در
