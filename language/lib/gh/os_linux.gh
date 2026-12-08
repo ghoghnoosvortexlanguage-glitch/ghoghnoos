@@ -1827,6 +1827,18 @@ pub unsafe fn queue_signal(pid: Int, sig: Int, value: Int) -> Int:
     __poke(__ptr(info) + 24, value)
     return __syscall(129, pid, sig, __ptr(info), 0, 0, 0)
 
+# فرستادن سیگنال همراه با داده به یک رشتهٔ مشخص (۲۹۷ = rt_tgsigqueueinfo). مثل
+# `queue_signal` است ولی مقصد یک رشته است نه کل فرایند؛ `tgid` شناسهٔ گروه و `tid`
+# شناسهٔ رشته است و صفر یعنی فرستاده شد. رشتهٔ ناموجود ۳- (ESRCH) می‌گیرد.
+pub unsafe fn queue_thread_signal(tgid: Int, tid: Int, sig: Int, value: Int) -> Int:
+    let info = __buf(128)
+    __poke(__ptr(info), sig)
+    __poke(__ptr(info) + 4, 0)
+    __poke(__ptr(info) + 8, 0 - 1)
+    __poke(__ptr(info) + 16, getpid())
+    __poke(__ptr(info) + 24, value)
+    return __syscall(297, tgid, tid, sig, __ptr(info), 0, 0)
+
 # انتظار برای آماده شدن یک توصیف‌گر (۲۳ = select): `usec` میکروثانیه مهلت است و ۰
 # یعنی همان لحظه بپرس بی‌آنکه بخوابی. خروجی ۱ یعنی آماده است، ۰ یعنی مهلت گذشت و
 # ۱- یعنی خطا (توصیف‌گر نامعتبر). مجموعهٔ ۱۲۸ بایتی fd_set است: خانهٔ `fd / 64` و

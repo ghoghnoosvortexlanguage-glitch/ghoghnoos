@@ -1087,6 +1087,13 @@ unsafe:
     print(clock_shift(1000))
     print(clock_state()[3] == st[3])
 
+# سیگنال همراه با داده به یک رشتهٔ مشخص (۲۹۷ = rt_tgsigqueueinfo): همان مقدار
+# برمی‌گردد و رشتهٔ ناموجود ۳- می‌دهد.
+unsafe:
+    print(queue_thread_signal(getpid(), thread_id(), 12, 7777))
+    print(signal_wait_value(12))
+    print(queue_thread_signal(getpid(), 999999, 12, 1) < 0)
+
 # انتظار خواندنی (۲۳ = select با مهلت صفر): فایل باز آماده است، توصیف‌گر نامعتبر
 # ۱- می‌دهد و مهلت کوچک هم بی‌آنکه بخوابد برمی‌گردد.
 unsafe:

@@ -1551,6 +1551,13 @@
 - **آزمون:** `language/tests/native_sys/os.gh` — فایل `ring.txt` با `hello`، `uring_read(path, 32)` همان `hello` را برمی‌گرداند؛ در دو موتور و دو زبان خروجی یکی است.
 - **بعدی:** G407 باز — نوشتن روی صف (`WRITEV`، opcode ۲۳)، یا `IORING_SETUP_SQPOLL` برای فرستادن بی‌فراخوانی.
 
+## G407 برش ۱۳۳ — سیگنال به رشته — 2026-12-08
+- **افزوده:** `queue_thread_signal(tgid, tid, sig, value)` (۲۹۷ = rt_tgsigqueueinfo) در `language/lib/gh/os_linux.gh`.
+- **چرا:** برش ۱۳۱ سیگنال همراه داده را فقط به کل فرایند می‌فرستاد؛ مسیر رشته‌ای (tgkill‌گونه) راهی نداشت.
+- **دام:** برخلاف `kill`، این فراخوانی چهار آرگومان مقصد و سیگنال دارد (`tgid`، `tid`، `sig`، اشاره‌گر siginfo)؛ جابه‌جا گذاشتن `tgid` و `tid` بی‌صدا به کل گروه می‌فرستد و آزمون رشته‌ای را رد می‌کند. `si_code` هم باید منفی باشد.
+- **آزمون:** `language/tests/native_sys/os.gh` — `0`، `[12, 7777]`، `true`. دو موتور و دو زبان یکسان.
+- **بعدی:** G407 باز — `clone` (۵۶)/`vfork` (۵۸)، `getcpu` (۳۰۹)، `setns` (۳۰۸)، `fanotify_init` (۳۰۰).
+
 ## G407 برش ۱۳۲ — وضعیت ساعت هسته — 2026-12-08
 - **افزوده:** `clock_state()` و `clock_shift(ns)` (۱۵۹ = adjtimex) در `language/lib/gh/os_linux.gh`.
 - **چرا:** ساعت از پیش فقط خواندنی بود (`wall_ns`/`mono_ns`)؛ وضعیت سامانهٔ زمان (`freq`، `maxerror`، `constant`، `tick`) و جابه‌جایی کنترل‌شده راهی نداشت.

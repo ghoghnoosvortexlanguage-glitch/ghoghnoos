@@ -7478,6 +7478,31 @@ true true
 
 ---
 
+## پلهٔ ۳۱٫۴۶ — سیگنال به یک رشته: `queue_thread_signal`
+
+`queue_signal` مقصدش کل فرایند است؛ `queue_thread_signal(tgid, tid, sig, value)`
+(۲۹۷ = rt_tgsigqueueinfo) همان داده را به یک رشتهٔ مشخص می‌برد. `thread_id()` شناسهٔ
+رشتهٔ جاری را می‌دهد. خواندن مانند پیش با `signal_wait_value` است و رشتهٔ ناموجود
+۳- (ESRCH) می‌گیرد.
+
+نمونهٔ صد و بیست‌وهفتم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(block_signal(12))
+    print(queue_thread_signal(getpid(), thread_id(), 12, 7777))
+    print(signal_wait_value(12))
+```
+```text
+0
+0
+[12, 7777]
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در
