@@ -426,3 +426,11 @@ unsafe:
     print(i1 == file_ino(sp))
     print(file_nlink(sp))
     print(file_ino(join_path(root, "nope.txt")))
+
+unsafe:
+    let ec = fork_child()
+    if ec == 0:
+        exec_now("/bin/sh", ["-c", "exit 3"])
+        exit_now(99)
+    let es = wait_child(ec)
+    print(es[0])

@@ -1268,3 +1268,21 @@ pub unsafe fn file_nlink(path: Str) -> Int:
     if __syscall(332, -100, __ptr(p), 0, 4095, __ptr(b), 0) != 0:
         return -1
     return __peek32(__ptr(b) + 16)
+
+# جایگزین کردن تصویر همین فرایند با برنامهٔ دیگری (۵۹ = execve). `args` آرگومان‌های
+# برنامه است و envp تهی می‌رود (۵۹ با envp تهی مجاز است). در صورت موفقیت هرگز برنمی‌گردد؛
+# مقدار برگشتی فقط خطای هسته است (منفی)، پس فراخوان معمولاً داخل فرزند است.
+pub unsafe fn exec_now(path: Str, args: [Str]) -> Int:
+    let p = cstr(path)
+    var cs = [p]
+    var i = 0
+    while i < len(args):
+        cs.push(cstr(args[i]))
+        i = i + 1
+    let v = __buf((len(cs) + 1) * 8)
+    var j = 0
+    while j < len(cs):
+        __poke(__ptr(v) + j * 8, __ptr(cs[j]))
+        j = j + 1
+    __poke(__ptr(v) + len(cs) * 8, 0)
+    return __syscall(59, __ptr(p), __ptr(v), 0, 0, 0, 0)

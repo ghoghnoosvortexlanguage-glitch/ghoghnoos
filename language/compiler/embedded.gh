@@ -25869,6 +25869,24 @@ fn emb_52() -> Str:
     p.push("        return -1")
     p.push("    return __peek32(__ptr(b) + 16)")
     p.push("")
+    p.push("# جایگزین کردن تصویر همین فرایند با برنامهٔ دیگری (۵۹ = execve). `args` آرگومان‌های")
+    p.push("# برنامه است و envp تهی می‌رود (۵۹ با envp تهی مجاز است). در صورت موفقیت هرگز برنمی‌گردد؛")
+    p.push("# مقدار برگشتی فقط خطای هسته است (منفی)، پس فراخوان معمولاً داخل فرزند است.")
+    p.push("pub unsafe fn exec_now(path: Str, args: [Str]) -> Int:")
+    p.push("    let p = cstr(path)")
+    p.push("    var cs = [p]")
+    p.push("    var i = 0")
+    p.push("    while i < len(args):")
+    p.push("        cs.push(cstr(args[i]))")
+    p.push("        i = i + 1")
+    p.push("    let v = __buf((len(cs) + 1) * 8)")
+    p.push("    var j = 0")
+    p.push("    while j < len(cs):")
+    p.push("        __poke(__ptr(v) + j * 8, __ptr(cs[j]))")
+    p.push("        j = j + 1")
+    p.push("    __poke(__ptr(v) + len(cs) * 8, 0)")
+    p.push("    return __syscall(59, __ptr(p), __ptr(v), 0, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37081,7 +37099,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "190977951-634177715"
+    return "198926843-183239729"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
