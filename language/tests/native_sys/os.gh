@@ -1197,3 +1197,21 @@ unsafe:
     print(len(epoll_wait_ns(epn_ep, 4, 20000000)))
     close(epn_rd)
     close(epn_wr)
+
+# پذیرفتن با پرچم (۲۸۸ = accept4): پریز گوش‌دهندهٔ نابلاک روی صف خالی ۱۱-
+# (EAGAIN) می‌دهد و پس از اتصال، توصیف‌گر تازه با پرچم CLOEXEC پذیرفته می‌شود.
+unsafe:
+    let a4p = "/tmp/ghos140.sock"
+    del_file(a4p)
+    let a4s = new_socket(2049)
+    print(bind_path(a4s, a4p))
+    print(listen_fd(a4s, 4))
+    print(accept_fd_flags(a4s, 524288) < 0)
+    let a4c = new_socket(1)
+    print(connect_path(a4c, a4p))
+    let a4n = accept_fd_flags(a4s, 524288)
+    print(a4n > 0)
+    close(a4n)
+    close(a4c)
+    close(a4s)
+    print(del_file(a4p))

@@ -7675,6 +7675,42 @@ unsafe:
 
 ---
 
+## پلهٔ ۳۱٫۵۳ — پذیرفتن اتصال با پرچم: `accept_fd_flags`
+
+`accept_fd` توصیف‌گر تازه می‌دهد؛ `accept_fd_flags(fd, flags)` (۲۸۸ = accept4) همان
+کار را با پرچم می‌کند — ۲۰۴۸ نابلاک، ۵۲۴۲۸۸ بستن هنگام exec. پرچم به توصیف‌گر
+پذیرفته‌شده می‌رسد نه به صف، پس برای «منتظر نمان» باید پریز گوش‌دهنده خودش نابلاک
+ساخته شود؛ آن‌گاه صف خالی ۱۱- (EAGAIN) می‌دهد.
+
+نمونهٔ صد و سی‌وچهارم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let sp = "/tmp/acc-demo.sock"
+    del_file(sp)
+    let srv = new_socket(2049)
+    print(bind_path(srv, sp), listen_fd(srv, 4))
+    print(accept_fd_flags(srv, 524288) < 0)
+    let cli = new_socket(1)
+    print(connect_path(cli, sp))
+    let a = accept_fd_flags(srv, 524288)
+    print(a > 0)
+    close(a)
+    close(cli)
+    close(srv)
+    del_file(sp)
+```
+```text
+0 0
+true
+0
+true
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

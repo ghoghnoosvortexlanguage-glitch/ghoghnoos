@@ -1503,6 +1503,13 @@ pub unsafe fn connect_path(fd: Int, path: Str) -> Int:
 pub unsafe fn accept_fd(fd: Int) -> Int:
     return __syscall(43, fd, 0, 0, 0, 0, 0)
 
+# پذیرفتن با پرچم (۲۸۸ = accept4): همان `accept` است ولی توصیف‌گر تازه را با
+# پرچم‌ها می‌سازد — ۲۰۴۸ (SOCK_NONBLOCK) و ۵۲۴۲۸۸ (SOCK_CLOEXEC). پرچم‌ها به
+# توصیف‌گر پذیرفته‌شده می‌رسند نه به صف؛ برای این‌که `accept` روی صف خالی منتظر
+# نماند باید خودِ پریز گوش‌دهنده نابلاک ساخته شود.
+pub unsafe fn accept_fd_flags(fd: Int, flags: Int) -> Int:
+    return __syscall(288, fd, 0, 0, flags, 0, 0)
+
 # انتظار برای آماده‌شدن چند توصیف‌گر با یک فراخوانی (۷ = poll). `for_write` می‌گوید
 # منتظر «نوشتن ممکن» باشیم نه «خواندن ممکن»؛ `timeout_ms` منفی یعنی تا ابد، صفر یعنی
 # فقط یک‌بار بپرس. خروجی فهرست توصیف‌گرهای آماده است، به همان ترتیبی که داده شد؛
