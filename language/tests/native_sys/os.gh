@@ -600,3 +600,19 @@ unsafe:
     print(read_all(fd, 4))
     print(alloc_range(fd, 3, 0, 4))
     print(file_len(fd))
+
+unsafe:
+    let p = "xattr.probe"
+    let fd = open_write(p)
+    write_all(fd, "hi")
+    close(fd)
+    print(set_xattr(p, "user.k", "v1", 0))
+    var found = ""
+    for nm in list_xattr(p):
+        if nm == "user.k":
+            found = nm
+    print(found)
+    print(get_xattr(p, "user.k"))
+    print(del_xattr(p, "user.k"))
+    print(get_xattr(p, "user.k") == "")
+    del_file(p)
