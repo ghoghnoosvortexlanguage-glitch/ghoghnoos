@@ -352,3 +352,8 @@ unsafe:
     __pokeb(maddr, 90)
     print(sync_map(maddr, 5), unmap(maddr, 5), close(mfd2))
     print(read_file(mp))
+
+unsafe:
+    print(set_thread_name("gh-worker"))
+    print(thread_name())
+    print(thread_name() == "gh-worker")

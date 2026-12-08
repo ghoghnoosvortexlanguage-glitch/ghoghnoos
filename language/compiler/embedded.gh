@@ -25721,6 +25721,19 @@ fn emb_52() -> Str:
     p.push("    __poke(__ptr(b) + 8, ns % 1000000000)")
     p.push("    return __syscall(35, __ptr(b), 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# گذاشتن نام این رشته (۱۵۷ = prctl؛ کار ۱۵ = PR_SET_NAME). نام تا ۱۵ بایت معنا دارد و")
+    p.push("# در `top`، `ps -L` و /proc/self/comm دیده می‌شود؛ صفر یعنی موفق.")
+    p.push("pub unsafe fn set_thread_name(name: Str) -> Int:")
+    p.push("    return __syscall(157, 15, __ptr(cstr(name)), 0, 0, 0, 0)")
+    p.push("")
+    p.push("# خواندن نام این رشته (۱۵۷ = prctl؛ کار ۱۶ = PR_GET_NAME) در بافری ۱۶ بایتی که هسته")
+    p.push("# با صفر پر می‌کند. رشتهٔ خالی یعنی خطا.")
+    p.push("pub unsafe fn thread_name() -> Str:")
+    p.push("    let b = __buf(16)")
+    p.push("    if __syscall(157, 16, __ptr(b), 0, 0, 0, 0) < 0:")
+    p.push("        return \"\"")
+    p.push("    return __str_at(__ptr(b), cstr_len(__ptr(b)))")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -36933,7 +36946,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "536649331-718383895"
+    return "288406975-102283440"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -1120,3 +1120,16 @@ pub unsafe fn sleep_ns(ns: Int) -> Int:
     __poke(__ptr(b), ns / 1000000000)
     __poke(__ptr(b) + 8, ns % 1000000000)
     return __syscall(35, __ptr(b), 0, 0, 0, 0, 0)
+
+# گذاشتن نام این رشته (۱۵۷ = prctl؛ کار ۱۵ = PR_SET_NAME). نام تا ۱۵ بایت معنا دارد و
+# در `top`، `ps -L` و /proc/self/comm دیده می‌شود؛ صفر یعنی موفق.
+pub unsafe fn set_thread_name(name: Str) -> Int:
+    return __syscall(157, 15, __ptr(cstr(name)), 0, 0, 0, 0)
+
+# خواندن نام این رشته (۱۵۷ = prctl؛ کار ۱۶ = PR_GET_NAME) در بافری ۱۶ بایتی که هسته
+# با صفر پر می‌کند. رشتهٔ خالی یعنی خطا.
+pub unsafe fn thread_name() -> Str:
+    let b = __buf(16)
+    if __syscall(157, 16, __ptr(b), 0, 0, 0, 0) < 0:
+        return ""
+    return __str_at(__ptr(b), cstr_len(__ptr(b)))
