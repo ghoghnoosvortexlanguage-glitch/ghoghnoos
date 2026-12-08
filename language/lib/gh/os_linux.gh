@@ -2441,3 +2441,31 @@ pub unsafe fn wall_ms() -> Int:
 # نگه می‌دارد و اینجا لازم نیست؛ خطا ۱- می‌دهد.
 pub unsafe fn cpu_ticks() -> Int:
     return __syscall(100, 0, 0, 0, 0, 0, 0)
+
+# اجازهٔ ساخت هسته‌هسته (core dump) و سیگنالِ مرگِ پدر (۱۵۷ = prctl با کارهای ۳/۴
+# و ۱/۲). `dumpable()` مقدار کنونی را می‌دهد (۱ یعنی اجازه دارد) و `dumpable_set(0)`
+# برنامه‌ای را که رمز در حافظه دارد از ریختن حافظه‌اش روی دیسک بازمی‌دارد. سیگنال
+# مرگ پدر یعنی اگر پدر بمیرد این سیگنال به فرزند برسد، برای نماندنِ فرزندِ یتیم.
+pub unsafe fn dumpable() -> Int:
+    return __syscall(157, 3, 0, 0, 0, 0, 0)
+
+pub unsafe fn dumpable_set(on: Int) -> Int:
+    return __syscall(157, 4, on, 0, 0, 0, 0)
+
+pub unsafe fn parent_death_signal() -> Int:
+    let b = __buf(4)
+    if __syscall(157, 2, __ptr(b), 0, 0, 0, 0) < 0:
+        return 0 - 1
+    return __peek32(__ptr(b))
+
+pub unsafe fn parent_death_signal_set(sig: Int) -> Int:
+    return __syscall(157, 1, sig, 0, 0, 0, 0)
+
+# شخصیت فرایند (۱۲۷ = personality). پرسیدن با ۰xffffffff است و مقدار کنونی را
+# می‌دهد (۰ = لینوکس معمولی)؛ گذاشتنِ همان مقدار همیشه پذیرفته می‌شود، ولی تغییر
+# بیت‌هایی مثل خاموش‌کردن تصادفی‌سازی نشانی (۰x40000) به توان نیاز دارد. خطا ۱-.
+pub unsafe fn persona() -> Int:
+    return __syscall(127, 4294967295, 0, 0, 0, 0, 0)
+
+pub unsafe fn persona_set(p: Int) -> Int:
+    return __syscall(127, p, 0, 0, 0, 0, 0)

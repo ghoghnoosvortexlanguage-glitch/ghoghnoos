@@ -27147,6 +27147,34 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn cpu_ticks() -> Int:")
     p.push("    return __syscall(100, 0, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# اجازهٔ ساخت هسته‌هسته (core dump) و سیگنالِ مرگِ پدر (۱۵۷ = prctl با کارهای ۳/۴")
+    p.push("# و ۱/۲). `dumpable()` مقدار کنونی را می‌دهد (۱ یعنی اجازه دارد) و `dumpable_set(0)`")
+    p.push("# برنامه‌ای را که رمز در حافظه دارد از ریختن حافظه‌اش روی دیسک بازمی‌دارد. سیگنال")
+    p.push("# مرگ پدر یعنی اگر پدر بمیرد این سیگنال به فرزند برسد، برای نماندنِ فرزندِ یتیم.")
+    p.push("pub unsafe fn dumpable() -> Int:")
+    p.push("    return __syscall(157, 3, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("pub unsafe fn dumpable_set(on: Int) -> Int:")
+    p.push("    return __syscall(157, 4, on, 0, 0, 0, 0)")
+    p.push("")
+    p.push("pub unsafe fn parent_death_signal() -> Int:")
+    p.push("    let b = __buf(4)")
+    p.push("    if __syscall(157, 2, __ptr(b), 0, 0, 0, 0) < 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek32(__ptr(b))")
+    p.push("")
+    p.push("pub unsafe fn parent_death_signal_set(sig: Int) -> Int:")
+    p.push("    return __syscall(157, 1, sig, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# شخصیت فرایند (۱۲۷ = personality). پرسیدن با ۰xffffffff است و مقدار کنونی را")
+    p.push("# می‌دهد (۰ = لینوکس معمولی)؛ گذاشتنِ همان مقدار همیشه پذیرفته می‌شود، ولی تغییر")
+    p.push("# بیت‌هایی مثل خاموش‌کردن تصادفی‌سازی نشانی (۰x40000) به توان نیاز دارد. خطا ۱-.")
+    p.push("pub unsafe fn persona() -> Int:")
+    p.push("    return __syscall(127, 4294967295, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("pub unsafe fn persona_set(p: Int) -> Int:")
+    p.push("    return __syscall(127, p, 0, 0, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -39073,7 +39101,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "597735148-800689707"
+    return "835858151-204277397"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

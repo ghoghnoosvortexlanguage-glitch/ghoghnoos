@@ -1018,3 +1018,16 @@ unsafe:
     print(w2 >= w)
     print(abs(w - clock_ns(0) / 1000000) < 5000)
     print(cpu_ticks() > 0)
+
+# prctl (۱۵۷) و شخصیت (۱۲۷): اجازهٔ هسته‌هسته روشن است، خاموش و روشنش می‌شود؛
+# سیگنال مرگ پدر ۱۵ (SIGTERM) گذاشته و خوانده می‌شود؛ شخصیت فرایند پرسیده و همان
+# مقدار دوباره گذاشته می‌شود.
+unsafe:
+    print(dumpable())
+    print(dumpable_set(0))
+    print(dumpable())
+    print(dumpable_set(1))
+    print(parent_death_signal_set(15))
+    print(parent_death_signal())
+    print(persona() >= 0)
+    print(persona_set(persona()))

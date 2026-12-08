@@ -7186,6 +7186,44 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۳۶ — مهار فرایند: `dumpable`، `parent_death_signal` و `persona`
+
+سه تنظیم کوچک که رفتار یک برنامه را در سامانه امن‌تر می‌کنند. `dumpable()`
+(۱۵۷ = prctl با کار ۳) می‌گوید آیا هسته می‌تواند هنگام سقوط، حافظهٔ برنامه را در
+فایل بریزد؛ برنامه‌ای که کلید در حافظه دارد با `dumpable_set(0)` جلوی آن را
+می‌گیرد. `parent_death_signal_set(15)` می‌گوید اگر پدر بمیرد این سیگنال به فرزند
+برسد تا فرزند یتیم نماند، و `parent_death_signal()` همان را می‌خواند (هسته مقدار
+را در بافر می‌گذارد، نه در مقدار بازگشتی). `persona()` (۱۲۷ = personality) با
+۰xffffffff پرسیده می‌شود و `persona_set` می‌گذارد.
+
+نمونهٔ صد و هفدهم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(dumpable())
+    print(dumpable_set(0))
+    print(dumpable())
+    print(dumpable_set(1))
+    print(parent_death_signal_set(15))
+    print(parent_death_signal())
+    print(persona() >= 0)
+    print(persona_set(persona()))
+```
+```text
+1
+0
+0
+0
+0
+15
+true
+0
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در
