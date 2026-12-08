@@ -25081,6 +25081,13 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn advise_map(addr: Int, len: Int, advice: Int) -> Int:")
     p.push("    return __syscall(28, addr, len, advice, 0, 0, 0)")
     p.push("")
+    p.push("# تعیین دسترسی صفحه‌های یک نقشه (۱۰ = mprotect). `prot` بیتی است: ۱ = خواندن،")
+    p.push("# ۲ = نوشتن، ۴ = اجرا؛ صفر یعنی هیچ دسترسی (هر لمس، خطای صفحه می‌دهد، پس")
+    p.push("# بافرِ پرشده را می‌شود با آن مهروموم کرد). صفر یعنی موفق؛ نشانی بی‌نگاشت یا")
+    p.push("# ناهم‌تراز ENOMEM/EINVAL (منفی) می‌دهد.")
+    p.push("pub unsafe fn protect(addr: Int, len: Int, prot: Int) -> Int:")
+    p.push("    return __syscall(10, addr, len, prot, 0, 0, 0)")
+    p.push("")
     p.push("# نگه‌داشتن صفحه‌ها در حافظهٔ فیزیکی تا بیرون انداخته نشوند (۱۴۹ = mlock). برای")
     p.push("# کلیدها و بافرهای حساس است: جلوی رفتنشان به swap را می‌گیرد. سقفش را")
     p.push("# `resource_limit(8)` (RLIMIT_MEMLOCK) نشان می‌دهد.")
@@ -38818,7 +38825,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "478982451-880080230"
+    return "19104817-790455433"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

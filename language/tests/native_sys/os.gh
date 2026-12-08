@@ -872,3 +872,12 @@ unsafe:
     print(pg > 0, sid > 0, sid == session_of(pg))
     let g1 = group_list()
     print(g1 == group_list())
+
+# mprotect (۱۰): دسترسی صفحه‌های یک نقشه. نقشهٔ بی‌نام خواندن|نوشتن آزاد با ۳،
+# مهروموم با ۰ و بازکردن دوباره با ۳ هر سه صفر می‌دهند؛ نشانی نامعتبر منفی است.
+unsafe:
+    let map = mmap_anon(4096)
+    print(map > 0)
+    print(protect(map, 4096, 3), protect(map, 4096, 0), protect(map, 4096, 3))
+    print(protect(0, 4096, 3) < 0)
+    print(unmap(map, 4096))

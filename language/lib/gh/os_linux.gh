@@ -376,6 +376,13 @@ pub unsafe fn mmap_anon(len: Int) -> Int:
 pub unsafe fn advise_map(addr: Int, len: Int, advice: Int) -> Int:
     return __syscall(28, addr, len, advice, 0, 0, 0)
 
+# تعیین دسترسی صفحه‌های یک نقشه (۱۰ = mprotect). `prot` بیتی است: ۱ = خواندن،
+# ۲ = نوشتن، ۴ = اجرا؛ صفر یعنی هیچ دسترسی (هر لمس، خطای صفحه می‌دهد، پس
+# بافرِ پرشده را می‌شود با آن مهروموم کرد). صفر یعنی موفق؛ نشانی بی‌نگاشت یا
+# ناهم‌تراز ENOMEM/EINVAL (منفی) می‌دهد.
+pub unsafe fn protect(addr: Int, len: Int, prot: Int) -> Int:
+    return __syscall(10, addr, len, prot, 0, 0, 0)
+
 # نگه‌داشتن صفحه‌ها در حافظهٔ فیزیکی تا بیرون انداخته نشوند (۱۴۹ = mlock). برای
 # کلیدها و بافرهای حساس است: جلوی رفتنشان به swap را می‌گیرد. سقفش را
 # `resource_limit(8)` (RLIMIT_MEMLOCK) نشان می‌دهد.
