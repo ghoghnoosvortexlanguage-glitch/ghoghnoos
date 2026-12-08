@@ -683,6 +683,28 @@ pub unsafe fn timer_set(fd: Int, first_ns: Int, every_ns: Int) -> Int:
     __poke(__ptr(spec) + 24, first_ns % 1000000000)
     return __syscall(286, fd, 0, __ptr(spec), 0, 0, 0)
 
+# تایمر فاصله‌ای فرایند (۳۸ = setitimer). `which` ۰ = زمان واقعی، ۱ = زمان
+# پردازنده، ۲ = زمان کاربر و سامانه. ساختار itimerval دو رکورد زمان است: دوره در
+# ۰ و نخستین مهلت در ۱۶ (هر رکورد ثانیه و ریزثانیه، ۸ بایت فاصله). صفر یعنی موفق.
+pub unsafe fn interval_set(which: Int, sec: Int, usec: Int) -> Int:
+    let t = __buf(40)
+    __poke(__ptr(t), 0)
+    __poke(__ptr(t) + 8, 0)
+    __poke(__ptr(t) + 16, sec)
+    __poke(__ptr(t) + 24, usec)
+    return __syscall(38, which, __ptr(t), 0, 0, 0, 0)
+
+# خواندن همان تایمر (۳۶ = getitimer): [ثانیه، ریزثانیه] مانده تا مهلت بعدی؛ فهرست
+# خالی یعنی خطا. روی تایمر تنظیم‌نشده هر دو صفرند.
+pub unsafe fn interval_left(which: Int) -> [Int]:
+    var out: [Int] = []
+    let t = __buf(40)
+    if __syscall(36, which, __ptr(t), 0, 0, 0, 0) < 0:
+        return out
+    out.push(read_u64(__ptr(t) + 16))
+    out.push(read_u64(__ptr(t) + 24))
+    return out
+
 # انتظار تا بیدارباش بعدی تایمر؛ خروجی شمار بیدارباش‌های جمع‌شده از خواندن پیشین
 # است (۸ بایت). خطا یا خواندن ناتمام ⇒ ۱-.
 pub unsafe fn timer_wait(fd: Int) -> Int:

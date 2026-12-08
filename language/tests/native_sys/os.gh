@@ -843,3 +843,12 @@ unsafe:
     print(map_resident(mm, 8192)[0])
     print(map_resident(12345, 4096) == [])
     unmap(mm, 8192)
+
+# setitimer (۳۸) و getitimer (۳۶): تایمر فاصله‌ای فرایند. روی تایمر تنظیم‌نشده
+# مانده صفر است و پس از تنظیم ۳۶۰۰ ثانیه‌ای همان خوانده می‌شود.
+unsafe:
+    let z = interval_left(1)
+    print(len(z), z[0], z[1])
+    print(interval_set(1, 3600, 0))
+    let v = interval_left(1)
+    print(v[0] == 3600)
