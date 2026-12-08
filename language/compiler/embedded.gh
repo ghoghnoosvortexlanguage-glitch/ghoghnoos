@@ -25663,6 +25663,31 @@ fn emb_52() -> Str:
     p.push("    __poke(__ptr(b) + 8, hard)")
     p.push("    return __syscall(302, 0, res, __ptr(b), 0, 0, 0)")
     p.push("")
+    p.push("# بستن یک سیگنال برای همین فرایند (۱۴ = rt_sigprocmask؛ کار ۰ یعنی SIG_BLOCK).")
+    p.push("# `sig` شمارهٔ سیگنال است (۱۰ = SIGUSR1، ۱۵ = SIGTERM). سیگنالِ بسته کشته نمی‌کند و")
+    p.push("# در صف می‌ماند تا آزاد شود یا از signalfd خوانده شود؛ صفر یعنی موفق.")
+    p.push("pub unsafe fn block_signal(sig: Int) -> Int:")
+    p.push("    let b = __buf(8)")
+    p.push("    __poke(__ptr(b), 1 << (sig - 1))")
+    p.push("    return __syscall(14, 0, __ptr(b), 0, 8, 0, 0)")
+    p.push("")
+    p.push("# ساختن توصیف‌گر سیگنال (۲۸۲ = signalfd). هر سیگنالی که بیتش در `mask` باشد و در")
+    p.push("# فرایند بسته باشد، به‌جای کشتن برنامه رکوردی در این توصیف‌گر می‌گذارد. با `-1` گذاشتن")
+    p.push("# توصیف‌گر تازه ساخته می‌شود؛ منفی یعنی خطا. سیگنالِ نبسته با رفتار پیش‌فرض خودش اجرا")
+    p.push("# می‌شود، پس پیش از این فراخوان باید `block_signal` زد.")
+    p.push("pub unsafe fn signal_fd(mask: Int) -> Int:")
+    p.push("    let b = __buf(8)")
+    p.push("    __poke(__ptr(b), mask)")
+    p.push("    return __syscall(282, 0 - 1, __ptr(b), 8, 0, 0, 0)")
+    p.push("")
+    p.push("# خواندن یک رکورد از توصیف‌گر signalfd (۰ = read). تا رسیدن سیگنال منتظر می‌ماند و")
+    p.push("# شمارهٔ سیگنال را از نخستین میدان رکورد برمی‌گرداند؛ ۱۱- یعنی خواندن نشد.")
+    p.push("pub unsafe fn signal_take(fd: Int) -> Int:")
+    p.push("    let b = __buf(128)")
+    p.push("    if __syscall(0, fd, __ptr(b), 128, 0, 0, 0) != 128:")
+    p.push("        return 0 - 1")
+    p.push("    return read_u64(__ptr(b))")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -36875,7 +36900,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "959818532-834395443"
+    return "75502022-63825699"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

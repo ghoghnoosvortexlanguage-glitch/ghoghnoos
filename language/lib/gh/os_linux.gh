@@ -1062,3 +1062,28 @@ pub unsafe fn set_resource_limit(res: Int, soft: Int, hard: Int) -> Int:
     __poke(__ptr(b), soft)
     __poke(__ptr(b) + 8, hard)
     return __syscall(302, 0, res, __ptr(b), 0, 0, 0)
+
+# بستن یک سیگنال برای همین فرایند (۱۴ = rt_sigprocmask؛ کار ۰ یعنی SIG_BLOCK).
+# `sig` شمارهٔ سیگنال است (۱۰ = SIGUSR1، ۱۵ = SIGTERM). سیگنالِ بسته کشته نمی‌کند و
+# در صف می‌ماند تا آزاد شود یا از signalfd خوانده شود؛ صفر یعنی موفق.
+pub unsafe fn block_signal(sig: Int) -> Int:
+    let b = __buf(8)
+    __poke(__ptr(b), 1 << (sig - 1))
+    return __syscall(14, 0, __ptr(b), 0, 8, 0, 0)
+
+# ساختن توصیف‌گر سیگنال (۲۸۲ = signalfd). هر سیگنالی که بیتش در `mask` باشد و در
+# فرایند بسته باشد، به‌جای کشتن برنامه رکوردی در این توصیف‌گر می‌گذارد. با `-1` گذاشتن
+# توصیف‌گر تازه ساخته می‌شود؛ منفی یعنی خطا. سیگنالِ نبسته با رفتار پیش‌فرض خودش اجرا
+# می‌شود، پس پیش از این فراخوان باید `block_signal` زد.
+pub unsafe fn signal_fd(mask: Int) -> Int:
+    let b = __buf(8)
+    __poke(__ptr(b), mask)
+    return __syscall(282, 0 - 1, __ptr(b), 8, 0, 0, 0)
+
+# خواندن یک رکورد از توصیف‌گر signalfd (۰ = read). تا رسیدن سیگنال منتظر می‌ماند و
+# شمارهٔ سیگنال را از نخستین میدان رکورد برمی‌گرداند؛ ۱۱- یعنی خواندن نشد.
+pub unsafe fn signal_take(fd: Int) -> Int:
+    let b = __buf(128)
+    if __syscall(0, fd, __ptr(b), 128, 0, 0, 0) != 128:
+        return 0 - 1
+    return read_u64(__ptr(b))
