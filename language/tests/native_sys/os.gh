@@ -196,6 +196,16 @@ unsafe:
     let vport = local_port(v4)
     print(send_to(v4, "ping", 127, 0, 0, 1, uport), recv_text(u4, 64))
     print(send_to(u4, "pong", 127, 0, 0, 1, vport), recv_text(v4, 64))
+    let w4 = new_socket_domain(2, 2)
+    bind_ip(w4, 0)
+    let wport = local_port(w4)
+    var batch: [Str] = []
+    batch.push("یک")
+    batch.push("دو")
+    print(send_many(v4, batch, 127, 0, 0, 1, wport), recv_text(w4, 64), recv_text(w4, 64))
+    var none: [Str] = []
+    print(send_many(v4, none, 127, 0, 0, 1, wport) < 0)
+    close(w4)
     close(u4)
     close(v4)
     let dv = new_socket_pair(1)

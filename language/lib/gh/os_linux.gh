@@ -821,6 +821,36 @@ pub unsafe fn recv_from_text(fd: Int, max_len: Int) -> [Str]:
     out.push(inet_text(__peekb(__ptr(x) + 4), __peekb(__ptr(x) + 5), __peekb(__ptr(x) + 6), __peekb(__ptr(x) + 7), __peekb(__ptr(x) + 2) * 256 + __peekb(__ptr(x) + 3)))
     return out
 
+# فرستادن چند بستهٔ داده‌نگاری با یک فراخوانی (۳۰۷ = sendmmsg): همهٔ متن‌ها به همان
+# نشانی می‌روند و هسته هر کدام را جدا می‌بندد. ساختار هر بسته (mmsghdr) ۶۴ بایت
+# است: سرآیند ۵۶بایتی msghdr و شمار بایتِ رفته در بایت ۵۶ (پاسخ هسته). خروجی
+# تعداد بسته‌های فرستاده‌شده است یا عدد منفی. یک `send_to` در حلقه به‌جای این،
+# به‌ازای هر بسته یک رفت‌وبرگشت سیستمی دارد؛ این یکی همه را یک‌جا می‌سپارد.
+pub unsafe fn send_many(fd: Int, texts: [Str], a: Int, b: Int, c: Int, d: Int, port: Int) -> Int:
+    let count = len(texts)
+    if count == 0:
+        return 0 - 1
+    let vec = __buf(count * 64 + 8)
+    let iov = __buf(count * 16 + 8)
+    let addr = inet_addr(port, a, b, c, d)
+    var i = 0
+    while i < count:
+        let p = __ptr(vec) + i * 64
+        let q = __ptr(iov) + i * 16
+        let t = texts[i]
+        __poke(q, __ptr(t))
+        __poke(q + 8, bytes_len(bytes(t)))
+        __poke(p, __ptr(addr))
+        __poke(p + 8, 16)
+        __poke(p + 16, q)
+        __poke(p + 24, 1)
+        __poke(p + 32, 0)
+        __poke(p + 40, 0)
+        __poke(p + 48, 0)
+        __poke(p + 56, 0)
+        i = i + 1
+    return __syscall(307, fd, __ptr(vec), count, 0, 0, 0)
+
 # بستن یک طرفِ گفت‌وگو (۴۸ = shutdown) بی‌آنکه توصیف‌گر بسته شود: ۰ برای خواندن،
 # ۱ برای نوشتن، ۲ برای هر دو. جریانِ نوشتن طرف مقابل به پایان می‌رسد و `read_line`
 # او متن خالی می‌گیرد، که همان «تمام شد» است.
