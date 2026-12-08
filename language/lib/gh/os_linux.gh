@@ -1421,6 +1421,27 @@ pub unsafe fn epoll_wait(ep: Int, max_events: Int, timeout_ms: Int) -> [Int]:
         i = i + 1
     return out
 
+# انتظار با دقت نانوثانیه (۴۴۱ = epoll_pwait2). همان `epoll_wait` است ولی مهلت را
+# با ساختار ۱۶ بایتی زمان می‌گیرد: ثانیه (۸ بایت) و نانوثانیه (۸ بایت)؛ منفی یعنی
+# تا ابد. برای کارهای حساس به تأخیر که میلی‌ثانیه درشت است.
+pub unsafe fn epoll_wait_ns(ep: Int, max_events: Int, ns: Int) -> [Int]:
+    var out: [Int] = []
+    let b = __buf(max_events * 12)
+    let ts = __buf(16)
+    var tptr = 0
+    if ns >= 0:
+        __poke(__ptr(ts), ns / 1000000000)
+        __poke(__ptr(ts) + 8, ns % 1000000000)
+        tptr = __ptr(ts)
+    let n = __syscall(441, ep, __ptr(b), max_events, tptr, 0, 0)
+    if n <= 0:
+        return out
+    var i = 0
+    while i < n:
+        out.push(__peek32(__ptr(b) + i * 12 + 4))
+        i = i + 1
+    return out
+
 # ساختن گردانندهٔ پایش فایل (۲۹۴ = inotify_init1). یک توصیف‌گر است که هسته
 # رویدادهای فایل و پوشه را رویش می‌نویسد. `flags` ۰ یعنی خواندن قفل‌شدنی،
 # ۲۰۴۸ = بی‌انتظار: خواندن روی گردانندهٔ خالی صفر می‌دهد نه این‌که بایستد.

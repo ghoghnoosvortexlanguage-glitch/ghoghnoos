@@ -1183,3 +1183,17 @@ unsafe:
     print(make_link(op, ol))
     print(set_link_owner(ol, 0 - 1, 0 - 1))
     del_file(ol)
+
+# انتظار نانوثانیه‌ای epoll (۴۴۱ = epoll_pwait2): گردانندهٔ خالی با مهلت ۲۰ میلی‌ثانیه
+# هیچ رویدادی نمی‌دهد، و پس از نوشتن در لوله همان توصیف‌گر خواندن‌پذیر گزارش می‌شود.
+unsafe:
+    let epn = new_pipe()
+    let epn_rd = fd_at(epn, 0)
+    let epn_wr = fd_at(epn, 1)
+    let epn_ep = epoll_new()
+    print(epoll_watch(epn_ep, epn_rd, false))
+    print(len(epoll_wait_ns(epn_ep, 4, 20000000)))
+    print(write_all(epn_wr, "x"))
+    print(len(epoll_wait_ns(epn_ep, 4, 20000000)))
+    close(epn_rd)
+    close(epn_wr)
