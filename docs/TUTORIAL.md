@@ -5598,6 +5598,8 @@ unsafe:
     close(jf)
     print(open_beneath(jd, "../t.txt", 0) < 0)
     close(jd)
+    del_file("jail/in.txt")
+    del_dir("jail")
 ```
 ```text
 true
