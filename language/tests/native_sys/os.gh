@@ -362,3 +362,10 @@ unsafe:
     let t0 = mono_ns()
     print(sleep_until(t0 + 3000000))
     print((mono_ns() - t0) >= 3000000)
+
+unsafe:
+    let pfd = pid_fd(getpid())
+    print(pfd > 0)
+    print(pid_signal(pfd, 0))
+    print(close(pfd))
+    print(pid_fd(999999) < 0)

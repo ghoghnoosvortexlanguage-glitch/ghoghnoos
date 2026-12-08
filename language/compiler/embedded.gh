@@ -25744,6 +25744,18 @@ fn emb_52() -> Str:
     p.push("    __poke(__ptr(b) + 8, deadline_ns % 1000000000)")
     p.push("    return __syscall(230, 1, 1, __ptr(b), 0, 0, 0)")
     p.push("")
+    p.push("# گرفتن توصیف‌گر یک فرایند دیگر (۴۳۴ = pidfd_open). برخلاف شمارهٔ فرایند که پس از")
+    p.push("# مرگش به فرایند تازه می‌رسد، این توصیف‌گر به همان فرایندی اشاره می‌کند که هنگام باز کردنش زنده بود، پس")
+    p.push("# فرستادن سیگنال با آن هرگز به فرایند بی‌گناه نمی‌رسد. پرچم ۰ کافی است؛ منفی یعنی خطا.")
+    p.push("pub unsafe fn pid_fd(pid: Int) -> Int:")
+    p.push("    return __syscall(434, pid, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# فرستادن سیگنال از راه توصیف‌گر فرایند (۴۲۴ = pidfd_send_signal). سیگنال صفر چیزی")
+    p.push("# نمی‌فرستد و فقط می‌پرسد «اجازه دارم؟»؛ صفر یعنی بله، منفی یعنی خطا (۳- = چنین")
+    p.push("# فرایندی نیست، ۱- = اجازه ندارم).")
+    p.push("pub unsafe fn pid_signal(fd: Int, sig: Int) -> Int:")
+    p.push("    return __syscall(424, fd, sig, 0, 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -36956,7 +36968,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "917465096-585056339"
+    return "156548809-782073982"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
