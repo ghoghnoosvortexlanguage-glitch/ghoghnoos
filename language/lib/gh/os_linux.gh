@@ -1223,3 +1223,15 @@ pub unsafe fn anon_map(len: Int) -> Int:
 # برخلاف munmap نقشه سر جایش می‌ماند و خواندن بعدی دوباره از فایل یا صفر پر می‌شود.
 pub unsafe fn advise(addr: Int, len: Int, advice: Int) -> Int:
     return __syscall(28, addr, len, advice, 0, 0, 0)
+
+# اندازهٔ پنجرهٔ پایانه (۱۶ = ioctl؛ درخواست ۲۱۵۲۳ = TIOCGWINSZ). ساختار `winsize`
+# چهار عدد ۱۶بیتی است: سطر، ستون، عرض پیکسل، ارتفاع پیکسل؛ ما دو تای اول را می‌خوانیم.
+# اگر توصیف‌گر پایانه نباشد `ioctl` خطای ۲۵- (ENOTTY) می‌دهد و فهرست خالی می‌آید.
+pub unsafe fn term_size(fd: Int) -> [Int]:
+    let b = __buf(8)
+    if __syscall(16, fd, 21523, __ptr(b), 0, 0, 0) != 0:
+        return []
+    let p = __ptr(b)
+    let rows = __peekb(p) + __peekb(p + 1) * 256
+    let cols = __peekb(p + 2) + __peekb(p + 3) * 256
+    return [rows, cols]

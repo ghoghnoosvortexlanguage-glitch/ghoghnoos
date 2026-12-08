@@ -402,3 +402,10 @@ unsafe:
     print(advise(an, 4096, 4))
     print(__peek32(an) == 0)
     print(unmap(an, 4096))
+
+unsafe:
+    let tw = join_path(root, "winsz.txt")
+    write_file(tw, "x")
+    let tf = open_read(tw)
+    print(len(term_size(tf)) == 0)
+    print(close(tf))

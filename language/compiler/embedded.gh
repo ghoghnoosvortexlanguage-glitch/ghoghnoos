@@ -25824,6 +25824,18 @@ fn emb_52() -> Str:
     p.push("pub unsafe fn advise(addr: Int, len: Int, advice: Int) -> Int:")
     p.push("    return __syscall(28, addr, len, advice, 0, 0, 0)")
     p.push("")
+    p.push("# اندازهٔ پنجرهٔ پایانه (۱۶ = ioctl؛ درخواست ۲۱۵۲۳ = TIOCGWINSZ). ساختار `winsize`")
+    p.push("# چهار عدد ۱۶بیتی است: سطر، ستون، عرض پیکسل، ارتفاع پیکسل؛ ما دو تای اول را می‌خوانیم.")
+    p.push("# اگر توصیف‌گر پایانه نباشد `ioctl` خطای ۲۵- (ENOTTY) می‌دهد و فهرست خالی می‌آید.")
+    p.push("pub unsafe fn term_size(fd: Int) -> [Int]:")
+    p.push("    let b = __buf(8)")
+    p.push("    if __syscall(16, fd, 21523, __ptr(b), 0, 0, 0) != 0:")
+    p.push("        return []")
+    p.push("    let p = __ptr(b)")
+    p.push("    let rows = __peekb(p) + __peekb(p + 1) * 256")
+    p.push("    let cols = __peekb(p + 2) + __peekb(p + 3) * 256")
+    p.push("    return [rows, cols]")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37036,7 +37048,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "446099934-632295905"
+    return "784720429-122536873"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
