@@ -467,3 +467,14 @@ unsafe:
     close(jf)
     print(open_beneath(jd, "../t.txt", 0) < 0)
     close(jd)
+
+unsafe:
+    let hp = join_path(root, "hole.txt")
+    write_file(hp, "abcdefgh")
+    let hf = open_rw(hp)
+    print(reserve_space(hf, 4096))
+    print(file_size(hp))
+    print(punch_hole(hf, 0, 4))
+    print(file_size(hp))
+    print(len(read_all(hf, 4)))
+    close(hf)

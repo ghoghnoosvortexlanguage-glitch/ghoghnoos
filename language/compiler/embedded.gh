@@ -25925,6 +25925,18 @@ fn emb_52() -> Str:
     p.push("    __poke(__ptr(b) + 16, 8)")
     p.push("    return __syscall(437, dirfd, __ptr(cstr(name)), __ptr(b), 24, 0, 0)")
     p.push("")
+    p.push("# رزرو جای دیسک برای فایل (۲۸۵ = fallocate، حالت ۰): فایل تا `bytes` بزرگ می‌شود")
+    p.push("# بی‌آنکه محتوای موجود از دست برود؛ بلوک‌ها از پیش گرفته می‌شوند تا نوشتن بعدی")
+    p.push("# وسط کار با «دیسک پر شد» نشکند. صفر یعنی شد، منفی یعنی خطای سیستم.")
+    p.push("pub unsafe fn reserve_space(fd: Int, bytes: Int) -> Int:")
+    p.push("    return __syscall(285, fd, 0, 0, bytes, 0, 0)")
+    p.push("")
+    p.push("# سوراخ‌کردن ناحیهٔ [from, from+len) در فایل (حالت ۳ = PUNCH_HOLE|KEEP_SIZE):")
+    p.push("# محتوای آن ناحیه صفر خوانده می‌شود و بلوک‌هایش آزاد می‌شوند، ولی اندازهٔ فایل")
+    p.push("# نمی‌افتد. برای پاک‌کردن سریع بخشی از یک فایل بزرگ بی‌بازنویسی کل آن.")
+    p.push("pub unsafe fn punch_hole(fd: Int, from: Int, len: Int) -> Int:")
+    p.push("    return __syscall(285, fd, 3, from, len, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_53() -> Str:
@@ -37137,7 +37149,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "433131515-146480719"
+    return "495876316-699308874"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

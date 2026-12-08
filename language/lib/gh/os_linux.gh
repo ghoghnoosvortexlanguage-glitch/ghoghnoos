@@ -1324,3 +1324,15 @@ pub unsafe fn open_beneath(dirfd: Int, name: Str, flags: Int) -> Int:
     __poke(__ptr(b) + 8, 0)
     __poke(__ptr(b) + 16, 8)
     return __syscall(437, dirfd, __ptr(cstr(name)), __ptr(b), 24, 0, 0)
+
+# رزرو جای دیسک برای فایل (۲۸۵ = fallocate، حالت ۰): فایل تا `bytes` بزرگ می‌شود
+# بی‌آنکه محتوای موجود از دست برود؛ بلوک‌ها از پیش گرفته می‌شوند تا نوشتن بعدی
+# وسط کار با «دیسک پر شد» نشکند. صفر یعنی شد، منفی یعنی خطای سیستم.
+pub unsafe fn reserve_space(fd: Int, bytes: Int) -> Int:
+    return __syscall(285, fd, 0, 0, bytes, 0, 0)
+
+# سوراخ‌کردن ناحیهٔ [from, from+len) در فایل (حالت ۳ = PUNCH_HOLE|KEEP_SIZE):
+# محتوای آن ناحیه صفر خوانده می‌شود و بلوک‌هایش آزاد می‌شوند، ولی اندازهٔ فایل
+# نمی‌افتد. برای پاک‌کردن سریع بخشی از یک فایل بزرگ بی‌بازنویسی کل آن.
+pub unsafe fn punch_hole(fd: Int, from: Int, len: Int) -> Int:
+    return __syscall(285, fd, 3, from, len, 0, 0)
