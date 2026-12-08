@@ -7089,6 +7089,39 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۳۳ — صف پیام: `msg_queue`، `msg_send`، `msg_recv` و `msg_control`
+
+سمافور نوبت را هم‌زمان می‌کند ولی داده را جابه‌جا نمی‌کند. صف پیام هر دو کار را
+می‌کند: `msg_queue(key, flags)` (۶۸ = msgget) صف می‌سازد، `msg_send(id, kind, text,
+size, flags)` (۶۹ = msgsnd) پیامی با نوعِ شش‌چهارم مثبت می‌فرستد و
+`msg_recv(id, kind, size, flags)` (۷۰ = msgrcv) آن را می‌گیرد. `kind` صفر یعنی
+نخستین پیام صف و عدد مثبت یعنی نخستین پیام از همان نوع، پس چند فرستنده می‌توانند
+یک صف را بی‌آنکه پیام هم را بدزدند شریک شوند. صف خالی رشتهٔ خالی می‌دهد و
+`msg_control(id, 0)` (۷۱ = msgctl با `IPC_RMID`) صف را پاک می‌کند.
+
+نمونهٔ صد و چهاردهم:
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let q = msg_queue(0, 896)
+    print(q >= 0)
+    print(msg_send(q, 1, "abcd", 4, 0))
+    print(msg_recv(q, 0, 16, 0))
+    print(msg_recv(q, 0, 16, 2048) == "")
+    print(msg_control(q, 0))
+```
+```text
+true
+0
+abcd
+true
+0
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

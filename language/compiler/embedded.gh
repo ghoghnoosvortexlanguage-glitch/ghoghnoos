@@ -27079,6 +27079,41 @@ fn emb_53() -> Str:
     p.push("    __poke32(__ptr(op) + 4, flags & 65535)")
     p.push("    return __syscall(65, id, __ptr(op), 1, 0, 0, 0)")
     p.push("")
+    p.push("# ساختن صف پیام SysV (۶۸ = msgget). کلید صفر صف خصوصی می‌سازد و پرچم")
+    p.push("# `IPC_CREAT|0600` عدد ۸۹۶ است؛ شناسهٔ نامنفی موفق و ۱- خطا.")
+    p.push("pub unsafe fn msg_queue(key: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(68, key, flags, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# فرستادن پیام (۶۹ = msgsnd). ساختار پیام با نوع شش‌چهارمِ مثبت آغاز می‌شود: هشت")
+    p.push("# بایت نوع و سپس متن. پس بافر ۱۶ بایتی گرفته می‌شود، نوع در بایت ۰ و متن در بایت")
+    p.push("# ۸؛ `size` طول متن است، نه کل بافر. پرچم ۲۰۴۸ (`IPC_NOWAIT`) در صف پر بی‌درنگ")
+    p.push("# خطا می‌دهد. صفر موفق است.")
+    p.push("pub unsafe fn msg_send(id: Int, kind: Int, text: Str, size: Int, flags: Int) -> Int:")
+    p.push("    let buf = __buf(16 + size)")
+    p.push("    __poke(__ptr(buf), kind)")
+    p.push("    var i = 0")
+    p.push("    while i < size:")
+    p.push("        __pokeb(__ptr(buf) + 8 + i, char_code(char_at(text, i)))")
+    p.push("        i = i + 1")
+    p.push("    return __syscall(69, id, __ptr(buf), size, flags, 0, 0)")
+    p.push("")
+    p.push("# گرفتن پیام (۷۰ = msgrcv). `kind` صفر یعنی نخستین پیام صف و عدد مثبت یعنی نخستین")
+    p.push("# پیام از همان نوع؛ `size` بیشینهٔ متنِ پذیرفتنی است. خروجی خود متن است (بدون نوع)")
+    p.push("# و در صف خالی ۱- می‌دهد؛ با پرچم `MSG_NOERROR` (۴۰۹۶) متن بلندتر بریده می‌شود")
+    p.push("# نه این‌که خطا بدهد.")
+    p.push("pub unsafe fn msg_recv(id: Int, kind: Int, size: Int, flags: Int) -> Str:")
+    p.push("    let buf = __buf(16 + size)")
+    p.push("    let n = __syscall(70, id, __ptr(buf), size, kind, flags, 0)")
+    p.push("    if n < 0:")
+    p.push("        return \"\"")
+    p.push("    return __str_at(__ptr(buf) + 8, n)")
+    p.push("")
+    p.push("# فرمان روی صف (۷۱ = msgctl). فرمان ۰ = `IPC_RMID` یعنی صف را پاک کن؛ بافر لازم")
+    p.push("# نیست ولی هسته برای `IPC_STAT` می‌خواهد، پس ۶۴ بایت گرفته می‌شود. صفر موفق است.")
+    p.push("pub unsafe fn msg_control(id: Int, cmd: Int) -> Int:")
+    p.push("    let info = __buf(64)")
+    p.push("    return __syscall(71, id, cmd, __ptr(info), 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -39005,7 +39040,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "599437058-741302330"
+    return "475270068-485762612"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

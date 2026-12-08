@@ -2373,3 +2373,38 @@ pub unsafe fn sem_change(id: Int, num: Int, delta: Int, flags: Int) -> Int:
     __poke32(__ptr(op), num + (delta & 65535) * 65536)
     __poke32(__ptr(op) + 4, flags & 65535)
     return __syscall(65, id, __ptr(op), 1, 0, 0, 0)
+
+# ساختن صف پیام SysV (۶۸ = msgget). کلید صفر صف خصوصی می‌سازد و پرچم
+# `IPC_CREAT|0600` عدد ۸۹۶ است؛ شناسهٔ نامنفی موفق و ۱- خطا.
+pub unsafe fn msg_queue(key: Int, flags: Int) -> Int:
+    return __syscall(68, key, flags, 0, 0, 0, 0)
+
+# فرستادن پیام (۶۹ = msgsnd). ساختار پیام با نوع شش‌چهارمِ مثبت آغاز می‌شود: هشت
+# بایت نوع و سپس متن. پس بافر ۱۶ بایتی گرفته می‌شود، نوع در بایت ۰ و متن در بایت
+# ۸؛ `size` طول متن است، نه کل بافر. پرچم ۲۰۴۸ (`IPC_NOWAIT`) در صف پر بی‌درنگ
+# خطا می‌دهد. صفر موفق است.
+pub unsafe fn msg_send(id: Int, kind: Int, text: Str, size: Int, flags: Int) -> Int:
+    let buf = __buf(16 + size)
+    __poke(__ptr(buf), kind)
+    var i = 0
+    while i < size:
+        __pokeb(__ptr(buf) + 8 + i, char_code(char_at(text, i)))
+        i = i + 1
+    return __syscall(69, id, __ptr(buf), size, flags, 0, 0)
+
+# گرفتن پیام (۷۰ = msgrcv). `kind` صفر یعنی نخستین پیام صف و عدد مثبت یعنی نخستین
+# پیام از همان نوع؛ `size` بیشینهٔ متنِ پذیرفتنی است. خروجی خود متن است (بدون نوع)
+# و در صف خالی ۱- می‌دهد؛ با پرچم `MSG_NOERROR` (۴۰۹۶) متن بلندتر بریده می‌شود
+# نه این‌که خطا بدهد.
+pub unsafe fn msg_recv(id: Int, kind: Int, size: Int, flags: Int) -> Str:
+    let buf = __buf(16 + size)
+    let n = __syscall(70, id, __ptr(buf), size, kind, flags, 0)
+    if n < 0:
+        return ""
+    return __str_at(__ptr(buf) + 8, n)
+
+# فرمان روی صف (۷۱ = msgctl). فرمان ۰ = `IPC_RMID` یعنی صف را پاک کن؛ بافر لازم
+# نیست ولی هسته برای `IPC_STAT` می‌خواهد، پس ۶۴ بایت گرفته می‌شود. صفر موفق است.
+pub unsafe fn msg_control(id: Int, cmd: Int) -> Int:
+    let info = __buf(64)
+    return __syscall(71, id, cmd, __ptr(info), 0, 0, 0)
