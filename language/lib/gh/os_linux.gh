@@ -386,6 +386,17 @@ pub unsafe fn page_lock(addr: Int, len: Int) -> Int:
 pub unsafe fn page_unlock(addr: Int, len: Int) -> Int:
     return __syscall(150, addr, len, 0, 0, 0, 0)
 
+# قفل‌کردن همهٔ نگاشت‌های فرایند یک‌جا (۱۵۱ = mlockall). پرچم‌ها: ۱ = نگاشت‌های
+# همین حالا، ۲ = هر نگاشت تازه در آینده. مثل `page_lock` جلوی رفتن به swap را
+# می‌گیرد، ولی برای همهٔ حافظهٔ فرایند. صفر یعنی موفق؛ جایی که
+# `resource_limit(8)` اجازه ندهد EPERM (منفی) برمی‌گردد.
+pub unsafe fn lock_all(flags: Int) -> Int:
+    return __syscall(151, flags, 0, 0, 0, 0, 0)
+
+# آزادکردن همهٔ قفل‌های فرایند (۱۵۲ = munlockall)؛ صفر یعنی موفق.
+pub unsafe fn unlock_all() -> Int:
+    return __syscall(152, 0, 0, 0, 0, 0, 0)
+
 # ساختن پوشه (۸۳ = mkdir، حالت 0777 = 511)؛ صفر یعنی ساخته شد.
 pub unsafe fn new_dir(path: Str) -> Int:
     return __syscall(83, __ptr(cstr(path)), 511, 0, 0, 0, 0)

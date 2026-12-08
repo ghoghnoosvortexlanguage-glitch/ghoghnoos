@@ -798,3 +798,10 @@ unsafe:
     print(anon > 0, __peekb(anon))
     print(unmap(anon, 4096), unmap(big, 4096))
     close(gr)
+
+# mlockall (۱۵۱) و munlockall (۱۵۲): قفل‌کردن و آزادکردن همهٔ حافظهٔ فرایند یک‌جا.
+# پرچم صفر یعنی کاری نکن (صفر برمی‌گردد)، پرچم نامعتبر (۴) با EINVAL رد می‌شود.
+unsafe:
+    print(lock_all(0), unlock_all())
+    print(lock_all(4) < 0)
+    print(unlock_all())
