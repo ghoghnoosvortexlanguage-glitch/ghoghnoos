@@ -1,4 +1,4 @@
-# gh.site_page — صفحهٔ زبان غغنوس در سایت، ساخته‌شده با خود غغنوس (G311)
+# gh.site_page — صفحهٔ زبان ققنوس در سایت، ساخته‌شده با خود ققنوس (G311)
 #
 # چرا: محتوای صفحهٔ /ghoghnoos در سایت باید از یک منبع باشد و با کامپایلر واقعی ساخته شود، نه با
 # قالب دست‌نویس. این برنامه متن‌ها را از docs/site/<کد>.txt می‌خواند، سند وب را با gh.page می‌سازد
@@ -116,9 +116,9 @@ fn exercises_fa() -> [Exercise]:
     var xs: [Exercise] = []
     xs.push(Exercise(
         title: "۱. نخستین برنامه",
-        prompt: "متن «سلام، غغنوس» را چاپ کن.",
-        code: "print(\"سلام، غغنوس\")",
-        out: "سلام، غغنوس"))
+        prompt: "متن «سلام، ققنوس» را چاپ کن.",
+        code: "print(\"سلام، ققنوس\")",
+        out: "سلام، ققنوس"))
     xs.push(Exercise(
         title: "۲. حلقه و جمع",
         prompt: "جمع اعضای فهرست [4, 8, 15, 16, 23, 42] را با حلقه حساب کن.",
@@ -181,8 +181,8 @@ fn exercises_en() -> [Exercise]:
     xs.push(Exercise(
         title: "1. First program",
         prompt: "Print the text \"Hello, GhOGhNOOS\".",
-        code: "print(\"سلام، غغنوس\")",
-        out: "سلام، غغنوس"))
+        code: "print(\"سلام، ققنوس\")",
+        out: "سلام، ققنوس"))
     xs.push(Exercise(
         title: "2. Loop and sum",
         prompt: "Sum the list [4, 8, 15, 16, 23, 42] with a loop.",
@@ -375,7 +375,7 @@ info["size"] = "9.0"
 info["pkg"] = "/downloads/ghoghnoos/"
 info["vsix"] = "/downloads/ghoghnoos/"
 info["grammar"] = "/downloads/ghoghnoos/"
-var example = "print(\"سلام، غغنوس\")"
+var example = "print(\"سلام، ققنوس\")"
 
 if exists(data_file):
     let parsed = json_parse(read_file(data_file))

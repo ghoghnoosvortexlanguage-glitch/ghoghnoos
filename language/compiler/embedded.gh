@@ -27121,7 +27121,7 @@ fn emb_57() -> Str:
 
 fn emb_58() -> Str:
     var p: [Str] = []
-    p.push("# gh.site_style — شیوه‌نامهٔ صفحه‌های غغنوس در سایت، یک منبع برای همه (G312)")
+    p.push("# gh.site_style — شیوه‌نامهٔ صفحه‌های ققنوس در سایت، یک منبع برای همه (G312)")
     p.push("#")
     p.push("# چرا: صفحهٔ زبان و صفحهٔ آموزش هر دو یک هویت تصویری دارند؛ اگر هر ابزار شیوه‌نامهٔ خودش را")
     p.push("# می‌نوشت، رنگ و فاصله و اندازه دو جا از هم جدا می‌شد. اینجا یک مجموعه توکن و یک لایهٔ")
@@ -27129,7 +27129,7 @@ fn emb_58() -> Str:
     p.push("#")
     p.push("# شکل نوشتار: هیچ متن خامی در این فایل نیست. هر قاعده با `rule(گزینشگر، اعلان‌ها)` و هر")
     p.push("# اعلان با `decl(ویژگی، مقدار)` از کتابخانهٔ `gh.style` ساخته می‌شود و متن شیوه‌نامه را همان")
-    p.push("# کتابخانه تولید می‌کند؛ پس ستون فقرات صفحه با خود زبان غغنوس بیان شده است.")
+    p.push("# کتابخانه تولید می‌کند؛ پس ستون فقرات صفحه با خود زبان ققنوس بیان شده است.")
     p.push("#")
     p.push("# ترتیب لایه‌ها (هر لایه یک تابع کوچک، به همین ترتیب در سند می‌نشیند):")
     p.push("#   ۱) tokens          رنگ، قلم و پس‌زمینهٔ ریشه")
@@ -27500,7 +27500,7 @@ fn emb_58() -> Str:
     p.push("    return c")
     p.push("")
     p.push("fn stamp() -> Str:")
-    p.push("    return \"/* ساخته‌شده با کامپایلر غغنوس — منبع: language/lib/gh/site_style.gh */\"")
+    p.push("    return \"/* ساخته‌شده با کامپایلر ققنوس — منبع: language/lib/gh/site_style.gh */\"")
     p.push("")
     p.push("# توکن‌ها و لایه‌های پایه، مشترک صفحهٔ زبان و صفحهٔ آموزش")
     p.push("fn foundation() -> [Str]:")
@@ -37344,7 +37344,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "792647391-489083002"
+    return "321304139-381316196"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

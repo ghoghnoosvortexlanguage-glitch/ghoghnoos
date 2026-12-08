@@ -1,7 +1,7 @@
-# gh.learn_page — صفحهٔ آموزش غغنوس، ساخته‌شده با خود غغنوس (G312)
+# gh.learn_page — صفحهٔ آموزش ققنوس، ساخته‌شده با خود ققنوس (G312)
 #
 # چرا: صفحهٔ /ghoghnoos/learn پیش‌تر یک صفحهٔ React بود که markdown را در مرورگر می‌چید؛
-# محتوایش دیگر از غغنوس نمی‌آمد. اینجا همان منبع (docs/TUTORIAL.md) با خود غغنوس خوانده،
+# محتوایش دیگر از ققنوس نمی‌آمد. اینجا همان منبع (docs/TUTORIAL.md) با خود ققنوس خوانده،
 # تجزیه و به یک سند کامل وب تبدیل می‌شود: پله‌ها، فهرست کنار صفحه، جدول‌ها، نمونه‌های کد و
 # خروجیِ اجراشدهٔ هر نمونه. مسیر Next همین سند را بی‌هیچ React-ای تحویل می‌دهد.
 #
@@ -424,13 +424,13 @@ fn stat(label: Str, n: Int) -> Str:
 
 # ---------------- سند ----------------
 fn head_extra() -> Str:
-    let descr = "آموزش زبان غغنوس از پلهٔ صفر: نصب، انواع، کنترل جریان، کتابخانه، قالب‌بندی، مدیریت حافظه و خطاها — هر نمونه با خروجی واقعی اجراشده."
+    let descr = "آموزش زبان ققنوس از پلهٔ صفر: نصب، انواع، کنترل جریان، کتابخانه، قالب‌بندی، مدیریت حافظه و خطاها — هر نمونه با خروجی واقعی اجراشده."
     var h: [Str] = []
     h.push(void_el("meta", attr("name", "description") + attr("content", descr)))
     h.push(void_el("meta", attr("name", "theme-color") + attr("content", "#070b14")))
     h.push(void_el("link", attr("rel", "canonical") + attr("href", "https://www.ghoghnoosvortex.com/ghoghnoos/learn")))
     h.push(void_el("meta", attr("property", "og:type") + attr("content", "article")))
-    h.push(void_el("meta", attr("property", "og:title") + attr("content", "آموزش غغنوس، پله‌به‌پله")))
+    h.push(void_el("meta", attr("property", "og:title") + attr("content", "آموزش ققنوس، پله‌به‌پله")))
     h.push(void_el("meta", attr("property", "og:description") + attr("content", descr)))
     h.push(raw("<style>" + learn_css() + "</style>"))
     return h.join("")
@@ -476,14 +476,14 @@ nav_items.push(link("https://www.ghoghnoosvortex.com/3d", "گالری سه‌ب�
 nav_items.push(link("https://www.ghoghnoosvortex.com/animations", "انیمیشن‌ها", "gh-nav-a"))
 nav_items.push(link("https://www.ghoghnoosvortex.com/about", "دربارهٔ ما", "gh-nav-a"))
 nav_items.push(link("https://www.ghoghnoosvortex.com/ghoghnoos", "صفحهٔ زبان", "gh-nav-a gh-nav-cta"))
-let name = el_text("span", attr("class", "gh-nav-name"), "غغنوس")
+let name = el_text("span", attr("class", "gh-nav-name"), "ققنوس")
 let nav_links = el("nav", attr("class", "gh-nav-links") + attr("aria-label", "پیوندهای سایت"), nav_items.join(""))
 page.push(el("div", attr("class", "gh-wrap"), el("div", attr("class", "gh-nav"), name + nav_links)))
 
 var hero: [Str] = []
-hero.push(el_text("span", attr("class", "gh-badge"), "آموزش زبان غغنوس"))
+hero.push(el_text("span", attr("class", "gh-badge"), "آموزش زبان ققنوس"))
 hero.push(el_text("h1", attr("class", "gh-h1"), "از پلهٔ صفر تا برنامهٔ کامل"))
-hero.push(el_text("p", attr("class", "gh-sub"), "همهٔ پله‌ها با کد و خروجی واقعی: هر نمونه پیش از چاپ در همین صفحه با کامپایلر غغنوس اجرا شده است."))
+hero.push(el_text("p", attr("class", "gh-sub"), "همهٔ پله‌ها با کد و خروجی واقعی: هر نمونه پیش از چاپ در همین صفحه با کامپایلر ققنوس اجرا شده است."))
 var acts: [Str] = []
 acts.push(link("#main", "شروع از پلهٔ اول", "gh-btn gh-btn-main"))
 acts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos", "دانلود و نصب", "gh-btn"))
@@ -500,17 +500,17 @@ page.push(el("main", attr("class", "gh-wrap gh-learn-grid") + attr("id", "main")
 
 var foot: [Str] = []
 foot.push(el_text("h2", attr("class", "gh-h2"), "قدم بعدی"))
-foot.push(el_text("p", attr("class", "gh-lead"), "اگر پله‌ای را رد کردی، صفحهٔ زبان را باز کن و همان نمونه را در محیط غغنوس اجرا کن؛ خروجی باید مو‌به‌مو همین باشد."))
+foot.push(el_text("p", attr("class", "gh-lead"), "اگر پله‌ای را رد کردی، صفحهٔ زبان را باز کن و همان نمونه را در محیط ققنوس اجرا کن؛ خروجی باید مو‌به‌مو همین باشد."))
 var facts: [Str] = []
 facts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos", "صفحهٔ زبان و دانلود", "gh-btn gh-btn-main"))
 facts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos#install", "نصب در سه گام", "gh-btn"))
 foot.push(el("div", attr("class", "gh-actions"), facts.join("")))
-foot.push(el_text("p", attr("class", "gh-tag"), "این سند با کامپایلر غغنوس نوشته و ساخته شده است؛ منبع: language/tools/learn_page.gh"))
+foot.push(el_text("p", attr("class", "gh-tag"), "این سند با کامپایلر ققنوس نوشته و ساخته شده است؛ منبع: language/tools/learn_page.gh"))
 page.push(el("footer", attr("class", "gh-foot"), el("div", attr("class", "gh-wrap"), foot.join(""))))
 
 let guarded = "<!--email_off-->" + page.join("") + "<!--email_on-->"
 let doc_body = el("div", attr("class", "gh-page") + attr("dir", "rtl"), guarded)
-let doc = document("آموزش غغنوس، پله‌به‌پله", "fa", "rtl", head_extra(), doc_body)
+let doc = document("آموزش ققنوس، پله‌به‌پله", "fa", "rtl", head_extra(), doc_body)
 let path = join_path(out_dir, "learn.fa.html")
 if not write_file(path, doc + "\n"):
     die("cannot write " + path)
