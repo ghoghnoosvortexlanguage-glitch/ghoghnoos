@@ -9697,3 +9697,31 @@ true
 true
 0
 ```
+
+## مرجع ۱۲۱ — I/O ناهمگام هسته: `aio_setup` و `aio_read` و `aio_destroy`
+
+بافت I/O ناهمگام (AIO) کاری را می‌سپارد و نتیجه را بعداً برمی‌دارد، بی‌آنکه رشته منتظر بماند. `aio_setup(max_events)` (۲۰۶) بافت می‌سازد و شناسه‌ای می‌دهد که در هر اجرا فرق دارد؛ صفر یعنی خطا (صفر رویداد `22-` است). `aio_read(ctx, fd, offset, nbytes)` (۲۰۹ + ۲۰۸ با مهلت ۵ ثانیه) یک iocb خواندن می‌سپارد و شمار بایت خوانده‌شده را می‌دهد؛ ارسال‌نشدن `1-` و تمام‌نشدن در مهلت `2-` است. `aio_ready_events(ctx)` (۲۰۸ بی‌انتظار) شمار کارهای تمام‌شدهٔ در صف است. `aio_destroy(ctx)` (۲۰۷) بافت را آزاد می‌کند؛ بار دوم `22-` می‌گیرد و خواندن روی بافت آزادشده `1-`.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let ac = aio_setup(32)
+    print(ac > 0)
+    let afd = __syscall(257, -100, __ptr(cstr("/etc/passwd")), 0, 0, 0, 0)
+    print(aio_read(ac, afd, 0, 32))
+    print(aio_ready_events(ac))
+    print(aio_destroy(ac))
+    print(aio_destroy(ac))
+    print(aio_setup(0))
+    print(aio_read(ac, afd, 0, 32))
+```
+```text
+true
+32
+0
+0
+-22
+0
+-1
+```

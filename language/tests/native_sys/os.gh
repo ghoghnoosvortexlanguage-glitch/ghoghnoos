@@ -1950,3 +1950,15 @@ unsafe:
             exit_now(7)
         exit_now(0)
     print(wait_child(lc)[0])
+
+unsafe:
+    # AIO: بافت ۲۰۶/۲۰۷ و خواندن ناهمگام ۲۰۹ + رویداد ۲۰۸
+    let ac = aio_setup(32)
+    print(ac > 0)
+    let afd = __syscall(257, -100, __ptr(cstr("/etc/passwd")), 0, 0, 0, 0)
+    print(aio_read(ac, afd, 0, 32))
+    print(aio_ready_events(ac))
+    print(aio_destroy(ac))
+    print(aio_destroy(ac))
+    print(aio_setup(0))
+    print(aio_read(ac, afd, 0, 32))

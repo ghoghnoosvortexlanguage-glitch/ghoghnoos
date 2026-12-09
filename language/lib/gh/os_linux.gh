@@ -3767,3 +3767,49 @@ pub unsafe fn landlock_allow_path(fd: Int, allowed: Int, path: Str) -> Int:
     let rc = landlock_allow(fd, dir, allowed)
     close(dir)
     return rc
+
+# ساختن بافت I/O ناهمگام هسته (۲۰۶ = io_setup). اندازه‌گیری‌شده: ۳۲ رویداد صفر می‌دهد و
+# شناسهٔ بافت را در بافر می‌نویسد؛ صفر رویداد ۲۲- و نشانی صفر ۱۴- است. شناسه در هر اجرا
+# فرق دارد، پس آزمون فقط ناصفر بودنش را می‌سنجد.
+pub unsafe fn aio_setup(max_events: Int) -> Int:
+    let c = __buf(8)
+    __poke(__ptr(c), 0)
+    if __syscall(206, max_events, __ptr(c), 0, 0, 0, 0) < 0:
+        return 0
+    return __peek(__ptr(c))
+
+# آزاد کردن بافت I/O ناهمگام (۲۰۷ = io_destroy). صفر یعنی آزاد شد؛ بافتی که پیش‌تر
+# آزاد شده یا شناسهٔ نامعتبر ۲۲- (EINVAL) می‌گیرد.
+pub unsafe fn aio_destroy(ctx: Int) -> Int:
+    return __syscall(207, ctx, 0, 0, 0, 0, 0)
+
+# شمار رویدادهای آمادهٔ بافت بدون انتظار (۲۰۸ = io_getevents با کمینهٔ صفر و بی‌مهلت).
+# صفر یعنی هنوز کاری تمام نشده و بافت نامعتبر ۲۲- می‌دهد.
+pub unsafe fn aio_ready_events(ctx: Int) -> Int:
+    let ev = __buf(256)
+    return __syscall(208, ctx, 0, 8, __ptr(ev), 0, 0)
+
+# خواندن ناهمگام `nbytes` بایت از جای `offset` فایل (۲۰۹ = io_submit با یک iocb خواندن،
+# بعد ۲۰۸ با مهلت ۵ ثانیه). خروجی شمار بایت‌های خوانده‌شده است، یا ۱- اگر ارسال نشد و
+# ۲- اگر در مهلت تمام نشد. اندازه‌گیری‌شده: ۳۲ بایت از /etc/passwd کامل ۳۲ می‌دهد. iocb
+# با واژه‌های ۸ بایتی ساخته می‌شود، چون کد عملیات (۱۶) و توصیف‌گر (۲۰) در یک واژه‌اند.
+pub unsafe fn aio_read(ctx: Int, fd: Int, offset: Int, nbytes: Int) -> Int:
+    let buf = __buf(nbytes)
+    let iocb = __buf(64)
+    __poke(__ptr(iocb), 0)
+    __poke(__ptr(iocb) + 8, 0)
+    __poke(__ptr(iocb) + 16, fd * 4294967296)
+    __poke(__ptr(iocb) + 24, __ptr(buf))
+    __poke(__ptr(iocb) + 32, nbytes)
+    __poke(__ptr(iocb) + 40, offset)
+    let pp = __buf(8)
+    __poke(__ptr(pp), __ptr(iocb))
+    if __syscall(209, ctx, 1, __ptr(pp), 0, 0, 0) < 0:
+        return 0 - 1
+    let ev = __buf(256)
+    let ts = __buf(16)
+    __poke(__ptr(ts), 5)
+    __poke(__ptr(ts) + 8, 0)
+    if __syscall(208, ctx, 1, 8, __ptr(ev), __ptr(ts), 0) < 1:
+        return 0 - 2
+    return __peek(__ptr(ev) + 16)
