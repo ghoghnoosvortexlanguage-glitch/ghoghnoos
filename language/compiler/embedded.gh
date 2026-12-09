@@ -25179,6 +25179,24 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn page_unlock(addr: Int, len: Int) -> Int:")
     p.push("    return __syscall(150, addr, len, 0, 0, 0, 0)")
     p.push("")
+    p.push("# قفل صفحه‌ها با پرچم (۳۲۵ = mlock2). پرچم ۰ همان کار `page_lock` را می‌کند و")
+    p.push("# پرچم ۱ (= MLOCK_ONFAULT) می‌گوید صفحه‌ها همین حالا در حافظه آورده نشوند و")
+    p.push("# نخستین برخورد نگهشان بدارد؛ برای بافری بزرگ که شاید همه‌اش لازم نشود.")
+    p.push("# پرچم ناشناخته EINVAL (۱-) می‌گیرد.")
+    p.push("pub unsafe fn page_lock_flags(addr: Int, len: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(325, addr, len, flags, 0, 0, 0)")
+    p.push("")
+    p.push("# کوتاه‌نویسی `page_lock_flags` با پرچم ۱؛ صفحه‌ها هنگام نخستین خواندن قفل می‌شوند.")
+    p.push("pub unsafe fn lock_on_fault(addr: Int, len: Int) -> Int:")
+    p.push("    return __syscall(325, addr, len, 1, 0, 0, 0)")
+    p.push("")
+    p.push("# گرم‌کردنِ از پیشِ حافظهٔ نهانِ صفحه‌ها (۱۸۷ = readahead): هسته بخشی از فایل را")
+    p.push("# از دیسک می‌خواند تا خواندنِ بعدی کند نباشد. صفر یعنی پذیرفته شد. طولِ صفر هم")
+    p.push("# صفر می‌دهد و کاری نمی‌کند؛ توصیف‌گری که فایل نیست (لوله، سوکت) یا توصیف‌گر")
+    p.push("# نامعتبر ۱- می‌دهد.")
+    p.push("pub unsafe fn prefetch_range(fd: Int, from: Int, len: Int) -> Int:")
+    p.push("    return __syscall(187, fd, from, len, 0, 0, 0)")
+    p.push("")
     p.push("# قفل‌کردن همهٔ نگاشت‌های فرایند یک‌جا (۱۵۱ = mlockall). پرچم‌ها: ۱ = نگاشت‌های")
     p.push("# همین حالا، ۲ = هر نگاشت تازه در آینده. مثل `page_lock` جلوی رفتن به swap را")
     p.push("# می‌گیرد، ولی برای همهٔ حافظهٔ فرایند. صفر یعنی موفق؛ جایی که")
@@ -39628,7 +39646,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "714272868-937016879"
+    return "326571402-614466774"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
