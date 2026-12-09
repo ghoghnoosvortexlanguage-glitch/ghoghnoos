@@ -1525,3 +1525,23 @@ unsafe:
     print(persona() & 65535 == 0, exec_pages_readable())
     print(persona_set(262144) != 0 - 1, exec_pages_readable())
     print(persona_set(0) != 0 - 1, exec_pages_readable())
+
+# مهرومومِ نقشه (۴۶۲ = mseal): پرچم ناصفر EINVAL می‌گیرد، مهر که خورد تغییر دسترسی
+# و آزادکردن با EPERM رد می‌شوند ولی نوشتن و advise_map هنوز کار می‌کنند.
+unsafe:
+    let m = mmap_anon(8192)
+    print(seal_map(m, 8192, 1) < 0)
+    print(seal_map(m, 8192, 0) == 0)
+    print(protect(m, 8192, 0) < 0, advise_map(m, 8192, 4) == 0)
+
+# آماره‌های حافظهٔ نهان (۴۵۱ = cachestat): فایلِ خوانده‌شده صفحهٔ در نهان دارد و
+# توصیف‌گر نامعتبر فهرست خالی می‌دهد.
+unsafe:
+    let p = "/tmp/gh-cachestat.txt"
+    file_write(p, "abcdefgh")
+    let fd = open_read(p)
+    print(len(read_part_at(fd, 8, 0)))
+    let cs = cache_stat(fd, 0, 4096)
+    print(len(cs) == 5, cs[0] >= 1, cs[1] == 0)
+    print(len(cache_stat(9999, 0, 4096)) == 0)
+    close(fd)

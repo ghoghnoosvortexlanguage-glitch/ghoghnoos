@@ -404,6 +404,13 @@ pub unsafe fn advise_map(addr: Int, len: Int, advice: Int) -> Int:
 pub unsafe fn protect(addr: Int, len: Int, prot: Int) -> Int:
     return __syscall(10, addr, len, prot, 0, 0, 0)
 
+# مهرومومِ یک نقشه (۴۶۲ = mseal): پس از آن هسته دیگر دسترسی را عوض نمی‌کند
+# (`protect` و `munmap` روی همان بازه با EPERM، رمز ۱، رد می‌شوند)، ولی نوشتن در
+# دسترسیِ فعلی و `advise_map` هنوز آزاد است. پرچم فعلاً فقط ۰ پذیرفته می‌شود؛
+# هر چیز دیگر EINVAL (۲۲). صفر یعنی مهر خورد.
+pub unsafe fn seal_map(addr: Int, len: Int, flags: Int) -> Int:
+    return __syscall(462, addr, len, flags, 0, 0, 0)
+
 # نگه‌داشتن صفحه‌ها در حافظهٔ فیزیکی تا بیرون انداخته نشوند (۱۴۹ = mlock). برای
 # کلیدها و بافرهای حساس است: جلوی رفتنشان به swap را می‌گیرد. سقفش را
 # `resource_limit(8)` (RLIMIT_MEMLOCK) نشان می‌دهد.
@@ -431,6 +438,24 @@ pub unsafe fn lock_on_fault(addr: Int, len: Int) -> Int:
 # نامعتبر ۱- می‌دهد.
 pub unsafe fn prefetch_range(fd: Int, from: Int, len: Int) -> Int:
     return __syscall(187, fd, from, len, 0, 0, 0)
+
+# آماره‌های حافظهٔ نهانِ یک بازه از فایل (۴۵۱ = cachestat). پنج عدد می‌دهد:
+# صفحه‌های در حافظهٔ نهان، کثیف، در حال نوشتن به دیسک، بیرون‌افتاده و تازه
+# بیرون‌افتاده. فهرست خالی یعنی فراخوان شکست خورد (توصیف‌گر نامعتبر ۹-). برخلاف
+# `map_resident` که اقامتِ یک نقشه را می‌پرسد، این یکی از خودِ فایل می‌پرسد.
+pub unsafe fn cache_stat(fd: Int, from: Int, len: Int) -> [Int]:
+    var out: [Int] = []
+    let range = __buf(16)
+    __poke(__ptr(range), from)
+    __poke(__ptr(range) + 8, len)
+    let res = __buf(40)
+    if __syscall(451, fd, __ptr(range), __ptr(res), 0, 0, 0) < 0:
+        return out
+    var i = 0
+    while i < 5:
+        out.push(__peek(__ptr(res) + i * 8))
+        i = i + 1
+    return out
 
 # قفل‌کردن همهٔ نگاشت‌های فرایند یک‌جا (۱۵۱ = mlockall). پرچم‌ها: ۱ = نگاشت‌های
 # همین حالا، ۲ = هر نگاشت تازه در آینده. مثل `page_lock` جلوی رفتن به swap را

@@ -25169,6 +25169,13 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn protect(addr: Int, len: Int, prot: Int) -> Int:")
     p.push("    return __syscall(10, addr, len, prot, 0, 0, 0)")
     p.push("")
+    p.push("# مهرومومِ یک نقشه (۴۶۲ = mseal): پس از آن هسته دیگر دسترسی را عوض نمی‌کند")
+    p.push("# (`protect` و `munmap` روی همان بازه با EPERM، رمز ۱، رد می‌شوند)، ولی نوشتن در")
+    p.push("# دسترسیِ فعلی و `advise_map` هنوز آزاد است. پرچم فعلاً فقط ۰ پذیرفته می‌شود؛")
+    p.push("# هر چیز دیگر EINVAL (۲۲). صفر یعنی مهر خورد.")
+    p.push("pub unsafe fn seal_map(addr: Int, len: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(462, addr, len, flags, 0, 0, 0)")
+    p.push("")
     p.push("# نگه‌داشتن صفحه‌ها در حافظهٔ فیزیکی تا بیرون انداخته نشوند (۱۴۹ = mlock). برای")
     p.push("# کلیدها و بافرهای حساس است: جلوی رفتنشان به swap را می‌گیرد. سقفش را")
     p.push("# `resource_limit(8)` (RLIMIT_MEMLOCK) نشان می‌دهد.")
@@ -25196,6 +25203,24 @@ fn emb_53() -> Str:
     p.push("# نامعتبر ۱- می‌دهد.")
     p.push("pub unsafe fn prefetch_range(fd: Int, from: Int, len: Int) -> Int:")
     p.push("    return __syscall(187, fd, from, len, 0, 0, 0)")
+    p.push("")
+    p.push("# آماره‌های حافظهٔ نهانِ یک بازه از فایل (۴۵۱ = cachestat). پنج عدد می‌دهد:")
+    p.push("# صفحه‌های در حافظهٔ نهان، کثیف، در حال نوشتن به دیسک، بیرون‌افتاده و تازه")
+    p.push("# بیرون‌افتاده. فهرست خالی یعنی فراخوان شکست خورد (توصیف‌گر نامعتبر ۹-). برخلاف")
+    p.push("# `map_resident` که اقامتِ یک نقشه را می‌پرسد، این یکی از خودِ فایل می‌پرسد.")
+    p.push("pub unsafe fn cache_stat(fd: Int, from: Int, len: Int) -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    let range = __buf(16)")
+    p.push("    __poke(__ptr(range), from)")
+    p.push("    __poke(__ptr(range) + 8, len)")
+    p.push("    let res = __buf(40)")
+    p.push("    if __syscall(451, fd, __ptr(range), __ptr(res), 0, 0, 0) < 0:")
+    p.push("        return out")
+    p.push("    var i = 0")
+    p.push("    while i < 5:")
+    p.push("        out.push(__peek(__ptr(res) + i * 8))")
+    p.push("        i = i + 1")
+    p.push("    return out")
     p.push("")
     p.push("# قفل‌کردن همهٔ نگاشت‌های فرایند یک‌جا (۱۵۱ = mlockall). پرچم‌ها: ۱ = نگاشت‌های")
     p.push("# همین حالا، ۲ = هر نگاشت تازه در آینده. مثل `page_lock` جلوی رفتن به swap را")
@@ -39917,7 +39942,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "327964877-743370258"
+    return "725713084-797717977"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
