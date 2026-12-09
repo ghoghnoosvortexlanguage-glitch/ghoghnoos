@@ -9556,3 +9556,24 @@ unsafe:
 true
 true
 ```
+
+## مرجع ۱۱۶ — بستن یک بازهٔ حافظه به سیاست NUMA: `bind_range`
+
+`bind_range(addr, size, mode, flags)` (۲۳۷ = mbind) همان کاری را می‌کند که `set_memory_policy` برای کل فرایند می‌کرد، ولی فقط برای یک بازه. `addr` باید هم‌تراز صفحه باشد؛ بازهٔ نامنطبق ۲۲- (EINVAL) می‌گیرد. با حالت صفر قید قبلی همان بازه برداشته می‌شود و با حالت ۱ گرهٔ محلی ترجیح داده می‌شود، چون ماسک گره داده نمی‌شود؛ حالت‌های ماسک‌دار مثل bind و حالت ناشناخته ۲۲- می‌گیرند.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let a = __syscall(9, 0, 4096, 3, 34, 0 - 1, 0)
+    print(bind_range(a, 4096, 0, 0))
+    print(bind_range(a + 1, 4096, 0, 0) < 0)
+    print(bind_range(a, 4096, 99, 0) < 0)
+    print(bind_range(a, 4096, 1, 0))
+```
+```text
+0
+true
+true
+0
+```

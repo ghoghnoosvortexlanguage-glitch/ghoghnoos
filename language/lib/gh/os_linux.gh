@@ -3594,6 +3594,14 @@ pub unsafe fn memory_nodes() -> Int:
 pub unsafe fn set_memory_policy(mode: Int, flags: Int) -> Int:
     return __syscall(238, mode, 0, 0, 0, flags, 0)
 
+# بستن یک بازهٔ حافظه به سیاست NUMA (۲۳۷ = mbind). `addr` باید هم‌تراز صفحه باشد؛
+# بازهٔ نامنطبق ۲۲- (EINVAL) می‌گیرد. با `mode` صفر (پیش‌فرض) هر قید قبلی همان بازه
+# برداشته می‌شود و با ۱ (ترجیح) گرهٔ محلی ترجیح داده می‌شود، چون ماسک گره داده
+# نمی‌شود. حالت‌های ماسک‌دار (۲ = bind) و حالت ناشناخته ۲۲- می‌گیرند. صفر یعنی
+# پذیرفته شد.
+pub unsafe fn bind_range(addr: Int, size: Int, mode: Int, flags: Int) -> Int:
+    return __syscall(237, addr, size, mode, 0, 0, flags)
+
 # دریافتِ چند پیام در یک فراخوان (۲۹۹ = recvmmsg): تا `count` پیام، هر کدام حداکثر
 # `size` بایت، و فهرست متن‌ها. سوکتِ داده‌نگاری مرزِ پیام‌ها را نگه می‌دارد، ولی سوکتِ
 # جریانی هر چه رسیده باشد یک پیام می‌شمارد. `flags` همان پرچم‌های recv است (۶۴ =

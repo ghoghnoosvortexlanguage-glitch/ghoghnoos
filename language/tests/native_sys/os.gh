@@ -1879,3 +1879,11 @@ unsafe:
     print(memory_nodes() % 2)
     print(set_memory_policy(99, 0) < 0)
     print(set_memory_policy(2, 0) < 0)
+
+unsafe:
+    # mbind 237: بازهٔ هم‌تراز، بازهٔ نامنطبق، حالت ناشناخته
+    let mp = __syscall(9, 0, 4096, 3, 34, 0 - 1, 0)
+    print(bind_range(mp, 4096, 0, 0))
+    print(bind_range(mp + 1, 4096, 0, 0) < 0)
+    print(bind_range(mp, 4096, 99, 0) < 0)
+    print(bind_range(mp, 4096, 1, 0))
