@@ -188,6 +188,7 @@ CI قرمز می‌شود. یعنی: **اگر این صفحه سبز است، ن
 ۹۱. [مرجع ۹۱ — مهروموم نقشه و نهان فایل: `seal_map` و `cache_stat`](#مرجع-۹۱--مهروموم-نقشه-و-نهان-فایل-seal_map-و-cache_stat)
 ۹۲. [مرجع ۹۲ — خواب چندگانه، حافظهٔ فرایند دیگر و فایل محرمانه](#مرجع-۹۲--خواب-چندگانه-حافظه-فرایند-دیگر-و-فایل-محرمانه-futex_wait_many-advise_process-mem_fd_secret)
 ۹۳. [مرجع ۹۳ — سندباکس پرونده درون برنامه: `landlock_abi`، `landlock_ruleset`، `landlock_allow`، `landlock_restrict`](#مرجع-۹۳--سندباکس-پرونده-درون-برنامه-landlock_abi-landlock_ruleset-landlock_allow-landlock_restrict)
+۹۴. [مرجع ۹۴ — ویژگی های گسترده با توصیف گر: `fd_set_xattr`، `fd_get_xattr`، `fd_list_xattr`، `fd_del_xattr`](#مرجع-۹۴--ویژگی-های-گسترده-با-توصیف-گر-fd_set_xattr-fd_get_xattr-fd_list_xattr-fd_del_xattr)
 
 ## گام ۱ — پیش از شروع: ساخت و اجرا
 
@@ -8985,5 +8986,37 @@ true true
 ```
 
 مجموعه فقط خواندن پرونده و خواندن فهرست را مدیریت می‌کند (۴+۸) و قاعده فقط زیر `/tmp` را اجازه می‌دهد. پس از بستن، فایلِ ساخته‌شده در `/tmp` باز می‌شود ولی `/etc/hostname` با ۱۳- (EACCES) رد می‌شود — همان مرزی که می‌خواستیم، حالا از داخل خودِ برنامه. نوشتن و بستن ساقه‌ها در این مجموعه مدیریت نشده و آزاد می‌ماند؛ اگر بمانَد، بیت‌های ۲ و ۱۶ و ۳۲ را هم به `handled` بیفزایید.
+
+---
+
+## مرجع ۹۴ — ویژگی های گسترده با توصیف گر: `fd_set_xattr`، `fd_get_xattr`، `fd_list_xattr`، `fd_del_xattr`
+
+مرجع ۹۰ به بعد هر کدام یک گوشه از پرونده بود؛ ویژگی گسترده جفتِ نام/مقدارِ چسبیده به خودِ فایل است که با `tar` و `cp -a` جابه‌جا می‌شود. `set_xattr`، `get_xattr`، `list_xattr` و `del_xattr` با مسیر کار می‌کنند و نسخهٔ توصیف‌گری هم هست (۱۹۰، ۱۹۳، ۱۹۶، ۱۹۹): وقتی فایل باز است، دیگر مسیری خوانده نمی‌شود، پس عوض‌شدنِ نام یا پیوند نمادین نمی‌تواند فایلِ دیگری را نشانه بگیرد.
+
+`fd_set_xattr(fd, name, value, flags)`: پرچم صفر جایگزین می‌کند، ۱ فقط اگر نباشد و ۲ فقط اگر باشد. `fd_get_xattr(fd, name)` رشتهٔ مقدار یا رشتهٔ خالی اگر نبود. `fd_list_xattr(fd)` فهرست نام‌ها. `fd_del_xattr(fd, name)` صفر یعنی برداشته شد.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let p = "/tmp/gh-xattr-fd.txt"
+    file_write(p, "x")
+    let fd = open_read(p)
+    print(fd_set_xattr(fd, "user.a", "1", 0) == 0)
+    print(fd_get_xattr(fd, "user.a"))
+    print(fd_set_xattr(fd, "user.a", "2", 1) == -17)
+    print(fd_list_xattr(fd))
+    print(fd_del_xattr(fd, "user.a") == 0, len(fd_list_xattr(fd)))
+    close(fd)
+```
+```text
+true
+1
+true
+["user.a"]
+true 0
+```
+
+خط سوم قلب ماجراست: پرچم ۱ یعنی «فقط اگر نباشد» و ویژگی از قبل هست، پس هسته ۱۷- (EEXIST) می‌دهد — همان محافظ در برابر بازنویسی. خط چهارم نشان می‌دهد نامِ فضای‌دار (`user.`) همان‌طور که هست برمی‌گردد، و خط پنجم که پس از برداشتن فهرست خالی است.
 
 ---

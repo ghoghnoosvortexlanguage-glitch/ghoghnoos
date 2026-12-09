@@ -1572,6 +1572,21 @@ unsafe:
     let sfd = mem_fd_secret(0)
     print(sfd >= 0, close(sfd) == 0)
 
+# ویژگی‌های گسترده با توصیف‌گر (۱۹۰ = fsetxattr، ۱۹۳ = fgetxattr، ۱۹۶ = flistxattr،
+# ۱۹۹ = fremovexattr): نوشتن و خواندن و فهرست و برداشتن همه با فایلِ باز کار می‌کنند،
+# پرچم ۱ روی ویژگیِ موجود EEXIST می‌دهد و برداشتنِ دوباره ENODATA.
+unsafe:
+    let xp = "/tmp/gh-xattr-fd.txt"
+    file_write(xp, "x")
+    let xfd = open_read(xp)
+    print(fd_set_xattr(xfd, "user.a", "1", 0) == 0)
+    print(fd_get_xattr(xfd, "user.a"))
+    print(fd_set_xattr(xfd, "user.a", "2", 1) == -17)
+    print(fd_list_xattr(xfd))
+    print(fd_del_xattr(xfd, "user.a") == 0, len(fd_list_xattr(xfd)))
+    print(fd_del_xattr(xfd, "user.a") == -61)
+    close(xfd)
+
 # سندباکس Landlock (۴۴۴ = create_ruleset، ۴۴۵ = add_rule، ۴۴۶ = restrict_self): نسخه
 # گزارش می‌شود، قاعدهٔ «زیر /tmp برای خواندن» پذیرفته می‌شود و پس از به‌کار بستن، خواندن
 # زیر /tmp آزاد و بیرونش با EACCES رد می‌شود. این هسته بدون no_new_privs هم می‌پذیرد

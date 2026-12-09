@@ -648,6 +648,45 @@ pub unsafe fn list_xattr(path: Str) -> [Str]:
 pub unsafe fn del_xattr(path: Str, name: Str) -> Int:
     return __syscall(197, __ptr(cstr(path)), __ptr(cstr(name)), 0, 0, 0, 0)
 
+# خواندن ویژگیِ گسترده از یک فایلِ باز (۱۹۳ = fgetxattr): مثل `get_xattr` ولی با
+# توصیف‌گر، پس مسیری خوانده نمی‌شود و جای نام عوض‌شدن یا پیوند نمادین اثری ندارد.
+# رشتهٔ خالی یعنی چنین ویژگی نیست (همان قرارِ `get_xattr`).
+pub unsafe fn fd_get_xattr(fd: Int, name: Str) -> Str:
+    let b = __buf(4096)
+    let n = __syscall(193, fd, __ptr(cstr(name)), __ptr(b), 4096, 0, 0)
+    if n <= 0:
+        return ""
+    return __str_at(__ptr(b), n)
+
+# نوشتن ویژگیِ گسترده روی فایلِ باز (۱۹۰ = fsetxattr). `flags` صفر جایگزین می‌کند،
+# `1` فقط اگر نباشد و `2` فقط اگر باشد؛ مقدار بازگشتی خام است، پس ویژگیِ موجود با
+# پرچم ۱ به ۱۷- (EEXIST) می‌رسد و نه به صفر.
+pub unsafe fn fd_set_xattr(fd: Int, name: Str, value: Str, flags: Int) -> Int:
+    return __syscall(190, fd, __ptr(cstr(name)), __ptr(value), bytes_len(bytes(value)), flags, 0)
+
+# فهرستِ نامِ ویژگی‌های یک فایلِ باز (۱۹۶ = flistxattr). هسته نام‌ها را پشتِ سرِ هم با
+# بایتِ صفر می‌گذارد و این‌جا به فهرست رشته تبدیل می‌شود؛ فایلِ بی‌ویژگی فهرست خالی می‌دهد.
+pub unsafe fn fd_list_xattr(fd: Int) -> [Str]:
+    var out: [Str] = []
+    let b = __buf(4096)
+    let n = __syscall(196, fd, __ptr(b), 4096, 0, 0, 0)
+    if n <= 0:
+        return out
+    var off = 0
+    while off < n:
+        var ln = 0
+        while off + ln < n and __peekb(__ptr(b) + off + ln) != 0:
+            ln += 1
+        if ln > 0:
+            out.push(__str_at(__ptr(b) + off, ln))
+        off += ln + 1
+    return out
+
+# برداشتن یک ویژگیِ گسترده از فایلِ باز (۱۹۹ = fremovexattr)؛ صفر یعنی برداشته شد و
+# منفی (۶۱- = ENODATA) یعنی نبود.
+pub unsafe fn fd_del_xattr(fd: Int, name: Str) -> Int:
+    return __syscall(199, fd, __ptr(cstr(name)), 0, 0, 0, 0)
+
 # گذاشتن حالت دسترسی روی فایلِ باز با خودِ توصیف‌گر (۹۱ = fchmod)؛ صفر یعنی موفق.
 # چون مسیری خوانده نمی‌شود، جای فایل عوض‌شدن یا نام تازه اثری ندارد.
 pub unsafe fn chmod_fd(fd: Int, mode: Int) -> Int:
