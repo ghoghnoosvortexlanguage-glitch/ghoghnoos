@@ -359,3 +359,63 @@ fn c_exp(a: Complex) -> Complex:
 
 fn c_log(a: Complex) -> Complex:
     return Complex(re: ln(c_abs(a)), im: c_arg(a))
+
+# ---- Int helpers: `abs`, `min` and `max` are builtins, these are not ----
+
+# بزرگ‌ترین مقسوم‌علیه مشترک با الگوریتم اقلیدس، همیشه نامنفی؛ gcd(0, 0) صفر است.
+pub fn gcd(a: Int, b: Int) -> Int:
+    var x = abs(a)
+    var y = abs(b)
+    while y != 0:
+        let t = y
+        y = x % y
+        x = t
+    return x
+
+# کوچک‌ترین مضرب مشترک؛ اگر یکی صفر باشد صفر است. تقسیم بر gcd پیش از ضرب، سرریز را
+# به تأخیر می‌اندازد ولی حذف نمی‌کند: lcm دو عدد بزرگ می‌تواند از Int بیرون بزند.
+pub fn lcm(a: Int, b: Int) -> Int:
+    if a == 0 or b == 0:
+        return 0
+    return abs(a / gcd(a, b)) * abs(b)
+
+# توان با توان صحیح: پایه^۰ همیشه ۱ است (حتی ۰^۰) و توان منفی صفر می‌دهد، چون Int
+# کسر ندارد. ضرب‌ها مثل ضرب معمولی Int سرریز می‌کنند.
+pub fn ipow(base: Int, n: Int) -> Int:
+    if n < 0:
+        return 0
+    var r = 1
+    var b = base
+    var e = n
+    while e > 0:
+        if e % 2 == 1:
+            r = r * b
+        e = e / 2
+        if e > 0:
+            b = b * b
+    return r
+
+# ریشهٔ دوم صحیح: بزرگ‌ترین k که k*k <= n، با جست‌وجوی دودویی و مقایسهٔ mid <= n / mid
+# تا خودِ mid*mid سرریز نکند. برای n منفی ۱- می‌دهد.
+pub fn isqrt(n: Int) -> Int:
+    if n < 0:
+        return 0 - 1
+    if n < 2:
+        return n
+    var lo = 1
+    var hi = n
+    while lo < hi:
+        let mid = lo + (hi - lo + 1) / 2
+        if mid <= n / mid:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+# علامت عدد: ۱- برای منفی، ۰ برای صفر و ۱ برای مثبت.
+pub fn sign_i(n: Int) -> Int:
+    if n < 0:
+        return 0 - 1
+    if n > 0:
+        return 1
+    return 0
