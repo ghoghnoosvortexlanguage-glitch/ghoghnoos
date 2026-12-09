@@ -1790,3 +1790,14 @@ unsafe:
     print(ot >= 3)
     print(close(ot))
     print(open_tree("/no/such/tree") == -2)
+
+# بازکردن با محدودیت حل مسیر (۴۳۷ = openat2): با RESOLVE_NO_SYMLINKS (۴) پیوند
+# نمادین ۴۰- (ELOOP) می‌دهد، بدون محدودیت همان مسیر با پیوند باز می‌شود و مسیر
+# ناموجود ۲- (ENOENT) است.
+unsafe:
+    del_file("/tmp/gh-v187-link")
+    symlink_at("/tmp", 0 - 100, "/tmp/gh-v187-link")
+    print(open_resolved("/tmp/gh-v187-link", 65536, 0, 4))
+    print(open_resolved("/tmp/gh-v187-link", 65536, 0, 0) >= 3)
+    print(open_resolved("/no/such", 0, 0, 0))
+    del_file("/tmp/gh-v187-link")

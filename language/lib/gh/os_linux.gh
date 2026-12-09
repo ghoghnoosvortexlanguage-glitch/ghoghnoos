@@ -81,6 +81,18 @@ pub unsafe fn open_dir(path: Str) -> Int:
 pub unsafe fn open_tree(path: Str) -> Int:
     return __syscall(428, 0 - 100, __ptr(cstr(path)), 0, 0, 0, 0)
 
+# بازکردن مسیر با محدودیت‌های حل مسیر (۴۳۷ = openat2). ساختار ۲۴ بایتی `open_how`
+# سه فیلد ۶۴بیتی دارد: پرچم‌های بازکردن، حالت (برای O_CREAT) و `resolve`. مقدارهای
+# `resolve` کارِ openat2اند: ۴ = RESOLVE_NO_SYMLINKS (هیچ پیوند نمادینی در مسیر
+# دنبال نشود؛ پیوند ۴۰- = ELOOP می‌دهد)، ۲ = RESOLVE_NO_XDEV، ۸ = RESOLVE_NO_MAGICLINKS
+# و ۱۰ = RESOLVE_BENEATH. اندازهٔ نادرست ساختار ۲۲- (EINVAL) می‌دهد.
+pub unsafe fn open_resolved(path: Str, flags: Int, mode: Int, resolve: Int) -> Int:
+    let h = __buf(24)
+    __poke(__ptr(h), flags)
+    __poke(__ptr(h) + 8, mode)
+    __poke(__ptr(h) + 16, resolve)
+    return __syscall(437, 0 - 100, __ptr(cstr(path)), __ptr(h), 24, 0, 0)
+
 # بازکردن `name` نسبی به توصیف‌گر پوشهٔ `dirfd` (همان openat با dirfd به‌جای AT_FDCWD).
 # `flags` مثل open_read (0) یا open_write (577)؛ برای پوشهٔ درونی 65536 (O_DIRECTORY).
 pub unsafe fn open_in(dirfd: Int, name: Str, flags: Int) -> Int:

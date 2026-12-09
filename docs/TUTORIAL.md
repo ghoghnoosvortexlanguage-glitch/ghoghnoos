@@ -9402,3 +9402,24 @@ true
 0
 true
 ```
+
+## مرجع ۱۰۹ — بازکردن با محدودیت حل مسیر: `open_resolved`
+
+`open_resolved(path, flags, mode, resolve)` (۴۳۷ = openat2) همان بازکردن فایل است ولی میدان `resolve` در ساختار ۲۴ بایتی `open_how` راهِ دنبال‌کردن مسیر را می‌بندد: `4` = RESOLVE_NO_SYMLINKS یعنی هیچ پیوند نمادینی در مسیر دنباله‌رو نشود (پیوند `-40` = ELOOP می‌دهد)، `2` = RESOLVE_NO_XDEV، `8` = RESOLVE_NO_MAGICLINKS و `10` = RESOLVE_BENEATH. مسیر ناموجود `-2` می‌دهد.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    del_file("/tmp/gh-v187-link")
+    symlink_at("/tmp", 0 - 100, "/tmp/gh-v187-link")
+    print(open_resolved("/tmp/gh-v187-link", 65536, 0, 4))
+    print(open_resolved("/tmp/gh-v187-link", 65536, 0, 0) >= 3)
+    print(open_resolved("/no/such", 0, 0, 0))
+    del_file("/tmp/gh-v187-link")
+```
+```text
+-40
+true
+-2
+```

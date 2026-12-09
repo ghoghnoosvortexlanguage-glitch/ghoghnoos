@@ -24846,6 +24846,18 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn open_tree(path: Str) -> Int:")
     p.push("    return __syscall(428, 0 - 100, __ptr(cstr(path)), 0, 0, 0, 0)")
     p.push("")
+    p.push("# بازکردن مسیر با محدودیت‌های حل مسیر (۴۳۷ = openat2). ساختار ۲۴ بایتی `open_how`")
+    p.push("# سه فیلد ۶۴بیتی دارد: پرچم‌های بازکردن، حالت (برای O_CREAT) و `resolve`. مقدارهای")
+    p.push("# `resolve` کارِ openat2اند: ۴ = RESOLVE_NO_SYMLINKS (هیچ پیوند نمادینی در مسیر")
+    p.push("# دنبال نشود؛ پیوند ۴۰- = ELOOP می‌دهد)، ۲ = RESOLVE_NO_XDEV، ۸ = RESOLVE_NO_MAGICLINKS")
+    p.push("# و ۱۰ = RESOLVE_BENEATH. اندازهٔ نادرست ساختار ۲۲- (EINVAL) می‌دهد.")
+    p.push("pub unsafe fn open_resolved(path: Str, flags: Int, mode: Int, resolve: Int) -> Int:")
+    p.push("    let h = __buf(24)")
+    p.push("    __poke(__ptr(h), flags)")
+    p.push("    __poke(__ptr(h) + 8, mode)")
+    p.push("    __poke(__ptr(h) + 16, resolve)")
+    p.push("    return __syscall(437, 0 - 100, __ptr(cstr(path)), __ptr(h), 24, 0, 0)")
+    p.push("")
     p.push("# بازکردن `name` نسبی به توصیف‌گر پوشهٔ `dirfd` (همان openat با dirfd به‌جای AT_FDCWD).")
     p.push("# `flags` مثل open_read (0) یا open_write (577)؛ برای پوشهٔ درونی 65536 (O_DIRECTORY).")
     p.push("pub unsafe fn open_in(dirfd: Int, name: Str, flags: Int) -> Int:")
@@ -40330,7 +40342,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "212551467-471456538"
+    return "77287955-207113314"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
