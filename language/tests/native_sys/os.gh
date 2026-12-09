@@ -1601,6 +1601,19 @@ unsafe:
     print(list_xattr(lp), list_link_xattr(lp))
     print(set_link_xattr(lp, "user.l", "9", 0) == -1, del_link_xattr(lp, "user.l") == -1)
 
+# کلید محافظت حافظه (۳۳۰ = pkey_alloc، ۳۳۱ = pkey_free، ۳۲۹ = pkey_mprotect): کلید
+# تازه گرفته می‌شود، روی نگاشت می‌نشیند، کلیدِ بیرون از بازهٔ ۱۶ کلید ۲۲- (EINVAL)
+# می‌دهد، و کلیدی که یک بار آزاد شده بار دوم هم ۲۲- می‌گیرد.
+unsafe:
+    let k = memory_key(0, 0)
+    print(k > 0, k < 16)
+    let m = mmap_anon(4096)
+    print(protect_key(m, 4096, 0, k) == 0)
+    print(protect_key(m, 4096, 0, 16) == -22)
+    print(free_memory_key(k) == 0)
+    print(free_memory_key(k) == -22)
+    unmap(m, 4096)
+
 # سندباکس Landlock (۴۴۴ = create_ruleset، ۴۴۵ = add_rule، ۴۴۶ = restrict_self): نسخه
 # گزارش می‌شود، قاعدهٔ «زیر /tmp برای خواندن» پذیرفته می‌شود و پس از به‌کار بستن، خواندن
 # زیر /tmp آزاد و بیرونش با EACCES رد می‌شود. این هسته بدون no_new_privs هم می‌پذیرد

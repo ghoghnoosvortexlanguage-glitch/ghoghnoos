@@ -190,6 +190,7 @@ CI قرمز می‌شود. یعنی: **اگر این صفحه سبز است، ن
 ۹۳. [مرجع ۹۳ — سندباکس پرونده درون برنامه: `landlock_abi`، `landlock_ruleset`، `landlock_allow`، `landlock_restrict`](#مرجع-۹۳--سندباکس-پرونده-درون-برنامه-landlock_abi-landlock_ruleset-landlock_allow-landlock_restrict)
 ۹۴. [مرجع ۹۴ — ویژگی های گسترده با توصیف گر: `fd_set_xattr`، `fd_get_xattr`، `fd_list_xattr`، `fd_del_xattr`](#مرجع-۹۴--ویژگی-های-گسترده-با-توصیف-گر-fd_set_xattr-fd_get_xattr-fd_list_xattr-fd_del_xattr)
 ۹۵. [مرجع ۹۵ — ویژگی های گسترده روی خود پیوند: `set_link_xattr`، `get_link_xattr`، `list_link_xattr`، `del_link_xattr`](#مرجع-۹۵--ویژگی-های-گسترده-روی-خود-پیوند-set_link_xattr-get_link_xattr-list_link_xattr-del_link_xattr)
+۹۶. [مرجع ۹۶ — کلید محافظت حافظه: `memory_key`، `protect_key` و `free_memory_key`](#مرجع-۹۶--کلید-محافظت-حافظه-memory_key-protect_key-و-free_memory_key)
 
 ## گام ۱ — پیش از شروع: ساخت و اجرا
 
@@ -9047,3 +9048,32 @@ true
 ["user.a"] []
 true true
 ```
+
+## مرجع ۹۶ — کلید محافظت حافظه: `memory_key`، `protect_key` و `free_memory_key`
+
+مجوزِ صفحه را می‌توان با `mprotect` عوض کرد، ولی آن کار جدول صفحه را دست می‌زند و رخنهٔ گران‌قیمتی است. پردازنده‌های امروزی راه ارزان‌تری دارند: هر نگاشت می‌تواند به یکی از ۱۶ «کلید محافظت حافظه» بسته شود و نرم‌افزار با یک دستور، دسترسیِ همهٔ صفحه‌های همان کلید را در همان رشته عوض کند. هسته سه فراخوان برای این کار می‌دهد: `memory_key(flags, rights)` (۳۳۰) کلید تازه می‌گیرد، `protect_key(addr, size, prot, key)` (۳۲۹) نگاشت را با آن کلید محافظت می‌کند و `free_memory_key(key)` (۳۳۱) کلید را برمی‌گرداند.
+
+کلید صفر یعنی «بی‌کلید» و هر فرایند بی‌اجازهٔ اضافی می‌تواند تا ۱۵ کلید بگیرد. `rights` سه بیت است: ۱ نوشتن را ممنوع می‌کند، ۲ خواندن و نوشتن را، ۴ اجرا را. کلیدی که بیرون از بازهٔ ۱۶ باشد `EINVAL` (۲۲-) می‌گیرد و کلیدِ آزادشده هم بار دوم همان ۲۲- را می‌دهد، چون دیگر به این فرایند تعلق ندارد.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let k = memory_key(0, 0)
+    print(k > 0, k < 16)
+    let m = mmap_anon(4096)
+    print(protect_key(m, 4096, 0, k) == 0)
+    print(protect_key(m, 4096, 0, 16) == -22)
+    print(free_memory_key(k) == 0)
+    print(free_memory_key(k) == -22)
+    unmap(m, 4096)
+```
+```text
+true true
+true
+true
+true
+true
+```
+
+این کلیدها همان چیزی هستند که کتابخانه‌های سخت‌گیر با آن دادهٔ حساس را در بیشترِ زمانِ اجرا خواندن‌نشدنی نگه می‌دارند: نگاشت با کلید بسته می‌شود، پیش از هر دسترسی یک دستور دسترسی را باز می‌کند و بعد بسته می‌شود، و هیچ فراخوان سیستمی در این میان نیست.

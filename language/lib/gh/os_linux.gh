@@ -3342,3 +3342,21 @@ pub unsafe fn seccomp_allow_all() -> Int:
     let prog = __buf(8)
     bpf_insn(prog, 0, 6, 2147418112)
     return seccomp_filter(prog, 1)
+
+# کلید محافظت حافظه (۳۳۰ = pkey_alloc): هر فرایند ۱۶ کلید دارد و کلید صفر یعنی
+# «بی‌کلید»؛ بقیه با این فراخوان گرفته می‌شوند. `flags` امروز باید صفر باشد و
+# `rights` سه بیتِ اجازه است: ۱ = نوشتن ممنوع، ۲ = خواندن و نوشتن ممنوع، ۴ = اجرا
+# ممنوع. خروجی شمارهٔ کلید (کمتر از ۱۶) یا عدد منفی.
+pub unsafe fn memory_key(flags: Int, rights: Int) -> Int:
+    return __syscall(330, flags, rights, 0, 0, 0, 0)
+
+# آزادکردنِ کلید (۳۳۱ = pkey_free). کلیدی که یک بار آزاد شده دوباره ۲۲- (EINVAL)
+# می‌دهد و کلیدش به استخر برمی‌گردد.
+pub unsafe fn free_memory_key(key: Int) -> Int:
+    return __syscall(331, key, 0, 0, 0, 0, 0)
+
+# نشاندنِ کلید روی یک نگاشت (۳۲۹ = pkey_mprotect): مثل mprotect است و مجوزِ صفحه را
+# هم عوض می‌کند، ولی نگاشت را به کلید می‌بندد تا بعداً با یک دستورِ سخت‌افزاری، بی‌آنکه
+# جدول صفحه دست بخورد، دسترسی‌اش عوض شود. کلیدِ نامعتبر ۲۲- (EINVAL) می‌دهد.
+pub unsafe fn protect_key(addr: Int, size: Int, prot: Int, key: Int) -> Int:
+    return __syscall(329, addr, size, prot, key, 0, 0)

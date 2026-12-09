@@ -28108,6 +28108,24 @@ fn emb_53() -> Str:
     p.push("    bpf_insn(prog, 0, 6, 2147418112)")
     p.push("    return seccomp_filter(prog, 1)")
     p.push("")
+    p.push("# کلید محافظت حافظه (۳۳۰ = pkey_alloc): هر فرایند ۱۶ کلید دارد و کلید صفر یعنی")
+    p.push("# «بی‌کلید»؛ بقیه با این فراخوان گرفته می‌شوند. `flags` امروز باید صفر باشد و")
+    p.push("# `rights` سه بیتِ اجازه است: ۱ = نوشتن ممنوع، ۲ = خواندن و نوشتن ممنوع، ۴ = اجرا")
+    p.push("# ممنوع. خروجی شمارهٔ کلید (کمتر از ۱۶) یا عدد منفی.")
+    p.push("pub unsafe fn memory_key(flags: Int, rights: Int) -> Int:")
+    p.push("    return __syscall(330, flags, rights, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# آزادکردنِ کلید (۳۳۱ = pkey_free). کلیدی که یک بار آزاد شده دوباره ۲۲- (EINVAL)")
+    p.push("# می‌دهد و کلیدش به استخر برمی‌گردد.")
+    p.push("pub unsafe fn free_memory_key(key: Int) -> Int:")
+    p.push("    return __syscall(331, key, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# نشاندنِ کلید روی یک نگاشت (۳۲۹ = pkey_mprotect): مثل mprotect است و مجوزِ صفحه را")
+    p.push("# هم عوض می‌کند، ولی نگاشت را به کلید می‌بندد تا بعداً با یک دستورِ سخت‌افزاری، بی‌آنکه")
+    p.push("# جدول صفحه دست بخورد، دسترسی‌اش عوض شود. کلیدِ نامعتبر ۲۲- (EINVAL) می‌دهد.")
+    p.push("pub unsafe fn protect_key(addr: Int, size: Int, prot: Int, key: Int) -> Int:")
+    p.push("    return __syscall(329, addr, size, prot, key, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -40096,7 +40114,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "731379602-203435457"
+    return "110715785-795238205"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
