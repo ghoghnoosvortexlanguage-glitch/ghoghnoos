@@ -2868,6 +2868,22 @@ pub unsafe fn sem_change(id: Int, num: Int, delta: Int, flags: Int) -> Int:
     __poke32(__ptr(op) + 4, flags & 65535)
     return __syscall(65, id, __ptr(op), 1, 0, 0, 0)
 
+# همان عمل اتمی `sem_change` ولی با مهلتِ میلی‌ثانیه‌ای (۲۲۰ = semtimedop). مزیتش
+# بر `sem_change` این است که هرگز بی‌پایان منتظر نمی‌ماند: `ms` صفر یعنی همین حالا
+# و اگر سمافور آماده نبود ۱۱- (EAGAIN) می‌دهد، و `ms` مثبت یعنی تا آن مهلت صبر کن و
+# بعد همان خطا را بده. `ms` منفی یعنی رفتار `sem_change` (ساختار مهلت صفر فرستاده
+# می‌شود و انتظار بی‌کران است). صفر یعنی عمل انجام شد.
+pub unsafe fn sem_change_timed(id: Int, num: Int, delta: Int, flags: Int, ms: Int) -> Int:
+    let op = __buf(8)
+    __poke32(__ptr(op), num + (delta & 65535) * 65536)
+    __poke32(__ptr(op) + 4, flags & 65535)
+    if ms < 0:
+        return __syscall(220, id, __ptr(op), 1, 0, 0, 0)
+    let ts = __buf(16)
+    __poke(__ptr(ts), ms / 1000)
+    __poke(__ptr(ts) + 8, (ms % 1000) * 1000000)
+    return __syscall(220, id, __ptr(op), 1, __ptr(ts), 0, 0)
+
 # ساختن صف پیام SysV (۶۸ = msgget). کلید صفر صف خصوصی می‌سازد و پرچم
 # `IPC_CREAT|0600` عدد ۸۹۶ است؛ شناسهٔ نامنفی موفق و ۱- خطا.
 pub unsafe fn msg_queue(key: Int, flags: Int) -> Int:

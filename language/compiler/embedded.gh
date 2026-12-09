@@ -27633,6 +27633,22 @@ fn emb_53() -> Str:
     p.push("    __poke32(__ptr(op) + 4, flags & 65535)")
     p.push("    return __syscall(65, id, __ptr(op), 1, 0, 0, 0)")
     p.push("")
+    p.push("# همان عمل اتمی `sem_change` ولی با مهلتِ میلی‌ثانیه‌ای (۲۲۰ = semtimedop). مزیتش")
+    p.push("# بر `sem_change` این است که هرگز بی‌پایان منتظر نمی‌ماند: `ms` صفر یعنی همین حالا")
+    p.push("# و اگر سمافور آماده نبود ۱۱- (EAGAIN) می‌دهد، و `ms` مثبت یعنی تا آن مهلت صبر کن و")
+    p.push("# بعد همان خطا را بده. `ms` منفی یعنی رفتار `sem_change` (ساختار مهلت صفر فرستاده")
+    p.push("# می‌شود و انتظار بی‌کران است). صفر یعنی عمل انجام شد.")
+    p.push("pub unsafe fn sem_change_timed(id: Int, num: Int, delta: Int, flags: Int, ms: Int) -> Int:")
+    p.push("    let op = __buf(8)")
+    p.push("    __poke32(__ptr(op), num + (delta & 65535) * 65536)")
+    p.push("    __poke32(__ptr(op) + 4, flags & 65535)")
+    p.push("    if ms < 0:")
+    p.push("        return __syscall(220, id, __ptr(op), 1, 0, 0, 0)")
+    p.push("    let ts = __buf(16)")
+    p.push("    __poke(__ptr(ts), ms / 1000)")
+    p.push("    __poke(__ptr(ts) + 8, (ms % 1000) * 1000000)")
+    p.push("    return __syscall(220, id, __ptr(op), 1, __ptr(ts), 0, 0)")
+    p.push("")
     p.push("# ساختن صف پیام SysV (۶۸ = msgget). کلید صفر صف خصوصی می‌سازد و پرچم")
     p.push("# `IPC_CREAT|0600` عدد ۸۹۶ است؛ شناسهٔ نامنفی موفق و ۱- خطا.")
     p.push("pub unsafe fn msg_queue(key: Int, flags: Int) -> Int:")
@@ -39781,7 +39797,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "265033526-690846177"
+    return "456614513-102926401"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

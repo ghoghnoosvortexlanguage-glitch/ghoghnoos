@@ -1474,3 +1474,12 @@ unsafe:
     print(signal_thread(getpid(), thread_id(), 0), thread_alive(getpid(), thread_id()))
     print(signal_thread(getpid(), 999999, 0), thread_alive(getpid(), 999999))
     print(thread_alive(getpid() + 100000, thread_id()))
+
+# عمل اتمی با مهلت (۲۲۰ = semtimedop): سمافورِ خالی با مهلت صفر بی‌درنگ ۱۱- می‌دهد،
+# آزادسازی مقدار را یکی بالا می‌برد و گرفتن بعدی موفق است.
+unsafe:
+    let se = sem_new(0, 1, 896)
+    print(sem_control(se, 0, 16, 1))
+    print(sem_change_timed(se, 0, 0 - 1, 0, 0), sem_change_timed(se, 0, 0 - 1, 0, 0))
+    print(sem_change_timed(se, 0, 1, 0, 0), sem_control(se, 0, 12, 0))
+    print(sem_control(se, 0, 0, 0))
