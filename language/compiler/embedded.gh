@@ -27411,6 +27411,14 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn futex_wake(addr: Int, n: Int) -> Int:")
     p.push("    return __syscall(202, addr, 1, n, 0, 0, 0)")
     p.push("")
+    p.push("# جابه‌جا کردن خوابیده‌های یک نشانی به نشانی دیگر (۲۰۲ = futex؛ کار ۳ = FUTEX_REQUEUE).")
+    p.push("# `wake_n` نفر اول بیدار می‌شوند و `move_n` نفر بعدی به `addr2` منتقل می‌شوند تا با")
+    p.push("# `futex_wake` روی نشانی تازه بیدار شوند؛ با `wake_n` صفر هیچ‌کس بیدار نمی‌شود و فقط")
+    p.push("# جابه‌جایی رخ می‌دهد. این کارِ الگوی «قفل را به دیگری بسپار» است: منتظرانِ یک قفل را")
+    p.push("# یک‌جا به صف قفلِ بعدی می‌برند. خروجی شمار جابه‌جاشده‌هاست؛ نشانی نامعتبر ۱۴- (EFAULT).")
+    p.push("pub unsafe fn futex_requeue(addr: Int, wake_n: Int, move_n: Int, addr2: Int) -> Int:")
+    p.push("    return __syscall(202, addr, 3, wake_n, move_n, addr2, 0)")
+    p.push("")
     p.push("# خوابیدن روی چند futex هم‌زمان (۴۴۹ = futex_waitv). `vals` و `addrs` هم‌طول‌اند؛")
     p.push("# رشته تا وقتی همهٔ خانه‌ها برابر انتظارشان باشند می‌خوابد و با اولین بیدارشدن یا")
     p.push("# گذشت `timeout_ns` برمی‌خیزد. برخلاف `futex_wait` که یک‌جا است، این یکی چند نشانی")
@@ -40308,7 +40316,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "308809430-800022507"
+    return "436138167-517199801"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

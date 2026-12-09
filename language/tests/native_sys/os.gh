@@ -1750,3 +1750,25 @@ unsafe:
     print(__syscall(281, 9999, __ptr(evb), 4, 0, 0, 8))
     close(pr2)
     close(pw2)
+
+# جابه‌جایی خوابیده‌های futex (۴۵۶ = futex_requeue): فرزند روی نشانی مشترک می‌خوابد
+# و با `wake_n` صفر فقط جابه‌جا می‌شود (۱)؛ بیدارکردن روی نشانی تازه او را بیدار
+# می‌کند (۱). بدون منتظر صفر و نشانی نامعتبر ۱۴- است.
+unsafe:
+    let sh = __syscall(9, 0, 4096, 3, 33, 0 - 1, 0)
+    let rk = fork_child()
+    if rk == 0:
+        __poke32(sh, 1)
+        futex_wait(sh + 4, 0, 0)
+        __poke32(sh + 12, 1)
+        exit_now(0)
+    var k = 0
+    while __peek32(sh) == 0 and k < 100000000:
+        k = k + 1
+    print(futex_requeue(sh + 4, 0, 1, sh + 8))
+    print(futex_wake(sh + 8, 1))
+    wait_child(rk)
+    print(__peek32(sh + 12))
+    print(futex_requeue(sh + 4, 0, 1, sh + 8))
+    print(futex_requeue(0, 0, 1, sh + 8) == -14)
+    unmap(sh, 4096)

@@ -9328,3 +9328,36 @@ unsafe:
 [1, 0]
 -9
 ```
+
+## مرجع ۱۰۶ — جابه‌جا کردن منتظران futex: `futex_requeue`
+
+`futex_requeue(addr, wake_n, move_n, addr2)` (۲۰۲ با کار ۳) منتظرانِ یک نشانی را جابه‌جا می‌کند: `wake_n` نفر اول بیدار می‌شوند و `move_n` نفر بعدی به صف `addr2` می‌روند. با `wake_n` صفر هیچ‌کس بیدار نمی‌شود و فقط جابه‌جایی رخ می‌دهد. این کارِ الگوی «قفل را به دیگری بسپار» است. خروجی شمار جابه‌جاشده‌هاست؛ نشانی نامعتبر `-14` می‌دهد.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let sh = __syscall(9, 0, 4096, 3, 33, 0 - 1, 0)
+    let kid = fork_child()
+    if kid == 0:
+        __poke32(sh, 1)
+        futex_wait(sh + 4, 0, 0)
+        __poke32(sh + 12, 1)
+        exit_now(0)
+    var i = 0
+    while __peek32(sh) == 0 and i < 100000000:
+        i = i + 1
+    print(futex_requeue(sh + 4, 0, 1, sh + 8))
+    print(futex_wake(sh + 8, 1))
+    wait_child(kid)
+    print(__peek32(sh + 12))
+    print(futex_requeue(sh + 4, 0, 1, sh + 8))
+    print(futex_requeue(0, 0, 1, sh + 8) == -14)
+```
+```text
+1
+1
+1
+0
+true
+```
