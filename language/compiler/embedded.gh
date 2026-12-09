@@ -27776,6 +27776,20 @@ fn emb_53() -> Str:
     p.push("        z = z + 1")
     p.push("    return __syscall(425, entries, params, 0, 0, 0, 0)")
     p.push("")
+    p.push("# صف io_uring با رشتهٔ پیمایش (۴۲۵ با پرچم ۱۶ = IORING_SETUP_SQPOLL). هسته یک رشتهٔ")
+    p.push("# هسته‌ای می‌سازد که خودش صف را می‌کشد و فراخوانی سیستم enter لازم نمی‌ماند.")
+    p.push("# اندازه‌گیری‌شده: صف ساخته می‌شود ولی تا توصیف‌گرش بسته نشود، برنامه در پایان")
+    p.push("# معلق می‌ماند چون آن رشته هنوز زنده است — بستنِ صف بخشی از کار با این حالت است.")
+    p.push("pub unsafe fn uring_poll_setup(entries: Int) -> Int:")
+    p.push("    let q = __buf(120)")
+    p.push("    var z = 0")
+    p.push("    while z < 120:")
+    p.push("        __pokeb(__ptr(q) + z, 0)")
+    p.push("        z = z + 1")
+    p.push("    __poke32(__ptr(q), entries)")
+    p.push("    __poke32(__ptr(q) + 8, 16)")
+    p.push("    return __syscall(425, entries, __ptr(q), 0, 0, 0, 0)")
+    p.push("")
     p.push("# یک عملیات NOP در io_uring: راه‌اندازی، نقشه‌کردن سه حلقه، نوشتن یک SQE،")
     p.push("# فرستادن و منتظر ماندن تا CQE برسد؛ جفت [res، user_data] برمی‌گردد.")
     p.push("# res صفر یعنی عملیات بی‌خطا تمام شد و user_data همان عددی است که خودمان")
@@ -40574,7 +40588,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "283800350-886259261"
+    return "81073176-916162974"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

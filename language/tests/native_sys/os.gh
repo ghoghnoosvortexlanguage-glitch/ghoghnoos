@@ -1977,3 +1977,10 @@ unsafe:
     print(aio_read(bc, 9999, 0, 32))
     print(aio_destroy(bc))
     print(aio_read(bc, bfd, 0, 32))
+
+unsafe:
+    # io_uring با رشتهٔ پیمایش (۴۲۵ با پرچم ۱۶): صف ساخته می‌شود و بستنش لازم است
+    let uc = uring_poll_setup(8)
+    print(uc > 0)
+    print(close(uc))
+    print(uring_poll_setup(0))

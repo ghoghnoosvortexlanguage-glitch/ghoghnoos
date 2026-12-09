@@ -3011,6 +3011,20 @@ pub unsafe fn uring_setup(entries: Int, params: Int) -> Int:
         z = z + 1
     return __syscall(425, entries, params, 0, 0, 0, 0)
 
+# صف io_uring با رشتهٔ پیمایش (۴۲۵ با پرچم ۱۶ = IORING_SETUP_SQPOLL). هسته یک رشتهٔ
+# هسته‌ای می‌سازد که خودش صف را می‌کشد و فراخوانی سیستم enter لازم نمی‌ماند.
+# اندازه‌گیری‌شده: صف ساخته می‌شود ولی تا توصیف‌گرش بسته نشود، برنامه در پایان
+# معلق می‌ماند چون آن رشته هنوز زنده است — بستنِ صف بخشی از کار با این حالت است.
+pub unsafe fn uring_poll_setup(entries: Int) -> Int:
+    let q = __buf(120)
+    var z = 0
+    while z < 120:
+        __pokeb(__ptr(q) + z, 0)
+        z = z + 1
+    __poke32(__ptr(q), entries)
+    __poke32(__ptr(q) + 8, 16)
+    return __syscall(425, entries, __ptr(q), 0, 0, 0, 0)
+
 # یک عملیات NOP در io_uring: راه‌اندازی، نقشه‌کردن سه حلقه، نوشتن یک SQE،
 # فرستادن و منتظر ماندن تا CQE برسد؛ جفت [res، user_data] برمی‌گردد.
 # res صفر یعنی عملیات بی‌خطا تمام شد و user_data همان عددی است که خودمان
