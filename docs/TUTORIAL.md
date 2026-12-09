@@ -9257,3 +9257,27 @@ unsafe:
 true true
 -9
 ```
+
+## مرجع ۱۰۳ — انتظار با مجموعهٔ بیت‌ها: `select_ready`
+
+`select_ready(fds, for_write, timeout_ns)` (۲۷۰ = pselect6) خانوادهٔ قدیمیِ `select` است: به جای فهرست رویدادهای `poll`، توصیف‌گرها را در مجموعه‌ای از بیت‌ها می‌گذارد و پس از بازگشت بیت‌های آماده را می‌خواند. فهرست توصیف‌گرهای آماده را به همان ترتیبی که دادید برمی‌گرداند؛ فهرست خالی یعنی هیچ‌کدام در این مدت آماده نشد. `timeout_ns` منفی یعنی تا ابد و صفر یعنی فقط یک‌بار بپرس.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let p = new_pipe()
+    let r = fd_at(p, 0)
+    let w = fd_at(p, 1)
+    write_all(w, "x")
+    print(len(select_ready([r], false, 0)))
+    print(len(select_ready([w], true, 0)))
+    print(len(select_ready([w], false, 0)))
+    print(len(select_ready([], false, -1)))
+```
+```text
+1
+1
+0
+0
+```

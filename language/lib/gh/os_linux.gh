@@ -1946,6 +1946,51 @@ pub unsafe fn poll_ready_mask(fds: [Int], for_write: Bool, timeout_ns: Int, mask
         i = i + 1
     return out
 
+# انتظار با مجموعهٔ توصیف‌گرها (۲۷۰ = pselect6): ریشهٔ قدیمیِ select — مجموعهٔ
+# بیت‌ها به جای فهرست رویداد. توصیف‌گرهای `fds` در مجموعهٔ خواندن یا نوشتن گذاشته
+# می‌شوند و پس از بازگشت بیتِ آماده‌شده‌ها برمی‌آید. `timeout_ns` منفی یعنی تا ابد،
+# صفر یعنی فقط یک‌بار بپرس. ستِ سیگنال صفر می‌ماند (نشانگرِ آخر صفر است). محدودیت
+# درست‌کردنیِ select: شمارهٔ توصیف‌گر باید زیر ۱۰۲۴ باشد و بالای ۶۳ را کدسازِ زبان
+# در یک واژهٔ ۶۴بیتی جا نمی‌دهد، پس بی‌خطا نادیده گرفته می‌شود.
+pub unsafe fn select_ready(fds: [Int], for_write: Bool, timeout_ns: Int) -> [Int]:
+    var out: [Int] = []
+    let n = len(fds)
+    if n == 0:
+        return out
+    let b = __buf(128)
+    var i = 0
+    while i < 16:
+        __poke(__ptr(b) + i * 8, 0)
+        i = i + 1
+    var nfds = 0
+    for fd in fds:
+        if fd >= 0 and fd < 64:
+            let w = __peek(__ptr(b))
+            __poke(__ptr(b), w + (1 << fd))
+            if fd + 1 > nfds:
+                nfds = fd + 1
+    if nfds == 0:
+        return out
+    let ts = __buf(16)
+    var tsp = 0
+    if timeout_ns >= 0:
+        __poke(__ptr(ts), timeout_ns / 1000000000)
+        __poke(__ptr(ts) + 8, timeout_ns % 1000000000)
+        tsp = __ptr(ts)
+    if for_write:
+        if __syscall(270, nfds, 0, __ptr(b), 0, tsp, 0) < 0:
+            return out
+    else:
+        if __syscall(270, nfds, __ptr(b), 0, 0, tsp, 0) < 0:
+            return out
+    i = 0
+    for fd in fds:
+        if fd >= 0 and fd < 64:
+            if __peek(__ptr(b)) / (1 << fd) % 2 != 0:
+                out.push(fd)
+        i = i + 1
+    return out
+
 # خوابیدن به اندازهٔ `n` نانوثانیه (۳۵ = nanosleep). ساختار زمان دو فیلد ۶۴بیتی
 # است (ثانیه در ۰، نانوثانیه در ۸) و نوشتن حافظه در زبان ۳۲بیتی است، پس هر فیلد
 # از دو نیمه نوشته می‌شود؛ نیمهٔ بالا صفر است چون `n` مثبت و ۶۴بیتی است.

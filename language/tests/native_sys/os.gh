@@ -1708,3 +1708,17 @@ unsafe:
     print(__peek32(__ptr(c1)) == 0x61616161, __peek32(__ptr(c2)) == 0x62626262)
     print(writev_at(9999, 0, [__ptr(b1)], [4]))
     close(f)
+
+# انتظار با مجموعهٔ بیت‌ها (۲۷۰ = pselect6): سر خواندنِ لوله پس از نوشتن آماده است،
+# سر نوشتن آماده است ولی برای خواندن نه، و فهرست خالی همیشه خالی برمی‌گردد.
+unsafe:
+    let sp = new_pipe()
+    let spr = fd_at(sp, 0)
+    let spw = fd_at(sp, 1)
+    write_all(spw, "x")
+    print(select_ready([spr], false, 0))
+    print(select_ready([spw], true, 0))
+    print(select_ready([spw], false, 0))
+    print(select_ready([], false, -1))
+    close(spr)
+    close(spw)
