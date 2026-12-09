@@ -28489,6 +28489,39 @@ fn emb_53() -> Str:
     p.push("        i += 1")
     p.push("    return __syscall(295, fd, __ptr(v), n, at, 0, 0)")
     p.push("")
+    p.push("# حالت زمان‌گیری فرایند (۱۵۷ = prctl با کار ۲۹ = PR_GET_TIMING). اندازه‌گیری‌شده روی")
+    p.push("# این هسته: همیشه صفر می‌دهد و روشن‌کردنش با کار ۳۰ هم آن را تغییر نمی‌دهد، یعنی این")
+    p.push("# هسته قید را نگه نمی‌دارد.")
+    p.push("pub unsafe fn timing_mode() -> Int:")
+    p.push("    return __syscall(157, 29, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# روشن کردن حالت زمان‌گیری (۱۵۷ = prctl با کار ۳۰ = PR_SET_TIMING). اندازه‌گیری‌شده:")
+    p.push("# این هسته هر مقداری را می‌پذیرد و ۵۰۰۰۰ برمی‌گرداند نه صفر، و خواندن با کار ۲۹")
+    p.push("# همچنان صفر است؛ پس مقدار برگشتی را همان‌طور که هست ببینید، نه با فرض صفر.")
+    p.push("pub unsafe fn set_timing(mode: Int) -> Int:")
+    p.push("    return __syscall(157, 30, mode, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# آیا «صفحه‌های بزرگ شفاف» برای این فرایند خاموش است؟ (۱۵۷ = prctl با کار ۴۲ =")
+    p.push("# PR_GET_THP_DISABLE). ۱ یعنی خاموش. برخلاف قید ننویس‌و‌اجرا این یکی برداشتنی است.")
+    p.push("pub unsafe fn thp_disabled() -> Bool:")
+    p.push("    return __syscall(157, 42, 0, 0, 0, 0, 0) == 1")
+    p.push("")
+    p.push("# خاموش یا روشن کردن صفحه‌های بزرگ شفاف (۱۵۷ = prctl با کار ۴۱ = PR_SET_THP_DISABLE).")
+    p.push("# اندازه‌گیری‌شده: ۱ خاموش می‌کند و صفر دوباره روشن؛ هر دو صفر برمی‌گردانند.")
+    p.push("pub unsafe fn set_thp_disabled(off: Int) -> Int:")
+    p.push("    return __syscall(157, 41, off, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# نشانی clear_child_tid این رشته (۱۵۷ = prctl با کار ۴۰ = PR_GET_TID_ADDRESS) در فهرستی")
+    p.push("# یک‌عضوی. هسته نشانی را در جایی می‌نویسد که آرگومان دوم نشان می‌دهد، پس باید بافر")
+    p.push("# واقعی بدهیم؛ با نشانی صفر EFAULT (۱۴-) می‌گیریم و آن‌وقت فهرست خالی است. رشتهٔ اصلی")
+    p.push("# که با pthread ساخته نشده مقدار صفر دارد، پس صفر خطا نیست — برای همین فهرست لازم است.")
+    p.push("pub unsafe fn tid_address() -> [Int]:")
+    p.push("    let b = __buf(8)")
+    p.push("    __poke(__ptr(b), 0)")
+    p.push("    if __syscall(157, 40, __ptr(b), 0, 0, 0, 0) != 0:")
+    p.push("        return []")
+    p.push("    return [__peek(__ptr(b))]")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -40477,7 +40510,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "67013019-859010370"
+    return "427489454-60070423"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

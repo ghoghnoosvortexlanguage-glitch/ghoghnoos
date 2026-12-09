@@ -1916,3 +1916,16 @@ unsafe:
             exit_now(6)
         exit_now(0)
     print(wait_child(sd)[0])
+
+unsafe:
+    # prctl: timing 29/30، صفحه‌های بزرگ شفاف 41/42، نشانی clear_child_tid 40
+    print(len(tid_address()))
+    print(tid_address()[0])
+    print(timing_mode())
+    print(set_timing(1))
+    print(timing_mode())
+    print(thp_disabled())
+    print(set_thp_disabled(1))
+    print(thp_disabled())
+    print(set_thp_disabled(0))
+    print(thp_disabled())
