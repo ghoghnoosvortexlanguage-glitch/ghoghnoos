@@ -1545,3 +1545,29 @@ unsafe:
     print(len(cs) == 5, cs[0] >= 1, cs[1] == 0)
     print(len(cache_stat(9999, 0, 4096)) == 0)
     close(fd)
+
+# خواب چندگانهٔ futex (۴۴۹ = futex_waitv): مقدار ناهمخوان EAGAIN می‌دهد، مقدار هم‌خوان
+# بدون بیدارکننده تا پِرانِ زمان می‌خوابد و پس از آن ETIMEDOUT؛ شمار صفر ورودی EINVAL.
+unsafe:
+    let cell = __buf(8)
+    print(futex_wait_many([99], [__ptr(cell)], 200000000) == -11)
+    print(futex_wait_many([0], [__ptr(cell)], 150000000) == -110)
+    let cell2 = __buf(8)
+    __poke(__ptr(cell2), 7)
+    print(futex_wait_many([0, 1], [__ptr(cell), __ptr(cell2)], 200000000) == -11)
+    print(futex_wait_many([], [], 0) == -22)
+
+# راهنمایی حافظهٔ فرایند دیگر (۴۴۰ = process_madvise): روی توصیف‌گر همین فرایند
+# صفحهٔ دست‌خورده، تخلیهٔ صفحه گزارش می‌شود؛ توصیف‌گر نامعتبر EBADF می‌دهد.
+unsafe:
+    let m = mmap_anon(4096)
+    __poke(m, 1)
+    let pd = pid_fd(getpid())
+    print(advise_process(pd, m, 4096, 21) == 4096)
+    print(advise_process(9999, m, 4096, 21) == -9)
+
+# فایل محرمانه (۴۴۷ = memfd_secret): باز کردن توصیف‌گر و بستنش درست است؛ نوشتن در
+# نگاشتش روی این هسته SIGBUS می‌دهد و آزموده و در آموزش ثبت شده است.
+unsafe:
+    let sfd = mem_fd_secret(0)
+    print(sfd >= 0, close(sfd) == 0)

@@ -2465,6 +2465,51 @@ pub unsafe fn futex_wait(addr: Int, expect: Int, timeout_ns: Int) -> Int:
 pub unsafe fn futex_wake(addr: Int, n: Int) -> Int:
     return __syscall(202, addr, 1, n, 0, 0, 0)
 
+# خوابیدن روی چند futex هم‌زمان (۴۴۹ = futex_waitv). `vals` و `addrs` هم‌طول‌اند؛
+# رشته تا وقتی همهٔ خانه‌ها برابر انتظارشان باشند می‌خوابد و با اولین بیدارشدن یا
+# گذشت `timeout_ns` برمی‌خیزد. برخلاف `futex_wait` که یک‌جا است، این یکی چند نشانی
+# را یک‌جا پوشش می‌دهد و بعد از `futex_waitv` واقعیِ هسته (نسخهٔ ۵.۱۶ به بعد) است.
+# خروجی مثل همیشه خام است: ۰ یعنی بیدار شد، ۱۱- یعنی یکی از مقادیر برابر انتظار نبود
+# (EAGAIN)، ۱۱۰- یعنی زمان تمام شد، ۲۲- یعنی ورودی ناساز (مثل صفر بودن `nr`).
+# اندازهٔ هر futex روی ۳۲بیت قفل است (پرچم ۲) و ساعت MONOTONIC.
+pub unsafe fn futex_wait_many(vals: [Int], addrs: [Int], timeout_ns: Int) -> Int:
+    let n = len(vals)
+    if n != len(addrs):
+        return 0 - 22
+    let b = __buf(n * 24)
+    var i = 0
+    while i < n:
+        let rec = __ptr(b) + i * 24
+        __poke(rec, vals[i])
+        __poke(rec + 8, addrs[i])
+        __pokeb(rec + 16, 2)
+        i = i + 1
+    if timeout_ns <= 0:
+        return __syscall(449, __ptr(b), n, 0, 0, 1, 0)
+    let t = __buf(16)
+    __poke(__ptr(t), timeout_ns / 1000000000)
+    __poke(__ptr(t) + 8, timeout_ns % 1000000000)
+    return __syscall(449, __ptr(b), n, 0, __ptr(t), 1, 0)
+
+# راهنمایی به هسته دربارهٔ حافظهٔ «فرایند دیگر» (۴۴۰ = process_madvise) از راه
+# توصیف‌گر فرایند (`pid_fd`). توصیهٔ کاربردی: ۲۰ = سرد کن (صفحه‌ها کاندید تخلیه می‌شوند
+# ولی محتوا می‌ماند) و ۲۱ = تخلیه کن (صفحه‌های تمیز بلافاصله آزاد می‌شوند). این هسته
+# توصیه‌های دیگر مثل ۴ را هم می‌پذیرد. خروجی شمار بایت‌های پوشش‌داده‌شده است؛ منفی
+# یعنی خطا (۹- = توصیف‌گر فرایند نامعتبر).
+pub unsafe fn advise_process(pidfd: Int, addr: Int, len: Int, advice: Int) -> Int:
+    let iov = __buf(16)
+    __poke(__ptr(iov), addr)
+    __poke(__ptr(iov) + 8, len)
+    return __syscall(440, pidfd, __ptr(iov), 1, advice, 0, 0)
+
+# فایلِ بی‌نامِ محرمانه (۴۴۷ = memfd_secret): محتوایش هرگز به حافظهٔ نهانِ صفحه و
+# فضای مبادله نمی‌رود و حتی هسته نمی‌تواند آن را بخواند. منفی یعنی خطا. هشدار اندازه‌گیری‌شده
+# روی این هسته (۷.۰.۰): خودِ توصیف‌گر و `close` درست کار می‌کنند، ولی نوشتن در صفحهٔ
+# نگاشت‌شده‌اش SIGBUS می‌دهد — پس اینجا فقط باز کردن و بستن را به کار ببرید و
+# نگاشتِ محرمانه را به نسل بعدِ هسته وانهید.
+pub unsafe fn mem_fd_secret(flags: Int) -> Int:
+    return __syscall(447, flags, 0, 0, 0, 0, 0)
+
 # گروه فرایندِ یک فرایند (۱۲۱ = getpgid؛ صفر یعنی همین فرایند). گروه همان چیزی است که
 # یک سیگنال به همهٔ اعضایش می‌رسد و پایانه با Ctrl-C به آن می‌فرستد. منفی یعنی خطا.
 pub unsafe fn proc_group(pid: Int) -> Int:
