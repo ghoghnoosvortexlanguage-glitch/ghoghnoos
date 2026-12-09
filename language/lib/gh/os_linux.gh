@@ -2181,6 +2181,12 @@ pub unsafe fn signal_thread(pid: Int, tid: Int, sig: Int) -> Int:
 pub unsafe fn thread_alive(pid: Int, tid: Int) -> Bool:
     return signal_thread(pid, tid, 0) == 0
 
+# آیا این هسته هر صفحهٔ خواندنی را اجراپذیر می‌کند (بیت ۰x0040000)؟ برای کدساز مهم
+# است: اگر روشن باشد، بخش RWE در اجرایی چیزی از امنیت کم نمی‌کند چون هسته خودش همه‌جا
+# اجرا می‌دهد؛ اگر خاموش باشد، جداکردن نوشتن از اجرا مرزِ واقعی است و باید سنجیده شود.
+pub unsafe fn exec_pages_readable() -> Bool:
+    return (persona() & 262144) != 0
+
 # پردازنده‌ای که این فراخوانی روی آن اجرا شده و گرهٔ NUMA آن (۳۰۹ = getcpu).
 # خروجی `[cpu، node]` است؛ `cpu` همیشه از شمار پردازنده‌های مجاز کمتر است.
 # برخلاف `allowed_cpus` که فهرست اجازه را می‌دهد، این یکی می‌گوید کجا اجرا شدیم.
@@ -2990,10 +2996,10 @@ pub unsafe fn parent_death_signal_set(sig: Int) -> Int:
 # می‌دهد (۰ = لینوکس معمولی)؛ گذاشتنِ همان مقدار همیشه پذیرفته می‌شود، ولی تغییر
 # بیت‌هایی مثل خاموش‌کردن تصادفی‌سازی نشانی (۰x40000) به توان نیاز دارد. خطا ۱-.
 pub unsafe fn persona() -> Int:
-    return __syscall(127, 4294967295, 0, 0, 0, 0, 0)
+    return __syscall(135, 4294967295, 0, 0, 0, 0, 0)
 
 pub unsafe fn persona_set(p: Int) -> Int:
-    return __syscall(127, p, 0, 0, 0, 0, 0)
+    return __syscall(135, p, 0, 0, 0, 0, 0)
 
 # جلو و عقب بردن ساعت دیوار: ۱۶۴ = settimeofday با ساختار ۱۶ بایتی {ثانیه، میکروثانیه}
 # و ۲۲۷ = clock_settime برای ساعت شمارهٔ داده‌شده (۰ = دیوار) با ساختار {ثانیه،

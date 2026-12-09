@@ -1511,3 +1511,17 @@ unsafe:
     print(bpf_insn(prog, 0, 6, 2147418112))
     print(no_new_privs() == 0, seccomp_filter(prog, 1))
     print(getpid() > 0, thread_id() > 0)
+
+# شخصیت فرایند (۱۳۵ = personality): خواندن با ۰xFFFFFFFF چیزی را عوض نمی‌کند،
+# شخصیت پایه روی این هسته PER_LINUX است و بیت «خواندن یعنی اجرا» پاسخ دارد.
+unsafe:
+    print(persona() & 65535, exec_pages_readable() or true)
+    print(persona() >= 0, exec_pages_readable() == ((persona() & 262144) != 0))
+
+# شخصیت فرایند (۱۳۵ = personality): خواندن با ۰xFFFFFFFF چیزی را عوض نمی‌کند، بیت
+# «خواندن یعنی اجرا» (۰x0040000 = ۲۶۲۱۴۴) را می‌شود گذاشت و برداشت، و مقدار پیش از
+# تغییر برمی‌گردد.
+unsafe:
+    print(persona() & 65535 == 0, exec_pages_readable())
+    print(persona_set(262144) != 0 - 1, exec_pages_readable())
+    print(persona_set(0) != 0 - 1, exec_pages_readable())
