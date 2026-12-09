@@ -1560,6 +1560,27 @@ pub unsafe fn get_socket_opt(fd: Int, opt: Int) -> Int:
         return 0 - 1
     return __peek32(__ptr(v))
 
+# گونهٔ پریز (۵۵ = getsockopt با گزینهٔ ۳ = SO_TYPE): ۱ جریان است و ۲ بسته‌ای.
+# روی توصیف‌گری که پریز نباشد `0 - 1` می‌دهد.
+pub unsafe fn socket_kind(fd: Int) -> Int:
+    return get_socket_opt(fd, 3)
+
+# هویت طرف مقابلِ پریز (گزینهٔ ۱۷ = SO_PEERCRED، ساختار `ucred` سه عدد ۳۲بیتی:
+# شناسهٔ فرایند، کاربر، گروه). پاسخ را خودِ هسته می‌دهد، پس طرف مقابل نمی‌تواند
+# جعلش کند؛ برای همین تصمیم دسترسی روی پریز یونیکس به آن تکیه می‌کند. پریزی که
+# با `new_socket_pair` ساخته شده طرف مقابلش خودِ همین فرایند است. خطا فهرست خالی.
+pub unsafe fn peer_cred(fd: Int) -> [Int]:
+    var out: [Int] = []
+    let v = __buf(12)
+    let n = __buf(4)
+    __poke32(__ptr(n), 12)
+    if __syscall(55, fd, 1, 17, __ptr(v), __ptr(n), 0) != 0:
+        return out
+    out.push(__peek32(__ptr(v)))
+    out.push(__peek32(__ptr(v) + 4))
+    out.push(__peek32(__ptr(v) + 8))
+    return out
+
 # ساختن یک گردانندهٔ epoll (۲۹۱ = epoll_create1 بی‌پرچم). یک توصیف‌گر است که
 # هزاران توصیف‌گر دیگر را می‌پاید؛ هسته فقط آماده‌ها را برمی‌گرداند، نه همه را.
 pub unsafe fn epoll_new() -> Int:

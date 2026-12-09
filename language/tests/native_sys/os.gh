@@ -1437,3 +1437,17 @@ unsafe:
     print(write_all(fd, "abcdefgh") == 8)
     print(advise_fd(fd, 0, 0, 3), advise_fd(fd, 0, 4, 2), advise_fd(fd, 0, 0, 99) < 0)
     print(advise_fd(999999, 0, 0, 3) < 0, close(fd), unlink_at(-100, p, 0))
+
+# گونهٔ پریز و هویت طرف مقابل (۵۵ = getsockopt با ۳ = SO_TYPE و ۱۷ = SO_PEERCRED):
+# جفت پریز هر دو جریان‌اند، طرف مقابلِ پریزِ جفت خودِ همین فرایند است و توصیف‌گر
+# ناموجود فهرست خالی و عدد منفی می‌دهد.
+unsafe:
+    let sp = new_socket_pair(1)
+    print(socket_kind(fd_at(sp, 0)), socket_kind(fd_at(sp, 1)))
+    let pc = peer_cred(fd_at(sp, 0))
+    print(len(pc), pc[0] == getpid(), pc[1] == getuid(), pc[2] == getgid())
+    print(len(peer_cred(999999)), socket_kind(999999) < 0)
+    let dg = new_socket(2)
+    let rf = open_read(join_path(root, "t.txt"))
+    print(socket_kind(dg), socket_kind(rf) < 0)
+    print(close(dg), close(rf), close(fd_at(sp, 0)), close(fd_at(sp, 1)))
