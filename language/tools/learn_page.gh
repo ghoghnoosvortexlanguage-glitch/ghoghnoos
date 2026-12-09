@@ -49,6 +49,7 @@ fn slug_of(t: Str) -> Str:
 # ---------------- تجزیهٔ markdown ----------------
 struct Head:
     lvl: Str
+    part: Str
     title: Str
     anchor: Str
 
@@ -56,30 +57,22 @@ fn qq_digit(c: Str) -> Bool:
     let k = ord(c)
     return (k >= 1776 and k <= 1785) or (k >= 48 and k <= 57)
 
+# سرصفحهٔ یک بخش: «## گام ۱۲ — عنوان» (مسیر یادگیری) یا «## مرجع ۵ — عنوان» (مرجع پیشرفته).
+# شماره و بخش از خود سرصفحه خوانده می‌شوند، پس هیچ شمارنده‌ای دستی نگه داشته نمی‌شود.
 fn head_of(line: Str) -> Head:
     let t = trim(substr(line, 3, len(line) - 3))
+    var part = ""
     var lvl = ""
     var title = t
-    if starts_with(t, "پله"):
-        let n = len(t)
-        var start = -1
-        var i = 0
-        while i < n:
-            if qq_digit(char_at(t, i)):
-                start = i
-                break
-            i = i + 1
-        if start >= 0:
-            var digits = ""
-            var j = start
-            while j < n and qq_digit(char_at(t, j)):
-                digits = digits + char_at(t, j)
-                j = j + 1
-            lvl = digits
-            title = trim(substr(t, j, n - j))
-            if starts_with(title, "—"):
-                title = trim(substr(title, 1, len(title) - 1))
-    return Head(lvl: lvl, title: title, anchor: slug_of(t))
+    let dash = find(t, "—", 0)
+    if dash > 1:
+        let label = trim(substr(t, 0, dash - 1))
+        for name in ["گام", "مرجع"]:
+            if starts_with(label, name + " "):
+                part = name
+                lvl = trim(substr(label, len(name) + 1, len(label) - len(name) - 1))
+                title = trim(substr(t, dash + 1, len(t) - dash - 1))
+    return Head(lvl: lvl, part: part, title: title, anchor: slug_of(t))
 
 fn scan_heads(lines: [Str]) -> [Head]:
     var heads: [Head] = []
@@ -92,7 +85,7 @@ fn scan_heads(lines: [Str]) -> [Head]:
                 continue
             let seen = used.get(h.anchor, "")
             if seen != "":
-                h = Head(lvl: h.lvl, title: h.title, anchor: h.anchor + "-" + seen)
+                h = Head(lvl: h.lvl, part: h.part, title: h.title, anchor: h.anchor + "-" + seen)
             let cnt = int(used.get(h.anchor, "0")) + 1
             used[h.anchor] = str(cnt)
             heads.push(h)
@@ -223,21 +216,74 @@ fn section_open(h: Head) -> Str:
 fn section_close() -> Str:
     return "</section>"
 
-# سرصفحهٔ بخش: نشان پله در کنار عنوان
+# نام خوانای هر بخش: «مسیر یادگیری» یا «مرجع پیشرفته»
+fn part_name(p: Str) -> Str:
+    if p == "مرجع":
+        return "مرجع پیشرفته"
+    return "مسیر یادگیری"
+
+# جای این بخش درون بخش خودش: [شماره، تعداد کل]. از خود فهرست سرصفحه‌ها شمرده می‌شود.
+fn part_pos(h: Head, heads: [Head], idx: Int) -> [Int]:
+    var total = 0
+    var seen = 0
+    var j = 0
+    for x in heads:
+        j = j + 1
+        if x.part == h.part:
+            total = total + 1
+            if j <= idx:
+                seen = seen + 1
+    return [seen, total]
+
+# سرصفحهٔ بخش: نشان «گام ۱۲» یا «مرجع ۵» در کنار عنوان
 fn step_head_html(h: Head) -> Str:
-    var badge = "شروع"
-    if h.lvl != "":
-        badge = "پله " + h.lvl
+    var badge = "بخش"
+    if h.part != "":
+        badge = h.part + " " + h.lvl
     let no = el_text("span", attr("class", "gh-step-no"), badge)
     let tt = el_text("h2", attr("class", "gh-step-h"), h.title)
     return el("div", attr("class", "gh-step-head"), no + tt)
 
-# نشانی کوتاه بالای هر بخش: «پله ۳ · بخش ۷ از ۵۸»
-fn crumb_html(h: Head, idx: Int, total: Int) -> Str:
-    var where = "پیش از شروع"
-    if h.lvl != "":
-        where = "پله " + h.lvl
-    return el_text("p", attr("class", "gh-crumb"), where + " · بخش \{idx:p} از \{total:p}")
+# نشانی کوتاه بالای هر بخش: «مسیر یادگیری · گام ۱۲ از ۶۷»
+fn crumb_html(h: Head, heads: [Head], idx: Int) -> Str:
+    let pos = part_pos(h, heads, idx)
+    let line = part_name(h.part) + " · " + h.part + " " + h.lvl + " از \{pos[1]:p}"
+    return el_text("p", attr("class", "gh-crumb"), line)
+
+# سرصفحهٔ یک بخش بزرگ: «# بخش یکم — مسیر یادگیری»
+fn part_html(t: Str) -> Str:
+    let body = trim(substr(t, 2, len(t) - 2))
+    let dash = find(body, "—", 0)
+    var kick = "بخش"
+    var name = body
+    if dash > 1:
+        kick = trim(substr(body, 0, dash - 1))
+        name = trim(substr(body, dash + 1, len(body) - dash - 1))
+    var h: [Str] = []
+    h.push(el_text("span", attr("class", "gh-part-k"), kick))
+    h.push(el_text("h2", attr("class", "gh-part-h"), name))
+    return el("div", attr("class", "gh-part") + attr("id", slug_of(body)), h.join(""))
+
+# فهرست دوسَره: هر بخش، همهٔ گام‌ها و مرجع‌ها، از خود محتوا ساخته می‌شود
+fn toc_html(heads: [Head]) -> Str:
+    var cols: [Str] = []
+    for p in ["گام", "مرجع"]:
+        var items: [Str] = []
+        for h in heads:
+            if h.part == p:
+                let num = el_text("span", attr("class", "gh-toc-n"), h.lvl)
+                items.push(el("li", "", el("a", attr("href", "#" + h.anchor), num + esc_text(h.title))))
+        if len(items) > 0:
+            let g = part_name(p) + " · \{len(items):p} بخش"
+            cols.push(el("div", attr("class", "gh-toc-col"),
+                         el_text("p", attr("class", "gh-toc-g"), g) +
+                         el("ol", attr("class", "gh-toc-list"), items.join(""))))
+    var box: [Str] = []
+    box.push(el_text("p", attr("class", "gh-toc-lead"),
+                     "این صفحه دو بخش دارد: «مسیر یادگیری» برای کسی که از صفر شروع می‌کند، و «مرجع پیشرفته» برای لایهٔ پایین سیستم. همهٔ نمونه‌ها با کامپایلر واقعی اجرا شده‌اند."))
+    box.push(el("div", attr("class", "gh-toc-grid"), cols.join("")))
+    return el("section", attr("class", "gh-toc") + attr("id", "فهرست"),
+              el_text("h2", attr("class", "gh-step-h"), "فهرست") + box.join(""))
 
 # پیمایش بخش پیش و پس در پایان هر بخش؛ در دو سرِ سند جای خالی می‌نشیند
 fn pager_html(idx: Int, heads: [Head]) -> Str:
@@ -309,12 +355,27 @@ fn render(lines: [Str], heads: [Head]) -> Str:
             let cur = head_of(t)
             if cur.title == "فهرست":
                 skip = true
+                out.push(toc_html(heads))
             elif hix < len(heads):
                 let h = heads[hix]
                 hix = hix + 1
                 skip = false
-                out.push(section_open(h) + crumb_html(h, hix, len(heads)) + step_head_html(h))
+                out.push(section_open(h) + crumb_html(h, heads, hix) + step_head_html(h))
                 open = true
+            continue
+        if starts_with(t, "# بخش"):
+            if len(para) > 0:
+                out.push(el("p", "", inline_md(para.join(" "))))
+                para = []
+            if len(items) > 0:
+                out.push(el(list_kind, "", block_items(items)))
+                items = []
+                list_kind = ""
+            if open:
+                out.push(pager_html(hix, heads))
+                out.push(section_close())
+                open = false
+            out.push(part_html(t))
             continue
         if starts_with(t, "# "):
             continue
@@ -394,29 +455,30 @@ fn level_label(lv: Str) -> Str:
         return "پیش از شروع"
     return "پله " + lv
 
-# یک ردیف فهرست کنار صفحه: شماره و عنوان، با لنگر همان بخش
-fn rail_a(idx: Int, h: Head) -> Str:
-    let num = el_text("span", attr("class", "gh-rail-n"), "\{idx:p}")
+# یک ردیف فهرست کنار صفحه: شمارهٔ همان بخش و عنوان، با لنگر خودش
+fn rail_a(h: Head) -> Str:
+    let num = el_text("span", attr("class", "gh-rail-n"), h.lvl)
     return el("a", attr("class", "gh-rail-a") + attr("href", "#" + h.anchor), num + esc_text(h.title))
 
+# کنار صفحه دو گروه دارد: گام‌های مسیر یادگیری و مرجع‌های پیشرفته
 fn rail(heads: [Head]) -> Str:
     var groups: [Str] = []
     var chips: [Str] = []
-    var i = 0
-    let n = len(heads)
-    while i < n:
-        let lv = heads[i].lvl
+    for p in ["گام", "مرجع"]:
         var links: [Str] = []
-        var first_anchor = heads[i].anchor
-        while i < n and heads[i].lvl == lv:
-            links.push(rail_a(i + 1, heads[i]))
-            i = i + 1
-        let label = level_label(lv)
-        groups.push(el("div", attr("class", "gh-rail-group"), el_text("p", attr("class", "gh-rail-g"), label) + links.join("")))
-        chips.push(link("#" + first_anchor, label, "gh-rail-g"))
-    let title = el_text("p", attr("class", "gh-rail-title"), "پله‌ها")
-    let chip_box = el("div", attr("class", "gh-rail-chips") + attr("aria-label", "پله‌ها"), chips.join(""))
-    return el("aside", attr("class", "gh-rail") + attr("aria-label", "فهرست پله‌ها"), title + chip_box + groups.join(""))
+        var first = ""
+        for h in heads:
+            if h.part == p:
+                if first == "":
+                    first = h.anchor
+                links.push(rail_a(h))
+        if len(links) > 0:
+            groups.push(el("div", attr("class", "gh-rail-group"),
+                           el_text("p", attr("class", "gh-rail-g"), part_name(p)) + links.join("")))
+            chips.push(link("#" + first, part_name(p), "gh-rail-g"))
+    let title = el_text("p", attr("class", "gh-rail-title"), "دو بخش")
+    let chip_box = el("div", attr("class", "gh-rail-chips") + attr("aria-label", "بخش‌های صفحه"), chips.join(""))
+    return el("aside", attr("class", "gh-rail") + attr("aria-label", "فهرست بخش‌های آموزش"), title + chip_box + groups.join(""))
 
 # یک قلم از نوار آمار زیر سرصفحه: برچسب و عدد، با ارقام فارسی
 fn stat(label: Str, n: Int) -> Str:
@@ -424,13 +486,13 @@ fn stat(label: Str, n: Int) -> Str:
 
 # ---------------- سند ----------------
 fn head_extra() -> Str:
-    let descr = "آموزش زبان ققنوس از پلهٔ صفر: نصب، انواع، کنترل جریان، کتابخانه، قالب‌بندی، مدیریت حافظه و خطاها — هر نمونه با خروجی واقعی اجراشده."
+    let descr = "آموزش زبان ققنوس در دو بخش: مسیر یادگیری از اولین برنامه تا برنامهٔ چندفایلی، و مرجع پیشرفتهٔ تماس مستقیم با هسته — هر نمونه با خروجی واقعی اجراشده."
     var h: [Str] = []
     h.push(void_el("meta", attr("name", "description") + attr("content", descr)))
     h.push(void_el("meta", attr("name", "theme-color") + attr("content", "#070b14")))
     h.push(void_el("link", attr("rel", "canonical") + attr("href", "https://www.ghoghnoosvortex.com/ghoghnoos/learn")))
     h.push(void_el("meta", attr("property", "og:type") + attr("content", "article")))
-    h.push(void_el("meta", attr("property", "og:title") + attr("content", "آموزش ققنوس، پله‌به‌پله")))
+    h.push(void_el("meta", attr("property", "og:title") + attr("content", "آموزش ققنوس: مسیر یادگیری و مرجع پیشرفته")))
     h.push(void_el("meta", attr("property", "og:description") + attr("content", descr)))
     h.push(raw("<style>" + learn_css() + "</style>"))
     return h.join("")
@@ -454,13 +516,13 @@ let heads = scan_heads(lines)
 if heads.is_empty():
     die("no sections in " + tut)
 
-var levels = 0
-var prev = "?"
+var n_learn = 0
+var n_ref = 0
 for h in heads:
-    if h.lvl != prev:
-        if h.lvl != "":
-            levels = levels + 1
-        prev = h.lvl
+    if h.part == "مرجع":
+        n_ref = n_ref + 1
+    else:
+        n_learn = n_learn + 1
 
 var samples = 0
 for l in lines:
@@ -482,15 +544,15 @@ page.push(el("div", attr("class", "gh-wrap"), el("div", attr("class", "gh-nav"),
 
 var hero: [Str] = []
 hero.push(el_text("span", attr("class", "gh-badge"), "آموزش زبان ققنوس"))
-hero.push(el_text("h1", attr("class", "gh-h1"), "از پلهٔ صفر تا برنامهٔ کامل"))
-hero.push(el_text("p", attr("class", "gh-sub"), "همهٔ پله‌ها با کد و خروجی واقعی: هر نمونه پیش از چاپ در همین صفحه با کامپایلر ققنوس اجرا شده است."))
+hero.push(el_text("h1", attr("class", "gh-h1"), "از صفر تا لایهٔ پایین سیستم"))
+hero.push(el_text("p", attr("class", "gh-sub"), "دو بخش: یک مسیر یادگیری از اولین برنامه تا برنامهٔ چندفایلی، و یک مرجع پیشرفته برای تماس مستقیم با هسته. هر نمونه پیش از چاپ در همین صفحه با کامپایلر ققنوس اجرا شده است."))
 var acts: [Str] = []
-acts.push(link("#main", "شروع از پلهٔ اول", "gh-btn gh-btn-main"))
-acts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos", "دانلود و نصب", "gh-btn"))
+acts.push(link("#main", "شروع از گام یکم", "gh-btn gh-btn-main"))
+acts.push(link("#" + slug_of("بخش دوم — مرجع پیشرفته"), "رفتن به مرجع پیشرفته", "gh-btn"))
 hero.push(el("div", attr("class", "gh-actions"), acts.join("")))
 var stats: [Str] = []
-stats.push(stat("پله", levels))
-stats.push(stat("بخش", len(heads)))
+stats.push(stat("گام", n_learn))
+stats.push(stat("مرجع", n_ref))
 stats.push(stat("نمونهٔ اجراشده", samples))
 hero.push(el("ul", attr("class", "gh-stats"), stats.join("")))
 page.push(el("header", attr("class", "gh-hero gh-learn-hero"), el("div", attr("class", "gh-wrap"), hero.join(""))))
@@ -500,7 +562,7 @@ page.push(el("main", attr("class", "gh-wrap gh-learn-grid") + attr("id", "main")
 
 var foot: [Str] = []
 foot.push(el_text("h2", attr("class", "gh-h2"), "قدم بعدی"))
-foot.push(el_text("p", attr("class", "gh-lead"), "اگر پله‌ای را رد کردی، صفحهٔ زبان را باز کن و همان نمونه را در محیط ققنوس اجرا کن؛ خروجی باید مو‌به‌مو همین باشد."))
+foot.push(el_text("p", attr("class", "gh-lead"), "اگر گامی را رد کردی یا نمونه‌ای را باور نکردی، صفحهٔ زبان را باز کن و همان نمونه را در محیط ققنوس اجرا کن؛ خروجی باید مو‌به‌مو همین باشد."))
 var facts: [Str] = []
 facts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos", "صفحهٔ زبان و دانلود", "gh-btn gh-btn-main"))
 facts.push(link("https://www.ghoghnoosvortex.com/ghoghnoos#install", "نصب در سه گام", "gh-btn"))
@@ -514,4 +576,4 @@ let doc = document("آموزش ققنوس، پله‌به‌پله", "fa", "rtl"
 let path = join_path(out_dir, "learn.fa.html")
 if not write_file(path, doc + "\n"):
     die("cannot write " + path)
-print("learn_page: " + str(len(heads)) + " sections, " + str(levels) + " levels, " + str(samples) + " samples")
+print("learn_page: " + str(n_learn) + " steps, " + str(n_ref) + " refs, " + str(samples) + " samples, " + str(len(heads)) + " sections")

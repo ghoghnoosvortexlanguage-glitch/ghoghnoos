@@ -623,7 +623,69 @@ fn learn_css() -> Str:
     c = append(c, learn_layout())
     c = append(c, learn_rail())
     c = append(c, learn_steps())
+    c = append(c, learn_parts())
     c = append(c, learn_tables())
     c = append(c, learn_nav_css())
     c = append(c, learn_responsive())
     return stamp() + "\n" + c.join("\n") + "\n"
+
+# دو بخش صفحه: سرصفحهٔ «بخش یکم / بخش دوم» و فهرست دوسَره
+fn learn_parts() -> [Str]:
+    var c: [Str] = []
+    c.push(rule(".gh-part", [
+        decl("margin", "2.4rem 0 1.2rem"),
+        decl("padding", "1.1rem 1.2rem"),
+        decl("border", "1px solid var(--gh-line)"),
+        decl("border-radius", "14px"),
+        decl("background", "linear-gradient(180deg, rgba(56,189,248,.10), rgba(56,189,248,.02))"),
+        decl("scroll-margin-top", "4.5rem"),
+    ]))
+    c.push(rule(".gh-part-k", [
+        decl("display", "block"),
+        decl("font-size", ".78rem"),
+        decl("letter-spacing", ".12em"),
+        decl("color", "var(--gh-muted)"),
+        decl("margin-bottom", ".25rem"),
+    ]))
+    c.push(rule(".gh-part-h", [
+        decl("margin", "0"),
+        decl("font-size", "clamp(1.3rem, 3.6vw, 1.9rem)"),
+        decl("line-height", "1.5"),
+    ]))
+    c.push(rule(".gh-toc", [
+        decl("padding", "1.2rem 0 1.6rem"),
+        decl("border-bottom", "1px solid var(--gh-line)"),
+    ]))
+    c.push(rule(".gh-toc-lead", [
+        decl("margin", "0 0 1rem"),
+        decl("color", "var(--gh-muted)"),
+        decl("line-height", "1.9"),
+    ]))
+    c.push(rule(".gh-toc-grid", [
+        decl("display", "grid"),
+        decl("grid-template-columns", "repeat(auto-fit, minmax(260px, 1fr))"),
+        decl("gap", "1.2rem"),
+    ]))
+    c.push(rule(".gh-toc-g", [
+        decl("margin", "0 0 .5rem"),
+        decl("font-weight", "700"),
+        decl("font-size", ".9rem"),
+    ]))
+    c.push(rule(".gh-toc-list", [
+        decl("margin", "0"),
+        decl("padding-inline-start", "1.4rem"),
+        decl("line-height", "1.9"),
+        decl("font-size", ".9rem"),
+    ]))
+    c.push(rule(".gh-toc-list a", [
+        decl("color", "inherit"),
+        decl("text-decoration", "none"),
+    ]))
+    c.push(rule1(".gh-toc-list a:hover", "text-decoration", "underline"))
+    c.push(rule(".gh-toc-n", [
+        decl("display", "inline-block"),
+        decl("min-width", "2.2rem"),
+        decl("color", "var(--gh-muted)"),
+        decl("font-variant-numeric", "tabular-nums"),
+    ]))
+    return c
