@@ -9442,3 +9442,23 @@ true true
 0
 -22
 ```
+
+## مرجع ۱۱۱ — خواندن بدون انتظار: `read_nowait_at`
+
+`read_nowait_at(fd, size, at)` (۳۲۷ = preadv2 با پرچم ۸ = RWF_NOWAIT) فقط داده‌ای را می‌خواند که در حافظهٔ نهانِ صفحه آماده است؛ اگر نه، به جای انتظار برای دیسک `-11` (EAGAIN) می‌دهد. روی فایل معمولی که به‌تازگی نوشته شده همان خواندن عادی می‌دهد، توصیف‌گر نامعتبر `-9` است و پرچمِ پشتیبانی‌نشده روی فایل‌های خاص `-95` (EOPNOTSUPP).
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    file_write("/tmp/gh-v188.txt", "hello")
+    let f = open_read("/tmp/gh-v188.txt")
+    print(read_nowait_at(f, 5, 0))
+    print(read_nowait_at(9999, 5, 0))
+    close(f)
+    del_file("/tmp/gh-v188.txt")
+```
+```text
+5
+-9
+```

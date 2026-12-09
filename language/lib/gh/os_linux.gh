@@ -1323,6 +1323,17 @@ pub unsafe fn read_part_at(fd: Int, size: Int, at: Int) -> Str:
         return ""
     return text(bytes_slice(bytes(buf), 0, r))
 
+# خواندن بدون انتظار (۳۲۷ = preadv2 با پرچم ۸ = RWF_NOWAIT): اگر داده در حافظهٔ
+# نهانِ صفحه آماده نباشد، به جای انتظار برای دیسک، ۱۱- (EAGAIN) می‌دهد. روی فایل
+# معمولی که به‌تازگی نوشته شده (صفحه‌اش در نهان است) همان خواندن عادی می‌دهد؛
+# توصیف‌گر نامعتبر ۹- می‌دهد و پرچم ناموجود ۹۵- (EOPNOTSUPP).
+pub unsafe fn read_nowait_at(fd: Int, size: Int, at: Int) -> Int:
+    let buf = __buf(size + 8)
+    let iov = __buf(32)
+    __poke(__ptr(iov), __ptr(buf))
+    __poke(__ptr(iov) + 8, size)
+    return __syscall(327, fd, __ptr(iov), 1, at, 8, 0)
+
 # همان خواندن از جای دلخواه، ولی خام (۳۲۷ = preadv2) بی‌هیچ بررسی UTF-8. `read_part_at`
 # نتیجه را `text()` می‌کند و روی فایل دودویی (سرآیند ELF، تصویر، آرشیو) با «تبدیل
 # نامعتبر» می‌ایستد؛ این‌جا بایت‌ها همان‌طور که هستند در یک رشته می‌نشینند تا `__peek`

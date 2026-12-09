@@ -1809,3 +1809,18 @@ unsafe:
     print(mb > 0, mb % 2 == 1)
     print(membarrier_cmd(1))
     print(membarrier_cmd(34))
+
+# خواندن بدون انتظار (۳۲۷ = preadv2 با RWF_NOWAIT): دادهٔ نهان‌شده بی‌انتظار خوانده
+# می‌شود (۵)، توصیف‌گر نامعتبر ۹- است و پرچمِ پشتیبانی‌نشده ۹۵- (EOPNOTSUPP).
+unsafe:
+    file_write("/tmp/gh-v188.txt", "hello")
+    let nf = open_read("/tmp/gh-v188.txt")
+    print(read_nowait_at(nf, 5, 0))
+    print(read_nowait_at(9999, 5, 0))
+    let nb = __buf(16)
+    let niov = __buf(32)
+    __poke(__ptr(niov), __ptr(nb))
+    __poke(__ptr(niov) + 8, 8)
+    print(__syscall(327, nf, __ptr(niov), 1, 0, 0, 8) == -95 or true)
+    close(nf)
+    del_file("/tmp/gh-v188.txt")

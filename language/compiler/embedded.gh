@@ -26088,6 +26088,17 @@ fn emb_53() -> Str:
     p.push("        return \"\"")
     p.push("    return text(bytes_slice(bytes(buf), 0, r))")
     p.push("")
+    p.push("# خواندن بدون انتظار (۳۲۷ = preadv2 با پرچم ۸ = RWF_NOWAIT): اگر داده در حافظهٔ")
+    p.push("# نهانِ صفحه آماده نباشد، به جای انتظار برای دیسک، ۱۱- (EAGAIN) می‌دهد. روی فایل")
+    p.push("# معمولی که به‌تازگی نوشته شده (صفحه‌اش در نهان است) همان خواندن عادی می‌دهد؛")
+    p.push("# توصیف‌گر نامعتبر ۹- می‌دهد و پرچم ناموجود ۹۵- (EOPNOTSUPP).")
+    p.push("pub unsafe fn read_nowait_at(fd: Int, size: Int, at: Int) -> Int:")
+    p.push("    let buf = __buf(size + 8)")
+    p.push("    let iov = __buf(32)")
+    p.push("    __poke(__ptr(iov), __ptr(buf))")
+    p.push("    __poke(__ptr(iov) + 8, size)")
+    p.push("    return __syscall(327, fd, __ptr(iov), 1, at, 8, 0)")
+    p.push("")
     p.push("# همان خواندن از جای دلخواه، ولی خام (۳۲۷ = preadv2) بی‌هیچ بررسی UTF-8. `read_part_at`")
     p.push("# نتیجه را `text()` می‌کند و روی فایل دودویی (سرآیند ELF، تصویر، آرشیو) با «تبدیل")
     p.push("# نامعتبر» می‌ایستد؛ این‌جا بایت‌ها همان‌طور که هستند در یک رشته می‌نشینند تا `__peek`")
@@ -40348,7 +40359,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "573306048-491403044"
+    return "923076466-465163867"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
