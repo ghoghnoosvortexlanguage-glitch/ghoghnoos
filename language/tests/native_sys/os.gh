@@ -341,6 +341,21 @@ unsafe:
     print(ptimer_remove(tm))
     print(ptimer_remove(tm) < 0)
 
+# شناسه‌ها (۱۱۳/۱۱۴/۱۲۲/۱۲۳ = setreuid/setregid/setfsuid/setfsgid): گذاشتنِ همان
+# شناسهٔ کنونی صفر می‌دهد و هویت را عوض نمی‌کند، `setfsuid` شناسهٔ پیشین را
+# برمی‌گرداند، و تغییر به شناسهٔ دیگر برای کاربر بی‌امتیاز بی‌اثر است (EPERM) —
+# همین بی‌اثری را با فراخوانی بعدی می‌سنجیم، نه با خروجی.
+unsafe:
+    let ids = user_ids()
+    let gs = group_ids()
+    print(len(ids), len(gs), ids[1] > 0)
+    print(set_real_eff_uid(ids[1], ids[1]), set_real_eff_gid(gs[1], gs[1]))
+    print(set_fs_uid(ids[1]) == ids[1], set_fs_gid(gs[1]) == gs[1])
+    if ids[1] != 0:
+        print(set_real_eff_uid(ids[1] + 1, ids[1] + 1) < 0)
+        print(set_fs_uid(ids[1] + 1) == ids[1], set_fs_uid(ids[1]) == ids[1])
+    print(user_ids(), group_ids())
+
 unsafe:
     let si = sys_info()
     print(len(si), si[0] > 0, si[1] > 0, si[2] > 0, si[2] <= si[1], si[3] > 0)

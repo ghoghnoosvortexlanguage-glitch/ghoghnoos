@@ -25823,6 +25823,27 @@ fn emb_53() -> Str:
     p.push("    out.push(__peek32(__ptr(b) + 16))")
     p.push("    return out")
     p.push("")
+    p.push("# تغییر شناسهٔ واقعی و مؤثرِ کاربر (۱۱۳ = setreuid). برای برگشتن به خودت همان")
+    p.push("# شناسهٔ کنونی را بده: `set_real_eff_uid(u[1], u[1])`. تغییر به شناسهٔ دیگر جز با")
+    p.push("# امتیاز ریشه EPERM می‌گیرد، پس ۱- برگشتی یعنی «اجازه نداشتم».")
+    p.push("pub unsafe fn set_real_eff_uid(ruid: Int, euid: Int) -> Int:")
+    p.push("    return __syscall(113, ruid, euid, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# همان برای گروه (۱۱۴ = setregid).")
+    p.push("pub unsafe fn set_real_eff_gid(rgid: Int, egid: Int) -> Int:")
+    p.push("    return __syscall(114, rgid, egid, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# شناسهٔ کاربر برای کارهای فایل (۱۲۲ = setfsuid): تعیین می‌کند فایل تازه با کدام")
+    p.push("# شناسه ساخته شود، بی‌آنکه شناسهٔ مؤثرِ فرایند عوض شود. دام واقعی: این فراخوانی")
+    p.push("# هیچ‌گاه خطا برنمی‌گرداند و خروجی همیشه شناسهٔ *پیشین* است، پس موفقیت را باید با")
+    p.push("# فراخوانی دوباره سنجید، نه با علامت خروجی. برگشت: `set_fs_uid(u[1])`.")
+    p.push("pub unsafe fn set_fs_uid(uid: Int) -> Int:")
+    p.push("    return __syscall(122, uid, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# همان برای شناسهٔ گروهِ فایل (۱۲۳ = setfsgid).")
+    p.push("pub unsafe fn set_fs_gid(gid: Int) -> Int:")
+    p.push("    return __syscall(123, gid, 0, 0, 0, 0, 0)")
+    p.push("")
     p.push("# نوشتن چند تکه در یک فراخوانی، در جای دلخواه فایل (۳۲۸ = pwritev2). هر تکه یک")
     p.push("# جفت (نشانی، طول) در آرایهٔ iovec می‌گیرد؛ جای نوشتن با `at` تعیین می‌شود و")
     p.push("# نشانگر فایل تکان نمی‌خورد. مجموع بایت‌های نوشته‌شده برمی‌گردد، منفی یعنی خطا.")
@@ -39600,7 +39621,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "794328009-728197127"
+    return "525522067-82967263"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
