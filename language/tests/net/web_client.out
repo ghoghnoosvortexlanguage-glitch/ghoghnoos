@@ -10,3 +10,6 @@ gz cap: true answer larger than 1000 bytes
 hdr crlf: hdr ok
 hdr crlf http_request: hdr ok
 hdr plain: hdr ok
+url enc: a%20b%2F%D8%A2 a b/آ
+url edge: %zz %4 a+b
+url roundtrip: true

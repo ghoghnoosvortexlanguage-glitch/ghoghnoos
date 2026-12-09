@@ -21,3 +21,8 @@ web_set_max_body(67108864)
 print("hdr crlf:", web_request("GET", base + "/hdr", "User-Agent: ghoghnoos\r\n", "", 5000))
 print("hdr crlf http_request:", http_request("GET", base + "/hdr", "X-Test: 1\r\n", "", 5000))
 print("hdr plain:", web_request("GET", base + "/hdr", "X-Test: 1", "", 5000))
+# G404: درصدگذاری آدرس (pure: no request needed)
+print("url enc:", url_encode("a b/آ"), url_decode("a%20b%2F%D8%A2"))
+print("url edge:", url_decode("%zz"), url_decode("%4"), url_decode("a+b"))
+let url_s = "کلید=مقدار و فاصله"
+print("url roundtrip:", url_decode(url_encode(url_s)) == url_s)

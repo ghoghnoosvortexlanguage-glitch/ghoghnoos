@@ -715,3 +715,92 @@ fn web_request(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) 
             b = ""
         u = next
     return ""
+
+# ---------------- G404: درصدگذاری آدرس ----------------
+# url_encode: هر بایت جز A-Z a-z 0-9 - _ . ~ به %XX (بزرگ) تبدیل می‌شود؛
+#   متن فارسی سه بایتی است، پس «آ» سه %XX می‌دهد.
+# url_decode: %XXها را برمی‌گرداند و UTF-8 چندبایتی را دوباره یک نویسه می‌کند.
+#   «+» را فاصله نمی‌گیرد (این قاعدهٔ فرم است، نه آدرس)؛ %XX نامعتبر
+#   دست‌نخورده می‌ماند تا داده خراب بی‌صدا عوض نشود.
+#   import gh.web
+#   print(url_encode("a b/آ"))   # a%20b%2F%D8%A2
+#   print(url_decode("a%20b%2F%D8%A2"))  # a b/آ
+
+fn web_unreserved(b: Int) -> Bool:
+    if b >= 48 and b <= 57:
+        return true
+    if b >= 65 and b <= 90:
+        return true
+    if b >= 97 and b <= 122:
+        return true
+    return b == 45 or b == 46 or b == 95 or b == 126
+
+fn web_hex_byte(b: Int) -> Str:
+    let d = "0123456789ABCDEF"
+    return char_at(d, (b >> 4) & 15) + char_at(d, b & 15)
+
+fn web_hex_val(c: Str) -> Int:
+    let cc = char_code(c)
+    if cc >= 48 and cc <= 57:
+        return cc - 48
+    if cc >= 65 and cc <= 70:
+        return cc - 55
+    if cc >= 97 and cc <= 102:
+        return cc - 87
+    return -1
+
+# بایت‌های UTF-8 را دوباره متن می‌کند؛ دنبالهٔ ناقص بی‌صدا کنار گذاشته می‌شود
+fn web_utf8(bs: [Int]) -> Str:
+    var parts: [Str] = []
+    var i = 0
+    while i < len(bs):
+        let b = bs[i]
+        if b < 128:
+            parts.push(chr(b))
+            i += 1
+        elif b < 224 and i + 1 < len(bs):
+            parts.push(chr(((b & 31) << 6) | (bs[i + 1] & 63)))
+            i += 2
+        elif b < 240 and i + 2 < len(bs):
+            parts.push(chr(((b & 15) << 12) | ((bs[i + 1] & 63) << 6) | (bs[i + 2] & 63)))
+            i += 3
+        elif b < 248 and i + 3 < len(bs):
+            parts.push(chr(((b & 7) << 18) | ((bs[i + 1] & 63) << 12) | ((bs[i + 2] & 63) << 6) | (bs[i + 3] & 63)))
+            i += 4
+        else:
+            i = len(bs)
+    return parts.join("")
+
+pub fn url_encode(s: Str) -> Str:
+    var parts: [Str] = []
+    var i = 0
+    while i < byte_len(s):
+        let b = byte_at(s, i)
+        if web_unreserved(b):
+            parts.push(chr(b))
+        else:
+            parts.push("%" + web_hex_byte(b))
+        i += 1
+    return parts.join("")
+
+pub fn url_decode(s: Str) -> Str:
+    var out: [Int] = []
+    var i = 0
+    while i < len(s):
+        let c = char_at(s, i)
+        var was_pct = false
+        if c == "%" and i + 2 < len(s):
+            let hi = web_hex_val(char_at(s, i + 1))
+            let lo = web_hex_val(char_at(s, i + 2))
+            if hi >= 0 and lo >= 0:
+                out.push(hi * 16 + lo)
+                i += 3
+                was_pct = true
+        if not was_pct:
+            let n = byte_len(c)
+            var k = 0
+            while k < n:
+                out.push(byte_at(c, k))
+                k += 1
+            i += 1
+    return web_utf8(out)

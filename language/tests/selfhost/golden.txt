@@ -1038,8 +1038,8 @@ parse	language/tests/net/simorgh_mock.gh	65609b70d89a2fb0caa0e4d0c4ee251fc0b028a
 check	language/tests/net/simorgh_mock.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/simorgh_mock.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/simorgh_mock.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/net/web_client.gh	3c6cf51ff136370e0f4691ff05fae76e90fb7fd0536c060cebfc3f4c18bc1705
-parse	language/tests/net/web_client.gh	4b58bc5a8e5ea3250ff271827d0cd85f3950e5e4301076960bbd0523464cd1e9
+tokens	language/tests/net/web_client.gh	0822b9ffb5077002febac28c2f1d92f00290822b6c7a4b3555bda8785c626d0f
+parse	language/tests/net/web_client.gh	776bf83a722d5ca64f5454513087a9cb9ab0603d2612e8619dedadcda86ea028
 check	language/tests/net/web_client.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/net/web_client.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/net/web_client.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
