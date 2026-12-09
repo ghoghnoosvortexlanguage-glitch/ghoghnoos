@@ -3043,3 +3043,29 @@ pub unsafe fn heap_end() -> Int:
 # پشت‌سرهم خوانده می‌شود، SEQUENTIAL خواندن را کمی ارزان‌تر می‌کند.
 pub unsafe fn advise_fd(fd: Int, offset: Int, len: Int, advice: Int) -> Int:
     return __syscall(221, fd, offset, len, advice, 0, 0)
+
+# نگه‌داشتن یک راز در حلقه‌کلیدِ همین فرایند (۲۴۸ = add_key). `kind` گونهٔ کلید است
+# («user» یعنی بایت خام)، `name` نامش و `value` خودِ راز. حلقه‌کلید «فرایند» (۲-)
+# انتخاب شده تا کلید با پایان همان فرایند برود و در حلقه‌کلید کاربر یا نشست نماند.
+# خروجی شناسهٔ کلید (عدد مثبت) یا منفی است.
+pub unsafe fn key_add(kind: Str, name: Str, value: Str) -> Int:
+    return __syscall(248, __ptr(cstr(kind)), __ptr(cstr(name)), __ptr(cstr(value)),
+                     bytes_len(bytes(value)), 0 - 2, 0)
+
+# خواندن راز (۲۵۰ = keyctl با فرمان ۱۱ = KEYCTL_READ). اول درازا با بافر تهی پرسیده
+# می‌شود و بعد همان‌قدر خوانده، پس رازِ دوتایی هم بی‌کم‌وکاست برمی‌گردد. کلید ناموجود،
+# کلیدِ باطل‌شده و کلیدِ جداشده متن خالی می‌دهند، نه خطا.
+pub unsafe fn key_read(id: Int) -> Str:
+    let n = __syscall(250, 11, id, 0, 0, 0, 0)
+    if n <= 0:
+        return ""
+    let b = __buf(n)
+    let got = __syscall(250, 11, id, __ptr(b), n, 0, 0)
+    if got <= 0:
+        return ""
+    return __str_at(__ptr(b), got)
+
+# جدا کردن کلید از حلقه‌کلیدِ فرایند (فرمان ۹ = KEYCTL_UNLINK)؛ با رفتن آخرین پیوند،
+# خودِ کلید هم آزاد می‌شود و خواندنش پس از آن متن خالی می‌دهد. صفر یعنی جدا شد.
+pub unsafe fn key_unlink(id: Int) -> Int:
+    return __syscall(250, 9, id, 0 - 2, 0, 0, 0)

@@ -1483,3 +1483,11 @@ unsafe:
     print(sem_change_timed(se, 0, 0 - 1, 0, 0), sem_change_timed(se, 0, 0 - 1, 0, 0))
     print(sem_change_timed(se, 0, 1, 0, 0), sem_control(se, 0, 12, 0))
     print(sem_control(se, 0, 0, 0))
+
+# حلقه‌کلید فرایند (۲۴۸ = add_key، ۲۵۰ = keyctl): راز نوشته و همان خوانده می‌شود،
+# پس از جدا کردن متن خالی است و شناسهٔ ناموجود هم متن خالی می‌دهد.
+unsafe:
+    let k = key_add("user", "gh-secret", "s3cr3t")
+    print(key_read(k))
+    print(key_unlink(k), key_read(k) == "", key_read(999999999) == "")
+    print(key_read(key_add("user", "gh-two", "ab")))
