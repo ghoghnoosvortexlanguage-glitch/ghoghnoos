@@ -4,7 +4,9 @@ import gh.os_linux
 import gh.process
 import gh.fs
 
-let root = arg(1)
+var root = arg(1)
+if root == "":
+    root = "/tmp/gh-os-tests"
 let p = join_path(root, "t.txt")
 unsafe:
     print(file_append(p, "سلام دنیا"))
