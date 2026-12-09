@@ -183,6 +183,23 @@ pub unsafe fn splice_fd(from: Int, to: Int, len: Int, flags: Int) -> Int:
 pub unsafe fn tee_fd(from: Int, to: Int, len: Int, flags: Int) -> Int:
     return __syscall(276, from, to, len, flags, 0, 0)
 
+# نوشتن مستقیمِ یک تکه از حافظهٔ خودِ برنامه در لوله، بی‌کپی (۲۷۸ = vmsplice).
+# برخلاف `write` که محتوا را در حافظهٔ هسته کپی می‌کند، این‌جا صفحه‌های همان بافر
+# به لوله سنجاق می‌شوند؛ پس بافر باید تا خواندنِ طرفِ دیگر زنده بماند. `ptr` نشانی
+# و `len` شمار بایت است؛ `flags` همان پرچم‌های splice است (۱ = move، ۲ = بی‌انتظار،
+# ۴ = باز هم دارم). خروجی شمار بایت‌های پذیرفته‌شده، یا منفی.
+pub unsafe fn vmsplice_mem(to: Int, ptr: Int, len: Int, flags: Int) -> Int:
+    let v = __buf(16)
+    __poke(__ptr(v), ptr)
+    __poke(__ptr(v) + 8, len)
+    return __syscall(278, to, __ptr(v), 1, flags, 0, 0)
+
+# همان `vmsplice_mem` برای متن؛ نسخهٔ پایان‌یافته با صفر را رزرو می‌کند تا صفحه‌اش
+# تا خواندن زنده بماند.
+pub unsafe fn vmsplice_text(to: Int, text: Str, flags: Int) -> Int:
+    let c = cstr(text)
+    return vmsplice_mem(to, __ptr(c), len(text), flags)
+
 # نوشتن همهٔ صفحه‌های کثیفِ همان نظام‌فایلی که `fd` رویش باز است (۳۰۶ = syncfs).
 # برخلاف fsync که فقط خودِ فایل را می‌نویسد، همهٔ فایل‌های آن سامانه را می‌نویسد؛
 # برای جایی که چند فایل پشت سر هم نوشته و باید یک‌جا پایدار شوند. صفر یا منفی.

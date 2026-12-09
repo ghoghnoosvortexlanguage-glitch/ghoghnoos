@@ -1703,3 +1703,17 @@ unsafe:
     print(poll_many_ns([r, w], 0))
     print(poll_many([9999], 0))
     print(poll_many([], 5))
+
+# نوشتن بی‌کپی از حافظهٔ برنامه در لوله (۲۷۸ = vmsplice): سه بایت می‌نویسد و طرفِ
+# دیگر همان را می‌خواند، توصیف‌گرِ نامعتبر ۹- (EBADF)، طولِ صفر صفر، و پرچم بی‌انتظار
+# (۲) روی لولهٔ باز هم می‌پذیرد.
+unsafe:
+    let p = new_pipe()
+    let r = fd_at(p, 0)
+    let w = fd_at(p, 1)
+    print(vmsplice_text(w, "abc", 0))
+    print(read_all(r, 3))
+    print(vmsplice_mem(9999, __ptr("xy"), 2, 0))
+    print(vmsplice_mem(w, __ptr("z"), 0, 0))
+    print(vmsplice_mem(w, __ptr("q"), 1, 2))
+    print(read_all(r, 1))

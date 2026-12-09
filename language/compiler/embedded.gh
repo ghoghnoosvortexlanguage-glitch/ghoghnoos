@@ -24948,6 +24948,23 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn tee_fd(from: Int, to: Int, len: Int, flags: Int) -> Int:")
     p.push("    return __syscall(276, from, to, len, flags, 0, 0)")
     p.push("")
+    p.push("# نوشتن مستقیمِ یک تکه از حافظهٔ خودِ برنامه در لوله، بی‌کپی (۲۷۸ = vmsplice).")
+    p.push("# برخلاف `write` که محتوا را در حافظهٔ هسته کپی می‌کند، این‌جا صفحه‌های همان بافر")
+    p.push("# به لوله سنجاق می‌شوند؛ پس بافر باید تا خواندنِ طرفِ دیگر زنده بماند. `ptr` نشانی")
+    p.push("# و `len` شمار بایت است؛ `flags` همان پرچم‌های splice است (۱ = move، ۲ = بی‌انتظار،")
+    p.push("# ۴ = باز هم دارم). خروجی شمار بایت‌های پذیرفته‌شده، یا منفی.")
+    p.push("pub unsafe fn vmsplice_mem(to: Int, ptr: Int, len: Int, flags: Int) -> Int:")
+    p.push("    let v = __buf(16)")
+    p.push("    __poke(__ptr(v), ptr)")
+    p.push("    __poke(__ptr(v) + 8, len)")
+    p.push("    return __syscall(278, to, __ptr(v), 1, flags, 0, 0)")
+    p.push("")
+    p.push("# همان `vmsplice_mem` برای متن؛ نسخهٔ پایان‌یافته با صفر را رزرو می‌کند تا صفحه‌اش")
+    p.push("# تا خواندن زنده بماند.")
+    p.push("pub unsafe fn vmsplice_text(to: Int, text: Str, flags: Int) -> Int:")
+    p.push("    let c = cstr(text)")
+    p.push("    return vmsplice_mem(to, __ptr(c), len(text), flags)")
+    p.push("")
     p.push("# نوشتن همهٔ صفحه‌های کثیفِ همان نظام‌فایلی که `fd` رویش باز است (۳۰۶ = syncfs).")
     p.push("# برخلاف fsync که فقط خودِ فایل را می‌نویسد، همهٔ فایل‌های آن سامانه را می‌نویسد؛")
     p.push("# برای جایی که چند فایل پشت سر هم نوشته و باید یک‌جا پایدار شوند. صفر یا منفی.")
@@ -40238,7 +40255,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "533739512-281694330"
+    return "212200607-438955048"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
