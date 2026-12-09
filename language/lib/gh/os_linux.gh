@@ -3381,6 +3381,14 @@ pub unsafe fn key_read(id: Int) -> Str:
 pub unsafe fn key_unlink(id: Int) -> Int:
     return __syscall(250, 9, id, 0 - 2, 0, 0, 0)
 
+# جدا کردن بخشی از وضعیت این فرایند از پدرش (۲۷۲ = unshare). پرچم‌ها همان CLONE_*
+# هستند: ۱۰۲۴ (CLONE_FILES) جدول توصیف‌گرها، ۵۱۲ (CLONE_FS) اطلاعات فایل‌سیستم و
+# ۲۰۴۸ (CLONE_SYSVSEM) معناشناسی semundo را جدا می‌کنند. فضای نام (۱۳۱۰۷۲ =
+# CLONE_NEWNS) روی این محیط بدون دسترسی مدیریتی با ۱- (EPERM) رد می‌شود و صفر یعنی
+# هیچ‌چیز جدا نمی‌شود. از این به بعد تغییرات در همان بخش فقط به همین فرایند می‌رسد.
+pub unsafe fn unshare_parts(flags: Int) -> Int:
+    return __syscall(272, flags, 0, 0, 0, 0, 0)
+
 # ساختن فرایند تازه با ساختارِ کاملِ clone3 (۴۳۵ = clone3). برخلاف `fork_child`
 # (۵۷ = fork) همهٔ میدان‌ها یک‌جا داده می‌شوند: `flags` پرچم‌های اشتراک (صفر یعنی
 # هیچ‌چیز مشترک نیست، مثل fork) و `exit_signal` سیگنالی که با مردن فرزند به پدر

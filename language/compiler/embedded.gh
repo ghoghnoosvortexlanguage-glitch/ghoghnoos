@@ -28146,6 +28146,14 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn key_unlink(id: Int) -> Int:")
     p.push("    return __syscall(250, 9, id, 0 - 2, 0, 0, 0)")
     p.push("")
+    p.push("# جدا کردن بخشی از وضعیت این فرایند از پدرش (۲۷۲ = unshare). پرچم‌ها همان CLONE_*")
+    p.push("# هستند: ۱۰۲۴ (CLONE_FILES) جدول توصیف‌گرها، ۵۱۲ (CLONE_FS) اطلاعات فایل‌سیستم و")
+    p.push("# ۲۰۴۸ (CLONE_SYSVSEM) معناشناسی semundo را جدا می‌کنند. فضای نام (۱۳۱۰۷۲ =")
+    p.push("# CLONE_NEWNS) روی این محیط بدون دسترسی مدیریتی با ۱- (EPERM) رد می‌شود و صفر یعنی")
+    p.push("# هیچ‌چیز جدا نمی‌شود. از این به بعد تغییرات در همان بخش فقط به همین فرایند می‌رسد.")
+    p.push("pub unsafe fn unshare_parts(flags: Int) -> Int:")
+    p.push("    return __syscall(272, flags, 0, 0, 0, 0, 0)")
+    p.push("")
     p.push("# ساختن فرایند تازه با ساختارِ کاملِ clone3 (۴۳۵ = clone3). برخلاف `fork_child`")
     p.push("# (۵۷ = fork) همهٔ میدان‌ها یک‌جا داده می‌شوند: `flags` پرچم‌های اشتراک (صفر یعنی")
     p.push("# هیچ‌چیز مشترک نیست، مثل fork) و `exit_signal` سیگنالی که با مردن فرزند به پدر")
@@ -40316,7 +40324,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "436138167-517199801"
+    return "623609620-528648670"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

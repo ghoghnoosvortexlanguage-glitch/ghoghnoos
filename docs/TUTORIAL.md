@@ -9361,3 +9361,25 @@ unsafe:
 0
 true
 ```
+
+## مرجع ۱۰۷ — جدا کردن بخشی از وضعیت فرایند: `unshare_parts`
+
+`unshare_parts(flags)` (۲۷۲) بخشی از وضعیت مشترک با پدر را جدا می‌کند تا تغییر در آن بخش فقط به همین فرایند برسد. پرچم‌ها همان `CLONE_*` هستند: `1024` جدول توصیف‌گرها (CLONE_FILES)، `512` اطلاعات فایل‌سیستم (CLONE_FS) و `2048` معناشناسی semundo (CLONE_SYSVSEM). فضای نام (`131072` = CLONE_NEWNS) بدون دسترسی مدیریتی `-1` می‌دهد و پرچم صفر هم هیچ‌چیز را جدا نمی‌کند.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(unshare_parts(1024))
+    print(unshare_parts(512))
+    print(unshare_parts(2048))
+    print(unshare_parts(131072))
+    print(unshare_parts(0))
+```
+```text
+0
+0
+0
+-1
+0
+```

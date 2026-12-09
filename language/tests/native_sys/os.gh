@@ -1772,3 +1772,13 @@ unsafe:
     print(futex_requeue(sh + 4, 0, 1, sh + 8))
     print(futex_requeue(0, 0, 1, sh + 8) == -14)
     unmap(sh, 4096)
+
+# جدا کردن وضعیت فرایند (۲۷۲ = unshare): جدا کردن جدول توصیف‌گرها (۱۰۲۴) و
+# فایل‌سیستم (۵۱۲) و semundo (۲۰۴۸) همه ۰ است، فضای نام (۱۳۱۰۷۲) بدون دسترسی
+# مدیریتی ۱- (EPERM) می‌دهد و پرچم صفر هم ۰.
+unsafe:
+    print(unshare_parts(1024))
+    print(unshare_parts(512))
+    print(unshare_parts(2048))
+    print(unshare_parts(131072))
+    print(unshare_parts(0))
