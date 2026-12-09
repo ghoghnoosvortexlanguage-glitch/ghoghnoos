@@ -835,6 +835,52 @@ pub unsafe fn timer_set(fd: Int, first_ns: Int, every_ns: Int) -> Int:
     __poke(__ptr(spec) + 24, first_ns % 1000000000)
     return __syscall(286, fd, 0, __ptr(spec), 0, 0, 0)
 
+# تایمر شمارش معکوسِ خودِ هسته (۲۲۲ = timer_create) بی‌سیگنال: اعلان `SIGEV_NONE`
+# (۱) می‌گذاریم تا تایمر فقط بشمارد و هیچ سیگنالی به فرایند ندهد؛ برای بیدارشدن
+# از راه توصیف‌گر `timer_fd` را ببین. این خانواده با `ptimer_` شروع می‌شود تا با
+# خانوادهٔ توصیف‌گر (`timer_*`، ۲۸۳ تا ۲۸۷) اشتباه نشود. `clock` ۰ = زمان واقعی،
+# ۱ = یکنوا، ۷ = بی‌خواب؛ بقیهٔ ۰..۱۵ ساعت‌های استانداردند و شناسه‌های منفی ساعت
+# پردازنده/رشته‌اند و پذیرفته می‌شوند، پس عدد نامعتبر باید بزرگ باشد (مثلاً ۹۹).
+# شناسه برمی‌گردد یا ۱-.
+pub unsafe fn ptimer_open(clock: Int) -> Int:
+    let ev = __buf(64)
+    __poke(__ptr(ev), 0)
+    __poke(__ptr(ev) + 8, 0)
+    __poke32(__ptr(ev) + 12, 1)
+    let id = __buf(8)
+    if __syscall(222, clock, __ptr(ev), __ptr(id), 0, 0, 0) < 0:
+        return -1
+    return __peek32(__ptr(id))
+
+# کوک تایمر (۲۲۳ = timer_settime). `first_ns` نانوثانیه تا نخستین شلیک و
+# `every_ns` دورهٔ تکرار است؛ `every_ns` صفر یعنی یک‌بار. دام واقعی: مقدارِ صفر
+# برای `first_ns` روی این هسته تایمر را نمی‌خواباند و شمردن ادامه می‌یابد (با
+# فراخوانی خام سامانه‌ای هم همین است)، پس تنها راه توقف، `ptimer_remove` و
+# ساختن دوباره است.
+pub unsafe fn ptimer_arm(id: Int, first_ns: Int, every_ns: Int) -> Int:
+    let spec = __buf(64)
+    __poke(__ptr(spec), every_ns / 1000000000)
+    __poke(__ptr(spec) + 8, every_ns % 1000000000)
+    __poke(__ptr(spec) + 16, first_ns / 1000000000)
+    __poke(__ptr(spec) + 24, first_ns % 1000000000)
+    return __syscall(223, id, 0, __ptr(spec), 0, 0, 0)
+
+# باقی‌ماندهٔ تایمر (۲۲۴ = timer_gettime) به نانوثانیه: `[left_ns, every_ns]`.
+# تایمر خفته `[۰, ۰]` می‌دهد و شناسهٔ نامعتبر فهرست خالی.
+pub unsafe fn ptimer_left(id: Int) -> [Int]:
+    var out: [Int] = []
+    let spec = __buf(64)
+    if __syscall(224, id, __ptr(spec), 0, 0, 0, 0) < 0:
+        return out
+    out.push(read_u64(__ptr(spec) + 16) * 1000000000 + read_u64(__ptr(spec) + 24))
+    out.push(read_u64(__ptr(spec)) * 1000000000 + read_u64(__ptr(spec) + 8))
+    return out
+
+# حذف تایمر (۲۲۶ = timer_delete). صفر یعنی حذف شد؛ تایمری که پیش‌تر حذف شده
+# یا شناسه‌اش نامعتبر است ۱- می‌دهد.
+pub unsafe fn ptimer_remove(id: Int) -> Int:
+    return __syscall(226, id, 0, 0, 0, 0, 0)
+
 # تایمر فاصله‌ای فرایند (۳۸ = setitimer). `which` ۰ = زمان واقعی، ۱ = زمان
 # پردازنده، ۲ = زمان کاربر و سامانه. ساختار itimerval دو رکورد زمان است: دوره در
 # ۰ و نخستین مهلت در ۱۶ (هر رکورد ثانیه و ریزثانیه، ۸ بایت فاصله). صفر یعنی موفق.

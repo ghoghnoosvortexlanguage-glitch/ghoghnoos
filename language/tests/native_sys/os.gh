@@ -323,6 +323,24 @@ unsafe:
     print(len(disk_space_fd(dfd + 5000)))
     print(close(dfd))
 
+# تایمر بی‌سیگنال (۲۲۲/۲۲۳/۲۲۴/۲۲۶ = timer_create/settime/gettime/delete): کوک
+# پنج‌ثانیه‌ای باقی‌ماندهٔ مثبت و حداکثر همان پنج ثانیه می‌دهد، دورهٔ تکرار جدا
+# خوانده می‌شود، ساعت نامعتبر و شناسهٔ نامعتبر رد می‌شوند و حذف دو بار، بار دوم
+# را ۱- می‌دهد. کوکِ صفر را نمی‌آزماییم: روی این هسته شمردن را نمی‌بندد.
+unsafe:
+    let tm = ptimer_open(1)
+    print(tm >= 0, ptimer_open(99) < 0)
+    print(ptimer_arm(tm, 5000000000, 0))
+    let lf = ptimer_left(tm)
+    print(len(lf), lf[0] > 0, lf[0] <= 5000000000, lf[1])
+    print(ptimer_arm(tm, 2000000000, 1000000000))
+    let lf2 = ptimer_left(tm)
+    print(len(lf2), lf2[1])
+    print(len(ptimer_left(tm + 4000)))
+    print(ptimer_arm(tm + 4000, 1000000, 0) < 0)
+    print(ptimer_remove(tm))
+    print(ptimer_remove(tm) < 0)
+
 unsafe:
     let si = sys_info()
     print(len(si), si[0] > 0, si[1] > 0, si[2] > 0, si[2] <= si[1], si[3] > 0)
