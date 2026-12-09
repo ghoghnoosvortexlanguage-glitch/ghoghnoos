@@ -2153,6 +2153,19 @@ pub unsafe fn queue_thread_signal(tgid: Int, tid: Int, sig: Int, value: Int) -> 
     __poke(__ptr(info) + 24, value)
     return __syscall(297, tgid, tid, sig, __ptr(info), 0, 0)
 
+# فرستادن سیگنال به یک رشتهٔ مشخص (۲۳۴ = tgkill). `pid` شناسهٔ گروه است و هسته
+# بررسی می‌کند `tid` واقعاً از همین گروه باشد؛ پس راهی برای رساندن سیگنال به رشتهٔ
+# فرایند دیگر ندارد. صفر یعنی تحویل شد و ۳- (ESRCH) یعنی چنین رشته‌ای در آن گروه
+# نیست. شمارهٔ صفر یعنی «بی‌سیگنال»: سیگنالی نمی‌رود و فقط وجود رشته سنجیده می‌شود،
+# که همان کاری است که دستور `kill -0` می‌کند.
+pub unsafe fn signal_thread(pid: Int, tid: Int, sig: Int) -> Int:
+    return __syscall(234, pid, tid, sig, 0, 0, 0)
+
+# آیا این رشته زنده است؟ `signal_thread` با شمارهٔ صفر. `tid` باید از گروه `pid`
+# باشد، وگرنه پاسخ `false` است — مثل فرایند یا رشتهٔ ناموجود.
+pub unsafe fn thread_alive(pid: Int, tid: Int) -> Bool:
+    return signal_thread(pid, tid, 0) == 0
+
 # پردازنده‌ای که این فراخوانی روی آن اجرا شده و گرهٔ NUMA آن (۳۰۹ = getcpu).
 # خروجی `[cpu، node]` است؛ `cpu` همیشه از شمار پردازنده‌های مجاز کمتر است.
 # برخلاف `allowed_cpus` که فهرست اجازه را می‌دهد، این یکی می‌گوید کجا اجرا شدیم.

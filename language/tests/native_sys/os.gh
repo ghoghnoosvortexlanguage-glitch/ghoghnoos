@@ -1467,3 +1467,10 @@ unsafe:
     let ld = open_dir(root)
     print(access_at(ld, "l.txt", 4, 0), access_at(ld, "l.txt", 4, 512), access_at(ld, "nope", 4, 0))
     print(close(ld), unlink_at(-100, l1, 0))
+
+# سیگنال به یک رشته (۲۳۴ = tgkill): شمارهٔ صفر چیزی نمی‌فرستد و فقط وجود رشته را
+# می‌سنجد؛ رشتهٔ ناموجود و گروه ناموجود هر دو ۳- و `false` می‌دهند.
+unsafe:
+    print(signal_thread(getpid(), thread_id(), 0), thread_alive(getpid(), thread_id()))
+    print(signal_thread(getpid(), 999999, 0), thread_alive(getpid(), 999999))
+    print(thread_alive(getpid() + 100000, thread_id()))

@@ -26918,6 +26918,19 @@ fn emb_53() -> Str:
     p.push("    __poke(__ptr(info) + 24, value)")
     p.push("    return __syscall(297, tgid, tid, sig, __ptr(info), 0, 0)")
     p.push("")
+    p.push("# فرستادن سیگنال به یک رشتهٔ مشخص (۲۳۴ = tgkill). `pid` شناسهٔ گروه است و هسته")
+    p.push("# بررسی می‌کند `tid` واقعاً از همین گروه باشد؛ پس راهی برای رساندن سیگنال به رشتهٔ")
+    p.push("# فرایند دیگر ندارد. صفر یعنی تحویل شد و ۳- (ESRCH) یعنی چنین رشته‌ای در آن گروه")
+    p.push("# نیست. شمارهٔ صفر یعنی «بی‌سیگنال»: سیگنالی نمی‌رود و فقط وجود رشته سنجیده می‌شود،")
+    p.push("# که همان کاری است که دستور `kill -0` می‌کند.")
+    p.push("pub unsafe fn signal_thread(pid: Int, tid: Int, sig: Int) -> Int:")
+    p.push("    return __syscall(234, pid, tid, sig, 0, 0, 0)")
+    p.push("")
+    p.push("# آیا این رشته زنده است؟ `signal_thread` با شمارهٔ صفر. `tid` باید از گروه `pid`")
+    p.push("# باشد، وگرنه پاسخ `false` است — مثل فرایند یا رشتهٔ ناموجود.")
+    p.push("pub unsafe fn thread_alive(pid: Int, tid: Int) -> Bool:")
+    p.push("    return signal_thread(pid, tid, 0) == 0")
+    p.push("")
     p.push("# پردازنده‌ای که این فراخوانی روی آن اجرا شده و گرهٔ NUMA آن (۳۰۹ = getcpu).")
     p.push("# خروجی `[cpu، node]` است؛ `cpu` همیشه از شمار پردازنده‌های مجاز کمتر است.")
     p.push("# برخلاف `allowed_cpus` که فهرست اجازه را می‌دهد، این یکی می‌گوید کجا اجرا شدیم.")
@@ -39768,7 +39781,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "837519360-327461457"
+    return "265033526-690846177"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
