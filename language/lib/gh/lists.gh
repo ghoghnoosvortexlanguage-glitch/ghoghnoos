@@ -43,3 +43,51 @@ pub fn all_of[T](xs: [T], f: Fn(T) -> Bool) -> Bool:
         if not f(x):
             return false
     return true
+
+# G402: ترتیب‌دادن و یکتاسازی و کمینه/بیشینه روی هر نوعی، با مقایسه‌گر خودت.
+# `less(a, b)` یعنی «a پیش از b می‌آید»؛ چون نوع عمومی قید ندارد، مقایسه را
+# خودت می‌دهی — پس روی struct، چند‌کلیدی و نزولی هم کار می‌کند.
+#   import gh.lists
+#   print(sort_by([(3, "c"), (1, "a")], (p, q) => p[0] < q[0]))  # [(1, "a"), (3, "c")]
+#   print(dedup([1, 2, 1, 3, 2]))                                 # [1, 2, 3]
+#   print(min_by(["ک", "آ"], (a, b) => a < b))                    # Some("آ")
+# هر چهار تابع به فهرست ورودی دست نمی‌زنند؛ min_by/max_by برای فهرست خالی None
+# می‌دهند و در مساوی‌ها اولین کمینه/بیشینه می‌ماند.
+
+# مرتب‌سازی پایدار با مقایسه‌گر (مرتب‌سازی درجی؛ برای فهرست‌های معمولی کافی است)
+pub fn sort_by[T](xs: [T], less: Fn(T, T) -> Bool) -> [T]:
+    var out: [T] = []
+    for x in xs:
+        var j = len(out)
+        while j > 0 and less(x, out[j - 1]):
+            j = j - 1
+        out.insert(j, x)
+    return out
+
+# تکرارها را برمی‌دارد و اولین ظهور هر مقدار را به ترتیب نگه می‌دارد
+pub fn dedup[T](xs: [T]) -> [T]:
+    var out: [T] = []
+    for x in xs:
+        if not out.contains(x):
+            out.push(x)
+    return out
+
+# عضوی که کمتر از همه است (نخستین کمینه)؛ فهرست خالی None
+pub fn min_by[T](xs: [T], less: Fn(T, T) -> Bool) -> Option[T]:
+    if len(xs) == 0:
+        return None
+    var best = xs[0]
+    for x in xs:
+        if less(x, best):
+            best = x
+    return Some(best)
+
+# عضوی که از همه بزرگ‌تر است (نخستین بیشینه)؛ فهرست خالی None
+pub fn max_by[T](xs: [T], less: Fn(T, T) -> Bool) -> Option[T]:
+    if len(xs) == 0:
+        return None
+    var best = xs[0]
+    for x in xs:
+        if less(best, x):
+            best = x
+    return Some(best)
