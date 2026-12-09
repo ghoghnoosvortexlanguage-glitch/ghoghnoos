@@ -9663,3 +9663,37 @@ true
 0
 false
 ```
+
+## مرجع ۱۲۰ — راحت‌ساز قاعدهٔ مسیر لندلاک: `landlock_allow_path`
+
+سه گامِ بازکردن پوشه با O_PATH، افزودن قاعدهٔ زیرِ‌مسیر و بستن توصیف‌گر، در یک فراخوانی: `landlock_allow_path(ruleset_fd, allowed, path)` معادل `openat` با پرچم ۶۵۵۳۶، `landlock_allow(fd, dir, allowed)` و `close(dir)` است و صفر یعنی قاعده افزوده شد. مسیر نبودنی یا توصیف‌گر مجموعهٔ نامعتبر منفی می‌دهد. قیدِ به‌کار‌بسته‌شده بازگشتی نیست، پس آزمون واقعی‌اش در فرزند است: خواندنِ `/etc/hostname` بعد از قید ۱۳- (EACCES) می‌گیرد ولی خواندنِ `/tmp` که برایش قاعدهٔ اجازه گذاشتیم، سرِ جایش است.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(landlock_abi() >= 1)
+    print(landlock_allow_path(-1, 4, "/tmp") < 0)
+    print(landlock_allow_path(-1, 4, "/نبود") < 0)
+    let lc = fork_child()
+    if lc == 0:
+        let rs = landlock_ruleset(4)
+        if rs < 0:
+            exit_now(3)
+        if landlock_allow_path(rs, 4, "/tmp") != 0:
+            exit_now(4)
+        if landlock_restrict(rs) != 0:
+            exit_now(5)
+        if __syscall(257, -100, __ptr(cstr("/etc/hostname")), 0, 0, 0, 0) >= 0:
+            exit_now(6)
+        if __syscall(257, -100, __ptr(cstr("/tmp")), 0, 0, 0, 0) < 0:
+            exit_now(7)
+        exit_now(0)
+    print(wait_child(lc)[0])
+```
+```text
+true
+true
+true
+0
+```

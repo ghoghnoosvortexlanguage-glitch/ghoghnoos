@@ -3756,3 +3756,14 @@ pub unsafe fn tid_address() -> [Int]:
     if __syscall(157, 40, __ptr(b), 0, 0, 0, 0) != 0:
         return []
     return [__peek(__ptr(b))]
+
+# راحت‌سازِ قاعدهٔ «زیر این مسیر»: مسیر را با O_PATH باز می‌کند، قاعدهٔ PATH_BENEATH را
+# می‌افزاید و توصیف‌گر موقت را می‌بندد. معادل سه‌گامِ `openat` با پرچم 65536،
+# `landlock_allow(fd, dir, allowed)` و `close(dir)`؛ صفر یعنی افزوده شد.
+pub unsafe fn landlock_allow_path(fd: Int, allowed: Int, path: Str) -> Int:
+    let dir = __syscall(257, -100, __ptr(cstr(path)), 65536, 0, 0, 0)
+    if dir < 0:
+        return dir
+    let rc = landlock_allow(fd, dir, allowed)
+    close(dir)
+    return rc

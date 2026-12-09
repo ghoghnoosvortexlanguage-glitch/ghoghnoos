@@ -28522,6 +28522,17 @@ fn emb_53() -> Str:
     p.push("        return []")
     p.push("    return [__peek(__ptr(b))]")
     p.push("")
+    p.push("# راحت‌سازِ قاعدهٔ «زیر این مسیر»: مسیر را با O_PATH باز می‌کند، قاعدهٔ PATH_BENEATH را")
+    p.push("# می‌افزاید و توصیف‌گر موقت را می‌بندد. معادل سه‌گامِ `openat` با پرچم 65536،")
+    p.push("# `landlock_allow(fd, dir, allowed)` و `close(dir)`؛ صفر یعنی افزوده شد.")
+    p.push("pub unsafe fn landlock_allow_path(fd: Int, allowed: Int, path: Str) -> Int:")
+    p.push("    let dir = __syscall(257, -100, __ptr(cstr(path)), 65536, 0, 0, 0)")
+    p.push("    if dir < 0:")
+    p.push("        return dir")
+    p.push("    let rc = landlock_allow(fd, dir, allowed)")
+    p.push("    close(dir)")
+    p.push("    return rc")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -40510,7 +40521,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "427489454-60070423"
+    return "828294354-590621907"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
