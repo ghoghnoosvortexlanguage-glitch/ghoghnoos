@@ -1976,6 +1976,21 @@ pub unsafe fn make_link(target: Str, path: Str) -> Int:
 pub unsafe fn link_at(old_dirfd: Int, target: Str, new_dirfd: Int, path: Str, flags: Int) -> Int:
     return __syscall(265, old_dirfd, __ptr(cstr(target)), new_dirfd, __ptr(cstr(path)), flags, 0)
 
+# نام دوم برای یک فایل موجود (۸۶ = link، همان پیوند سخت). برخلاف `make_link` که
+# پیوند نمادین می‌سازد، اینجا دو نام به یک گره اشاره می‌کنند: شمارندهٔ پیوند یکی
+# بالا می‌رود، حجم و درون‌مایه یکی است و با `unlink` هر یک، دیگری می‌ماند. ۱۷-
+# یعنی نام دوم از قبل هست، ۱۸- یعنی دو مسیر روی دو سامانهٔ فایل مختلف‌اند.
+pub unsafe fn hard_link(old_path: Str, new_path: Str) -> Int:
+    return __syscall(86, __ptr(cstr(old_path)), __ptr(cstr(new_path)), 0, 0, 0, 0)
+
+# پرسیدن دسترسی با مسیر نسبی به توصیف‌گر پوشه (۲۶۹ = faccessat). `mode` بیتی است،
+# ۴ خواندن، ۲ نوشتن، ۱ اجرا و ۰ فقط وجود. پرچم ۵۱۲ (AT_EACCESS) به‌جای شناسهٔ
+# واقعی، شناسهٔ مؤثر را می‌سنجد — با بیت `setuid` مهم می‌شود. این همان کاری است که
+# `can_access` با ۴۳۹ مطلق انجام می‌دهد، ولی فایلِ درون پوشهٔ باز را با نام کوتاه
+# می‌سنجد، بی‌آنکه مسیر کامل ساخته شود.
+pub unsafe fn access_at(dirfd: Int, path: Str, mode: Int, flags: Int) -> Bool:
+    return __syscall(269, dirfd, __ptr(cstr(path)), mode, flags, 0, 0) == 0
+
 # ساختن پیوند نمادین با مسیر نسبی (۲۶۶ = symlinkat). `target` متنی است که در پیوند
 # ذخیره می‌شود و لازم نیست وجود داشته باشد؛ مسیر تازه هم نسبی به `new_dirfd` است.
 pub unsafe fn symlink_at(target: Str, new_dirfd: Int, path: Str) -> Int:

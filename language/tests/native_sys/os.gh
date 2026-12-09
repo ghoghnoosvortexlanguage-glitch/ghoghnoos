@@ -1451,3 +1451,19 @@ unsafe:
     let rf = open_read(join_path(root, "t.txt"))
     print(socket_kind(dg), socket_kind(rf) < 0)
     print(close(dg), close(rf), close(fd_at(sp, 0)), close(fd_at(sp, 1)))
+
+# نام دوم و پرسش دسترسی (۸۶ = link، ۲۶۹ = faccessat): دو نام یک گره‌اند، نام
+# دوم تکراری ۱۷- می‌دهد، فایل ۰۶۴۴ اجراشدنی نیست و مسیر نسبی به توصیف‌گر پوشه
+# با هر دو پرچم ۰ و ۵۱۲ جواب می‌دهد.
+unsafe:
+    let l1 = join_path(root, "l.txt")
+    let l2 = join_path(root, "l2.txt")
+    let lf = open_write(l1)
+    write_all(lf, "hi")
+    print(close(lf))
+    print(hard_link(l1, l2), file_ino(l1) == file_ino(l2), file_size(l2))
+    print(hard_link(l1, l2), unlink_at(-100, l2, 0), file_size(l1))
+    print(can_access(l1, 4), can_access(l1, 1), can_access(join_path(root, "nope.txt"), 4))
+    let ld = open_dir(root)
+    print(access_at(ld, "l.txt", 4, 0), access_at(ld, "l.txt", 4, 512), access_at(ld, "nope", 4, 0))
+    print(close(ld), unlink_at(-100, l1, 0))

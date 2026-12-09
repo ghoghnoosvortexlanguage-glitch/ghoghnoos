@@ -26741,6 +26741,21 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn link_at(old_dirfd: Int, target: Str, new_dirfd: Int, path: Str, flags: Int) -> Int:")
     p.push("    return __syscall(265, old_dirfd, __ptr(cstr(target)), new_dirfd, __ptr(cstr(path)), flags, 0)")
     p.push("")
+    p.push("# نام دوم برای یک فایل موجود (۸۶ = link، همان پیوند سخت). برخلاف `make_link` که")
+    p.push("# پیوند نمادین می‌سازد، اینجا دو نام به یک گره اشاره می‌کنند: شمارندهٔ پیوند یکی")
+    p.push("# بالا می‌رود، حجم و درون‌مایه یکی است و با `unlink` هر یک، دیگری می‌ماند. ۱۷-")
+    p.push("# یعنی نام دوم از قبل هست، ۱۸- یعنی دو مسیر روی دو سامانهٔ فایل مختلف‌اند.")
+    p.push("pub unsafe fn hard_link(old_path: Str, new_path: Str) -> Int:")
+    p.push("    return __syscall(86, __ptr(cstr(old_path)), __ptr(cstr(new_path)), 0, 0, 0, 0)")
+    p.push("")
+    p.push("# پرسیدن دسترسی با مسیر نسبی به توصیف‌گر پوشه (۲۶۹ = faccessat). `mode` بیتی است،")
+    p.push("# ۴ خواندن، ۲ نوشتن، ۱ اجرا و ۰ فقط وجود. پرچم ۵۱۲ (AT_EACCESS) به‌جای شناسهٔ")
+    p.push("# واقعی، شناسهٔ مؤثر را می‌سنجد — با بیت `setuid` مهم می‌شود. این همان کاری است که")
+    p.push("# `can_access` با ۴۳۹ مطلق انجام می‌دهد، ولی فایلِ درون پوشهٔ باز را با نام کوتاه")
+    p.push("# می‌سنجد، بی‌آنکه مسیر کامل ساخته شود.")
+    p.push("pub unsafe fn access_at(dirfd: Int, path: Str, mode: Int, flags: Int) -> Bool:")
+    p.push("    return __syscall(269, dirfd, __ptr(cstr(path)), mode, flags, 0, 0) == 0")
+    p.push("")
     p.push("# ساختن پیوند نمادین با مسیر نسبی (۲۶۶ = symlinkat). `target` متنی است که در پیوند")
     p.push("# ذخیره می‌شود و لازم نیست وجود داشته باشد؛ مسیر تازه هم نسبی به `new_dirfd` است.")
     p.push("pub unsafe fn symlink_at(target: Str, new_dirfd: Int, path: Str) -> Int:")
@@ -39753,7 +39768,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "743064114-566153775"
+    return "837519360-327461457"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
