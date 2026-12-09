@@ -3514,6 +3514,38 @@ pub unsafe fn set_robust_list(head: Str) -> Int:
 pub unsafe fn no_new_privs() -> Int:
     return __syscall(157, 38, 1, 0, 0, 0, 0)
 
+# آیا «بدون امتیاز تازه» روشن است؟ (۱۵۷ = prctl با کار ۳۹ = PR_GET_NO_NEW_PRIVS).
+# پس از `no_new_privs()` پاسخ `true` است و دیگر برنمی‌گردد.
+pub unsafe fn no_new_privs_on() -> Bool:
+    return __syscall(157, 39, 0, 0, 0, 0, 0) == 1
+
+# حالت سک‌کامپ این فرایند (۱۵۷ = prctl با کار ۲۱ = PR_GET_SECCOMP): ۰ خاموش،
+# ۱ سخت‌گیرانه، ۲ فیلتر. ۱- یعنی خوانده نشد. خواندنش مجوز نمی‌خواهد و حالت را
+# عوض نمی‌کند.
+pub unsafe fn seccomp_mode() -> Int:
+    return __syscall(157, 21, 0, 0, 0, 0, 0)
+
+# آیا توانایی `cap` در مجموعهٔ مرزی فرایند است؟ (۱۵۷ = prctl با کار ۲۳ =
+# PR_CAPBSET_READ). شمارهٔ توانایی نامعتبر (بزرگ‌تر از ۴۰) ۲۲- می‌گیرد، پس پاسخ
+# `false` است. صفر یعنی توانایی در مجموعه نیست.
+pub unsafe fn capability_allowed(cap: Int) -> Bool:
+    return __syscall(157, 23, cap, 0, 0, 0, 0) == 1
+
+# آیا این فرایند «فرزندخوان‌گیر» است؟ (۱۵۷ = prctl با کار ۳۷ = PR_GET_CHILD_SUBREAPER):
+# فرزندخوان‌گیر نوه‌های یتیم‌شده را به‌جای init به ارث می‌برد. پاسخ `false` یعنی خاموش.
+pub unsafe fn child_subreaper() -> Bool:
+    let b = __buf(8)
+    __poke(__ptr(b), 0)
+    if __syscall(157, 37, __ptr(b), 0, 0, 0, 0) < 0:
+        return false
+    return __peek(__ptr(b)) != 0
+
+# پرچم‌های «ننویس و اجرا کن ممنوع» (۱۵۷ = prctl با کار ۶۶ = PR_GET_MDWE). صفر
+# یعنی هیچ قیدی نیست؛ بیت ۱ نگاشت‌های نانوشتنی را و بیت ۲ نگاشت‌های نوشتنی را از
+# اجرا منع می‌کند. ۱- یعنی این هسته چنین قیدی را نمی‌شناسد.
+pub unsafe fn mem_deny_write_exec() -> Int:
+    return __syscall(157, 66, 0, 0, 0, 0, 0)
+
 # نوشتن یک دستورِ برنامهٔ فیلتر (BPF) در جایگاه `index`: هر دستور ۸ بایت است، کدِ
 # ۱۶بیتی، دو پرشِ یک‌بایتی و `k` ۳۲بیتی. برای ساختن فیلتر سک‌کامپ از همین استفاده
 # می‌شود؛ صفر یعنی نوشته شد.

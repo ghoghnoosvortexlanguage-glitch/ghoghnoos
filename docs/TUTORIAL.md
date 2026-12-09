@@ -9577,3 +9577,27 @@ true
 true
 0
 ```
+
+## مرجع ۱۱۷ — خواندن وضعیت امنیتی: `seccomp_mode` و `no_new_privs_on` و `capability_allowed`
+
+چهار پرسش امنیتی که پاسخشان بدون هیچ مجوزی خوانده می‌شود. `seccomp_mode()` (۱۵۷ = prctl با کار ۲۱) حالت سک‌کامپ را می‌دهد: ۰ خاموش، ۱ سخت‌گیرانه، ۲ فیلتر. `no_new_privs_on()` (کار ۳۹) همان قیدی را می‌خواند که `no_new_privs()` می‌گذاشت. `capability_allowed(cap)` (کار ۲۳) می‌گوید توانایی در مجموعهٔ مرزی فرایند است یا نه؛ شمارهٔ نامعتبر مثل ۶۳ پاسخ `false` می‌گیرد. `child_subreaper()` (کار ۳۷) و `mem_deny_write_exec()` (کار ۶۶) دو قید کم‌کاربردترند. هیچ‌کدام حالت را عوض نمی‌کنند.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(seccomp_mode() >= 0)
+    print(no_new_privs())
+    print(no_new_privs_on())
+    print(capability_allowed(63))
+    print(child_subreaper() == true or child_subreaper() == false)
+    print(mem_deny_write_exec() >= 0)
+```
+```text
+true
+0
+true
+false
+true
+true
+```

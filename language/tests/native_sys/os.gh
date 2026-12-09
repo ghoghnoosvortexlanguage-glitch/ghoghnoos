@@ -1887,3 +1887,13 @@ unsafe:
     print(bind_range(mp + 1, 4096, 0, 0) < 0)
     print(bind_range(mp, 4096, 99, 0) < 0)
     print(bind_range(mp, 4096, 1, 0))
+
+unsafe:
+    # prctl reads: seccomp 21, no_new_privs 39, capbset 23, subreaper 37, mdwe 66
+    print(seccomp_mode() >= 0)
+    print(no_new_privs())
+    print(no_new_privs_on())
+    print(capability_allowed(63))
+    print(capability_allowed(0) == capability_allowed(0))
+    print(child_subreaper() == true or child_subreaper() == false)
+    print(mem_deny_write_exec() >= 0)
