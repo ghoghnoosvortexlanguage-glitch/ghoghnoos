@@ -7834,6 +7834,31 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۵۷ — اولویت دیسک: `io_priority`، `set_io_priority`
+
+`set_priority` اولویت زمان‌بندی پردازنده را عوض می‌کرد؛ اولویت ورودی/خروجی جداست و
+با `io_priority()` (۲۵۲ = `ioprio_get`) خوانده و با `set_io_priority(prio)`
+(۲۵۱ = `ioprio_set`) گذاشته می‌شود. عدد یک بستهٔ دو بخشی است: کلاس در بیت‌های ۱۳ به
+بالا و سطح در سه بیت پایین. مقدار ۰ یعنی «بی‌اولویت‌خاص» و کلاس بی‌کار ۲۴۵۷۶ است.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(io_priority())
+    print(set_io_priority(24576), io_priority())
+    print(set_io_priority(57344) < 0)
+    print(set_io_priority(0), io_priority())
+```
+```text
+0
+0 24576
+true
+0 0
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

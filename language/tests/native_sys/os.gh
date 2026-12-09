@@ -1308,3 +1308,12 @@ unsafe:
     print(unlink_at(-100, ud, 0) < 0)
     print(unlink_at(-100, ud, 512))
     print(unlink_at(-100, ud, 512) < 0)
+
+# اولویت ورودی/خروجی (۲۵۲/۲۵۱ = ioprio_get/ioprio_set): مقدار آغازین ۰ است، کلاس
+# «بی‌کار» (24576) گذاشته و خوانده می‌شود، کلاس نامعتبر ۲۲- می‌دهد و در پایان به ۰
+# برمی‌گردد تا اجرای آزمون چیزی را عوض نکرده باشد.
+unsafe:
+    print(io_priority())
+    print(set_io_priority(24576), io_priority())
+    print(set_io_priority(57344) < 0)
+    print(set_io_priority(0), io_priority())

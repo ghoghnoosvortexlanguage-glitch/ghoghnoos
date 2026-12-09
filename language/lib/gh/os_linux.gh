@@ -920,6 +920,17 @@ pub unsafe fn get_priority() -> Int:
 pub unsafe fn set_priority(prio: Int) -> Int:
     return __syscall(141, 0, 0, prio, 0, 0, 0)
 
+# اولویت ورودی/خروجی این فرایند (۲۵۲ = ioprio_get، شمارهٔ ۱ یعنی «فرایند» و ۰ یعنی
+# خودم). `get_priority` اولویت زمان‌بندی بود؛ این یکی سهم دیسک را می‌گوید. کلاس در
+# بیت‌های ۱۳ به بالا و سطح در سه بیت پایین است؛ ۰ یعنی بی‌اولویت‌خاص.
+pub unsafe fn io_priority() -> Int:
+    return __syscall(252, 1, 0, 0, 0, 0, 0)
+
+# گذاشتن اولویت ورودی/خروجی (۲۵۱ = ioprio_set) با همان قالب `io_priority`. کلاس
+# «بی‌کار» یعنی 24576 (۳ کوچ داده‌شده به ۱۳) و کلاس نامعتبر ۲۲- می‌دهد.
+pub unsafe fn set_io_priority(prio: Int) -> Int:
+    return __syscall(251, 1, 0, prio, 0, 0, 0)
+
 # شمارهٔ گروه فرایند جاری (۱۱۱ = getpgrp). گروه، مجموعهٔ فرایندهایی است که با هم
 # سیگنال دریافت می‌کنند (Ctrl-C به کل گروه می‌رسد).
 pub unsafe fn process_group() -> Int:
