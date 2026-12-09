@@ -8,3 +8,13 @@ print(json_len(json_get(j, "tags")))
 print(json_num(json_at(json_get(j, "tags"), 1)))
 print(json_quote(json_text(json_get(j, "name"))))
 print(json_parse("{oops").is_none())
+# G406: writing JSON back to text
+print(json_write(json_object(["a"], [json_number(1.0)])))
+print(json_write(json_array([json_boolean(true), json_boolean(false)])))
+print(json_write(json_array([])), json_write(json_object([], [])))
+print(json_write(json_string("ق\"و\\ت")))
+match json_parse("{\"n\":2.0,\"s\":\"x\"}"):
+    Some(rt):
+        print(json_write(rt) == "{\"n\":2.0,\"s\":\"x\"}")
+    None:
+        print("bad")

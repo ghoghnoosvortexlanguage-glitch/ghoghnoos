@@ -9883,3 +9883,28 @@ Some(2.0)
 Some(3.0) Some(2.5)
 Some(2.0) [3.0, 1.0, 2.0]
 ```
+
+## مرجع ۱۲۸ — نوشتن JSON: `json_write` و سازنده‌های آن
+
+`gh.json` تا امروز فقط می‌خواند؛ حالا برعکسش هم هست. `json_write(j)` مقدار `Json` را به متن فشرده و بی‌فاصله تبدیل می‌کند و `json_string`، `json_number`، `json_boolean`، `json_array` و `json_object(keys, items)` مقدار `Json` را از صفر می‌سازند — برای پاسخ یک API یا نوشتن تنظیمات، بدون رشته‌چسباندن دستی که فرار `"` و `\` را فراموش کند.
+
+سه چیز که در اندازه‌گیری روشن شد: عددها به شکل اعشاری زبان نوشته می‌شوند، پس عدد `2` که با `json_parse` خوانده شد به‌صورت `2.0` بیرون می‌آید (هر دو JSON معتبر و هم‌مقدارند)؛ `json_write(json_parse(t))` برای متن فشردهٔ معتبر همان `t` را می‌دهد؛ و ترتیب کلیدها همان ترتیبی است که در `json_object` داده‌ای. رشته‌های فارسی و نویسه‌های کنترلی با همان قاعدهٔ `json_quote` فرار می‌کنند.
+
+```ghoghnoos
+import gh.json
+
+print(json_write(json_object(["a", "b"], [json_number(1.0), json_string("m")])))
+print(json_write(json_array([json_boolean(true), json_boolean(false)])))
+print(json_write(json_array([])), json_write(json_object([], [])))
+match json_parse("{\"n\":2.0,\"s\":\"x\"}"):
+    Some(rt):
+        print(json_write(rt))
+    None:
+        print("bad")
+```
+```text
+{"a":1.0,"b":"m"}
+[true,false]
+[] {}
+{"n":2.0,"s":"x"}
+```

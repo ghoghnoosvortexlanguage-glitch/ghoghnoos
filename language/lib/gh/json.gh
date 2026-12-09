@@ -241,3 +241,53 @@ fn json_quote(s: Str) -> Str:
             parts.push(c)
     parts.push("\"")
     return parts.join("")
+
+# ---------------- G406: ساختن Json و نوشتنش به متن ----------------
+# json_write دقیقاً برعکس json_parse است: مقدار Json را به متن فشرده (بی فاصله) برمی‌گرداند.
+# عددها به شکل اعشاری زبان نوشته می‌شوند، پس `2` که با json_parse آمد `2.0` بیرون می‌آید —
+# هر دو JSON معتبرند و مقدار یکی است. ترتیب کلیدها همان ترتیب رسیدنشان است.
+#   import gh.json
+#   print(json_write(json_object(["a"], [json_number(1.0)])))   # {"a":1.0}
+
+# رشته به‌صورت JSON (با json_quote همان چاپ‌شدن‌ها)
+fn json_string(s: Str) -> Json:
+    return Json(k: 3, b: false, n: 0.0, s: s, items: [], keys: [])
+
+fn json_number(n: Float) -> Json:
+    return Json(k: 2, b: false, n: n, s: "", items: [], keys: [])
+
+fn json_boolean(b: Bool) -> Json:
+    return Json(k: 1, b: b, n: 0.0, s: "", items: [], keys: [])
+
+fn json_array(items: [Json]) -> Json:
+    return Json(k: 4, b: false, n: 0.0, s: "", items: items, keys: [])
+
+# keys[i] نام items[i] است
+fn json_object(keys: [Str], items: [Json]) -> Json:
+    return Json(k: 5, b: false, n: 0.0, s: "", items: items, keys: keys)
+
+fn json_write(j: Json) -> Str:
+    if j.k == 0:
+        return "null"
+    if j.k == 1:
+        if j.b:
+            return "true"
+        return "false"
+    if j.k == 2:
+        return str(j.n)
+    if j.k == 3:
+        return json_quote(j.s)
+    var parts: [Str] = []
+    var i = 0
+    while i < len(j.items):
+        if j.k == 5:
+            var key = ""
+            if i < len(j.keys):
+                key = j.keys[i]
+            parts.push(json_quote(key) + ":" + json_write(j.items[i]))
+        else:
+            parts.push(json_write(j.items[i]))
+        i = i + 1
+    if j.k == 5:
+        return "{" + parts.join(",") + "}"
+    return "[" + parts.join(",") + "]"
