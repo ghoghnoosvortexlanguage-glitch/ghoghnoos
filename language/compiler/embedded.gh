@@ -25928,6 +25928,21 @@ fn emb_53() -> Str:
     p.push("        return \"\"")
     p.push("    return text(bytes_slice(bytes(buf), 0, r))")
     p.push("")
+    p.push("# همان خواندن از جای دلخواه، ولی خام (۳۲۷ = preadv2) بی‌هیچ بررسی UTF-8. `read_part_at`")
+    p.push("# نتیجه را `text()` می‌کند و روی فایل دودویی (سرآیند ELF، تصویر، آرشیو) با «تبدیل")
+    p.push("# نامعتبر» می‌ایستد؛ این‌جا بایت‌ها همان‌طور که هستند در یک رشته می‌نشینند تا `__peek`")
+    p.push("# و `__peekb` بتوانند بخوانندشان. هر جا متن لازم شد، خودِ فراخواننده `text()` می‌زند")
+    p.push("# و می‌داند که بررسی UTF-8 آن‌جاست.")
+    p.push("pub unsafe fn read_raw_at(fd: Int, size: Int, at: Int) -> Str:")
+    p.push("    let buf = __buf(size + 8)")
+    p.push("    let iov = __buf(32)")
+    p.push("    __poke(__ptr(iov), __ptr(buf))")
+    p.push("    __poke(__ptr(iov) + 8, size)")
+    p.push("    let r = __syscall(327, fd, __ptr(iov), 1, at, 0, 0)")
+    p.push("    if r <= 0:")
+    p.push("        return \"\"")
+    p.push("    return __str_at(__ptr(buf), r)")
+    p.push("")
     p.push("# شناسهٔ کاربر و گروهِ فرایند: مؤثر و حقیقی (۱۰۲/۱۰۷ = getuid/geteuid، ۱۰۴/۱۰۸ = getgid/getegid).")
     p.push("# بدون آرگومان و بی‌خطا؛ تفاوتشان وقتی معنا دارد که فایل مجوز setuid داشته باشد.")
     p.push("pub unsafe fn getuid() -> Int:")
@@ -39896,7 +39911,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "794635345-307982400"
+    return "987329468-556410693"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

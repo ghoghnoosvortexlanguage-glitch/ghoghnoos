@@ -16,6 +16,7 @@ echo "== آزمون حالت debug حافظه: پر کردن و double free (G30
 echo "== آزمون سند امن وب (G310) =="; bash ./scripts/webdoc-test.sh || rc=1
 echo "== آزمون صفحهٔ زبان سایت با ققنوس (G311) =="; bash ./scripts/site-page-test.sh || rc=1
 echo "== نام‌ها: هیچ نامی از زبان یا ابزار دیگر (G313) =="; bash ./scripts/names-check.sh || rc=1
+echo "== آزمون وابستگی پویای اجرایی (G408) =="; bash ./scripts/elf-test.sh || rc=1
 echo "== آزمون باینری تنها (بدون مفسر و بدون کد منبع) =="; bash ./scripts/standalone-test.sh || rc=1
 echo "== آزمون ترجمه‌ی کامپایلر =="; ./scripts/i18n-test.sh || rc=1
 echo "== آزمون کامپایلر خودمیزبان =="; ./scripts/selfhost-test.sh || rc=1

@@ -1163,6 +1163,21 @@ pub unsafe fn read_part_at(fd: Int, size: Int, at: Int) -> Str:
         return ""
     return text(bytes_slice(bytes(buf), 0, r))
 
+# همان خواندن از جای دلخواه، ولی خام (۳۲۷ = preadv2) بی‌هیچ بررسی UTF-8. `read_part_at`
+# نتیجه را `text()` می‌کند و روی فایل دودویی (سرآیند ELF، تصویر، آرشیو) با «تبدیل
+# نامعتبر» می‌ایستد؛ این‌جا بایت‌ها همان‌طور که هستند در یک رشته می‌نشینند تا `__peek`
+# و `__peekb` بتوانند بخوانندشان. هر جا متن لازم شد، خودِ فراخواننده `text()` می‌زند
+# و می‌داند که بررسی UTF-8 آن‌جاست.
+pub unsafe fn read_raw_at(fd: Int, size: Int, at: Int) -> Str:
+    let buf = __buf(size + 8)
+    let iov = __buf(32)
+    __poke(__ptr(iov), __ptr(buf))
+    __poke(__ptr(iov) + 8, size)
+    let r = __syscall(327, fd, __ptr(iov), 1, at, 0, 0)
+    if r <= 0:
+        return ""
+    return __str_at(__ptr(buf), r)
+
 # شناسهٔ کاربر و گروهِ فرایند: مؤثر و حقیقی (۱۰۲/۱۰۷ = getuid/geteuid، ۱۰۴/۱۰۸ = getgid/getegid).
 # بدون آرگومان و بی‌خطا؛ تفاوتشان وقتی معنا دارد که فایل مجوز setuid داشته باشد.
 pub unsafe fn getuid() -> Int:

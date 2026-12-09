@@ -1,0 +1,53 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Reports whether an ELF executable needs a dynamic loader (G408):
+#   ghoghnoos run language/tools/elf_deps.gh <file>
+# Prints `static` (no PT_INTERP and no PT_DYNAMIC), `dynamic <loader path>` (PT_INTERP present) or
+# `dynamic` (PT_DYNAMIC present without PT_INTERP). Exit 0 when the file was read, 2 when it is not ELF.
+import gh.os_linux
+
+let path = arg(1)
+
+unsafe:
+    if path == "":
+        print_err("elf_deps: give the path of an ELF file")
+        exit(2)
+    let fd = open_read(path)
+    if fd < 0:
+        print_err("elf_deps: cannot open " + path)
+        exit(2)
+    let hdr = read_raw_at(fd, 64, 0)
+    if bytes_len(bytes(hdr)) < 64:
+        print_err("elf_deps: too short for ELF: " + path)
+        exit(2)
+    let magic = __peek(__ptr(hdr)) & 4294967295
+    if magic != 1179403647:
+        print_err("elf_deps: not an ELF file: " + path)
+        exit(2)
+    let phoff = __peek(__ptr(hdr) + 32)
+    let phent = __peek(__ptr(hdr) + 54) & 65535
+    let phnum = __peek(__ptr(hdr) + 56) & 65535
+    var has_dyn = false
+    var has_interp = false
+    var interp_off = 0
+    var interp_len = 0
+    var i = 0
+    while i < phnum:
+        let ph = read_raw_at(fd, 56, phoff + i * phent)
+        let kind = __peek(__ptr(ph)) & 4294967295
+        if kind == 2:
+            has_dyn = true
+        if kind == 3:
+            has_interp = true
+            interp_off = __peek(__ptr(ph) + 8)
+            interp_len = __peek(__ptr(ph) + 32)
+        i = i + 1
+    if has_interp:
+        let raw = read_raw_at(fd, interp_len, interp_off)
+        var end = 0
+        while end < bytes_len(bytes(raw)) and __peekb(__ptr(raw) + end) != 0:
+            end = end + 1
+        print("dynamic " + text(bytes_slice(raw, 0, end)))
+    elif has_dyn:
+        print("dynamic")
+    else:
+        print("static")
+    close(fd)
