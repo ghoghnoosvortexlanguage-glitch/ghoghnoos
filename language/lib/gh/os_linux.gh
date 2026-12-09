@@ -3452,3 +3452,28 @@ pub unsafe fn file_handle(path: Str, flags: Int) -> [Int]:
     out.push(__peek32(__ptr(h) + 4))
     out.push(__peek(__ptr(mid)))
     return out
+
+# نوشتن پراکنده: چند بافر را پشت سر هم در فایل می‌ریزد (۲۹۶ = pwritev) تا جای
+# حافظه و جای پرونده از هم جدا بمانند. `fds` فهرست نشانی بافرها و `lens` درازای
+# هر یک است؛ `at` جای نوشتن در پرونده. خروجی شمار کل بایت‌های نوشته‌شده یا منفی.
+pub unsafe fn writev_at(fd: Int, at: Int, fds: [Int], lens: [Int]) -> Int:
+    let n = len(fds)
+    let v = __buf(n * 16)
+    var i = 0
+    while i < n:
+        __poke(__ptr(v) + i * 16, fds[i])
+        __poke(__ptr(v) + i * 16 + 8, lens[i])
+        i += 1
+    return __syscall(296, fd, __ptr(v), n, at, 0, 0)
+
+# خواندن پراکنده: `at` بایت از پرونده را می‌خواند و تکه‌تکه در بافرهای فهرست
+# می‌ریزد (۲۹۵ = preadv). خروجی شمار کل بایت‌های خوانده‌شده یا منفی.
+pub unsafe fn readv_at(fd: Int, at: Int, fds: [Int], lens: [Int]) -> Int:
+    let n = len(fds)
+    let v = __buf(n * 16)
+    var i = 0
+    while i < n:
+        __poke(__ptr(v) + i * 16, fds[i])
+        __poke(__ptr(v) + i * 16 + 8, lens[i])
+        i += 1
+    return __syscall(295, fd, __ptr(v), n, at, 0, 0)

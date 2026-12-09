@@ -28218,6 +28218,31 @@ fn emb_53() -> Str:
     p.push("    out.push(__peek(__ptr(mid)))")
     p.push("    return out")
     p.push("")
+    p.push("# نوشتن پراکنده: چند بافر را پشت سر هم در فایل می‌ریزد (۲۹۶ = pwritev) تا جای")
+    p.push("# حافظه و جای پرونده از هم جدا بمانند. `fds` فهرست نشانی بافرها و `lens` درازای")
+    p.push("# هر یک است؛ `at` جای نوشتن در پرونده. خروجی شمار کل بایت‌های نوشته‌شده یا منفی.")
+    p.push("pub unsafe fn writev_at(fd: Int, at: Int, fds: [Int], lens: [Int]) -> Int:")
+    p.push("    let n = len(fds)")
+    p.push("    let v = __buf(n * 16)")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        __poke(__ptr(v) + i * 16, fds[i])")
+    p.push("        __poke(__ptr(v) + i * 16 + 8, lens[i])")
+    p.push("        i += 1")
+    p.push("    return __syscall(296, fd, __ptr(v), n, at, 0, 0)")
+    p.push("")
+    p.push("# خواندن پراکنده: `at` بایت از پرونده را می‌خواند و تکه‌تکه در بافرهای فهرست")
+    p.push("# می‌ریزد (۲۹۵ = preadv). خروجی شمار کل بایت‌های خوانده‌شده یا منفی.")
+    p.push("pub unsafe fn readv_at(fd: Int, at: Int, fds: [Int], lens: [Int]) -> Int:")
+    p.push("    let n = len(fds)")
+    p.push("    let v = __buf(n * 16)")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        __poke(__ptr(v) + i * 16, fds[i])")
+    p.push("        __poke(__ptr(v) + i * 16 + 8, lens[i])")
+    p.push("        i += 1")
+    p.push("    return __syscall(295, fd, __ptr(v), n, at, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -40206,7 +40231,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "410541663-109758716"
+    return "188133315-980643751"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

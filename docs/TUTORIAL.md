@@ -9227,3 +9227,33 @@ abc
 1
 q
 ```
+
+## مرجع ۱۰۲ — خواندن و نوشتن پراکنده: `readv_at` و `writev_at`
+
+گاهی داده‌ای که می‌نویسید در چند بافر پخش است — سرآیند در یکی و بار در دیگری. `writev_at(fd, at, fds, lens)` (۲۹۶ = pwritev) همه را پشت سر هم در جای `at` پرونده می‌ریزد، بی‌آنکه لازم باشد اول در یک بافر بزرگ جمع‌شان کنید؛ `readv_at` (۲۹۵ = preadv) برعکس، پرونده را می‌خواند و تکه‌تکه در بافرهای فهرست می‌ریزد. هر دو شمار کل بایت‌ها را می‌دهند و مرزِ بافرها حفظ می‌شود.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let p = "/tmp/gh-v179.txt"
+    file_write(p, "")
+    let f = open_rw(p)
+    let b1 = __buf(4)
+    let b2 = __buf(4)
+    __poke(__ptr(b1), 0x61616161)
+    __poke(__ptr(b2), 0x62626262)
+    print(writev_at(f, 0, [__ptr(b1), __ptr(b2)], [4, 4]))
+    let c1 = __buf(4)
+    let c2 = __buf(4)
+    print(readv_at(f, 0, [__ptr(c1), __ptr(c2)], [4, 4]))
+    print(__peek32(__ptr(c1)) == 0x61616161, __peek32(__ptr(c2)) == 0x62626262)
+    print(writev_at(9999, 0, [__ptr(b1)], [4]))
+    close(f)
+```
+```text
+8
+8
+true true
+-9
+```
