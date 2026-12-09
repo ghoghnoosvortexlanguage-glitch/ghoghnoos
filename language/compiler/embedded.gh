@@ -24840,6 +24840,12 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn open_dir(path: Str) -> Int:")
     p.push("    return __syscall(257, 0 - 100, __ptr(cstr(path)), 65536, 0, 0, 0)")
     p.push("")
+    p.push("# گرفتن یک نمونهٔ تازه از درخت سوارشدگیِ `path` (۴۲۸ = open_tree با پرچم ۰). توصیف‌گر")
+    p.push("# داده‌شده مثل openat رفتار می‌کند ولی به سوارشدگی وصل است و بعداً می‌تواند با")
+    p.push("# move_mount جابه‌جا شود. مسیر ناموجود ۱- می‌دهد.")
+    p.push("pub unsafe fn open_tree(path: Str) -> Int:")
+    p.push("    return __syscall(428, 0 - 100, __ptr(cstr(path)), 0, 0, 0, 0)")
+    p.push("")
     p.push("# بازکردن `name` نسبی به توصیف‌گر پوشهٔ `dirfd` (همان openat با dirfd به‌جای AT_FDCWD).")
     p.push("# `flags` مثل open_read (0) یا open_write (577)؛ برای پوشهٔ درونی 65536 (O_DIRECTORY).")
     p.push("pub unsafe fn open_in(dirfd: Int, name: Str, flags: Int) -> Int:")
@@ -40324,7 +40330,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "623609620-528648670"
+    return "212551467-471456538"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

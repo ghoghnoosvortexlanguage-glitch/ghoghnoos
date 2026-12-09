@@ -75,6 +75,12 @@ pub unsafe fn open_write(path: Str) -> Int:
 pub unsafe fn open_dir(path: Str) -> Int:
     return __syscall(257, 0 - 100, __ptr(cstr(path)), 65536, 0, 0, 0)
 
+# گرفتن یک نمونهٔ تازه از درخت سوارشدگیِ `path` (۴۲۸ = open_tree با پرچم ۰). توصیف‌گر
+# داده‌شده مثل openat رفتار می‌کند ولی به سوارشدگی وصل است و بعداً می‌تواند با
+# move_mount جابه‌جا شود. مسیر ناموجود ۱- می‌دهد.
+pub unsafe fn open_tree(path: Str) -> Int:
+    return __syscall(428, 0 - 100, __ptr(cstr(path)), 0, 0, 0, 0)
+
 # بازکردن `name` نسبی به توصیف‌گر پوشهٔ `dirfd` (همان openat با dirfd به‌جای AT_FDCWD).
 # `flags` مثل open_read (0) یا open_write (577)؛ برای پوشهٔ درونی 65536 (O_DIRECTORY).
 pub unsafe fn open_in(dirfd: Int, name: Str, flags: Int) -> Int:

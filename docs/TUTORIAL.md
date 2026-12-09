@@ -9383,3 +9383,22 @@ unsafe:
 -1
 0
 ```
+
+## مرجع ۱۰۸ — نمونهٔ تازهٔ درخت سوارشدگی: `open_tree`
+
+`open_tree(path)` (۴۲۸) یک توصیف‌گر تازه به درخت سوارشدگیِ `path` می‌دهد؛ مثل `openat` کار می‌کند ولی به خودِ سوارشدگی وصل است و بعداً می‌تواند با `move_mount` جابه‌جا شود. مسیر ناموجود `-2` می‌دهد (ENOENT).
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let t = open_tree("/tmp")
+    print(t >= 3)
+    print(close(t))
+    print(open_tree("/no/such/tree") == -2)
+```
+```text
+true
+0
+true
+```

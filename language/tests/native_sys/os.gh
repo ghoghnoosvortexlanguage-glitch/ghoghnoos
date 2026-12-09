@@ -1782,3 +1782,11 @@ unsafe:
     print(unshare_parts(2048))
     print(unshare_parts(131072))
     print(unshare_parts(0))
+
+# نمونهٔ تازهٔ درخت سوارشدگی (۴۲۸ = open_tree): توصیف‌گر معتبر می‌دهد، بسته می‌شود
+# و مسیر ناموجود ۱- (ENOENT).
+unsafe:
+    let ot = open_tree("/tmp")
+    print(ot >= 3)
+    print(close(ot))
+    print(open_tree("/no/such/tree") == -2)
