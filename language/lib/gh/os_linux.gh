@@ -1777,6 +1777,22 @@ pub unsafe fn epoll_wait(ep: Int, max_events: Int, timeout_ms: Int) -> [Int]:
         i = i + 1
     return out
 
+# انتظار با ماسک سیگنال (۲۸۱ = epoll_pwait). همان `epoll_wait` است ولی `sigmask`
+# را در حین انتظار رویه می‌شود: سیگنالی که در ماسک نیست، انتظار را می‌شکند. ماسک
+# ۸ بایتی است و صفر یعنی همان رفتار همیشگی (هیچ سیگنالی سد نمی‌شود).
+pub unsafe fn epoll_pwait(ep: Int, max_events: Int, timeout_ms: Int, sigmask: Int) -> [Int]:
+    var out: [Int] = []
+    let b = __buf(max_events * 16)
+    let n = __syscall(281, ep, __ptr(b), max_events, timeout_ms, sigmask, 8)
+    if n <= 0:
+        return out
+    var i = 0
+    while i < n:
+        out.push(__peek32(__ptr(b) + i * 16))
+        out.push(__peek(__ptr(b) + i * 16 + 8))
+        i = i + 1
+    return out
+
 # انتظار با دقت نانوثانیه (۴۴۱ = epoll_pwait2). همان `epoll_wait` است ولی مهلت را
 # با ساختار ۱۶ بایتی زمان می‌گیرد: ثانیه (۸ بایت) و نانوثانیه (۸ بایت)؛ منفی یعنی
 # تا ابد. برای کارهای حساس به تأخیر که میلی‌ثانیه درشت است.

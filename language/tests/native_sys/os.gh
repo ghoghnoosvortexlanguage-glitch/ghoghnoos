@@ -1734,3 +1734,19 @@ unsafe:
     print(set_file_times_at(td, "gh-v181_none.txt", 5, 5) < 0)
     del_file(tp2)
     close(td)
+
+# انتظار با ماسک سیگنال (۲۸۱ = epoll_pwait): پیش از نوشتن رویدادی نیست (۰)، پس از
+# نوشتن یک رویداد خواندن برمی‌گردد (/[1, 0]/) و توصیف‌گر نامعتبر EBADF می‌دهد.
+unsafe:
+    let ep2 = epoll_new()
+    let p2 = new_pipe()
+    let pr2 = fd_at(p2, 0)
+    let pw2 = fd_at(p2, 1)
+    epoll_watch(ep2, pr2, 1, 0)
+    print(len(epoll_pwait(ep2, 4, 0, 0)))
+    write_all(pw2, "x")
+    print(len(epoll_pwait(ep2, 4, 0, 0)))
+    let evb = __buf(64)
+    print(__syscall(281, 9999, __ptr(evb), 4, 0, 0, 8))
+    close(pr2)
+    close(pw2)

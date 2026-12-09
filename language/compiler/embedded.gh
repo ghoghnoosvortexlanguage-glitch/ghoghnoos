@@ -26542,6 +26542,22 @@ fn emb_53() -> Str:
     p.push("        i = i + 1")
     p.push("    return out")
     p.push("")
+    p.push("# انتظار با ماسک سیگنال (۲۸۱ = epoll_pwait). همان `epoll_wait` است ولی `sigmask`")
+    p.push("# را در حین انتظار رویه می‌شود: سیگنالی که در ماسک نیست، انتظار را می‌شکند. ماسک")
+    p.push("# ۸ بایتی است و صفر یعنی همان رفتار همیشگی (هیچ سیگنالی سد نمی‌شود).")
+    p.push("pub unsafe fn epoll_pwait(ep: Int, max_events: Int, timeout_ms: Int, sigmask: Int) -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    let b = __buf(max_events * 16)")
+    p.push("    let n = __syscall(281, ep, __ptr(b), max_events, timeout_ms, sigmask, 8)")
+    p.push("    if n <= 0:")
+    p.push("        return out")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        out.push(__peek32(__ptr(b) + i * 16))")
+    p.push("        out.push(__peek(__ptr(b) + i * 16 + 8))")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     p.push("# انتظار با دقت نانوثانیه (۴۴۱ = epoll_pwait2). همان `epoll_wait` است ولی مهلت را")
     p.push("# با ساختار ۱۶ بایتی زمان می‌گیرد: ثانیه (۸ بایت) و نانوثانیه (۸ بایت)؛ منفی یعنی")
     p.push("# تا ابد. برای کارهای حساس به تأخیر که میلی‌ثانیه درشت است.")
@@ -40292,7 +40308,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "646651340-276303497"
+    return "308809430-800022507"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

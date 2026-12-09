@@ -9301,3 +9301,30 @@ unsafe:
 2000000000
 true
 ```
+
+## مرجع ۱۰۵ — انتظار با ماسک سیگنال: `epoll_pwait`
+
+`epoll_pwait(ep, max_events, timeout_ms, sigmask)` (۲۸۱) همان `epoll_wait` است ولی ماسک سیگنال ۸ بایتی `sigmask` را در حین انتظار رویه می‌شود؛ سیگنالی که در ماسک نباشد انتظار را می‌شکند. ماسک صفر یعنی همان رفتار همیشگی. خروجی مثل `epoll_wait` فهرست تخت است: هر رویداد دو عضو دارد (توصیف‌گر و داده)، پس یک رویداد یعنی فهرست دو عضوی. توصیف‌گر نامعتبر `-9` می‌دهد.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let ep = epoll_new()
+    let p = new_pipe()
+    let r = fd_at(p, 0)
+    let w = fd_at(p, 1)
+    epoll_watch(ep, r, 1, 0)
+    print(len(epoll_pwait(ep, 4, 0, 0)))
+    write_all(w, "x")
+    print(len(epoll_pwait(ep, 4, 0, 0)))
+    print(epoll_pwait(ep, 4, 0, 0))
+    let b = __buf(64)
+    print(__syscall(281, 9999, __ptr(b), 4, 0, 0, 8))
+```
+```text
+0
+2
+[1, 0]
+-9
+```
