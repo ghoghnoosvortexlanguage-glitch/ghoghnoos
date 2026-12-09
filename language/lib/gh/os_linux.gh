@@ -3098,3 +3098,47 @@ pub unsafe fn robust_list_of(pid: Int) -> [Int]:
     if __syscall(274, pid, __ptr(h), __ptr(n), 0, 0, 0) != 0:
         return []
     return [__peek(__ptr(h)), __peek(__ptr(n))]
+
+# گذاشتن «بدون امتیاز تازه» (۱۵۷ = prctl با کار ۳۸ = PR_SET_NO_NEW_PRIVS). بعد از
+# آن، این فرایند و فرزندانش با اجرای برنامهٔ setuid هم امتیاز نمی‌گیرند. یک‌طرفه
+# است: راهی برای برداشتنش نیست، و پیش‌نیاز نصب فیلتر سک‌کامپ بی‌ریشه است.
+pub unsafe fn no_new_privs() -> Int:
+    return __syscall(157, 38, 1, 0, 0, 0, 0)
+
+# نوشتن یک دستورِ برنامهٔ فیلتر (BPF) در جایگاه `index`: هر دستور ۸ بایت است، کدِ
+# ۱۶بیتی، دو پرشِ یک‌بایتی و `k` ۳۲بیتی. برای ساختن فیلتر سک‌کامپ از همین استفاده
+# می‌شود؛ صفر یعنی نوشته شد.
+pub unsafe fn bpf_insn(prog: Str, index: Int, code: Int, k: Int) -> Int:
+    let at = __ptr(prog) + index * 8
+    __pokeb(at, code & 255)
+    __pokeb(at + 1, (code >> 8) & 255)
+    __pokeb(at + 2, 0)
+    __pokeb(at + 3, 0)
+    __pokeb(at + 4, k & 255)
+    __pokeb(at + 5, (k >> 8) & 255)
+    __pokeb(at + 6, (k >> 16) & 255)
+    __pokeb(at + 7, (k >> 24) & 255)
+    return 0
+
+# نصب فیلتر سک‌کامپ (۳۱۷ = seccomp، حالت ۱ = SECCOMP_SET_MODE_FILTER). ساختار
+# `sock_fprog` شانزده بایت است: درازای برنامه (۱۶بیت)، شش بایت خالی و نشانیِ
+# برنامه. بی‌ریشه هم کار می‌کند اگر پیش از آن `no_new_privs` گذاشته شده باشد.
+# صفر یعنی نصب شد و فیلتر تا پایان فرایند سر جایش می‌ماند.
+pub unsafe fn seccomp_filter(prog: Str, len: Int) -> Int:
+    let f = __buf(16)
+    __pokeb(__ptr(f), len & 255)
+    __pokeb(__ptr(f) + 1, (len >> 8) & 255)
+    var i = 2
+    while i < 8:
+        __pokeb(__ptr(f) + i, 0)
+        i = i + 1
+    __poke(__ptr(f) + 8, __ptr(prog))
+    return __syscall(317, 1, 0, __ptr(f), 0, 0, 0)
+
+# یک فیلتر یک‌دستوری که هر فراخوانی سیستم را اجازه می‌دهد (کد ۶ = BPF_RET|BPF_K و
+# مقدار ۲۱۴۷۴۱۸۱۱۲ = 0x7FFF0000 = SECCOMP_RET_ALLOW). برای آزمودنِ خودِ سازوکار و
+# برای ساختنِ لایه‌های بعدی به کار می‌آید؛ صفر یعنی نصب شد.
+pub unsafe fn seccomp_allow_all() -> Int:
+    let prog = __buf(8)
+    bpf_insn(prog, 0, 6, 2147418112)
+    return seccomp_filter(prog, 1)

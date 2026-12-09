@@ -1503,3 +1503,11 @@ unsafe:
         exit_now(7)
     let st = wait_child(cp)
     print(len(st) == 2, st[0])
+
+# سک‌کامپ بی‌ریشه (۱۵۷ = prctl PR_SET_NO_NEW_PRIVS، ۳۱۷ = seccomp): فیلتر یک‌دستوری
+# «اجازه» نصب می‌شود و همه‌ی فراخوانی‌های بعدی کار می‌کنند.
+unsafe:
+    let prog = __buf(8)
+    print(bpf_insn(prog, 0, 6, 2147418112))
+    print(no_new_privs() == 0, seccomp_filter(prog, 1))
+    print(getpid() > 0, thread_id() > 0)
