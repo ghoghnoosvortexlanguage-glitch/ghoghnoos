@@ -28335,6 +28335,30 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn protect_key(addr: Int, size: Int, prot: Int, key: Int) -> Int:")
     p.push("    return __syscall(329, addr, size, prot, key, 0, 0)")
     p.push("")
+    p.push("# حالت سیاست حافظهٔ NUMA همین فرایند (۲۳۹ = get_mempolicy با پرچم صفر): ۰ پیش‌فرض،")
+    p.push("# ۱ ترجیح یک گره، ۲ درهم‌آمیخته، ۳ محلی. ۱- یعنی خوانده نشد.")
+    p.push("pub unsafe fn memory_policy() -> Int:")
+    p.push("    let m = __buf(8)")
+    p.push("    if __syscall(239, __ptr(m), 0, 0, 0, 0, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek(__ptr(m))")
+    p.push("")
+    p.push("# بیت‌ماسک گره‌های حافظهٔ مجاز (۲۳۹ با پرچم ۴ = MPOL_F_MEMS_ALLOWED). بیت صفر یعنی")
+    p.push("# گرهٔ نخست مجاز است؛ روی سامانهٔ تک‌گره‌ای مقدار ۱ است. ۱- یعنی خوانده نشد.")
+    p.push("pub unsafe fn memory_nodes() -> Int:")
+    p.push("    let b = __buf(16)")
+    p.push("    __poke(__ptr(b), 0)")
+    p.push("    if __syscall(239, __ptr(b), __ptr(b), 64, 0, 4, 0) != 0:")
+    p.push("        return 0 - 1")
+    p.push("    return __peek(__ptr(b))")
+    p.push("")
+    p.push("# گذاشتن حالت سیاست حافظه (۲۳۸ = set_mempolicy). `flags` معمولاً صفر است؛ با ۴")
+    p.push("# (MPOL_F_RELATIVE_NODES) بیت‌های ماسک نسبت به گره‌های مجاز خوانده می‌شوند. ماسک")
+    p.push("# گره‌ها داده نمی‌شود، پس حالت‌هایی که به ماسک نیاز دارند (۲ = bind) ۲۲- می‌گیرند.")
+    p.push("# صفر یعنی پذیرفته شد، منفی یعنی رد شد.")
+    p.push("pub unsafe fn set_memory_policy(mode: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(238, mode, 0, 0, 0, flags, 0)")
+    p.push("")
     p.push("# دریافتِ چند پیام در یک فراخوان (۲۹۹ = recvmmsg): تا `count` پیام، هر کدام حداکثر")
     p.push("# `size` بایت، و فهرست متن‌ها. سوکتِ داده‌نگاری مرزِ پیام‌ها را نگه می‌دارد، ولی سوکتِ")
     p.push("# جریانی هر چه رسیده باشد یک پیام می‌شمارد. `flags` همان پرچم‌های recv است (۶۴ =")
@@ -40401,7 +40425,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "876326537-729106484"
+    return "514074152-198362339"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

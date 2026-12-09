@@ -3570,6 +3570,30 @@ pub unsafe fn free_memory_key(key: Int) -> Int:
 pub unsafe fn protect_key(addr: Int, size: Int, prot: Int, key: Int) -> Int:
     return __syscall(329, addr, size, prot, key, 0, 0)
 
+# حالت سیاست حافظهٔ NUMA همین فرایند (۲۳۹ = get_mempolicy با پرچم صفر): ۰ پیش‌فرض،
+# ۱ ترجیح یک گره، ۲ درهم‌آمیخته، ۳ محلی. ۱- یعنی خوانده نشد.
+pub unsafe fn memory_policy() -> Int:
+    let m = __buf(8)
+    if __syscall(239, __ptr(m), 0, 0, 0, 0, 0) != 0:
+        return 0 - 1
+    return __peek(__ptr(m))
+
+# بیت‌ماسک گره‌های حافظهٔ مجاز (۲۳۹ با پرچم ۴ = MPOL_F_MEMS_ALLOWED). بیت صفر یعنی
+# گرهٔ نخست مجاز است؛ روی سامانهٔ تک‌گره‌ای مقدار ۱ است. ۱- یعنی خوانده نشد.
+pub unsafe fn memory_nodes() -> Int:
+    let b = __buf(16)
+    __poke(__ptr(b), 0)
+    if __syscall(239, __ptr(b), __ptr(b), 64, 0, 4, 0) != 0:
+        return 0 - 1
+    return __peek(__ptr(b))
+
+# گذاشتن حالت سیاست حافظه (۲۳۸ = set_mempolicy). `flags` معمولاً صفر است؛ با ۴
+# (MPOL_F_RELATIVE_NODES) بیت‌های ماسک نسبت به گره‌های مجاز خوانده می‌شوند. ماسک
+# گره‌ها داده نمی‌شود، پس حالت‌هایی که به ماسک نیاز دارند (۲ = bind) ۲۲- می‌گیرند.
+# صفر یعنی پذیرفته شد، منفی یعنی رد شد.
+pub unsafe fn set_memory_policy(mode: Int, flags: Int) -> Int:
+    return __syscall(238, mode, 0, 0, 0, flags, 0)
+
 # دریافتِ چند پیام در یک فراخوان (۲۹۹ = recvmmsg): تا `count` پیام، هر کدام حداکثر
 # `size` بایت، و فهرست متن‌ها. سوکتِ داده‌نگاری مرزِ پیام‌ها را نگه می‌دارد، ولی سوکتِ
 # جریانی هر چه رسیده باشد یک پیام می‌شمارد. `flags` همان پرچم‌های recv است (۶۴ =

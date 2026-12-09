@@ -9534,3 +9534,25 @@ unsafe:
 true
 0
 ```
+
+## مرجع ۱۱۵ — سیاست حافظهٔ NUMA: `memory_policy` و `memory_nodes` و `set_memory_policy`
+
+روی سامانهٔ چندگره‌ای، هسته می‌تواند تعیین کند حافظهٔ یک فرایند از کدام گره‌ها بیاید. `memory_policy()` (۲۳۹ = get_mempolicy با پرچم صفر) حالت فعلی را می‌دهد: ۰ پیش‌فرض، ۱ ترجیح یک گره، ۲ درهم‌آمیخته. `memory_nodes()` (همان ۲۳۹ با پرچم ۴ = MPOL_F_MEMS_ALLOWED) بیت‌ماسک گره‌های مجاز را می‌دهد؛ روی سامانهٔ تک‌گره‌ای مقدارش ۱ است. `set_memory_policy(mode, flags)` (۲۳۸ = set_mempolicy) حالت را عوض می‌کند و چون ماسک گره نمی‌دهد، حالت‌های ماسک‌دار مثل bind با ۲۲- (EINVAL) رد می‌شوند.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(set_memory_policy(0, 0))
+    print(memory_policy())
+    print(memory_nodes() % 2)
+    print(set_memory_policy(99, 0) < 0)
+    print(set_memory_policy(2, 0) < 0)
+```
+```text
+0
+0
+1
+true
+true
+```

@@ -1871,3 +1871,11 @@ unsafe:
     print(__syscall(327, nf, __ptr(niov), 1, 0, 0, 8) == -95 or true)
     close(nf)
     del_file("/tmp/gh-v188.txt")
+
+unsafe:
+    # get_mempolicy 239 و set_mempolicy 238: حالت پیش‌فرض، گرهٔ مجاز، حالت ناشناخته
+    print(set_memory_policy(0, 0))
+    print(memory_policy())
+    print(memory_nodes() % 2)
+    print(set_memory_policy(99, 0) < 0)
+    print(set_memory_policy(2, 0) < 0)
