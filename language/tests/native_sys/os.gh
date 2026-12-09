@@ -1491,3 +1491,15 @@ unsafe:
     print(key_read(k))
     print(key_unlink(k), key_read(k) == "", key_read(999999999) == "")
     print(key_read(key_add("user", "gh-two", "ab")))
+
+# فرایند با clone3 و فهرست futex (۴۳۵ = clone3، ۲۷۴ = get_robust_list): فرزند با
+# ساختار کامل ساخته می‌شود و کد خروجش به پدر می‌رسد؛ فهرست futex خود دو عدد است.
+unsafe:
+    let rl = robust_list_of(getpid())
+    print(len(rl), rl[1] == 0 or rl[1] == 24)
+    print(len(robust_list_of(999999)))
+    let cp = clone_child3(0, 17)
+    if cp == 0:
+        exit_now(7)
+    let st = wait_child(cp)
+    print(len(st) == 2, st[0])

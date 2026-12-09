@@ -3069,3 +3069,32 @@ pub unsafe fn key_read(id: Int) -> Str:
 # خودِ کلید هم آزاد می‌شود و خواندنش پس از آن متن خالی می‌دهد. صفر یعنی جدا شد.
 pub unsafe fn key_unlink(id: Int) -> Int:
     return __syscall(250, 9, id, 0 - 2, 0, 0, 0)
+
+# ساختن فرایند تازه با ساختارِ کاملِ clone3 (۴۳۵ = clone3). برخلاف `fork_child`
+# (۵۷ = fork) همهٔ میدان‌ها یک‌جا داده می‌شوند: `flags` پرچم‌های اشتراک (صفر یعنی
+# هیچ‌چیز مشترک نیست، مثل fork) و `exit_signal` سیگنالی که با مردن فرزند به پدر
+# می‌رسد (۱۷ = SIGCHLD). ساختار یازده میدان ۶۴بیتی است و صفرها یک‌جا پاک می‌شوند؛
+# پس فقط همین دو میدان جابه‌جا می‌شوند و بقیه خالی می‌مانند. در فرزند صفر و در پدر
+# شناسهٔ فرزند برمی‌گردد.
+pub unsafe fn clone_child3(flags: Int, exit_signal: Int) -> Int:
+    let a = __buf(88)
+    var i = 0
+    while i < 88:
+        __pokeb(__ptr(a) + i, 0)
+        i = i + 1
+    __poke(__ptr(a), flags)
+    __poke(__ptr(a) + 32, exit_signal)
+    return __syscall(435, __ptr(a), 88, 0, 0, 0, 0)
+
+# نشانی و درازای فهرستِ futexهایی که رشته هنگام پایان باید برایشان `FUTEX_WAKE`
+# بدهد (۲۷۴ = get_robust_list). فهرست دو عدد: سر فهرست و درازای هر گره (۲۴ بایت
+# برای هر سه اشاره‌گر ۶۴بیتی). اگر فرایندی این فهرست را نگذاشته باشد هر دو صفرند.
+# خطا فهرست خالی.
+pub unsafe fn robust_list_of(pid: Int) -> [Int]:
+    let h = __buf(8)
+    let n = __buf(8)
+    __poke(__ptr(h), 0)
+    __poke(__ptr(n), 0)
+    if __syscall(274, pid, __ptr(h), __ptr(n), 0, 0, 0) != 0:
+        return []
+    return [__peek(__ptr(h)), __peek(__ptr(n))]

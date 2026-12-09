@@ -27835,6 +27835,35 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn key_unlink(id: Int) -> Int:")
     p.push("    return __syscall(250, 9, id, 0 - 2, 0, 0, 0)")
     p.push("")
+    p.push("# ساختن فرایند تازه با ساختارِ کاملِ clone3 (۴۳۵ = clone3). برخلاف `fork_child`")
+    p.push("# (۵۷ = fork) همهٔ میدان‌ها یک‌جا داده می‌شوند: `flags` پرچم‌های اشتراک (صفر یعنی")
+    p.push("# هیچ‌چیز مشترک نیست، مثل fork) و `exit_signal` سیگنالی که با مردن فرزند به پدر")
+    p.push("# می‌رسد (۱۷ = SIGCHLD). ساختار یازده میدان ۶۴بیتی است و صفرها یک‌جا پاک می‌شوند؛")
+    p.push("# پس فقط همین دو میدان جابه‌جا می‌شوند و بقیه خالی می‌مانند. در فرزند صفر و در پدر")
+    p.push("# شناسهٔ فرزند برمی‌گردد.")
+    p.push("pub unsafe fn clone_child3(flags: Int, exit_signal: Int) -> Int:")
+    p.push("    let a = __buf(88)")
+    p.push("    var i = 0")
+    p.push("    while i < 88:")
+    p.push("        __pokeb(__ptr(a) + i, 0)")
+    p.push("        i = i + 1")
+    p.push("    __poke(__ptr(a), flags)")
+    p.push("    __poke(__ptr(a) + 32, exit_signal)")
+    p.push("    return __syscall(435, __ptr(a), 88, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# نشانی و درازای فهرستِ futexهایی که رشته هنگام پایان باید برایشان `FUTEX_WAKE`")
+    p.push("# بدهد (۲۷۴ = get_robust_list). فهرست دو عدد: سر فهرست و درازای هر گره (۲۴ بایت")
+    p.push("# برای هر سه اشاره‌گر ۶۴بیتی). اگر فرایندی این فهرست را نگذاشته باشد هر دو صفرند.")
+    p.push("# خطا فهرست خالی.")
+    p.push("pub unsafe fn robust_list_of(pid: Int) -> [Int]:")
+    p.push("    let h = __buf(8)")
+    p.push("    let n = __buf(8)")
+    p.push("    __poke(__ptr(h), 0)")
+    p.push("    __poke(__ptr(n), 0)")
+    p.push("    if __syscall(274, pid, __ptr(h), __ptr(n), 0, 0, 0) != 0:")
+    p.push("        return []")
+    p.push("    return [__peek(__ptr(h)), __peek(__ptr(n))]")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -39823,7 +39852,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "353061176-24577180"
+    return "876576538-473839500"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
