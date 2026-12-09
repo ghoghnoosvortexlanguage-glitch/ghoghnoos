@@ -7721,7 +7721,7 @@ true
 می‌گذارد، ولی مسیر می‌تواند نسبی به `dirfd` باشد و پرچم دارد: ۲۵۶ یعنی پیوند نمادین
 را دنبال نکن. روی خود پیوند نمادین این پرچم رد می‌شود، چون پیوند مجوز جدا ندارد.
 
-```gh
+```ghoghnoos
 import gh.os_linux
 
 unsafe:
@@ -7764,7 +7764,7 @@ true
   با پرچم ۰ بازنویسی می‌کند، با ۱ اگر مقصد هست رد می‌کند، و با ۲ دو نام را جابه‌جا
   می‌کند؛ پرچم ناشناخته ۲۲- است.
 
-```gh
+```ghoghnoos
 import gh.os_linux
 
 unsafe:
@@ -7794,6 +7794,42 @@ true
 0 [ /tmp/gh142-a.txt ]
 0 [ B A ]
 true
+```
+
+---
+
+## پلهٔ ۳۱٫۵۶ — پوشه و برداشتن نام با پرچم: `make_dir_at`، `unlink_at`
+
+`make_dir_at(dirfd, path, mode)` (۲۵۸ = `mkdirat`) پوشه می‌سازد و مسیرش نسبی به
+`dirfd` است؛ `mode` اعشاری است (۰۷۵۵ = ۴۹۳). پوشهٔ موجود ۱۷- و پوشهٔ بالای ناموجود ۲-.
+
+`unlink_at(dirfd, path, flags)` (۲۶۳ = `unlinkat`) یک نام را برمی‌دارد: با پرچم ۰
+فایل یا پیوند، و با ۵۱۲ (AT_REMOVEDIR = 0x200) پوشهٔ خالی. پوشه بدون آن پرچم ۲۱-
+(EISDIR) می‌دهد، پس اگر پرچم را از یاد ببرید پوشه سر جایش می‌ماند.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let d = "/tmp/gh143"
+    let f = d + "/f.txt"
+    del_file(f)
+    del_dir(d)
+    print(make_dir_at(-100, d, 493))
+    print(make_dir_at(-100, d, 493) < 0)
+    print(make_dir_at(-100, "/tmp/gh143/x/y", 493) < 0)
+    file_append(f, "x")
+    print(unlink_at(-100, f, 0))
+    print(unlink_at(-100, d, 0) < 0)
+    print(unlink_at(-100, d, 512))
+```
+```text
+0
+true
+true
+0
+true
+0
 ```
 
 ---

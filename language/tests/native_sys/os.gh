@@ -1285,3 +1285,26 @@ unsafe:
     print(rename_at2(-100, rn1, -100, join_path(root, "rn-c.txt"), 1))
     print(file_text(join_path(root, "rn-c.txt")))
     print(del_file(rn1), del_file(rn2), del_file(join_path(root, "rn-c.txt")))
+
+# ساختن پوشه با dirfd (۲۵۸ = mkdirat): پوشه ساخته می‌شود، دوباره ۱۷- می‌دهد و
+# پوشهٔ بالا ناموجود ۲- است.
+unsafe:
+    let md = join_path(root, "md")
+    let md2 = join_path(root, "md2")
+    del_dir(md)
+    print(make_dir_at(-100, md, 493))
+    print(make_dir_at(-100, md, 493) < 0)
+    print(make_dir_at(-100, join_path(md2, "deep"), 493) < 0)
+    print(del_dir(md))
+
+# برداشتن نام با پرچم (۲۶۳ = unlinkat): فایل با پرچم ۰ می‌رود، پوشه بدون پرچم رد
+# می‌شود، با ۲۰۰ می‌رود، و پوشهٔ ناخالی با ۲۰۰ رد می‌شود.
+unsafe:
+    let ud = join_path(root, "ud")
+    let uf = join_path(root, "uf.txt")
+    print(file_append(uf, "x"))
+    print(unlink_at(-100, uf, 0), open_read(uf) < 0)
+    print(make_dir_at(-100, ud, 493))
+    print(unlink_at(-100, ud, 0) < 0)
+    print(unlink_at(-100, ud, 512))
+    print(unlink_at(-100, ud, 512) < 0)

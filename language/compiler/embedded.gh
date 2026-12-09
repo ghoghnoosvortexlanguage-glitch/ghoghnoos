@@ -25142,6 +25142,17 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn del_dir(path: Str) -> Int:")
     p.push("    return __syscall(84, __ptr(cstr(path)), 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# ساختن پوشه با مسیر نسبی به `dirfd` (۲۵۸ = mkdirat). `mode` اعشاری است و")
+    p.push("# ۰۷۵۵ یعنی ۴۹۳؛ ۱۷- = از قبل هست، ۲- = پوشهٔ بالا نیست.")
+    p.push("pub unsafe fn make_dir_at(dirfd: Int, path: Str, mode: Int) -> Int:")
+    p.push("    return __syscall(258, dirfd, __ptr(cstr(path)), mode, 0, 0, 0)")
+    p.push("")
+    p.push("# برداشتن یک نام با مسیر نسبی (۲۶۳ = unlinkat). پرچم ۰ فایل یا پیوند را برمی‌دارد و")
+    p.push("# ۵۱۲ (AT_REMOVEDIR = 0x200) پوشهٔ خالی را؛ پوشه بدون آن پرچم ۲۱- (EISDIR) می‌دهد و")
+    p.push("# پوشهٔ ناخالی با پرچم ۳۹- (ENOTEMPTY).")
+    p.push("pub unsafe fn unlink_at(dirfd: Int, path: Str, flags: Int) -> Int:")
+    p.push("    return __syscall(263, dirfd, __ptr(cstr(path)), flags, 0, 0, 0)")
+    p.push("")
     p.push("# تغییر نام یا جابه‌جایی (۸۲ = rename)؛ هر دو مسیر می‌توانند فایل یا پوشه باشند.")
     p.push("pub unsafe fn move_path(from_path: Str, to_path: Str) -> Int:")
     p.push("    return __syscall(82, __ptr(cstr(from_path)), __ptr(cstr(to_path)), 0, 0, 0, 0)")
@@ -39380,7 +39391,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "874318490-205673406"
+    return "234377804-842166284"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

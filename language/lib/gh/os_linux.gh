@@ -437,6 +437,17 @@ pub unsafe fn del_file(path: Str) -> Int:
 pub unsafe fn del_dir(path: Str) -> Int:
     return __syscall(84, __ptr(cstr(path)), 0, 0, 0, 0, 0)
 
+# ساختن پوشه با مسیر نسبی به `dirfd` (۲۵۸ = mkdirat). `mode` اعشاری است و
+# ۰۷۵۵ یعنی ۴۹۳؛ ۱۷- = از قبل هست، ۲- = پوشهٔ بالا نیست.
+pub unsafe fn make_dir_at(dirfd: Int, path: Str, mode: Int) -> Int:
+    return __syscall(258, dirfd, __ptr(cstr(path)), mode, 0, 0, 0)
+
+# برداشتن یک نام با مسیر نسبی (۲۶۳ = unlinkat). پرچم ۰ فایل یا پیوند را برمی‌دارد و
+# ۵۱۲ (AT_REMOVEDIR = 0x200) پوشهٔ خالی را؛ پوشه بدون آن پرچم ۲۱- (EISDIR) می‌دهد و
+# پوشهٔ ناخالی با پرچم ۳۹- (ENOTEMPTY).
+pub unsafe fn unlink_at(dirfd: Int, path: Str, flags: Int) -> Int:
+    return __syscall(263, dirfd, __ptr(cstr(path)), flags, 0, 0, 0)
+
 # تغییر نام یا جابه‌جایی (۸۲ = rename)؛ هر دو مسیر می‌توانند فایل یا پوشه باشند.
 pub unsafe fn move_path(from_path: Str, to_path: Str) -> Int:
     return __syscall(82, __ptr(cstr(from_path)), __ptr(cstr(to_path)), 0, 0, 0, 0)
