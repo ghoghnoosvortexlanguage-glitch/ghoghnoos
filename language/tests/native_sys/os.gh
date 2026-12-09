@@ -310,6 +310,19 @@ unsafe:
     print(len(ds), ds[0], ds[1] > 0, ds[2] > 0, ds[2] <= ds[1], ds[3] <= ds[2])
     print(len(disk_space(join_path(root, "nope-dir"))))
 
+# نوع فایل‌سیستم (۱۳۷) و همان فضای `disk_space` از روی توصیف‌گر (۱۳۸ = fstatfs):
+# عدد جادویی با خودش یکی است، مسیر ناموجود صفر می‌دهد، و چهار عددِ فایلِ باز همان
+# چهار عددِ مسیرش است. توصیف‌گر نامعتبر فهرست خالی می‌دهد.
+unsafe:
+    print(fs_type(root) > 0, fs_type(root) - fs_type(root))
+    print(fs_type(join_path(root, "nope-dir")))
+    let dfd = open_read(join_path(root, "t.txt"))
+    let A = disk_space(root)
+    let B = disk_space_fd(dfd)
+    print(len(B), B[0] == A[0], B[1] == A[1], B[2] == A[2], B[3] == A[3])
+    print(len(disk_space_fd(dfd + 5000)))
+    print(close(dfd))
+
 unsafe:
     let si = sys_info()
     print(len(si), si[0] > 0, si[1] > 0, si[2] > 0, si[2] <= si[1], si[3] > 0)

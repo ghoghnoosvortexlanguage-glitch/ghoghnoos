@@ -25520,6 +25520,28 @@ fn emb_53() -> Str:
     p.push("    out.push(read_u64(__ptr(st) + 32))")
     p.push("    return out")
     p.push("")
+    p.push("# همان چهار عدد `disk_space`، ولی از روی توصیف‌گرِ یک فایلِ باز (۱۳۸ = fstatfs)؛ برای")
+    p.push("# فایلی که نامش را نداریم یا ممکن است جابه‌جا شود. توصیف‌گر نامعتبر ⇒ فهرست خالی.")
+    p.push("pub unsafe fn disk_space_fd(fd: Int) -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    let st = __buf(256)")
+    p.push("    if __syscall(138, fd, __ptr(st), 0, 0, 0, 0) < 0:")
+    p.push("        return out")
+    p.push("    out.push(read_u64(__ptr(st) + 8))")
+    p.push("    out.push(read_u64(__ptr(st) + 16))")
+    p.push("    out.push(read_u64(__ptr(st) + 24))")
+    p.push("    out.push(read_u64(__ptr(st) + 32))")
+    p.push("    return out")
+    p.push("")
+    p.push("# شمارهٔ جادوییِ نوع فایل‌سیستم که `path` در آن است، از اولین فیلد ساختار statfs")
+    p.push("# (۱۳۷). ۰xEF53 = ext4، ۰x01021994 = tmpfs، ۰x58465342 = xfs، ۰x9123683E = btrfs.")
+    p.push("# صفر یعنی مسیر خوانده نشد؛ صفر خودش نوعی نیست، پس صفر یعنی «نمی‌دانم».")
+    p.push("pub unsafe fn fs_type(path: Str) -> Int:")
+    p.push("    let st = __buf(256)")
+    p.push("    if __syscall(137, __ptr(cstr(path)), __ptr(st), 0, 0, 0, 0) < 0:")
+    p.push("        return 0")
+    p.push("    return read_u64(__ptr(st))")
+    p.push("")
     p.push("# ساخت لولهٔ نام‌دار (۱۳۳ = mknod با بیت ۴۰۹۶ = S_IFIFO). بعد از ساخت، هر کس آن مسیر را")
     p.push("# برای خواندن باز کند تا نویسنده‌ای پیدا شود منتظر می‌ماند؛ برای همین در آزمون فقط هستی و")
     p.push("# نوعش را می‌سنجیم. صفر یعنی ساخته شد، ۱- یعنی نتوانست (مسیر تکراری یا بدون اجازه).")
@@ -39532,7 +39554,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "821080820-367955775"
+    return "31503483-241923724"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

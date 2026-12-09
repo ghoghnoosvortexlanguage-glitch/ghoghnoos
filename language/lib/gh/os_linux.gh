@@ -755,6 +755,28 @@ pub unsafe fn disk_space(path: Str) -> [Int]:
     out.push(read_u64(__ptr(st) + 32))
     return out
 
+# همان چهار عدد `disk_space`، ولی از روی توصیف‌گرِ یک فایلِ باز (۱۳۸ = fstatfs)؛ برای
+# فایلی که نامش را نداریم یا ممکن است جابه‌جا شود. توصیف‌گر نامعتبر ⇒ فهرست خالی.
+pub unsafe fn disk_space_fd(fd: Int) -> [Int]:
+    var out: [Int] = []
+    let st = __buf(256)
+    if __syscall(138, fd, __ptr(st), 0, 0, 0, 0) < 0:
+        return out
+    out.push(read_u64(__ptr(st) + 8))
+    out.push(read_u64(__ptr(st) + 16))
+    out.push(read_u64(__ptr(st) + 24))
+    out.push(read_u64(__ptr(st) + 32))
+    return out
+
+# شمارهٔ جادوییِ نوع فایل‌سیستم که `path` در آن است، از اولین فیلد ساختار statfs
+# (۱۳۷). ۰xEF53 = ext4، ۰x01021994 = tmpfs، ۰x58465342 = xfs، ۰x9123683E = btrfs.
+# صفر یعنی مسیر خوانده نشد؛ صفر خودش نوعی نیست، پس صفر یعنی «نمی‌دانم».
+pub unsafe fn fs_type(path: Str) -> Int:
+    let st = __buf(256)
+    if __syscall(137, __ptr(cstr(path)), __ptr(st), 0, 0, 0, 0) < 0:
+        return 0
+    return read_u64(__ptr(st))
+
 # ساخت لولهٔ نام‌دار (۱۳۳ = mknod با بیت ۴۰۹۶ = S_IFIFO). بعد از ساخت، هر کس آن مسیر را
 # برای خواندن باز کند تا نویسنده‌ای پیدا شود منتظر می‌ماند؛ برای همین در آزمون فقط هستی و
 # نوعش را می‌سنجیم. صفر یعنی ساخته شد، ۱- یعنی نتوانست (مسیر تکراری یا بدون اجازه).
