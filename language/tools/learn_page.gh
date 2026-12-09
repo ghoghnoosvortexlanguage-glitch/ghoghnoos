@@ -156,6 +156,10 @@ fn code_html(kind: Str, body: Str) -> Str:
         return el_text("div", attr("class", "gh-tag"), "خروجی") + code_block(body, "gh-code gh-out")
     if kind == "bash":
         return el_text("div", attr("class", "gh-tag"), "ترمینال") + code_block(body, "gh-code")
+    if kind == "gh":
+        return el_text("div", attr("class", "gh-tag"), "کد") + code_block(body, "gh-code")
+    if kind == "tree":
+        return el_text("div", attr("class", "gh-tag"), "درخت پوشه") + code_block(body, "gh-code")
     return code_block(body, "gh-code")
 
 fn cells_of(row: Str) -> [Str]:
@@ -279,8 +283,6 @@ fn toc_html(heads: [Head]) -> Str:
                          el_text("p", attr("class", "gh-toc-g"), g) +
                          el("ol", attr("class", "gh-toc-list"), items.join(""))))
     var box: [Str] = []
-    box.push(el_text("p", attr("class", "gh-toc-lead"),
-                     "این صفحه دو بخش دارد: «مسیر یادگیری» برای کسی که از صفر شروع می‌کند، و «مرجع پیشرفته» برای لایهٔ پایین سیستم. همهٔ نمونه‌ها با کامپایلر واقعی اجرا شده‌اند."))
     box.push(el("div", attr("class", "gh-toc-grid"), cols.join("")))
     return el("section", attr("class", "gh-toc") + attr("id", "فهرست"),
               el_text("h2", attr("class", "gh-step-h"), "فهرست") + box.join(""))
@@ -427,10 +429,10 @@ fn render(lines: [Str], heads: [Head]) -> Str:
                 out.push(el_text("h3", attr("class", "gh-h3"), trim(substr(t, 4, len(t) - 4))))
             continue
         if len(items) > 0:
-            if not skip:
-                out.push(el(list_kind, "", block_items(items)))
-            items = []
-            list_kind = ""
+            # ادامهٔ بولت: خط بعدی که با بولت تازه شروع نشده، دنبالهٔ همان جمله است
+            let last = len(items) - 1
+            items[last] = items[last] + " " + inline_md(t)
+            continue
         para.push(t)
     if len(para) > 0 and not skip:
         out.push(el("p", "", inline_md(para.join(" "))))
@@ -545,7 +547,7 @@ page.push(el("div", attr("class", "gh-wrap"), el("div", attr("class", "gh-nav"),
 var hero: [Str] = []
 hero.push(el_text("span", attr("class", "gh-badge"), "آموزش زبان ققنوس"))
 hero.push(el_text("h1", attr("class", "gh-h1"), "از صفر تا لایهٔ پایین سیستم"))
-hero.push(el_text("p", attr("class", "gh-sub"), "دو بخش: یک مسیر یادگیری از اولین برنامه تا برنامهٔ چندفایلی، و یک مرجع پیشرفته برای تماس مستقیم با هسته. هر نمونه پیش از چاپ در همین صفحه با کامپایلر ققنوس اجرا شده است."))
+hero.push(el_text("p", attr("class", "gh-sub"), "از اولین برنامه تا لایهٔ پایین سیستم. هر نمونه پیش از چاپ در همین صفحه با کامپایلر ققنوس اجرا شده است."))
 var acts: [Str] = []
 acts.push(link("#main", "شروع از گام یکم", "gh-btn gh-btn-main"))
 acts.push(link("#" + slug_of("بخش دوم — مرجع پیشرفته"), "رفتن به مرجع پیشرفته", "gh-btn"))
