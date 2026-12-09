@@ -9423,3 +9423,22 @@ unsafe:
 true
 -2
 ```
+
+## مرجع ۱۱۰ — سد حافظه در رشته‌ها: `membarrier_cmd`
+
+`membarrier_cmd(op)` (۳۲۴) سد حافظه در همهٔ رشته‌های فرایند می‌اندازد. کارِ `0` پرس‌وجوست و ماسک کارهای پشتیبانی‌شده را برمی‌گرداند (`1023` روی این هسته، که بیت فردش یعنی سد سریعِ خصوصی پشتیبانی می‌شود)؛ کارِ `1` خودِ سد را می‌اندازد و `0` می‌دهد؛ کار ناموجود `-22` (EINVAL) است.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let mb = membarrier_cmd(0)
+    print(mb > 0, mb % 2 == 1)
+    print(membarrier_cmd(1))
+    print(membarrier_cmd(34))
+```
+```text
+true true
+0
+-22
+```

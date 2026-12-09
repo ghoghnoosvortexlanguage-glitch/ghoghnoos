@@ -490,6 +490,12 @@ pub unsafe fn lock_on_fault(addr: Int, len: Int) -> Int:
 pub unsafe fn prefetch_range(fd: Int, from: Int, len: Int) -> Int:
     return __syscall(187, fd, from, len, 0, 0, 0)
 
+# سد حافظه در همهٔ رشته‌ها (۳۲۴ = membarrier). کارِ ۰ پرس‌وجوست و ماسک کارهای
+# پشتیبانی‌شده را می‌دهد (این هسته: ۱۰۲۳)؛ کارِ ۱ (MEMBARRIER_PRIVATE_FAST) سد را
+# در رشته‌های همین فرایند می‌اندازد و ۰ می‌دهد؛ کار ناموجود ۲۲- (EINVAL) است.
+pub unsafe fn membarrier_cmd(op: Int) -> Int:
+    return __syscall(324, op, 0, 0, 0, 0, 0)
+
 # آماره‌های حافظهٔ نهانِ یک بازه از فایل (۴۵۱ = cachestat). پنج عدد می‌دهد:
 # صفحه‌های در حافظهٔ نهان، کثیف، در حال نوشتن به دیسک، بیرون‌افتاده و تازه
 # بیرون‌افتاده. فهرست خالی یعنی فراخوان شکست خورد (توصیف‌گر نامعتبر ۹-). برخلاف

@@ -25255,6 +25255,12 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn prefetch_range(fd: Int, from: Int, len: Int) -> Int:")
     p.push("    return __syscall(187, fd, from, len, 0, 0, 0)")
     p.push("")
+    p.push("# سد حافظه در همهٔ رشته‌ها (۳۲۴ = membarrier). کارِ ۰ پرس‌وجوست و ماسک کارهای")
+    p.push("# پشتیبانی‌شده را می‌دهد (این هسته: ۱۰۲۳)؛ کارِ ۱ (MEMBARRIER_PRIVATE_FAST) سد را")
+    p.push("# در رشته‌های همین فرایند می‌اندازد و ۰ می‌دهد؛ کار ناموجود ۲۲- (EINVAL) است.")
+    p.push("pub unsafe fn membarrier_cmd(op: Int) -> Int:")
+    p.push("    return __syscall(324, op, 0, 0, 0, 0, 0)")
+    p.push("")
     p.push("# آماره‌های حافظهٔ نهانِ یک بازه از فایل (۴۵۱ = cachestat). پنج عدد می‌دهد:")
     p.push("# صفحه‌های در حافظهٔ نهان، کثیف، در حال نوشتن به دیسک، بیرون‌افتاده و تازه")
     p.push("# بیرون‌افتاده. فهرست خالی یعنی فراخوان شکست خورد (توصیف‌گر نامعتبر ۹-). برخلاف")
@@ -40342,7 +40348,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "77287955-207113314"
+    return "573306048-491403044"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

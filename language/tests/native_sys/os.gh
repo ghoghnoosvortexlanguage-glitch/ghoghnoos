@@ -1801,3 +1801,11 @@ unsafe:
     print(open_resolved("/tmp/gh-v187-link", 65536, 0, 0) >= 3)
     print(open_resolved("/no/such", 0, 0, 0))
     del_file("/tmp/gh-v187-link")
+
+# سد حافظه (۳۲۴ = membarrier): پرس‌وجو ماسک کارهای پشتیبانی‌شده را می‌دهد (بیت سد
+# خصوصی روشن است)، خودِ سد ۰ است و کار ناموجود ۲۲- (EINVAL).
+unsafe:
+    let mb = membarrier_cmd(0)
+    print(mb > 0, mb % 2 == 1)
+    print(membarrier_cmd(1))
+    print(membarrier_cmd(34))
