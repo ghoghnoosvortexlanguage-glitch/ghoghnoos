@@ -3360,3 +3360,37 @@ pub unsafe fn free_memory_key(key: Int) -> Int:
 # جدول صفحه دست بخورد، دسترسی‌اش عوض شود. کلیدِ نامعتبر ۲۲- (EINVAL) می‌دهد.
 pub unsafe fn protect_key(addr: Int, size: Int, prot: Int, key: Int) -> Int:
     return __syscall(329, addr, size, prot, key, 0, 0)
+
+# دریافتِ چند پیام در یک فراخوان (۲۹۹ = recvmmsg): تا `count` پیام، هر کدام حداکثر
+# `size` بایت، و فهرست متن‌ها. سوکتِ داده‌نگاری مرزِ پیام‌ها را نگه می‌دارد، ولی سوکتِ
+# جریانی هر چه رسیده باشد یک پیام می‌شمارد. `flags` همان پرچم‌های recv است (۶۴ =
+# MSG_DONTWAIT برای بی‌انتظار ماندن).
+pub unsafe fn recv_many(fd: Int, count: Int, size: Int, flags: Int) -> [Str]:
+    var out: [Str] = []
+    if fd < 0 or count <= 0 or size <= 0:
+        return out
+    let data = __buf(count * size)
+    let iov = __buf(count * 16)
+    let msg = __buf(count * 64)
+    var i = 0
+    while i < count:
+        __poke(__ptr(iov) + i * 16, __ptr(data) + i * size)
+        __poke(__ptr(iov) + i * 16 + 8, size)
+        __poke(__ptr(msg) + i * 64, 0)
+        __poke32(__ptr(msg) + i * 64 + 8, 0)
+        __poke(__ptr(msg) + i * 64 + 16, __ptr(iov) + i * 16)
+        __poke(__ptr(msg) + i * 64 + 24, 1)
+        __poke(__ptr(msg) + i * 64 + 32, 0)
+        __poke(__ptr(msg) + i * 64 + 40, 0)
+        __poke32(__ptr(msg) + i * 64 + 48, 0)
+        __poke32(__ptr(msg) + i * 64 + 56, 0)
+        i += 1
+    let n = __syscall(299, fd, __ptr(msg), count, flags, 0, 0)
+    if n <= 0:
+        return out
+    i = 0
+    while i < n:
+        let len = __peek32(__ptr(msg) + i * 64 + 56)
+        out.push(__str_at(__ptr(data) + i * size, len))
+        i += 1
+    return out

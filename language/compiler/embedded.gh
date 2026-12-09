@@ -28126,6 +28126,40 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn protect_key(addr: Int, size: Int, prot: Int, key: Int) -> Int:")
     p.push("    return __syscall(329, addr, size, prot, key, 0, 0)")
     p.push("")
+    p.push("# دریافتِ چند پیام در یک فراخوان (۲۹۹ = recvmmsg): تا `count` پیام، هر کدام حداکثر")
+    p.push("# `size` بایت، و فهرست متن‌ها. سوکتِ داده‌نگاری مرزِ پیام‌ها را نگه می‌دارد، ولی سوکتِ")
+    p.push("# جریانی هر چه رسیده باشد یک پیام می‌شمارد. `flags` همان پرچم‌های recv است (۶۴ =")
+    p.push("# MSG_DONTWAIT برای بی‌انتظار ماندن).")
+    p.push("pub unsafe fn recv_many(fd: Int, count: Int, size: Int, flags: Int) -> [Str]:")
+    p.push("    var out: [Str] = []")
+    p.push("    if fd < 0 or count <= 0 or size <= 0:")
+    p.push("        return out")
+    p.push("    let data = __buf(count * size)")
+    p.push("    let iov = __buf(count * 16)")
+    p.push("    let msg = __buf(count * 64)")
+    p.push("    var i = 0")
+    p.push("    while i < count:")
+    p.push("        __poke(__ptr(iov) + i * 16, __ptr(data) + i * size)")
+    p.push("        __poke(__ptr(iov) + i * 16 + 8, size)")
+    p.push("        __poke(__ptr(msg) + i * 64, 0)")
+    p.push("        __poke32(__ptr(msg) + i * 64 + 8, 0)")
+    p.push("        __poke(__ptr(msg) + i * 64 + 16, __ptr(iov) + i * 16)")
+    p.push("        __poke(__ptr(msg) + i * 64 + 24, 1)")
+    p.push("        __poke(__ptr(msg) + i * 64 + 32, 0)")
+    p.push("        __poke(__ptr(msg) + i * 64 + 40, 0)")
+    p.push("        __poke32(__ptr(msg) + i * 64 + 48, 0)")
+    p.push("        __poke32(__ptr(msg) + i * 64 + 56, 0)")
+    p.push("        i += 1")
+    p.push("    let n = __syscall(299, fd, __ptr(msg), count, flags, 0, 0)")
+    p.push("    if n <= 0:")
+    p.push("        return out")
+    p.push("    i = 0")
+    p.push("    while i < n:")
+    p.push("        let len = __peek32(__ptr(msg) + i * 64 + 56)")
+    p.push("        out.push(__str_at(__ptr(data) + i * size, len))")
+    p.push("        i += 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -40114,7 +40148,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "110715785-795238205"
+    return "309527668-284266398"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

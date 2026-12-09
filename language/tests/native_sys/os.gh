@@ -1614,6 +1614,22 @@ unsafe:
     print(free_memory_key(k) == -22)
     unmap(m, 4096)
 
+# دریافتِ چند پیام در یک فراخوان (۲۹۹ = recvmmsg): سوکتِ داده‌نگاری مرز پیام‌ها را نگه
+# می‌دارد و دو نوشتن جدا را دو پیام می‌دهد، سوکتِ جریانی همان دو را یک تکه می‌بیند، و
+# توصیف‌گر نامعتبر یا شمار صفر پیام فهرست خالی می‌دهد.
+unsafe:
+    let d = new_socket_pair(2)
+    write_all(fd_at(d, 0), "one")
+    write_all(fd_at(d, 0), "two")
+    let m = recv_many(fd_at(d, 1), 4, 8, 64)
+    print(m.len(), m[0], m[1])
+    let s = new_socket_pair(1)
+    write_all(fd_at(s, 0), "one")
+    write_all(fd_at(s, 0), "two")
+    let q = recv_many(fd_at(s, 1), 4, 8, 64)
+    print(q.len(), q[0])
+    print(recv_many(0 - 1, 4, 8, 64).len(), recv_many(fd_at(d, 1), 0, 8, 64).len())
+
 # سندباکس Landlock (۴۴۴ = create_ruleset، ۴۴۵ = add_rule، ۴۴۶ = restrict_self): نسخه
 # گزارش می‌شود، قاعدهٔ «زیر /tmp برای خواندن» پذیرفته می‌شود و پس از به‌کار بستن، خواندن
 # زیر /tmp آزاد و بیرونش با EACCES رد می‌شود. این هسته بدون no_new_privs هم می‌پذیرد
