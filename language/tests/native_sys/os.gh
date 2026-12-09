@@ -1317,3 +1317,15 @@ unsafe:
     print(set_io_priority(24576), io_priority())
     print(set_io_priority(57344) < 0)
     print(set_io_priority(0), io_priority())
+
+# گرهٔ لولهٔ نام‌دار (۲۵۹ = mknodat): با نوع ۰۱۰۶۴۴ ساخته می‌شود، `file_type` نوع
+# لوله (۴۰۹۶) را می‌گوید، مجوز ۰۶۴۴ می‌ماند، نام تکراری ۱۷- می‌دهد و با پرچم ۰
+# برداشته می‌شود. بازکردن لوله تا طرف دیگر نیاید می‌ایستد، پس بازش نمی‌کنیم.
+unsafe:
+    let fp = join_path(root, "fifo.node")
+    unlink_at(-100, fp, 0)
+    print(make_node_at(-100, fp, 4516, 0))
+    print(file_type(fp) - file_type(fp) % 4096, file_mode(fp) % 4096)
+    print(make_node_at(-100, fp, 4516, 0) < 0)
+    print(unlink_at(-100, fp, 0))
+    print(file_type(fp) < 0)

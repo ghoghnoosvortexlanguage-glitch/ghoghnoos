@@ -7859,6 +7859,35 @@ true
 
 ---
 
+## پلهٔ ۳۱٫۵۸ — گرهٔ لولهٔ نام‌دار: `make_node_at`
+
+`make_node_at(dirfd, path, mode, dev)` (۲۵۹ = `mknodat`) گرهٔ ویژه می‌سازد و مسیرش
+نسبی به `dirfd` است. `mode` نوع و مجوز را با هم دارد: لولهٔ نام‌دار ۴۰۹۶ (S_IFIFO)
+به‌اضافهٔ ۴۲۰ (۰۶۴۴) می‌شود ۴۵۱۶. گرهٔ دستگاه `dev` هم می‌خواهد و اجازهٔ مدیر. لوله
+را در این نمونه باز نمی‌کنیم، چون بازکردن لوله تا طرف دیگر نیاید می‌ایستد.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let fp = "/tmp/gh145.fifo"
+    unlink_at(-100, fp, 0)
+    print(make_node_at(-100, fp, 4516, 0))
+    print(file_type(fp) - file_type(fp) % 4096, file_mode(fp) % 4096)
+    print(make_node_at(-100, fp, 4516, 0) < 0)
+    print(unlink_at(-100, fp, 0))
+    print(file_type(fp) < 0)
+```
+```text
+0
+4096 420
+true
+0
+true
+```
+
+---
+
 ## پلهٔ ۳۲ — کلید پساکوانتومی: `gh.mlkem`
 
 رمزنگاری امروزِ ما روی سختیِ دو مسئلهٔ عددی بنا شده است که یک رایانهٔ کوانتومی بزرگ هر دو را در

@@ -25153,6 +25153,13 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn unlink_at(dirfd: Int, path: Str, flags: Int) -> Int:")
     p.push("    return __syscall(263, dirfd, __ptr(cstr(path)), flags, 0, 0, 0)")
     p.push("")
+    p.push("# ساختن گرهٔ ویژه با مسیر نسبی (۲۵۹ = mknodat). `mode` نوع و مجوز را با هم دارد:")
+    p.push("# لولهٔ نام‌دار 4096 (S_IFIFO) به‌اضافهٔ مجوز ۴۲۰ (۰۶۴۴) می‌شود 4516، و فایل معمولی")
+    p.push("# 32768 (S_IFREG) با همان مجوز می‌شود 33188. گرهٔ دستگاه `dev` هم می‌خواهد و اجازهٔ")
+    p.push("# مدیر؛ `file_type` همین عدد کامل را می‌دهد. ۱۷- = از قبل هست.")
+    p.push("pub unsafe fn make_node_at(dirfd: Int, path: Str, mode: Int, dev: Int) -> Int:")
+    p.push("    return __syscall(259, dirfd, __ptr(cstr(path)), mode, dev, 0, 0)")
+    p.push("")
     p.push("# تغییر نام یا جابه‌جایی (۸۲ = rename)؛ هر دو مسیر می‌توانند فایل یا پوشه باشند.")
     p.push("pub unsafe fn move_path(from_path: Str, to_path: Str) -> Int:")
     p.push("    return __syscall(82, __ptr(cstr(from_path)), __ptr(cstr(to_path)), 0, 0, 0, 0)")
@@ -39402,7 +39409,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "823662684-606539787"
+    return "335750727-705177642"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

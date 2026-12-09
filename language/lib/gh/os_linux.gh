@@ -448,6 +448,13 @@ pub unsafe fn make_dir_at(dirfd: Int, path: Str, mode: Int) -> Int:
 pub unsafe fn unlink_at(dirfd: Int, path: Str, flags: Int) -> Int:
     return __syscall(263, dirfd, __ptr(cstr(path)), flags, 0, 0, 0)
 
+# ساختن گرهٔ ویژه با مسیر نسبی (۲۵۹ = mknodat). `mode` نوع و مجوز را با هم دارد:
+# لولهٔ نام‌دار 4096 (S_IFIFO) به‌اضافهٔ مجوز ۴۲۰ (۰۶۴۴) می‌شود 4516، و فایل معمولی
+# 32768 (S_IFREG) با همان مجوز می‌شود 33188. گرهٔ دستگاه `dev` هم می‌خواهد و اجازهٔ
+# مدیر؛ `file_type` همین عدد کامل را می‌دهد. ۱۷- = از قبل هست.
+pub unsafe fn make_node_at(dirfd: Int, path: Str, mode: Int, dev: Int) -> Int:
+    return __syscall(259, dirfd, __ptr(cstr(path)), mode, dev, 0, 0)
+
 # تغییر نام یا جابه‌جایی (۸۲ = rename)؛ هر دو مسیر می‌توانند فایل یا پوشه باشند.
 pub unsafe fn move_path(from_path: Str, to_path: Str) -> Int:
     return __syscall(82, __ptr(cstr(from_path)), __ptr(cstr(to_path)), 0, 0, 0, 0)
