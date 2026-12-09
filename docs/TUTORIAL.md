@@ -9511,3 +9511,26 @@ true
 true
 7
 ```
+
+## مرجع ۱۱۴ — نشست تازه: `new_session`
+
+`new_session()` (۱۱۲ = setsid) فرایند را رهبر نشست و گروه تازهٔ خودش می‌کند و پایانهٔ کنترلی را می‌بُرد، پس بستن پایانه دیمون را نمی‌کشد. شناسهٔ نشست برابر شناسهٔ خود فرایند است. یک رهبر گروه موجود نمی‌تواند نشست بسازد و ۱- (EPERM) می‌گیرد؛ پس جای درستش فرزند تازهٔ `fork_child` است.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(set_proc_group(0, 0))
+    print(new_session() < 0)
+    let c = fork_child()
+    if c == 0:
+        if new_session() == getpid():
+            exit_now(0)
+        exit_now(1)
+    print(wait_child(c)[0])
+```
+```text
+0
+true
+0
+```

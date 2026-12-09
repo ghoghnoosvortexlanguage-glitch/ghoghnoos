@@ -629,6 +629,17 @@ unsafe:
     print(wait_child(gc)[0])
 
 unsafe:
+    # setsid 112: رهبر گروه نمی‌تواند نشست بسازد، فرزند تازه می‌تواند
+    print(set_proc_group(0, 0))
+    print(new_session() < 0)
+    let sc = fork_child()
+    if sc == 0:
+        if new_session() == getpid():
+            exit_now(0)
+        exit_now(1)
+    print(wait_child(sc)[0])
+
+unsafe:
     let ur = uring_nop(8)
     print(len(ur))
     print(ur[0])

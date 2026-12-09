@@ -27552,6 +27552,13 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn set_proc_group(pid: Int, pgid: Int) -> Int:")
     p.push("    return __syscall(109, pid, pgid, 0, 0, 0, 0)")
     p.push("")
+    p.push("# نشست تازه ساختن (۱۱۲ = setsid): فرایند رهبر نشست تازه و گروه تازهٔ خودش می‌شود و")
+    p.push("# پایانهٔ کنترلی ندارد، پس بستن پایانه آن را نمی‌کشد. شناسهٔ نشست (برابر شناسهٔ خود")
+    p.push("# فرایند) را می‌دهد. یک رهبر گروه موجود نمی‌تواند نشست بسازد و ۱- (EPERM) می‌گیرد؛")
+    p.push("# پس جای درستش فرزندی است که تازه از `fork_child` آمده.")
+    p.push("pub unsafe fn new_session() -> Int:")
+    p.push("    return __syscall(112, 0, 0, 0, 0, 0, 0)")
+    p.push("")
     p.push("# نقشه‌کردن حافظهٔ بی‌نام (۹ = mmap؛ حفاظت ۳ = خواندن|نوشتن، پرچم ۳۴ = MAP_PRIVATE +")
     p.push("# MAP_ANONYMOUS). برخلاف `__buf` که از پشتهٔ خود زبان می‌آید، این حافظه در صفحه‌های تازهٔ")
     p.push("# هسته است و با صفر پر شده. با `unmap` آزادش کن؛ منفی یعنی خطا.")
@@ -40394,7 +40401,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "229127085-61677563"
+    return "876326537-729106484"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
