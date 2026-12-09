@@ -1504,6 +1504,14 @@ unsafe:
     let st = wait_child(cp)
     print(len(st) == 2, st[0])
 
+# گذاشتن فهرست futex (۲۷۳ = set_robust_list): بافر ۲۴بایتی نصب می‌شود، ۲۷۴ نشانیِ
+# همان بافر را پس می‌دهد، درازای دیگر ۲۲- می‌گیرد و جایگزینی مجاز است.
+unsafe:
+    let head = __buf(24)
+    print(set_robust_list(head), robust_list_of(0)[0] == __ptr(head))
+    print(__syscall(273, __ptr(head), 8, 0, 0, 0, 0), __syscall(273, 0, 0, 0, 0, 0, 0))
+    print(set_robust_list(head), robust_list_of(0)[1])
+
 # سک‌کامپ بی‌ریشه (۱۵۷ = prctl PR_SET_NO_NEW_PRIVS، ۳۱۷ = seccomp): فیلتر یک‌دستوری
 # «اجازه» نصب می‌شود و همه‌ی فراخوانی‌های بعدی کار می‌کنند.
 unsafe:

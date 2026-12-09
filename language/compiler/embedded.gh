@@ -28053,8 +28053,8 @@ fn emb_53() -> Str:
     p.push("")
     p.push("# نشانی و درازای فهرستِ futexهایی که رشته هنگام پایان باید برایشان `FUTEX_WAKE`")
     p.push("# بدهد (۲۷۴ = get_robust_list). فهرست دو عدد: سر فهرست و درازای هر گره (۲۴ بایت")
-    p.push("# برای هر سه اشاره‌گر ۶۴بیتی). اگر فرایندی این فهرست را نگذاشته باشد هر دو صفرند.")
-    p.push("# خطا فهرست خالی.")
+    p.push("# برای هر سه اشاره‌گر ۶۴بیتی). فرایندی که هنوز فهرستی نگذاشته سرِ صفر و درازای ۲۴")
+    p.push("# می‌دهد. خطا فهرست خالی.")
     p.push("pub unsafe fn robust_list_of(pid: Int) -> [Int]:")
     p.push("    let h = __buf(8)")
     p.push("    let n = __buf(8)")
@@ -28063,6 +28063,19 @@ fn emb_53() -> Str:
     p.push("    if __syscall(274, pid, __ptr(h), __ptr(n), 0, 0, 0) != 0:")
     p.push("        return []")
     p.push("    return [__peek(__ptr(h)), __peek(__ptr(n))]")
+    p.push("")
+    p.push("# گذاشتن فهرستِ futexهای پایدارِ همین رشته (۲۷۳ = set_robust_list)، جفتِ نوشتنیِ")
+    p.push("# `robust_list_of`. تنها یک ساختار ۲۴بایتی پذیرفته می‌شود — سر فهرست، آفست futex و")
+    p.push("# فهرست در انتظار — و هر درازای دیگری `EINVAL` (۲۲-) می‌گیرد، هرچند هم‌ترازی بررسی")
+    p.push("# نمی‌شود. سر فهرست را این تابع روی همان بافر می‌گذارد (خودارجاع) و دو میدان دیگر را")
+    p.push("# صفر می‌کند؛ صفر یعنی نصب شد و `robust_list_of` نشانیِ همین بافر را پس می‌دهد.")
+    p.push("# فرایندِ تازه هم پیش از این صفر می‌دهد و جایگزینی مجاز است، ولی برداشتنش (نشانی")
+    p.push("# صفر) نه: بافر باید تا پایان فرایند زنده بماند، وگرنه هسته هنگام خروج سراغش می‌رود.")
+    p.push("pub unsafe fn set_robust_list(head: Str) -> Int:")
+    p.push("    __poke(__ptr(head), __ptr(head))")
+    p.push("    __poke(__ptr(head) + 8, 0)")
+    p.push("    __poke(__ptr(head) + 16, 0)")
+    p.push("    return __syscall(273, __ptr(head), 24, 0, 0, 0, 0)")
     p.push("")
     p.push("# گذاشتن «بدون امتیاز تازه» (۱۵۷ = prctl با کار ۳۸ = PR_SET_NO_NEW_PRIVS). بعد از")
     p.push("# آن، این فرایند و فرزندانش با اجرای برنامهٔ setuid هم امتیاز نمی‌گیرند. یک‌طرفه")
@@ -40167,7 +40180,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "670152890-317261578"
+    return "283576363-57995468"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
