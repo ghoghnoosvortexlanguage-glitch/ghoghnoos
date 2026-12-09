@@ -615,6 +615,20 @@ unsafe:
     print(exec_at(-1, "", ["x"], 4096) < 0)
 
 unsafe:
+    # tkill 200: بی‌سیگنال به رشتهٔ خود فرایند و رشتهٔ ناموجود
+    print(thread_signal(getpid(), 0))
+    print(thread_signal(999999, 0) < 0)
+    # time 201: ثانیهٔ epoch در بازهٔ معقول (پس از ۲۰۲۰ و پیش از ۲۱۰۰)
+    print(epoch_now() > 1577836800)
+    print(epoch_now() < 4102444800)
+    # exit_group 231: همهٔ رشته‌ها یک‌جا با کد ۷ بیرون می‌روند
+    let gc = fork_child()
+    if gc == 0:
+        exit_group_now(7)
+        exit_now(9)
+    print(wait_child(gc)[0])
+
+unsafe:
     let ur = uring_nop(8)
     print(len(ur))
     print(ur[0])

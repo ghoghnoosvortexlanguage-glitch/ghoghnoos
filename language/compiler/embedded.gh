@@ -27187,6 +27187,18 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn thread_alive(pid: Int, tid: Int) -> Bool:")
     p.push("    return signal_thread(pid, tid, 0) == 0")
     p.push("")
+    p.push("# فرستادن سیگنال به یک رشته فقط با شناسهٔ خودش (۲۰۰ = tkill). برادر کوتاه‌شدهٔ")
+    p.push("# `signal_thread` است: گروه را خود هسته از `tid` می‌یابد و بررسی «هم‌گروه بودن»")
+    p.push("# را ندارد. شمارهٔ صفر برای سنجیدن وجود رشته کار می‌کند؛ رشتهٔ ناموجود ۳- می‌دهد.")
+    p.push("pub unsafe fn thread_signal(tid: Int, sig: Int) -> Int:")
+    p.push("    return __syscall(200, tid, sig, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# پایان دادن به همهٔ رشته‌های همین فرایند با یک کد (۲۳۱ = exit_group). `exit_now`")
+    p.push("# فقط همین رشته را می‌برد و رشته‌های دیگر تا رسیدن به exit خودشان زنده می‌مانند؛")
+    p.push("# این یکی کل گروه رشته‌ها را یک‌جا می‌بندد. هرگز برنمی‌گردد.")
+    p.push("pub unsafe fn exit_group_now(code: Int) -> Int:")
+    p.push("    return __syscall(231, code, 0, 0, 0, 0, 0)")
+    p.push("")
     p.push("# آیا این هسته هر صفحهٔ خواندنی را اجراپذیر می‌کند (بیت ۰x0040000)؟ برای کدساز مهم")
     p.push("# است: اگر روشن باشد، بخش RWE در اجرایی چیزی از امنیت کم نمی‌کند چون هسته خودش همه‌جا")
     p.push("# اجرا می‌دهد؛ اگر خاموش باشد، جداکردن نوشتن از اجرا مرزِ واقعی است و باید سنجیده شود.")
@@ -28072,6 +28084,12 @@ fn emb_53() -> Str:
     p.push("    if __syscall(96, __ptr(tv), 0, 0, 0, 0, 0) != 0:")
     p.push("        return 0 - 1")
     p.push("    return __peek(__ptr(tv)) * 1000 + __peek(__ptr(tv) + 8) / 1000")
+    p.push("")
+    p.push("# ثانیه‌های سپیده‌شده از مبدأ زمان (۱۹۷۰-۰۱-۰۱) (۲۰۱ = time). ساده‌ترین شکل ساعت")
+    p.push("# دیوار: یک عدد ۶۴بیتی، بدون بافر. همان هشدار `wall_ms` دارد: این ساعت عقب و جلو")
+    p.push("# می‌رود؛ فاصله‌گرفتن با `clock_ns` درست است.")
+    p.push("pub unsafe fn epoch_now() -> Int:")
+    p.push("    return __syscall(201, 0, 0, 0, 0, 0, 0)")
     p.push("")
     p.push("# تیک‌های CPU از روشن شدن سامانه (۱۰۰ = times). هر تیک معمولاً یک‌صدم ثانیه است،")
     p.push("# پس این عدد با `self_usage` فرق دارد: آن سهمِ همین فرایند است و این شمارندهٔ")
@@ -40376,7 +40394,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "392527414-23854184"
+    return "229127085-61677563"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

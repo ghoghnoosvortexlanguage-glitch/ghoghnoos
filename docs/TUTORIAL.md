@@ -9487,3 +9487,27 @@ unsafe:
 ok
 true
 ```
+
+## مرجع ۱۱۳ — رشته، زمان و پایان گروه: `thread_signal` و `epoch_now` و `exit_group_now`
+
+سه فراخوان کوتاه که هر کدام جای خالی مشخصی را پر می‌کنند. `thread_signal(tid, sig)` (۲۰۰ = tkill) سیگنال را با شناسهٔ خود رشته می‌فرستد و گروه را هسته می‌یابد؛ شمارهٔ صفر وجود رشته را می‌سنجد و رشتهٔ ناموجود ۳- می‌دهد. `epoch_now()` (۲۰۱ = time) ثانیه‌های سپیده‌شده از ۱۹۷۰ را بدون بافر می‌دهد — ساده‌ترین ساعت دیوار که عقب و جلو می‌رود. `exit_group_now(code)` (۲۳۱ = exit_group) همهٔ رشته‌های فرایند را یک‌جا با یک کد می‌بندد؛ `exit_now` فقط همین رشته را می‌برد.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    print(thread_signal(getpid(), 0))
+    print(thread_signal(999999, 0) < 0)
+    print(epoch_now() > 1577836800)
+    let c = fork_child()
+    if c == 0:
+        exit_group_now(7)
+        exit_now(9)
+    print(wait_child(c)[0])
+```
+```text
+0
+true
+true
+7
+```
