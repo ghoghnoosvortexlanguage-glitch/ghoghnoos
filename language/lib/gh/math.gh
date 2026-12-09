@@ -419,3 +419,53 @@ pub fn sign_i(n: Int) -> Int:
     if n > 0:
         return 1
     return 0
+
+# ---------------- G405: آمار توصیفی روی [Float] ----------------
+# mean/variance/stddev/median برای فهرست خالی None می‌دهند (نه صفرِ دروغین).
+# variance و stddev واریانس جامعه‌اند (تقسیم بر n، نه n-1) و median
+# فهرست را خودش مرتب می‌کند و به ورودی دست نمی‌زند.
+#   import gh.math
+#   print(mean([1.0, 2.0, 3.0]))        # Some(2)
+#   print(median([4.0, 1.0, 3.0]))      # Some(3)
+
+# جمع اعضا؛ فهرست خالی 0.0 می‌دهد
+pub fn sum_f(xs: [Float]) -> Float:
+    var t = 0.0
+    for x in xs:
+        t = t + x
+    return t
+
+# میانگین حسابی
+pub fn mean(xs: [Float]) -> Option[Float]:
+    if len(xs) == 0:
+        return None
+    return Some(sum_f(xs) / float(len(xs)))
+
+fn __var_of(xs: [Float], m: Float) -> Float:
+    var t = 0.0
+    for x in xs:
+        let d = x - m
+        t = t + d * d
+    return t / float(len(xs))
+
+# واریانس جامعه
+pub fn variance(xs: [Float]) -> Option[Float]:
+    if len(xs) == 0:
+        return None
+    return Some(__var_of(xs, sum_f(xs) / float(len(xs))))
+
+# انحراف معیار جامعه
+pub fn stddev(xs: [Float]) -> Option[Float]:
+    if len(xs) == 0:
+        return None
+    return Some(sqrt(__var_of(xs, sum_f(xs) / float(len(xs)))))
+
+# میانه؛ برای تعداد زوج، میانگین دو میانی
+pub fn median(xs: [Float]) -> Option[Float]:
+    if len(xs) == 0:
+        return None
+    let s = xs.sorted()
+    let n = len(s)
+    if n % 2 == 1:
+        return Some(s[n / 2])
+    return Some((s[n / 2 - 1] + s[n / 2]) / 2.0)
