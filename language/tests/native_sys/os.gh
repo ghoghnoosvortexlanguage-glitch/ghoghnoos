@@ -1571,3 +1571,19 @@ unsafe:
 unsafe:
     let sfd = mem_fd_secret(0)
     print(sfd >= 0, close(sfd) == 0)
+
+# سندباکس Landlock (۴۴۴ = create_ruleset، ۴۴۵ = add_rule، ۴۴۶ = restrict_self): نسخه
+# گزارش می‌شود، قاعدهٔ «زیر /tmp برای خواندن» پذیرفته می‌شود و پس از به‌کار بستن، خواندن
+# زیر /tmp آزاد و بیرونش با EACCES رد می‌شود. این هسته بدون no_new_privs هم می‌پذیرد
+# (اندازه‌گیری‌شده؛ هسته‌های کهن‌تر EPERM می‌دهند). این کتله آخرِ پرونده است چون
+# محدودیت تا پایان عمر فرایند می‌ماند.
+unsafe:
+    print(landlock_abi() >= 1)
+    let inside = "/tmp/gh-landlock.txt"
+    file_write(inside, "ok")
+    let d = open_read("/tmp")
+    let rs = landlock_ruleset(4 + 8)
+    print(rs >= 0)
+    print(landlock_allow(rs, d, 4 + 8) == 0)
+    print(landlock_restrict(rs) == 0)
+    print(open_read(inside) >= 0, open_read("/etc/hostname") == -13)

@@ -2510,6 +2510,37 @@ pub unsafe fn advise_process(pidfd: Int, addr: Int, len: Int, advice: Int) -> In
 pub unsafe fn mem_fd_secret(flags: Int) -> Int:
     return __syscall(447, flags, 0, 0, 0, 0, 0)
 
+# نسخهٔ Landlock این هسته (۴۴۴ = landlock_create_ruleset با پرچم ۱ = LANDLOCK_CREATE_RULESET_VERSION).
+# عدد مثبت یعنی قابلیت هست؛ صفر/منفی یعنی این هسته Landlock ندارد. روی این ماشین ۸ است.
+pub unsafe fn landlock_abi() -> Int:
+    return __syscall(444, 0, 0, 1, 0, 0, 0)
+
+# ساختن مجموعهٔ قواعد (۴۴۴ = landlock_create_ruleset). `handled` بیت‌های دسترسی است که
+# این مجموعه مدیریت می‌کند؛ هر دسترسی که بیتش روشن باشد و قاعده‌ای اجازه‌اش نداده باشد،
+# پس از `landlock_restrict` بسته می‌شود. بیت‌های پرونده: ۱ اجرا، ۲ نوشتن، ۴ خواندن،
+# ۸ خواندن فهرست، ۱۶ حذف پوشه، ۳۲ حذف پرونده، و ۶۴ تا ۴۰۹۶ برای ساختن انواع
+# (کلِ نسخهٔ یک ۸۱۹۱ است). خروجی توصیف‌گر مجموعه یا منفی.
+pub unsafe fn landlock_ruleset(handled: Int) -> Int:
+    let a = __buf(8)
+    __poke(__ptr(a), handled)
+    return __syscall(444, __ptr(a), 8, 0, 0, 0, 0)
+
+# افزودن قاعدهٔ «زیر این مسیر» (۴۴۵ = landlock_add_rule، گونهٔ ۱ = PATH_BENEATH):
+# `path_fd` توصیف‌گر O_PATH یک پوشه است و `allowed` بیت‌های مجاز زیر آن. صفر یعنی افزوده شد.
+pub unsafe fn landlock_allow(ruleset_fd: Int, path_fd: Int, allowed: Int) -> Int:
+    let r = __buf(16)
+    __poke(__ptr(r), allowed)
+    __poke32(__ptr(r) + 8, path_fd)
+    return __syscall(445, ruleset_fd, 1, __ptr(r), 0, 0, 0)
+
+# به‌کار بستن مجموعه روی همین فرایند و فرزندانش (۴۴۶ = landlock_restrict_self). پس از
+# موفقیت بازگشتی نیست: دسترسی‌هایی که مجموعه مدیریت می‌کند و قاعده‌ای اجازه‌شان نداده،
+# تا پایان عمر فرایند بسته‌اند. روی هستهٔ ۷.۰.۰ این ماشین بی `no_new_privs` هم پذیرفته
+# می‌شود (اندازه‌گیری‌شده)، ولی روی هسته‌های ۵.۱۳ تا ۶.x با EPERM رد می‌شود؛ پس
+# همیشه اول `no_new_privs(1)` را صدا بزنید تا کد روی هر دو نسل کار کند.
+pub unsafe fn landlock_restrict(ruleset_fd: Int) -> Int:
+    return __syscall(446, ruleset_fd, 0, 0, 0, 0, 0)
+
 # گروه فرایندِ یک فرایند (۱۲۱ = getpgid؛ صفر یعنی همین فرایند). گروه همان چیزی است که
 # یک سیگنال به همهٔ اعضایش می‌رسد و پایانه با Ctrl-C به آن می‌فرستد. منفی یعنی خطا.
 pub unsafe fn proc_group(pid: Int) -> Int:
