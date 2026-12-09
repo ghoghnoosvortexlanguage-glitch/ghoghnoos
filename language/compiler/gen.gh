@@ -121,7 +121,7 @@ fn g_fail(msg: Str, code: Int):
     exit(code)
 
 fn g_unsup(what: Str) -> Node:
-    g_fail(UNSUP + ": " + what + " هنوز در backend بومی پشتیبانی نمی‌شود (با دستور run اجرا کنید)", 3)
+    g_fail(tr(UNSUP + ": " + what + " هنوز در backend بومی پشتیبانی نمی‌شود (با دستور interp اجرا کنید)"), 3)
     return unknown()
 
 fn g_internal(what: Str) -> Node:
