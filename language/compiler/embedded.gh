@@ -27654,6 +27654,23 @@ fn emb_53() -> Str:
     p.push("    __poke(__ptr(e) + len(es) * 8, 0)")
     p.push("    return __syscall(59, __ptr(p), __ptr(v), __ptr(e), 0, 0, 0)")
     p.push("")
+    p.push("# اجرای برنامه از روی توصیف‌گر یا مسیرِ نسبی به توصیف‌گر (۳۲۲ = execveat). برخلاف")
+    p.push("# exec_now که مسیرش به ریشه نسبی است، این‌جا نقطهٔ شروع `dirfd` است: مسیر نسبی در")
+    p.push("# همان پوشه جست‌وجو می‌شود و با پرچم ۴۰۹۶ (AT_EMPTY_PATH) خودِ فایلِ باز اجرا")
+    p.push("# می‌شود و `path` نادیده گرفته می‌شود. envp تهی می‌رود (مثل exec_now). `args` همان")
+    p.push("# argv کامل است و عنصر صفرم آن نام برنامه را می‌سازد (قرارداد خود execveat). در صورت")
+    p.push("# موفقیت هرگز برنمی‌گردد؛ مقدار برگشتی فقط خطای هسته است (منفی)، پس فراخوان")
+    p.push("# معمولاً داخل فرزند است.")
+    p.push("pub unsafe fn exec_at(dirfd: Int, path: Str, args: [Str], flags: Int) -> Int:")
+    p.push("    let p = cstr(path)")
+    p.push("    let v = __buf((len(args) + 1) * 8)")
+    p.push("    var j = 0")
+    p.push("    while j < len(args):")
+    p.push("        __poke(__ptr(v) + j * 8, __ptr(cstr(args[j])))")
+    p.push("        j = j + 1")
+    p.push("    __poke(__ptr(v) + len(args) * 8, 0)")
+    p.push("    return __syscall(322, dirfd, __ptr(p), __ptr(v), 0, flags, 0)")
+    p.push("")
     p.push("# اجرای یک فرمان شل و برگرداندن [کد خروج، خروجی]. فرمان با `/bin/sh -c` اجرا می‌شود،")
     p.push("# پس لوله و تغییر مسیر و `&&` همان‌طور کار می‌کنند که در ترمینال؛ stderr هم به همان")
     p.push("# لوله می‌رود تا ترتیب خطاها و خروجی درست بماند. لوله پیش از `exec` بسته می‌شود تا")
@@ -40359,7 +40376,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "923076466-465163867"
+    return "392527414-23854184"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

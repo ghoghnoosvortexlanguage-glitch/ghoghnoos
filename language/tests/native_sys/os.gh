@@ -593,6 +593,28 @@ unsafe:
     print(read_file(join_path(root, "env.txt")))
 
 unsafe:
+    # execveat 322 via open fd with AT_EMPTY_PATH flag 4096
+    let xd = open_read("/bin/sh")
+    print(xd >= 0)
+    let xc = fork_child()
+    if xc == 0:
+        exec_at(xd, "", ["sh", "-c", "printf exec > " + join_path(root, "execat.txt")], 4096)
+        exit_now(127)
+    print(wait_child(xc)[0])
+    close(xd)
+    # مسیر نسبی به dirfd - بدون پرچم
+    let bd = open_dir("/bin")
+    let yc = fork_child()
+    if yc == 0:
+        exec_at(bd, "sh", ["sh", "-c", "printf ok >> " + join_path(root, "execat.txt")], 0)
+        exit_now(127)
+    print(wait_child(yc)[0])
+    close(bd)
+    print(read_file(join_path(root, "execat.txt")))
+    # خطا: توصیف‌گر نامعتبر - منفی برمی‌گردد (به‌جای مرگ فرایند)
+    print(exec_at(-1, "", ["x"], 4096) < 0)
+
+unsafe:
     let ur = uring_nop(8)
     print(len(ur))
     print(ur[0])

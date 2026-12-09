@@ -2889,6 +2889,23 @@ pub unsafe fn exec_env(path: Str, args: [Str], env: [Str]) -> Int:
     __poke(__ptr(e) + len(es) * 8, 0)
     return __syscall(59, __ptr(p), __ptr(v), __ptr(e), 0, 0, 0)
 
+# اجرای برنامه از روی توصیف‌گر یا مسیرِ نسبی به توصیف‌گر (۳۲۲ = execveat). برخلاف
+# exec_now که مسیرش به ریشه نسبی است، این‌جا نقطهٔ شروع `dirfd` است: مسیر نسبی در
+# همان پوشه جست‌وجو می‌شود و با پرچم ۴۰۹۶ (AT_EMPTY_PATH) خودِ فایلِ باز اجرا
+# می‌شود و `path` نادیده گرفته می‌شود. envp تهی می‌رود (مثل exec_now). `args` همان
+# argv کامل است و عنصر صفرم آن نام برنامه را می‌سازد (قرارداد خود execveat). در صورت
+# موفقیت هرگز برنمی‌گردد؛ مقدار برگشتی فقط خطای هسته است (منفی)، پس فراخوان
+# معمولاً داخل فرزند است.
+pub unsafe fn exec_at(dirfd: Int, path: Str, args: [Str], flags: Int) -> Int:
+    let p = cstr(path)
+    let v = __buf((len(args) + 1) * 8)
+    var j = 0
+    while j < len(args):
+        __poke(__ptr(v) + j * 8, __ptr(cstr(args[j])))
+        j = j + 1
+    __poke(__ptr(v) + len(args) * 8, 0)
+    return __syscall(322, dirfd, __ptr(p), __ptr(v), 0, flags, 0)
+
 # اجرای یک فرمان شل و برگرداندن [کد خروج، خروجی]. فرمان با `/bin/sh -c` اجرا می‌شود،
 # پس لوله و تغییر مسیر و `&&` همان‌طور کار می‌کنند که در ترمینال؛ stderr هم به همان
 # لوله می‌رود تا ترتیب خطاها و خروجی درست بماند. لوله پیش از `exec` بسته می‌شود تا

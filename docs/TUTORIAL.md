@@ -9462,3 +9462,28 @@ unsafe:
 5
 -9
 ```
+
+## مرجع ۱۱۲ — اجرا از روی توصیف‌گر: `exec_at`
+
+`exec_at(dirfd, path, args, flags)` (۳۲۲ = execveat) نقطهٔ شروع مسیر را خودتان می‌دهید: با پرچم ۴۰۹۶ (AT_EMPTY_PATH) خودِ فایلِ بازِ `dirfd` اجرا می‌شود و `path` نادیده گرفته می‌شود؛ بدون پرچم، `path` نسبت به همان توصیف‌گر جست‌وجو می‌شود. `args` همان آرگومان‌های کامل است و عنصر صفرم نام برنامه می‌شود. مثل `exec_now` در صورت موفقیت هرگز برنمی‌گردد، پس داخل فرزند صدا زده می‌شود؛ توصیف‌گر نامعتبر فقط عدد منفی برمی‌گرداند.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let f = open_read("/bin/sh")
+    let c = fork_child()
+    if c == 0:
+        exec_at(f, "", ["sh", "-c", "printf ok > /tmp/gh-v189.txt"], 4096)
+        exit_now(127)
+    print(wait_child(c)[0])
+    close(f)
+    print(file_text("/tmp/gh-v189.txt"))
+    del_file("/tmp/gh-v189.txt")
+    print(exec_at(-1, "", ["x"], 4096) < 0)
+```
+```text
+0
+ok
+true
+```
