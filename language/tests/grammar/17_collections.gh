@@ -36,3 +36,10 @@ let none_ints: [Int] = []
 print(min_by(none_ints, (a, b) => a < b), max_by(none_ints, (a, b) => a < b))
 let before = [5, 1]
 print(sort_by(before, (a, b) => a < b), before)
+
+# G403: zip, chunk, flat_map, count_if
+print(zip_all([1, 2, 3], ["a", "b"]))
+print(chunk_all([1, 2, 3, 4, 5], 2))
+print(chunk_all([1, 2], 0))
+print(flat_map([1, 2], (n) => [n, n]))
+print(count_if([1, 2, 3, 4], (n) => n % 2 == 0))

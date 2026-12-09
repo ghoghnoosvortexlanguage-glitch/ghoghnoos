@@ -48,7 +48,7 @@ pub fn all_of[T](xs: [T], f: Fn(T) -> Bool) -> Bool:
 # `less(a, b)` یعنی «a پیش از b می‌آید»؛ چون نوع عمومی قید ندارد، مقایسه را
 # خودت می‌دهی — پس روی struct، چند‌کلیدی و نزولی هم کار می‌کند.
 #   import gh.lists
-#   print(sort_by([(3, "c"), (1, "a")], (p, q) => p[0] < q[0]))  # [(1, "a"), (3, "c")]
+#   print(sort_by([(3, "c"), (1, "a")], (p, q) => p.0 < q.0))  # [(1, "a"), (3, "c")]
 #   print(dedup([1, 2, 1, 3, 2]))                                 # [1, 2, 3]
 #   print(min_by(["ک", "آ"], (a, b) => a < b))                    # Some("آ")
 # هر چهار تابع به فهرست ورودی دست نمی‌زنند؛ min_by/max_by برای فهرست خالی None
@@ -91,3 +91,54 @@ pub fn max_by[T](xs: [T], less: Fn(T, T) -> Bool) -> Option[T]:
         if less(best, x):
             best = x
     return Some(best)
+
+# G403: شکل تازه‌دادن به فهرست — جفت‌کردن، تکه‌کردن، پهن‌کردن و شمردن.
+#   import gh.lists
+#   print(zip_all([1, 2, 3], ["a", "b"]))              # [(1, "a"), (2, "b")]
+#   print(chunk_all([1, 2, 3, 4, 5], 2))               # [[1, 2], [3, 4], [5]]
+#   print(flat_map([1, 2], (n) => [n, n]))             # [1, 1, 2, 2]
+#   print(count_if([1, 2, 3, 4], (n) => n % 2 == 0))   # 2
+# هیچ‌کدام به فهرست ورودی دست نمی‌زنند.
+
+# دو فهرست را تا کوتاه‌ترینشان جفت می‌کند؛ اختلاف طول باعث خطا نمی‌شود
+pub fn zip_all[A, B](xs: [A], ys: [B]) -> [(A, B)]:
+    var out: [(A, B)] = []
+    var n = len(xs)
+    if len(ys) < n:
+        n = len(ys)
+    var i = 0
+    while i < n:
+        out.push((xs[i], ys[i]))
+        i = i + 1
+    return out
+
+# فهرست را به تکه‌های n‌عضوی می‌شکند؛ تکهٔ آخر کوتاه‌تر می‌ماند
+# n کوچک‌تر از ۱ تکه‌ای نمی‌سازد (فهرست خالی برمی‌گرداند)، نه حلقهٔ بی‌پایان
+pub fn chunk_all[T](xs: [T], n: Int) -> [[T]]:
+    var out: [[T]] = []
+    if n < 1:
+        return out
+    var i = 0
+    while i < len(xs):
+        var end = i + n
+        if len(xs) < end:
+            end = len(xs)
+        out.push(xs.slice(i, end))
+        i = end
+    return out
+
+# هر عضو را به فهرستی تبدیل می‌کند و همه را در یک فهرست پهن می‌کند
+pub fn flat_map[T, U](xs: [T], f: Fn(T) -> [U]) -> [U]:
+    var out: [U] = []
+    for x in xs:
+        for y in f(x):
+            out.push(y)
+    return out
+
+# چند عضو شرط را برآورده می‌کنند
+pub fn count_if[T](xs: [T], f: Fn(T) -> Bool) -> Int:
+    var n = 0
+    for x in xs:
+        if f(x):
+            n = n + 1
+    return n
