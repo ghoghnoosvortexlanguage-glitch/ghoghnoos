@@ -3435,3 +3435,52 @@ pub unsafe fn file_handle(path: Str, flags: Int) -> [Int]:
     out.push(__peek32(__ptr(h) + 4))
     out.push(__peek(__ptr(mid)))
     return out
+
+# آمادگی چند توصیف‌گر با یک فراخوان (۷ = poll). برای هر عضوِ فهرست، ماسکِ آماده‌اش را
+# به همان ترتیب می‌دهد و منتظرِ همه با یک مهلت می‌ماند: صفر یعنی همین حالا بپرس،
+# منفی یعنی تا رسیدن اولین. هر ماسک جمع این بیت‌هاست: ۱ خواندن‌پذیر (POLLIN)،
+# ۴ نوشتن‌پذیر (POLLOUT)، ۸ خطا (POLLERR)، ۱۶ قطع (POLLHUP)؛ صفر یعنی مهلت تمام شد
+# و خبری نبود. برخلاف epoll ثبت ماندگار نمی‌خواهد — هر فراخوان مستقل است.
+# ساختار pollfd ۸ بایت است: توصیف‌گر (۴)، ماسک خواسته (۲)، ماسک آماده (۲).
+pub unsafe fn poll_many(fds: [Int], ms: Int) -> [Int]:
+    var out: [Int] = []
+    let n = fds.len()
+    if n == 0:
+        return out
+    let b = __buf(n * 8)
+    var i = 0
+    while i < n:
+        __poke32(__ptr(b) + i * 8, fds[i])
+        __poke32(__ptr(b) + i * 8 + 4, 5)
+        i += 1
+    __syscall(7, __ptr(b), n, ms, 0, 0, 0)
+    var j = 0
+    while j < n:
+        out.push((__peek32(__ptr(b) + j * 8 + 4) >> 16) & 0xffff)
+        j += 1
+    return out
+
+# همان انتظار با مهلت نانوثانیه‌ای (۲۷۱ = ppoll). منفی یعنی تا رسیدن اولین.
+pub unsafe fn poll_many_ns(fds: [Int], ns: Int) -> [Int]:
+    var out: [Int] = []
+    let n = fds.len()
+    if n == 0:
+        return out
+    let b = __buf(n * 8)
+    var i = 0
+    while i < n:
+        __poke32(__ptr(b) + i * 8, fds[i])
+        __poke32(__ptr(b) + i * 8 + 4, 5)
+        i += 1
+    let ts = __buf(16)
+    var tptr = 0
+    if ns >= 0:
+        __poke(__ptr(ts), ns / 1000000000)
+        __poke(__ptr(ts) + 8, ns % 1000000000)
+        tptr = __ptr(ts)
+    __syscall(271, __ptr(b), n, tptr, 0, 8, 0)
+    var j = 0
+    while j < n:
+        out.push((__peek32(__ptr(b) + j * 8 + 4) >> 16) & 0xffff)
+        j += 1
+    return out

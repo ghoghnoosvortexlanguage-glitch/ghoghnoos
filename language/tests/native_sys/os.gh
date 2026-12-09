@@ -7,6 +7,7 @@ import gh.fs
 var root = arg(1)
 if root == "":
     root = "/tmp/gh-os-tests"
+    make_dir(root)
 let p = join_path(root, "t.txt")
 unsafe:
     print(file_append(p, "سلام دنیا"))
@@ -1688,3 +1689,17 @@ unsafe:
     print(len(out), out[0], out[1])
     print(epoll_unwatch(ep, b), len(epoll_wait(ep, 4, 0)))
     print(epoll_watch(9999, b, 1, 0))
+
+# آمادگی چند توصیف‌گر با یک فراخوان (۷ = poll، ۲۷۱ = ppoll): لولهٔ خالی سمتِ نوشتن
+# آماده است (۴) و سمتِ خواندن نه، پس از نوشتن نقش‌ها برمی‌گردد (۱)، توصیف‌گرِ نامعتبر
+# ۳۲ (POLLNVAL) می‌دهد و فهرستِ تهی خالی.
+unsafe:
+    let p = new_pipe()
+    let r = fd_at(p, 0)
+    let w = fd_at(p, 1)
+    print(poll_many([r, w], 0))
+    write_all(w, "hi")
+    print(poll_many([r, w], 0))
+    print(poll_many_ns([r, w], 0))
+    print(poll_many([9999], 0))
+    print(poll_many([], 5))
