@@ -3394,3 +3394,22 @@ pub unsafe fn recv_many(fd: Int, count: Int, size: Int, flags: Int) -> [Str]:
         out.push(__str_at(__ptr(data) + i * size, len))
         i += 1
     return out
+
+# شناسهٔ فایل (۳۰۳ = name_to_handle_at): هر شیء در فایل‌سیستم یک «دستگیرهٔ» پایدار و یک
+# شمارهٔ سوارگاه دارد؛ دو مسیر که روی یک سوارگاه باشند یک شماره می‌دهند و پس از
+# جابه‌جایی هم دستگیره‌شان عوض نمی‌شود. خروجی [درازای دستگیره، نوع، شمارهٔ سوارگاه] است
+# و مسیری که فایل‌سیستمش دستگیره نمی‌دهد (مثل procfs) فهرست خالی می‌گیرد.
+pub unsafe fn file_handle(path: Str, flags: Int) -> [Int]:
+    var out: [Int] = []
+    let cap = 128
+    let h = __buf(8 + cap)
+    let mid = __buf(8)
+    __poke32(__ptr(h), cap)
+    __poke32(__ptr(h) + 4, 0)
+    let r = __syscall(303, 0 - 100, __ptr(cstr(path)), __ptr(h), __ptr(mid), flags, 0)
+    if r < 0:
+        return out
+    out.push(__peek32(__ptr(h)))
+    out.push(__peek32(__ptr(h) + 4))
+    out.push(__peek(__ptr(mid)))
+    return out

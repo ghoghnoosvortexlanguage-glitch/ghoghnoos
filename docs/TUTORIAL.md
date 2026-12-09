@@ -192,6 +192,7 @@ CI قرمز می‌شود. یعنی: **اگر این صفحه سبز است، ن
 ۹۵. [مرجع ۹۵ — ویژگی های گسترده روی خود پیوند: `set_link_xattr`، `get_link_xattr`، `list_link_xattr`، `del_link_xattr`](#مرجع-۹۵--ویژگی-های-گسترده-روی-خود-پیوند-set_link_xattr-get_link_xattr-list_link_xattr-del_link_xattr)
 ۹۶. [مرجع ۹۶ — کلید محافظت حافظه: `memory_key`، `protect_key` و `free_memory_key`](#مرجع-۹۶--کلید-محافظت-حافظه-memory_key-protect_key-و-free_memory_key)
 ۹۷. [مرجع ۹۷ — چند پیام در یک فراخوان: `recv_many`](#مرجع-۹۷--چند-پیام-در-یک-فراخوان-recv_many)
+۹۸. [مرجع ۹۸ — شناسهٔ پایدارِ فایل: `file_handle`](#مرجع-۹۸--شناسهٔ-پایدارِ-فایل-file_handle)
 
 ## گام ۱ — پیش از شروع: ساخت و اجرا
 
@@ -9104,5 +9105,26 @@ unsafe:
 ```text
 2 one two
 1 onetwo
+0 0
+```
+
+## مرجع ۹۸ — شناسهٔ پایدارِ فایل: `file_handle`
+
+مسیر نام است و نام‌ها عوض می‌شوند؛ هسته برای هر شیء در فایل‌سیستم یک «دستگیرهٔ» پایدار و یک شمارهٔ سوارگاه نگه می‌دارد. `file_handle(path, flags)` (۳۰۳ = `name_to_handle_at`) آن را می‌خواند و `[درازای دستگیره، نوع، شمارهٔ سوارگاه]` می‌دهد: اگر دو مسیر یک شمارهٔ سوارگاه داشته باشند، روی یک فایل‌سیستمِ سوارشده‌اند، حتی اگر یکی پیوند نمادین یا نام تازه باشد.
+
+هر فایل‌سیستم دستگیره نمی‌دهد: procfs و بیشترِ فایل‌سیستم‌های مجازی `EOPNOTSUPP` (۹۵-) می‌دهند و مسیرِ نبوده `ENOENT`. در هر دو حال فهرست خالی برمی‌گردد، که آزمونِ «دستگیره دارد یا نه» را یک‌خطی می‌کند.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let a = file_handle("/etc/hostname", 0)
+    let b = file_handle("/etc/passwd", 0)
+    let c = file_handle("/tmp", 0)
+    print(a.len(), a[1], a[2] == b[2], a[2] == c[2])
+    print(file_handle("/nope", 0).len(), file_handle("/proc/self/status", 0).len())
+```
+```text
+3 1 true false
 0 0
 ```

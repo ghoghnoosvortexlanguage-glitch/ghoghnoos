@@ -28160,6 +28160,25 @@ fn emb_53() -> Str:
     p.push("        i += 1")
     p.push("    return out")
     p.push("")
+    p.push("# شناسهٔ فایل (۳۰۳ = name_to_handle_at): هر شیء در فایل‌سیستم یک «دستگیرهٔ» پایدار و یک")
+    p.push("# شمارهٔ سوارگاه دارد؛ دو مسیر که روی یک سوارگاه باشند یک شماره می‌دهند و پس از")
+    p.push("# جابه‌جایی هم دستگیره‌شان عوض نمی‌شود. خروجی [درازای دستگیره، نوع، شمارهٔ سوارگاه] است")
+    p.push("# و مسیری که فایل‌سیستمش دستگیره نمی‌دهد (مثل procfs) فهرست خالی می‌گیرد.")
+    p.push("pub unsafe fn file_handle(path: Str, flags: Int) -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    let cap = 128")
+    p.push("    let h = __buf(8 + cap)")
+    p.push("    let mid = __buf(8)")
+    p.push("    __poke32(__ptr(h), cap)")
+    p.push("    __poke32(__ptr(h) + 4, 0)")
+    p.push("    let r = __syscall(303, 0 - 100, __ptr(cstr(path)), __ptr(h), __ptr(mid), flags, 0)")
+    p.push("    if r < 0:")
+    p.push("        return out")
+    p.push("    out.push(__peek32(__ptr(h)))")
+    p.push("    out.push(__peek32(__ptr(h) + 4))")
+    p.push("    out.push(__peek(__ptr(mid)))")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -40148,7 +40167,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "309527668-284266398"
+    return "670152890-317261578"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
