@@ -1402,3 +1402,13 @@ unsafe:
     print(make_node_at(-100, fp, 4516, 0) < 0)
     print(unlink_at(-100, fp, 0))
     print(file_type(fp) < 0)
+
+# ویژگی‌های زمان‌بندی (۳۱۵/۳۱۴ = sched_getattr/sched_setattr): چهار عضو، سیاست
+# همان چیزی که `scheduler_of` می‌گوید، پرچم‌ها صفر، و گذاشتنِ همان مقدارها صفر
+# می‌دهد؛ فرایند ناموجود فهرست خالی می‌دهد.
+unsafe:
+    let sx = sched_attr_of(0)
+    print(len(sx), sx[0] <= 6, sx[3])
+    print(sx[0] == scheduler_of(0))
+    print(set_sched_attr(0, sx[0], sx[1], sx[2]))
+    print(len(sched_attr_of(999999)))

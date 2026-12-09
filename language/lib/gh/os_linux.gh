@@ -719,6 +719,45 @@ pub unsafe fn sched_priority(pid: Int) -> Int:
         return 0 - 1
     return __peek32(__ptr(sp))
 
+# همهٔ ویژگی‌های زمان‌بندی در یک ساختار (۳۱۵ = sched_getattr): `[سیاست، nice،
+# اولویت، پرچم‌ها]`. `pid` صفر یعنی خودِ فراخواننده. ساختار `sched_attr` با اندازهٔ
+# ۴۸ بایت (SCHED_ATTR_SIZE_VER0) پر می‌شود؛ هسته اندازه را می‌گوید و اگر کوچک‌تر
+# باشد E2BIG می‌دهد. فرایند ناموجود فهرست خالی.
+pub unsafe fn sched_attr_of(pid: Int) -> [Int]:
+    var out: [Int] = []
+    let a = __buf(64)
+    __poke(__ptr(a), 0)
+    __poke(__ptr(a) + 8, 0)
+    __poke(__ptr(a) + 16, 0)
+    __poke(__ptr(a) + 24, 0)
+    __poke(__ptr(a) + 32, 0)
+    __poke(__ptr(a) + 40, 0)
+    __poke32(__ptr(a), 48)
+    if __syscall(315, pid, __ptr(a), 48, 0, 0, 0) < 0:
+        return out
+    out.push(__peek32(__ptr(a) + 4))
+    out.push(__peek32(__ptr(a) + 16))
+    out.push(__peek32(__ptr(a) + 20))
+    out.push(read_u64(__ptr(a) + 8))
+    return out
+
+# گذاشتن همان ویژگی‌ها (۳۱۴ = sched_setattr). فقط سیاست، nice و اولویت پر می‌شوند و
+# بقیه صفر؛ پرچم صفر یعنی همین حالا اعمال شود. گذاشتنِ همان مقدارِ کنونی مجاز است،
+# ولی بالا بردن اولویت بدون امتیاز ریشه EPERM می‌گیرد. صفر یعنی موفق.
+pub unsafe fn set_sched_attr(pid: Int, policy: Int, nice: Int, priority: Int) -> Int:
+    let a = __buf(64)
+    __poke(__ptr(a), 0)
+    __poke(__ptr(a) + 8, 0)
+    __poke(__ptr(a) + 16, 0)
+    __poke(__ptr(a) + 24, 0)
+    __poke(__ptr(a) + 32, 0)
+    __poke(__ptr(a) + 40, 0)
+    __poke32(__ptr(a), 48)
+    __poke32(__ptr(a) + 4, policy)
+    __poke32(__ptr(a) + 16, nice)
+    __poke32(__ptr(a) + 20, priority)
+    return __syscall(314, pid, __ptr(a), 0, 0, 0, 0)
+
 # گذاشتن اولویت با سیاست فعلی (۱۴۲ = sched_setparam). برای سیاست عادی فقط صفر
 # پذیرفته است و بقیه ۲۲- (EINVAL) می‌دهد؛ بالا بردن اولویت در FIFO/نوبتی بدون
 # امتیاز ۱- (EPERM) می‌دهد. صفر یعنی موفق.
