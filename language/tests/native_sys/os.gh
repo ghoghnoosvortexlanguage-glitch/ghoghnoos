@@ -1722,3 +1722,15 @@ unsafe:
     print(select_ready([], false, -1))
     close(spr)
     close(spw)
+
+# گذاشتن زمان نسبت به پوشه (۲۶۱ = futimesat): مسیر نسبت به توصیف‌گر پوشهٔ /tmp
+# خوانده می‌شود، زمان تغییر می‌چسبد (میان‌سنجی با file_mtime) و مسیر ناموجود خطا می‌دهد.
+unsafe:
+    let td = open_dir("/tmp")
+    let tp2 = "/tmp/gh-v181.txt"
+    file_write(tp2, "x")
+    print(set_file_times_at(td, "gh-v181.txt", 1000000000, 2000000000))
+    print(file_mtime(tp2))
+    print(set_file_times_at(td, "gh-v181_none.txt", 5, 5) < 0)
+    del_file(tp2)
+    close(td)

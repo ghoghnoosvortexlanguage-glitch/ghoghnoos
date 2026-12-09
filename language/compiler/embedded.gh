@@ -25104,6 +25104,22 @@ fn emb_53() -> Str:
     p.push("    __poke32(__ptr(ts) + 28, 0)")
     p.push("    return __syscall(280, 0 - 100, __ptr(cstr(path)), __ptr(ts), 0, 0, 0)")
     p.push("")
+    p.push("# گذاشتن زمان فایل نسبت به پوشه (۲۶۱ = futimesat): همان کاری را که `set_file_times`")
+    p.push("# می‌کند، ولی مسیر نسبت به توصیف‌گر پوشهٔ `dirfd` خوانده می‌شود. دقت آن میکروثانیه است")
+    p.push("# (دو فیلد ۶۴بیتی: ثانیه و میکروثانیه — نه timespec؛ روی این کرنل timespec ‎-22")
+    p.push("# می‌دهد)؛ `dirfd` برابر `0 - 100` همان AT_FDCWD است.")
+    p.push("pub unsafe fn set_file_times_at(dirfd: Int, path: Str, atime: Int, mtime: Int) -> Int:")
+    p.push("    let ts = __buf(32)")
+    p.push("    __poke32(__ptr(ts), atime & 4294967295)")
+    p.push("    __poke32(__ptr(ts) + 4, 0)")
+    p.push("    __poke32(__ptr(ts) + 8, 0)")
+    p.push("    __poke32(__ptr(ts) + 12, 0)")
+    p.push("    __poke32(__ptr(ts) + 16, mtime & 4294967295)")
+    p.push("    __poke32(__ptr(ts) + 20, 0)")
+    p.push("    __poke32(__ptr(ts) + 24, 0)")
+    p.push("    __poke32(__ptr(ts) + 28, 0)")
+    p.push("    return __syscall(261, dirfd, __ptr(cstr(path)), __ptr(ts), 0, 0, 0)")
+    p.push("")
     p.push("# تغییر حالت دسترسی فایل (۲۶۸ = fchmodat با AT_FDCWD و بدون پرچم).")
     p.push("# حالت به شکل عدد هشتی نوشته می‌شود: 420 = 0644، 493 = 0755، 384 = 0600.")
     p.push("# خروجی صفر یا منفی.")
@@ -40276,7 +40292,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "489926162-360375212"
+    return "646651340-276303497"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

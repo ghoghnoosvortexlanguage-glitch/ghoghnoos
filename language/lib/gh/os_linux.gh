@@ -339,6 +339,22 @@ pub unsafe fn set_file_times(path: Str, atime: Int, mtime: Int) -> Int:
     __poke32(__ptr(ts) + 28, 0)
     return __syscall(280, 0 - 100, __ptr(cstr(path)), __ptr(ts), 0, 0, 0)
 
+# گذاشتن زمان فایل نسبت به پوشه (۲۶۱ = futimesat): همان کاری را که `set_file_times`
+# می‌کند، ولی مسیر نسبت به توصیف‌گر پوشهٔ `dirfd` خوانده می‌شود. دقت آن میکروثانیه است
+# (دو فیلد ۶۴بیتی: ثانیه و میکروثانیه — نه timespec؛ روی این کرنل timespec ‎-22
+# می‌دهد)؛ `dirfd` برابر `0 - 100` همان AT_FDCWD است.
+pub unsafe fn set_file_times_at(dirfd: Int, path: Str, atime: Int, mtime: Int) -> Int:
+    let ts = __buf(32)
+    __poke32(__ptr(ts), atime & 4294967295)
+    __poke32(__ptr(ts) + 4, 0)
+    __poke32(__ptr(ts) + 8, 0)
+    __poke32(__ptr(ts) + 12, 0)
+    __poke32(__ptr(ts) + 16, mtime & 4294967295)
+    __poke32(__ptr(ts) + 20, 0)
+    __poke32(__ptr(ts) + 24, 0)
+    __poke32(__ptr(ts) + 28, 0)
+    return __syscall(261, dirfd, __ptr(cstr(path)), __ptr(ts), 0, 0, 0)
+
 # تغییر حالت دسترسی فایل (۲۶۸ = fchmodat با AT_FDCWD و بدون پرچم).
 # حالت به شکل عدد هشتی نوشته می‌شود: 420 = 0644، 493 = 0755، 384 = 0600.
 # خروجی صفر یا منفی.

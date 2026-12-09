@@ -9281,3 +9281,23 @@ unsafe:
 0
 0
 ```
+
+## مرجع ۱۰۴ — زمان فایل نسبت به پوشه: `set_file_times_at`
+
+`set_file_times_at(dirfd, path, atime, mtime)` (۲۶۱ = futimesat) زمان دسترسی و تغییر را نسبت به توصیف‌گر پوشهٔ `dirfd` می‌گذارد؛ `dirfd` برابر `0 - 100` همان AT_FDCWD است. دقتش میکروثانیه است: ساختمان زمان دو فیلد ۶۴بیتی دارد (ثانیه و میکروثانیه)، نه `timespec`؛ روی این کرنل شکل `timespec` جواب `-22` می‌دهد.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let d = open_dir("/tmp")
+    file_write("/tmp/gh-v181.txt", "x")
+    print(set_file_times_at(d, "gh-v181.txt", 1000000000, 2000000000))
+    print(file_mtime("/tmp/gh-v181.txt"))
+    print(set_file_times_at(d, "gh-v181_none.txt", 5, 5) < 0)
+```
+```text
+0
+2000000000
+true
+```
