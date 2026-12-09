@@ -491,18 +491,19 @@ pub unsafe fn names_in(dirfd: Int) -> [Str]:
     return out
 
 # حذف `name` نسبی به توصیف‌گر پوشه (۲۶۳ = unlinkat با پرچم ۰)، بدون ساختن مسیر کامل.
+# صورت سادهٔ `unlink_at`؛ برای برداشتن پوشه همان `unlink_at(dirfd, name, 512)`.
 pub unsafe fn del_in(dirfd: Int, name: Str) -> Int:
-    return __syscall(263, dirfd, __ptr(cstr(name)), 0, 0, 0, 0)
+    return unlink_at(dirfd, name, 0)
 
 # ساختن پوشهٔ `name` نسبی به توصیف‌گر پوشه (۲۵۸ = mkdirat با حالت دسترسی `mode`)،
-# بدون ساختن مسیر کامل. صفر یعنی ساخته شد.
+# بدون ساختن مسیر کامل. صفر یعنی ساخته شد. صورت سادهٔ `make_dir_at`.
 pub unsafe fn new_dir_in(dirfd: Int, name: Str, mode: Int) -> Int:
-    return __syscall(258, dirfd, __ptr(cstr(name)), mode, 0, 0, 0)
+    return make_dir_at(dirfd, name, mode)
 
 # جابه‌جایی `from_name` در `from_fd` به `to_name` در `to_fd` (۲۶۴ = renameat).
 # هر دو توصیف‌گر می‌توانند یکی باشند؛ صفر یعنی انجام شد.
 pub unsafe fn move_in(from_fd: Int, from_name: Str, to_fd: Int, to_name: Str) -> Int:
-    return __syscall(264, from_fd, __ptr(cstr(from_name)), to_fd, __ptr(cstr(to_name)), 0, 0)
+    return rename_at2(from_fd, from_name, to_fd, to_name, 0)
 
 # اندازهٔ فایل `name` در پوشهٔ بازِ `dirfd` (۲۶۲ = newfstatat، این بار با خودِ توصیف‌گر
 # به‌جای AT_FDCWD)؛ مسیر کامل ساخته نمی‌شود. نبودِ فایل ⇒ ۱-.
@@ -524,12 +525,12 @@ pub unsafe fn mode_in(dirfd: Int, name: Str) -> Int:
 # پیوند سخت: نام دومی برای همان داده، از `from_name` در `from_fd` به `to_name` در `to_fd`
 # (۲۶۵ = linkat با پرچم ۰). تنها درون یک سامانه‌ی فایل کار می‌کند.
 pub unsafe fn link_in(from_fd: Int, from_name: Str, to_fd: Int, to_name: Str) -> Int:
-    return __syscall(265, from_fd, __ptr(cstr(from_name)), to_fd, __ptr(cstr(to_name)), 0, 0)
+    return link_at(from_fd, from_name, to_fd, to_name, 0)
 
 # پیوند نرم: `target` هنگام باز شدنِ `name` در `dirfd` دنبال می‌شود (۲۶۶ = symlinkat).
 # مقصد لازم نیست وجود داشته باشد؛ فقط متن مسیر ذخیره می‌شود.
 pub unsafe fn symlink_in(target: Str, dirfd: Int, name: Str) -> Int:
-    return __syscall(266, __ptr(cstr(target)), dirfd, __ptr(cstr(name)), 0, 0, 0)
+    return symlink_at(target, dirfd, name)
 
 # مقصد پیوند نرم `name` در `dirfd` (۲۶۷ = readlinkat)؛ خطا ⇒ متن خالی.
 pub unsafe fn readlink_in(dirfd: Int, name: Str) -> Str:
@@ -558,7 +559,7 @@ pub unsafe fn mode_fd(fd: Int) -> Int:
 # تغییر حالت دسترسی `name` در پوشهٔ بازِ `dirfd` (۲۶۸ = fchmodat با خودِ توصیف‌گر)؛
 # صفر یعنی موفق. مسیر کامل ساخته نمی‌شود.
 pub unsafe fn chmod_in(dirfd: Int, name: Str, mode: Int) -> Int:
-    return __syscall(268, dirfd, __ptr(cstr(name)), mode, 0, 0, 0)
+    return set_mode_at(dirfd, name, mode, 0)
 
 # بریدن فایلِ باز به `len` بایت با خودِ توصیف‌گر (۷۷ = ftruncate)؛ صفر یعنی موفق.
 pub unsafe fn truncate_fd(fd: Int, len: Int) -> Int:
