@@ -189,6 +189,7 @@ CI قرمز می‌شود. یعنی: **اگر این صفحه سبز است، ن
 ۹۲. [مرجع ۹۲ — خواب چندگانه، حافظهٔ فرایند دیگر و فایل محرمانه](#مرجع-۹۲--خواب-چندگانه-حافظه-فرایند-دیگر-و-فایل-محرمانه-futex_wait_many-advise_process-mem_fd_secret)
 ۹۳. [مرجع ۹۳ — سندباکس پرونده درون برنامه: `landlock_abi`، `landlock_ruleset`، `landlock_allow`، `landlock_restrict`](#مرجع-۹۳--سندباکس-پرونده-درون-برنامه-landlock_abi-landlock_ruleset-landlock_allow-landlock_restrict)
 ۹۴. [مرجع ۹۴ — ویژگی های گسترده با توصیف گر: `fd_set_xattr`، `fd_get_xattr`، `fd_list_xattr`، `fd_del_xattr`](#مرجع-۹۴--ویژگی-های-گسترده-با-توصیف-گر-fd_set_xattr-fd_get_xattr-fd_list_xattr-fd_del_xattr)
+۹۵. [مرجع ۹۵ — ویژگی های گسترده روی خود پیوند: `set_link_xattr`، `get_link_xattr`، `list_link_xattr`، `del_link_xattr`](#مرجع-۹۵--ویژگی-های-گسترده-روی-خود-پیوند-set_link_xattr-get_link_xattr-list_link_xattr-del_link_xattr)
 
 ## گام ۱ — پیش از شروع: ساخت و اجرا
 
@@ -9020,3 +9021,29 @@ true 0
 خط سوم قلب ماجراست: پرچم ۱ یعنی «فقط اگر نباشد» و ویژگی از قبل هست، پس هسته ۱۷- (EEXIST) می‌دهد — همان محافظ در برابر بازنویسی. خط چهارم نشان می‌دهد نامِ فضای‌دار (`user.`) همان‌طور که هست برمی‌گردد، و خط پنجم که پس از برداشتن فهرست خالی است.
 
 ---
+
+## مرجع ۹۵ — ویژگی های گسترده روی خود پیوند: `set_link_xattr`، `get_link_xattr`، `list_link_xattr`، `del_link_xattr`
+
+`get_xattr` و خواهرانش پیوند نمادین را دنبال می‌کنند: مسیر داده می‌شود و ویژگی از فایلی خوانده می‌شود که پیوند به آن اشاره دارد. گاهی اما ویژگی مالِ خودِ پیوند است — همان چیزی که `cp -P` جابه‌جا می‌کند و `cp -L` دور می‌زند. چهار فراخوان اسکالر برای همین است (۱۸۹، ۱۹۲، ۱۹۵، ۱۹۸): `set_link_xattr(path, name, value, flags)`، `get_link_xattr(path, name)`، `list_link_xattr(path)` و `del_link_xattr(path, name)`. پیوند را دنبال نمی‌کنند، پس ویژگیِ هدف را نمی‌بینند.
+
+یک مرزِ واقعی هم دارند که باید بدانید: خواندن روی پیوند کار می‌کند، ولی نوشتن و برداشتن نه — نمونهٔ زیر ویژگی `user.a` را روی فایلِ هدف می‌نشاند و بعد همان مسیرِ پیوند را با هر دو خانواده می‌خواند. خواندنِ معمولی مقدار را می‌بیند، خواندنِ پیوند نه؛ و نوشتن روی خودِ پیوند با ۱- (EPERM) برمی‌گردد، چون هسته ویژگیِ فضای `user.` را روی پیوند نمادین نمی‌پذیرد.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let tp = "/tmp/gh-lxattr-target.txt"
+    let lp = "/tmp/gh-lxattr-link"
+    file_write(tp, "t")
+    symlink_at(tp, -100, lp)
+    print(set_xattr(tp, "user.a", "1", 0) == 0)
+    print(get_xattr(lp, "user.a"), get_link_xattr(lp, "user.a") == "")
+    print(list_xattr(lp), list_link_xattr(lp))
+    print(set_link_xattr(lp, "user.l", "9", 0) == -1, del_link_xattr(lp, "user.l") == -1)
+```
+```text
+true
+1 true
+["user.a"] []
+true true
+```

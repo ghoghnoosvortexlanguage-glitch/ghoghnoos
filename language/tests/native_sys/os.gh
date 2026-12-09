@@ -1587,6 +1587,20 @@ unsafe:
     print(fd_del_xattr(xfd, "user.a") == -61)
     close(xfd)
 
+# ویژگی‌های گستردهٔ خودِ پیوند نمادین (۱۸۹ = lsetxattr، ۱۹۲ = lgetxattr، ۱۹۵ =
+# llistxattr، ۱۹۸ = lremovexattr): خواندن پیوند را دنبال نمی‌کند، پس ویژگیِ هدف دیده
+# نمی‌شود؛ ولی نوشتن و برداشتن روی خودِ پیوند با ۱- (EPERM) رد می‌شود، چون هسته
+# ویژگیِ user.* را روی پیوند نمادین نمی‌پذیرد — رفتار اندازه‌گیری‌شدهٔ همین هسته.
+unsafe:
+    let tp = "/tmp/gh-lxattr-target.txt"
+    let lp = "/tmp/gh-lxattr-link"
+    file_write(tp, "t")
+    symlink_at(tp, -100, lp)
+    print(set_xattr(tp, "user.a", "1", 0) == 0)
+    print(get_xattr(lp, "user.a"), get_link_xattr(lp, "user.a") == "")
+    print(list_xattr(lp), list_link_xattr(lp))
+    print(set_link_xattr(lp, "user.l", "9", 0) == -1, del_link_xattr(lp, "user.l") == -1)
+
 # سندباکس Landlock (۴۴۴ = create_ruleset، ۴۴۵ = add_rule، ۴۴۶ = restrict_self): نسخه
 # گزارش می‌شود، قاعدهٔ «زیر /tmp برای خواندن» پذیرفته می‌شود و پس از به‌کار بستن، خواندن
 # زیر /tmp آزاد و بیرونش با EACCES رد می‌شود. این هسته بدون no_new_privs هم می‌پذیرد

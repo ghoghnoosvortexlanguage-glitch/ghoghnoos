@@ -648,6 +648,45 @@ pub unsafe fn list_xattr(path: Str) -> [Str]:
 pub unsafe fn del_xattr(path: Str, name: Str) -> Int:
     return __syscall(197, __ptr(cstr(path)), __ptr(cstr(name)), 0, 0, 0, 0)
 
+# خواندن ویژگیِ گسترده از خودِ پیوند نمادین (۱۹۲ = lgetxattr): برخلاف `get_xattr`
+# پیوند را دنبال نمی‌کند و ویژگیِ هدف نمی‌خواند — ویژگیِ چسبیده به پیوند است، که با
+# `cp -P` و `tar -h` تفاوت می‌کند. رشتهٔ خالی یعنی چنین ویژگی نیست.
+pub unsafe fn get_link_xattr(path: Str, name: Str) -> Str:
+    let b = __buf(4096)
+    let n = __syscall(192, __ptr(cstr(path)), __ptr(cstr(name)), __ptr(b), 4096, 0, 0)
+    if n <= 0:
+        return ""
+    return __str_at(__ptr(b), n)
+
+# نوشتن ویژگیِ گسترده روی خودِ پیوند نمادین (۱۸۹ = lsetxattr). `flags` صفر جایگزین
+# می‌کند، `1` فقط اگر نباشد و `2` فقط اگر باشد؛ مثل `set_link_owner` فقط خودِ پیوند
+# را می‌گیرد و هدف را دست نمی‌زند. صفر یعنی موفق.
+pub unsafe fn set_link_xattr(path: Str, name: Str, value: Str, flags: Int) -> Int:
+    return __syscall(189, __ptr(cstr(path)), __ptr(cstr(name)), __ptr(value), bytes_len(bytes(value)), flags, 0)
+
+# فهرستِ نامِ ویژگی‌های خودِ پیوند نمادین (۱۹۵ = llistxattr). مثل `list_xattr` است
+# ولی پیوند را دنبال نمی‌کند؛ پیوندِ بی‌ویژگی فهرست خالی می‌دهد.
+pub unsafe fn list_link_xattr(path: Str) -> [Str]:
+    var out: [Str] = []
+    let b = __buf(4096)
+    let n = __syscall(195, __ptr(cstr(path)), __ptr(b), 4096, 0, 0, 0)
+    if n <= 0:
+        return out
+    var off = 0
+    while off < n:
+        var ln = 0
+        while off + ln < n and __peekb(__ptr(b) + off + ln) != 0:
+            ln += 1
+        if ln > 0:
+            out.push(__str_at(__ptr(b) + off, ln))
+        off += ln + 1
+    return out
+
+# برداشتن ویژگی از خودِ پیوند نمادین (۱۹۸ = lremovexattr)؛ صفر یعنی برداشته شد و
+# منفی (۶۱- = ENODATA) یعنی چنین ویژگی روی پیوند نیست.
+pub unsafe fn del_link_xattr(path: Str, name: Str) -> Int:
+    return __syscall(198, __ptr(cstr(path)), __ptr(cstr(name)), 0, 0, 0, 0)
+
 # خواندن ویژگیِ گسترده از یک فایلِ باز (۱۹۳ = fgetxattr): مثل `get_xattr` ولی با
 # توصیف‌گر، پس مسیری خوانده نمی‌شود و جای نام عوض‌شدن یا پیوند نمادین اثری ندارد.
 # رشتهٔ خالی یعنی چنین ویژگی نیست (همان قرارِ `get_xattr`).
