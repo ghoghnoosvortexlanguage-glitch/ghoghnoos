@@ -1897,3 +1897,22 @@ unsafe:
     print(capability_allowed(0) == capability_allowed(0))
     print(child_subreaper() == true or child_subreaper() == false)
     print(mem_deny_write_exec() >= 0)
+
+unsafe:
+    # prctl setters: subreaper 36/37, mdwe 65/66 — هر دو برگشت‌ناپذیرند، پس در فرزند
+    let sc = fork_child()
+    if sc == 0:
+        if set_child_subreaper(1) != 0:
+            exit_now(1)
+        if child_subreaper() == false:
+            exit_now(2)
+        exit_now(0)
+    print(wait_child(sc)[0])
+    let sd = fork_child()
+    if sd == 0:
+        if set_mem_deny_write_exec(1) != 0:
+            exit_now(5)
+        if mem_deny_write_exec() != 1:
+            exit_now(6)
+        exit_now(0)
+    print(wait_child(sd)[0])

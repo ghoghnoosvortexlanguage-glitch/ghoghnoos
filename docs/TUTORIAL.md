@@ -9601,3 +9601,33 @@ false
 true
 true
 ```
+
+## مرجع ۱۱۸ — قیدهای برگشت‌ناپذیر: `set_child_subreaper` و `set_mem_deny_write_exec`
+
+دو قیدی که هسته فقط روشن‌کردن را می‌پذیرد و برداشتن راه ندارد، پس هر دو در فرزند آزمون می‌شوند. `set_child_subreaper(on)` (کار ۳۶ از prctl) فرایند را زیرقیّاب می‌کند: از این پس فرزندانِ فرزندانش که یتیم شوند به او می‌رسند، نه به init. هر مقدار ناصفر روشن می‌کند و هسته مقدار دقیق را نگه نمی‌دارد؛ خواندنش با `child_subreaper()` (کار ۳۷) است. `set_mem_deny_write_exec(flags)` (کار ۶۵) قید MDWE را می‌گذارد: از آن پس هیچ صفحه‌ای که هم‌زمان نوشتنی و اجراپذیر باشد داده نمی‌شود؛ فقط با مقدار ۱ یک بار پذیرفته می‌شود، دوباره فراخوانی یا برداشتنش ۱- می‌گیرد، و خواندنش با `mem_deny_write_exec()` (کار ۶۶) است.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let sc = fork_child()
+    if sc == 0:
+        if set_child_subreaper(1) != 0:
+            exit_now(1)
+        if child_subreaper() == false:
+            exit_now(2)
+        exit_now(0)
+    print(wait_child(sc)[0])
+    let sd = fork_child()
+    if sd == 0:
+        if set_mem_deny_write_exec(1) != 0:
+            exit_now(5)
+        if mem_deny_write_exec() != 1:
+            exit_now(6)
+        exit_now(0)
+    print(wait_child(sd)[0])
+```
+```text
+0
+0
+```

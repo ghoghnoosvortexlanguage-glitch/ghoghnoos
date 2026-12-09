@@ -28311,6 +28311,18 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn mem_deny_write_exec() -> Int:")
     p.push("    return __syscall(157, 66, 0, 0, 0, 0, 0)")
     p.push("")
+    p.push("# روشن یا خاموش کردن «فرزندخوان‌گیر» (۱۵۷ = prctl با کار ۳۶ = PR_SET_CHILD_SUBREAPER).")
+    p.push("# اندازه‌گیری‌شده: هر مقدار غیرصفر روشن می‌کند (با ۳ هم روشن شد) و خواندنش همان ۱")
+    p.push("# می‌دهد، پس مقدار دقیق نگه داشته نمی‌شود و صفر خاموش می‌کند. صفر یعنی پذیرفته شد.")
+    p.push("pub unsafe fn set_child_subreaper(on: Int) -> Int:")
+    p.push("    return __syscall(157, 36, on, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# گذاشتن قید «ننویس و اجرا کن» (۱۵۷ = prctl با کار ۶۵ = PR_SET_MDWE). اندازه‌گیری‌شده")
+    p.push("# روی این هسته: فقط یک بار و فقط با پرچم ۱ پذیرفته می‌شود؛ صفر و ۳ با ۱- (EPERM)")
+    p.push("# رد می‌شوند و برداشتن قید ممکن نیست. پس جای درستش فرزند است، نه فرایند اصلی.")
+    p.push("pub unsafe fn set_mem_deny_write_exec(flags: Int) -> Int:")
+    p.push("    return __syscall(157, 65, flags, 0, 0, 0, 0)")
+    p.push("")
     p.push("# نوشتن یک دستورِ برنامهٔ فیلتر (BPF) در جایگاه `index`: هر دستور ۸ بایت است، کدِ")
     p.push("# ۱۶بیتی، دو پرشِ یک‌بایتی و `k` ۳۲بیتی. برای ساختن فیلتر سک‌کامپ از همین استفاده")
     p.push("# می‌شود؛ صفر یعنی نوشته شد.")
@@ -40465,7 +40477,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "714290488-112326773"
+    return "67013019-859010370"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
