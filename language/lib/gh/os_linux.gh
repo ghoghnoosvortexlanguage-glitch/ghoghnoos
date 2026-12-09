@@ -1880,6 +1880,13 @@ pub unsafe fn set_owner(path: Str, uid: Int, gid: Int) -> Int:
 pub unsafe fn set_link_owner(path: Str, uid: Int, gid: Int) -> Int:
     return __syscall(94, __ptr(cstr(path)), uid, gid, 0, 0, 0)
 
+# عوض کردن مالک با مسیرِ نسبی به توصیف‌گر پوشه (۲۶۰ = fchownat). قاعدهٔ مجوز همان
+# `set_owner` است: غیر‌ریشه فقط می‌تواند مالک را همان مالک فعلی بگذارد یا ۱-
+# بگیرد. `flags` صفر یعنی پیوند نمادین دنبال شود، ۵۱۲ (AT_SYMLINK_NOFOLLOW) یعنی
+# خودِ پیوند عوض شود — کاری که `set_link_owner` مطلق انجام می‌داد.
+pub unsafe fn set_owner_at(dirfd: Int, path: Str, uid: Int, gid: Int, flags: Int) -> Int:
+    return __syscall(260, dirfd, __ptr(cstr(path)), uid, gid, flags, 0)
+
 # ساختن پیوند نمادین `path` که به `target` اشاره می‌کند (۸۸ = symlink). برخلاف
 # پیوند سخت به فایل موجود نیاز ندارد. صفر یعنی ساخته شد.
 pub unsafe fn make_link(target: Str, path: Str) -> Int:

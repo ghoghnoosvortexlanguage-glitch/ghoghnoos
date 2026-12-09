@@ -356,6 +356,19 @@ unsafe:
         print(set_fs_uid(ids[1] + 1) == ids[1], set_fs_uid(ids[1]) == ids[1])
     print(user_ids(), group_ids())
 
+# مالک با مسیر نسبی (۲۶۰ = fchownat): گذاشتنِ مالک فعلی صفر می‌دهد، مسیر ناموجود
+# و توصیف‌گر نامعتبر ۱- می‌دهند، و پرچم ۵۱۲ روی پیوند نمادین خودش عمل می‌کند.
+unsafe:
+    let uu = user_ids()
+    let gg = group_ids()
+    let dr = open_dir(root)
+    print(set_owner_at(dr, "t.txt", uu[1], gg[1], 0))
+    print(set_owner_at(dr, "nope-own.txt", uu[1], gg[1], 0) < 0)
+    print(set_owner_at(dr + 5000, "t.txt", uu[1], gg[1], 0) < 0)
+    if uu[1] != 0:
+        print(set_owner_at(dr, "t.txt", uu[1] + 1, gg[1], 0) < 0)
+    print(close(dr))
+
 unsafe:
     let si = sys_info()
     print(len(si), si[0] > 0, si[1] > 0, si[2] > 0, si[2] <= si[1], si[3] > 0)

@@ -26645,6 +26645,13 @@ fn emb_53() -> Str:
     p.push("pub unsafe fn set_link_owner(path: Str, uid: Int, gid: Int) -> Int:")
     p.push("    return __syscall(94, __ptr(cstr(path)), uid, gid, 0, 0, 0)")
     p.push("")
+    p.push("# عوض کردن مالک با مسیرِ نسبی به توصیف‌گر پوشه (۲۶۰ = fchownat). قاعدهٔ مجوز همان")
+    p.push("# `set_owner` است: غیر‌ریشه فقط می‌تواند مالک را همان مالک فعلی بگذارد یا ۱-")
+    p.push("# بگیرد. `flags` صفر یعنی پیوند نمادین دنبال شود، ۵۱۲ (AT_SYMLINK_NOFOLLOW) یعنی")
+    p.push("# خودِ پیوند عوض شود — کاری که `set_link_owner` مطلق انجام می‌داد.")
+    p.push("pub unsafe fn set_owner_at(dirfd: Int, path: Str, uid: Int, gid: Int, flags: Int) -> Int:")
+    p.push("    return __syscall(260, dirfd, __ptr(cstr(path)), uid, gid, flags, 0)")
+    p.push("")
     p.push("# ساختن پیوند نمادین `path` که به `target` اشاره می‌کند (۸۸ = symlink). برخلاف")
     p.push("# پیوند سخت به فایل موجود نیاز ندارد. صفر یعنی ساخته شد.")
     p.push("pub unsafe fn make_link(target: Str, path: Str) -> Int:")
@@ -39621,7 +39628,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "525522067-82967263"
+    return "714272868-937016879"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
