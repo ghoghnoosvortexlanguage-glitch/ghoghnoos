@@ -237,10 +237,12 @@ unsafe:
 
     let ep = epoll_new()
     let epp = new_pipe()
-    print(ep > 0, epoll_watch(ep, fd_at(epp, 0), false))
+    print(ep > 0, epoll_watch(ep, fd_at(epp, 0), 1, 42))
     print(len(epoll_wait(ep, 4, 30)))
     write_all(fd_at(epp, 1), "z")
-    print(len(epoll_wait(ep, 4, 100)), epoll_unwatch(ep, fd_at(epp, 0)))
+    let epv = epoll_wait(ep, 4, 100)
+    print(len(epv), epv[0], epv[1], epoll_unwatch(ep, fd_at(epp, 0)))
+    print(len(epoll_wait(ep, 4, 0)))
     close(fd_at(epp, 0))
     close(fd_at(epp, 1))
     close(ep)
@@ -1264,7 +1266,7 @@ unsafe:
     let epn_rd = fd_at(epn, 0)
     let epn_wr = fd_at(epn, 1)
     let epn_ep = epoll_new()
-    print(epoll_watch(epn_ep, epn_rd, false))
+    print(epoll_watch(epn_ep, epn_rd, 1, 0))
     print(len(epoll_wait_ns(epn_ep, 4, 20000000)))
     print(write_all(epn_wr, "x"))
     print(len(epoll_wait_ns(epn_ep, 4, 20000000)))
@@ -1663,3 +1665,24 @@ unsafe:
     print(landlock_allow(rs, d, 4 + 8) == 0)
     print(landlock_restrict(rs) == 0)
     print(open_read(inside) >= 0, open_read("/etc/hostname") == -13)
+
+# مجموعهٔ انتظار epoll (۲۹۱ = epoll_create1، ۲۳۳ = epoll_ctl، ۲۳۲ = epoll_wait): مجموعه
+# تازه بی‌رخداد است، پس از ثبتِ سمتِ خواندنِ جفت‌سوکت و نوشتن در سمت دیگر رخدادِ
+# ورودی با همان شناسهٔ ثبت‌شده می‌آید، ویرایش به رخدادِ نوشتن رخدادِ آماده را عوض
+# می‌کند، حذف توصیف‌گر را بی‌خبر می‌کند و توصیف‌گرِ مجموعهٔ نامعتبر خطا (۹- = EBADF)
+# می‌دهد.
+unsafe:
+    let pr = new_socket_pair(1)
+    let a = fd_at(pr, 0)
+    let b = fd_at(pr, 1)
+    let ep = epoll_new()
+    print(ep >= 0, len(epoll_wait(ep, 4, 0)))
+    print(epoll_watch(ep, b, 1, 77))
+    write_all(a, "x")
+    let got = epoll_wait(ep, 4, 0)
+    print(len(got), got[0], got[1])
+    print(epoll_edit(ep, b, 4, 77))
+    let out = epoll_wait(ep, 4, 0)
+    print(len(out), out[0], out[1])
+    print(epoll_unwatch(ep, b), len(epoll_wait(ep, 4, 0)))
+    print(epoll_watch(9999, b, 1, 0))
