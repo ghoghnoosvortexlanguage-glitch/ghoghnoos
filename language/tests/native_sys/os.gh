@@ -1962,3 +1962,18 @@ unsafe:
     print(aio_destroy(ac))
     print(aio_setup(0))
     print(aio_read(ac, afd, 0, 32))
+
+unsafe:
+    # io_cancel (۲۱۰): iocb ناشناخته روی بافت زنده ۲۲-؛ و لبه‌های خواندن ناهمگام
+    let bc = aio_setup(32)
+    let bfd = __syscall(257, -100, __ptr(cstr("/etc/passwd")), 0, 0, 0, 0)
+    let biocb = __buf(64)
+    __poke(__ptr(biocb), 0)
+    __poke(__ptr(biocb) + 8, 0)
+    __poke(__ptr(biocb) + 16, bfd * 4294967296)
+    print(aio_cancel(bc, __ptr(biocb)))
+    print(aio_read(bc, bfd, 0, 32))
+    print(aio_read(bc, bfd, 999999, 32))
+    print(aio_read(bc, 9999, 0, 32))
+    print(aio_destroy(bc))
+    print(aio_read(bc, bfd, 0, 32))

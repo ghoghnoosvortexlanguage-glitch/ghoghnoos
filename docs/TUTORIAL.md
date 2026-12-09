@@ -9725,3 +9725,33 @@ true
 0
 -1
 ```
+
+## مرجع ۱۲۲ — لغو کار ناهمگام و لبه‌های خطای آن: `aio_cancel`
+
+حلقهٔ AIO با لغو کامل می‌شود: `aio_cancel(ctx, iocb)` (۲۱۰) تلاش می‌کند کاری را که هنوز تمام نشده برچیند. اندازه‌گیری‌شده روی این هسته: iocbای که از طریق هسته نرسیده — حتی روی بافت زنده — `22-` (EINVAL) می‌دهد، چون هسته فقط کاری را که خودش در صف دارد می‌شناسد. با این تابع، لبه‌های خطای خواندن ناهمگام هم کامل شد: افست بیرون از فایل صفر می‌دهد (پایان فایل)، توصیف‌گر نامعتبر `1-`، و خواندن روی بافتِ آزادشده `1-`.
+
+```ghoghnoos
+import gh.os_linux
+
+unsafe:
+    let bc = aio_setup(32)
+    let bfd = __syscall(257, -100, __ptr(cstr("/etc/passwd")), 0, 0, 0, 0)
+    let biocb = __buf(64)
+    __poke(__ptr(biocb), 0)
+    __poke(__ptr(biocb) + 8, 0)
+    __poke(__ptr(biocb) + 16, bfd * 4294967296)
+    print(aio_cancel(bc, __ptr(biocb)))
+    print(aio_read(bc, bfd, 0, 32))
+    print(aio_read(bc, bfd, 999999, 32))
+    print(aio_read(bc, 9999, 0, 32))
+    print(aio_destroy(bc))
+    print(aio_read(bc, bfd, 0, 32))
+```
+```text
+-22
+32
+0
+-1
+0
+-1
+```

@@ -28579,6 +28579,13 @@ fn emb_53() -> Str:
     p.push("        return 0 - 2")
     p.push("    return __peek(__ptr(ev) + 16)")
     p.push("")
+    p.push("# لغو یک کار I/O ناهمگام (۲۱۰ = io_cancel). اندازه‌گیری‌شده: iocbای که هسته نمی‌شناسد")
+    p.push("# ۲۲- (EINVAL) می‌دهد و بافتی که در آن نتیجه می‌نویسد دست‌نخورده می‌ماند.")
+    p.push("pub unsafe fn aio_cancel(ctx: Int, iocb: Int) -> Int:")
+    p.push("    let res = __buf(32)")
+    p.push("    __poke(__ptr(res), 0)")
+    p.push("    return __syscall(210, ctx, iocb, __ptr(res), 0, 0, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -40567,7 +40574,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "918696942-971198556"
+    return "283800350-886259261"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

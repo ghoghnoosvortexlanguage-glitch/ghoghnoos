@@ -3813,3 +3813,10 @@ pub unsafe fn aio_read(ctx: Int, fd: Int, offset: Int, nbytes: Int) -> Int:
     if __syscall(208, ctx, 1, 8, __ptr(ev), __ptr(ts), 0) < 1:
         return 0 - 2
     return __peek(__ptr(ev) + 16)
+
+# لغو یک کار I/O ناهمگام (۲۱۰ = io_cancel). اندازه‌گیری‌شده: iocbای که هسته نمی‌شناسد
+# ۲۲- (EINVAL) می‌دهد و بافتی که در آن نتیجه می‌نویسد دست‌نخورده می‌ماند.
+pub unsafe fn aio_cancel(ctx: Int, iocb: Int) -> Int:
+    let res = __buf(32)
+    __poke(__ptr(res), 0)
+    return __syscall(210, ctx, iocb, __ptr(res), 0, 0, 0)
