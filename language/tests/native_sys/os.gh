@@ -1412,3 +1412,28 @@ unsafe:
     print(sx[0] == scheduler_of(0))
     print(set_sched_attr(0, sx[0], sx[1], sx[2]))
     print(len(sched_attr_of(999999)))
+
+# بایت تصادفی از هسته (۳۱۸ = getrandom): طول درست، فقط نویسهٔ شانزده‌شانزدهی،
+# دو فراخوان پشت‌سرهم یکسان نیستند و عدد زیر مرز می‌ماند.
+unsafe:
+    let h = random_hex(16)
+    print(len(h), len(random_hex(0)), len(random_hex(1)))
+    var bad = 0
+    var i = 0
+    while i < len(h):
+        if find("0123456789abcdef", char_at(h, i), 0) < 0:
+            bad += 1
+        i += 1
+    print(bad, h != random_hex(16), h != random_hex(16))
+    print(random_below(1), random_below(0), random_below(6) < 6, random_below(1000) < 1000)
+
+# کرانهٔ پشتهٔ برنامه (۱۲ = brk) صفحه‌تراز است و توصیهٔ فایل (۲۲۱ = posix_fadvise)
+# برای توصیهٔ شناخته‌شده صفر و برای ناشناخته منفی می‌دهد.
+unsafe:
+    let hp = heap_end()
+    print(hp > 0, hp % 4096 == 0)
+    let p = root + "/advise.txt"
+    let fd = open_write(p)
+    print(write_all(fd, "abcdefgh") == 8)
+    print(advise_fd(fd, 0, 0, 3), advise_fd(fd, 0, 4, 2), advise_fd(fd, 0, 0, 99) < 0)
+    print(advise_fd(999999, 0, 0, 3) < 0, close(fd), unlink_at(-100, p, 0))
