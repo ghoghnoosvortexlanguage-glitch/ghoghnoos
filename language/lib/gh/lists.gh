@@ -142,3 +142,50 @@ pub fn count_if[T](xs: [T], f: Fn(T) -> Bool) -> Int:
         if f(x):
             n = n + 1
     return n
+
+# G408: بریدن و جست‌وجوی فهرست — partition، windows، positions، sum_by
+#   import gh.lists
+#   print(partition([1, 2, 3, 4], (n) => n % 2 == 0))   # ([2, 4], [1, 3])
+#   print(windows([1, 2, 3], 2))                       # [[1, 2], [2, 3]]
+#   print(positions(["a", "b", "a"], (s) => s == "a"))  # [0, 2]
+#   print(sum_by([1, 2, 3], (n) => n * n))             # 14
+
+# فهرست را دو تکه می‌کند: آن‌ها که شرط را برآورده می‌کنند و آن‌ها که نمی‌کنند؛
+# ترتیب هر دو تکه همان ترتیب اصلی است
+pub fn partition[T](xs: [T], f: Fn(T) -> Bool) -> ([T], [T]):
+    var yes: [T] = []
+    var no: [T] = []
+    for x in xs:
+        if f(x):
+            yes.push(x)
+        else:
+            no.push(x)
+    return (yes, no)
+
+# پنجره‌های لغزان به اندازهٔ n (n<1 یا بزرگ‌تر از طول فهرست: خالی)
+pub fn windows[T](xs: [T], n: Int) -> [[T]]:
+    var out: [[T]] = []
+    if n < 1 or len(xs) < n:
+        return out
+    var i = 0
+    while i + n <= len(xs):
+        out.push(xs.slice(i, i + n))
+        i = i + 1
+    return out
+
+# اندیس عضوهایی که شرط را برآورده می‌کنند
+pub fn positions[T](xs: [T], f: Fn(T) -> Bool) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < len(xs):
+        if f(xs[i]):
+            out.push(i)
+        i = i + 1
+    return out
+
+# جمع مقدارهایی که f از هر عضو می‌سازد؛ فهرست خالی ۰
+pub fn sum_by[T](xs: [T], f: Fn(T) -> Int) -> Int:
+    var t = 0
+    for x in xs:
+        t = t + f(x)
+    return t
