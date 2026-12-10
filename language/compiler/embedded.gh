@@ -21993,6 +21993,26 @@ fn emb_46() -> Str:
     p.push("        return len(j.items)")
     p.push("    return 0")
     p.push("")
+    p.push("# نام نوع یک گره: «null»، «bool»، «number»، «string»، «array»، «object».")
+    p.push("# این‌جا خودِ گره سنجیده می‌شود، نه نتیجهٔ `json_get` که نبود را با `null` یکی می‌کند.")
+    p.push("fn json_type_name(j: Json) -> Str:")
+    p.push("    if j.k == 1:")
+    p.push("        return \"bool\"")
+    p.push("    if j.k == 2:")
+    p.push("        return \"number\"")
+    p.push("    if j.k == 3:")
+    p.push("        return \"string\"")
+    p.push("    if j.k == 4:")
+    p.push("        return \"array\"")
+    p.push("    if j.k == 5:")
+    p.push("        return \"object\"")
+    p.push("    return \"null\"")
+    p.push("")
+    p.push("# آیا این مسیر در سند هست؟ برخلاف `json_path` که خودِ گره را می‌دهد، این‌جا فقط پاسخ بله/خیر")
+    p.push("# است — و مسیری که مقدارش `null` است هم `true` می‌دهد، چون گره هست.")
+    p.push("fn json_has(j: Json, path: Str) -> Bool:")
+    p.push("    return json_path(j, path).is_some()")
+    p.push("")
     p.push("# کپی کم‌عمق با دو فهرست تازه: تغییر شاخهٔ بازسازی‌شده به سند اصلی نمی‌ریزد.")
     p.push("fn json_copy(j: Json) -> Json:")
     p.push("    var items: [Json] = []")
@@ -42083,7 +42103,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "611833082-19561778"
+    return "725579602-965911152"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

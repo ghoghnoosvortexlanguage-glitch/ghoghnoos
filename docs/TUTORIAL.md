@@ -10696,3 +10696,26 @@ print(percent_of(25.0, 200.0), percent_of(1.0, 0.0))
 1.5
 12.5 0.0
 ```
+
+## مرجع ۱۶۰ — نوع گره و وجود مسیر در `gh.json`: `json_type_name`، `json_has`
+
+خواندن JSON با `json_get` یک کاستی داشت: کلیدِ نبوده و کلیدِ با مقدار `null` هر دو `json_null()` می‌دادند،
+پس برنامه نمی‌توانست بگوید «این فیلد اصلاً نیامده» یا «آمد و خالی است». دو تابع این فاصله را پر می‌کنند.
+
+- `json_type_name(j)` نام نوع گره را می‌دهد: `null`، `bool`، `number`، `string`، `array`، `object`. روی گرهٔ برگشتی از `json_get` هم کار می‌کند.
+- `json_has(j, path)` همان مسیر نقطه‌ای `json_path` را می‌گیرد و فقط بله/خیر می‌دهد. مسیری که مقدارش `null` است **هست** و `true` می‌دهد؛ کلید نبوده `false`. مسیر تهی خودِ سند است، پس `true`.
+- رفتن به داخل چیزی که شیء یا آرایه نیست `false` می‌دهد، و اندیس بیرون از آرایه هم `false` — همان قاعده‌ای که `json_path` با `none` نشان می‌داد.
+
+```ghoghnoos
+import gh.json
+
+let doc = json_parse("{\"a\": null, \"b\": true, \"n\": 12.5, \"s\": \"x\", \"arr\": [1,2], \"obj\": {\"inner\": 1}}").unwrap()
+print(json_type_name(doc), json_type_name(json_get(doc, "a")), json_type_name(json_get(doc, "arr")))
+print(json_has(doc, "obj.inner"), json_has(doc, "obj.none"), json_has(doc, "a"), json_has(doc, "arr.9"))
+print(json_has(doc, ""), json_has(json_get(doc, "n"), "x"))
+```
+```text
+object null array
+true false true false
+true false
+```

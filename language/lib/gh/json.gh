@@ -240,6 +240,26 @@ fn json_len(j: Json) -> Int:
         return len(j.items)
     return 0
 
+# نام نوع یک گره: «null»، «bool»، «number»، «string»، «array»، «object».
+# این‌جا خودِ گره سنجیده می‌شود، نه نتیجهٔ `json_get` که نبود را با `null` یکی می‌کند.
+fn json_type_name(j: Json) -> Str:
+    if j.k == 1:
+        return "bool"
+    if j.k == 2:
+        return "number"
+    if j.k == 3:
+        return "string"
+    if j.k == 4:
+        return "array"
+    if j.k == 5:
+        return "object"
+    return "null"
+
+# آیا این مسیر در سند هست؟ برخلاف `json_path` که خودِ گره را می‌دهد، این‌جا فقط پاسخ بله/خیر
+# است — و مسیری که مقدارش `null` است هم `true` می‌دهد، چون گره هست.
+fn json_has(j: Json, path: Str) -> Bool:
+    return json_path(j, path).is_some()
+
 # کپی کم‌عمق با دو فهرست تازه: تغییر شاخهٔ بازسازی‌شده به سند اصلی نمی‌ریزد.
 fn json_copy(j: Json) -> Json:
     var items: [Json] = []
