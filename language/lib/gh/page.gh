@@ -167,3 +167,38 @@ fn table(headers: [Str], rows: [[Str]], cls: Str) -> Str:
     if len(body_rows) > 0:
         inner = inner + el("tbody", "", body_rows.join(""))
     return el("table", attrs, inner)
+
+# G418: فهرست شماره‌دار، فهرست تعریف، و سرتیتر با سطح معتبر
+#   ol(["<a>"], "")        # <ol><li>&lt;a&gt;</li></ol>
+#   dl([("a", "1")], "")   # <dl><dt>a</dt><dd>1</dd></dl>
+#   heading(9, "x")        # <h6>x</h6>
+
+# فهرست شماره‌دار. برخلاف list که تکهٔ آمادهٔ HTML می‌گیرد، اینجا هر آیتم متن است و
+# escape می‌شود — مانند table.
+fn ol(items: [Str], cls: Str) -> Str:
+    var at = ""
+    if cls != "":
+        at = attr("class", cls)
+    var out: [Str] = []
+    for it in items:
+        out.push(el_text("li", "", it))
+    return el("ol", at, out.join(""))
+
+# فهرست تعریف: هر جفت (اصطلاح، توضیح) یک dt و یک dd می‌شود؛ هر دو متن‌اند و escape می‌شوند
+fn dl(pairs: [(Str, Str)], cls: Str) -> Str:
+    var at = ""
+    if cls != "":
+        at = attr("class", cls)
+    var out: [Str] = []
+    for p in pairs:
+        out.push(el_text("dt", "", p.0) + el_text("dd", "", p.1))
+    return el("dl", at, out.join(""))
+
+# سرتیتر با سطح ۱ تا ۶؛ سطح بیرون از بازه به نزدیک‌ترین کران بسته می‌شود، نه خطا
+fn heading(level: Int, text: Str) -> Str:
+    var n = level
+    if n < 1:
+        n = 1
+    if n > 6:
+        n = 6
+    return el_text("h" + str(n), "", text)

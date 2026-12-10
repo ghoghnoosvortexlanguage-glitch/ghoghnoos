@@ -212,3 +212,10 @@ print("[" + path_common("/a/b/c", "/a/b/d") + "]", "[" + path_common("/a", "/b")
 print("[" + path_common("a/b", "a/c") + "]", "[" + path_common("/a/b", "a/b") + "]")
 print("[" + path_common("/a", "/a") + "]", "[" + path_common("/ab", "/abc") + "]")
 print("[" + path_common("", "a") + "]", "[" + path_common("/x/./y", "/x/y/z") + "]")
+
+# G418: فهرست شماره‌دار، فهرست تعریف، و سرتیتر با سطح معتبر
+print(ol(["a", "<b>"], ""))
+print(ol([], ""), ol(["x"], "steps"))
+print(dl([("a", "1")], ""))
+print(dl([("<t>", "&")], "g"))
+print(heading(0, "z"), heading(6, "<q>"))

@@ -30531,6 +30531,41 @@ fn emb_56() -> Str:
     p.push("        inner = inner + el(\"tbody\", \"\", body_rows.join(\"\"))")
     p.push("    return el(\"table\", attrs, inner)")
     p.push("")
+    p.push("# G418: فهرست شماره‌دار، فهرست تعریف، و سرتیتر با سطح معتبر")
+    p.push("#   ol([\"<a>\"], \"\")        # <ol><li>&lt;a&gt;</li></ol>")
+    p.push("#   dl([(\"a\", \"1\")], \"\")   # <dl><dt>a</dt><dd>1</dd></dl>")
+    p.push("#   heading(9, \"x\")        # <h6>x</h6>")
+    p.push("")
+    p.push("# فهرست شماره‌دار. برخلاف list که تکهٔ آمادهٔ HTML می‌گیرد، اینجا هر آیتم متن است و")
+    p.push("# escape می‌شود — مانند table.")
+    p.push("fn ol(items: [Str], cls: Str) -> Str:")
+    p.push("    var at = \"\"")
+    p.push("    if cls != \"\":")
+    p.push("        at = attr(\"class\", cls)")
+    p.push("    var out: [Str] = []")
+    p.push("    for it in items:")
+    p.push("        out.push(el_text(\"li\", \"\", it))")
+    p.push("    return el(\"ol\", at, out.join(\"\"))")
+    p.push("")
+    p.push("# فهرست تعریف: هر جفت (اصطلاح، توضیح) یک dt و یک dd می‌شود؛ هر دو متن‌اند و escape می‌شوند")
+    p.push("fn dl(pairs: [(Str, Str)], cls: Str) -> Str:")
+    p.push("    var at = \"\"")
+    p.push("    if cls != \"\":")
+    p.push("        at = attr(\"class\", cls)")
+    p.push("    var out: [Str] = []")
+    p.push("    for p in pairs:")
+    p.push("        out.push(el_text(\"dt\", \"\", p.0) + el_text(\"dd\", \"\", p.1))")
+    p.push("    return el(\"dl\", at, out.join(\"\"))")
+    p.push("")
+    p.push("# سرتیتر با سطح ۱ تا ۶؛ سطح بیرون از بازه به نزدیک‌ترین کران بسته می‌شود، نه خطا")
+    p.push("fn heading(level: Int, text: Str) -> Str:")
+    p.push("    var n = level")
+    p.push("    if n < 1:")
+    p.push("        n = 1")
+    p.push("    if n > 6:")
+    p.push("        n = 6")
+    p.push("    return el_text(\"h\" + str(n), \"\", text)")
+    p.push("")
     return p.join("\n")
 
 fn emb_57() -> Str:
@@ -42952,7 +42987,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "283322242-274798636"
+    return "513828901-57653638"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
