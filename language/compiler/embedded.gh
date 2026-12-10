@@ -32754,6 +32754,31 @@ fn emb_63() -> Str:
     p.push("        return s")
     p.push("    return substr(s, 0, n - 1) + \"…\"")
     p.push("")
+    p.push("# کوتاه‌کردن از میان: n نویسه از آغاز و n/2 نویسه از پایان، با «…» میانشان.")
+    p.push("# چون بخش‌ها از n کم می‌شوند، نتیجه n+1 نویسه است و متن کوتاه‌تر دست‌نخورده می‌ماند.")
+    p.push("pub fn truncate_mid(s: Str, n: Int) -> Str:")
+    p.push("    if n <= 0:")
+    p.push("        return \"\"")
+    p.push("    if len(s) <= n:")
+    p.push("        return s")
+    p.push("    let tail = n / 2")
+    p.push("    let head = n - tail")
+    p.push("    return substr(s, 0, head) + \"…\" + substr(s, len(s) - tail, tail)")
+    p.push("")
+    p.push("# فاصله و تب پیاپی به یک فاصله؛ دو سر بریده و خط نو دست‌نخورده می‌ماند.")
+    p.push("pub fn squeeze_space(s: Str) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    var pending = false")
+    p.push("    for c in chars(s):")
+    p.push("        if c == \" \" or c == \"\\t\":")
+    p.push("            pending = true")
+    p.push("        else:")
+    p.push("            if pending and len(out) > 0 and c != \"\\n\":")
+    p.push("                out = out + \" \"")
+    p.push("            pending = false")
+    p.push("            out = out + c")
+    p.push("    return out")
+    p.push("")
     p.push("# تعداد تکرارهای غیرهم‌پوشان؛ زیررشتهٔ خالی صفر است، نه بی‌نهایت")
     p.push("pub fn count_of(s: Str, sub: Str) -> Int:")
     p.push("    let k = len(sub)")
@@ -43159,7 +43184,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "643994902-197461700"
+    return "636002919-231580946"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -41,6 +41,31 @@ pub fn truncate(s: Str, n: Int) -> Str:
         return s
     return substr(s, 0, n - 1) + "…"
 
+# کوتاه‌کردن از میان: n نویسه از آغاز و n/2 نویسه از پایان، با «…» میانشان.
+# چون بخش‌ها از n کم می‌شوند، نتیجه n+1 نویسه است و متن کوتاه‌تر دست‌نخورده می‌ماند.
+pub fn truncate_mid(s: Str, n: Int) -> Str:
+    if n <= 0:
+        return ""
+    if len(s) <= n:
+        return s
+    let tail = n / 2
+    let head = n - tail
+    return substr(s, 0, head) + "…" + substr(s, len(s) - tail, tail)
+
+# فاصله و تب پیاپی به یک فاصله؛ دو سر بریده و خط نو دست‌نخورده می‌ماند.
+pub fn squeeze_space(s: Str) -> Str:
+    var out = ""
+    var pending = false
+    for c in chars(s):
+        if c == " " or c == "\t":
+            pending = true
+        else:
+            if pending and len(out) > 0 and c != "\n":
+                out = out + " "
+            pending = false
+            out = out + c
+    return out
+
 # تعداد تکرارهای غیرهم‌پوشان؛ زیررشتهٔ خالی صفر است، نه بی‌نهایت
 pub fn count_of(s: Str, sub: Str) -> Int:
     let k = len(sub)
