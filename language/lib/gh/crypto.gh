@@ -24,6 +24,33 @@ fn unhex(s: Str) -> [Int]:
         i += 2
     return out
 
+# ---------------- hex, public ----------------
+
+# lowercase hex, two digits per byte; the internal name is kept for the crypto code that uses it
+pub fn hex_encode(bs: [Int]) -> Str:
+    return hex(bs)
+
+# strict: exactly two digits per byte in either case, nothing else. The silent-tolerance of the
+# internal unhex is for PEM bodies we already trust; a caller reading hex from outside needs the
+# difference between "no bytes" and "this is not hex"
+pub fn hex_decode(s: Str) -> Option[[Int]]:
+    let t = lower(s)
+    if len(t) % 2 != 0:
+        let z: Option[[Int]] = None
+        return z
+    let d = "0123456789abcdef"
+    var out: [Int] = []
+    var i = 0
+    while i < len(t):
+        let hi = find(d, char_at(t, i), 0)
+        let lo = find(d, char_at(t, i + 1), 0)
+        if hi < 0 or lo < 0:
+            let z: Option[[Int]] = None
+            return z
+        out.push(hi * 16 + lo)
+        i += 2
+    return Some(out)
+
 fn text_bytes(s: Str) -> [Int]:
     var out: [Int] = []
     for i in 0..byte_len(s):

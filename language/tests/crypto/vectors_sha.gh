@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Official test vectors: SHA-256 (FIPS 180-4 / NIST examples), HMAC-SHA256 and HMAC-SHA384 (RFC 4231 cases 1, 2, 6), HKDF (RFC 5869 case 1), base64 (RFC 4648 §10)
+# Official test vectors: SHA-256 (FIPS 180-4 / NIST examples), HMAC-SHA256 and HMAC-SHA384 (RFC 4231 cases 1, 2, 6), HKDF (RFC 5869 case 1), base64 (RFC 4648 §10), hex (public hex_encode/hex_decode)
 import gh.crypto
 
 fn check(name: Str, got: Str, want: Str):
@@ -62,3 +62,25 @@ var round: [Int] = []
 for i in 0..256:
     round.push(i)
 check("base64 round trip 0..255", hex(base64_decode(base64_encode(round))), hex(round))
+
+# hex: lower-case encoding, and a decoder that refuses what is not exactly two digits per byte
+fn show_hex_opt(o: Option[[Int]]) -> Str:
+    match o:
+        Some(bs):
+            return hex(bs)
+        None:
+            return "none"
+
+check("hex encode empty", hex_encode([]), "")
+check("hex encode bytes", hex_encode([0, 15, 255]), "000fff")
+check("hex encode binary", hex_encode([222, 173, 190, 239]), "deadbeef")
+check("hex decode lower", show_hex_opt(hex_decode("000fff")), "000fff")
+check("hex decode upper", show_hex_opt(hex_decode("DEADBEEF")), "deadbeef")
+check("hex decode empty", show_hex_opt(hex_decode("")), "")
+check("hex decode odd length", show_hex_opt(hex_decode("abc")), "none")
+check("hex decode not hex", show_hex_opt(hex_decode("zz")), "none")
+check("hex decode space inside", show_hex_opt(hex_decode("00 11")), "none")
+var hx: [Int] = []
+for i in 0..256:
+    hx.push(i)
+check("hex round trip 0..255", show_hex_opt(hex_decode(hex_encode(hx))), hex(hx))

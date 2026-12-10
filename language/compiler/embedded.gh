@@ -17883,6 +17883,33 @@ fn emb_39() -> Str:
     p.push("        i += 2")
     p.push("    return out")
     p.push("")
+    p.push("# ---------------- hex, public ----------------")
+    p.push("")
+    p.push("# lowercase hex, two digits per byte; the internal name is kept for the crypto code that uses it")
+    p.push("pub fn hex_encode(bs: [Int]) -> Str:")
+    p.push("    return hex(bs)")
+    p.push("")
+    p.push("# strict: exactly two digits per byte in either case, nothing else. The silent-tolerance of the")
+    p.push("# internal unhex is for PEM bodies we already trust; a caller reading hex from outside needs the")
+    p.push("# difference between \"no bytes\" and \"this is not hex\"")
+    p.push("pub fn hex_decode(s: Str) -> Option[[Int]]:")
+    p.push("    let t = lower(s)")
+    p.push("    if len(t) % 2 != 0:")
+    p.push("        let z: Option[[Int]] = None")
+    p.push("        return z")
+    p.push("    let d = \"0123456789abcdef\"")
+    p.push("    var out: [Int] = []")
+    p.push("    var i = 0")
+    p.push("    while i < len(t):")
+    p.push("        let hi = find(d, char_at(t, i), 0)")
+    p.push("        let lo = find(d, char_at(t, i + 1), 0)")
+    p.push("        if hi < 0 or lo < 0:")
+    p.push("            let z: Option[[Int]] = None")
+    p.push("            return z")
+    p.push("        out.push(hi * 16 + lo)")
+    p.push("        i += 2")
+    p.push("    return Some(out)")
+    p.push("")
     p.push("fn text_bytes(s: Str) -> [Int]:")
     p.push("    var out: [Int] = []")
     p.push("    for i in 0..byte_len(s):")
@@ -40975,7 +41002,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "455467397-561725672"
+    return "909382250-78781256"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
