@@ -23025,6 +23025,30 @@ fn emb_48() -> Str:
     p.push("        i = i + 1")
     p.push("    return out")
     p.push("")
+    p.push("# فهرست را به تکه‌های پیوستهٔ n عضوی می‌شکند؛ تکهٔ آخر کوتاه‌تر می‌ماند و n نامعتبر تهی می‌دهد")
+    p.push("pub fn chunks[T](xs: [T], n: Int) -> [[T]]:")
+    p.push("    var out: [[T]] = []")
+    p.push("    if n < 1:")
+    p.push("        return out")
+    p.push("    var i = 0")
+    p.push("    while i < len(xs):")
+    p.push("        out.push(xs.slice(i, i + n))")
+    p.push("        i = i + n")
+    p.push("    return out")
+    p.push("")
+    p.push("# جفت‌های پیاپی: [a, b, c] ⇒ [[a, b], [b, c]]؛ کمتر از دو عضو جفتی ندارد")
+    p.push("pub fn pairwise[T](xs: [T]) -> [[T]]:")
+    p.push("    return windows(xs, 2)")
+    p.push("")
+    p.push("# n عضو آخر؛ n نامعتبر تهی و n بزرگ‌تر از طول، همهٔ فهرست را می‌دهد")
+    p.push("pub fn take_last[T](xs: [T], n: Int) -> [T]:")
+    p.push("    if n < 1:")
+    p.push("        var none: [T] = []")
+    p.push("        return none")
+    p.push("    if n >= len(xs):")
+    p.push("        return xs")
+    p.push("    return xs.slice(len(xs) - n, len(xs))")
+    p.push("")
     p.push("# اندیس عضوهایی که شرط را برآورده می‌کنند")
     p.push("pub fn positions[T](xs: [T], f: Fn(T) -> Bool) -> [Int]:")
     p.push("    var out: [Int] = []")
@@ -43135,7 +43159,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "830969047-541216167"
+    return "643994902-197461700"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

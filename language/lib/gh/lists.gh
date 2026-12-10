@@ -173,6 +173,30 @@ pub fn windows[T](xs: [T], n: Int) -> [[T]]:
         i = i + 1
     return out
 
+# فهرست را به تکه‌های پیوستهٔ n عضوی می‌شکند؛ تکهٔ آخر کوتاه‌تر می‌ماند و n نامعتبر تهی می‌دهد
+pub fn chunks[T](xs: [T], n: Int) -> [[T]]:
+    var out: [[T]] = []
+    if n < 1:
+        return out
+    var i = 0
+    while i < len(xs):
+        out.push(xs.slice(i, i + n))
+        i = i + n
+    return out
+
+# جفت‌های پیاپی: [a, b, c] ⇒ [[a, b], [b, c]]؛ کمتر از دو عضو جفتی ندارد
+pub fn pairwise[T](xs: [T]) -> [[T]]:
+    return windows(xs, 2)
+
+# n عضو آخر؛ n نامعتبر تهی و n بزرگ‌تر از طول، همهٔ فهرست را می‌دهد
+pub fn take_last[T](xs: [T], n: Int) -> [T]:
+    if n < 1:
+        var none: [T] = []
+        return none
+    if n >= len(xs):
+        return xs
+    return xs.slice(len(xs) - n, len(xs))
+
 # اندیس عضوهایی که شرط را برآورده می‌کنند
 pub fn positions[T](xs: [T], f: Fn(T) -> Bool) -> [Int]:
     var out: [Int] = []
