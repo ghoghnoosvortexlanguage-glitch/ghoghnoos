@@ -142,3 +142,11 @@ b] []
 [ a ]
 0
 [x|y]
+true true true
+false false false false false
+42 12 -7 5
+9 9 9
+9223372036854775807 -1
+[x b a]
+[abc] [abc]
+[ba] [درود سلام]

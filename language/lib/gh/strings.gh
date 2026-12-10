@@ -333,6 +333,65 @@ pub fn split_once(s: Str, sep: Str) -> [Str]:
     out.push(substr(s, at + len(sep), len(s) - at - len(sep)))
     return out
 
+# G416: متن عددی و جای‌گزینی نخستین تطبیق
+#   is_digits("۱۲۳")                  # true
+#   to_int_or("۱۲", 0)                # 12
+#   replace_first("a b a", "a", "x")  # "x b a"
+
+# رشتهٔ ناتهی که همهٔ نویسه‌هایش رقم است — لاتین، فارسی یا عربی. علامت، فاصله و
+# ممیز رقم نیستند، پس "‎-1" و "1٫5" نادرست‌اند.
+pub fn is_digits(s: Str) -> Bool:
+    if len(s) == 0:
+        return false
+    for i in 0..len(s):
+        let n = ord(char_at(s, i))
+        let latin = n >= 48 and n <= 57
+        let fa = n >= 1776 and n <= 1785
+        let ar = n >= 1632 and n <= 1641
+        if not (latin or fa or ar):
+            return false
+    return true
+
+# تبدیل متن به عدد صحیح؛ هر چیز نامعتبر (نویسهٔ غیررقم، تهی، سرریز ۶۴ بیتی) مقدار
+# پیش‌فرض می‌دهد. ارقام فارسی و عربی هم پذیرفته می‌شوند و یک «+» یا «-» ابتدایی مجاز است.
+pub fn to_int_or(s: Str, fallback: Int) -> Int:
+    let t = trim_end(trim_start(en_digits(s)))
+    if len(t) == 0:
+        return fallback
+    var i = 0
+    var neg = false
+    if char_at(t, 0) == "-":
+        neg = true
+        i = 1
+    elif char_at(t, 0) == "+":
+        i = 1
+    if i >= len(t):
+        return fallback
+    var acc = 0
+    while i < len(t):
+        let n = ord(char_at(t, i))
+        if n < 48 or n > 57:
+            return fallback
+        if acc > 922337203685477580:
+            return fallback
+        let d = n - 48
+        if acc == 922337203685477580 and d > 7:
+            return fallback
+        acc = acc * 10 + d
+        i = i + 1
+    if neg:
+        return 0 - acc
+    return acc
+
+# تنها نخستین تطبیق را جای می‌گزارد؛ بی‌تطبیق و الگوی تهی متن را دست‌نخورده می‌گذارند
+pub fn replace_first(s: Str, old: Str, new: Str) -> Str:
+    if old == "":
+        return s
+    let at = find(s, old, 0)
+    if at < 0:
+        return s
+    return substr(s, 0, at) + new + substr(s, at + len(old), len(s) - at - len(old))
+
 # ---------------- filler ----------------
 
 # آیا این نویسه جداکنندهٔ واژه است؟ فقط فاصله‌های ASCII: واژه‌شمار و سرواژه‌ساز هر دو بر همین تکیه دارند

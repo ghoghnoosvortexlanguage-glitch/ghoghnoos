@@ -193,3 +193,13 @@ print("[" + dedent("  a\n  b\n").replace("\n", "|") + "]")
 print("[" + strip_blank_edges("\n a \n\n").replace("\n", "|") + "]")
 print(strip_blank_edges("   ").len())
 print("[" + strip_blank_edges("x\ny").replace("\n", "|") + "]")
+
+# G416: بازشناسی رقم، تبدیل با مقدار پیش‌فرض، و جای‌گزینی نخستین تطبیق
+print(is_digits("123"), is_digits("۱۲۳"), is_digits("٠١٢"))
+print(is_digits(""), is_digits("12a"), is_digits("1 2"), is_digits("-1"), is_digits("1٫5"))
+print(to_int_or("42", 0), to_int_or("۱۲", 0), to_int_or("  -7 ", 0), to_int_or("+5", 0))
+print(to_int_or("", 9), to_int_or("x", 9), to_int_or("-", 9))
+print(to_int_or("9223372036854775807", 0), to_int_or("9223372036854775808", 0 - 1))
+print("[" + replace_first("a b a", "a", "x") + "]")
+print("[" + replace_first("abc", "z", "x") + "]", "[" + replace_first("abc", "", "x") + "]")
+print("[" + replace_first("aaa", "aa", "b") + "]", "[" + replace_first("سلام سلام", "سلام", "درود") + "]")
