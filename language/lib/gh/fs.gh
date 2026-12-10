@@ -245,3 +245,44 @@ pub fn path_parent(p: Str) -> Str:
     if cut == 0:
         return "/"
     return substr(n, 0, cut)
+
+# G417: تحلیل مسیر — بخش‌ها، ریشه، و پیشوند مشترک دو مسیر
+#   path_parts("/a/b/")               # ["a", "b"]
+#   is_root("//")                     # true
+#   path_common("/a/b/c", "/a/b/d")   # "/a/b"
+
+# بخش‌های مسیر پس از تمیز کردن؛ «/» و مسیر تهی (که به «.» تمیز می‌شود) فهرست تهی
+# می‌دهند و بخش تهی نمی‌آید. «..» سر مسیر نسبی نگه داشته می‌شود.
+pub fn path_parts(p: Str) -> [Str]:
+    var out: [Str] = []
+    for part in norm_path(p).split("/"):
+        if part != "" and part != ".":
+            out.push(part)
+    return out
+
+# درست فقط برای ریشه؛ پس از تمیز کردن، «//» و «/./» هم ریشه‌اند
+pub fn is_root(p: Str) -> Bool:
+    return norm_path(p) == "/"
+
+# بلندترین پیشوند مشترک دو مسیر؛ اگر هر دو مطلق باشند نتیجه مطلق است (دست‌کم «/»)،
+# و اگر یکی نسبی باشد نتیجه نسبی. بخش‌ها کامل مقایسه می‌شوند، نه نویسه‌به‌نویسه:
+# «/ab» و «/abc» پیشوند مشترک ندارند.
+pub fn path_common(a: Str, b: Str) -> Str:
+    let pa = path_parts(a)
+    let pb = path_parts(b)
+    let both_abs = is_abs(a) and is_abs(b)
+    var k = 0
+    while k < len(pa) and k < len(pb) and pa[k] == pb[k]:
+        k = k + 1
+    if k == 0:
+        if both_abs:
+            return "/"
+        return ""
+    var out = ""
+    if both_abs:
+        out = "/"
+    for i in 0..k:
+        if i > 0:
+            out = out + "/"
+        out = out + pa[i]
+    return out

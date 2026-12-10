@@ -150,3 +150,10 @@ false false false false false
 [x b a]
 [abc] [abc]
 [ba] [درود سلام]
+a,b 0 0 0
+b a ..,x
+true true true false false
+[/a/b] [/]
+[a] [a/b]
+[/a] [/]
+[] [/x/y]

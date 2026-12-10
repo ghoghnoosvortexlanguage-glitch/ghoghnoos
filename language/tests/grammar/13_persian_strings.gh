@@ -203,3 +203,12 @@ print(to_int_or("9223372036854775807", 0), to_int_or("9223372036854775808", 0 - 
 print("[" + replace_first("a b a", "a", "x") + "]")
 print("[" + replace_first("abc", "z", "x") + "]", "[" + replace_first("abc", "", "x") + "]")
 print("[" + replace_first("aaa", "aa", "b") + "]", "[" + replace_first("سلام سلام", "سلام", "درود") + "]")
+
+# G417: تحلیل مسیر — بخش‌ها، ریشه، و پیشوند مشترک
+print(path_parts("/a/b/").join(","), path_parts("/").len(), path_parts("").len(), path_parts(".").len())
+print(path_parts("a/../b").join(","), path_parts("./a").join(","), path_parts("../x").join(","))
+print(is_root("/"), is_root("//"), is_root("/./"), is_root(""), is_root("/a"))
+print("[" + path_common("/a/b/c", "/a/b/d") + "]", "[" + path_common("/a", "/b") + "]")
+print("[" + path_common("a/b", "a/c") + "]", "[" + path_common("/a/b", "a/b") + "]")
+print("[" + path_common("/a", "/a") + "]", "[" + path_common("/ab", "/abc") + "]")
+print("[" + path_common("", "a") + "]", "[" + path_common("/x/./y", "/x/y/z") + "]")
