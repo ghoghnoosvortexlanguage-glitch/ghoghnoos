@@ -10312,3 +10312,31 @@ x,y|he said "hi"|z
 a,"b,c","d""e"
 a||b
 ```
+
+## مرجع ۱۴۴ — مسیر نقطه‌ای در JSON: `json_path`
+
+وقتی سند JSON چند لایه عمق دارد، همهٔ مراحل را با `json_get` و `json_at` دنبال‌کردن یعنی نوشتن همان یک خط به اندازهٔ عمق سند. `json_path(j, "user.tags.1")` همین کار را با یک مسیر نقطه‌ای می‌کند: هر جزء یک کلید شیء است و جزئی که فقط رقم باشد اندیس آرایه.
+
+- برگشت `Option[Json]` است تا «نبودن» از «مقدار null» جدا بماند: کلید غایب، اندیس بیرون از گستره، یا قدم‌گذاشتن روی مقداری که شیء و آرایه نیست `none` می‌دهد؛ ولی رسیدن به یک `null` واقعی `some(null)` است.
+- مسیر تهی خودِ سند را می‌دهد، پس می‌شود نتیجه را مستقیم به `json_write` یا `json_len` داد.
+- قدم آخر را می‌شود با `json_text`/`json_write` برداشت؛ توجه کنید `json_text` برای null رشتهٔ تهی می‌دهد و نمایش `null` کار `json_write` است.
+
+```ghoghnoos
+import gh.json
+
+let doc = json_parse("{\"user\":{\"name\":\"علی\",\"tags\":[\"a\",\"b\"]},\"n\":null}").unwrap()
+print(json_text(json_path(doc, "user.name").unwrap()))
+print(json_text(json_path(doc, "user.tags.1").unwrap()))
+print(json_write(json_path(doc, "n").unwrap()))
+print(json_len(json_path(doc, "").unwrap()))
+print(json_path(doc, "user.x").is_none(), json_path(doc, "user.name.x").is_none())
+print(json_path(doc, "user.tags.9").is_none())
+```
+```text
+علی
+b
+null
+2
+true true
+true
+```

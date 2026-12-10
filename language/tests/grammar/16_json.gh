@@ -18,3 +18,14 @@ match json_parse("{\"n\":2.0,\"s\":\"x\"}"):
         print(json_write(rt) == "{\"n\":2.0,\"s\":\"x\"}")
     None:
         print("bad")
+# G406: dot-path lookup — a numeric part is an array index, an empty path is the
+# whole document, and a missing key/index or a step into a non-container is
+# none, so "absent" stays distinct from the JSON null value
+let dj = json_parse("{\"user\":{\"name\":\"علی\",\"tags\":[\"a\",\"b\"]},\"n\":null}").unwrap()
+print(json_text(json_path(dj, "user.name").unwrap()))
+print(json_text(json_path(dj, "user.tags.1").unwrap()))
+print(json_write(json_path(dj, "n").unwrap()))
+print(json_len(json_path(dj, "").unwrap()))
+print(json_path(dj, "user.x").is_none())
+print(json_path(dj, "user.name.x").is_none())
+print(json_path(dj, "user.tags.9").is_none())

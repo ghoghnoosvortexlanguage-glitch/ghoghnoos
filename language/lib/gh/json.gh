@@ -193,6 +193,47 @@ fn json_at(j: Json, i: Int) -> Json:
         return j.items[i]
     return json_null()
 
+# اندیس عددی از متن مسیر؛ چیزی جز رقم `-1` می‌دهد.
+fn json_index(part: Str) -> Int:
+    if len(part) == 0:
+        return 0 - 1
+    var v = 0
+    for i in 0..len(part):
+        let c = char_at(part, i)
+        if c < "0" or c > "9":
+            return 0 - 1
+        v = v * 10 + (ord(c) - ord("0"))
+    return v
+
+# مسیر نقطه‌ای در JSON: `json_path(j, "user.name")`، `json_path(j, "items.0.id")`.
+# عدد در مسیر اندیس آرایه است. مسیر تهی خودِ `j` را می‌دهد. کلید یا اندیس نبودن، و رفتن
+# به داخل چیزی که شیء یا آرایه نیست، `none` می‌دهد — پس «نبود» از «مقدار null» جدا می‌ماند،
+# چیزی که زنجیرهٔ `json_get` نمی‌توانست بگوید.
+fn json_path(j: Json, path: Str) -> Option[Json]:
+    if len(path) == 0:
+        return Some(j)
+    var cur = j
+    for part in path.split("."):
+        if cur.k == 5:
+            var found = false
+            var i = 0
+            while i < len(cur.keys) and not found:
+                if cur.keys[i] == part:
+                    cur = cur.items[i]
+                    found = true
+                i = i + 1
+            if not found:
+                return None
+        else:
+            if cur.k == 4:
+                let idx = json_index(part)
+                if idx < 0 or idx >= len(cur.items):
+                    return None
+                cur = cur.items[idx]
+            else:
+                return None
+    return Some(cur)
+
 # number of items of an array or members of an object (0 otherwise)
 fn json_len(j: Json) -> Int:
     if j.k == 4 or j.k == 5:
