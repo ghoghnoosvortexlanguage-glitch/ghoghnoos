@@ -498,3 +498,22 @@ pub fn median(xs: [Float]) -> Option[Float]:
     if n % 2 == 1:
         return Some(s[n / 2])
     return Some((s[n / 2 - 1] + s[n / 2]) / 2.0)
+
+# میان‌یابی خطی: t=0 می‌دهد a و t=1 می‌دهد b؛ بیرون از [0,1] هم خط را ادامه می‌دهد
+pub fn lerp(a: Float, b: Float, t: Float) -> Float:
+    return a + (b - a) * t
+
+# گِرد کردن به تعداد رقم اعشار: `round_to(2.345, 2)`. places منفی هم معنا دارد:
+# یعنی گِرد به دهگان (`-1`) یا صدگان (`-2`) — همان مسیر، فقط مقیاس برعکس.
+pub fn round_to(x: Float, places: Int) -> Float:
+    var n = places
+    if n < 0:
+        n = 0 - n
+    var scale = 1.0
+    var i = 0
+    while i < n:
+        scale = scale * 10.0
+        i = i + 1
+    if places < 0:
+        return float(round_f(x / scale)) * scale
+    return float(round_f(x * scale)) / scale

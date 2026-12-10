@@ -23188,6 +23188,25 @@ fn emb_49() -> Str:
     p.push("        return Some(s[n / 2])")
     p.push("    return Some((s[n / 2 - 1] + s[n / 2]) / 2.0)")
     p.push("")
+    p.push("# میان‌یابی خطی: t=0 می‌دهد a و t=1 می‌دهد b؛ بیرون از [0,1] هم خط را ادامه می‌دهد")
+    p.push("pub fn lerp(a: Float, b: Float, t: Float) -> Float:")
+    p.push("    return a + (b - a) * t")
+    p.push("")
+    p.push("# گِرد کردن به تعداد رقم اعشار: `round_to(2.345, 2)`. places منفی هم معنا دارد:")
+    p.push("# یعنی گِرد به دهگان (`-1`) یا صدگان (`-2`) — همان مسیر، فقط مقیاس برعکس.")
+    p.push("pub fn round_to(x: Float, places: Int) -> Float:")
+    p.push("    var n = places")
+    p.push("    if n < 0:")
+    p.push("        n = 0 - n")
+    p.push("    var scale = 1.0")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        scale = scale * 10.0")
+    p.push("        i = i + 1")
+    p.push("    if places < 0:")
+    p.push("        return float(round_f(x / scale)) * scale")
+    p.push("    return float(round_f(x * scale)) / scale")
+    p.push("")
     return p.join("\n")
 
 fn emb_50() -> Str:
@@ -41798,7 +41817,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "789580171-399413700"
+    return "764435288-401355495"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
