@@ -75,3 +75,12 @@ print(fq.get("b").unwrap(), fq.get("z").is_none())
 let fqi = freq_int([3, 1, 3, 2])
 print(fqi.keys(), fqi.vals())
 print(freq_str([]).len(), freq_int([]).len())
+
+# G414: فهرست رشته‌ای مرتب و دسته‌های برابرِ پشت‌سرهم
+print(sort_str(["b", "a", "B", "a"]).join("/"))
+print(sort_str([]).len(), sort_str(["یک", "دو", "یک"]).join("/"))
+let rr = runs(["a", "a", "b", "a"])
+print(rr.len(), rr[0].join(""), rr[1].join(""), rr[2].join(""))
+print(runs([]).len(), runs([1, 1, 1, 2]).len(), runs(["x"]).len())
+let rt = runs([("a", 1), ("a", 2), ("b", 3)])
+print(rt.len(), rt[0].len(), rt[1].len())

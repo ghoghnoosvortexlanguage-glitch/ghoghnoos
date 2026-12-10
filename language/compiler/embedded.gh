@@ -23017,6 +23017,27 @@ fn emb_48() -> Str:
     p.push("pub fn sort_int(xs: [Int]) -> [Int]:")
     p.push("    return sort_by(xs, (a, b) => a < b)")
     p.push("")
+    p.push("# G414: فهرست رشته‌ای مرتب، و دسته‌کردن اعضای برابرِ پشت‌سرهم")
+    p.push("#   sort_str([\"b\", \"a\", \"B\"])   # [\"B\", \"a\", \"b\"] — کد‌نقطه‌ای، نه الفبای محلی")
+    p.push("#   runs([\"a\", \"a\", \"b\"])       # [[\"a\", \"a\"], [\"b\"]]")
+    p.push("")
+    p.push("# رشته‌ها به ترتیب کد‌نقطه‌ای؛ حرف بزرگ پیش از کوچک می‌آید و ترتیب پایدار است")
+    p.push("pub fn sort_str(xs: [Str]) -> [Str]:")
+    p.push("    return sort_by(xs, (a, b) => a < b)")
+    p.push("")
+    p.push("# فهرست را به دسته‌های اعضای برابرِ پشت‌سرهم می‌شکند؛ ترتیب اصلی دست نمی‌خورد")
+    p.push("pub fn runs[T](xs: [T]) -> [[T]]:")
+    p.push("    var out: [[T]] = []")
+    p.push("    var cur: [T] = []")
+    p.push("    for x in xs:")
+    p.push("        if len(cur) > 0 and not cur.contains(x):")
+    p.push("            out.push(cur)")
+    p.push("            cur = []")
+    p.push("        cur.push(x)")
+    p.push("    if len(cur) > 0:")
+    p.push("        out.push(cur)")
+    p.push("    return out")
+    p.push("")
     p.push("# دو فهرست را تا بلندترینشان جفت می‌کند؛ جای عضوِ نبوده None می‌گذارد، نه حذف")
     p.push("pub fn zip_longest[A, B](xs: [A], ys: [B]) -> [(Option[A], Option[B])]:")
     p.push("    var out: [(Option[A], Option[B])] = []")
@@ -42772,7 +42793,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "257873340-440230989"
+    return "354837563-693117963"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

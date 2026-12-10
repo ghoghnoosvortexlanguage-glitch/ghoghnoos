@@ -287,6 +287,27 @@ pub fn index_of_last[T](xs: [T], x: T) -> Option[Int]:
 pub fn sort_int(xs: [Int]) -> [Int]:
     return sort_by(xs, (a, b) => a < b)
 
+# G414: فهرست رشته‌ای مرتب، و دسته‌کردن اعضای برابرِ پشت‌سرهم
+#   sort_str(["b", "a", "B"])   # ["B", "a", "b"] — کد‌نقطه‌ای، نه الفبای محلی
+#   runs(["a", "a", "b"])       # [["a", "a"], ["b"]]
+
+# رشته‌ها به ترتیب کد‌نقطه‌ای؛ حرف بزرگ پیش از کوچک می‌آید و ترتیب پایدار است
+pub fn sort_str(xs: [Str]) -> [Str]:
+    return sort_by(xs, (a, b) => a < b)
+
+# فهرست را به دسته‌های اعضای برابرِ پشت‌سرهم می‌شکند؛ ترتیب اصلی دست نمی‌خورد
+pub fn runs[T](xs: [T]) -> [[T]]:
+    var out: [[T]] = []
+    var cur: [T] = []
+    for x in xs:
+        if len(cur) > 0 and not cur.contains(x):
+            out.push(cur)
+            cur = []
+        cur.push(x)
+    if len(cur) > 0:
+        out.push(cur)
+    return out
+
 # دو فهرست را تا بلندترینشان جفت می‌کند؛ جای عضوِ نبوده None می‌گذارد، نه حذف
 pub fn zip_longest[A, B](xs: [A], ys: [B]) -> [(Option[A], Option[B])]:
     var out: [(Option[A], Option[B])] = []
