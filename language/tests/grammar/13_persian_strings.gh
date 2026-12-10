@@ -106,3 +106,7 @@ print(wrap_text("سلام دنیا خوبی چطوری", 10))
 print(wrap_text("a\n\nb", 5))
 print(wrap_text("abcdefgh ij", 4))
 print(wrap_text("  a   b  ", 4), "|", wrap_text("x y", 0), "|", wrap_text("", 5), "|")
+# G413: Persian normalization — Arabic yeh/kaf, tatweel, Arabic-Indic digits
+print(fa_normalize("كتاب و يار"), fa_normalize("سـلام"), fa_normalize("رقم ٤٥٦"))
+print(en_digits("۱۲۳"), en_digits("٤٥٦"), en_digits("abc7"))
+print(en_digits(fa_digits("42")), "|", fa_normalize("سلام"), "|", en_digits(""), "|")

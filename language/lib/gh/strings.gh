@@ -210,3 +210,35 @@ pub fn wrap_text(text: Str, width: Int) -> Str:
                 cur = w
         out.push(cur)
     return out.join("\n")
+
+# وارونهٔ fa_digits: ارقام فارسی (۰..۹ = ۱۷۷۶..۱۷۸۵) و ارقام عربی (٠..٩ = ۱۶۳۲..۱۶۴۱)
+# به رقم ASCII می‌روند و بقیهٔ نویسه‌ها دست‌نخورده می‌مانند — برای خواندن ورودی کاربر پیش از parse.
+pub fn en_digits(s: Str) -> Str:
+    var out = ""
+    for i in 0..len(s):
+        let n = ord(char_at(s, i))
+        if n >= 1776 and n <= 1785:
+            out = out + chr(48 + n - 1776)
+        elif n >= 1632 and n <= 1641:
+            out = out + chr(48 + n - 1632)
+        else:
+            out = out + char_at(s, i)
+    return out
+
+# نرمالسازی متن فارسی برای مقایسه و جست‌وجو: ی (۱۶۱۰) و ى (۱۶۰۹) عربی → ی (۱۷۴۰)،
+# ک (۱۶۰۳) عربی → ک (۱۷۰۵)، کشیدهٔ ططویل (۱۶۰۰) حذف، و ارقام عربی → ارقام فارسی.
+pub fn fa_normalize(s: Str) -> Str:
+    var out = ""
+    for i in 0..len(s):
+        let n = ord(char_at(s, i))
+        if n == 1610 or n == 1609:
+            out = out + chr(1740)
+        elif n == 1603:
+            out = out + chr(1705)
+        elif n == 1600:
+            continue
+        elif n >= 1632 and n <= 1641:
+            out = out + chr(1776 + n - 1632)
+        else:
+            out = out + char_at(s, i)
+    return out
