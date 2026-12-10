@@ -26,3 +26,14 @@ true
 {"user":{"name":"علی","tags":["b"]},"n":null}
 true
 true
+{
+  "a": [
+    1.0,
+    {
+      "b": {}
+    }
+  ],
+  "c": []
+}
+true
+42.0

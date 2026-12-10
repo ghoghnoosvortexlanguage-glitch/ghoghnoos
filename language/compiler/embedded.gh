@@ -22105,6 +22105,42 @@ fn emb_46() -> Str:
     p.push("        return \"{\" + parts.join(\",\") + \"}\"")
     p.push("    return \"[\" + parts.join(\",\") + \"]\"")
     p.push("")
+    p.push("fn json_pad(n: Int) -> Str:")
+    p.push("    var s = \"\"")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        s = s + \" \"")
+    p.push("        i = i + 1")
+    p.push("    return s")
+    p.push("")
+    p.push("# خوانا نوشتن: `json_pretty(j, 2)` هر سطح را دو فاصله تو می‌رود.")
+    p.push("# `indent` صفر یا منفی یعنی همان خروجی فشردهٔ `json_write`. ظرف خالی همیشه")
+    p.push("# `{}` و `[]` است (نه دو خط)، و ترتیب کلیدها همان ترتیب سند می‌ماند.")
+    p.push("fn json_pretty_at(j: Json, indent: Int, level: Int) -> Str:")
+    p.push("    if (j.k != 4 and j.k != 5) or len(j.items) == 0:")
+    p.push("        return json_write(j)")
+    p.push("    let inner = json_pad(indent * (level + 1))")
+    p.push("    let outer = json_pad(indent * level)")
+    p.push("    var parts: [Str] = []")
+    p.push("    var i = 0")
+    p.push("    while i < len(j.items):")
+    p.push("        var line = inner")
+    p.push("        if j.k == 5:")
+    p.push("            var key = \"\"")
+    p.push("            if i < len(j.keys):")
+    p.push("                key = j.keys[i]")
+    p.push("            line = line + json_quote(key) + \": \"")
+    p.push("        parts.push(line + json_pretty_at(j.items[i], indent, level + 1))")
+    p.push("        i = i + 1")
+    p.push("    if j.k == 5:")
+    p.push("        return \"{\\n\" + parts.join(\",\\n\") + \"\\n\" + outer + \"}\"")
+    p.push("    return \"[\\n\" + parts.join(\",\\n\") + \"\\n\" + outer + \"]\"")
+    p.push("")
+    p.push("fn json_pretty(j: Json, indent: Int) -> Str:")
+    p.push("    if indent <= 0:")
+    p.push("        return json_write(j)")
+    p.push("    return json_pretty_at(j, indent, 0)")
+    p.push("")
     return p.join("\n")
 
 fn emb_47() -> Str:
@@ -41635,7 +41671,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "858965662-645982578"
+    return "9931164-899266331"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

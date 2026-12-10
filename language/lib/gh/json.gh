@@ -445,3 +445,39 @@ fn json_write(j: Json) -> Str:
     if j.k == 5:
         return "{" + parts.join(",") + "}"
     return "[" + parts.join(",") + "]"
+
+fn json_pad(n: Int) -> Str:
+    var s = ""
+    var i = 0
+    while i < n:
+        s = s + " "
+        i = i + 1
+    return s
+
+# خوانا نوشتن: `json_pretty(j, 2)` هر سطح را دو فاصله تو می‌رود.
+# `indent` صفر یا منفی یعنی همان خروجی فشردهٔ `json_write`. ظرف خالی همیشه
+# `{}` و `[]` است (نه دو خط)، و ترتیب کلیدها همان ترتیب سند می‌ماند.
+fn json_pretty_at(j: Json, indent: Int, level: Int) -> Str:
+    if (j.k != 4 and j.k != 5) or len(j.items) == 0:
+        return json_write(j)
+    let inner = json_pad(indent * (level + 1))
+    let outer = json_pad(indent * level)
+    var parts: [Str] = []
+    var i = 0
+    while i < len(j.items):
+        var line = inner
+        if j.k == 5:
+            var key = ""
+            if i < len(j.keys):
+                key = j.keys[i]
+            line = line + json_quote(key) + ": "
+        parts.push(line + json_pretty_at(j.items[i], indent, level + 1))
+        i = i + 1
+    if j.k == 5:
+        return "{\n" + parts.join(",\n") + "\n" + outer + "}"
+    return "[\n" + parts.join(",\n") + "\n" + outer + "]"
+
+fn json_pretty(j: Json, indent: Int) -> Str:
+    if indent <= 0:
+        return json_write(j)
+    return json_pretty_at(j, indent, 0)

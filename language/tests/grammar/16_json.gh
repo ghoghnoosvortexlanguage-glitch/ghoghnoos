@@ -42,3 +42,8 @@ print(json_write(dj))
 print(json_write(json_remove(dj, "user.tags.0").unwrap()))
 print(json_remove(dj, "user.x").is_none())
 print(json_remove(dj, "").is_none())
+# G406: pretty printing — indent per level, empty containers stay inline
+let pj = json_parse("{\"a\":[1,{\"b\":{}}],\"c\":[]}").unwrap()
+print(json_pretty(pj, 2))
+print(json_pretty(pj, 0) == json_write(pj))
+print(json_pretty(json_parse("42").unwrap(), 2))
