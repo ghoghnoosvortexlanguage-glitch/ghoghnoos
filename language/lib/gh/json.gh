@@ -596,3 +596,23 @@ fn json_map(j: Json, f: Fn(Json) -> Json) -> Json:
     for it in j.items:
         out.push(f(it))
     return json_array(out)
+
+# پالایش اعضای آرایه با شرط: `json_select(j, f)`. غیرآرایه `null` می‌دهد،
+# و اعضای نگه‌داشته‌شده کپی می‌شوند تا سند ورودی دست‌نخورده بماند.
+fn json_select(j: Json, f: Fn(Json) -> Bool) -> Json:
+    if j.k != 4:
+        return json_null()
+    var out: [Json] = []
+    for it in j.items:
+        if f(it):
+            out.push(json_copy(it))
+    return json_array(out)
+
+# نخستین عضو آرایه که شرط را برآورده می‌کند؛ نبودن یا غیرآرایه ⇒ None
+fn json_find(j: Json, f: Fn(Json) -> Bool) -> Option[Json]:
+    if j.k != 4:
+        return None
+    for it in j.items:
+        if f(it):
+            return Some(json_copy(it))
+    return None

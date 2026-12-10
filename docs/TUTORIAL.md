@@ -11502,3 +11502,25 @@ for row in csv_transpose(csv_data(table)):
 ["تهران", "شیراز"]
 ```
 
+## مرجع ۱۹۵ — گزینش و جست‌وجو در آرایهٔ JSON: `json_select` و`json_find`
+
+`json_map` روی همهٔ اعضا می‌زند؛ این دو انتخاب می‌کنند:
+
+- `json_select(j, f)`: اعضایی که شرط را برآورده می‌کنند، به‌صورت آرایهٔ تازه؛ روی گرهٔ غیرآرایه `null` می‌دهد (مثل `json_map`).
+- `json_find(j, f)`: نخستین عضو برآورده‌کنندهٔ شرط به‌صورت `Option[Json]`؛ آرایهٔ تهی یا غیرآرایه `None`.
+
+هر دو عضوها را کپی می‌کنند، پس دست‌کاری نتیجه سند ورودی را عوض نمی‌کند.
+
+```ghoghnoos
+import gh.json
+
+let users = json_parse("[{\"name\":\"علی\",\"age\":30},{\"name\":\"سارا\",\"age\":17}]").unwrap()
+let adults = (u: Json) => json_num(json_path(u, "age").unwrap()) >= 18.0
+print(json_write(json_select(users, adults)))
+print(json_write(json_find(users, adults).unwrap()))
+```
+```text
+[{"name":"علی","age":30.0}]
+{"name":"علی","age":30.0}
+```
+

@@ -22716,6 +22716,26 @@ fn emb_46() -> Str:
     p.push("        out.push(f(it))")
     p.push("    return json_array(out)")
     p.push("")
+    p.push("# پالایش اعضای آرایه با شرط: `json_select(j, f)`. غیرآرایه `null` می‌دهد،")
+    p.push("# و اعضای نگه‌داشته‌شده کپی می‌شوند تا سند ورودی دست‌نخورده بماند.")
+    p.push("fn json_select(j: Json, f: Fn(Json) -> Bool) -> Json:")
+    p.push("    if j.k != 4:")
+    p.push("        return json_null()")
+    p.push("    var out: [Json] = []")
+    p.push("    for it in j.items:")
+    p.push("        if f(it):")
+    p.push("            out.push(json_copy(it))")
+    p.push("    return json_array(out)")
+    p.push("")
+    p.push("# نخستین عضو آرایه که شرط را برآورده می‌کند؛ نبودن یا غیرآرایه ⇒ None")
+    p.push("fn json_find(j: Json, f: Fn(Json) -> Bool) -> Option[Json]:")
+    p.push("    if j.k != 4:")
+    p.push("        return None")
+    p.push("    for it in j.items:")
+    p.push("        if f(it):")
+    p.push("            return Some(json_copy(it))")
+    p.push("    return None")
+    p.push("")
     return p.join("\n")
 
 fn emb_47() -> Str:
@@ -43254,7 +43274,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "156432227-108671933"
+    return "498979364-765034871"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
