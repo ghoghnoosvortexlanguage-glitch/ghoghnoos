@@ -17,3 +17,10 @@ print(area(meters(3), meters(4)).value)
 let k = kilometers(2)
 print(km_to_meters(k).value)
 print(k.value)
+
+# G219: temperature units — the conversion is explicit and integer, so it truncates toward zero
+print(c_to_f(celsius(0)).value, c_to_f(celsius(100)).value, c_to_f(celsius(37)).value)
+print(c_to_f(celsius(0 - 40)).value, c_to_f(celsius(0 - 10)).value)
+print(f_to_c(fahrenheit(212)).value, f_to_c(fahrenheit(32)).value, f_to_c(fahrenheit(98)).value)
+print(c_to_k(celsius(0)).value, c_to_k(celsius(0 - 273)).value, k_to_c(kelvin(0)).value, k_to_c(kelvin(300)).value)
+print(c_to_f(celsius(3)).value, f_to_c(fahrenheit(1)).value)

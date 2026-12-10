@@ -19,6 +19,9 @@ pub newtype Grams = Int
 pub newtype Kilos = Int
 pub newtype MetersPerSecond = Int
 pub newtype SquareMeters = Int
+pub newtype Celsius = Int
+pub newtype Fahrenheit = Int
+pub newtype Kelvin = Int
 
 # ---------------- constructors ----------------
 
@@ -73,3 +76,32 @@ pub fn kilos_to_grams(k: Kilos) -> Grams:
 
 pub fn grams_to_kilos(g: Grams) -> Kilos:
     return Kilos(g.value / 1000)
+
+# ---------------- temperature ----------------
+
+# دما هم یک کمیت با واحد است: جمعِ سلسیوس با فارنهایت خطای کامپایل می‌دهد و تبدیل باید صریح باشد.
+# همه‌ی تبدیل‌ها روی Int کار می‌کنند، پس بخش اعشاری به سمت صفر بریده می‌شود، نه گرد.
+pub fn celsius(n: Int) -> Celsius:
+    return Celsius(n)
+
+pub fn fahrenheit(n: Int) -> Fahrenheit:
+    return Fahrenheit(n)
+
+pub fn kelvin(n: Int) -> Kelvin:
+    return Kelvin(n)
+
+# سلسیوس به فارنهایت: (c × ۹ ÷ ۵) + ۳۲
+pub fn c_to_f(c: Celsius) -> Fahrenheit:
+    return Fahrenheit(c.value * 9 / 5 + 32)
+
+# فارنهایت به سلسیوس: (f − ۳۲) × ۵ ÷ ۹
+pub fn f_to_c(f: Fahrenheit) -> Celsius:
+    return Celsius((f.value - 32) * 5 / 9)
+
+# سلسیوس به کلوین: c + ۲۷۳ (نقطهٔ صفر مطلق ۲۷۳٫۱۵ است و بریده می‌شود)
+pub fn c_to_k(c: Celsius) -> Kelvin:
+    return Kelvin(c.value + 273)
+
+# کلوین به سلسیوس: k − ۲۷۳
+pub fn k_to_c(k: Kelvin) -> Celsius:
+    return Celsius(k.value - 273)
