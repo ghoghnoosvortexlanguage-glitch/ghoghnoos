@@ -189,3 +189,43 @@ pub fn sum_by[T](xs: [T], f: Fn(T) -> Int) -> Int:
     for x in xs:
         t = t + f(x)
     return t
+
+# G409: چرخش، درهم‌آمیزی و جداکننده — rotate، interleave، intersperse
+#   rotate([1, 2, 3, 4], 1)        # [2, 3, 4, 1]
+#   rotate([1, 2, 3, 4], -1)       # [4, 1, 2, 3]
+#   interleave([1, 2, 3], [7, 8])  # [1, 7, 2, 8, 3]
+#   intersperse([1, 2, 3], 0)      # [1, 0, 2, 0, 3]
+
+# چرخش به چپ برای k مثبت و به راست برای k منفی؛ k بزرگ‌تر از طول یا منفی، روی طول می‌نشیند
+pub fn rotate[T](xs: [T], k: Int) -> [T]:
+    let n = len(xs)
+    if n == 0:
+        return xs
+    var s = k % n
+    if s < 0:
+        s = s + n
+    var out: [T] = []
+    for i in 0..n:
+        out.push(xs[(i + s) % n])
+    return out
+
+# یکی از این، یکی از آن؛ وقتی یکی تمام شد بقیهٔ دیگری می‌آید (برخلاف zip که کوتاه‌تر را می‌گیرد)
+pub fn interleave[T](xs: [T], ys: [T]) -> [T]:
+    var out: [T] = []
+    var i = 0
+    while i < len(xs) or i < len(ys):
+        if i < len(xs):
+            out.push(xs[i])
+        if i < len(ys):
+            out.push(ys[i])
+        i += 1
+    return out
+
+# sep را میان اعضا می‌گذارد، نه پیش یا پسِ آن‌ها؛ فهرست خالی یا یکی، بدون sep
+pub fn intersperse[T](xs: [T], sep: T) -> [T]:
+    var out: [T] = []
+    for i in 0..len(xs):
+        if i > 0:
+            out.push(sep)
+        out.push(xs[i])
+    return out
