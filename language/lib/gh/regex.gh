@@ -686,3 +686,23 @@ pub fn regex_replace(pattern: Str, text: Str, repl: Str) -> Str:
     if at < len(text):
         parts.push(substr(text, at, len(text) - at))
     return parts.join("")
+
+# تقسیم متن بر همهٔ جاهای ناهم‌پوشان الگو. تعداد تکه‌ها همیشه «تعداد تطبیق + ۱» است،
+# پس تطبیق در ابتدا یا انتهای متن تکهٔ تهی می‌دهد، نه حذف — بریدنِ خاموش داده نیستیم.
+# الگوی نامعتبر یا بی‌تطبیق، متن را در یک تکه برمی‌گرداند.
+pub fn regex_split(pattern: Str, text: Str) -> [Str]:
+    let spans = regex_spans(pattern, text)
+    var out: [Str] = []
+    if len(spans) == 0:
+        out.push(text)
+        return out
+    var at = 0
+    var i = 0
+    while i < len(spans):
+        let a = spans[i]
+        let b = spans[i + 1]
+        out.push(substr(text, at, a - at))
+        at = b
+        i = i + 2
+    out.push(substr(text, at, len(text) - at))
+    return out

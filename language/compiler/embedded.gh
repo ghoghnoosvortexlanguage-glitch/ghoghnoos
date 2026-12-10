@@ -31359,6 +31359,26 @@ fn emb_59() -> Str:
     p.push("        parts.push(substr(text, at, len(text) - at))")
     p.push("    return parts.join(\"\")")
     p.push("")
+    p.push("# تقسیم متن بر همهٔ جاهای ناهم‌پوشان الگو. تعداد تکه‌ها همیشه «تعداد تطبیق + ۱» است،")
+    p.push("# پس تطبیق در ابتدا یا انتهای متن تکهٔ تهی می‌دهد، نه حذف — بریدنِ خاموش داده نیستیم.")
+    p.push("# الگوی نامعتبر یا بی‌تطبیق، متن را در یک تکه برمی‌گرداند.")
+    p.push("pub fn regex_split(pattern: Str, text: Str) -> [Str]:")
+    p.push("    let spans = regex_spans(pattern, text)")
+    p.push("    var out: [Str] = []")
+    p.push("    if len(spans) == 0:")
+    p.push("        out.push(text)")
+    p.push("        return out")
+    p.push("    var at = 0")
+    p.push("    var i = 0")
+    p.push("    while i < len(spans):")
+    p.push("        let a = spans[i]")
+    p.push("        let b = spans[i + 1]")
+    p.push("        out.push(substr(text, at, a - at))")
+    p.push("        at = b")
+    p.push("        i = i + 2")
+    p.push("    out.push(substr(text, at, len(text) - at))")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_60() -> Str:
@@ -42661,7 +42681,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "481378889-986906535"
+    return "264893289-445117034"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
