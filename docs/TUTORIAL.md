@@ -10574,3 +10574,26 @@ print("[" + title_case("привет мир") + "]")
 [  Two  Spaces ]
 [Привет Мир]
 ```
+
+## مرجع ۱۵۵ — مقایسهٔ بی‌حساس به بزرگی: `casefold` و `fold_equal`
+
+`casefold` تاشوی یونیکد است: متن را به شکلی می‌برد که برای مقایسه ساخته شده. مثل `to_lower` است با دو تفاوت که یونیکد تعیین می‌کند: «ß» و شکل بزرگش «ẞ» هر دو به «ss» باز می‌شوند و سیگمای پایانی یونانی «ς» به «σ» عادی می‌رود.
+
+- نتیجه برای مقایسه است، نه چاپ: `casefold("Straße")` مقدار «strasse» می‌دهد که دیگر شکل درستِ کلمهٔ آلمانی نیست.
+- `fold_equal(a, b)` یعنی `casefold(a) == casefold(b)`؛ پس «Straße» و «STRASSE» برابرند و «ΣΣΣ» و «σσς» هم.
+- فارسی بدون تغییر می‌ماند، پس `fold_equal("سلام"، "سلام")` درست است و به بزرگی‌وحروجی حساس نیست چون حساس نیست چیزی ندارد.
+
+```ghoghnoos
+import gh.unicode
+
+print("[" + casefold("Straße") + "]", "[" + casefold("ẞ") + "]")
+print("[" + casefold("ΣΣΣ ς") + "]")
+print(fold_equal("Straße", "STRASSE"), fold_equal("ΣΣΣ", "σσς"))
+print(fold_equal("abc", "abd"))
+```
+```text
+[strasse] [ss]
+[σσσ σ]
+true true
+false
+```

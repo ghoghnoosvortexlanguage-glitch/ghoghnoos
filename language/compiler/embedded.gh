@@ -35073,6 +35073,25 @@ fn emb_68() -> Str:
     p.push("            at_start = false")
     p.push("    return out")
     p.push("")
+    p.push("# نگاشت تاشو (case folding یونیکد، حالت ساده): برای مقایسهٔ بی‌حساس به بزرگی و کوچکی.")
+    p.push("# مثل to_lower است با این تفاوت‌ها: «ß» و «ẞ» به «ss» باز می‌شوند و «ς» پایانی به «σ» می‌رود،")
+    p.push("# چون در یونیکد این‌ها در مقایسهٔ بی‌حساس برابر شمرده می‌شوند ولی to_lower یکی‌شان را جدا می‌گذاشت.")
+    p.push("pub fn casefold(s: Str) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    for ch in s.chars():")
+    p.push("        let o = ord(ch)")
+    p.push("        if o == 223 or o == 7838:")
+    p.push("            out = out + \"ss\"")
+    p.push("        elif o == 962:")
+    p.push("            out = out + chr(963)")
+    p.push("        else:")
+    p.push("            out = out + lower_map(ch)")
+    p.push("    return out")
+    p.push("")
+    p.push("# آیا دو متن بی‌حساس به بزرگی و کوچکی برابرند؟ «Straße» و «STRASSE» یکی‌اند.")
+    p.push("pub fn fold_equal(a: Str, b: Str) -> Bool:")
+    p.push("    return casefold(a) == casefold(b)")
+    p.push("")
     return p.join("\n")
 
 fn emb_69() -> Str:
@@ -41899,7 +41918,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "509901510-627602056"
+    return "317489274-91017301"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

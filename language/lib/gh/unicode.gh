@@ -1435,3 +1435,22 @@ pub fn title_case(s: Str) -> Str:
         else:
             at_start = false
     return out
+
+# نگاشت تاشو (case folding یونیکد، حالت ساده): برای مقایسهٔ بی‌حساس به بزرگی و کوچکی.
+# مثل to_lower است با این تفاوت‌ها: «ß» و «ẞ» به «ss» باز می‌شوند و «ς» پایانی به «σ» می‌رود،
+# چون در یونیکد این‌ها در مقایسهٔ بی‌حساس برابر شمرده می‌شوند ولی to_lower یکی‌شان را جدا می‌گذاشت.
+pub fn casefold(s: Str) -> Str:
+    var out = ""
+    for ch in s.chars():
+        let o = ord(ch)
+        if o == 223 or o == 7838:
+            out = out + "ss"
+        elif o == 962:
+            out = out + chr(963)
+        else:
+            out = out + lower_map(ch)
+    return out
+
+# آیا دو متن بی‌حساس به بزرگی و کوچکی برابرند؟ «Straße» و «STRASSE» یکی‌اند.
+pub fn fold_equal(a: Str, b: Str) -> Bool:
+    return casefold(a) == casefold(b)
