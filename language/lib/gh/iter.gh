@@ -144,3 +144,43 @@ impl Chain:
                     return (y.0, Chain(self.a, y.1, false))
         let y = self.b.next()
         return (y.0, Chain(self.a, y.1, false))
+
+# G419: هم‌شمردن — جفت (نمایه، مقدار)، و چرخش بردار پنجره‌ای
+#   for p in enumerate(range(1, 3)):    # (0, 1) و (1, 2)
+#   slide(range(0, 5), 3)               # پنجره‌های لغزان به اندازه ۳
+
+# هم‌شمردن: به هر مقدار نمایهٔ صفرپایه می‌دهد؛ جفت‌سازِ امنِ حلقه روی نمایه و مقدار
+pub struct Enumerated:
+    r: Range
+    i: Int
+
+pub fn enumerate(r: Range) -> Enumerated:
+    return Enumerated(r, 0)
+
+impl Enumerated:
+    fn next(self) -> (Option[(Int, Int)], Enumerated):
+        let x = self.r.next()
+        match x.0:
+            Some(v):
+                let p: (Int, Int) = (self.i, v)
+                return (Some(p), Enumerated(x.1, self.i + 1))
+            None:
+                var z: Option[(Int, Int)] = None
+                return (z, self)
+
+# پنجرهٔ لغزان به اندازه k روی بازه؛ بازهٔ کوتاه‌تر از k چیزی نمی‌دهد و k نامهعتبر هم نه
+pub struct Sliding:
+    r: Range
+    k: Int
+
+pub fn slide(r: Range, k: Int) -> Sliding:
+    return Sliding(r, k)
+
+impl Sliding:
+    fn next(self) -> (Option[(Int, Int)], Sliding):
+        if self.k <= 0 or self.r.i + self.k > self.r.n:
+            var z: Option[(Int, Int)] = None
+            return (z, self)
+        let start = self.r.i
+        let x = self.r.next()
+        return (Some((start, start + self.k - 1)), Sliding(x.1, self.k))

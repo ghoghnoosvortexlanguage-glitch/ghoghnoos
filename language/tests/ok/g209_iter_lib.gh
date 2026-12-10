@@ -33,3 +33,29 @@ for v in chain(range(0, 0), range(5, 7)):
 print(cs)
 for v in chain(range(5, 7), range(0, 0)):
     print(v)
+
+# G419: enumerate و slide — جفت‌ساز نمایه و پنجرهٔ لغزان، باز هم بی تخصیص
+var acc = ""
+for p in enumerate(range(1, 3)):
+    acc = acc + str(p.0) + "=" + str(p.1) + " "
+print("[" + acc + "]")
+acc = ""
+for p in enumerate(range(5, 5)):
+    acc = acc + "x"
+print("[" + acc + "]")
+acc = ""
+for p in slide(range(0, 5), 3):
+    acc = acc + str(p.0) + ".." + str(p.1) + " "
+print("[" + acc + "]")
+acc = ""
+for p in slide(range(0, 2), 3):
+    acc = acc + "y"
+print("[" + acc + "]")
+acc = ""
+for p in slide(range(0, 4), 0):
+    acc = acc + "z"
+print("[" + acc + "]")
+acc = ""
+for p in slide(range(0, 4), 4):
+    acc = acc + str(p.0) + "-" + str(p.1) + " "
+print("[" + acc + "]")
