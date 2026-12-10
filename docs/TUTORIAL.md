@@ -11128,3 +11128,28 @@ print(diff_lines(["یک", "دو"], ["یک", "سه"]).join("/"))
 - b/  a/+ b
   یک/- دو/+ سه
 ```
+
+## مرجع ۱۷۸ — دسترسی امن به خانه، هم‌عرض‌کردن و یافتن ردیف در `gh.csv`
+
+سه تابع مکملِ خواندن CSV، برای وقتی که فایل هم‌عرض نیست یا خانه‌اش را با جای عددی می‌خواهید:
+
+- `csv_cell(rows, r, c)` → `Option[Str]`: یک خانه با جای امن. ردیفِ نبوده، ستونِ نبوده و اندیس منفی همه `None` می‌دهند، نه خطا و نه رشتهٔ تهی؛ پس «خانهٔ خالی» و «خانهٔ نبوده» از هم جدا می‌مانند.
+- `csv_normalize(rows)` → `[[Str]]`: همهٔ ردیف‌ها را هم‌عرض می‌کند، با پر کردن ردیفِ کوتاه تا پهن‌ترین ردیف. ردیفِ بلندتر بریده نمی‌شود. فهرست تهی، فهرست تهی می‌دهد.
+- `csv_find_row(rows, c, value)` → `Option[Int]`: جای نخستین ردیفی که خانهٔ ستون `c` در آن برابر `value` است. ستونِ نبوده یا مقدارِ بی‌تطبیق `None` می‌دهد. ردیف سرصفحه هم شمرده می‌شود؛ اگر نمی‌خواهید، خودتان از ردیف ۱ به بعد را بدهید.
+
+```ghoghnoos
+import gh.csv
+
+let rows = csv_parse("id,name\n1,ali\n2,sara\n")
+print(csv_cell(rows, 1, 1), csv_cell(rows, 9, 0))
+print(csv_find_row(rows, 1, "sara"), csv_find_row(rows, 1, "reza"))
+let ragged = csv_normalize([["a"], ["b", "c"]])
+print(ragged[0].join("|"), ragged[1].join("|"))
+print(csv_normalize([]).len())
+```
+```text
+Some("ali") None
+Some(2) None
+a| b|c
+0
+```

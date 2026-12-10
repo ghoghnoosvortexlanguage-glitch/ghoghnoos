@@ -7,6 +7,9 @@
 #   csv_col_index(header, name) → جای ستون با نامش، یا None
 #   csv_column(rows, i)  → مقادیر یک ستون، ردیف‌های کوتاه‌تر کنار گذاشته می‌شوند
 #   csv_width(rows)      → پهن‌ترین ردیف
+#   csv_cell(rows, r, c) → یک خانه با جای امن، بیرون از بازه None
+#   csv_normalize(rows)  → ردیف‌های کوتاه با خانهٔ خالی پر می‌شوند
+#   csv_find_row(rows, c, value) → جای نخستین ردیف با این مقدار در ستون c
 # پایان‌خط‌های ویندوزی پیش از خواندن یک‌شکل می‌شوند؛ متنِ نوشته‌شده همیشه LF است.
 
 import gh.strings
@@ -60,6 +63,44 @@ fn csv_width(rows: [[Str]]) -> Int:
         if len(r) > w:
             w = len(r)
     return w
+
+# G413: خانهٔ امن، هم‌عرض‌کردن ردیف‌ها، و یافتن ردیف با مقدار یک ستون
+#   csv_cell([["a", "1"], ["b"]], 1, 1)            # None
+#   csv_normalize([["a"], ["b", "c"]])             # [["a", ""], ["b", "c"]]
+#   csv_find_row([["id"], ["1"], ["2"]], 0, "2")   # Some(2)
+
+# یک خانه با جای امن؛ ردیفِ نبوده، ستونِ نبوده و اندیس منفی همه None می‌دهند
+fn csv_cell(rows: [[Str]], r: Int, c: Int) -> Option[Str]:
+    if r < 0 or c < 0:
+        return None
+    if r >= len(rows):
+        return None
+    if c >= len(rows[r]):
+        return None
+    return Some(rows[r][c])
+
+# همهٔ ردیف‌ها هم‌عرض: ردیفِ کوتاه با خانهٔ خالی پر می‌شود تا پهن‌ترین ردیف؛ ردیف بلندتر بریده نمی‌شود
+fn csv_normalize(rows: [[Str]]) -> [[Str]]:
+    let w = csv_width(rows)
+    var out: [[Str]] = []
+    for r in rows:
+        var row: [Str] = []
+        for c in 0..w:
+            if c < len(r):
+                row.push(r[c])
+            else:
+                row.push("")
+        out.push(row)
+    return out
+
+# جای نخستین ردیفی که خانهٔ ستون c در آن برابر value است؛ ستون نبوده یا بی‌تطبیق None می‌دهد
+fn csv_find_row(rows: [[Str]], c: Int, value: Str) -> Option[Int]:
+    if c < 0:
+        return None
+    for i in 0..len(rows):
+        if c < len(rows[i]) and rows[i][c] == value:
+            return Some(i)
+    return None
 
 # خواندن CSV به ردیف‌ها. متن تهی هیچ ردیفی نمی‌دهد، خط نو پایانی ردیف خالی اضافه نمی‌کند،
 # و ردیف کوتاه‌تر از بقیه کوتاه می‌ماند (بی‌پرکردن با خانهٔ خالی).
