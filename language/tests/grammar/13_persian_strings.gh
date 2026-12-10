@@ -1,5 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 import gh.math
+import gh.strings
 
 # Code is always English (D-037); strings and messages may be Persian.
 struct Point:
@@ -16,3 +17,8 @@ let text = "ققنوس زبان فارسی"
 print("طول متن:", len(text))
 print("نویسه‌ها:", text.chars())
 print("جدا شده:", ["سلام", "دنیا"].join(" "))
+print("[" + pad_left("۱۲۳", 6, " ") + "]")
+print("[" + pad_right("ab", 5, ".") + "]")
+print(truncate("سلام دنیا", 6))
+print(count_of("a-b-c", "-"), count_of("aaaa", "aa"))
+print(is_blank("  "), is_blank(" x"), is_blank(""))

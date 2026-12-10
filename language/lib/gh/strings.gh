@@ -1,0 +1,62 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gh.strings: کارهای متنی که self-language ندارد — پد کردن برای هم‌ترازی جدول،
+# برش با «…»، شمارش تکرار و تهی‌بودن. همه بر اساس نویسه‌اند (len و substr زبان)، نه بایت،
+# چون متن فارسی و آمیخته باید یک نویسه یک واحد شمرده شود.
+#
+#   import gh.strings
+#   print(pad_left("۱۲۳", 6, " "))     # "   ۱۲۳"
+#   print(truncate("سلام دنیا", 6))      # "سلام …"
+#   print(count_of("a-b-c", "-"))       # 2
+
+fn fill_char(fill: Str) -> Str:
+    if len(fill) == 0:
+        return " "
+    return char_at(fill, 0)
+
+# پر کردن از سمت چپ تا عرض داده‌شده؛ اگر متن از عرض بلندتر یا مساوی باشد دست‌نخورده می‌ماند
+pub fn pad_left(s: Str, width: Int, fill: Str) -> Str:
+    let f = fill_char(fill)
+    var out = ""
+    var n = width - len(s)
+    while n > 0:
+        out = out + f
+        n = n - 1
+    return out + s
+
+# همان، از سمت راست
+pub fn pad_right(s: Str, width: Int, fill: Str) -> Str:
+    let f = fill_char(fill)
+    var out = s
+    var n = width - len(s)
+    while n > 0:
+        out = out + f
+        n = n - 1
+    return out
+
+# برش تا n نویسه: طول نتیجه حداکثر n است و اگر بریده شد، نویسهٔ آخر «…» می‌شود
+pub fn truncate(s: Str, n: Int) -> Str:
+    if n <= 0:
+        return ""
+    if len(s) <= n:
+        return s
+    return substr(s, 0, n - 1) + "…"
+
+# تعداد تکرارهای غیرهم‌پوشان؛ زیررشتهٔ خالی صفر است، نه بی‌نهایت
+pub fn count_of(s: Str, sub: Str) -> Int:
+    let k = len(sub)
+    if k == 0:
+        return 0
+    var n = 0
+    var at = find(s, sub, 0)
+    while at >= 0:
+        n = n + 1
+        at = find(s, sub, at + k)
+    return n
+
+# تهی یا فقط فاصله و سرِ خط و تب؛ برای اعتبارسنجی ورودی که کاربر «خالی» فرستاده
+pub fn is_blank(s: Str) -> Bool:
+    for i in 0..len(s):
+        let c = char_at(s, i)
+        if c != " " and c != "\t" and c != "\n" and c != "\r":
+            return false
+    return true
