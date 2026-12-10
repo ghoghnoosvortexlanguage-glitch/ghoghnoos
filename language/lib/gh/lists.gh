@@ -229,3 +229,60 @@ pub fn intersperse[T](xs: [T], sep: T) -> [T]:
             out.push(sep)
         out.push(xs[i])
     return out
+
+# G411: پهن‌کردن، بریدن به شرط، یافتن و آخرین اندیس + مرتب‌سازی عدد صحیح
+#   flatten([[1, 2], [3]])              # [1, 2, 3]
+#   take_while([2, 4, 5, 6], (n) => n % 2 == 0)   # [2, 4]
+#   drop_while([2, 4, 5, 6], (n) => n % 2 == 0)   # [5, 6]
+#   find_first([3, 8, 5], (n) => n > 4) # Some(8)
+#   index_of_last(["a", "b", "a"], "a") # Some(2)
+#   sort_int([3, 1, 2])                 # [1, 2, 3]
+
+# یک سطح پایین‌آوردن: فهرستِ فهرست‌ها را پشت سر هم می‌چسباند، به همین ترتیب
+pub fn flatten[T](xss: [[T]]) -> [T]:
+    var out: [T] = []
+    for xs in xss:
+        for x in xs:
+            out.push(x)
+    return out
+
+# تا وقتی شرط برقرار است برمی‌دارد و با اولین ناسازگار می‌ایستد — برخلاف keep_if که کل فهرست را می‌گردد
+pub fn take_while[T](xs: [T], f: Fn(T) -> Bool) -> [T]:
+    var out: [T] = []
+    for x in xs:
+        if not f(x):
+            return out
+        out.push(x)
+    return out
+
+# همان بریدن، از سمت دیگر: تا اولین ناسازگار دور می‌ریزد و بقیه را نگه می‌دارد
+pub fn drop_while[T](xs: [T], f: Fn(T) -> Bool) -> [T]:
+    var out: [T] = []
+    var dropping = true
+    for x in xs:
+        if dropping and f(x):
+            continue
+        dropping = false
+        out.push(x)
+    return out
+
+# اولین عضوی که شرط را برآورده می‌کند؛ نبودنش None است، نه صفر یا ""
+pub fn find_first[T](xs: [T], f: Fn(T) -> Bool) -> Option[T]:
+    for x in xs:
+        if f(x):
+            return Some(x)
+    return None
+
+# اندیس آخرین ظهور یک مقدار؛ نبودنش None — با index_of که اولین را می‌دهد جفت است
+pub fn index_of_last[T](xs: [T], x: T) -> Option[Int]:
+    var at = 0 - 1
+    for i in 0..len(xs):
+        if xs[i] == x:
+            at = i
+    if at < 0:
+        return None
+    return Some(at)
+
+# مرتب‌سازی صعودی اعداد صحیح: کوتاه‌نویسی sort_by با مقایسهٔ <، چون نوع عمومی ترتیبی ندارد
+pub fn sort_int(xs: [Int]) -> [Int]:
+    return sort_by(xs, (a, b) => a < b)
