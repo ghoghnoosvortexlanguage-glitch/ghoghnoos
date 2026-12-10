@@ -24,3 +24,9 @@ if t1 is Some(dt):
 print(parse_iso("2026-02-30T00:00:00Z").is_none())
 print(parse_iso("2026-12-09T13:07:45.25Z").unwrap().ms)
 print(parse_iso("2026-12-09 13:07").unwrap().second)
+
+let j1 = parse_jalali("1405/09/18").unwrap()
+print(j1.year, j1.month, j1.day)
+print(parse_jalali("1405-12-30").is_none())
+let b1 = jalali_from_civil(j1.year, j1.month, j1.day)
+print(b1.year, b1.month, b1.day)

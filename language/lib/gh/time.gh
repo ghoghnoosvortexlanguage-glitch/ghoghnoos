@@ -335,6 +335,35 @@ fn jalali_year_len(jy: Int) -> Int:
         return 366
     return 365
 
+fn jalali_month_len(jy: Int, jm: Int) -> Int:
+    if jm <= 6:
+        return 31
+    if jm <= 11:
+        return 30
+    if jalali_leap(jy):
+        return 30
+    return 29
+
+# خواندن تاریخ جلالی از متن به تاریخ میلادی: `1405-09-18` یا `1405/09/18`.
+# سال چهاررقمی و ماه و روز دورقمی‌اند (با صفر آغازین). ماه ۱۳، روز ۳۱ در ماه دومِ نیمهٔ
+# دوم سال و ۳۰ اسفند در سال غیرکبیسه `none` می‌دهند؛ هیچ ورودی‌ای خطای اجرا نمی‌دهد.
+pub fn parse_jalali(s: Str) -> Option[Date]:
+    if len(s) != 10:
+        return None
+    let sep = char_at(s, 4)
+    if sep != "-" and sep != "/":
+        return None
+    if char_at(s, 7) != sep:
+        return None
+    let jy = iso_digits(s, 0, 4)
+    let jm = iso_digits(s, 5, 2)
+    let jd = iso_digits(s, 8, 2)
+    if jy < 1 or jm < 1 or jm > 12 or jd < 1:
+        return None
+    if jd > jalali_month_len(jy, jm):
+        return None
+    return Some(civil_from_jalali(jy, jm, jd))
+
 global J_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
 
 # "۳ آذر ۱۴۰۵" — Persian digits, no leading zeros
