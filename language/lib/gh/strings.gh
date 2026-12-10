@@ -242,3 +242,34 @@ pub fn fa_normalize(s: Str) -> Str:
         else:
             out = out + char_at(s, i)
     return out
+
+# برداشتن پیشوند در صورت وجود؛ نبودنش خطا نیست و رشته دست‌نخورده می‌ماند
+pub fn strip_prefix(s: Str, p: Str) -> Str:
+    if p == "":
+        return s
+    if starts_with(s, p):
+        return substr(s, len(p), len(s) - len(p))
+    return s
+
+# برداشتن پسوند در صورت وجود؛ اگر بلندتر از خود رشته باشد کاری نمی‌کند
+pub fn strip_suffix(s: Str, p: Str) -> Str:
+    if p == "" or len(p) > len(s):
+        return s
+    if ends_with(s, p):
+        return substr(s, 0, len(s) - len(p))
+    return s
+
+# بریدن فقط روی نخستین جداکننده: [پیش، پس]. نبودن جداکننده [s, ""] می‌دهد
+# (برخلاف split که همه را می‌شکند) و جداکنندهٔ تهی هم همان [s, ""].
+pub fn split_once(s: Str, sep: Str) -> [Str]:
+    var out: [Str] = []
+    var at = -1
+    if sep != "":
+        at = find(s, sep, 0)
+    if at < 0:
+        out.push(s)
+        out.push("")
+        return out
+    out.push(substr(s, 0, at))
+    out.push(substr(s, at + len(sep), len(s) - at - len(sep)))
+    return out

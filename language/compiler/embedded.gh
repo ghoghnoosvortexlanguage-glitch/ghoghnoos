@@ -32417,6 +32417,37 @@ fn emb_63() -> Str:
     p.push("            out = out + char_at(s, i)")
     p.push("    return out")
     p.push("")
+    p.push("# برداشتن پیشوند در صورت وجود؛ نبودنش خطا نیست و رشته دست‌نخورده می‌ماند")
+    p.push("pub fn strip_prefix(s: Str, p: Str) -> Str:")
+    p.push("    if p == \"\":")
+    p.push("        return s")
+    p.push("    if starts_with(s, p):")
+    p.push("        return substr(s, len(p), len(s) - len(p))")
+    p.push("    return s")
+    p.push("")
+    p.push("# برداشتن پسوند در صورت وجود؛ اگر بلندتر از خود رشته باشد کاری نمی‌کند")
+    p.push("pub fn strip_suffix(s: Str, p: Str) -> Str:")
+    p.push("    if p == \"\" or len(p) > len(s):")
+    p.push("        return s")
+    p.push("    if ends_with(s, p):")
+    p.push("        return substr(s, 0, len(s) - len(p))")
+    p.push("    return s")
+    p.push("")
+    p.push("# بریدن فقط روی نخستین جداکننده: [پیش، پس]. نبودن جداکننده [s, \"\"] می‌دهد")
+    p.push("# (برخلاف split که همه را می‌شکند) و جداکنندهٔ تهی هم همان [s, \"\"].")
+    p.push("pub fn split_once(s: Str, sep: Str) -> [Str]:")
+    p.push("    var out: [Str] = []")
+    p.push("    var at = -1")
+    p.push("    if sep != \"\":")
+    p.push("        at = find(s, sep, 0)")
+    p.push("    if at < 0:")
+    p.push("        out.push(s)")
+    p.push("        out.push(\"\")")
+    p.push("        return out")
+    p.push("    out.push(substr(s, 0, at))")
+    p.push("    out.push(substr(s, at + len(sep), len(s) - at - len(sep)))")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_64() -> Str:
@@ -42320,7 +42351,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "100407577-992355333"
+    return "570059850-447594118"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

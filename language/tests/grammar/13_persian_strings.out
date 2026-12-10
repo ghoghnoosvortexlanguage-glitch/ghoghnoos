@@ -81,3 +81,9 @@ a b | x y |  |
 2 -2 9
 3 1 7
 0 0 0 -7 -9
+file.txt file x
+file ab file
+key | value=more | 2
+no-sep |  | 2
+ | lead
+a/b

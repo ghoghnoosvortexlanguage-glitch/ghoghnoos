@@ -114,3 +114,13 @@ print(en_digits(fa_digits("42")), "|", fa_normalize("سلام"), "|", en_digits(
 print(sum_i([1, 2, 3, -4]), min_i([4, -2, 9]), max_i([4, -2, 9]))
 print(mode_i([1, 3, 3, 2, 3]), mode_i([5, 1, 1, 5]), mode_i([7]))
 print(sum_i([]), max_i([]), mode_i([]), sum_i([-3, -4]), min_i([-5, -1, -9]))
+# G415: strip and split-once — a missing prefix/suffix leaves the text alone, no separator gives ["s", ""]
+print(strip_prefix("gh-file.txt", "gh-"), strip_prefix("file", "gh-"), strip_prefix("x", ""))
+print(strip_suffix("file.gh", ".gh"), strip_suffix("ab", "abc"), strip_suffix("file", ".gh"))
+let so1 = split_once("key=value=more", "=")
+print(so1[0], "|", so1[1], "|", so1.len())
+let so2 = split_once("no-sep", "=")
+print(so2[0], "|", so2[1], "|", so2.len())
+let so3 = split_once("=lead", "=")
+print(so3[0], "|", so3[1])
+print(strip_suffix(strip_prefix("/a/b/", "/"), "/"))

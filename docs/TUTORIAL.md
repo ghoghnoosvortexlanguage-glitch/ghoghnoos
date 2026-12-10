@@ -10838,3 +10838,28 @@ print(sum_i([]), max_i([]), mode_i([]))
 3 1
 0 0 0
 ```
+
+## مرجع ۱۶۶ — پیشوند، پسوند و بریدن یک‌باره در `gh.strings`: `strip_prefix`، `strip_suffix`، `split_once`
+
+سه کار کوچک که در هر برنامه‌ای لازم می‌شود و با `substr` و `find` دستی همیشه یک جای اشتباه می‌شود:
+
+- `strip_prefix(s, p)` اگر رشته با پیشوند شروع شود آن را برمی‌دارد، وگرنه رشته را دست‌نخورده می‌دهد؛ نبودن پیشوند خطا نیست. پیشوند تهی هم چیزی برنمی‌دارد.
+- `strip_suffix(s, p)` همان کار را برای پسوند می‌کند؛ پسوند بلندتر از خود رشته کاری نمی‌کند.
+- `split_once(s, sep)` فقط روی **نخستین** جداکننده می‌برد و `[پیش، پس]` می‌دهد. اگر جداکننده نباشد `[s, ""]` می‌دهد، نه فهرست یک‌عضوی؛ جداکنندهٔ تهی هم همان. این تفاوت با `split` است که همهٔ جداکننده‌ها را می‌شکند.
+
+```ghoghnoos
+import gh.strings
+
+print(strip_prefix("gh-file.txt", "gh-"), strip_prefix("file", "gh-"))
+print(strip_suffix("file.gh", ".gh"), strip_suffix("ab", "abc"))
+let parts = split_once("key=value=more", "=")
+print(parts[0], "|", parts[1], "|", parts.len())
+let none = split_once("no-sep", "=")
+print(none[0], "|", none[1])
+```
+```text
+file.txt file
+file ab
+key | value=more | 2
+no-sep | 
+```
