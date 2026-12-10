@@ -72,6 +72,65 @@ pub fn normalize_newlines(text: Str) -> Str:
 pub fn split_lines(text: Str) -> [Str]:
     return normalize_newlines(text).lines()
 
+# G415: کتل‌های متن — تودرتوكردن، برداشتن تودرتویی مشترک، و بریدن خط‌های خالیِ دو سر
+#   indent("a\nb", 2)              # "  a\n  b"
+#   dedent("  a\n    b")           # "a\n  b"
+#   strip_blank_edges("\n a \n\n") # " a "
+
+# هر خط با n فاصله تو می‌رود؛ خط خالیِ پس از خط نوِ پایانی تو نمی‌رود تا خط نوِ پایانی
+# دست‌نخورده بماند. n صفر یا منفی متن را بی‌تغییر برمی‌گرداند.
+pub fn indent(text: Str, n: Int) -> Str:
+    if n <= 0 or len(text) == 0:
+        return text
+    let pad = str_repeat(" ", n)
+    let ls = split_lines(text)
+    var out = ""
+    for i in 0..len(ls):
+        if i > 0:
+            out = out + "\n"
+        if i == len(ls) - 1 and len(ls[i]) == 0:
+            continue
+        out = out + pad + ls[i]
+    return out
+
+# کم‌ترین تودرتوییِ خط‌های غیرخالی را از همه برمی‌دارد؛ خط خالیِ تو‌رفته خالی می‌شود و
+# خط نوِ پایانی می‌ماند. اگر هیچ خطی تو نرفته باشد متن بی‌تغییر برمی‌گردد.
+pub fn dedent(text: Str) -> Str:
+    let ls = split_lines(text)
+    var k = 0 - 1
+    for l in ls:
+        if not is_blank(l):
+            let t = len(l) - len(trim_start(l))
+            if k < 0 or t < k:
+                k = t
+    if k <= 0:
+        return text
+    var out = ""
+    for i in 0..len(ls):
+        if i > 0:
+            out = out + "\n"
+        let l = ls[i]
+        if is_blank(l):
+            continue
+        out = out + substr(l, k, len(l) - k)
+    return out
+
+# خط‌های خالیِ آغاز و پایان را می‌برد و بقیه را با همان تو و ترتیب نگه می‌دارد
+pub fn strip_blank_edges(text: Str) -> Str:
+    let ls = split_lines(text)
+    var a = 0
+    var b = len(ls)
+    while a < b and is_blank(ls[a]):
+        a = a + 1
+    while b > a and is_blank(ls[b - 1]):
+        b = b - 1
+    var out = ""
+    for i in a..b:
+        if i > a:
+            out = out + "\n"
+        out = out + ls[i]
+    return out
+
 # وسط‌چین در عرض داده‌شده؛ اگر کم‌تر از یک فاصلهٔ کامل باشد، فاصلهٔ اضافه سمت راست
 # می‌رود تا متن با متن‌های چپ‌چین هم‌تراز بماند.
 pub fn center(s: Str, width: Int, fill: Str) -> Str:

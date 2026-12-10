@@ -129,3 +129,16 @@ None None
 Some(2) Some(2)
 None None None
 None Some(0)
+[  a|  b]
+[   x] []
+[  a|]
+[a
+b]
+[a|  b]
+[  a||b]
+[a
+b] []
+[a|b|]
+[ a ]
+0
+[x|y]
