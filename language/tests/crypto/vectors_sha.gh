@@ -84,3 +84,13 @@ var hx: [Int] = []
 for i in 0..256:
     hx.push(i)
 check("hex round trip 0..255", show_hex_opt(hex_decode(hex_encode(hx))), hex(hx))
+
+# RFC 4648 §10 vectors through the URL-safe, unpadded alphabet (§5)
+check("base64url f", base64url_encode(text_bytes("f")), "Zg")
+check("base64url fo", base64url_encode(text_bytes("fo")), "Zm8")
+check("base64url foo", base64url_encode(text_bytes("foo")), "Zm9v")
+check("base64url foobar", base64url_encode(text_bytes("foobar")), "Zm9vYmFy")
+check("base64url +/ becomes -_", base64url_encode([251, 255]), "-_8")
+check("base64url round trip", show_hex_opt(base64url_decode(base64url_encode(hx))), hex(hx))
+check("base64url accepts padding", show_hex_opt(base64url_decode("Zg==")), "66")
+check("base64url rejects standard alphabet", show_hex_opt(base64url_decode("+/8")), "none")

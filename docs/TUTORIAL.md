@@ -10908,3 +10908,24 @@ print(g.keys(), g.vals())
 3 true
 [1, 2, 3] [1, 1, 2]
 ```
+
+## مرجع ۱۶۹ — base64 آدرس‌پسند در `gh.crypto`: `base64url_encode`، `base64url_decode`
+
+`base64_encode` الفبای استاندارد (`+` و `/`) و پد `=` دارد؛ گذاشتنش در URL یا توکن (JWT) نیاز به escape دارد. `base64url_encode` شکل RFC 4648 §5 را می‌دهد:
+
+- همان بایت‌ها، ولی `+` → `-` و `/` → `_` و **بدون** `=`.
+- `base64url_decode` پد و فاصله و خط نو را نادیده می‌گیرد (پس `Zg==` هم خوانده می‌شود) ولی نویسهٔ بیرون الفبای url-safe را رد می‌کند و `None` می‌دهد — یعنی `+` و `/` استاندارد را قبول نمی‌کند و این عمدی است.
+- رشتهٔ تهی، رشتهٔ تهی می‌دهد و رفت‌وبرگشت بایت‌ها را عیناً برمی‌گرداند.
+
+```ghoghnoos
+import gh.crypto
+
+print(base64url_encode(text_bytes("foobar")), base64_encode([251, 255]), base64url_encode([251, 255]))
+print(base64url_decode("-_8").unwrap())
+print(base64url_decode("+/8").is_none(), base64url_decode("Zg==").unwrap())
+```
+```text
+Zm9vYmFy +/8= -_8
+[251, 255]
+true [102]
+```
