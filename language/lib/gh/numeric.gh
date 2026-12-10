@@ -323,14 +323,21 @@ fn dec_make(neg: Bool, limbs: [Int], scale: Int) -> Decimal:
     var l = big_norm(limbs)
     var sc = scale
     while sc > 0 and not l.is_empty() and l[0] % 10 == 0:
-        var scaled: [Int] = []
+        # تقسیم بر ۱۰ باید از بزرگ‌ترین اندام شروع شود، ولی اندام‌ها در این ماژول
+        # کم‌ارزش‌ترین‌اول ذخیره می‌شوند؛ پس نتیجهٔ تقسیم برگردانده می‌شود.
+        var be: [Int] = []
         var carry = 0
         var i = len(l) - 1
         while i >= 0:
             let t = carry * BIG_BASE + l[i]
-            scaled.push(t / 10)
+            be.push(t / 10)
             carry = t % 10
             i = i - 1
+        var scaled: [Int] = []
+        var k = len(be) - 1
+        while k >= 0:
+            scaled.push(be[k])
+            k = k - 1
         while len(scaled) > 1 and scaled[len(scaled) - 1] == 0:
             scaled = scaled[..(len(scaled) - 1)]
         l = big_norm(scaled)
@@ -385,6 +392,25 @@ pub fn dec_mul(a: Decimal, b: Decimal) -> Decimal:
     let y = BigInt(neg: b.neg and not b.limbs.is_empty(), limbs: b.limbs)
     let r = big_mul(x, y)
     return dec_make(r.neg, r.limbs, dec_scale_of(a) + dec_scale_of(b))
+
+# تقسیم اعشاری: `a / b` با نتیجهٔ گِردشده در `places` رقم اعشار و گِرد نیم‌دور از صفر،
+# همان قاعدهٔ `dec_round`. تقسیم بر صفر مثل `big_div` مقدار صفر می‌دهد. `places` منفی
+# مثل صفر رفتار می‌کند.
+pub fn dec_div(a: Decimal, b: Decimal, places: Int) -> Decimal:
+    var p = places
+    if p < 0:
+        p = 0
+    let sa = dec_scale_of(a)
+    let sb = dec_scale_of(b)
+    let ma = BigInt(neg: false, limbs: a.limbs)
+    let mb = BigInt(neg: false, limbs: b.limbs)
+    let num = big_mul(big_mul(ma, big_pow(big_from_int(10), sb + p)), big_from_int(2))
+    let den = big_mul(big_mul(mb, big_pow(big_from_int(10), sa)), big_from_int(2))
+    let q = big_div(big_add(num, big_div(den, big_from_int(2))), den)
+    var neg = a.neg and not a.limbs.is_empty()
+    if b.neg and not b.limbs.is_empty():
+        neg = not neg
+    return dec_make(neg, q.limbs, p)
 
 # keeps `places` digits after the point, half away from zero
 pub fn dec_round(d: Decimal, places: Int) -> Decimal:
