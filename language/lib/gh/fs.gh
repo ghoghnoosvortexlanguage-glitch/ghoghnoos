@@ -155,6 +155,19 @@ pub fn file_stem(p: Str) -> Str:
         return b
     return substr(b, 0, len(b) - len(e) - 1)
 
+# پسوند بدون نقطه مقایسه می‌شود؛ نام پنهان پسوندی ندارد پس `has_ext(".bashrc", "")` درست است.
+pub fn has_ext(p: Str, e: Str) -> Bool:
+    return file_ext(p) == e
+
+# پسوند را عوض می‌کند: بی‌پسوند ضمیمه می‌شود، با پسوند جایگزین، و «""» پسوند را می‌برد.
+# نام پنهان هم مثل بی‌پسوند رفتار می‌شود (`.bashrc` ⇒ `.bashrc.gz`)، و مسیر پوشه حفظ می‌ماند.
+pub fn replace_ext(p: Str, e: Str) -> Str:
+    let stem = file_stem(p)
+    var name = stem
+    if len(e) > 0:
+        name = stem + "." + e
+    return path_join(path_parent(p), name)
+
 # ---------------- خط‌به‌خط ----------------
 # فایل به فهرست خط‌ها، بدون نویسهٔ پایان خط. فایل نبودنی یا تهی ⇒ فهرست خالی.
 # محدودیت read (یک مگابایت) این‌جا هم هست؛ برای فایل بزرگ‌تر map_text یا read_all لازم است.
@@ -259,6 +272,10 @@ pub fn path_parts(p: Str) -> [Str]:
         if part != "" and part != ".":
             out.push(part)
     return out
+
+# شمار بخش‌های مسیر پس از تمیز کردن؛ ریشه و مسیر تهی صفر بخش دارند.
+pub fn path_depth(p: Str) -> Int:
+    return path_parts(p).len()
 
 # درست فقط برای ریشه؛ پس از تمیز کردن، «//» و «/./» هم ریشه‌اند
 pub fn is_root(p: Str) -> Bool:

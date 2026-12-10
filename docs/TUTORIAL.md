@@ -11362,3 +11362,24 @@ print(e.year, e.month, e.day, days_between(d, e), days_between(e, d))
 2026 12 31 19 -19
 ```
 
+## مرجع ۱۸۸ — پسوند و عمق مسیر در `gh.fs`: `has_ext` و`replace_ext` و`path_depth`
+
+`file_ext` پسوند را می‌دهد، ولی تا امروز راهی برای پرسیدن «آیا همین پسوند است؟» و عوض‌کردنش نبود:
+
+- `has_ext(p, e)`: مقایسه با پسوندِ بی‌نقطه؛ نام پنهان پسوند ندارد، پس `has_ext(".bashrc", "")` درست است.
+- `replace_ext(p, e)`: پسوند را عوض می‌کند. مسیر بی‌پسوند ضمیمه می‌شود (`notes` ⇒ `notes.txt`)، پسوند قبلی جایگزین می‌شود (`report.fa.md` ⇒ `report.fa.html`) و `""` پسوند را برمی‌دارد (`a.gz` ⇒ `a`). پوشه حفظ می‌شود.
+- `path_depth(p)`: شمار بخش‌های مسیر پس از تمیز کردن؛ ریشه (`/`) و مسیر تهی صفر بخش دارند.
+
+```ghoghnoos
+import gh.fs
+
+print(has_ext("report.fa.md", "md"), has_ext("report.fa.md", "fa"))
+print(replace_ext("report.fa.md", "html"), replace_ext("notes", "txt"))
+print(path_depth("/var/log/app/"), path_depth("."))
+```
+```text
+true false
+report.fa.html notes.txt
+3 0
+```
+

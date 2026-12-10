@@ -21130,6 +21130,19 @@ fn emb_43() -> Str:
     p.push("        return b")
     p.push("    return substr(b, 0, len(b) - len(e) - 1)")
     p.push("")
+    p.push("# پسوند بدون نقطه مقایسه می‌شود؛ نام پنهان پسوندی ندارد پس `has_ext(\".bashrc\", \"\")` درست است.")
+    p.push("pub fn has_ext(p: Str, e: Str) -> Bool:")
+    p.push("    return file_ext(p) == e")
+    p.push("")
+    p.push("# پسوند را عوض می‌کند: بی‌پسوند ضمیمه می‌شود، با پسوند جایگزین، و «\"\"» پسوند را می‌برد.")
+    p.push("# نام پنهان هم مثل بی‌پسوند رفتار می‌شود (`.bashrc` ⇒ `.bashrc.gz`)، و مسیر پوشه حفظ می‌ماند.")
+    p.push("pub fn replace_ext(p: Str, e: Str) -> Str:")
+    p.push("    let stem = file_stem(p)")
+    p.push("    var name = stem")
+    p.push("    if len(e) > 0:")
+    p.push("        name = stem + \".\" + e")
+    p.push("    return path_join(path_parent(p), name)")
+    p.push("")
     p.push("# ---------------- خط‌به‌خط ----------------")
     p.push("# فایل به فهرست خط‌ها، بدون نویسهٔ پایان خط. فایل نبودنی یا تهی ⇒ فهرست خالی.")
     p.push("# محدودیت read (یک مگابایت) این‌جا هم هست؛ برای فایل بزرگ‌تر map_text یا read_all لازم است.")
@@ -21234,6 +21247,10 @@ fn emb_43() -> Str:
     p.push("        if part != \"\" and part != \".\":")
     p.push("            out.push(part)")
     p.push("    return out")
+    p.push("")
+    p.push("# شمار بخش‌های مسیر پس از تمیز کردن؛ ریشه و مسیر تهی صفر بخش دارند.")
+    p.push("pub fn path_depth(p: Str) -> Int:")
+    p.push("    return path_parts(p).len()")
     p.push("")
     p.push("# درست فقط برای ریشه؛ پس از تمیز کردن، «//» و «/./» هم ریشه‌اند")
     p.push("pub fn is_root(p: Str) -> Bool:")
@@ -43095,7 +43112,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "379599167-239669597"
+    return "465966530-347761811"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
