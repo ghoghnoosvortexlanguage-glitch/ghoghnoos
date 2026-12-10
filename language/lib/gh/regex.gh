@@ -706,3 +706,25 @@ pub fn regex_split(pattern: Str, text: Str) -> [Str]:
         i = i + 2
     out.push(substr(text, at, len(text) - at))
     return out
+
+# G420: متن تطبیق — نخستین تطبیق و همهٔ تطبیق‌های ناهم‌پوشان، به شکل زیررشته
+#   regex_find("\\d+", "ab42cd")    # Some("42")
+#   regex_all("\\d", "a1b2")        # ["1", "2"]
+
+# زیررشتهٔ نخستین تطبیق (چپ‌ترین)؛ بی‌تطبیق یا الگوی نامعتبر None
+pub fn regex_find(pattern: Str, text: Str) -> Option[Str]:
+    let sp = regex_span(pattern, text)
+    if sp.0 < 0:
+        var z: Option[Str] = None
+        return z
+    return Some(substr(text, sp.0, sp.1 - sp.0))
+
+# زیررشتهٔ همهٔ تطبیق‌های ناهم‌پوشان به ترتیب متن؛ تطبیق تهی رشتهٔ تهی می‌دهد
+pub fn regex_all(pattern: Str, text: Str) -> [Str]:
+    let spans = regex_spans(pattern, text)
+    var out: [Str] = []
+    var i = 0
+    while i + 1 < len(spans):
+        out.push(substr(text, spans[i], spans[i + 1] - spans[i]))
+        i = i + 2
+    return out

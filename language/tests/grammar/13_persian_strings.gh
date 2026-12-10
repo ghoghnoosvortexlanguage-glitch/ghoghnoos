@@ -219,3 +219,10 @@ print(ol([], ""), ol(["x"], "steps"))
 print(dl([("a", "1")], ""))
 print(dl([("<t>", "&")], "g"))
 print(heading(0, "z"), heading(6, "<q>"))
+
+# G420: متن تطبیق — نخستین تطبیق و همهٔ تطبیق‌های ناهم‌پوشان
+print(regex_find("\\d+", "ab42cd"), regex_find("\\d+", "abcd"), regex_find("(((", "a"))
+print(regex_all("\\d", "a1b2"), regex_all("\\d", "x").len())
+print(regex_all("[a-z]+", "ab 12 cd"))
+print(regex_all("x*", "axb").len(), regex_all("^", "abc").len())
+print(regex_find("[آ-ی]+", "۱۲۳ سلام دنیا"))

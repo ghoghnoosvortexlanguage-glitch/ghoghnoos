@@ -31557,6 +31557,28 @@ fn emb_59() -> Str:
     p.push("    out.push(substr(text, at, len(text) - at))")
     p.push("    return out")
     p.push("")
+    p.push("# G420: متن تطبیق — نخستین تطبیق و همهٔ تطبیق‌های ناهم‌پوشان، به شکل زیررشته")
+    p.push("#   regex_find(\"\\\\d+\", \"ab42cd\")    # Some(\"42\")")
+    p.push("#   regex_all(\"\\\\d\", \"a1b2\")        # [\"1\", \"2\"]")
+    p.push("")
+    p.push("# زیررشتهٔ نخستین تطبیق (چپ‌ترین)؛ بی‌تطبیق یا الگوی نامعتبر None")
+    p.push("pub fn regex_find(pattern: Str, text: Str) -> Option[Str]:")
+    p.push("    let sp = regex_span(pattern, text)")
+    p.push("    if sp.0 < 0:")
+    p.push("        var z: Option[Str] = None")
+    p.push("        return z")
+    p.push("    return Some(substr(text, sp.0, sp.1 - sp.0))")
+    p.push("")
+    p.push("# زیررشتهٔ همهٔ تطبیق‌های ناهم‌پوشان به ترتیب متن؛ تطبیق تهی رشتهٔ تهی می‌دهد")
+    p.push("pub fn regex_all(pattern: Str, text: Str) -> [Str]:")
+    p.push("    let spans = regex_spans(pattern, text)")
+    p.push("    var out: [Str] = []")
+    p.push("    var i = 0")
+    p.push("    while i + 1 < len(spans):")
+    p.push("        out.push(substr(text, spans[i], spans[i + 1] - spans[i]))")
+    p.push("        i = i + 2")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_60() -> Str:
@@ -43027,7 +43049,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "731699102-976753807"
+    return "203056152-948335760"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
