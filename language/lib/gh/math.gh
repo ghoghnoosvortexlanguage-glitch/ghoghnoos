@@ -538,3 +538,46 @@ pub fn percent_of(part: Float, whole: Float) -> Float:
     if whole == 0.0:
         return 0.0
     return part * 100.0 / whole
+
+# جمع اعداد صحیح؛ فهرست خالی ۰ می‌دهد
+pub fn sum_i(xs: [Int]) -> Int:
+    var t = 0
+    for x in xs:
+        t = t + x
+    return t
+
+# کمینهٔ اعداد صحیح؛ فهرست خالی ۰ می‌دهد (هم‌رفتار با sum_i که همیشه Int می‌دهد، نه Option)
+pub fn min_i(xs: [Int]) -> Int:
+    if len(xs) == 0:
+        return 0
+    var m = xs[0]
+    for x in xs:
+        if x < m:
+            m = x
+    return m
+
+# بیشینهٔ اعداد صحیح؛ فهرست خالی ۰ می‌دهد
+pub fn max_i(xs: [Int]) -> Int:
+    if len(xs) == 0:
+        return 0
+    var m = xs[0]
+    for x in xs:
+        if x > m:
+            m = x
+    return m
+
+# پرتکرارترین عدد؛ در تساوی، عدد کوچک‌تر برنده است و فهرست خالی ۰ می‌دهد
+pub fn mode_i(xs: [Int]) -> Int:
+    if len(xs) == 0:
+        return 0
+    var best = xs[0]
+    var bestn = 0
+    for v in xs:
+        var c = 0
+        for w in xs:
+            if w == v:
+                c = c + 1
+        if c > bestn or (c == bestn and v < best):
+            best = v
+            bestn = c
+    return best
