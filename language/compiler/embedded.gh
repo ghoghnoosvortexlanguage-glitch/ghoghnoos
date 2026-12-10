@@ -31562,6 +31562,17 @@ fn emb_62() -> Str:
     p.push("            return false")
     p.push("    return true")
     p.push("")
+    p.push("# هر CRLF و CR تنها به LF تبدیل می‌شود؛ خود LFها دست‌نخورده می‌مانند. متن ویندوزی را")
+    p.push("# پیش از هش‌کردن یا مقایسه با متن یونیکسی یک‌شکل می‌کند.")
+    p.push("pub fn normalize_newlines(text: Str) -> Str:")
+    p.push("    return replace(replace(text, \"\\r\\n\", \"\\n\"), \"\\r\", \"\\n\")")
+    p.push("")
+    p.push("# شکستن به خط‌ها با هر سه شکل پایان‌خط: LF، CRLF و CR تنها. برخلاف `lines()` روشِ زبان")
+    p.push("# که فقط LF را می‌شناسد، متنِ نوشته‌شده روی ویندوز درست می‌شکند و `\\r` ته خط باقی نمی‌ماند.")
+    p.push("# مثل `lines()`، متن پایانیافته با خط نو خط خالی آخر دارد.")
+    p.push("pub fn split_lines(text: Str) -> [Str]:")
+    p.push("    return normalize_newlines(text).lines()")
+    p.push("")
     return p.join("\n")
 
 fn emb_63() -> Str:
@@ -41364,7 +41375,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "149748325-562916618"
+    return "648309738-856838209"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

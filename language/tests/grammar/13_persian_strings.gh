@@ -29,3 +29,8 @@ print(regex_replace("-", "abc", "#"))
 print(regex_replace("^", "ab", ">"), regex_replace("$", "ab", "<"))
 print(regex_replace("دنیا", "درود دنیا، درود", "جهان"))
 print(regex_replace("(", "a(b", "!"))
+
+let ls = split_lines("a\r\nb\rc\nd")
+print(len(ls), ls[0], ls[1], ls[2], ls[3])
+print(normalize_newlines("x\r\ny\rz") == "x\ny\nz")
+print(split_lines("a\r\n").join("|"), split_lines("one\rtwo").len())

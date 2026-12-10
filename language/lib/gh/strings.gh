@@ -60,3 +60,14 @@ pub fn is_blank(s: Str) -> Bool:
         if c != " " and c != "\t" and c != "\n" and c != "\r":
             return false
     return true
+
+# هر CRLF و CR تنها به LF تبدیل می‌شود؛ خود LFها دست‌نخورده می‌مانند. متن ویندوزی را
+# پیش از هش‌کردن یا مقایسه با متن یونیکسی یک‌شکل می‌کند.
+pub fn normalize_newlines(text: Str) -> Str:
+    return replace(replace(text, "\r\n", "\n"), "\r", "\n")
+
+# شکستن به خط‌ها با هر سه شکل پایان‌خط: LF، CRLF و CR تنها. برخلاف `lines()` روشِ زبان
+# که فقط LF را می‌شناسد، متنِ نوشته‌شده روی ویندوز درست می‌شکند و `\r` ته خط باقی نمی‌ماند.
+# مثل `lines()`، متن پایانیافته با خط نو خط خالی آخر دارد.
+pub fn split_lines(text: Str) -> [Str]:
+    return normalize_newlines(text).lines()
