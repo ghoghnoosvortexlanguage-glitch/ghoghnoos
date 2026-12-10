@@ -1,6 +1,7 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 import gh.math
 import gh.strings
+import gh.regex
 
 # Code is always English (D-037); strings and messages may be Persian.
 struct Point:
@@ -22,3 +23,9 @@ print("[" + pad_right("ab", 5, ".") + "]")
 print(truncate("سلام دنیا", 6))
 print(count_of("a-b-c", "-"), count_of("aaaa", "aa"))
 print(is_blank("  "), is_blank(" x"), is_blank(""))
+print(regex_replace("-", "a-b-c", "#"))
+print(regex_replace("[0-9]+", "a1b22c333", "<د>"))
+print(regex_replace("-", "abc", "#"))
+print(regex_replace("^", "ab", ">"), regex_replace("$", "ab", "<"))
+print(regex_replace("دنیا", "درود دنیا، درود", "جهان"))
+print(regex_replace("(", "a(b", "!"))

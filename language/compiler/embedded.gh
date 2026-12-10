@@ -30434,6 +30434,27 @@ fn emb_58() -> Str:
     p.push("pub fn regex_count(pattern: Str, text: Str) -> Int:")
     p.push("    return len(regex_spans(pattern, text)) / 2")
     p.push("")
+    p.push("# جایگزینی همهٔ جاهای ناهم‌پوشان با یک متن ثابت (بدون backreference).")
+    p.push("# الگوی بد یا بی‌جا متن را دست‌نخورده برمی‌گرداند، نه رشتهٔ خالی، تا خطای الگو داده را نبلعد.")
+    p.push("pub fn regex_replace(pattern: Str, text: Str, repl: Str) -> Str:")
+    p.push("    let spans = regex_spans(pattern, text)")
+    p.push("    if len(spans) == 0:")
+    p.push("        return text")
+    p.push("    var parts: [Str] = []")
+    p.push("    var at = 0")
+    p.push("    var i = 0")
+    p.push("    while i < len(spans):")
+    p.push("        let a = spans[i]")
+    p.push("        let b = spans[i + 1]")
+    p.push("        if a > at:")
+    p.push("            parts.push(substr(text, at, a - at))")
+    p.push("        parts.push(repl)")
+    p.push("        at = b")
+    p.push("        i = i + 2")
+    p.push("    if at < len(text):")
+    p.push("        parts.push(substr(text, at, len(text) - at))")
+    p.push("    return parts.join(\"\")")
+    p.push("")
     return p.join("\n")
 
 fn emb_59() -> Str:
@@ -41195,7 +41216,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "894178255-193502057"
+    return "497657519-197194775"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

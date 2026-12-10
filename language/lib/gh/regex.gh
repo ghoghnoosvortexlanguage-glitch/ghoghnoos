@@ -665,3 +665,24 @@ pub fn regex_spans(pattern: Str, text: Str) -> [Int]:
 # شمار جاهای پیدا‌شده
 pub fn regex_count(pattern: Str, text: Str) -> Int:
     return len(regex_spans(pattern, text)) / 2
+
+# جایگزینی همهٔ جاهای ناهم‌پوشان با یک متن ثابت (بدون backreference).
+# الگوی بد یا بی‌جا متن را دست‌نخورده برمی‌گرداند، نه رشتهٔ خالی، تا خطای الگو داده را نبلعد.
+pub fn regex_replace(pattern: Str, text: Str, repl: Str) -> Str:
+    let spans = regex_spans(pattern, text)
+    if len(spans) == 0:
+        return text
+    var parts: [Str] = []
+    var at = 0
+    var i = 0
+    while i < len(spans):
+        let a = spans[i]
+        let b = spans[i + 1]
+        if a > at:
+            parts.push(substr(text, at, a - at))
+        parts.push(repl)
+        at = b
+        i = i + 2
+    if at < len(text):
+        parts.push(substr(text, at, len(text) - at))
+    return parts.join("")
