@@ -32205,6 +32205,28 @@ fn emb_65() -> Str:
     p.push("fn hijri_fa(h: Hijri) -> Str:")
     p.push("    return \"\\{h.day:p} \\{H_MONTHS[h.month - 1]} \\{h.year:p}\"")
     p.push("")
+    p.push("# خواندن تاریخ هجری قمری از متن به تاریخ میلادی: `1447-06-15` یا `1447/06/15`.")
+    p.push("# سال چهاررقمی و ماه و روز دورقمی‌اند. اعتبار روز با رفت‌وبرگشت سنجیده می‌شود: اگر همان")
+    p.push("# عدد از تقویم برنگردد (مثل روز ۳۰ در ماه ۲۹روزه) `none` است. تقویم حسابی است، پس")
+    p.push("# آغاز ماه با رؤیت هلال محلی ممکن است یک روز تفاوت داشته باشد.")
+    p.push("pub fn parse_hijri(s: Str) -> Option[Date]:")
+    p.push("    if len(s) != 10:")
+    p.push("        return None")
+    p.push("    let sep = char_at(s, 4)")
+    p.push("    if sep != \"-\" and sep != \"/\":")
+    p.push("        return None")
+    p.push("    if char_at(s, 7) != sep:")
+    p.push("        return None")
+    p.push("    let hy = iso_digits(s, 0, 4)")
+    p.push("    let hm = iso_digits(s, 5, 2)")
+    p.push("    let hd = iso_digits(s, 8, 2)")
+    p.push("    if hy < 1 or hm < 1 or hm > 12 or hd < 1 or hd > 30:")
+    p.push("        return None")
+    p.push("    let back = hijri_from_jdn(jdn_from_hijri(hy, hm, hd))")
+    p.push("    if back.year != hy or back.month != hm or back.day != hd:")
+    p.push("        return None")
+    p.push("    return Some(civil_from_hijri(hy, hm, hd))")
+    p.push("")
     p.push("# ---- Duration: an exact span of time, in signed milliseconds ----")
     p.push("# A span is an integer count of milliseconds, so it is exact and compares exactly.")
     p.push("# Extraction truncates toward zero: `dur_hours(duration_min(0 - 90))` is -1, not -2.")
@@ -41342,7 +41364,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "115919628-76650218"
+    return "149748325-562916618"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

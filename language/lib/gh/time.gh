@@ -400,6 +400,28 @@ global H_MONTHS = ["محرم", "صفر", "ربیع‌الاول", "ربیع‌ا
 fn hijri_fa(h: Hijri) -> Str:
     return "\{h.day:p} \{H_MONTHS[h.month - 1]} \{h.year:p}"
 
+# خواندن تاریخ هجری قمری از متن به تاریخ میلادی: `1447-06-15` یا `1447/06/15`.
+# سال چهاررقمی و ماه و روز دورقمی‌اند. اعتبار روز با رفت‌وبرگشت سنجیده می‌شود: اگر همان
+# عدد از تقویم برنگردد (مثل روز ۳۰ در ماه ۲۹روزه) `none` است. تقویم حسابی است، پس
+# آغاز ماه با رؤیت هلال محلی ممکن است یک روز تفاوت داشته باشد.
+pub fn parse_hijri(s: Str) -> Option[Date]:
+    if len(s) != 10:
+        return None
+    let sep = char_at(s, 4)
+    if sep != "-" and sep != "/":
+        return None
+    if char_at(s, 7) != sep:
+        return None
+    let hy = iso_digits(s, 0, 4)
+    let hm = iso_digits(s, 5, 2)
+    let hd = iso_digits(s, 8, 2)
+    if hy < 1 or hm < 1 or hm > 12 or hd < 1 or hd > 30:
+        return None
+    let back = hijri_from_jdn(jdn_from_hijri(hy, hm, hd))
+    if back.year != hy or back.month != hm or back.day != hd:
+        return None
+    return Some(civil_from_hijri(hy, hm, hd))
+
 # ---- Duration: an exact span of time, in signed milliseconds ----
 # A span is an integer count of milliseconds, so it is exact and compares exactly.
 # Extraction truncates toward zero: `dur_hours(duration_min(0 - 90))` is -1, not -2.
