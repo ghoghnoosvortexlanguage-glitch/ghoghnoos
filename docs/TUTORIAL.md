@@ -11524,3 +11524,23 @@ print(json_write(json_find(users, adults).unwrap()))
 {"name":"علی","age":30.0}
 ```
 
+## مرجع ۱۹۶ — نام انگلیسی تاریخ و شمارهٔ روز سال: `weekday_name_en` و`month_name_en` و`day_of_year`
+
+`weekday_name_fa` و`jalali_fa` برای خروجی فارسی بودند؛ رابط انگلیسی هم نام روز و ماه می‌خواهد:
+
+- `weekday_name_en(d)`: `Monday` تا `Sunday`، از همان شمارهٔ ISO.
+- `month_name_en(m)`: `January` تا `December`؛ شمارهٔ بیرون از ۱..۱۲ رشتهٔ تهی می‌دهد.
+- `day_of_year(d)`: شمارهٔ روز در سال میلادی، ۱ تا ۳۶۵ و در کبیسه تا ۳۶۶.
+
+```ghoghnoos
+import gh.time
+
+let d = Date(year: 2026, month: 3, day: 21)
+print(month_name_en(d.month), day_of_year(d), weekday_name_en(d))
+print(day_of_year(Date(year: 2024, month: 12, day: 31)))
+```
+```text
+March 80 Saturday
+366
+```
+

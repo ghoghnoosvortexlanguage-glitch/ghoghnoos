@@ -669,3 +669,20 @@ fn clock_fa(dt: DateTime) -> Str:
 # "یکشنبه ۹ آذر ۱۴۰۵، ساعت ۱۴:۳۰:۰۵"
 fn datetime_fa(dt: DateTime) -> Str:
     return weekday_fa(dt) + " " + date_fa(dt) + "، ساعت " + clock_fa(dt)
+
+global EN_WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+global EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+# نام انگلیسی روز، بر پایهٔ همان شمارهٔ ISO که `weekday_from_jdn` می‌دهد
+pub fn weekday_name_en(d: Date) -> Str:
+    return EN_WEEKDAYS[weekday_from_jdn(jdn_from_civil(d.year, d.month, d.day)) - 1]
+
+# نام انگلیسی ماه میلادی؛ شمارهٔ بیرون از ۱..۱۲ رشتهٔ تهی می‌دهد
+pub fn month_name_en(m: Int) -> Str:
+    if m < 1 or m > 12:
+        return ""
+    return EN_MONTHS[m - 1]
+
+# شمارهٔ روز در سال میلادی: ۱ تا ۳۶۵ و در سال کبیسه تا ۳۶۶
+pub fn day_of_year(d: Date) -> Int:
+    return days_from_civil(d.year, d.month, d.day) - days_from_civil(d.year, 1, 1) + 1

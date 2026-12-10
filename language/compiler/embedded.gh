@@ -34208,6 +34208,23 @@ fn emb_66() -> Str:
     p.push("fn datetime_fa(dt: DateTime) -> Str:")
     p.push("    return weekday_fa(dt) + \" \" + date_fa(dt) + \"، ساعت \" + clock_fa(dt)")
     p.push("")
+    p.push("global EN_WEEKDAYS = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]")
+    p.push("global EN_MONTHS = [\"January\", \"February\", \"March\", \"April\", \"May\", \"June\", \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"]")
+    p.push("")
+    p.push("# نام انگلیسی روز، بر پایهٔ همان شمارهٔ ISO که `weekday_from_jdn` می‌دهد")
+    p.push("pub fn weekday_name_en(d: Date) -> Str:")
+    p.push("    return EN_WEEKDAYS[weekday_from_jdn(jdn_from_civil(d.year, d.month, d.day)) - 1]")
+    p.push("")
+    p.push("# نام انگلیسی ماه میلادی؛ شمارهٔ بیرون از ۱..۱۲ رشتهٔ تهی می‌دهد")
+    p.push("pub fn month_name_en(m: Int) -> Str:")
+    p.push("    if m < 1 or m > 12:")
+    p.push("        return \"\"")
+    p.push("    return EN_MONTHS[m - 1]")
+    p.push("")
+    p.push("# شمارهٔ روز در سال میلادی: ۱ تا ۳۶۵ و در سال کبیسه تا ۳۶۶")
+    p.push("pub fn day_of_year(d: Date) -> Int:")
+    p.push("    return days_from_civil(d.year, d.month, d.day) - days_from_civil(d.year, 1, 1) + 1")
+    p.push("")
     return p.join("\n")
 
 fn emb_67() -> Str:
@@ -43274,7 +43291,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "498979364-765034871"
+    return "776094067-832805463"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
