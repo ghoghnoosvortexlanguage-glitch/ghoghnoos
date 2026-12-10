@@ -412,6 +412,35 @@ pub fn isqrt(n: Int) -> Int:
             hi = mid - 1
     return lo
 
+# ---------------- G410: بیت‌ها برای عدد صحیح ----------------
+#   import gh.math
+#   print(bit_len(255))     # 8
+#   print(is_pow2(64))      # true
+#   print(next_pow2(1000))  # 1024
+
+# تعداد بیت لازم برای نوشتن n: صفر برای ۰ و ۶۴ برای عدد منفی (همهٔ بیت‌ها روشن‌اند).
+# ساخته شده روی highbit که برای هر دو موتور و معماری یک مقدار می‌دهد.
+pub fn bit_len(n: Int) -> Int:
+    if n == 0:
+        return 0
+    return highbit(n) + 1
+
+# توان دوی خالص و مثبت؛ ۰ و هر منفی «نه» است، چون 2^0 = 1 و علامت در توان دو نیست
+pub fn is_pow2(n: Int) -> Bool:
+    return n > 0 and popcount(n) == 1
+
+# کوچک‌ترین توان دوی بزرگ‌تر یا مساوی n؛ برای n <= 1 می‌شود ۱.
+# ۰ یعنی «چنین توان دویی در Int جا نمی‌شود»: 2^62 بزرگ‌ترین توان دوی قابل نمایش است
+pub fn next_pow2(n: Int) -> Int:
+    if n <= 1:
+        return 1
+    if n > 4611686018427387904:
+        return 0
+    var p = 1
+    while p < n:
+        p = p * 2
+    return p
+
 # علامت عدد: ۱- برای منفی، ۰ برای صفر و ۱ برای مثبت.
 pub fn sign_i(n: Int) -> Int:
     if n < 0:

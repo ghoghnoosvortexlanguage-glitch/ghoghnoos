@@ -23,3 +23,7 @@ print(median([4.0, 1.0, 3.0]), median([4.0, 1.0, 3.0, 2.0]))
 let st = [3.0, 1.0, 2.0]
 print(median(st), st)
 print(variance([5.0]), stddev([]), median([]))
+print(bit_len(0), bit_len(1), bit_len(255), bit_len(256), bit_len(-1))
+print(is_pow2(1), is_pow2(2), is_pow2(64), is_pow2(3), is_pow2(0), is_pow2(-4))
+print(next_pow2(0), next_pow2(1), next_pow2(2), next_pow2(3), next_pow2(1000))
+print(next_pow2(4611686018427387904), next_pow2(4611686018427387905))
