@@ -95,3 +95,52 @@ impl Rev:
             return (z, self)
         let v = self.i
         return (Some(v), Rev(self.r, v - 1))
+
+# ------------- pairing and joining: still no closure and no allocation -------------
+
+# جفت‌کردن دو بازه: به کوتاه‌ترشان پایان می‌یابد و هر دو با هم یک گام جلو می‌روند.
+pub struct Zip:
+    a: Range
+    b: Range
+
+pub fn zip(a: Range, b: Range) -> Zip:
+    return Zip(a, b)
+
+impl Zip:
+    fn next(self) -> (Option[(Int, Int)], Zip):
+        let x = self.a.next()
+        let y = self.b.next()
+        var za: Option[(Int, Int)] = None
+        match x.0:
+            Some(v):
+                match y.0:
+                    Some(w):
+                        let p: (Int, Int) = (v, w)
+                        za = Some(p)
+                    None:
+                        za = None
+            None:
+                za = None
+        return (za, Zip(x.1, y.1))
+
+# پشت‌سرهم: همهٔ a و سپس همهٔ b. تا وقتی a تمام نشده b دست نمی‌خورد.
+pub struct Chain:
+    a: Range
+    b: Range
+    in_a: Bool
+
+pub fn chain(a: Range, b: Range) -> Chain:
+    return Chain(a, b, true)
+
+impl Chain:
+    fn next(self) -> (Option[Int], Chain):
+        if self.in_a:
+            let x = self.a.next()
+            match x.0:
+                Some(_):
+                    return (x.0, Chain(x.1, self.b, true))
+                None:
+                    let y = self.b.next()
+                    return (y.0, Chain(self.a, y.1, false))
+        let y = self.b.next()
+        return (y.0, Chain(self.a, y.1, false))
