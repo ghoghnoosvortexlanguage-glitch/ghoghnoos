@@ -11480,3 +11480,25 @@ print(figure("qa.png", "نمودار آزمون", "شکل ۲ — پوشش آزم
 <figure><img src="qa.png" alt="نمودار آزمون"><figcaption>شکل ۲ — پوشش آزمون</figcaption></figure>
 ```
 
+## مرجع ۱۹۴ — سرصفحه، بدنه و جابه‌جایی جدول: `csv_header` و`csv_data` و`csv_transpose`
+
+`csv_parse` جدول را می‌دهد، ولی جداکردن سرصفحه و چرخاندن ستون‌ها کار هر روز است:
+
+- `csv_header(rows)`: ردیف نخست؛ فایل تهی سرصفحه ندارد و `[]` می‌دهد.
+- `csv_data(rows)`: همهٔ ردیف‌ها به‌جز سرصفحه.
+- `csv_transpose(rows)`: سطر و ستون را جابه‌جا می‌کند تا پهن‌ترین ردیف؛ جای نبوده با رشتهٔ تهی پر می‌شود.
+
+```ghoghnoos
+import gh.csv
+
+let table = csv_parse("نام,شهر\nعلی,تهران\nسارا,شیراز\n")
+print(csv_header(table))
+for row in csv_transpose(csv_data(table)):
+    print(row)
+```
+```text
+["نام", "شهر"]
+["علی", "سارا"]
+["تهران", "شیراز"]
+```
+

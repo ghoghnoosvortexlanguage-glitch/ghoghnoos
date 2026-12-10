@@ -19522,6 +19522,35 @@ fn emb_40() -> Str:
     p.push("        rows.push(row)")
     p.push("    return rows")
     p.push("")
+    p.push("# ردیف سرصفحه؛ فایل تهی سرصفحه ندارد")
+    p.push("fn csv_header(rows: [[Str]]) -> [Str]:")
+    p.push("    var none: [Str] = []")
+    p.push("    if len(rows) == 0:")
+    p.push("        return none")
+    p.push("    return rows[0]")
+    p.push("")
+    p.push("# همهٔ ردیف‌ها به‌جز سرصفحه")
+    p.push("fn csv_data(rows: [[Str]]) -> [[Str]]:")
+    p.push("    if len(rows) == 0:")
+    p.push("        return []")
+    p.push("    return rows.slice(1, len(rows))")
+    p.push("")
+    p.push("# جابه‌جایی سطر و ستون تا پهن‌ترین ردیف؛ جای نبوده با رشتهٔ تهی پر می‌شود")
+    p.push("fn csv_transpose(rows: [[Str]]) -> [[Str]]:")
+    p.push("    let w = csv_width(rows)")
+    p.push("    var out: [[Str]] = []")
+    p.push("    var c = 0")
+    p.push("    while c < w:")
+    p.push("        var col: [Str] = []")
+    p.push("        for r in rows:")
+    p.push("            if c < len(r):")
+    p.push("                col.push(r[c])")
+    p.push("            else:")
+    p.push("                col.push(\"\")")
+    p.push("        out.push(col)")
+    p.push("        c = c + 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_41() -> Str:
@@ -43225,7 +43254,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "645775169-299693751"
+    return "156432227-108671933"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

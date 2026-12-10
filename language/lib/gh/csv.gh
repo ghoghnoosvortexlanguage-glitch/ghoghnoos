@@ -147,3 +147,32 @@ fn csv_parse(text: Str) -> [[Str]]:
         row.push(chars.join(""))
         rows.push(row)
     return rows
+
+# ردیف سرصفحه؛ فایل تهی سرصفحه ندارد
+fn csv_header(rows: [[Str]]) -> [Str]:
+    var none: [Str] = []
+    if len(rows) == 0:
+        return none
+    return rows[0]
+
+# همهٔ ردیف‌ها به‌جز سرصفحه
+fn csv_data(rows: [[Str]]) -> [[Str]]:
+    if len(rows) == 0:
+        return []
+    return rows.slice(1, len(rows))
+
+# جابه‌جایی سطر و ستون تا پهن‌ترین ردیف؛ جای نبوده با رشتهٔ تهی پر می‌شود
+fn csv_transpose(rows: [[Str]]) -> [[Str]]:
+    let w = csv_width(rows)
+    var out: [[Str]] = []
+    var c = 0
+    while c < w:
+        var col: [Str] = []
+        for r in rows:
+            if c < len(r):
+                col.push(r[c])
+            else:
+                col.push("")
+        out.push(col)
+        c = c + 1
+    return out
