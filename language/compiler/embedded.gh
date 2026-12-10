@@ -30552,7 +30552,7 @@ fn emb_56() -> Str:
     p.push("    return starts_with(n, \"aria-\") or starts_with(n, \"data-\")")
     p.push("")
     p.push("fn __in_safe(n: Str) -> Bool:")
-    p.push("    for a in [\"class\", \"id\", \"href\", \"src\", \"alt\", \"title\", \"dir\", \"lang\", \"type\", \"value\", \"name\", \"placeholder\", \"rel\", \"target\", \"width\", \"height\", \"open\", \"hidden\", \"colspan\", \"rowspan\", \"hreflang\", \"download\", \"loading\", \"charset\", \"content\", \"for\", \"property\", \"role\", \"tabindex\", \"scope\", \"start\"]:")
+    p.push("    for a in [\"class\", \"id\", \"href\", \"src\", \"alt\", \"title\", \"dir\", \"lang\", \"type\", \"value\", \"name\", \"placeholder\", \"rel\", \"target\", \"width\", \"height\", \"open\", \"hidden\", \"colspan\", \"rowspan\", \"hreflang\", \"download\", \"loading\", \"charset\", \"content\", \"for\", \"property\", \"role\", \"tabindex\", \"scope\", \"start\", \"cite\"]:")
     p.push("        if a == n:")
     p.push("            return true")
     p.push("    return false")
@@ -30693,6 +30693,25 @@ fn emb_56() -> Str:
     p.push("    if n > 6:")
     p.push("        n = 6")
     p.push("    return el_text(\"h\" + str(n), \"\", text)")
+    p.push("")
+    p.push("# خط جداکننده؛ کلاس اختیاری")
+    p.push("fn hr(cls: Str) -> Str:")
+    p.push("    if cls == \"\":")
+    p.push("        return void_el(\"hr\", \"\")")
+    p.push("    return void_el(\"hr\", attr(\"class\", cls))")
+    p.push("")
+    p.push("# نقل قول؛ متن escape می‌شود و ارجاع اختیاری است")
+    p.push("fn blockquote(text: Str, cite: Str) -> Str:")
+    p.push("    if cite == \"\":")
+    p.push("        return el(\"blockquote\", \"\", el_text(\"p\", \"\", text))")
+    p.push("    return el(\"blockquote\", attr(\"cite\", cite), el_text(\"p\", \"\", text))")
+    p.push("")
+    p.push("# تصویر با شرح؛ شرح خالی یعنی بدون figcaption")
+    p.push("fn figure(src: Str, alt: Str, caption: Str) -> Str:")
+    p.push("    let img = void_el(\"img\", attr(\"src\", src) + attr(\"alt\", alt))")
+    p.push("    if caption == \"\":")
+    p.push("        return el(\"figure\", \"\", img)")
+    p.push("    return el(\"figure\", \"\", img + el_text(\"figcaption\", \"\", caption))")
     p.push("")
     return p.join("\n")
 
@@ -43206,7 +43225,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "576334175-713302037"
+    return "645775169-299693751"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

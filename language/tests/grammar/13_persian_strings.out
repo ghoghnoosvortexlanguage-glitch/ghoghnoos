@@ -187,3 +187,9 @@ a… 0 0
 -999 1,000,000
 ۰ ۱٬۲۳۴٬۵۶۷ -۴۵٬۰۰۰
 26
+<hr>
+<hr class="sep">
+<blockquote><p>سلام &lt;دنیا&gt;</p></blockquote>
+<blockquote cite="https://a.b/c?x=1&amp;y=2"><p>نقل</p></blockquote>
+<figure><img src="/img/a.png" alt="پرچم"><figcaption>شکل ۱</figcaption></figure>
+<figure><img src="/img/a.png" alt="a &quot;b&quot;"></figure>

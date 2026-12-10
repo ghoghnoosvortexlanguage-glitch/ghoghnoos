@@ -11459,3 +11459,24 @@ print(fa_group(-2500))
 -۲٬۵۰۰
 ```
 
+## مرجع ۱۹۳ — خط، نقل قول و تصویر با شرح: `hr` و`blockquote` و`figure` در `gh.page`
+
+سه تکهٔ صفحه که تا امروز باید خام نوشته می‌شد. هر سه ورودی متن را escape می‌کنند و ویژگی‌ها هم escape می‌شوند:
+
+- `hr(cls)`: `<hr>` و با کلاس `<hr class="rule">`.
+- `blockquote(text, cite)`: `<blockquote><p>…</p></blockquote>`؛ با ارجاع، `<blockquote cite="…">`. نام ویژگی `cite` تازه به فهرست ویژگی‌های مجاز اضافه شد.
+- `figure(src, alt, caption)`: تصویر با `alt`؛ شرح خالی یعنی بدون `figcaption`.
+
+```ghoghnoos
+import gh.page
+
+print(hr("rule"))
+print(blockquote("کم گفتن، بهتر از بد گفتن است", ""))
+print(figure("qa.png", "نمودار آزمون", "شکل ۲ — پوشش آزمون"))
+```
+```text
+<hr class="rule">
+<blockquote><p>کم گفتن، بهتر از بد گفتن است</p></blockquote>
+<figure><img src="qa.png" alt="نمودار آزمون"><figcaption>شکل ۲ — پوشش آزمون</figcaption></figure>
+```
+

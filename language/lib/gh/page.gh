@@ -61,7 +61,7 @@ fn __attr_name_ok(name: Str) -> Bool:
     return starts_with(n, "aria-") or starts_with(n, "data-")
 
 fn __in_safe(n: Str) -> Bool:
-    for a in ["class", "id", "href", "src", "alt", "title", "dir", "lang", "type", "value", "name", "placeholder", "rel", "target", "width", "height", "open", "hidden", "colspan", "rowspan", "hreflang", "download", "loading", "charset", "content", "for", "property", "role", "tabindex", "scope", "start"]:
+    for a in ["class", "id", "href", "src", "alt", "title", "dir", "lang", "type", "value", "name", "placeholder", "rel", "target", "width", "height", "open", "hidden", "colspan", "rowspan", "hreflang", "download", "loading", "charset", "content", "for", "property", "role", "tabindex", "scope", "start", "cite"]:
         if a == n:
             return true
     return false
@@ -202,3 +202,22 @@ fn heading(level: Int, text: Str) -> Str:
     if n > 6:
         n = 6
     return el_text("h" + str(n), "", text)
+
+# خط جداکننده؛ کلاس اختیاری
+fn hr(cls: Str) -> Str:
+    if cls == "":
+        return void_el("hr", "")
+    return void_el("hr", attr("class", cls))
+
+# نقل قول؛ متن escape می‌شود و ارجاع اختیاری است
+fn blockquote(text: Str, cite: Str) -> Str:
+    if cite == "":
+        return el("blockquote", "", el_text("p", "", text))
+    return el("blockquote", attr("cite", cite), el_text("p", "", text))
+
+# تصویر با شرح؛ شرح خالی یعنی بدون figcaption
+fn figure(src: Str, alt: Str, caption: Str) -> Str:
+    let img = void_el("img", attr("src", src) + attr("alt", alt))
+    if caption == "":
+        return el("figure", "", img)
+    return el("figure", "", img + el_text("figcaption", "", caption))
