@@ -10366,3 +10366,27 @@ print(json_set(doc, "user.mid.x", json_parse("1").unwrap()).is_none())
 {"user":{"name":"علی"},"tags":["a","b"]}
 true
 ```
+
+## مرجع ۱۴۶ — حذف با مسیر نقطه‌ای: `json_remove`
+
+سه‌گانهٔ کامل شد: `json_path` می‌خواند، `json_set` می‌نویسد و `json_remove(j, path)` حذف می‌کند — همه با یک قاعدهٔ مسیر و همه کپی‌هنگام‌نوشتن.
+
+- حذف عضو شیء کلید را از سند برمی‌دارد؛ حذف عضو آرایه عنصر را برمی‌دارد و بقیه به چپ می‌لغزند، پس اندیس‌های بعدی یکی کم می‌شوند.
+- مسیر تهی چیزی برای حذف ندارد و `none` می‌دهد؛ کلید غایب، اندیس بیرون از گستره، و قدم روی مقدار ساده هم `none`. پس حذفِ مسیر اشتباه بی‌صدا سند را عوض نمی‌کند.
+- زنجیرهٔ حذف‌ها روی نتیجهٔ هم می‌نشیند: هر بار سند تازه، سند قبلی دست‌نخورده.
+
+```ghoghnoos
+import gh.json
+
+let doc = json_parse("{\"user\":{\"name\":\"علی\",\"tags\":[\"a\",\"b\"]},\"n\":null}").unwrap()
+print(json_write(json_remove(doc, "n").unwrap()))
+print(json_write(doc))
+print(json_write(json_remove(doc, "user.tags.0").unwrap()))
+print(json_remove(doc, "user.x").is_none())
+```
+```text
+{"user":{"name":"علی","tags":["a","b"]}}
+{"user":{"name":"علی","tags":["a","b"]},"n":null}
+{"user":{"name":"علی","tags":["b"]},"n":null}
+true
+```

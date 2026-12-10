@@ -21,3 +21,8 @@ true
 {"user":{"name":"علی","tags":["a","b"]},"n":null,"extra":42.0}
 true
 true
+{"user":{"name":"علی","tags":["a","b"]}}
+{"user":{"name":"علی","tags":["a","b"]},"n":null}
+{"user":{"name":"علی","tags":["b"]},"n":null}
+true
+true

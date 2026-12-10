@@ -300,6 +300,58 @@ fn json_set(j: Json, path: Str, value: Json) -> Option[Json]:
         parts = path.split(".")
     return json_set_parts(j, parts, 0, value)
 
+# حذف با مسیر نقطه‌ای: `json_remove(j, "user.tags.0")`.
+# مثل `json_set` سند اصلی دست‌نخورده می‌ماند. مسیر تهی چیزی برای حذف ندارد و
+# `none` می‌دهد؛ کلید غایب، اندیس بیرون از گستره و قدم روی مقدار ساده هم `none`.
+fn json_remove_parts(j: Json, parts: [Str], at: Int) -> Option[Json]:
+    if at >= len(parts):
+        return None
+    let part = parts[at]
+    let last = at == len(parts) - 1
+    if j.k == 5:
+        var i = 0
+        var found = false
+        while i < len(j.keys) and not found:
+            if j.keys[i] == part:
+                found = true
+            else:
+                i = i + 1
+        if not found:
+            return None
+        if not last:
+            match json_remove_parts(j.items[i], parts, at + 1):
+                Some(child):
+                    var out = json_copy(j)
+                    out.items[i] = child
+                    return Some(out)
+                None:
+                    return None
+        var out = json_copy(j)
+        out.items.remove_at(i)
+        out.keys.remove_at(i)
+        return Some(out)
+    if j.k == 4:
+        let idx = json_index(part)
+        if idx < 0 or idx >= len(j.items):
+            return None
+        if not last:
+            match json_remove_parts(j.items[idx], parts, at + 1):
+                Some(child):
+                    var out = json_copy(j)
+                    out.items[idx] = child
+                    return Some(out)
+                None:
+                    return None
+        var out = json_copy(j)
+        out.items.remove_at(idx)
+        return Some(out)
+    return None
+
+fn json_remove(j: Json, path: Str) -> Option[Json]:
+    if len(path) == 0:
+        return None
+    return json_remove_parts(j, path.split("."), 0)
+
 
 # value of a number (0.0 otherwise)
 fn json_num(j: Json) -> Float:
