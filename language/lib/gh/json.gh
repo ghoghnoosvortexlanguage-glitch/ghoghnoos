@@ -507,3 +507,44 @@ fn json_merge(a: Json, b: Json) -> Json:
             out.items.push(nv)
         i = i + 1
     return out
+
+# برابری دو سند: `json_equal(a, b)`. نوع‌ها باید یکی باشند و مقدار یکی؛
+# برای شیءها ترتیب کلیدها مهم نیست (همان سند با ترتیب دیگر برابر است)،
+# برای آرایه‌ها ترتیب مهم است. عدد ۱ و ۱٫۰ در این مدل یک چیزند.
+fn json_equal(a: Json, b: Json) -> Bool:
+    if a.k != b.k:
+        return false
+    if a.k == 0:
+        return true
+    if a.k == 1:
+        return a.b == b.b
+    if a.k == 2:
+        return a.n == b.n
+    if a.k == 3:
+        return a.s == b.s
+    if a.k == 4:
+        if len(a.items) != len(b.items):
+            return false
+        var i = 0
+        while i < len(a.items):
+            if not json_equal(a.items[i], b.items[i]):
+                return false
+            i = i + 1
+        return true
+    if len(a.keys) != len(b.keys):
+        return false
+    var i = 0
+    while i < len(a.keys):
+        var j = 0
+        var found = false
+        while j < len(b.keys) and not found:
+            if b.keys[j] == a.keys[i]:
+                found = true
+            else:
+                j = j + 1
+        if not found:
+            return false
+        if not json_equal(a.items[i], b.items[j]):
+            return false
+        i = i + 1
+    return true

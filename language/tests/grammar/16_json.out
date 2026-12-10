@@ -40,3 +40,9 @@ true
 {"u":{"n":"a","age":31.0,"c":"x"},"t":[2.0],"k":true,"z":null}
 {"u":{"n":"a","age":30.0},"t":[1.0],"k":true}
 42.0
+true
+false
+false
+true
+true
+false

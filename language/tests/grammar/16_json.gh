@@ -53,3 +53,11 @@ let mb = json_parse("{\"u\":{\"age\":31,\"c\":\"x\"},\"t\":[2],\"z\":null}").unw
 print(json_write(json_merge(ma, mb)))
 print(json_write(ma))
 print(json_write(json_merge(ma, json_parse("42").unwrap())))
+# G406: equality — object key order is irrelevant, array order is not
+let ea = json_parse("{\"x\":1,\"y\":[1,2]}").unwrap()
+print(json_equal(ea, json_parse("{\"y\":[1,2],\"x\":1}").unwrap()))
+print(json_equal(ea, json_parse("{\"x\":1,\"y\":[2,1]}").unwrap()))
+print(json_equal(ea, json_parse("{\"x\":1}").unwrap()))
+print(json_equal(json_parse("null").unwrap(), json_parse("null").unwrap()))
+print(json_equal(json_parse("1").unwrap(), json_parse("1.0").unwrap()))
+print(json_equal(json_parse("\"a\"").unwrap(), json_parse("1").unwrap()))
