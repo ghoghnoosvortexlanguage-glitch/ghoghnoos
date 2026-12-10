@@ -4,6 +4,7 @@ import gh.strings
 import gh.regex
 import gh.csv
 import gh.fs
+import gh.unicode
 
 # Code is always English (D-037); strings and messages may be Persian.
 struct Point:
@@ -57,3 +58,13 @@ print("[" + file_ext("پرونده.txt") + "]", "[" + file_stem("پرونده.tx
 print(lerp(0.0, 10.0, 0.25), lerp(10.0, 0.0, 2.0))
 print(round_to(2.345, 2), round_to(2.5, 0), round_to(1234.5, -2))
 print(round_to(-2.345, 2), round_to(3.14159, 4))
+# G406: case mapping — Latin with accents, German sharp s, Greek final sigma, Cyrillic
+print(to_upper("Hello, World!"))
+print(to_lower("Hello, World!"))
+print(to_upper("café über zoë"), to_lower("CAFÉ ÜBER ZOË"))
+print(to_upper("ß"), to_lower("ÿ"), to_upper("ÿ"))
+print(to_upper("Σσς"), to_lower("Σσς"))
+print(to_upper("привет мир"), to_lower("ПРИВЕТ МИР"))
+# Persian and Arabic have no case pair in Unicode, so the text comes back unchanged
+print(to_upper("قهوه تلخ است"), to_lower("قهوه تلخ است"))
+print(len(to_upper("")), to_upper("abc123 !@#"))

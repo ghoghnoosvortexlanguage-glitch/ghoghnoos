@@ -1353,3 +1353,63 @@ fn bidi_visual(s: Str, dir: Int) -> Str:
     for k in r.order:
         out.push(cps[k])
     return u_text(out, 0, len(out))
+
+# بالانویس و پایین‌نویس نویسه‌به‌نویسه. الفبای اروپایی (لاتین با لهجه، آلمانی،
+# یونانی، سیریلیک) را می‌پوشاند. فارسی و عربی در یونیکد جفت بزرگ/کوچک ندارند،
+# پس متن فارسی بدون تغییر از خروجی بیرون می‌آید؛ رقم و نقطه‌گذاری هم همین‌طور.
+fn upper_map(c: Str) -> Str:
+    let o = ord(c)
+    var t = ""
+    if o >= 97 and o <= 122:
+        t = chr(o - 32)
+    elif o >= 224 and o <= 246:
+        t = chr(o - 32)
+    elif o >= 248 and o <= 254:
+        t = chr(o - 32)
+    elif o == 255:
+        t = "y"
+    elif o == 223:
+        t = "SS"
+    elif o >= 945 and o <= 969:
+        if o == 962:
+            t = chr(931)
+        else:
+            t = chr(o - 32)
+    elif o >= 1072 and o <= 1103:
+        t = chr(o - 32)
+    elif o >= 1104 and o <= 1119:
+        t = chr(o - 80)
+    if len(t) != 0:
+        return t
+    return c
+
+fn lower_map(c: Str) -> Str:
+    let o = ord(c)
+    var t = ""
+    if o >= 65 and o <= 90:
+        t = chr(o + 32)
+    elif o >= 192 and o <= 214:
+        t = chr(o + 32)
+    elif o >= 216 and o <= 222:
+        t = chr(o + 32)
+    elif o >= 913 and o <= 929:
+        t = chr(o + 32)
+    elif o >= 931 and o <= 939:
+        t = chr(o + 32)
+    elif o >= 1040 and o <= 1071:
+        t = chr(o + 32)
+    if len(t) != 0:
+        return t
+    return c
+
+pub fn to_upper(s: Str) -> Str:
+    var out = ""
+    for ch in s.chars():
+        out = out + upper_map(ch)
+    return out
+
+pub fn to_lower(s: Str) -> Str:
+    var out = ""
+    for ch in s.chars():
+        out = out + lower_map(ch)
+    return out
