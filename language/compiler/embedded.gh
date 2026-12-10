@@ -32320,6 +32320,28 @@ fn emb_63() -> Str:
     p.push("            out = out + sc_cap_word(w)")
     p.push("    return out")
     p.push("")
+    p.push("# شکستن متن به سطرهای حداکثر `width` نویسه، روی فاصله‌ها. سطرهای موجود حفظ می‌شوند،")
+    p.push("# فاصله‌های پشت‌سرهم یکی می‌شوند و واژهٔ بلندتر از عرض تنها در سطر خودش می‌آید (بریده نمی‌شود).")
+    p.push("# شمارش نویسه‌ای است نه بایتی، پس متن فارسی هم درست می‌شکند؛ عرض صفر یا منفی متن را دست‌نخورده می‌دهد.")
+    p.push("pub fn wrap_text(text: Str, width: Int) -> Str:")
+    p.push("    if width <= 0:")
+    p.push("        return text")
+    p.push("    var out: [Str] = []")
+    p.push("    for line in split_lines(text):")
+    p.push("        var cur = \"\"")
+    p.push("        for w in line.split(\" \"):")
+    p.push("            if w == \"\":")
+    p.push("                continue")
+    p.push("            if cur == \"\":")
+    p.push("                cur = w")
+    p.push("            elif len(cur) + 1 + len(w) <= width:")
+    p.push("                cur = cur + \" \" + w")
+    p.push("            else:")
+    p.push("                out.push(cur)")
+    p.push("                cur = w")
+    p.push("        out.push(cur)")
+    p.push("    return out.join(\"\\n\")")
+    p.push("")
     return p.join("\n")
 
 fn emb_64() -> Str:
@@ -42223,7 +42245,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "925625296-547117048"
+    return "288133187-124115059"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -188,3 +188,25 @@ pub fn camel_case(s: Str) -> Str:
         else:
             out = out + sc_cap_word(w)
     return out
+
+# شکستن متن به سطرهای حداکثر `width` نویسه، روی فاصله‌ها. سطرهای موجود حفظ می‌شوند،
+# فاصله‌های پشت‌سرهم یکی می‌شوند و واژهٔ بلندتر از عرض تنها در سطر خودش می‌آید (بریده نمی‌شود).
+# شمارش نویسه‌ای است نه بایتی، پس متن فارسی هم درست می‌شکند؛ عرض صفر یا منفی متن را دست‌نخورده می‌دهد.
+pub fn wrap_text(text: Str, width: Int) -> Str:
+    if width <= 0:
+        return text
+    var out: [Str] = []
+    for line in split_lines(text):
+        var cur = ""
+        for w in line.split(" "):
+            if w == "":
+                continue
+            if cur == "":
+                cur = w
+            elif len(cur) + 1 + len(w) <= width:
+                cur = cur + " " + w
+            else:
+                out.push(cur)
+                cur = w
+        out.push(cur)
+    return out.join("\n")
