@@ -91,3 +91,7 @@ unsafe:
     print(write_lines(lp, []), size(lp), read_lines(lp).len())
     print(read_lines("/tmp/ghoghnoos-no-such-file.txt").len())
     remove(lp)
+# G410: case conversion — separators and camel humps split words; Persian carries no case
+print(snake_case("HelloWorld"), snake_case("my-varName"), kebab_case("user_profile Name"))
+print(camel_case("hello world"), camel_case("HTTPStatus code"), snake_case("سلام دنیا"))
+print(camel_case("سلام دنیا"), snake_case(""), snake_case("user2Name"), kebab_case("A_B-C"))

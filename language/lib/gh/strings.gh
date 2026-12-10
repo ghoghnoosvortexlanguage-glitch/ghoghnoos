@@ -108,3 +108,83 @@ pub fn trim_end(s: Str) -> Str:
     while b >= 0 and ws_at(s, b):
         b = b - 1
     return substr(s, 0, b + 1)
+
+# جداکنندهٔ واژه‌ها: هر نویسهٔ ASCII که حرف یا رقم نیست. نویسه‌های بالای ۱۲۷
+# (فارسی و دیگر نویسه‌های چندبایتی) همیشه بخشی از واژه می‌مانند.
+fn sc_separator(c: Str) -> Bool:
+    let n = ord(c)
+    return (n < 48) or (n > 57 and n < 65) or (n > 90 and n < 97) or (n > 122 and n < 128)
+
+fn sc_lower(c: Str) -> Str:
+    let n = ord(c)
+    if n >= 65 and n <= 90:
+        return chr(n + 32)
+    return c
+
+fn sc_upper(c: Str) -> Str:
+    let n = ord(c)
+    if n >= 97 and n <= 122:
+        return chr(n - 32)
+    return c
+
+fn sc_lower_word(w: Str) -> Str:
+    var out = ""
+    for i in 0..len(w):
+        out = out + sc_lower(char_at(w, i))
+    return out
+
+fn sc_cap_word(w: Str) -> Str:
+    if len(w) == 0:
+        return w
+    return sc_upper(char_at(w, 0)) + sc_lower_word(substr(w, 1, len(w) - 1))
+
+# شکستن به واژه‌ها: روی جداکننده‌ها و هم روی گذار حرف‌کوچک به بزرگ، پس
+# "my-varName" و "my_var_name" و "MyVarName" هر سه واژه‌های یکسانی می‌دهند.
+fn sc_words(s: Str) -> [Str]:
+    var ws: [Str] = []
+    var cur = ""
+    let n = len(s)
+    var i = 0
+    while i < n:
+        let c = char_at(s, i)
+        if sc_separator(c):
+            if cur != "":
+                ws.push(cur)
+                cur = ""
+        else:
+            if len(cur) > 0:
+                let p = ord(char_at(cur, len(cur) - 1))
+                if p >= 97 and p <= 122 and ord(c) >= 65 and ord(c) <= 90:
+                    ws.push(cur)
+                    cur = ""
+            cur = cur + c
+        i = i + 1
+    if cur != "":
+        ws.push(cur)
+    return ws
+
+# اسنیک‌کیس (snake_case): واژه‌ها با _ و همه‌کوچک
+pub fn snake_case(s: Str) -> Str:
+    var out: [Str] = []
+    for w in sc_words(s):
+        out.push(sc_lower_word(w))
+    return out.join("_")
+
+# خط‌واجا (kebab-case): واژه‌ها با - و همه‌کوچک
+pub fn kebab_case(s: Str) -> Str:
+    var out: [Str] = []
+    for w in sc_words(s):
+        out.push(sc_lower_word(w))
+    return out.join("-")
+
+# شترچه (camelCase): واژهٔ نخست کوچک، بقیه با حرف نخست بزرگ؛ نویسه‌های بی‌حال (فارسی) دست‌نخورده
+pub fn camel_case(s: Str) -> Str:
+    var out = ""
+    var first = true
+    for w in sc_words(s):
+        if first:
+            out = out + sc_lower_word(w)
+            first = false
+        else:
+            out = out + sc_cap_word(w)
+    return out

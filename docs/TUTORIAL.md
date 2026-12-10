@@ -10719,3 +10719,25 @@ object null array
 true false true false
 true false
 ```
+
+## مرجع ۱۶۱ — تبدیل حالت نام در `gh.strings`: `snake_case`، `kebab_case`، `camel_case`
+
+نام‌ها در کد و در فایل به سه شکل رایج‌اند و برنامه‌ای که از ورودی کاربر نام می‌سازد باید بتواند هر سه را بدهد.
+سه تابع این کار را می‌کنند و هر سه یک تقسیم‌کنندهٔ واژهٔ مشترک دارند:
+
+- واژه‌ها روی هر نویسهٔ ASCII که حرف یا رقم نیست می‌شکنند (`-`، `_`، فاصله، نقطه…) و هم روی گذار حرف کوچک به بزرگ، پس `my-varName` و `my_var_name` و `MyVarName` واژه‌های یکسانی می‌دهند.
+- نویسه‌های بالای ۱۲۷ (فارسی) جداکننده نیستند و بخشی از واژه می‌مانند؛ چون فارسی حالت حرف ندارد، بزرگ/کوچک‌کردن آن‌ها را تغییر نمی‌دهد.
+- `snake_case` با `_`، `kebab_case` با `-` و `camel_case` واژهٔ نخست را کوچک و بقیه را با حرف بزرگ به هم می‌چسباند. رقم‌ها در واژه می‌مانند (`user2Name` ← `user2name`) و رشتهٔ تهی هم تهی می‌ماند، نه خطا.
+
+```ghoghnoos
+import gh.strings
+
+print(snake_case("HelloWorld"), snake_case("my-varName"))
+print(kebab_case("user_profile Name"), camel_case("hello world"))
+print(snake_case("سلام دنیا"), camel_case("سلام دنیا"))
+```
+```text
+hello_world my_var_name
+user-profile-name helloWorld
+سلام_دنیا سلامدنیا
+```
