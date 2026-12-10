@@ -33494,6 +33494,28 @@ fn emb_66() -> Str:
     p.push("        return 30")
     p.push("    return 31")
     p.push("")
+    p.push("# هفتهٔ ایرانی از شنبه شروع می‌شود: 0 = شنبه .. 6 = جمعه")
+    p.push("global FA_WEEKDAYS = [\"شنبه\", \"یکشنبه\", \"دوشنبه\", \"سه‌شنبه\", \"چهارشنبه\", \"پنجشنبه\", \"جمعه\"]")
+    p.push("")
+    p.push("# جای روز در هفتهٔ ایرانی؛ ISO دوشنبه را 1 و یکشنبه را 7 می‌شمارد، ما شنبه را 0.")
+    p.push("pub fn weekday_index_fa(d: Date) -> Int:")
+    p.push("    let w = weekday_from_jdn(jdn_from_civil(d.year, d.month, d.day))")
+    p.push("    if w == 6:")
+    p.push("        return 0")
+    p.push("    if w == 7:")
+    p.push("        return 1")
+    p.push("    return w + 1")
+    p.push("")
+    p.push("pub fn weekday_name_fa(d: Date) -> Str:")
+    p.push("    return FA_WEEKDAYS[weekday_index_fa(d)]")
+    p.push("")
+    p.push("# اختلاف روزها با علامت: مثبت یعنی b بعد از a است.")
+    p.push("pub fn days_between(a: Date, b: Date) -> Int:")
+    p.push("    return days_from_civil(b.year, b.month, b.day) - days_from_civil(a.year, a.month, a.day)")
+    p.push("")
+    p.push("pub fn date_add_days(d: Date, n: Int) -> Date:")
+    p.push("    return civil_from_days(days_from_civil(d.year, d.month, d.day) + n)")
+    p.push("")
     p.push("# ---- wall clock <-> DateTime ----")
     p.push("")
     p.push("fn datetime_from_ms(ms: Int, offset_min: Int) -> DateTime:")
@@ -43073,7 +43095,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "582618701-995344031"
+    return "379599167-239669597"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -11340,3 +11340,25 @@ print(ri.keys_between(2, 3), ri.keys_between(5, 9).len())
 ["user.age", "user.name"] [2, 1]
 [2, 3] 0
 ```
+## مرجع ۱۸۷ — روز هفته و حساب روزها در `gh.time`: `weekday_name_fa` و`days_between` و`date_add_days`
+
+هفته در ایران از شنبه شروع می‌شود، ولی `weekday_from_jdn` شمارهٔ ISO می‌دهد (دوشنبه ۱، یکشنبه ۷). این دو تابع همان اختلاف را برمی‌دارند:
+
+- `weekday_index_fa(d)`: شنبه ۰، یکشنبه ۱، …، جمعه ۶.
+- `weekday_name_fa(d)`: نام فارسی همان روز.
+- `days_between(a, b)`: تعداد روز از `a` تا `b` با علامت؛ مثبت یعنی `b` بعد از `a` است و `days_between(d, d)` صفر.
+- `date_add_days(d, n)`: تاریخ `n` روز بعد (`n` منفی یعنی قبل)؛ گذر از مرز ماه و سال و ۲۹ فوریه خودکار است.
+
+```ghoghnoos
+import gh.time
+
+let d = Date(year: 2026, month: 12, day: 12)
+print(weekday_name_fa(d), weekday_index_fa(d), jalali_fa(jalali_from_civil(d.year, d.month, d.day)))
+let e = date_add_days(d, 19)
+print(e.year, e.month, e.day, days_between(d, e), days_between(e, d))
+```
+```text
+شنبه 0 ۲۱ آذر ۱۴۰۵
+2026 12 31 19 -19
+```
+
