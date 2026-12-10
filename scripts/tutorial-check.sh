@@ -91,9 +91,9 @@ while [ $n -le $count ]; do
         continue
     fi
     if [ -f "$tmp/$n.mode" ]; then
-        got="$("$BIN" interp "$tmp/$n.gh" 2>&1)"
+        got="$(timeout 60 "$BIN" interp "$tmp/$n.gh" 2>&1 < /dev/null)"
     else
-        got="$("$BIN" run "$tmp/$n.gh" 2>&1)"
+        got="$(timeout 60 "$BIN" run "$tmp/$n.gh" 2>&1 < /dev/null)"
     fi
     if ! diff -q <(printf '%s\n' "$got") "$tmp/$n.txt" >/dev/null; then
         echo "FAIL  tutorial: نمونهٔ $n با خروجی نوشته‌شده یکی نیست"
