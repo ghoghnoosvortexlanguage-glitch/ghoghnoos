@@ -517,3 +517,24 @@ pub fn round_to(x: Float, places: Int) -> Float:
     if places < 0:
         return float(round_f(x / scale)) * scale
     return float(round_f(x * scale)) / scale
+
+# همان clamp برای صحیح: کران پایین و بالا هر دو بسته‌اند (lo و hi خودشان مجازند).
+pub fn clamp_i(x: Int, lo: Int, hi: Int) -> Int:
+    if x < lo:
+        return lo
+    if x > hi:
+        return hi
+    return x
+
+# نگاشت خطی از بازهٔ [a1, a2] به [b1, b2]. بازهٔ تهی (a1 == a2) مقدار b1 می‌دهد،
+# نه تقسیم بر صفر. نگاشت بیرون از بازه برون‌یابی می‌کند؛ برای بریدن، clamp_f را روی نتیجه بگذار.
+pub fn map_range(x: Float, a1: Float, a2: Float, b1: Float, b2: Float) -> Float:
+    if a1 == a2:
+        return b1
+    return b1 + (x - a1) * (b2 - b1) / (a2 - a1)
+
+# سهم درصدی: part از whole، بین ۰ و ۱۰۰. کل صفر ⇒ ۰.۰ (نه تقسیم بر صفر).
+pub fn percent_of(part: Float, whole: Float) -> Float:
+    if whole == 0.0:
+        return 0.0
+    return part * 100.0 / whole

@@ -22,3 +22,7 @@ Some(0.0) None None
 true true true false false false
 1 1 2 4 1024
 4611686018427387904 0
+3 1 3 -5
+50.0 100.0
+1.5 1.5
+12.5 0.0 0.0

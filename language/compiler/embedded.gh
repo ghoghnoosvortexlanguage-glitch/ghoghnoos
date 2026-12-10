@@ -23278,6 +23278,27 @@ fn emb_49() -> Str:
     p.push("        return float(round_f(x / scale)) * scale")
     p.push("    return float(round_f(x * scale)) / scale")
     p.push("")
+    p.push("# همان clamp برای صحیح: کران پایین و بالا هر دو بسته‌اند (lo و hi خودشان مجازند).")
+    p.push("pub fn clamp_i(x: Int, lo: Int, hi: Int) -> Int:")
+    p.push("    if x < lo:")
+    p.push("        return lo")
+    p.push("    if x > hi:")
+    p.push("        return hi")
+    p.push("    return x")
+    p.push("")
+    p.push("# نگاشت خطی از بازهٔ [a1, a2] به [b1, b2]. بازهٔ تهی (a1 == a2) مقدار b1 می‌دهد،")
+    p.push("# نه تقسیم بر صفر. نگاشت بیرون از بازه برون‌یابی می‌کند؛ برای بریدن، clamp_f را روی نتیجه بگذار.")
+    p.push("pub fn map_range(x: Float, a1: Float, a2: Float, b1: Float, b2: Float) -> Float:")
+    p.push("    if a1 == a2:")
+    p.push("        return b1")
+    p.push("    return b1 + (x - a1) * (b2 - b1) / (a2 - a1)")
+    p.push("")
+    p.push("# سهم درصدی: part از whole، بین ۰ و ۱۰۰. کل صفر ⇒ ۰.۰ (نه تقسیم بر صفر).")
+    p.push("pub fn percent_of(part: Float, whole: Float) -> Float:")
+    p.push("    if whole == 0.0:")
+    p.push("        return 0.0")
+    p.push("    return part * 100.0 / whole")
+    p.push("")
     return p.join("\n")
 
 fn emb_50() -> Str:
@@ -42062,7 +42083,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "590534442-985062423"
+    return "611833082-19561778"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
