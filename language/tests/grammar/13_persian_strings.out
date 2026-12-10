@@ -97,3 +97,7 @@ hello-world a-b
 سلام-دنیا a-b  نسخه-2-1
 3 0 0 1
 ARK سد  X
+true false false false
+a/b /b x a
+b /a/b/c a/c
+/a / / . a/b .

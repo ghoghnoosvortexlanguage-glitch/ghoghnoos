@@ -138,3 +138,8 @@ print(slugify("Hello, World!"), slugify("  a  b "), slugify(""))
 print(slugify("سلام دنیا"), slugify("a & b!"), slugify("___"), slugify("نسخه 2.1"))
 print(count_words("  یک  دو\tسه\n"), count_words(""), count_words("   "), count_words("a"))
 print(initials("Ali Reza Karimi"), initials("سلام دنیا"), initials(""), initials("  x"))
+# G412: path building — an absolute second part replaces the first, parents of "/" and of a bare name
+print(is_abs("/a"), is_abs("a"), is_abs("~"), is_abs(""))
+print(path_join("a", "b"), path_join("a/", "/b"), path_join("", "x"), path_join("a", ""))
+print(path_join("a", "../b"), path_join("/a/b", "c"), path_join("a", "./b/../c"))
+print(path_parent("/a/b"), path_parent("/a"), path_parent("/"), path_parent("a"), path_parent("a/b/c"), path_parent("./a"))

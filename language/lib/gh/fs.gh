@@ -215,3 +215,33 @@ pub fn rel_path(base: Str, target: Str) -> Str:
     if starts_with(t, prefix):
         return substr(t, len(prefix), len(t) - len(prefix))
     return t
+
+# آیا مسیر مطلق است؟ فقط «/» ابتدایی ملاک است؛ «~» مطلق نیست چون پوسته آن را باز می‌کند، نه ما
+pub fn is_abs(p: Str) -> Bool:
+    return starts_with(p, "/")
+
+# چسباندن دو بخش مسیر با یک «/» و سپس تمیز کردن؛ اگر بخش دوم مطلق باشد، اولی دور ریخته می‌شود
+pub fn path_join(a: Str, b: Str) -> Str:
+    if is_abs(b) or a == "":
+        return norm_path(b)
+    if b == "":
+        return norm_path(a)
+    return norm_path(a + "/" + b)
+
+# پوشهٔ پدر پس از تمیز کردن: پدر «/» خود «/» است و پدر نام تک‌بخشی «.»،
+# چون در فضای مسیرهای نسبی پدر یک نام همان پوشهٔ جاری است
+pub fn path_parent(p: Str) -> Str:
+    let n = norm_path(p)
+    if n == "/" or n == ".":
+        return n
+    var cut = 0 - 1
+    var i = 0
+    for c in chars(n):
+        if c == "/":
+            cut = i
+        i = i + 1
+    if cut < 0:
+        return "."
+    if cut == 0:
+        return "/"
+    return substr(n, 0, cut)

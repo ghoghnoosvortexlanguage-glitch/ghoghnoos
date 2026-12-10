@@ -21126,6 +21126,36 @@ fn emb_43() -> Str:
     p.push("        return substr(t, len(prefix), len(t) - len(prefix))")
     p.push("    return t")
     p.push("")
+    p.push("# آیا مسیر مطلق است؟ فقط «/» ابتدایی ملاک است؛ «~» مطلق نیست چون پوسته آن را باز می‌کند، نه ما")
+    p.push("pub fn is_abs(p: Str) -> Bool:")
+    p.push("    return starts_with(p, \"/\")")
+    p.push("")
+    p.push("# چسباندن دو بخش مسیر با یک «/» و سپس تمیز کردن؛ اگر بخش دوم مطلق باشد، اولی دور ریخته می‌شود")
+    p.push("pub fn path_join(a: Str, b: Str) -> Str:")
+    p.push("    if is_abs(b) or a == \"\":")
+    p.push("        return norm_path(b)")
+    p.push("    if b == \"\":")
+    p.push("        return norm_path(a)")
+    p.push("    return norm_path(a + \"/\" + b)")
+    p.push("")
+    p.push("# پوشهٔ پدر پس از تمیز کردن: پدر «/» خود «/» است و پدر نام تک‌بخشی «.»،")
+    p.push("# چون در فضای مسیرهای نسبی پدر یک نام همان پوشهٔ جاری است")
+    p.push("pub fn path_parent(p: Str) -> Str:")
+    p.push("    let n = norm_path(p)")
+    p.push("    if n == \"/\" or n == \".\":")
+    p.push("        return n")
+    p.push("    var cut = 0 - 1")
+    p.push("    var i = 0")
+    p.push("    for c in chars(n):")
+    p.push("        if c == \"/\":")
+    p.push("            cut = i")
+    p.push("        i = i + 1")
+    p.push("    if cut < 0:")
+    p.push("        return \".\"")
+    p.push("    if cut == 0:")
+    p.push("        return \"/\"")
+    p.push("    return substr(n, 0, cut)")
+    p.push("")
     return p.join("\n")
 
 fn emb_44() -> Str:
@@ -42598,7 +42628,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "109096219-121603786"
+    return "609719006-333353237"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
