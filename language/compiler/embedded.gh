@@ -31936,6 +31936,43 @@ fn emb_63() -> Str:
     p.push("pub fn split_lines(text: Str) -> [Str]:")
     p.push("    return normalize_newlines(text).lines()")
     p.push("")
+    p.push("# وسط‌چین در عرض داده‌شده؛ اگر کم‌تر از یک فاصلهٔ کامل باشد، فاصلهٔ اضافه سمت راست")
+    p.push("# می‌رود تا متن با متن‌های چپ‌چین هم‌تراز بماند.")
+    p.push("pub fn center(s: Str, width: Int, fill: Str) -> Str:")
+    p.push("    let n = width - len(s)")
+    p.push("    if n <= 0:")
+    p.push("        return s")
+    p.push("    let left = n / 2")
+    p.push("    return pad_left(\"\", left, fill) + s + pad_right(\"\", n - left, fill)")
+    p.push("")
+    p.push("# تکرار متن n بار؛ n صفر یا منفی رشتهٔ تهی می‌دهد، نه خطا")
+    p.push("pub fn str_repeat(s: Str, n: Int) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        out = out + s")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
+    p.push("# یک نویسه سفید است اگر خودش را trim به تهی برساند — همان تعریف trim،")
+    p.push("# پس دو تابع هیچ‌وقت سر فاصله‌های یونیکد با هم اختلاف پیدا نمی‌کنند")
+    p.push("fn ws_at(s: Str, i: Int) -> Bool:")
+    p.push("    return trim(char_at(s, i)) == \"\"")
+    p.push("")
+    p.push("# بریدن فاصله‌های ابتدا یا انتها؛ trim هر دو طرف را می‌برد، این دو یکی را")
+    p.push("pub fn trim_start(s: Str) -> Str:")
+    p.push("    var a = 0")
+    p.push("    let n = len(s)")
+    p.push("    while a < n and ws_at(s, a):")
+    p.push("        a = a + 1")
+    p.push("    return substr(s, a, n - a)")
+    p.push("")
+    p.push("pub fn trim_end(s: Str) -> Str:")
+    p.push("    var b = len(s) - 1")
+    p.push("    while b >= 0 and ws_at(s, b):")
+    p.push("        b = b - 1")
+    p.push("    return substr(s, 0, b + 1)")
+    p.push("")
     return p.join("\n")
 
 fn emb_64() -> Str:
@@ -41738,7 +41775,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "22259468-989647028"
+    return "572972457-886038996"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

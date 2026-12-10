@@ -71,3 +71,40 @@ pub fn normalize_newlines(text: Str) -> Str:
 # مثل `lines()`، متن پایانیافته با خط نو خط خالی آخر دارد.
 pub fn split_lines(text: Str) -> [Str]:
     return normalize_newlines(text).lines()
+
+# وسط‌چین در عرض داده‌شده؛ اگر کم‌تر از یک فاصلهٔ کامل باشد، فاصلهٔ اضافه سمت راست
+# می‌رود تا متن با متن‌های چپ‌چین هم‌تراز بماند.
+pub fn center(s: Str, width: Int, fill: Str) -> Str:
+    let n = width - len(s)
+    if n <= 0:
+        return s
+    let left = n / 2
+    return pad_left("", left, fill) + s + pad_right("", n - left, fill)
+
+# تکرار متن n بار؛ n صفر یا منفی رشتهٔ تهی می‌دهد، نه خطا
+pub fn str_repeat(s: Str, n: Int) -> Str:
+    var out = ""
+    var i = 0
+    while i < n:
+        out = out + s
+        i = i + 1
+    return out
+
+# یک نویسه سفید است اگر خودش را trim به تهی برساند — همان تعریف trim،
+# پس دو تابع هیچ‌وقت سر فاصله‌های یونیکد با هم اختلاف پیدا نمی‌کنند
+fn ws_at(s: Str, i: Int) -> Bool:
+    return trim(char_at(s, i)) == ""
+
+# بریدن فاصله‌های ابتدا یا انتها؛ trim هر دو طرف را می‌برد، این دو یکی را
+pub fn trim_start(s: Str) -> Str:
+    var a = 0
+    let n = len(s)
+    while a < n and ws_at(s, a):
+        a = a + 1
+    return substr(s, a, n - a)
+
+pub fn trim_end(s: Str) -> Str:
+    var b = len(s) - 1
+    while b >= 0 and ws_at(s, b):
+        b = b - 1
+    return substr(s, 0, b + 1)
