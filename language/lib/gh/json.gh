@@ -568,3 +568,31 @@ fn json_equal(a: Json, b: Json) -> Bool:
             return false
         i = i + 1
     return true
+
+# کلیدهای یک شیء به ترتیب سند. گرهٔ دیگر (آرایه، عدد، null) فهرست تهی می‌دهد.
+# فهرست کپی می‌شود تا بردنِ کلید تازه به آن، خودِ سند را عوض نکند.
+fn json_keys(j: Json) -> [Str]:
+    var out: [Str] = []
+    if j.k == 5:
+        for k in j.keys:
+            out.push(k)
+    return out
+
+# اعضای یک آرایه به ترتیب سند. گرهٔ دیگر فهرست تهی می‌دهد — همان جداسازی `json_path`
+# که «آرایهٔ خالی» را از «آرایه نیست» با `json_type_name` جدا می‌کند.
+fn json_items(j: Json) -> [Json]:
+    var out: [Json] = []
+    if j.k == 4:
+        for it in j.items:
+            out.push(json_copy(it))
+    return out
+
+# نگاشت روی اعضای آرایه: `json_map(j, f)`. نتیجه آرایهٔ تازه است و سند ورودی دست‌نخورده
+# می‌ماند؛ روی گرهٔ غیرآرایه `null` می‌دهد، چون آرایه‌ای نیست که نگاشت شود.
+fn json_map(j: Json, f: Fn(Json) -> Json) -> Json:
+    if j.k != 4:
+        return json_null()
+    var out: [Json] = []
+    for it in j.items:
+        out.push(f(it))
+    return json_array(out)

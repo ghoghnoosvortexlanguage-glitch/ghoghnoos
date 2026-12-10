@@ -11006,3 +11006,34 @@ hello-world a-b
 3 0
 ARK سد
 ```
+
+## مرجع ۱۷۳ — پیمایش سند در `gh.json`: `json_keys`، `json_items`، `json_map`
+
+سند را که خواندید، قدم بعدی پیمایشش است: کلیدهای یک شیء، اعضای یک آرایه، و تغییر همهٔ اعضا. سه تابع تازه همین کار را می‌کنند و هر سه یک قاعده را رعایت می‌کنند: **گرهٔ نامناسب خطا نمی‌دهد، فهرست تهی می‌دهد.**
+
+- `json_keys(j)` کلیدهای شیء را به ترتیب سند می‌دهد. روی آرایه یا عدد یا `null` فهرست تهی می‌دهد، نه استثنا؛ اگر باید «شیء است یا نه» را بدانید، `json_type_name(j) == "object"` را بپرسید.
+- `json_items(j)` اعضای آرایه را به ترتیب سند می‌دهد و هر عضو را کپی می‌کند، پس تغییر نتیجه سند اصلی را دست نمی‌زند.
+- `json_map(j, f)` یک تابع روی همهٔ اعضای آرایه می‌زند و **آرایهٔ تازه** می‌دهد؛ سند ورودی دست‌نخورده می‌ماند. روی گرهٔ غیرآرایه `null` می‌دهد، چون آرایه‌ای نیست که نگاشت شود.
+
+کپی‌بودن نتیجه در عمل دیده می‌شود: `json_keys` را در یک `var` می‌گیریم و کلیدی به آن اضافه می‌کنیم؛ سند اصلی همان سه کلید را دارد و فهرست ما چهار تا.
+
+```ghoghnoos
+import gh.json
+
+let doc = json_parse("{\"a\":1,\"b\":[1,2],\"c\":{\"d\":true}}").unwrap()
+print(json_keys(doc).join(","), json_len(doc))
+print(json_items(json_get(doc, "b")).len(), json_items(doc).len())
+let dbl = (x: Json) => json_number(json_num(x) * 2.0)
+print(json_write(json_map(json_get(doc, "b"), dbl)))
+print(json_type_name(json_map(doc, dbl)))
+var ks = json_keys(doc)
+ks.push("zzz")
+print(json_keys(doc).len(), ks.len())
+```
+```text
+a,b,c 3
+2 0
+[2.0,4.0]
+null
+3 4
+```
