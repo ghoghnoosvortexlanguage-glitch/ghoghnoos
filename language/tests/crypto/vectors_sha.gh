@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Official test vectors: SHA-256 (FIPS 180-4 / NIST examples), HMAC-SHA256 and HMAC-SHA384 (RFC 4231 cases 1, 2, 6), HKDF (RFC 5869 case 1)
+# Official test vectors: SHA-256 (FIPS 180-4 / NIST examples), HMAC-SHA256 and HMAC-SHA384 (RFC 4231 cases 1, 2, 6), HKDF (RFC 5869 case 1), base64 (RFC 4648 §10)
 import gh.crypto
 
 fn check(name: Str, got: Str, want: Str):
@@ -44,3 +44,21 @@ check("sha512 abc", hex(sha512(text_bytes("abc"))), "ddaf35a193617abacc417349ae2
 check("sha384 abc", hex(sha384(text_bytes("abc"))), "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7")
 check("sha384 empty", hex(sha384([])), "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b")
 check("sha512 896 bits", hex(sha512(text_bytes("abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu"))), "8e959b75dae313da8cf4f72814fc143f8f7779c6eb9f7fa17299aeadb6889018501d289e4900f7e4331b99dec4b5433ac7d329eeb6dd26545e96e55b874be909")
+
+# base64 (RFC 4648 §10): the test-vector strings, binary bytes, and the PEM-style wrapped body
+check("base64 empty", base64_encode([]), "")
+check("base64 f", base64_encode(text_bytes("f")), "Zg==")
+check("base64 fo", base64_encode(text_bytes("fo")), "Zm8=")
+check("base64 foo", base64_encode(text_bytes("foo")), "Zm9v")
+check("base64 foob", base64_encode(text_bytes("foob")), "Zm9vYg==")
+check("base64 fooba", base64_encode(text_bytes("fooba")), "Zm9vYmE=")
+check("base64 foobar", base64_encode(text_bytes("foobar")), "Zm9vYmFy")
+check("base64 binary bytes", base64_encode([0, 255, 1, 2]), "AP8BAg==")
+check("base64 decode ascii", hex(base64_decode("Zm9vYmFy")), "666f6f626172")
+check("base64 decode binary", hex(base64_decode("AP8BAg==")), "00ff0102")
+check("base64 decode wrapped", hex(base64_decode("Zm9v\nYmFy")), "666f6f626172")
+check("base64 decode padded tail", hex(base64_decode("Zg==")), "66")
+var round: [Int] = []
+for i in 0..256:
+    round.push(i)
+check("base64 round trip 0..255", hex(base64_decode(base64_encode(round))), hex(round))
