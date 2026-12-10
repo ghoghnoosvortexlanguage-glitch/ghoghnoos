@@ -2,6 +2,7 @@
 import gh.math
 import gh.strings
 import gh.regex
+import gh.csv
 
 # Code is always English (D-037); strings and messages may be Persian.
 struct Point:
@@ -34,3 +35,10 @@ let ls = split_lines("a\r\nb\rc\nd")
 print(len(ls), ls[0], ls[1], ls[2], ls[3])
 print(normalize_newlines("x\r\ny\rz") == "x\ny\nz")
 print(split_lines("a\r\n").join("|"), split_lines("one\rtwo").len())
+
+let csvrows = csv_parse("a,b,c\r\n1,2,3\r\n")
+print(len(csvrows), csvrows[0].join("|"), csvrows[1].join("|"))
+print(csv_parse("\"x,y\",\"he said \"\"hi\"\"\",z\n")[0].join("|"))
+print(len(csv_parse("")), len(csv_parse("\n")))
+print(csv_line(["a", "b,c", "d\"e"]))
+print(csv_parse("a,,b")[0].join("|"))

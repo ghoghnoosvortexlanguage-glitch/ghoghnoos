@@ -1,0 +1,75 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gh.csv: خواندن و نوشتن CSV بر پایهٔ RFC 4180.
+#   csv_parse(text)      → ردیف‌ها و خانه‌ها؛ نقل‌قول، ویرگول و خط نو درون خانه پشتیبانی می‌شود
+#   csv_field(s)         → یک خانه با نقل‌قول‌گذاری لازم
+#   csv_line(fields)     → یک ردیف، بی پایان‌خط
+#   csv_write(rows)      → همهٔ ردیف‌ها با خط نو در پایان هر ردیف
+# پایان‌خط‌های ویندوزی پیش از خواندن یک‌شکل می‌شوند؛ متنِ نوشته‌شده همیشه LF است.
+
+import gh.strings
+
+# یک خانه؛ فقط وقتی نقل‌قول می‌گیرد که ویرگول، نقل‌قول یا خط نو داشته باشد.
+fn csv_field(s: Str) -> Str:
+    if not (contains(s, ",") or contains(s, "\"") or contains(s, "\n") or contains(s, "\r")):
+        return s
+    return "\"" + replace(s, "\"", "\"\"") + "\""
+
+# یک ردیف با خانه‌هایش، بی پایان‌خط.
+fn csv_line(fields: [Str]) -> Str:
+    var parts: [Str] = []
+    for f in fields:
+        parts.push(csv_field(f))
+    return parts.join(",")
+
+# همهٔ ردیف‌ها؛ پایان هر ردیف یک LF. ردیف تهی هم یک ردیف است.
+fn csv_write(rows: [[Str]]) -> Str:
+    var out: [Str] = []
+    for r in rows:
+        out.push(csv_line(r) + "\n")
+    return out.join("")
+
+# خواندن CSV به ردیف‌ها. متن تهی هیچ ردیفی نمی‌دهد، خط نو پایانی ردیف خالی اضافه نمی‌کند،
+# و ردیف کوتاه‌تر از بقیه کوتاه می‌ماند (بی‌پرکردن با خانهٔ خالی).
+fn csv_parse(text: Str) -> [[Str]]:
+    let s = normalize_newlines(text)
+    var rows: [[Str]] = []
+    var row: [Str] = []
+    var chars: [Str] = []
+    var in_q = false
+    var started = false
+    var i = 0
+    while i < len(s):
+        let c = char_at(s, i)
+        if in_q:
+            if c == "\"":
+                if i + 1 < len(s) and char_at(s, i + 1) == "\"":
+                    chars.push("\"")
+                    i = i + 1
+                else:
+                    in_q = false
+            else:
+                chars.push(c)
+        else:
+            if c == "\"" and len(chars) == 0:
+                in_q = true
+                started = true
+            else:
+                if c == ",":
+                    row.push(chars.join(""))
+                    chars = []
+                    started = true
+                else:
+                    if c == "\n":
+                        row.push(chars.join(""))
+                        rows.push(row)
+                        row = []
+                        chars = []
+                        started = false
+                    else:
+                        chars.push(c)
+                        started = true
+        i = i + 1
+    if started or len(chars) > 0 or len(row) > 0:
+        row.push(chars.join(""))
+        rows.push(row)
+    return rows
