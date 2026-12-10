@@ -4,6 +4,9 @@
 #   csv_field(s)         → یک خانه با نقل‌قول‌گذاری لازم
 #   csv_line(fields)     → یک ردیف، بی پایان‌خط
 #   csv_write(rows)      → همهٔ ردیف‌ها با خط نو در پایان هر ردیف
+#   csv_col_index(header, name) → جای ستون با نامش، یا None
+#   csv_column(rows, i)  → مقادیر یک ستون، ردیف‌های کوتاه‌تر کنار گذاشته می‌شوند
+#   csv_width(rows)      → پهن‌ترین ردیف
 # پایان‌خط‌های ویندوزی پیش از خواندن یک‌شکل می‌شوند؛ متنِ نوشته‌شده همیشه LF است.
 
 import gh.strings
@@ -27,6 +30,36 @@ fn csv_write(rows: [[Str]]) -> Str:
     for r in rows:
         out.push(csv_line(r) + "\n")
     return out.join("")
+
+# G412: سرصفحه و ستون — جای ستون با نامش، مقادیر یک ستون، و پهنای ردیف‌ها
+#   csv_col_index(["id", "name"], "name")   # Some(1)
+#   csv_column([["a", "1"], ["b", "2"]], 1) # ["1", "2"]
+#   csv_width([["a"], ["b", "c"]])          # 2
+
+# جای ستون با نامش در ردیف سرصفحه؛ نبودنش None است، نه منفی یک
+fn csv_col_index(header: [Str], name: Str) -> Option[Int]:
+    for i in 0..len(header):
+        if header[i] == name:
+            return Some(i)
+    return None
+
+# مقادیر یک ستون به ترتیب ردیف‌ها؛ ردیفِ کوتاه‌تر از آن ستون دور ریخته می‌شود، نه پر
+fn csv_column(rows: [[Str]], i: Int) -> [Str]:
+    var out: [Str] = []
+    if i < 0:
+        return out
+    for r in rows:
+        if i < len(r):
+            out.push(r[i])
+    return out
+
+# پهن‌ترین ردیف؛ برای دیدن ناهم‌عرضی فایل. فهرست تهی صفر می‌دهد
+fn csv_width(rows: [[Str]]) -> Int:
+    var w = 0
+    for r in rows:
+        if len(r) > w:
+            w = len(r)
+    return w
 
 # خواندن CSV به ردیف‌ها. متن تهی هیچ ردیفی نمی‌دهد، خط نو پایانی ردیف خالی اضافه نمی‌کند،
 # و ردیف کوتاه‌تر از بقیه کوتاه می‌ماند (بی‌پرکردن با خانهٔ خالی).

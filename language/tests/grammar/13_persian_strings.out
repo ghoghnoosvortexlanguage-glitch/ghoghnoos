@@ -87,3 +87,9 @@ key | value=more | 2
 no-sep |  | 2
  | lead
 a/b
+Some(1) None
+name|ali|sara id|1|2
+0 0
+2 3 0
+None Some(0)
+2 b
