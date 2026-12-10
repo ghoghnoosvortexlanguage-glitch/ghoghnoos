@@ -17853,6 +17853,28 @@ fn emb_38() -> Str:
     p.push("            j = j + 1")
     p.push("        return SortedStrMap(ks, vs)")
     p.push("")
+    p.push("# شمارش تکرار هر رشته؛ نقشه بر اساس کلید مرتب می‌ماند، پس پیمایشش پایدار است")
+    p.push("pub fn freq_str(xs: [Str]) -> SortedStrMap[Int]:")
+    p.push("    var m: SortedStrMap[Int] = SortedStrMap([], [])")
+    p.push("    for x in xs:")
+    p.push("        var n = 0")
+    p.push("        let cur = m.get(x)")
+    p.push("        if cur.is_some():")
+    p.push("            n = cur.unwrap()")
+    p.push("        m = m.put(x, n + 1)")
+    p.push("    return m")
+    p.push("")
+    p.push("# شمارش تکرار هر عدد؛ همان رفتار freq_str برای کلید صحیح")
+    p.push("pub fn freq_int(xs: [Int]) -> SortedIntMap[Int]:")
+    p.push("    var m: SortedIntMap[Int] = SortedIntMap([], [])")
+    p.push("    for x in xs:")
+    p.push("        var n = 0")
+    p.push("        let cur = m.get(x)")
+    p.push("        if cur.is_some():")
+    p.push("            n = cur.unwrap()")
+    p.push("        m = m.put(x, n + 1)")
+    p.push("    return m")
+    p.push("")
     return p.join("\n")
 
 fn emb_39() -> Str:
@@ -42387,7 +42409,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "76715101-54030267"
+    return "433173527-911488381"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

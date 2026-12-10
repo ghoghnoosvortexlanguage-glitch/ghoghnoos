@@ -10885,3 +10885,26 @@ print(both_ends([1, 2, 3, 4, 5, 6, 7], 2), both_ends([1, 2], 5), both_ends([1, 2
 true b
 [1, 2, 6, 7] [1, 2] []
 ```
+
+## مرجع ۱۶۸ — شمارش تکرار در `gh.collections`: `freq_str`، `freq_int`
+
+شمارش تکرار واژه‌ها یا عددها الگوی پرتکراری است و با نقشهٔ مرتب یک فراخوان می‌شود:
+
+- `freq_str(xs)` یک `SortedStrMap[Int]` می‌دهد و `freq_int(xs)` یک `SortedIntMap[Int]`؛ مقدار هر کلید تعداد تکرار است.
+- کلیدها مرتب می‌مانند، پس `keys()` و `vals()` ترتیب پایدار دارند و پیمایش نتیجه از اجرا به اجرا یکی است.
+- کلیدی که در ورودی نبوده `get` رویش `None` می‌دهد، و فهرست خالی نقشهٔ خالی می‌دهد.
+
+```ghoghnoos
+import gh.collections
+
+let f = freq_str(["b", "a", "b", "c", "b"])
+print(f.keys(), f.vals())
+print(f.get("b").unwrap(), f.get("z").is_none())
+let g = freq_int([3, 1, 3, 2])
+print(g.keys(), g.vals())
+```
+```text
+["a", "b", "c"] [1, 3, 1]
+3 true
+[1, 2, 3] [1, 1, 2]
+```

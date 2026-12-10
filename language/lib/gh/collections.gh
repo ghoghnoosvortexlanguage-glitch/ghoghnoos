@@ -451,3 +451,25 @@ impl SortedStrMap[T]:
                 vs.push(self.vals[j])
             j = j + 1
         return SortedStrMap(ks, vs)
+
+# شمارش تکرار هر رشته؛ نقشه بر اساس کلید مرتب می‌ماند، پس پیمایشش پایدار است
+pub fn freq_str(xs: [Str]) -> SortedStrMap[Int]:
+    var m: SortedStrMap[Int] = SortedStrMap([], [])
+    for x in xs:
+        var n = 0
+        let cur = m.get(x)
+        if cur.is_some():
+            n = cur.unwrap()
+        m = m.put(x, n + 1)
+    return m
+
+# شمارش تکرار هر عدد؛ همان رفتار freq_str برای کلید صحیح
+pub fn freq_int(xs: [Int]) -> SortedIntMap[Int]:
+    var m: SortedIntMap[Int] = SortedIntMap([], [])
+    for x in xs:
+        var n = 0
+        let cur = m.get(x)
+        if cur.is_some():
+            n = cur.unwrap()
+        m = m.put(x, n + 1)
+    return m
