@@ -101,3 +101,9 @@ true false false false
 a/b /b x a
 b /a/b/c a/c
 /a / / . a/b .
+<table><thead><tr><th scope="col">a</th><th scope="col">b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr><tr><td>3</td><td></td></tr></tbody></table>
+<table class="t"><tbody><tr><td>x</td><td>y</td></tr></tbody></table>
+<table class="t"><thead><tr><th scope="col">a</th></tr></thead></table>
+<table></table>
+<table><thead><tr><th scope="col">&lt;a&gt;</th></tr></thead><tbody><tr><td>&amp;</td></tr></tbody></table>
+<table><thead><tr><th scope="col">a</th><th scope="col">b</th><th scope="col"></th></tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td></tr></tbody></table>

@@ -11058,3 +11058,25 @@ true false false
 a/b /b b
 /a / .
 ```
+
+## مرجع ۱۷۵ — جدول HTML در `gh.page`: `table(headers, rows, cls)`
+
+ساختن جدول دستی سه اشتباه رایج دارد: خانه‌ای که escape نشده، ردیفی که یک خانه کم دارد و ستون‌ها را ناتراز می‌کند، و سرصفحه‌ای که با ردیف‌های بلندتر هم‌عرض نیست. `table` هر سه را می‌بندد.
+
+- `headers` می‌تواند فهرست تهی باشد؛ آن‌وقت `<thead>` ساخته نمی‌شود و جدول فقط `<tbody>` دارد.
+- هر خانه با `esc` می‌رود، پس `"<a>"` به `&lt;a&gt;` و `"&"` به `&amp;` تبدیل می‌شود، نه تگ واقعی.
+- عرض جدول بیشینهٔ عرض سرصفحه و همهٔ ردیف‌هاست. ردیف کوتاه با خانهٔ خالی پر می‌شود؛ ردیفی که از سرصفحه بلندتر است **داده‌اش را نگه می‌دارد** و در عوض سرصفحه یک `th` خالی می‌گیرد تا تراز بماند.
+- `cls` نام کلاس است و اگر تهی باشد هیچ ویژگی‌ای اضافه نمی‌شود؛ جدول کاملاً تهی هم `<table></table>` می‌دهد، نه خطا.
+
+```ghoghnoos
+import gh.page
+
+print(table(["a", "b"], [["1", "2"], ["3"]], ""))
+print(table([], [["x", "y"]], "t"))
+print(table(["<a>"], [["&"]], ""))
+```
+```text
+<table><thead><tr><th scope="col">a</th><th scope="col">b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr><tr><td>3</td><td></td></tr></tbody></table>
+<table class="t"><tbody><tr><td>x</td><td>y</td></tr></tbody></table>
+<table><thead><tr><th scope="col">&lt;a&gt;</th></tr></thead><tbody><tr><td>&amp;</td></tr></tbody></table>
+```

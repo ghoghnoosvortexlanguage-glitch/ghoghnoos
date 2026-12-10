@@ -5,6 +5,7 @@ import gh.regex
 import gh.csv
 import gh.fs
 import gh.unicode
+import gh.page
 
 # Code is always English (D-037); strings and messages may be Persian.
 struct Point:
@@ -143,3 +144,10 @@ print(is_abs("/a"), is_abs("a"), is_abs("~"), is_abs(""))
 print(path_join("a", "b"), path_join("a/", "/b"), path_join("", "x"), path_join("a", ""))
 print(path_join("a", "../b"), path_join("/a/b", "c"), path_join("a", "./b/../c"))
 print(path_parent("/a/b"), path_parent("/a"), path_parent("/"), path_parent("a"), path_parent("a/b/c"), path_parent("./a"))
+# G412: HTML table — cells escaped, short rows padded, a longer row keeps its data and pads the header
+print(table(["a", "b"], [["1", "2"], ["3"]], ""))
+print(table([], [["x", "y"]], "t"))
+print(table(["a"], [], "t"))
+print(table([], [], ""))
+print(table(["<a>"], [["&"]], ""))
+print(table(["a", "b"], [["1", "2", "3"]], ""))

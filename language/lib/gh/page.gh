@@ -134,3 +134,36 @@ fn document(title: Str, lang: Str, dir: Str, head_extra: Str, body: Str) -> Str:
     head.push(el_text("title", "", title))
     head.push(head_extra)
     return "<!doctype html>\n" + el("html", attr("lang", lang) + attr("dir", dir), el("head", "", head.join("")) + el("body", "", body))
+
+# جدول: سرصفحهٔ اختیاری (فهرست تهی یعنی بی‌سرصفحه) و ردیف‌هایی که لازم نیست هم‌عرض باشند.
+# هر خانه escape می‌شود. ردیف کوتاه با خانهٔ خالی پر می‌شود تا ستون‌ها نترازند،
+# ولی ردیف بلندتر از سرصفحه خانه‌های اضافه‌اش را نگه می‌دارد: داده را دور نمی‌ریزیم.
+fn table(headers: [Str], rows: [[Str]], cls: Str) -> Str:
+    var attrs = ""
+    if cls != "":
+        attrs = attr("class", cls)
+    var w = len(headers)
+    for r in rows:
+        if len(r) > w:
+            w = len(r)
+    var inner = ""
+    if len(headers) > 0:
+        var hr: [Str] = []
+        for i in 0..w:
+            var t = ""
+            if i < len(headers):
+                t = headers[i]
+            hr.push(el_text("th", attr("scope", "col"), t))
+        inner = inner + el("thead", "", el("tr", "", hr.join("")))
+    var body_rows: [Str] = []
+    for r in rows:
+        var cells: [Str] = []
+        for i in 0..w:
+            var t = ""
+            if i < len(r):
+                t = r[i]
+            cells.push(el_text("td", "", t))
+        body_rows.push(el("tr", "", cells.join("")))
+    if len(body_rows) > 0:
+        inner = inner + el("tbody", "", body_rows.join(""))
+    return el("table", attrs, inner)

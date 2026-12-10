@@ -30395,6 +30395,39 @@ fn emb_56() -> Str:
     p.push("    head.push(head_extra)")
     p.push("    return \"<!doctype html>\\n\" + el(\"html\", attr(\"lang\", lang) + attr(\"dir\", dir), el(\"head\", \"\", head.join(\"\")) + el(\"body\", \"\", body))")
     p.push("")
+    p.push("# جدول: سرصفحهٔ اختیاری (فهرست تهی یعنی بی‌سرصفحه) و ردیف‌هایی که لازم نیست هم‌عرض باشند.")
+    p.push("# هر خانه escape می‌شود. ردیف کوتاه با خانهٔ خالی پر می‌شود تا ستون‌ها نترازند،")
+    p.push("# ولی ردیف بلندتر از سرصفحه خانه‌های اضافه‌اش را نگه می‌دارد: داده را دور نمی‌ریزیم.")
+    p.push("fn table(headers: [Str], rows: [[Str]], cls: Str) -> Str:")
+    p.push("    var attrs = \"\"")
+    p.push("    if cls != \"\":")
+    p.push("        attrs = attr(\"class\", cls)")
+    p.push("    var w = len(headers)")
+    p.push("    for r in rows:")
+    p.push("        if len(r) > w:")
+    p.push("            w = len(r)")
+    p.push("    var inner = \"\"")
+    p.push("    if len(headers) > 0:")
+    p.push("        var hr: [Str] = []")
+    p.push("        for i in 0..w:")
+    p.push("            var t = \"\"")
+    p.push("            if i < len(headers):")
+    p.push("                t = headers[i]")
+    p.push("            hr.push(el_text(\"th\", attr(\"scope\", \"col\"), t))")
+    p.push("        inner = inner + el(\"thead\", \"\", el(\"tr\", \"\", hr.join(\"\")))")
+    p.push("    var body_rows: [Str] = []")
+    p.push("    for r in rows:")
+    p.push("        var cells: [Str] = []")
+    p.push("        for i in 0..w:")
+    p.push("            var t = \"\"")
+    p.push("            if i < len(r):")
+    p.push("                t = r[i]")
+    p.push("            cells.push(el_text(\"td\", \"\", t))")
+    p.push("        body_rows.push(el(\"tr\", \"\", cells.join(\"\")))")
+    p.push("    if len(body_rows) > 0:")
+    p.push("        inner = inner + el(\"tbody\", \"\", body_rows.join(\"\"))")
+    p.push("    return el(\"table\", attrs, inner)")
+    p.push("")
     return p.join("\n")
 
 fn emb_57() -> Str:
@@ -42628,7 +42661,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "609719006-333353237"
+    return "481378889-986906535"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
