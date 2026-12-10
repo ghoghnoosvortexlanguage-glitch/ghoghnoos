@@ -20937,6 +20937,29 @@ fn emb_43() -> Str:
     p.push("                files.push(r)")
     p.push("    return files.sorted()")
     p.push("")
+    p.push("# پسوند بدون نقطه: `file_ext(\"a.tar.gz\")` ⇒ `gz` (بر پایهٔ `base_name` داخلی).")
+    p.push("# نقطهٔ اولِ نام پنهان پسوند نیست (`.bashrc` پسوند ندارد)، نام بی‌نقطه رشتهٔ تهی")
+    p.push("# می‌دهد و نقطهٔ پوشهٔ مسیر هم پسوند نمی‌سازد (`dir.x/a`).")
+    p.push("pub fn file_ext(p: Str) -> Str:")
+    p.push("    let b = base_name(p)")
+    p.push("    var i = 0")
+    p.push("    var dot = -1")
+    p.push("    while i < len(b):")
+    p.push("        if char_at(b, i) == \".\":")
+    p.push("            dot = i")
+    p.push("        i = i + 1")
+    p.push("    if dot <= 0:")
+    p.push("        return \"\"")
+    p.push("    return substr(b, dot + 1, len(b) - dot - 1)")
+    p.push("")
+    p.push("# نام بدون پسوند: `file_stem(\"a.tar.gz\")` ⇒ `a.tar`؛ نام بی‌پسوند دست‌نخورده.")
+    p.push("pub fn file_stem(p: Str) -> Str:")
+    p.push("    let b = base_name(p)")
+    p.push("    let e = file_ext(p)")
+    p.push("    if len(e) == 0:")
+    p.push("        return b")
+    p.push("    return substr(b, 0, len(b) - len(e) - 1)")
+    p.push("")
     return p.join("\n")
 
 fn emb_44() -> Str:
@@ -41775,7 +41798,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "572972457-886038996"
+    return "789580171-399413700"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

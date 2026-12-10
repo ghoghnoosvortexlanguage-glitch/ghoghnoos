@@ -130,3 +130,26 @@ pub fn walk_paths(root: Str) -> [Str]:
             else:
                 files.push(r)
     return files.sorted()
+
+# پسوند بدون نقطه: `file_ext("a.tar.gz")` ⇒ `gz` (بر پایهٔ `base_name` داخلی).
+# نقطهٔ اولِ نام پنهان پسوند نیست (`.bashrc` پسوند ندارد)، نام بی‌نقطه رشتهٔ تهی
+# می‌دهد و نقطهٔ پوشهٔ مسیر هم پسوند نمی‌سازد (`dir.x/a`).
+pub fn file_ext(p: Str) -> Str:
+    let b = base_name(p)
+    var i = 0
+    var dot = -1
+    while i < len(b):
+        if char_at(b, i) == ".":
+            dot = i
+        i = i + 1
+    if dot <= 0:
+        return ""
+    return substr(b, dot + 1, len(b) - dot - 1)
+
+# نام بدون پسوند: `file_stem("a.tar.gz")` ⇒ `a.tar`؛ نام بی‌پسوند دست‌نخورده.
+pub fn file_stem(p: Str) -> Str:
+    let b = base_name(p)
+    let e = file_ext(p)
+    if len(e) == 0:
+        return b
+    return substr(b, 0, len(b) - len(e) - 1)

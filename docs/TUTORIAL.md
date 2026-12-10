@@ -10483,3 +10483,26 @@ print("[" + trim_start("  a  ") + "]", "[" + trim_end("  a  ") + "]")
 [ababab]
 [a  ] [  a]
 ```
+
+## مرجع ۱۵۱ — پسوند و نام فایل: `file_ext` و `file_stem`
+
+`base_name` و `dir_name` داخلی‌اند؛ آن‌چه در `gh.fs` کم بود، جداکردن پسوند از نام است.
+
+- `file_ext(p)` پسوند را **بدون نقطه** می‌دهد: `file_ext("a.tar.gz")` ⇒ `gz`. فقط آخرین نقطه پسوند می‌سازد، پس نام `a.tar` می‌ماند.
+- نقطهٔ اولِ نام پنهان پسوند نیست: `file_ext(".bashrc")` رشتهٔ تهی است و `file_stem(".bashrc")` همان `.bashrc` می‌ماند.
+- نقطهٔ پوشهٔ مسیر هم پسوند نمی‌سازد: `file_ext("dir.x/a")` تهی است.
+- `file_stem(p)` نام را بدون پسوند می‌دهد؛ نام بی‌پسوند دست‌نخورده می‌ماند.
+- هر دو روی `base_name` سوارند و با نویسه می‌شمارند، پس نام فارسی هم درست جدا می‌شود.
+
+```ghoghnoos
+import gh.fs
+
+print("[" + file_ext("a.tar.gz") + "]", "[" + file_ext(".bashrc") + "]")
+print("[" + file_stem("a.tar.gz") + "]", "[" + file_stem(".bashrc") + "]")
+print("[" + file_ext("پرونده.txt") + "]", "[" + file_stem("پرونده.txt") + "]")
+```
+```text
+[gz] []
+[a.tar] [.bashrc]
+[txt] [پرونده]
+```

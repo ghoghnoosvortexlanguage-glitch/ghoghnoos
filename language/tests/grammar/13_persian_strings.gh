@@ -3,6 +3,7 @@ import gh.math
 import gh.strings
 import gh.regex
 import gh.csv
+import gh.fs
 
 # Code is always English (D-037); strings and messages may be Persian.
 struct Point:
@@ -48,3 +49,7 @@ print("[" + center("abc", 6, "-") + "]")
 print("[" + str_repeat("ab", 3) + "]", len(str_repeat("x", 0)))
 print("[" + trim_start("  a  ") + "]", "[" + trim_end("  a  ") + "]")
 print("[" + trim_start("   ") + "]", "[" + trim_end("") + "]")
+# G406: path suffix helpers — the dot of a hidden name is not an extension
+print("[" + file_ext("a.tar.gz") + "]", "[" + file_ext(".bashrc") + "]", "[" + file_ext("dir.x/a") + "]")
+print("[" + file_stem("a.tar.gz") + "]", "[" + file_stem(".bashrc") + "]", "[" + file_stem("dir.x/a.txt") + "]")
+print("[" + file_ext("پرونده.txt") + "]", "[" + file_stem("پرونده.txt") + "]")
