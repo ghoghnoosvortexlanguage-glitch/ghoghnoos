@@ -273,3 +273,50 @@ pub fn split_once(s: Str, sep: Str) -> [Str]:
     out.push(substr(s, 0, at))
     out.push(substr(s, at + len(sep), len(s) - at - len(sep)))
     return out
+
+# ---------------- filler ----------------
+
+# آیا این نویسه جداکنندهٔ واژه است؟ فقط فاصله‌های ASCII: واژه‌شمار و سرواژه‌ساز هر دو بر همین تکیه دارند
+pub fn is_space_char(c: Str) -> Bool:
+    return c == " " or c == "\t" or c == "\n" or c == "\r"
+
+# شمارش واژه‌ها روی هر رشته‌ای از جداکننده‌ها، نه فقط یک فاصله؛ رشتهٔ تهی صفر است
+pub fn count_words(s: Str) -> Int:
+    var n = 0
+    var inw = false
+    for c in chars(s):
+        if is_space_char(c):
+            inw = false
+        else:
+            if not inw:
+                n = n + 1
+                inw = true
+    return n
+
+# سرواژه‌ها: نویسهٔ اول هر واژه، بزرگ‌شده، بی‌جداکننده
+pub fn initials(s: Str) -> Str:
+    var res = ""
+    var inw = false
+    for c in chars(s):
+        if is_space_char(c):
+            inw = false
+        else:
+            if not inw:
+                res = res + upper(c)
+                inw = true
+    return res
+
+# نامک برای نشانی: نویسه‌های الفبایی-عددی می‌مانند (فارسی هم)، حروف لاتین کوچک می‌شوند،
+# هر رشتهٔ دیگر یک خط تیره می‌شود و خط تیرهٔ ابتدا و انتها نمی‌ماند
+pub fn slugify(s: Str) -> Str:
+    var res = ""
+    var dash = false
+    for c in chars(s):
+        if is_alnum(c):
+            if dash and len(res) > 0:
+                res = res + "-"
+            res = res + lower(c)
+            dash = false
+        else:
+            dash = true
+    return res

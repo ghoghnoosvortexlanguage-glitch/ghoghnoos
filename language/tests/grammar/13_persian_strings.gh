@@ -133,3 +133,8 @@ print(csv_width(ct), csv_width([["a"], ["b", "c", "d"]]), csv_width([]))
 print(csv_col_index([], "x"), csv_col_index(["a", "a"], "a"))
 let crag = csv_parse("a,b\n1\n")
 print(csv_width(crag), csv_column(crag, 1).join("|"))
+# G412: slug / word count / initials — separators collapse, no dangling dash, Persian letters kept
+print(slugify("Hello, World!"), slugify("  a  b "), slugify(""))
+print(slugify("سلام دنیا"), slugify("a & b!"), slugify("___"), slugify("نسخه 2.1"))
+print(count_words("  یک  دو\tسه\n"), count_words(""), count_words("   "), count_words("a"))
+print(initials("Ali Reza Karimi"), initials("سلام دنیا"), initials(""), initials("  x"))
