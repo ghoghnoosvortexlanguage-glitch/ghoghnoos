@@ -1413,3 +1413,25 @@ pub fn to_lower(s: Str) -> Str:
     for ch in s.chars():
         out = out + lower_map(ch)
     return out
+
+# بزرگ‌کردن نویسهٔ نخست و گذاشتن بقیه دست‌نخورده. متن تهی همان متن تهی است.
+pub fn capitalize(s: Str) -> Str:
+    if len(s) == 0:
+        return s
+    return to_upper(char_at(s, 0)) + substr(s, 1, len(s))
+
+# بزرگ‌کردن نویسهٔ نخست هر واژه؛ مرز واژه فاصله، تب و خط نو است و
+# فاصله‌های پیاپی و بقیهٔ متن بی‌تغییر می‌مانند.
+pub fn title_case(s: Str) -> Str:
+    var out = ""
+    var at_start = true
+    for ch in s.chars():
+        if at_start:
+            out = out + upper_map(ch)
+        else:
+            out = out + ch
+        if ch == " " or ch == "\t" or ch == "\n":
+            at_start = true
+        else:
+            at_start = false
+    return out

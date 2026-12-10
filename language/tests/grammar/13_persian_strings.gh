@@ -68,3 +68,10 @@ print(to_upper("привет мир"), to_lower("ПРИВЕТ МИР"))
 # Persian and Arabic have no case pair in Unicode, so the text comes back unchanged
 print(to_upper("قهوه تلخ است"), to_lower("قهوه تلخ است"))
 print(len(to_upper("")), to_upper("abc123 !@#"))
+# G406: first-letter case — capitalized words and word boundaries on space, tab and newline
+print("[" + capitalize("") + "]", "[" + capitalize("hello world") + "]")
+print("[" + capitalize("ça va") + "]", "[" + capitalize("سلام دنیا") + "]", "[" + capitalize("HELLO") + "]")
+print("[" + title_case("the quick brown fox") + "]")
+print("[" + title_case("  two  spaces ") + "]")
+print(title_case("a\tb\nc"))
+print("[" + title_case("привет мир") + "]", "[" + title_case("سلام دنیا") + "]")

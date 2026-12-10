@@ -10549,3 +10549,28 @@ CAFÉ ÜBER ZOË café über zoë
 ΣΣΣ σσς
 قهوه تلخ است
 ```
+
+## مرجع ۱۵۴ — بزرگ‌کردن نویسهٔ نخست: `capitalize` و `title_case`
+
+`capitalize` فقط نویسهٔ نخست را بزرگ می‌کند و بقیهٔ متن را دست‌نخورده می‌گذارد؛ اگر متن از قبل بزرگ باشد چیزی عوض نمی‌شود. `title_case` همین کار را برای هر واژه می‌کند.
+
+- مرز واژه فاصله، تب (`\t`) و خط نو (`\n`) است؛ فاصله‌های پیاپی و فاصلهٔ آغاز و پایان متن حفظ می‌شوند، پس `title_case` ساختار متن را به‌هم نمی‌زند.
+- هر دو از همان نگاشت `to_upper` استفاده می‌کنند، پس «ç» به «Ç» و «п» به «П» می‌رود.
+- متن فارسی جفت بزرگ/کوچک ندارد و بدون تغییر برمی‌گردد.
+
+```ghoghnoos
+import gh.unicode
+
+print("[" + capitalize("") + "]", "[" + capitalize("hello world") + "]")
+print("[" + capitalize("ça va") + "]", "[" + capitalize("سلام دنیا") + "]")
+print("[" + title_case("the quick brown fox") + "]")
+print("[" + title_case("  two  spaces ") + "]")
+print("[" + title_case("привет мир") + "]")
+```
+```text
+[] [Hello world]
+[Ça va] [سلام دنیا]
+[The Quick Brown Fox]
+[  Two  Spaces ]
+[Привет Мир]
+```

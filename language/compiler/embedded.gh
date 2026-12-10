@@ -35051,6 +35051,28 @@ fn emb_68() -> Str:
     p.push("        out = out + lower_map(ch)")
     p.push("    return out")
     p.push("")
+    p.push("# بزرگ‌کردن نویسهٔ نخست و گذاشتن بقیه دست‌نخورده. متن تهی همان متن تهی است.")
+    p.push("pub fn capitalize(s: Str) -> Str:")
+    p.push("    if len(s) == 0:")
+    p.push("        return s")
+    p.push("    return to_upper(char_at(s, 0)) + substr(s, 1, len(s))")
+    p.push("")
+    p.push("# بزرگ‌کردن نویسهٔ نخست هر واژه؛ مرز واژه فاصله، تب و خط نو است و")
+    p.push("# فاصله‌های پیاپی و بقیهٔ متن بی‌تغییر می‌مانند.")
+    p.push("pub fn title_case(s: Str) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    var at_start = true")
+    p.push("    for ch in s.chars():")
+    p.push("        if at_start:")
+    p.push("            out = out + upper_map(ch)")
+    p.push("        else:")
+    p.push("            out = out + ch")
+    p.push("        if ch == \" \" or ch == \"\\t\" or ch == \"\\n\":")
+    p.push("            at_start = true")
+    p.push("        else:")
+    p.push("            at_start = false")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_69() -> Str:
@@ -41877,7 +41899,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "292037741-770874472"
+    return "509901510-627602056"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
