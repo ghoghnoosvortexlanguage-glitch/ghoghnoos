@@ -243,3 +243,9 @@ print(truncate_mid("abcdef", 1), truncate_mid("abcdef", 0).len(), truncate_mid("
 print(truncate_mid("abcdef", 5).len())
 print(squeeze_space("  یک   دو\t\tسه  "), squeeze_space("").len())
 print(squeeze_space("۱۲۳   ۴۵۶"))
+
+print(group_digits(0), group_digits(7), group_digits(999), group_digits(1000))
+print(group_digits(1234567), group_digits(-1234567))
+print(group_digits(-999), group_digits(1000000))
+print(fa_group(0), fa_group(1234567), fa_group(-45000))
+print(group_digits(-9223372036854775807).len())

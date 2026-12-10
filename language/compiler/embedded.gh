@@ -36326,6 +36326,28 @@ fn emb_68() -> Str:
     p.push("pub fn fold_equal(a: Str, b: Str) -> Bool:")
     p.push("    return casefold(a) == casefold(b)")
     p.push("")
+    p.push("# جداکنندهٔ هزارگان روی مقدار مطلق؛ علامت منفی سر جای خودش می‌ماند.")
+    p.push("pub fn group_digits(n: Int) -> Str:")
+    p.push("    let full = str(n)")
+    p.push("    var sign = \"\"")
+    p.push("    var digits = full")
+    p.push("    if len(full) > 0 and char_at(full, 0) == \"-\":")
+    p.push("        sign = \"-\"")
+    p.push("        digits = substr(full, 1, len(full) - 1)")
+    p.push("    var out = \"\"")
+    p.push("    let k = len(digits)")
+    p.push("    var i = 0")
+    p.push("    while i < k:")
+    p.push("        if i > 0 and (k - i) % 3 == 0:")
+    p.push("            out = out + \",\"")
+    p.push("        out = out + char_at(digits, i)")
+    p.push("        i = i + 1")
+    p.push("    return sign + out")
+    p.push("")
+    p.push("# همان جداکننده با ارقام فارسی و ممیز هزارگان «٬».")
+    p.push("pub fn fa_group(n: Int) -> Str:")
+    p.push("    return fa_digits(replace(group_digits(n), \",\", \"٬\"))")
+    p.push("")
     return p.join("\n")
 
 fn emb_69() -> Str:
@@ -43184,7 +43206,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "636002919-231580946"
+    return "576334175-713302037"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

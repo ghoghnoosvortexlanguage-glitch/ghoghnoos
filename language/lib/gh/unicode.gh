@@ -1454,3 +1454,25 @@ pub fn casefold(s: Str) -> Str:
 # آیا دو متن بی‌حساس به بزرگی و کوچکی برابرند؟ «Straße» و «STRASSE» یکی‌اند.
 pub fn fold_equal(a: Str, b: Str) -> Bool:
     return casefold(a) == casefold(b)
+
+# جداکنندهٔ هزارگان روی مقدار مطلق؛ علامت منفی سر جای خودش می‌ماند.
+pub fn group_digits(n: Int) -> Str:
+    let full = str(n)
+    var sign = ""
+    var digits = full
+    if len(full) > 0 and char_at(full, 0) == "-":
+        sign = "-"
+        digits = substr(full, 1, len(full) - 1)
+    var out = ""
+    let k = len(digits)
+    var i = 0
+    while i < k:
+        if i > 0 and (k - i) % 3 == 0:
+            out = out + ","
+        out = out + char_at(digits, i)
+        i = i + 1
+    return sign + out
+
+# همان جداکننده با ارقام فارسی و ممیز هزارگان «٬».
+pub fn fa_group(n: Int) -> Str:
+    return fa_digits(replace(group_digits(n), ",", "٬"))
