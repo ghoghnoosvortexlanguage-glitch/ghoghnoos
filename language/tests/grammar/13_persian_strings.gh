@@ -95,3 +95,8 @@ unsafe:
 print(snake_case("HelloWorld"), snake_case("my-varName"), kebab_case("user_profile Name"))
 print(camel_case("hello world"), camel_case("HTTPStatus code"), snake_case("سلام دنیا"))
 print(camel_case("سلام دنیا"), snake_case(""), snake_case("user2Name"), kebab_case("A_B-C"))
+# G411: lexical path cleaning — no filesystem access; ".." cannot climb above the root
+print(norm_path("/a//b/./c/"), norm_path("a/../b"), norm_path("a/../../b"))
+print(norm_path("/../a"), norm_path("./"), norm_path(""), norm_path("/"), norm_path("//x//"))
+print(rel_path("/a/b", "/a/b/c/d.txt"), rel_path("/a/b/", "/a/bc/d"), rel_path("/a/b", "/a/b"))
+print(rel_path("a", "x/y"), rel_path("/", "/etc/hosts"))

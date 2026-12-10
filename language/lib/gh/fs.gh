@@ -175,3 +175,43 @@ pub unsafe fn write_lines(path: Str, lines: [Str]) -> Bool:
     for l in lines:
         out = out + l + "\n"
     return write(path, out)
+
+# مسیر را بدون نگاه به فایل‌سیستم تمیز می‌کند: «//» یکی می‌شود، جزء «.» می‌رود و «..»
+# جزء پیشین را برمی‌دارد. اگر «..» از ریشه بگذرد نادیده گرفته می‌شود؛ در مسیر نسبی
+# نگه داشته می‌شود («a/../../b» ← «../b»). وجود نداشتن مسیر اهمیتی ندارد.
+pub fn norm_path(p: Str) -> Str:
+    if p == "":
+        return "."
+    let absolute = starts_with(p, "/")
+    var parts: [Str] = []
+    for c in p.split("/"):
+        if c == "" or c == ".":
+            continue
+        if c == "..":
+            if len(parts) > 0 and parts[len(parts) - 1] != "..":
+                parts.pop()
+            elif not absolute:
+                parts.push("..")
+            continue
+        parts.push(c)
+    if absolute:
+        if len(parts) == 0:
+            return "/"
+        return "/" + parts.join("/")
+    if len(parts) == 0:
+        return "."
+    return parts.join("/")
+
+# مسیر نسبیِ `target` نسبت به `base`؛ اگر `target` زیر `base` نباشد، خودِ مسیر
+# تمیزشده برمی‌گردد. هر دو مسیر فقط متنی مقایسه می‌شوند، نه فایل واقعی.
+pub fn rel_path(base: Str, target: Str) -> Str:
+    let b = norm_path(base)
+    let t = norm_path(target)
+    if b == t:
+        return "."
+    var prefix = b
+    if not ends_with(prefix, "/"):
+        prefix = prefix + "/"
+    if starts_with(t, prefix):
+        return substr(t, len(prefix), len(t) - len(prefix))
+    return t

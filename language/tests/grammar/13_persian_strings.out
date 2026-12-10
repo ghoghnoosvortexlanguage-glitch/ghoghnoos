@@ -60,3 +60,7 @@ true 0 0
 hello_world my_var_name user-profile-name
 helloWorld httpstatusCode سلام_دنیا
 سلامدنیا  user2name a-b-c
+/a/b/c b ../b
+/a . . / /x
+c/d.txt /a/bc/d .
+x/y etc/hosts
