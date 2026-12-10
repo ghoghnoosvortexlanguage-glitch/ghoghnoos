@@ -495,6 +495,29 @@ pub fn dec_cmp(a: Decimal, b: Decimal) -> Int:
     let y = BigInt(neg: b.neg and not lb.is_empty(), limbs: lb)
     return big_cmp(x, y)
 
+# قرینه؛ صفر همیشه بی‌علامت می‌ماند.
+pub fn dec_neg(d: Decimal) -> Decimal:
+    return dec_make(not d.neg, d.limbs, dec_scale_of(d))
+
+pub fn dec_abs(d: Decimal) -> Decimal:
+    return dec_make(false, d.limbs, dec_scale_of(d))
+
+# برش به سوی صفر: بخش اعشاری دور ریخته می‌شود، پس `-2.7` می‌شود `-2`.
+pub fn dec_trunc(d: Decimal) -> Decimal:
+    let s = dec_scale_of(d)
+    if s == 0:
+        return d
+    let p10 = big_pow(big_from_int(10), s)
+    let r = big_divmod_abs(d.limbs, p10.limbs)
+    return dec_make(d.neg, r.0, 0)
+
+# کف به سوی منهای بی‌نهایت: `-2.7` می‌شود `-3` و `2.7` می‌شود `2`.
+pub fn dec_floor(d: Decimal) -> Decimal:
+    let t = dec_trunc(d)
+    if d.neg and dec_cmp(d, t) != 0:
+        return dec_sub(t, dec_from_int(1))
+    return t
+
 # ---- Locally formatted numbers ----
 # Persian digits with the Persian thousands separator, and a percentage with one
 # decimal place: both are text forms the language itself produces, no library call.

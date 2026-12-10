@@ -11383,3 +11383,22 @@ report.fa.html notes.txt
 3 0
 ```
 
+## مرجع ۱۸۹ — علامت و کف اعشاری در `gh.numeric`: `dec_neg` و`dec_abs` و`dec_trunc` و`dec_floor`
+
+چهار عمل پایه‌ای که تا امروز باید دستی ساخته می‌شد:
+
+- `dec_neg(d)`: قرینه؛ صفر همیشه بی‌علامت می‌ماند.
+- `dec_abs(d)`: قدر مطلق.
+- `dec_trunc(d)`: برش به سوی صفر؛ `-2.7` می‌شود `-2` و `2.7` می‌شود `2`.
+- `dec_floor(d)`: کف به سوی منهای بی‌نهایت؛ `-2.7` می‌شود `-3` و `2.7` می‌شود `2`.
+
+```ghoghnoos
+import gh.numeric
+
+let price = dec_sub(dec_from_str("1500"), dec_mul(dec_from_str("12.3"), dec_from_str("3")))
+print(dec_to_str(price), dec_to_str(dec_floor(price)), dec_to_str(dec_abs(dec_floor(dec_neg(price)))))
+```
+```text
+1463.1 1463 1464
+```
+

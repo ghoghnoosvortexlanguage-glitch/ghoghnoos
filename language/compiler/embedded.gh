@@ -26195,6 +26195,29 @@ fn emb_53() -> Str:
     p.push("    let y = BigInt(neg: b.neg and not lb.is_empty(), limbs: lb)")
     p.push("    return big_cmp(x, y)")
     p.push("")
+    p.push("# قرینه؛ صفر همیشه بی‌علامت می‌ماند.")
+    p.push("pub fn dec_neg(d: Decimal) -> Decimal:")
+    p.push("    return dec_make(not d.neg, d.limbs, dec_scale_of(d))")
+    p.push("")
+    p.push("pub fn dec_abs(d: Decimal) -> Decimal:")
+    p.push("    return dec_make(false, d.limbs, dec_scale_of(d))")
+    p.push("")
+    p.push("# برش به سوی صفر: بخش اعشاری دور ریخته می‌شود، پس `-2.7` می‌شود `-2`.")
+    p.push("pub fn dec_trunc(d: Decimal) -> Decimal:")
+    p.push("    let s = dec_scale_of(d)")
+    p.push("    if s == 0:")
+    p.push("        return d")
+    p.push("    let p10 = big_pow(big_from_int(10), s)")
+    p.push("    let r = big_divmod_abs(d.limbs, p10.limbs)")
+    p.push("    return dec_make(d.neg, r.0, 0)")
+    p.push("")
+    p.push("# کف به سوی منهای بی‌نهایت: `-2.7` می‌شود `-3` و `2.7` می‌شود `2`.")
+    p.push("pub fn dec_floor(d: Decimal) -> Decimal:")
+    p.push("    let t = dec_trunc(d)")
+    p.push("    if d.neg and dec_cmp(d, t) != 0:")
+    p.push("        return dec_sub(t, dec_from_int(1))")
+    p.push("    return t")
+    p.push("")
     p.push("# ---- Locally formatted numbers ----")
     p.push("# Persian digits with the Persian thousands separator, and a percentage with one")
     p.push("# decimal place: both are text forms the language itself produces, no library call.")
@@ -43112,7 +43135,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "465966530-347761811"
+    return "830969047-541216167"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
