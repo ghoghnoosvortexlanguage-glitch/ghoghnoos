@@ -10340,3 +10340,29 @@ null
 true true
 true
 ```
+
+## مرجع ۱۴۵ — نوشتن با مسیر نقطه‌ای: `json_set`
+
+خواندن با `json_path` بود؛ نوشتن با `json_set(j, path, value)` است و همان قاعدهٔ مسیر را دارد: کلید شیء، رقم به‌عنوان اندیس آرایه، مسیر تهی یعنی خودِ مقدار جایگزین سند می‌شود.
+
+- سند اصلی دست‌نخورده می‌ماند و نتیجه سندی تازه است (کپی هنگام نوشتن): هر شیء و آرایه‌ای که در مسیر افتاده یک نسخهٔ تازه می‌گیرد و بقیه بین دو سند مشترک می‌ماند.
+- کلید تازه فقط در آخرین جزء ساخته می‌شود؛ کلید میانیِ غایب، اندیس بیرون از گستره، یا قدم روی مقدار ساده `none` می‌دهد. پس مسیرهای اشتباه بی‌صدا سند را عوض نمی‌کنند.
+- جفت `json_path`/`json_set` یعنی خواندن و نوشتن JSON بدون حلقهٔ دستی روی لایه‌ها.
+
+```ghoghnoos
+import gh.json
+
+let doc = json_parse("{\"user\":{\"name\":\"علی\"}}").unwrap()
+let renamed = json_set(doc, "user.name", json_parse("\"رضا\"").unwrap()).unwrap()
+print(json_text(json_path(renamed, "user.name").unwrap()))
+print(json_text(json_path(doc, "user.name").unwrap()))
+let added = json_set(doc, "tags", json_parse("[\"a\",\"b\"]").unwrap()).unwrap()
+print(json_write(added))
+print(json_set(doc, "user.mid.x", json_parse("1").unwrap()).is_none())
+```
+```text
+رضا
+علی
+{"user":{"name":"علی"},"tags":["a","b"]}
+true
+```

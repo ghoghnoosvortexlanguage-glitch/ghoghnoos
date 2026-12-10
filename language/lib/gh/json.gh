@@ -240,6 +240,67 @@ fn json_len(j: Json) -> Int:
         return len(j.items)
     return 0
 
+# کپی کم‌عمق با دو فهرست تازه: تغییر شاخهٔ بازسازی‌شده به سند اصلی نمی‌ریزد.
+fn json_copy(j: Json) -> Json:
+    var items: [Json] = []
+    for it in j.items:
+        items.push(it)
+    var keys: [Str] = []
+    for k in j.keys:
+        keys.push(k)
+    return Json(k: j.k, b: j.b, n: j.n, s: j.s, items: items, keys: keys)
+
+# نوشتن با مسیر نقطه‌ای: `json_set(j, "user.name", json_str("رضا"))`.
+# مسیر تهی یعنی خودِ مقدار جایگزین سند می‌شود. سند اصلی دست‌نخورده می‌ماند و
+# نتیجه یک سند تازه است (کپی هنگام نوشتن). کلید تازه فقط در آخرین جزء ساخته می‌شود:
+# کلید میانیِ غایب، اندیس بیرون از گستره یا قدم روی مقدار ساده `none` می‌دهد.
+fn json_set_parts(j: Json, parts: [Str], at: Int, value: Json) -> Option[Json]:
+    if at >= len(parts):
+        return Some(value)
+    let part = parts[at]
+    let last = at == len(parts) - 1
+    if j.k == 5:
+        var i = 0
+        var found = false
+        while i < len(j.keys) and not found:
+            if j.keys[i] == part:
+                found = true
+            else:
+                i = i + 1
+        if found:
+            match json_set_parts(j.items[i], parts, at + 1, value):
+                Some(child):
+                    var out = json_copy(j)
+                    out.items[i] = child
+                    return Some(out)
+                None:
+                    return None
+        if not last:
+            return None
+        var out = json_copy(j)
+        out.keys.push(part)
+        out.items.push(value)
+        return Some(out)
+    if j.k == 4:
+        let idx = json_index(part)
+        if idx < 0 or idx >= len(j.items):
+            return None
+        match json_set_parts(j.items[idx], parts, at + 1, value):
+            Some(child):
+                var out = json_copy(j)
+                out.items[idx] = child
+                return Some(out)
+            None:
+                return None
+    return None
+
+fn json_set(j: Json, path: Str, value: Json) -> Option[Json]:
+    var parts: [Str] = []
+    if len(path) != 0:
+        parts = path.split(".")
+    return json_set_parts(j, parts, 0, value)
+
+
 # value of a number (0.0 otherwise)
 fn json_num(j: Json) -> Float:
     if j.k == 2:
