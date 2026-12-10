@@ -519,3 +519,76 @@ pub fn pct_fa(part: Int, whole: Int) -> Str:
         w = 0 - w
     let tenths = (a * 1000) / w
     return sign + "\{(tenths / 10):,p}٫\{(tenths % 10):p}٪"
+
+# عدد به حروف فارسی، تا تریلیون (۱۲ رقم): «دوازده هزار و سیصد و چهل و پنج».
+# صفر «صفر» است؛ بخش‌های خالی می‌افتند و «و» فقط میان دو بخش پر می‌آید.
+fn three_digits_fa(n: Int) -> Str:
+    let ones = ["", "یک", "دو", "سه", "چهار", "پنج", "شش", "هفت", "هشت", "نه"]
+    let teens = ["ده", "یازده", "دوازده", "سیزده", "چهارده", "پانزده", "شانزده", "هفده", "هجده", "نوزده"]
+    let tens = ["", "", "بیست", "سی", "چهل", "پنجاه", "شصت", "هفتاد", "هشتاد", "نود"]
+    let hundreds = ["", "صد", "دویست", "سیصد", "چهارصد", "پانصد", "ششصد", "هفتصد", "هشتصد", "نهصد"]
+    var parts: [Str] = []
+    let h = n / 100
+    if h > 0:
+        parts.push(hundreds[h])
+    let r = n - h * 100
+    if r >= 10 and r < 20:
+        parts.push(teens[r - 10])
+    else:
+        let t = r / 10
+        if t > 0:
+            parts.push(tens[t])
+        let o = r - t * 10
+        if o > 0:
+            parts.push(ones[o])
+    var out = ""
+    var first = true
+    for p in parts:
+        if first:
+            out = p
+            first = false
+        else:
+            out = out + " و " + p
+    return out
+
+pub fn words_fa(n: Int) -> Str:
+    if n == 0:
+        return "صفر"
+    var v = n
+    var sign = ""
+    if v < 0:
+        sign = "منفی "
+        v = 0 - v
+    let scales = ["", " هزار", " میلیون", " میلیارد", " تریلیون"]
+    var groups: [Str] = []
+    var idx = 0
+    while v > 0:
+        let g = v - (v / 1000) * 1000
+        if g > 0:
+            var w = three_digits_fa(g)
+            if idx == 1 and g == 1:
+                w = "هزار"
+            elif idx < 5 and idx > 0:
+                w = w + scales[idx]
+            groups.push(w)
+        v = v / 1000
+        idx = idx + 1
+    var out = ""
+    var i = groups.len() - 1
+    while i >= 0:
+        if out == "":
+            out = groups[i]
+        else:
+            out = out + " و " + groups[i]
+        i = i - 1
+    return sign + out
+
+# «سوم»، «بیست‌ویکم» — شکل ترتیبی عدد؛ سه شکل بی‌قاعده دارد
+pub fn ordinal_fa(n: Int) -> Str:
+    if n < 0:
+        return "منفی " + ordinal_fa(0 - n)
+    if n == 3:
+        return "سوم"
+    if n > 3 and n % 10 == 3 and n % 100 != 13:
+        return words_fa(n - 3) + " و سوم"
+    return words_fa(n) + "م"

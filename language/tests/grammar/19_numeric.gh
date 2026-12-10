@@ -8,3 +8,13 @@ print(big_to_str(big_sub(a, b)))
 print(big_to_str(big_mul(b, b)))
 print(big_to_str(big_pow(big_from_int(2), 70)))
 print(big_cmp(a, b))
+# Persian number words: scales, empty groups skipped, negative sign, ordinal form
+print(words_fa(0), words_fa(7), words_fa(11), words_fa(20))
+print(words_fa(45), "|", words_fa(345), "|", words_fa(1005))
+print(words_fa(1234567), "|", words_fa(1000000000), "|", words_fa(25000000000))
+print(words_fa(-3), "|", words_fa(1000000000000))
+print(ordinal_fa(1), ordinal_fa(3), ordinal_fa(21), ordinal_fa(45))
+# number words: bare "هزار" for one thousand, scales skipped when a group is empty
+print(words_fa(1000), "|", words_fa(1005), "|", words_fa(1234), "|", words_fa(2000))
+print(ordinal_fa(3), ordinal_fa(13), ordinal_fa(23), ordinal_fa(103), ordinal_fa(1003))
+print(ordinal_fa(-3), "|", ordinal_fa(100), "|", words_fa(-1000000))
