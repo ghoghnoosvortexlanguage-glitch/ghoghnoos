@@ -154,6 +154,103 @@ fn iso(dt: DateTime) -> Str:
         off = 0 - off
     return "\{dt.year:04}-\{dt.month:02}-\{dt.day:02}T\{dt.hour:02}:\{dt.minute:02}:\{dt.second:02}\{sign}\{off / 60:02}:\{off % 60:02}"
 
+# عدد `n` رقمی ASCII از جای `at`؛ هر نویسهٔ غیررقمی یا بیرون‌زدگی `-1` می‌دهد.
+fn iso_digits(s: Str, at: Int, n: Int) -> Int:
+    if at < 0 or at + n > len(s):
+        return 0 - 1
+    var v = 0
+    var i = 0
+    while i < n:
+        let c = char_at(s, at + i)
+        if c < "0" or c > "9":
+            return 0 - 1
+        v = v * 10 + (ord(c) - ord("0"))
+        i = i + 1
+    return v
+
+# خواندن زمان ISO 8601 — همان قالبی که `iso` می‌نویسد — به `DateTime`.
+# ورودی: `YYYY-MM-DD` و سپس `T` یا یک فاصله، `HH:MM`، ثانیهٔ اختیاری و پسوند منطقه:
+# `Z`، خالی (یعنی UTC) یا `+HH:MM`/`-HH:MM`. کسر ثانیه پذیرفته و به `ms` تبدیل می‌شود
+# (`.5` یعنی ۵۰۰ میلی‌ثانیه). هر مقدار بیرون از بازه — ماه ۱۳، ۳۰ فوریه، ساعت ۲۴ — و هر
+# نویسهٔ ناخوانا `none` است؛ هیچ ورودی‌ای باعث خطای اجرا نمی‌شود.
+pub fn parse_iso(s: Str) -> Option[DateTime]:
+    if len(s) < 16:
+        return None
+    let y = iso_digits(s, 0, 4)
+    let mo = iso_digits(s, 5, 2)
+    let d = iso_digits(s, 8, 2)
+    if y < 0 or mo < 1 or mo > 12 or d < 1:
+        return None
+    if char_at(s, 4) != "-" or char_at(s, 7) != "-":
+        return None
+    if d > days_in_month(y, mo):
+        return None
+    let sep = char_at(s, 10)
+    if sep != "T" and sep != " ":
+        return None
+    let h = iso_digits(s, 11, 2)
+    let mi = iso_digits(s, 14, 2)
+    if h < 0 or h > 23 or mi < 0 or mi > 59 or char_at(s, 13) != ":":
+        return None
+
+    var at = 16
+    var sec = 0
+    if len(s) > at and char_at(s, at) == ":":
+        sec = iso_digits(s, at + 1, 2)
+        if sec < 0 or sec > 59:
+            return None
+        at = at + 3
+
+    var ms = 0
+    if len(s) > at and char_at(s, at) == ".":
+        var start = at + 1
+        var nd = 0
+        while start + nd < len(s):
+            let c = char_at(s, start + nd)
+            if c < "0" or c > "9":
+                break
+            nd = nd + 1
+        if nd == 0:
+            return None
+        var k = 0
+        while k < 3:
+            if k < nd:
+                ms = ms * 10 + (ord(char_at(s, start + k)) - ord("0"))
+            else:
+                ms = ms * 10
+            k = k + 1
+        at = start + nd
+
+    var off = 0
+    if at < len(s):
+        let sign = char_at(s, at)
+        if sign == "Z":
+            if at + 1 != len(s):
+                return None
+        else:
+            if sign != "+" and sign != "-":
+                return None
+            let oh = iso_digits(s, at + 1, 2)
+            let om = iso_digits(s, at + 4, 2)
+            if oh < 0 or oh > 23 or om < 0 or om > 59:
+                return None
+            if char_at(s, at + 3) != ":":
+                return None
+            if at + 6 != len(s):
+                return None
+            off = oh * 60 + om
+            if sign == "-":
+                off = 0 - off
+    return Some(DateTime(
+        year: y,
+        month: mo,
+        day: d,
+        hour: h,
+        minute: mi,
+        second: sec,
+        ms: ms,
+        offset: off))
+
 # ---- Jalali (Solar Hijri): Borkowski's arithmetic algorithm ----
 
 global J_BREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178]

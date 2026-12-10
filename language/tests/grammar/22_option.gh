@@ -1,4 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+import gh.time
+
 fn safe_div(a: Int, b: Int) -> Option[Int]:
     if b == 0:
         return None
@@ -14,3 +16,11 @@ match safe_div(9, 3):
         print("نتیجه:", v)
     None:
         print("تقسیم بر صفر")
+
+let t1 = parse_iso("2026-12-09T13:07:45+03:30")
+print(t1.is_some())
+if t1 is Some(dt):
+    print(iso(dt), dt.offset, dt.ms)
+print(parse_iso("2026-02-30T00:00:00Z").is_none())
+print(parse_iso("2026-12-09T13:07:45.25Z").unwrap().ms)
+print(parse_iso("2026-12-09 13:07").unwrap().second)
