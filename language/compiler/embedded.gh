@@ -20750,6 +20750,38 @@ fn emb_42() -> Str:
     p.push("pub unsafe fn changes(fd: Int, max: Int) -> [Str]:")
     p.push("    return watch_events(fd, max)")
     p.push("")
+    p.push("# ---------------- G407: پیمایش بازگشتی پوشه ----------------")
+    p.push("# walk_paths(root) همهٔ فایل‌های زیر root را با مسیر نسبی برمی‌گرداند،")
+    p.push("# مرتب و بدون پوشه‌ها؛ ورودی‌های پنهان (با نقطه شروع‌شده) مثل list_dir کنار گذاشته می‌شوند.")
+    p.push("# اگر root نبود، فهرست خالی. عمق نامحدود است ولی حلقهٔ symlink را دنبال نمی‌کند")
+    p.push("# چون فقط پوشه‌های واقعی را باز می‌کند.")
+    p.push("#   import gh.fs")
+    p.push("#   print(walk_paths(\"language/tests/grammar\").len())")
+    p.push("")
+    p.push("pub fn walk_paths(root: Str) -> [Str]:")
+    p.push("    var files: [Str] = []")
+    p.push("    if not is_dir(root):")
+    p.push("        return files")
+    p.push("    var dirs: [Str] = [root]")
+    p.push("    var rels: [Str] = [\"\"]")
+    p.push("    while len(dirs) > 0:")
+    p.push("        let dir = dirs.pop()")
+    p.push("        let rel = rels.pop()")
+    p.push("        for entry in list_dir(dir).lines():")
+    p.push("            var name = entry")
+    p.push("            let is_dir_entry = ends_with(entry, \"/\")")
+    p.push("            if is_dir_entry:")
+    p.push("                name = byte_slice(entry, 0, byte_len(entry) - 1)")
+    p.push("            var r = name")
+    p.push("            if len(rel) > 0:")
+    p.push("                r = rel + \"/\" + name")
+    p.push("            if is_dir_entry:")
+    p.push("                dirs.push(join_path(dir, name))")
+    p.push("                rels.push(r)")
+    p.push("            else:")
+    p.push("                files.push(r)")
+    p.push("    return files.sorted()")
+    p.push("")
     return p.join("\n")
 
 fn emb_43() -> Str:
@@ -40876,7 +40908,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "675232430-155719900"
+    return "801001901-922963279"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

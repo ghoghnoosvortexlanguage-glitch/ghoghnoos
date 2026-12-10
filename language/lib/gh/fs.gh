@@ -98,3 +98,35 @@ pub unsafe fn watch(path: Str) -> Int:
 # رخدادهای آماده به‌صورت «ماسک نام»؛ حداکثر `max` رخداد. چیزی نبودن ⇒ فهرست خالی.
 pub unsafe fn changes(fd: Int, max: Int) -> [Str]:
     return watch_events(fd, max)
+
+# ---------------- G407: پیمایش بازگشتی پوشه ----------------
+# walk_paths(root) همهٔ فایل‌های زیر root را با مسیر نسبی برمی‌گرداند،
+# مرتب و بدون پوشه‌ها؛ ورودی‌های پنهان (با نقطه شروع‌شده) مثل list_dir کنار گذاشته می‌شوند.
+# اگر root نبود، فهرست خالی. عمق نامحدود است ولی حلقهٔ symlink را دنبال نمی‌کند
+# چون فقط پوشه‌های واقعی را باز می‌کند.
+#   import gh.fs
+#   print(walk_paths("language/tests/grammar").len())
+
+pub fn walk_paths(root: Str) -> [Str]:
+    var files: [Str] = []
+    if not is_dir(root):
+        return files
+    var dirs: [Str] = [root]
+    var rels: [Str] = [""]
+    while len(dirs) > 0:
+        let dir = dirs.pop()
+        let rel = rels.pop()
+        for entry in list_dir(dir).lines():
+            var name = entry
+            let is_dir_entry = ends_with(entry, "/")
+            if is_dir_entry:
+                name = byte_slice(entry, 0, byte_len(entry) - 1)
+            var r = name
+            if len(rel) > 0:
+                r = rel + "/" + name
+            if is_dir_entry:
+                dirs.push(join_path(dir, name))
+                rels.push(r)
+            else:
+                files.push(r)
+    return files.sorted()

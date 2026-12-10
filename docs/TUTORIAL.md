@@ -9908,3 +9908,34 @@ match json_parse("{\"n\":2.0,\"s\":\"x\"}"):
 [] {}
 {"n":2.0,"s":"x"}
 ```
+
+## مرجع ۱۲۹ — پیمایش بازگشتی پوشه: `walk_paths`
+
+`list_dir` فقط یک پوشه را می‌بیند و پوشه‌ها را با `/` در پایان برمی‌گرداند؛ برای «همهٔ فایل‌های این درخت» باید خودت صف و پشته می‌ساختی. `walk_paths(root)` در `gh.fs` همین کار را می‌کند: مسیر نسبی همهٔ فایل‌های زیر `root` را، بازگشتی و **مرتب‌شده** برمی‌گرداند و پوشه‌ها را در فهرست نمی‌آورد. مسیرها نسبت به `root` نسبی‌اند، پس جابه‌جا کردن درخت چیزی از خروجی را عوض نمی‌کند.
+
+سه قرارداد: ریشهٔ نبودنی فهرست خالی می‌دهد (نه خطا)، ورودی‌های پنهان (نامی که با نقطه شروع شود) مثل `list_dir` کنار گذاشته می‌شوند، و ترتیب همیشه الفبایی است تا خروجی برنامه از اجرایی به اجرای دیگر یکی بماند.
+
+```ghoghnoos
+import gh.fs
+
+let base = "/tmp/gh-walk-sample"
+make_dir(base)
+make_dir(base + "/a")
+make_dir(base + "/a/b")
+unsafe:
+    write(base + "/top.txt", "t")
+    write(base + "/a/x.txt", "x")
+    write(base + "/a/b/deep.txt", "d")
+let ws = walk_paths(base)
+print(ws.len())
+for p in ws:
+    print(p)
+print(walk_paths("/tmp/gh-walk-missing").len())
+```
+```text
+3
+a/b/deep.txt
+a/x.txt
+top.txt
+0
+```

@@ -1984,3 +1984,18 @@ unsafe:
     print(uc > 0)
     print(close(uc))
     print(uring_poll_setup(0))
+
+# G407: walk_paths — recursive listing, sorted, empty for a missing root
+let wroot = join_path(root, "walk")
+make_dir(wroot)
+make_dir(join_path(wroot, "a"))
+make_dir(join_path(wroot, "a/b"))
+unsafe:
+    write(join_path(wroot, "top.txt"), "t")
+    write(join_path(wroot, "a/x.txt"), "x")
+    write(join_path(wroot, "a/b/deep.txt"), "d")
+let ws = walk_paths(wroot)
+print(ws.len())
+for w in ws:
+    print(w)
+print(walk_paths(join_path(root, "missing-dir")).len())
