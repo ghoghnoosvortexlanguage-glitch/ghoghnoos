@@ -52,3 +52,8 @@ C
 [ça va] [سلام] []
 true true
 true false true
+true 14
+3 one two three
+true 5 1
+true 0 0
+0

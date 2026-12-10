@@ -10647,3 +10647,29 @@ print(ordinal_fa(3), ordinal_fa(13), ordinal_fa(23), ordinal_fa(100))
 بیست و پنج میلیارد | منفی سه
 سوم سیزدهم بیست و سوم صدم
 ```
+
+## مرجع ۱۵۸ — فایل خط‌به‌خط: `read_lines` و `write_lines`
+
+برای فهرست، لاگ و پیکربندی، خط واحد کار است نه کل متن. این دو تابع در `gh.fs` همین را می‌دهند و هر دو `unsafe` هستند، پس در بلوک `unsafe:` صدا زده می‌شوند.
+
+- `write_lines` هر خط را با یک `\n` می‌نویسد؛ فهرست تهی فایل صفر بایتی می‌سازد.
+- `read_lines` نویسهٔ پایان خط را برمی‌دارد و **خط پایانیِ بدون متن را خط حساب نمی‌کند**: «only\n» یک خط است، نه دو. برای همین رفت‌وبرگشت `write_lines` و `read_lines` تعداد خط‌ها را عوض نمی‌کند.
+- فایل نبودنی فهرست خالی می‌دهد، نه خطا — هم‌راستا با بقیهٔ `gh.fs`.
+
+```ghoghnoos
+import gh.fs
+
+unsafe:
+    write_lines("/tmp/gh-lines.txt", ["one", "two", "three"])
+    let ls = read_lines("/tmp/gh-lines.txt")
+    print(ls.len(), ls[0], ls[2])
+    write_lines("/tmp/gh-lines.txt", ["only"])
+    print(read_lines("/tmp/gh-lines.txt").len())
+    print(read_lines("/tmp/gh-missing.txt").len())
+    remove("/tmp/gh-lines.txt")
+```
+```text
+3 one three
+1
+0
+```

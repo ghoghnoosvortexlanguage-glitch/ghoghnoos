@@ -3,6 +3,7 @@
 # این ماژول خطاها را به مقدار امن تبدیل می‌کند (متن خالی، `false`، `-1`) تا برنامه‌ی
 # روزمره برای هر بازکردن، شاخهٔ خطا ننویسد.
 import gh.os_linux
+import gh.strings
 
 # کل فایل به‌صورت متن (تا یک مگابایت). فایل نبودنی یا نخواندنی ⇒ متن خالی.
 pub unsafe fn read(path: Str) -> Str:
@@ -153,3 +154,24 @@ pub fn file_stem(p: Str) -> Str:
     if len(e) == 0:
         return b
     return substr(b, 0, len(b) - len(e) - 1)
+
+# ---------------- خط‌به‌خط ----------------
+# فایل به فهرست خط‌ها، بدون نویسهٔ پایان خط. فایل نبودنی یا تهی ⇒ فهرست خالی.
+# محدودیت read (یک مگابایت) این‌جا هم هست؛ برای فایل بزرگ‌تر map_text یا read_all لازم است.
+# خط پایانی بدون متن، خط تهی نمی‌سازد: «a\n» یک خط است، نه دو.
+pub unsafe fn read_lines(path: Str) -> [Str]:
+    let t = read(path)
+    if t == "":
+        return []
+    var ls = split_lines(t)
+    if ls.len() > 0 and ls[ls.len() - 1] == "":
+        ls.pop()
+    return ls
+
+# نوشتن فهرست خط‌ها: هر خط با یک «\n» پایان می‌یابد. فهرست تهی فایل تهی می‌سازد.
+# `true` یعنی همهٔ بایت‌ها نوشته شد.
+pub unsafe fn write_lines(path: Str, lines: [Str]) -> Bool:
+    var out = ""
+    for l in lines:
+        out = out + l + "\n"
+    return write(path, out)

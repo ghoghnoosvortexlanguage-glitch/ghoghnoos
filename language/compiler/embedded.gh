@@ -20809,6 +20809,7 @@ fn emb_43() -> Str:
     p.push("# این ماژول خطاها را به مقدار امن تبدیل می‌کند (متن خالی، `false`، `-1`) تا برنامه‌ی")
     p.push("# روزمره برای هر بازکردن، شاخهٔ خطا ننویسد.")
     p.push("import gh.os_linux")
+    p.push("import gh.strings")
     p.push("")
     p.push("# کل فایل به‌صورت متن (تا یک مگابایت). فایل نبودنی یا نخواندنی ⇒ متن خالی.")
     p.push("pub unsafe fn read(path: Str) -> Str:")
@@ -20959,6 +20960,27 @@ fn emb_43() -> Str:
     p.push("    if len(e) == 0:")
     p.push("        return b")
     p.push("    return substr(b, 0, len(b) - len(e) - 1)")
+    p.push("")
+    p.push("# ---------------- خط‌به‌خط ----------------")
+    p.push("# فایل به فهرست خط‌ها، بدون نویسهٔ پایان خط. فایل نبودنی یا تهی ⇒ فهرست خالی.")
+    p.push("# محدودیت read (یک مگابایت) این‌جا هم هست؛ برای فایل بزرگ‌تر map_text یا read_all لازم است.")
+    p.push("# خط پایانی بدون متن، خط تهی نمی‌سازد: «a\\n» یک خط است، نه دو.")
+    p.push("pub unsafe fn read_lines(path: Str) -> [Str]:")
+    p.push("    let t = read(path)")
+    p.push("    if t == \"\":")
+    p.push("        return []")
+    p.push("    var ls = split_lines(t)")
+    p.push("    if ls.len() > 0 and ls[ls.len() - 1] == \"\":")
+    p.push("        ls.pop()")
+    p.push("    return ls")
+    p.push("")
+    p.push("# نوشتن فهرست خط‌ها: هر خط با یک «\\n» پایان می‌یابد. فهرست تهی فایل تهی می‌سازد.")
+    p.push("# `true` یعنی همهٔ بایت‌ها نوشته شد.")
+    p.push("pub unsafe fn write_lines(path: Str, lines: [Str]) -> Bool:")
+    p.push("    var out = \"\"")
+    p.push("    for l in lines:")
+    p.push("        out = out + l + \"\\n\"")
+    p.push("    return write(path, out)")
     p.push("")
     return p.join("\n")
 
@@ -42040,7 +42062,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "865884531-730265283"
+    return "590534442-985062423"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

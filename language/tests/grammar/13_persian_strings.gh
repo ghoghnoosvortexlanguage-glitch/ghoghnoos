@@ -81,3 +81,13 @@ print("[" + casefold("Straße") + "]", "[" + casefold("ẞ") + "]", "[" + casefo
 print("[" + casefold("ça VA") + "]", "[" + casefold("سلام") + "]", "[" + casefold("") + "]")
 print(fold_equal("Straße", "STRASSE"), fold_equal("straße", "strasse"))
 print(fold_equal("abc", "ABC"), fold_equal("abc", "abd"), fold_equal("ΣΣΣ", "σσς"))
+# G406: line-oriented file helpers — trailing newline is a terminator, not an empty line
+unsafe:
+    let lp = "/tmp/ghoghnoos-lines-test.txt"
+    print(write_lines(lp, ["one", "two", "three"]), size(lp))
+    let got = read_lines(lp)
+    print(got.len(), got[0], got[1], got[2])
+    print(write_lines(lp, ["only"]), size(lp), read_lines(lp).len())
+    print(write_lines(lp, []), size(lp), read_lines(lp).len())
+    print(read_lines("/tmp/ghoghnoos-no-such-file.txt").len())
+    remove(lp)
