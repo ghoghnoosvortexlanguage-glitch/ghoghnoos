@@ -62,3 +62,9 @@ print(drop_while([2, 4, 5, 6], (n) => n % 2 == 0), drop_while([1, 2], (n) => n %
 print(find_first([3, 8, 5], (n) => n > 4), find_first([1], (n) => n > 4))
 print(index_of_last(["a", "b", "a"], "a"), index_of_last([1], 9))
 print(sort_int([3, 1, 2]), sort_int([5, 5, 1]))
+# G416: zip to the longest list with None padding; take k from both ends at once
+print(zip_longest([1, 2, 3], ["a"]).len(), zip_longest([], [1]).len(), zip_longest([], []).len())
+let zl = zip_longest([1], ["a", "b"])
+let (za, zb) = zl[1]
+print(za.is_none(), zb.unwrap())
+print(both_ends([1, 2, 3, 4, 5, 6, 7], 2), both_ends([1, 2], 5), both_ends([1, 2, 3], 0))

@@ -286,3 +286,39 @@ pub fn index_of_last[T](xs: [T], x: T) -> Option[Int]:
 # مرتب‌سازی صعودی اعداد صحیح: کوتاه‌نویسی sort_by با مقایسهٔ <، چون نوع عمومی ترتیبی ندارد
 pub fn sort_int(xs: [Int]) -> [Int]:
     return sort_by(xs, (a, b) => a < b)
+
+# دو فهرست را تا بلندترینشان جفت می‌کند؛ جای عضوِ نبوده None می‌گذارد، نه حذف
+pub fn zip_longest[A, B](xs: [A], ys: [B]) -> [(Option[A], Option[B])]:
+    var out: [(Option[A], Option[B])] = []
+    var n = len(xs)
+    if len(ys) > n:
+        n = len(ys)
+    var i = 0
+    while i < n:
+        var a: Option[A] = None
+        var b: Option[B] = None
+        if i < len(xs):
+            a = Some(xs[i])
+        if i < len(ys):
+            b = Some(ys[i])
+        out.push((a, b))
+        i = i + 1
+    return out
+
+# هر بار k عضو از جلو و k عضو از عقب؛ k نامعتبر (۰ یا کمتر) فهرست خالی می‌دهد
+pub fn both_ends[T](xs: [T], k: Int) -> [T]:
+    var out: [T] = []
+    if k < 1 or len(xs) == 0:
+        return out
+    var i = 0
+    while i < k and i < len(xs):
+        out.push(xs[i])
+        i = i + 1
+    var j = len(xs) - k
+    if j < 0:
+        j = 0
+    while j < len(xs):
+        if j >= i:
+            out.push(xs[j])
+        j = j + 1
+    return out

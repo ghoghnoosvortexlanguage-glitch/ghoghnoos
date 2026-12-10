@@ -22814,6 +22814,42 @@ fn emb_48() -> Str:
     p.push("pub fn sort_int(xs: [Int]) -> [Int]:")
     p.push("    return sort_by(xs, (a, b) => a < b)")
     p.push("")
+    p.push("# دو فهرست را تا بلندترینشان جفت می‌کند؛ جای عضوِ نبوده None می‌گذارد، نه حذف")
+    p.push("pub fn zip_longest[A, B](xs: [A], ys: [B]) -> [(Option[A], Option[B])]:")
+    p.push("    var out: [(Option[A], Option[B])] = []")
+    p.push("    var n = len(xs)")
+    p.push("    if len(ys) > n:")
+    p.push("        n = len(ys)")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        var a: Option[A] = None")
+    p.push("        var b: Option[B] = None")
+    p.push("        if i < len(xs):")
+    p.push("            a = Some(xs[i])")
+    p.push("        if i < len(ys):")
+    p.push("            b = Some(ys[i])")
+    p.push("        out.push((a, b))")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
+    p.push("# هر بار k عضو از جلو و k عضو از عقب؛ k نامعتبر (۰ یا کمتر) فهرست خالی می‌دهد")
+    p.push("pub fn both_ends[T](xs: [T], k: Int) -> [T]:")
+    p.push("    var out: [T] = []")
+    p.push("    if k < 1 or len(xs) == 0:")
+    p.push("        return out")
+    p.push("    var i = 0")
+    p.push("    while i < k and i < len(xs):")
+    p.push("        out.push(xs[i])")
+    p.push("        i = i + 1")
+    p.push("    var j = len(xs) - k")
+    p.push("    if j < 0:")
+    p.push("        j = 0")
+    p.push("    while j < len(xs):")
+    p.push("        if j >= i:")
+    p.push("            out.push(xs[j])")
+    p.push("        j = j + 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_49() -> Str:
@@ -42351,7 +42387,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "570059850-447594118"
+    return "76715101-54030267"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
