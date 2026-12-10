@@ -481,3 +481,29 @@ fn json_pretty(j: Json, indent: Int) -> Str:
     if indent <= 0:
         return json_write(j)
     return json_pretty_at(j, indent, 0)
+
+# ادغام دو سند: `json_merge(a, b)`. هر جا هر دو شیء باشند کلیدها یکی می‌شوند
+# (مقدار b می‌برد) و شیءهای تودرتو بازگشتی ادغام می‌شوند؛ در هر حالت دیگر
+# مقدار b جای a را می‌گیرد — آرایه عوض می‌شود، نه الحاق. هر دو سند دست‌نخورده.
+fn json_merge(a: Json, b: Json) -> Json:
+    if a.k != 5 or b.k != 5:
+        return b
+    var out = json_copy(a)
+    var i = 0
+    while i < len(b.keys):
+        let key = b.keys[i]
+        let nv = b.items[i]
+        var j = 0
+        var found = false
+        while j < len(out.keys) and not found:
+            if out.keys[j] == key:
+                found = true
+            else:
+                j = j + 1
+        if found:
+            out.items[j] = json_merge(out.items[j], nv)
+        else:
+            out.keys.push(key)
+            out.items.push(nv)
+        i = i + 1
+    return out

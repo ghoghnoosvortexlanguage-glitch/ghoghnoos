@@ -693,8 +693,8 @@ parse	language/tests/grammar/15_map.gh	571e02da70eae35e5606745fa220399854b657755
 check	language/tests/grammar/15_map.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/grammar/15_map.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/grammar/15_map.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/grammar/16_json.gh	d2e49900388d8d70bc8f17a29a02d4c5f42fe5cf1c7656c91c3de711ebda751d
-parse	language/tests/grammar/16_json.gh	d49570cad7dc38772edd574f7a43e1a1c66063fedc1c51a69a1d413e84eb6488
+tokens	language/tests/grammar/16_json.gh	a4f44cf1219d056dc889f6782db34bf2f60664742e4c0bea021a502e2f02251c
+parse	language/tests/grammar/16_json.gh	e1cc02a7270cdeb36be99bd8b418431345975a85d9bc0f2fe023aa6ca6430417
 check	language/tests/grammar/16_json.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/grammar/16_json.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/grammar/16_json.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c

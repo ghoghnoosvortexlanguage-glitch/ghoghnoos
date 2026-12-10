@@ -22141,6 +22141,32 @@ fn emb_46() -> Str:
     p.push("        return json_write(j)")
     p.push("    return json_pretty_at(j, indent, 0)")
     p.push("")
+    p.push("# ادغام دو سند: `json_merge(a, b)`. هر جا هر دو شیء باشند کلیدها یکی می‌شوند")
+    p.push("# (مقدار b می‌برد) و شیءهای تودرتو بازگشتی ادغام می‌شوند؛ در هر حالت دیگر")
+    p.push("# مقدار b جای a را می‌گیرد — آرایه عوض می‌شود، نه الحاق. هر دو سند دست‌نخورده.")
+    p.push("fn json_merge(a: Json, b: Json) -> Json:")
+    p.push("    if a.k != 5 or b.k != 5:")
+    p.push("        return b")
+    p.push("    var out = json_copy(a)")
+    p.push("    var i = 0")
+    p.push("    while i < len(b.keys):")
+    p.push("        let key = b.keys[i]")
+    p.push("        let nv = b.items[i]")
+    p.push("        var j = 0")
+    p.push("        var found = false")
+    p.push("        while j < len(out.keys) and not found:")
+    p.push("            if out.keys[j] == key:")
+    p.push("                found = true")
+    p.push("            else:")
+    p.push("                j = j + 1")
+    p.push("        if found:")
+    p.push("            out.items[j] = json_merge(out.items[j], nv)")
+    p.push("        else:")
+    p.push("            out.keys.push(key)")
+    p.push("            out.items.push(nv)")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_47() -> Str:
@@ -41671,7 +41697,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "9931164-899266331"
+    return "972529587-874013331"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
