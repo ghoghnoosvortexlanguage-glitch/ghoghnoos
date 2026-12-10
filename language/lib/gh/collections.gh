@@ -329,6 +329,14 @@ impl SortedIntMap[T]:
         let z: Option[T] = None
         return z
 
+    # G421: کلیدهای درون بازهٔ بستهٔ [lo, hi]، به ترتیب صعودی
+    fn keys_between(self, lo: Int, hi: Int) -> [Int]:
+        var out: [Int] = []
+        for k in self.keys:
+            if k >= lo and k <= hi:
+                out.push(k)
+        return out
+
     fn put(self, k: Int, v: T) -> SortedIntMap[T]:
         let i = self.index_of(k)
         if i >= 0:
@@ -417,6 +425,22 @@ impl SortedStrMap[T]:
             return Some(self.vals[i])
         let z: Option[T] = None
         return z
+
+    # G421: کلیدهایی که با پیشوند p آغاز می‌شوند، به ترتیب صعودی؛ p تهی همهٔ کلیدها
+    fn keys_prefix(self, p: Str) -> [Str]:
+        var out: [Str] = []
+        for k in self.keys:
+            if starts_with(k, p):
+                out.push(k)
+        return out
+
+    # مقدارهای همان کلیدهای پیشوندی، به همان ترتیب کلیدها
+    fn vals_prefix(self, p: Str) -> [T]:
+        var out: [T] = []
+        for k in self.keys:
+            if starts_with(k, p):
+                out.push(self.vals[self.index_of(k)])
+        return out
 
     fn put(self, k: Str, v: T) -> SortedStrMap[T]:
         let i = self.index_of(k)

@@ -17730,6 +17730,14 @@ fn emb_38() -> Str:
     p.push("        let z: Option[T] = None")
     p.push("        return z")
     p.push("")
+    p.push("    # G421: کلیدهای درون بازهٔ بستهٔ [lo, hi]، به ترتیب صعودی")
+    p.push("    fn keys_between(self, lo: Int, hi: Int) -> [Int]:")
+    p.push("        var out: [Int] = []")
+    p.push("        for k in self.keys:")
+    p.push("            if k >= lo and k <= hi:")
+    p.push("                out.push(k)")
+    p.push("        return out")
+    p.push("")
     p.push("    fn put(self, k: Int, v: T) -> SortedIntMap[T]:")
     p.push("        let i = self.index_of(k)")
     p.push("        if i >= 0:")
@@ -17818,6 +17826,22 @@ fn emb_38() -> Str:
     p.push("            return Some(self.vals[i])")
     p.push("        let z: Option[T] = None")
     p.push("        return z")
+    p.push("")
+    p.push("    # G421: کلیدهایی که با پیشوند p آغاز می‌شوند، به ترتیب صعودی؛ p تهی همهٔ کلیدها")
+    p.push("    fn keys_prefix(self, p: Str) -> [Str]:")
+    p.push("        var out: [Str] = []")
+    p.push("        for k in self.keys:")
+    p.push("            if starts_with(k, p):")
+    p.push("                out.push(k)")
+    p.push("        return out")
+    p.push("")
+    p.push("    # مقدارهای همان کلیدهای پیشوندی، به همان ترتیب کلیدها")
+    p.push("    fn vals_prefix(self, p: Str) -> [T]:")
+    p.push("        var out: [T] = []")
+    p.push("        for k in self.keys:")
+    p.push("            if starts_with(k, p):")
+    p.push("                out.push(self.vals[self.index_of(k)])")
+    p.push("        return out")
     p.push("")
     p.push("    fn put(self, k: Str, v: T) -> SortedStrMap[T]:")
     p.push("        let i = self.index_of(k)")
@@ -43049,7 +43073,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "203056152-948335760"
+    return "582618701-995344031"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

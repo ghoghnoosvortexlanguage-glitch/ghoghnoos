@@ -11317,3 +11317,26 @@ Some("42") None
 ["ab", "cd"]
 4
 ```
+
+## مرجع ۱۸۶ — پرس‌وجوی بازه در نقشه‌های مرتب: `keys_prefix` و`vals_prefix` و`keys_between`
+
+مزیت واقعی نقشهٔ مرتب همین است: می‌توان بازه پرسید، نه فقط کلید دقیق.
+
+- `keys_prefix(p)` روی `SortedStrMap`: کلیدهایی که با پیشوند `p` آغاز می‌شوند، به ترتیب صعودی. پیشوند تهی همهٔ کلیدها را می‌دهد و پیشوند بی‌تطبیق فهرست تهی.
+- `vals_prefix(p)`: مقدارهای همان کلیدها، به همان ترتیب کلیدها — پس `keys_prefix(p)[i]` و `vals_prefix(p)[i]` به هم می‌خورند.
+- `keys_between(lo, hi)` روی `SortedIntMap`: کلیدهای درون بازهٔ بستهٔ `[lo, hi]` به ترتیب صعودی. بازهٔ خالی فهرست تهی می‌دهد و ترتیب جفت‌شدن مهم نیست.
+
+این‌ها روی `freq_str` و `freq_int` هم می‌نشینند، چون خروجی‌شان نقشهٔ مرتب است.
+
+```ghoghnoos
+import gh.collections
+
+let pm = sorted_str_map([("user.name", 1), ("user.age", 2), ("site", 3)])
+print(pm.keys_prefix("user."), pm.vals_prefix("user."))
+let ri = sorted_int_map([(3, "c"), (1, "a"), (2, "b"), (10, "j")])
+print(ri.keys_between(2, 3), ri.keys_between(5, 9).len())
+```
+```text
+["user.age", "user.name"] [2, 1]
+[2, 3] 0
+```

@@ -84,3 +84,12 @@ print(rr.len(), rr[0].join(""), rr[1].join(""), rr[2].join(""))
 print(runs([]).len(), runs([1, 1, 1, 2]).len(), runs(["x"]).len())
 let rt = runs([("a", 1), ("a", 2), ("b", 3)])
 print(rt.len(), rt[0].len(), rt[1].len())
+
+# G421: کلیدهای پیشوندی و کلیدهای درون بازه در نقشه‌های مرتب
+let pm = sorted_str_map([("user.name", 1), ("user.age", 2), ("site", 3)])
+print(pm.keys_prefix("user."), pm.vals_prefix("user."))
+print(pm.keys_prefix("").len(), pm.keys_prefix("boz").len())
+let ri = sorted_int_map([(3, "c"), (1, "a"), (2, "b"), (10, "j")])
+print(ri.keys_between(2, 3), ri.keys_between(0, 0).len())
+print(ri.keys_between(0, 10), ri.keys_between(5, 9).len())
+print(freq_str(["b", "a", "b"]).keys_prefix("b"))
