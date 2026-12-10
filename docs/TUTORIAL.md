@@ -11544,3 +11544,22 @@ March 80 Saturday
 366
 ```
 
+## مرجع ۱۹۷ — زوج/فرد، علامت و تقسیم سقفی: `is_even` و`is_odd` و`sign_of` و`div_ceil`
+
+چهار عمل کوچک که در هر برنامه لازم می‌شوند و تا امروز باید دستی نوشته می‌شدند:
+
+- `is_even(n)` / `is_odd(n)`: برای هر عدد صحیح، از جمله منفی؛ صفر زوج است.
+- `sign_of(n)`: منفی `-1`، صفر `0`، مثبت `1`.
+- `div_ceil(a, b)`: کوچک‌ترین `q` که `q * b >= a` باشد؛ تقسیم بر صفر خطای زمان اجراست. کاربرد اصلی شمارش صفحه‌هاست.
+
+```ghoghnoos
+import gh.math
+
+let items = 47
+let page_size = 10
+print(div_ceil(items, page_size), is_odd(items), sign_of(-items))
+```
+```text
+5 true -1
+```
+

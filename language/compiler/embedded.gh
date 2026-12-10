@@ -23857,6 +23857,31 @@ fn emb_49() -> Str:
     p.push("            bestn = c")
     p.push("    return best")
     p.push("")
+    p.push("# زوج/فرد برای هر عدد صحیح، از جمله منفی")
+    p.push("fn is_even(n: Int) -> Bool:")
+    p.push("    return n % 2 == 0")
+    p.push("")
+    p.push("fn is_odd(n: Int) -> Bool:")
+    p.push("    return n % 2 != 0")
+    p.push("")
+    p.push("# علامت: منفی -1، صفر 0، مثبت 1")
+    p.push("fn sign_of(n: Int) -> Int:")
+    p.push("    if n < 0:")
+    p.push("        return -1")
+    p.push("    if n > 0:")
+    p.push("        return 1")
+    p.push("    return 0")
+    p.push("")
+    p.push("# تقسیم سقفی: کوچک‌ترین q که q * b >= a باشد؛ تقسیم بر صفر خطای زمان اجراست")
+    p.push("fn div_ceil(a: Int, b: Int) -> Int:")
+    p.push("    if b == 0:")
+    p.push("        panic(\"math: تقسیم بر صفر در div_ceil\")")
+    p.push("    var q = a / b")
+    p.push("    let r = a - q * b")
+    p.push("    if r != 0 and (r > 0) == (b > 0):")
+    p.push("        q = q + 1")
+    p.push("    return q")
+    p.push("")
     return p.join("\n")
 
 fn emb_50() -> Str:
@@ -43291,7 +43316,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "776094067-832805463"
+    return "746896608-637760188"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

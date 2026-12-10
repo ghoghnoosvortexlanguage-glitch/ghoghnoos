@@ -581,3 +581,28 @@ pub fn mode_i(xs: [Int]) -> Int:
             best = v
             bestn = c
     return best
+
+# زوج/فرد برای هر عدد صحیح، از جمله منفی
+fn is_even(n: Int) -> Bool:
+    return n % 2 == 0
+
+fn is_odd(n: Int) -> Bool:
+    return n % 2 != 0
+
+# علامت: منفی -1، صفر 0، مثبت 1
+fn sign_of(n: Int) -> Int:
+    if n < 0:
+        return -1
+    if n > 0:
+        return 1
+    return 0
+
+# تقسیم سقفی: کوچک‌ترین q که q * b >= a باشد؛ تقسیم بر صفر خطای زمان اجراست
+fn div_ceil(a: Int, b: Int) -> Int:
+    if b == 0:
+        panic("math: تقسیم بر صفر در div_ceil")
+    var q = a / b
+    let r = a - q * b
+    if r != 0 and (r > 0) == (b > 0):
+        q = q + 1
+    return q
