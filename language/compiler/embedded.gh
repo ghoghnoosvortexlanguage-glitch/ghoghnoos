@@ -19614,6 +19614,36 @@ fn emb_40() -> Str:
     p.push("        res.push(row)")
     p.push("    return res")
     p.push("")
+    p.push("# انتخاب چند ستون، به همان ترتیبی که در idxs آمده — برای ساختن جدول کوچک‌تر از یک جدول بزرگ")
+    p.push("#   csv_select_cols([[\"a\",\"b\",\"c\"]], [2, 0])   # [[\"c\",\"a\"]]")
+    p.push("# جای بیرون از عرض ردیف خانهٔ خالی می‌دهد و تکرار یک جایگاه، ستون را تکرار می‌کند.")
+    p.push("pub fn csv_select_cols(rows: [[Str]], idxs: [Int]) -> [[Str]]:")
+    p.push("    var out: [[Str]] = []")
+    p.push("    for r in rows:")
+    p.push("        var row: [Str] = []")
+    p.push("        for i in idxs:")
+    p.push("            row.push(csv_col_value(r, i))")
+    p.push("        out.push(row)")
+    p.push("    return out")
+    p.push("")
+    p.push("# افزودن یک ردیف تازه: عرض جدول بلندترین ردیف می‌شود و ردیف‌های کوتاه با خانهٔ خالی پر می‌شوند")
+    p.push("#   csv_append_row([[\"a\"]], [\"x\",\"y\"])   # [[\"a\",\"\"],[\"x\",\"y\"]]")
+    p.push("pub fn csv_append_row(rows: [[Str]], row: [Str]) -> [[Str]]:")
+    p.push("    var w = csv_width(rows)")
+    p.push("    if len(row) > w:")
+    p.push("        w = len(row)")
+    p.push("    var out: [[Str]] = []")
+    p.push("    for r in rows:")
+    p.push("        var padded: [Str] = []")
+    p.push("        for c in 0..w:")
+    p.push("            padded.push(csv_col_value(r, c))")
+    p.push("        out.push(padded)")
+    p.push("    var nr: [Str] = []")
+    p.push("    for c in 0..w:")
+    p.push("        nr.push(csv_col_value(row, c))")
+    p.push("    out.push(nr)")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_41() -> Str:
@@ -43562,7 +43592,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "961571173-277336133"
+    return "325607832-967104765"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

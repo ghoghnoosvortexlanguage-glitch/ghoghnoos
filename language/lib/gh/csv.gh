@@ -239,3 +239,33 @@ fn csv_sort_rows(rows: [[Str]], col: Int, desc: Bool) -> [[Str]]:
     for row in out:
         res.push(row)
     return res
+
+# انتخاب چند ستون، به همان ترتیبی که در idxs آمده — برای ساختن جدول کوچک‌تر از یک جدول بزرگ
+#   csv_select_cols([["a","b","c"]], [2, 0])   # [["c","a"]]
+# جای بیرون از عرض ردیف خانهٔ خالی می‌دهد و تکرار یک جایگاه، ستون را تکرار می‌کند.
+pub fn csv_select_cols(rows: [[Str]], idxs: [Int]) -> [[Str]]:
+    var out: [[Str]] = []
+    for r in rows:
+        var row: [Str] = []
+        for i in idxs:
+            row.push(csv_col_value(r, i))
+        out.push(row)
+    return out
+
+# افزودن یک ردیف تازه: عرض جدول بلندترین ردیف می‌شود و ردیف‌های کوتاه با خانهٔ خالی پر می‌شوند
+#   csv_append_row([["a"]], ["x","y"])   # [["a",""],["x","y"]]
+pub fn csv_append_row(rows: [[Str]], row: [Str]) -> [[Str]]:
+    var w = csv_width(rows)
+    if len(row) > w:
+        w = len(row)
+    var out: [[Str]] = []
+    for r in rows:
+        var padded: [Str] = []
+        for c in 0..w:
+            padded.push(csv_col_value(r, c))
+        out.push(padded)
+    var nr: [Str] = []
+    for c in 0..w:
+        nr.push(csv_col_value(row, c))
+    out.push(nr)
+    return out
