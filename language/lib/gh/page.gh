@@ -232,3 +232,28 @@ fn checkbox(label: Str, checked: Bool) -> Str:
 # بخش تاشو؛ خلاصه escape می‌شود و بدنه تکهٔ از پیش امن HTML است
 fn details(summary: Str, body: Str) -> Str:
     return el("details", "", el_text("summary", "", summary) + raw(body))
+
+# پاراگراف از متن خام: متن escape می‌شود، پس هر متنی بی‌خطر است
+#   p("a & b", "")      # <p>a &amp; b</p>
+# کلاس خالی هیچ ویژگی‌ای نمی‌نویسد (هم‌رفتار با `table` و `hr`)
+fn p(text: Str, cls: Str) -> Str:
+    var a = ""
+    if cls != "":
+        a = attr("class", cls)
+    return el("p", a, esc(text))
+
+# پاراگراف از تکهٔ امن ساخته‌شده: برای گذاشتن `strong`/`em`/`link` داخل پاراگراف
+#   p_html(strong("مهم") + " و " + em("کج"), "")   # <p><strong>مهم</strong> و <em>کج</em></p>
+fn p_html(inner: Str, cls: Str) -> Str:
+    var a = ""
+    if cls != "":
+        a = attr("class", cls)
+    return el("p", a, raw(inner))
+
+# تأکید درون‌خطی: متن escape می‌شود؛ برای گذاشتن داخل پاراگراف از `p_html` استفاده کن
+#   strong("مهم")       # <strong>مهم</strong>
+fn strong(text: Str) -> Str:
+    return el_text("strong", "", text)
+
+fn em(text: Str) -> Str:
+    return el_text("em", "", text)

@@ -227,3 +227,9 @@ false false false false
 true false
 2
 0 0
+<p>a &amp; b</p>
+<p class="lead">x</p>
+<strong>سلام</strong> <em>کج</em>
+<p><strong>مهم</strong> و <em>کج</em></p>
+<p>&lt;script&gt;x&lt;/script&gt;</p>
+<p></p>

@@ -30923,6 +30923,31 @@ fn emb_56() -> Str:
     p.push("fn details(summary: Str, body: Str) -> Str:")
     p.push("    return el(\"details\", \"\", el_text(\"summary\", \"\", summary) + raw(body))")
     p.push("")
+    p.push("# پاراگراف از متن خام: متن escape می‌شود، پس هر متنی بی‌خطر است")
+    p.push("#   p(\"a & b\", \"\")      # <p>a &amp; b</p>")
+    p.push("# کلاس خالی هیچ ویژگی‌ای نمی‌نویسد (هم‌رفتار با `table` و `hr`)")
+    p.push("fn p(text: Str, cls: Str) -> Str:")
+    p.push("    var a = \"\"")
+    p.push("    if cls != \"\":")
+    p.push("        a = attr(\"class\", cls)")
+    p.push("    return el(\"p\", a, esc(text))")
+    p.push("")
+    p.push("# پاراگراف از تکهٔ امن ساخته‌شده: برای گذاشتن `strong`/`em`/`link` داخل پاراگراف")
+    p.push("#   p_html(strong(\"مهم\") + \" و \" + em(\"کج\"), \"\")   # <p><strong>مهم</strong> و <em>کج</em></p>")
+    p.push("fn p_html(inner: Str, cls: Str) -> Str:")
+    p.push("    var a = \"\"")
+    p.push("    if cls != \"\":")
+    p.push("        a = attr(\"class\", cls)")
+    p.push("    return el(\"p\", a, raw(inner))")
+    p.push("")
+    p.push("# تأکید درون‌خطی: متن escape می‌شود؛ برای گذاشتن داخل پاراگراف از `p_html` استفاده کن")
+    p.push("#   strong(\"مهم\")       # <strong>مهم</strong>")
+    p.push("fn strong(text: Str) -> Str:")
+    p.push("    return el_text(\"strong\", \"\", text)")
+    p.push("")
+    p.push("fn em(text: Str) -> Str:")
+    p.push("    return el_text(\"em\", \"\", text)")
+    p.push("")
     return p.join("\n")
 
 fn emb_57() -> Str:
@@ -43537,7 +43562,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "939819665-586966460"
+    return "961571173-277336133"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
