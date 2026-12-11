@@ -31875,6 +31875,21 @@ fn emb_59() -> Str:
     p.push("        i = i + 2")
     p.push("    return out")
     p.push("")
+    p.push("# همهٔ نویسه‌های ویژهٔ الگو را با \\ به متن ساده بدل می‌کند تا رشتهٔ داده، وقتی")
+    p.push("# به‌عنوان الگو به regex_replace یا regex_matches داده می‌شود، همان خودش را تطبیق دهد")
+    p.push("pub fn regex_escape(s: Str) -> Str:")
+    p.push("    let special = \".^$*+?()[]{}|\\\\\"")
+    p.push("    var out: [Str] = []")
+    p.push("    var i = 0")
+    p.push("    while i < len(s):")
+    p.push("        let c = char_at(s, i)")
+    p.push("        if find(special, c, 0) >= 0:")
+    p.push("            out.push(\"\\\\\" + c)")
+    p.push("        else:")
+    p.push("            out.push(c)")
+    p.push("        i = i + 1")
+    p.push("    return out.join(\"\")")
+    p.push("")
     return p.join("\n")
 
 fn emb_60() -> Str:
@@ -43456,7 +43471,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "81018002-656764923"
+    return "268505662-787113313"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

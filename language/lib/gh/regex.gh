@@ -728,3 +728,18 @@ pub fn regex_all(pattern: Str, text: Str) -> [Str]:
         out.push(substr(text, spans[i], spans[i + 1] - spans[i]))
         i = i + 2
     return out
+
+# همهٔ نویسه‌های ویژهٔ الگو را با \ به متن ساده بدل می‌کند تا رشتهٔ داده، وقتی
+# به‌عنوان الگو به regex_replace یا regex_matches داده می‌شود، همان خودش را تطبیق دهد
+pub fn regex_escape(s: Str) -> Str:
+    let special = ".^$*+?()[]{}|\\"
+    var out: [Str] = []
+    var i = 0
+    while i < len(s):
+        let c = char_at(s, i)
+        if find(special, c, 0) >= 0:
+            out.push("\\" + c)
+        else:
+            out.push(c)
+        i = i + 1
+    return out.join("")
