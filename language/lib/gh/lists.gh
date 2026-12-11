@@ -386,3 +386,25 @@ pub fn both_ends[T](xs: [T], k: Int) -> [T]:
             out.push(xs[j])
         j = j + 1
     return out
+
+# جمع تجمعی: هر عضو، حاصل جمع init با اعضای تا خودش. طول خروجی = طول ورودی و
+# init فقط بذر است و در خروجی نمی‌آید
+pub fn scan_left[T](xs: [T], init: T, f: Fn(T, T) -> T) -> [T]:
+    var acc = init
+    var out: [T] = []
+    for x in xs:
+        acc = f(acc, x)
+        out.push(acc)
+    return out
+
+# جفت‌به‌جفت دو فهرست را با f ترکیب می‌کند و تا کوتاه‌ترها پیش می‌رود
+pub fn zip_with[T, U, V](a: [T], b: [U], f: Fn(T, U) -> V) -> [V]:
+    var out: [V] = []
+    var n = len(a)
+    if len(b) < n:
+        n = len(b)
+    var i = 0
+    while i < n:
+        out.push(f(a[i], b[i]))
+        i = i + 1
+    return out

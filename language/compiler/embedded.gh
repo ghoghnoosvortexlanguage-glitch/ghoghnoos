@@ -23351,6 +23351,28 @@ fn emb_48() -> Str:
     p.push("        j = j + 1")
     p.push("    return out")
     p.push("")
+    p.push("# جمع تجمعی: هر عضو، حاصل جمع init با اعضای تا خودش. طول خروجی = طول ورودی و")
+    p.push("# init فقط بذر است و در خروجی نمی‌آید")
+    p.push("pub fn scan_left[T](xs: [T], init: T, f: Fn(T, T) -> T) -> [T]:")
+    p.push("    var acc = init")
+    p.push("    var out: [T] = []")
+    p.push("    for x in xs:")
+    p.push("        acc = f(acc, x)")
+    p.push("        out.push(acc)")
+    p.push("    return out")
+    p.push("")
+    p.push("# جفت‌به‌جفت دو فهرست را با f ترکیب می‌کند و تا کوتاه‌ترها پیش می‌رود")
+    p.push("pub fn zip_with[T, U, V](a: [T], b: [U], f: Fn(T, U) -> V) -> [V]:")
+    p.push("    var out: [V] = []")
+    p.push("    var n = len(a)")
+    p.push("    if len(b) < n:")
+    p.push("        n = len(b)")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        out.push(f(a[i], b[i]))")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_49() -> Str:
@@ -43434,7 +43456,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "606109917-800044725"
+    return "81018002-656764923"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
