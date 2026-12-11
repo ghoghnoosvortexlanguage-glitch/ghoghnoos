@@ -538,3 +538,25 @@ pub fn diff_lines(a: [Str], b: [Str]) -> [Str]:
         out.push("+ " + b[q])
         q = q + 1
     return out
+
+# بلندترین آغاز مشترک دو رشته، بر پایهٔ نویسه (نه بایت)
+pub fn common_prefix(a: Str, b: Str) -> Str:
+    let n = len(a)
+    let m = len(b)
+    var i = 0
+    while i < n and i < m and char_at(a, i) == char_at(b, i):
+        i = i + 1
+    return substr(a, 0, i)
+
+# آغاز مشترک همهٔ رشته‌های فهرست؛ فهرست تهی و فهرست با یک عضو رشتهٔ تهی می‌دهند
+pub fn common_prefix_all(xs: [Str]) -> Str:
+    if len(xs) == 0:
+        return ""
+    var p = xs[0]
+    var i = 1
+    while i < len(xs):
+        p = common_prefix(p, xs[i])
+        if p == "":
+            return ""
+        i = i + 1
+    return p

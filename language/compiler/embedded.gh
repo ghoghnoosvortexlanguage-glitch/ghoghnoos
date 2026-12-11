@@ -33475,6 +33475,28 @@ fn emb_63() -> Str:
     p.push("        q = q + 1")
     p.push("    return out")
     p.push("")
+    p.push("# بلندترین آغاز مشترک دو رشته، بر پایهٔ نویسه (نه بایت)")
+    p.push("pub fn common_prefix(a: Str, b: Str) -> Str:")
+    p.push("    let n = len(a)")
+    p.push("    let m = len(b)")
+    p.push("    var i = 0")
+    p.push("    while i < n and i < m and char_at(a, i) == char_at(b, i):")
+    p.push("        i = i + 1")
+    p.push("    return substr(a, 0, i)")
+    p.push("")
+    p.push("# آغاز مشترک همهٔ رشته‌های فهرست؛ فهرست تهی و فهرست با یک عضو رشتهٔ تهی می‌دهند")
+    p.push("pub fn common_prefix_all(xs: [Str]) -> Str:")
+    p.push("    if len(xs) == 0:")
+    p.push("        return \"\"")
+    p.push("    var p = xs[0]")
+    p.push("    var i = 1")
+    p.push("    while i < len(xs):")
+    p.push("        p = common_prefix(p, xs[i])")
+    p.push("        if p == \"\":")
+    p.push("            return \"\"")
+    p.push("        i = i + 1")
+    p.push("    return p")
+    p.push("")
     return p.join("\n")
 
 fn emb_64() -> Str:
@@ -43494,7 +43516,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "530903399-812909843"
+    return "505680757-735614810"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
