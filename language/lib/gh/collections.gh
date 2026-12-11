@@ -502,6 +502,34 @@ impl SortedStrMap[T]:
             j = j + 1
         return SortedStrMap(ks, vs)
 
+# گروه‌بندی با کلید متنی: هر کلید به فهرست اعضای خودش، به ترتیب ورود. `freq_str` فقط
+# می‌شمارد؛ این یکی خود اعضا را نگه می‌دارد — «کدام دانشجو در کدام شهر».
+# کلیدها در نقشه مرتب‌اند، پس پیمایش گروه‌ها پایدار است.
+pub fn group_by_str[T](xs: [T], key: Fn(T) -> Str) -> SortedStrMap[[T]]:
+    var m: SortedStrMap[[T]] = SortedStrMap([], [])
+    for x in xs:
+        let k = key(x)
+        var cur: [T] = []
+        let found = m.get(k)
+        if found.is_some():
+            cur = found.unwrap()
+        cur.push(x)
+        m = m.put(k, cur)
+    return m
+
+# شمارش با کلید دلخواه: همان freq_str، ولی روی هر نوعی و با تابع کلید — برای شمردن
+# «چند سفارش از هر شهر» وقتی خود ردیف‌ها رشته نیستند.
+pub fn count_by_str[T](xs: [T], key: Fn(T) -> Str) -> SortedStrMap[Int]:
+    var m: SortedStrMap[Int] = SortedStrMap([], [])
+    for x in xs:
+        let k = key(x)
+        var n = 0
+        let cur = m.get(k)
+        if cur.is_some():
+            n = cur.unwrap()
+        m = m.put(k, n + 1)
+    return m
+
 # شمارش تکرار هر رشته؛ نقشه بر اساس کلید مرتب می‌ماند، پس پیمایشش پایدار است
 pub fn freq_str(xs: [Str]) -> SortedStrMap[Int]:
     var m: SortedStrMap[Int] = SortedStrMap([], [])

@@ -17903,6 +17903,34 @@ fn emb_38() -> Str:
     p.push("            j = j + 1")
     p.push("        return SortedStrMap(ks, vs)")
     p.push("")
+    p.push("# گروه‌بندی با کلید متنی: هر کلید به فهرست اعضای خودش، به ترتیب ورود. `freq_str` فقط")
+    p.push("# می‌شمارد؛ این یکی خود اعضا را نگه می‌دارد — «کدام دانشجو در کدام شهر».")
+    p.push("# کلیدها در نقشه مرتب‌اند، پس پیمایش گروه‌ها پایدار است.")
+    p.push("pub fn group_by_str[T](xs: [T], key: Fn(T) -> Str) -> SortedStrMap[[T]]:")
+    p.push("    var m: SortedStrMap[[T]] = SortedStrMap([], [])")
+    p.push("    for x in xs:")
+    p.push("        let k = key(x)")
+    p.push("        var cur: [T] = []")
+    p.push("        let found = m.get(k)")
+    p.push("        if found.is_some():")
+    p.push("            cur = found.unwrap()")
+    p.push("        cur.push(x)")
+    p.push("        m = m.put(k, cur)")
+    p.push("    return m")
+    p.push("")
+    p.push("# شمارش با کلید دلخواه: همان freq_str، ولی روی هر نوعی و با تابع کلید — برای شمردن")
+    p.push("# «چند سفارش از هر شهر» وقتی خود ردیف‌ها رشته نیستند.")
+    p.push("pub fn count_by_str[T](xs: [T], key: Fn(T) -> Str) -> SortedStrMap[Int]:")
+    p.push("    var m: SortedStrMap[Int] = SortedStrMap([], [])")
+    p.push("    for x in xs:")
+    p.push("        let k = key(x)")
+    p.push("        var n = 0")
+    p.push("        let cur = m.get(k)")
+    p.push("        if cur.is_some():")
+    p.push("            n = cur.unwrap()")
+    p.push("        m = m.put(k, n + 1)")
+    p.push("    return m")
+    p.push("")
     p.push("# شمارش تکرار هر رشته؛ نقشه بر اساس کلید مرتب می‌ماند، پس پیمایشش پایدار است")
     p.push("pub fn freq_str(xs: [Str]) -> SortedStrMap[Int]:")
     p.push("    var m: SortedStrMap[Int] = SortedStrMap([], [])")
@@ -43939,7 +43967,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "963694511-680855025"
+    return "589635639-478974838"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

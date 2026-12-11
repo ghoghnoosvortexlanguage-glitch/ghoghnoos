@@ -136,3 +136,12 @@ print(set([1, 2]).is_disjoint(set([3])), set([1, 2]).is_disjoint(set([2, 3])))
 let sd299 = set([1, 2, 3]).symmetric_difference(set([3, 4]))
 print(sd299.len(), sd299.to_list())
 print(set([1]).symmetric_difference(set([1])).len())
+
+let people302 = [["سارا", "شیراز"], ["رضا", "تهران"], ["مینا", "شیراز"]]
+let g302 = group_by_str(people302, (p) => p[1])
+print(g302.len(), g302.keys().join(","))
+print(g302.get("شیراز").unwrap().len(), g302.get("تهران").unwrap()[0][0])
+print(count_by_str(people302, (p) => p[1]).get("شیراز").unwrap())
+let empty302: [[Str]] = []
+print(group_by_str(empty302, (p) => p[1]).len(), count_by_str(empty302, (p) => p[1]).len())
+print(count_by_str([1, 2, 3, 4], (n) => "k" + str(n % 2)).keys().join(","))
