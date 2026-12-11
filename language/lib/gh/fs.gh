@@ -303,3 +303,24 @@ pub fn path_common(a: Str, b: Str) -> Str:
             out = out + "/"
         out = out + pa[i]
     return out
+
+# G417: پنهان‌بودن مسیر — هر بخشی از مسیر که با «.» آغاز شود پنهان است، نه فقط
+# بخش آخر: «.git/config» هم پنهان است، چون زیر پوشهٔ پنهان است.
+#   is_hidden(".env")        # true
+#   is_hidden(".git/config") # true
+#   is_hidden("src/main.gh") # false
+# «.» و «..» بخش مسیر نیستند، پس پنهان شمرده نمی‌شوند؛ ریشه و مسیر تهی هم نه.
+pub fn is_hidden(p: Str) -> Bool:
+    for part in path_parts(p):
+        if part != ".." and len(part) > 1 and substr(part, 0, 1) == ".":
+            return true
+    return false
+
+# فقط مسیرهای آشکار، با نگه‌داشتن ترتیب ورودی؛ مسیرهای پنهان حذف می‌شوند
+#   visible_paths([".env", "src/a.gh", ".git/config"])   # ["src/a.gh"]
+pub fn visible_paths(xs: [Str]) -> [Str]:
+    var out: [Str] = []
+    for p in xs:
+        if not is_hidden(p):
+            out.push(p)
+    return out

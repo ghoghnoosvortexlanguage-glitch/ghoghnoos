@@ -21371,6 +21371,27 @@ fn emb_43() -> Str:
     p.push("        out = out + pa[i]")
     p.push("    return out")
     p.push("")
+    p.push("# G417: پنهان‌بودن مسیر — هر بخشی از مسیر که با «.» آغاز شود پنهان است، نه فقط")
+    p.push("# بخش آخر: «.git/config» هم پنهان است، چون زیر پوشهٔ پنهان است.")
+    p.push("#   is_hidden(\".env\")        # true")
+    p.push("#   is_hidden(\".git/config\") # true")
+    p.push("#   is_hidden(\"src/main.gh\") # false")
+    p.push("# «.» و «..» بخش مسیر نیستند، پس پنهان شمرده نمی‌شوند؛ ریشه و مسیر تهی هم نه.")
+    p.push("pub fn is_hidden(p: Str) -> Bool:")
+    p.push("    for part in path_parts(p):")
+    p.push("        if part != \"..\" and len(part) > 1 and substr(part, 0, 1) == \".\":")
+    p.push("            return true")
+    p.push("    return false")
+    p.push("")
+    p.push("# فقط مسیرهای آشکار، با نگه‌داشتن ترتیب ورودی؛ مسیرهای پنهان حذف می‌شوند")
+    p.push("#   visible_paths([\".env\", \"src/a.gh\", \".git/config\"])   # [\"src/a.gh\"]")
+    p.push("pub fn visible_paths(xs: [Str]) -> [Str]:")
+    p.push("    var out: [Str] = []")
+    p.push("    for p in xs:")
+    p.push("        if not is_hidden(p):")
+    p.push("            out.push(p)")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_44() -> Str:
@@ -43516,7 +43537,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "505680757-735614810"
+    return "939819665-586966460"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

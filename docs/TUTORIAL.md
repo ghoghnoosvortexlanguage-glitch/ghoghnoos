@@ -11706,3 +11706,21 @@ print(common_prefix("سلام دنیا", "سلام ایران"), common_prefix_a
 report-202 /var/
 سلام  0
 ```
+
+## مرجع ۲۰۶ — پنهان‌بودن مسیر: `is_hidden` و `visible_paths` در `gh.fs`
+
+در یونیکس هر نامی که با «.» آغاز شود پنهان است، و این قاعده روی **هر بخش** مسیر می‌چرخد، نه فقط بخش آخر: `.git/config` هم پنهان است چون زیر پوشهٔ پنهان است. «.» و «..» بخش مسیر نیستند، پس پنهان شمرده نمی‌شوند؛ ریشه و مسیر تهی هم نه.
+
+- `is_hidden(p)`: پنهان‌بودن مسیر پس از تمیزکردن (بدون نگاه به فایل‌سیستم).
+- `visible_paths(xs)`: فقط مسیرهای آشکار، با نگه‌داشتن ترتیب ورودی.
+
+```ghoghnoos
+import gh.fs
+
+print(is_hidden(".env"), is_hidden(".git/config"), is_hidden("src/main.gh"))
+print(visible_paths([".env", "src/a.gh", ".git/config"]).len())
+```
+```text
+true true false
+1
+```
