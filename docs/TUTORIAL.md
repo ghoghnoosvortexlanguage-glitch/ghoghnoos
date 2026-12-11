@@ -11619,3 +11619,23 @@ print(csv_sort_rows(rows, 0, false), csv_rename_col(rows, 1, "شهر"))
 ```text
 [["name", "city"], ["سارا", "یزد"], ["علی", "تهران"]] [["name", "شهر"], ["سارا", "یزد"], ["علی", "تهران"]]
 ```
+
+## مرجع ۲۰۱ — چک‌باکس و بخش تاشو: `checkbox` و `details` در `gh.page`
+
+`gh.page` جدول و فهرست و تصویر می‌ساخت ولی کنترل‌های فرم و بخش تاشو نداشت. دو تابع اضافه شد:
+
+- `checkbox(label, checked)`: `<label><input type="checkbox" …> برچسب</label>`؛ برچسب escape می‌شود و فقط وقتی `checked` راست باشد ویژگی بولین `checked` می‌آید.
+- `details(summary, body)`: بخش تاشوی `<details>`؛ خلاصه متن است و escape می‌شود، بدنه تکهٔ از پیش امن HTML است (مثلاً خروجی `code_block` یا `table`).
+
+برای این دو، نام‌های ویژگی `checked`، `selected` و `disabled` هم به فهرست مجاز `page` افزوده شد؛ تا پیش از این `attr_on("checked")` خطای «نام ویژگی نامعتبر» می‌داد.
+
+```ghoghnoos
+import gh.page
+
+print(checkbox("قبول قواعد", true))
+print(details("بیشتر", code_block("let x = 1", "")))
+```
+```text
+<label><input type="checkbox" checked> قبول قواعد</label>
+<details><summary>بیشتر</summary><pre class=""><code>let x = 1</code></pre></details>
+```

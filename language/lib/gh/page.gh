@@ -61,7 +61,7 @@ fn __attr_name_ok(name: Str) -> Bool:
     return starts_with(n, "aria-") or starts_with(n, "data-")
 
 fn __in_safe(n: Str) -> Bool:
-    for a in ["class", "id", "href", "src", "alt", "title", "dir", "lang", "type", "value", "name", "placeholder", "rel", "target", "width", "height", "open", "hidden", "colspan", "rowspan", "hreflang", "download", "loading", "charset", "content", "for", "property", "role", "tabindex", "scope", "start", "cite"]:
+    for a in ["class", "id", "href", "src", "alt", "title", "dir", "lang", "type", "value", "name", "placeholder", "rel", "target", "width", "height", "open", "hidden", "colspan", "rowspan", "hreflang", "download", "loading", "charset", "content", "for", "property", "role", "tabindex", "scope", "start", "cite", "checked", "selected", "disabled"]:
         if a == n:
             return true
     return false
@@ -221,3 +221,14 @@ fn figure(src: Str, alt: Str, caption: Str) -> Str:
     if caption == "":
         return el("figure", "", img)
     return el("figure", "", img + el_text("figcaption", "", caption))
+
+# چک‌باکس با برچسب؛ وقتی گزینه انتخاب‌شده باشد ویژگی بولین checked می‌آید
+fn checkbox(label: Str, checked: Bool) -> Str:
+    var a = attr("type", "checkbox")
+    if checked:
+        a = a + attr_on("checked")
+    return el("label", "", void_el("input", a) + " " + esc_text(label))
+
+# بخش تاشو؛ خلاصه escape می‌شود و بدنه تکهٔ از پیش امن HTML است
+fn details(summary: Str, body: Str) -> Str:
+    return el("details", "", el_text("summary", "", summary) + raw(body))

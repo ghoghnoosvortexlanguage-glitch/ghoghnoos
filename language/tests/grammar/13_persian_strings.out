@@ -209,3 +209,6 @@ true true true
 4 0
 [["a", "b"], ["1", ""], ["", "2"]]
 0 0
+<label><input type="checkbox"> قبول قواعد</label> <label><input type="checkbox" checked> یادم بماند</label>
+<details><summary>توضیح &lt;a&gt;</summary><p>ok</p></details>
+<label><input type="checkbox"> &lt;b&gt;x&lt;/b&gt; &amp; y</label> 42

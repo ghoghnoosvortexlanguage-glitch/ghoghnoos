@@ -30708,7 +30708,7 @@ fn emb_56() -> Str:
     p.push("    return starts_with(n, \"aria-\") or starts_with(n, \"data-\")")
     p.push("")
     p.push("fn __in_safe(n: Str) -> Bool:")
-    p.push("    for a in [\"class\", \"id\", \"href\", \"src\", \"alt\", \"title\", \"dir\", \"lang\", \"type\", \"value\", \"name\", \"placeholder\", \"rel\", \"target\", \"width\", \"height\", \"open\", \"hidden\", \"colspan\", \"rowspan\", \"hreflang\", \"download\", \"loading\", \"charset\", \"content\", \"for\", \"property\", \"role\", \"tabindex\", \"scope\", \"start\", \"cite\"]:")
+    p.push("    for a in [\"class\", \"id\", \"href\", \"src\", \"alt\", \"title\", \"dir\", \"lang\", \"type\", \"value\", \"name\", \"placeholder\", \"rel\", \"target\", \"width\", \"height\", \"open\", \"hidden\", \"colspan\", \"rowspan\", \"hreflang\", \"download\", \"loading\", \"charset\", \"content\", \"for\", \"property\", \"role\", \"tabindex\", \"scope\", \"start\", \"cite\", \"checked\", \"selected\", \"disabled\"]:")
     p.push("        if a == n:")
     p.push("            return true")
     p.push("    return false")
@@ -30868,6 +30868,17 @@ fn emb_56() -> Str:
     p.push("    if caption == \"\":")
     p.push("        return el(\"figure\", \"\", img)")
     p.push("    return el(\"figure\", \"\", img + el_text(\"figcaption\", \"\", caption))")
+    p.push("")
+    p.push("# چک‌باکس با برچسب؛ وقتی گزینه انتخاب‌شده باشد ویژگی بولین checked می‌آید")
+    p.push("fn checkbox(label: Str, checked: Bool) -> Str:")
+    p.push("    var a = attr(\"type\", \"checkbox\")")
+    p.push("    if checked:")
+    p.push("        a = a + attr_on(\"checked\")")
+    p.push("    return el(\"label\", \"\", void_el(\"input\", a) + \" \" + esc_text(label))")
+    p.push("")
+    p.push("# بخش تاشو؛ خلاصه escape می‌شود و بدنه تکهٔ از پیش امن HTML است")
+    p.push("fn details(summary: Str, body: Str) -> Str:")
+    p.push("    return el(\"details\", \"\", el_text(\"summary\", \"\", summary) + raw(body))")
     p.push("")
     return p.join("\n")
 
@@ -43423,7 +43434,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "473104816-117586755"
+    return "606109917-800044725"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
