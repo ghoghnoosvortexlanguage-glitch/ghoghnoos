@@ -575,6 +575,54 @@ pub fn common_prefix_all(xs: [Str]) -> Str:
         i = i + 1
     return p
 
+# پایان مشترک دو رشته، نویسه‌به‌نویسه از آخر
+#   common_suffix("report.txt", "notes.txt")   # ".txt"
+#   common_suffix("سارا", "مینا")              # "ا"
+pub fn common_suffix(a: Str, b: Str) -> Str:
+    let n = len(a)
+    let m = len(b)
+    var i = 0
+    while i < n and i < m and char_at(a, n - 1 - i) == char_at(b, m - 1 - i):
+        i = i + 1
+    return substr(a, n - i, i)
+
+# پایان مشترک همهٔ رشته‌های فهرست؛ فهرست تهی رشتهٔ تهی می‌دهد
+pub fn common_suffix_all(xs: [Str]) -> Str:
+    if len(xs) == 0:
+        return ""
+    var p = xs[0]
+    var i = 1
+    while i < len(xs):
+        p = common_suffix(p, xs[i])
+        if p == "":
+            return ""
+        i = i + 1
+    return p
+
+# شمارش یک نویسه در متن؛ نویسهٔ فارسی هم یک واحد شمرده می‌شود (نه یک بایت)
+#   count_char("سلام سارا", "ا")   # 3
+pub fn count_char(s: Str, ch: Str) -> Int:
+    var n = 0
+    for c in s:
+        if c == ch:
+            n = n + 1
+    return n
+
+# آیا متن وارون خودش است؛ فاصله‌ها نادیده گرفته می‌شوند و بزرگی حرف اثری ندارد
+#   is_palindrome("Level")    # true
+#   is_palindrome("دود دود")  # true
+pub fn is_palindrome(s: Str) -> Bool:
+    var t = ""
+    for c in s:
+        if c != " ":
+            t = t + c
+    let u = lower(t)
+    let n = len(u)
+    var i = 0
+    while i < n / 2 and char_at(u, i) == char_at(u, n - 1 - i):
+        i = i + 1
+    return i == n / 2
+
 # خواندن مقدار منطقی از متن پیکربندی: «true/1/yes/on» درست و «false/0/no/off» نادرست،
 # بی‌توجه به بزرگی/کوچکی حروف و فاصله‌های دو سر؛ هر چیز دیگر None
 #   to_bool(" YES ")   # some(true)

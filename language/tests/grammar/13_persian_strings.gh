@@ -359,3 +359,9 @@ print(shuffle([1, 2, 3]).sorted(), shuffle(empty300).len())
 print(fa_equal("علي كريم", "علی کریم"), fa_equal("سارا", "سارای"), fa_equal("٠١", "۰۱"))
 print(fa_contains("علی کریمی", "علي"), fa_contains("سـلام", "سلام"))
 print(fa_contains("علی", ""), fa_contains("abc", "AB"))
+
+print(common_suffix("report.txt", "notes.txt"), common_suffix("سارا", "مینا"), common_suffix("abc", "xyz") == "")
+let none303: [Str] = []
+print(common_suffix_all(["a.tar.gz", "b.tar.gz", "c.gz"]), common_suffix_all(["x", "y"]) == "", common_suffix_all(none303) == "")
+print(count_char("سلام سارا", "ا"), count_char("abc", "z"), count_char("", "a"))
+print(is_palindrome("Level"), is_palindrome("دود دود"), is_palindrome("سلام"), is_palindrome(""))
