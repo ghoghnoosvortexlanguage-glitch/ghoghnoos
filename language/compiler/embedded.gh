@@ -33638,6 +33638,33 @@ fn emb_63() -> Str:
     p.push("        return \"true\"")
     p.push("    return \"false\"")
     p.push("")
+    p.push("# هر خط را از دو سر می‌آراید و ساختار خط‌ها را نگه می‌دارد؛ خط نوِ پایانی می‌ماند")
+    p.push("#   trim_lines(\"  a  \\n b\\t\\n\")   # \"a\\nb\\n\"")
+    p.push("pub fn trim_lines(text: Str) -> Str:")
+    p.push("    let ls = split_lines(text)")
+    p.push("    var out = \"\"")
+    p.push("    for i in 0..len(ls):")
+    p.push("        if i > 0:")
+    p.push("            out = out + \"\\n\"")
+    p.push("        out = out + trim_end(trim_start(ls[i]))")
+    p.push("    return out")
+    p.push("")
+    p.push("# رشته‌های پیاپی فاصله و تب را به یک فاصله می‌رساند و دو سر را می‌آراید؛ خط نو دست‌نخورده است")
+    p.push("#   collapse_ws(\"  a \\t\\t b  \")   # \"a b\"")
+    p.push("pub fn collapse_ws(s: Str) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    var pending = false")
+    p.push("    for c in s:")
+    p.push("        if c == \" \" or c == \"\\t\":")
+    p.push("            if len(out) > 0:")
+    p.push("                pending = true")
+    p.push("        else:")
+    p.push("            if pending:")
+    p.push("                out = out + \" \"")
+    p.push("                pending = false")
+    p.push("            out = out + c")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_64() -> Str:
@@ -43672,7 +43699,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "789308050-919448331"
+    return "72444390-526686197"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -579,3 +579,30 @@ pub fn bool_text(b: Bool) -> Str:
     if b:
         return "true"
     return "false"
+
+# هر خط را از دو سر می‌آراید و ساختار خط‌ها را نگه می‌دارد؛ خط نوِ پایانی می‌ماند
+#   trim_lines("  a  \n b\t\n")   # "a\nb\n"
+pub fn trim_lines(text: Str) -> Str:
+    let ls = split_lines(text)
+    var out = ""
+    for i in 0..len(ls):
+        if i > 0:
+            out = out + "\n"
+        out = out + trim_end(trim_start(ls[i]))
+    return out
+
+# رشته‌های پیاپی فاصله و تب را به یک فاصله می‌رساند و دو سر را می‌آراید؛ خط نو دست‌نخورده است
+#   collapse_ws("  a \t\t b  ")   # "a b"
+pub fn collapse_ws(s: Str) -> Str:
+    var out = ""
+    var pending = false
+    for c in s:
+        if c == " " or c == "\t":
+            if len(out) > 0:
+                pending = true
+        else:
+            if pending:
+                out = out + " "
+                pending = false
+            out = out + c
+    return out
