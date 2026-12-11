@@ -6,6 +6,7 @@ import gh.csv
 import gh.fs
 import gh.unicode
 import gh.page
+import gh.process
 
 # Code is always English (D-037); strings and messages may be Persian.
 struct Point:
@@ -339,3 +340,9 @@ print(csv_where(w297, 1, "شیراز").len(), csv_where(w297, 1, "شیراز")[2
 print(csv_where(w297, 1, "قم").len(), csv_where(w297, -1, "شیراز").len(), csv_where([], 1, "x").len())
 print(csv_where_contains(w297, 2, "ر").len(), csv_where_contains(w297, 2, "").len())
 print(csv_where(w297, 0, "4").len(), csv_where(w297, 1, "شیراز")[0][0])
+
+unsafe:
+    print(len(run_text("echo hi")) > 0, run_ok("true"), run_ok("false"))
+    let l298 = run_lines("echo a; echo b")
+    print(l298.len(), l298[0], l298[1])
+    print(run_lines("true").len(), run_text("true").len(), run_text("exit 3").len())

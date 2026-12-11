@@ -31175,6 +31175,33 @@ fn emb_57() -> Str:
     p.push("pub unsafe fn run(command: Str) -> [Str]:")
     p.push("    return run_shell(command)")
     p.push("")
+    p.push("# فقط متن خروجی، بی کد خروج. فراخوانی‌ای که خطا نمی‌دهد نباید برنامه را به")
+    p.push("# شاخص‌زدن روی `r[1]` و بررسی طول وادار کند.")
+    p.push("pub unsafe fn run_text(command: Str) -> Str:")
+    p.push("    let r = run(command)")
+    p.push("    if len(r) < 2:")
+    p.push("        return \"\"")
+    p.push("    return r[1]")
+    p.push("")
+    p.push("# آیا فرمان با کد صفر تمام شد؟ کد صفر تنها معیار موفقیت است؛ خروجیِ خالی دلیل")
+    p.push("# موفقیت نیست و این تابع عمداً خروجی را نمی‌خواند.")
+    p.push("pub unsafe fn run_ok(command: Str) -> Bool:")
+    p.push("    let r = run(command)")
+    p.push("    if len(r) < 1:")
+    p.push("        return false")
+    p.push("    return r[0] == \"0\"")
+    p.push("")
+    p.push("# خط‌های خروجی، بی کد خروج و بی خط خالی آخر (خط پایانیِ خود دستور).")
+    p.push("# فرمانِ بی‌خروجی فهرست تهی می‌دهد، نه یک خط خالی.")
+    p.push("pub unsafe fn run_lines(command: Str) -> [Str]:")
+    p.push("    let t = run_text(command)")
+    p.push("    if len(t) == 0:")
+    p.push("        return []")
+    p.push("    var ls = t.lines()")
+    p.push("    if len(ls) > 0 and ls[len(ls) - 1] == \"\":")
+    p.push("        ls.pop()")
+    p.push("    return ls")
+    p.push("")
     p.push("# اجرای فرمان در پوشهٔ دیگر. پوشه با نقل‌قول امن می‌آید، پس فاصله در نامش مشکلی نیست؛")
     p.push("# پوشهٔ ناموجود همان خطای شل را می‌دهد (کد ۲)، نه سقوط برنامه.")
     p.push("pub unsafe fn run_in(dir: Str, command: Str) -> [Str]:")
@@ -43852,7 +43879,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "504273360-476681699"
+    return "199642293-732934180"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
