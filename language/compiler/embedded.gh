@@ -33589,6 +33589,20 @@ fn emb_63() -> Str:
     p.push("            out = out + char_at(s, i)")
     p.push("    return out")
     p.push("")
+    p.push("# مقایسهٔ فارسی‌محور: دو متن پس از یکسان‌سازی یکی‌اند، پس «علي كريم» با «علی کریم»")
+    p.push("# برابر است و تفاوت ی/ي، ک/ك، کشیده و ارقام عربی اثری ندارد. همان `fa_normalize` که")
+    p.push("# برای همین کار نوشته شده بود، ولی هیچ‌کس آن را در دو طرف مقایسه صدا نمی‌زد.")
+    p.push("pub fn fa_equal(a: Str, b: Str) -> Bool:")
+    p.push("    return fa_normalize(a) == fa_normalize(b)")
+    p.push("")
+    p.push("# جست‌وجوی فارسی‌محور: آیا needle پس از یکسان‌سازی جایی در haystack هست؟ برای متنی که")
+    p.push("# کاربر با صفحه‌کلید عربی نوشته و باید با متن فارسی ذخیره‌شده پیدا شود.")
+    p.push("# needle تهی مثل `contains` همیشه درست است.")
+    p.push("pub fn fa_contains(haystack: Str, needle: Str) -> Bool:")
+    p.push("    if len(needle) == 0:")
+    p.push("        return true")
+    p.push("    return find(fa_normalize(haystack), fa_normalize(needle), 0) >= 0")
+    p.push("")
     p.push("# برداشتن پیشوند در صورت وجود؛ نبودنش خطا نیست و رشته دست‌نخورده می‌ماند")
     p.push("pub fn strip_prefix(s: Str, p: Str) -> Str:")
     p.push("    if p == \"\":")
@@ -43925,7 +43939,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "48533450-718524877"
+    return "963694511-680855025"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

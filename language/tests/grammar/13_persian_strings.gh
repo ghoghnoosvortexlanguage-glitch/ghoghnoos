@@ -355,3 +355,7 @@ print(sh300.len(), sh300.sorted().join(",") == names300.sorted().join(","), name
 let empty300: [Str] = []
 print(pick(names300).is_some(), pick(empty300).is_none(), pick(["تنها"]) == Some("تنها"))
 print(shuffle([1, 2, 3]).sorted(), shuffle(empty300).len())
+
+print(fa_equal("علي كريم", "علی کریم"), fa_equal("سارا", "سارای"), fa_equal("٠١", "۰۱"))
+print(fa_contains("علی کریمی", "علي"), fa_contains("سـلام", "سلام"))
+print(fa_contains("علی", ""), fa_contains("abc", "AB"))

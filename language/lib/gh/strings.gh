@@ -327,6 +327,20 @@ pub fn fa_normalize(s: Str) -> Str:
             out = out + char_at(s, i)
     return out
 
+# مقایسهٔ فارسی‌محور: دو متن پس از یکسان‌سازی یکی‌اند، پس «علي كريم» با «علی کریم»
+# برابر است و تفاوت ی/ي، ک/ك، کشیده و ارقام عربی اثری ندارد. همان `fa_normalize` که
+# برای همین کار نوشته شده بود، ولی هیچ‌کس آن را در دو طرف مقایسه صدا نمی‌زد.
+pub fn fa_equal(a: Str, b: Str) -> Bool:
+    return fa_normalize(a) == fa_normalize(b)
+
+# جست‌وجوی فارسی‌محور: آیا needle پس از یکسان‌سازی جایی در haystack هست؟ برای متنی که
+# کاربر با صفحه‌کلید عربی نوشته و باید با متن فارسی ذخیره‌شده پیدا شود.
+# needle تهی مثل `contains` همیشه درست است.
+pub fn fa_contains(haystack: Str, needle: Str) -> Bool:
+    if len(needle) == 0:
+        return true
+    return find(fa_normalize(haystack), fa_normalize(needle), 0) >= 0
+
 # برداشتن پیشوند در صورت وجود؛ نبودنش خطا نیست و رشته دست‌نخورده می‌ماند
 pub fn strip_prefix(s: Str, p: Str) -> Str:
     if p == "":
