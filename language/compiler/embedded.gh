@@ -33604,6 +33604,25 @@ fn emb_63() -> Str:
     p.push("        i = i + 1")
     p.push("    return p")
     p.push("")
+    p.push("# خواندن مقدار منطقی از متن پیکربندی: «true/1/yes/on» درست و «false/0/no/off» نادرست،")
+    p.push("# بی‌توجه به بزرگی/کوچکی حروف و فاصله‌های دو سر؛ هر چیز دیگر None")
+    p.push("#   to_bool(\" YES \")   # some(true)")
+    p.push("#   to_bool(\"بله\")     # none")
+    p.push("pub fn to_bool(s: Str) -> Option[Bool]:")
+    p.push("    let t = lower(trim_end(trim_start(s)))")
+    p.push("    if t == \"true\" or t == \"1\" or t == \"yes\" or t == \"on\":")
+    p.push("        return Some(true)")
+    p.push("    if t == \"false\" or t == \"0\" or t == \"no\" or t == \"off\":")
+    p.push("        return Some(false)")
+    p.push("    return None")
+    p.push("")
+    p.push("# نوشتن مقدار منطقی: همان واژه‌هایی که `json_write` و پیکربندی می‌فهمند")
+    p.push("#   bool_text(true)    # \"true\"")
+    p.push("pub fn bool_text(b: Bool) -> Str:")
+    p.push("    if b:")
+    p.push("        return \"true\"")
+    p.push("    return \"false\"")
+    p.push("")
     return p.join("\n")
 
 fn emb_64() -> Str:
@@ -43623,7 +43642,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "174497270-161708976"
+    return "177379017-764477708"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

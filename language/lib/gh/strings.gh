@@ -560,3 +560,22 @@ pub fn common_prefix_all(xs: [Str]) -> Str:
             return ""
         i = i + 1
     return p
+
+# خواندن مقدار منطقی از متن پیکربندی: «true/1/yes/on» درست و «false/0/no/off» نادرست،
+# بی‌توجه به بزرگی/کوچکی حروف و فاصله‌های دو سر؛ هر چیز دیگر None
+#   to_bool(" YES ")   # some(true)
+#   to_bool("بله")     # none
+pub fn to_bool(s: Str) -> Option[Bool]:
+    let t = lower(trim_end(trim_start(s)))
+    if t == "true" or t == "1" or t == "yes" or t == "on":
+        return Some(true)
+    if t == "false" or t == "0" or t == "no" or t == "off":
+        return Some(false)
+    return None
+
+# نوشتن مقدار منطقی: همان واژه‌هایی که `json_write` و پیکربندی می‌فهمند
+#   bool_text(true)    # "true"
+pub fn bool_text(b: Bool) -> Str:
+    if b:
+        return "true"
+    return "false"

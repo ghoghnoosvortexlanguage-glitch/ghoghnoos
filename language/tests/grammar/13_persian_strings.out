@@ -239,3 +239,7 @@ true false
 [["a", ""], ["x", "y"]]
 4 3
 [["a", "b"], ["", ""]]
+Some(true) Some(false) None
+None None Some(true)
+true false true
+true false
