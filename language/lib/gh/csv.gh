@@ -103,6 +103,31 @@ fn csv_find_row(rows: [[Str]], c: Int, value: Str) -> Option[Int]:
             return Some(i)
     return None
 
+# همهٔ ردیف‌هایی که ستون c‌شان دقیقاً value است، با نگه‌داشتن سرصفحه — جاهایی که
+# csv_find_row فقط ردیف اول را می‌دهد. ستون منفی یا فایل تهی فهرست تهی می‌دهد،
+# چون «همهٔ ردیف‌ها» بی ستون قابل تعریف نیست.
+fn csv_where(rows: [[Str]], c: Int, value: Str) -> [[Str]]:
+    var out: [[Str]] = []
+    if c < 0 or len(rows) == 0:
+        return out
+    out.push(rows[0])
+    for i in 1..len(rows):
+        if c < len(rows[i]) and rows[i][c] == value:
+            out.push(rows[i])
+    return out
+
+# همان کار با تطبیق بخشی از متن (value هرجای خانهٔ ستون c باشد) — برای جست‌وجو در ستون
+# نام یا شهر. سرصفحه مثل csv_where می‌ماند و مقایسه حساس به بزرگی حرف است.
+fn csv_where_contains(rows: [[Str]], c: Int, value: Str) -> [[Str]]:
+    var out: [[Str]] = []
+    if c < 0 or len(rows) == 0:
+        return out
+    out.push(rows[0])
+    for i in 1..len(rows):
+        if c < len(rows[i]) and len(value) > 0 and find(rows[i][c], value, 0) >= 0:
+            out.push(rows[i])
+    return out
+
 # خواندن CSV به ردیف‌ها. متن تهی هیچ ردیفی نمی‌دهد، خط نو پایانی ردیف خالی اضافه نمی‌کند،
 # و ردیف کوتاه‌تر از بقیه کوتاه می‌ماند (بی‌پرکردن با خانهٔ خالی).
 fn csv_parse(text: Str) -> [[Str]]:

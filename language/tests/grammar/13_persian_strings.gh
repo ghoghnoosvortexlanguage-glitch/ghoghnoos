@@ -333,3 +333,9 @@ let d294 = csv_row_map(["a", "", "a"], ["1", "x", "2"])
 print(d294.len(), str(d294.get("a")))
 let ms294 = csv_to_maps(["id"], [["10"], ["20"]])
 print(ms294.len(), str(ms294[0].get("id")), str(ms294[1].get("id")))
+
+let w297 = [["id", "city", "name"], ["1", "شیراز", "سارا"], ["2", "تهران", "رضا"], ["3", "شیراز", "مینا"], ["4"]]
+print(csv_where(w297, 1, "شیراز").len(), csv_where(w297, 1, "شیراز")[2][2])
+print(csv_where(w297, 1, "قم").len(), csv_where(w297, -1, "شیراز").len(), csv_where([], 1, "x").len())
+print(csv_where_contains(w297, 2, "ر").len(), csv_where_contains(w297, 2, "").len())
+print(csv_where(w297, 0, "4").len(), csv_where(w297, 1, "شیراز")[0][0])

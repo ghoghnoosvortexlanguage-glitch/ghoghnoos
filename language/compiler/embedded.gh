@@ -19477,6 +19477,31 @@ fn emb_40() -> Str:
     p.push("            return Some(i)")
     p.push("    return None")
     p.push("")
+    p.push("# همهٔ ردیف‌هایی که ستون c‌شان دقیقاً value است، با نگه‌داشتن سرصفحه — جاهایی که")
+    p.push("# csv_find_row فقط ردیف اول را می‌دهد. ستون منفی یا فایل تهی فهرست تهی می‌دهد،")
+    p.push("# چون «همهٔ ردیف‌ها» بی ستون قابل تعریف نیست.")
+    p.push("fn csv_where(rows: [[Str]], c: Int, value: Str) -> [[Str]]:")
+    p.push("    var out: [[Str]] = []")
+    p.push("    if c < 0 or len(rows) == 0:")
+    p.push("        return out")
+    p.push("    out.push(rows[0])")
+    p.push("    for i in 1..len(rows):")
+    p.push("        if c < len(rows[i]) and rows[i][c] == value:")
+    p.push("            out.push(rows[i])")
+    p.push("    return out")
+    p.push("")
+    p.push("# همان کار با تطبیق بخشی از متن (value هرجای خانهٔ ستون c باشد) — برای جست‌وجو در ستون")
+    p.push("# نام یا شهر. سرصفحه مثل csv_where می‌ماند و مقایسه حساس به بزرگی حرف است.")
+    p.push("fn csv_where_contains(rows: [[Str]], c: Int, value: Str) -> [[Str]]:")
+    p.push("    var out: [[Str]] = []")
+    p.push("    if c < 0 or len(rows) == 0:")
+    p.push("        return out")
+    p.push("    out.push(rows[0])")
+    p.push("    for i in 1..len(rows):")
+    p.push("        if c < len(rows[i]) and len(value) > 0 and find(rows[i][c], value, 0) >= 0:")
+    p.push("            out.push(rows[i])")
+    p.push("    return out")
+    p.push("")
     p.push("# خواندن CSV به ردیف‌ها. متن تهی هیچ ردیفی نمی‌دهد، خط نو پایانی ردیف خالی اضافه نمی‌کند،")
     p.push("# و ردیف کوتاه‌تر از بقیه کوتاه می‌ماند (بی‌پرکردن با خانهٔ خالی).")
     p.push("fn csv_parse(text: Str) -> [[Str]]:")
@@ -43827,7 +43852,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "723395891-560239056"
+    return "504273360-476681699"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
