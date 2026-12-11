@@ -176,3 +176,66 @@ fn csv_transpose(rows: [[Str]]) -> [[Str]]:
         out.push(col)
         c = c + 1
     return out
+
+# مقدار یک خانه در ردیف کوتاه‌تر رشتهٔ تهی است (برای مقایسه‌ی مرتب‌سازی)
+fn csv_col_value(row: [Str], c: Int) -> Str:
+    if c < len(row):
+        return row[c]
+    return ""
+
+# نام ستون i را فقط در سرصفحه عوض می‌کند؛ جای بیرون از بازه دست‌نخورده می‌ماند
+fn csv_rename_col(rows: [[Str]], i: Int, name: Str) -> [[Str]]:
+    var out: [[Str]] = []
+    var r = 0
+    for row in rows:
+        if r == 0 and i >= 0 and i < len(row):
+            var nr: [Str] = []
+            var c = 0
+            for cell in row:
+                if c == i:
+                    nr.push(name)
+                else:
+                    nr.push(cell)
+                c = c + 1
+            out.push(nr)
+        else:
+            out.push(row)
+        r = r + 1
+    return out
+
+# ردیف‌هایی را که همه‌ی خانه‌هایشان تهی است دور می‌ریزد (خط‌های خالی فایل)
+fn csv_drop_empty(rows: [[Str]]) -> [[Str]]:
+    var out: [[Str]] = []
+    for row in rows:
+        var keep = false
+        for cell in row:
+            if cell != "":
+                keep = true
+        if keep:
+            out.push(row)
+    return out
+
+# داده‌ها را بر پایه‌ی ستون col به ترتیب متنی مرتب می‌کند و سرصفحه بالای همه می‌ماند.
+# مرتب‌سازی پایدار است (ترتیب ردیف‌های هم‌مقدار حفظ می‌شود) و خانه‌ی نبوده رشته‌ی تهی
+# شمرده می‌شود؛ ستون بیرون از بازه یا فایل تک‌ردیفی دست‌نخورده برمی‌گردد.
+fn csv_sort_rows(rows: [[Str]], col: Int, desc: Bool) -> [[Str]]:
+    if len(rows) <= 1 or col < 0:
+        return rows
+    var out: [[Str]] = []
+    for row in csv_data(rows):
+        let k = csv_col_value(row, col)
+        var j = len(out)
+        while j > 0:
+            let prev = csv_col_value(out[j - 1], col)
+            var move = k < prev
+            if desc:
+                move = prev < k
+            if not move:
+                break
+            j = j - 1
+        out.insert(j, row)
+    var res: [[Str]] = []
+    res.push(rows[0])
+    for row in out:
+        res.push(row)
+    return res
