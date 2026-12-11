@@ -606,3 +606,18 @@ fn div_ceil(a: Int, b: Int) -> Int:
     if r != 0 and (r > 0) == (b > 0):
         q = q + 1
     return q
+
+# میانگین صحیح بی‌گذر از Float: جمع در همان Int می‌ماند تا برای عددهای بزرگ رقم از دست نرود.
+# تقسیم به سمت صفر می‌برد، پس avg_i([-7, 0]) = -3 است؛ فهرست تهی ۰ می‌دهد.
+#   avg_i([1, 2, 3, 4])                 # 2
+pub fn avg_i(xs: [Int]) -> Int:
+    if len(xs) == 0:
+        return 0
+    return sum_i(xs) / len(xs)
+
+# دامنهٔ تغییر: بزرگ‌ترین منهای کوچک‌ترین. فهرست تهی ۰ می‌دهد.
+#   range_i([3, -1, 7])                 # 8
+pub fn range_i(xs: [Int]) -> Int:
+    if len(xs) == 0:
+        return 0
+    return max_i(xs) - min_i(xs)

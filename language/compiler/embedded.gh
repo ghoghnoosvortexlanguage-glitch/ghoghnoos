@@ -24068,6 +24068,21 @@ fn emb_49() -> Str:
     p.push("        q = q + 1")
     p.push("    return q")
     p.push("")
+    p.push("# میانگین صحیح بی‌گذر از Float: جمع در همان Int می‌ماند تا برای عددهای بزرگ رقم از دست نرود.")
+    p.push("# تقسیم به سمت صفر می‌برد، پس avg_i([-7, 0]) = -3 است؛ فهرست تهی ۰ می‌دهد.")
+    p.push("#   avg_i([1, 2, 3, 4])                 # 2")
+    p.push("pub fn avg_i(xs: [Int]) -> Int:")
+    p.push("    if len(xs) == 0:")
+    p.push("        return 0")
+    p.push("    return sum_i(xs) / len(xs)")
+    p.push("")
+    p.push("# دامنهٔ تغییر: بزرگ‌ترین منهای کوچک‌ترین. فهرست تهی ۰ می‌دهد.")
+    p.push("#   range_i([3, -1, 7])                 # 8")
+    p.push("pub fn range_i(xs: [Int]) -> Int:")
+    p.push("    if len(xs) == 0:")
+    p.push("        return 0")
+    p.push("    return max_i(xs) - min_i(xs)")
+    p.push("")
     return p.join("\n")
 
 fn emb_50() -> Str:
@@ -43657,7 +43672,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "990158871-677675528"
+    return "789308050-919448331"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
