@@ -26578,6 +26578,31 @@ fn emb_53() -> Str:
     p.push("        return dec_from_int(0)")
     p.push("    return dec_div(dec_sum(xs), dec_from_int(len(xs)), places)")
     p.push("")
+    p.push("# کوچک‌ترین و بزرگ‌ترین عضو فهرست، با مقایسهٔ دقیق `dec_cmp` و بی‌گذر از `Float`.")
+    p.push("# فهرست خالی صفر می‌دهد، هم‌رفتار با `dec_sum`/`dec_avg`، تا برنامه‌ای که قیمت‌ها را")
+    p.push("# جمع می‌زند مجبور نباشد برای کمینه و بیشینه Option باز کند.")
+    p.push("pub fn dec_min(xs: [Decimal]) -> Decimal:")
+    p.push("    if len(xs) == 0:")
+    p.push("        return dec_from_int(0)")
+    p.push("    var m = xs[0]")
+    p.push("    var i = 1")
+    p.push("    while i < len(xs):")
+    p.push("        if dec_cmp(xs[i], m) < 0:")
+    p.push("            m = xs[i]")
+    p.push("        i = i + 1")
+    p.push("    return m")
+    p.push("")
+    p.push("pub fn dec_max(xs: [Decimal]) -> Decimal:")
+    p.push("    if len(xs) == 0:")
+    p.push("        return dec_from_int(0)")
+    p.push("    var m = xs[0]")
+    p.push("    var i = 1")
+    p.push("    while i < len(xs):")
+    p.push("        if dec_cmp(xs[i], m) > 0:")
+    p.push("            m = xs[i]")
+    p.push("        i = i + 1")
+    p.push("    return m")
+    p.push("")
     p.push("# ---- Locally formatted numbers ----")
     p.push("# Persian digits with the Persian thousands separator, and a percentage with one")
     p.push("# decimal place: both are text forms the language itself produces, no library call.")
@@ -43782,7 +43807,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "868924890-807089473"
+    return "256433886-277047572"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

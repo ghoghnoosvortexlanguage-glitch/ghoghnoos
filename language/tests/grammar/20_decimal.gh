@@ -35,3 +35,11 @@ print(dec_to_str(dec_avg([dec_from_str("1.5"), dec_from_str("2.25"), dec_from_st
 print(dec_to_str(dec_avg([dec_from_str("1"), dec_from_str("2")], 0)))
 print(dec_to_str(dec_avg([], 2)))
 print(dec_to_str(dec_avg([dec_from_str("1"), dec_from_str("1"), dec_from_str("1"), dec_from_str("2")], 2)))
+
+print(dec_to_str(dec_min([dec_from_str("12.75"), dec_from_str("9.5"), dec_from_str("10")])))
+print(dec_to_str(dec_max([dec_from_str("12.75"), dec_from_str("9.5"), dec_from_str("10")])))
+print(dec_to_str(dec_min([])), dec_to_str(dec_max([])))
+print(dec_to_str(dec_min([dec_from_str("-3.5")])), dec_to_str(dec_max([dec_from_str("-3.5")])))
+print(dec_to_str(dec_min([dec_from_str("-0.5"), dec_from_str("0.25"), dec_from_str("0")])))
+print(dec_to_str(dec_max([dec_from_str("123456789012345678901234567890.1"), dec_from_str("123456789012345678901234567890.09")])))
+print(dec_to_str(dec_min([dec_from_str("2.50"), dec_from_str("2.5")])))

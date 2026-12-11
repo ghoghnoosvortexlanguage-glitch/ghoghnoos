@@ -11937,3 +11937,24 @@ print(row.len(), row.keys())
 Some("سارا")
 2 ["age", "name"]
 ```
+
+## مرجع ۲۱۸ — کمینه و بیشینهٔ اعشاری: `dec_min` و `dec_max` در `gh.numeric`
+
+`dec_sum` و `dec_avg` فهرست را می‌جمع می‌زدند، ولی برای «گران‌ترین قلم فاکتور» یا «ارزان‌ترین پیشنهاد» باید خودِ برنامه با `dec_cmp` حلقه می‌نوشت؛ و اگر کسی از `Float` می‌گذشت، مقایسهٔ دو قیمت نزدیک بی‌صدا اشتباه می‌شد.
+
+- `dec_min(xs)`: کوچک‌ترین عضو، با همان مقایسهٔ دقیق `dec_cmp`.
+- `dec_max(xs)`: بزرگ‌ترین عضو، با همان مقایسه.
+- فهرست تهی برای هر دو ۰ می‌دهد — هم‌رفتار با `dec_sum` و `dec_avg`، تا برنامه‌ای که قیمت‌ها را جمع می‌زند مجبور نباشد `Option` باز کند.
+- `2.50` و `2.5` برابر شمرده می‌شوند؛ مقیاس در مقایسه اثری ندارد.
+
+```ghoghnoos
+import gh.numeric
+
+let prices = [dec_from_str("12.75"), dec_from_str("9.5"), dec_from_str("10")]
+print(dec_to_str(dec_min(prices)), dec_to_str(dec_max(prices)))
+print(dec_to_str(dec_min([])), dec_to_str(dec_max([])))
+```
+```text
+9.5 12.75
+0 0
+```
