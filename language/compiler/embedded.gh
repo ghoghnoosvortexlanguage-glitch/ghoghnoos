@@ -22866,6 +22866,26 @@ fn emb_46() -> Str:
     p.push("            out.push(json_copy(it))")
     p.push("    return out")
     p.push("")
+    p.push("# مقادیر یک شیء به ترتیب سند، هم‌ردیف با `json_keys` — `json_items` اعضای آرایه است و")
+    p.push("# این یکی اعضای شیء. گرهٔ غیرشیء فهرست تهی می‌دهد، مثل خودِ `json_keys`.")
+    p.push("fn json_values(j: Json) -> [Json]:")
+    p.push("    var out: [Json] = []")
+    p.push("    if j.k == 5:")
+    p.push("        for it in j.items:")
+    p.push("            out.push(json_copy(it))")
+    p.push("    return out")
+    p.push("")
+    p.push("# جفت‌های (کلید، مقدار) یک شیء با همان ترتیبی که `json_write` می‌نویسد، تا ساختن جدول")
+    p.push("# از یک پاسخ API بدون دانستن نام کلیدها ممکن باشد. هر مقدار کپی می‌شود.")
+    p.push("fn json_pairs(j: Json) -> [(Str, Json)]:")
+    p.push("    var out: [(Str, Json)] = []")
+    p.push("    if j.k == 5:")
+    p.push("        var i = 0")
+    p.push("        while i < len(j.keys):")
+    p.push("            out.push((j.keys[i], json_copy(j.items[i])))")
+    p.push("            i = i + 1")
+    p.push("    return out")
+    p.push("")
     p.push("# نگاشت روی اعضای آرایه: `json_map(j, f)`. نتیجه آرایهٔ تازه است و سند ورودی دست‌نخورده")
     p.push("# می‌ماند؛ روی گرهٔ غیرآرایه `null` می‌دهد، چون آرایه‌ای نیست که نگاشت شود.")
     p.push("fn json_map(j: Json, f: Fn(Json) -> Json) -> Json:")
@@ -43807,7 +43827,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "256433886-277047572"
+    return "723395891-560239056"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

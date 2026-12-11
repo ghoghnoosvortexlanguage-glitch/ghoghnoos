@@ -11958,3 +11958,26 @@ print(dec_to_str(dec_min([])), dec_to_str(dec_max([])))
 9.5 12.75
 0 0
 ```
+
+## مرجع ۲۱۹ — اعضای یک شیء JSON: `json_values` و `json_pairs` در `gh.json`
+
+`json_keys` کلیدهای شیء را می‌داد و `json_items` اعضای آرایه را؛ ولی مقدارهای یک شیء راهی نداشتند. یعنی برای ساختن جدول از پاسخی که کلیدهایش از پیش معلوم نیست، باید کلیدها را می‌گرفتید و یکی‌یکی `json_get` می‌زدید.
+
+- `json_values(j)`: مقدارهای یک شیء به ترتیب سند، هم‌ردیف با `json_keys`؛ هر مقدار کپی می‌شود.
+- `json_pairs(j)`: جفت‌های (کلید، مقدار) با همان ترتیبی که `json_write` می‌نویسد — همان شکل `[(Str, T)]` که `dl` و جدول‌های `gh.page` می‌خواهند.
+- گرهٔ نامناسب برای هر دو فهرست تهی می‌دهد، نه خطا: آرایه برای `json_values`/`json_pairs` تهی است و شیء برای `json_items` هم تهی — هر تابع فقط کار خودش را می‌کند.
+
+```ghoghnoos
+import gh.json
+
+let doc = json_parse("{\"a\":1,\"b\":[1,2]}").unwrap()
+print(json_keys(doc).join(","), json_values(doc).len())
+let prs = json_pairs(doc)
+print(prs[0].0, json_write(prs[1].1))
+print(json_values(json_null()).len(), json_pairs(doc).len())
+```
+```text
+a,b 2
+a [1.0,2.0]
+0 2
+```

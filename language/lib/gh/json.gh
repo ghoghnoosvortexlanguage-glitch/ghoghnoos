@@ -587,6 +587,26 @@ fn json_items(j: Json) -> [Json]:
             out.push(json_copy(it))
     return out
 
+# مقادیر یک شیء به ترتیب سند، هم‌ردیف با `json_keys` — `json_items` اعضای آرایه است و
+# این یکی اعضای شیء. گرهٔ غیرشیء فهرست تهی می‌دهد، مثل خودِ `json_keys`.
+fn json_values(j: Json) -> [Json]:
+    var out: [Json] = []
+    if j.k == 5:
+        for it in j.items:
+            out.push(json_copy(it))
+    return out
+
+# جفت‌های (کلید، مقدار) یک شیء با همان ترتیبی که `json_write` می‌نویسد، تا ساختن جدول
+# از یک پاسخ API بدون دانستن نام کلیدها ممکن باشد. هر مقدار کپی می‌شود.
+fn json_pairs(j: Json) -> [(Str, Json)]:
+    var out: [(Str, Json)] = []
+    if j.k == 5:
+        var i = 0
+        while i < len(j.keys):
+            out.push((j.keys[i], json_copy(j.items[i])))
+            i = i + 1
+    return out
+
 # نگاشت روی اعضای آرایه: `json_map(j, f)`. نتیجه آرایهٔ تازه است و سند ورودی دست‌نخورده
 # می‌ماند؛ روی گرهٔ غیرآرایه `null` می‌دهد، چون آرایه‌ای نیست که نگاشت شود.
 fn json_map(j: Json, f: Fn(Json) -> Json) -> Json:
