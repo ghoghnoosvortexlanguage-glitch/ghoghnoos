@@ -256,3 +256,8 @@ a b
 1 MB 1 MB 1.5 MB
 1 GB 1 TB
 4547.5 TB
+3 ["age", "city", "name"]
+Some("سارا") Some("31")
+Some("") 3
+1 Some("2")
+2 Some("10") Some("20")

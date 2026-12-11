@@ -13,6 +13,7 @@
 # پایان‌خط‌های ویندوزی پیش از خواندن یک‌شکل می‌شوند؛ متنِ نوشته‌شده همیشه LF است.
 
 import gh.strings
+import gh.collections
 
 # یک خانه؛ فقط وقتی نقل‌قول می‌گیرد که ویرگول، نقل‌قول یا خط نو داشته باشد.
 fn csv_field(s: Str) -> Str:
@@ -268,4 +269,26 @@ pub fn csv_append_row(rows: [[Str]], row: [Str]) -> [[Str]]:
     for c in 0..w:
         nr.push(csv_col_value(row, c))
     out.push(nr)
+    return out
+
+# یک ردیف را با نام‌های سرصفحه به نقشهٔ نام‌ستون → مقدار تبدیل می‌کند.
+#   csv_row_map(["name","age"], ["سارا","31"]).get("age")   # Some("31")
+# نام تهی نادیده گرفته می‌شود، نام تکراری آخرین مقدار را نگه می‌دارد و ردیفِ کوتاه‌تر
+# برای ستون‌های نبوده "" می‌گیرد (هم‌رفتار با csv_col_value).
+fn csv_row_map(header: [Str], row: [Str]) -> SortedStrMap[Str]:
+    var pairs: [(Str, Str)] = []
+    var i = 0
+    while i < len(header):
+        let name = header[i]
+        if name != "":
+            pairs.push((name, csv_col_value(row, i)))
+        i = i + 1
+    return sorted_str_map(pairs)
+
+# همهٔ ردیف‌های داده با سرصفحهٔ مشترک، در همان ترتیب ورودی
+#   csv_to_maps(["a"], [["1"],["2"]])   # نقشه‌هایی با a=1 و a=2
+fn csv_to_maps(header: [Str], rows: [[Str]]) -> [SortedStrMap[Str]]:
+    var out: [SortedStrMap[Str]] = []
+    for r in rows:
+        out.push(csv_row_map(header, r))
     return out

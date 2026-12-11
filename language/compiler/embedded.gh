@@ -19387,6 +19387,7 @@ fn emb_40() -> Str:
     p.push("# پایان‌خط‌های ویندوزی پیش از خواندن یک‌شکل می‌شوند؛ متنِ نوشته‌شده همیشه LF است.")
     p.push("")
     p.push("import gh.strings")
+    p.push("import gh.collections")
     p.push("")
     p.push("# یک خانه؛ فقط وقتی نقل‌قول می‌گیرد که ویرگول، نقل‌قول یا خط نو داشته باشد.")
     p.push("fn csv_field(s: Str) -> Str:")
@@ -19642,6 +19643,28 @@ fn emb_40() -> Str:
     p.push("    for c in 0..w:")
     p.push("        nr.push(csv_col_value(row, c))")
     p.push("    out.push(nr)")
+    p.push("    return out")
+    p.push("")
+    p.push("# یک ردیف را با نام‌های سرصفحه به نقشهٔ نام‌ستون → مقدار تبدیل می‌کند.")
+    p.push("#   csv_row_map([\"name\",\"age\"], [\"سارا\",\"31\"]).get(\"age\")   # Some(\"31\")")
+    p.push("# نام تهی نادیده گرفته می‌شود، نام تکراری آخرین مقدار را نگه می‌دارد و ردیفِ کوتاه‌تر")
+    p.push("# برای ستون‌های نبوده \"\" می‌گیرد (هم‌رفتار با csv_col_value).")
+    p.push("fn csv_row_map(header: [Str], row: [Str]) -> SortedStrMap[Str]:")
+    p.push("    var pairs: [(Str, Str)] = []")
+    p.push("    var i = 0")
+    p.push("    while i < len(header):")
+    p.push("        let name = header[i]")
+    p.push("        if name != \"\":")
+    p.push("            pairs.push((name, csv_col_value(row, i)))")
+    p.push("        i = i + 1")
+    p.push("    return sorted_str_map(pairs)")
+    p.push("")
+    p.push("# همهٔ ردیف‌های داده با سرصفحهٔ مشترک، در همان ترتیب ورودی")
+    p.push("#   csv_to_maps([\"a\"], [[\"1\"],[\"2\"]])   # نقشه‌هایی با a=1 و a=2")
+    p.push("fn csv_to_maps(header: [Str], rows: [[Str]]) -> [SortedStrMap[Str]]:")
+    p.push("    var out: [SortedStrMap[Str]] = []")
+    p.push("    for r in rows:")
+    p.push("        out.push(csv_row_map(header, r))")
     p.push("    return out")
     p.push("")
     return p.join("\n")
@@ -43759,7 +43782,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "960613451-807286909"
+    return "868924890-807089473"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
