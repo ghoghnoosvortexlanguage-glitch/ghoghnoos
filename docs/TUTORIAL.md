@@ -11800,3 +11800,23 @@ print(bool_text(false))
 true true
 false
 ```
+
+## مرجع ۲۱۱ — نام ماه به فارسی: `jalali_month_name` و `month_name_fa` در `gh.time`
+
+تا این برش نام ماه‌ها فقط درون `jalali_fa` و `month_name_en` بود: خروجی فارسی روز، نام ماه شمسی را می‌داشت ولی برنامه‌ای که خودش می‌خواست بنویسد «مهر» یا «آذر» راهی به آن فهرست نداشت و باید واژه‌ها را دوباره می‌نوشت.
+
+- `jalali_month_name(m)`: ۱ = فروردین تا ۱۲ = اسفند، از همان فهرستی که `jalali_fa` استفاده می‌کند.
+- `month_name_fa(m)`: ماه میلادی به فارسی، ۱ = ژانویه تا ۱۲ = دسامبر؛ قرینهٔ فارسیِ `month_name_en`.
+
+هر دو بیرون از بازهٔ ۱ تا ۱۲ رشتهٔ تهی می‌دهند — همان قرارداد `month_name_en`.
+
+```ghoghnoos
+import gh.time
+
+print(jalali_month_name(7), month_name_fa(1))
+print(jalali_month_name(13) == "", month_name_fa(99) == "")
+```
+```text
+مهر ژانویه
+true true
+```

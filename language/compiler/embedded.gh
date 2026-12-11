@@ -34538,6 +34538,7 @@ fn emb_66() -> Str:
     p.push("")
     p.push("global EN_WEEKDAYS = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]")
     p.push("global EN_MONTHS = [\"January\", \"February\", \"March\", \"April\", \"May\", \"June\", \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"]")
+    p.push("global FA_MONTHS = [\"ژانویه\", \"فوریه\", \"مارس\", \"آوریل\", \"مه\", \"ژوئن\", \"ژوئیه\", \"اوت\", \"سپتامبر\", \"اکتبر\", \"نوامبر\", \"دسامبر\"]")
     p.push("")
     p.push("# نام انگلیسی روز، بر پایهٔ همان شمارهٔ ISO که `weekday_from_jdn` می‌دهد")
     p.push("pub fn weekday_name_en(d: Date) -> Str:")
@@ -34575,6 +34576,20 @@ fn emb_66() -> Str:
     p.push("    if w > iso_weeks_in(d.year):")
     p.push("        return 1")
     p.push("    return w")
+    p.push("")
+    p.push("# نام ماه هجری شمسی: ۱ = فروردین تا ۱۲ = اسفند؛ بیرون از بازه رشتهٔ تهی")
+    p.push("#   jalali_month_name(7)    # \"مهر\"")
+    p.push("pub fn jalali_month_name(m: Int) -> Str:")
+    p.push("    if m < 1 or m > 12:")
+    p.push("        return \"\"")
+    p.push("    return J_MONTHS[m - 1]")
+    p.push("")
+    p.push("# نام ماه میلادی به فارسی: ۱ = ژانویه تا ۱۲ = دسامبر؛ بیرون از بازه رشتهٔ تهی")
+    p.push("#   month_name_fa(1)        # \"ژانویه\"")
+    p.push("pub fn month_name_fa(m: Int) -> Str:")
+    p.push("    if m < 1 or m > 12:")
+    p.push("        return \"\"")
+    p.push("    return FA_MONTHS[m - 1]")
     p.push("")
     return p.join("\n")
 
@@ -43642,7 +43657,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "177379017-764477708"
+    return "990158871-677675528"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

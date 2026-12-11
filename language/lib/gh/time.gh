@@ -672,6 +672,7 @@ fn datetime_fa(dt: DateTime) -> Str:
 
 global EN_WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 global EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+global FA_MONTHS = ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"]
 
 # نام انگلیسی روز، بر پایهٔ همان شمارهٔ ISO که `weekday_from_jdn` می‌دهد
 pub fn weekday_name_en(d: Date) -> Str:
@@ -709,3 +710,17 @@ pub fn iso_week(d: Date) -> Int:
     if w > iso_weeks_in(d.year):
         return 1
     return w
+
+# نام ماه هجری شمسی: ۱ = فروردین تا ۱۲ = اسفند؛ بیرون از بازه رشتهٔ تهی
+#   jalali_month_name(7)    # "مهر"
+pub fn jalali_month_name(m: Int) -> Str:
+    if m < 1 or m > 12:
+        return ""
+    return J_MONTHS[m - 1]
+
+# نام ماه میلادی به فارسی: ۱ = ژانویه تا ۱۲ = دسامبر؛ بیرون از بازه رشتهٔ تهی
+#   month_name_fa(1)        # "ژانویه"
+pub fn month_name_fa(m: Int) -> Str:
+    if m < 1 or m > 12:
+        return ""
+    return FA_MONTHS[m - 1]
