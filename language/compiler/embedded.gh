@@ -23424,6 +23424,37 @@ fn emb_48() -> Str:
     p.push("        i = i + 1")
     p.push("    return out")
     p.push("")
+    p.push("# بریدن فهرست در یک جایگاه: جایگاه از ۰ تا طول پذیرفته و بیرون از آن به دو سر بسته می‌شود")
+    p.push("#   split_at([1, 2, 3], 1)    # ([1], [2, 3])")
+    p.push("#   split_at([1, 2, 3], -5)   # ([], [1, 2, 3])")
+    p.push("pub fn split_at[T](xs: [T], i: Int) -> ([T], [T]):")
+    p.push("    var k = i")
+    p.push("    if k < 0:")
+    p.push("        k = 0")
+    p.push("    if k > len(xs):")
+    p.push("        k = len(xs)")
+    p.push("    var a: [T] = []")
+    p.push("    var b: [T] = []")
+    p.push("    for j in 0..len(xs):")
+    p.push("        if j < k:")
+    p.push("            a.push(xs[j])")
+    p.push("        else:")
+    p.push("            b.push(xs[j])")
+    p.push("    return (a, b)")
+    p.push("")
+    p.push("# گذاشتن یک عضو در جایگاه دلخواه؛ جایگاه با همان قاعدهٔ `split_at` بسته می‌شود")
+    p.push("#   insert_at([1, 4], 1, 2)   # [1, 2, 4]")
+    p.push("#   insert_at([1], 99, 7)     # [1, 7]")
+    p.push("pub fn insert_at[T](xs: [T], i: Int, x: T) -> [T]:")
+    p.push("    let parts = split_at(xs, i)")
+    p.push("    var out: [T] = []")
+    p.push("    for e in parts.0:")
+    p.push("        out.push(e)")
+    p.push("    out.push(x)")
+    p.push("    for e in parts.1:")
+    p.push("        out.push(e)")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_49() -> Str:
@@ -43592,7 +43623,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "325607832-967104765"
+    return "174497270-161708976"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -408,3 +408,34 @@ pub fn zip_with[T, U, V](a: [T], b: [U], f: Fn(T, U) -> V) -> [V]:
         out.push(f(a[i], b[i]))
         i = i + 1
     return out
+
+# بریدن فهرست در یک جایگاه: جایگاه از ۰ تا طول پذیرفته و بیرون از آن به دو سر بسته می‌شود
+#   split_at([1, 2, 3], 1)    # ([1], [2, 3])
+#   split_at([1, 2, 3], -5)   # ([], [1, 2, 3])
+pub fn split_at[T](xs: [T], i: Int) -> ([T], [T]):
+    var k = i
+    if k < 0:
+        k = 0
+    if k > len(xs):
+        k = len(xs)
+    var a: [T] = []
+    var b: [T] = []
+    for j in 0..len(xs):
+        if j < k:
+            a.push(xs[j])
+        else:
+            b.push(xs[j])
+    return (a, b)
+
+# گذاشتن یک عضو در جایگاه دلخواه؛ جایگاه با همان قاعدهٔ `split_at` بسته می‌شود
+#   insert_at([1, 4], 1, 2)   # [1, 2, 4]
+#   insert_at([1], 99, 7)     # [1, 7]
+pub fn insert_at[T](xs: [T], i: Int, x: T) -> [T]:
+    let parts = split_at(xs, i)
+    var out: [T] = []
+    for e in parts.0:
+        out.push(e)
+    out.push(x)
+    for e in parts.1:
+        out.push(e)
+    return out
