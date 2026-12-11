@@ -34058,6 +34058,28 @@ fn emb_66() -> Str:
     p.push("pub fn date_add_days(d: Date, n: Int) -> Date:")
     p.push("    return civil_from_days(days_from_civil(d.year, d.month, d.day) + n)")
     p.push("")
+    p.push("# جابه‌جایی به اندازهٔ n ماه. اگر روزِ آغاز از طول ماه مقصد بیشتر باشد، به آخرین روز")
+    p.push("# آن ماه بسته می‌شود: ۳۱ ژانویه + ۱ ماه = ۲۸ فوریه (سال کبیسه ۲۹).")
+    p.push("pub fn date_add_months(d: Date, n: Int) -> Date:")
+    p.push("    let total = d.year * 12 + (d.month - 1) + n")
+    p.push("    let y = f_div(total, 12)")
+    p.push("    let m = f_mod(total, 12) + 1")
+    p.push("    var day = d.day")
+    p.push("    let last = days_in_month(y, m)")
+    p.push("    if day > last:")
+    p.push("        day = last")
+    p.push("    return Date(year: y, month: m, day: day)")
+    p.push("")
+    p.push("# سن به سال کامل: تا وقتی سالگردِ تولد در `on` نرسیده، یک سال کمتر. اگر `on` پیش از")
+    p.push("# تولد باشد عدد منفی می‌شود (صفر نمی‌شود) تا ترتیب دو تاریخ از دست نرود.")
+    p.push("pub fn age_years(birth: Date, on: Date) -> Int:")
+    p.push("    var a = on.year - birth.year")
+    p.push("    if on.month < birth.month:")
+    p.push("        a = a - 1")
+    p.push("    elif on.month == birth.month and on.day < birth.day:")
+    p.push("        a = a - 1")
+    p.push("    return a")
+    p.push("")
     p.push("# ---- wall clock <-> DateTime ----")
     p.push("")
     p.push("fn datetime_from_ms(ms: Int, offset_min: Int) -> DateTime:")
@@ -43714,7 +43736,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "872716449-976698384"
+    return "711002877-592015674"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

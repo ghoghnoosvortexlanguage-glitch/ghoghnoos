@@ -135,6 +135,28 @@ pub fn days_between(a: Date, b: Date) -> Int:
 pub fn date_add_days(d: Date, n: Int) -> Date:
     return civil_from_days(days_from_civil(d.year, d.month, d.day) + n)
 
+# جابه‌جایی به اندازهٔ n ماه. اگر روزِ آغاز از طول ماه مقصد بیشتر باشد، به آخرین روز
+# آن ماه بسته می‌شود: ۳۱ ژانویه + ۱ ماه = ۲۸ فوریه (سال کبیسه ۲۹).
+pub fn date_add_months(d: Date, n: Int) -> Date:
+    let total = d.year * 12 + (d.month - 1) + n
+    let y = f_div(total, 12)
+    let m = f_mod(total, 12) + 1
+    var day = d.day
+    let last = days_in_month(y, m)
+    if day > last:
+        day = last
+    return Date(year: y, month: m, day: day)
+
+# سن به سال کامل: تا وقتی سالگردِ تولد در `on` نرسیده، یک سال کمتر. اگر `on` پیش از
+# تولد باشد عدد منفی می‌شود (صفر نمی‌شود) تا ترتیب دو تاریخ از دست نرود.
+pub fn age_years(birth: Date, on: Date) -> Int:
+    var a = on.year - birth.year
+    if on.month < birth.month:
+        a = a - 1
+    elif on.month == birth.month and on.day < birth.day:
+        a = a - 1
+    return a
+
 # ---- wall clock <-> DateTime ----
 
 fn datetime_from_ms(ms: Int, offset_min: Int) -> DateTime:
