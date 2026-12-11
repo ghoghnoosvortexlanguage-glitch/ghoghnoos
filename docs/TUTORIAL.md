@@ -12023,3 +12023,24 @@ unsafe:
 true false
 2 0
 ```
+
+## مرجع ۲۲۲ — جبر مجموعه‌ها: `is_subset` و `is_disjoint` و `symmetric_difference` در `gh.collections`
+
+`Set` اجتماع و اشتراک و تفاضل داشت؛ ولی «آیا همهٔ این مجوزها صادر شده‌اند؟» و «این دو فهرست برچسب هیچ هم‌پوشانی ندارند؟» باید با حلقهٔ دستی روی `to_list()` نوشته می‌شد، و «عضوِ دقیقاً یکی» ترکیبی از اجتماع و تفاضل بود.
+
+- `a.is_subset(b)`: هر عضو `a` در `b` هست؛ مجموعهٔ تهی زیرمجموعهٔ هر چیزی است.
+- `a.is_disjoint(b)`: هیچ عضو مشترکی نیست.
+- `a.symmetric_difference(b)`: اعضایی که دقیقاً در یکی از دو مجموعه‌اند.
+
+```ghoghnoos
+import gh.collections
+
+let admin = set(["read", "write"])
+let viewer = set(["read"])
+print(viewer.is_subset(admin), admin.is_subset(viewer))
+print(admin.is_disjoint(viewer), set([1, 2]).symmetric_difference(set([2, 3])).to_list().sorted())
+```
+```text
+true false
+false [1, 3]
+```

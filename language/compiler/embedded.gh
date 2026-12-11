@@ -17534,6 +17534,32 @@ fn emb_38() -> Str:
     p.push("                out.push(v)")
     p.push("        return Set(out)")
     p.push("")
+    p.push("    # آیا همهٔ اعضای این مجموعه در o هستند؟ مجموعهٔ تهی زیرمجموعهٔ هر چیزی است —")
+    p.push("    # همان پرسشی که بررسی دسترسی («همهٔ این مجوزها را دارد؟») می‌خواهد.")
+    p.push("    fn is_subset(self, o: Set[T]) -> Bool:")
+    p.push("        for v in self.items:")
+    p.push("            if not o.items.contains(v):")
+    p.push("                return false")
+    p.push("        return true")
+    p.push("")
+    p.push("    # آیا هیچ عضو مشترکی نیست؟ برای «این دو فهرست برچسب هیچ هم‌پوشانی ندارند».")
+    p.push("    fn is_disjoint(self, o: Set[T]) -> Bool:")
+    p.push("        for v in self.items:")
+    p.push("            if o.items.contains(v):")
+    p.push("                return false")
+    p.push("        return true")
+    p.push("")
+    p.push("    # اعضایی که دقیقاً در یکی از دو مجموعه‌اند و نه در هر دو.")
+    p.push("    fn symmetric_difference(self, o: Set[T]) -> Set[T]:")
+    p.push("        var out: [T] = []")
+    p.push("        for v in self.items:")
+    p.push("            if not o.items.contains(v):")
+    p.push("                out.push(v)")
+    p.push("        for v in o.items:")
+    p.push("            if not self.items.contains(v):")
+    p.push("                out.push(v)")
+    p.push("        return Set(out)")
+    p.push("")
     p.push("# ------------------------------- IntHeap -------------------------------")
     p.push("# Min-heap of Int: peek gives the smallest, pop removes it.")
     p.push("pub struct IntHeap:")
@@ -43879,7 +43905,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "199642293-732934180"
+    return "339715952-955935202"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

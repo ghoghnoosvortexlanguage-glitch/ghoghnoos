@@ -125,3 +125,14 @@ print(insert_at([1], 99, 7), insert_at([1], -1, 0))
 print(insert_at(["b"], 0, "a"))
 let empty286: [Str] = []
 print(insert_at(empty286, 0, "x"))
+
+let admin299 = set(["read", "write", "delete"])
+let viewer299 = set(["read"])
+print(viewer299.is_subset(admin299), admin299.is_subset(viewer299))
+print(set([1, 2]).is_subset(set([1, 2])), set([1, 2]).is_subset(set([1, 2, 3])))
+let none299: [Str] = []
+print(set(none299).is_subset(viewer299), admin299.is_disjoint(viewer299))
+print(set([1, 2]).is_disjoint(set([3])), set([1, 2]).is_disjoint(set([2, 3])))
+let sd299 = set([1, 2, 3]).symmetric_difference(set([3, 4]))
+print(sd299.len(), sd299.to_list())
+print(set([1]).symmetric_difference(set([1])).len())

@@ -133,6 +133,32 @@ impl Set[T]:
                 out.push(v)
         return Set(out)
 
+    # آیا همهٔ اعضای این مجموعه در o هستند؟ مجموعهٔ تهی زیرمجموعهٔ هر چیزی است —
+    # همان پرسشی که بررسی دسترسی («همهٔ این مجوزها را دارد؟») می‌خواهد.
+    fn is_subset(self, o: Set[T]) -> Bool:
+        for v in self.items:
+            if not o.items.contains(v):
+                return false
+        return true
+
+    # آیا هیچ عضو مشترکی نیست؟ برای «این دو فهرست برچسب هیچ هم‌پوشانی ندارند».
+    fn is_disjoint(self, o: Set[T]) -> Bool:
+        for v in self.items:
+            if o.items.contains(v):
+                return false
+        return true
+
+    # اعضایی که دقیقاً در یکی از دو مجموعه‌اند و نه در هر دو.
+    fn symmetric_difference(self, o: Set[T]) -> Set[T]:
+        var out: [T] = []
+        for v in self.items:
+            if not o.items.contains(v):
+                out.push(v)
+        for v in o.items:
+            if not self.items.contains(v):
+                out.push(v)
+        return Set(out)
+
 # ------------------------------- IntHeap -------------------------------
 # Min-heap of Int: peek gives the smallest, pop removes it.
 pub struct IntHeap:

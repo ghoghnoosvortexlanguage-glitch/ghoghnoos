@@ -85,3 +85,9 @@ true true
 [1, 7] [0, 1]
 ["a", "b"]
 ["x"]
+true false
+true true
+true false
+true false
+3 [1, 2, 4]
+0
