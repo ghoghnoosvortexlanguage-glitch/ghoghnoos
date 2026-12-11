@@ -34405,6 +34405,29 @@ fn emb_66() -> Str:
     p.push("pub fn day_of_year(d: Date) -> Int:")
     p.push("    return days_from_civil(d.year, d.month, d.day) - days_from_civil(d.year, 1, 1) + 1")
     p.push("")
+    p.push("# سه‌ماههٔ سال میلادی: ۱ برای ژانویه..مارس تا ۴ برای اکتبر..دسامبر")
+    p.push("pub fn quarter_of(d: Date) -> Int:")
+    p.push("    return f_div(d.month - 1, 3) + 1")
+    p.push("")
+    p.push("# شمار هفته‌های ISO یک سال: ۵۳ وقتی ۱ ژانویه پنجشنبه باشد، یا چهارشنبه در سال کبیسه")
+    p.push("fn iso_weeks_in(y: Int) -> Int:")
+    p.push("    let jan1 = weekday_from_jdn(jdn_from_civil(y, 1, 1))")
+    p.push("    if jan1 == 4 or (is_leap(y) and jan1 == 3):")
+    p.push("        return 53")
+    p.push("    return 52")
+    p.push("")
+    p.push("# هفتهٔ ISO 8601 (دوشنبه آغاز هفته): روزهای پایان دسامبر می‌توانند هفتهٔ ۱ سال بعد و")
+    p.push("# روزهای آغاز ژانویه هفتهٔ ۵۲ یا ۵۳ سال قبل باشند")
+    p.push("pub fn iso_week(d: Date) -> Int:")
+    p.push("    let doy = day_of_year(d)")
+    p.push("    let wd = weekday_from_jdn(jdn_from_civil(d.year, d.month, d.day))")
+    p.push("    let w = f_div(doy - wd + 10, 7)")
+    p.push("    if w < 1:")
+    p.push("        return iso_weeks_in(d.year - 1)")
+    p.push("    if w > iso_weeks_in(d.year):")
+    p.push("        return 1")
+    p.push("    return w")
+    p.push("")
     return p.join("\n")
 
 fn emb_67() -> Str:
@@ -43471,7 +43494,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "268505662-787113313"
+    return "530903399-812909843"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
