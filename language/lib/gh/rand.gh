@@ -160,6 +160,26 @@ pub fn shuffle_i(xs: [Int]) -> [Int]:
         i = i - 1
     return a
 
+# همان فیشر–ییتس `shuffle_i` برای هر نوعی: نام، کارت، سؤال. فهرست ورودی دست نمی‌خورد و
+# فهرست تازه با همان اعضا برمی‌گردد، پس هر جای `shuffle_i` که نوعش Int نبود این را می‌خواهد.
+pub fn shuffle[T](xs: [T]) -> [T]:
+    var a = xs
+    var i = len(a) - 1
+    while i > 0:
+        let j = rand_below(i + 1)
+        let t = a[i]
+        a[i] = a[j]
+        a[j] = t
+        i = i - 1
+    return a
+
+# یک عضو تصادفی با احتمال برابر؛ فهرست تهی None می‌دهد تا برنامه مجبور نباشد خودش
+# طول را بررسی و اندیس را بسازد.
+pub fn pick[T](xs: [T]) -> Option[T]:
+    if len(xs) == 0:
+        return None
+    return Some(xs[rand_below(len(xs))])
+
 # seed from the operating system's random source; falls back to the fixed default seed.
 # Byte accessors are used on purpose: the raw bytes are not valid UTF-8 text, and `s[i]`/`len(s)`
 # count characters, so they differ between the interpreter and the native backend here.

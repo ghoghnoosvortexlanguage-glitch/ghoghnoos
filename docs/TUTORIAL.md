@@ -12044,3 +12044,24 @@ print(admin.is_disjoint(viewer), set([1, 2]).symmetric_difference(set([2, 3])).t
 true false
 false [1, 3]
 ```
+
+## مرجع ۲۲۳ — جابه‌جایی و برگزیدن هر نوعی: `shuffle` و `pick` در `gh.rand`
+
+`shuffle_i` فقط `[Int]` را می‌جابه‌جا می‌کرد؛ برای بُرزدن نام دانشجو، کارت یا سؤال باید خودِ برنامه فیشر–ییتس می‌نوشت. و «یک عضو تصادفی» هم راهی نداشت جز ساختن اندیس با `rand_below` و بررسی طول.
+
+- `shuffle(xs)`: همان الگوریتم `shuffle_i` برای هر نوع؛ فهرست ورودی دست نمی‌خورد و فهرست تازه‌ای با همان اعضا برمی‌گردد.
+- `pick(xs)`: یک عضو با احتمال برابر؛ فهرست تهی `None` می‌دهد.
+- برای خروجی تکرارپذیر، اول `srand_from(دانه)` صدا بزنید.
+
+```ghoghnoos
+import gh.rand
+
+srand_from(7)
+let names = ["سارا", "رضا", "مینا"]
+print(shuffle(names).len(), names[0])
+print(pick(names).is_some(), pick([]).is_none())
+```
+```text
+3 سارا
+true true
+```

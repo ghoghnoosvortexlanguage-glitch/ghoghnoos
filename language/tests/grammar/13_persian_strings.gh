@@ -7,6 +7,7 @@ import gh.fs
 import gh.unicode
 import gh.page
 import gh.process
+import gh.rand
 
 # Code is always English (D-037); strings and messages may be Persian.
 struct Point:
@@ -346,3 +347,11 @@ unsafe:
     let l298 = run_lines("echo a; echo b")
     print(l298.len(), l298[0], l298[1])
     print(run_lines("true").len(), run_text("true").len(), run_text("exit 3").len())
+
+srand_from(7)
+let names300 = ["سارا", "رضا", "مینا", "علی", "نگار"]
+let sh300 = shuffle(names300)
+print(sh300.len(), sh300.sorted().join(",") == names300.sorted().join(","), names300[0])
+let empty300: [Str] = []
+print(pick(names300).is_some(), pick(empty300).is_none(), pick(["تنها"]) == Some("تنها"))
+print(shuffle([1, 2, 3]).sorted(), shuffle(empty300).len())

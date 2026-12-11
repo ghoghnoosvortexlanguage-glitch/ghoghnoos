@@ -31416,6 +31416,26 @@ fn emb_58() -> Str:
     p.push("        i = i - 1")
     p.push("    return a")
     p.push("")
+    p.push("# همان فیشر–ییتس `shuffle_i` برای هر نوعی: نام، کارت، سؤال. فهرست ورودی دست نمی‌خورد و")
+    p.push("# فهرست تازه با همان اعضا برمی‌گردد، پس هر جای `shuffle_i` که نوعش Int نبود این را می‌خواهد.")
+    p.push("pub fn shuffle[T](xs: [T]) -> [T]:")
+    p.push("    var a = xs")
+    p.push("    var i = len(a) - 1")
+    p.push("    while i > 0:")
+    p.push("        let j = rand_below(i + 1)")
+    p.push("        let t = a[i]")
+    p.push("        a[i] = a[j]")
+    p.push("        a[j] = t")
+    p.push("        i = i - 1")
+    p.push("    return a")
+    p.push("")
+    p.push("# یک عضو تصادفی با احتمال برابر؛ فهرست تهی None می‌دهد تا برنامه مجبور نباشد خودش")
+    p.push("# طول را بررسی و اندیس را بسازد.")
+    p.push("pub fn pick[T](xs: [T]) -> Option[T]:")
+    p.push("    if len(xs) == 0:")
+    p.push("        return None")
+    p.push("    return Some(xs[rand_below(len(xs))])")
+    p.push("")
     p.push("# seed from the operating system's random source; falls back to the fixed default seed.")
     p.push("# Byte accessors are used on purpose: the raw bytes are not valid UTF-8 text, and `s[i]`/`len(s)`")
     p.push("# count characters, so they differ between the interpreter and the native backend here.")
@@ -43905,7 +43925,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "339715952-955935202"
+    return "48533450-718524877"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
