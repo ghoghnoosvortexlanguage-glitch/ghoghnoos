@@ -25,3 +25,13 @@ print(dec_to_str(dec_floor(dec_from_str("-2.7"))), dec_to_str(dec_floor(dec_from
 print(dec_to_str(dec_floor(dec_from_str("-2.0"))), dec_to_str(dec_floor(dec_from_int(5))))
 print(dec_to_str(dec_floor(dec_from_str("-0.5"))), dec_to_str(dec_trunc(dec_from_str("-0.5"))))
 print(dec_to_str(dec_floor(dec_from_str("12345.6789"))))
+
+print(dec_to_str(dec_sum([dec_from_str("1.5"), dec_from_str("2.25"), dec_from_str("10")])))
+print(dec_to_str(dec_sum([dec_from_str("-1.5"), dec_from_str("1.5")])))
+print(dec_to_str(dec_sum([])))
+print(dec_to_str(dec_sum([dec_from_str("0.000000000000000001"), dec_from_str("99999999999999999999")])))
+print(dec_to_str(dec_avg([dec_from_str("1.5"), dec_from_str("2.25"), dec_from_str("10")], 2)))
+print(dec_to_str(dec_avg([dec_from_str("1.5"), dec_from_str("2.25"), dec_from_str("10")], 3)))
+print(dec_to_str(dec_avg([dec_from_str("1"), dec_from_str("2")], 0)))
+print(dec_to_str(dec_avg([], 2)))
+print(dec_to_str(dec_avg([dec_from_str("1"), dec_from_str("1"), dec_from_str("1"), dec_from_str("2")], 2)))

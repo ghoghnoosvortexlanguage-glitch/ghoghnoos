@@ -26517,6 +26517,21 @@ fn emb_53() -> Str:
     p.push("        return dec_sub(t, dec_from_int(1))")
     p.push("    return t")
     p.push("")
+    p.push("# مجموع یک فهرست اعشاری؛ فهرست خالی صفر می‌دهد. دقت هر عضو پیش از جمع به")
+    p.push("# بزرگ‌ترین مقیاس فهرست بالا می‌رود، پس هیچ رقمی گم نمی‌شود.")
+    p.push("pub fn dec_sum(xs: [Decimal]) -> Decimal:")
+    p.push("    var t = dec_from_int(0)")
+    p.push("    for x in xs:")
+    p.push("        t = dec_add(t, x)")
+    p.push("    return t")
+    p.push("")
+    p.push("# میانگین با `places` رقم اعشار، همان قاعدهٔ `dec_div`. فهرست خالی صفر می‌دهد")
+    p.push("# (هم‌رفتار با `sum_i` و `dec_sum` که همیشه یک مقدار می‌دهند، نه Option).")
+    p.push("pub fn dec_avg(xs: [Decimal], places: Int) -> Decimal:")
+    p.push("    if len(xs) == 0:")
+    p.push("        return dec_from_int(0)")
+    p.push("    return dec_div(dec_sum(xs), dec_from_int(len(xs)), places)")
+    p.push("")
     p.push("# ---- Locally formatted numbers ----")
     p.push("# Persian digits with the Persian thousands separator, and a percentage with one")
     p.push("# decimal place: both are text forms the language itself produces, no library call.")
@@ -43699,7 +43714,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "72444390-526686197"
+    return "872716449-976698384"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

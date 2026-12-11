@@ -518,6 +518,21 @@ pub fn dec_floor(d: Decimal) -> Decimal:
         return dec_sub(t, dec_from_int(1))
     return t
 
+# مجموع یک فهرست اعشاری؛ فهرست خالی صفر می‌دهد. دقت هر عضو پیش از جمع به
+# بزرگ‌ترین مقیاس فهرست بالا می‌رود، پس هیچ رقمی گم نمی‌شود.
+pub fn dec_sum(xs: [Decimal]) -> Decimal:
+    var t = dec_from_int(0)
+    for x in xs:
+        t = dec_add(t, x)
+    return t
+
+# میانگین با `places` رقم اعشار، همان قاعدهٔ `dec_div`. فهرست خالی صفر می‌دهد
+# (هم‌رفتار با `sum_i` و `dec_sum` که همیشه یک مقدار می‌دهند، نه Option).
+pub fn dec_avg(xs: [Decimal], places: Int) -> Decimal:
+    if len(xs) == 0:
+        return dec_from_int(0)
+    return dec_div(dec_sum(xs), dec_from_int(len(xs)), places)
+
 # ---- Locally formatted numbers ----
 # Persian digits with the Persian thousands separator, and a percentage with one
 # decimal place: both are text forms the language itself produces, no library call.
