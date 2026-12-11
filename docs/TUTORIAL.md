@@ -11563,3 +11563,22 @@ print(div_ceil(items, page_size), is_odd(items), sign_of(-items))
 5 true -1
 ```
 
+## مرجع ۱۹۸ — اندیس نخستین تطبیق و حذف تکرار بر اساس کلید: `find_index` و `unique_by` در `gh.lists`
+
+`positions` همهٔ اندیس‌های برآورده‌کننده را می‌دهد و `dedup` خود مقدار را مقایسه می‌کند. دو تابع جاهای خالی میانشان را پر می‌کنند:
+
+- `find_index(xs, f)`: اندیس نخستین عضو برآورده‌کننده به‌صورت `Option[Int]`؛ نبودن `None`.
+- `unique_by(xs, key)`: نخستین عضو هر کلید می‌ماند، به همان ترتیب اصلی؛ کلید رشته‌ای است که از خود عضو ساخته می‌شود.
+
+نکتهٔ عملی: برای فهرست تهی، نوعش را صریح بنویسید (`let empty: [Int] = []`) وگرنه نوع `T` از آرایهٔ تهی استنتاج نمی‌شود.
+
+```ghoghnoos
+import gh.lists
+
+let nums = [4, 7, 10]
+print(find_index(nums, (n) => n > 5).unwrap(), unique_by(nums, (n) => str(n % 2)))
+```
+```text
+1 [4, 7]
+```
+

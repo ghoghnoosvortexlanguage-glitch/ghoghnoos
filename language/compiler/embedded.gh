@@ -22973,6 +22973,18 @@ fn emb_48() -> Str:
     p.push("            out.push(x)")
     p.push("    return out")
     p.push("")
+    p.push("# تکرارها را بر اساس کلید برمی‌دارد: نخستین عضو هر کلید به ترتیب اصلی می‌ماند.")
+    p.push("# تفاوتش با dedup این است که خود مقدار مقایسه نمی‌شود بلکه کلید برگرفته از آن")
+    p.push("pub fn unique_by[T](xs: [T], key: Fn(T) -> Str) -> [T]:")
+    p.push("    var out: [T] = []")
+    p.push("    var keys: [Str] = []")
+    p.push("    for x in xs:")
+    p.push("        let k = key(x)")
+    p.push("        if not keys.contains(k):")
+    p.push("            keys.push(k)")
+    p.push("            out.push(x)")
+    p.push("    return out")
+    p.push("")
     p.push("# عضوی که کمتر از همه است (نخستین کمینه)؛ فهرست خالی None")
     p.push("pub fn min_by[T](xs: [T], less: Fn(T, T) -> Bool) -> Option[T]:")
     p.push("    if len(xs) == 0:")
@@ -23097,6 +23109,13 @@ fn emb_48() -> Str:
     p.push("    if n >= len(xs):")
     p.push("        return xs")
     p.push("    return xs.slice(len(xs) - n, len(xs))")
+    p.push("")
+    p.push("# اندیس نخستین عضو برآورده‌کنندهٔ شرط؛ نبودن ⇒ None")
+    p.push("pub fn find_index[T](xs: [T], f: Fn(T) -> Bool) -> Option[Int]:")
+    p.push("    for i in 0..len(xs):")
+    p.push("        if f(xs[i]):")
+    p.push("            return Some(i)")
+    p.push("    return None")
     p.push("")
     p.push("# اندیس عضوهایی که شرط را برآورده می‌کنند")
     p.push("pub fn positions[T](xs: [T], f: Fn(T) -> Bool) -> [Int]:")
@@ -43316,7 +43335,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "746896608-637760188"
+    return "493711875-410083227"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

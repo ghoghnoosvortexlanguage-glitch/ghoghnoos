@@ -72,6 +72,18 @@ pub fn dedup[T](xs: [T]) -> [T]:
             out.push(x)
     return out
 
+# تکرارها را بر اساس کلید برمی‌دارد: نخستین عضو هر کلید به ترتیب اصلی می‌ماند.
+# تفاوتش با dedup این است که خود مقدار مقایسه نمی‌شود بلکه کلید برگرفته از آن
+pub fn unique_by[T](xs: [T], key: Fn(T) -> Str) -> [T]:
+    var out: [T] = []
+    var keys: [Str] = []
+    for x in xs:
+        let k = key(x)
+        if not keys.contains(k):
+            keys.push(k)
+            out.push(x)
+    return out
+
 # عضوی که کمتر از همه است (نخستین کمینه)؛ فهرست خالی None
 pub fn min_by[T](xs: [T], less: Fn(T, T) -> Bool) -> Option[T]:
     if len(xs) == 0:
@@ -196,6 +208,13 @@ pub fn take_last[T](xs: [T], n: Int) -> [T]:
     if n >= len(xs):
         return xs
     return xs.slice(len(xs) - n, len(xs))
+
+# اندیس نخستین عضو برآورده‌کنندهٔ شرط؛ نبودن ⇒ None
+pub fn find_index[T](xs: [T], f: Fn(T) -> Bool) -> Option[Int]:
+    for i in 0..len(xs):
+        if f(xs[i]):
+            return Some(i)
+    return None
 
 # اندیس عضوهایی که شرط را برآورده می‌کنند
 pub fn positions[T](xs: [T], f: Fn(T) -> Bool) -> [Int]:
