@@ -11582,3 +11582,20 @@ print(find_index(nums, (n) => n > 5).unwrap(), unique_by(nums, (n) => str(n % 2)
 1 [4, 7]
 ```
 
+
+## مرجع ۱۹۹ — متن میان دو نشانه و برداشتن گیومه: `between` و `strip_quotes` در `gh.strings`
+
+`find` فقط جای نشانه را می‌دهد و `split_once` پیش و پس را برمی‌گرداند؛ برای بیرون کشیدن تکهٔ میانی این دو تابع اضافه شدند:
+
+- `between(s, open, close)`: متن میان نخستین `open` و نخستین `close` پس از آن، به‌صورت `Option[Str]`. نشانهٔ تهی، نشانهٔ نیامده یا نبودن `close` بعد از `open` ⇒ `None`.
+- `strip_quotes(s)`: برداشتن یک لایهٔ گیومهٔ متعادل — `"…"`، `'…'` یا `«…»`. گیومهٔ نامتعادل و رشتهٔ کوتاه‌تر از دو نویسه دست‌نخورده می‌مانند و فقط یک لایه برداشته می‌شود.
+
+```ghoghnoos
+import gh.strings
+
+let url = "https://x.dev/a?b=1"
+print(between(url, "://", "/").unwrap(), strip_quotes("«سلام»"))
+```
+```text
+x.dev سلام
+```

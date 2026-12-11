@@ -358,6 +358,31 @@ pub fn split_once(s: Str, sep: Str) -> [Str]:
     out.push(substr(s, at + len(sep), len(s) - at - len(sep)))
     return out
 
+# متن میان دو نشانه: نخستین «open» و نخستین «close» پس از آن.
+# نشانهٔ تهی، نشانهٔ نیامده یا close پیش از open ⇒ None
+pub fn between(s: Str, open: Str, close: Str) -> Option[Str]:
+    if open == "" or close == "":
+        return None
+    let a = find(s, open, 0)
+    if a < 0:
+        return None
+    let start = a + len(open)
+    let b = find(s, close, start)
+    if b < 0:
+        return None
+    return Some(substr(s, start, b - start))
+
+# برداشتن یک لایهٔ گیومهٔ متعادل: "…"، '…' یا «…». اگر گیومه‌ها جفت نباشند
+# رشته دست‌نخورده می‌ماند و فقط یک لایه برداشته می‌شود
+pub fn strip_quotes(s: Str) -> Str:
+    if len(s) < 2:
+        return s
+    let first = char_at(s, 0)
+    let last = char_at(s, len(s) - 1)
+    if (first == chr(34) and last == chr(34)) or (first == chr(39) and last == chr(39)) or (first == "«" and last == "»"):
+        return substr(s, 1, len(s) - 2)
+    return s
+
 # G416: متن عددی و جای‌گزینی نخستین تطبیق
 #   is_digits("۱۲۳")                  # true
 #   to_int_or("۱۲", 0)                # 12

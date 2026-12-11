@@ -33183,6 +33183,31 @@ fn emb_63() -> Str:
     p.push("    out.push(substr(s, at + len(sep), len(s) - at - len(sep)))")
     p.push("    return out")
     p.push("")
+    p.push("# متن میان دو نشانه: نخستین «open» و نخستین «close» پس از آن.")
+    p.push("# نشانهٔ تهی، نشانهٔ نیامده یا close پیش از open ⇒ None")
+    p.push("pub fn between(s: Str, open: Str, close: Str) -> Option[Str]:")
+    p.push("    if open == \"\" or close == \"\":")
+    p.push("        return None")
+    p.push("    let a = find(s, open, 0)")
+    p.push("    if a < 0:")
+    p.push("        return None")
+    p.push("    let start = a + len(open)")
+    p.push("    let b = find(s, close, start)")
+    p.push("    if b < 0:")
+    p.push("        return None")
+    p.push("    return Some(substr(s, start, b - start))")
+    p.push("")
+    p.push("# برداشتن یک لایهٔ گیومهٔ متعادل: \"…\"، '…' یا «…». اگر گیومه‌ها جفت نباشند")
+    p.push("# رشته دست‌نخورده می‌ماند و فقط یک لایه برداشته می‌شود")
+    p.push("pub fn strip_quotes(s: Str) -> Str:")
+    p.push("    if len(s) < 2:")
+    p.push("        return s")
+    p.push("    let first = char_at(s, 0)")
+    p.push("    let last = char_at(s, len(s) - 1)")
+    p.push("    if (first == chr(34) and last == chr(34)) or (first == chr(39) and last == chr(39)) or (first == \"«\" and last == \"»\"):")
+    p.push("        return substr(s, 1, len(s) - 2)")
+    p.push("    return s")
+    p.push("")
     p.push("# G416: متن عددی و جای‌گزینی نخستین تطبیق")
     p.push("#   is_digits(\"۱۲۳\")                  # true")
     p.push("#   to_int_or(\"۱۲\", 0)                # 12")
@@ -43335,7 +43360,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "493711875-410083227"
+    return "394679230-711837715"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
