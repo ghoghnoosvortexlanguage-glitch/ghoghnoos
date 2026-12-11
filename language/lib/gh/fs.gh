@@ -324,3 +324,26 @@ pub fn visible_paths(xs: [Str]) -> [Str]:
         if not is_hidden(p):
             out.push(p)
     return out
+
+# اندازهٔ خوانا: پایهٔ ۱۰۲۴، تا ترابایت، یک رقم اعشار و صفرِ انتهایی حذف می‌شود.
+#   size_human(900)        # "900 B"
+#   size_human(1536)       # "1.5 KB"
+#   size_human(1048576)    # "1 MB"
+# صفر و منفی «0 B» می‌دهند، چون اندازهٔ فایل منفی نیست.
+pub fn size_human(n: Int) -> Str:
+    if n <= 0:
+        return "0 B"
+    let units: [Str] = ["B", "KB", "MB", "GB", "TB"]
+    var u = 0
+    var unit = 1
+    while u < 4 and n >= unit * 1024:
+        unit = unit * 1024
+        u = u + 1
+    var tenths = (n / unit) * 10 + ((n % unit) * 10 + unit / 2) / unit
+    if tenths >= 10240 and u < 4:
+        unit = unit * 1024
+        u = u + 1
+        tenths = (n / unit) * 10 + ((n % unit) * 10 + unit / 2) / unit
+    if tenths % 10 == 0:
+        return str(tenths / 10) + " " + units[u]
+    return str(tenths / 10) + "." + str(tenths % 10) + " " + units[u]
