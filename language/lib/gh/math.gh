@@ -519,6 +519,26 @@ pub fn percentile(xs: [Float], p: Float) -> Option[Float]:
         return Some(s[lo])
     return Some(s[lo] + (s[hi] - s[lo]) * (k - float(lo)))
 
+# واریانس جمعیت: میانگین مجذور فاصله از میانگین، تقسیم بر n (نه n-1)؛ فهرست خالی 0.0 می‌دهد
+pub fn variance_f(xs: [Float]) -> Float:
+    let n = len(xs)
+    if n == 0:
+        return 0.0
+    let m = mean(xs)
+    match m:
+        Some(mu):
+            var t = 0.0
+            for x in xs:
+                let d = x - mu
+                t = t + d * d
+            return t / float(n)
+        None:
+            return 0.0
+
+# انحراف معیار جمعیت: ریشهٔ دوم واریانس، همان قرارداد فهرست خالی
+pub fn stdev_f(xs: [Float]) -> Float:
+    return sqrt(variance_f(xs))
+
 # میان‌یابی خطی: t=0 می‌دهد a و t=1 می‌دهد b؛ بیرون از [0,1] هم خط را ادامه می‌دهد
 pub fn lerp(a: Float, b: Float, t: Float) -> Float:
     return a + (b - a) * t

@@ -87,3 +87,11 @@ print(digits_of(0))
 print(digits_of(-507))
 print(digits_of(9))
 print(digit_sum(1234), digit_sum(-507), digit_sum(0), digit_sum(9999))
+
+# برش ۳۴۸: واریانس و انحراف معیار جمعیت
+print(variance_f([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]))
+print(stdev_f([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]))
+print(variance_f([5.0]), variance_f([1.0, 2.0, 3.0]))
+print(variance_f([1.0, 3.0]), variance_f([2.0, 2.0, 2.0]))
+let empty348: [Float] = []
+print(variance_f(empty348), stdev_f(empty348))

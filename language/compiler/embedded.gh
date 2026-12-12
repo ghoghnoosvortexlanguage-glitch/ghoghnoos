@@ -24630,6 +24630,26 @@ fn emb_49() -> Str:
     p.push("        return Some(s[lo])")
     p.push("    return Some(s[lo] + (s[hi] - s[lo]) * (k - float(lo)))")
     p.push("")
+    p.push("# واریانس جمعیت: میانگین مجذور فاصله از میانگین، تقسیم بر n (نه n-1)؛ فهرست خالی 0.0 می‌دهد")
+    p.push("pub fn variance_f(xs: [Float]) -> Float:")
+    p.push("    let n = len(xs)")
+    p.push("    if n == 0:")
+    p.push("        return 0.0")
+    p.push("    let m = mean(xs)")
+    p.push("    match m:")
+    p.push("        Some(mu):")
+    p.push("            var t = 0.0")
+    p.push("            for x in xs:")
+    p.push("                let d = x - mu")
+    p.push("                t = t + d * d")
+    p.push("            return t / float(n)")
+    p.push("        None:")
+    p.push("            return 0.0")
+    p.push("")
+    p.push("# انحراف معیار جمعیت: ریشهٔ دوم واریانس، همان قرارداد فهرست خالی")
+    p.push("pub fn stdev_f(xs: [Float]) -> Float:")
+    p.push("    return sqrt(variance_f(xs))")
+    p.push("")
     p.push("# میان‌یابی خطی: t=0 می‌دهد a و t=1 می‌دهد b؛ بیرون از [0,1] هم خط را ادامه می‌دهد")
     p.push("pub fn lerp(a: Float, b: Float, t: Float) -> Float:")
     p.push("    return a + (b - a) * t")
@@ -45142,7 +45162,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "955983365-554511487"
+    return "964003733-630256033"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
