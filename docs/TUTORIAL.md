@@ -12443,3 +12443,24 @@ print(len(wd), wd[0].month, wd[0].day, wd[6].month, wd[6].day)
 4
 7 12 5 12 11
 ```
+
+## مرجع ۲۴۱ — روزهای ماه شمسی و روز هفتهٔ آغازش: `jalali_month_dates` و `jalali_month_first_weekday` در `gh.time`
+
+برای ساختن جدول ماه، طول ماه و روز هفتهٔ یکمش هر دو لازم است و هر برنامه باید خودش از `jalali_month_start` و طول ماه حساب می‌کرد.
+
+- `jalali_month_dates(jy, jm)`: همهٔ روزهای ماه شمسی، از یکم تا پایان؛ اسفندِ سال کبیسه ۳۰ روز دارد.
+- `jalali_month_first_weekday(jy, jm)`: جای هفتهٔ یکمِ ماه (۰ = شنبه ... ۶ = جمعه)، یعنی ستونی که جدول ماه از آن شروع می‌شود.
+
+```ghoghnoos
+import gh.time
+
+let md = jalali_month_dates(1405, 9)
+print(len(md))
+print(md[0].year, md[0].month, md[0].day, weekday_name_fa(md[0]))
+print(jalali_month_first_weekday(1405, 9))
+```
+```text
+30
+2026 11 22 یکشنبه
+1
+```

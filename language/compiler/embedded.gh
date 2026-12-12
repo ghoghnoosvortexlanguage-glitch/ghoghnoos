@@ -35214,6 +35214,16 @@ fn emb_66() -> Str:
     p.push("pub fn week_dates_fa(d: Date) -> [Date]:")
     p.push("    return dates_between(week_start_fa(d), week_end_fa(d))")
     p.push("")
+    p.push("# همهٔ روزهای یک ماه شمسی، از یکم تا پایان؛ اسفندِ کبیسه ۳۰ روز دارد.")
+    p.push("#   len(jalali_month_dates(1405, 9))   # 30")
+    p.push("pub fn jalali_month_dates(jy: Int, jm: Int) -> [Date]:")
+    p.push("    return dates_between(jalali_month_start(jy, jm), jalali_month_end(jy, jm))")
+    p.push("")
+    p.push("# جای هفتهٔ یکمِ ماه شمسی (۰ = شنبه ... ۶ = جمعه)؛ ستون آغاز جدول ماه.")
+    p.push("#   jalali_month_first_weekday(1405, 9)   # 1  (یکشنبه، ۱ آذر ۱۴۰۵ = 2026-11-22)")
+    p.push("pub fn jalali_month_first_weekday(jy: Int, jm: Int) -> Int:")
+    p.push("    return weekday_index_fa(jalali_month_start(jy, jm))")
+    p.push("")
     p.push("# بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.")
     p.push("#   duration_parts(90061)   # [1, 1, 1, 1]")
     p.push("pub fn duration_parts(secs: Int) -> [Int]:")
@@ -44309,7 +44319,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "825614965-305606371"
+    return "526651639-892258297"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

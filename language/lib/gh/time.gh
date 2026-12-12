@@ -862,6 +862,16 @@ pub fn dates_between(a: Date, b: Date) -> [Date]:
 pub fn week_dates_fa(d: Date) -> [Date]:
     return dates_between(week_start_fa(d), week_end_fa(d))
 
+# همهٔ روزهای یک ماه شمسی، از یکم تا پایان؛ اسفندِ کبیسه ۳۰ روز دارد.
+#   len(jalali_month_dates(1405, 9))   # 30
+pub fn jalali_month_dates(jy: Int, jm: Int) -> [Date]:
+    return dates_between(jalali_month_start(jy, jm), jalali_month_end(jy, jm))
+
+# جای هفتهٔ یکمِ ماه شمسی (۰ = شنبه ... ۶ = جمعه)؛ ستون آغاز جدول ماه.
+#   jalali_month_first_weekday(1405, 9)   # 1  (یکشنبه، ۱ آذر ۱۴۰۵ = 2026-11-22)
+pub fn jalali_month_first_weekday(jy: Int, jm: Int) -> Int:
+    return weekday_index_fa(jalali_month_start(jy, jm))
+
 # بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.
 #   duration_parts(90061)   # [1, 1, 1, 1]
 pub fn duration_parts(secs: Int) -> [Int]:
