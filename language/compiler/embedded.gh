@@ -23984,26 +23984,9 @@ fn emb_48() -> Str:
     p.push("        out.insert(j, x)")
     p.push("    return out")
     p.push("")
-    p.push("# G419: بریدن فهرست به تکه‌ها")
-    p.push("#   chunks_of([1,2,3,4,5], 2)   # [[1, 2], [3, 4], [5]]      تکه‌های هم‌اندازه")
-    p.push("#   chunk_even([1,2,3,4,5], 2)  # [[1, 2, 3], [4, 5]]         دو تکهٔ نزدیک به هم")
-    p.push("# اندازهٔ صفر یا منفی تکهٔ تهی می‌دهد و فهرست تهی هم تهی می‌ماند")
-    p.push("")
-    p.push("# تکه‌های پیاپی با اندازهٔ حداکثر size؛ تکهٔ آخر کوتاه‌تر می‌ماند")
-    p.push("pub fn chunks_of[T](xs: [T], size: Int) -> [[T]]:")
-    p.push("    var out: [[T]] = []")
-    p.push("    if size <= 0:")
-    p.push("        return out")
-    p.push("    var i = 0")
-    p.push("    while i < len(xs):")
-    p.push("        var chunk: [T] = []")
-    p.push("        var j = i")
-    p.push("        while j < len(xs) and j < i + size:")
-    p.push("            chunk.push(xs[j])")
-    p.push("            j = j + 1")
-    p.push("        out.push(chunk)")
-    p.push("        i = i + size")
-    p.push("    return out")
+    p.push("# G419: بریدن فهرست به تکه‌های تقریباً هم‌اندازه")
+    p.push("#   chunk_even([1,2,3,4,5], 2)  # [[1, 2, 3], [4, 5]]      دو تکهٔ نزدیک به هم")
+    p.push("# شکستن با اندازهٔ ثابت از قبل `chunks` و `chunk_all` است؛ این یکی شمار تکه‌ها را می‌گیرد")
     p.push("")
     p.push("# n تکهٔ تقریباً هم‌اندازه، به ترتیب؛ تکه‌های نخست یک عضو بیشتر دارند و اگر n از شمار")
     p.push("# اعضا بیشتر باشد فقط به اندازهٔ اعضا تکه ساخته می‌شود (بی تکهٔ تهی)")
@@ -45070,7 +45053,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "751767128-901795769"
+    return "711806002-920423352"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
