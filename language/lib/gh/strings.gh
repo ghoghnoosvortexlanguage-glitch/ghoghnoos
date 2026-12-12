@@ -819,3 +819,29 @@ pub fn cover_prefix(xs: [Str], min_len: Int) -> Str:
     if min_len > 0 and len(p) < min_len:
         return ""
     return p
+
+# جداکردن کامل با جداکنندهٔ چندنویسه‌ای؛ جداکنندهٔ تهی ⇒ [s]
+pub fn split_all(s: Str, sep: Str) -> [Str]:
+    var out: [Str] = []
+    if sep == "":
+        out.push(s)
+        return out
+    var from = 0
+    var at = find(s, sep, from)
+    while at >= 0:
+        out.push(substr(s, from, at - from))
+        from = at + len(sep)
+        at = find(s, sep, from)
+    out.push(substr(s, from, len(s) - from))
+    return out
+
+# پیوند اعضا با جداکنندهٔ دلخواه؛ فهرست تهی ⇒ ""
+pub fn join_with(xs: [Str], sep: Str) -> Str:
+    var out = ""
+    var i = 0
+    while i < len(xs):
+        if i > 0:
+            out = out + sep
+        out = out + xs[i]
+        i = i + 1
+    return out

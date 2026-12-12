@@ -34967,6 +34967,32 @@ fn emb_63() -> Str:
     p.push("        return \"\"")
     p.push("    return p")
     p.push("")
+    p.push("# جداکردن کامل با جداکنندهٔ چندنویسه‌ای؛ جداکنندهٔ تهی ⇒ [s]")
+    p.push("pub fn split_all(s: Str, sep: Str) -> [Str]:")
+    p.push("    var out: [Str] = []")
+    p.push("    if sep == \"\":")
+    p.push("        out.push(s)")
+    p.push("        return out")
+    p.push("    var from = 0")
+    p.push("    var at = find(s, sep, from)")
+    p.push("    while at >= 0:")
+    p.push("        out.push(substr(s, from, at - from))")
+    p.push("        from = at + len(sep)")
+    p.push("        at = find(s, sep, from)")
+    p.push("    out.push(substr(s, from, len(s) - from))")
+    p.push("    return out")
+    p.push("")
+    p.push("# پیوند اعضا با جداکنندهٔ دلخواه؛ فهرست تهی ⇒ \"\"")
+    p.push("pub fn join_with(xs: [Str], sep: Str) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    var i = 0")
+    p.push("    while i < len(xs):")
+    p.push("        if i > 0:")
+    p.push("            out = out + sep")
+    p.push("        out = out + xs[i]")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_64() -> Str:
@@ -45288,7 +45314,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "512958936-125175970"
+    return "348063371-661075145"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
