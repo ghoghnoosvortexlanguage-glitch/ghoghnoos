@@ -163,3 +163,18 @@ print(jalali_day_of_year(Date(year: 2026, month: 12, day: 9)))
 print(jalali_day_of_year(Date(year: 2025, month: 3, day: 20)))
 print(jalali_month_title(1405, 7))
 print(jalali_month_title(1405, 12))
+
+# تاریخ شمسی واژگانی و خواندنش از متن فارسی
+fn show_fa(s: Str) -> Str:
+    match jalali_parse_fa(s):
+        Some(d):
+            return jalali_text(d)
+        None:
+            return "none"
+
+print(jalali_text_full(Date(year: 2026, month: 12, day: 9)))
+print(jalali_text_full(Date(year: 2025, month: 3, day: 20)))
+print(show_fa("۱۴۰۵/۰۹/۱۸"))
+print(show_fa("1405-09-18"))
+print(show_fa("۱۴۰۵/۱۳/۰۱"))
+print(show_fa("۱۴۰۳/۱۲/۳۰"))

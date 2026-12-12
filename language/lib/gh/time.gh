@@ -11,6 +11,8 @@
 # Time zones: there is no tzdata reader yet. Every function takes an offset in minutes
 # (Iran is +210, see `IRAN_OFFSET`) or works in UTC.
 
+import gh.strings
+
 struct Date:
     year: Int
     month: Int
@@ -825,6 +827,18 @@ pub fn jalali_month_title(jy: Int, jm: Int) -> Str:
     if jm < 1 or jm > 12:
         panic("time: ماه شمسی بیرون از ۱..۱۲: \{jm}")
     return "\{jalali_month_name(jm)} \{jy:p}"
+
+# تاریخ شمسی واژگانی با نام ماه و بی‌صفر آغازین: «۱۸ آذر ۱۴۰۵».
+#   jalali_text_full(Date(year: 2026, month: 12, day: 9))   # "۱۸ آذر ۱۴۰۵"
+pub fn jalali_text_full(d: Date) -> Str:
+    return jalali_fa(jalali_from_civil(d.year, d.month, d.day))
+
+# خواندن همان شکلِ jalali_text با ارقام فارسی یا عربی: «۱۴۰۵/۰۹/۱۸»، «1405/09/18»،
+# «۱۴۰۵-۰۹-۱۸». قاعده‌های اعتبارسنجی همان parse_jalali است، پس ورودی بد `None` می‌دهد.
+#   jalali_parse_fa("۱۴۰۵/۰۹/۱۸")   # Some(2026-12-09)
+#   jalali_parse_fa("۱۴۰۵/۱۳/۰۱")   # None
+pub fn jalali_parse_fa(s: Str) -> Option[Date]:
+    return parse_jalali(en_digits(s))
 
 # بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.
 #   duration_parts(90061)   # [1, 1, 1, 1]

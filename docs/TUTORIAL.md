@@ -12401,3 +12401,25 @@ print(jalali_month_title(1405, 7))
 264
 مهر ۱۴۰۵
 ```
+
+## مرجع ۲۳۹ — تاریخ شمسی واژگانی و خواندنش: `jalali_text_full` و `jalali_parse_fa` در `gh.time`
+
+`jalali_text` تاریخ را عددی می‌داد و خواندنش با `parse_jalali` فقط ارقام ASCII را می‌پذیرفت؛ پس «۱۴۰۵/۰۹/۱۸» که خودِ کتابخانه می‌نوشت، دوباره خوانده نمی‌شد. تاریخ واژگانی («۱۸ آذر ۱۴۰۵») هم تنها تابع درونی داشت.
+
+- `jalali_text_full(d)`: تاریخ شمسی با نام ماه و بی‌صفر آغازین، مثل «۱۸ آذر ۱۴۰۵».
+- `jalali_parse_fa(s)`: همان شکل عددی را با ارقام فارسی یا عربی می‌خواند («۱۴۰۵/۰۹/۱۸»، «۱۴۰۵-۰۹-۱۸»)؛ قاعده‌های اعتبارسنجی `parse_jalali` را دارد، پس ماه ۱۳ یا ۳۱ آذر `None` می‌دهد.
+
+```ghoghnoos
+import gh.time
+
+print(jalali_text_full(Date(year: 2026, month: 12, day: 9)))
+match jalali_parse_fa("۱۴۰۵/۰۹/۱۸"):
+    Some(d):
+        print(jalali_text(d))
+    None:
+        print("none")
+```
+```text
+۱۸ آذر ۱۴۰۵
+۱۴۰۵/۰۹/۱۸
+```

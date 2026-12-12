@@ -34363,6 +34363,8 @@ fn emb_66() -> Str:
     p.push("# Time zones: there is no tzdata reader yet. Every function takes an offset in minutes")
     p.push("# (Iran is +210, see `IRAN_OFFSET`) or works in UTC.")
     p.push("")
+    p.push("import gh.strings")
+    p.push("")
     p.push("struct Date:")
     p.push("    year: Int")
     p.push("    month: Int")
@@ -35177,6 +35179,18 @@ fn emb_66() -> Str:
     p.push("    if jm < 1 or jm > 12:")
     p.push("        panic(\"time: ماه شمسی بیرون از ۱..۱۲: \\{jm}\")")
     p.push("    return \"\\{jalali_month_name(jm)} \\{jy:p}\"")
+    p.push("")
+    p.push("# تاریخ شمسی واژگانی با نام ماه و بی‌صفر آغازین: «۱۸ آذر ۱۴۰۵».")
+    p.push("#   jalali_text_full(Date(year: 2026, month: 12, day: 9))   # \"۱۸ آذر ۱۴۰۵\"")
+    p.push("pub fn jalali_text_full(d: Date) -> Str:")
+    p.push("    return jalali_fa(jalali_from_civil(d.year, d.month, d.day))")
+    p.push("")
+    p.push("# خواندن همان شکلِ jalali_text با ارقام فارسی یا عربی: «۱۴۰۵/۰۹/۱۸»، «1405/09/18»،")
+    p.push("# «۱۴۰۵-۰۹-۱۸». قاعده‌های اعتبارسنجی همان parse_jalali است، پس ورودی بد `None` می‌دهد.")
+    p.push("#   jalali_parse_fa(\"۱۴۰۵/۰۹/۱۸\")   # Some(2026-12-09)")
+    p.push("#   jalali_parse_fa(\"۱۴۰۵/۱۳/۰۱\")   # None")
+    p.push("pub fn jalali_parse_fa(s: Str) -> Option[Date]:")
+    p.push("    return parse_jalali(en_digits(s))")
     p.push("")
     p.push("# بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.")
     p.push("#   duration_parts(90061)   # [1, 1, 1, 1]")
@@ -44273,7 +44287,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "816072643-162388566"
+    return "175699284-72003075"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
