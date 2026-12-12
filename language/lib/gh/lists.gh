@@ -439,3 +439,46 @@ pub fn insert_at[T](xs: [T], i: Int, x: T) -> [T]:
     for e in parts.1:
         out.push(e)
     return out
+
+# حذف تکرارها با نگه‌داشتن اولین جای هر عضو؛ ترتیب اصلی حفظ می‌شود
+#   dedupe(["a", "b", "a", "c", "b"])   # ["a", "b", "c"]
+pub fn dedupe[T](xs: [T]) -> [T]:
+    var out: [T] = []
+    for x in xs:
+        var seen = false
+        for y in out:
+            if y == x:
+                seen = true
+        if seen == false:
+            out.push(x)
+    return out
+
+# گروه‌های پیوستهٔ اعضای برابر؛ ترتیب گروه‌ها همان ترتیب ورود است
+#   group_adjacent([1, 1, 2, 1])   # [[1, 1], [2], [1]]
+pub fn group_adjacent[T](xs: [T]) -> [[T]]:
+    var out: [[T]] = []
+    if len(xs) == 0:
+        return out
+    var cur: [T] = []
+    cur.push(xs[0])
+    var i = 1
+    while i < len(xs):
+        if xs[i] == xs[i - 1]:
+            cur.push(xs[i])
+        else:
+            out.push(cur)
+            var g: [T] = []
+            g.push(xs[i])
+            cur = g
+        i = i + 1
+    out.push(cur)
+    return out
+
+# آخرین عضوی که شرط را برآورده می‌کند؛ قرینهٔ find_index که اولی را می‌دهد
+pub fn find_last[T](xs: [T], f: Fn(T) -> Bool) -> Option[T]:
+    var i = len(xs) - 1
+    while i >= 0:
+        if f(xs[i]):
+            return Some(xs[i])
+        i = i - 1
+    return None

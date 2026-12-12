@@ -1,4 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+import gh.lists
+
 var xs = [3, 1, 2]
 xs.push(4)
 print(xs)
@@ -18,3 +20,8 @@ if xs.last() is Some(v):
 let blank: [Char] = []
 print(blank.first().is_none(), blank.last().is_none())
 print(xs.get(0), xs.get(9).is_none(), xs.get(-1).is_none())
+
+print(dedupe(["a", "b", "a", "c", "b"]))
+print(group_adjacent([1, 1, 2, 1, 1]))
+print(find_last([3, 8, 5, 8, 2], (x) => x % 2 == 0))
+print(find_last([1, 3], (x) => x > 10))

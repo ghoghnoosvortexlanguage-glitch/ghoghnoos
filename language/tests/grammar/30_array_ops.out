@@ -10,3 +10,7 @@ true false true
 آخر 2
 true true
 Some(3) true true
+["a", "b", "c"]
+[[1, 1], [2], [1, 1]]
+Some(2)
+None
