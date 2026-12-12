@@ -72,3 +72,11 @@ print(pow_mod(5, 0, 7))
 print(pow_mod(7, 3, 0))
 print(str(mod_inverse(3, 11)), str(mod_inverse(10, 17)), str(mod_inverse(-3, 11)))
 print(str(mod_inverse(6, 9)), str(mod_inverse(1, 1)))
+
+# برش ۳۲۸: مقسوم‌علیه‌ها
+print(divisors(12))
+print(divisors(1))
+print(divisors(97))
+print(divisors(16))
+print(divisors(0))
+print(divisor_count(12), divisor_count(1), divisor_count(360), divisor_count(1024), divisor_count(0))
