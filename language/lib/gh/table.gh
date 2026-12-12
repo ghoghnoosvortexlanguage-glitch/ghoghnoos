@@ -15,6 +15,7 @@
 # فارسی پذیرفته می‌شود (ممیز «.»/«٫» و جداکنندهٔ هزارگان «,»/«٬»، یک علامت در آغاز)؛
 # گروه‌بندی هزارگان بررسی نمی‌شود و فقط جای جداکننده درست بودنش شرط است؛ جدول خانه را نمی‌بُرد.
 import gh.strings
+import gh.lists
 
 fn is_digit_char(c: Str) -> Bool:
     if c == "0" or c == "1" or c == "2" or c == "3" or c == "4":
@@ -178,3 +179,73 @@ fn render_table_sep(head: [Str], rows: [[Str]], sep: Str) -> Str:
 
 fn render_table(head: [Str], rows: [[Str]]) -> Str:
     return render_table_sep(head, rows, " | ")
+
+# ——— برش و ضمّ به عرض ———
+
+# بریدن خانه تا عرض w با «…» در پایان؛ برای w کوچک‌تر از ۲ تنها «…» می‌ماند
+fn truncate_cell(s: Str, w: Int) -> Str:
+    if w <= 0:
+        return ""
+    if len(s) <= w:
+        return s
+    if w == 1:
+        return "…"
+    let keep = w - 1
+    return s[0..keep] + "…"
+
+fn cut_row(cells: [Str], ws: [Int]) -> [Str]:
+    var out: [Str] = []
+    var c = 0
+    while c < len(ws):
+        out.push(truncate_cell(cell_at(cells, c), ws[c]))
+        c = c + 1
+    return out
+
+fn total_width(ws: [Int], sep: Str) -> Int:
+    var t = 0
+    for w in ws:
+        t = t + w
+    if len(ws) > 1:
+        t = t + len(sep) * (len(ws) - 1)
+    return t
+
+# بلندترین ستونی که هنوز می‌توان کوتاهش کرد؛ ‎-1 یعنی همه به کف رسیده‌اند
+fn widest_over(ws: [Int], floor_w: Int) -> Int:
+    var idx = -1
+    var best = floor_w
+    var i = 0
+    while i < len(ws):
+        if ws[i] > best:
+            best = ws[i]
+            idx = i
+        i = i + 1
+    return idx
+
+# کاهش یک‌یکی بلندترین ستون‌ها تا مجموع عرض (با جداکننده‌ها) در بودجه جا شود
+fn shrink_widths(ws: [Int], budget: Int, floor_w: Int, sep: Str) -> [Int]:
+    var out = ws
+    while total_width(out, sep) > budget:
+        let i = widest_over(out, floor_w)
+        if i < 0:
+            return out
+        out = replace_at(out, i, out[i] - 1)
+    return out
+
+# جدول در عرض اقصی: ستون‌های بلند تا کف کوتاه می‌شوند و خانهٔ بلندتر با «…» بریده می‌شود
+fn render_table_capped(head: [Str], rows: [[Str]], max_width: Int, floor_w: Int) -> Str:
+    var all: [[Str]] = []
+    all.push(head)
+    for r in rows:
+        all.push(r)
+    let ws = shrink_widths(cell_widths(all), max_width, floor_w, " | ")
+    let aligns = aligns_for(head, rows)
+    var lines: [Str] = []
+    lines.push(table_line(cut_row(head, ws), ws, aligns, " | "))
+    lines.push(rule_line(ws, " | "))
+    for r in rows:
+        lines.push(table_line(cut_row(r, ws), ws, aligns, " | "))
+    return lines.join("\n")
+
+# جدول کلید/مقدار دوستونی برای تنظیم‌ها و خلاصه‌ها
+fn render_kv(pairs: [[Str]]) -> Str:
+    return render_table(["کلید", "مقدار"], pairs)
