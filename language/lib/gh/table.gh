@@ -1,0 +1,180 @@
+# جدول متنی هم‌تراز: سرستون، خط جداکننده و سطرها با عرض نویسه (نه بایت)
+#   max_len_col(rows, c)              # بلندترین خانهٔ ستون c
+#   col_count(rows)                   # شمار ستون‌ها: بیشترین طول سطر
+#   cell_widths(rows)                 # عرض همهٔ ستون‌ها
+#   looks_number(s)                   # آیا این خانه عدد است؟ (رقم لاتین یا فارسی)
+#   numeric_cols(rows)                # ستون‌هایی که همهٔ خانه‌های دارای مقدارشان عدد است
+#   aligns_for(head, rows)            # چیدمان: متن چپ، عدد راست
+#   pad_cell(s, w, align)             # پرکردن یک خانه تا عرض w: «<» چپ، «>» راست، «^» وسط
+#   table_line(cells, ws, aligns, sep) # یک سطر با ستون‌های هم‌عرض
+#   render_table_sep(head, rows, sep) # سرستون + خط تیره + سطرها، با جداکنندهٔ دلخواه
+#   render_table(head, rows)          # همان با « | » و خط «-+-»
+# قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون
+# با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،
+# پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم
+# فارسی پذیرفته می‌شود (ممیز «.»/«٫» و جداکنندهٔ هزارگان «,»/«٬»، یک علامت در آغاز)؛
+# گروه‌بندی هزارگان بررسی نمی‌شود و فقط جای جداکننده درست بودنش شرط است؛ جدول خانه را نمی‌بُرد.
+import gh.strings
+
+fn is_digit_char(c: Str) -> Bool:
+    if c == "0" or c == "1" or c == "2" or c == "3" or c == "4":
+        return true
+    if c == "5" or c == "6" or c == "7" or c == "8" or c == "9":
+        return true
+    if c == "۰" or c == "۱" or c == "۲" or c == "۳" or c == "۴":
+        return true
+    if c == "۵" or c == "۶" or c == "۷" or c == "۸" or c == "۹":
+        return true
+    return false
+
+fn is_decimal_char(c: Str) -> Bool:
+    return c == "." or c == "٫"
+
+fn is_group_char(c: Str) -> Bool:
+    return c == "," or c == "٬"
+
+fn is_blank_cell(s: Str) -> Bool:
+    return len(s) == 0 or s == "-" or s == "—"
+
+# عدد: رقم لاتین یا فارسی، یک علامت در آغاز، یک ممیز و هر تعداد جداکنندهٔ هزارگان در میان
+fn looks_number(s: Str) -> Bool:
+    if is_blank_cell(s):
+        return false
+    var dots = 0
+    var digits = 0
+    var last_group = false
+    var i = 0
+    while i < len(s):
+        let c = char_at(s, i)
+        if c == "-" or c == "+":
+            if i != 0:
+                return false
+        elif is_decimal_char(c):
+            dots = dots + 1
+            if dots > 1:
+                return false
+        elif is_group_char(c):
+            if digits == 0:
+                return false
+            last_group = true
+        elif is_digit_char(c):
+            digits = digits + 1
+            last_group = false
+        else:
+            return false
+        i = i + 1
+    if last_group:
+        return false
+    return digits > 0
+
+fn cell_at(cells: [Str], i: Int) -> Str:
+    if i < len(cells):
+        return cells[i]
+    return ""
+
+fn col_count(rows: [[Str]]) -> Int:
+    var n = 0
+    for r in rows:
+        if len(r) > n:
+            n = len(r)
+    return n
+
+fn max_len_col(rows: [[Str]], c: Int) -> Int:
+    var w = 0
+    for r in rows:
+        let cell = cell_at(r, c)
+        if len(cell) > w:
+            w = len(cell)
+    return w
+
+fn cell_widths(rows: [[Str]]) -> [Int]:
+    let n = col_count(rows)
+    var ws: [Int] = []
+    var c = 0
+    while c < n:
+        ws.push(max_len_col(rows, c))
+        c = c + 1
+    return ws
+
+fn numeric_cols(rows: [[Str]]) -> [Bool]:
+    let n = col_count(rows)
+    var out: [Bool] = []
+    var c = 0
+    while c < n:
+        var filled = 0
+        var bad = 0
+        for r in rows:
+            let cell = cell_at(r, c)
+            if not is_blank_cell(cell):
+                filled = filled + 1
+                if not looks_number(cell):
+                    bad = bad + 1
+        if filled > 0 and bad == 0:
+            out.push(true)
+        else:
+            out.push(false)
+        c = c + 1
+    return out
+
+fn aligns_for(head: [Str], rows: [[Str]]) -> [Str]:
+    let nums = numeric_cols(rows)
+    var out: [Str] = []
+    var c = 0
+    while c < len(nums):
+        if nums[c]:
+            out.push(">")
+        else:
+            out.push("<")
+        c = c + 1
+    return out
+
+fn pad_cell(s: Str, w: Int, align: Str) -> Str:
+    if align == ">":
+        return pad_left(s, w, " ")
+    if align == "^":
+        return center(s, w, " ")
+    return pad_right(s, w, " ")
+
+fn table_line(cells: [Str], ws: [Int], aligns: [Str], sep: Str) -> Str:
+    var parts: [Str] = []
+    var c = 0
+    while c < len(ws):
+        parts.push(pad_cell(cell_at(cells, c), ws[c], cell_at(aligns, c)))
+        c = c + 1
+    return parts.join(sep)
+
+# خط جداکننده: هر نویسهٔ جداکننده به یک شرطه بدل می‌شود (« | » ← « - - »)
+fn rule_line(ws: [Int], sep: Str) -> Str:
+    var dash_sep = ""
+    var d = 0
+    while d < len(sep):
+        dash_sep = dash_sep + "-"
+        d = d + 1
+    var parts: [Str] = []
+    var c = 0
+    while c < len(ws):
+        var dash = ""
+        var k = 0
+        while k < ws[c]:
+            dash = dash + "-"
+            k = k + 1
+        parts.push(dash)
+        c = c + 1
+    return parts.join(dash_sep)
+
+fn render_table_sep(head: [Str], rows: [[Str]], sep: Str) -> Str:
+    var all: [[Str]] = []
+    all.push(head)
+    for r in rows:
+        all.push(r)
+    let ws = cell_widths(all)
+    let aligns = aligns_for(head, rows)
+    var lines: [Str] = []
+    lines.push(table_line(head, ws, aligns, sep))
+    lines.push(rule_line(ws, sep))
+    for r in rows:
+        lines.push(table_line(r, ws, aligns, sep))
+    return lines.join("\n")
+
+fn render_table(head: [Str], rows: [[Str]]) -> Str:
+    return render_table_sep(head, rows, " | ")
