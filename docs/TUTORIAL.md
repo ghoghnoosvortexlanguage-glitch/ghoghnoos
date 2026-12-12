@@ -12913,3 +12913,36 @@ true
 - `csv_drop_col` ستون را از سرصفحه هم برمی‌دارد، وگرنه نام ستون‌ها یک خانه عقب می‌افتاد.
 - `csv_map_col` سرصفحه را دست نمی‌زند؛ فقط ردیف‌های داده را عوض می‌کند.
 - شمارهٔ ستون بیرون از بازه یا ردیفِ کوتاه‌تر از آن ستون، دست‌نخورده می‌ماند و هیچ‌کدام خطا نمی‌دهد.
+
+## مرجع ۲۶۲ — خط‌های یک متن، مرتب و وارونه: `sort_lines` و `reverse_lines` در `gh.strings`
+
+برای مقایسهٔ دو خروجی یا یکدست‌کردن گزارش، باید خط‌های متن مرتب یا برعکس شوند؛ کار کردن روی کل متن با `split_lines` در هر برنامه تکرار می‌شد.
+
+```ghoghnoos
+import gh.strings
+
+print(sort_lines("b\na\nc\n") == "a\nb\nc\n")
+print(sort_lines("b\na\nc") == "a\nb\nc")
+print(reverse_lines("a\nb\nc") == "c\nb\na")
+print(reverse_lines("a\nb\n") == "b\na\n")
+print(reverse_lines("a\tb") == "a\tb")
+print(sort_lines("") == "", reverse_lines("") == "")
+print(sort_lines("z\ny\nx\n") == sort_lines("x\nz\ny\n"))
+print(sort_lines("b\na") == "a\nb", reverse_lines("1\n2\n3") == "3\n2\n1")
+print(sort_lines("b\n\na\n") == "\na\nb\n")
+```
+```text
+true
+true
+true
+true
+true
+true true
+true
+true true
+true
+```
+
+- خط نوِ پایانی جای خودش می‌ماند: `sort_lines("b\na\nc\n")` می‌شود `"a\nb\nc\n"` و خط خالی به اول نمی‌پرد.
+- خط خالیِ میان متن مثل هر خط دیگری مرتب می‌شود، پس در `sort_lines("b\n\na\n")` اول می‌آید.
+- ترتیب مقایسه همان `sort_str` است (کد‌نقطه‌ای)؛ برای الفبای فارسی کلید را با `fa_normalize` یکدست کنید.

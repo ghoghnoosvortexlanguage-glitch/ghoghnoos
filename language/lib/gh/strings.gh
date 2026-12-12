@@ -727,3 +727,70 @@ pub fn mask_email(s: Str) -> Str:
     if len(local) <= 2:
         return substr(local, 0, 1) + "*" + domain
     return substr(local, 0, 1) + "***" + domain
+
+# G418: خط‌های یک متن، مرتب و وارونه
+#   sort_lines("b\na\nc")    # "a\nb\nc"
+#   reverse_lines("a\nb")    # "b\na"
+# خط نوِ پایانی جای خودش می‌ماند (خط خالیِ آخر جابه‌جا نمی‌شود) و مقایسه به ترتیب
+# کد‌نقطه‌ای است، همان sort_str
+
+# فهرست خط‌ها را با خط نو به هم می‌چسباند (خط نو پایانی در خود فهرست هست)
+fn text_join(ls: [Str]) -> Str:
+    var out = ""
+    for i in 0..len(ls):
+        if i > 0:
+            out = out + "\n"
+        out = out + ls[i]
+    return out
+
+# خط‌های متن بی خط خالیِ پایانی؛ `trailing` می‌گوید آخرش خط نو داشت یا نه
+fn text_body_lines(text: Str) -> [Str]:
+    let ls = split_lines(text)
+    var n = len(ls)
+    if n > 0 and ls[n - 1] == "":
+        n = n - 1
+    var body: [Str] = []
+    var k = 0
+    while k < n:
+        body.push(ls[k])
+        k = k + 1
+    return body
+
+fn text_had_trailing_newline(text: Str) -> Bool:
+    let ls = split_lines(text)
+    if len(ls) > 0 and ls[len(ls) - 1] == "":
+        return true
+    return false
+
+# متن از خط‌ها با برگرداندن خط نوِ پایانی در صورت وجود
+fn text_of_lines(body: [Str], trailing: Bool) -> Str:
+    var all: [Str] = []
+    for x in body:
+        all.push(x)
+    if trailing:
+        all.push("")
+    return text_join(all)
+
+# مرتب‌سازی پایدار خط‌ها به ترتیب صعودی؛ خط نوِ پایانی حفظ می‌شود
+pub fn sort_lines(text: Str) -> Str:
+    var body = text_body_lines(text)
+    var i = 1
+    while i < len(body):
+        var x = body[i]
+        var j = i - 1
+        while j >= 0 and body[j] > x:
+            body[j + 1] = body[j]
+            j = j - 1
+        body[j + 1] = x
+        i = i + 1
+    return text_of_lines(body, text_had_trailing_newline(text))
+
+# ترتیب خط‌ها برعکس می‌شود؛ محتوای هر خط و خط نوِ پایانی دست‌نخورده است
+pub fn reverse_lines(text: Str) -> Str:
+    var body = text_body_lines(text)
+    var out: [Str] = []
+    var i = len(body) - 1
+    while i >= 0:
+        out.push(body[i])
+        i = i - 1
+    return text_of_lines(out, text_had_trailing_newline(text))
