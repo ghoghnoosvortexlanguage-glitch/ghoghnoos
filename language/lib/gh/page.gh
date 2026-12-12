@@ -244,3 +244,23 @@ fn strong(text: Str) -> Str:
 
 fn em(text: Str) -> Str:
     return el_text("em", "", text)
+
+# G423: تصویر و متن درون‌خطی
+#   img("/assets/a.png", "نمودار رشد")   # <img src="/assets/a.png" alt="نمودار رشد">
+#   span("۱۲٪", "delta")                 # <span class="delta">۱۲٪</span>
+
+# تصویر امن: نشانی مثل link باید http(s)، / یا # باشد؛ alt همیشه escape می‌شود، پس
+# متن کاربر نمی‌تواند ویژگی تازه بسازد
+fn img(src: Str, alt: Str) -> Str:
+    let s = trim(src)
+    let l = lower(s)
+    var ok = starts_with(s, "/") or starts_with(s, "#") or starts_with(l, "https://") or starts_with(l, "http://")
+    if not ok:
+        panic("page: نشانی ناامن: " + src)
+    return void_el("img", attr("src", s) + attr("alt", alt))
+
+# متن درون‌خطی با escape؛ برای تکه‌ای از یک خط، برخلاف p که بند می‌سازد
+fn span(text: Str, cls: Str) -> Str:
+    if cls == "":
+        return el("span", "", esc(text))
+    return el("span", attr("class", cls), esc(text))

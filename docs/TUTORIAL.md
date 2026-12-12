@@ -13054,3 +13054,24 @@ true false true false
 - ۲۰۰۰ کبیسه است (بر ۴۰۰ بخش‌پذیر) و ۱۹۰۰ نیست (سده است ولی بر ۴۰۰ نیست) — نتیجه با تقویم واقعی یکی است.
 - سال صفر هم کبیسه شمرده می‌شود، هماهنگ با `civil_from_days` که برای سال‌های منفی هم درست است.
 - `days_in_year` فقط ۳۶۵ یا ۳۶۶ می‌دهد؛ برای شمار روزهای ماه، `date_add_months` و `age_years` در دسترس‌اند.
+
+## مرجع ۲۶۷ — تصویر و متن درون‌خطی: `img` و `span` در `gh.page`
+
+سازندهٔ صفحه `link` و `table` و `p` داشت ولی تصویر و تکهٔ درون‌خطی نه؛ ساختن دستی `<img>` یعنی گذاشتن متن کاربر در ویژگی، همان‌جا که escape فراموش می‌شود.
+
+```ghoghnoos
+import gh.page
+
+print(img("/assets/a.png", "نمودار رشد"))
+print(img("https://example.com/x.png", "a \"b\" & c"))
+print(span("۱۲٪", "delta"), span("<b>", ""))
+```
+```text
+<img src="/assets/a.png" alt="نمودار رشد">
+<img src="https://example.com/x.png" alt="a &quot;b&quot; &amp; c">
+<span class="delta">۱۲٪</span> <span>&lt;b&gt;</span>
+```
+
+- `alt` و متن `span` همیشه escape می‌شوند، پس `"a \"b\" & c"` نمی‌تواند ویژگی تازه بسازد.
+- نشانی تصویر مثل `link` فقط `http(s)`، `/` یا `#` را می‌پذیرد و هر طرح دیگری (مثل `data:`) خطای `page: نشانی ناامن` می‌دهد.
+- `span` برای تکه‌ای از یک خط است؛ `p` بند می‌سازد. کلاس تهی ویژگی کلاس نمی‌گذارد.

@@ -31853,6 +31853,26 @@ fn emb_56() -> Str:
     p.push("fn em(text: Str) -> Str:")
     p.push("    return el_text(\"em\", \"\", text)")
     p.push("")
+    p.push("# G423: تصویر و متن درون‌خطی")
+    p.push("#   img(\"/assets/a.png\", \"نمودار رشد\")   # <img src=\"/assets/a.png\" alt=\"نمودار رشد\">")
+    p.push("#   span(\"۱۲٪\", \"delta\")                 # <span class=\"delta\">۱۲٪</span>")
+    p.push("")
+    p.push("# تصویر امن: نشانی مثل link باید http(s)، / یا # باشد؛ alt همیشه escape می‌شود، پس")
+    p.push("# متن کاربر نمی‌تواند ویژگی تازه بسازد")
+    p.push("fn img(src: Str, alt: Str) -> Str:")
+    p.push("    let s = trim(src)")
+    p.push("    let l = lower(s)")
+    p.push("    var ok = starts_with(s, \"/\") or starts_with(s, \"#\") or starts_with(l, \"https://\") or starts_with(l, \"http://\")")
+    p.push("    if not ok:")
+    p.push("        panic(\"page: نشانی ناامن: \" + src)")
+    p.push("    return void_el(\"img\", attr(\"src\", s) + attr(\"alt\", alt))")
+    p.push("")
+    p.push("# متن درون‌خطی با escape؛ برای تکه‌ای از یک خط، برخلاف p که بند می‌سازد")
+    p.push("fn span(text: Str, cls: Str) -> Str:")
+    p.push("    if cls == \"\":")
+    p.push("        return el(\"span\", \"\", esc(text))")
+    p.push("    return el(\"span\", attr(\"class\", cls), esc(text))")
+    p.push("")
     return p.join("\n")
 
 fn emb_57() -> Str:
@@ -45050,7 +45070,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "582115857-783658396"
+    return "751767128-901795769"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

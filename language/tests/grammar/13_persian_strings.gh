@@ -452,3 +452,8 @@ unsafe:
     print(append_line(fp342, "z"), read(fp342))
     remove(fp342)
     print(exists(fp342))
+
+# برش ۳۴۴: تصویر و متن درون‌خطی
+print(img("/assets/a.png", "نمودار رشد"))
+print(img("https://example.com/x.png", "a \"b\" & c"))
+print(span("۱۲٪", "delta"), span("<b>", ""))

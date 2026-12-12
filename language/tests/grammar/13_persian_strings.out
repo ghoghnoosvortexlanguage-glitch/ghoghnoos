@@ -341,3 +341,6 @@ y
 true z
 
 false
+<img src="/assets/a.png" alt="نمودار رشد">
+<img src="https://example.com/x.png" alt="a &quot;b&quot; &amp; c">
+<span class="delta">۱۲٪</span> <span>&lt;b&gt;</span>
