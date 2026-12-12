@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# gh.graph: گراف جهت‌دار به شکل فهرست همسایگی و پیمایش‌های آن (G314 برش ۳۵۶).
+# gh.graph: گراف جهت‌دار به شکل فهرست همسایگی و پیمایش‌های آن (G314 برش ۳۵۶ و ۳۵۷).
 # گرافی با n گره، فهرستی است به طول n که عضو i آن فهرست شناسهٔ همسایه‌های گره i است.
 # یال تکراری و حلقه (i → i) مجاز است و همان‌طور که نوشته شده شمرده می‌شود.
 #   import gh.graph
@@ -214,3 +214,112 @@ pub fn is_connected(adj: [[Int]]) -> Bool:
     if len(adj) == 0:
         return true
     return len(components_of(adj)) == 1
+
+# درجهٔ ورودی گره v: چند یال به آن می‌رسد؛ حلقه و یال تکراری هم شمرده می‌شوند
+# v بیرون از گراف یا همسایهٔ نامعتبر در شمارش نمی‌آید
+pub fn in_deg(adj: [[Int]], v: Int) -> Int:
+    var d = 0
+    let n = len(adj)
+    if v < 0 or n <= v:
+        return 0
+    var u = 0
+    while u < n:
+        if adj[u].contains(v):
+            d = d + 1
+        u = u + 1
+    return d
+
+# همان گراف با یال‌های برگشته: هر یال u → v در خروجی v → u می‌شود
+# ترتیب همسایه‌ها بر اساس شمارهٔ گرهٔ مبدأ است، پس خروجی از ورودی قابل پیش‌بینی است
+pub fn reverse_adj(adj: [[Int]]) -> [[Int]]:
+    let n = len(adj)
+    var out: [[Int]] = []
+    var i = 0
+    while i < n:
+        var row: [Int] = []
+        out.push(row)
+        i = i + 1
+    var u = 0
+    while u < n:
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                out[v].push(u)
+        u = u + 1
+    return out
+
+# آیا گراف دور دارد؟ همسایهٔ نامعتبر نادیده گرفته می‌شود و خودش دور شمرده نمی‌شود
+# الگوریتم: درجهٔ ورودی و برداشتن گره‌های بی‌درآمد؛ اگر همه برداشته شوند دوری نیست
+pub fn has_cycle(adj: [[Int]]) -> Bool:
+    let n = len(adj)
+    var indeg: [Int] = []
+    var i = 0
+    while i < n:
+        indeg.push(0)
+        i = i + 1
+    var u = 0
+    while u < n:
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                indeg[v] = indeg[v] + 1
+        u = u + 1
+    var q: [Int] = []
+    var j = 0
+    while j < n:
+        if indeg[j] == 0:
+            q.push(j)
+        j = j + 1
+    var taken = 0
+    var head = 0
+    while head < len(q):
+        let x = q[head]
+        head = head + 1
+        taken = taken + 1
+        for v in adj[x]:
+            if 0 <= v and v < n:
+                indeg[v] = indeg[v] - 1
+                if indeg[v] == 0:
+                    q.push(v)
+    return taken < n
+
+# کوتاه‌ترین مسیر یالی از src به dst؛ فهرست تهی یعنی مسیری نیست
+# src و dst بیرون از گراف، یا نبود مسیر، هر دو فهرست تهی می‌دهند؛ src = dst یک گره می‌دهد
+# پیمایش سطح‌به‌سطح با نگه‌داشتن گرهٔ پیشین، سپس بازگشت از dst به src و برگرداندن ترتیب
+pub fn path_between(adj: [[Int]], src: Int, dst: Int) -> [Int]:
+    var out: [Int] = []
+    let n = len(adj)
+    if src < 0 or n <= src:
+        return out
+    if dst < 0 or n <= dst:
+        return out
+    if src == dst:
+        out.push(src)
+        return out
+    var prev: [Int] = []
+    var i = 0
+    while i < n:
+        prev.push(-1)
+        i = i + 1
+    prev[src] = src
+    var q: [Int] = [src]
+    var head = 0
+    while head < len(q):
+        let u = q[head]
+        head = head + 1
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                if prev[v] == -1:
+                    prev[v] = u
+                    q.push(v)
+    if prev[dst] == -1:
+        return out
+    var back: [Int] = []
+    var x = dst
+    while x != src:
+        back.push(x)
+        x = prev[x]
+    back.push(src)
+    var k = len(back) - 1
+    while 0 <= k:
+        out.push(back[k])
+        k = k - 1
+    return out
