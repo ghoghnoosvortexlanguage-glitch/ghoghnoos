@@ -418,3 +418,13 @@ print(csv_tail(t337, 0))
 print(csv_tail(t337, 10))
 print(csv_head(t337, 10))
 print(csv_head([], 2), csv_tail([], 2))
+
+# برش ۳۳۸: برداشتن و دگرگون‌کردن ستون
+let t338 = [["name", "age", "city"], ["a", "31", "tehran"], ["b", "2", "qom"]]
+print(csv_drop_col(t338, 2))
+print(csv_drop_col(t338, 0))
+print(csv_drop_col([["h1", "h2", "h3"], ["only"]], 2))
+print(csv_drop_col(t338, 9) == t338)
+print(csv_map_col(t338, 1, (v) => v + "!"))
+print(csv_map_col(t338, 9, (v) => v) == t338)
+print(csv_map_col([["h", "s"], ["x"]], 1, (v) => v + "?"))
