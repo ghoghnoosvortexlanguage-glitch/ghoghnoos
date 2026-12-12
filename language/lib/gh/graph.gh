@@ -1,0 +1,216 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gh.graph: گراف جهت‌دار به شکل فهرست همسایگی و پیمایش‌های آن (G314 برش ۳۵۶).
+# گرافی با n گره، فهرستی است به طول n که عضو i آن فهرست شناسهٔ همسایه‌های گره i است.
+# یال تکراری و حلقه (i → i) مجاز است و همان‌طور که نوشته شده شمرده می‌شود.
+#   import gh.graph
+#   let g = [[1, 2], [2], []]
+#   print(bfs_dist(g, 0))   # [0, 1, 1]
+#   print(topsort(g))       # Some([0, 1, 2])
+# گرهٔ بیرون از گراف در تابع‌های پرسشی خطا نمی‌دهد: درجه ۰، همسایه تهی و فاصله ۱- می‌گیرد.
+# هر تابع فهرست تازه می‌سازد و به گراف ورودی دست نمی‌زند.
+
+# شمار کل یال‌ها (حلقه و یال تکراری هم شمرده می‌شوند)
+pub fn edge_count(adj: [[Int]]) -> Int:
+    var n = 0
+    for row in adj:
+        n = n + len(row)
+    return n
+
+# درجهٔ خروجی گره u؛ u بیرون از گراف ۰ است
+pub fn deg_out(adj: [[Int]], u: Int) -> Int:
+    if u < 0 or len(adj) <= u:
+        return 0
+    return len(adj[u])
+
+# همسایه‌های u به همان ترتیبی که نوشته شده‌اند؛ u بیرون از گراف فهرست تهی است
+pub fn neighbors_of(adj: [[Int]], u: Int) -> [Int]:
+    var empty: [Int] = []
+    if u < 0 or len(adj) <= u:
+        return empty
+    return adj[u]
+
+# همهٔ یال‌ها به شکل جفت [u, v]، مرتب بر اساس شمارهٔ گره و سپس ترتیب همسایه‌ها
+pub fn edges_of(adj: [[Int]]) -> [[Int]]:
+    var out: [[Int]] = []
+    var u = 0
+    while u < len(adj):
+        for v in adj[u]:
+            out.push([u, v])
+        u = u + 1
+    return out
+
+# آیا یال u → v هست؟ همسایهٔ تکراری هم «هست» است
+pub fn has_edge(adj: [[Int]], u: Int, v: Int) -> Bool:
+    if u < 0 or len(adj) <= u:
+        return false
+    return adj[u].contains(v)
+
+# یال‌های نامعتبر: همسایه‌ای که شناسه‌اش بیرون از ۰..n-1 است؛ شمارش برای اعتبارسنجی ورودی
+pub fn bad_edges(adj: [[Int]]) -> Int:
+    var bad = 0
+    let n = len(adj)
+    for row in adj:
+        for v in row:
+            if v < 0 or n <= v:
+                bad = bad + 1
+    return bad
+
+# کوتاه‌ترین فاصلهٔ یالی از start به هر گره؛ گرهٔ دست‌نیافتنی ۱- می‌گیرد
+# پیمایش سطح‌به‌سطح با صف: هر گره یک بار در صف می‌آید، پس هزینه O(n + یال‌ها) است
+pub fn bfs_dist(adj: [[Int]], start: Int) -> [Int]:
+    let n = len(adj)
+    var dist: [Int] = []
+    var i = 0
+    while i < n:
+        dist.push(-1)
+        i = i + 1
+    if start < 0 or n <= start:
+        return dist
+    dist[start] = 0
+    var q: [Int] = [start]
+    var head = 0
+    while head < len(q):
+        let u = q[head]
+        head = head + 1
+        let next = dist[u] + 1
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                if dist[v] == -1:
+                    dist[v] = next
+                    q.push(v)
+    return dist
+
+# ترتیب رسیدن گره‌ها در پیمایش سطح‌به‌سطح از start
+pub fn bfs_order(adj: [[Int]], start: Int) -> [Int]:
+    var out: [Int] = []
+    let n = len(adj)
+    if start < 0 or n <= start:
+        return out
+    var seen: [Bool] = []
+    var i = 0
+    while i < n:
+        seen.push(false)
+        i = i + 1
+    seen[start] = true
+    var q: [Int] = [start]
+    var head = 0
+    while head < len(q):
+        let u = q[head]
+        head = head + 1
+        out.push(u)
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                if not seen[v]:
+                    seen[v] = true
+                    q.push(v)
+    return out
+
+# ترتیب پیمایش عمق‌اول از start؛ همسایه‌هایی که کوچک‌ترند زودتر دیده می‌شوند
+pub fn dfs_order(adj: [[Int]], start: Int) -> [Int]:
+    var out: [Int] = []
+    let n = len(adj)
+    if start < 0 or n <= start:
+        return out
+    var seen: [Bool] = []
+    var i = 0
+    while i < n:
+        seen.push(false)
+        i = i + 1
+    var stack: [Int] = [start]
+    while 0 < len(stack):
+        let u = stack.pop()
+        if not seen[u]:
+            seen[u] = true
+            out.push(u)
+            var k = len(adj[u]) - 1
+            while 0 <= k:
+                let v = adj[u][k]
+                if 0 <= v and v < n:
+                    if not seen[v]:
+                        stack.push(v)
+                k = k - 1
+    return out
+
+# ترتیب توپولوژیک (هر یال u → v: u پیش از v)؛ اگر گراف دور داشته باشد None
+# الگوریتم: درجهٔ ورودی، صف گره‌های بی‌درآمد، و خروج هر گره همسایه‌هایش را یک درجه کم می‌کند
+pub fn topsort(adj: [[Int]]) -> Option[[Int]]:
+    let n = len(adj)
+    var none: Option[[Int]] = None
+    var indeg: [Int] = []
+    var i = 0
+    while i < n:
+        indeg.push(0)
+        i = i + 1
+    var u = 0
+    while u < n:
+        for v in adj[u]:
+            if v < 0 or n <= v:
+                return none
+            indeg[v] = indeg[v] + 1
+        u = u + 1
+    var q: [Int] = []
+    var j = 0
+    while j < n:
+        if indeg[j] == 0:
+            q.push(j)
+        j = j + 1
+    var out: [Int] = []
+    var head = 0
+    while head < len(q):
+        let x = q[head]
+        head = head + 1
+        out.push(x)
+        for v in adj[x]:
+            indeg[v] = indeg[v] - 1
+            if indeg[v] == 0:
+                q.push(v)
+    if len(out) < n:
+        return none
+    return Some(out)
+
+# مولفه‌های پیوندی، با یال‌ها به هر دو سو (پیوند را بی‌جهت می‌گیرد)؛ هر گره درست یک بار می‌آید
+pub fn components_of(adj: [[Int]]) -> [[Int]]:
+    let n = len(adj)
+    var und: [[Int]] = []
+    var i = 0
+    while i < n:
+        var row: [Int] = []
+        und.push(row)
+        i = i + 1
+    var u = 0
+    while u < n:
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                und[u].push(v)
+                und[v].push(u)
+        u = u + 1
+    var seen: [Bool] = []
+    var k = 0
+    while k < n:
+        seen.push(false)
+        k = k + 1
+    var out: [[Int]] = []
+    var s = 0
+    while s < n:
+        if not seen[s]:
+            var comp: [Int] = []
+            var q: [Int] = [s]
+            seen[s] = true
+            var head = 0
+            while head < len(q):
+                let x = q[head]
+                head = head + 1
+                comp.push(x)
+                for v in und[x]:
+                    if not seen[v]:
+                        seen[v] = true
+                        q.push(v)
+            out.push(comp.sorted())
+        s = s + 1
+    return out
+
+# آیا گراف (خالی‌نبودن) یک مولفه دارد؟
+pub fn is_connected(adj: [[Int]]) -> Bool:
+    if len(adj) == 0:
+        return true
+    return len(components_of(adj)) == 1
