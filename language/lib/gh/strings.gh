@@ -690,3 +690,40 @@ pub fn escape_html(s: Str) -> Str:
         else:
             out.push(c)
     return out.join("")
+
+# پوشاندن میان متن: گزارش‌ها نباید شماره تلفن یا کد ملی را کامل چاپ کنند.
+# head نویسهٔ آغاز و tail نویسهٔ پایان می‌مانند و هر نویسهٔ میانشان یک «*» می‌شود؛
+# اگر متن کوتاه‌تر از head+tail باشد دست‌نخورده برمی‌گردد (چیزی برای پوشاندن نمانده).
+pub fn mask_middle(s: Str, head: Int, tail: Int) -> Str:
+    let n = len(s)
+    var h = head
+    var t = tail
+    if h < 0:
+        h = 0
+    if t < 0:
+        t = 0
+    if h + t >= n:
+        return s
+    var out = substr(s, 0, h)
+    var i = h
+    while i < n - t:
+        out = out + "*"
+        i = i + 1
+    return out + substr(s, n - t, t)
+
+# پوشاندن ایمیل برای گزارش: یک نویسه از بخش پیش از @ می‌ماند و بقیه «*» می‌شود،
+# نام یک‌نویسه‌ای همان یک نویسه و یک «*» است. اگر @ نباشد مثل mask_middle(s, 1, 0).
+pub fn mask_email(s: Str) -> Str:
+    var at = -1
+    var i = 0
+    for c in chars(s):
+        if c == "@":
+            at = i
+        i = i + 1
+    if at <= 0:
+        return mask_middle(s, 1, 0)
+    let local = substr(s, 0, at)
+    let domain = substr(s, at, len(s) - at)
+    if len(local) <= 2:
+        return substr(local, 0, 1) + "*" + domain
+    return substr(local, 0, 1) + "***" + domain

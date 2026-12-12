@@ -34343,6 +34343,43 @@ fn emb_63() -> Str:
     p.push("            out.push(c)")
     p.push("    return out.join(\"\")")
     p.push("")
+    p.push("# پوشاندن میان متن: گزارش‌ها نباید شماره تلفن یا کد ملی را کامل چاپ کنند.")
+    p.push("# head نویسهٔ آغاز و tail نویسهٔ پایان می‌مانند و هر نویسهٔ میانشان یک «*» می‌شود؛")
+    p.push("# اگر متن کوتاه‌تر از head+tail باشد دست‌نخورده برمی‌گردد (چیزی برای پوشاندن نمانده).")
+    p.push("pub fn mask_middle(s: Str, head: Int, tail: Int) -> Str:")
+    p.push("    let n = len(s)")
+    p.push("    var h = head")
+    p.push("    var t = tail")
+    p.push("    if h < 0:")
+    p.push("        h = 0")
+    p.push("    if t < 0:")
+    p.push("        t = 0")
+    p.push("    if h + t >= n:")
+    p.push("        return s")
+    p.push("    var out = substr(s, 0, h)")
+    p.push("    var i = h")
+    p.push("    while i < n - t:")
+    p.push("        out = out + \"*\"")
+    p.push("        i = i + 1")
+    p.push("    return out + substr(s, n - t, t)")
+    p.push("")
+    p.push("# پوشاندن ایمیل برای گزارش: یک نویسه از بخش پیش از @ می‌ماند و بقیه «*» می‌شود،")
+    p.push("# نام یک‌نویسه‌ای همان یک نویسه و یک «*» است. اگر @ نباشد مثل mask_middle(s, 1, 0).")
+    p.push("pub fn mask_email(s: Str) -> Str:")
+    p.push("    var at = -1")
+    p.push("    var i = 0")
+    p.push("    for c in chars(s):")
+    p.push("        if c == \"@\":")
+    p.push("            at = i")
+    p.push("        i = i + 1")
+    p.push("    if at <= 0:")
+    p.push("        return mask_middle(s, 1, 0)")
+    p.push("    let local = substr(s, 0, at)")
+    p.push("    let domain = substr(s, at, len(s) - at)")
+    p.push("    if len(local) <= 2:")
+    p.push("        return substr(local, 0, 1) + \"*\" + domain")
+    p.push("    return substr(local, 0, 1) + \"***\" + domain")
+    p.push("")
     return p.join("\n")
 
 fn emb_64() -> Str:
@@ -44649,7 +44686,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "624854109-404089009"
+    return "618916236-484833189"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
