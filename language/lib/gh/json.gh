@@ -657,3 +657,45 @@ fn json_has_value(j: Json, path: Str) -> Bool:
     if found.is_none():
         return false
     return found.unwrap().k != 0
+
+# آیا این کلید در فهرست هست؟ بررسی ساده برای `json_pick`/`json_omit`.
+fn json_key_in(key: Str, keys: [Str]) -> Bool:
+    var i = 0
+    while i < len(keys):
+        if keys[i] == key:
+            return true
+        i = i + 1
+    return false
+
+# زیرمجموعهٔ یک شیء با نام کلیدها: `json_pick(j, ["id", "name"])`.
+# ترتیب کلیدها همان ترتیب سند می‌ماند، نه ترتیب فهرست خواسته‌شده؛ کلید غایب نادیده
+# گرفته می‌شود و چیزی که شیء نیست شیء تهی می‌دهد.
+fn json_pick(j: Json, keys: [Str]) -> Json:
+    let none_keys: [Str] = []
+    let none_items: [Json] = []
+    var out = json_object(none_keys, none_items)
+    if j.k != 5:
+        return out
+    var i = 0
+    while i < len(j.keys):
+        if json_key_in(j.keys[i], keys):
+            out.keys.push(j.keys[i])
+            out.items.push(j.items[i])
+        i = i + 1
+    return out
+
+# همان شیء بی کلیدهای نام‌برده: `json_omit(j, ["password", "token"])` — برای بیرون دادن
+# داده پیش از نوشتن در پاسخ. برعکس `json_pick`، کلیدهای ناموجود کاری نمی‌کنند.
+fn json_omit(j: Json, keys: [Str]) -> Json:
+    let none_keys: [Str] = []
+    let none_items: [Json] = []
+    var out = json_object(none_keys, none_items)
+    if j.k != 5:
+        return out
+    var i = 0
+    while i < len(j.keys):
+        if not json_key_in(j.keys[i], keys):
+            out.keys.push(j.keys[i])
+            out.items.push(j.items[i])
+        i = i + 1
+    return out

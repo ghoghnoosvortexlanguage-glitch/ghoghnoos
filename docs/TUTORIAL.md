@@ -12794,3 +12794,33 @@ true false true
 
 - `json_get_or(j, path, fallback)` مسیر ناموجود و مسیرِ رسیده به `null` را یکسان می‌بیند و پیش‌فرض می‌دهد — همان کاری که خواندن پیکربندی می‌خواهد.
 - `json_has_value(j, path)` مکمل `json_has` است: `json_has` مسیرِ `null` را «هست» می‌شمارد، این یکی نه؛ مسیر تهی خودِ سند است، پس اگر سند `null` نباشد `true` می‌دهد.
+
+## مرجع ۲۵۸ — گرفتن و انداختن کلیدهای یک شیء: `json_pick` و `json_omit` در `gh.json`
+
+پاسخ API باید فقط چند فیلد را برگرداند و هرگز `password` و `token` را نبرد. ساختن شیء تازه با دست یعنی تکرار حلقه روی کلیدها در هر پروژه.
+
+```ghoghnoos
+import gh.json
+
+let u = json_parse("{\"id\":7,\"name\":\"Sara\",\"role\":\"admin\"}").unwrap()
+print(json_write(json_pick(u, ["id", "name"])))
+print(json_write(json_pick(u, ["name", "ghost"])))
+print(json_write(json_pick(u, ["role", "id"])))
+print(json_write(json_omit(u, ["role"])))
+print(json_write(json_omit(u, ["nope"])))
+print(json_write(json_omit(u, ["id", "name", "role"])))
+print(json_write(json_pick(json_parse("[1,2]").unwrap(), ["a"])))
+```
+```text
+{"id":7.0,"name":"Sara"}
+{"name":"Sara"}
+{"id":7.0,"role":"admin"}
+{"id":7.0,"name":"Sara"}
+{"id":7.0,"name":"Sara","role":"admin"}
+{}
+{}
+```
+
+- ترتیب کلیدهای خروجی ترتیب خودِ سند است، نه ترتیب فهرستی که می‌دهید؛ در خط سوم `["role", "id"]` دادیم و `id` اول آمد.
+- کلید ناموجود در `json_pick` نادیده گرفته می‌شود و در `json_omit` کاری نمی‌کند؛ هیچ‌کدام خطا نمی‌دهند.
+- هر دو فقط سطح اول را می‌بینند و روی چیزی که شیء نیست شیء تهی می‌دهند.

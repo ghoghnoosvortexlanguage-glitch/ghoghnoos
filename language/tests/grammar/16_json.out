@@ -86,3 +86,10 @@ null
 8.0
 true false false
 true false true
+{"id":7.0,"name":"Sara"}
+{"name":"Sara"}
+{"id":7.0,"role":"admin"}
+{"id":7.0,"name":"Sara"}
+{"id":7.0,"name":"Sara","role":"admin"}
+{}
+{}
