@@ -23103,6 +23103,27 @@ fn emb_46() -> Str:
     p.push("            return Some(json_copy(it))")
     p.push("    return None")
     p.push("")
+    p.push("# مقدار یک مسیر با پیش‌فرض: `json_get_or(j, \"port\", json_num(8080.0))`.")
+    p.push("# مسیر ناموجود و مسیرِ رسیده به `null` هر دو پیش‌فرض را می‌دهند — برای خواندن پیکربندی")
+    p.push("# که کلیدش اختیاری است، بی آن‌که هر بار `is_none` بررسی شود.")
+    p.push("fn json_get_or(j: Json, path: Str, fallback: Json) -> Json:")
+    p.push("    let found = json_path(j, path)")
+    p.push("    if found.is_none():")
+    p.push("        return fallback")
+    p.push("    let v = found.unwrap()")
+    p.push("    if v.k == 0:")
+    p.push("        return fallback")
+    p.push("    return v")
+    p.push("")
+    p.push("# آیا مسیر وجود دارد و مقدارش `null` نیست: `json_has_value(j, \"user.email\")`.")
+    p.push("# مکمل `json_has` است که `null` را هم «هست» می‌شمارد؛ این یکی برای شاخه‌ای است که")
+    p.push("# باید داده داشته باشد.")
+    p.push("fn json_has_value(j: Json, path: Str) -> Bool:")
+    p.push("    let found = json_path(j, path)")
+    p.push("    if found.is_none():")
+    p.push("        return false")
+    p.push("    return found.unwrap().k != 0")
+    p.push("")
     return p.join("\n")
 
 fn emb_47() -> Str:
@@ -44733,7 +44754,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "879214131-855608387"
+    return "515366753-938423172"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

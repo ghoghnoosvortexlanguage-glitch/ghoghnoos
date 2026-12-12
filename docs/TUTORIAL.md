@@ -12765,3 +12765,32 @@ print(csv_sum_col(neg, 0), csv_avg_col(neg, 0))
 
 - خانه‌ای که عدد صحیح نیست (یا خالی است) صفر شمرده می‌شود، پس `x` در ستون مبلغ جمع را خراب نمی‌کند.
 - میانگین بر شمار ردیف‌های داده تقسیم می‌شود و تقسیم به سمت صفر بریده می‌شود: `−151 ÷ 2 = −75`.
+
+## مرجع ۲۵۷ — خواندن مقدار اختیاری از JSON: `json_get_or` و `json_has_value` در `gh.json`
+
+پیکربندی همیشه کلیدهای اختیاری دارد و خواندن هرکدام به سه پرسش پاسخ می‌داد: هست؟ `null` است؟ و اگر نبود چه؟ `json_path` این‌ها را به برنامه‌نویس می‌سپرد.
+
+```ghoghnoos
+import gh.json
+
+let cfg = json_parse("{\"port\":8080,\"host\":\"localhost\",\"db\":null,\"deep\":{\"x\":[7,8]}}").unwrap()
+print(json_num(json_get_or(cfg, "port", json_number(1.0))))
+print(json_text(json_get_or(cfg, "host", json_string("?"))))
+print(json_write(json_get_or(cfg, "missing", json_null())))
+print(json_write(json_get_or(cfg, "db", json_string("default"))))
+print(json_num(json_get_or(cfg, "deep.x.1", json_number(0.0))))
+print(json_has_value(cfg, "port"), json_has_value(cfg, "db"), json_has_value(cfg, "nope"))
+print(json_has_value(cfg, "deep.x.1"), json_has_value(cfg, "deep.x.5"), json_has_value(cfg, ""))
+```
+```text
+8080.0
+localhost
+null
+"default"
+8.0
+true false false
+true false true
+```
+
+- `json_get_or(j, path, fallback)` مسیر ناموجود و مسیرِ رسیده به `null` را یکسان می‌بیند و پیش‌فرض می‌دهد — همان کاری که خواندن پیکربندی می‌خواهد.
+- `json_has_value(j, path)` مکمل `json_has` است: `json_has` مسیرِ `null` را «هست» می‌شمارد، این یکی نه؛ مسیر تهی خودِ سند است، پس اگر سند `null` نباشد `true` می‌دهد.

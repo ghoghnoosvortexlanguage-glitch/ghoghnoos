@@ -636,3 +636,24 @@ fn json_find(j: Json, f: Fn(Json) -> Bool) -> Option[Json]:
         if f(it):
             return Some(json_copy(it))
     return None
+
+# مقدار یک مسیر با پیش‌فرض: `json_get_or(j, "port", json_num(8080.0))`.
+# مسیر ناموجود و مسیرِ رسیده به `null` هر دو پیش‌فرض را می‌دهند — برای خواندن پیکربندی
+# که کلیدش اختیاری است، بی آن‌که هر بار `is_none` بررسی شود.
+fn json_get_or(j: Json, path: Str, fallback: Json) -> Json:
+    let found = json_path(j, path)
+    if found.is_none():
+        return fallback
+    let v = found.unwrap()
+    if v.k == 0:
+        return fallback
+    return v
+
+# آیا مسیر وجود دارد و مقدارش `null` نیست: `json_has_value(j, "user.email")`.
+# مکمل `json_has` است که `null` را هم «هست» می‌شمارد؛ این یکی برای شاخه‌ای است که
+# باید داده داشته باشد.
+fn json_has_value(j: Json, path: Str) -> Bool:
+    let found = json_path(j, path)
+    if found.is_none():
+        return false
+    return found.unwrap().k != 0
