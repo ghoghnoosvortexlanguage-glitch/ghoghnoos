@@ -554,3 +554,52 @@ pub fn sort_by_int_key[T](xs: [T], key: Fn(T) -> Int) -> [T]:
             j = j - 1
         out.insert(j, x)
     return out
+
+# G419: بریدن فهرست به تکه‌ها
+#   chunks_of([1,2,3,4,5], 2)   # [[1, 2], [3, 4], [5]]      تکه‌های هم‌اندازه
+#   chunk_even([1,2,3,4,5], 2)  # [[1, 2, 3], [4, 5]]         دو تکهٔ نزدیک به هم
+# اندازهٔ صفر یا منفی تکهٔ تهی می‌دهد و فهرست تهی هم تهی می‌ماند
+
+# تکه‌های پیاپی با اندازهٔ حداکثر size؛ تکهٔ آخر کوتاه‌تر می‌ماند
+pub fn chunks_of[T](xs: [T], size: Int) -> [[T]]:
+    var out: [[T]] = []
+    if size <= 0:
+        return out
+    var i = 0
+    while i < len(xs):
+        var chunk: [T] = []
+        var j = i
+        while j < len(xs) and j < i + size:
+            chunk.push(xs[j])
+            j = j + 1
+        out.push(chunk)
+        i = i + size
+    return out
+
+# n تکهٔ تقریباً هم‌اندازه، به ترتیب؛ تکه‌های نخست یک عضو بیشتر دارند و اگر n از شمار
+# اعضا بیشتر باشد فقط به اندازهٔ اعضا تکه ساخته می‌شود (بی تکهٔ تهی)
+pub fn chunk_even[T](xs: [T], n: Int) -> [[T]]:
+    var out: [[T]] = []
+    var total = len(xs)
+    if n <= 0 or total == 0:
+        return out
+    var groups = n
+    if groups > total:
+        groups = total
+    var base = total / groups
+    var extra = total % groups
+    var pos = 0
+    var g = 0
+    while g < groups:
+        var size = base
+        if g < extra:
+            size = size + 1
+        var chunk: [T] = []
+        var k = 0
+        while k < size:
+            chunk.push(xs[pos])
+            pos = pos + 1
+            k = k + 1
+        out.push(chunk)
+        g = g + 1
+    return out

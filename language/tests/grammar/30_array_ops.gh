@@ -46,3 +46,14 @@ let empty336: [Str] = []
 print(sort_by_str_key(empty336, (s) => s))
 print(sort_by_int_key(["b", "a", "c"], (s) => 0 - ord(s)))
 print(sort_by_str_key(["B", "a", "b"], (s) => s))
+
+# برش ۳۴۰: بریدن فهرست به تکه‌ها
+print(chunks_of([1, 2, 3, 4, 5], 2))
+print(chunks_of([1, 2, 3, 4], 2))
+print(chunks_of([1, 2, 3], 0))
+let empty340: [Int] = []
+print(chunks_of(empty340, 3))
+print(chunk_even([1, 2, 3, 4, 5], 2))
+print(chunk_even([1, 2, 3, 4, 5, 6], 3))
+print(chunk_even([1, 2, 3], 5))
+print(chunk_even([1, 2, 3], 0))
