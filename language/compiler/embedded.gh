@@ -24994,6 +24994,35 @@ fn emb_49() -> Str:
     p.push("    return exp(x)")
     p.push("")
     p.push("")
+    p.push("# نشانهٔ عدد حقیقی: −۱/۰/۱. دامنهٔ NaN نشانه ندارد و NaN می‌دهد")
+    p.push("# (همان قرار sign_i با صفر و با بی‌نهایت).")
+    p.push("pub fn sign_f(x: Float) -> Float:")
+    p.push("    if x != x:")
+    p.push("        return 0.0 / 0.0")
+    p.push("    if x < 0.0:")
+    p.push("        return -1.0")
+    p.push("    if x > 0.0:")
+    p.push("        return 1.0")
+    p.push("    return 0.0")
+    p.push("")
+    p.push("# میانهٔ خطی دو سر: t=0 همان a، t=1 همان b، t بیرون [0,1] برون‌یابی می‌کند.")
+    p.push("# فرمول b + (a − b)·(1 − t) است نه a + (b − a)·t تا در a==b خطای گرد نیاید")
+    p.push("# و t=1 دقیقاً b بدهد.")
+    p.push("pub fn lerp_f(a: Float, b: Float, t: Float) -> Float:")
+    p.push("    return b + (a - b) * (1.0 - t)")
+    p.push("")
+    p.push("# گذار نرم مرزی: ورودی را به [0,1] می‌بُرد و با منحنی 3t²−2t³ میل می‌کند؛")
+    p.push("# edge0 == edge1 پاسخ ریاضی ندارد و NaN می‌دهد.")
+    p.push("pub fn smoothstep(e0: Float, e1: Float, x: Float) -> Float:")
+    p.push("    if e0 == e1:")
+    p.push("        return 0.0 / 0.0")
+    p.push("    var t = (x - e0) / (e1 - e0)")
+    p.push("    if t < 0.0:")
+    p.push("        t = 0.0")
+    p.push("    if t > 1.0:")
+    p.push("        t = 1.0")
+    p.push("    return t * t * (3.0 - 2.0 * t)")
+    p.push("")
     return p.join("\n")
 
 fn emb_50() -> Str:
@@ -45234,7 +45263,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "679008409-959105581"
+    return "137932148-639614383"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

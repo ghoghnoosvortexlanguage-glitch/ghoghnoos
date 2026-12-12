@@ -860,3 +860,32 @@ pub fn hypot(x: Float, y: Float) -> Float:
 pub fn exp_f(x: Float) -> Float:
     return exp(x)
 
+
+# نشانهٔ عدد حقیقی: −۱/۰/۱. دامنهٔ NaN نشانه ندارد و NaN می‌دهد
+# (همان قرار sign_i با صفر و با بی‌نهایت).
+pub fn sign_f(x: Float) -> Float:
+    if x != x:
+        return 0.0 / 0.0
+    if x < 0.0:
+        return -1.0
+    if x > 0.0:
+        return 1.0
+    return 0.0
+
+# میانهٔ خطی دو سر: t=0 همان a، t=1 همان b، t بیرون [0,1] برون‌یابی می‌کند.
+# فرمول b + (a − b)·(1 − t) است نه a + (b − a)·t تا در a==b خطای گرد نیاید
+# و t=1 دقیقاً b بدهد.
+pub fn lerp_f(a: Float, b: Float, t: Float) -> Float:
+    return b + (a - b) * (1.0 - t)
+
+# گذار نرم مرزی: ورودی را به [0,1] می‌بُرد و با منحنی 3t²−2t³ میل می‌کند؛
+# edge0 == edge1 پاسخ ریاضی ندارد و NaN می‌دهد.
+pub fn smoothstep(e0: Float, e1: Float, x: Float) -> Float:
+    if e0 == e1:
+        return 0.0 / 0.0
+    var t = (x - e0) / (e1 - e0)
+    if t < 0.0:
+        t = 0.0
+    if t > 1.0:
+        t = 1.0
+    return t * t * (3.0 - 2.0 * t)
