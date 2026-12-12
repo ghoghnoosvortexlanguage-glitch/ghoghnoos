@@ -356,3 +356,55 @@ fn csv_distinct(rows: [[Str]], col: Int) -> [Str]:
     for g in groups:
         out.push(g[0])
     return out
+
+# دو ردیف با همان تعداد خانه و همان محتوا برابرند؛ مقایسهٔ خانه‌به‌خانه، چون چسباندن با
+# جداکننده وقتی متن خودش کاما دارد نتیجهٔ درست نمی‌دهد.
+fn csv_same_row(a: [Str], b: [Str]) -> Bool:
+    if len(a) != len(b):
+        return false
+    var i = 0
+    while i < len(a):
+        if a[i] != b[i]:
+            return false
+        i = i + 1
+    return true
+
+# ردیف تکراری در گزارش‌ها رایج است و حذفش دستی بود. سرصفحه می‌ماند و از هر ردیف
+# نخستین دیده‌شدن با همان ترتیب اصلی نگه داشته می‌شود.
+fn csv_unique_rows(rows: [[Str]]) -> [[Str]]:
+    var out: [[Str]] = []
+    if len(rows) == 0:
+        return out
+    out.push(rows[0])
+    let data = csv_data(rows)
+    var kept: [[Str]] = []
+    for r in data:
+        var dup = false
+        for k in kept:
+            if csv_same_row(k, r):
+                dup = true
+        if not dup:
+            kept.push(r)
+    for k in kept:
+        out.push(k)
+    return out
+
+# ستون ترکیبی: «نام» و «نام خانوادگی» در دو ستون بودند و گزارش به ستون «نام کامل» نیاز داشت.
+# ستون تازه به انتهای سرصفحه و هر ردیف می‌رسد؛ ستون بیرون از بازه خانهٔ تهی می‌دهد.
+fn csv_join_cols(rows: [[Str]], a: Int, b: Int, sep: Str, name: Str) -> [[Str]]:
+    var out: [[Str]] = []
+    if len(rows) == 0:
+        return out
+    var h: [Str] = []
+    for c in rows[0]:
+        h.push(c)
+    h.push(name)
+    out.push(h)
+    let data = csv_data(rows)
+    for r in data:
+        var nr: [Str] = []
+        for c in r:
+            nr.push(c)
+        nr.push(csv_col_value(r, a) + sep + csv_col_value(r, b))
+        out.push(nr)
+    return out
