@@ -12423,3 +12423,23 @@ match jalali_parse_fa("۱۴۰۵/۰۹/۱۸"):
 ۱۸ آذر ۱۴۰۵
 ۱۴۰۵/۰۹/۱۸
 ```
+
+## مرجع ۲۴۰ — بازهٔ تاریخ و هفتهٔ ایرانی: `dates_between` و `week_dates_fa` در `gh.time`
+
+`days_between` فاصله را می‌گفت ولی فهرست روزها را نه؛ هر جدول هفتگی یا ماهانه باید خودش حلقه می‌زد و روز به روز می‌افزود، با ریسک حلقهٔ بی‌پایان.
+
+- `dates_between(a, b)`: همهٔ تاریخ‌های از `a` تا `b` با هر دو سر؛ اگر `b` پیش از `a` باشد فهرست تهی است و بیش از ۳۶۶۰ روز خطای اجراست.
+- `week_dates_fa(d)`: هفت تاریخ هفتهٔ ایرانی که `d` در آن است، از شنبه تا جمعه.
+
+```ghoghnoos
+import gh.time
+
+let ds = dates_between(Date(year: 2026, month: 12, day: 9), Date(year: 2026, month: 12, day: 12))
+print(len(ds))
+let wd = week_dates_fa(Date(year: 2026, month: 12, day: 9))
+print(len(wd), wd[0].month, wd[0].day, wd[6].month, wd[6].day)
+```
+```text
+4
+7 12 5 12 11
+```

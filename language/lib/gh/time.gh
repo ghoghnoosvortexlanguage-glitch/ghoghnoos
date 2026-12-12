@@ -840,6 +840,28 @@ pub fn jalali_text_full(d: Date) -> Str:
 pub fn jalali_parse_fa(s: Str) -> Option[Date]:
     return parse_jalali(en_digits(s))
 
+# همهٔ تاریخ‌های از a تا b، هر دو سر شامل؛ اگر b پیش از a باشد فهرست تهی.
+# بیش از ۳۶۶۰ روز (ده سال) خطای اجراست تا فهرست بی‌کران ساخته نشود.
+#   dates_between(Date(year: 2026, month: 12, day: 9), Date(year: 2026, month: 12, day: 12))
+#     # چهار روز: ۹ تا ۱۲ دسامبر
+pub fn dates_between(a: Date, b: Date) -> [Date]:
+    let n = days_between(a, b)
+    var out: [Date] = []
+    if n < 0:
+        return out
+    if n >= 3660:
+        panic("time: بازهٔ تاریخ بیش از ۳۶۶۰ روز: \{n + 1}")
+    var i = 0
+    while i <= n:
+        out.push(date_add_days(a, i))
+        i = i + 1
+    return out
+
+# هفت تاریخ هفتهٔ ایرانی که d در آن است، از شنبه تا جمعه.
+#   week_dates_fa(2026-12-09 چهارشنبه)   # هفت روز، آغاز 2026-12-05 شنبه
+pub fn week_dates_fa(d: Date) -> [Date]:
+    return dates_between(week_start_fa(d), week_end_fa(d))
+
 # بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.
 #   duration_parts(90061)   # [1, 1, 1, 1]
 pub fn duration_parts(secs: Int) -> [Int]:

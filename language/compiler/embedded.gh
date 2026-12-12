@@ -35192,6 +35192,28 @@ fn emb_66() -> Str:
     p.push("pub fn jalali_parse_fa(s: Str) -> Option[Date]:")
     p.push("    return parse_jalali(en_digits(s))")
     p.push("")
+    p.push("# همهٔ تاریخ‌های از a تا b، هر دو سر شامل؛ اگر b پیش از a باشد فهرست تهی.")
+    p.push("# بیش از ۳۶۶۰ روز (ده سال) خطای اجراست تا فهرست بی‌کران ساخته نشود.")
+    p.push("#   dates_between(Date(year: 2026, month: 12, day: 9), Date(year: 2026, month: 12, day: 12))")
+    p.push("#     # چهار روز: ۹ تا ۱۲ دسامبر")
+    p.push("pub fn dates_between(a: Date, b: Date) -> [Date]:")
+    p.push("    let n = days_between(a, b)")
+    p.push("    var out: [Date] = []")
+    p.push("    if n < 0:")
+    p.push("        return out")
+    p.push("    if n >= 3660:")
+    p.push("        panic(\"time: بازهٔ تاریخ بیش از ۳۶۶۰ روز: \\{n + 1}\")")
+    p.push("    var i = 0")
+    p.push("    while i <= n:")
+    p.push("        out.push(date_add_days(a, i))")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
+    p.push("# هفت تاریخ هفتهٔ ایرانی که d در آن است، از شنبه تا جمعه.")
+    p.push("#   week_dates_fa(2026-12-09 چهارشنبه)   # هفت روز، آغاز 2026-12-05 شنبه")
+    p.push("pub fn week_dates_fa(d: Date) -> [Date]:")
+    p.push("    return dates_between(week_start_fa(d), week_end_fa(d))")
+    p.push("")
     p.push("# بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.")
     p.push("#   duration_parts(90061)   # [1, 1, 1, 1]")
     p.push("pub fn duration_parts(secs: Int) -> [Int]:")
@@ -44287,7 +44309,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "175699284-72003075"
+    return "825614965-305606371"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

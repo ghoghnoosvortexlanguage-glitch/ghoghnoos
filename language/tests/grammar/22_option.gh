@@ -178,3 +178,12 @@ print(show_fa("۱۴۰۵/۰۹/۱۸"))
 print(show_fa("1405-09-18"))
 print(show_fa("۱۴۰۵/۱۳/۰۱"))
 print(show_fa("۱۴۰۳/۱۲/۳۰"))
+
+# بازهٔ تاریخ و هفتهٔ ایرانی
+let ds = dates_between(Date(year: 2026, month: 12, day: 9), Date(year: 2026, month: 12, day: 12))
+print(len(ds))
+print(ds[0].day, ds[3].day)
+let rev = dates_between(Date(year: 2026, month: 12, day: 12), Date(year: 2026, month: 12, day: 9))
+print(len(rev))
+let wd = week_dates_fa(Date(year: 2026, month: 12, day: 9))
+print(len(wd), wd[0].month, wd[0].day, wd[6].month, wd[6].day)
