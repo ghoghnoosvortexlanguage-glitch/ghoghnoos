@@ -21977,6 +21977,37 @@ fn emb_44() -> Str:
     p.push("        let x = self.r.next()")
     p.push("        return (Some((start, start + self.k - 1)), Sliding(x.1, self.k))")
     p.push("")
+    p.push("# تکرار یک بازه k بار پشت سر هم: `cycle(range(0, 3), 2)` می‌دهد ۰ ۱ ۲ ۰ ۱ ۲")
+    p.push("# k منفی یا صفر چیزی نمی‌دهد؛ بازهٔ تهی هم تهی می‌ماند، نه حلقهٔ بی‌پایان")
+    p.push("pub struct Cycle:")
+    p.push("    base: Range")
+    p.push("    cur: Range")
+    p.push("    left: Int")
+    p.push("")
+    p.push("pub fn cycle(r: Range, k: Int) -> Cycle:")
+    p.push("    return Cycle(r, r, k)")
+    p.push("")
+    p.push("impl Cycle:")
+    p.push("    fn next(self) -> (Option[Int], Cycle):")
+    p.push("        if self.left <= 0:")
+    p.push("            var z: Option[Int] = None")
+    p.push("            return (z, self)")
+    p.push("        let x = self.cur.next()")
+    p.push("        match x.0:")
+    p.push("            Some(v):")
+    p.push("                return (Some(v), Cycle(self.base, x.1, self.left))")
+    p.push("            None:")
+    p.push("                if self.left <= 1:")
+    p.push("                    var z: Option[Int] = None")
+    p.push("                    return (z, Cycle(self.base, self.base, 0))")
+    p.push("                let again = self.base.next()")
+    p.push("                match again.0:")
+    p.push("                    Some(v):")
+    p.push("                        return (Some(v), Cycle(self.base, again.1, self.left - 1))")
+    p.push("                    None:")
+    p.push("                        var z: Option[Int] = None")
+    p.push("                        return (z, Cycle(self.base, self.base, 0))")
+    p.push("")
     return p.join("\n")
 
 fn emb_45() -> Str:
@@ -45111,7 +45142,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "469314103-306868565"
+    return "955983365-554511487"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

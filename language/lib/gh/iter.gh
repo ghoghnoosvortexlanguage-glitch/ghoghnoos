@@ -184,3 +184,34 @@ impl Sliding:
         let start = self.r.i
         let x = self.r.next()
         return (Some((start, start + self.k - 1)), Sliding(x.1, self.k))
+
+# تکرار یک بازه k بار پشت سر هم: `cycle(range(0, 3), 2)` می‌دهد ۰ ۱ ۲ ۰ ۱ ۲
+# k منفی یا صفر چیزی نمی‌دهد؛ بازهٔ تهی هم تهی می‌ماند، نه حلقهٔ بی‌پایان
+pub struct Cycle:
+    base: Range
+    cur: Range
+    left: Int
+
+pub fn cycle(r: Range, k: Int) -> Cycle:
+    return Cycle(r, r, k)
+
+impl Cycle:
+    fn next(self) -> (Option[Int], Cycle):
+        if self.left <= 0:
+            var z: Option[Int] = None
+            return (z, self)
+        let x = self.cur.next()
+        match x.0:
+            Some(v):
+                return (Some(v), Cycle(self.base, x.1, self.left))
+            None:
+                if self.left <= 1:
+                    var z: Option[Int] = None
+                    return (z, Cycle(self.base, self.base, 0))
+                let again = self.base.next()
+                match again.0:
+                    Some(v):
+                        return (Some(v), Cycle(self.base, again.1, self.left - 1))
+                    None:
+                        var z: Option[Int] = None
+                        return (z, Cycle(self.base, self.base, 0))

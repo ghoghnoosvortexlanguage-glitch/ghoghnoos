@@ -59,3 +59,23 @@ acc = ""
 for p in slide(range(0, 4), 4):
     acc = acc + str(p.0) + "-" + str(p.1) + " "
 print("[" + acc + "]")
+acc = ""
+for x in cycle(range(0, 3), 2):
+    acc = acc + str(x) + " "
+print("[" + acc + "]")
+acc = ""
+for x in cycle(range(0, 3), 0):
+    acc = acc + "q"
+print("[" + acc + "]")
+acc = ""
+for x in cycle(range(0, 3), -1):
+    acc = acc + "r"
+print("[" + acc + "]")
+acc = ""
+for x in cycle(range(2, 2), 3):
+    acc = acc + "s"
+print("[" + acc + "]")
+acc = ""
+for x in cycle(range(0, 1), 4):
+    acc = acc + str(x)
+print("[" + acc + "]")
