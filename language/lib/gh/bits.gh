@@ -1,0 +1,177 @@
+# عملیات بیتی روی عدد صحیح ۶۴بیتی
+#   bit_and(a, b), bit_or(a, b), bit_xor(a, b)   # سه عمل دوتایی
+#   bit_not(a)                                   # متمم یک: ~a برابر -a-1
+#   shl(a, n), shr(a, n)                         # جابه‌جایی چپ/راست؛ n منفی صفر شمرده می‌شود
+#   bit_at(a, i)                                 # آیا بیت i یک است؟
+#   bit_set(a, i), bit_clear(a, i), bit_toggle(a, i)
+#   bits_on(a)                                   # شمار بیت‌های یک (بر پایهٔ popcount داخلی)
+#   trailing_zeros(a), leading_zeros(a)          # شمار صفرهای کم‌ارزش/پرارزش
+#   low_power(a)                                 # کم‌ارزش‌ترین توان دو در a
+#   gray_code(a), gray_decode(g)                 # کد گری و بازگشتش
+#   bin_text(a), hex_text(a)                     # نمایش دودویی و شانزده‌شانزدهی بدون پیشوند
+#   parse_bin(s), parse_hex(s)                   # خواندن با پیشوند اختیاری 0b/0x
+# قاعده‌ها: عدد صحیح ۶۴بیتی متمم دو فرض می‌شود؛ بیت ۶۳ بیت علامت است. الگوی «همهٔ بیت‌ها»
+# در `bit_not` و شمار صفرها با ۶۴ بیت سنجیده می‌شود، نه با عرض واقعی مقدار. شاخص بیت
+# بیرون از ۰..۶۳ در خواندن نادرست و در نوشتن بی‌اثر است (عدد دست‌نخورده برمی‌گردد).
+# متن منفی، شکل متمم دوی ۶۴بیتی است؛ برای متن کوتاه فقط مقدارهای نامنفی به کار آیند.
+import gh.math
+
+fn in_range(i: Int) -> Bool:
+    return i >= 0 and i < 64
+
+pub fn bit_and(a: Int, b: Int) -> Int:
+    return a & b
+
+pub fn bit_or(a: Int, b: Int) -> Int:
+    return a | b
+
+pub fn bit_xor(a: Int, b: Int) -> Int:
+    return a ^ b
+
+pub fn bit_not(a: Int) -> Int:
+    return 0 - a - 1
+
+pub fn shl(a: Int, n: Int) -> Int:
+    if n <= 0:
+        return a
+    return a << n
+
+pub fn shr(a: Int, n: Int) -> Int:
+    if n <= 0:
+        return a
+    return a >> n
+
+pub fn bit_at(a: Int, i: Int) -> Bool:
+    if not in_range(i):
+        return false
+    return ((a >> i) & 1) == 1
+
+pub fn bit_set(a: Int, i: Int) -> Int:
+    if not in_range(i):
+        return a
+    return a | (1 << i)
+
+pub fn bit_clear(a: Int, i: Int) -> Int:
+    if not in_range(i):
+        return a
+    return a & bit_not(1 << i)
+
+pub fn bit_toggle(a: Int, i: Int) -> Int:
+    if not in_range(i):
+        return a
+    return a ^ (1 << i)
+
+pub fn bits_on(a: Int) -> Int:
+    return popcount(a)
+
+pub fn trailing_zeros(a: Int) -> Int:
+    if a == 0:
+        return 64
+    var x = a
+    var n = 0
+    while (x & 1) == 0:
+        n = n + 1
+        x = x >> 1
+    return n
+
+pub fn leading_zeros(a: Int) -> Int:
+    if a <= 0:
+        if a == 0:
+            return 64
+        return 0
+    return 64 - bit_len(a)
+
+pub fn low_power(a: Int) -> Int:
+    if a == 0:
+        return 0
+    return a & (0 - a)
+
+pub fn gray_code(a: Int) -> Int:
+    return a ^ (a >> 1)
+
+pub fn gray_decode(g: Int) -> Int:
+    var x = g
+    var s = g >> 1
+    while s != 0:
+        x = x ^ s
+        s = s >> 1
+    return x
+
+pub fn bin_text(a: Int) -> Str:
+    if a == 0:
+        return "0"
+    var i = 63
+    if a < 0:
+        i = 63
+    else:
+        i = bit_len(a) - 1
+    var out = ""
+    while i >= 0:
+        if bit_at(a, i):
+            out = out + "1"
+        else:
+            out = out + "0"
+        i = i - 1
+    return out
+
+pub fn hex_text(a: Int) -> Str:
+    if a == 0:
+        return "0"
+    let digits = "0123456789abcdef"
+    var out = ""
+    var x = a
+    if a >= 0:
+        while x != 0:
+            let d = x & 15
+            out = char_at(digits, d) + out
+            x = x >> 4
+        return out
+    var i = 15
+    while i >= 0:
+        let d = (a >> (i * 4)) & 15
+        out = out + char_at(digits, d)
+        i = i - 1
+    return out
+
+fn value_of(ch: Str, base: Int) -> Int:
+    let digits = "0123456789abcdef"
+    var i = 0
+    while i < base:
+        if char_at(digits, i) == ch:
+            return i
+        i = i + 1
+    if base == 16:
+        let upper = "ABCDEF"
+        var j = 0
+        while j < 6:
+            if char_at(upper, j) == ch:
+                return 10 + j
+            j = j + 1
+    return -1
+
+fn parse_digits(s: Str, prefix: Str, base: Int) -> Option[Int]:
+    var i = 0
+    if len(s) >= 2 and char_at(s, 0) == "0":
+        let p = char_at(s, 1)
+        if p == prefix:
+            i = 2
+    var v = 0
+    var got = false
+    while i < len(s):
+        let ch = char_at(s, i)
+        if ch != "_":
+            let d = value_of(ch, base)
+            if d < 0:
+                return None
+            v = v * base + d
+            got = true
+        i = i + 1
+    if not got:
+        return None
+    return Some(v)
+
+pub fn parse_bin(s: Str) -> Option[Int]:
+    return parse_digits(s, "b", 2)
+
+pub fn parse_hex(s: Str) -> Option[Int]:
+    return parse_digits(s, "x", 16)
