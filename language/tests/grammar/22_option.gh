@@ -124,3 +124,13 @@ let w0 = week_start_fa(d0)
 let w3 = week_end_fa(d0)
 print(w0.year, w0.month, w0.day)
 print(w3.year, w3.month, w3.day)
+
+# مدت زمان: بخش‌ها و متن فارسی
+print(duration_parts(90061))
+print(duration_parts(59))
+print(duration_text_fa(0))
+print(duration_text_fa(59))
+print(duration_text_fa(60))
+print(duration_text_fa(3661))
+print(duration_text_fa(90061))
+print(duration_text_fa(86400))

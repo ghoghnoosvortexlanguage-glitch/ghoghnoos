@@ -777,3 +777,32 @@ pub fn jalali_month_start(jy: Int, jm: Int) -> Date:
     if jm < 1 or jm > 12:
         panic("time: ماه شمسی بیرون از ۱..۱۲: \{jm}")
     return civil_from_jalali(jy, jm, 1)
+
+# بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.
+#   duration_parts(90061)   # [1, 1, 1, 1]
+pub fn duration_parts(secs: Int) -> [Int]:
+    if secs < 0:
+        panic("time: مدت منفی معنا ندارد: \{secs}")
+    let d = f_div(secs, 86400)
+    let h = f_div(f_mod(secs, 86400), 3600)
+    let m = f_div(f_mod(secs, 3600), 60)
+    let s = f_mod(secs, 60)
+    let out: [Int] = [d, h, m, s]
+    return out
+
+# متن فارسی مدت با ارقام فارسی؛ واحدهای صفر حذف می‌شوند و صفر محض «۰ ثانیه» است.
+#   duration_text_fa(3661)   # "۱ ساعت و ۱ دقیقه و ۱ ثانیه"
+pub fn duration_text_fa(secs: Int) -> Str:
+    let p = duration_parts(secs)
+    var parts: [Str] = []
+    if p[0] > 0:
+        parts.push("\{p[0]:p} روز")
+    if p[1] > 0:
+        parts.push("\{p[1]:p} ساعت")
+    if p[2] > 0:
+        parts.push("\{p[2]:p} دقیقه")
+    if p[3] > 0:
+        parts.push("\{p[3]:p} ثانیه")
+    if len(parts) == 0:
+        return "۰ ثانیه"
+    return parts.join(" و ")

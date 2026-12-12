@@ -35130,6 +35130,35 @@ fn emb_66() -> Str:
     p.push("        panic(\"time: ماه شمسی بیرون از ۱..۱۲: \\{jm}\")")
     p.push("    return civil_from_jalali(jy, jm, 1)")
     p.push("")
+    p.push("# بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.")
+    p.push("#   duration_parts(90061)   # [1, 1, 1, 1]")
+    p.push("pub fn duration_parts(secs: Int) -> [Int]:")
+    p.push("    if secs < 0:")
+    p.push("        panic(\"time: مدت منفی معنا ندارد: \\{secs}\")")
+    p.push("    let d = f_div(secs, 86400)")
+    p.push("    let h = f_div(f_mod(secs, 86400), 3600)")
+    p.push("    let m = f_div(f_mod(secs, 3600), 60)")
+    p.push("    let s = f_mod(secs, 60)")
+    p.push("    let out: [Int] = [d, h, m, s]")
+    p.push("    return out")
+    p.push("")
+    p.push("# متن فارسی مدت با ارقام فارسی؛ واحدهای صفر حذف می‌شوند و صفر محض «۰ ثانیه» است.")
+    p.push("#   duration_text_fa(3661)   # \"۱ ساعت و ۱ دقیقه و ۱ ثانیه\"")
+    p.push("pub fn duration_text_fa(secs: Int) -> Str:")
+    p.push("    let p = duration_parts(secs)")
+    p.push("    var parts: [Str] = []")
+    p.push("    if p[0] > 0:")
+    p.push("        parts.push(\"\\{p[0]:p} روز\")")
+    p.push("    if p[1] > 0:")
+    p.push("        parts.push(\"\\{p[1]:p} ساعت\")")
+    p.push("    if p[2] > 0:")
+    p.push("        parts.push(\"\\{p[2]:p} دقیقه\")")
+    p.push("    if p[3] > 0:")
+    p.push("        parts.push(\"\\{p[3]:p} ثانیه\")")
+    p.push("    if len(parts) == 0:")
+    p.push("        return \"۰ ثانیه\"")
+    p.push("    return parts.join(\" و \")")
+    p.push("")
     return p.join("\n")
 
 fn emb_67() -> Str:
@@ -44196,7 +44225,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "957082678-353894571"
+    return "114030840-965513119"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
