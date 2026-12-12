@@ -668,3 +668,25 @@ pub fn collapse_ws(s: Str) -> Str:
                 pending = false
             out = out + c
     return out
+
+# متن را برای نشستن در HTML امن می‌کند: هر پنج نویسهٔ خطرناک & < > " ' به موجودیت
+# تبدیل می‌شود و بقیه دست‌نخورده می‌ماند. gh.page هم از همین یک پیاده‌سازی استفاده
+# می‌کند تا دو نسخه از هم جدا نیفتند.
+#   escape_html("a & <b>")       # "a &amp; &lt;b&gt;"
+#   escape_html("\"x\" 'y'")     # "&quot;x&quot; &#39;y&#39;"
+pub fn escape_html(s: Str) -> Str:
+    var out: [Str] = []
+    for c in s:
+        if c == "&":
+            out.push("&amp;")
+        elif c == "<":
+            out.push("&lt;")
+        elif c == ">":
+            out.push("&gt;")
+        elif c == "\"":
+            out.push("&quot;")
+        elif c == "'":
+            out.push("&#39;")
+        else:
+            out.push(c)
+    return out.join("")

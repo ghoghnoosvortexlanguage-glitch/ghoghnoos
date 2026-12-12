@@ -7,25 +7,12 @@
 # قاعده: برای متن از `text(s)` و برای ویژگی از `attr(name, value)` استفاده کن؛ `raw(s)` فقط برای
 # تکه‌های ثابتی است که خودت نوشته‌ای و می‌دانی امن‌اند.
 
+import gh.strings
+
 # متن را برای نشستن میان تگ‌ها امن می‌کند: & < > " '
+# یک پیاده‌سازی مشترک با gh.strings تا دو نسخه از هم جدا نیفتند (G311).
 fn esc(s: Str) -> Str:
-    if s == "":
-        return ""
-    var out: [Str] = []
-    for c in s:
-        if c == "&":
-            out.push("&amp;")
-        elif c == "<":
-            out.push("&lt;")
-        elif c == ">":
-            out.push("&gt;")
-        elif c == "\"":
-            out.push("&quot;")
-        elif c == "'":
-            out.push("&#39;")
-        else:
-            out.push(c)
-    return out.join("")
+    return escape_html(s)
 
 # نام تگ: فقط حروف/ارقام/خط تیره و شروع با حرف؛ تگ‌های اجراپذیر (script، iframe، object، style) هم رد می‌شوند
 fn __tag_ok(tag: Str) -> Bool:

@@ -278,3 +278,6 @@ true false
 .gz true true
 3 0 0
 true true false true
+a &amp; &lt;b&gt; &quot;x&quot; &#39;y&#39;
+&lt;script&gt;alert(1)&lt;/script&gt;
+true true

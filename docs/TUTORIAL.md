@@ -12234,3 +12234,21 @@ print(percentile(scores, 100.0), percentile(scores, 120.0))
 Some(17.25) Some(23.0) Some(30.5)
 Some(40.0) Some(40.0)
 ```
+
+## مرجع ۲۳۲ — امن‌سازی متن برای HTML: `escape_html` در `gh.strings`
+
+`gh.page` از اول یک `esc` خصوصی داشت، ولی هر کس HTML را دستی می‌ساخت (یا ویژگی `title="..."` را با داده پر می‌کرد) ناچار بود escape را از نو بنویسد — و همان‌جاست که `<script>` از یک نام کاربری بیرون می‌زند. حالا یک پیاده‌سازی مشترک و عمومی هست و `gh.page` هم همان را صدا می‌زند، پس دو نسخه از هم جدا نمی‌افتند.
+
+- `escape_html(s)`: هر پنج نویسهٔ خطرناک را به موجودیت تبدیل می‌کند — `&` به `&amp;`، `<` به `&lt;`، `>` به `&gt;`، `"` به `&quot;`، `'` به `&#39;` — و بقیهٔ نویسه‌ها (فارسی، ایموجی، فاصله) دست‌نخورده می‌مانند. متن خالی همان `""` است.
+- این تابع متن می‌سازد، نه HTML: اگر می‌خواهی صفحه بسازی، از `gh.page` (`text`, `attr`) استفاده کن که همین escape را خودش اعمال می‌کند.
+
+```ghoghnoos
+import gh.strings
+
+print(escape_html("Tom & Jerry <3"))
+print(escape_html("<img src=x onerror=alert(1)>"))
+```
+```text
+Tom &amp; Jerry &lt;3
+&lt;img src=x onerror=alert(1)&gt;
+```
