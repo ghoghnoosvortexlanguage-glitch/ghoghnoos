@@ -23760,6 +23760,27 @@ fn emb_48() -> Str:
     p.push("    out.push(cur)")
     p.push("    return out")
     p.push("")
+    p.push("# جست‌وجوی دودویی در فهرست مرتب نبود و هر پرسش کل فهرست را می‌گشت.")
+    p.push("# bisect_left جای درج را می‌دهد: نخستین اندیسی که xs[i] ≥ x (روی فهرست تهی صفر).")
+    p.push("pub fn bisect_left_i(xs: [Int], x: Int) -> Int:")
+    p.push("    var lo = 0")
+    p.push("    var hi = len(xs)")
+    p.push("    while lo < hi:")
+    p.push("        let mid = lo + (hi - lo) / 2")
+    p.push("        if xs[mid] < x:")
+    p.push("            lo = mid + 1")
+    p.push("        else:")
+    p.push("            hi = mid")
+    p.push("    return lo")
+    p.push("")
+    p.push("# اندیس x در فهرست مرتب، یا None. اگر چند بار آمده باشد نخستین اندیس برمی‌گردد.")
+    p.push("pub fn binary_search_i(xs: [Int], x: Int) -> Option[Int]:")
+    p.push("    let i = bisect_left_i(xs, x)")
+    p.push("    if i < len(xs):")
+    p.push("        if xs[i] == x:")
+    p.push("            return Some(i)")
+    p.push("    return None")
+    p.push("")
     return p.join("\n")
 
 fn emb_49() -> Str:
@@ -44686,7 +44707,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "618916236-484833189"
+    return "17048469-332732322"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

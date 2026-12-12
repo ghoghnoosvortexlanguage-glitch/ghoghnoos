@@ -508,3 +508,24 @@ pub fn chunk_by[T](xs: [T], f: Fn(T) -> Str) -> [[T]]:
         i = i + 1
     out.push(cur)
     return out
+
+# جست‌وجوی دودویی در فهرست مرتب نبود و هر پرسش کل فهرست را می‌گشت.
+# bisect_left جای درج را می‌دهد: نخستین اندیسی که xs[i] ≥ x (روی فهرست تهی صفر).
+pub fn bisect_left_i(xs: [Int], x: Int) -> Int:
+    var lo = 0
+    var hi = len(xs)
+    while lo < hi:
+        let mid = lo + (hi - lo) / 2
+        if xs[mid] < x:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+# اندیس x در فهرست مرتب، یا None. اگر چند بار آمده باشد نخستین اندیس برمی‌گردد.
+pub fn binary_search_i(xs: [Int], x: Int) -> Option[Int]:
+    let i = bisect_left_i(xs, x)
+    if i < len(xs):
+        if xs[i] == x:
+            return Some(i)
+    return None
