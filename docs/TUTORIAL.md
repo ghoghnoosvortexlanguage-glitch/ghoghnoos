@@ -12726,3 +12726,22 @@ Some(1) None
 
 - `bisect_left_i(xs, x)`: نخستین اندیسی که `xs[i] ≥ x` است، یعنی جای درج بدون شکستن ترتیب؛ روی فهرست تهی صفر.
 - `binary_search_i(xs, x)`: نخستین اندیس برابر، یا `None`. هر دو روی `[Int]` مرتب کار می‌کنند و در `O(log n)`.
+
+## مرجع ۲۵۵ — سقف اعشاری: `dec_ceil` در `gh.numeric`
+
+`dec_trunc` و `dec_floor` بودند و سقف نه؛ هر گزارش مالی مجبور بود `ceil` خودش را روی رشته بنویسد.
+
+```ghoghnoos
+import gh.numeric
+
+print(dec_to_str(dec_ceil(dec_from_str("2.7"))))
+print(dec_to_str(dec_ceil(dec_from_str("-2.7"))))
+print(dec_to_str(dec_ceil(dec_from_str("-0.1"))))
+```
+```text
+3
+-2
+0
+```
+
+سقف با همان قاعدهٔ `dec_trunc` ساخته می‌شود: فقط وقتی عدد مثبت و بخش اعشاری ناصفر است یک واحد بالا می‌رود، پس `ceil(x) = −floor(−x)` برقرار می‌ماند و هیچ رقم اعشاری گرد نمی‌شود.

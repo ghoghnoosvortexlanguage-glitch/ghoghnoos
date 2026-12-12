@@ -46,3 +46,12 @@ print(dec_to_str(dec_min([dec_from_str("2.50"), dec_from_str("2.5")])))
 print(dec_to_str(dec_pow(dec_from_str("1.05"), 0)))
 print(dec_to_str(dec_pow(dec_from_str("1.05"), 12)))
 print(dec_to_str(dec_pow(dec_from_int(2), 10)))
+
+# برش ۳۳۲: سقف اعشاری
+print(dec_to_str(dec_ceil(dec_from_str("2.7"))))
+print(dec_to_str(dec_ceil(dec_from_str("-2.7"))))
+print(dec_to_str(dec_ceil(dec_from_str("5"))))
+print(dec_to_str(dec_ceil(dec_from_str("-5"))))
+print(dec_to_str(dec_ceil(dec_from_str("0.1"))))
+print(dec_to_str(dec_ceil(dec_from_str("-0.1"))))
+print(dec_to_str(dec_ceil(dec_from_str("2.0"))))

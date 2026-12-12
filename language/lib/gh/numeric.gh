@@ -672,3 +672,12 @@ pub fn dec_pow(base: Decimal, e: Int) -> Decimal:
         if n > 0:
             b = dec_mul(b, b)
     return out
+
+# سقف به سوی مثبت بی‌نهایت: `2.1` می‌شود `3` و `-2.7` می‌شود `-2`.
+# با dec_trunc ساخته می‌شود تا قاعده با dec_floor یکی بماند: ceil(x) = −floor(−x).
+pub fn dec_ceil(d: Decimal) -> Decimal:
+    let t = dec_trunc(d)
+    if not d.neg:
+        if dec_cmp(d, t) != 0:
+            return dec_add(t, dec_from_int(1))
+    return t

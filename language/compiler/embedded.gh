@@ -27196,6 +27196,15 @@ fn emb_53() -> Str:
     p.push("            b = dec_mul(b, b)")
     p.push("    return out")
     p.push("")
+    p.push("# سقف به سوی مثبت بی‌نهایت: `2.1` می‌شود `3` و `-2.7` می‌شود `-2`.")
+    p.push("# با dec_trunc ساخته می‌شود تا قاعده با dec_floor یکی بماند: ceil(x) = −floor(−x).")
+    p.push("pub fn dec_ceil(d: Decimal) -> Decimal:")
+    p.push("    let t = dec_trunc(d)")
+    p.push("    if not d.neg:")
+    p.push("        if dec_cmp(d, t) != 0:")
+    p.push("            return dec_add(t, dec_from_int(1))")
+    p.push("    return t")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -44707,7 +44716,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "17048469-332732322"
+    return "776216091-820055464"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
