@@ -1,0 +1,79 @@
+# عملیات مجموعه‌ای روی فهرست‌ها با ترتیب پایدار
+#   has_member(xs, x)          # آیا x در xs هست؟
+#   count_in(xs, x)            # چند بار x در xs آمده است
+#   union(a, b)                # اجتماع، بی‌تکرار، ترتیب a و سپس تازه‌های b
+#   intersect(a, b)            # اشتراک، بی‌تکرار، ترتیب a
+#   difference(a, b)           # اعضای a که در b نیستند، بی‌تکرار، ترتیب a
+#   sym_diff(a, b)             # اعضای هر کدام که در دیگری نیستند
+#   subset_of(a, b)            # آیا همهٔ اعضای a در b هستند؟
+#   disjoint(a, b)             # آیا هیچ عضو مشترکی ندارند؟
+#   same_set(a, b)             # آیا دو فهرست مجموعهٔ یکسان‌اند؟ (بی‌توجه به ترتیب و تکرار)
+#   push_new(out, x)           # افزودن تنها اگر تازه باشد (ابزار درونی همین ماژول)
+# قاعده‌ها: «مجموعه» فهرستی بی‌تکرار با ترتیب پایدار است، نه ساختار هش؛ برابری با `==`
+# سنجیده می‌شود، پس متن فارسی پس از `fa_normalize` هم می‌تواند برابر شود. هزینهٔ هر عمل
+# در بدترین حالت درجهٔ دوم است و برای فهرست‌های بزرگ نمایه ساخته نمی‌شود.
+import gh.lists
+
+pub fn has_member[T](xs: [T], x: T) -> Bool:
+    for y in xs:
+        if y == x:
+            return true
+    return false
+
+pub fn count_in[T](xs: [T], x: T) -> Int:
+    var n = 0
+    for y in xs:
+        if y == x:
+            n = n + 1
+    return n
+
+fn push_new[T](out: [T], x: T) -> [T]:
+    if has_member(out, x):
+        return out
+    var copy = out
+    copy.push(x)
+    return copy
+
+pub fn union[T](a: [T], b: [T]) -> [T]:
+    var out: [T] = []
+    for x in a:
+        out = push_new(out, x)
+    for x in b:
+        out = push_new(out, x)
+    return out
+
+pub fn intersect[T](a: [T], b: [T]) -> [T]:
+    var out: [T] = []
+    for x in a:
+        if has_member(b, x):
+            out = push_new(out, x)
+    return out
+
+pub fn difference[T](a: [T], b: [T]) -> [T]:
+    var out: [T] = []
+    for x in a:
+        if not has_member(b, x):
+            out = push_new(out, x)
+    return out
+
+pub fn sym_diff[T](a: [T], b: [T]) -> [T]:
+    return union(difference(a, b), difference(b, a))
+
+pub fn subset_of[T](a: [T], b: [T]) -> Bool:
+    for x in a:
+        if not has_member(b, x):
+            return false
+    return true
+
+pub fn disjoint[T](a: [T], b: [T]) -> Bool:
+    for x in a:
+        if has_member(b, x):
+            return false
+    return true
+
+pub fn same_set[T](a: [T], b: [T]) -> Bool:
+    let ua = dedupe(a)
+    let ub = dedupe(b)
+    if len(ua) != len(ub):
+        return false
+    return subset_of(ua, ub)
