@@ -35276,6 +35276,42 @@ fn emb_66() -> Str:
     p.push("        return \"۰ ثانیه\"")
     p.push("    return parts.join(\" و \")")
     p.push("")
+    p.push("# سن در تقویم شمسی: [سال، ماه، روز] از birth تا on. ماه و روز از تقویم شمسی گرفته")
+    p.push("# می‌شوند، پس ۳۱ فروردین تا ۳۱ اردیبهشت یک ماه است. مرجعِ پیش از تولد خطای اجراست.")
+    p.push("#   age_parts_fa(1990-04-21, 2026-12-09)   # [36, 7, 17]")
+    p.push("pub fn age_parts_fa(birth: Date, on: Date) -> [Int]:")
+    p.push("    if days_between(birth, on) < 0:")
+    p.push("        panic(\"time: تاریخ مرجع پیش از تولد است\")")
+    p.push("    let b = jalali_from_civil(birth.year, birth.month, birth.day)")
+    p.push("    let o = jalali_from_civil(on.year, on.month, on.day)")
+    p.push("    var y = o.year - b.year")
+    p.push("    var m = o.month - b.month")
+    p.push("    var d = o.day - b.day")
+    p.push("    if d < 0:")
+    p.push("        m = m - 1")
+    p.push("        let pm = jalali_month_add(o.year, o.month, -1)")
+    p.push("        d = d + jalali_month_days(pm.year, pm.month)")
+    p.push("    if m < 0:")
+    p.push("        y = y - 1")
+    p.push("        m = m + 12")
+    p.push("    let out: [Int] = [y, m, d]")
+    p.push("    return out")
+    p.push("")
+    p.push("# متن فارسی سن با ارقام فارسی؛ بخش‌های صفر حذف می‌شوند و روز تولد «۰ روز» است.")
+    p.push("#   age_text_fa(1990-04-21, 2026-12-09)   # \"۳۶ سال و ۷ ماه و ۱۷ روز\"")
+    p.push("pub fn age_text_fa(birth: Date, on: Date) -> Str:")
+    p.push("    let p = age_parts_fa(birth, on)")
+    p.push("    var parts: [Str] = []")
+    p.push("    if p[0] > 0:")
+    p.push("        parts.push(\"\\{p[0]:p} سال\")")
+    p.push("    if p[1] > 0:")
+    p.push("        parts.push(\"\\{p[1]:p} ماه\")")
+    p.push("    if p[2] > 0:")
+    p.push("        parts.push(\"\\{p[2]:p} روز\")")
+    p.push("    if len(parts) == 0:")
+    p.push("        return \"۰ روز\"")
+    p.push("    return parts.join(\" و \")")
+    p.push("")
     return p.join("\n")
 
 fn emb_67() -> Str:
@@ -44342,7 +44378,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "144588603-459214924"
+    return "204563857-739280484"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

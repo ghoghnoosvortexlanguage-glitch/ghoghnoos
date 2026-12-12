@@ -203,3 +203,11 @@ print(mb.year, mb.month, mb.day)
 let mc = jalali_month_add(1405, 9, 25)
 print(mc.year, mc.month)
 print(jalali_season(1), jalali_season(4), jalali_season(7), jalali_season(12))
+
+# سن در تقویم شمسی
+let ag = age_parts_fa(Date(year: 1990, month: 4, day: 21), Date(year: 2026, month: 12, day: 9))
+print(ag[0], ag[1], ag[2])
+print(age_text_fa(Date(year: 1990, month: 4, day: 21), Date(year: 2026, month: 12, day: 9)))
+print(age_text_fa(Date(year: 2026, month: 12, day: 9), Date(year: 2026, month: 12, day: 9)))
+let ag2 = age_parts_fa(Date(year: 2026, month: 11, day: 20), Date(year: 2026, month: 12, day: 9))
+print(ag2[0], ag2[1], ag2[2])

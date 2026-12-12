@@ -12486,3 +12486,22 @@ print(jalali_season(7))
 1404 12 1
 پاییز
 ```
+
+## مرجع ۲۴۳ — سن شمسی: `age_parts_fa` و `age_text_fa` در `gh.time`
+
+`age_years` فقط سال کامل را می‌داد؛ «۳۶ سال و ۷ ماه و ۱۷ روز» در کتابخانه نبود و هر برنامه باید ماه‌های شمسی را جدا می‌شمرد.
+
+- `age_parts_fa(birth, on)`: سه عدد `[سال، ماه، روز]` از تولد تا مرجع، بر پایهٔ تقویم شمسی؛ مرجعِ پیش از تولد خطای اجراست.
+- `age_text_fa(birth, on)`: همان به فارسی با ارقام فارسی؛ بخش صفر حذف می‌شود و روز تولد «۰ روز» است.
+
+```ghoghnoos
+import gh.time
+
+let ag = age_parts_fa(Date(year: 1990, month: 4, day: 21), Date(year: 2026, month: 12, day: 9))
+print(ag[0], ag[1], ag[2])
+print(age_text_fa(Date(year: 1990, month: 4, day: 21), Date(year: 2026, month: 12, day: 9)))
+```
+```text
+36 7 17
+۳۶ سال و ۷ ماه و ۱۷ روز
+```

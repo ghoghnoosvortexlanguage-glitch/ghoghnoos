@@ -923,3 +923,39 @@ pub fn duration_text_fa(secs: Int) -> Str:
     if len(parts) == 0:
         return "۰ ثانیه"
     return parts.join(" و ")
+
+# سن در تقویم شمسی: [سال، ماه، روز] از birth تا on. ماه و روز از تقویم شمسی گرفته
+# می‌شوند، پس ۳۱ فروردین تا ۳۱ اردیبهشت یک ماه است. مرجعِ پیش از تولد خطای اجراست.
+#   age_parts_fa(1990-04-21, 2026-12-09)   # [36, 7, 17]
+pub fn age_parts_fa(birth: Date, on: Date) -> [Int]:
+    if days_between(birth, on) < 0:
+        panic("time: تاریخ مرجع پیش از تولد است")
+    let b = jalali_from_civil(birth.year, birth.month, birth.day)
+    let o = jalali_from_civil(on.year, on.month, on.day)
+    var y = o.year - b.year
+    var m = o.month - b.month
+    var d = o.day - b.day
+    if d < 0:
+        m = m - 1
+        let pm = jalali_month_add(o.year, o.month, -1)
+        d = d + jalali_month_days(pm.year, pm.month)
+    if m < 0:
+        y = y - 1
+        m = m + 12
+    let out: [Int] = [y, m, d]
+    return out
+
+# متن فارسی سن با ارقام فارسی؛ بخش‌های صفر حذف می‌شوند و روز تولد «۰ روز» است.
+#   age_text_fa(1990-04-21, 2026-12-09)   # "۳۶ سال و ۷ ماه و ۱۷ روز"
+pub fn age_text_fa(birth: Date, on: Date) -> Str:
+    let p = age_parts_fa(birth, on)
+    var parts: [Str] = []
+    if p[0] > 0:
+        parts.push("\{p[0]:p} سال")
+    if p[1] > 0:
+        parts.push("\{p[1]:p} ماه")
+    if p[2] > 0:
+        parts.push("\{p[2]:p} روز")
+    if len(parts) == 0:
+        return "۰ روز"
+    return parts.join(" و ")
