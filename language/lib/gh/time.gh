@@ -811,6 +811,21 @@ pub fn jalali_text(d: Date) -> Str:
     let j = jalali_from_civil(d.year, d.month, d.day)
     return "\{j.year:p}/\{j.month:02p}/\{j.day:02p}"
 
+# شمارهٔ روز در سال شمسی: ۱ از نوروز تا ۳۶۵، و ۳۶۶ در سال کبیسه.
+#   jalali_day_of_year(Date(year: 2026, month: 3, day: 21))   # 1   (۱ فروردین ۱۴۰۵)
+#   jalali_day_of_year(Date(year: 2026, month: 12, day: 9))   # 264 (۱۸ آذر ۱۴۰۵)
+pub fn jalali_day_of_year(d: Date) -> Int:
+    let j = jalali_from_civil(d.year, d.month, d.day)
+    let first = jalali_month_start(j.year, 1)
+    return days_from_civil(d.year, d.month, d.day) - days_from_civil(first.year, first.month, first.day) + 1
+
+# عنوان ماه شمسی: «مهر ۱۴۰۵». ماه بیرون از ۱..۱۲ خطای اجراست.
+#   jalali_month_title(1405, 7)   # "مهر ۱۴۰۵"
+pub fn jalali_month_title(jy: Int, jm: Int) -> Str:
+    if jm < 1 or jm > 12:
+        panic("time: ماه شمسی بیرون از ۱..۱۲: \{jm}")
+    return "\{jalali_month_name(jm)} \{jy:p}"
+
 # بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.
 #   duration_parts(90061)   # [1, 1, 1, 1]
 pub fn duration_parts(secs: Int) -> [Int]:

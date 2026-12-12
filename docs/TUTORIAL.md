@@ -12381,3 +12381,23 @@ false
 2026 12 12
 2026 12 11
 ```
+
+## مرجع ۲۳۸ — روز سال شمسی و عنوان ماه: `jalali_day_of_year` و `jalali_month_title` در `gh.time`
+
+`day_of_year` روز سال میلادی را می‌داد؛ برای سال شمسی هر برنامه باید خودش از نوروز می‌شمرد و در سال کبیسه حساس بود. عنوان ماه هم نبود و «مهر ۱۴۰۵» دستی ساخته می‌شد.
+
+- `jalali_day_of_year(d)`: شمارهٔ روز در سال شمسی؛ از ۱ در نوروز تا ۳۶۵، و ۳۶۶ در سال کبیسه.
+- `jalali_month_title(jy, jm)`: عنوان ماه به شکل «مهر ۱۴۰۵». ماه بیرون از ۱..۱۲ خطای اجراست.
+
+```ghoghnoos
+import gh.time
+
+print(jalali_day_of_year(Date(year: 2026, month: 3, day: 21)))
+print(jalali_day_of_year(Date(year: 2026, month: 12, day: 9)))
+print(jalali_month_title(1405, 7))
+```
+```text
+1
+264
+مهر ۱۴۰۵
+```

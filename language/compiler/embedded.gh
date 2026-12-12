@@ -35163,6 +35163,21 @@ fn emb_66() -> Str:
     p.push("    let j = jalali_from_civil(d.year, d.month, d.day)")
     p.push("    return \"\\{j.year:p}/\\{j.month:02p}/\\{j.day:02p}\"")
     p.push("")
+    p.push("# شمارهٔ روز در سال شمسی: ۱ از نوروز تا ۳۶۵، و ۳۶۶ در سال کبیسه.")
+    p.push("#   jalali_day_of_year(Date(year: 2026, month: 3, day: 21))   # 1   (۱ فروردین ۱۴۰۵)")
+    p.push("#   jalali_day_of_year(Date(year: 2026, month: 12, day: 9))   # 264 (۱۸ آذر ۱۴۰۵)")
+    p.push("pub fn jalali_day_of_year(d: Date) -> Int:")
+    p.push("    let j = jalali_from_civil(d.year, d.month, d.day)")
+    p.push("    let first = jalali_month_start(j.year, 1)")
+    p.push("    return days_from_civil(d.year, d.month, d.day) - days_from_civil(first.year, first.month, first.day) + 1")
+    p.push("")
+    p.push("# عنوان ماه شمسی: «مهر ۱۴۰۵». ماه بیرون از ۱..۱۲ خطای اجراست.")
+    p.push("#   jalali_month_title(1405, 7)   # \"مهر ۱۴۰۵\"")
+    p.push("pub fn jalali_month_title(jy: Int, jm: Int) -> Str:")
+    p.push("    if jm < 1 or jm > 12:")
+    p.push("        panic(\"time: ماه شمسی بیرون از ۱..۱۲: \\{jm}\")")
+    p.push("    return \"\\{jalali_month_name(jm)} \\{jy:p}\"")
+    p.push("")
     p.push("# بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.")
     p.push("#   duration_parts(90061)   # [1, 1, 1, 1]")
     p.push("pub fn duration_parts(secs: Int) -> [Int]:")
@@ -44258,7 +44273,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "673329114-177101206"
+    return "816072643-162388566"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
