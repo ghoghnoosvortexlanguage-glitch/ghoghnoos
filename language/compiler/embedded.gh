@@ -41372,6 +41372,15 @@ fn emb_70() -> Str:
     p.push("pub fn k_to_c(k: Kelvin) -> Celsius:")
     p.push("    return Celsius(k.value - 273)")
     p.push("")
+    p.push("# فارنهایت و کلوین مسیر مستقیم نداشتند و هر برنامه باید خودش دو پله (فارنهایت→سلسیوس→کلوین) را")
+    p.push("# با ترتیب درست می‌ساخت؛ ترتیب اشتباه هم چون همه Int است خطای نوع نمی‌داد و فقط عدد بی‌معنا می‌ماند.")
+    p.push("# این دو هم از همان تبدیل‌های بالا ساخته می‌شوند تا قاعدهٔ برش یکی بماند.")
+    p.push("pub fn f_to_k(f: Fahrenheit) -> Kelvin:")
+    p.push("    return c_to_k(f_to_c(f))")
+    p.push("")
+    p.push("pub fn k_to_f(k: Kelvin) -> Fahrenheit:")
+    p.push("    return c_to_f(k_to_c(k))")
+    p.push("")
     p.push("# ---------------- دقیقه ----------------")
     p.push("")
     p.push("# واحد زمان بزرگ‌تر از ثانیه نبود و کدِ گزارش‌گیری مجبور بود ثانیه را دستی به دقیقه بشکند.")
@@ -44445,7 +44454,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "490573445-945194442"
+    return "102116304-67073308"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

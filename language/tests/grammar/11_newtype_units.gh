@@ -41,3 +41,12 @@ print(minutes_to_hours(minutes(59)).value)
 print(minutes_to_hours(minutes(1440)).value)
 print(hours(5).value)
 print(minutes_to_seconds(hours_to_minutes(hours(1))).value)
+
+# برش ۳۲۴: فارنهایت ↔ کلوین — مسیر دو پله‌ای با همان قاعدهٔ برش
+print(f_to_k(fahrenheit(32)).value)
+print(f_to_k(fahrenheit(212)).value)
+print(f_to_k(fahrenheit(0)).value)
+print(k_to_f(kelvin(273)).value)
+print(k_to_f(kelvin(300)).value)
+print(k_to_f(kelvin(373)).value)
+print(f_to_k(fahrenheit(-40)).value, k_to_f(f_to_k(fahrenheit(100))).value)
