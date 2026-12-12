@@ -1,0 +1,186 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gh.int: مرزهای Int و حسابِ بی‌سرریزِ ناخواسته (بند G202، بخش کتابخانه‌ای).
+#   Int در این زبان ۶۴بیتی دودویی است: بازهٔ مجاز INT_MIN_64 ..= INT_MAX_64.
+#   checked_*    → Option: سرریز None می‌شود، بی‌آن‌که مقدار غلط ساخته شود
+#   wrapping_*   → پیمانهٔ ۲^۶۴ با علامت: همان چیزی که سخت‌افزار می‌دهد
+#   saturating_* → به نزدیک‌ترین مرز می‌چسبد، به‌جای پیچیدن
+# سنجش سرریز همیشه پیش از عمل و با مقایسه است، تا خودِ سنجش سرریز نکند.
+# is_pow2 و next_pow2 در gh.math هستند و این‌جا تکرار نشده‌اند.
+
+pub const INT_MAX_64: Int = 9223372036854775807
+pub const INT_MIN_64: Int = -9223372036854775807 - 1
+
+pub fn checked_add(a: Int, b: Int) -> Option[Int]:
+    if b > 0 and a > INT_MAX_64 - b:
+        return None
+    if b < 0 and a < INT_MIN_64 - b:
+        return None
+    return Some(a + b)
+
+pub fn checked_sub(a: Int, b: Int) -> Option[Int]:
+    if b > 0 and a < INT_MIN_64 + b:
+        return None
+    if b < 0 and a > INT_MAX_64 + b:
+        return None
+    return Some(a - b)
+
+# ضرب با بازبینی: اگر a*b برگشت‌پذیر باشد، تقسیم بر b همان a را می‌دهد.
+# دو حالت تک‌عضو (MIN × -۱ و -۱ × MIN) پیش از ضرب رد می‌شوند، چون خود ضرب پیام
+# «سرریز عدد صحیح» می‌دهد و برنامه را می‌بندد (سنجیده شد). پس این‌جا هیچ ضرب یا
+# جمعی که ممکن است سرریز کند نوشته نمی‌شود: مقدار مطلق‌ها با جمع سقف‌دار ضرب می‌شوند
+# و مرز ۲^۶۳ با تقسیم و باقیمانده سنجیده می‌شود.
+fn add_capped(a: Int, b: Int, cap: Int) -> Option[Int]:
+    if a > cap - b:
+        return None
+    return Some(a + b)
+
+# ضرب دو مقدار نامنفی با سقف: پیش از هر جمع سنجیده می‌شود که از سقف نگذرد
+fn mul_capped(am: Int, bm: Int, cap: Int) -> Option[Int]:
+    var acc = 0
+    var x = am
+    var y = bm
+    while y > 0:
+        if y % 2 != 0:
+            let t = add_capped(acc, x, cap)
+            if t is Some(s):
+                acc = s
+            else:
+                return None
+        y = y / 2
+        if y > 0:
+            let d = add_capped(x, x, cap)
+            if d is Some(w):
+                x = w
+            else:
+                return None
+    return Some(acc)
+
+pub fn checked_mul(a: Int, b: Int) -> Option[Int]:
+    if a == 0 or b == 0:
+        return Some(0)
+    if a == INT_MIN_64 and b == -1:
+        return None
+    if b == INT_MIN_64 and a == -1:
+        return None
+    # ضرب در یک: همان عدد، حتی MIN
+    if a == 1:
+        return Some(b)
+    if b == 1:
+        return Some(a)
+    if a == -1:
+        return checked_neg(b)
+    if b == -1:
+        return checked_neg(a)
+    # پس از این شرط‌ها، |a| و |b| هر دو در Int جا می‌شوند؛ خودِ MIN قدر مطلقی
+    # ندارد که در Int بگنجد، پس هر ضربی با آن (جز ۰ و ۱ و -۱ که بالا آمد) سرریز است
+    if a == INT_MIN_64 or b == INT_MIN_64:
+        return None
+    var neg = false
+    var am = a
+    var bm = b
+    if am < 0:
+        neg = true
+        am = 0 - am
+    if bm < 0:
+        neg = not neg
+        bm = 0 - bm
+    let t = mul_capped(am, bm, INT_MAX_64)
+    if t is Some(p):
+        if neg:
+            return Some(0 - p)
+        return Some(p)
+    if not neg:
+        return None
+    # در جهت منفی، تنها مقدار مجازِ بالای MAX خودِ MIN است: ۲^۶۳ = MAX + ۱.
+    # am*bm == MAX+1 ⟺ باقیماندهٔ MAX بر bm یکی کمتر از bm باشد و am یکی بیشتر از خارج‌قسمت
+    let q = INT_MAX_64 / bm
+    let r = INT_MAX_64 % bm
+    if r == bm - 1 and am == q + 1:
+        return Some(INT_MIN_64)
+    return None
+
+# نفی: تنها حالتی که نفی سرریز می‌کند INT_MIN است، چون قدر مطلقش یکی بیشتر است
+pub fn checked_neg(a: Int) -> Option[Int]:
+    if a == INT_MIN_64:
+        return None
+    return Some(0 - a)
+
+# جمعِ پیمانه‌ای. در حالت سرریز، مقدار درست a+b منهای ۲^۶۴ همان عدد علامت‌دار است؛
+# آن را با فاصله‌های مثبت حساب می‌کنیم تا خودِ محاسبه سرریز نکند:
+#   b > 0:  a + b = MAX + 1 + (b - (MAX - a) - 1)
+#   b < 0:  a + b = -MAX - 1 - ((-b) - (a - MIN) - 1)
+pub fn wrapping_add(a: Int, b: Int) -> Int:
+    let c = checked_add(a, b)
+    if c is Some(x):
+        return x
+    if b > 0:
+        let gap = INT_MAX_64 - a
+        let rest = b - gap - 1
+        return INT_MIN_64 + rest
+    if b == INT_MIN_64:
+        return INT_MAX_64 + (a + 1)
+    let mag = 0 - b
+    let gap = a - INT_MIN_64
+    let rest = mag - gap - 1
+    return INT_MAX_64 - rest
+
+pub fn wrapping_sub(a: Int, b: Int) -> Int:
+    let c = checked_sub(a, b)
+    if c is Some(x):
+        return x
+    if b == INT_MIN_64:
+        return a + INT_MIN_64
+    return wrapping_add(a, 0 - b)
+
+# نفی پیمانه‌ای: نفی INT_MIN خودش است
+pub fn wrapping_neg(a: Int) -> Int:
+    return wrapping_sub(0, a)
+
+# ضرب پیمانه‌ای با دوبرابرکردن (بیت‌به‌بیت): هر گام یک جمع پیمانه‌ای، پس هیچ‌جا سرریز
+# ناخواسته رخ نمی‌دهد. INT_MIN پیش از نصف می‌شود، چون قدر مطلقش در Int جا نمی‌گیرد.
+pub fn wrapping_mul(a: Int, b: Int) -> Int:
+    let c = checked_mul(a, b)
+    if c is Some(x):
+        return x
+    var neg = false
+    var y = b
+    if y < 0:
+        neg = true
+        if y == INT_MIN_64:
+            let half = wrapping_mul(a, INT_MIN_64 / 2)
+            return wrapping_add(half, half)
+        y = 0 - y
+    var acc = 0
+    var x = a
+    while y != 0:
+        if y % 2 != 0:
+            acc = wrapping_add(acc, x)
+        x = wrapping_add(x, x)
+        y = y / 2
+    if neg:
+        return wrapping_neg(acc)
+    return acc
+
+pub fn saturating_add(a: Int, b: Int) -> Int:
+    let c = checked_add(a, b)
+    if c is Some(x):
+        return x
+    if b > 0:
+        return INT_MAX_64
+    return INT_MIN_64
+
+pub fn saturating_sub(a: Int, b: Int) -> Int:
+    let c = checked_sub(a, b)
+    if c is Some(x):
+        return x
+    if b > 0:
+        return INT_MIN_64
+    return INT_MAX_64
+
+pub fn saturating_mul(a: Int, b: Int) -> Int:
+    let c = checked_mul(a, b)
+    if c is Some(x):
+        return x
+    if (a > 0 and b > 0) or (a < 0 and b < 0):
+        return INT_MAX_64
+    return INT_MIN_64
