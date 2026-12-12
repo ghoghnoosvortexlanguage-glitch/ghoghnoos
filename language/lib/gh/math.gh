@@ -209,22 +209,28 @@ fn __ln_m(m: Float) -> Float:
         n += 2
     return 2.0 * s
 
-fn ln(x: Float) -> Float:
+pub fn ln(x: Float) -> Float:
     if x <= 0.0:
         return 0.0 / 0.0
     let sp = __ln_split(x)
     let efl = float(sp.0)
     return efl * P_LN2_HI + (efl * P_LN2_LO + __ln_m(sp.1))
 
-fn log10(x: Float) -> Float:
+pub fn log10(x: Float) -> Float:
     return ln(x) / 2.302585092994046
 
 # log2 keeps whole powers of two exact: the exponent is returned as an integer
-fn log2(x: Float) -> Float:
+pub fn log2(x: Float) -> Float:
     if x <= 0.0:
         return 0.0 / 0.0
     let sp = __ln_split(x)
     return float(sp.0) + __ln_m(sp.1) * P_INVLN2
+
+# log_base(x, b) = logaritme in base b through ln; b <= 0 or b == 1 has no answer
+pub fn log_base(x: Float, b: Float) -> Float:
+    if x <= 0.0 or b <= 0.0 or b == 1.0:
+        return 0.0 / 0.0
+    return ln(x) / ln(b)
 
 fn __sin_cos_small(r: Float) -> (Float, Float):
     let r2 = r * r

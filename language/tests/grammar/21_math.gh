@@ -102,3 +102,10 @@ print(hypot(1e200, 1e200) > 1.0e200)
 print(is_pow2(1), is_pow2(64), is_pow2(0), is_pow2(12))
 print(next_pow2(5), next_pow2(16), next_pow2(0))
 print(exp_f(0.0), exp_f(1.0), round_f(exp_f(-1.0) * 10000.0))
+
+# برش ۳۵۱: لگاریتم‌ها عمومی شدند
+print(ln(1.0), ln(2.718281828459045), ln(10.0))
+print(ln(0.5))
+print(log10(1000.0), log2(1024.0))
+print(log_base(8.0, 2.0), log_base(81.0, 3.0), log_base(0.125, 2.0))
+print(log_base(5.0, 1.0) != log_base(5.0, 1.0), log_base(5.0, 0.0) != log_base(5.0, 0.0))

@@ -24342,22 +24342,28 @@ fn emb_49() -> Str:
     p.push("        n += 2")
     p.push("    return 2.0 * s")
     p.push("")
-    p.push("fn ln(x: Float) -> Float:")
+    p.push("pub fn ln(x: Float) -> Float:")
     p.push("    if x <= 0.0:")
     p.push("        return 0.0 / 0.0")
     p.push("    let sp = __ln_split(x)")
     p.push("    let efl = float(sp.0)")
     p.push("    return efl * P_LN2_HI + (efl * P_LN2_LO + __ln_m(sp.1))")
     p.push("")
-    p.push("fn log10(x: Float) -> Float:")
+    p.push("pub fn log10(x: Float) -> Float:")
     p.push("    return ln(x) / 2.302585092994046")
     p.push("")
     p.push("# log2 keeps whole powers of two exact: the exponent is returned as an integer")
-    p.push("fn log2(x: Float) -> Float:")
+    p.push("pub fn log2(x: Float) -> Float:")
     p.push("    if x <= 0.0:")
     p.push("        return 0.0 / 0.0")
     p.push("    let sp = __ln_split(x)")
     p.push("    return float(sp.0) + __ln_m(sp.1) * P_INVLN2")
+    p.push("")
+    p.push("# log_base(x, b) = logaritme in base b through ln; b <= 0 or b == 1 has no answer")
+    p.push("pub fn log_base(x: Float, b: Float) -> Float:")
+    p.push("    if x <= 0.0 or b <= 0.0 or b == 1.0:")
+    p.push("        return 0.0 / 0.0")
+    p.push("    return ln(x) / ln(b)")
     p.push("")
     p.push("fn __sin_cos_small(r: Float) -> (Float, Float):")
     p.push("    let r2 = r * r")
@@ -45199,7 +45205,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "210474926-766345372"
+    return "622471968-619696959"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
