@@ -24174,6 +24174,27 @@ fn emb_49() -> Str:
     p.push("        return Some(s[n / 2])")
     p.push("    return Some((s[n / 2 - 1] + s[n / 2]) / 2.0)")
     p.push("")
+    p.push("# صدک با میان‌یابی خطی بین دو رتبهٔ همسایه (روش پیش‌فرض numpy و")
+    p.push("# statistics.quantiles(method=\"inclusive\")): با k = (n-1)*p/100 مقدار")
+    p.push("# s[floor(k)] + (s[ceil(k)] - s[floor(k)]) * (k - floor(k)) است.")
+    p.push("# p بیرون از [0, 100] به نزدیک‌ترین سر بریده می‌شود (نه خطا)، فهرست خالی None،")
+    p.push("# فهرست تک‌عضوی خودِ آن عضو برای هر p.")
+    p.push("pub fn percentile(xs: [Float], p: Float) -> Option[Float]:")
+    p.push("    if len(xs) == 0:")
+    p.push("        return None")
+    p.push("    var q = p")
+    p.push("    if q < 0.0:")
+    p.push("        q = 0.0")
+    p.push("    if q > 100.0:")
+    p.push("        q = 100.0")
+    p.push("    let s = xs.sorted()")
+    p.push("    let k = float(len(s) - 1) * q / 100.0")
+    p.push("    let lo = floor_f(k)")
+    p.push("    let hi = ceil_f(k)")
+    p.push("    if lo == hi:")
+    p.push("        return Some(s[lo])")
+    p.push("    return Some(s[lo] + (s[hi] - s[lo]) * (k - float(lo)))")
+    p.push("")
     p.push("# میان‌یابی خطی: t=0 می‌دهد a و t=1 می‌دهد b؛ بیرون از [0,1] هم خط را ادامه می‌دهد")
     p.push("pub fn lerp(a: Float, b: Float, t: Float) -> Float:")
     p.push("    return a + (b - a) * t")
@@ -44136,7 +44157,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "529747433-93253902"
+    return "629975126-878115468"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

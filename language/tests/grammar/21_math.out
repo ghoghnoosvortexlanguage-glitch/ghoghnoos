@@ -40,3 +40,9 @@ true true false
 1 1 120 2432902008176640000
 10 155117520 1 1
 0 0
+Some(4.5)
+Some(17.5) Some(10.0)
+Some(7.6)
+Some(9.0) Some(9.0)
+Some(2.0) Some(2.0)
+None Some(7.0)

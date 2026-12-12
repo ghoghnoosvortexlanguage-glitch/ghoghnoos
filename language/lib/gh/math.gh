@@ -499,6 +499,27 @@ pub fn median(xs: [Float]) -> Option[Float]:
         return Some(s[n / 2])
     return Some((s[n / 2 - 1] + s[n / 2]) / 2.0)
 
+# صدک با میان‌یابی خطی بین دو رتبهٔ همسایه (روش پیش‌فرض numpy و
+# statistics.quantiles(method="inclusive")): با k = (n-1)*p/100 مقدار
+# s[floor(k)] + (s[ceil(k)] - s[floor(k)]) * (k - floor(k)) است.
+# p بیرون از [0, 100] به نزدیک‌ترین سر بریده می‌شود (نه خطا)، فهرست خالی None،
+# فهرست تک‌عضوی خودِ آن عضو برای هر p.
+pub fn percentile(xs: [Float], p: Float) -> Option[Float]:
+    if len(xs) == 0:
+        return None
+    var q = p
+    if q < 0.0:
+        q = 0.0
+    if q > 100.0:
+        q = 100.0
+    let s = xs.sorted()
+    let k = float(len(s) - 1) * q / 100.0
+    let lo = floor_f(k)
+    let hi = ceil_f(k)
+    if lo == hi:
+        return Some(s[lo])
+    return Some(s[lo] + (s[hi] - s[lo]) * (k - float(lo)))
+
 # میان‌یابی خطی: t=0 می‌دهد a و t=1 می‌دهد b؛ بیرون از [0,1] هم خط را ادامه می‌دهد
 pub fn lerp(a: Float, b: Float, t: Float) -> Float:
     return a + (b - a) * t
