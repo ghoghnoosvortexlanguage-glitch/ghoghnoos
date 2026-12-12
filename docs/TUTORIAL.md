@@ -12281,3 +12281,31 @@ true false
 2026 9 23
 186
 ```
+
+## مرجع ۲۳۴ — هفتهٔ ایرانی: `week_start_fa` و `week_end_fa` در `gh.time`
+
+`gh.time` هفتهٔ ایرانی را می‌شناخت (`weekday_index_fa` با شنبه = ۰) ولی مرزش را نمی‌داد. هر تقویمی که ستون‌هایش را از شنبه می‌چیند باید خودش حساب می‌کرد که «سه روز قبل از چهارشنبه» چه روزی است و همان‌جا روزهای آغاز ماه گاهی بیرون از هفته می‌افتاد.
+
+- `week_start_fa(d)`: شنبهٔ همان هفته — برابر `d` منهای جای روز در هفته.
+- `week_end_fa(d)`: جمعهٔ همان هفته، همیشه شش روز بعد از آغاز.
+
+هر دو روی هر روزی از هفته نتیجهٔ یکسان می‌دهند: چهارشنبه، شنبه و جمعهٔ یک هفته هر سه به همان شنبه و جمعه می‌رسند، و آخر هفته‌ای که از مرز سال می‌گذرد هم درست جابه‌جا می‌شود.
+
+```ghoghnoos
+import gh.time
+
+let d = Date(year: 2026, month: 12, day: 9)
+let a = week_start_fa(d)
+let b = week_end_fa(d)
+print(weekday_name_fa(a), a.year, a.month, a.day)
+print(weekday_name_fa(b), b.year, b.month, b.day)
+print(days_between(a, b))
+let e = week_start_fa(Date(year: 2026, month: 1, day: 1))
+print(e.year, e.month, e.day)
+```
+```text
+شنبه 2026 12 5
+جمعه 2026 12 11
+6
+2025 12 27
+```

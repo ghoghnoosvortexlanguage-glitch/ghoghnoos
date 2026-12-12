@@ -34480,6 +34480,16 @@ fn emb_66() -> Str:
     p.push("pub fn weekday_name_fa(d: Date) -> Str:")
     p.push("    return FA_WEEKDAYS[weekday_index_fa(d)]")
     p.push("")
+    p.push("# شنبهٔ هفتهٔ ایرانی که d در آن است — همان روزی که تقویم ماه را از آن می‌چیند.")
+    p.push("#   week_start_fa(2026-12-09 چهارشنبه)   # 2026-12-05 شنبه")
+    p.push("pub fn week_start_fa(d: Date) -> Date:")
+    p.push("    return date_add_days(d, 0 - weekday_index_fa(d))")
+    p.push("")
+    p.push("# جمعهٔ همان هفته؛ همیشه شش روز بعد از week_start_fa است.")
+    p.push("#   week_end_fa(2026-12-09)   # 2026-12-11 جمعه")
+    p.push("pub fn week_end_fa(d: Date) -> Date:")
+    p.push("    return date_add_days(week_start_fa(d), 6)")
+    p.push("")
     p.push("# اختلاف روزها با علامت: مثبت یعنی b بعد از a است.")
     p.push("pub fn days_between(a: Date, b: Date) -> Int:")
     p.push("    return days_from_civil(b.year, b.month, b.day) - days_from_civil(a.year, a.month, a.day)")
@@ -44186,7 +44196,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "920416693-613810236"
+    return "957082678-353894571"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

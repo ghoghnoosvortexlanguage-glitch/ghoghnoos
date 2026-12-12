@@ -128,6 +128,16 @@ pub fn weekday_index_fa(d: Date) -> Int:
 pub fn weekday_name_fa(d: Date) -> Str:
     return FA_WEEKDAYS[weekday_index_fa(d)]
 
+# شنبهٔ هفتهٔ ایرانی که d در آن است — همان روزی که تقویم ماه را از آن می‌چیند.
+#   week_start_fa(2026-12-09 چهارشنبه)   # 2026-12-05 شنبه
+pub fn week_start_fa(d: Date) -> Date:
+    return date_add_days(d, 0 - weekday_index_fa(d))
+
+# جمعهٔ همان هفته؛ همیشه شش روز بعد از week_start_fa است.
+#   week_end_fa(2026-12-09)   # 2026-12-11 جمعه
+pub fn week_end_fa(d: Date) -> Date:
+    return date_add_days(week_start_fa(d), 6)
+
 # اختلاف روزها با علامت: مثبت یعنی b بعد از a است.
 pub fn days_between(a: Date, b: Date) -> Int:
     return days_from_civil(b.year, b.month, b.day) - days_from_civil(a.year, a.month, a.day)
