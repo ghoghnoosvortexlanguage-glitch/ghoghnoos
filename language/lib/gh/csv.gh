@@ -317,3 +317,42 @@ fn csv_to_maps(header: [Str], rows: [[Str]]) -> [SortedStrMap[Str]]:
     for r in rows:
         out.push(csv_row_map(header, r))
     return out
+
+# شمارش ردیف‌های داده به تفکیک مقدار یک ستون: ردیف‌هایی از [مقدار، تعداد].
+# ترتیب، نخستین دیده‌شدن مقدار است (نه الفبایی) و سرصفحه در شمارش نمی‌آید.
+#   csv_group_count([["شهر"],["تهران"],["شیراز"],["تهران"]], 0)
+#     # [["تهران","2"],["شیراز","1"]]
+fn csv_group_count(rows: [[Str]], col: Int) -> [[Str]]:
+    let data = csv_data(rows)
+    var keys: [Str] = []
+    var counts: [Int] = []
+    for r in data:
+        let v = csv_col_value(r, col)
+        var at = -1
+        var i = 0
+        while i < len(keys):
+            if keys[i] == v:
+                at = i
+                i = len(keys)
+            else:
+                i = i + 1
+        if at < 0:
+            keys.push(v)
+            counts.push(1)
+        else:
+            counts[at] = counts[at] + 1
+    var out: [[Str]] = []
+    var j = 0
+    while j < len(keys):
+        out.push([keys[j], "\{counts[j]}"])
+        j = j + 1
+    return out
+
+# مقادیر یکتای یک ستون به ترتیب نخستین دیده‌شدن؛ سرصفحه شمرده نمی‌شود.
+#   csv_distinct([["شهر"],["تهران"],["شیراز"],["تهران"]], 0)   # ["تهران","شیراز"]
+fn csv_distinct(rows: [[Str]], col: Int) -> [Str]:
+    let groups = csv_group_count(rows, col)
+    var out: [Str] = []
+    for g in groups:
+        out.push(g[0])
+    return out

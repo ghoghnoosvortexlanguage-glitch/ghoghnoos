@@ -368,3 +368,13 @@ print(is_palindrome("Level"), is_palindrome("دود دود"), is_palindrome("س�
 print(escape_html("a & <b>"), escape_html("\"x\" 'y'"))
 print(escape_html("<script>alert(1)</script>"))
 print(escape_html("سلام") == "سلام", escape_html("") == "")
+
+let g321 = csv_parse("شهر,تعداد\nتهران,3\nشیراز,1\nتهران,2\nقم,1\n")
+print(g321.len())
+let gc321 = csv_group_count(g321, 0)
+print(gc321.len())
+print(gc321[0][0], gc321[0][1])
+print(gc321[1][0], gc321[1][1])
+print(gc321[2][0], gc321[2][1])
+print(csv_distinct(g321, 1).join("|"))
+print(csv_group_count([], 0).len(), csv_distinct([["a"]], 0).len())

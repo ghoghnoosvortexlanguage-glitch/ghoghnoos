@@ -12505,3 +12505,22 @@ print(age_text_fa(Date(year: 1990, month: 4, day: 21), Date(year: 2026, month: 1
 36 7 17
 ۳۶ سال و ۷ ماه و ۱۷ روز
 ```
+
+## مرجع ۲۴۴ — شمارش گروهی CSV: `csv_group_count` و `csv_distinct` در `gh.csv`
+
+شمردن ردیف‌های هر شهر یا بیرون کشیدن مقادیر یکتا کار روزمرهٔ گزارش‌گیری است و در کتابخانه نبود؛ هر برنامه باید با `csv_column` و فهرست دستی می‌شمرد.
+
+- `csv_group_count(rows, col)`: ردیف‌های `[مقدار، تعداد]` به ترتیب نخستین دیده‌شدن؛ سرصفحه شمرده نمی‌شود.
+- `csv_distinct(rows, col)`: همان مقادیر یکتا، بی تعداد.
+
+```ghoghnoos
+import gh.csv
+
+let rows = csv_parse("شهر,تعداد\nتهران,3\nشیراز,1\nتهران,2\nقم,1\n")
+print(csv_group_count(rows, 0))
+print(csv_distinct(rows, 1))
+```
+```text
+[["تهران", "2"], ["شیراز", "1"], ["قم", "1"]]
+["3", "1", "2"]
+```
