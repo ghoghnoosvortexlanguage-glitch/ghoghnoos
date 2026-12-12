@@ -12663,3 +12663,23 @@ print(divisor_count(12), divisor_count(360))
 
 - `divisors(n)`: صعودی، هر مقسوم‌علیه یک بار (مربع کامل تکرار نمی‌شود)؛ برای `n ≤ 0` فهرست تهی.
 - `divisor_count(n)`: از تجزیهٔ اول، برای `n = p^a · q^b` می‌شود `(a+1)(b+1)`؛ برای `n ≤ 0` صفر و `divisor_count(1) = 1`.
+
+## مرجع ۲۵۲ — ارقام عدد: `digits_of` و `digit_sum` در `gh.math`
+
+برای چک‌سام، شماره‌گذاری و اعتبارسنجی، هر برنامه حلقهٔ تقسیم خودش را می‌نوشت.
+
+```ghoghnoos
+import gh.math
+
+print(digits_of(1234))
+print(digits_of(-507))
+print(digit_sum(1234), digit_sum(9999))
+```
+```text
+[1, 2, 3, 4]
+[5, 0, 7]
+10 36
+```
+
+- `digits_of(n)`: ارقام از چپ به راست روی قدر مطلق (علامت منفی داخل فهرست نمی‌آید)؛ `digits_of(0)` می‌شود `[0]`.
+- `digit_sum(n)`: جمع همان ارقام؛ `digit_sum(0) = 0`.

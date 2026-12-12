@@ -792,3 +792,30 @@ pub fn divisor_count(n: Int) -> Int:
         count = count * (e + 1)
         i = i + 1
     return count
+
+# ارقام عدد در کتابخانه نبود و برای چک‌سام، شماره‌گذاری و اعتبارسنجی هر برنامه حلقهٔ تقسیم خودش را می‌نوشت.
+# بر قدر مطلق کار می‌کند تا علامت منفی سری ارقام را قاطی نکند؛ صفر یک رقم می‌دهد: [0].
+pub fn digits_of(n: Int) -> [Int]:
+    var rev: [Int] = []
+    if n == 0:
+        rev.push(0)
+        return rev
+    var m = n
+    if m < 0:
+        m = 0 - m
+    while m > 0:
+        rev.push(m % 10)
+        m = m / 10
+    var out: [Int] = []
+    var i = len(rev) - 1
+    while i >= 0:
+        out.push(rev[i])
+        i = i - 1
+    return out
+
+# جمع ارقام قدر مطلق؛ digit_sum(0) = ۰ است، پس distinct از «عدد نداشت» نیست.
+pub fn digit_sum(n: Int) -> Int:
+    var s = 0
+    for d in digits_of(n):
+        s = s + d
+    return s

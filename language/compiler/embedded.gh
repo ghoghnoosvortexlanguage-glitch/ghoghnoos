@@ -24559,6 +24559,33 @@ fn emb_49() -> Str:
     p.push("        i = i + 1")
     p.push("    return count")
     p.push("")
+    p.push("# ارقام عدد در کتابخانه نبود و برای چک‌سام، شماره‌گذاری و اعتبارسنجی هر برنامه حلقهٔ تقسیم خودش را می‌نوشت.")
+    p.push("# بر قدر مطلق کار می‌کند تا علامت منفی سری ارقام را قاطی نکند؛ صفر یک رقم می‌دهد: [0].")
+    p.push("pub fn digits_of(n: Int) -> [Int]:")
+    p.push("    var rev: [Int] = []")
+    p.push("    if n == 0:")
+    p.push("        rev.push(0)")
+    p.push("        return rev")
+    p.push("    var m = n")
+    p.push("    if m < 0:")
+    p.push("        m = 0 - m")
+    p.push("    while m > 0:")
+    p.push("        rev.push(m % 10)")
+    p.push("        m = m / 10")
+    p.push("    var out: [Int] = []")
+    p.push("    var i = len(rev) - 1")
+    p.push("    while i >= 0:")
+    p.push("        out.push(rev[i])")
+    p.push("        i = i - 1")
+    p.push("    return out")
+    p.push("")
+    p.push("# جمع ارقام قدر مطلق؛ digit_sum(0) = ۰ است، پس distinct از «عدد نداشت» نیست.")
+    p.push("pub fn digit_sum(n: Int) -> Int:")
+    p.push("    var s = 0")
+    p.push("    for d in digits_of(n):")
+    p.push("        s = s + d")
+    p.push("    return s")
+    p.push("")
     return p.join("\n")
 
 fn emb_50() -> Str:
@@ -44622,7 +44649,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "61491425-838819210"
+    return "624854109-404089009"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
