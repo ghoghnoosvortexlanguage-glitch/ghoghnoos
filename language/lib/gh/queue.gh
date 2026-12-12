@@ -1,0 +1,76 @@
+# صف و پنجرهٔ لغزان روی فهرست‌ها
+#   enqueue(q, x)              # افزودن به ته صف
+#   dequeue(q)                 # برداشتن از سر صف؛ صف تهی تهی می‌ماند
+#   front_of(q), back_of(q)    # سر و ته صف به شکل Option
+#   drain_front(q, n)          # تا n عضو سر، به همان ترتیب
+#   keep_last(q, n)            # نگه‌داشتن n عضو آخر؛ n<=0 ⇒ تهی
+#   push_capped(q, x, cap)     # افزودن و نگه‌داشتن cap عضو آخر (صف با ظرفیت)
+#   sliding_windows(xs, k)     # همهٔ پنجره‌های پیوستهٔ اندازهٔ k، به ترتیب شروع
+# قاعده‌ها: صف همان فهرست است و هیچ تابعی فهرست ورودی را در جا تغییر نمی‌دهد؛ خروجی تازه
+# است. `dequeue` روی صف تهی استثنا نمی‌دهد و تهی برمی‌گرداند تا حلقهٔ مصرف‌کننده ساده بماند؛
+# برای پرسیدن سر صف بی‌برداشت، `front_of` است. `sliding_windows` برای k نامعتبر (صفر، منفی
+# یا بزرگ‌تر از طول) فهرست تهی می‌دهد و تنها پنجره‌های کامل را می‌آورد، نه پنجرهٔ ناقص لبه.
+
+pub fn enqueue[T](q: [T], x: T) -> [T]:
+    var out: [T] = []
+    for v in q:
+        out.push(v)
+    out.push(x)
+    return out
+
+pub fn dequeue[T](q: [T]) -> [T]:
+    var out: [T] = []
+    var i = 1
+    while i < len(q):
+        out.push(q[i])
+        i = i + 1
+    return out
+
+pub fn front_of[T](q: [T]) -> Option[T]:
+    if len(q) == 0:
+        return None
+    return Some(q[0])
+
+pub fn back_of[T](q: [T]) -> Option[T]:
+    if len(q) == 0:
+        return None
+    return Some(q[len(q) - 1])
+
+pub fn drain_front[T](q: [T], n: Int) -> [T]:
+    var out: [T] = []
+    var i = 0
+    while i < len(q) and i < n:
+        out.push(q[i])
+        i = i + 1
+    return out
+
+pub fn keep_last[T](q: [T], n: Int) -> [T]:
+    var out: [T] = []
+    if n <= 0:
+        return out
+    var start = len(q) - n
+    if start < 0:
+        start = 0
+    var i = start
+    while i < len(q):
+        out.push(q[i])
+        i = i + 1
+    return out
+
+pub fn push_capped[T](q: [T], x: T, cap: Int) -> [T]:
+    return keep_last(enqueue(q, x), cap)
+
+pub fn sliding_windows[T](xs: [T], k: Int) -> [[T]]:
+    var out: [[T]] = []
+    if k <= 0 or k > len(xs):
+        return out
+    var i = 0
+    while i + k <= len(xs):
+        var w: [T] = []
+        var j = i
+        while j < i + k:
+            w.push(xs[j])
+            j = j + 1
+        out.push(w)
+        i = i + 1
+    return out
