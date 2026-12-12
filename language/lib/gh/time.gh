@@ -959,3 +959,18 @@ pub fn age_text_fa(birth: Date, on: Date) -> Str:
     if len(parts) == 0:
         return "۰ روز"
     return parts.join(" و ")
+
+# G422: سال کبیسه و شمار روزهای سال میلادی — قرینهٔ jalali_leap_year در سمت جلالی
+#   is_leap_year(2000) == true    (بر ۴۰۰ بخشپذیر)
+#   is_leap_year(1900) == false   (سده، ولی بر ۴۰۰ نیست)
+#   days_in_year(2024) == 366،  days_in_year(2023) == 365
+
+# سال کبیسهٔ میلادی: بخشپذیر بر ۴، مگر سدهها که باید بر ۴۰۰ بخشپذیر باشند
+pub fn is_leap_year(y: Int) -> Bool:
+    return is_leap(y)
+
+# شمار روزهای سال میلادی: ۳۶۶ در کبیسه، وگرنه ۳۶۵
+pub fn days_in_year(y: Int) -> Int:
+    if is_leap(y):
+        return 366
+    return 365

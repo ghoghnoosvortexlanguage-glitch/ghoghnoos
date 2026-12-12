@@ -35932,6 +35932,21 @@ fn emb_66() -> Str:
     p.push("        return \"۰ روز\"")
     p.push("    return parts.join(\" و \")")
     p.push("")
+    p.push("# G422: سال کبیسه و شمار روزهای سال میلادی — قرینهٔ jalali_leap_year در سمت جلالی")
+    p.push("#   is_leap_year(2000) == true    (بر ۴۰۰ بخشپذیر)")
+    p.push("#   is_leap_year(1900) == false   (سده، ولی بر ۴۰۰ نیست)")
+    p.push("#   days_in_year(2024) == 366،  days_in_year(2023) == 365")
+    p.push("")
+    p.push("# سال کبیسهٔ میلادی: بخشپذیر بر ۴، مگر سدهها که باید بر ۴۰۰ بخشپذیر باشند")
+    p.push("pub fn is_leap_year(y: Int) -> Bool:")
+    p.push("    return is_leap(y)")
+    p.push("")
+    p.push("# شمار روزهای سال میلادی: ۳۶۶ در کبیسه، وگرنه ۳۶۵")
+    p.push("pub fn days_in_year(y: Int) -> Int:")
+    p.push("    if is_leap(y):")
+    p.push("        return 366")
+    p.push("    return 365")
+    p.push("")
     return p.join("\n")
 
 fn emb_67() -> Str:
@@ -45035,7 +45050,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "376331310-991943248"
+    return "582115857-783658396"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
