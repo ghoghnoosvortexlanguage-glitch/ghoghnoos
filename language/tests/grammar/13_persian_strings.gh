@@ -408,3 +408,13 @@ print(csv_sum_col(m333, 0), csv_avg_col(m333, 0))
 print(csv_sum_col([], 0), csv_avg_col([], 0))
 let neg333 = csv_parse("v\n-50\n-101\n")
 print(csv_sum_col(neg333, 0), csv_avg_col(neg333, 0))
+
+# برش ۳۳۷: صفحه‌بندی جدول
+let t337 = [["name", "age"], ["a", "1"], ["b", "2"], ["c", "3"]]
+print(csv_head(t337, 2))
+print(csv_tail(t337, 2))
+print(csv_head(t337, 0))
+print(csv_tail(t337, 0))
+print(csv_tail(t337, 10))
+print(csv_head(t337, 10))
+print(csv_head([], 2), csv_tail([], 2))

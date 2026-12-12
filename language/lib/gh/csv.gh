@@ -425,3 +425,39 @@ pub fn csv_avg_col(rows: [[Str]], col: Int) -> Int:
     if n == 0:
         return 0
     return csv_sum_col(rows, col) / n
+
+# G416: صفحه‌بندی جدول با نگه‌داشتن سرصفحه
+#   csv_head(rows, 2)   # سرصفحه + دو ردیف نخست داده
+#   csv_tail(rows, 2)   # سرصفحه + دو ردیف آخر داده
+# n <= 0 فقط سرصفحه می‌دهد و n بزرگ‌تر از داده همه را؛ جدول تهی همان تهی می‌ماند
+
+# سرصفحه + n ردیف نخست داده
+fn csv_head(rows: [[Str]], n: Int) -> [[Str]]:
+    var out: [[Str]] = []
+    if len(rows) == 0:
+        return out
+    out.push(rows[0])
+    var i = 1
+    while i < len(rows) and i <= n:
+        out.push(rows[i])
+        i = i + 1
+    return out
+
+# سرصفحه + n ردیف آخر داده، به همان ترتیب اصلی
+fn csv_tail(rows: [[Str]], n: Int) -> [[Str]]:
+    var out: [[Str]] = []
+    if len(rows) == 0:
+        return out
+    out.push(rows[0])
+    var data = len(rows) - 1
+    var take = n
+    if take > data:
+        take = data
+    if take < 0:
+        take = 0
+    var start = len(rows) - take
+    var i = start
+    while i < len(rows):
+        out.push(rows[i])
+        i = i + 1
+    return out
