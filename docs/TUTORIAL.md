@@ -12357,3 +12357,27 @@ print(jalali_text(Date(year: 2026, month: 1, day: 1)))
 ۱۴۰۵/۰۹/۱۸
 ۱۴۰۴/۱۰/۱۱
 ```
+
+## مرجع ۲۳۷ — یک هفته بودن و روز هفتهٔ بعد: `same_week_fa` و `next_weekday_fa` در `gh.time`
+
+`week_start_fa` شنبهٔ هفته را می‌داد، ولی برای «این دو تاریخ در یک هفته‌اند؟» و «شنبهٔ بعدی کِی است؟» هر برنامه باید خودش روز هفته را می‌شمرد و باقی‌مانده می‌گرفت؛ یک اشتباه در جای شنبه/جمعه، هفته را جابه‌جا می‌کرد.
+
+- `same_week_fa(a, b)`: آیا دو تاریخ در یک هفتهٔ ایرانی (شنبه تا جمعه) می‌افتند؛ شنبهٔ هر دو مقایسه می‌شود.
+- `next_weekday_fa(d, index)`: نخستین روز پس از `d` با جای هفتهٔ `index` (۰ = شنبه ... ۶ = جمعه)؛ اگر خود `d` همان روز باشد، هفت روز بعد برمی‌گردد. جای بیرون از ۰..۶ خطای اجراست.
+
+```ghoghnoos
+import gh.time
+
+print(same_week_fa(Date(year: 2026, month: 12, day: 5), Date(year: 2026, month: 12, day: 11)))
+print(same_week_fa(Date(year: 2026, month: 12, day: 11), Date(year: 2026, month: 12, day: 12)))
+let n0 = next_weekday_fa(Date(year: 2026, month: 12, day: 9), 0)
+print(n0.year, n0.month, n0.day)
+let n6 = next_weekday_fa(Date(year: 2026, month: 12, day: 9), 6)
+print(n6.year, n6.month, n6.day)
+```
+```text
+true
+false
+2026 12 12
+2026 12 11
+```

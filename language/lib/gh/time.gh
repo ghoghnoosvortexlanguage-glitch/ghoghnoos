@@ -138,6 +138,24 @@ pub fn week_start_fa(d: Date) -> Date:
 pub fn week_end_fa(d: Date) -> Date:
     return date_add_days(week_start_fa(d), 6)
 
+# آیا دو تاریخ در یک هفتهٔ ایرانی (شنبه تا جمعه) می‌افتند؟ شنبهٔ هر دو مقایسه می‌شود.
+#   same_week_fa(2026-12-05, 2026-12-11)   # true   (شنبه و جمعهٔ یک هفته)
+#   same_week_fa(2026-12-11, 2026-12-12)   # false  (جمعه و شنبهٔ هفتهٔ بعد)
+pub fn same_week_fa(a: Date, b: Date) -> Bool:
+    return days_between(week_start_fa(a), week_start_fa(b)) == 0
+
+# نخستین روزی پس از d که جای هفته‌اش index است (۰ = شنبه ... ۶ = جمعه). اگر خود d همان
+# روز باشد، هفت روز بعد برمی‌گردد، نه خودش. جای بیرون از ۰..۶ خطای اجراست.
+#   next_weekday_fa(2026-12-09 چهارشنبه, 0)   # 2026-12-12 شنبه
+#   next_weekday_fa(2026-12-09, 6)            # 2026-12-11 جمعه
+pub fn next_weekday_fa(d: Date, index: Int) -> Date:
+    if index < 0 or index > 6:
+        panic("time: جای روز هفته بیرون از ۰..۶: \{index}")
+    let delta = f_mod(index - weekday_index_fa(d) + 7, 7)
+    if delta == 0:
+        return date_add_days(d, 7)
+    return date_add_days(d, delta)
+
 # اختلاف روزها با علامت: مثبت یعنی b بعد از a است.
 pub fn days_between(a: Date, b: Date) -> Int:
     return days_from_civil(b.year, b.month, b.day) - days_from_civil(a.year, a.month, a.day)
