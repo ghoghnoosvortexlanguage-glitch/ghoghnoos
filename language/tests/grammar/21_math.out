@@ -46,3 +46,9 @@ Some(7.6)
 Some(9.0) Some(9.0)
 Some(2.0) Some(2.0)
 None Some(7.0)
+true true false false false
+true false true false
+[2, 2, 2, 3, 3, 5]
+[2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+[97]
+[] []

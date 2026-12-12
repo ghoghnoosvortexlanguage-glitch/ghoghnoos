@@ -676,3 +676,38 @@ pub fn binomial(n: Int, k: Int) -> Int:
         out = out * (n - i) / (i + 1)
         i = i + 1
     return out
+
+# ---------------- اول‌بودن و تجزیه ----------------
+
+# اول‌بودن در کتابخانه نبود و هر برنامه تقسیم آزمایشی خودش را می‌نوشت.
+# تقسیم آزمایشی تا جذر، قطعی است (به‌جای آزمون احتمالی که برای بعضی ورودی‌ها دروغ می‌گوید).
+pub fn is_prime(n: Int) -> Bool:
+    if n < 2:
+        return false
+    if n < 4:
+        return true
+    if n % 2 == 0:
+        return false
+    var d = 3
+    while d * d <= n:
+        if n % d == 0:
+            return false
+        d = d + 2
+    return true
+
+# عامل‌های اول با تکرار، از کوچک به بزرگ: ۱۲ → [2, 2, 3]. برای n < 2 فهرست تهی.
+# ضرب اعضا همان n است، پس خروجی خودش بررسی‌پذیر است.
+pub fn prime_factors(n: Int) -> [Int]:
+    var out: [Int] = []
+    if n < 2:
+        return out
+    var m = n
+    var d = 2
+    while d * d <= m:
+        while m % d == 0:
+            out.push(d)
+            m = m / d
+        d = d + 1
+    if m > 1:
+        out.push(m)
+    return out

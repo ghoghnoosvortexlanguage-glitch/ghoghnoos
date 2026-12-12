@@ -24443,6 +24443,41 @@ fn emb_49() -> Str:
     p.push("        i = i + 1")
     p.push("    return out")
     p.push("")
+    p.push("# ---------------- اول‌بودن و تجزیه ----------------")
+    p.push("")
+    p.push("# اول‌بودن در کتابخانه نبود و هر برنامه تقسیم آزمایشی خودش را می‌نوشت.")
+    p.push("# تقسیم آزمایشی تا جذر، قطعی است (به‌جای آزمون احتمالی که برای بعضی ورودی‌ها دروغ می‌گوید).")
+    p.push("pub fn is_prime(n: Int) -> Bool:")
+    p.push("    if n < 2:")
+    p.push("        return false")
+    p.push("    if n < 4:")
+    p.push("        return true")
+    p.push("    if n % 2 == 0:")
+    p.push("        return false")
+    p.push("    var d = 3")
+    p.push("    while d * d <= n:")
+    p.push("        if n % d == 0:")
+    p.push("            return false")
+    p.push("        d = d + 2")
+    p.push("    return true")
+    p.push("")
+    p.push("# عامل‌های اول با تکرار، از کوچک به بزرگ: ۱۲ → [2, 2, 3]. برای n < 2 فهرست تهی.")
+    p.push("# ضرب اعضا همان n است، پس خروجی خودش بررسی‌پذیر است.")
+    p.push("pub fn prime_factors(n: Int) -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    if n < 2:")
+    p.push("        return out")
+    p.push("    var m = n")
+    p.push("    var d = 2")
+    p.push("    while d * d <= m:")
+    p.push("        while m % d == 0:")
+    p.push("            out.push(d)")
+    p.push("            m = m / d")
+    p.push("        d = d + 1")
+    p.push("    if m > 1:")
+    p.push("        out.push(m)")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_50() -> Str:
@@ -44506,7 +44541,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "288434317-331653217"
+    return "187832324-292978042"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

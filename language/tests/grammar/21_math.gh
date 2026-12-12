@@ -55,3 +55,11 @@ print(percentile([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0], 90.0))
 print(percentile([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0], 100.0), percentile([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0], 150.0))
 print(percentile([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0], 0.0), percentile([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0], -10.0))
 print(percentile([], 50.0), percentile([7.0], 42.0))
+
+# برش ۳۲۶: اول‌بودن و تجزیه
+print(is_prime(2), is_prime(3), is_prime(4), is_prime(1), is_prime(0))
+print(is_prime(97), is_prime(91), is_prime(7919), is_prime(7917))
+print(prime_factors(360))
+print(prime_factors(1024))
+print(prime_factors(97))
+print(prime_factors(1), prime_factors(0))
