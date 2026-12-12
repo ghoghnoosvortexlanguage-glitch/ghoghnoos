@@ -655,3 +655,20 @@ pub fn ordinal_fa(n: Int) -> Str:
     if n > 3 and n % 10 == 3 and n % 100 != 13:
         return words_fa(n - 3) + " و سوم"
     return words_fa(n) + "م"
+
+# توان اعشاری با نمای صحیح نامنفی: توان‌رسانی دودویی (مربع‌کردن و نصف‌کردن نما).
+# ضرب اعشاری دقیق است، پس نتیجه هم دقیق است؛ برای نمای منفی از dec_div استفاده کنید.
+#   dec_pow(dec_from_str("1.05"), 12)   # 1.795856326022129
+pub fn dec_pow(base: Decimal, e: Int) -> Decimal:
+    if e < 0:
+        panic("numeric: توان منفی برای اعشاری تعریف نشده است؛ از dec_div استفاده کنید")
+    var out = dec_from_int(1)
+    var b = base
+    var n = e
+    while n > 0:
+        if n % 2 == 1:
+            out = dec_mul(out, b)
+        n = n / 2
+        if n > 0:
+            b = dec_mul(b, b)
+    return out

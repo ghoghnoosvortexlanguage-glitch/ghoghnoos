@@ -26878,6 +26878,23 @@ fn emb_53() -> Str:
     p.push("        return words_fa(n - 3) + \" و سوم\"")
     p.push("    return words_fa(n) + \"م\"")
     p.push("")
+    p.push("# توان اعشاری با نمای صحیح نامنفی: توان‌رسانی دودویی (مربع‌کردن و نصف‌کردن نما).")
+    p.push("# ضرب اعشاری دقیق است، پس نتیجه هم دقیق است؛ برای نمای منفی از dec_div استفاده کنید.")
+    p.push("#   dec_pow(dec_from_str(\"1.05\"), 12)   # 1.795856326022129")
+    p.push("pub fn dec_pow(base: Decimal, e: Int) -> Decimal:")
+    p.push("    if e < 0:")
+    p.push("        panic(\"numeric: توان منفی برای اعشاری تعریف نشده است؛ از dec_div استفاده کنید\")")
+    p.push("    var out = dec_from_int(1)")
+    p.push("    var b = base")
+    p.push("    var n = e")
+    p.push("    while n > 0:")
+    p.push("        if n % 2 == 1:")
+    p.push("            out = dec_mul(out, b)")
+    p.push("        n = n / 2")
+    p.push("        if n > 0:")
+    p.push("            b = dec_mul(b, b)")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -44093,7 +44110,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "919588154-310796073"
+    return "13880975-921383589"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

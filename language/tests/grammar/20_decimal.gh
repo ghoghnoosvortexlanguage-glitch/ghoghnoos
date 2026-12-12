@@ -43,3 +43,6 @@ print(dec_to_str(dec_min([dec_from_str("-3.5")])), dec_to_str(dec_max([dec_from_
 print(dec_to_str(dec_min([dec_from_str("-0.5"), dec_from_str("0.25"), dec_from_str("0")])))
 print(dec_to_str(dec_max([dec_from_str("123456789012345678901234567890.1"), dec_from_str("123456789012345678901234567890.09")])))
 print(dec_to_str(dec_min([dec_from_str("2.50"), dec_from_str("2.5")])))
+print(dec_to_str(dec_pow(dec_from_str("1.05"), 0)))
+print(dec_to_str(dec_pow(dec_from_str("1.05"), 12)))
+print(dec_to_str(dec_pow(dec_from_int(2), 10)))
