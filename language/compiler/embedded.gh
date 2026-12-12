@@ -27592,6 +27592,35 @@ fn emb_53() -> Str:
     p.push("            return dec_add(t, dec_from_int(1))")
     p.push("    return t")
     p.push("")
+    p.push("# عدد کوتاه فارسی: زیر هزار همان num_fa، از هزار به بالا یک رقم اعشار با واحد")
+    p.push("# «هزار/میلیون/میلیارد/تریلیون». گرد کردن با حساب صحیح است تا ممیز شناور نیاید")
+    p.push("# و اگر رقم اعشار صفر شد، نوشته نمی‌شود: ۱۲۰۰۰ ⇒ «۱۲ هزار»، ۱۲۵۰۰ ⇒ «۱۲٫۵ هزار».")
+    p.push("pub fn short_fa(n: Int) -> Str:")
+    p.push("    let neg = n < 0")
+    p.push("    var a = n")
+    p.push("    if neg:")
+    p.push("        a = 0 - n")
+    p.push("    if a < 1000:")
+    p.push("        return num_fa(n)")
+    p.push("    let units = [\" هزار\", \" میلیون\", \" میلیارد\", \" تریلیون\"]")
+    p.push("    var idx = 0")
+    p.push("    var unit = 1000")
+    p.push("    while idx < 3 and a / unit >= 1000:")
+    p.push("        idx = idx + 1")
+    p.push("        unit = unit * 1000")
+    p.push("    var tenths = (a * 10 + unit / 2) / unit")
+    p.push("    if tenths >= 10000 and idx < 3:")
+    p.push("        idx = idx + 1")
+    p.push("        unit = unit * 1000")
+    p.push("        tenths = (a * 10 + unit / 2) / unit")
+    p.push("    var out = \"\"")
+    p.push("    if neg:")
+    p.push("        out = \"−\"")
+    p.push("    out = out + \"\\{(tenths / 10):,p}\"")
+    p.push("    if tenths % 10 != 0:")
+    p.push("        out = out + \"٫\\{(tenths % 10):p}\"")
+    p.push("    return out + units[idx]")
+    p.push("")
     return p.join("\n")
 
 fn emb_54() -> Str:
@@ -45205,7 +45234,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "622471968-619696959"
+    return "679008409-959105581"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

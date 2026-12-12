@@ -18,3 +18,8 @@ print(ordinal_fa(1), ordinal_fa(3), ordinal_fa(21), ordinal_fa(45))
 print(words_fa(1000), "|", words_fa(1005), "|", words_fa(1234), "|", words_fa(2000))
 print(ordinal_fa(3), ordinal_fa(13), ordinal_fa(23), ordinal_fa(103), ordinal_fa(1003))
 print(ordinal_fa(-3), "|", ordinal_fa(100), "|", words_fa(-1000000))
+# برش ۳۵۲: عدد کوتاه فارسی با واحد و یک رقم اعشار
+print(short_fa(0), short_fa(999), short_fa(1000))
+print(short_fa(12000), short_fa(12500), short_fa(999499))
+print(short_fa(1000000), short_fa(1250000000))
+print(short_fa(-45000), short_fa(999999), short_fa(3200000000000))
