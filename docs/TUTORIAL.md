@@ -12333,3 +12333,27 @@ print(duration_text_fa(90061))
 ۱ ساعت و ۱ دقیقه و ۱ ثانیه
 ۱ روز و ۱ ساعت و ۱ دقیقه و ۱ ثانیه
 ```
+
+## مرجع ۲۳۶ — پایان ماه و متن تاریخ شمسی: `jalali_month_end` و `jalali_text` در `gh.time`
+
+`jalali_month_start` آغاز ماه شمسی را می‌داد ولی پایانش را نه؛ هر جدول ماه باید خودش طول ماه را می‌افزود و یک روز کم می‌کرد. تاریخ شمسی هم فقط با تابع درونی ساخته می‌شد، بدون صفر آغازین ماه و روز.
+
+- `jalali_month_end(jy, jm)`: آخرین روز ماه شمسی؛ اسفندِ سال کبیسه ۳۰ روز دارد. ماه بیرون از ۱..۱۲ خطای اجراست.
+- `jalali_text(d)`: تاریخ شمسی به شکل «۱۴۰۵/۰۹/۱۸» با ماه و روز دورقمی و ارقام فارسی.
+
+```ghoghnoos
+import gh.time
+
+let e1 = jalali_month_end(1405, 9)
+print(e1.year, e1.month, e1.day)
+let e2 = jalali_month_end(1403, 12)
+print(e2.year, e2.month, e2.day)
+print(jalali_text(Date(year: 2026, month: 12, day: 9)))
+print(jalali_text(Date(year: 2026, month: 1, day: 1)))
+```
+```text
+2026 12 21
+2025 3 20
+۱۴۰۵/۰۹/۱۸
+۱۴۰۴/۱۰/۱۱
+```

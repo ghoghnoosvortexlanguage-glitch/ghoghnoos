@@ -778,6 +778,21 @@ pub fn jalali_month_start(jy: Int, jm: Int) -> Date:
         panic("time: ماه شمسی بیرون از ۱..۱۲: \{jm}")
     return civil_from_jalali(jy, jm, 1)
 
+# آخرین روز ماه شمسی: آغاز ماه به‌اضافهٔ طول ماه منهای یک، پس اسفندِ سال کبیسه ۳۰
+# روز دارد. ماه بیرون از ۱..۱۲ مثل jalali_month_start خطای اجراست.
+#   jalali_month_end(1405, 9)     # 2026-12-21
+#   jalali_month_end(1403, 12)    # 2025-03-20  (اسفندِ کبیسه، سی روز)
+pub fn jalali_month_end(jy: Int, jm: Int) -> Date:
+    if jm < 1 or jm > 12:
+        panic("time: ماه شمسی بیرون از ۱..۱۲: \{jm}")
+    return date_add_days(jalali_month_start(jy, jm), jalali_month_days(jy, jm) - 1)
+
+# تاریخ شمسی به شکل «۱۴۰۵/۰۹/۱۸»: ماه و روز دورقمی با صفر آغازین و ارقام فارسی.
+#   jalali_text(Date(year: 2026, month: 12, day: 9))   # "۱۴۰۵/۰۹/۱۸"
+pub fn jalali_text(d: Date) -> Str:
+    let j = jalali_from_civil(d.year, d.month, d.day)
+    return "\{j.year:p}/\{j.month:02p}/\{j.day:02p}"
+
 # بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.
 #   duration_parts(90061)   # [1, 1, 1, 1]
 pub fn duration_parts(secs: Int) -> [Int]:
