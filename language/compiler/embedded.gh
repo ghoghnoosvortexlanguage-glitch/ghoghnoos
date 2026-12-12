@@ -41279,6 +41279,7 @@ fn emb_70() -> Str:
     p.push("pub newtype Kilometers = Int")
     p.push("pub newtype Seconds = Int")
     p.push("pub newtype Millis = Int")
+    p.push("pub newtype Minutes = Int")
     p.push("pub newtype Grams = Int")
     p.push("pub newtype Kilos = Int")
     p.push("pub newtype MetersPerSecond = Int")
@@ -41369,6 +41370,19 @@ fn emb_70() -> Str:
     p.push("# کلوین به سلسیوس: k − ۲۷۳")
     p.push("pub fn k_to_c(k: Kelvin) -> Celsius:")
     p.push("    return Celsius(k.value - 273)")
+    p.push("")
+    p.push("# ---------------- دقیقه ----------------")
+    p.push("")
+    p.push("# واحد زمان بزرگ‌تر از ثانیه نبود و کدِ گزارش‌گیری مجبور بود ثانیه را دستی به دقیقه بشکند.")
+    p.push("# مثل بقیهٔ تبدیل‌ها روی Int کار می‌کند، پس ثانیه به دقیقه به سمت صفر بریده می‌شود، نه گرد.")
+    p.push("pub fn minutes(n: Int) -> Minutes:")
+    p.push("    return Minutes(n)")
+    p.push("")
+    p.push("pub fn minutes_to_seconds(m: Minutes) -> Seconds:")
+    p.push("    return Seconds(m.value * 60)")
+    p.push("")
+    p.push("pub fn seconds_to_minutes(s: Seconds) -> Minutes:")
+    p.push("    return Minutes(s.value / 60)")
     p.push("")
     return p.join("\n")
 
@@ -44417,7 +44431,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "594366440-886683512"
+    return "410028221-649330651"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

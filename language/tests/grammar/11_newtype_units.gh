@@ -24,3 +24,11 @@ print(c_to_f(celsius(0 - 40)).value, c_to_f(celsius(0 - 10)).value)
 print(f_to_c(fahrenheit(212)).value, f_to_c(fahrenheit(32)).value, f_to_c(fahrenheit(98)).value)
 print(c_to_k(celsius(0)).value, c_to_k(celsius(0 - 273)).value, k_to_c(kelvin(0)).value, k_to_c(kelvin(300)).value)
 print(c_to_f(celsius(3)).value, f_to_c(fahrenheit(1)).value)
+
+# برش ۳۲۲: دقیقه — ثانیه به دقیقه به سمت صفر بریده می‌شود
+print(minutes_to_seconds(minutes(2)).value)
+print(minutes_to_seconds(minutes(0)).value)
+print(seconds_to_minutes(seconds(90)).value)
+print(seconds_to_minutes(seconds(59)).value)
+print(seconds_to_minutes(seconds(3600)).value)
+print(minutes(7).value)

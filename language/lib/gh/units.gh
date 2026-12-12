@@ -15,6 +15,7 @@ pub newtype Meters = Int
 pub newtype Kilometers = Int
 pub newtype Seconds = Int
 pub newtype Millis = Int
+pub newtype Minutes = Int
 pub newtype Grams = Int
 pub newtype Kilos = Int
 pub newtype MetersPerSecond = Int
@@ -105,3 +106,16 @@ pub fn c_to_k(c: Celsius) -> Kelvin:
 # کلوین به سلسیوس: k − ۲۷۳
 pub fn k_to_c(k: Kelvin) -> Celsius:
     return Celsius(k.value - 273)
+
+# ---------------- دقیقه ----------------
+
+# واحد زمان بزرگ‌تر از ثانیه نبود و کدِ گزارش‌گیری مجبور بود ثانیه را دستی به دقیقه بشکند.
+# مثل بقیهٔ تبدیل‌ها روی Int کار می‌کند، پس ثانیه به دقیقه به سمت صفر بریده می‌شود، نه گرد.
+pub fn minutes(n: Int) -> Minutes:
+    return Minutes(n)
+
+pub fn minutes_to_seconds(m: Minutes) -> Seconds:
+    return Seconds(m.value * 60)
+
+pub fn seconds_to_minutes(s: Seconds) -> Minutes:
+    return Minutes(s.value / 60)
