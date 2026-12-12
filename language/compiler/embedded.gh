@@ -17756,6 +17756,13 @@ fn emb_38() -> Str:
     p.push("        let z: Option[T] = None")
     p.push("        return z")
     p.push("")
+    p.push("    # مقدار کلید، یا پیش‌فرض اگر کلید نبود — بی آن‌که هر بار is_none بررسی شود")
+    p.push("    fn get_or(self, k: Int, fallback: T) -> T:")
+    p.push("        let i = self.index_of(k)")
+    p.push("        if i >= 0:")
+    p.push("            return self.vals[i]")
+    p.push("        return fallback")
+    p.push("")
     p.push("    # G421: کلیدهای درون بازهٔ بستهٔ [lo, hi]، به ترتیب صعودی")
     p.push("    fn keys_between(self, lo: Int, hi: Int) -> [Int]:")
     p.push("        var out: [Int] = []")
@@ -17852,6 +17859,13 @@ fn emb_38() -> Str:
     p.push("            return Some(self.vals[i])")
     p.push("        let z: Option[T] = None")
     p.push("        return z")
+    p.push("")
+    p.push("    # مقدار کلید، یا پیش‌فرض اگر کلید نبود — قرینهٔ همان متد روی نقشهٔ کلید صحیح")
+    p.push("    fn get_or(self, k: Str, fallback: T) -> T:")
+    p.push("        let i = self.index_of(k)")
+    p.push("        if i >= 0:")
+    p.push("            return self.vals[i]")
+    p.push("        return fallback")
     p.push("")
     p.push("    # G421: کلیدهایی که با پیشوند p آغاز می‌شوند، به ترتیب صعودی؛ p تهی همهٔ کلیدها")
     p.push("    fn keys_prefix(self, p: Str) -> [Str]:")
@@ -45013,7 +45027,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "460733185-335489554"
+    return "775013916-763859065"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -355,6 +355,13 @@ impl SortedIntMap[T]:
         let z: Option[T] = None
         return z
 
+    # مقدار کلید، یا پیش‌فرض اگر کلید نبود — بی آن‌که هر بار is_none بررسی شود
+    fn get_or(self, k: Int, fallback: T) -> T:
+        let i = self.index_of(k)
+        if i >= 0:
+            return self.vals[i]
+        return fallback
+
     # G421: کلیدهای درون بازهٔ بستهٔ [lo, hi]، به ترتیب صعودی
     fn keys_between(self, lo: Int, hi: Int) -> [Int]:
         var out: [Int] = []
@@ -451,6 +458,13 @@ impl SortedStrMap[T]:
             return Some(self.vals[i])
         let z: Option[T] = None
         return z
+
+    # مقدار کلید، یا پیش‌فرض اگر کلید نبود — قرینهٔ همان متد روی نقشهٔ کلید صحیح
+    fn get_or(self, k: Str, fallback: T) -> T:
+        let i = self.index_of(k)
+        if i >= 0:
+            return self.vals[i]
+        return fallback
 
     # G421: کلیدهایی که با پیشوند p آغاز می‌شوند، به ترتیب صعودی؛ p تهی همهٔ کلیدها
     fn keys_prefix(self, p: Str) -> [Str]:

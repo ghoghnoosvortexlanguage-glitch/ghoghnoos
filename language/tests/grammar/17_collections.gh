@@ -145,3 +145,11 @@ print(count_by_str(people302, (p) => p[1]).get("شیراز").unwrap())
 let empty302: [[Str]] = []
 print(group_by_str(empty302, (p) => p[1]).len(), count_by_str(empty302, (p) => p[1]).len())
 print(count_by_str([1, 2, 3, 4], (n) => "k" + str(n % 2)).keys().join(","))
+
+# برش ۳۴۱: مقدار با پیش‌فرض روی نقشهٔ مرتب
+let gm341 = sorted_str_map([("a", 1), ("b", 2)])
+print(gm341.get_or("a", 0), gm341.get_or("zz", 0), gm341.get_or("zz", 9))
+let im341 = sorted_int_map([(10, "x"), (20, "y")])
+print(im341.get_or(20, "?"), im341.get_or(99, "?"), im341.get_or(99, ""))
+let none341: [(Str, Int)] = []
+print(sorted_str_map(none341).get_or("k", 7))
