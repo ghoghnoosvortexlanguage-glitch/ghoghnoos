@@ -611,3 +611,25 @@ pub fn chunk_even[T](xs: [T], n: Int) -> [[T]]:
         out.push(chunk)
         g = g + 1
     return out
+
+# تکرار کل فهرست k بار پشت سر هم؛ k ≤ ۰ می‌دهد []
+#   repeat_list([1, 2], 3)   # [1, 2, 1, 2, 1, 2]
+pub fn repeat_list[T](xs: [T], k: Int) -> [T]:
+    var out: [T] = []
+    var i = 0
+    while i < k:
+        for x in xs:
+            out.push(x)
+        i = i + 1
+    return out
+
+# هر عضو k بار پشت سر هم؛ k ≤ ۰ می‌دهد []
+#   repeat_each(["a", "b"], 2)   # ["a", "a", "b", "b"]
+pub fn repeat_each[T](xs: [T], k: Int) -> [T]:
+    var out: [T] = []
+    for x in xs:
+        var j = 0
+        while j < k:
+            out.push(x)
+            j = j + 1
+    return out

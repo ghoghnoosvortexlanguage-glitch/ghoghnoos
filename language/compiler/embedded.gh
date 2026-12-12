@@ -24105,6 +24105,28 @@ fn emb_48() -> Str:
     p.push("        g = g + 1")
     p.push("    return out")
     p.push("")
+    p.push("# تکرار کل فهرست k بار پشت سر هم؛ k ≤ ۰ می‌دهد []")
+    p.push("#   repeat_list([1, 2], 3)   # [1, 2, 1, 2, 1, 2]")
+    p.push("pub fn repeat_list[T](xs: [T], k: Int) -> [T]:")
+    p.push("    var out: [T] = []")
+    p.push("    var i = 0")
+    p.push("    while i < k:")
+    p.push("        for x in xs:")
+    p.push("            out.push(x)")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
+    p.push("# هر عضو k بار پشت سر هم؛ k ≤ ۰ می‌دهد []")
+    p.push("#   repeat_each([\"a\", \"b\"], 2)   # [\"a\", \"a\", \"b\", \"b\"]")
+    p.push("pub fn repeat_each[T](xs: [T], k: Int) -> [T]:")
+    p.push("    var out: [T] = []")
+    p.push("    for x in xs:")
+    p.push("        var j = 0")
+    p.push("        while j < k:")
+    p.push("            out.push(x)")
+    p.push("            j = j + 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_49() -> Str:
@@ -45177,7 +45199,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "54113176-796557814"
+    return "210474926-766345372"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

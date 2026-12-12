@@ -55,3 +55,8 @@ print(chunk_even([1, 2, 3], 0))
 let empty340: [Int] = []
 print(chunk_even(empty340, 2))
 print(chunks([1, 2, 3, 4, 5], 2), chunk_all([1, 2, 3, 4], 3))
+
+# برش ۳۵۰: تکرار فهرست و تکرار هر عضو
+print(repeat_list([1, 2], 3), repeat_list([1, 2], 0))
+print(repeat_each(["a", "b"], 2), repeat_each([1, 2], -1))
+print(repeat_list(repeat_each([7, 8], 2), 2))
