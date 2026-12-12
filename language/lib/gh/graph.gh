@@ -1,5 +1,5 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# gh.graph: گراف جهت‌دار به شکل فهرست همسایگی و پیمایش‌های آن (G314 برش ۳۵۶ و ۳۵۷).
+# gh.graph: گراف جهت‌دار به شکل فهرست همسایگی و پیمایش‌های آن (G314 برش ۳۵۶ تا ۳۵۸).
 # گرافی با n گره، فهرستی است به طول n که عضو i آن فهرست شناسهٔ همسایه‌های گره i است.
 # یال تکراری و حلقه (i → i) مجاز است و همان‌طور که نوشته شده شمرده می‌شود.
 #   import gh.graph
@@ -323,3 +323,163 @@ pub fn path_between(adj: [[Int]], src: Int, dst: Int) -> [Int]:
         out.push(back[k])
         k = k - 1
     return out
+
+# ---------------------------- گراف وزن‌دار ----------------------------
+# همان فهرست همسایگی با یک فهرست موازی برای وزن‌ها: ws[u][i] وزن یال i-ام گره u است.
+# اگر ws برای گرهی کوتاه‌تر باشد، وزن یال‌های بی‌وزن صفر شمرده می‌شود، نه خطا.
+
+# وزن یال i-ام گره u؛ بیرون از بازه صفر
+pub fn weight_at(ws: [[Int]], u: Int, i: Int) -> Int:
+    if u < 0 or len(ws) <= u:
+        return 0
+    if i < 0 or len(ws[u]) <= i:
+        return 0
+    return ws[u][i]
+
+# آیا وزنی منفی هست؟ الگوریتم زیر تنها با وزن نامنفی درست است، پس این نگهبان اول صدا زده می‌شود
+pub fn has_negative_weight(ws: [[Int]]) -> Bool:
+    for row in ws:
+        for w in row:
+            if w < 0:
+                return true
+    return false
+
+# فاصلهٔ موزون از src تا هر گره؛ -۱ یعنی دسترس‌ناپذیر.
+# وزن منفی یا src بیرون از گراف فهرست تهی می‌دهد، چون نتیجه در آن حالت دروغ است.
+# الگوریتم: در هر دور نزدیک‌ترین گره بازدیدنشده انتخاب و یال‌هایش «آرام» می‌شوند (بی‌هیچ صف اولویتی).
+pub fn wdist(adj: [[Int]], ws: [[Int]], src: Int) -> [Int]:
+    var out: [Int] = []
+    let n = len(adj)
+    if src < 0 or n <= src:
+        return out
+    if has_negative_weight(ws):
+        return out
+    var dist: [Int] = []
+    var done: [Bool] = []
+    var i = 0
+    while i < n:
+        dist.push(-1)
+        done.push(false)
+        i = i + 1
+    dist[src] = 0
+    var step = 0
+    while step < n:
+        var best = -1
+        var bd = 0
+        var u = 0
+        while u < n:
+            if not done[u] and dist[u] >= 0:
+                if best == -1:
+                    best = u
+                    bd = dist[u]
+                else:
+                    if dist[u] < bd:
+                        best = u
+                        bd = dist[u]
+            u = u + 1
+        if best == -1:
+            break
+        done[best] = true
+        var k = 0
+        while k < len(adj[best]):
+            let v = adj[best][k]
+            if 0 <= v and v < n:
+                let w = weight_at(ws, best, k)
+                let cand = bd + w
+                if dist[v] == -1 or cand < dist[v]:
+                    dist[v] = cand
+            k = k + 1
+        step = step + 1
+    return dist
+
+# کوتاه‌ترین مسیر موزون از src به dst با گره‌هایش؛ فهرست تهی یعنی مسیری نیست
+# هم‌طول‌ها بر اساس ترتیب کشف گره‌ها شکسته می‌شوند، پس خروجی از ورودی قابل پیش‌بینی است
+pub fn wpath(adj: [[Int]], ws: [[Int]], src: Int, dst: Int) -> [Int]:
+    var out: [Int] = []
+    let n = len(adj)
+    if src < 0 or n <= src:
+        return out
+    if dst < 0 or n <= dst:
+        return out
+    if has_negative_weight(ws):
+        return out
+    if src == dst:
+        out.push(src)
+        return out
+    var dist: [Int] = []
+    var prev: [Int] = []
+    var done: [Bool] = []
+    var i = 0
+    while i < n:
+        dist.push(-1)
+        prev.push(-1)
+        done.push(false)
+        i = i + 1
+    dist[src] = 0
+    prev[src] = src
+    var step = 0
+    while step < n:
+        var best = -1
+        var bd = 0
+        var u = 0
+        while u < n:
+            if not done[u] and dist[u] >= 0:
+                if best == -1:
+                    best = u
+                    bd = dist[u]
+                else:
+                    if dist[u] < bd:
+                        best = u
+                        bd = dist[u]
+            u = u + 1
+        if best == -1:
+            break
+        done[best] = true
+        var k = 0
+        while k < len(adj[best]):
+            let v = adj[best][k]
+            if 0 <= v and v < n:
+                let cand = bd + weight_at(ws, best, k)
+                if dist[v] == -1 or cand < dist[v]:
+                    dist[v] = cand
+                    prev[v] = best
+            k = k + 1
+        step = step + 1
+    if prev[dst] == -1:
+        return out
+    var back: [Int] = []
+    var x = dst
+    while x != src:
+        back.push(x)
+        x = prev[x]
+    back.push(src)
+    var j = len(back) - 1
+    while 0 <= j:
+        out.push(back[j])
+        j = j - 1
+    return out
+
+# وزن کل یک مسیر داده‌شده؛ -۱ اگر یکی از یال‌های مسیر نباشد
+# یال تکراری در همان گره اولی شمرده می‌شود و این تابع چیزی درباره کوتاه‌ترین بودن نمی‌گوید
+pub fn path_weight(adj: [[Int]], ws: [[Int]], path: [Int]) -> Int:
+    if len(path) < 2:
+        return 0
+    var total = 0
+    var i = 0
+    while i + 1 < len(path):
+        let u = path[i]
+        let v = path[i + 1]
+        if u < 0 or len(adj) <= u:
+            return -1
+        var k = 0
+        var found = -1
+        while k < len(adj[u]):
+            if adj[u][k] == v:
+                found = k
+                break
+            k = k + 1
+        if found == -1:
+            return -1
+        total = total + weight_at(ws, u, found)
+        i = i + 1
+    return total
