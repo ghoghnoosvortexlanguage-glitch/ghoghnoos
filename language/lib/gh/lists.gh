@@ -529,3 +529,28 @@ pub fn binary_search_i(xs: [Int], x: Int) -> Option[Int]:
         if xs[i] == x:
             return Some(i)
     return None
+
+# G415: مرتب‌سازی پایدار بر اساس کلیدِ برگرفته از عضو
+#   sort_by_str_key(rows, (r) => r[1])
+#   sort_by_int_key(rows, (r) => to_int_or(r[2], 0))
+# قرینهٔ unique_by است: کلید همان چیزی است که اگر بخواهید گروه‌بندی می‌کند، این‌جا مرتّب می‌کند
+
+# کلید رشته‌ای، ترتیب کد‌نقطه‌ای (نظم sort_str، نه الفبای محلی)؛ در مساوی‌ها ترتیب اصلی می‌ماند
+pub fn sort_by_str_key[T](xs: [T], key: Fn(T) -> Str) -> [T]:
+    var out: [T] = []
+    for x in xs:
+        var j = len(out)
+        while j > 0 and key(x) < key(out[j - 1]):
+            j = j - 1
+        out.insert(j, x)
+    return out
+
+# کلید عددی صحیح؛ همان پایداری و همان ترتیب صعودی
+pub fn sort_by_int_key[T](xs: [T], key: Fn(T) -> Int) -> [T]:
+    var out: [T] = []
+    for x in xs:
+        var j = len(out)
+        while j > 0 and key(x) < key(out[j - 1]):
+            j = j - 1
+        out.insert(j, x)
+    return out
