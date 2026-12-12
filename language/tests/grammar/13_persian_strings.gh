@@ -468,3 +468,13 @@ print(csv_rename_cols(t345, [(1, "سن"), (2, "شهر")]))
 print(csv_rename_cols(t345, [(9, "x")]) == t345)
 let none345: [(Int, Str)] = []
 print(csv_rename_cols(t345, none345) == t345)
+# برش ۳۵۴: پیشوند/پسوند در فهرست و پوشش پیشوند
+print(starts_with_any("report.pdf", ["img_", "report"]))
+print(starts_with_any("report.pdf", ["img_", "doc_"]))
+print(starts_with_any("x", []))
+print(ends_with_any("report.pdf", [".doc", ".pdf"]))
+print(ends_with_any("report.pdf", [".doc"]))
+print(ends_with_any("", ["", "x"]))
+print(cover_prefix(["کتاب‌خانه", "کتاب‌ها"], 4))
+print(cover_prefix(["کتاب‌خانه", "کتاب‌ها"], 9))
+print(cover_prefix([], 0))

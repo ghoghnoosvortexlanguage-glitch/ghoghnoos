@@ -34942,6 +34942,31 @@ fn emb_63() -> Str:
     p.push("        i = i - 1")
     p.push("    return text_of_lines(out, text_had_trailing_newline(text))")
     p.push("")
+    p.push("# آیا رشته با یکی از پیشوندهای فهرست آغاز می‌شود؟ فهرست تهی ⇒ false")
+    p.push("pub fn starts_with_any(s: Str, xs: [Str]) -> Bool:")
+    p.push("    var i = 0")
+    p.push("    while i < len(xs):")
+    p.push("        if starts_with(s, xs[i]):")
+    p.push("            return true")
+    p.push("        i = i + 1")
+    p.push("    return false")
+    p.push("")
+    p.push("# آیا رشته با یکی از پسوندهای فهرست پایان می‌یابد؟ فهرست تهی ⇒ false")
+    p.push("pub fn ends_with_any(s: Str, xs: [Str]) -> Bool:")
+    p.push("    var i = 0")
+    p.push("    while i < len(xs):")
+    p.push("        if ends_with(s, xs[i]):")
+    p.push("            return true")
+    p.push("        i = i + 1")
+    p.push("    return false")
+    p.push("")
+    p.push("# بلندترین پیشوند مشترک همهٔ اعضا که کوتاه‌تر از یک کمینه نباشد؛ وگرنه \"\"")
+    p.push("pub fn cover_prefix(xs: [Str], min_len: Int) -> Str:")
+    p.push("    let p = common_prefix_all(xs)")
+    p.push("    if min_len > 0 and len(p) < min_len:")
+    p.push("        return \"\"")
+    p.push("    return p")
+    p.push("")
     return p.join("\n")
 
 fn emb_64() -> Str:
@@ -45263,7 +45288,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "137932148-639614383"
+    return "512958936-125175970"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

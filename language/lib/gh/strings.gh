@@ -794,3 +794,28 @@ pub fn reverse_lines(text: Str) -> Str:
         out.push(body[i])
         i = i - 1
     return text_of_lines(out, text_had_trailing_newline(text))
+
+# آیا رشته با یکی از پیشوندهای فهرست آغاز می‌شود؟ فهرست تهی ⇒ false
+pub fn starts_with_any(s: Str, xs: [Str]) -> Bool:
+    var i = 0
+    while i < len(xs):
+        if starts_with(s, xs[i]):
+            return true
+        i = i + 1
+    return false
+
+# آیا رشته با یکی از پسوندهای فهرست پایان می‌یابد؟ فهرست تهی ⇒ false
+pub fn ends_with_any(s: Str, xs: [Str]) -> Bool:
+    var i = 0
+    while i < len(xs):
+        if ends_with(s, xs[i]):
+            return true
+        i = i + 1
+    return false
+
+# بلندترین پیشوند مشترک همهٔ اعضا که کوتاه‌تر از یک کمینه نباشد؛ وگرنه ""
+pub fn cover_prefix(xs: [Str], min_len: Int) -> Str:
+    let p = common_prefix_all(xs)
+    if min_len > 0 and len(p) < min_len:
+        return ""
+    return p
