@@ -440,6 +440,31 @@ pub fn insert_at[T](xs: [T], i: Int, x: T) -> [T]:
         out.push(e)
     return out
 
+# برداشتن عضو i؛ اندیس منفی یا بیرون از فهرست فهرست را بی‌تغییر برمی‌گرداند
+#   remove_at([1, 2, 3], 1)   # [1, 3]
+#   remove_at([1, 2, 3], 9)   # [1, 2, 3]
+pub fn remove_at[T](xs: [T], i: Int) -> [T]:
+    var out: [T] = []
+    var k = 0
+    while k < len(xs):
+        if k != i:
+            out.push(xs[k])
+        k = k + 1
+    return out
+
+# گذاشتن x در جایگاه i؛ اندیس بیرون از فهرست چیزی را عوض نمی‌کند
+#   replace_at([1, 2, 3], 1, 9)   # [1, 9, 3]
+pub fn replace_at[T](xs: [T], i: Int, x: T) -> [T]:
+    var out: [T] = []
+    var k = 0
+    while k < len(xs):
+        if k == i:
+            out.push(x)
+        else:
+            out.push(xs[k])
+        k = k + 1
+    return out
+
 # حذف تکرارها با نگه‌داشتن اولین جای هر عضو؛ ترتیب اصلی حفظ می‌شود
 #   dedupe(["a", "b", "a", "c", "b"])   # ["a", "b", "c"]
 pub fn dedupe[T](xs: [T]) -> [T]:

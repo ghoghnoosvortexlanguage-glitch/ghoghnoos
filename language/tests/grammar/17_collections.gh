@@ -126,6 +126,16 @@ print(insert_at(["b"], 0, "a"))
 let empty286: [Str] = []
 print(insert_at(empty286, 0, "x"))
 
+# برش ۳۴۶: برداشتن و جای‌گزینی عضو با اندیس
+print(remove_at([1, 2, 3], 1))
+print(remove_at([1, 2, 3], 0), remove_at([1, 2, 3], 2))
+print(remove_at([1, 2, 3], -1) == [1, 2, 3], remove_at([1, 2, 3], 9) == [1, 2, 3])
+let empty346: [Int] = []
+print(remove_at(empty346, 0))
+print(replace_at([1, 2, 3], 1, 9))
+print(replace_at([1, 2, 3], 0, 7), replace_at([1, 2, 3], 2, 5))
+print(replace_at(["a"], 9, "z"))
+
 let admin299 = set(["read", "write", "delete"])
 let viewer299 = set(["read"])
 print(viewer299.is_subset(admin299), admin299.is_subset(viewer299))

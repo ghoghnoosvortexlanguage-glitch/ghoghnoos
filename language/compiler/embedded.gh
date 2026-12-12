@@ -23902,6 +23902,31 @@ fn emb_48() -> Str:
     p.push("        out.push(e)")
     p.push("    return out")
     p.push("")
+    p.push("# برداشتن عضو i؛ اندیس منفی یا بیرون از فهرست فهرست را بی‌تغییر برمی‌گرداند")
+    p.push("#   remove_at([1, 2, 3], 1)   # [1, 3]")
+    p.push("#   remove_at([1, 2, 3], 9)   # [1, 2, 3]")
+    p.push("pub fn remove_at[T](xs: [T], i: Int) -> [T]:")
+    p.push("    var out: [T] = []")
+    p.push("    var k = 0")
+    p.push("    while k < len(xs):")
+    p.push("        if k != i:")
+    p.push("            out.push(xs[k])")
+    p.push("        k = k + 1")
+    p.push("    return out")
+    p.push("")
+    p.push("# گذاشتن x در جایگاه i؛ اندیس بیرون از فهرست چیزی را عوض نمی‌کند")
+    p.push("#   replace_at([1, 2, 3], 1, 9)   # [1, 9, 3]")
+    p.push("pub fn replace_at[T](xs: [T], i: Int, x: T) -> [T]:")
+    p.push("    var out: [T] = []")
+    p.push("    var k = 0")
+    p.push("    while k < len(xs):")
+    p.push("        if k == i:")
+    p.push("            out.push(x)")
+    p.push("        else:")
+    p.push("            out.push(xs[k])")
+    p.push("        k = k + 1")
+    p.push("    return out")
+    p.push("")
     p.push("# حذف تکرارها با نگه‌داشتن اولین جای هر عضو؛ ترتیب اصلی حفظ می‌شود")
     p.push("#   dedupe([\"a\", \"b\", \"a\", \"c\", \"b\"])   # [\"a\", \"b\", \"c\"]")
     p.push("pub fn dedupe[T](xs: [T]) -> [T]:")
@@ -45086,7 +45111,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "773626802-631490324"
+    return "469314103-306868565"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
