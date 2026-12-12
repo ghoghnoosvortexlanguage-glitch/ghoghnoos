@@ -24951,6 +24951,21 @@ fn emb_49() -> Str:
     p.push("        s = s + d")
     p.push("    return s")
     p.push("")
+    p.push("# وتر: sqrt(x²+y²) بدون سرریز میانی — ابتدا بر بزرگ‌تر تقسیم می‌شود؛ (0,0) می‌دهد 0.0")
+    p.push("pub fn hypot(x: Float, y: Float) -> Float:")
+    p.push("    let ax = abs_f(x)")
+    p.push("    let ay = abs_f(y)")
+    p.push("    let m = max_f(ax, ay)")
+    p.push("    if m == 0.0:")
+    p.push("        return 0.0")
+    p.push("    let r = min_f(ax, ay) / m")
+    p.push("    return m * sqrt(1.0 + r * r)")
+    p.push("")
+    p.push("# e^x برای استفادهٔ بیرونی؛ پیاده‌سازی همان exp داخلی است")
+    p.push("pub fn exp_f(x: Float) -> Float:")
+    p.push("    return exp(x)")
+    p.push("")
+    p.push("")
     return p.join("\n")
 
 fn emb_50() -> Str:
@@ -45162,7 +45177,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "964003733-630256033"
+    return "54113176-796557814"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -839,3 +839,18 @@ pub fn digit_sum(n: Int) -> Int:
     for d in digits_of(n):
         s = s + d
     return s
+
+# وتر: sqrt(x²+y²) بدون سرریز میانی — ابتدا بر بزرگ‌تر تقسیم می‌شود؛ (0,0) می‌دهد 0.0
+pub fn hypot(x: Float, y: Float) -> Float:
+    let ax = abs_f(x)
+    let ay = abs_f(y)
+    let m = max_f(ax, ay)
+    if m == 0.0:
+        return 0.0
+    let r = min_f(ax, ay) / m
+    return m * sqrt(1.0 + r * r)
+
+# e^x برای استفادهٔ بیرونی؛ پیاده‌سازی همان exp داخلی است
+pub fn exp_f(x: Float) -> Float:
+    return exp(x)
+

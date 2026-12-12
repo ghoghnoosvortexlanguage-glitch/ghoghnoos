@@ -95,3 +95,10 @@ print(variance_f([5.0]), variance_f([1.0, 2.0, 3.0]))
 print(variance_f([1.0, 3.0]), variance_f([2.0, 2.0, 2.0]))
 let empty348: [Float] = []
 print(variance_f(empty348), stdev_f(empty348))
+
+# برش ۳۴۹: وتر و نمایی
+print(hypot(3.0, 4.0), hypot(0.0, 0.0), hypot(-5.0, 12.0))
+print(hypot(1e200, 1e200) > 1.0e200)
+print(is_pow2(1), is_pow2(64), is_pow2(0), is_pow2(12))
+print(next_pow2(5), next_pow2(16), next_pow2(0))
+print(exp_f(0.0), exp_f(1.0), round_f(exp_f(-1.0) * 10000.0))
