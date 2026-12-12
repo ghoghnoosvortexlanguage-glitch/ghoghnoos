@@ -457,3 +457,14 @@ unsafe:
 print(img("/assets/a.png", "نمودار رشد"))
 print(img("https://example.com/x.png", "a \"b\" & c"))
 print(span("۱۲٪", "delta"), span("<b>", ""))
+
+# برش ۳۴۵: جابه‌جایی دو ستون و تغییر نام چند ستون
+let t345 = [["name", "age", "city"], ["a", "31", "tehran"], ["b", "2", "qom"]]
+print(csv_swap_cols(t345, 0, 2))
+print(csv_swap_cols(t345, 1, 1) == t345)
+print(csv_swap_cols(t345, 0, 9) == t345)
+print(csv_swap_cols([["h1", "h2", "h3"], ["only"]], 0, 1))
+print(csv_rename_cols(t345, [(1, "سن"), (2, "شهر")]))
+print(csv_rename_cols(t345, [(9, "x")]) == t345)
+let none345: [(Int, Str)] = []
+print(csv_rename_cols(t345, none345) == t345)

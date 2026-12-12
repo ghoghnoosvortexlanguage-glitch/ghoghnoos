@@ -19944,6 +19944,39 @@ fn emb_40() -> Str:
     p.push("        r = r + 1")
     p.push("    return out")
     p.push("")
+    p.push("")
+    p.push("# G420: جابه‌جایی دو ستون و تغییر نام چند ستون با هم")
+    p.push("#   csv_swap_cols(rows, 0, 2)                        # ستون اول و سوم جابه‌جا، سرصفحه هم")
+    p.push("#   csv_rename_cols(rows, [(1, \"سن\"), (2, \"شهر\")])   # چند نام ستون یک‌جا در سرصفحه")
+    p.push("")
+    p.push("# ستون‌های i و j در همهٔ ردیف‌ها (سرصفحه هم) جابه‌جا می‌شوند؛ ردیفی که یکی را ندارد دست‌نخورده می‌ماند")
+    p.push("fn csv_swap_cols(rows: [[Str]], i: Int, j: Int) -> [[Str]]:")
+    p.push("    var out: [[Str]] = []")
+    p.push("    for row in rows:")
+    p.push("        if i == j or i < 0 or j < 0 or i >= len(row) or j >= len(row):")
+    p.push("            out.push(row)")
+    p.push("        else:")
+    p.push("            var nr: [Str] = []")
+    p.push("            var c = 0")
+    p.push("            while c < len(row):")
+    p.push("                if c == i:")
+    p.push("                    nr.push(row[j])")
+    p.push("                else:")
+    p.push("                    if c == j:")
+    p.push("                        nr.push(row[i])")
+    p.push("                    else:")
+    p.push("                        nr.push(row[c])")
+    p.push("                c = c + 1")
+    p.push("            out.push(nr)")
+    p.push("    return out")
+    p.push("")
+    p.push("# جفت‌های (اندیس, نام) یکی‌یکی روی سرصفحه اعمال می‌شوند؛ ترتیب جفت‌ها مهم نیست")
+    p.push("fn csv_rename_cols(rows: [[Str]], pairs: [(Int, Str)]) -> [[Str]]:")
+    p.push("    var out: [[Str]] = rows")
+    p.push("    for p in pairs:")
+    p.push("        out = csv_rename_col(out, p.0, p.1)")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_41() -> Str:
@@ -45053,7 +45086,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "711806002-920423352"
+    return "773626802-631490324"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

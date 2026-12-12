@@ -501,3 +501,36 @@ fn csv_map_col(rows: [[Str]], i: Int, f: Fn(Str) -> Str) -> [[Str]]:
             out.push(nr)
         r = r + 1
     return out
+
+
+# G420: جابه‌جایی دو ستون و تغییر نام چند ستون با هم
+#   csv_swap_cols(rows, 0, 2)                        # ستون اول و سوم جابه‌جا، سرصفحه هم
+#   csv_rename_cols(rows, [(1, "سن"), (2, "شهر")])   # چند نام ستون یک‌جا در سرصفحه
+
+# ستون‌های i و j در همهٔ ردیف‌ها (سرصفحه هم) جابه‌جا می‌شوند؛ ردیفی که یکی را ندارد دست‌نخورده می‌ماند
+fn csv_swap_cols(rows: [[Str]], i: Int, j: Int) -> [[Str]]:
+    var out: [[Str]] = []
+    for row in rows:
+        if i == j or i < 0 or j < 0 or i >= len(row) or j >= len(row):
+            out.push(row)
+        else:
+            var nr: [Str] = []
+            var c = 0
+            while c < len(row):
+                if c == i:
+                    nr.push(row[j])
+                else:
+                    if c == j:
+                        nr.push(row[i])
+                    else:
+                        nr.push(row[c])
+                c = c + 1
+            out.push(nr)
+    return out
+
+# جفت‌های (اندیس, نام) یکی‌یکی روی سرصفحه اعمال می‌شوند؛ ترتیب جفت‌ها مهم نیست
+fn csv_rename_cols(rows: [[Str]], pairs: [(Int, Str)]) -> [[Str]]:
+    var out: [[Str]] = rows
+    for p in pairs:
+        out = csv_rename_col(out, p.0, p.1)
+    return out
