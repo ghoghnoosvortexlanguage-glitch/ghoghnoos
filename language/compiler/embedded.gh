@@ -16011,7 +16011,7 @@ fn emb_33() -> Str:
 fn emb_34() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
-    p.push("# Tested 2026-11-13 (D-111): bash scripts/argon2-test.sh, 20 checks green with the vectors of RFC 9106 section 5 (also run by scripts/ci.sh).")
+    p.push("# Tested 2026-11-13 (D-111): scripts/argon2-test.sh, 20 checks green with the vectors of RFC 9106 section 5 (also run by scripts/ci.sh).")
     p.push("# Argon2d, Argon2i and Argon2id (RFC 9106, version 0x13), written from the algorithm description of the RFC (sections 3.2 to 3.6)")
     p.push("# on top of gh.blake2: H0, the variable-length hash H', the memory matrix of lanes and slices, the reference block choice")
     p.push("# (section 3.4), the compression function G with its permutation P and the multiplication-hardened GB (BlaMka).")
@@ -23000,7 +23000,7 @@ fn emb_46() -> Str:
 fn emb_47() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
-    p.push("# Tested 2026-11-11 (D-108): bash scripts/kdf-test.sh, 11 checks green with the vectors of RFC 7914 (not the N = 16384 one; GH_KDF_FULL=1 runs it).")
+    p.push("# Tested 2026-11-11 (D-108): scripts/kdf-test.sh, 11 checks green with the vectors of RFC 7914 (not the N = 16384 one; GH_KDF_FULL=1 runs it).")
     p.push("# Password-based key derivation (G1103): PBKDF2 with HMAC-SHA-256 (RFC 8018 / 2898) and scrypt (RFC 7914), written from the")
     p.push("# algorithm descriptions of those RFCs; the test vectors of RFC 7914 (copied exactly from its text) are in")
     p.push("# language/tests/crypto/vectors_kdf.gh. Argon2id (RFC 9106) and PBKDF2 with other hashes are not here yet.")
@@ -24174,8 +24174,7 @@ fn emb_49() -> Str:
     p.push("        return Some(s[n / 2])")
     p.push("    return Some((s[n / 2 - 1] + s[n / 2]) / 2.0)")
     p.push("")
-    p.push("# صدک با میان‌یابی خطی بین دو رتبهٔ همسایه (روش پیش‌فرض numpy و")
-    p.push("# statistics.quantiles(method=\"inclusive\")): با k = (n-1)*p/100 مقدار")
+    p.push("# صدک با میان‌یابی خطی بین دو رتبهٔ همسایه: با k = (n-1)*p/100 مقدار")
     p.push("# s[floor(k)] + (s[ceil(k)] - s[floor(k)]) * (k - floor(k)) است.")
     p.push("# p بیرون از [0, 100] به نزدیک‌ترین سر بریده می‌شود (نه خطا)، فهرست خالی None،")
     p.push("# فهرست تک‌عضوی خودِ آن عضو برای هر p.")
@@ -31195,7 +31194,7 @@ fn emb_56() -> Str:
     p.push("fn code_block(code: Str, cls: Str) -> Str:")
     p.push("    return el(\"pre\", attr(\"class\", cls), el(\"code\", \"\", esc(code)))")
     p.push("")
-    p.push("# پیوند امن: نشانی باید http(s)، mailto، / یا # باشد؛ هر چیز دیگر (javascript:، data:) رد می‌شود")
+    p.push("# پیوند امن: نشانی باید http(s)، mailto، / یا # باشد؛ هر طرح دیگری (مثل data:) رد می‌شود")
     p.push("fn link(href: Str, label: Str, cls: Str) -> Str:")
     p.push("    let h = trim(href)")
     p.push("    let l = lower(h)")
@@ -35099,6 +35098,27 @@ fn emb_66() -> Str:
     p.push("    if m < 1 or m > 12:")
     p.push("        return \"\"")
     p.push("    return FA_MONTHS[m - 1]")
+    p.push("")
+    p.push("# کبیسه بودن سال شمسی: سال ۳۶۶ روز دارد و اسفندش ۳۰ روز است.")
+    p.push("#   jalali_leap_year(1403)  # true")
+    p.push("pub fn jalali_leap_year(jy: Int) -> Bool:")
+    p.push("    return jalali_leap(jy)")
+    p.push("")
+    p.push("# طول ماه شمسی، همان عددی که ساختن جدول ماه لازم دارد: ماه‌های ۱..۶ سی‌ویک روز،")
+    p.push("# ۷..۱۱ سی روز، و اسفند ۲۹ روز — در سال کبیسه ۳۰. ماه بیرون از ۱..۱۲ صفر می‌دهد.")
+    p.push("#   jalali_month_days(1403, 12)   # 30")
+    p.push("#   jalali_month_days(1404, 12)   # 29")
+    p.push("pub fn jalali_month_days(jy: Int, jm: Int) -> Int:")
+    p.push("    if jm < 1 or jm > 12:")
+    p.push("        return 0")
+    p.push("    return jalali_month_len(jy, jm)")
+    p.push("")
+    p.push("# نخستین روز ماه شمسی به‌صورت تاریخ میلادی؛ ماه بیرون از ۱..۱۲ خطای اجراست.")
+    p.push("#   let d = jalali_month_start(1405, 7)   # 2026-09-23")
+    p.push("pub fn jalali_month_start(jy: Int, jm: Int) -> Date:")
+    p.push("    if jm < 1 or jm > 12:")
+    p.push("        panic(\"time: ماه شمسی بیرون از ۱..۱۲: \\{jm}\")")
+    p.push("    return civil_from_jalali(jy, jm, 1)")
     p.push("")
     return p.join("\n")
 
@@ -44166,7 +44186,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "312052802-127872460"
+    return "920416693-613810236"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

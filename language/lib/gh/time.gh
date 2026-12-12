@@ -746,3 +746,24 @@ pub fn month_name_fa(m: Int) -> Str:
     if m < 1 or m > 12:
         return ""
     return FA_MONTHS[m - 1]
+
+# کبیسه بودن سال شمسی: سال ۳۶۶ روز دارد و اسفندش ۳۰ روز است.
+#   jalali_leap_year(1403)  # true
+pub fn jalali_leap_year(jy: Int) -> Bool:
+    return jalali_leap(jy)
+
+# طول ماه شمسی، همان عددی که ساختن جدول ماه لازم دارد: ماه‌های ۱..۶ سی‌ویک روز،
+# ۷..۱۱ سی روز، و اسفند ۲۹ روز — در سال کبیسه ۳۰. ماه بیرون از ۱..۱۲ صفر می‌دهد.
+#   jalali_month_days(1403, 12)   # 30
+#   jalali_month_days(1404, 12)   # 29
+pub fn jalali_month_days(jy: Int, jm: Int) -> Int:
+    if jm < 1 or jm > 12:
+        return 0
+    return jalali_month_len(jy, jm)
+
+# نخستین روز ماه شمسی به‌صورت تاریخ میلادی؛ ماه بیرون از ۱..۱۲ خطای اجراست.
+#   let d = jalali_month_start(1405, 7)   # 2026-09-23
+pub fn jalali_month_start(jy: Int, jm: Int) -> Date:
+    if jm < 1 or jm > 12:
+        panic("time: ماه شمسی بیرون از ۱..۱۲: \{jm}")
+    return civil_from_jalali(jy, jm, 1)

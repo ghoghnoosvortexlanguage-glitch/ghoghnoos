@@ -499,8 +499,7 @@ pub fn median(xs: [Float]) -> Option[Float]:
         return Some(s[n / 2])
     return Some((s[n / 2 - 1] + s[n / 2]) / 2.0)
 
-# صدک با میان‌یابی خطی بین دو رتبهٔ همسایه (روش پیش‌فرض numpy و
-# statistics.quantiles(method="inclusive")): با k = (n-1)*p/100 مقدار
+# صدک با میان‌یابی خطی بین دو رتبهٔ همسایه: با k = (n-1)*p/100 مقدار
 # s[floor(k)] + (s[ceil(k)] - s[floor(k)]) * (k - floor(k)) است.
 # p بیرون از [0, 100] به نزدیک‌ترین سر بریده می‌شود (نه خطا)، فهرست خالی None،
 # فهرست تک‌عضوی خودِ آن عضو برای هر p.

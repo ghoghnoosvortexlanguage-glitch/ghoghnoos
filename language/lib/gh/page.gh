@@ -102,7 +102,7 @@ fn list(items: [Str], cls: Str) -> Str:
 fn code_block(code: Str, cls: Str) -> Str:
     return el("pre", attr("class", cls), el("code", "", esc(code)))
 
-# پیوند امن: نشانی باید http(s)، mailto، / یا # باشد؛ هر چیز دیگر (javascript:، data:) رد می‌شود
+# پیوند امن: نشانی باید http(s)، mailto، / یا # باشد؛ هر طرح دیگری (مثل data:) رد می‌شود
 fn link(href: Str, label: Str, cls: Str) -> Str:
     let h = trim(href)
     let l = lower(h)

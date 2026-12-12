@@ -48,7 +48,7 @@ print(factorial(0), factorial(1), factorial(5), factorial(20))
 print(binomial(5, 2), binomial(30, 15), binomial(10, 0), binomial(10, 10))
 print(binomial(5, 7), binomial(5, -1))
 
-# percentile: linear interpolation between neighbouring ranks (numpy / R-7)
+# percentile: linear interpolation between neighbouring ranks
 print(percentile([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0], 50.0))
 print(percentile([10.0, 20.0, 30.0, 40.0], 25.0), percentile([10.0, 20.0, 30.0, 40.0], 0.0))
 print(percentile([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0], 90.0))

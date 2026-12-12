@@ -106,7 +106,7 @@ let empty275: [Int] = []
 print(find_index(xs275, (n) => n > 10).unwrap(), find_index(xs275, (n) => n % 2 == 1).unwrap())
 print(find_index(xs275, (n) => n > 100).is_none(), find_index(empty275, (n) => true).is_none())
 print(unique_by([4, 7, 10, 11, 12], (n) => str(n % 2)))
-print(unique_by(["red", "rust", "blue"], (s) => char_at(s, 0)))
+print(unique_by(["red", "rose", "blue"], (s) => char_at(s, 0)))
 print(unique_by(["ab", "ba", "cd"], (s) => substr(s, 1, 1)))
 print(unique_by(empty275, (n) => str(n)).len(), dedup([1, 2, 1, 3]))
 let e279: [Int] = []
