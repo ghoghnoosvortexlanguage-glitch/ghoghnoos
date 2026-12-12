@@ -24271,6 +24271,41 @@ fn emb_49() -> Str:
     p.push("        return 0")
     p.push("    return max_i(xs) - min_i(xs)")
     p.push("")
+    p.push("# فاکتوریل: n! برای n >= 0؛ عدد منفی تعریف نشده و سرریز Int خطای زمان اجراست،")
+    p.push("# چون 21! از ۶۴ بیت بیرون می‌زند و نتیجهٔ غلط بی‌صدا بدتر از توقف است.")
+    p.push("#   factorial(0)                        # 1")
+    p.push("#   factorial(20)                       # 2432902008176640000")
+    p.push("pub fn factorial(n: Int) -> Int:")
+    p.push("    if n < 0:")
+    p.push("        panic(\"math: فاکتوریل برای عدد منفی تعریف نشده است\")")
+    p.push("    var out = 1")
+    p.push("    var i = 2")
+    p.push("    while i <= n:")
+    p.push("        if out > 9223372036854775807 / i:")
+    p.push("            panic(\"math: فاکتوریل سرریز کرد\")")
+    p.push("        out = out * i")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
+    p.push("# ضریب دوجمله‌ای C(n, k): شمار راه‌های انتخاب k از n.")
+    p.push("# k بیرون از ۰..n صفر است؛ در محاسبه در هر گام تقسیم انجام می‌شود تا میانی‌ها کوچک بمانند.")
+    p.push("#   binomial(5, 2)                      # 10")
+    p.push("#   binomial(30, 15)                    # 155117520")
+    p.push("pub fn binomial(n: Int, k: Int) -> Int:")
+    p.push("    if n < 0:")
+    p.push("        panic(\"math: ضریب دوجمله‌ای برای n منفی تعریف نشده است\")")
+    p.push("    if k < 0 or k > n:")
+    p.push("        return 0")
+    p.push("    var kk = k")
+    p.push("    if n - k < kk:")
+    p.push("        kk = n - k")
+    p.push("    var out = 1")
+    p.push("    var i = 0")
+    p.push("    while i < kk:")
+    p.push("        out = out * (n - i) / (i + 1)")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_50() -> Str:
@@ -44058,7 +44093,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "580342461-167020623"
+    return "919588154-310796073"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

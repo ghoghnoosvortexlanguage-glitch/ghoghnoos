@@ -621,3 +621,38 @@ pub fn range_i(xs: [Int]) -> Int:
     if len(xs) == 0:
         return 0
     return max_i(xs) - min_i(xs)
+
+# فاکتوریل: n! برای n >= 0؛ عدد منفی تعریف نشده و سرریز Int خطای زمان اجراست،
+# چون 21! از ۶۴ بیت بیرون می‌زند و نتیجهٔ غلط بی‌صدا بدتر از توقف است.
+#   factorial(0)                        # 1
+#   factorial(20)                       # 2432902008176640000
+pub fn factorial(n: Int) -> Int:
+    if n < 0:
+        panic("math: فاکتوریل برای عدد منفی تعریف نشده است")
+    var out = 1
+    var i = 2
+    while i <= n:
+        if out > 9223372036854775807 / i:
+            panic("math: فاکتوریل سرریز کرد")
+        out = out * i
+        i = i + 1
+    return out
+
+# ضریب دوجمله‌ای C(n, k): شمار راه‌های انتخاب k از n.
+# k بیرون از ۰..n صفر است؛ در محاسبه در هر گام تقسیم انجام می‌شود تا میانی‌ها کوچک بمانند.
+#   binomial(5, 2)                      # 10
+#   binomial(30, 15)                    # 155117520
+pub fn binomial(n: Int, k: Int) -> Int:
+    if n < 0:
+        panic("math: ضریب دوجمله‌ای برای n منفی تعریف نشده است")
+    if k < 0 or k > n:
+        return 0
+    var kk = k
+    if n - k < kk:
+        kk = n - k
+    var out = 1
+    var i = 0
+    while i < kk:
+        out = out * (n - i) / (i + 1)
+        i = i + 1
+    return out
