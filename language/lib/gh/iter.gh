@@ -215,3 +215,55 @@ impl Cycle:
                     None:
                         var z: Option[Int] = None
                         return (z, Cycle(self.base, self.base, 0))
+
+# ------------- شمارنده‌ها: نزولی، تکرار یک مقدار، فیبوناچی -------------
+
+# شمارش نزولی: `down(3, 0)` می‌دهد ۳ ۲ ۱ ۰
+# اگر a کوچک‌تر از b باشد دنباله تهی است، نه حلقهٔ بی‌پایان
+pub struct Down:
+    i: Int
+    b: Int
+
+pub fn down(a: Int, b: Int) -> Down:
+    if a < b:
+        return Down(b, b + 1)
+    return Down(a, b)
+
+impl Down:
+    fn next(self) -> (Option[Int], Down):
+        if self.i < self.b:
+            var z: Option[Int] = None
+            return (z, self)
+        return (Some(self.i), Down(self.i - 1, self.b))
+
+# تکرار یک مقدار: `repeat_value(7, 3)` می‌دهد ۷ ۷ ۷؛ شمار صفر یا منفی چیزی نمی‌دهد
+pub struct Repeat:
+    v: Int
+    left: Int
+
+pub fn repeat_value(v: Int, n: Int) -> Repeat:
+    return Repeat(v, n)
+
+impl Repeat:
+    fn next(self) -> (Option[Int], Repeat):
+        if self.left <= 0:
+            var z: Option[Int] = None
+            return (z, self)
+        return (Some(self.v), Repeat(self.v, self.left - 1))
+
+# دنبالهٔ فیبوناچی کسول: `fib(6)` می‌دهد ۰ ۱ ۱ ۲ ۳ ۵
+# هر گام دو جمله را نگه می‌دارد و هیچ فهرستی نمی‌سازد
+pub struct Fib:
+    a: Int
+    b: Int
+    left: Int
+
+pub fn fib(n: Int) -> Fib:
+    return Fib(0, 1, n)
+
+impl Fib:
+    fn next(self) -> (Option[Int], Fib):
+        if self.left <= 0:
+            var z: Option[Int] = None
+            return (z, self)
+        return (Some(self.a), Fib(self.b, self.a + self.b, self.left - 1))
