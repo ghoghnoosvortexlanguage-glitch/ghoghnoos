@@ -408,3 +408,20 @@ fn csv_join_cols(rows: [[Str]], a: Int, b: Int, sep: Str, name: Str) -> [[Str]]:
         nr.push(csv_col_value(r, a) + sep + csv_col_value(r, b))
         out.push(nr)
     return out
+
+# جمع و میانگین یک ستون عددی کار اصلی گزارش‌هاست و کتابخانه نداشت.
+# خانه‌ای که عدد صحیح نیست (یا خالی است) صفر شمرده می‌شود؛ میانگین بر شمار ردیف‌های داده تقسیم می‌شود،
+# نه بر شمار خانه‌های عددی، تا «چند ردیف داشتیم» با «چند عدد داشتیم» قاطی نشود. تقسیم به سمت صفر بریده می‌شود.
+pub fn csv_sum_col(rows: [[Str]], col: Int) -> Int:
+    var s = 0
+    for r in csv_data(rows):
+        s = s + to_int_or(csv_col_value(r, col), 0)
+    return s
+
+pub fn csv_avg_col(rows: [[Str]], col: Int) -> Int:
+    var n = 0
+    for r in csv_data(rows):
+        n = n + 1
+    if n == 0:
+        return 0
+    return csv_sum_col(rows, col) / n

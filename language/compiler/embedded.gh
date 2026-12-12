@@ -19837,6 +19837,23 @@ fn emb_40() -> Str:
     p.push("        out.push(nr)")
     p.push("    return out")
     p.push("")
+    p.push("# جمع و میانگین یک ستون عددی کار اصلی گزارش‌هاست و کتابخانه نداشت.")
+    p.push("# خانه‌ای که عدد صحیح نیست (یا خالی است) صفر شمرده می‌شود؛ میانگین بر شمار ردیف‌های داده تقسیم می‌شود،")
+    p.push("# نه بر شمار خانه‌های عددی، تا «چند ردیف داشتیم» با «چند عدد داشتیم» قاطی نشود. تقسیم به سمت صفر بریده می‌شود.")
+    p.push("pub fn csv_sum_col(rows: [[Str]], col: Int) -> Int:")
+    p.push("    var s = 0")
+    p.push("    for r in csv_data(rows):")
+    p.push("        s = s + to_int_or(csv_col_value(r, col), 0)")
+    p.push("    return s")
+    p.push("")
+    p.push("pub fn csv_avg_col(rows: [[Str]], col: Int) -> Int:")
+    p.push("    var n = 0")
+    p.push("    for r in csv_data(rows):")
+    p.push("        n = n + 1")
+    p.push("    if n == 0:")
+    p.push("        return 0")
+    p.push("    return csv_sum_col(rows, col) / n")
+    p.push("")
     return p.join("\n")
 
 fn emb_41() -> Str:
@@ -44716,7 +44733,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "776216091-820055464"
+    return "879214131-855608387"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

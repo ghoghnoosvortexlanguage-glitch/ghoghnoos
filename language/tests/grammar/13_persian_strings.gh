@@ -400,3 +400,11 @@ print(mask_email("ali@gmail.com"))
 print(mask_email("ab@x.com"))
 print(mask_email("a@x.com"))
 print(mask_email("no-at-here"))
+
+# برش ۳۳۳: جمع و میانگین ستون عددی
+let m333 = csv_parse("شهر,مبلغ\nقم,1200\nتهران,800\nشیراز,x\n")
+print(csv_sum_col(m333, 1), csv_avg_col(m333, 1))
+print(csv_sum_col(m333, 0), csv_avg_col(m333, 0))
+print(csv_sum_col([], 0), csv_avg_col([], 0))
+let neg333 = csv_parse("v\n-50\n-101\n")
+print(csv_sum_col(neg333, 0), csv_avg_col(neg333, 0))
