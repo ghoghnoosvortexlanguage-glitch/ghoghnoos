@@ -711,3 +711,45 @@ pub fn prime_factors(n: Int) -> [Int]:
     if m > 1:
         out.push(m)
     return out
+
+# توان پیمانه‌ای نبود و هر برنامه توان‌رسانی دودویی خودش را می‌نوشت؛ نسخهٔ ساده با
+# توان بزرگ روی Int سرریز می‌کرد. پایهٔ منفی به باقی‌ماندهٔ مثبت تبدیل می‌شود تا خروجی در [0, m) بماند.
+pub fn pow_mod(base: Int, exp: Int, m: Int) -> Int:
+    if m <= 0:
+        return 0
+    var b = base % m
+    if b < 0:
+        b = b + m
+    var result = 1
+    var e = exp
+    while e > 0:
+        if e % 2 == 1:
+            result = (result * b) % m
+        b = (b * b) % m
+        e = e / 2
+    return result
+
+# وارون پیمانه‌ای با اقلیدس تعمیم‌یافته: کوچک‌ترین x ≥ 0 که a·x ≡ 1 (mod m).
+# اگر gcd(a, m) ≠ 1 وارون وجود ندارد و None برمی‌گردد؛ برای m ≤ 1 هم None.
+pub fn mod_inverse(a: Int, m: Int) -> Option[Int]:
+    if m <= 1:
+        return None
+    var t = 0
+    var newt = 1
+    var r = m
+    var newr = a % m
+    if newr < 0:
+        newr = newr + m
+    while newr != 0:
+        let q = r / newr
+        let tt = t - q * newt
+        t = newt
+        newt = tt
+        let tr = r - q * newr
+        r = newr
+        newr = tr
+    if r != 1:
+        return None
+    if t < 0:
+        t = t + m
+    return Some(t)

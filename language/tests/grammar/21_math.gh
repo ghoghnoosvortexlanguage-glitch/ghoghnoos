@@ -63,3 +63,12 @@ print(prime_factors(360))
 print(prime_factors(1024))
 print(prime_factors(97))
 print(prime_factors(1), prime_factors(0))
+
+# برش ۳۲۷: توان و وارون پیمانه‌ای
+print(pow_mod(2, 10, 1000))
+print(pow_mod(3, 200, 1000000007))
+print(pow_mod(-2, 3, 5))
+print(pow_mod(5, 0, 7))
+print(pow_mod(7, 3, 0))
+print(str(mod_inverse(3, 11)), str(mod_inverse(10, 17)), str(mod_inverse(-3, 11)))
+print(str(mod_inverse(6, 9)), str(mod_inverse(1, 1)))
