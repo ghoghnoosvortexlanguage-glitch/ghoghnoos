@@ -33,6 +33,14 @@ pub unsafe fn append(path: Str, text: Str) -> Bool:
 pub unsafe fn size(path: Str) -> Int:
     return file_size(path)
 
+# یک خط به پایان فایل (فایل را می‌سازد اگر نبود). اگر متن موجود با خط نو تمام نشده باشد
+# اول یک خط نو می‌گذارد تا خط تازه به خط پیشین نچسبد؛ `true` یعنی نوشته شد.
+pub unsafe fn append_line(path: Str, line: Str) -> Bool:
+    let cur = read(path)
+    if len(cur) > 0 and not ends_with(cur, "\n"):
+        return append(path, "\n" + line + "\n")
+    return append(path, line + "\n")
+
 # حذف فایل؛ `true` یعنی رفت.
 pub unsafe fn remove(path: Str) -> Bool:
     return del_file(path) == 0

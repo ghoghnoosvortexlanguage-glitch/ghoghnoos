@@ -439,3 +439,16 @@ print(sort_lines("") == "", reverse_lines("") == "")
 print(sort_lines("z\ny\nx\n") == sort_lines("x\nz\ny\n"))
 print(sort_lines("b\na") == "a\nb", reverse_lines("1\n2\n3") == "3\n2\n1")
 print(sort_lines("b\n\na\n") == "\na\nb\n")
+
+# برش ۳۴۲: افزودن یک خط به پایان فایل
+unsafe:
+    let fp342 = "/tmp/gh-fs-342.txt"
+    remove(fp342)
+    print(append_line(fp342, "a"), read(fp342))
+    print(append_line(fp342, "b"), read(fp342))
+    write(fp342, "x")
+    print(append_line(fp342, "y"), read(fp342))
+    write(fp342, "")
+    print(append_line(fp342, "z"), read(fp342))
+    remove(fp342)
+    print(exists(fp342))

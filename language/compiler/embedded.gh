@@ -21430,6 +21430,14 @@ fn emb_43() -> Str:
     p.push("pub unsafe fn size(path: Str) -> Int:")
     p.push("    return file_size(path)")
     p.push("")
+    p.push("# یک خط به پایان فایل (فایل را می‌سازد اگر نبود). اگر متن موجود با خط نو تمام نشده باشد")
+    p.push("# اول یک خط نو می‌گذارد تا خط تازه به خط پیشین نچسبد؛ `true` یعنی نوشته شد.")
+    p.push("pub unsafe fn append_line(path: Str, line: Str) -> Bool:")
+    p.push("    let cur = read(path)")
+    p.push("    if len(cur) > 0 and not ends_with(cur, \"\\n\"):")
+    p.push("        return append(path, \"\\n\" + line + \"\\n\")")
+    p.push("    return append(path, line + \"\\n\")")
+    p.push("")
     p.push("# حذف فایل؛ `true` یعنی رفت.")
     p.push("pub unsafe fn remove(path: Str) -> Bool:")
     p.push("    return del_file(path) == 0")
@@ -45027,7 +45035,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "775013916-763859065"
+    return "376331310-991943248"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
