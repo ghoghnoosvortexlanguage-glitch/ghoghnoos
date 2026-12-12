@@ -32,3 +32,12 @@ print(seconds_to_minutes(seconds(90)).value)
 print(seconds_to_minutes(seconds(59)).value)
 print(seconds_to_minutes(seconds(3600)).value)
 print(minutes(7).value)
+
+# برش ۳۲۳: ساعت — برگشت به دقیقه به سمت صفر بریده می‌شود
+print(hours_to_minutes(hours(2)).value)
+print(hours_to_minutes(hours(0)).value)
+print(minutes_to_hours(minutes(150)).value)
+print(minutes_to_hours(minutes(59)).value)
+print(minutes_to_hours(minutes(1440)).value)
+print(hours(5).value)
+print(minutes_to_seconds(hours_to_minutes(hours(1))).value)

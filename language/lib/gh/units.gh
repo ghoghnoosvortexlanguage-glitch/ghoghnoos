@@ -16,6 +16,7 @@ pub newtype Kilometers = Int
 pub newtype Seconds = Int
 pub newtype Millis = Int
 pub newtype Minutes = Int
+pub newtype Hours = Int
 pub newtype Grams = Int
 pub newtype Kilos = Int
 pub newtype MetersPerSecond = Int
@@ -119,3 +120,16 @@ pub fn minutes_to_seconds(m: Minutes) -> Seconds:
 
 pub fn seconds_to_minutes(s: Seconds) -> Minutes:
     return Minutes(s.value / 60)
+
+# ---------------- ساعت ----------------
+
+# همان شکاف دقیقه، یک پله بالاتر: گزارش‌ها ساعت می‌خواهند و دوباره تقسیم دستی می‌شد.
+# برگشت به دقیقه مثل بقیهٔ تبدیل‌ها به سمت صفر بریده می‌شود.
+pub fn hours(n: Int) -> Hours:
+    return Hours(n)
+
+pub fn hours_to_minutes(h: Hours) -> Minutes:
+    return Minutes(h.value * 60)
+
+pub fn minutes_to_hours(m: Minutes) -> Hours:
+    return Hours(m.value / 60)

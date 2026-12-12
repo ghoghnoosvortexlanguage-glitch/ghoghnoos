@@ -12543,3 +12543,22 @@ print(seconds_to_minutes(seconds(59)).value)
 ```
 
 تبدیل مثل بقیهٔ تبدیل‌های این ماژول روی `Int` است، پس ثانیه به دقیقه به سمت صفر بریده می‌شود (۹۰ ثانیه یک دقیقه، ۵۹ ثانیه صفر دقیقه)، نه گرد.
+
+## مرجع ۲۴۶ — واحد ساعت: `hours_to_minutes` و `minutes_to_hours` در `gh.units`
+
+یک پله بالاتر از دقیقه: گزارش دوره‌ای ساعت می‌خواهد و برگشت ساعت به دقیقه هم مثل دقیقه به ثانیه بریده می‌شود، نه گرد.
+
+```ghoghnoos
+import gh.units
+
+print(hours_to_minutes(hours(2)).value)
+print(minutes_to_hours(minutes(150)).value)
+print(minutes_to_seconds(hours_to_minutes(hours(1))).value)
+```
+```text
+120
+2
+3600
+```
+
+چون هر سه واحد از یک خانواده‌اند، ترکیبشان هم نوع‌دار می‌ماند: یک ساعت به دقیقه و سپس به ثانیه می‌شود ۳۶۰۰، بدون هیچ عدد جادویی در کد برنامه.
