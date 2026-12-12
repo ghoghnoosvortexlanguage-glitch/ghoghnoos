@@ -194,3 +194,12 @@ print(len(md))
 print(md[0].year, md[0].month, md[0].day, weekday_name_fa(md[0]))
 print(len(jalali_month_dates(1403, 12)))
 print(jalali_month_first_weekday(1405, 9), jalali_month_first_weekday(1405, 1))
+
+# جابه‌جایی ماه شمسی و فصل
+let ma = jalali_month_add(1405, 12, 1)
+print(ma.year, ma.month, ma.day)
+let mb = jalali_month_add(1405, 1, -1)
+print(mb.year, mb.month, mb.day)
+let mc = jalali_month_add(1405, 9, 25)
+print(mc.year, mc.month)
+print(jalali_season(1), jalali_season(4), jalali_season(7), jalali_season(12))

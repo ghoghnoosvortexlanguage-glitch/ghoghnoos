@@ -35224,6 +35224,29 @@ fn emb_66() -> Str:
     p.push("pub fn jalali_month_first_weekday(jy: Int, jm: Int) -> Int:")
     p.push("    return weekday_index_fa(jalali_month_start(jy, jm))")
     p.push("")
+    p.push("# جابه‌جایی ماه شمسی با n ماه جلو یا عقب؛ سال خودش می‌گردد. روز همیشه یکم است،")
+    p.push("# چون مقصد ممکن است ۳۰ روز داشته باشد و ۳۱ آذر در شهریور وجود ندارد.")
+    p.push("#   jalali_month_add(1405, 12, 1)    # 1406/01/01")
+    p.push("#   jalali_month_add(1405, 1, -1)    # 1404/12/01")
+    p.push("pub fn jalali_month_add(jy: Int, jm: Int, n: Int) -> Jalali:")
+    p.push("    if jm < 1 or jm > 12:")
+    p.push("        panic(\"time: ماه شمسی بیرون از ۱..۱۲: \\{jm}\")")
+    p.push("    let idx = jy * 12 + (jm - 1) + n")
+    p.push("    return Jalali(year: f_div(idx, 12), month: f_mod(idx, 12) + 1, day: 1)")
+    p.push("")
+    p.push("# فصل شمسی: ۱..۳ بهار، ۴..۶ تابستان، ۷..۹ پاییز، ۱۰..۱۲ زمستان.")
+    p.push("#   jalali_season(7)   # \"پاییز\"")
+    p.push("pub fn jalali_season(jm: Int) -> Str:")
+    p.push("    if jm < 1 or jm > 12:")
+    p.push("        panic(\"time: ماه شمسی بیرون از ۱..۱۲: \\{jm}\")")
+    p.push("    if jm <= 3:")
+    p.push("        return \"بهار\"")
+    p.push("    if jm <= 6:")
+    p.push("        return \"تابستان\"")
+    p.push("    if jm <= 9:")
+    p.push("        return \"پاییز\"")
+    p.push("    return \"زمستان\"")
+    p.push("")
     p.push("# بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.")
     p.push("#   duration_parts(90061)   # [1, 1, 1, 1]")
     p.push("pub fn duration_parts(secs: Int) -> [Int]:")
@@ -44319,7 +44342,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "526651639-892258297"
+    return "144588603-459214924"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

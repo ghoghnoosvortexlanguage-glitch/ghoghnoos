@@ -872,6 +872,29 @@ pub fn jalali_month_dates(jy: Int, jm: Int) -> [Date]:
 pub fn jalali_month_first_weekday(jy: Int, jm: Int) -> Int:
     return weekday_index_fa(jalali_month_start(jy, jm))
 
+# جابه‌جایی ماه شمسی با n ماه جلو یا عقب؛ سال خودش می‌گردد. روز همیشه یکم است،
+# چون مقصد ممکن است ۳۰ روز داشته باشد و ۳۱ آذر در شهریور وجود ندارد.
+#   jalali_month_add(1405, 12, 1)    # 1406/01/01
+#   jalali_month_add(1405, 1, -1)    # 1404/12/01
+pub fn jalali_month_add(jy: Int, jm: Int, n: Int) -> Jalali:
+    if jm < 1 or jm > 12:
+        panic("time: ماه شمسی بیرون از ۱..۱۲: \{jm}")
+    let idx = jy * 12 + (jm - 1) + n
+    return Jalali(year: f_div(idx, 12), month: f_mod(idx, 12) + 1, day: 1)
+
+# فصل شمسی: ۱..۳ بهار، ۴..۶ تابستان، ۷..۹ پاییز، ۱۰..۱۲ زمستان.
+#   jalali_season(7)   # "پاییز"
+pub fn jalali_season(jm: Int) -> Str:
+    if jm < 1 or jm > 12:
+        panic("time: ماه شمسی بیرون از ۱..۱۲: \{jm}")
+    if jm <= 3:
+        return "بهار"
+    if jm <= 6:
+        return "تابستان"
+    if jm <= 9:
+        return "پاییز"
+    return "زمستان"
+
 # بخش‌های یک مدت: [روز، ساعت، دقیقه، ثانیه]. مدت منفی خطای اجراست.
 #   duration_parts(90061)   # [1, 1, 1, 1]
 pub fn duration_parts(secs: Int) -> [Int]:

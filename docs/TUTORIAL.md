@@ -12464,3 +12464,25 @@ print(jalali_month_first_weekday(1405, 9))
 2026 11 22 یکشنبه
 1
 ```
+
+## مرجع ۲۴۲ — جابه‌جایی ماه شمسی و فصل: `jalali_month_add` و `jalali_season` در `gh.time`
+
+`date_add_months` روی تاریخ میلادی کار می‌کرد؛ برای «سه ماه بعد از آبان ۱۴۰۵» هر برنامه باید خودش ماه‌ها را می‌شمرد و سال را می‌گرداند. نام فصل هم جایی نبود.
+
+- `jalali_month_add(jy, jm, n)`: `n` ماه جلو یا عقب، با گردش سال؛ روز همیشه یکم است، چون مقصد ممکن است ۳۰ روز داشته باشد.
+- `jalali_season(jm)`: «بهار» (۱..۳)، «تابستان» (۴..۶)، «پاییز» (۷..۹)، «زمستان» (۱۰..۱۲)؛ ماه بیرون از ۱..۱۲ خطای اجراست.
+
+```ghoghnoos
+import gh.time
+
+let a = jalali_month_add(1405, 12, 1)
+print(a.year, a.month, a.day)
+let b = jalali_month_add(1405, 1, -1)
+print(b.year, b.month, b.day)
+print(jalali_season(7))
+```
+```text
+1406 1 1
+1404 12 1
+پاییز
+```
