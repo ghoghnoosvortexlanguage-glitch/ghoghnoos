@@ -14337,3 +14337,41 @@ q=a%20b&page=2
 - مقدار رمزگذاری‌شده باز می‌گردد: `%D8%B3%D9%84%D8%A7%D9%85` ⇒ «سلام» و `+` ⇒ فاصله (`a+b=c+d` ⇒ `a b|c d`).
 - `flag=` مقدار تهی می‌دهد، نه خطا؛ هر جفت دو خانه دارد تا خواننده بی‌بررسی `p[i][1]` بخواند.
 - دور کامل با `uri_query_build` صورت بهینه را عیناً برمی‌گرداند: `q=a%20b&page=2`.
+
+## مرجع ۳۰۴ — منشأ و درگاه: `uri_origin`، `uri_default_port` و `uri_effective_port`
+
+`uri_origin` نشانی را به سه‌تکهٔ طرح و میزبان و درگاه (اگر نوشته شده باشد) کوتاه می‌کند و کاربر و رمز و مسیر و پرسش و قطعه را می‌اندازد؛ همین سه‌تکه مرز امنیتی مرورگر است. `uri_default_port` درگاه پیش‌فرض هر طرح را می‌دهد و `uri_effective_port` درگاه نوشته‌شده یا پیش‌فرض را — هر دو رشته، تا «درگاه نیست» با «درگاه ۰» اشتباه نشود.
+
+```ghoghnoos
+import gh.uri
+
+fn main():
+    print(uri_origin("https://user:pw@Example.COM:8443/a?b#c"))
+    print(uri_origin("http://example.com/a"))
+    print("[" + uri_origin("/only/path") + "]")
+    print(uri_default_port("HTTPS://x"))
+    print(uri_default_port("ws://x"))
+    print("[" + uri_default_port("gemini://x") + "]")
+    print(uri_effective_port("http://x:8080"))
+    print(uri_effective_port("HTTPS://x"))
+    print("[" + uri_effective_port("mailto:a@b") + "]")
+
+main()
+```
+```text
+https://Example.COM:8443
+http://example.com
+[]
+443
+80
+[]
+8080
+443
+[]
+```
+
+- کاربر و رمز از منشأ می‌افتند: `https://user:pw@Example.COM:8443/a?b#c` ⇒ `https://Example.COM:8443`؛ حروف میزبان دست‌نخورده می‌مانند.
+- نشانی نسبی منشأ ندارد و تهی می‌دهد؛ تهی با `/` یا با نام میزبان یکی نیست.
+- مقایسهٔ طرح بی‌حساسیت به حروف است: `HTTPS://x` درگاه ۴۴۳ می‌گیرد و `ws` درگاه ۸۰.
+- درگاهی که در نشانی نوشته شده بر پیش‌فرض مقدم است (`:8080` ⇒ `8080`)؛ طرح ناشناخته پیش‌فرض ندارد و تهی می‌دهد.
+- `uri_effective_port` رشته می‌دهد تا درگاه نبودن با درگاه ۰ اشتباه نشود، درست برخلاف `uri_port` که عدد ۰ می‌دهد.
