@@ -181,3 +181,111 @@ fn money_div_round(a: Int, d: Int) -> Int:
 
 pub fn money_pct(a: Int, pct: Int) -> Int:
     return money_div_round(a * pct, 100)
+
+# --- مالیات پله‌ای، تبدیل ارز و تقسیم نسبی (برش ۳۷۲) ---
+#   money_tax_brackets(amount, caps, rates)  # مالیات پله‌ای: caps مرزهای بالا و rates درصد هر پله
+#   money_convert(a, num, den)               # تبدیل با نرخ num/den و گرد کردن نیم‌بالا
+#   money_allocate(total, weights)           # سهم نسبی به وزن‌های صحیح، جمعش دقیقاً total
+# در money_tax_brackets شمار مرزها باید یکی کم‌تر از شمار درصدها باشد: پلهٔ نخست تا caps[0]،
+# پلهٔ دوم تا caps[1] و پلهٔ آخر بی‌کران است. هر پله جداگانه گرد می‌شود (گرد کردن پله‌به‌پله
+# از جمع کل مالیات قاعدهٔ رایج اسناد مالی است). مرزها باید مثبت و صعودی باشند وگرنه ۰.
+# money_convert با den <= 0 صفر می‌دهد. money_allocate با وزن منفی یا جمع وزن صفر فهرست تهی
+# می‌دهد و باقی‌مانده را یک‌واحد‌یکی به بزرگ‌ترین باقیمانده‌ها می‌دهد (هم‌ارز ← اندیس کمتر).
+
+pub fn money_tax_brackets(amount: Int, caps: [Int], rates: [Int]) -> Int:
+    if len(rates) == 0 or len(caps) != len(rates) - 1:
+        return 0
+    var i = 0
+    while i < len(caps):
+        if caps[i] <= 0:
+            return 0
+        if i > 0 and caps[i] <= caps[i - 1]:
+            return 0
+        i = i + 1
+    var neg = false
+    var v = amount
+    if v < 0:
+        neg = true
+        v = -v
+    var tax = 0
+    var lo = 0
+    var b = 0
+    while b < len(caps):
+        let hi = caps[b]
+        if v > lo:
+            var part = v
+            if part > hi:
+                part = hi
+            part = part - lo
+            if part > 0:
+                tax = tax + money_div_round(part * rates[b], 100)
+        lo = hi
+        b = b + 1
+    if v > lo:
+        tax = tax + money_div_round((v - lo) * rates[b], 100)
+    if neg:
+        return -tax
+    return tax
+
+pub fn money_convert(a: Int, num: Int, den: Int) -> Int:
+    if den <= 0:
+        return 0
+    return money_div_round(a * num, den)
+
+pub fn money_allocate(total: Int, weights: [Int]) -> [Int]:
+    var out: [Int] = []
+    let n = len(weights)
+    if n == 0:
+        return out
+    var sum_w = 0
+    var i = 0
+    while i < n:
+        if weights[i] < 0:
+            var none: [Int] = []
+            return none
+        sum_w = sum_w + weights[i]
+        i = i + 1
+    if sum_w == 0:
+        return out
+    var neg = false
+    var v = total
+    if v < 0:
+        neg = true
+        v = -v
+    var given = 0
+    var parts: [Int] = []
+    var rems: [Int] = []
+    i = 0
+    while i < n:
+        let share = (v * weights[i]) / sum_w
+        parts.push(share)
+        rems.push(v * weights[i] - share * sum_w)
+        given = given + share
+        i = i + 1
+    var left = v - given
+    var taken: [Bool] = []
+    i = 0
+    while i < n:
+        taken.push(false)
+        i = i + 1
+    while left > 0:
+        var best = -1
+        i = 0
+        while i < n:
+            if not taken[i]:
+                if best < 0 or rems[i] > rems[best]:
+                    best = i
+            i = i + 1
+        if best < 0:
+            best = 0
+        taken[best] = true
+        parts[best] = parts[best] + 1
+        left = left - 1
+    i = 0
+    while i < n:
+        if neg:
+            out.push(-parts[i])
+        else:
+            out.push(parts[i])
+        i = i + 1
+    return out
