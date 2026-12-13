@@ -1,0 +1,183 @@
+# پول با واحد خرد: همه‌چیز عدد صحیح است، هیچ اعشاری در کار نیست
+#   money_pow10(n)              # 10^n برای n >= 0 (n منفی ← ۱)
+#   money_parse(text, dec)      # متن پول ← واحد خرد؛ «,» و فاصله نادیده، dec رقم اعشار
+#   money_format(minor, dec)    # واحد خرد ← متن با جداکنندهٔ هزارگان و dec رقم اعشار
+#   money_add(a, b)، money_sub(a, b)، money_neg(a)
+#   money_mul_qty(a, n)         # ضرب در تعداد
+#   money_split(total, n)       # n سهم که جمعشان دقیقاً total است
+#   money_div_round(a, d)       # تقسیم با گرد کردن نیم‌بالا و دور از صفر
+#   money_pct(a, pct)           # درصد با همان گرد کردن
+#   money_round_half_up(a, step)# گرد کردن به مضرب step، نیم‌بالا و دور از صفر
+#   money_cmp(a, b)             # -۱، ۰، ۱
+# قاعده‌ها: متن نامعتبر (تهی، نویسهٔ غیررقمی، بیش از dec رقم اعشار، تنها علامت) ← ۰ در
+# money_parse؛ گرد کردن همیشه دور از صفر است تا بدهی و طلب متقارن بمانند؛ تقسیم سهم‌ها
+# باقی‌مانده را یک‌یکی به سهم‌های نخست می‌دهد تا جمع سهم‌ها هرگز یک واحد کم یا زیاد نشود.
+
+pub fn money_pow10(n: Int) -> Int:
+    if n <= 0:
+        return 1
+    var out = 1
+    var i = 0
+    while i < n:
+        out = out * 10
+        i = i + 1
+    return out
+
+pub fn money_parse(text: Str, dec: Int) -> Int:
+    let places = money_pow10(dec)
+    var neg = false
+    var seen_digit = false
+    var seen_dot = false
+    var whole = 0
+    var frac = 0
+    var fd = 0
+    var i = 0
+    while i < len(text):
+        let c = text[i]
+        if c == "-":
+            if seen_digit:
+                return 0
+            neg = true
+        else:
+            if c == "+":
+                if seen_digit:
+                    return 0
+            else:
+                if c == "," or c == " ":
+                    seen_dot = seen_dot
+                else:
+                    if c == ".":
+                        if seen_dot or dec == 0:
+                            return 0
+                        seen_dot = true
+                    else:
+                        let d = ord(c) - 48
+                        if d < 0 or d > 9:
+                            return 0
+                        seen_digit = true
+                        if seen_dot:
+                            if fd >= dec:
+                                return 0
+                            frac = frac * 10 + d
+                            fd = fd + 1
+                        else:
+                            whole = whole * 10 + d
+        i = i + 1
+    if not seen_digit:
+        return 0
+    if fd > 0:
+        var pad = fd
+        while pad < dec:
+            frac = frac * 10
+            pad = pad + 1
+    let minor = whole * places + frac
+    if neg:
+        return -minor
+    return minor
+
+fn money_group(n: Int) -> Str:
+    let s = "\{n}"
+    var out = ""
+    var count = 0
+    var i = len(s) - 1
+    while i >= 0:
+        out = "\{s[i]}\{out}"
+        count = count + 1
+        if count % 3 == 0 and i > 0:
+            out = ",\{out}"
+        i = i - 1
+    return out
+
+pub fn money_format(minor: Int, dec: Int) -> Str:
+    let places = money_pow10(dec)
+    var neg = false
+    var v = minor
+    if v < 0:
+        neg = true
+        v = -v
+    let whole = v / places
+    let frac = v % places
+    var out = money_group(whole)
+    if dec > 0:
+        var digits = "\{frac}"
+        while len(digits) < dec:
+            digits = "0\{digits}"
+        out = "\{out}.\{digits}"
+    if neg:
+        return "-\{out}"
+    return out
+
+pub fn money_add(a: Int, b: Int) -> Int:
+    return a + b
+
+pub fn money_sub(a: Int, b: Int) -> Int:
+    return a - b
+
+pub fn money_neg(a: Int) -> Int:
+    return -a
+
+pub fn money_mul_qty(a: Int, n: Int) -> Int:
+    return a * n
+
+pub fn money_cmp(a: Int, b: Int) -> Int:
+    if a < b:
+        return -1
+    if a > b:
+        return 1
+    return 0
+
+pub fn money_split(total: Int, n: Int) -> [Int]:
+    var out: [Int] = []
+    if n <= 0:
+        return out
+    var neg = false
+    var v = total
+    if v < 0:
+        neg = true
+        v = -v
+    let base = v / n
+    let rem = v % n
+    var i = 0
+    while i < n:
+        var part = base
+        if i < rem:
+            part = part + 1
+        if neg:
+            part = -part
+        out.push(part)
+        i = i + 1
+    return out
+
+pub fn money_round_half_up(a: Int, step: Int) -> Int:
+    if step <= 1:
+        return a
+    var neg = false
+    var v = a
+    if v < 0:
+        neg = true
+        v = -v
+    let q = v / step
+    let r = v % step
+    var out = q * step
+    if r * 2 >= step:
+        out = out + step
+    if neg:
+        out = -out
+    return out
+
+fn money_div_round(a: Int, d: Int) -> Int:
+    var neg = false
+    var v = a
+    if v < 0:
+        neg = true
+        v = -v
+    var q = v / d
+    let r = v % d
+    if r * 2 >= d:
+        q = q + 1
+    if neg:
+        return -q
+    return q
+
+pub fn money_pct(a: Int, pct: Int) -> Int:
+    return money_div_round(a * pct, 100)
