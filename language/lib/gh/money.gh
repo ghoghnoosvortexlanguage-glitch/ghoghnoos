@@ -289,3 +289,47 @@ pub fn money_allocate(total: Int, weights: [Int]) -> [Int]:
             out.push(parts[i])
         i = i + 1
     return out
+
+# --- سبد خرید روی واحد خرد (برش ۳۷۳) ---
+#   money_sum(xs)                    # جمع فهرست مبالغ
+#   money_discount(a, pct)           # پس از کسر درصد تخفیف
+#   money_cart(lines, discount_pct, shipping, caps, rates)  # [زیرجمع، تخفیف، مالیات، ارسال، کل]
+# هر سطر سبد [[بها, تعداد], ...] است؛ سطر کم‌تر از دو خانه صفر می‌شمارد و تعداد منفی
+# (برگشت کالا) از جمع کم می‌کند. ترتیب محاسبه: زیرجمع = جمع بها×تعداد، تخفیف روی زیرجمع،
+# مالیات پله‌ای روی مبلغ پس از تخفیف، و کل = پس از تخفیف + مالیات + ارسال. تخفیف بیش از ۱۰۰٪
+# پذیرفته نمی‌شود و در آن حالت فقط زیرجمع و صفرها برمی‌گردد تا مبلغ منفی ساخته نشود.
+
+pub fn money_sum(xs: [Int]) -> Int:
+    var s = 0
+    for x in xs:
+        s = s + x
+    return s
+
+pub fn money_discount(a: Int, pct: Int) -> Int:
+    return a - money_pct(a, pct)
+
+pub fn money_cart(lines: [[Int]], discount_pct: Int, shipping: Int, caps: [Int], rates: [Int]) -> [Int]:
+    var out: [Int] = []
+    var subtotal = 0
+    var i = 0
+    while i < len(lines):
+        let line = lines[i]
+        if len(line) >= 2:
+            subtotal = subtotal + line[0] * line[1]
+        i = i + 1
+    if discount_pct < 0 or discount_pct > 100:
+        out.push(subtotal)
+        out.push(0)
+        out.push(0)
+        out.push(0)
+        out.push(subtotal)
+        return out
+    let off = money_pct(subtotal, discount_pct)
+    let net = subtotal - off
+    let tax = money_tax_brackets(net, caps, rates)
+    out.push(subtotal)
+    out.push(off)
+    out.push(tax)
+    out.push(shipping)
+    out.push(net + tax + shipping)
+    return out
