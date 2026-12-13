@@ -1,0 +1,178 @@
+# هندسهٔ صفحهٔ صحیح: نقطه، فاصله، جهت، مساحت و درون‌سنجی
+# نقطه جفت (x, y) است و چندضلعی فهرستی از نقطه‌ها: [[x0, y0], [x1, y1], ...]
+#   geo_dist2(ax, ay, bx, by)          # مربع فاصله
+#   geo_dist(ax, ay, bx, by)           # فاصلهٔ صحیح (کف ریشهٔ مربع فاصله)
+#   geo_manhattan(ax, ay, bx, by)      # فاصلهٔ منهتن
+#   geo_cross(ox, oy, ax, ay, bx, by)  # ضرب خارجی دو بردار از نقطهٔ o
+#   geo_orient(ox, oy, ax, ay, bx, by) # ۱ چپ‌گرد، −۱ راست‌گرد، ۰ هم‌خط
+#   geo_collinear(ox, oy, ax, ay, bx, by) # آیا سه نقطه هم‌خط‌اند
+#   geo_on_segment(ax, ay, bx, by, px, py) # آیا p روی پارهٔ ab است
+#   geo_area2(poly)                    # دو برابر مساحت علامت‌دار (قاعدهٔ کفشی)
+#   geo_abs_area2(poly)                # قدر مطلق دو برابر مساحت
+#   geo_perimeter(poly)                # محیط با فاصلهٔ صحیح هر ضلع
+#   geo_bbox(points)                   # [[minx, miny], [maxx, maxy]]؛ تهی ← []
+#   geo_centroid2(poly)                # دو برابر مجموع وزنی مرکز جرم: [sx, sy]
+#   geo_inside(poly, x, y)             # درون چندضلعی، با مرز به‌عنوان درون
+# قاعده‌ها: چندضلعی کم‌تر از سه رأس مساحت صفر دارد؛ geo_bbox روی فهرست تهی [] می‌دهد؛
+# geo_dist کف می‌گیرد تا فاصلهٔ صحیح هرگز از فاصلهٔ واقعی بیش‌تر نشود؛ هیچ تابعی ورودی را
+# در جا تغییر نمی‌دهد.
+import gh.math
+
+pub fn geo_dist2(ax: Int, ay: Int, bx: Int, by: Int) -> Int:
+    let dx = bx - ax
+    let dy = by - ay
+    return dx * dx + dy * dy
+
+pub fn geo_dist(ax: Int, ay: Int, bx: Int, by: Int) -> Int:
+    return isqrt(geo_dist2(ax, ay, bx, by))
+
+pub fn geo_manhattan(ax: Int, ay: Int, bx: Int, by: Int) -> Int:
+    return abs_i(bx - ax) + abs_i(by - ay)
+
+pub fn abs_i(n: Int) -> Int:
+    if n < 0:
+        return -n
+    return n
+
+pub fn geo_cross(ox: Int, oy: Int, ax: Int, ay: Int, bx: Int, by: Int) -> Int:
+    let ux = ax - ox
+    let uy = ay - oy
+    let vx = bx - ox
+    let vy = by - oy
+    return ux * vy - uy * vx
+
+pub fn geo_orient(ox: Int, oy: Int, ax: Int, ay: Int, bx: Int, by: Int) -> Int:
+    return sign_i(geo_cross(ox, oy, ax, ay, bx, by))
+
+pub fn geo_collinear(ox: Int, oy: Int, ax: Int, ay: Int, bx: Int, by: Int) -> Bool:
+    return geo_cross(ox, oy, ax, ay, bx, by) == 0
+
+pub fn geo_on_segment(ax: Int, ay: Int, bx: Int, by: Int, px: Int, py: Int) -> Bool:
+    if not geo_collinear(ax, ay, bx, by, px, py):
+        return false
+    if px < min_i2(ax, bx) or px > max_i2(ax, bx):
+        return false
+    if py < min_i2(ay, by) or py > max_i2(ay, by):
+        return false
+    return true
+
+pub fn min_i2(a: Int, b: Int) -> Int:
+    if a < b:
+        return a
+    return b
+
+pub fn max_i2(a: Int, b: Int) -> Int:
+    if a > b:
+        return a
+    return b
+
+pub fn geo_point(p: [Int]) -> (Int, Int):
+    if len(p) < 2:
+        return (0, 0)
+    return (p[0], p[1])
+
+pub fn geo_vertex_x(poly: [[Int]], i: Int) -> Int:
+    if i < 0 or i >= len(poly):
+        return 0
+    let (x, y) = geo_point(poly[i])
+    return x
+
+pub fn geo_vertex_y(poly: [[Int]], i: Int) -> Int:
+    if i < 0 or i >= len(poly):
+        return 0
+    let (x, y) = geo_point(poly[i])
+    return y
+
+pub fn geo_area2(poly: [[Int]]) -> Int:
+    let n = len(poly)
+    if n < 3:
+        return 0
+    var s = 0
+    var i = 0
+    while i < n:
+        let j = (i + 1) % n
+        s = s + geo_vertex_x(poly, i) * geo_vertex_y(poly, j)
+        s = s - geo_vertex_x(poly, j) * geo_vertex_y(poly, i)
+        i = i + 1
+    return s
+
+pub fn geo_abs_area2(poly: [[Int]]) -> Int:
+    return abs_i(geo_area2(poly))
+
+pub fn geo_perimeter(poly: [[Int]]) -> Int:
+    let n = len(poly)
+    if n < 2:
+        return 0
+    var s = 0
+    var i = 0
+    while i < n:
+        let j = (i + 1) % n
+        s = s + geo_dist(geo_vertex_x(poly, i), geo_vertex_y(poly, i), geo_vertex_x(poly, j), geo_vertex_y(poly, j))
+        i = i + 1
+    return s
+
+pub fn geo_bbox(points: [[Int]]) -> [[Int]]:
+    var out: [[Int]] = []
+    if len(points) == 0:
+        return out
+    var lo_x = geo_vertex_x(points, 0)
+    var lo_y = geo_vertex_y(points, 0)
+    var hi_x = lo_x
+    var hi_y = lo_y
+    var i = 1
+    while i < len(points):
+        let x = geo_vertex_x(points, i)
+        let y = geo_vertex_y(points, i)
+        lo_x = min_i2(lo_x, x)
+        lo_y = min_i2(lo_y, y)
+        hi_x = max_i2(hi_x, x)
+        hi_y = max_i2(hi_y, y)
+        i = i + 1
+    out.push([lo_x, lo_y])
+    out.push([hi_x, hi_y])
+    return out
+
+pub fn geo_centroid2(poly: [[Int]]) -> [Int]:
+    var out: [Int] = [0, 0]
+    let n = len(poly)
+    if n < 3:
+        return out
+    var sx = 0
+    var sy = 0
+    var i = 0
+    while i < n:
+        let j = (i + 1) % n
+        let xi = geo_vertex_x(poly, i)
+        let yi = geo_vertex_y(poly, i)
+        let xj = geo_vertex_x(poly, j)
+        let yj = geo_vertex_y(poly, j)
+        let w = xi * yj - xj * yi
+        sx = sx + (xi + xj) * w
+        sy = sy + (yi + yj) * w
+        i = i + 1
+    out[0] = sx
+    out[1] = sy
+    return out
+
+pub fn geo_inside(poly: [[Int]], x: Int, y: Int) -> Bool:
+    let n = len(poly)
+    if n < 3:
+        return false
+    var wn = 0
+    var i = 0
+    while i < n:
+        let j = (i + 1) % n
+        let ax = geo_vertex_x(poly, i)
+        let ay = geo_vertex_y(poly, i)
+        let bx = geo_vertex_x(poly, j)
+        let by = geo_vertex_y(poly, j)
+        if geo_on_segment(ax, ay, bx, by, x, y):
+            return true
+        if ay <= y:
+            if by > y and geo_cross(ax, ay, bx, by, x, y) > 0:
+                wn = wn + 1
+        else:
+            if by <= y and geo_cross(ax, ay, bx, by, x, y) < 0:
+                wn = wn - 1
+        i = i + 1
+    return wn != 0

@@ -21972,6 +21972,189 @@ fn emb_44() -> Str:
 
 fn emb_45() -> Str:
     var p: [Str] = []
+    p.push("# هندسهٔ صفحهٔ صحیح: نقطه، فاصله، جهت، مساحت و درون‌سنجی")
+    p.push("# نقطه جفت (x, y) است و چندضلعی فهرستی از نقطه‌ها: [[x0, y0], [x1, y1], ...]")
+    p.push("#   geo_dist2(ax, ay, bx, by)          # مربع فاصله")
+    p.push("#   geo_dist(ax, ay, bx, by)           # فاصلهٔ صحیح (کف ریشهٔ مربع فاصله)")
+    p.push("#   geo_manhattan(ax, ay, bx, by)      # فاصلهٔ منهتن")
+    p.push("#   geo_cross(ox, oy, ax, ay, bx, by)  # ضرب خارجی دو بردار از نقطهٔ o")
+    p.push("#   geo_orient(ox, oy, ax, ay, bx, by) # ۱ چپ‌گرد، −۱ راست‌گرد، ۰ هم‌خط")
+    p.push("#   geo_collinear(ox, oy, ax, ay, bx, by) # آیا سه نقطه هم‌خط‌اند")
+    p.push("#   geo_on_segment(ax, ay, bx, by, px, py) # آیا p روی پارهٔ ab است")
+    p.push("#   geo_area2(poly)                    # دو برابر مساحت علامت‌دار (قاعدهٔ کفشی)")
+    p.push("#   geo_abs_area2(poly)                # قدر مطلق دو برابر مساحت")
+    p.push("#   geo_perimeter(poly)                # محیط با فاصلهٔ صحیح هر ضلع")
+    p.push("#   geo_bbox(points)                   # [[minx, miny], [maxx, maxy]]؛ تهی ← []")
+    p.push("#   geo_centroid2(poly)                # دو برابر مجموع وزنی مرکز جرم: [sx, sy]")
+    p.push("#   geo_inside(poly, x, y)             # درون چندضلعی، با مرز به‌عنوان درون")
+    p.push("# قاعده‌ها: چندضلعی کم‌تر از سه رأس مساحت صفر دارد؛ geo_bbox روی فهرست تهی [] می‌دهد؛")
+    p.push("# geo_dist کف می‌گیرد تا فاصلهٔ صحیح هرگز از فاصلهٔ واقعی بیش‌تر نشود؛ هیچ تابعی ورودی را")
+    p.push("# در جا تغییر نمی‌دهد.")
+    p.push("import gh.math")
+    p.push("")
+    p.push("pub fn geo_dist2(ax: Int, ay: Int, bx: Int, by: Int) -> Int:")
+    p.push("    let dx = bx - ax")
+    p.push("    let dy = by - ay")
+    p.push("    return dx * dx + dy * dy")
+    p.push("")
+    p.push("pub fn geo_dist(ax: Int, ay: Int, bx: Int, by: Int) -> Int:")
+    p.push("    return isqrt(geo_dist2(ax, ay, bx, by))")
+    p.push("")
+    p.push("pub fn geo_manhattan(ax: Int, ay: Int, bx: Int, by: Int) -> Int:")
+    p.push("    return abs_i(bx - ax) + abs_i(by - ay)")
+    p.push("")
+    p.push("pub fn abs_i(n: Int) -> Int:")
+    p.push("    if n < 0:")
+    p.push("        return -n")
+    p.push("    return n")
+    p.push("")
+    p.push("pub fn geo_cross(ox: Int, oy: Int, ax: Int, ay: Int, bx: Int, by: Int) -> Int:")
+    p.push("    let ux = ax - ox")
+    p.push("    let uy = ay - oy")
+    p.push("    let vx = bx - ox")
+    p.push("    let vy = by - oy")
+    p.push("    return ux * vy - uy * vx")
+    p.push("")
+    p.push("pub fn geo_orient(ox: Int, oy: Int, ax: Int, ay: Int, bx: Int, by: Int) -> Int:")
+    p.push("    return sign_i(geo_cross(ox, oy, ax, ay, bx, by))")
+    p.push("")
+    p.push("pub fn geo_collinear(ox: Int, oy: Int, ax: Int, ay: Int, bx: Int, by: Int) -> Bool:")
+    p.push("    return geo_cross(ox, oy, ax, ay, bx, by) == 0")
+    p.push("")
+    p.push("pub fn geo_on_segment(ax: Int, ay: Int, bx: Int, by: Int, px: Int, py: Int) -> Bool:")
+    p.push("    if not geo_collinear(ax, ay, bx, by, px, py):")
+    p.push("        return false")
+    p.push("    if px < min_i2(ax, bx) or px > max_i2(ax, bx):")
+    p.push("        return false")
+    p.push("    if py < min_i2(ay, by) or py > max_i2(ay, by):")
+    p.push("        return false")
+    p.push("    return true")
+    p.push("")
+    p.push("pub fn min_i2(a: Int, b: Int) -> Int:")
+    p.push("    if a < b:")
+    p.push("        return a")
+    p.push("    return b")
+    p.push("")
+    p.push("pub fn max_i2(a: Int, b: Int) -> Int:")
+    p.push("    if a > b:")
+    p.push("        return a")
+    p.push("    return b")
+    p.push("")
+    p.push("pub fn geo_point(p: [Int]) -> (Int, Int):")
+    p.push("    if len(p) < 2:")
+    p.push("        return (0, 0)")
+    p.push("    return (p[0], p[1])")
+    p.push("")
+    p.push("pub fn geo_vertex_x(poly: [[Int]], i: Int) -> Int:")
+    p.push("    if i < 0 or i >= len(poly):")
+    p.push("        return 0")
+    p.push("    let (x, y) = geo_point(poly[i])")
+    p.push("    return x")
+    p.push("")
+    p.push("pub fn geo_vertex_y(poly: [[Int]], i: Int) -> Int:")
+    p.push("    if i < 0 or i >= len(poly):")
+    p.push("        return 0")
+    p.push("    let (x, y) = geo_point(poly[i])")
+    p.push("    return y")
+    p.push("")
+    p.push("pub fn geo_area2(poly: [[Int]]) -> Int:")
+    p.push("    let n = len(poly)")
+    p.push("    if n < 3:")
+    p.push("        return 0")
+    p.push("    var s = 0")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        let j = (i + 1) % n")
+    p.push("        s = s + geo_vertex_x(poly, i) * geo_vertex_y(poly, j)")
+    p.push("        s = s - geo_vertex_x(poly, j) * geo_vertex_y(poly, i)")
+    p.push("        i = i + 1")
+    p.push("    return s")
+    p.push("")
+    p.push("pub fn geo_abs_area2(poly: [[Int]]) -> Int:")
+    p.push("    return abs_i(geo_area2(poly))")
+    p.push("")
+    p.push("pub fn geo_perimeter(poly: [[Int]]) -> Int:")
+    p.push("    let n = len(poly)")
+    p.push("    if n < 2:")
+    p.push("        return 0")
+    p.push("    var s = 0")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        let j = (i + 1) % n")
+    p.push("        s = s + geo_dist(geo_vertex_x(poly, i), geo_vertex_y(poly, i), geo_vertex_x(poly, j), geo_vertex_y(poly, j))")
+    p.push("        i = i + 1")
+    p.push("    return s")
+    p.push("")
+    p.push("pub fn geo_bbox(points: [[Int]]) -> [[Int]]:")
+    p.push("    var out: [[Int]] = []")
+    p.push("    if len(points) == 0:")
+    p.push("        return out")
+    p.push("    var lo_x = geo_vertex_x(points, 0)")
+    p.push("    var lo_y = geo_vertex_y(points, 0)")
+    p.push("    var hi_x = lo_x")
+    p.push("    var hi_y = lo_y")
+    p.push("    var i = 1")
+    p.push("    while i < len(points):")
+    p.push("        let x = geo_vertex_x(points, i)")
+    p.push("        let y = geo_vertex_y(points, i)")
+    p.push("        lo_x = min_i2(lo_x, x)")
+    p.push("        lo_y = min_i2(lo_y, y)")
+    p.push("        hi_x = max_i2(hi_x, x)")
+    p.push("        hi_y = max_i2(hi_y, y)")
+    p.push("        i = i + 1")
+    p.push("    out.push([lo_x, lo_y])")
+    p.push("    out.push([hi_x, hi_y])")
+    p.push("    return out")
+    p.push("")
+    p.push("pub fn geo_centroid2(poly: [[Int]]) -> [Int]:")
+    p.push("    var out: [Int] = [0, 0]")
+    p.push("    let n = len(poly)")
+    p.push("    if n < 3:")
+    p.push("        return out")
+    p.push("    var sx = 0")
+    p.push("    var sy = 0")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        let j = (i + 1) % n")
+    p.push("        let xi = geo_vertex_x(poly, i)")
+    p.push("        let yi = geo_vertex_y(poly, i)")
+    p.push("        let xj = geo_vertex_x(poly, j)")
+    p.push("        let yj = geo_vertex_y(poly, j)")
+    p.push("        let w = xi * yj - xj * yi")
+    p.push("        sx = sx + (xi + xj) * w")
+    p.push("        sy = sy + (yi + yj) * w")
+    p.push("        i = i + 1")
+    p.push("    out[0] = sx")
+    p.push("    out[1] = sy")
+    p.push("    return out")
+    p.push("")
+    p.push("pub fn geo_inside(poly: [[Int]], x: Int, y: Int) -> Bool:")
+    p.push("    let n = len(poly)")
+    p.push("    if n < 3:")
+    p.push("        return false")
+    p.push("    var wn = 0")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        let j = (i + 1) % n")
+    p.push("        let ax = geo_vertex_x(poly, i)")
+    p.push("        let ay = geo_vertex_y(poly, i)")
+    p.push("        let bx = geo_vertex_x(poly, j)")
+    p.push("        let by = geo_vertex_y(poly, j)")
+    p.push("        if geo_on_segment(ax, ay, bx, by, x, y):")
+    p.push("            return true")
+    p.push("        if ay <= y:")
+    p.push("            if by > y and geo_cross(ax, ay, bx, by, x, y) > 0:")
+    p.push("                wn = wn + 1")
+    p.push("        else:")
+    p.push("            if by <= y and geo_cross(ax, ay, bx, by, x, y) < 0:")
+    p.push("                wn = wn - 1")
+    p.push("        i = i + 1")
+    p.push("    return wn != 0")
+    p.push("")
+    return p.join("\n")
+
+fn emb_46() -> Str:
+    var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.graph: گراف جهت‌دار به شکل فهرست همسایگی و پیمایش‌های آن (G314 برش ۳۵۶ تا ۳۵۸).")
     p.push("# گرافی با n گره، فهرستی است به طول n که عضو i آن فهرست شناسهٔ همسایه‌های گره i است.")
@@ -22460,7 +22643,7 @@ fn emb_45() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_46() -> Str:
+fn emb_47() -> Str:
     var p: [Str] = []
     p.push("# نقشهٔ تجزئه: کلید متنی، مقدار از هر نوع، با سبد‌های شماره‌دار")
     p.push("#   hash_str(k)                    # عدد تجزئهٔ کلید، همیشه نا‌منفی")
@@ -22641,7 +22824,7 @@ fn emb_46() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_47() -> Str:
+fn emb_48() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.int: مرزهای Int و حسابِ بی‌سرریزِ ناخواسته (بند G202، بخش کتابخانه‌ای).")
@@ -22832,7 +23015,7 @@ fn emb_47() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_48() -> Str:
+fn emb_49() -> Str:
     var p: [Str] = []
     p.push("# بازهٔ بستهٔ عددی و کار با فهرست بازه‌ها")
     p.push("# بازه، فهرست دو عضوی [lo, hi] است با lo <= hi؛ بازهٔ تهی فهرست تهی است.")
@@ -22992,7 +23175,7 @@ fn emb_48() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_49() -> Str:
+fn emb_50() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.iter: lazy iterators (G209). An iterator is any value type whose method is")
@@ -23266,7 +23449,7 @@ fn emb_49() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_50() -> Str:
+fn emb_51() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11 (D-107): bash scripts/jpeg-test.sh, 17 checks green. The AC coefficients and the 3-component colour path are only exercised by a real picture.")
@@ -23880,7 +24063,7 @@ fn emb_50() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_51() -> Str:
+fn emb_52() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.json (moved from ide/, D-087): a full JSON reader (objects, arrays, strings with \\uXXXX and surrogate pairs, numbers,")
@@ -24586,7 +24769,7 @@ fn emb_51() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_52() -> Str:
+fn emb_53() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11 (D-108): scripts/kdf-test.sh, 11 checks green with the vectors of RFC 7914 (not the N = 16384 one; GH_KDF_FULL=1 runs it).")
@@ -24745,7 +24928,7 @@ fn emb_52() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_53() -> Str:
+fn emb_54() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.lists: ساختن یک فهرست از فهرست دیگر، بی حلقهٔ دستی (G314 برش ۵).")
@@ -25385,7 +25568,7 @@ fn emb_53() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_54() -> Str:
+fn emb_55() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.math: floating-point helpers that the core language keeps out of the compiler")
@@ -26281,7 +26464,7 @@ fn emb_54() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_55() -> Str:
+fn emb_56() -> Str:
     var p: [Str] = []
     p.push("# ماتریس صحیح: ساخت، جابه‌جایی، ضرب و دترمینان")
     p.push("# ماتریس، فهرستی از سطرها است و هر سطر فهرستی از اعداد؛ همهٔ سطرها هم‌دراز فرض می‌شوند.")
@@ -26473,7 +26656,7 @@ fn emb_55() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_56() -> Str:
+fn emb_57() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS — GhOGhNOOS License (LICENSE)")
     p.push("# gh.mem: explicit ownership wrappers (G307).")
@@ -26527,7 +26710,7 @@ fn emb_56() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_57() -> Str:
+fn emb_58() -> Str:
     var p: [Str] = []
     p.push("# gh.mikhi — نقش میخی: طرح‌های تزئینی و لایهٔ مقاوم‌سازی کد")
     p.push("#")
@@ -27863,7 +28046,7 @@ fn emb_57() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_58() -> Str:
+fn emb_59() -> Str:
     var p: [Str] = []
     p.push("# gh.mlkem — ML-KEM (FIPS 203)، کلید عمومی پساکوانتومی (KEM).")
     p.push("#")
@@ -28383,7 +28566,7 @@ fn emb_58() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_59() -> Str:
+fn emb_60() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.numeric: exact arithmetic that does not fit an Int (G218).")
@@ -29100,7 +29283,7 @@ fn emb_59() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_60() -> Str:
+fn emb_61() -> Str:
     var p: [Str] = []
     p.push("# gh.os_linux — فراخوانی سیستمی نوع‌دار روی شماره‌های ثابت معماری میزبان.")
     p.push("#")
@@ -32941,7 +33124,7 @@ fn emb_60() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_61() -> Str:
+fn emb_62() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11: RFC 6979 and RFC 5903 vectors, the ladder against gh.crypto's double-and-add, refusal of bad input; scripts/p256-check.sh and scripts/ci.sh green (D-105).")
@@ -33245,7 +33428,7 @@ fn emb_61() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_62() -> Str:
+fn emb_63() -> Str:
     var p: [Str] = []
     p.push("# gh.page — ساخت سند وب امن از داخل ققنوس (G310)")
     p.push("#")
@@ -33516,7 +33699,7 @@ fn emb_62() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_63() -> Str:
+fn emb_64() -> Str:
     var p: [Str] = []
     p.push("# اجرای فرایندها در یک جا: پیش‌زمینه، پس‌زمینه و پوشهٔ اجرا. هر چیز سطح‌پایین (لوله،")
     p.push("# `fork`، `execve`، `wait4`، `dup2`) در `gh.os_linux` است؛ این ماژول همان‌ها را به")
@@ -33585,7 +33768,7 @@ fn emb_63() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_64() -> Str:
+fn emb_65() -> Str:
     var p: [Str] = []
     p.push("# صف و پنجرهٔ لغزان روی فهرست‌ها")
     p.push("#   enqueue(q, x)              # افزودن به ته صف")
@@ -33666,7 +33849,7 @@ fn emb_64() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_65() -> Str:
+fn emb_66() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.rand: deterministic pseudo-random numbers (xoshiro256** seeded with SplitMix64) and helpers.")
@@ -33882,7 +34065,7 @@ fn emb_65() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_66() -> Str:
+fn emb_67() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.regex — الگوی نمطی در زمان خطی (G806).")
@@ -34632,7 +34815,7 @@ fn emb_66() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_67() -> Str:
+fn emb_68() -> Str:
     var p: [Str] = []
     p.push("# عملیات مجموعه‌ای روی فهرست‌ها با ترتیب پایدار")
     p.push("#   has_member(xs, x)          # آیا x در xs هست؟")
@@ -34716,7 +34899,7 @@ fn emb_67() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_68() -> Str:
+fn emb_69() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# NOT COMPILED AND NOT TESTED YET (written 2026-11-17 without being able to run the compiler). Run: bash scripts/sha3-test.sh")
@@ -34910,7 +35093,7 @@ fn emb_68() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_69() -> Str:
+fn emb_70() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.shared: one block of memory several values point at, with an explicit count (G307b).")
@@ -35060,7 +35243,7 @@ fn emb_69() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_70() -> Str:
+fn emb_71() -> Str:
     var p: [Str] = []
     p.push("# gh.site_style — شیوه‌نامهٔ صفحه‌های ققنوس در سایت، یک منبع برای همه (G312)")
     p.push("#")
@@ -35756,7 +35939,7 @@ fn emb_70() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_71() -> Str:
+fn emb_72() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.strings: کارهای متنی که self-language ندارد — پد کردن برای هم‌ترازی جدول،")
@@ -36608,7 +36791,7 @@ fn emb_71() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_72() -> Str:
+fn emb_73() -> Str:
     var p: [Str] = []
     p.push("# gh.style — سازندهٔ شیوه‌نامه برای صفحه‌های وب")
     p.push("#")
@@ -36644,7 +36827,7 @@ fn emb_72() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_73() -> Str:
+fn emb_74() -> Str:
     var p: [Str] = []
     p.push("# جدول متنی هم‌تراز: سرستون، خط جداکننده و سطرها با عرض نویسه (نه بایت)")
     p.push("#   max_len_col(rows, c)              # بلندترین خانهٔ ستون c")
@@ -36900,7 +37083,7 @@ fn emb_73() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_74() -> Str:
+fn emb_75() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.test: assertion‌ها، چیدمان (fixture)، آزمون ویژگی‌محور و آشفت‌سنجی (fuzz) روی زیرساخت")
@@ -37101,7 +37284,7 @@ fn emb_74() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_75() -> Str:
+fn emb_76() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.time: wall clock and calendars. The wall clock is CLOCK_REALTIME (`time_ms`), the")
@@ -38082,7 +38265,7 @@ fn emb_75() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_76() -> Str:
+fn emb_77() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection")
@@ -38807,7 +38990,7 @@ fn emb_76() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_77() -> Str:
+fn emb_78() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.unicode: Unicode text properties and segmentation (UAX #29) over the Unicode Character Database.")
@@ -40290,7 +40473,7 @@ fn emb_77() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_78() -> Str:
+fn emb_79() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# GENERATED by language/tools/gen_unicode.gh from the Unicode Character Database 18.0.0")
@@ -43989,7 +44172,7 @@ fn emb_78() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_79() -> Str:
+fn emb_80() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.units: units of measurement whose mismatches are compile errors (G219).")
@@ -44138,7 +44321,7 @@ fn emb_79() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_80() -> Str:
+fn emb_81() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses gh.tls: TLS 1.3 with the")
@@ -44949,7 +45132,7 @@ fn emb_80() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_81() -> Str:
+fn emb_82() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -46209,7 +46392,7 @@ fn emb_81() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_82() -> Str:
+fn emb_83() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only")
@@ -47179,11 +47362,11 @@ fn emb_82() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/gh/argon2.gh", "lib/gh/audio.gh", "lib/gh/bits.gh", "lib/gh/blake2.gh", "lib/gh/blake3.gh", "lib/gh/collections.gh", "lib/gh/crypto.gh", "lib/gh/csv.gh", "lib/gh/deflate.gh", "lib/gh/ed25519.gh", "lib/gh/fs.gh", "lib/gh/graph.gh", "lib/gh/hashmap.gh", "lib/gh/int.gh", "lib/gh/interval.gh", "lib/gh/iter.gh", "lib/gh/jpeg.gh", "lib/gh/json.gh", "lib/gh/kdf.gh", "lib/gh/lists.gh", "lib/gh/math.gh", "lib/gh/matrix.gh", "lib/gh/mem.gh", "lib/gh/mikhi.gh", "lib/gh/mlkem.gh", "lib/gh/numeric.gh", "lib/gh/os_linux.gh", "lib/gh/p256.gh", "lib/gh/page.gh", "lib/gh/process.gh", "lib/gh/queue.gh", "lib/gh/rand.gh", "lib/gh/regex.gh", "lib/gh/sets.gh", "lib/gh/sha3.gh", "lib/gh/shared.gh", "lib/gh/site_style.gh", "lib/gh/strings.gh", "lib/gh/style.gh", "lib/gh/table.gh", "lib/gh/test.gh", "lib/gh/time.gh", "lib/gh/tls.gh", "lib/gh/unicode.gh", "lib/gh/unicode_data.gh", "lib/gh/units.gh", "lib/gh/web.gh", "lib/gh/x509.gh", "lib/gh/zstd.gh"]
+    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/gh/argon2.gh", "lib/gh/audio.gh", "lib/gh/bits.gh", "lib/gh/blake2.gh", "lib/gh/blake3.gh", "lib/gh/collections.gh", "lib/gh/crypto.gh", "lib/gh/csv.gh", "lib/gh/deflate.gh", "lib/gh/ed25519.gh", "lib/gh/fs.gh", "lib/gh/geo.gh", "lib/gh/graph.gh", "lib/gh/hashmap.gh", "lib/gh/int.gh", "lib/gh/interval.gh", "lib/gh/iter.gh", "lib/gh/jpeg.gh", "lib/gh/json.gh", "lib/gh/kdf.gh", "lib/gh/lists.gh", "lib/gh/math.gh", "lib/gh/matrix.gh", "lib/gh/mem.gh", "lib/gh/mikhi.gh", "lib/gh/mlkem.gh", "lib/gh/numeric.gh", "lib/gh/os_linux.gh", "lib/gh/p256.gh", "lib/gh/page.gh", "lib/gh/process.gh", "lib/gh/queue.gh", "lib/gh/rand.gh", "lib/gh/regex.gh", "lib/gh/sets.gh", "lib/gh/sha3.gh", "lib/gh/shared.gh", "lib/gh/site_style.gh", "lib/gh/strings.gh", "lib/gh/style.gh", "lib/gh/table.gh", "lib/gh/test.gh", "lib/gh/time.gh", "lib/gh/tls.gh", "lib/gh/unicode.gh", "lib/gh/unicode_data.gh", "lib/gh/units.gh", "lib/gh/web.gh", "lib/gh/x509.gh", "lib/gh/zstd.gh"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "419911828-76211973"
+    return "281426823-261217093"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -47277,80 +47460,82 @@ fn embedded_text(name: Str) -> Str:
         return emb_43()
     if name == "lib/gh/fs.gh":
         return emb_44()
-    if name == "lib/gh/graph.gh":
+    if name == "lib/gh/geo.gh":
         return emb_45()
-    if name == "lib/gh/hashmap.gh":
+    if name == "lib/gh/graph.gh":
         return emb_46()
-    if name == "lib/gh/int.gh":
+    if name == "lib/gh/hashmap.gh":
         return emb_47()
-    if name == "lib/gh/interval.gh":
+    if name == "lib/gh/int.gh":
         return emb_48()
-    if name == "lib/gh/iter.gh":
+    if name == "lib/gh/interval.gh":
         return emb_49()
-    if name == "lib/gh/jpeg.gh":
+    if name == "lib/gh/iter.gh":
         return emb_50()
-    if name == "lib/gh/json.gh":
+    if name == "lib/gh/jpeg.gh":
         return emb_51()
-    if name == "lib/gh/kdf.gh":
+    if name == "lib/gh/json.gh":
         return emb_52()
-    if name == "lib/gh/lists.gh":
+    if name == "lib/gh/kdf.gh":
         return emb_53()
-    if name == "lib/gh/math.gh":
+    if name == "lib/gh/lists.gh":
         return emb_54()
-    if name == "lib/gh/matrix.gh":
+    if name == "lib/gh/math.gh":
         return emb_55()
-    if name == "lib/gh/mem.gh":
+    if name == "lib/gh/matrix.gh":
         return emb_56()
-    if name == "lib/gh/mikhi.gh":
+    if name == "lib/gh/mem.gh":
         return emb_57()
-    if name == "lib/gh/mlkem.gh":
+    if name == "lib/gh/mikhi.gh":
         return emb_58()
-    if name == "lib/gh/numeric.gh":
+    if name == "lib/gh/mlkem.gh":
         return emb_59()
-    if name == "lib/gh/os_linux.gh":
+    if name == "lib/gh/numeric.gh":
         return emb_60()
-    if name == "lib/gh/p256.gh":
+    if name == "lib/gh/os_linux.gh":
         return emb_61()
-    if name == "lib/gh/page.gh":
+    if name == "lib/gh/p256.gh":
         return emb_62()
-    if name == "lib/gh/process.gh":
+    if name == "lib/gh/page.gh":
         return emb_63()
-    if name == "lib/gh/queue.gh":
+    if name == "lib/gh/process.gh":
         return emb_64()
-    if name == "lib/gh/rand.gh":
+    if name == "lib/gh/queue.gh":
         return emb_65()
-    if name == "lib/gh/regex.gh":
+    if name == "lib/gh/rand.gh":
         return emb_66()
-    if name == "lib/gh/sets.gh":
+    if name == "lib/gh/regex.gh":
         return emb_67()
-    if name == "lib/gh/sha3.gh":
+    if name == "lib/gh/sets.gh":
         return emb_68()
-    if name == "lib/gh/shared.gh":
+    if name == "lib/gh/sha3.gh":
         return emb_69()
-    if name == "lib/gh/site_style.gh":
+    if name == "lib/gh/shared.gh":
         return emb_70()
-    if name == "lib/gh/strings.gh":
+    if name == "lib/gh/site_style.gh":
         return emb_71()
-    if name == "lib/gh/style.gh":
+    if name == "lib/gh/strings.gh":
         return emb_72()
-    if name == "lib/gh/table.gh":
+    if name == "lib/gh/style.gh":
         return emb_73()
-    if name == "lib/gh/test.gh":
+    if name == "lib/gh/table.gh":
         return emb_74()
-    if name == "lib/gh/time.gh":
+    if name == "lib/gh/test.gh":
         return emb_75()
-    if name == "lib/gh/tls.gh":
+    if name == "lib/gh/time.gh":
         return emb_76()
-    if name == "lib/gh/unicode.gh":
+    if name == "lib/gh/tls.gh":
         return emb_77()
-    if name == "lib/gh/unicode_data.gh":
+    if name == "lib/gh/unicode.gh":
         return emb_78()
-    if name == "lib/gh/units.gh":
+    if name == "lib/gh/unicode_data.gh":
         return emb_79()
-    if name == "lib/gh/web.gh":
+    if name == "lib/gh/units.gh":
         return emb_80()
-    if name == "lib/gh/x509.gh":
+    if name == "lib/gh/web.gh":
         return emb_81()
-    if name == "lib/gh/zstd.gh":
+    if name == "lib/gh/x509.gh":
         return emb_82()
+    if name == "lib/gh/zstd.gh":
+        return emb_83()
     return ""
