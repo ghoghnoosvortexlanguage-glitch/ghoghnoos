@@ -14763,7 +14763,7 @@ fn main():
     print(locale_weekday_name(7, fa).unwrap_or("x"))
     print(locale_date_long(2026, 12, 3, en).unwrap_or("x"))
     print(locale_date_long(2026, 12, 3, ja).unwrap_or("x"))
-    print(locale_date_long(1405, 9, 12, fa).unwrap_or("x"))
+    print(locale_date_long(2026, 12, 3, fa).unwrap_or("x"))
     let w = locale_weekday_of(2026, 12, 3).unwrap_or(0)
     print(locale_weekday_name(w, en).unwrap_or("x"))
     print(locale_date_long(2026, 13, 3, en).unwrap_or("x"))
@@ -14784,5 +14784,39 @@ x
 ```
 
 - روز ۰..۶ با شاخص خود زبان‌وضع یکی است، پس `locale_weekend` و `locale_first_weekday` و نام روز یک زبان را می‌شمارند؛ ۷ `none` است.
-- `locale_date_long` فیلدها را به تقویم خود زبان‌وضع می‌خواند: `fa-IR` تاریخ نجومی می‌گیرد (`۱۴۰۵/۹/۱۲` ⇒ «۱۲ آذر ۱۴۰۵»)، همان تقویمی که `locale_month_name` از آن نام می‌دهد.
+- `locale_date_long` تاریخ میلادی می‌گیرد (همان تقویمی که ساعت دیواری می‌نویسد) و اگر تقویم زبان‌وضع چیز دیگری باشد، نخست تبدیل می‌کند: `fa-IR` با `2026-12-03` ⇒ «۱۲ آذر ۱۴۰۵»، `ar-SA` تاریخ هجری خودش را می‌دهد.
 - `locale_weekday_of` روز هفته را از خود تاریخ میلادی حساب می‌کند و تاریخ ناممکن (۳۰ فوریه، ماه ۱۳) `none` است؛ هیچ خطای اجرایی رخ نمی‌دهد.
+
+## مرجع ۳۱۶ — تبدیل تقویم و تاریخ کامل: `date_to_jalali` و `locale_date_full`
+
+تقویم‌ها روی یک شمارهٔ روز مشترک کار می‌کنند، پس تبدیل رفت و برگشت‌پذیر است. `date_to_jalali` و `date_to_hijri` تاریخ میلادی را به تقویم نجومی و هجری می‌برند و `jalali_to_date` و `hijri_to_date` برمی‌گردانند. `locale_date_full` تاریخ کامل را با روز هفته می‌نویسد: روز هفته از تاریخ میلادی خوانده می‌شود و روز و ماه از تقویم خود زبان‌وضع؛ فارسی و عربی ویرگول خودشان («،») را می‌گذارند.
+
+```ghoghnoos
+import gh.locale
+import gh.time
+fn main():
+    let fa = locale_parse("fa-IR")
+    let en = locale_parse("en-US")
+    print(locale_date_full(2026, 12, 3, en).unwrap_or("x"))
+    print(locale_date_full(2026, 12, 3, fa).unwrap_or("x"))
+    print(locale_date_full(2026, 2, 30, en).unwrap_or("x"))
+    let back = jalali_to_date(date_to_jalali(Date(year: 2026, month: 12, day: 3)))
+    print("\{back.year}-\{back.month}-\{back.day}")
+    let h = date_to_hijri(Date(year: 2026, month: 12, day: 3))
+    print("\{h.year}-\{h.month}-\{h.day}")
+    let d = hijri_to_date(Hijri(year: 1448, month: 6, day: 22))
+    print("\{d.year}-\{d.month}-\{d.day}")
+main()
+```
+```text
+Thursday, December 3, 2026
+پنجشنبه، ۱۲ آذر ۱۴۰۵
+x
+2026-12-3
+1448-6-22
+2026-12-3
+```
+
+- تبدیل‌ها روی یک شمارهٔ روز کار می‌کنند، پس `jalali_to_date(date_to_jalali(d))` همان `d` را برمی‌گرداند و هجری هم همین‌طور.
+- `locale_date_full` روز هفته را از تاریخ میلادی می‌خواند (۲۰۲۶-۱۲-۰۳ پنجشنبه است) ولی ماه را از تقویم زبان‌وضع، پس `fa-IR` «۱۲ آذر ۱۴۰۵» می‌نویسد.
+- تاریخ ناممکن (۳۰ فوریه، ماه ۱۳) `none` است و هیچ خطای اجرایی رخ نمی‌دهد.

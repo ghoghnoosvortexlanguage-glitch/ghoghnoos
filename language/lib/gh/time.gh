@@ -1034,3 +1034,22 @@ pub fn days_in_year(y: Int) -> Int:
     if is_leap(y):
         return 366
     return 365
+
+# G423: تبدیل تقویم برای مصرف بیرونی — همان الگوریتم درونی، بدون خواندن سیستم.
+#   date_to_jalali(Date(year: 2026, month: 12, day: 3))      # Jalali(1405, 9, 12)
+#   date_to_hijri(Date(year: 2026, month: 12, day: 3))       # Hijri(1448, 6, 22)
+#   jalali_to_date(Jalali(year: 1405, month: 9, day: 12))    # Date(2026, 12, 3)
+#   hijri_to_date(Hijri(year: 1448, month: 6, day: 22))      # Date(2026, 12, 3)
+# برگشت‌پذیری هر دو جفت تضمین است، چون هر چهار تابع روی یک JDN کار می‌کنند.
+
+pub fn date_to_jalali(d: Date) -> Jalali:
+    return jalali_from_civil(d.year, d.month, d.day)
+
+pub fn date_to_hijri(d: Date) -> Hijri:
+    return hijri_from_civil(d.year, d.month, d.day)
+
+pub fn jalali_to_date(j: Jalali) -> Date:
+    return civil_from_jalali(j.year, j.month, j.day)
+
+pub fn hijri_to_date(h: Hijri) -> Date:
+    return civil_from_hijri(h.year, h.month, h.day)

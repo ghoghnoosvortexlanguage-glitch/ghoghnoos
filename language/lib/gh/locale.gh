@@ -1,5 +1,6 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
 import gh.strings
+import gh.time
 # gh.locale: language-and-region settings for the whole world, not one country. A tag is
 # "lang" or "lang-REGION" ("fa", "fa-IR", "en-US", "de-DE", "ja-JP"); an unknown tag keeps
 # its language and falls back to the neutral setting (Latin digits, "." decimal, ymd order,
@@ -466,13 +467,25 @@ pub fn locale_weekday_of(y: Int, m: Int, d: Int) -> Option[Int]:
     return Some(w - 1)
 
 # The date written with the month's name: "December 3, 2026" for en-US, "3 Dezember 2026"
-# for de-DE, "３ دیسمبر ۲۰۲۶"-style for ar, the compact "2026年12月3日" for ja and zh and
-# "2026년 12월 3일" for ko. Fields are in the locale's own calendar: `fa-IR` writes its
-# Jalali date (1405, 9, 12 ⇒ «۱۲ آذر ۱۴۰۵»), `ar-SA` its Hijri one — the same fields
-# `locale_month_name` reads, so the two never disagree. An impossible month or day is
-# None, never a wrong date.
+# for de-DE, the compact "2026年12月3日" for ja and zh, "2026년 12월 3일" for ko. The fields
+# are a Gregorian date, the calendar the wall clock writes; a locale whose calendar is not
+# Gregorian converts it first (fa-IR 2026-12-03 ⇒ «۳ آذر ۱۴۰۵», ar-SA its Hijri date), so
+# the month name comes from the calendar the date was converted to. An impossible month or
+# day is None, never a wrong date.
 pub fn locale_date_long(y: Int, m: Int, d: Int, l: Locale) -> Option[Str]:
-    if m < 1 or m > 12 or d < 1 or d > 31:
+    if m < 1 or m > 12 or d < 1:
+        return None
+    if l.calendar == "jalali":
+        let j = date_to_jalali(Date(year: y, month: m, day: d))
+        return loc_date_named(j.year, j.month, j.day, l)
+    if l.calendar == "islamic":
+        let h = date_to_hijri(Date(year: y, month: m, day: d))
+        return loc_date_named(h.year, h.month, h.day, l)
+    return loc_date_named(y, m, d, l)
+
+# The date fields are in the locale's own calendar here; the caller has already converted.
+fn loc_date_named(y: Int, m: Int, d: Int, l: Locale) -> Option[Str]:
+    if m < 1 or m > 12 or d < 1:
         return None
     var out = ""
     if l.lang == "ja" or l.lang == "zh":
@@ -487,3 +500,19 @@ pub fn locale_date_long(y: Int, m: Int, d: Int, l: Locale) -> Option[Str]:
             else:
                 out = str(d) + " " + month + " " + str(y)
     return Some(locale_digits_text(out, l))
+
+# The long date with the weekday in front — "Thursday, 3 December 2026" for en-US,
+# "پنجشنبه، ۳ آذر ۱۴۰۵" for fa-IR (Persian and Arabic use their own comma). The weekday is
+# read from the Gregorian date, the long date from the locale's own calendar.
+pub fn locale_date_full(y: Int, m: Int, d: Int, l: Locale) -> Option[Str]:
+    let w = locale_weekday_of(y, m, d)
+    if w.is_none():
+        return None
+    let long = locale_date_long(y, m, d, l)
+    if long.is_none():
+        return None
+    let name = locale_weekday_name(w.unwrap_or(0), l).unwrap_or("")
+    var sep = ", "
+    if l.lang == "fa" or l.lang == "ar":
+        sep = "، "
+    return Some(name + sep + long.unwrap_or(""))

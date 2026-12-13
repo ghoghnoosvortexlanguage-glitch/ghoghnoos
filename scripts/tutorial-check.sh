@@ -16,6 +16,14 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p /tmp/tut
 
+# قفل مشترک: نمونه‌های آموزش روی مسیرهای ثابت /tmp کار می‌کنند (نمونهٔ ۳۳۲ پویوند نمادین
+# می‌سازد و پاک می‌کند)، پس دو اجرای هم‌زمان — مثلاً یک کولون CI و یک اجرای محلی — خروجی هم را
+# خراب می‌کنند. هر اجرا پیش از کار این قفل را می‌گیرد و دیگری صبر می‌کند.
+exec 9>/tmp/gh-tutorial-check.lock
+if command -v flock >/dev/null 2>&1; then
+    flock 9
+fi
+
 # قاعدهٔ نام‌بردن: هیچ زبان برنامه‌نویسی دیگری در آموزش نام برده نمی‌شود و ادعای «الگوگیری» نمی‌شود.
 # مقایسهٔ ققنوس با زبان‌ها و کتابخانه‌های دیگر فقط در صفحهٔ مقایسهٔ سایت و در پایان کار انجام می‌شود.
 banned='(Rust|Python|JavaScript|TypeScript|Golang|Go lang|C\+\+|Java\b|Kotlin|Swift|Zig|Elixir|Erlang|Haskell|OCaml|Ruby|PHP|Lua|Julia|Dart|Lisp|Perl|Node\.js|Deno|Bun\b|V8\b|LLVM|CPython|JVM)'
