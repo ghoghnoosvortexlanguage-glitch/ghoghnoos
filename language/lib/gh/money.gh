@@ -353,15 +353,32 @@ pub fn money_rate(a: Int, rates: [Int], from: Int, to: Int) -> Int:
     return a * r_from / r_to
 
 pub fn money_invoice(lines: [[Int]], rates: [Int], discount_pct: Int, shipping: Int, caps: [Int], tax_rates: [Int]) -> [Int]:
+    return money_invoice_base(lines, rates, 0, discount_pct, shipping, caps, tax_rates)
+
+# --- ارز پایهٔ انتخابی و تفکیک ارزی (برش ۳۷۵) ---
+#   money_invoice_base(lines, rates, base, discount_pct, shipping, caps, tax_rates)
+#   money_currency_split(lines, rates, base) -> [[Int]]   # [ارز, جمع آن ارز به ارز پایه]
+# ارز پایه هر اندیسی می‌تواند باشد؛ هر سطر پیش از جمع به همان ارز درمی‌آید. اندیس ارز پایه بیرون
+# جدول یا با نرخ نامعتبر ⇒ صورت‌حساب [0,0,0,0,0] و تفکیک تهی. در تفکیک، ترتیب سطرها ترتیب نخستین
+# ظهور همان ارز است و سطری که ارزشش با این جدول نرخ خوانا نیست (اندیس بیرون یا نرخ صفر/منفی)
+# حذف می‌شود، نه با صفر شمرده می‌شود.
+pub fn money_invoice_base(lines: [[Int]], rates: [Int], base: Int, discount_pct: Int, shipping: Int, caps: [Int], tax_rates: [Int]) -> [Int]:
     var out: [Int] = []
+    if base < 0 or base >= len(rates) or rates[base] <= 0:
+        out.push(0)
+        out.push(0)
+        out.push(0)
+        out.push(0)
+        out.push(0)
+        return out
     var subtotal = 0
     var i = 0
     while i < len(lines):
         let line = lines[i]
         if len(line) >= 3:
-            subtotal = subtotal + money_rate(line[0] * line[1], rates, line[2], 0)
+            subtotal = subtotal + money_rate(line[0] * line[1], rates, line[2], base)
         elif len(line) >= 2:
-            subtotal = subtotal + money_rate(line[0] * line[1], rates, 0, 0)
+            subtotal = subtotal + money_rate(line[0] * line[1], rates, 0, base)
         i = i + 1
     if discount_pct < 0 or discount_pct > 100:
         out.push(subtotal)
@@ -378,4 +395,40 @@ pub fn money_invoice(lines: [[Int]], rates: [Int], discount_pct: Int, shipping: 
     out.push(tax)
     out.push(shipping)
     out.push(net + tax + shipping)
+    return out
+
+pub fn money_currency_split(lines: [[Int]], rates: [Int], base: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    if base < 0 or base >= len(rates) or rates[base] <= 0:
+        return out
+    var curs: [Int] = []
+    var tots: [Int] = []
+    var i = 0
+    while i < len(lines):
+        let line = lines[i]
+        if len(line) >= 2:
+            var cur = 0
+            if len(line) >= 3:
+                cur = line[2]
+            if cur >= 0 and cur < len(rates) and rates[cur] > 0:
+                let amount = money_rate(line[0] * line[1], rates, cur, base)
+                var gi = -1
+                var j = 0
+                while j < len(curs):
+                    if curs[j] == cur:
+                        gi = j
+                    j = j + 1
+                if gi < 0:
+                    curs.push(cur)
+                    tots.push(amount)
+                else:
+                    tots[gi] = tots[gi] + amount
+        i = i + 1
+    var k = 0
+    while k < len(curs):
+        var row: [Int] = []
+        row.push(curs[k])
+        row.push(tots[k])
+        out.push(row)
+        k = k + 1
     return out
