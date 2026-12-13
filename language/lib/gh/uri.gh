@@ -1,0 +1,156 @@
+# gh.uri — تجزیهٔ نشانی وب (برش ۳۷۷)
+#   uri_scheme(u)        # پیش از «://» یا خالی
+#   uri_authority(u)     # رشتهٔ میزبان/کاربر/درگاه، بی‌مسیر و پرسش و قطعه
+#   uri_host(u)          # میزبان بدون کاربر و درگاه؛ نشانی IPv6 داخل قلاب می‌ماند
+#   uri_port(u)          # درگاه عددی، ۰ اگر نباشد یا عدد نباشد
+#   uri_path(u)          # مسیر، بی‌پرسش و قطعه
+#   uri_query(u)         # پس از «؟» تا «#» یا خالی
+#   uri_fragment(u)      # پس از «#» یا خالی
+#   uri_query_get(q, n)  # نخستین مقدار کلید n در رشتهٔ پرسش، بی رمزگشایی درصدی
+# قاعده‌ها: تجزیه بدون خطا و بدون استثنا است؛ هر بخشی که نباشد رشتهٔ خالی (یا ۰ برای درگاه) می‌دهد.
+# پرسش با «؟» و قطعه با «#» جدا می‌شوند و نخستین رخداد هر کدام مرز است. کاربر با آخرین «@» جدا
+# می‌شود. میزبان IPv6 که با «[» آغاز شود تا «]» یک تکه می‌ماند و درگاه پس از آن خوانده می‌شود.
+# uri_query_get کلید را دقیق می‌سنجد (بی حساسیت به حروف نیست) و کلید بی‌مقدار مقدار خالی می‌دهد.
+
+fn uri_first(u: Str, a: Str, b: Str, c: Str) -> Int:
+    var best = -1
+    var at = -1
+    if a != "":
+        at = find(u, a, 0)
+        if at >= 0:
+            best = at
+    if b != "":
+        at = find(u, b, 0)
+        if at >= 0 and (best < 0 or at < best):
+            best = at
+    if c != "":
+        at = find(u, c, 0)
+        if at >= 0 and (best < 0 or at < best):
+            best = at
+    return best
+
+fn uri_digits(s: Str) -> Int:
+    if len(s) == 0:
+        return 0
+    var n = 0
+    var i = 0
+    while i < len(s):
+        let ch = substr(s, i, 1)
+        if ch < "0" or ch > "9":
+            return 0
+        n = n * 10 + (ord(ch) - ord("0"))
+        i = i + 1
+    return n
+
+fn uri_after_scheme(u: Str) -> Str:
+    let at = find(u, "://", 0)
+    if at > 0:
+        return substr(u, at + 3, len(u) - at - 3)
+    return u
+
+fn uri_authority_part(u: Str) -> Str:
+    let rest = uri_after_scheme(u)
+    let end = uri_first(rest, "/", "?", "#")
+    if end < 0:
+        return rest
+    return substr(rest, 0, end)
+
+pub fn uri_scheme(u: Str) -> Str:
+    let at = find(u, "://", 0)
+    if at > 0:
+        return substr(u, 0, at)
+    return ""
+
+pub fn uri_authority(u: Str) -> Str:
+    return uri_authority_part(u)
+
+pub fn uri_host(u: Str) -> Str:
+    var a = uri_authority_part(u)
+    let at = find(a, "@", 0)
+    if at >= 0:
+        a = substr(a, at + 1, len(a) - at - 1)
+    if a == "":
+        return ""
+    if substr(a, 0, 1) == "[":
+        let close = find(a, "]", 0)
+        if close > 0:
+            return substr(a, 0, close + 1)
+        return a
+    let colon = find(a, ":", 0)
+    if colon >= 0:
+        return substr(a, 0, colon)
+    return a
+
+pub fn uri_port(u: Str) -> Int:
+    var a = uri_authority_part(u)
+    let at = find(a, "@", 0)
+    if at >= 0:
+        a = substr(a, at + 1, len(a) - at - 1)
+    if a == "":
+        return 0
+    var tail = ""
+    if substr(a, 0, 1) == "[":
+        let close = find(a, "]", 0)
+        if close < 0 or close + 1 >= len(a):
+            return 0
+        if substr(a, close + 1, 1) != ":":
+            return 0
+        tail = substr(a, close + 2, len(a) - close - 2)
+    else:
+        let colon = find(a, ":", 0)
+        if colon < 0:
+            return 0
+        tail = substr(a, colon + 1, len(a) - colon - 1)
+    return uri_digits(tail)
+
+pub fn uri_path(u: Str) -> Str:
+    let rest = uri_after_scheme(u)
+    let start = uri_first(rest, "/", "?", "#")
+    if start < 0:
+        return ""
+    if substr(rest, start, 1) != "/":
+        return ""
+    let tail = substr(rest, start, len(rest) - start)
+    let end = uri_first(tail, "?", "#", "")
+    if end < 0:
+        return tail
+    return substr(tail, 0, end)
+
+pub fn uri_query(u: Str) -> Str:
+    let q = find(u, "?", 0)
+    if q < 0:
+        return ""
+    let tail = substr(u, q + 1, len(u) - q - 1)
+    let h = find(tail, "#", 0)
+    if h < 0:
+        return tail
+    return substr(tail, 0, h)
+
+pub fn uri_fragment(u: Str) -> Str:
+    let h = find(u, "#", 0)
+    if h < 0:
+        return ""
+    return substr(u, h + 1, len(u) - h - 1)
+
+pub fn uri_query_get(q: Str, name: Str) -> Str:
+    var body = q
+    if substr(body, 0, 1) == "?":
+        body = substr(body, 1, len(body) - 1)
+    if body == "" or name == "":
+        return ""
+    var i = 0
+    while i < len(body):
+        var end = find(body, "&", i)
+        if end < 0:
+            end = len(body)
+        let pair = substr(body, i, end - i)
+        let eq = find(pair, "=", 0)
+        var key = pair
+        var value = ""
+        if eq >= 0:
+            key = substr(pair, 0, eq)
+            value = substr(pair, eq + 1, len(pair) - eq - 1)
+        if key == name:
+            return value
+        i = end + 1
+    return ""

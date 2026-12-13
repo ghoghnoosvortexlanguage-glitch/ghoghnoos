@@ -14203,3 +14203,37 @@ main()
 - یک ارز تنها همیشه ۱۰۰۰۰ می‌گیرد.
 - مبالغ صفر جمع صفر می‌دهند و همهٔ سهم‌ها ۰ می‌شوند، بدون تقسیم بر صفر.
 - تنها سطر با ارز نامعتبر، تفکیک را تهی می‌کند و سهم هم تهی است؛ ارز پایهٔ نامعتبر `3` هم تهی می‌دهد.
+
+
+## مرجع ۳۰۰ — تجزیهٔ نشانی وب: ماژول `gh.uri`
+
+نشانی وب چند تکه دارد و هر تکه مرز خودش را دارد. `gh.uri` همه را بی‌خطا می‌خواند: هر بخشی که نباشد رشتهٔ خالی (یا ۰ برای درگاه) می‌دهد و هیچ‌جا استثنا پرتاب نمی‌شود.
+
+```ghoghnoos
+import gh.uri
+
+fn main():
+    let u = "https://user:pw@example.com:8443/a/b?x=1&y=&x=3#frag"
+    print([uri_scheme(u), uri_authority(u), uri_host(u), str(uri_port(u)), uri_path(u), uri_query(u), uri_fragment(u)].join("|"))
+    print([uri_query_get(uri_query(u), "x"), uri_query_get(uri_query(u), "y"), uri_query_get(uri_query(u), "z")].join("|"))
+    let v = "example.com/path"
+    print([uri_scheme(v), uri_authority(v), uri_host(v), str(uri_port(v)), uri_path(v), uri_fragment(v)].join("|"))
+    let w = "http://[::1]:8080/x"
+    print([uri_host(w), str(uri_port(w)), uri_path(w)].join("|"))
+    print([uri_query_get("?a=1&a=2", "a"), uri_query_get("b=2", "a"), uri_query_get("", "a")].join("|"))
+
+main()
+```
+```text
+https|user:pw@example.com:8443|example.com|8443|/a/b|x=1&y=&x=3|frag
+1||
+|example.com|example.com|0|/path|
+[::1]|8080|/x
+1||
+```
+
+- `https` پیش از «://» است و `user:pw@example.com:8443` کل بخش میزبان است؛ `uri_host` کاربر و درگاه را کنار می‌گذارد (کاربر با آخرین «@») و `uri_port` درگاه عددی را می‌دهد.
+- مسیر `/a/b` پیش از «؟» می‌ایستد، پرسش تا «#» می‌رود و قطعه پس از «#» است.
+- `uri_query_get` نخستین مقدار کلید را می‌دهد: `x` دو بار آمده و `1` برمی‌گردد؛ `y` مقدار خالی دارد و کلید ناموجود و رشتهٔ پرسش تهی هم خالی می‌دهند.
+- نشانی بی‌طرح `example.com/path` طرح خالی و درگاه ۰ دارد و مسیرش `/path` است.
+- میزبان IPv6 که با «[» آغاز شود تا «]» یک تکه می‌ماند و درگاه پس از آن خوانده می‌شود: `[::1]` و `8080`.
