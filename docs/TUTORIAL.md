@@ -14547,3 +14547,36 @@ tag=a%20b&tag=c%26d&page=2
 - اسلش پایانی پاره شمرده نمی‌شود، پس `/dir/notes.txt` ⇒ `notes.txt`.
 - در `uri_query_build_multi` کلید برای هر مقدار تکرار می‌شود: `tag=a%20b&tag=c%26d&page=2`.
 - ردیفی که کلید دارد ولی مقدار ندارد کنار گذاشته می‌شود (`flag`) و فهرست تهی رشتهٔ تهی می‌دهد.
+
+## مرجع ۳۱۰ — امتداد و ریشهٔ نام فایل: `uri_extension` و `uri_filename_stem`
+
+برای ذخیره یا نمایش نامی که از شبکه می‌آید، جدا کردن امتداد از ریشه لازم است: `uri_extension` پس از آخرین نقطهٔ نام را می‌دهد و `uri_filename_stem` آنچه پیش از آخرین نقطه است. هر دو نخست نام را با `uri_filename` می‌گیرند، پس پرسش، قطعه و درصدگذاری از پیش بیرون رفته‌اند. نامی که با نقطه آغاز شود (پنهان) امتداد ندارد و ریشه‌اش خودش است.
+
+```ghoghnoos
+import gh.uri
+
+fn main():
+    print("[" + uri_extension("https://e.com/a/report.final.tar.gz?x=1") + "]")
+    print("[" + uri_extension("https://e.com/a/README") + "]")
+    print("[" + uri_extension("https://e.com/a/.hidden") + "]")
+    print("[" + uri_filename_stem("https://e.com/a/report.final.tar.gz?x=1") + "]")
+    print("[" + uri_filename_stem("https://e.com/a/README") + "]")
+    print("[" + uri_filename_stem("https://e.com/a/.hidden") + "]")
+    print("[" + uri_filename_stem("https://e.com/a/b%20c%2Etxt") + "]")
+
+main()
+```
+```text
+[gz]
+[]
+[]
+[report.final.tar]
+[README]
+[.hidden]
+[b c]
+```
+
+- فقط آخرین نقطه مرز است: `report.final.tar.gz` ⇒ امتداد `gz` و ریشه `report.final.tar`.
+- نام بی نقطه امتداد تهی و ریشهٔ برابر خودش دارد: `README`.
+- نقطهٔ نخست نام نقطهٔ امتداد نیست: `.hidden` ⇒ امتداد تهی و ریشه `.hidden`.
+- `%2E` پیش از این رمزگشایی شده است، پس `b%20c%2Etxt` ⇒ ریشهٔ `b c`.
