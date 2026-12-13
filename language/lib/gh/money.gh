@@ -333,3 +333,49 @@ pub fn money_cart(lines: [[Int]], discount_pct: Int, shipping: Int, caps: [Int],
     out.push(shipping)
     out.push(net + tax + shipping)
     return out
+
+# --- صورت‌حساب چندارزی (برش ۳۷۴) ---
+#   money_rate(a, rates, from, to)   # تبدیل مبلغ از ارز from به ارز to
+#   money_invoice(lines, rates, discount_pct, shipping, caps, tax_rates) -> [Int]
+# rates[i] ارزش یک واحد خرد ارز i در واحد خرد ارز پایه است و ارز پایه اندیس ۰ دارد.
+# سطر صورت‌حساب [مبلغ, تعداد, ارز] است؛ سطر کوتاه‌تر از سه خانه با ارز ۰ خوانده می‌شود.
+# هر سطر پیش از جمع با money_rate به ارز پایه تبدیل می‌شود؛ ارز نامعتبر یا نرخ نامعتبر
+# سهم آن سطر را صفر می‌کند (مبلغ ساختگی ساخته نمی‌شود). ترتیب همان فاکتور است:
+# زیرجمع ← تخفیف روی زیرجمع ← مالیات پله‌ای روی مبلغ پس از تخفیف ← ارسال ← کل.
+
+pub fn money_rate(a: Int, rates: [Int], from: Int, to: Int) -> Int:
+    if from < 0 or to < 0 or from >= len(rates) or to >= len(rates):
+        return 0
+    let r_from = rates[from]
+    let r_to = rates[to]
+    if r_from <= 0 or r_to <= 0:
+        return 0
+    return a * r_from / r_to
+
+pub fn money_invoice(lines: [[Int]], rates: [Int], discount_pct: Int, shipping: Int, caps: [Int], tax_rates: [Int]) -> [Int]:
+    var out: [Int] = []
+    var subtotal = 0
+    var i = 0
+    while i < len(lines):
+        let line = lines[i]
+        if len(line) >= 3:
+            subtotal = subtotal + money_rate(line[0] * line[1], rates, line[2], 0)
+        elif len(line) >= 2:
+            subtotal = subtotal + money_rate(line[0] * line[1], rates, 0, 0)
+        i = i + 1
+    if discount_pct < 0 or discount_pct > 100:
+        out.push(subtotal)
+        out.push(0)
+        out.push(0)
+        out.push(0)
+        out.push(subtotal)
+        return out
+    let off = money_pct(subtotal, discount_pct)
+    let net = subtotal - off
+    let tax = money_tax_brackets(net, caps, tax_rates)
+    out.push(subtotal)
+    out.push(off)
+    out.push(tax)
+    out.push(shipping)
+    out.push(net + tax + shipping)
+    return out
