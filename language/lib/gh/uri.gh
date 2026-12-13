@@ -468,3 +468,23 @@ pub fn uri_query_without(q: Str, name: Str) -> Str:
         else:
             i = amp + 1
     return out
+
+pub fn uri_without_fragment(u: Str) -> Str:
+    let h = find(u, "#", 0)
+    if h < 0:
+        return u
+    return substr(u, 0, h)
+
+pub fn uri_with_query(u: Str, q: Str) -> Str:
+    let h = find(u, "#", 0)
+    var head = u
+    var frag = ""
+    if h >= 0:
+        head = substr(u, 0, h)
+        frag = substr(u, h, len(u) - h)
+    let qm = find(head, "?", 0)
+    if qm >= 0:
+        head = substr(head, 0, qm)
+    if len(q) > 0:
+        head = head + "?" + q
+    return head + frag

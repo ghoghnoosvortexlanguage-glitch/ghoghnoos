@@ -14483,3 +14483,36 @@ page=2&flag
 - `uri_query_all` مقدارها را رمزگشایی می‌کند (`b%20c` ⇒ `b c`)، ولی `uri_query_without` پاره‌های بازمانده را عیناً نگه می‌دارد (رمزگذاری دست‌نخورده).
 - کلیدی که نیست فهرست تهی می‌دهد؛ و اگر پس از طرحداشتن چیزی نماند، رشتهٔ تهی برمی‌گردد — دو حالت جدا شمرده می‌شوند.
 - کلید بی‌`=` (`flag`) هم خوانده می‌شود و مقدار تهی می‌گیرد.
+
+## مرجع ۳۰۸ — ساختن دوبارهٔ نشانی: `uri_without_fragment` و `uri_with_query`
+
+گاه باید بخشی از نشانی را عوض کرد بی آنکه بقیه دست بخورد. `uri_without_fragment` قطعهٔ `#...` را می‌اندازد (قطعه هرگز به سرور نمی‌رود) و `uri_with_query` پرسش را جایگزین می‌کند و قطعه را سر جایش نگه می‌دارد؛ پرسش تهی، پرسش را کامل برمی‌دارد و بی `?` آویزان می‌گذارد.
+
+```ghoghnoos
+import gh.uri
+
+fn main():
+    let u = "https://example.com/a?x=1#top"
+    print(uri_without_fragment(u))
+    print(uri_with_query(u, "y=2"))
+    print(uri_with_query(u, ""))
+    print(uri_with_query("https://e.com/p#f", "a=b"))
+    print(uri_with_query("https://e.com/p", ""))
+    print("[" + uri_without_fragment("#only") + "]")
+
+main()
+```
+```text
+https://example.com/a?x=1
+https://example.com/a?y=2#top
+https://example.com/a#top
+https://e.com/p?a=b#f
+https://e.com/p
+[]
+```
+
+- `uri_without_fragment` فقط قطعه را می‌برد و پرسش را نگه می‌دارد: `...?x=1#top` ⇒ `...?x=1`.
+- `uri_with_query` پرسش کهنه را کامل جایگزین می‌کند، نه اینکه به آن بیفزاید: `?x=1` ⇒ `?y=2`.
+- قطعه در جای خود می‌ماند: `?y=2#top` و `https://e.com/p?a=b#f`.
+- پرسش تهی هم پرسش کهنه را می‌برد و هم `?` را جا نمی‌گذارد: `.../a#top` و `https://e.com/p`.
+- نشانی که تنها قطعه دارد پس از حذف قطعه تهی می‌شود، نه `#`.

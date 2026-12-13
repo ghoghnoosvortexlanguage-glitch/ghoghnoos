@@ -45396,6 +45396,26 @@ fn emb_82() -> Str:
     p.push("            i = amp + 1")
     p.push("    return out")
     p.push("")
+    p.push("pub fn uri_without_fragment(u: Str) -> Str:")
+    p.push("    let h = find(u, \"#\", 0)")
+    p.push("    if h < 0:")
+    p.push("        return u")
+    p.push("    return substr(u, 0, h)")
+    p.push("")
+    p.push("pub fn uri_with_query(u: Str, q: Str) -> Str:")
+    p.push("    let h = find(u, \"#\", 0)")
+    p.push("    var head = u")
+    p.push("    var frag = \"\"")
+    p.push("    if h >= 0:")
+    p.push("        head = substr(u, 0, h)")
+    p.push("        frag = substr(u, h, len(u) - h)")
+    p.push("    let qm = find(head, \"?\", 0)")
+    p.push("    if qm >= 0:")
+    p.push("        head = substr(head, 0, qm)")
+    p.push("    if len(q) > 0:")
+    p.push("        head = head + \"?\" + q")
+    p.push("    return head + frag")
+    p.push("")
     return p.join("\n")
 
 fn emb_83() -> Str:
@@ -48443,7 +48463,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "351626798-747931768"
+    return "634138007-39323658"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
