@@ -379,3 +379,111 @@ pub fn locale_month_name(m: Int, l: Locale) -> Option[Str]:
     if m < 1 or m > 12:
         return None
     return Some(locale_months(l)[m - 1])
+
+# The seven weekday names a language writes, Monday first (0 = Monday, the same index
+# the locale uses for its first weekday and its weekend).
+fn loc_weekdays_lang(lang: Str) -> [Str]:
+    if lang == "fa":
+        return ["دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه"]
+    if lang == "ar":
+        return ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
+    if lang == "de":
+        return ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+    if lang == "fr":
+        return ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+    if lang == "es":
+        return ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+    if lang == "it":
+        return ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
+    if lang == "pt":
+        return ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"]
+    if lang == "nl":
+        return ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
+    if lang == "tr":
+        return ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+    if lang == "ru":
+        return ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"]
+    if lang == "hi":
+        return ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"]
+    if lang == "ja":
+        return ["月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日", "日曜日"]
+    if lang == "zh":
+        return ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
+    if lang == "ko":
+        return ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
+    return ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+# The seven weekday names of the locale, starting at its first day of the week: for
+# fa-IR the first name is شنبه, for en-US it is Sunday.
+pub fn locale_weekdays(l: Locale) -> [Str]:
+    let base = loc_weekdays_lang(l.lang)
+    var out: [Str] = []
+    var i = 0
+    while i < 7:
+        var at = l.first_weekday + i
+        if at > 6:
+            at = at - 7
+        out.push(base[at])
+        i = i + 1
+    return out
+
+# The name of one weekday: 0 = Monday … 6 = Sunday, the index the locale already uses
+# for its first weekday and its weekend. Anything outside 0..6 is None.
+pub fn locale_weekday_name(w: Int, l: Locale) -> Option[Str]:
+    if w < 0 or w > 6:
+        return None
+    return Some(loc_weekdays_lang(l.lang)[w])
+
+
+# The length of a Gregorian month: 28 or 29 in February, 30 in the short months.
+fn loc_days_in_month(y: Int, m: Int) -> Int:
+    if m == 2:
+        if (y - (y / 4) * 4 == 0 and y - (y / 100) * 100 != 0) or y - (y / 400) * 400 == 0:
+            return 29
+        return 28
+    if m == 4 or m == 6 or m == 9 or m == 11:
+        return 30
+    return 31
+
+# Monday = 0 … Sunday = 6 for a Gregorian date, without any table: the day count of the
+# civil calendar is congruent to its weekday. A month outside 1..12 or a day outside the
+# month's length is None, never a silent wrong weekday.
+pub fn locale_weekday_of(y: Int, m: Int, d: Int) -> Option[Int]:
+    if m < 1 or m > 12 or d < 1:
+        return None
+    if d > loc_days_in_month(y, m):
+        return None
+    let offs = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
+    var yy = y
+    if m < 3:
+        yy = yy - 1
+    var w = yy + yy / 4 - yy / 100 + yy / 400 + offs[m - 1] + d
+    w = w - (w / 7) * 7
+    if w < 0:
+        w = w + 7
+    if w == 0:
+        return Some(6)
+    return Some(w - 1)
+
+# The date written with the month's name: "December 3, 2026" for en-US, "3 Dezember 2026"
+# for de-DE, "３ دیسمبر ۲۰۲۶"-style for ar, the compact "2026年12月3日" for ja and zh and
+# "2026년 12월 3일" for ko. Fields are in the locale's own calendar: `fa-IR` writes its
+# Jalali date (1405, 9, 12 ⇒ «۱۲ آذر ۱۴۰۵»), `ar-SA` its Hijri one — the same fields
+# `locale_month_name` reads, so the two never disagree. An impossible month or day is
+# None, never a wrong date.
+pub fn locale_date_long(y: Int, m: Int, d: Int, l: Locale) -> Option[Str]:
+    if m < 1 or m > 12 or d < 1 or d > 31:
+        return None
+    var out = ""
+    if l.lang == "ja" or l.lang == "zh":
+        out = str(y) + "年" + str(m) + "月" + str(d) + "日"
+    else:
+        if l.lang == "ko":
+            out = str(y) + "년 " + str(m) + "월 " + str(d) + "일"
+        else:
+            let month = locale_month_name(m, l).unwrap_or("")
+            if l.date_order == "mdy":
+                out = month + " " + str(d) + ", " + str(y)
+            else:
+                out = str(d) + " " + month + " " + str(y)
+    return Some(locale_digits_text(out, l))

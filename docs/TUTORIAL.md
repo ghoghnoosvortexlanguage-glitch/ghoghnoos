@@ -14712,7 +14712,7 @@ main()
 
 نام ماه هم یک تصمیم نوشتاری است، نه یک رشتهٔ ثابت جهانی. `locale_months` دوازده نام ماه تقویمِ همان زبان‌وضع را می‌دهد: میلادی با نام‌های زبانی (فارسی، عربی، آلمانی، فرانسوی، اسپانیایی، ایتالیایی، پرتغالی، هلندی، ترکی، روسی، هندی، ژاپنی، چینی، کره‌ای و انگلیسی)، تقویم نجومی با نام‌های فارسی و تقویم اسلامی با نام‌های هجری. `locale_month_name` نام یک ماه را ۱..۱۲ می‌دهد؛ ماه بیرون از این بازه `none` است، نه خطا. برچسب بدون منطقه به مجموعهٔ بی‌طرف (انگلیسی) می‌افتد — همان قاعدهٔ ارقام.
 
-```
+```ghoghnoos
 import gh.locale
 fn main():
     let fa = locale_parse("fa-IR")
@@ -14745,3 +14745,44 @@ x
 - نام ماه از تقویم زبان‌وضع می‌آید: `fa-IR` (نجومی) فروردین، `ar-SA` (اسلامی) محرم، بقیه میلادی به زبان خودشان.
 - `ar-SA` محرم می‌دهد نه يناير: تقویم اسلامی نام‌های هجری خودش را دارد.
 - ماه ۰ و ۱۳ `none` می‌دهند و `.unwrap_or` جایگزین می‌گذارد؛ هیچ ورودی‌ای خطای اجرا نمی‌آورد.
+
+## مرجع ۳۱۵ — روزهای هفته و تاریخ بلند: `locale_weekdays` و `locale_date_long`
+
+تاریخ کامل سه تکه است: روز هفته، روز ماه و نام ماه. `locale_weekdays` هفت نام روز هفته را از نخستین روز هفتهٔ همان زبان‌وضع می‌دهد (`fa-IR` از شنبه، `en-US` از یکشنبه) و `locale_weekday_name` نام یک روز را با شماره‌ای که خود زبان‌وضع برای «نخستین روز هفته» و «آخر هفته» به کار می‌برد: ۰ = دوشنبه … ۶ = یکشنبه. `locale_date_long` تاریخ را با نام ماه می‌نویسد — «December 3, 2026» برای ماه‌اول، «3 Dezember 2026» برای روزاول، «2026年12月3日» برای ژاپنی و چینی، «2026년 12월 3일» برای کره‌ای — و ارقام را به ارقام همان زبان می‌نویسد. `locale_weekday_of` روز هفتهٔ یک تاریخ میلادی را از خود تاریخ حساب می‌کند، بدون جدول.
+
+```ghoghnoos
+import gh.locale
+fn main():
+    let fa = locale_parse("fa-IR")
+    let en = locale_parse("en-US")
+    let ar = locale_parse("ar-SA")
+    let ja = locale_parse("ja-JP")
+    print(locale_weekdays(fa)[0] + "/" + locale_weekdays(fa)[6])
+    print(locale_weekdays(en)[0] + "/" + locale_weekdays(en)[6])
+    print(locale_weekday_name(6, ar).unwrap_or("x"))
+    print(locale_weekday_name(7, fa).unwrap_or("x"))
+    print(locale_date_long(2026, 12, 3, en).unwrap_or("x"))
+    print(locale_date_long(2026, 12, 3, ja).unwrap_or("x"))
+    print(locale_date_long(1405, 9, 12, fa).unwrap_or("x"))
+    let w = locale_weekday_of(2026, 12, 3).unwrap_or(0)
+    print(locale_weekday_name(w, en).unwrap_or("x"))
+    print(locale_date_long(2026, 13, 3, en).unwrap_or("x"))
+    print(locale_weekday_of(2026, 2, 30).unwrap_or(-1) + 0)
+main()
+```
+```text
+شنبه/جمعه
+Sunday/Saturday
+الأحد
+x
+December 3, 2026
+2026年12月3日
+۱۲ آذر ۱۴۰۵
+Thursday
+x
+-1
+```
+
+- روز ۰..۶ با شاخص خود زبان‌وضع یکی است، پس `locale_weekend` و `locale_first_weekday` و نام روز یک زبان را می‌شمارند؛ ۷ `none` است.
+- `locale_date_long` فیلدها را به تقویم خود زبان‌وضع می‌خواند: `fa-IR` تاریخ نجومی می‌گیرد (`۱۴۰۵/۹/۱۲` ⇒ «۱۲ آذر ۱۴۰۵»)، همان تقویمی که `locale_month_name` از آن نام می‌دهد.
+- `locale_weekday_of` روز هفته را از خود تاریخ میلادی حساب می‌کند و تاریخ ناممکن (۳۰ فوریه، ماه ۱۳) `none` است؛ هیچ خطای اجرایی رخ نمی‌دهد.
