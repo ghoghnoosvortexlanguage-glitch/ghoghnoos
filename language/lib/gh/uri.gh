@@ -420,3 +420,51 @@ pub fn uri_match(pattern: Str, path: Str) -> [[Str]]:
             out.push(row)
         i = i + 1
     return out
+
+pub fn uri_query_all(q: Str, name: Str) -> [Str]:
+    var out: [Str] = []
+    let n = len(q)
+    var i = 0
+    while i <= n:
+        let amp = find(q, "&", i)
+        var end = n
+        if amp >= 0:
+            end = amp
+        let seg = substr(q, i, end - i)
+        if len(seg) > 0:
+            let eq = find(seg, "=", 0)
+            if eq >= 0:
+                if uri_pct_decode(substr(seg, 0, eq)) == name:
+                    out.push(uri_pct_decode(substr(seg, eq + 1, len(seg) - eq - 1)))
+            elif uri_pct_decode(seg) == name:
+                out.push("")
+        if amp < 0:
+            i = n + 1
+        else:
+            i = amp + 1
+    return out
+
+pub fn uri_query_without(q: Str, name: Str) -> Str:
+    var out = ""
+    let n = len(q)
+    var i = 0
+    while i <= n:
+        let amp = find(q, "&", i)
+        var end = n
+        if amp >= 0:
+            end = amp
+        let seg = substr(q, i, end - i)
+        if len(seg) > 0:
+            let eq = find(seg, "=", 0)
+            var key = seg
+            if eq >= 0:
+                key = substr(seg, 0, eq)
+            if uri_pct_decode(key) != name:
+                if out != "":
+                    out = out + "&"
+                out = out + seg
+        if amp < 0:
+            i = n + 1
+        else:
+            i = amp + 1
+    return out
