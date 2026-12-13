@@ -7,6 +7,8 @@
 #   uri_query(u)         # پس از «؟» تا «#» یا خالی
 #   uri_fragment(u)      # پس از «#» یا خالی
 #   uri_query_get(q, n)  # نخستین مقدار کلید n در رشتهٔ پرسش، بی رمزگشایی درصدی
+#   uri_pct_encode(s)    # هر بایت جز حروف و ارقام و - _ . ~ به %XX با ارقام بزرگ
+#   uri_pct_decode(s)    # %XX به بایت و «+» به فاصله؛ % نادرست عیناً می‌ماند
 # قاعده‌ها: تجزیه بدون خطا و بدون استثنا است؛ هر بخشی که نباشد رشتهٔ خالی (یا ۰ برای درگاه) می‌دهد.
 # پرسش با «؟» و قطعه با «#» جدا می‌شوند و نخستین رخداد هر کدام مرز است. کاربر با آخرین «@» جدا
 # می‌شود. میزبان IPv6 که با «[» آغاز شود تا «]» یک تکه می‌ماند و درگاه پس از آن خوانده می‌شود.
@@ -154,3 +156,60 @@ pub fn uri_query_get(q: Str, name: Str) -> Str:
             return value
         i = end + 1
     return ""
+
+fn uri_hex_val(c: Int) -> Int:
+    if c >= 48 and c <= 57:
+        return c - 48
+    if c >= 65 and c <= 70:
+        return c - 65 + 10
+    if c >= 97 and c <= 102:
+        return c - 97 + 10
+    return -1
+
+fn uri_hex_two(v: Int) -> Str:
+    let digits = "0123456789ABCDEF"
+    return substr(digits, v / 16, 1) + substr(digits, v % 16, 1)
+
+fn uri_pct_safe(c: Int) -> Bool:
+    if c >= 65 and c <= 90:
+        return true
+    if c >= 97 and c <= 122:
+        return true
+    if c >= 48 and c <= 57:
+        return true
+    return c == 45 or c == 95 or c == 46 or c == 126
+
+pub fn uri_pct_encode(s: Str) -> Str:
+    var out = ""
+    var i = 0
+    while i < byte_len(s):
+        let c = byte_at(s, i)
+        if uri_pct_safe(c):
+            out = out + byte_slice(s, i, 1)
+        else:
+            out = out + "%" + uri_hex_two(c)
+        i = i + 1
+    return out
+
+pub fn uri_pct_decode(s: Str) -> Str:
+    var out: [Int] = []
+    var i = 0
+    let n = byte_len(s)
+    while i < n:
+        let c = byte_at(s, i)
+        if c == 43:
+            out = out + [32]
+            i = i + 1
+        elif c == 37 and i + 2 < n:
+            let hi = uri_hex_val(byte_at(s, i + 1))
+            let lo = uri_hex_val(byte_at(s, i + 2))
+            if hi >= 0 and lo >= 0:
+                out = out + [hi * 16 + lo]
+                i = i + 3
+            else:
+                out = out + [37]
+                i = i + 1
+        else:
+            out = out + [c]
+            i = i + 1
+    return bytes_from(out)
