@@ -16,6 +16,7 @@
 # قاعده‌ها: چندضلعی کم‌تر از سه رأس مساحت صفر دارد؛ geo_bbox روی فهرست تهی [] می‌دهد؛
 # geo_dist کف می‌گیرد تا فاصلهٔ صحیح هرگز از فاصلهٔ واقعی بیش‌تر نشود؛ هیچ تابعی ورودی را
 # در جا تغییر نمی‌دهد.
+import gh.lists
 import gh.math
 
 pub fn geo_dist2(ax: Int, ay: Int, bx: Int, by: Int) -> Int:
@@ -176,3 +177,112 @@ pub fn geo_inside(poly: [[Int]], x: Int, y: Int) -> Bool:
                 wn = wn - 1
         i = i + 1
     return wn != 0
+
+# --- پوش محدب و تقاطع پاره‌ها (ادامهٔ برش ۳۶۹) ---
+#   geo_segments_touch(ax, ay, bx, by, cx, cy, dx, dy) # برخورد دو پاره، تماس هم برخورد است
+#   geo_hull(points)   # پوش محدب با زنجیرهٔ یکنوا؛ پادساعت‌گرد، بی‌نقطهٔ تکراری و بی‌نقطهٔ
+#                      # میانی هم‌خط. کم‌تر از سه نقطهٔ یکتا ← همان نقطه‌های یکتا به ترتیب.
+#   geo_hull_area2(points) # دو برابر مساحت پوش محدب؛ کم‌تر از سه رأس ← ۰
+fn geo_point_lt(ax: Int, ay: Int, bx: Int, by: Int) -> Bool:
+    if ax < bx:
+        return true
+    if ax > bx:
+        return false
+    return ay < by
+
+fn geo_point_eq(ax: Int, ay: Int, bx: Int, by: Int) -> Bool:
+    return ax == bx and ay == by
+
+fn geo_segments_touch(ax: Int, ay: Int, bx: Int, by: Int, cx: Int, cy: Int, dx: Int, dy: Int) -> Bool:
+    let d1 = geo_cross(cx, cy, dx, dy, ax, ay)
+    let d2 = geo_cross(cx, cy, dx, dy, bx, by)
+    let d3 = geo_cross(ax, ay, bx, by, cx, cy)
+    let d4 = geo_cross(ax, ay, bx, by, dx, dy)
+    if ((d1 > 0 and d2 < 0) or (d1 < 0 and d2 > 0)) and ((d3 > 0 and d4 < 0) or (d3 < 0 and d4 > 0)):
+        return true
+    if d1 == 0 and geo_on_segment(cx, cy, dx, dy, ax, ay):
+        return true
+    if d2 == 0 and geo_on_segment(cx, cy, dx, dy, bx, by):
+        return true
+    if d3 == 0 and geo_on_segment(ax, ay, bx, by, cx, cy):
+        return true
+    if d4 == 0 and geo_on_segment(ax, ay, bx, by, dx, dy):
+        return true
+    return false
+
+fn geo_unique_sorted(points: [[Int]]) -> [[Int]]:
+    var uniq: [[Int]] = []
+    var i = 0
+    while i < len(points):
+        let x = geo_vertex_x(points, i)
+        let y = geo_vertex_y(points, i)
+        var seen = false
+        var j = 0
+        while j < len(uniq):
+            if geo_point_eq(x, y, uniq[j][0], uniq[j][1]):
+                seen = true
+            j = j + 1
+        if not seen:
+            uniq.push([x, y])
+        i = i + 1
+    var rest = uniq
+    var out: [[Int]] = []
+    while len(rest) > 0:
+        var best = 0
+        var j = 1
+        while j < len(rest):
+            if geo_point_lt(rest[j][0], rest[j][1], rest[best][0], rest[best][1]):
+                best = j
+            j = j + 1
+        out.push(rest[best])
+        rest = remove_at(rest, best)
+    return out
+
+fn geo_chain(pts: [[Int]], want_lower: Bool) -> [[Int]]:
+    var out: [[Int]] = []
+    var i = 0
+    while i < len(pts):
+        let px = pts[i][0]
+        let py = pts[i][1]
+        while len(out) >= 2:
+            let o1 = out[len(out) - 2]
+            let o2 = out[len(out) - 1]
+            let c = geo_cross(o1[0], o1[1], o2[0], o2[1], px, py)
+            if want_lower:
+                if c <= 0:
+                    out = remove_at(out, len(out) - 1)
+                else:
+                    break
+            else:
+                if c >= 0:
+                    out = remove_at(out, len(out) - 1)
+                else:
+                    break
+        out.push([px, py])
+        i = i + 1
+    return out
+
+pub fn geo_hull(points: [[Int]]) -> [[Int]]:
+    let pts = geo_unique_sorted(points)
+    var out: [[Int]] = []
+    if len(pts) < 3:
+        return pts
+    let lower = geo_chain(pts, true)
+    var rev: [[Int]] = []
+    var i = len(pts) - 1
+    while i >= 0:
+        rev.push(pts[i])
+        i = i - 1
+    let upper = geo_chain(rev, true)
+    var k = 0
+    while k < len(lower) - 1:
+        out.push(lower[k])
+        k = k + 1
+    var m = 0
+    while m < len(upper) - 1:
+        out.push(upper[m])
+        m = m + 1
+    return out
+
+pub fn geo_hull_area2(points: [[Int]]) -> Int:
+    return geo_abs_area2(geo_hull(points))
