@@ -45416,6 +45416,27 @@ fn emb_82() -> Str:
     p.push("        head = head + \"?\" + q")
     p.push("    return head + frag")
     p.push("")
+    p.push("pub fn uri_filename(u: Str) -> Str:")
+    p.push("    let segs = uri_segments(uri_path(u))")
+    p.push("    if len(segs) == 0:")
+    p.push("        return \"\"")
+    p.push("    return uri_pct_decode(segs[len(segs) - 1])")
+    p.push("")
+    p.push("pub fn uri_query_build_multi(pairs: [[Str]]) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    var i = 0")
+    p.push("    while i < len(pairs):")
+    p.push("        let pr = pairs[i]")
+    p.push("        if len(pr) > 1 and len(pr[0]) > 0:")
+    p.push("            var j = 1")
+    p.push("            while j < len(pr):")
+    p.push("                if out != \"\":")
+    p.push("                    out = out + \"&\"")
+    p.push("                out = out + uri_pct_encode(pr[0]) + \"=\" + uri_pct_encode(pr[j])")
+    p.push("                j = j + 1")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_83() -> Str:
@@ -48463,7 +48484,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "634138007-39323658"
+    return "519199360-484136030"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -14516,3 +14516,34 @@ https://e.com/p
 - قطعه در جای خود می‌ماند: `?y=2#top` و `https://e.com/p?a=b#f`.
 - پرسش تهی هم پرسش کهنه را می‌برد و هم `?` را جا نمی‌گذارد: `.../a#top` و `https://e.com/p`.
 - نشانی که تنها قطعه دارد پس از حذف قطعه تهی می‌شود، نه `#`.
+
+## مرجع ۳۰۹ — نام فایل از نشانی و پرسش چندمقداری: `uri_filename` و `uri_query_build_multi`
+
+هنگام ذخیرهٔ چیزی که از شبکه می‌آید، نام فایل را از آخرین پارهٔ مسیر می‌گیریم نه از کل نشانی: `uri_filename` مسیر را صاف می‌کند، آخرین پارهٔ ناتهی را برمی‌دارد و رمزگشایی می‌کند تا `%20` در نام فایل نماند. `uri_query_build_multi` همان کار `uri_query_build` را برای کلید چندمقداری می‌کند: هر ردیف یک کلید و یک یا چند مقدار دارد و کلید برای هر مقدار تکرار می‌شود.
+
+```ghoghnoos
+import gh.uri
+
+fn main():
+    print(uri_filename("https://example.com/a/b/report%20final.pdf?x=1#top"))
+    print("[" + uri_filename("https://example.com/") + "]")
+    print(uri_filename("/dir/notes.txt"))
+    let ps: [[Str]] = [["tag", "a b", "c&d"], ["page", "2"], ["flag"]]
+    print(uri_query_build_multi(ps))
+    print("[" + uri_query_build_multi([]) + "]")
+
+main()
+```
+```text
+report final.pdf
+[]
+notes.txt
+tag=a%20b&tag=c%26d&page=2
+[]
+```
+
+- پرسش و قطعه در نام فایل اثری ندارند و پارهٔ رمزگذاری‌شده رمزگشایی می‌شود: `report%20final.pdf` ⇒ `report final.pdf`.
+- نشانی که پس از صاف‌شدن پاره‌ای ندارد نام تهی می‌دهد: `https://example.com/` ⇒ تهی.
+- اسلش پایانی پاره شمرده نمی‌شود، پس `/dir/notes.txt` ⇒ `notes.txt`.
+- در `uri_query_build_multi` کلید برای هر مقدار تکرار می‌شود: `tag=a%20b&tag=c%26d&page=2`.
+- ردیفی که کلید دارد ولی مقدار ندارد کنار گذاشته می‌شود (`flag`) و فهرست تهی رشتهٔ تهی می‌دهد.

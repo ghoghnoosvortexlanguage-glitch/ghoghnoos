@@ -488,3 +488,24 @@ pub fn uri_with_query(u: Str, q: Str) -> Str:
     if len(q) > 0:
         head = head + "?" + q
     return head + frag
+
+pub fn uri_filename(u: Str) -> Str:
+    let segs = uri_segments(uri_path(u))
+    if len(segs) == 0:
+        return ""
+    return uri_pct_decode(segs[len(segs) - 1])
+
+pub fn uri_query_build_multi(pairs: [[Str]]) -> Str:
+    var out = ""
+    var i = 0
+    while i < len(pairs):
+        let pr = pairs[i]
+        if len(pr) > 1 and len(pr[0]) > 0:
+            var j = 1
+            while j < len(pr):
+                if out != "":
+                    out = out + "&"
+                out = out + uri_pct_encode(pr[0]) + "=" + uri_pct_encode(pr[j])
+                j = j + 1
+        i = i + 1
+    return out
