@@ -14580,3 +14580,42 @@ main()
 - نام بی نقطه امتداد تهی و ریشهٔ برابر خودش دارد: `README`.
 - نقطهٔ نخست نام نقطهٔ امتداد نیست: `.hidden` ⇒ امتداد تهی و ریشه `.hidden`.
 - `%2E` پیش از این رمزگشایی شده است، پس `b%20c%2Etxt` ⇒ ریشهٔ `b c`.
+
+## مرجع ۳۱۱ — ساعت هر منطقه: `zone_iso`، `system_zone` و `now_iso_system`
+
+زمان به هیچ سرزمینی گره نیست. افست هر منطقهٔ نام‌دار از پرونده‌های خود همین سیستم خوانده می‌شود (پس تاریخ و ساعت درستِ هر جای جهان، با روز روشنایی و گذشته‌اش، بی‌کتابخانه بیرونی). نام منطقهٔ خود دستگاه با `system_zone` می‌آید و هر پرسشِ بی‌پاسخ `None` می‌دهد؛ اگر هیچ‌چیز خوانا نبود پاسخ UTC است، نه افست ثابتِ یک منطقه.
+
+```ghoghnoos
+import gh.time
+
+fn main():
+    let t = 1764787629000
+    print(zone_iso("Asia/Tehran", t).unwrap_or("x"))
+    print(zone_iso("Asia/Tokyo", t).unwrap_or("x"))
+    print(zone_iso("Europe/Berlin", t).unwrap_or("x"))
+    print(str(zone_offset_min("Asia/Tehran", t).unwrap_or(-9999)))
+    print(str(zone_offset_min("Europe/Berlin", t).unwrap_or(-9999)))
+    print(str(zone_exists("Asia/Tehran")) + " " + str(zone_exists("Nope/Nowhere")))
+    print("utc=" + str(zone_offset_min("UTC", t).unwrap_or(-9999)))
+    print("zone-found=" + str(len(system_zone()) > 0))
+    let o = zone_offset_min(system_zone(), t).unwrap_or(-9999)
+    print("same=" + str(system_offset_min(t) == o))
+
+main()
+```
+```text
+2025-12-03T22:17:09+03:30
+2025-12-04T03:47:09+09:00
+2025-12-03T19:47:09+01:00
+210
+60
+true false
+utc=0
+zone-found=true
+same=true
+```
+
+- `zone_offset_min(zone, at_ms)` افست آن لحظه را به دقیقه می‌دهد؛ `zone_iso` همان لحظه به ساعت دیوارِ آن منطقه؛ `zone_exists` خواندنی بودن پروندهٔ منطقه.
+- `system_zone` نخست `TZ` محیط را می‌خواند، سپس `/etc/timezone`؛ `system_offset_min` با همان، وگرنه `/etc/localtime` را مستقیم به‌عنوان پروندهٔ منطقه می‌خواند، وگرنه صفر (UTC).
+- `now_iso_system` و `now_date_system` همان لحظه و تاریخ از دید دستگاه می‌دهند و `TZ` محیط پاسخشان را عوض می‌کند؛ در نمونهٔ بالا برای قطعی‌بودن خروجی، لحظه ثابت گرفته شده و سمت دستگاه فقط «یافته‌شدن» و «هم‌خوانی افست» سنجیده شده است.
+- منطقهٔ ناشناخته `None` می‌دهد (`Nope/Nowhere` ⇐ false) و `UTC` همیشه افست صفر دارد.

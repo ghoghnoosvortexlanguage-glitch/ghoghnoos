@@ -8,8 +8,10 @@
 #   - Jalali (Solar Hijri): the arithmetic algorithm of Borkowski, valid for 1178..3177
 #   - Hijri (tabular Islamic, Kuwaiti arithmetic): may differ from an observed moon by a day
 #
-# Time zones: there is no tzdata reader yet. Every function takes an offset in minutes
-# (Iran is +210, see `IRAN_OFFSET`) or works in UTC.
+# Time zones: offsets come from the system's own zone files (RFC 8536 TZif), read with
+# `zone_offset_min` for any named zone, or from the machine's own setting with
+# `system_zone`/`system_offset_min`. When nothing can be read the answer is UTC, never a
+# fixed region. `IRAN_OFFSET` stays only as a compatibility constant; nothing defaults to it.
 
 import gh.strings
 
@@ -209,7 +211,7 @@ fn datetime_utc(ms: Int) -> DateTime:
     return datetime_from_ms(ms, 0)
 
 fn datetime_local(ms: Int) -> DateTime:
-    return datetime_from_ms(ms, IRAN_OFFSET)
+    return datetime_from_ms(ms, system_offset_min(ms))
 
 fn now_datetime(offset_min: Int) -> DateTime:
     return datetime_from_ms(now_ms(), offset_min)
@@ -700,6 +702,64 @@ fn tz_now_iso(zone: Str) -> Option[Str]:
 # Whether the named zone can be read at all.
 fn tz_exists(zone: Str) -> Bool:
     return bytes_len(bytes(tz_loaded(zone))) >= 44
+
+# ---- Public zone questions (global, not one region) ----
+# The offset of any named zone at any instant, the zone of this machine, and the same
+# answers as text. A zone that cannot be read answers None; the system side falls back to
+# UTC, never to a fixed region.
+
+pub fn zone_exists(zone: Str) -> Bool:
+    if len(zone) == 0:
+        return false
+    return tz_exists(zone)
+
+# Offset of `zone` in whole minutes at instant `at_ms` (Unix milliseconds).
+pub fn zone_offset_min(zone: Str, at_ms: Int) -> Option[Int]:
+    if not tz_exists(zone):
+        return None
+    return tz_offset_min(zone, at_ms / 1000)
+
+# The instant as that zone's wall clock: "2026-12-13T02:20:00-08:00".
+pub fn zone_iso(zone: Str, at_ms: Int) -> Option[Str]:
+    if not tz_exists(zone):
+        return None
+    return tz_iso(zone, at_ms / 1000)
+
+fn tz_trim_line(s: Str) -> Str:
+    return strip_blank_edges(s)
+
+# The machine's own zone name: the `TZ` environment first, then /etc/timezone. Empty when
+# neither names a readable zone — callers then fall back, finally to UTC.
+pub fn system_zone() -> Str:
+    let tz = strip_quotes(trim_start(trim_end(env("TZ"))))
+    if len(tz) > 0 and tz_exists(tz):
+        return tz
+    let txt = strip_blank_edges(read_raw("/etc/timezone"))
+    if tz_exists(txt):
+        return txt
+    return ""
+
+# The machine's offset in whole minutes at instant `at_ms`: its named zone, else the
+# /etc/localtime file read directly as a zone file, else 0 (UTC).
+pub fn system_offset_min(at_ms: Int) -> Int:
+    let z = system_zone()
+    if len(z) > 0:
+        let o = tz_offset_min(z, at_ms / 1000)
+        if o is Some(v):
+            return v
+    let local = tz_offset_s("/etc/localtime", at_ms / 1000)
+    if local is Some(v2):
+        return f_div(v2, 60)
+    return 0
+
+# The current moment as this machine's wall clock.
+pub fn now_iso_system() -> Str:
+    return iso(datetime_from_ms(now_ms(), system_offset_min(now_ms())))
+
+# Today's civil date as this machine sees it.
+pub fn now_date_system() -> Date:
+    let dt = datetime_from_ms(now_ms(), system_offset_min(now_ms()))
+    return Date(dt.year, dt.month, dt.day)
 
 # ---- Locally formatted text for a moment ----
 # Month names come from the Jalali table above; the weekday names follow the numbering of
