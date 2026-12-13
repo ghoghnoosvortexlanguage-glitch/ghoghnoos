@@ -1,0 +1,155 @@
+# بازهٔ بستهٔ عددی و کار با فهرست بازه‌ها
+# بازه، فهرست دو عضوی [lo, hi] است با lo <= hi؛ بازهٔ تهی فهرست تهی است.
+#   iv_make(lo, hi)            # بازهٔ [lo, hi]؛ اگر lo > hi باشد بازهٔ تهی می‌دهد
+#   iv_empty(iv)               # آیا بازه تهی است؟
+#   iv_len(iv)                 # درازای بازه؛ تهی ۰
+#   iv_has(iv, x)              # آیا x در بازه است؟
+#   iv_clamp(x, iv)            # بریدن x به بازه؛ تهی بدون خطا
+#   iv_overlap(a, b)           # آیا دو بازه اشتراک دارند؟
+#   iv_merge(a, b)             # یکی‌شدن دو بازهٔ متقاطع؛ غیرمتقاطع تهی
+#   iv_merge_all(ivs)          # یکی‌کردن همهٔ بازه‌های متقاطع فهرست مرتب‌نشده؛ خروجی مرتب
+#   iv_span(ivs)               # کهربا از کمینهٔ lo تا بیشینهٔ hi؛ فهرست تهی تهی
+#   iv_covered_len(ivs)        # شمار اعداد پوشیده پس از یکی‌کردن بازه‌های هم‌پوشان
+#   iv_gaps(ivs, universe)     # شکاف‌های پوشش درون بازهٔ مادر، مرتب
+#   iv_within(a, b)            # آیا a درون b است؟
+# قاعده‌ها: هیچ تابعی فهرست ورودی را در جا تغییر نمی‌دهد؛ اعضای فهرست‌های خروجی فهرست تازه‌اند.
+# در iv_merge_all ترتیب ورود مهم نیست؛ خروجی بر پایهٔ lo صعودی است. بازهٔ مادر تهی در iv_gaps
+# یعنی شکافی نیست.
+
+pub fn iv_make(lo: Int, hi: Int) -> [Int]:
+    var out: [Int] = []
+    if lo <= hi:
+        out.push(lo)
+        out.push(hi)
+    return out
+
+pub fn iv_empty(iv: [Int]) -> Bool:
+    return len(iv) < 2
+
+pub fn iv_len(iv: [Int]) -> Int:
+    if iv_empty(iv):
+        return 0
+    return iv[1] - iv[0]
+
+pub fn iv_has(iv: [Int], x: Int) -> Bool:
+    if iv_empty(iv):
+        return false
+    return iv[0] <= x and x <= iv[1]
+
+pub fn iv_clamp(x: Int, iv: [Int]) -> Int:
+    if iv_empty(iv):
+        return x
+    if x < iv[0]:
+        return iv[0]
+    if x > iv[1]:
+        return iv[1]
+    return x
+
+pub fn iv_overlap(a: [Int], b: [Int]) -> Bool:
+    if iv_empty(a) or iv_empty(b):
+        return false
+    return a[0] <= b[1] and b[0] <= a[1]
+
+pub fn iv_merge(a: [Int], b: [Int]) -> [Int]:
+    if not iv_overlap(a, b):
+        var none: [Int] = []
+        return none
+    if iv_empty(a):
+        return b
+    if iv_empty(b):
+        return a
+    var out: [Int] = []
+    if a[0] < b[0]:
+        out.push(a[0])
+    else:
+        out.push(b[0])
+    if a[1] > b[1]:
+        out.push(a[1])
+    else:
+        out.push(b[1])
+    return out
+
+pub fn iv_within(a: [Int], b: [Int]) -> Bool:
+    if iv_empty(a):
+        return true
+    if iv_empty(b):
+        return false
+    return b[0] <= a[0] and a[1] <= b[1]
+
+fn iv_first(ivs: [[Int]]) -> Int:
+    var i = 1
+    var best = 0
+    while i < len(ivs):
+        if ivs[i][0] < ivs[best][0]:
+            best = i
+        i = i + 1
+    return best
+
+pub fn iv_merge_all(ivs: [[Int]]) -> [[Int]]:
+    var rest: [[Int]] = []
+    for iv in ivs:
+        if not iv_empty(iv):
+            rest.push(iv)
+    var out: [[Int]] = []
+    while len(rest) > 0:
+        let at = iv_first(rest)
+        var cur = rest[at]
+        var others: [[Int]] = []
+        var i = 0
+        while i < len(rest):
+            if i != at:
+                others.push(rest[i])
+            i = i + 1
+        var grew = 1
+        while grew > 0:
+            grew = 0
+            var keep: [[Int]] = []
+            for other in others:
+                let joined = iv_merge(cur, other)
+                if not iv_empty(joined):
+                    cur = joined
+                    grew = grew + 1
+                else:
+                    keep.push(other)
+            others = keep
+        out.push(cur)
+        rest = others
+    return out
+
+pub fn iv_span(ivs: [[Int]]) -> [Int]:
+    var lo = 0
+    var hi = 0
+    var seen = 0
+    for iv in ivs:
+        if not iv_empty(iv):
+            if seen == 0 or iv[0] < lo:
+                lo = iv[0]
+            if seen == 0 or iv[1] > hi:
+                hi = iv[1]
+            seen = seen + 1
+    if seen == 0:
+        var none: [Int] = []
+        return none
+    return iv_make(lo, hi)
+
+pub fn iv_covered_len(ivs: [[Int]]) -> Int:
+    var total = 0
+    for iv in iv_merge_all(ivs):
+        total = total + iv_len(iv)
+    return total
+
+pub fn iv_gaps(ivs: [[Int]], universe: [Int]) -> [[Int]]:
+    var out: [[Int]] = []
+    if iv_empty(universe):
+        return out
+    var cur = universe[0]
+    for iv in iv_merge_all(ivs):
+        if iv[0] > cur:
+            out.push(iv_make(cur, iv[0] - 1))
+        if iv[1] + 1 > cur:
+            cur = iv[1] + 1
+        if cur > universe[1]:
+            return out
+    if cur <= universe[1]:
+        out.push(iv_make(cur, universe[1]))
+    return out
