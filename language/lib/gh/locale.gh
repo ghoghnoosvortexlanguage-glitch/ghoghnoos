@@ -235,11 +235,12 @@ pub fn locale_digits_text(s: Str, l: Locale) -> Str:
     var out = ""
     var i = 0
     while i < len(s):
-        let c = byte_at(s, i)
+        let ch = char_at(s, i)
+        let c = ord(ch)
         if c >= 48 and c <= 57:
             out = out + glyphs[c - 48]
         else:
-            out = out + chr(c)
+            out = out + ch
         i = i + 1
     return out
 
@@ -248,3 +249,77 @@ pub fn locale_decimal_point(s: Str, l: Locale) -> Str:
     if l.decimal == ".":
         return s
     return replace(s, ".", l.decimal)
+
+fn loc_is_digit(c: Int) -> Bool:
+    return c >= 48 and c <= 57
+
+# Insert `sep` every three digits of an integer text, counted from the right; a leading
+# minus stays outside the grouping.
+fn loc_group_digits(digits: Str, sep: Str) -> Str:
+    var sign = ""
+    var body = digits
+    if len(body) > 0 and byte_at(body, 0) == 45:
+        sign = "-"
+        body = substr(body, 1, len(body) - 1)
+    var out = ""
+    var i = 0
+    while i < len(body):
+        if i > 0 and (len(body) - i) % 3 == 0:
+            out = out + sep
+        out = out + chr(byte_at(body, i))
+        i = i + 1
+    return sign + out
+
+# A plain decimal text ("-1234.567") as the locale writes it: grouped integer part, the
+# locale's decimal mark, and its own digits. Anything after the first "." stays as given.
+pub fn locale_number_text(plain: Str, l: Locale) -> Str:
+    let dot = find(plain, ".", 0)
+    var whole = plain
+    var frac = ""
+    if dot >= 0:
+        whole = substr(plain, 0, dot)
+        frac = substr(plain, dot + 1, len(plain) - dot - 1)
+    var out = loc_group_digits(whole, l.group)
+    if len(frac) > 0:
+        out = out + l.decimal + frac
+    return locale_digits_text(out, l)
+
+fn loc_pad2(n: Int) -> Str:
+    if n < 10:
+        return "0" + str(n)
+    return str(n)
+
+fn loc_pad4(n: Int) -> Str:
+    var s = str(n)
+    while len(s) < 4:
+        s = "0" + s
+    return s
+
+# The locale's separator between date fields: "-" for year-first, "." for day-first,
+# "/" for month-first.
+fn loc_date_sep(order: Str) -> Str:
+    if order == "ymd":
+        return "-"
+    if order == "dmy":
+        return "."
+    return "/"
+
+# The date written the way the locale orders its fields, in its own digits.
+pub fn locale_date_text(y: Int, m: Int, d: Int, l: Locale) -> Str:
+    let sep = loc_date_sep(l.date_order)
+    var out = ""
+    if l.date_order == "ymd":
+        out = loc_pad4(y) + sep + loc_pad2(m) + sep + loc_pad2(d)
+    else:
+        if l.date_order == "mdy":
+            out = loc_pad2(m) + sep + loc_pad2(d) + sep + loc_pad4(y)
+        else:
+            out = loc_pad2(d) + sep + loc_pad2(m) + sep + loc_pad4(y)
+    return locale_digits_text(out, l)
+
+# The time in 24-hour form "HH:MM" (with seconds when `with_seconds`), in the locale digits.
+pub fn locale_time_text(h: Int, mi: Int, s: Int, with_seconds: Bool, l: Locale) -> Str:
+    var out = loc_pad2(h) + ":" + loc_pad2(mi)
+    if with_seconds:
+        out = out + ":" + loc_pad2(s)
+    return locale_digits_text(out, l)

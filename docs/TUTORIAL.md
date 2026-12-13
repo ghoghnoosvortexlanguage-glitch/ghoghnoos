@@ -14658,3 +14658,52 @@ xx | gregory | dmy | ., | latin | 0
 - `en-US` ترتیب ماه‌روزسال و یکشنبه آغاز هفته؛ `de-DE` اعشار `,` و دوشنبه آغاز هفته؛ `ja-JP` سال‌ماه‌روز.
 - `locale_digits_text` فقط ارقام ASCII را به ارقام آن زبان می‌نویسد و بقیهٔ نویسه‌ها را دست نمی‌زند؛ `locale_decimal_point` نقطهٔ اعشار را با نشان آن زبان عوض می‌کند.
 - برچسب ناشناخته (`xx`) بی‌خطا به بی‌طرف می‌افتد، نه به پیش‌فرض یک کشور.
+
+## مرجع ۳۱۳ — نوشتن عدد و تاریخ برای هر زبان: `locale_number_text` و `locale_date_text`
+
+عدد و تاریخ را نباید با یک عادت کشوری نوشت. `locale_number_text` متن اعشاری ساده را به شکل همان زبان می‌نویسد: هزارگان جدا، نشان اعشار همان زبان و ارقام بومی خودش. `locale_date_text` سه میدان تاریخ را به ترتیبی که زبان‌وضع می‌گوید می‌چیند — سال‌ماه‌روز با `-`، روزماه‌سال با `.`، ماه‌روزسال با `/` — و `locale_time_text` ساعت را ۲۴ساعتی.
+
+```ghoghnoos
+import gh.locale
+
+fn main():
+    let us = locale_parse("en-US")
+    let de = locale_parse("de-DE")
+    let fa = locale_parse("fa-IR")
+    let fr = locale_parse("fr-FR")
+    print(locale_number_text("1234567.891", us))
+    print(locale_number_text("1234567.891", de))
+    print(locale_number_text("-1234.5", de))
+    print(locale_number_text("1234567.891", fa))
+    print(locale_number_text("1234567.891", fr))
+    print(locale_number_text("42", us))
+    print(locale_number_text("-7.5", us))
+    print(locale_date_text(2026, 12, 3, us))
+    print(locale_date_text(2026, 12, 3, de))
+    print(locale_date_text(2026, 12, 3, fa))
+    print(locale_date_text(2026, 12, 3, locale_parse("ja-JP")))
+    print(locale_time_text(9, 5, 7, true, de))
+    print(locale_time_text(9, 5, 7, false, fa))
+
+main()
+```
+```text
+1,234,567.891
+1.234.567,891
+-1.234,5
+۱٬۲۳۴٬۵۶۷٫۸۹۱
+1 234 567,891
+42
+-7.5
+12/03/2026
+03.12.2026
+۲۰۲۶-۱۲-۰۳
+2026-12-03
+09:05:07
+۰۹:۰۵
+```
+
+- هزارگان از سمت راست سه‌تایی جدا می‌شود و نشان منفی بیرون گروه می‌ماند: `-1234.5` در آلمانی ⇒ `-1.234,5`.
+- ارقام بومی پس از چیدن می‌آیند، پس نشان هزارگان فارسی هم درست می‌نشیند: `۱٬۲۳۴٬۵۶۷٫۸۹۱`.
+- ترتیب تاریخ از زبان‌وضع می‌آید: آمریکایی `12/03/2026`، آلمانی `03.12.2026`، فارسی `۲۰۲۶-۱۲-۰۳`، ژاپنی `2026-12-03`.
+- ساعت ۲۴ساعتی است و ثانیه اختیاری: `09:05:07` و `۰۹:۰۵`.
