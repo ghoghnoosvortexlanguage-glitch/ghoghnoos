@@ -1,0 +1,187 @@
+# ماتریس صحیح: ساخت، جابه‌جایی، ضرب و دترمینان
+# ماتریس، فهرستی از سطرها است و هر سطر فهرستی از اعداد؛ همهٔ سطرها هم‌دراز فرض می‌شوند.
+#   mat_make(rows, cols, v)     # ماتریس rows×cols پر از v؛ ابعاد نامعتبر ← ماتریس تهی
+#   mat_identity(n)             # ماتریس همانی n×n
+#   mat_rows(m)                 # شمار سطرها
+#   mat_cols(m)                 # شمار ستون‌های سطر نخست (ماتریس تهی ۰)
+#   mat_row(m, i)               # سطر i؛ بیرون از بازه ← فهرست تهی
+#   mat_col(m, j)               # ستون j؛ بیرون از بازه ← فهرست تهی
+#   mat_transpose(m)            # جابه‌جایی سطر و ستون
+#   mat_add(a, b)               # جمع هم‌اندازه؛ ناهم‌اندازه ← ماتریس تهی
+#   mat_scale(m, k)             # ضرب همهٔ درایه‌ها در k
+#   mat_mul(a, b)               # ضرب ماتریسی؛ ناسازگاری ابعاد ← ماتریس تهی
+#   mat_trace(m)                # اثر ماتریس مربعی؛ نامربع ۰
+#   mat_det2(m)                 # دترمینان ۲×۲؛ ابعاد دیگر ۰
+#   mat_det3(m)                 # دترمینان ۳×۳؛ ابعاد دیگر ۰
+#   mat_sum(m)                  # جمع همهٔ درایه‌ها
+# قاعده‌ها: هیچ تابعی ورودی را در جا تغییر نمی‌دهد و هر خروجی فهرست تازه است.
+# سطر ناهم‌دراز در ورودی پذیرفته نمی‌شود: mat_rows/mat_cols تنها سطر نخست را می‌شمارند و
+# توابعی که درایهٔ بیرون از سطر می‌خواهند آن را ۰ می‌گیرند تا خواندن از بازه بیرون نزند.
+
+pub fn mat_rows(m: [[Int]]) -> Int:
+    return len(m)
+
+pub fn mat_cols(m: [[Int]]) -> Int:
+    if len(m) == 0:
+        return 0
+    return len(m[0])
+
+pub fn mat_make(rows: Int, cols: Int, v: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    if rows <= 0 or cols <= 0:
+        return out
+    var i = 0
+    while i < rows:
+        var line: [Int] = []
+        var j = 0
+        while j < cols:
+            line.push(v)
+            j = j + 1
+        out.push(line)
+        i = i + 1
+    return out
+
+pub fn mat_identity(n: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    if n <= 0:
+        return out
+    var i = 0
+    while i < n:
+        var line: [Int] = []
+        var j = 0
+        while j < n:
+            if i == j:
+                line.push(1)
+            else:
+                line.push(0)
+            j = j + 1
+        out.push(line)
+        i = i + 1
+    return out
+
+fn mat_at(m: [[Int]], i: Int, j: Int) -> Int:
+    if i < 0 or i >= len(m):
+        return 0
+    if j < 0 or j >= len(m[i]):
+        return 0
+    return m[i][j]
+
+pub fn mat_row(m: [[Int]], i: Int) -> [Int]:
+    var out: [Int] = []
+    if i < 0 or i >= len(m):
+        return out
+    var j = 0
+    while j < len(m[i]):
+        out.push(m[i][j])
+        j = j + 1
+    return out
+
+pub fn mat_col(m: [[Int]], j: Int) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < len(m):
+        if j >= 0 and j < len(m[i]):
+            out.push(m[i][j])
+        i = i + 1
+    return out
+
+pub fn mat_transpose(m: [[Int]]) -> [[Int]]:
+    var out: [[Int]] = []
+    let cols = mat_cols(m)
+    var j = 0
+    while j < cols:
+        out.push(mat_col(m, j))
+        j = j + 1
+    return out
+
+pub fn mat_add(a: [[Int]], b: [[Int]]) -> [[Int]]:
+    var out: [[Int]] = []
+    if mat_rows(a) != mat_rows(b):
+        return out
+    if mat_cols(a) != mat_cols(b):
+        return out
+    var i = 0
+    while i < len(a):
+        var line: [Int] = []
+        var j = 0
+        while j < len(a[i]):
+            line.push(a[i][j] + b[i][j])
+            j = j + 1
+        out.push(line)
+        i = i + 1
+    return out
+
+pub fn mat_scale(m: [[Int]], k: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    var i = 0
+    while i < len(m):
+        var line: [Int] = []
+        var j = 0
+        while j < len(m[i]):
+            line.push(m[i][j] * k)
+            j = j + 1
+        out.push(line)
+        i = i + 1
+    return out
+
+pub fn mat_mul(a: [[Int]], b: [[Int]]) -> [[Int]]:
+    var out: [[Int]] = []
+    let inner = mat_cols(a)
+    if inner == 0 or inner != mat_rows(b):
+        return out
+    let cols = mat_cols(b)
+    var i = 0
+    while i < len(a):
+        var line: [Int] = []
+        var j = 0
+        while j < cols:
+            var acc = 0
+            var t = 0
+            while t < inner:
+                acc = acc + mat_at(a, i, t) * mat_at(b, t, j)
+                t = t + 1
+            line.push(acc)
+            j = j + 1
+        out.push(line)
+        i = i + 1
+    return out
+
+pub fn mat_trace(m: [[Int]]) -> Int:
+    if mat_rows(m) != mat_cols(m):
+        return 0
+    var acc = 0
+    var i = 0
+    while i < len(m):
+        acc = acc + mat_at(m, i, i)
+        i = i + 1
+    return acc
+
+pub fn mat_det2(m: [[Int]]) -> Int:
+    if mat_rows(m) != 2 or mat_cols(m) != 2:
+        return 0
+    return m[0][0] * m[1][1] - m[0][1] * m[1][0]
+
+pub fn mat_det3(m: [[Int]]) -> Int:
+    if mat_rows(m) != 3 or mat_cols(m) != 3:
+        return 0
+    let a = m[0][0]
+    let b = m[0][1]
+    let c = m[0][2]
+    let d = m[1][0]
+    let e = m[1][1]
+    let f = m[1][2]
+    let g = m[2][0]
+    let h = m[2][1]
+    let i = m[2][2]
+    return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
+
+pub fn mat_sum(m: [[Int]]) -> Int:
+    var acc = 0
+    var i = 0
+    while i < len(m):
+        var j = 0
+        while j < len(m[i]):
+            acc = acc + m[i][j]
+            j = j + 1
+        i = i + 1
+    return acc
