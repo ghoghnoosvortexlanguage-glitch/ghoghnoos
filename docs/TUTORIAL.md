@@ -14707,3 +14707,41 @@ main()
 - ارقام بومی پس از چیدن می‌آیند، پس نشان هزارگان فارسی هم درست می‌نشیند: `۱٬۲۳۴٬۵۶۷٫۸۹۱`.
 - ترتیب تاریخ از زبان‌وضع می‌آید: آمریکایی `12/03/2026`، آلمانی `03.12.2026`، فارسی `۲۰۲۶-۱۲-۰۳`، ژاپنی `2026-12-03`.
 - ساعت ۲۴ساعتی است و ثانیه اختیاری: `09:05:07` و `۰۹:۰۵`.
+
+## مرجع ۳۱۴ — نام ماه‌های بومی: `locale_months` و `locale_month_name`
+
+نام ماه هم یک تصمیم نوشتاری است، نه یک رشتهٔ ثابت جهانی. `locale_months` دوازده نام ماه تقویمِ همان زبان‌وضع را می‌دهد: میلادی با نام‌های زبانی (فارسی، عربی، آلمانی، فرانسوی، اسپانیایی، ایتالیایی، پرتغالی، هلندی، ترکی، روسی، هندی، ژاپنی، چینی، کره‌ای و انگلیسی)، تقویم نجومی با نام‌های فارسی و تقویم اسلامی با نام‌های هجری. `locale_month_name` نام یک ماه را ۱..۱۲ می‌دهد؛ ماه بیرون از این بازه `none` است، نه خطا. برچسب بدون منطقه به مجموعهٔ بی‌طرف (انگلیسی) می‌افتد — همان قاعدهٔ ارقام.
+
+```
+import gh.locale
+fn main():
+    let fa = locale_parse("fa-IR")
+    let de = locale_parse("de-DE")
+    let ja = locale_parse("ja-JP")
+    let ar_sa = locale_parse("ar-SA")
+    print(locale_month_name(1, fa).unwrap_or("x"))
+    print(locale_month_name(12, fa).unwrap_or("x"))
+    print(locale_month_name(1, de).unwrap_or("x"))
+    print(locale_month_name(3, de).unwrap_or("x"))
+    print(locale_month_name(1, ja).unwrap_or("x"))
+    print(locale_month_name(1, locale_parse("en")).unwrap_or("x"))
+    print(locale_month_name(1, ar_sa).unwrap_or("x"))
+    print(locale_month_name(0, fa).unwrap_or("x"))
+    print(locale_month_name(13, fa).unwrap_or("x"))
+main()
+```
+```text
+فروردین
+اسفند
+Januar
+März
+1月
+January
+محرم
+x
+x
+```
+
+- نام ماه از تقویم زبان‌وضع می‌آید: `fa-IR` (نجومی) فروردین، `ar-SA` (اسلامی) محرم، بقیه میلادی به زبان خودشان.
+- `ar-SA` محرم می‌دهد نه يناير: تقویم اسلامی نام‌های هجری خودش را دارد.
+- ماه ۰ و ۱۳ `none` می‌دهند و `.unwrap_or` جایگزین می‌گذارد؛ هیچ ورودی‌ای خطای اجرا نمی‌آورد.

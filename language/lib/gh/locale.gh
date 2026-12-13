@@ -323,3 +323,59 @@ pub fn locale_time_text(h: Int, mi: Int, s: Int, with_seconds: Bool, l: Locale) 
     if with_seconds:
         out = out + ":" + loc_pad2(s)
     return locale_digits_text(out, l)
+
+# The twelve Gregorian month names a language writes. The bare tag falls back to the
+# neutral set (English), the same rule the digits follow: no region's habit is guessed.
+fn loc_months_gregory(lang: Str) -> [Str]:
+    if lang == "fa":
+        return ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"]
+    if lang == "ar":
+        return ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+    if lang == "de":
+        return ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+    if lang == "fr":
+        return ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+    if lang == "es":
+        return ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    if lang == "it":
+        return ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+    if lang == "pt":
+        return ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    if lang == "nl":
+        return ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
+    if lang == "tr":
+        return ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    if lang == "ru":
+        return ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]
+    if lang == "hi":
+        return ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+    if lang == "ja":
+        return ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
+    if lang == "zh":
+        return ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"]
+    if lang == "ko":
+        return ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"]
+    return ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+fn loc_months_jalali() -> [Str]:
+    return ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
+
+fn loc_months_islamic() -> [Str]:
+    return ["محرم", "صفر", "ربيع الأول", "ربيع الثاني", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"]
+
+# The twelve month names of the locale's own calendar, in its own language: Gregorian
+# names for most of the world, the Persian names for the Jalali calendar, the Hijri
+# names for the Islamic one.
+pub fn locale_months(l: Locale) -> [Str]:
+    if l.calendar == "jalali":
+        return loc_months_jalali()
+    if l.calendar == "islamic":
+        return loc_months_islamic()
+    return loc_months_gregory(l.lang)
+
+# The name of one month, 1..12, in the locale's calendar and language. A month outside
+# 1..12 is None, never an error.
+pub fn locale_month_name(m: Int, l: Locale) -> Option[Str]:
+    if m < 1 or m > 12:
+        return None
+    return Some(locale_months(l)[m - 1])
