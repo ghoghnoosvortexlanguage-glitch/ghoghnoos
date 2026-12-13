@@ -267,3 +267,29 @@ pub fn uri_query_build(pairs: [[Str]]) -> Str:
                 out = out + uri_pct_encode(pr[1])
         i = i + 1
     return out
+
+pub fn uri_query_pairs(q: Str) -> [[Str]]:
+    var out: [[Str]] = []
+    let n = len(q)
+    var i = 0
+    while i <= n:
+        let amp = find(q, "&", i)
+        var end = n
+        if amp >= 0:
+            end = amp
+        let seg = substr(q, i, end - i)
+        if len(seg) > 0:
+            let eq = find(seg, "=", 0)
+            var row: [Str] = []
+            if eq < 0:
+                row.push(uri_pct_decode(seg))
+                row.push("")
+            else:
+                row.push(uri_pct_decode(substr(seg, 0, eq)))
+                row.push(uri_pct_decode(substr(seg, eq + 1, len(seg) - eq - 1)))
+            out.push(row)
+        if amp < 0:
+            i = n + 1
+        else:
+            i = amp + 1
+    return out

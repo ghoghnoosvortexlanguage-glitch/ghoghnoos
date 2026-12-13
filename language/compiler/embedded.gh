@@ -45195,6 +45195,32 @@ fn emb_82() -> Str:
     p.push("        i = i + 1")
     p.push("    return out")
     p.push("")
+    p.push("pub fn uri_query_pairs(q: Str) -> [[Str]]:")
+    p.push("    var out: [[Str]] = []")
+    p.push("    let n = len(q)")
+    p.push("    var i = 0")
+    p.push("    while i <= n:")
+    p.push("        let amp = find(q, \"&\", i)")
+    p.push("        var end = n")
+    p.push("        if amp >= 0:")
+    p.push("            end = amp")
+    p.push("        let seg = substr(q, i, end - i)")
+    p.push("        if len(seg) > 0:")
+    p.push("            let eq = find(seg, \"=\", 0)")
+    p.push("            var row: [Str] = []")
+    p.push("            if eq < 0:")
+    p.push("                row.push(uri_pct_decode(seg))")
+    p.push("                row.push(\"\")")
+    p.push("            else:")
+    p.push("                row.push(uri_pct_decode(substr(seg, 0, eq)))")
+    p.push("                row.push(uri_pct_decode(substr(seg, eq + 1, len(seg) - eq - 1)))")
+    p.push("            out.push(row)")
+    p.push("        if amp < 0:")
+    p.push("            i = n + 1")
+    p.push("        else:")
+    p.push("            i = amp + 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_83() -> Str:
@@ -48242,7 +48268,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "439941831-685281086"
+    return "303050081-195683974"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
