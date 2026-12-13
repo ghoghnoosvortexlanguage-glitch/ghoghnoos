@@ -1,0 +1,250 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+import gh.strings
+# gh.locale: language-and-region settings for the whole world, not one country. A tag is
+# "lang" or "lang-REGION" ("fa", "fa-IR", "en-US", "de-DE", "ja-JP"); an unknown tag keeps
+# its language and falls back to the neutral setting (Latin digits, "." decimal, ymd order,
+# Gregorian calendar), never to a region's habit.
+#
+# The four settings answered here are the ones that change how a date and a number are
+# written: decimal and group separator, native digit set, field order of a date, default
+# calendar, first day of the week and weekend days (0 = Monday … 6 = Sunday).
+
+struct Locale:
+    tag: Str
+    lang: Str
+    region: Str
+    calendar: Str
+    date_order: Str
+    decimal: Str
+    group: Str
+    digits: Str
+    first_weekday: Int
+    weekend: [Int]
+
+fn loc_in(x: Str, opts: [Str]) -> Bool:
+    return opts.contains(x)
+
+fn loc_lower(s: Str) -> Str:
+    var out = ""
+    var i = 0
+    while i < len(s):
+        let c = byte_at(s, i)
+        if c >= 65 and c <= 90:
+            out = out + chr(c + 32)
+        else:
+            out = out + chr(c)
+        i = i + 1
+    return out
+
+fn loc_upper(s: Str) -> Str:
+    var out = ""
+    var i = 0
+    while i < len(s):
+        let c = byte_at(s, i)
+        if c >= 97 and c <= 122:
+            out = out + chr(c - 32)
+        else:
+            out = out + chr(c)
+        i = i + 1
+    return out
+
+# The digit set of a language: the numerals its readers expect on a page.
+fn loc_digit_set(lang: Str) -> Str:
+    if lang == "ar":
+        return "arabic"
+    if lang == "fa":
+        return "persian"
+    if loc_in(lang, ["hi", "mr", "ne", "sa"]):
+        return "devanagari"
+    if lang == "bn":
+        return "bengali"
+    if lang == "pa":
+        return "gurmukhi"
+    if lang == "gu":
+        return "gujarati"
+    if lang == "ta":
+        return "tamil"
+    if lang == "te":
+        return "telugu"
+    if lang == "kn":
+        return "kannada"
+    if lang == "ml":
+        return "malayalam"
+    if lang == "th":
+        return "thai"
+    if lang == "my":
+        return "myanmar"
+    return "latin"
+
+# Decimal and group separators for a language. Most of the world writes 1,234.56; a large
+# part writes 1.234,56; a few use a space for thousands; the Arabic-script languages use
+# their own marks. Region may override (a Swiss German writes 1'234.56).
+fn loc_separators(lang: Str, region: Str) -> [Str]:
+    if lang == "ar" or lang == "fa":
+        return ["٫", "٬"]
+    if region == "CH":
+        return [".", "'"]
+    if loc_in(lang, ["de", "es", "it", "pt", "nl", "tr", "id", "vi", "ru", "uk", "pl", "cs", "sk", "sl", "hr", "sr", "bg", "ro", "el", "da", "is"]):
+        return [",", "."]
+    if loc_in(lang, ["fr", "sv", "fi", "nb", "nn", "lv", "et", "lt", "hu"]):
+        return [",", " "]
+    if loc_in(lang, ["ja", "zh", "ko", "he", "th"]):
+        return [".", ","]
+    return [".", ","]
+
+# Order of the three date fields on a page: ymd, dmy or mdy.
+fn loc_date_order(lang: Str, region: Str) -> Str:
+    if loc_in(lang, ["ja", "zh", "ko", "hu", "fa", "sv", "lt"]):
+        return "ymd"
+    if region == "US" or region == "PH" or lang == "en" and region == "US":
+        return "mdy"
+    if lang == "en" and len(region) == 0:
+        return "mdy"
+    return "dmy"
+
+fn loc_calendar(lang: Str, region: Str, order: Str) -> Str:
+    if lang == "fa" and region == "IR":
+        return "jalali"
+    if lang == "ar" and loc_in(region, ["SA", "AE", "KW", "QA", "BH", "OM", "YE", "IQ", "LY", "SD"]):
+        return "islamic"
+    return "gregory"
+
+# 0 = Monday … 6 = Sunday.
+fn loc_first_weekday(lang: Str, region: Str) -> Int:
+    if lang == "fa" and len(region) == 0:
+        return 5
+    if lang == "ar" and len(region) == 0:
+        return 5
+    if loc_in(region, ["IR", "AF", "SA", "AE", "KW", "QA", "BH", "OM", "YE", "IQ", "LY", "SD"]):
+        return 5
+    if loc_in(region, ["US", "CA", "JP", "KR", "IL", "PH", "BR", "MX", "AR", "CO", "PE", "TW", "HK", "IN", "PK", "BD", "EG"]):
+        return 6
+    if lang == "en" and len(region) == 0:
+        return 6
+    return 0
+
+fn loc_weekend(lang: Str, region: Str) -> [Int]:
+    if loc_in(region, ["IR", "AF", "SA", "AE", "KW", "QA", "BH", "OM", "YE", "IQ", "LY", "SD", "IL"]):
+        return [4, 5]
+    return [5, 6]
+
+# Split "lang[-REGION]" into its two parts, keeping the language in lower case and the
+# region in upper case. A tag with more subtags ("zh-Hant-TW") keeps the first region-looking
+# subtag only when it is two letters long.
+pub fn locale_parse(tag: Str) -> Locale:
+    var body = tag
+    let at = find(body, "@", 0)
+    if at >= 0:
+        body = substr(body, 0, at)
+    body = strip_blank_edges(body)
+    var lang = ""
+    var region = ""
+    let dash = find(body, "-", 0)
+    let under = find(body, "_", 0)
+    var cut = -1
+    if dash >= 0:
+        cut = dash
+    if under >= 0 and (cut < 0 or under < cut):
+        cut = under
+    if cut >= 0:
+        lang = loc_lower(substr(body, 0, cut))
+        let rest = substr(body, cut + 1, len(body) - cut - 1)
+        let d2 = find(rest, "-", 0)
+        let u2 = find(rest, "_", 0)
+        var cut2 = -1
+        if d2 >= 0:
+            cut2 = d2
+        if u2 >= 0 and (cut2 < 0 or u2 < cut2):
+            cut2 = u2
+        var first = rest
+        if cut2 >= 0:
+            first = substr(rest, 0, cut2)
+        if len(first) == 2:
+            region = loc_upper(first)
+    else:
+        lang = loc_lower(body)
+    if len(lang) == 0:
+        lang = "en"
+    let seps = loc_separators(lang, region)
+    let order = loc_date_order(lang, region)
+    var full = lang
+    if len(region) > 0:
+        full = lang + "-" + region
+    return Locale(
+        tag: full,
+        lang: lang,
+        region: region,
+        calendar: loc_calendar(lang, region, order),
+        date_order: order,
+        decimal: seps[0],
+        group: seps[1],
+        digits: loc_digit_set(lang),
+        first_weekday: loc_first_weekday(lang, region),
+        weekend: loc_weekend(lang, region))
+
+pub fn locale_decimal(l: Locale) -> Str:
+    return l.decimal
+
+pub fn locale_group(l: Locale) -> Str:
+    return l.group
+
+pub fn locale_date_order(l: Locale) -> Str:
+    return l.date_order
+
+pub fn locale_calendar(l: Locale) -> Str:
+    return l.calendar
+
+pub fn locale_first_weekday(l: Locale) -> Int:
+    return l.first_weekday
+
+pub fn locale_weekend(l: Locale) -> [Int]:
+    return l.weekend
+
+# The ten digits of a set, from zero to nine.
+fn loc_digit_glyphs(set_name: Str) -> [Str]:
+    if set_name == "arabic":
+        return ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
+    if set_name == "persian":
+        return ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"]
+    if set_name == "devanagari":
+        return ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"]
+    if set_name == "bengali":
+        return ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"]
+    if set_name == "gurmukhi":
+        return ["੦", "੧", "੨", "੩", "੪", "੫", "੬", "੭", "੮", "੯"]
+    if set_name == "gujarati":
+        return ["૦", "૧", "૨", "૩", "૪", "૫", "૬", "૭", "૮", "૯"]
+    if set_name == "tamil":
+        return ["௦", "௧", "௨", "௩", "௪", "௫", "௬", "௭", "௮", "௯"]
+    if set_name == "telugu":
+        return ["౦", "౧", "౨", "౩", "౪", "౫", "౬", "౭", "౮", "౯"]
+    if set_name == "kannada":
+        return ["೦", "೧", "೨", "೩", "೪", "೫", "೬", "೭", "೮", "೯"]
+    if set_name == "malayalam":
+        return ["൦", "൧", "൨", "൩", "൪", "൫", "൬", "൭", "൮", "൯"]
+    if set_name == "thai":
+        return ["๐", "๑", "๒", "๓", "๔", "๕", "๖", "๗", "๘", "๙"]
+    if set_name == "myanmar":
+        return ["၀", "၁", "၂", "၃", "၄", "၅", "၆", "၇", "၈", "၉"]
+    return ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+
+# Rewrite the ASCII digits of `s` in the locale's own digits; every other character stays.
+# The decimal point is not touched — `locale_decimal_point` does that.
+pub fn locale_digits_text(s: Str, l: Locale) -> Str:
+    let glyphs = loc_digit_glyphs(l.digits)
+    var out = ""
+    var i = 0
+    while i < len(s):
+        let c = byte_at(s, i)
+        if c >= 48 and c <= 57:
+            out = out + glyphs[c - 48]
+        else:
+            out = out + chr(c)
+        i = i + 1
+    return out
+
+# The locale's decimal mark in place of "." in a plain ASCII decimal text.
+pub fn locale_decimal_point(s: Str, l: Locale) -> Str:
+    if l.decimal == ".":
+        return s
+    return replace(s, ".", l.decimal)

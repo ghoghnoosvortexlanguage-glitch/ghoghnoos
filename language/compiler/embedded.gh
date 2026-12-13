@@ -25681,6 +25681,261 @@ fn emb_54() -> Str:
 fn emb_55() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
+    p.push("import gh.strings")
+    p.push("# gh.locale: language-and-region settings for the whole world, not one country. A tag is")
+    p.push("# \"lang\" or \"lang-REGION\" (\"fa\", \"fa-IR\", \"en-US\", \"de-DE\", \"ja-JP\"); an unknown tag keeps")
+    p.push("# its language and falls back to the neutral setting (Latin digits, \".\" decimal, ymd order,")
+    p.push("# Gregorian calendar), never to a region's habit.")
+    p.push("#")
+    p.push("# The four settings answered here are the ones that change how a date and a number are")
+    p.push("# written: decimal and group separator, native digit set, field order of a date, default")
+    p.push("# calendar, first day of the week and weekend days (0 = Monday … 6 = Sunday).")
+    p.push("")
+    p.push("struct Locale:")
+    p.push("    tag: Str")
+    p.push("    lang: Str")
+    p.push("    region: Str")
+    p.push("    calendar: Str")
+    p.push("    date_order: Str")
+    p.push("    decimal: Str")
+    p.push("    group: Str")
+    p.push("    digits: Str")
+    p.push("    first_weekday: Int")
+    p.push("    weekend: [Int]")
+    p.push("")
+    p.push("fn loc_in(x: Str, opts: [Str]) -> Bool:")
+    p.push("    return opts.contains(x)")
+    p.push("")
+    p.push("fn loc_lower(s: Str) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    var i = 0")
+    p.push("    while i < len(s):")
+    p.push("        let c = byte_at(s, i)")
+    p.push("        if c >= 65 and c <= 90:")
+    p.push("            out = out + chr(c + 32)")
+    p.push("        else:")
+    p.push("            out = out + chr(c)")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
+    p.push("fn loc_upper(s: Str) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    var i = 0")
+    p.push("    while i < len(s):")
+    p.push("        let c = byte_at(s, i)")
+    p.push("        if c >= 97 and c <= 122:")
+    p.push("            out = out + chr(c - 32)")
+    p.push("        else:")
+    p.push("            out = out + chr(c)")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
+    p.push("# The digit set of a language: the numerals its readers expect on a page.")
+    p.push("fn loc_digit_set(lang: Str) -> Str:")
+    p.push("    if lang == \"ar\":")
+    p.push("        return \"arabic\"")
+    p.push("    if lang == \"fa\":")
+    p.push("        return \"persian\"")
+    p.push("    if loc_in(lang, [\"hi\", \"mr\", \"ne\", \"sa\"]):")
+    p.push("        return \"devanagari\"")
+    p.push("    if lang == \"bn\":")
+    p.push("        return \"bengali\"")
+    p.push("    if lang == \"pa\":")
+    p.push("        return \"gurmukhi\"")
+    p.push("    if lang == \"gu\":")
+    p.push("        return \"gujarati\"")
+    p.push("    if lang == \"ta\":")
+    p.push("        return \"tamil\"")
+    p.push("    if lang == \"te\":")
+    p.push("        return \"telugu\"")
+    p.push("    if lang == \"kn\":")
+    p.push("        return \"kannada\"")
+    p.push("    if lang == \"ml\":")
+    p.push("        return \"malayalam\"")
+    p.push("    if lang == \"th\":")
+    p.push("        return \"thai\"")
+    p.push("    if lang == \"my\":")
+    p.push("        return \"myanmar\"")
+    p.push("    return \"latin\"")
+    p.push("")
+    p.push("# Decimal and group separators for a language. Most of the world writes 1,234.56; a large")
+    p.push("# part writes 1.234,56; a few use a space for thousands; the Arabic-script languages use")
+    p.push("# their own marks. Region may override (a Swiss German writes 1'234.56).")
+    p.push("fn loc_separators(lang: Str, region: Str) -> [Str]:")
+    p.push("    if lang == \"ar\" or lang == \"fa\":")
+    p.push("        return [\"٫\", \"٬\"]")
+    p.push("    if region == \"CH\":")
+    p.push("        return [\".\", \"'\"]")
+    p.push("    if loc_in(lang, [\"de\", \"es\", \"it\", \"pt\", \"nl\", \"tr\", \"id\", \"vi\", \"ru\", \"uk\", \"pl\", \"cs\", \"sk\", \"sl\", \"hr\", \"sr\", \"bg\", \"ro\", \"el\", \"da\", \"is\"]):")
+    p.push("        return [\",\", \".\"]")
+    p.push("    if loc_in(lang, [\"fr\", \"sv\", \"fi\", \"nb\", \"nn\", \"lv\", \"et\", \"lt\", \"hu\"]):")
+    p.push("        return [\",\", \" \"]")
+    p.push("    if loc_in(lang, [\"ja\", \"zh\", \"ko\", \"he\", \"th\"]):")
+    p.push("        return [\".\", \",\"]")
+    p.push("    return [\".\", \",\"]")
+    p.push("")
+    p.push("# Order of the three date fields on a page: ymd, dmy or mdy.")
+    p.push("fn loc_date_order(lang: Str, region: Str) -> Str:")
+    p.push("    if loc_in(lang, [\"ja\", \"zh\", \"ko\", \"hu\", \"fa\", \"sv\", \"lt\"]):")
+    p.push("        return \"ymd\"")
+    p.push("    if region == \"US\" or region == \"PH\" or lang == \"en\" and region == \"US\":")
+    p.push("        return \"mdy\"")
+    p.push("    if lang == \"en\" and len(region) == 0:")
+    p.push("        return \"mdy\"")
+    p.push("    return \"dmy\"")
+    p.push("")
+    p.push("fn loc_calendar(lang: Str, region: Str, order: Str) -> Str:")
+    p.push("    if lang == \"fa\" and region == \"IR\":")
+    p.push("        return \"jalali\"")
+    p.push("    if lang == \"ar\" and loc_in(region, [\"SA\", \"AE\", \"KW\", \"QA\", \"BH\", \"OM\", \"YE\", \"IQ\", \"LY\", \"SD\"]):")
+    p.push("        return \"islamic\"")
+    p.push("    return \"gregory\"")
+    p.push("")
+    p.push("# 0 = Monday … 6 = Sunday.")
+    p.push("fn loc_first_weekday(lang: Str, region: Str) -> Int:")
+    p.push("    if lang == \"fa\" and len(region) == 0:")
+    p.push("        return 5")
+    p.push("    if lang == \"ar\" and len(region) == 0:")
+    p.push("        return 5")
+    p.push("    if loc_in(region, [\"IR\", \"AF\", \"SA\", \"AE\", \"KW\", \"QA\", \"BH\", \"OM\", \"YE\", \"IQ\", \"LY\", \"SD\"]):")
+    p.push("        return 5")
+    p.push("    if loc_in(region, [\"US\", \"CA\", \"JP\", \"KR\", \"IL\", \"PH\", \"BR\", \"MX\", \"AR\", \"CO\", \"PE\", \"TW\", \"HK\", \"IN\", \"PK\", \"BD\", \"EG\"]):")
+    p.push("        return 6")
+    p.push("    if lang == \"en\" and len(region) == 0:")
+    p.push("        return 6")
+    p.push("    return 0")
+    p.push("")
+    p.push("fn loc_weekend(lang: Str, region: Str) -> [Int]:")
+    p.push("    if loc_in(region, [\"IR\", \"AF\", \"SA\", \"AE\", \"KW\", \"QA\", \"BH\", \"OM\", \"YE\", \"IQ\", \"LY\", \"SD\", \"IL\"]):")
+    p.push("        return [4, 5]")
+    p.push("    return [5, 6]")
+    p.push("")
+    p.push("# Split \"lang[-REGION]\" into its two parts, keeping the language in lower case and the")
+    p.push("# region in upper case. A tag with more subtags (\"zh-Hant-TW\") keeps the first region-looking")
+    p.push("# subtag only when it is two letters long.")
+    p.push("pub fn locale_parse(tag: Str) -> Locale:")
+    p.push("    var body = tag")
+    p.push("    let at = find(body, \"@\", 0)")
+    p.push("    if at >= 0:")
+    p.push("        body = substr(body, 0, at)")
+    p.push("    body = strip_blank_edges(body)")
+    p.push("    var lang = \"\"")
+    p.push("    var region = \"\"")
+    p.push("    let dash = find(body, \"-\", 0)")
+    p.push("    let under = find(body, \"_\", 0)")
+    p.push("    var cut = -1")
+    p.push("    if dash >= 0:")
+    p.push("        cut = dash")
+    p.push("    if under >= 0 and (cut < 0 or under < cut):")
+    p.push("        cut = under")
+    p.push("    if cut >= 0:")
+    p.push("        lang = loc_lower(substr(body, 0, cut))")
+    p.push("        let rest = substr(body, cut + 1, len(body) - cut - 1)")
+    p.push("        let d2 = find(rest, \"-\", 0)")
+    p.push("        let u2 = find(rest, \"_\", 0)")
+    p.push("        var cut2 = -1")
+    p.push("        if d2 >= 0:")
+    p.push("            cut2 = d2")
+    p.push("        if u2 >= 0 and (cut2 < 0 or u2 < cut2):")
+    p.push("            cut2 = u2")
+    p.push("        var first = rest")
+    p.push("        if cut2 >= 0:")
+    p.push("            first = substr(rest, 0, cut2)")
+    p.push("        if len(first) == 2:")
+    p.push("            region = loc_upper(first)")
+    p.push("    else:")
+    p.push("        lang = loc_lower(body)")
+    p.push("    if len(lang) == 0:")
+    p.push("        lang = \"en\"")
+    p.push("    let seps = loc_separators(lang, region)")
+    p.push("    let order = loc_date_order(lang, region)")
+    p.push("    var full = lang")
+    p.push("    if len(region) > 0:")
+    p.push("        full = lang + \"-\" + region")
+    p.push("    return Locale(")
+    p.push("        tag: full,")
+    p.push("        lang: lang,")
+    p.push("        region: region,")
+    p.push("        calendar: loc_calendar(lang, region, order),")
+    p.push("        date_order: order,")
+    p.push("        decimal: seps[0],")
+    p.push("        group: seps[1],")
+    p.push("        digits: loc_digit_set(lang),")
+    p.push("        first_weekday: loc_first_weekday(lang, region),")
+    p.push("        weekend: loc_weekend(lang, region))")
+    p.push("")
+    p.push("pub fn locale_decimal(l: Locale) -> Str:")
+    p.push("    return l.decimal")
+    p.push("")
+    p.push("pub fn locale_group(l: Locale) -> Str:")
+    p.push("    return l.group")
+    p.push("")
+    p.push("pub fn locale_date_order(l: Locale) -> Str:")
+    p.push("    return l.date_order")
+    p.push("")
+    p.push("pub fn locale_calendar(l: Locale) -> Str:")
+    p.push("    return l.calendar")
+    p.push("")
+    p.push("pub fn locale_first_weekday(l: Locale) -> Int:")
+    p.push("    return l.first_weekday")
+    p.push("")
+    p.push("pub fn locale_weekend(l: Locale) -> [Int]:")
+    p.push("    return l.weekend")
+    p.push("")
+    p.push("# The ten digits of a set, from zero to nine.")
+    p.push("fn loc_digit_glyphs(set_name: Str) -> [Str]:")
+    p.push("    if set_name == \"arabic\":")
+    p.push("        return [\"٠\", \"١\", \"٢\", \"٣\", \"٤\", \"٥\", \"٦\", \"٧\", \"٨\", \"٩\"]")
+    p.push("    if set_name == \"persian\":")
+    p.push("        return [\"۰\", \"۱\", \"۲\", \"۳\", \"۴\", \"۵\", \"۶\", \"۷\", \"۸\", \"۹\"]")
+    p.push("    if set_name == \"devanagari\":")
+    p.push("        return [\"०\", \"१\", \"२\", \"३\", \"४\", \"५\", \"६\", \"७\", \"८\", \"९\"]")
+    p.push("    if set_name == \"bengali\":")
+    p.push("        return [\"০\", \"১\", \"২\", \"৩\", \"৪\", \"৫\", \"৬\", \"৭\", \"৮\", \"৯\"]")
+    p.push("    if set_name == \"gurmukhi\":")
+    p.push("        return [\"੦\", \"੧\", \"੨\", \"੩\", \"੪\", \"੫\", \"੬\", \"੭\", \"੮\", \"੯\"]")
+    p.push("    if set_name == \"gujarati\":")
+    p.push("        return [\"૦\", \"૧\", \"૨\", \"૩\", \"૪\", \"૫\", \"૬\", \"૭\", \"૮\", \"૯\"]")
+    p.push("    if set_name == \"tamil\":")
+    p.push("        return [\"௦\", \"௧\", \"௨\", \"௩\", \"௪\", \"௫\", \"௬\", \"௭\", \"௮\", \"௯\"]")
+    p.push("    if set_name == \"telugu\":")
+    p.push("        return [\"౦\", \"౧\", \"౨\", \"౩\", \"౪\", \"౫\", \"౬\", \"౭\", \"౮\", \"౯\"]")
+    p.push("    if set_name == \"kannada\":")
+    p.push("        return [\"೦\", \"೧\", \"೨\", \"೩\", \"೪\", \"೫\", \"೬\", \"೭\", \"೮\", \"೯\"]")
+    p.push("    if set_name == \"malayalam\":")
+    p.push("        return [\"൦\", \"൧\", \"൨\", \"൩\", \"൪\", \"൫\", \"൬\", \"൭\", \"൮\", \"൯\"]")
+    p.push("    if set_name == \"thai\":")
+    p.push("        return [\"๐\", \"๑\", \"๒\", \"๓\", \"๔\", \"๕\", \"๖\", \"๗\", \"๘\", \"๙\"]")
+    p.push("    if set_name == \"myanmar\":")
+    p.push("        return [\"၀\", \"၁\", \"၂\", \"၃\", \"၄\", \"၅\", \"၆\", \"၇\", \"၈\", \"၉\"]")
+    p.push("    return [\"0\", \"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\"]")
+    p.push("")
+    p.push("# Rewrite the ASCII digits of `s` in the locale's own digits; every other character stays.")
+    p.push("# The decimal point is not touched — `locale_decimal_point` does that.")
+    p.push("pub fn locale_digits_text(s: Str, l: Locale) -> Str:")
+    p.push("    let glyphs = loc_digit_glyphs(l.digits)")
+    p.push("    var out = \"\"")
+    p.push("    var i = 0")
+    p.push("    while i < len(s):")
+    p.push("        let c = byte_at(s, i)")
+    p.push("        if c >= 48 and c <= 57:")
+    p.push("            out = out + glyphs[c - 48]")
+    p.push("        else:")
+    p.push("            out = out + chr(c)")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
+    p.push("# The locale's decimal mark in place of \".\" in a plain ASCII decimal text.")
+    p.push("pub fn locale_decimal_point(s: Str, l: Locale) -> Str:")
+    p.push("    if l.decimal == \".\":")
+    p.push("        return s")
+    p.push("    return replace(s, \".\", l.decimal)")
+    p.push("")
+    return p.join("\n")
+
+fn emb_56() -> Str:
+    var p: [Str] = []
+    p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.math: floating-point helpers that the core language keeps out of the compiler")
     p.push("# (G804 documents the precision of each one; this file holds the exact algorithms).")
     p.push("# `abs`, `min` and `max` are Int builtins, so the Float versions live here with an _f")
@@ -26574,7 +26829,7 @@ fn emb_55() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_56() -> Str:
+fn emb_57() -> Str:
     var p: [Str] = []
     p.push("# ماتریس صحیح: ساخت، جابه‌جایی، ضرب و دترمینان")
     p.push("# ماتریس، فهرستی از سطرها است و هر سطر فهرستی از اعداد؛ همهٔ سطرها هم‌دراز فرض می‌شوند.")
@@ -26766,7 +27021,7 @@ fn emb_56() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_57() -> Str:
+fn emb_58() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS — GhOGhNOOS License (LICENSE)")
     p.push("# gh.mem: explicit ownership wrappers (G307).")
@@ -26820,7 +27075,7 @@ fn emb_57() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_58() -> Str:
+fn emb_59() -> Str:
     var p: [Str] = []
     p.push("# gh.mikhi — نقش میخی: طرح‌های تزئینی و لایهٔ مقاوم‌سازی کد")
     p.push("#")
@@ -28156,7 +28411,7 @@ fn emb_58() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_59() -> Str:
+fn emb_60() -> Str:
     var p: [Str] = []
     p.push("# gh.mlkem — ML-KEM (FIPS 203)، کلید عمومی پساکوانتومی (KEM).")
     p.push("#")
@@ -28676,7 +28931,7 @@ fn emb_59() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_60() -> Str:
+fn emb_61() -> Str:
     var p: [Str] = []
     p.push("# پول با واحد خرد: همه‌چیز عدد صحیح است، هیچ اعشاری در کار نیست")
     p.push("#   money_pow10(n)              # 10^n برای n >= 0 (n منفی ← ۱)")
@@ -29168,7 +29423,7 @@ fn emb_60() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_61() -> Str:
+fn emb_62() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.numeric: exact arithmetic that does not fit an Int (G218).")
@@ -29885,7 +30140,7 @@ fn emb_61() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_62() -> Str:
+fn emb_63() -> Str:
     var p: [Str] = []
     p.push("# gh.os_linux — فراخوانی سیستمی نوع‌دار روی شماره‌های ثابت معماری میزبان.")
     p.push("#")
@@ -33726,7 +33981,7 @@ fn emb_62() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_63() -> Str:
+fn emb_64() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11: RFC 6979 and RFC 5903 vectors, the ladder against gh.crypto's double-and-add, refusal of bad input; scripts/p256-check.sh and scripts/ci.sh green (D-105).")
@@ -34030,7 +34285,7 @@ fn emb_63() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_64() -> Str:
+fn emb_65() -> Str:
     var p: [Str] = []
     p.push("# gh.page — ساخت سند وب امن از داخل ققنوس (G310)")
     p.push("#")
@@ -34301,7 +34556,7 @@ fn emb_64() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_65() -> Str:
+fn emb_66() -> Str:
     var p: [Str] = []
     p.push("# اجرای فرایندها در یک جا: پیش‌زمینه، پس‌زمینه و پوشهٔ اجرا. هر چیز سطح‌پایین (لوله،")
     p.push("# `fork`، `execve`، `wait4`، `dup2`) در `gh.os_linux` است؛ این ماژول همان‌ها را به")
@@ -34370,7 +34625,7 @@ fn emb_65() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_66() -> Str:
+fn emb_67() -> Str:
     var p: [Str] = []
     p.push("# صف و پنجرهٔ لغزان روی فهرست‌ها")
     p.push("#   enqueue(q, x)              # افزودن به ته صف")
@@ -34451,7 +34706,7 @@ fn emb_66() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_67() -> Str:
+fn emb_68() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.rand: deterministic pseudo-random numbers (xoshiro256** seeded with SplitMix64) and helpers.")
@@ -34667,7 +34922,7 @@ fn emb_67() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_68() -> Str:
+fn emb_69() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.regex — الگوی نمطی در زمان خطی (G806).")
@@ -35417,7 +35672,7 @@ fn emb_68() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_69() -> Str:
+fn emb_70() -> Str:
     var p: [Str] = []
     p.push("# عملیات مجموعه‌ای روی فهرست‌ها با ترتیب پایدار")
     p.push("#   has_member(xs, x)          # آیا x در xs هست؟")
@@ -35501,7 +35756,7 @@ fn emb_69() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_70() -> Str:
+fn emb_71() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# NOT COMPILED AND NOT TESTED YET (written 2026-11-17 without being able to run the compiler). Run: bash scripts/sha3-test.sh")
@@ -35695,7 +35950,7 @@ fn emb_70() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_71() -> Str:
+fn emb_72() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.shared: one block of memory several values point at, with an explicit count (G307b).")
@@ -35845,7 +36100,7 @@ fn emb_71() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_72() -> Str:
+fn emb_73() -> Str:
     var p: [Str] = []
     p.push("# gh.site_style — شیوه‌نامهٔ صفحه‌های ققنوس در سایت، یک منبع برای همه (G312)")
     p.push("#")
@@ -36541,7 +36796,7 @@ fn emb_72() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_73() -> Str:
+fn emb_74() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.strings: کارهای متنی که self-language ندارد — پد کردن برای هم‌ترازی جدول،")
@@ -37393,7 +37648,7 @@ fn emb_73() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_74() -> Str:
+fn emb_75() -> Str:
     var p: [Str] = []
     p.push("# gh.style — سازندهٔ شیوه‌نامه برای صفحه‌های وب")
     p.push("#")
@@ -37429,7 +37684,7 @@ fn emb_74() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_75() -> Str:
+fn emb_76() -> Str:
     var p: [Str] = []
     p.push("# جدول متنی هم‌تراز: سرستون، خط جداکننده و سطرها با عرض نویسه (نه بایت)")
     p.push("#   max_len_col(rows, c)              # بلندترین خانهٔ ستون c")
@@ -37685,7 +37940,7 @@ fn emb_75() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_76() -> Str:
+fn emb_77() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.test: assertion‌ها، چیدمان (fixture)، آزمون ویژگی‌محور و آشفت‌سنجی (fuzz) روی زیرساخت")
@@ -37886,7 +38141,7 @@ fn emb_76() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_77() -> Str:
+fn emb_78() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.time: wall clock and calendars. The wall clock is CLOCK_REALTIME (`time_ms`), the")
@@ -38927,7 +39182,7 @@ fn emb_77() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_78() -> Str:
+fn emb_79() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection")
@@ -39652,7 +39907,7 @@ fn emb_78() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_79() -> Str:
+fn emb_80() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.unicode: Unicode text properties and segmentation (UAX #29) over the Unicode Character Database.")
@@ -41135,7 +41390,7 @@ fn emb_79() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_80() -> Str:
+fn emb_81() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# GENERATED by language/tools/gen_unicode.gh from the Unicode Character Database 18.0.0")
@@ -44834,7 +45089,7 @@ fn emb_80() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_81() -> Str:
+fn emb_82() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.units: units of measurement whose mismatches are compile errors (G219).")
@@ -44983,7 +45238,7 @@ fn emb_81() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_82() -> Str:
+fn emb_83() -> Str:
     var p: [Str] = []
     p.push("# gh.uri — تجزیهٔ نشانی وب (برش ۳۷۷)")
     p.push("#   uri_scheme(u)        # پیش از «://» یا خالی")
@@ -45523,7 +45778,7 @@ fn emb_82() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_83() -> Str:
+fn emb_84() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses gh.tls: TLS 1.3 with the")
@@ -46334,7 +46589,7 @@ fn emb_83() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_84() -> Str:
+fn emb_85() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -47594,7 +47849,7 @@ fn emb_84() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_85() -> Str:
+fn emb_86() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only")
@@ -48564,11 +48819,11 @@ fn emb_85() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/gh/argon2.gh", "lib/gh/audio.gh", "lib/gh/bits.gh", "lib/gh/blake2.gh", "lib/gh/blake3.gh", "lib/gh/collections.gh", "lib/gh/crypto.gh", "lib/gh/csv.gh", "lib/gh/deflate.gh", "lib/gh/ed25519.gh", "lib/gh/fs.gh", "lib/gh/geo.gh", "lib/gh/graph.gh", "lib/gh/hashmap.gh", "lib/gh/int.gh", "lib/gh/interval.gh", "lib/gh/iter.gh", "lib/gh/jpeg.gh", "lib/gh/json.gh", "lib/gh/kdf.gh", "lib/gh/lists.gh", "lib/gh/math.gh", "lib/gh/matrix.gh", "lib/gh/mem.gh", "lib/gh/mikhi.gh", "lib/gh/mlkem.gh", "lib/gh/money.gh", "lib/gh/numeric.gh", "lib/gh/os_linux.gh", "lib/gh/p256.gh", "lib/gh/page.gh", "lib/gh/process.gh", "lib/gh/queue.gh", "lib/gh/rand.gh", "lib/gh/regex.gh", "lib/gh/sets.gh", "lib/gh/sha3.gh", "lib/gh/shared.gh", "lib/gh/site_style.gh", "lib/gh/strings.gh", "lib/gh/style.gh", "lib/gh/table.gh", "lib/gh/test.gh", "lib/gh/time.gh", "lib/gh/tls.gh", "lib/gh/unicode.gh", "lib/gh/unicode_data.gh", "lib/gh/units.gh", "lib/gh/uri.gh", "lib/gh/web.gh", "lib/gh/x509.gh", "lib/gh/zstd.gh"]
+    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/gh/argon2.gh", "lib/gh/audio.gh", "lib/gh/bits.gh", "lib/gh/blake2.gh", "lib/gh/blake3.gh", "lib/gh/collections.gh", "lib/gh/crypto.gh", "lib/gh/csv.gh", "lib/gh/deflate.gh", "lib/gh/ed25519.gh", "lib/gh/fs.gh", "lib/gh/geo.gh", "lib/gh/graph.gh", "lib/gh/hashmap.gh", "lib/gh/int.gh", "lib/gh/interval.gh", "lib/gh/iter.gh", "lib/gh/jpeg.gh", "lib/gh/json.gh", "lib/gh/kdf.gh", "lib/gh/lists.gh", "lib/gh/locale.gh", "lib/gh/math.gh", "lib/gh/matrix.gh", "lib/gh/mem.gh", "lib/gh/mikhi.gh", "lib/gh/mlkem.gh", "lib/gh/money.gh", "lib/gh/numeric.gh", "lib/gh/os_linux.gh", "lib/gh/p256.gh", "lib/gh/page.gh", "lib/gh/process.gh", "lib/gh/queue.gh", "lib/gh/rand.gh", "lib/gh/regex.gh", "lib/gh/sets.gh", "lib/gh/sha3.gh", "lib/gh/shared.gh", "lib/gh/site_style.gh", "lib/gh/strings.gh", "lib/gh/style.gh", "lib/gh/table.gh", "lib/gh/test.gh", "lib/gh/time.gh", "lib/gh/tls.gh", "lib/gh/unicode.gh", "lib/gh/unicode_data.gh", "lib/gh/units.gh", "lib/gh/uri.gh", "lib/gh/web.gh", "lib/gh/x509.gh", "lib/gh/zstd.gh"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "697406577-60801839"
+    return "78594074-820005032"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -48682,66 +48937,68 @@ fn embedded_text(name: Str) -> Str:
         return emb_53()
     if name == "lib/gh/lists.gh":
         return emb_54()
-    if name == "lib/gh/math.gh":
+    if name == "lib/gh/locale.gh":
         return emb_55()
-    if name == "lib/gh/matrix.gh":
+    if name == "lib/gh/math.gh":
         return emb_56()
-    if name == "lib/gh/mem.gh":
+    if name == "lib/gh/matrix.gh":
         return emb_57()
-    if name == "lib/gh/mikhi.gh":
+    if name == "lib/gh/mem.gh":
         return emb_58()
-    if name == "lib/gh/mlkem.gh":
+    if name == "lib/gh/mikhi.gh":
         return emb_59()
-    if name == "lib/gh/money.gh":
+    if name == "lib/gh/mlkem.gh":
         return emb_60()
-    if name == "lib/gh/numeric.gh":
+    if name == "lib/gh/money.gh":
         return emb_61()
-    if name == "lib/gh/os_linux.gh":
+    if name == "lib/gh/numeric.gh":
         return emb_62()
-    if name == "lib/gh/p256.gh":
+    if name == "lib/gh/os_linux.gh":
         return emb_63()
-    if name == "lib/gh/page.gh":
+    if name == "lib/gh/p256.gh":
         return emb_64()
-    if name == "lib/gh/process.gh":
+    if name == "lib/gh/page.gh":
         return emb_65()
-    if name == "lib/gh/queue.gh":
+    if name == "lib/gh/process.gh":
         return emb_66()
-    if name == "lib/gh/rand.gh":
+    if name == "lib/gh/queue.gh":
         return emb_67()
-    if name == "lib/gh/regex.gh":
+    if name == "lib/gh/rand.gh":
         return emb_68()
-    if name == "lib/gh/sets.gh":
+    if name == "lib/gh/regex.gh":
         return emb_69()
-    if name == "lib/gh/sha3.gh":
+    if name == "lib/gh/sets.gh":
         return emb_70()
-    if name == "lib/gh/shared.gh":
+    if name == "lib/gh/sha3.gh":
         return emb_71()
-    if name == "lib/gh/site_style.gh":
+    if name == "lib/gh/shared.gh":
         return emb_72()
-    if name == "lib/gh/strings.gh":
+    if name == "lib/gh/site_style.gh":
         return emb_73()
-    if name == "lib/gh/style.gh":
+    if name == "lib/gh/strings.gh":
         return emb_74()
-    if name == "lib/gh/table.gh":
+    if name == "lib/gh/style.gh":
         return emb_75()
-    if name == "lib/gh/test.gh":
+    if name == "lib/gh/table.gh":
         return emb_76()
-    if name == "lib/gh/time.gh":
+    if name == "lib/gh/test.gh":
         return emb_77()
-    if name == "lib/gh/tls.gh":
+    if name == "lib/gh/time.gh":
         return emb_78()
-    if name == "lib/gh/unicode.gh":
+    if name == "lib/gh/tls.gh":
         return emb_79()
-    if name == "lib/gh/unicode_data.gh":
+    if name == "lib/gh/unicode.gh":
         return emb_80()
-    if name == "lib/gh/units.gh":
+    if name == "lib/gh/unicode_data.gh":
         return emb_81()
-    if name == "lib/gh/uri.gh":
+    if name == "lib/gh/units.gh":
         return emb_82()
-    if name == "lib/gh/web.gh":
+    if name == "lib/gh/uri.gh":
         return emb_83()
-    if name == "lib/gh/x509.gh":
+    if name == "lib/gh/web.gh":
         return emb_84()
-    if name == "lib/gh/zstd.gh":
+    if name == "lib/gh/x509.gh":
         return emb_85()
+    if name == "lib/gh/zstd.gh":
+        return emb_86()
     return ""

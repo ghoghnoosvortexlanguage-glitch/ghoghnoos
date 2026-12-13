@@ -14619,3 +14619,42 @@ same=true
 - `system_zone` نخست `TZ` محیط را می‌خواند، سپس `/etc/timezone`؛ `system_offset_min` با همان، وگرنه `/etc/localtime` را مستقیم به‌عنوان پروندهٔ منطقه می‌خواند، وگرنه صفر (UTC).
 - `now_iso_system` و `now_date_system` همان لحظه و تاریخ از دید دستگاه می‌دهند و `TZ` محیط پاسخشان را عوض می‌کند؛ در نمونهٔ بالا برای قطعی‌بودن خروجی، لحظه ثابت گرفته شده و سمت دستگاه فقط «یافته‌شدن» و «هم‌خوانی افست» سنجیده شده است.
 - منطقهٔ ناشناخته `None` می‌دهد (`Nope/Nowhere` ⇐ false) و `UTC` همیشه افست صفر دارد.
+
+## مرجع ۳۱۲ — سامانه‌های نوشتاری جهان: `locale_parse` و `locale_digits_text`
+
+زبان برنامه‌نویسی به یک کشور گره نیست و خروجی هم نباید باشد. `locale_parse` برچسب زبان‌وضع را می‌گیرد (`fa`، `fa-IR`، `en-US`، `de-DE`، `ja-JP`، حتی `zh-Hant-TW`) و شش تصمیم نوشتاری را برمی‌گرداند: جداکنندهٔ اعشار و هزارگان، ارقام بومی، ترتیب سه میدان تاریخ، تقویم پیش‌فرض، نخستین روز هفته و روزهای تعطیل. برچسب ناشناخته به تنظیم بی‌طرف می‌افتد (ارقام لاتین، اعشار نقطه، ترتیب سال‌ماه‌روز، تقویم میلادی) — هیچ‌گاه به عادت یک منطقه.
+
+```ghoghnoos
+import gh.locale
+
+fn show(t: Str):
+    let l = locale_parse(t)
+    print(l.tag + " | " + l.calendar + " | " + l.date_order + " | " + l.decimal + l.group + " | " + l.digits + " | " + str(l.first_weekday))
+
+fn main():
+    show("fa-IR")
+    show("en-US")
+    show("de-DE")
+    show("ja-JP")
+    show("xx")
+    print(locale_digits_text("2026-12-13", locale_parse("fa")))
+    print(locale_digits_text("1234.5", locale_parse("ar-EG")))
+    print(locale_decimal_point("3.14", locale_parse("de")))
+
+main()
+```
+```text
+fa-IR | jalali | ymd | ٫٬ | persian | 5
+en-US | gregory | mdy | ., | latin | 6
+de-DE | gregory | dmy | ,. | latin | 0
+ja-JP | gregory | ymd | ., | latin | 6
+xx | gregory | dmy | ., | latin | 0
+۲۰۲۶-۱۲-۱۳
+١٢٣٤.٥
+3,14
+```
+
+- `fa-IR` تقویم هجری‌شمسی، ترتیب سال‌ماه‌روز، اعشار `٫` و هزارگان `٬`، ارقام فارسی و شنبه آغاز هفته.
+- `en-US` ترتیب ماه‌روزسال و یکشنبه آغاز هفته؛ `de-DE` اعشار `,` و دوشنبه آغاز هفته؛ `ja-JP` سال‌ماه‌روز.
+- `locale_digits_text` فقط ارقام ASCII را به ارقام آن زبان می‌نویسد و بقیهٔ نویسه‌ها را دست نمی‌زند؛ `locale_decimal_point` نقطهٔ اعشار را با نشان آن زبان عوض می‌کند.
+- برچسب ناشناخته (`xx`) بی‌خطا به بی‌طرف می‌افتد، نه به پیش‌فرض یک کشور.
