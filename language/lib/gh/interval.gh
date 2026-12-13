@@ -69,6 +69,38 @@ pub fn iv_merge(a: [Int], b: [Int]) -> [Int]:
         out.push(b[1])
     return out
 
+# اشتراک دو بازه: [بزرگ‌ترین آغاز، کوچک‌ترین پایان]؛ بازه‌های جدا ⇒ بازهٔ تهی. مرزها بسته‌اند،
+# پس [1,3] و [3,5] در 3 شریک‌اند و اشتراکشان [3,3] است.
+pub fn iv_intersect(a: [Int], b: [Int]) -> [Int]:
+    var none: [Int] = []
+    if not iv_overlap(a, b):
+        return none
+    var out: [Int] = []
+    if a[0] > b[0]:
+        out.push(a[0])
+    else:
+        out.push(b[0])
+    if a[1] < b[1]:
+        out.push(a[1])
+    else:
+        out.push(b[1])
+    return out
+
+# a منهای b: یک تکهٔ چسبیده (b فقط یک سر a را می‌بُرد)، دو تکه (b میان a است) یا هیچ
+# (b همهٔ a را می‌پوشاند). b جدا از a ⇒ خود a، و a تهی ⇒ فهرست تهی.
+pub fn iv_subtract(a: [Int], b: [Int]) -> [[Int]]:
+    var out: [[Int]] = []
+    if iv_empty(a):
+        return out
+    if not iv_overlap(a, b):
+        out.push(a)
+        return out
+    if a[0] < b[0]:
+        out.push(iv_make(a[0], b[0] - 1))
+    if b[1] < a[1]:
+        out.push(iv_make(b[1] + 1, a[1]))
+    return out
+
 pub fn iv_within(a: [Int], b: [Int]) -> Bool:
     if iv_empty(a):
         return true
@@ -115,6 +147,34 @@ pub fn iv_merge_all(ivs: [[Int]]) -> [[Int]]:
         out.push(cur)
         rest = others
     return out
+
+# اشتراک همهٔ بازه‌ها: تنها بخشی که در همه‌شان هست. فهرست تهی و فهرست تمام‌تهی ⇒ بازهٔ تهی؛
+# یک بازه تنها ⇒ خودش.
+pub fn iv_intersect_list(ivs: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    var any = false
+    for iv in ivs:
+        if not iv_empty(iv):
+            if not any:
+                out = iv
+                any = true
+            else:
+                out = iv_intersect(out, iv)
+    return out
+
+# a منهای همهٔ بازه‌های فهرست، به‌شکل فهرستی از بازه‌های جدا و به ترتیب آغاز. بازه‌های فهرست
+# اول ادغام می‌شوند تا تفاضل یک‌بار برای هر تودهٔ چسبیده انجام شود.
+pub fn iv_minus_list(a: [Int], ivs: [[Int]]) -> [[Int]]:
+    var rest: [[Int]] = []
+    if not iv_empty(a):
+        rest.push(a)
+    for b in iv_merge_all(ivs):
+        var next: [[Int]] = []
+        for r in rest:
+            for piece in iv_subtract(r, b):
+                next.push(piece)
+        rest = next
+    return rest
 
 pub fn iv_span(ivs: [[Int]]) -> [Int]:
     var lo = 0
