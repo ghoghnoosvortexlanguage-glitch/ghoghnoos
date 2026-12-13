@@ -1,0 +1,176 @@
+# نقشهٔ تجزئه: کلید متنی، مقدار از هر نوع، با سبد‌های شماره‌دار
+#   hash_str(k)                    # عدد تجزئهٔ کلید، همیشه نا‌منفی
+#   hash_map_seed(k, v, cap)       # نقشه با یک جفت، تا نوع مقدار از v بیاید
+#   hash_map_put(m, k, v)          # گذاشتن یا جای‌گزینی مقدار کلید
+#   hash_map_get(m, k)             # مقدار کلید به شکل Option
+#   hash_map_get_or(m, k, d)       # مقدار کلید یا d
+#   hash_map_has(m, k)             # آیا کلید هست؟
+#   hash_map_remove(m, k)          # بی‌کردن کلید
+#   hash_map_len(m), hash_map_is_empty(m)
+#   hash_map_keys(m), hash_map_vals(m)   # کلیدها و مقدارها به ترتیب سبد، سپس زنجیره
+#   hash_map_from(pairs, cap)      # ساختن از جفت‌های (کلید، مقدار)
+#   hash_map_load_percent(m)       # درصد پرشدگی سبد‌ها
+# قاعده‌ها: شمارهٔ سبد از باقی‌ماندهٔ hash_str بر cap می‌آید و برخورد با زنجیره در همان سبد حل
+# می‌شود. هیچ تابعی نقشهٔ ورودی را در جا تغییر نمی‌دهد؛ خروجی نقشهٔ تازه است و سبد‌های
+# دست‌نخورده باز‌استفاده می‌شوند. cap پس از ساخت عوض نمی‌شود، پس با پرشدگی زیاد زنجیره‌ها
+# بلند می‌شوند و جست‌وجو کندتر؛ resize در این برش نیست.
+# تجزئه: h = (h * 31 + کد نویسه) % 1000000007 روی نویسه‌های کلید، از h = 0. ضرب در ۳۱ پیش
+# از باقی‌مانده از ۳٫۱e۱۰ نمی‌گذرد، پس سرریز صحیح ۶۴بیتی رخ نمی‌دهد.
+
+pub struct HashMap[T]:
+    keys: [[Str]]
+    vals: [[T]]
+    cap: Int
+    count: Int
+
+pub fn hash_str(k: Str) -> Int:
+    var h = 0
+    for c in chars(k):
+        h = (h * 31 + ord(c)) % 1000000007
+    return h
+
+pub fn hash_map_seed[T](k: Str, v: T, cap: Int) -> HashMap[T]:
+    var c = cap
+    if c < 1:
+        c = 1
+    var ks: [[Str]] = []
+    var vs: [[T]] = []
+    var i = 0
+    while i < c:
+        var row: [Str] = []
+        var vrow: [T] = []
+        ks.push(row)
+        vs.push(vrow)
+        i = i + 1
+    return hash_map_put(HashMap(ks, vs, c, 0), k, v)
+
+pub fn hash_map_put[T](m: HashMap[T], k: Str, v: T) -> HashMap[T]:
+    let at = hash_str(k) % m.cap
+    var ks: [[Str]] = []
+    var vs: [[T]] = []
+    var added = 0
+    var i = 0
+    while i < m.cap:
+        if i == at:
+            var rk: [Str] = []
+            var rv: [T] = []
+            var found = 0
+            var j = 0
+            while j < len(m.keys[i]):
+                if m.keys[i][j] == k:
+                    rk.push(k)
+                    rv.push(v)
+                    found = 1
+                else:
+                    rk.push(m.keys[i][j])
+                    rv.push(m.vals[i][j])
+                j = j + 1
+            if found == 0:
+                rk.push(k)
+                rv.push(v)
+                added = 1
+            ks.push(rk)
+            vs.push(rv)
+        else:
+            ks.push(m.keys[i])
+            vs.push(m.vals[i])
+        i = i + 1
+    return HashMap(ks, vs, m.cap, m.count + added)
+
+pub fn hash_map_index_of[T](m: HashMap[T], k: Str) -> Int:
+    let at = hash_str(k) % m.cap
+    var j = 0
+    while j < len(m.keys[at]):
+        if m.keys[at][j] == k:
+            return j
+        j = j + 1
+    return -1
+
+pub fn hash_map_get[T](m: HashMap[T], k: Str) -> Option[T]:
+    let at = hash_str(k) % m.cap
+    let j = hash_map_index_of(m, k)
+    if j >= 0:
+        return Some(m.vals[at][j])
+    let none: Option[T] = None
+    return none
+
+pub fn hash_map_get_or[T](m: HashMap[T], k: Str, fallback: T) -> T:
+    let j = hash_map_index_of(m, k)
+    if j >= 0:
+        return m.vals[hash_str(k) % m.cap][j]
+    return fallback
+
+pub fn hash_map_has[T](m: HashMap[T], k: Str) -> Bool:
+    return hash_map_index_of(m, k) >= 0
+
+pub fn hash_map_remove[T](m: HashMap[T], k: Str) -> HashMap[T]:
+    let at = hash_str(k) % m.cap
+    var ks: [[Str]] = []
+    var vs: [[T]] = []
+    var gone = 0
+    var i = 0
+    while i < m.cap:
+        if i == at:
+            var rk: [Str] = []
+            var rv: [T] = []
+            var j = 0
+            while j < len(m.keys[i]):
+                if m.keys[i][j] != k:
+                    rk.push(m.keys[i][j])
+                    rv.push(m.vals[i][j])
+                else:
+                    gone = 1
+                j = j + 1
+            ks.push(rk)
+            vs.push(rv)
+        else:
+            ks.push(m.keys[i])
+            vs.push(m.vals[i])
+        i = i + 1
+    return HashMap(ks, vs, m.cap, m.count - gone)
+
+pub fn hash_map_len[T](m: HashMap[T]) -> Int:
+    return m.count
+
+pub fn hash_map_is_empty[T](m: HashMap[T]) -> Bool:
+    return m.count == 0
+
+pub fn hash_map_keys[T](m: HashMap[T]) -> [Str]:
+    var out: [Str] = []
+    for row in m.keys:
+        for k in row:
+            out.push(k)
+    return out
+
+pub fn hash_map_vals[T](m: HashMap[T]) -> [T]:
+    var out: [T] = []
+    for row in m.vals:
+        for v in row:
+            out.push(v)
+    return out
+
+pub fn hash_map_from[T](pairs: [(Str, T)], cap: Int) -> HashMap[T]:
+    var c = cap
+    if c < 1:
+        c = 1
+    var ks: [[Str]] = []
+    var vs: [[T]] = []
+    var i = 0
+    while i < c:
+        var row: [Str] = []
+        var vrow: [T] = []
+        ks.push(row)
+        vs.push(vrow)
+        i = i + 1
+    var m: HashMap[T] = HashMap(ks, vs, c, 0)
+    for p in pairs:
+        let (k, v) = p
+        m = hash_map_put(m, k, v)
+    return m
+
+pub fn hash_map_load_percent[T](m: HashMap[T]) -> Int:
+    var used = 0
+    for row in m.keys:
+        if len(row) > 0:
+            used = used + 1
+    return used * 100 / m.cap
