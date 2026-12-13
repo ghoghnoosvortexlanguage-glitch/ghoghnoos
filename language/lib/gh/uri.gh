@@ -370,3 +370,53 @@ pub fn uri_resolve(base: Str, ref: Str) -> Str:
     if byte_at(rpath, 0) == 47:
         return origin + uri_path_normalize(rpath) + tail
     return origin + uri_path_normalize(uri_dir_of(uri_path(base)) + rpath) + tail
+
+fn uri_segments(p: Str) -> [Str]:
+    let norm = uri_path_normalize(p)
+    let n = len(norm)
+    var segs: [Str] = []
+    var i = 0
+    while i <= n:
+        let sl = find(norm, "/", i)
+        var end = n
+        if sl >= 0:
+            end = sl
+        let seg = substr(norm, i, end - i)
+        if len(seg) > 0:
+            segs.push(seg)
+        if sl < 0:
+            i = n + 1
+        else:
+            i = sl + 1
+    return segs
+
+pub fn uri_path_matches(pattern: Str, path: Str) -> Bool:
+    let ps = uri_segments(pattern)
+    let xs = uri_segments(path)
+    if len(ps) != len(xs):
+        return false
+    var i = 0
+    while i < len(ps):
+        if byte_at(ps[i], 0) == 58:
+            if len(xs[i]) == 0:
+                return false
+        elif ps[i] != xs[i]:
+            return false
+        i = i + 1
+    return true
+
+pub fn uri_match(pattern: Str, path: Str) -> [[Str]]:
+    var out: [[Str]] = []
+    if not uri_path_matches(pattern, path):
+        return out
+    let ps = uri_segments(pattern)
+    let xs = uri_segments(path)
+    var i = 0
+    while i < len(ps):
+        if byte_at(ps[i], 0) == 58 and len(ps[i]) > 1:
+            var row: [Str] = []
+            row.push(substr(ps[i], 1, len(ps[i]) - 1))
+            row.push(xs[i])
+            out.push(row)
+        i = i + 1
+    return out
