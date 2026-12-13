@@ -432,3 +432,56 @@ pub fn money_currency_split(lines: [[Int]], rates: [Int], base: Int) -> [[Int]]:
         out.push(row)
         k = k + 1
     return out
+
+# --- سهم درصدی ارزها در صدم درصد (برش ۳۷۶) ---
+#   money_split_bp(lines, rates, base) -> [[Int]]   # [ارز, سهم به صدم درصد]، جمع سهم‌ها ۱۰۰۰۰
+# سهم هر ارز از جمع زیرجمع به ارز پایه، در واحد صدم درصد (۱۰۰۰۰ = ۱۰۰٪). چون تقسیم صحیح باقی‌مانده
+# می‌گذارد، روش «بزرگ‌ترین باقی‌مانده» به کار می‌رود: ابتدا کف هر سهم، سپس یک واحد به ارزهایی با
+# بزرگ‌ترین باقی‌مانده (و در تساوی، زودترین ظهور) تا جمع دقیقاً ۱۰۰۰۰ شود. جمع صفر ⇒ همهٔ سهم‌ها ۰
+# و تقسیم بر صفر رخ نمی‌دهد. ارز پایهٔ نامعتبر ⇒ فهرست تهی، مانند money_currency_split.
+pub fn money_split_bp(lines: [[Int]], rates: [Int], base: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    let split = money_currency_split(lines, rates, base)
+    if len(split) == 0:
+        return out
+    var total = 0
+    var i = 0
+    while i < len(split):
+        total = total + split[i][1]
+        i = i + 1
+    var bps: [Int] = []
+    var rems: [Int] = []
+    var given = 0
+    i = 0
+    while i < len(split):
+        if total <= 0:
+            bps.push(0)
+        else:
+            let scaled = split[i][1] * 10000
+            let bp = scaled / total
+            bps.push(bp)
+            rems.push(scaled - bp * total)
+            given = given + bp
+        i = i + 1
+    var left = 10000 - given
+    while left > 0:
+        var best = -1
+        i = 0
+        while i < len(rems):
+            if rems[i] > 0:
+                if best < 0 or rems[i] > rems[best]:
+                    best = i
+            i = i + 1
+        if best < 0:
+            break
+        bps[best] = bps[best] + 1
+        rems[best] = 0
+        left = left - 1
+    i = 0
+    while i < len(split):
+        var row: [Int] = []
+        row.push(split[i][0])
+        row.push(bps[i])
+        out.push(row)
+        i = i + 1
+    return out
