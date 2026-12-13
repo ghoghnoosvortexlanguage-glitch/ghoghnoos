@@ -14375,3 +14375,40 @@ http://example.com
 - مقایسهٔ طرح بی‌حساسیت به حروف است: `HTTPS://x` درگاه ۴۴۳ می‌گیرد و `ws` درگاه ۸۰.
 - درگاهی که در نشانی نوشته شده بر پیش‌فرض مقدم است (`:8080` ⇒ `8080`)؛ طرح ناشناخته پیش‌فرض ندارد و تهی می‌دهد.
 - `uri_effective_port` رشته می‌دهد تا درگاه نبودن با درگاه ۰ اشتباه نشود، درست برخلاف `uri_port` که عدد ۰ می‌دهد.
+
+## مرجع ۳۰۵ — حلّ نشانی نسبی: `uri_resolve` و `uri_is_absolute`
+
+هر لینک در صفحه ممکن است نسبی باشد و برای درخواست باید مطلق شود. `uri_resolve(base, ref)` این کار را می‌کند: مرجع مطلق را همان می‌دهد، مرجع `//میزبان/...` را با طرح پایه کامل می‌کند، مسیر مطلق را روی منشأ پایه می‌نشاند و مسیر نسبی را پس از کوتاه‌کردن به پوشهٔ پایه صاف می‌کند. `uri_is_absolute` می‌گوید آیا نشانی هم طرح دارد و هم میزبان.
+
+```ghoghnoos
+import gh.uri
+
+fn main():
+    let b = "https://example.com/a/b/page?q=1#top"
+    print(uri_resolve(b, "c/d"))
+    print(uri_resolve(b, "/x/./y"))
+    print(uri_resolve(b, "../up"))
+    print(uri_resolve(b, "//cdn.example.org/lib.js"))
+    print(uri_resolve(b, "c/d?x=1#f"))
+    print(uri_resolve(b, ""))
+    print(str(uri_is_absolute(b)), "|", str(uri_is_absolute("//h/p")))
+    print(uri_resolve("/rel/base", "x"))
+
+main()
+```
+```text
+https://example.com/a/b/c/d
+https://example.com/x/y
+https://example.com/a/up
+https://cdn.example.org/lib.js
+https://example.com/a/b/c/d?x=1#f
+https://example.com/a/b/page
+true | false
+x
+```
+
+- مسیر نسبی روی پوشهٔ پایه می‌نشیند: پایه `/a/b/page` پوشهٔ `/a/b/` دارد، پس `c/d` ⇒ `/a/b/c/d` و `../up` ⇒ `/a/up`.
+- مسیر مطلق ریشهٔ پایه را نگه می‌دارد و صاف می‌شود: `/x/./y` ⇒ `/x/y`.
+- مرجع `//cdn.example.org/lib.js` میزبان خود را دارد ولی طرح ندارد، پس طرح پایه می‌آید: `https://cdn.example.org/lib.js`.
+- پرسش و قطعهٔ مرجع می‌مانند: `c/d?x=1#f` ⇒ `.../c/d?x=1#f`؛ پرسش پایه در حلّ نمی‌آید و مرجع تهی مسیر پایه را بی‌پرسش و بی‌قطعه می‌دهد.
+- پایهٔ نسبی منشأ ندارد، پس حلّ ممکن نیست و مرجع خودش برمی‌گردد (`x`)؛ `uri_is_absolute` هم `//h/p` را مطلق نمی‌داند چون طرح ندارد.

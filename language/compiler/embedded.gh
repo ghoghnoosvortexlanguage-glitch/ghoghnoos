@@ -45261,6 +45261,43 @@ fn emb_82() -> Str:
     p.push("        return sc + \"://\" + h + \":\" + str(p)")
     p.push("    return sc + \"://\" + h")
     p.push("")
+    p.push("fn uri_dir_of(p: Str) -> Str:")
+    p.push("    var last = -1")
+    p.push("    var i = 0")
+    p.push("    while i < len(p):")
+    p.push("        if byte_at(p, i) == 47:")
+    p.push("            last = i")
+    p.push("        i = i + 1")
+    p.push("    if last < 0:")
+    p.push("        return \"\"")
+    p.push("    return substr(p, 0, last + 1)")
+    p.push("")
+    p.push("pub fn uri_is_absolute(u: Str) -> Bool:")
+    p.push("    return uri_scheme(u) != \"\" and uri_host(u) != \"\"")
+    p.push("")
+    p.push("pub fn uri_resolve(base: Str, ref: Str) -> Str:")
+    p.push("    if uri_scheme(ref) != \"\":")
+    p.push("        return ref")
+    p.push("    if len(ref) >= 2 and byte_at(ref, 0) == 47 and byte_at(ref, 1) == 47:")
+    p.push("        let sc = uri_scheme(base)")
+    p.push("        if sc == \"\":")
+    p.push("            return ref")
+    p.push("        return sc + \":\" + ref")
+    p.push("    let origin = uri_origin(base)")
+    p.push("    if origin == \"\":")
+    p.push("        return ref")
+    p.push("    let cut = uri_first(ref, \"?\", \"#\", \"\")")
+    p.push("    var rpath = ref")
+    p.push("    var tail = \"\"")
+    p.push("    if cut >= 0:")
+    p.push("        rpath = substr(ref, 0, cut)")
+    p.push("        tail = substr(ref, cut, len(ref) - cut)")
+    p.push("    if len(rpath) == 0:")
+    p.push("        return origin + uri_path(base) + tail")
+    p.push("    if byte_at(rpath, 0) == 47:")
+    p.push("        return origin + uri_path_normalize(rpath) + tail")
+    p.push("    return origin + uri_path_normalize(uri_dir_of(uri_path(base)) + rpath) + tail")
+    p.push("")
     return p.join("\n")
 
 fn emb_83() -> Str:
@@ -48308,7 +48345,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "678826003-408533015"
+    return "441869042-29354633"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

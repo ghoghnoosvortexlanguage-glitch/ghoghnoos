@@ -333,3 +333,40 @@ pub fn uri_origin(u: Str) -> Str:
     if p > 0:
         return sc + "://" + h + ":" + str(p)
     return sc + "://" + h
+
+fn uri_dir_of(p: Str) -> Str:
+    var last = -1
+    var i = 0
+    while i < len(p):
+        if byte_at(p, i) == 47:
+            last = i
+        i = i + 1
+    if last < 0:
+        return ""
+    return substr(p, 0, last + 1)
+
+pub fn uri_is_absolute(u: Str) -> Bool:
+    return uri_scheme(u) != "" and uri_host(u) != ""
+
+pub fn uri_resolve(base: Str, ref: Str) -> Str:
+    if uri_scheme(ref) != "":
+        return ref
+    if len(ref) >= 2 and byte_at(ref, 0) == 47 and byte_at(ref, 1) == 47:
+        let sc = uri_scheme(base)
+        if sc == "":
+            return ref
+        return sc + ":" + ref
+    let origin = uri_origin(base)
+    if origin == "":
+        return ref
+    let cut = uri_first(ref, "?", "#", "")
+    var rpath = ref
+    var tail = ""
+    if cut >= 0:
+        rpath = substr(ref, 0, cut)
+        tail = substr(ref, cut, len(ref) - cut)
+    if len(rpath) == 0:
+        return origin + uri_path(base) + tail
+    if byte_at(rpath, 0) == 47:
+        return origin + uri_path_normalize(rpath) + tail
+    return origin + uri_path_normalize(uri_dir_of(uri_path(base)) + rpath) + tail
