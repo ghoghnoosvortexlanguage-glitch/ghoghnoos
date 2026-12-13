@@ -14820,3 +14820,58 @@ x
 - تبدیل‌ها روی یک شمارهٔ روز کار می‌کنند، پس `jalali_to_date(date_to_jalali(d))` همان `d` را برمی‌گرداند و هجری هم همین‌طور.
 - `locale_date_full` روز هفته را از تاریخ میلادی می‌خواند (۲۰۲۶-۱۲-۰۳ پنجشنبه است) ولی ماه را از تقویم زبان‌وضع، پس `fa-IR` «۱۲ آذر ۱۴۰۵» می‌نویسد.
 - تاریخ ناممکن (۳۰ فوریه، ماه ۱۳) `none` است و هیچ خطای اجرایی رخ نمی‌دهد.
+
+## مرجع ۳۱۷ — نام کوتاه ماه و روز، و ساعت ۱۲ساعتی: `locale_month_short` و `locale_time_long`
+
+ستون باریک تاریخ با نام کامل جا نمی‌شود، ولی کوتاه‌کردن هم قاعده دارد: هر زبانی شکل کوتاه خودش را دارد («Mar»، «März»، «janv.») و زبانی که ماه‌هایش را کوتاه نمی‌نویسد همان نام کامل را می‌گیرد — هیچ پسوند یا بریده‌ای از خودمان ساخته نمی‌شود. تقویم نجومی و هجری هم نام کامل می‌دهند. `locale_month_short` و `locale_weekday_short` همین دو قاعده را دارند و تاریخ بیرون از بازه `none` است. ساعت هم دو رسم دارد: زبان‌هایی که ۲۴ساعتی می‌نویسند ساعت را دست‌نخورده می‌گیرند (`locale_meridiem` برایشان `none` است)، و زبان‌هایی که ۱۲ساعتی می‌نویسند برچسب پیش یا پس از ظهر را می‌گیرند؛ `locale_hour12` همان ساعت را روی صفحهٔ ۱۲ساعتی می‌آورد (۰ و ۱۲ هر دو ۱۲، ۱۳ می‌شود ۱) و `locale_time_long` ساعت را به رسم خود زبان می‌نویسد.
+
+```ghoghnoos
+import gh.locale
+fn main():
+    let en = locale_parse("en-US")
+    let de = locale_parse("de-DE")
+    let fa = locale_parse("fa-IR")
+    print(locale_month_short(3, en).unwrap_or("x"))
+    print(locale_month_short(3, de).unwrap_or("x"))
+    print(locale_month_short(3, fa).unwrap_or("x"))
+    print(locale_month_short(14, en).unwrap_or("x"))
+    print(locale_weekday_short(0, en).unwrap_or("x"))
+    print(locale_weekday_short(6, de).unwrap_or("x"))
+    print(locale_weekday_short(7, en).unwrap_or("x"))
+    print(locale_meridiem(9, en).unwrap_or("24h"))
+    print(locale_meridiem(9, de).unwrap_or("24h"))
+    print(locale_meridiem(21, fa).unwrap_or("24h"))
+    print(str(locale_hour12(0, en).unwrap_or(0)))
+    print(str(locale_hour12(13, en).unwrap_or(0)))
+    print(locale_time_long(9, 5, 0, false, en).unwrap_or("x"))
+    print(locale_time_long(21, 5, 7, true, en).unwrap_or("x"))
+    print(locale_time_long(9, 5, 0, false, de).unwrap_or("x"))
+    print(locale_time_long(9, 5, 0, false, fa).unwrap_or("x"))
+    print(locale_time_long(9, 60, 0, false, en).unwrap_or("x"))
+main()
+```
+```text
+Mar
+März
+خرداد
+x
+Mon
+So.
+x
+AM
+24h
+ب.ظ
+12
+1
+9:05 AM
+9:05:07 PM
+09:05
+۹:۰۵ ق.ظ
+x
+```
+
+- `locale_month_short` و `locale_weekday_short` فقط برای زبانی که شکل کوتاه دارد جدول کوتاه دارند؛ `fa-IR` ماه کامل تقویم خودش («خرداد» برای ماه ۳ نجومی) و روز کامل را می‌دهد، پس کوتاه‌شدن هرگز واژه را از هم نمی‌شکند.
+- شاخص روز هفته همان ۰..۶ با دوشنبه در ۰ است که `locale_weekday_name` و `locale_first_weekday` به کار می‌برند؛ ۷ `none` است.
+- `locale_meridiem` برای `de-DE` `none` است چون ساعت ۲۴ساعتی می‌نویسد، و `locale_hour12` هم برای همان زبان `none` می‌دهد تا کسی ساعت ۱۳ را ۱ ننویسد بی‌برچسب.
+- `locale_time_long` ساعت ۱۲ساعتی را بی‌صفر آغازین و با ارقام خود زبان می‌نویسد («۹:۰۵ ق.ظ»)، و زبان ۲۴ساعتی را به `locale_time_text` می‌سپارد («09:05»).
+- دقیقه یا ثانیه بیرون از ۰..۵۹ و ساعت بیرون از ۰..۲۳ `none` است؛ هیچ ساعتی بسته‌بندی نمی‌شود.

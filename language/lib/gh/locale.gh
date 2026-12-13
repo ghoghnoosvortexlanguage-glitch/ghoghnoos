@@ -325,7 +325,53 @@ pub fn locale_time_text(h: Int, mi: Int, s: Int, with_seconds: Bool, l: Locale) 
         out = out + ":" + loc_pad2(s)
     return locale_digits_text(out, l)
 
-# The twelve Gregorian month names a language writes. The bare tag falls back to the
+# The label a 12-hour clock puts after the hour: "AM"/"PM" for en, "ق.ظ"/"ب.ظ" for fa,
+# "ص"/"م" for ar. A language that writes the 24-hour clock has no such label — None, so
+# the caller keeps the hour as it is instead of inventing one. An hour outside 0..23 is
+# None too. Noon and after is the evening half, so 12:00 reads with the second label.
+pub fn locale_meridiem(h: Int, l: Locale) -> Option[Str]:
+    if h < 0 or h > 23:
+        return None
+    if l.lang == "fa":
+        if h < 12:
+            return Some("ق.ظ")
+        return Some("ب.ظ")
+    if l.lang == "ar":
+        if h < 12:
+            return Some("ص")
+        return Some("م")
+    if l.lang == "en":
+        if h < 12:
+            return Some("AM")
+        return Some("PM")
+    return None
+
+# The same hour on a 12-hour clock: 0 and 12 are 12, 13 is 1. None for a language that
+# writes the 24-hour clock and for an hour outside 0..23.
+pub fn locale_hour12(h: Int, l: Locale) -> Option[Int]:
+    if h < 0 or h > 23 or locale_meridiem(h, l).is_none():
+        return None
+    let h12 = h - (h / 12) * 12
+    if h12 == 0:
+        return Some(12)
+    return Some(h12)
+
+# The time the way the locale writes it: the 24-hour "09:05" for de-DE, the 12-hour
+# "9:05 PM" for en-US and "۹:۰۵ ب.ظ" for fa-IR (no leading zero on a 12-hour hour, the
+# label after a space, the digits of the language). A field outside its range — minute or
+# second past 59, hour past 23 — is None, never a wrapped or borrowed time.
+pub fn locale_time_long(h: Int, mi: Int, s: Int, with_seconds: Bool, l: Locale) -> Option[Str]:
+    if h < 0 or h > 23 or mi < 0 or mi > 59 or s < 0 or s > 59:
+        return None
+    let label = locale_meridiem(h, l)
+    if label.is_none():
+        return Some(locale_time_text(h, mi, s, with_seconds, l))
+    let h12 = locale_hour12(h, l).unwrap_or(12)
+    var out = str(h12) + ":" + loc_pad2(mi)
+    if with_seconds:
+        out = out + ":" + loc_pad2(s)
+    out = locale_digits_text(out, l) + " " + label.unwrap_or("")
+    return Some(out)
 # neutral set (English), the same rule the digits follow: no region's habit is guessed.
 fn loc_months_gregory(lang: Str) -> [Str]:
     if lang == "fa":
@@ -381,6 +427,40 @@ pub fn locale_month_name(m: Int, l: Locale) -> Option[Str]:
         return None
     return Some(locale_months(l)[m - 1])
 
+# The short month names a language writes for a narrow column — "Jan", "janv.", "März".
+# A language with no short table has none; there the short form is the full name, so the
+# stem is never cut by a rule the language does not follow.
+fn loc_months_short_lang(lang: Str) -> [Str]:
+    if lang == "en":
+        return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    if lang == "de":
+        return ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]
+    if lang == "fr":
+        return ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+    if lang == "es":
+        return ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."]
+    if lang == "it":
+        return ["gen.", "feb.", "mar.", "apr.", "mag.", "giu.", "lug.", "ago.", "set.", "ott.", "nov.", "dic."]
+    if lang == "pt":
+        return ["jan.", "fev.", "mar.", "abr.", "mai", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."]
+    if lang == "nl":
+        return ["jan.", "feb.", "mrt.", "apr.", "mei", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."]
+    if lang == "tr":
+        return ["Oca.", "Şub.", "Mar.", "Nis.", "May.", "Haz.", "Tem.", "Ağu.", "Eyl.", "Eki.", "Kas.", "Ara."]
+    return []
+
+# The short name of one month, 1..12: "Mar" for en-US, "März" for de-DE. A calendar that
+# does not abbreviate its months (Jalali, Hijri) and a language without a short table
+# answer the full name. A month outside 1..12 is None, never an error.
+pub fn locale_month_short(m: Int, l: Locale) -> Option[Str]:
+    let full = locale_month_name(m, l)
+    if full.is_none():
+        return None
+    let short = loc_months_short_lang(l.lang)
+    if l.calendar != "gregory" or len(short) != 12:
+        return full
+    return Some(short[m - 1])
+
 # The seven weekday names a language writes, Monday first (0 = Monday, the same index
 # the locale uses for its first weekday and its weekend).
 fn loc_weekdays_lang(lang: Str) -> [Str]:
@@ -434,6 +514,38 @@ pub fn locale_weekday_name(w: Int, l: Locale) -> Option[Str]:
     if w < 0 or w > 6:
         return None
     return Some(loc_weekdays_lang(l.lang)[w])
+
+# The short weekday names a language writes for a narrow column — "Mon", "lun.", "Mo.".
+# As with the months, a language without a short table keeps its full names.
+fn loc_weekdays_short_lang(lang: Str) -> [Str]:
+    if lang == "en":
+        return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    if lang == "de":
+        return ["Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa.", "So."]
+    if lang == "fr":
+        return ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
+    if lang == "es":
+        return ["lun.", "mar.", "mié.", "jue.", "vie.", "sáb.", "dom."]
+    if lang == "it":
+        return ["lun.", "mar.", "mer.", "gio.", "ven.", "sab.", "dom."]
+    if lang == "pt":
+        return ["seg.", "ter.", "qua.", "qui.", "sex.", "sáb.", "dom."]
+    if lang == "nl":
+        return ["ma.", "di.", "wo.", "do.", "vr.", "za.", "zo."]
+    if lang == "tr":
+        return ["Pzt.", "Sal.", "Çar.", "Per.", "Cum.", "Cmt.", "Paz."]
+    return []
+
+# The short name of one weekday: 0 = Monday … 6 = Sunday, the same index the locale uses
+# for its first weekday. Anything outside 0..6 is None.
+pub fn locale_weekday_short(w: Int, l: Locale) -> Option[Str]:
+    let full = locale_weekday_name(w, l)
+    if full.is_none():
+        return None
+    let short = loc_weekdays_short_lang(l.lang)
+    if len(short) != 7:
+        return full
+    return Some(short[w])
 
 
 # The length of a Gregorian month: 28 or 29 in February, 30 in the short months.
