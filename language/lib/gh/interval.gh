@@ -12,6 +12,11 @@
 #   iv_covered_len(ivs)        # شمار اعداد پوشیده پس از یکی‌کردن بازه‌های هم‌پوشان
 #   iv_gaps(ivs, universe)     # شکاف‌های پوشش درون بازهٔ مادر، مرتب
 #   iv_within(a, b)            # آیا a درون b است؟
+#   iv_shift(iv, k)            # جابه‌جایی هر دو سر با k
+#   iv_pad(iv, k)              # گشایش (k مثبت) یا تنگ‌کردن (k منفی) از دو سو
+#   iv_split_at(iv, x)         # دو تکهٔ زیر و بالای x، بدون خود x
+#   iv_contains_all(a, xs)     # آیا همهٔ نقطه‌ها در بازه‌اند؟
+#   iv_xor(a, b)               # بخش‌هایی که در یکی هست و در دیگری نیست، مرتب
 # قاعده‌ها: هیچ تابعی فهرست ورودی را در جا تغییر نمی‌دهد؛ اعضای فهرست‌های خروجی فهرست تازه‌اند.
 # در iv_merge_all ترتیب ورود مهم نیست؛ خروجی بر پایهٔ lo صعودی است. بازهٔ مادر تهی در iv_gaps
 # یعنی شکافی نیست.
@@ -213,3 +218,59 @@ pub fn iv_gaps(ivs: [[Int]], universe: [Int]) -> [[Int]]:
     if cur <= universe[1]:
         out.push(iv_make(cur, universe[1]))
     return out
+
+# جابه‌جایی بازه: هر دو سر با k جابه‌جا می‌شوند و درازا نمی‌پرد؛ بازهٔ تهی تهی می‌ماند.
+pub fn iv_shift(iv: [Int], k: Int) -> [Int]:
+    if iv_empty(iv):
+        var none: [Int] = []
+        return none
+    return iv_make(iv[0] + k, iv[1] + k)
+
+# گشایش از دو سو به اندازهٔ k؛ k منفی تنگ می‌کند و اگر دو سر از هم بگذرند بازهٔ تهی می‌آید.
+pub fn iv_pad(iv: [Int], k: Int) -> [Int]:
+    if iv_empty(iv):
+        var none: [Int] = []
+        return none
+    return iv_make(iv[0] - k, iv[1] + k)
+
+# بریدن در x: تکهٔ زیر x و تکهٔ بالای x، بدون خود x. x بیرون بازه ⇒ کل بازه یک تکه؛
+# x روی یک سر ⇒ باقی‌ماندهٔ یک‌تکه؛ بازهٔ تک‌نقطه‌ای با بریدن در همان نقطه تهی می‌شود.
+pub fn iv_split_at(iv: [Int], x: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    if iv_empty(iv):
+        return out
+    if x < iv[0] or x > iv[1]:
+        out.push(iv)
+        return out
+    if iv[0] < x:
+        out.push(iv_make(iv[0], x - 1))
+    if x < iv[1]:
+        out.push(iv_make(x + 1, iv[1]))
+    return out
+
+# آیا همهٔ نقطه‌های فهرست در بازه‌اند؟ فهرست تهی و بازهٔ تهی هر دو بررس‌پذیرند:
+# فهرست تهی درست، و در بازهٔ تهی هیچ نقطه‌ای نیست پس هر نقطه‌ای نادرست.
+pub fn iv_contains_all(a: [Int], xs: [Int]) -> Bool:
+    for x in xs:
+        if not iv_has(a, x):
+            return false
+    return true
+
+# تقارن دو بازه: هرچه در یکی هست و در دیگری نیست. بازه‌های جدا هر دو را می‌دهند،
+# و خروجی بر پایهٔ lo صعودی است.
+pub fn iv_xor(a: [Int], b: [Int]) -> [[Int]]:
+    var both: [[Int]] = []
+    if iv_empty(a):
+        if iv_empty(b):
+            var none: [[Int]] = []
+            return none
+        both.push(b)
+        return both
+    if iv_empty(b):
+        both.push(a)
+        return both
+    for piece in iv_subtract(a, b):
+        both.push(piece)
+    for piece in iv_subtract(b, a):
+        both.push(piece)
+    return iv_merge_all(both)
