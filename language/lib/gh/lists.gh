@@ -216,6 +216,22 @@ pub fn find_index[T](xs: [T], f: Fn(T) -> Bool) -> Option[Int]:
             return Some(i)
     return None
 
+# آخرین اندیس عضو برآورده‌کنندهٔ شرط؛ نبودن ⇒ None
+pub fn find_index_last[T](xs: [T], f: Fn(T) -> Bool) -> Option[Int]:
+    var hit: Option[Int] = None
+    for i in 0..len(xs):
+        if f(xs[i]):
+            hit = Some(i)
+    return hit
+
+# همهٔ اندیس‌های عضو برآورده‌کنندهٔ شرط به ترتیب؛ نبودن فهرست تهی می‌دهد
+pub fn find_index_all[T](xs: [T], f: Fn(T) -> Bool) -> [Int]:
+    var out: [Int] = []
+    for i in 0..len(xs):
+        if f(xs[i]):
+            out.push(i)
+    return out
+
 # اندیس عضوهایی که شرط را برآورده می‌کنند
 pub fn positions[T](xs: [T], f: Fn(T) -> Bool) -> [Int]:
     var out: [Int] = []
@@ -240,6 +256,7 @@ pub fn sum_by[T](xs: [T], f: Fn(T) -> Int) -> Int:
 #   intersperse([1, 2, 3], 0)      # [1, 0, 2, 0, 3]
 
 # چرخش به چپ برای k مثبت و به راست برای k منفی؛ k بزرگ‌تر از طول یا منفی، روی طول می‌نشیند
+# جابه‌جایی حلقوی: k مثبت یعنی نخستین k عضو به پایان می‌رود؛ k دور کل یک دور کامل است
 pub fn rotate[T](xs: [T], k: Int) -> [T]:
     let n = len(xs)
     if n == 0:

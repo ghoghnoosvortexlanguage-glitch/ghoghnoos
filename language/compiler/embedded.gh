@@ -25379,6 +25379,22 @@ fn emb_54() -> Str:
     p.push("            return Some(i)")
     p.push("    return None")
     p.push("")
+    p.push("# آخرین اندیس عضو برآورده‌کنندهٔ شرط؛ نبودن ⇒ None")
+    p.push("pub fn find_index_last[T](xs: [T], f: Fn(T) -> Bool) -> Option[Int]:")
+    p.push("    var hit: Option[Int] = None")
+    p.push("    for i in 0..len(xs):")
+    p.push("        if f(xs[i]):")
+    p.push("            hit = Some(i)")
+    p.push("    return hit")
+    p.push("")
+    p.push("# همهٔ اندیس‌های عضو برآورده‌کنندهٔ شرط به ترتیب؛ نبودن فهرست تهی می‌دهد")
+    p.push("pub fn find_index_all[T](xs: [T], f: Fn(T) -> Bool) -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    for i in 0..len(xs):")
+    p.push("        if f(xs[i]):")
+    p.push("            out.push(i)")
+    p.push("    return out")
+    p.push("")
     p.push("# اندیس عضوهایی که شرط را برآورده می‌کنند")
     p.push("pub fn positions[T](xs: [T], f: Fn(T) -> Bool) -> [Int]:")
     p.push("    var out: [Int] = []")
@@ -25403,6 +25419,7 @@ fn emb_54() -> Str:
     p.push("#   intersperse([1, 2, 3], 0)      # [1, 0, 2, 0, 3]")
     p.push("")
     p.push("# چرخش به چپ برای k مثبت و به راست برای k منفی؛ k بزرگ‌تر از طول یا منفی، روی طول می‌نشیند")
+    p.push("# جابه‌جایی حلقوی: k مثبت یعنی نخستین k عضو به پایان می‌رود؛ k دور کل یک دور کامل است")
     p.push("pub fn rotate[T](xs: [T], k: Int) -> [T]:")
     p.push("    let n = len(xs)")
     p.push("    if n == 0:")
@@ -49491,7 +49508,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "155800954-787093818"
+    return "278063151-834193197"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
