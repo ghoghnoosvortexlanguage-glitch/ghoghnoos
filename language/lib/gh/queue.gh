@@ -5,6 +5,9 @@
 #   drain_front(q, n)          # تا n عضو سر، به همان ترتیب
 #   keep_last(q, n)            # نگه‌داشتن n عضو آخر؛ n<=0 ⇒ تهی
 #   push_capped(q, x, cap)     # افزودن و نگه‌داشتن cap عضو آخر (صف با ظرفیت)
+#   push_front(q, x)           # افزودن به سر صف (دوسر)
+#   enqueue_all(q, xs)         # افزودن همهٔ عضوهای xs به ته صف، به همان ترتیب
+#   rotate(q, k)               # چرخش به چپ به اندازهٔ k؛ k منفی به راست
 #   sliding_windows(xs, k)     # همهٔ پنجره‌های پیوستهٔ اندازهٔ k، به ترتیب شروع
 # قاعده‌ها: صف همان فهرست است و هیچ تابعی فهرست ورودی را در جا تغییر نمی‌دهد؛ خروجی تازه
 # است. `dequeue` روی صف تهی استثنا نمی‌دهد و تهی برمی‌گرداند تا حلقهٔ مصرف‌کننده ساده بماند؛
@@ -59,6 +62,38 @@ pub fn keep_last[T](q: [T], n: Int) -> [T]:
 
 pub fn push_capped[T](q: [T], x: T, cap: Int) -> [T]:
     return keep_last(enqueue(q, x), cap)
+
+pub fn push_front[T](q: [T], x: T) -> [T]:
+    var out: [T] = [x]
+    for v in q:
+        out.push(v)
+    return out
+
+pub fn enqueue_all[T](q: [T], xs: [T]) -> [T]:
+    var out: [T] = []
+    for v in q:
+        out.push(v)
+    for v in xs:
+        out.push(v)
+    return out
+
+pub fn rotate[T](q: [T], k: Int) -> [T]:
+    var out: [T] = []
+    let n = len(q)
+    if n == 0:
+        return out
+    var s = k % n
+    if s < 0:
+        s = s + n
+    var i = s
+    while i < n:
+        out.push(q[i])
+        i = i + 1
+    i = 0
+    while i < s:
+        out.push(q[i])
+        i = i + 1
+    return out
 
 pub fn sliding_windows[T](xs: [T], k: Int) -> [[T]]:
     var out: [[T]] = []
