@@ -612,6 +612,47 @@ pub fn max_i(xs: [Int]) -> Int:
             m = x
     return m
 
+# میانهٔ اعداد صحیح؛ تعداد زوج ⇒ کوچک‌ترِ دو میانی (میانگین نمی‌گیریم چون نوع Int است)؛ فهرست خالی ۰
+pub fn median_i(xs: [Int]) -> Int:
+    if len(xs) == 0:
+        return 0
+    let s = xs.sorted()
+    let n = len(s)
+    if n % 2 == 1:
+        return s[n / 2]
+    return s[n / 2 - 1]
+
+# صدکِ عدد صحیح با رتبهٔ نزدیک‌ترین: رتبهٔ ceil(n*p/100) در فهرست مرتب، کمینه ۱.
+# p بیرون از [0, 100] به نزدیک‌ترین سر بریده می‌شود (نه خطا)؛ p = ۰ کمینه را می‌دهد؛ فهرست خالی ۰.
+pub fn quantile_i(xs: [Int], p: Int) -> Int:
+    if len(xs) == 0:
+        return 0
+    var q = p
+    if q < 0:
+        q = 0
+    if q > 100:
+        q = 100
+    let s = xs.sorted()
+    let n = len(s)
+    if q == 0:
+        return s[0]
+    var rank = (n * q + 99) / 100
+    if rank < 1:
+        rank = 1
+    if rank > n:
+        rank = n
+    return s[rank - 1]
+
+# صدک‌رتبهٔ یک مقدار: درصد اعضای ≤ v، به پایین گردشده؛ فهرست خالی ۰، همه ≤ v صد می‌دهد
+pub fn percentile_rank_i(xs: [Int], v: Int) -> Int:
+    if len(xs) == 0:
+        return 0
+    var c = 0
+    for x in xs:
+        if x <= v:
+            c = c + 1
+    return (c * 100) / len(xs)
+
 # پرتکرارترین عدد؛ در تساوی، عدد کوچک‌تر برنده است و فهرست خالی ۰ می‌دهد
 pub fn mode_i(xs: [Int]) -> Int:
     if len(xs) == 0:

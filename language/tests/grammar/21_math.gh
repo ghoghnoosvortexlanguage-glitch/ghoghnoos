@@ -115,3 +115,12 @@ print(lerp_f(10.0, 20.0, 0.0), lerp_f(10.0, 20.0, 1.0), lerp_f(10.0, 20.0, 0.25)
 print(lerp_f(10.0, 10.0, 0.7), lerp_f(0.0, 100.0, -0.5))
 print(smoothstep(0.0, 2.0, 1.0), smoothstep(0.0, 2.0, 5.0), smoothstep(0.0, 2.0, -3.0))
 print(sign_f(0.0 / 0.0) != sign_f(0.0 / 0.0), smoothstep(1.0, 1.0, 0.5) != smoothstep(1.0, 1.0, 0.5))
+
+# برش ۴۰۳: میانه، صدک و صدک‌رتبهٔ اعداد صحیح
+print(median_i([3, 1, 2]), median_i([4, 1, 3, 2]), median_i([7, 7, 7]))
+print(median_i([-5, 2, 9, 4]), median_i([2, 1]))
+print(quantile_i([1, 2, 3, 4, 5], 50), quantile_i([1, 2, 3, 4, 5], 90), quantile_i([1, 2, 3, 4, 5], 0))
+print(quantile_i([1, 2, 3, 4, 5], 100), quantile_i([1, 2, 3, 4, 5], -10), quantile_i([1, 2, 3, 4, 5], 250))
+print(percentile_rank_i([10, 20, 30, 40], 20), percentile_rank_i([10, 20, 30, 40], 5), percentile_rank_i([1, 2, 3], 3))
+let empty403: [Int] = []
+print(median_i(empty403), quantile_i(empty403, 50), percentile_rank_i(empty403, 7))
