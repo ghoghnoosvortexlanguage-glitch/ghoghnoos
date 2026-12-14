@@ -15,6 +15,9 @@
 #   remove_member(xs, x)       # برداشتن همهٔ تکرارهای عضو؛ فهرست تازه
 #   union_all(sets)            # اجتماع چند مجموعه، ترتیب نخستین ظهور
 #   intersect_all(sets)        # اعضای نخستین مجموعه که در همه هستند
+#   toggle_member(xs, x)       # برداشتن اگر هست، وگرنه افزودن
+#   power_set(xs)              # همهٔ زیرمجموعه‌ها، ترتیب شمارش دودویی
+#   cartesian(a, b)            # همهٔ زوج‌های مرتب a×b
 #   push_new(out, x)           # افزودن تنها اگر تازه باشد (ابزار درونی همین ماژول)
 # قاعده‌ها: «مجموعه» فهرستی بی‌تکرار با ترتیب پایدار است، نه ساختار هش؛ برابری با `==`
 # سنجیده می‌شود، پس متن فارسی پس از `fa_normalize` هم می‌تواند برابر شود. هزینهٔ هر عمل
@@ -141,4 +144,51 @@ pub fn intersect_all[T](sets: [[T]]) -> [T]:
             i = i + 1
         if keep:
             out.push(v)
+    return out
+
+# برداشتن همهٔ عضو اگر هست، وگرنه افزودنش به پایان؛ نتیجه فهرست تازه است.
+pub fn toggle_member[T](xs: [T], x: T) -> [T]:
+    if has_member(xs, x):
+        return remove_member(xs, x)
+    return insert_member(xs, x)
+
+# همهٔ زیرمجموعه‌ها به ترتیب شمارش دودویی: تهی، سپس با هر عضو تازه همهٔ پیشین‌ها تکرار می‌شوند.
+# تکرار ورودی یک‌بار می‌آید؛ ورودی تهی یک زیرمجموعه (خود تهی) می‌دهد.
+pub fn power_set[T](xs: [T]) -> [[T]]:
+    var uniq: [T] = []
+    for v in xs:
+        if not has_member(uniq, v):
+            uniq.push(v)
+    var out: [[T]] = []
+    var none: [T] = []
+    out.push(none)
+    for v in uniq:
+        var made: [[T]] = []
+        for s in out:
+            var t: [T] = []
+            for w in s:
+                t.push(w)
+            t.push(v)
+            made.push(t)
+        for s in made:
+            out.push(s)
+    return out
+
+# همهٔ زوج‌های مرتب a×b: نخست اعضای بی‌تکرار a به ترتیب، برای هرکدام اعضای بی‌تکرار b به ترتیب.
+pub fn cartesian[T](a: [T], b: [T]) -> [[T]]:
+    var ua: [T] = []
+    for x in a:
+        if not has_member(ua, x):
+            ua.push(x)
+    var ub: [T] = []
+    for y in b:
+        if not has_member(ub, y):
+            ub.push(y)
+    var out: [[T]] = []
+    for x in ua:
+        for y in ub:
+            var pair: [T] = []
+            pair.push(x)
+            pair.push(y)
+            out.push(pair)
     return out
