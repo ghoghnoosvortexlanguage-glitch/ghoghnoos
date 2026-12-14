@@ -9411,12 +9411,13 @@ true
 import gh.os_linux
 
 unsafe:
-    del_file("/tmp/gh-v187-link")
-    symlink_at("/tmp", 0 - 100, "/tmp/gh-v187-link")
-    print(open_resolved("/tmp/gh-v187-link", 65536, 0, 4))
-    print(open_resolved("/tmp/gh-v187-link", 65536, 0, 0) >= 3)
+    let p = "/tmp/gh-v187-link-" + str(getpid())
+    del_file(p)
+    symlink_at("/tmp", 0 - 100, p)
+    print(open_resolved(p, 65536, 0, 4))
+    print(open_resolved(p, 65536, 0, 0) >= 3)
     print(open_resolved("/no/such", 0, 0, 0))
-    del_file("/tmp/gh-v187-link")
+    del_file(p)
 ```
 ```text
 -40
