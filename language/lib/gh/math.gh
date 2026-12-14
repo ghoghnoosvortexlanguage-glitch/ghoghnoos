@@ -653,6 +653,41 @@ pub fn percentile_rank_i(xs: [Int], v: Int) -> Int:
             c = c + 1
     return (c * 100) / len(xs)
 
+# همهٔ پرتکرارترین‌ها به ترتیب صعودی؛ در تساوی همه با هم می‌آیند؛ فهرست خالی ۰ عضو
+pub fn mode_all_i(xs: [Int]) -> [Int]:
+    var out: [Int] = []
+    if len(xs) == 0:
+        return out
+    let bestn = mode_count_i(xs)
+    let s = xs.sorted()
+    for v in s:
+        if out.len() == 0 or out[out.len() - 1] != v:
+            var c = 0
+            for w in s:
+                if w == v:
+                    c = c + 1
+            if c == bestn:
+                out.push(v)
+    return out
+
+# بیشترین بسامد یک مقدار؛ فهرست خالی ۰
+pub fn mode_count_i(xs: [Int]) -> Int:
+    var bestn = 0
+    for v in xs:
+        var c = 0
+        for w in xs:
+            if w == v:
+                c = c + 1
+        if c > bestn:
+            bestn = c
+    return bestn
+
+# دامنهٔ چارک‌ها: صدک ۷۵ منهای صدک ۲۵ (با همان تعریف quantile_i)؛ فهرست خالی ۰
+pub fn iqr_i(xs: [Int]) -> Int:
+    if len(xs) == 0:
+        return 0
+    return quantile_i(xs, 75) - quantile_i(xs, 25)
+
 # پرتکرارترین عدد؛ در تساوی، عدد کوچک‌تر برنده است و فهرست خالی ۰ می‌دهد
 pub fn mode_i(xs: [Int]) -> Int:
     if len(xs) == 0:
