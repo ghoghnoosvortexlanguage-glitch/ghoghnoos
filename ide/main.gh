@@ -2242,6 +2242,29 @@ fn move_caret(name: Str, shift: Bool, ctrl: Bool):
         col = min(col, len(current_line()))
     scroll_to_caret()
 
+# Secret fields (the Simorgh key and server address) must accept typing on any layout: on the
+# Persian layout the letter under "q" is ض, so the address "api." would be impossible to type.
+# This maps each Persian letter to the Latin letter printed on the same physical key.
+fn latin_from_fa(ch: Str) -> Str:
+    let m = {"ض": "q", "ص": "w", "ث": "e", "ق": "r", "ف": "t", "غ": "y", "ع": "u", "ه": "i",
+             "خ": "o", "ح": "p", "ج": "[", "چ": "]", "ش": "a", "س": "s", "ی": "d", "ب": "f",
+             "ل": "g", "ا": "h", "ت": "j", "ن": "k", "م": "l", "ک": ";", "گ": "'", "ظ": "z",
+             "ط": "x", "ز": "c", "ر": "v", "ذ": "b", "د": "n", "پ": "m", "و": ",", "۰": "0",
+             "۱": "1", "۲": "2", "۳": "3", "۴": "4", "۵": "5", "۶": "6", "۷": "7", "۸": "8",
+             "۹": "9"}
+    if m.has(ch):
+        return m[ch]
+    return ""
+
+# A character typed into a quick-input secret field: a Persian letter becomes its Latin key.
+fn field_char(c: Str) -> Str:
+    if qi_mode != "simorgh_key" and qi_mode != "simorgh_server":
+        return c
+    let l = latin_from_fa(c)
+    if l == "":
+        return c
+    return l
+
 fn edit_field(value: Str, ev: Str) -> Str:
     if starts_with(ev, "char:"):
         return value + substr(ev, 5, len(ev))
@@ -2464,7 +2487,7 @@ fn handle_event(ev: Str) -> Bool:
         elif starts_with(r, "chat"):
             chat_scroll = clampi(chat_scroll - d * 57, 0, chat_max_scroll)
     elif kind == "char":
-        let c = substr(ev, 5, len(ev))
+        let c = field_char(substr(ev, 5, len(ev)))
         if qi_mode != "":
             qi_text = qi_text + c
             qi_sel = 0
