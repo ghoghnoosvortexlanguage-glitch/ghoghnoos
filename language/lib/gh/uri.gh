@@ -9,6 +9,11 @@
 #   uri_query_get(q, n)  # نخستین مقدار کلید n در رشتهٔ پرسش، بی رمزگشایی درصدی
 #   uri_pct_encode(s)    # هر بایت جز حروف و ارقام و - _ . ~ به %XX با ارقام بزرگ
 #   uri_pct_decode(s)    # %XX به بایت و «+» به فاصله؛ % نادرست عیناً می‌ماند
+#   uri_query_set(q, n, v)      # کلید n را با یک مقدار تازه جایگزین می‌کند (برش ۴۰۹)
+#   uri_query_has(q, n)         # آیا کلید n در پرسش هست، حتی بی‌مقدار
+#   uri_query_keys(q)           # کلیدهای پرسش به ترتیب و رمزگشایی‌شده
+#   uri_url_query_set(u, n, v)  # همان set روی نشانی کامل، قطعه سر جایش
+#   uri_url_query_without(u, n) # همان without روی نشانی کامل، قطعه سر جایش
 # قاعده‌ها: تجزیه بدون خطا و بدون استثنا است؛ هر بخشی که نباشد رشتهٔ خالی (یا ۰ برای درگاه) می‌دهد.
 # پرسش با «؟» و قطعه با «#» جدا می‌شوند و نخستین رخداد هر کدام مرز است. کاربر با آخرین «@» جدا
 # می‌شود. میزبان IPv6 که با «[» آغاز شود تا «]» یک تکه می‌ماند و درگاه پس از آن خوانده می‌شود.
@@ -468,6 +473,44 @@ pub fn uri_query_without(q: Str, name: Str) -> Str:
         else:
             i = amp + 1
     return out
+
+pub fn uri_query_set(q: Str, name: Str, value: Str) -> Str:
+    let rest = uri_query_without(q, name)
+    let add = uri_pct_encode(name) + "=" + uri_pct_encode(value)
+    if rest == "":
+        return add
+    return rest + "&" + add
+
+pub fn uri_query_has(q: Str, name: Str) -> Bool:
+    return len(uri_query_all(q, name)) > 0
+
+pub fn uri_query_keys(q: Str) -> [Str]:
+    var out: [Str] = []
+    let n = len(q)
+    var i = 0
+    while i <= n:
+        let amp = find(q, "&", i)
+        var end = n
+        if amp >= 0:
+            end = amp
+        let seg = substr(q, i, end - i)
+        if len(seg) > 0:
+            let eq = find(seg, "=", 0)
+            var key = seg
+            if eq >= 0:
+                key = substr(seg, 0, eq)
+            out.push(uri_pct_decode(key))
+        if amp < 0:
+            i = n + 1
+        else:
+            i = amp + 1
+    return out
+
+pub fn uri_url_query_set(u: Str, name: Str, value: Str) -> Str:
+    return uri_with_query(u, uri_query_set(uri_query(u), name, value))
+
+pub fn uri_url_query_without(u: Str, name: Str) -> Str:
+    return uri_with_query(u, uri_query_without(uri_query(u), name))
 
 pub fn uri_without_fragment(u: Str) -> Str:
     let h = find(u, "#", 0)
