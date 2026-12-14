@@ -486,3 +486,13 @@ print(split_all("abc", ""))
 print(join_with(["a", "b", ""], "|"))
 print(join_with([], ","))
 print(join_with(split_all("x::y::z", "::"), "+"))
+
+# برش ۴۰۵: جا‌دهی خط — fit_width، wrap_lines و justify_line
+print(fit_width("سلام دنیا", 6, " "))
+print(fit_width("اب", 4, "."))
+print(len(fit_width("سلام دنیا", 6, " ")), len(fit_width("اب", 4, ".")))
+print(wrap_lines("یک دو سه چهار", 7))
+print(wrap_lines("abcdefgh", 3))
+print(justify_line("یک دو", 10))
+print(len(justify_line("یک دو", 10)), len(justify_line("یک دو سه", 20)))
+print(justify_line("یک", 6))

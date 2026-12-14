@@ -41,6 +41,78 @@ pub fn truncate(s: Str, n: Int) -> Str:
         return s
     return substr(s, 0, n - 1) + "…"
 
+# گام ۴۰۵: دقیقاً width نویسه — بلندتر بریده و با «…» بسته، کوتاه‌تر با fill پر می‌شود
+pub fn fit_width(s: Str, width: Int, fill: Str) -> Str:
+    if width <= 0:
+        return ""
+    if len(s) > width:
+        return truncate(s, width)
+    return pad_right(s, width, fill)
+
+# گام ۴۰۵: شکستن متن به خط‌های حداکثر width نویسه و برگرداندن فهرست.
+# واژهٔ بلندتر از width خودش بریده می‌شود (بقیه به خط بعد می‌رود) تا هیچ خطی از width نگذرد.
+pub fn wrap_lines(text: Str, width: Int) -> [Str]:
+    var out: [Str] = []
+    if width <= 0:
+        for line in split_lines(text):
+            out.push(line)
+        return out
+    for line in split_lines(text):
+        var cur = ""
+        for w in line.split(" "):
+            if w == "":
+                continue
+            var piece = w
+            while len(piece) > width:
+                if cur != "":
+                    out.push(cur)
+                    cur = ""
+                out.push(substr(piece, 0, width))
+                piece = substr(piece, width, len(piece) - width)
+            if piece == "":
+                continue
+            if cur == "":
+                cur = piece
+            elif len(cur) + 1 + len(piece) <= width:
+                cur = cur + " " + piece
+            else:
+                out.push(cur)
+                cur = piece
+        out.push(cur)
+    return out
+
+# گام ۴۰۵: پرشدن خط تا width با پخش یکنواخت فاصله‌ها میان واژه‌ها (هم‌ترازی دو طرف).
+# خط بلندتر یا تک‌واژه دست‌نخورده/پر‌شده برمی‌گردد؛ فاصله‌های پیاپی اول یکتا می‌شوند.
+pub fn justify_line(s: Str, width: Int) -> Str:
+    let t = squeeze_space(s)
+    if len(t) >= width:
+        return t
+    let ws = t.split(" ")
+    var n = 0
+    for w in ws:
+        if w != "":
+            n = n + 1
+    if n < 2:
+        return pad_right(t, width, " ")
+    let gaps = n - 1
+    let letters = len(t) - gaps
+    let extra = width - letters - gaps
+    let base = extra / gaps
+    let rem = extra - base * gaps
+    var out = ""
+    var idx = 0
+    for w in ws:
+        if w == "":
+            continue
+        if idx > 0:
+            var k = base
+            if idx <= rem:
+                k = base + 1
+            out = out + str_repeat(" ", 1 + k)
+        out = out + w
+        idx = idx + 1
+    return out
+
 # کوتاه‌کردن از میان: n نویسه از آغاز و n/2 نویسه از پایان، با «…» میانشان.
 # چون بخش‌ها از n کم می‌شوند، نتیجه n+1 نویسه است و متن کوتاه‌تر دست‌نخورده می‌ماند.
 pub fn truncate_mid(s: Str, n: Int) -> Str:
