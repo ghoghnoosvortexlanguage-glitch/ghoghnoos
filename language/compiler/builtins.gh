@@ -85,6 +85,7 @@ fn builtin_table() -> [Str]:
         "camera_height (Int) -> Int",
         "camera_name (Int) -> Str",
         "camera_close (Int) -> Unit",
+        "camera_draw (Int, Int, Int, Int, Int) -> Bool",
         "yuyv_to_rgb (Str, Int, Int) -> Str",
         "dns_lookup (Str) -> Str",
         "dns_lookup_all (Str) -> Str",
