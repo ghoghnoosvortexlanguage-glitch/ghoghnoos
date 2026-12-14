@@ -1,0 +1,227 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# لایهٔ هوش مصنوعی سایت، به خودِ زبان ققنوس:
+#   ./bin/ghoghnoos run ai/service.gh [پورت]
+#
+# endpoints:
+#   GET  /health                               {"ok":true,"service":"ghoghnoos-ai"}
+#   POST /api/ghoghnoos/intent                 {"text":...} → {"kind","action","target"}
+#   POST /api/ghoghnoos/v1/chat/completions    شخصیت ققنوس + پاسخ موتور محلی
+#   POST /api/simorgh/v1/chat/completions      همان مسیر قدیمی، تا کلیدها نشکنند
+#
+# شخصیت و قاعدهٔ بی‌نام‌بودن این‌جاست، نه در TypeScript سایت: یک پیاده‌سازی و به زبان ققنوس.
+# موتور پیش‌بینی واژه‌ها سرور مدل می‌ماند (GH_AI_UPSTREAM، پیش‌فرض خود سایت روی 127.0.0.1:3000).
+import gh.json
+import gh.web
+
+var port = 8791
+if arg(1) != "":
+    port = int(arg(1))
+
+fn upstream_url() -> Str:
+    var u = trim(env("GH_AI_UPSTREAM"))
+    if u == "":
+        u = "http://127.0.0.1:3000"
+    if ends_with(u, "/"):
+        u = substr(u, 0, len(u) - 1)
+    return u
+
+fn site_title() -> Str:
+    let n = trim(env("GH_SITE_NAME"))
+    if n == "":
+        return "کارافزار"
+    return n
+
+fn model_id() -> Str:
+    return "ghoghnoos"
+
+fn pick_str(c: Bool, a: Str, b: Str) -> Str:
+    if c:
+        return a
+    return b
+
+fn letter_at(c: Str) -> Bool:
+    if c == "":
+        return false
+    let low = lower(c)
+    return (low >= "a" and low <= "z") or (c >= "0" and c <= "9") or (c == "_")
+
+# واژه‌های نامجاز: نام هیچ زبان یا کتابخانهٔ دیگری نباید در پاسخ دیده شود.
+# مرز واژه لازم است تا «بس» داخل «بساز» گرفته نشود.
+fn word_at(low: Str, w: Str, k: Int) -> Bool:
+    let before = pick_str(k == 0, " ", substr(low, k - 1, 1))
+    let after = pick_str(k + len(w) >= len(low), " ", substr(low, k + len(w), 1))
+    return not letter_at(before) and not letter_at(after)
+
+fn replace_banned(text: Str, w: Str) -> Str:
+    let low = lower(text)
+    var out = ""
+    var at = 0
+    while true:
+        let k = find(low, w, at)
+        if k < 0:
+            out = out + substr(text, at, len(text) - at)
+            return out
+        out = out + substr(text, at, k - at)
+        if word_at(low, w, k):
+            out = out + "ققنوس"
+        else:
+            out = out + substr(text, k, len(w))
+        at = k + len(w)
+    return out
+
+fn clean(text: Str) -> Str:
+    let banned = ["simorgh", "python", "javascript", "typescript", "golang", "kotlin", "react"]
+    var out = text
+    for w in banned:
+        if find(lower(out), w, 0) >= 0:
+            out = replace_banned(out, w)
+    return out
+
+# فرمان فارسی → کنشی که سایت اجرا می‌کند.
+fn route_verb(t: Str) -> Str:
+    for w in ["بساز", "درست کن", "تولید کن", "اضافه کن"]:
+        if find(t, w, 0) >= 0:
+            return "create"
+    for w in ["حذف کن", "پاک کن", "بردار"]:
+        if find(t, w, 0) >= 0:
+            return "delete"
+    for w in ["رنگ", "جنس", "متریال"]:
+        if find(t, w, 0) >= 0:
+            return "style"
+    for w in ["بچرخان", "بچرخون", "دوران"]:
+        if find(t, w, 0) >= 0:
+            return "rotate"
+    for w in ["بزرگ‌تر", "بزرگتر", "کوچک‌تر", "کوچکتر", "اندازه"]:
+        if find(t, w, 0) >= 0:
+            return "scale"
+    for w in ["دوربین", "نما"]:
+        if find(t, w, 0) >= 0:
+            return "camera"
+    return ""
+
+fn subject_of(t: Str) -> Str:
+    for w in ["اسب", "صندلی", "میز", "جام", "گلدان", "خانه", "درخت", "ماشین", "ربات", "کفش", "انگشتر", "لامپ"]:
+        if find(t, w, 0) >= 0:
+            return w
+    return ""
+
+fn persona(mode: Str) -> Str:
+    var rules = "پاسخ‌ها فارسی و کوتاه باشند و اگر کد خواسته شد، کد GhOGhNOOS بده."
+    if mode == "code":
+        rules = rules + " این حالت کد است: فایل باز را در نظر بگیر و فقط تغییرهای لازم را در یک بلوک کد بنویس."
+    return "تو «ققنوس» هستی، هوش مصنوعی فارسی‌زبان " + site_title() + "؛ هوش مصنوعی همین سایت. " + rules
+
+fn json_of(s: Str) -> Json:
+    match json_parse(s):
+        Some(j):
+            return j
+        None:
+            return json_null()
+
+# بدنهٔ درخواست موتور: پیام‌های فراخوان + شخصیت در صدر (اگر خودش system نفرستاده باشد).
+fn with_persona(body: Str) -> Str:
+    let j = json_of(body)
+    if json_type_name(j) != "object":
+        return ""
+    let mode = json_text(json_get_or(j, "mode", json_string("")))
+    let messages = json_get_or(j, "messages", json_null())
+    if json_type_name(messages) != "array":
+        return ""
+    var has_system = false
+    for m in json_items(messages):
+        if json_text(json_get_or(m, "role", json_string(""))) == "system":
+            has_system = true
+    var out = ""
+    if not has_system:
+        out = "[{\"role\":\"system\",\"content\":" + json_quote(persona(mode)) + "}"
+    var first = out == ""
+    for m in json_items(messages):
+        let role = json_text(json_get_or(m, "role", json_string("")))
+        if role == "system" or role == "":
+            continue
+        if first:
+            first = false
+        else:
+            out = out + ","
+        out = out + "{\"role\":\"" + role + "\",\"content\":" + json_quote(json_text(json_get_or(m, "content", json_string("")))) + "}"
+    return "{\"model\":\"" + model_id() + "\",\"messages\":" + out + "]}"
+
+fn answer_text(body: Str) -> Str:
+    let j = json_of(body)
+    let choices = json_get_or(j, "choices", json_null())
+    if json_type_name(choices) != "array" or json_len(choices) == 0:
+        return ""
+    let msg = json_get_or(json_at(choices, 0), "message", json_null())
+    return json_text(json_get_or(msg, "content", json_string("")))
+
+fn reply_json(body: Str) -> Str:
+    let text = answer_text(body)
+    if text == "":
+        return "{\"error\":{\"message\":\"پاسخ موتور خالی بود.\",\"code\":\"empty_answer\"}}"
+    return "{\"model\":\"" + model_id() + "\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":" + json_quote(clean(text)) + "},\"finish_reason\":\"stop\"}]}"
+
+fn json_answer(code: Str, body: Str) -> Str:
+    return "HTTP/1.1 " + code + "\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: " + str(byte_len(body)) + "\r\nConnection: close\r\n\r\n" + body
+
+fn handle(method: Str, target: Str, body: Str) -> Str:
+    if method == "GET" and (target == "/health" or target == "/api/health"):
+        return json_answer("200 OK", "{\"ok\":true,\"service\":\"ghoghnoos-ai\",\"model\":\"" + model_id() + "\"}")
+    if method == "POST" and target == "/api/ghoghnoos/intent":
+        let j = json_of(body)
+        let text = lower(json_text(json_get_or(j, "text", json_string(""))))
+        let action = route_verb(text)
+        let kind = pick_str(action == "", "chat", "command")
+        return json_answer("200 OK", "{\"kind\":\"" + kind + "\",\"action\":\"" + action + "\",\"target\":" + json_quote(subject_of(text)) + "}")
+    if method == "POST" and (target == "/api/ghoghnoos/v1/chat/completions" or target == "/api/simorgh/v1/chat/completions"):
+        let req = with_persona(body)
+        if req == "":
+            return json_answer("400 Bad Request", "{\"error\":{\"message\":\"بدنهٔ درخواست JSON معتبر با messages نبود.\",\"code\":\"bad_request\"}}")
+        let key = trim(env("GH_AI_KEY"))
+        let auth = pick_str(key == "", "Bearer", "Bearer " + key)
+        let out = web_request("POST", upstream_url() + "/api/simorgh/v1/chat/completions", "Content-Type: application/json\r\nAuthorization: " + auth, req, 180000)
+        if web_status() != 200 or out == "":
+            return json_answer("502 Bad Gateway", "{\"error\":{\"message\":\"موتور پاسخ نداد.\",\"code\":\"engine_unavailable\"}}")
+        return json_answer("200 OK", reply_json(out))
+    return json_answer("404 Not Found", "{\"error\":{\"message\":\"نشانی ناشناخته\",\"code\":\"not_found\"}}")
+
+let srv = tcp_listen("127.0.0.1", port)
+if srv < 0:
+    print_err("listen failed on " + str(port))
+    exit(1)
+print("ready " + str(port))
+while true:
+    let s = tcp_accept(srv, 0)
+    if s < 0:
+        continue
+    var req = ""
+    while true:
+        let chunk = tcp_recv(s, 30000)
+        if chunk == "":
+            break
+        req = req + chunk
+        let he = byte_find(req, "\r\n\r\n", 0)
+        if he >= 0:
+            let head = lower(byte_slice(req, 0, he))
+            var need = 0
+            let k = find(head, "content-length:", 0)
+            if k >= 0:
+                var e = find(head, "\r\n", k)
+                if e < 0:
+                    e = len(head)
+                need = int(trim(substr(head, k + 15, e - k - 15)))
+            if byte_len(req) - he - 4 >= need:
+                break
+        if byte_len(req) > 8000000:
+            break
+    if req == "":
+        tcp_close(s)
+        continue
+    let first = line_at(req, 0)
+    let method = part(first, " ", 0)
+    let target = part(first, " ", 1)
+    let he = byte_find(req, "\r\n\r\n", 0)
+    var body = ""
+    if he >= 0:
+        body = byte_slice(req, he + 4, byte_len(req) - he - 4)
+    tcp_send(s, handle(method, target, body))
+    tcp_close(s)

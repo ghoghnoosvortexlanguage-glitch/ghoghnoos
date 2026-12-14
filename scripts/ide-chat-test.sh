@@ -64,7 +64,7 @@ fresh; mock 4
 GH_SIMORGH_KEY=smk_test ide "key:i:alt+ctrl;char:ع;char:ک;char:س;char: ;char:ب;char:س;char:ا;char:ز;key:Return:-"
 mock_done
 check "تصویر: چهار درخواست به ترتیب" '[ "$(grep -c "^POST /api/simorgh/v1/images/generations" "$TMP/log.txt")" = 1 ] && [ "$(grep -c "^GET /api/simorgh/v1/jobs/j1?t=tok" "$TMP/log.txt")" = 2 ] && grep -q "^GET /uploads/simorgh/pic.png" "$TMP/log.txt"'
-check "تصویر: فایل ذخیره‌شده بایت‌به‌بایت برابر" 'cmp -s "$PNG" "$TMP/proj/simorgh/pic.png"'
+check "تصویر: فایل ذخیره‌شده بایت‌به‌بایت برابر" 'cmp -s "$PNG" "$TMP/proj/ghoghnoos/pic.png"'
 
 # ۴. بی‌کلید: هیچ درخواستی نمی‌رود (سرور تا مهلتش منتظر نمی‌ماند: یک درخواست بی‌کلید خودمان می‌فرستیم تا تمام شود)
 fresh; mock 1

@@ -1,13 +1,13 @@
 # GhOGhNOOS language — GhOGhNOOS license (LICENSE)
-# Simorgh chat view of the GhOGhNOOS IDE: conversation, code help (with the open file), image, video and 3D animation,
-# all in one place, through the site's Simorgh API (the owner's key, ~/.config/ghoghnoos/settings.txt or GH_SIMORGH_KEY).
+# Ghoghnoos chat view of the GhOGhNOOS IDE: conversation, code help (with the open file), image, video and 3D animation,
+# all in one place, through the site's Ghoghnoos API (the owner's key, ~/.config/ghoghnoos/settings.txt or GH_SIMORGH_KEY).
 # Requests never block the window: web_begin (gh.web: http:// and https:// with full certificate checks) starts them and
 # chat_tick (called by the event loop) finishes them.
 import gh.audio
 import gh.json
 import gh.web
 
-# transcript: role ("user", "simorgh"), text, mode at the time, picture (image handle or -1), saved media file
+# transcript: role ("user", "ghoghnoos"), text, mode at the time, picture (image handle or -1), saved media file
 global chat_role: [Str] = []
 global chat_text: [Str] = []
 global chat_mode_of: [Str] = []
@@ -105,7 +105,7 @@ fn chat_send():
     # Simorgh talks only when the site can be reached (W-28)
     if chat_online != 1:
         chat_add("user", text, chat_mode)
-        chat_add("simorgh", pick_str(chat_online == 0, t("chat.offline_msg"), t("chat.checking")), chat_mode)
+        chat_add("ghoghnoos", pick_str(chat_online == 0, t("chat.offline_msg"), t("chat.checking")), chat_mode)
         chat_wake()
         return
     if len(chat_pend_path) > 0:
@@ -122,7 +122,7 @@ fn chat_send():
     chat_mode = chat_detect(text)
     chat_extra = chat_context(text)
     chat_add("user", text, chat_mode)
-    chat_slot = chat_add("simorgh", "", chat_mode)
+    chat_slot = chat_add("ghoghnoos", "", chat_mode)
     if chat_key() == "":
         chat_text[chat_slot] = t("chat.need_key")
         return
@@ -169,7 +169,7 @@ fn url_path(u: Str) -> Str:
     return substr(u, p, len(u) - p)
 
 fn media_dir() -> Str:
-    return join_path(root, "simorgh")
+    return join_path(root, "ghoghnoos")
 
 # called by the event loop; true when something on screen changed
 fn chat_tick() -> Bool:
@@ -423,7 +423,7 @@ fn draw_chat_view():
         var h = 24 + len(wrap_cached(chat_shown(i), text_w)) * 19
         if chat_img[i] >= 0:
             h += chat_img_h(i, text_w) + 8
-        if chat_role[i] == "simorgh" and (chat_file[i] != "" or chat_pend_ask(i)):
+        if chat_role[i] == "ghoghnoos" and (chat_file[i] != "" or chat_pend_ask(i)):
             h += 26
         heights.push(h + 10)
         total += h + 10
@@ -839,7 +839,7 @@ fn chat_pend_answer(yes: Bool):
             if write_file(target, chat_pend_code[k]):
                 notes.push(tf("chat.created", "f", rel))
     chat_pend_drop()
-    chat_add("simorgh", notes.join("\n"), chat_mode)
+    chat_add("ghoghnoos", notes.join("\n"), chat_mode)
 
 # short answers, typed or spoken (punctuation and case do not matter)
 fn chat_answer_word(text: Str) -> Str:
@@ -935,7 +935,7 @@ fn voice_toggle():
     if chat_online == -1:
         chat_wake()
     if chat_online != 1:
-        chat_add("simorgh", pick_str(chat_online == 0, t("chat.offline_msg"), t("chat.checking")), chat_mode)
+        chat_add("ghoghnoos", pick_str(chat_online == 0, t("chat.offline_msg"), t("chat.checking")), chat_mode)
         chat_wake()
         return
     voice_listen(false)
@@ -947,7 +947,7 @@ fn voice_listen(auto: Bool):
         voice_test_next()
     elif not audio_rec_begin():
         voice_conv = false
-        chat_add("simorgh", tf("chat.mic_failed", "e", audio_error), chat_mode)
+        chat_add("ghoghnoos", tf("chat.mic_failed", "e", audio_error), chat_mode)
         return
     voice_rec = true
     voice_auto = auto
@@ -992,7 +992,7 @@ fn voice_send(pcm: Str):
     # less than a third of a second: nothing was said
     if byte_len(pcm) < rate * 2 / 3:
         voice_conv = false
-        chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
+        chat_add("ghoghnoos", t("chat.heard_nothing"), chat_mode)
         return
     chat_stage = "asr"
     chat_slot = -1
@@ -1002,21 +1002,21 @@ fn voice_send(pcm: Str):
         chat_stage = ""
         chat_req = -1
         voice_conv = false
-        chat_add("simorgh", tf("chat.no_server", "u", chat_base()), chat_mode)
+        chat_add("ghoghnoos", tf("chat.no_server", "u", chat_base()), chat_mode)
 
 # the text the site heard: sent as the question (spoken, so the answer is spoken too, and the conversation goes on)
 fn voice_heard(body: Str, status: Int):
     let text = trim(json_text(json_get(json_of(body), "text")))
     if status != 200:
         voice_conv = false
-        chat_add("simorgh", chat_error(body, status), chat_mode)
+        chat_add("ghoghnoos", chat_error(body, status), chat_mode)
         return
     if text == "":
         if voice_conv:
             # a noise, not words: listen again
             voice_listen(true)
             return
-        chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
+        chat_add("ghoghnoos", t("chat.heard_nothing"), chat_mode)
         return
     chat_input = text
     chat_send()
@@ -1101,7 +1101,7 @@ fn voice_tick() -> Bool:
                 voice_conv = false
                 audio_rec_end()
                 audio_close()
-                chat_add("simorgh", tf("chat.mic_failed", "e", audio_error), chat_mode)
+                chat_add("ghoghnoos", tf("chat.mic_failed", "e", audio_error), chat_mode)
                 return true
         if now - voice_rec_start_ms >= voice_settle_ms and voice_is_speech(voice_level):
             voice_heard_any = true
@@ -1115,7 +1115,7 @@ fn voice_tick() -> Bool:
             voice_cancel()
             voice_conv = false
             if not auto:
-                chat_add("simorgh", t("chat.heard_nothing"), chat_mode)
+                chat_add("ghoghnoos", t("chat.heard_nothing"), chat_mode)
         elif now >= voice_rec_end_ms:
             voice_send(voice_rec_take(false))
         return true
