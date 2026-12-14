@@ -326,6 +326,39 @@ pub fn index_of_last[T](xs: [T], x: T) -> Option[Int]:
         return None
     return Some(at)
 
+# اندیس نخستین ظهور یک مقدار؛ نبودنش None
+pub fn index_of[T](xs: [T], x: T) -> Option[Int]:
+    var i = 0
+    while i < len(xs):
+        if xs[i] == x:
+            return Some(i)
+        i = i + 1
+    return None
+
+# جابه‌جایی دو خانه؛ اندیس بیرون از بازه یعنی فهرست دست‌نخورده (رونوشت)
+pub fn swap_at[T](xs: [T], i: Int, j: Int) -> [T]:
+    var out: [T] = []
+    for x in xs:
+        out.push(x)
+    if i < 0 or j < 0 or i >= len(xs) or j >= len(xs):
+        return out
+    let keep = out[i]
+    out[i] = out[j]
+    out[j] = keep
+    return out
+
+# شمار اعضای بی‌تکرار؛ ترتیب ورودی اثری ندارد و نوع عمومی است
+pub fn count_distinct[T](xs: [T]) -> Int:
+    var seen: [T] = []
+    for x in xs:
+        var found = false
+        for y in seen:
+            if y == x:
+                found = true
+        if not found:
+            seen.push(x)
+    return len(seen)
+
 # مرتب‌سازی صعودی اعداد صحیح: کوتاه‌نویسی sort_by با مقایسهٔ <، چون نوع عمومی ترتیبی ندارد
 pub fn sort_int(xs: [Int]) -> [Int]:
     return sort_by(xs, (a, b) => a < b)
