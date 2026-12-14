@@ -8,6 +8,9 @@
 #   subset_of(a, b)            # آیا همهٔ اعضای a در b هستند؟
 #   disjoint(a, b)             # آیا هیچ عضو مشترکی ندارند؟
 #   same_set(a, b)             # آیا دو فهرست مجموعهٔ یکسان‌اند؟ (بی‌توجه به ترتیب و تکرار)
+#   superset_of(a, b)          # آیا همهٔ اعضای b در a هستند؟
+#   proper_subset_of(a, b)     # a زیرمجموعهٔ سَرهٔ b است (نابرابر)
+#   proper_superset_of(a, b)   # a اَبَرمجموعهٔ سَرهٔ b است (نابرابر)
 #   insert_member(xs, x)       # افزودن عضو اگر نیست؛ فهرست تازه
 #   remove_member(xs, x)       # برداشتن همهٔ تکرارهای عضو؛ فهرست تازه
 #   union_all(sets)            # اجتماع چند مجموعه، ترتیب نخستین ظهور
@@ -81,6 +84,18 @@ pub fn same_set[T](a: [T], b: [T]) -> Bool:
     if len(ua) != len(ub):
         return false
     return subset_of(ua, ub)
+
+# آیا همهٔ اعضای b در a هستند؟ (برعکسِ subset_of)
+pub fn superset_of[T](a: [T], b: [T]) -> Bool:
+    return subset_of(b, a)
+
+# زیرمجموعهٔ سَره: زیرمجموعه باشد ولی برابر نباشد.
+pub fn proper_subset_of[T](a: [T], b: [T]) -> Bool:
+    return subset_of(a, b) and not same_set(a, b)
+
+# اَبَرمجموعهٔ سَره: ابرمجموعه باشد ولی برابر نباشد.
+pub fn proper_superset_of[T](a: [T], b: [T]) -> Bool:
+    return superset_of(a, b) and not same_set(a, b)
 
 # افزودن عضو اگر نیست: فهرست تازه با ترتیب پیشین و عضو تازه در پایان.
 pub fn insert_member[T](xs: [T], x: T) -> [T]:

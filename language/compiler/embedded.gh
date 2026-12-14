@@ -36185,6 +36185,9 @@ fn emb_70() -> Str:
     p.push("#   subset_of(a, b)            # آیا همهٔ اعضای a در b هستند؟")
     p.push("#   disjoint(a, b)             # آیا هیچ عضو مشترکی ندارند؟")
     p.push("#   same_set(a, b)             # آیا دو فهرست مجموعهٔ یکسان‌اند؟ (بی‌توجه به ترتیب و تکرار)")
+    p.push("#   superset_of(a, b)          # آیا همهٔ اعضای b در a هستند؟")
+    p.push("#   proper_subset_of(a, b)     # a زیرمجموعهٔ سَرهٔ b است (نابرابر)")
+    p.push("#   proper_superset_of(a, b)   # a اَبَرمجموعهٔ سَرهٔ b است (نابرابر)")
     p.push("#   insert_member(xs, x)       # افزودن عضو اگر نیست؛ فهرست تازه")
     p.push("#   remove_member(xs, x)       # برداشتن همهٔ تکرارهای عضو؛ فهرست تازه")
     p.push("#   union_all(sets)            # اجتماع چند مجموعه، ترتیب نخستین ظهور")
@@ -36258,6 +36261,18 @@ fn emb_70() -> Str:
     p.push("    if len(ua) != len(ub):")
     p.push("        return false")
     p.push("    return subset_of(ua, ub)")
+    p.push("")
+    p.push("# آیا همهٔ اعضای b در a هستند؟ (برعکسِ subset_of)")
+    p.push("pub fn superset_of[T](a: [T], b: [T]) -> Bool:")
+    p.push("    return subset_of(b, a)")
+    p.push("")
+    p.push("# زیرمجموعهٔ سَره: زیرمجموعه باشد ولی برابر نباشد.")
+    p.push("pub fn proper_subset_of[T](a: [T], b: [T]) -> Bool:")
+    p.push("    return subset_of(a, b) and not same_set(a, b)")
+    p.push("")
+    p.push("# اَبَرمجموعهٔ سَره: ابرمجموعه باشد ولی برابر نباشد.")
+    p.push("pub fn proper_superset_of[T](a: [T], b: [T]) -> Bool:")
+    p.push("    return superset_of(a, b) and not same_set(a, b)")
     p.push("")
     p.push("# افزودن عضو اگر نیست: فهرست تازه با ترتیب پیشین و عضو تازه در پایان.")
     p.push("pub fn insert_member[T](xs: [T], x: T) -> [T]:")
@@ -49393,7 +49408,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "155117429-843789240"
+    return "285122705-54190243"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

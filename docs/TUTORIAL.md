@@ -15012,3 +15012,34 @@ main()
 - `remove_member` همهٔ تکرارها را برمی‌دارد، نه یکی؛ عضوی که نیست فهرست را بی‌تغییر برمی‌گرداند.
 - `union_all` روی فهرست تهی از مجموعه‌ها فهرست تهی می‌دهد و تکرار درونی هر مجموعه را هم یکی می‌کند.
 - `intersect_all` عضو تکراری نخستین مجموعه را یک بار می‌آورد و اگر هر یک از مجموعه‌ها تهی باشد نتیجه تهی است.
+
+## مرجع ۳۲۱ — زیرمجموعه و ابرمجموعه، سَره و برابر: `superset_of`، `proper_subset_of` و `proper_superset_of`
+
+سه پرسش مکمل دربارهٔ دو مجموعه. `subset_of` از پیش بود؛ این سه جهت مخالف و حالت «سَره» را می‌آورند: زیرمجموعهٔ سَره یعنی زیرمجموعه است ولی با آن برابر نیست، پس همان `subset_of` منهای `same_set`.
+
+```ghoghnoos
+import gh.sets
+
+fn main():
+    let a = [1, 2, 3]
+    let b = [2, 3]
+    print(superset_of(a, b))
+    print(superset_of(b, a))
+    print(proper_superset_of(a, b))
+    print(proper_subset_of(b, a))
+    print(proper_subset_of(a, a))
+    print(proper_superset_of(a, a))
+main()
+```
+```text
+true
+false
+true
+true
+false
+false
+```
+
+- `superset_of(a, b)` دقیقاً همان `subset_of(b, a)` است: هر عضو b باید در a باشد.
+- `proper_subset_of` و `proper_superset_of` حالت برابر را رد می‌کنند؛ برای `a` با خودش هر دو نادرست‌اند، هرچند `subset_of` درست است.
+- تکرار و ترتیب در این سه اثری ندارند، چون `subset_of` بر پایهٔ عضویت و `same_set` بر پایهٔ بی‌تکرار می‌سنجند.
