@@ -25490,7 +25490,7 @@ fn emb_54() -> Str:
     p.push("    return Some(at)")
     p.push("")
     p.push("# اندیس نخستین ظهور یک مقدار؛ نبودنش None")
-    p.push("pub fn index_of[T](xs: [T], x: T) -> Option[Int]:")
+    p.push("pub fn index_of_first[T](xs: [T], x: T) -> Option[Int]:")
     p.push("    var i = 0")
     p.push("    while i < len(xs):")
     p.push("        if xs[i] == x:")
@@ -49491,7 +49491,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "115371344-336996077"
+    return "155800954-787093818"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

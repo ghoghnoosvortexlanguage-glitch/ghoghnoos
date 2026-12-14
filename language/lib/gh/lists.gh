@@ -327,7 +327,7 @@ pub fn index_of_last[T](xs: [T], x: T) -> Option[Int]:
     return Some(at)
 
 # اندیس نخستین ظهور یک مقدار؛ نبودنش None
-pub fn index_of[T](xs: [T], x: T) -> Option[Int]:
+pub fn index_of_first[T](xs: [T], x: T) -> Option[Int]:
     var i = 0
     while i < len(xs):
         if xs[i] == x:
