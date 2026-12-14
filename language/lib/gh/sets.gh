@@ -8,6 +8,10 @@
 #   subset_of(a, b)            # آیا همهٔ اعضای a در b هستند؟
 #   disjoint(a, b)             # آیا هیچ عضو مشترکی ندارند؟
 #   same_set(a, b)             # آیا دو فهرست مجموعهٔ یکسان‌اند؟ (بی‌توجه به ترتیب و تکرار)
+#   insert_member(xs, x)       # افزودن عضو اگر نیست؛ فهرست تازه
+#   remove_member(xs, x)       # برداشتن همهٔ تکرارهای عضو؛ فهرست تازه
+#   union_all(sets)            # اجتماع چند مجموعه، ترتیب نخستین ظهور
+#   intersect_all(sets)        # اعضای نخستین مجموعه که در همه هستند
 #   push_new(out, x)           # افزودن تنها اگر تازه باشد (ابزار درونی همین ماژول)
 # قاعده‌ها: «مجموعه» فهرستی بی‌تکرار با ترتیب پایدار است، نه ساختار هش؛ برابری با `==`
 # سنجیده می‌شود، پس متن فارسی پس از `fa_normalize` هم می‌تواند برابر شود. هزینهٔ هر عمل
@@ -77,3 +81,49 @@ pub fn same_set[T](a: [T], b: [T]) -> Bool:
     if len(ua) != len(ub):
         return false
     return subset_of(ua, ub)
+
+# افزودن عضو اگر نیست: فهرست تازه با ترتیب پیشین و عضو تازه در پایان.
+pub fn insert_member[T](xs: [T], x: T) -> [T]:
+    var out: [T] = []
+    for v in xs:
+        out.push(v)
+    if not has_member(out, x):
+        out.push(x)
+    return out
+
+# برداشتن همهٔ تکرارهای عضو: فهرست تازه، ترتیب بقیه دست‌نخورده.
+pub fn remove_member[T](xs: [T], x: T) -> [T]:
+    var out: [T] = []
+    for v in xs:
+        if v != x:
+            out.push(v)
+    return out
+
+# اجتماع چند مجموعه با ترتیب نخستین ظهور؛ ورودی تهی ⇒ فهرست تهی.
+pub fn union_all[T](sets: [[T]]) -> [T]:
+    var out: [T] = []
+    for s in sets:
+        for v in s:
+            if not has_member(out, v):
+                out.push(v)
+    return out
+
+# اشتراک همهٔ مجموعه‌ها: اعضای نخستین مجموعه که در همه هستند، به ترتیب نخستین مجموعه.
+# ورودی تهی یا یکی از مجموعه‌ها تهی ⇒ فهرست تهی.
+pub fn intersect_all[T](sets: [[T]]) -> [T]:
+    var out: [T] = []
+    if len(sets) == 0:
+        return out
+    for v in sets[0]:
+        var keep = true
+        for seen in out:
+            if seen == v:
+                keep = false
+        var i = 1
+        while i < len(sets) and keep:
+            if not has_member(sets[i], v):
+                keep = false
+            i = i + 1
+        if keep:
+            out.push(v)
+    return out
