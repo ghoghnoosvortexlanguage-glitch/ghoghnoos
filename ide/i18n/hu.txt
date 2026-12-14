@@ -171,3 +171,5 @@ chat.skipped=— {f} nem jött létre
 msg.compile_time=Fordítási idő: {s} s
 msg.run_times=Fordítás: {c} s · futás: {r} s
 msg.run_cached=Változatlan, az előző build újrahasználva · futás: {r} s
+chat.cam_fail=Az élő kamera nem indult el a(z) {dev} eszközön: nem található, vagy az engedélyt elutasították.
+chat.live=Élő

@@ -157,4 +157,14 @@ fresh; srv=""
 start=$(date +%s)
 GH_SIMORGH_KEY=smk_test GH_EVENTS="key:i:alt+ctrl;char:a;key:Return:-" GH_SIMORGH_URL="http://127.0.0.1:1" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --snapshot "$TMP/n.png" > "$TMP/ide.out" 2>&1
 check "بی‌سرور: بدون گیر کردن" '[ -s "$TMP/n.png" ] && [ $(( $(date +%s) - start )) -lt 30 ]'
+
+# ۱۵. دوربین زنده در گفتگو: دکمهٔ دوربین در ردیف ورودی، ۳۰px چپ‌تر از میکروفون است. بدون دستگاه، پیام «دوربین
+#     روشن نشد» به گفتگو می‌رود و محیط گیر نمی‌کند. چهار نقطه برای دو عرض/ارتفاع رایج پنجرهٔ آزمون (1280×768 و 1280×800).
+fresh; srv=""
+start=$(date +%s)
+GH_CAMERA=/dev/gh-no-camera GH_EVENTS="key:i:alt+ctrl;move:1181:698;down:1181:698:1;up:1181:698:0;move:925:698;down:925:698:1;up:925:698:0;move:1181:728;down:1181:728:1;up:1181:728:0;move:925:728;down:925:728:1;up:925:728:0;wait" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --lang fa --snapshot "$TMP/cam-a.png" > "$TMP/ide.out" 2>&1
+GH_CAMERA=/dev/gh-no-camera GH_EVENTS="key:i:alt+ctrl;wait" timeout 60 "$BIN" run ide/main.gh "$TMP/proj" --lang fa --snapshot "$TMP/cam-b.png" > "$TMP/ide.out" 2>&1
+check "دوربین: کلیک بدون دستگاه گیر نمی‌کند و تصویر می‌سازد" '[ -s "$TMP/cam-a.png" ] && [ $(( $(date +%s) - start )) -lt 40 ]'
+check "دوربین: کلیک، گفتگو را عوض کرد" '! cmp -s "$TMP/cam-a.png" "$TMP/cam-b.png"'
+check "دوربین: کلیدهای پیام و برچسب در همهٔ زبان‌ها" 'for f in ide/i18n/*.txt; do case "$f" in *languages.txt) continue;; esac; grep -q "^chat.cam_fail=" "$f" && grep -q "^chat.live=" "$f" || exit 1; done'
 exit $rc

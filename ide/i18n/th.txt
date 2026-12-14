@@ -171,3 +171,5 @@ chat.skipped=— ไม่ได้สร้าง {f}
 msg.compile_time=เวลาคอมไพล์: {s} s
 msg.run_times=คอมไพล์: {c} s · รัน: {r} s
 msg.run_cached=ไม่มีการเปลี่ยนแปลง ใช้บิลด์เดิม · รัน: {r} s
+chat.cam_fail=กล้องสดไม่ทำงานบน {dev}: ไม่พบอุปกรณ์หรือไม่ได้รับอนุญาต
+chat.live=สด

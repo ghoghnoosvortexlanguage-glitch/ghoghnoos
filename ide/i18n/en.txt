@@ -171,3 +171,5 @@ chat.skipped=— {f} not created
 msg.compile_time=Compile time: {s} s
 msg.run_times=Compile: {c} s · run: {r} s
 msg.run_cached=Unchanged, previous build reused · run: {r} s
+chat.cam_fail=The live camera did not start on {dev}: the device was not found or permission was refused.
+chat.live=Live

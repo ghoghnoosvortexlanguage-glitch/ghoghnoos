@@ -171,3 +171,5 @@ chat.skipped=— {f} não criado
 msg.compile_time=Tempo de compilação: {s} s
 msg.run_times=Compilação: {c} s · execução: {r} s
 msg.run_cached=Sem alterações, compilação anterior reutilizada · execução: {r} s
+chat.cam_fail=A câmera ao vivo não iniciou em {dev}: dispositivo não encontrado ou permissão negada.
+chat.live=Ao vivo

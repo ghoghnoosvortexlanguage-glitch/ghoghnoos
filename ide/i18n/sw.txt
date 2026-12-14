@@ -171,3 +171,5 @@ chat.skipped=— {f} haikuundwa
 msg.compile_time=Muda wa kukusanya: {s} s
 msg.run_times=Kukusanya: {c} s · kuendesha: {r} s
 msg.run_cached=Hakuna mabadiliko, ujenzi wa awali umetumika · kuendesha: {r} s
+chat.cam_fail=Kamera ya moja kwa moja haikuanza kwenye {dev}: kifaa hakipatikani au ruhusa ilikataliwa.
+chat.live=Moja kwa moja

@@ -171,3 +171,5 @@ chat.skipped=— {f} oluşturulmadı
 msg.compile_time=Derleme süresi: {s} s
 msg.run_times=Derleme: {c} s · çalıştırma: {r} s
 msg.run_cached=Değişiklik yok, önceki derleme kullanıldı · çalıştırma: {r} s
+chat.cam_fail=Canlı kamera {dev} üzerinde başlamadı: aygıt bulunamadı veya izin verilmedi.
+chat.live=Canlı

@@ -171,3 +171,5 @@ chat.skipped=— {f} nevytvořen
 msg.compile_time=Doba překladu: {s} s
 msg.run_times=Překlad: {c} s · běh: {r} s
 msg.run_cached=Beze změn, použito předchozí sestavení · běh: {r} s
+chat.cam_fail=Živá kamera se na {dev} nespustila: zařízení nenalezeno nebo přístup odmítnut.
+chat.live=Živě

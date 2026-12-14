@@ -171,3 +171,5 @@ chat.skipped=— {f} non creato
 msg.compile_time=Tempo di compilazione: {s} s
 msg.run_times=Compilazione: {c} s · esecuzione: {r} s
 msg.run_cached=Nessuna modifica, riusata la compilazione precedente · esecuzione: {r} s
+chat.cam_fail=La fotocamera live non si è avviata su {dev}: dispositivo non trovato o permesso negato.
+chat.live=In diretta

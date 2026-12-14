@@ -171,3 +171,5 @@ chat.skipped=— {f} non créé
 msg.compile_time=Temps de compilation : {s} s
 msg.run_times=Compilation : {c} s · exécution : {r} s
 msg.run_cached=Inchangé, compilation précédente réutilisée · exécution : {r} s
+chat.cam_fail=La caméra en direct n'a pas démarré sur {dev} : appareil introuvable ou autorisation refusée.
+chat.live=Direct

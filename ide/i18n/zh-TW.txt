@@ -171,3 +171,5 @@ chat.skipped=— 未建立 {f}
 msg.compile_time=編譯時間：{s} 秒
 msg.run_times=編譯：{c} 秒 · 執行：{r} 秒
 msg.run_cached=無變化，沿用上次建置 · 執行：{r} 秒
+chat.cam_fail=即時攝影機未能在 {dev} 啟動：找不到裝置或權限被拒。
+chat.live=即時

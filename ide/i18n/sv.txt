@@ -171,3 +171,5 @@ chat.skipped=— {f} skapades inte
 msg.compile_time=Kompileringstid: {s} s
 msg.run_times=Kompilering: {c} s · körning: {r} s
 msg.run_cached=Oförändrat, tidigare bygge återanvänt · körning: {r} s
+chat.cam_fail=Livekameran startade inte på {dev}: enheten hittades inte eller behörighet nekades.
+chat.live=Live

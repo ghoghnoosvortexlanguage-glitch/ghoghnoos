@@ -171,3 +171,5 @@ chat.skipped=— 未创建 {f}
 msg.compile_time=编译时间：{s} 秒
 msg.run_times=编译：{c} 秒 · 运行：{r} 秒
 msg.run_cached=无变化，复用上次构建 · 运行：{r} 秒
+chat.cam_fail=实时摄像头未能在 {dev} 启动：未找到设备或权限被拒绝。
+chat.live=实时

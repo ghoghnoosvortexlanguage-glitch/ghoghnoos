@@ -171,3 +171,5 @@ chat.skipped=— {f} yaradılmadı
 msg.compile_time=Kompilyasiya vaxtı: {s} s
 msg.run_times=Kompilyasiya: {c} s · icra: {r} s
 msg.run_cached=Dəyişiklik yoxdur, əvvəlki quruluş istifadə olundu · icra: {r} s
+chat.cam_fail=Canlı kamera {dev} üzərində başlamadı: cihaz tapılmadı və ya icazə verilmədi.
+chat.live=Canlı

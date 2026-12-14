@@ -25,6 +25,10 @@ global chat_poll = ""
 global chat_next_ms = 0
 global chat_fetch_name = ""
 global chat_dots = 0
+# live camera in the conversation: handle (-1 closed), the failure told once, next frame redraw
+global cam_h = -1
+global cam_fail_told = false
+global cam_next_ms = 0
 
 fn chat_modes() -> Str:
     return "chat,code,image,video,animation"
@@ -174,8 +178,9 @@ fn media_dir() -> Str:
 # called by the event loop; true when something on screen changed
 fn chat_tick() -> Bool:
     let voice = voice_tick()
+    let cam = cam_tick()
     if not chat_busy():
-        return chat_background() or voice
+        return chat_background() or voice or cam
     chat_dots += 1
     if chat_req < 0:
         # waiting for the next look at a long job
@@ -383,15 +388,35 @@ fn draw_chat_view():
     # the speaking mouth over the character's face (G2904)
     if voice_speaking and chat_av_img >= 0:
         voice_draw_mouth(x0, top, w)
-    # the line to type in, the microphone (G2908) and send
+    # the line to type in, the camera, the microphone (G2908) and send
     let send_w = 30
     let mic_x = x0 + w - 12 - send_w - 6 - send_w
+    let cam_x = mic_x - 6 - send_w
     var hint = t("chat.placeholder.chat")
     if voice_rec:
         hint = t("chat.listening")
     elif chat_stage == "asr":
         hint = t("chat.hearing")
-    input_box("chat_input", x0 + 12, in_y, mic_x - 6 - x0 - 12, chat_input, hint, focus == "chat")
+    input_box("chat_input", x0 + 12, in_y, cam_x - 6 - x0 - 12, chat_input, hint, focus == "chat")
+    # live camera: body and lens drawn by hand (the icon set has no camera), red while the picture runs
+    var cam_bg = pick(is_hover("chat_cam"), 0xFF3A3955, 0xFF2A2940)
+    if cam_live():
+        cam_bg = C_RED
+    fill_rrect(cam_x, in_y, send_w, 24, 3, cam_bg)
+    fill_rrect(cam_x + 6, in_y + 8, 12, 10, 2, C_BRIGHT)
+    fill_circle(cam_x + 12, in_y + 13, 3, pick(cam_live(), C_RED, 0xFF2A2940))
+    fill_rrect(cam_x + 18, in_y + 10, 5, 4, 1, C_BRIGHT)
+    region("chat_cam", cam_x, in_y, send_w, 24)
+    # the live picture above the input line, with a red dot and the word «زنده»
+    if cam_live():
+        let pw = 132
+        let ph = 96
+        let px = x0 + w - 12 - pw
+        let py = in_y - 8 - ph
+        fill_rect(px - 1, py - 1, pw + 2, ph + 2, C_BORDER)
+        camera_draw(cam_h, px, py, pw, ph)
+        fill_circle(px + 10, py + 10, 4, C_RED)
+        label(t("chat.live"), px + 18, py + 10, 11, C_BRIGHT, 0)
     var mic_bg = pick(is_hover("chat_mic"), 0xFF3A3955, 0xFF2A2940)
     if voice_rec:
         mic_bg = C_RED
@@ -504,6 +529,8 @@ fn chat_click(r: Str) -> Bool:
         chat_pend_answer(true)
     elif r == "chatskip":
         chat_pend_answer(false)
+    elif r == "chat_cam":
+        cam_toggle()
     elif r == "chat_mic":
         voice_toggle()
     elif r == "chat_new":
@@ -559,6 +586,38 @@ fn json_of(s: Str) -> Json:
             return json_null()
     return json_null()
 
+# ---------------- live camera in the conversation (V4L2, ghoghnoos builtins) ----------------
+# camera_open gives a handle (>= 0) or -1; camera_frame(handle, timeout_ms) gives one YUYV picture; camera_draw
+# (5 args) paints it into the canvas. The picture is only shown live: no frame is saved or sent.
+fn cam_device() -> Str:
+    let d = trim(env("GH_CAMERA"))
+    if d == "":
+        return "/dev/video0"
+    return d
+
+fn cam_live() -> Bool:
+    return cam_h >= 0 and camera_width(cam_h) > 0
+
+fn cam_toggle():
+    if cam_h >= 0:
+        camera_close(cam_h)
+        cam_h = -1
+        cam_fail_told = false
+        return
+    cam_h = camera_open(cam_device())
+    if cam_h < 0 and not cam_fail_told:
+        cam_fail_told = true
+        chat_add("ghoghnoos", tf("chat.cam_fail", "dev", cam_device()), "chat")
+
+# redraw the live picture at most ~8 times a second; true when the canvas changed
+fn cam_tick() -> Bool:
+    if not cam_live():
+        return false
+    if time_ms() < cam_next_ms:
+        return false
+    cam_next_ms = time_ms() + 120
+    return true
+
 global wrap_cache: Map[Str, [Str]] = {}
 global wrap_cache_n = 0
 
@@ -588,7 +647,7 @@ global chat_av_img = -1
 
 # something is running (the event loop then looks ten times a second)
 fn chat_active() -> Bool:
-    return chat_busy() or chat_bg != "" or voice_rec or voice_speaking
+    return chat_busy() or chat_bg != "" or voice_rec or voice_speaking or cam_live()
 
 # look again now (panel opened, or a message while not known)
 fn chat_wake():

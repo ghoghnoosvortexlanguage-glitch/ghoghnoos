@@ -171,3 +171,5 @@ chat.skipped=— {f} は作成しませんでした
 msg.compile_time=コンパイル時間: {s} s
 msg.run_times=コンパイル: {c} s · 実行: {r} s
 msg.run_cached=変更なし、前回のビルドを再利用 · 実行: {r} s
+chat.cam_fail=ライブカメラが {dev} で起動しませんでした: デバイスが見つからないか、許可されていません。
+chat.live=ライブ

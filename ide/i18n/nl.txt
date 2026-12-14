@@ -171,3 +171,5 @@ chat.skipped=— {f} niet aangemaakt
 msg.compile_time=Compileertijd: {s} s
 msg.run_times=Compileren: {c} s · uitvoeren: {r} s
 msg.run_cached=Ongewijzigd, vorige build hergebruikt · uitvoeren: {r} s
+chat.cam_fail=De livecamera startte niet op {dev}: apparaat niet gevonden of toestemming geweigerd.
+chat.live=Live

@@ -171,3 +171,5 @@ chat.skipped=— Không tạo {f}
 msg.compile_time=Thời gian biên dịch: {s} s
 msg.run_times=Biên dịch: {c} s · chạy: {r} s
 msg.run_cached=Không đổi, dùng lại bản dựng trước · chạy: {r} s
+chat.cam_fail=Camera trực tiếp không khởi động trên {dev}: không tìm thấy thiết bị hoặc bị từ chối quyền.
+chat.live=Trực tiếp

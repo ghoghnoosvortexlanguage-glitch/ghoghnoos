@@ -171,3 +171,5 @@ chat.skipped=— {f} nicht angelegt
 msg.compile_time=Übersetzungszeit: {s} s
 msg.run_times=Übersetzen: {c} s · Ausführen: {r} s
 msg.run_cached=Unverändert, vorheriger Build wiederverwendet · Ausführen: {r} s
+chat.cam_fail=Die Live-Kamera startete auf {dev} nicht: Gerät nicht gefunden oder Zugriff verweigert.
+chat.live=Live

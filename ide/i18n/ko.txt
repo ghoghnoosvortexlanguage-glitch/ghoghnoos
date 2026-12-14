@@ -171,3 +171,5 @@ chat.skipped=— {f} 만들지 않음
 msg.compile_time=컴파일 시간: {s} s
 msg.run_times=컴파일: {c} s · 실행: {r} s
 msg.run_cached=변경 없음, 이전 빌드 재사용 · 실행: {r} s
+chat.cam_fail=라이브 카메라가 {dev}에서 시작되지 않았습니다: 장치를 찾을 수 없거나 권한이 거부되었습니다.
+chat.live=라이브
