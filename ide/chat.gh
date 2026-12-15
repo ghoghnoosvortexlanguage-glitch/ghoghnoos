@@ -4,6 +4,7 @@
 # Requests never block the window: web_begin (gh.web: http:// and https:// with full certificate checks) starts them and
 # chat_tick (called by the event loop) finishes them.
 import gh.audio
+import gh.crypto
 import gh.json
 import gh.web
 
@@ -99,8 +100,31 @@ fn chat_messages(mode: Str) -> Str:
             var content = chat_text[i]
             if i == len(chat_text) - 2 and chat_extra != "":
                 content = content + "\n\n" + chat_extra
+            # the live camera frame rides with the newest user message: the model sees what the camera sees
+            if i == len(chat_text) - 2 and role == "user":
+                let frame = cam_frame_json()
+                if frame != "":
+                    parts.push("{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":" + json_quote(content) + "},\"image_url\":" + frame + "}]")
+                    continue
             parts.push("{\"role\":\"" + role + "\",\"content\":" + json_quote(content) + "}")
     return "[" + parts.join(",") + "]"
+
+# one live camera frame as the model's image part ({"type":"image_url","image_url":{"url":...}}); "" without the camera
+fn cam_frame_json() -> Str:
+    if not cam_live():
+        return ""
+    let frame = camera_frame(cam_h, 200)
+    let w = camera_width(cam_h)
+    let h = camera_height(cam_h)
+    if frame == "" or w < 2 or h < 2:
+        return ""
+    var bs: [Int] = []
+    var i = 0
+    let n = byte_len(frame)
+    while i < n:
+        bs.push(byte_at(frame, i))
+        i += 1
+    return "{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/x-yuyv;w=" + str(w) + ";h=" + str(h) + ";base64," + base64_encode(bs) + "\"}}"
 
 fn chat_send():
     let text = trim(chat_input)
