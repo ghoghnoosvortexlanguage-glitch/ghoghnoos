@@ -274,3 +274,79 @@ pub fn iv_xor(a: [Int], b: [Int]) -> [[Int]]:
     for piece in iv_subtract(b, a):
         both.push(piece)
     return iv_merge_all(both)
+
+# گام برش ۴۱۸: مرکز بازه (کف بخش‌پذیر برای درازای زوج) و دو سرش.
+pub fn iv_mid(iv: [Int]) -> Int:
+    if iv_empty(iv):
+        return 0
+    return (iv[0] + iv[1]) / 2
+
+pub fn iv_lo(iv: [Int]) -> Int:
+    if iv_empty(iv):
+        return 0
+    return iv[0]
+
+pub fn iv_hi(iv: [Int]) -> Int:
+    if iv_empty(iv):
+        return 0
+    return iv[1]
+
+# نزدیک‌ترین بازه به x بر پایهٔ فاصله تا مرکزش؛ مساوی بودن فاصله، نخستین در ترتیب
+# فهرست را می‌گیرد. فهرست تهی تهی می‌دهد.
+pub fn iv_nearest(ivs: [[Int]], x: Int) -> [Int]:
+    var best: [Int] = []
+    var best_d = 0
+    var i = 0
+    while i < len(ivs):
+        let iv = ivs[i]
+        if not iv_empty(iv) and iv[0] <= iv[1]:
+            let d = iv_dist(x, iv)
+            if len(best) == 0 or d < best_d:
+                best = iv
+                best_d = d
+        i = i + 1
+    return best
+
+fn iv_dist(x: Int, iv: [Int]) -> Int:
+    if iv[0] > iv[1]:
+        return 0
+    if iv_has(iv, x):
+        return 0
+    if x < iv[0]:
+        return iv[0] - x
+    return x - iv[1]
+
+# میانیازدایی: بازه‌های هم‌پوشان یا روبه‌روی هم یکی می‌شوند و خروجی مرتب است.
+# این همان iv_merge_all است، با این تفاوت که دو بازهٔ مجاور ولی بی‌اشتراک
+# (پایان یکی، آغاز بلافاصلهٔ دیگری) هم یکی می‌شوند. بازه‌های معکوس (lo > hi)
+# در خود iv_merge_all هم به عنوان تهی رد می‌شوند؛ این‌جا هم به همان حساب می‌آیند.
+pub fn iv_union(ivs: [[Int]]) -> [[Int]]:
+    var xs: [[Int]] = []
+    var i = 0
+    while i < len(ivs):
+        if not iv_empty(ivs[i]) and iv_lo(ivs[i]) <= iv_hi(ivs[i]):
+            xs.push([iv_lo(ivs[i]), iv_hi(ivs[i])])
+        i = i + 1
+    let sorted_xs = iv_merge_all(xs)
+    var out: [[Int]] = []
+    var j = 0
+    while j < len(sorted_xs):
+        if len(out) > 0 and sorted_xs[j][0] <= out[len(out) - 1][1] + 1:
+            let last = out[len(out) - 1]
+            var merged: [Int] = []
+            merged.push(last[0])
+            if sorted_xs[j][1] > last[1]:
+                merged.push(sorted_xs[j][1])
+            else:
+                merged.push(last[1])
+            out.pop()
+            out.push(merged)
+        else:
+            out.push(sorted_xs[j])
+        j = j + 1
+    return out
+
+# پوشش از بیرون: بازه‌ای که همهٔ بازه‌ها را می‌گیرد، هم‌سوی iv_span ولی با فرق
+# این‌که فهرست تهی بازهٔ تهی می‌دهد، نه تهیِ پرسش.
+pub fn iv_enclose(ivs: [[Int]]) -> [Int]:
+    return iv_span(ivs)
