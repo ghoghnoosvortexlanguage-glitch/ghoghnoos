@@ -483,3 +483,151 @@ pub fn path_weight(adj: [[Int]], ws: [[Int]], path: [Int]) -> Int:
         total = total + weight_at(ws, u, found)
         i = i + 1
     return total
+
+# ---------------------------- مؤلفه‌های قویاً همبند و جنگل پوشا ----------------------------
+# دو گره در یک مؤلفهٔ قویاً همبندند اگر از هر کدام به دیگری راه باشد.
+# شماره‌گذاری با روش کوساراجو: نخست ترتیب پایان پیمایش عمق‌اول، سپس پیمایش گراف وارون به ترتیب معکوس.
+# جنگل پوشا کمینه‌ترین مجموع وزن یال‌هایی است که همهٔ گره‌ها را به هم می‌بندند؛ مؤلفه‌های جدا هرکدام درخت خود را می‌گیرند.
+
+# ترتیب پایان پیمایش عمق‌اول روی همهٔ گره‌ها؛ پشته‌ای و بی‌بازگشت، تا گراف بزرگ پشتهٔ فراخوانی را پر نکند
+fn scc_post_order(adj: [[Int]]) -> [Int]:
+    let n = len(adj)
+    var seen: [Bool] = []
+    var next_at: [Int] = []
+    var i = 0
+    while i < n:
+        seen.push(false)
+        next_at.push(0)
+        i = i + 1
+    var out: [Int] = []
+    var s = 0
+    while s < n:
+        if seen[s]:
+            s = s + 1
+            continue
+        seen[s] = true
+        var stack: [Int] = [s]
+        while 0 < len(stack):
+            let u = stack[len(stack) - 1]
+            let k = next_at[u]
+            if k < len(adj[u]):
+                next_at[u] = k + 1
+                let v = adj[u][k]
+                if 0 <= v and v < n:
+                    if not seen[v]:
+                        seen[v] = true
+                        stack.push(v)
+            else:
+                out.push(u)
+                stack.pop()
+    return out
+
+# شمارهٔ مؤلفهٔ هر گره از ۰؛ گراف تهی فهرست تهی می‌دهد و همسایهٔ بیرون از بازه نادیده می‌ماند
+pub fn scc_of(adj: [[Int]]) -> [Int]:
+    let n = len(adj)
+    var comp: [Int] = []
+    var i = 0
+    while i < n:
+        comp.push(-1)
+        i = i + 1
+    if n == 0:
+        return comp
+    let order = scc_post_order(adj)
+    let rev = reverse_adj(adj)
+    var label = 0
+    var idx = len(order) - 1
+    while 0 <= idx:
+        let s = order[idx]
+        idx = idx - 1
+        if comp[s] != -1:
+            continue
+        comp[s] = label
+        var stack: [Int] = [s]
+        while 0 < len(stack):
+            let u = stack.pop()
+            for v in rev[u]:
+                if 0 <= v and v < n:
+                    if comp[v] == -1:
+                        comp[v] = label
+                        stack.push(v)
+        label = label + 1
+    return comp
+
+# شمار مؤلفه‌های قویاً همبند؛ گراف تهی ۰
+pub fn scc_count(adj: [[Int]]) -> Int:
+    var labels: [Int] = []
+    for c in scc_of(adj):
+        if not labels.contains(c):
+            labels.push(c)
+    return len(labels)
+
+# یال‌های جنگل پوشای کمینه به شکل [u, v, وزن] به ترتیب انتخاب.
+# گراف بی‌جهت شمرده می‌شود: یال u → v با همان وزن از v به u هم راه دارد. وزن منفی فهرست تهی می‌دهد.
+# الگوریتم پریم: درخت از یک گره آغاز می‌شود و در هر گام سبک‌ترین یالی که گرهی بیرون را می‌چسباند برداشته می‌شود.
+pub fn mst_edges(adj: [[Int]], ws: [[Int]]) -> [[Int]]:
+    var out: [[Int]] = []
+    let n = len(adj)
+    if n == 0:
+        return out
+    if has_negative_weight(ws):
+        return out
+    var in_tree: [Bool] = []
+    var i = 0
+    while i < n:
+        in_tree.push(false)
+        i = i + 1
+    var root = 0
+    while root < n:
+        if in_tree[root]:
+            root = root + 1
+            continue
+        in_tree[root] = true
+        var more = true
+        while more:
+            more = false
+            var best_u = -1
+            var best_v = -1
+            var best_w = 0
+            var u = 0
+            while u < n:
+                if in_tree[u]:
+                    var k = 0
+                    while k < len(adj[u]):
+                        let v = adj[u][k]
+                        if 0 <= v and v < n:
+                            if not in_tree[v]:
+                                let w = weight_at(ws, u, k)
+                                if not more or w < best_w:
+                                    more = true
+                                    best_u = u
+                                    best_v = v
+                                    best_w = w
+                        k = k + 1
+                else:
+                    var k = 0
+                    while k < len(adj[u]):
+                        let v = adj[u][k]
+                        if 0 <= v and v < n:
+                            if in_tree[v]:
+                                let w = weight_at(ws, u, k)
+                                if not more or w < best_w:
+                                    more = true
+                                    best_u = v
+                                    best_v = u
+                                    best_w = w
+                        k = k + 1
+                u = u + 1
+            if more:
+                in_tree[best_v] = true
+                out.push([best_u, best_v, best_w])
+        root = root + 1
+    return out
+
+# مجموع وزن جنگل پوشای کمینه؛ وزن منفی ۱-
+pub fn mst_weight(adj: [[Int]], ws: [[Int]]) -> Int:
+    if has_negative_weight(ws):
+        return -1
+    var total = 0
+    for e in mst_edges(adj, ws):
+        total = total + e[2]
+    return total
