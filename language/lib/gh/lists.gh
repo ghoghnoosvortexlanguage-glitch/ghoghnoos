@@ -683,3 +683,54 @@ pub fn repeat_each[T](xs: [T], k: Int) -> [T]:
             out.push(x)
             j = j + 1
     return out
+
+# برش ۴۱۳: نزولی، ادغام دو فهرست مرتب، نگهبان مرتب‌بودن و k بزرگ‌ترین
+#   is_sorted_i([1, 2, 2])      # true — برابری ترتیب را نمی‌شکند
+#   merge_sorted_i([1, 4], [2, 3])   # [1, 2, 3, 4]
+#   top_k_int([5, 1, 4, 2, 3], 2)    # [5, 4]
+
+# آیا فهرست صعودی است (برابری مجاز)؛ تهی و یک‌عضوی همیشه true
+pub fn is_sorted_i(xs: [Int]) -> Bool:
+    var i = 1
+    while i < len(xs):
+        if xs[i - 1] > xs[i]:
+            return false
+        i = i + 1
+    return true
+
+# ادغام دو فهرست مرتب صعودی در یک فهرست مرتب؛ O(n+m) و پایدار به سود فهرست نخست در برابری
+pub fn merge_sorted_i(a: [Int], b: [Int]) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    var j = 0
+    while i < len(a) and j < len(b):
+        if b[j] < a[i]:
+            out.push(b[j])
+            j = j + 1
+        else:
+            out.push(a[i])
+            i = i + 1
+    while i < len(a):
+        out.push(a[i])
+        i = i + 1
+    while j < len(b):
+        out.push(b[j])
+        j = j + 1
+    return out
+
+# مرتب‌سازی نزولی اعداد؛ برابری‌ها ترتیب اصلی خود را نگه می‌دارند چون sort_by پایدار است
+pub fn sort_desc_int(xs: [Int]) -> [Int]:
+    return sort_by(xs, (a, b) => a > b)
+
+# k عضو بزرگ فهرست به ترتیب نزولی؛ k کوچک‌تر از یک و فهرست تهی فهرست تهی می‌دهند
+# و k بیش از درازا همهٔ اعضا را نزولی می‌دهد. چون sort_by پایدار است، اعضای برابر ترتیب اصلی را می‌گیرند.
+pub fn top_k_int(xs: [Int], k: Int) -> [Int]:
+    var out: [Int] = []
+    if k <= 0 or len(xs) == 0:
+        return out
+    let desc = sort_desc_int(xs)
+    var i = 0
+    while i < k and i < len(desc):
+        out.push(desc[i])
+        i = i + 1
+    return out
