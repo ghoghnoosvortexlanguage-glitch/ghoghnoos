@@ -15631,3 +15631,32 @@ true false false
 - `mat_diag` روی ماتریس ۲×۳ تنها دو عنصر می‌دهد (`[1, 5]`) و روی ماتریس تهی فهرست تهی؛ بُعدها را خودش با `mat_rows` و `mat_cols` می‌سنجد.
 - `mat_is_symmetric` برای ماتریس غیرمربع و تهی `false` می‌دهد، نه خطا.
 - `mat_row_sums` و `mat_col_sums` طول سطرهای ناهم‌اندازه را تحمل می‌کنند: در `[[1,2,3],[4]]` جمع ستون‌ها `[5, 2, 3]` می‌شود و ستون‌های بی‌عضو صفر می‌گیرند.
+
+## مرجع ۳۴۰ — تفریق، قطری بودن و همانی بودن: `mat_sub`، `mat_is_diagonal` و `mat_is_identity`
+
+`mat_sub` مثل `mat_add` بُعدهای ناهم‌اندازه را فهرست تهی می‌دهد، نه خطا. `mat_is_diagonal` می‌پرسد آیا همهٔ عناصر بیرون قطر اصلی صفرند و `mat_is_identity` همان پرسش را سخت‌تر می‌کند: قطر اصلی هم باید یک باشد. هر دو برای ماتریس غیرمربع و تهی `false` می‌دهند.
+
+```ghoghnoos
+import gh.matrix
+
+fn main():
+    let a: [[Int]] = [[5, 6], [7, 8]]
+    let b: [[Int]] = [[1, 2], [3, 4]]
+    print(mat_sub(a, b), mat_sub(a, [[1, 1]]), mat_sub([], []))
+    print(mat_is_diagonal([[1, 0], [0, 2]]), mat_is_diagonal([[1, 2], [0, 3]]))
+    print(mat_is_diagonal([[1, 0, 0], [0, 2, 0], [0, 0, 3]]), mat_is_diagonal([[1, 0, 0], [0, 2, 0]]))
+    print(mat_is_identity(mat_identity(3)), mat_is_identity([[1, 0], [0, 2]]), mat_is_identity([[0, 0], [0, 0]]))
+    print(mat_is_diagonal([]), mat_is_identity([]))
+main()
+```
+```text
+[[4, 4], [4, 4]] [] []
+true false
+true false
+true false false
+false false
+```
+
+- `mat_sub(a, [[1, 1]])` فهرست تهی می‌دهد چون بُعدها یکی نیستند؛ تفریق هیچ‌وقت خطا نمی‌دهد.
+- `mat_is_diagonal` مربع‌بودن را شرط می‌کند، پس ماتریس ۲×۳ با ستون سوم صفر هم `false` است.
+- `mat_is_identity` روی `mat_identity(3)` درست و روی ماتریسی که یک عنصر قطرش ۲ است نادرست می‌شود.

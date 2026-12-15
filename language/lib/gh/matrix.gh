@@ -362,3 +362,57 @@ pub fn mat_col_sums(m: [[Int]]) -> [Int]:
         out.push(acc)
         j = j + 1
     return out
+
+# گام ۴۲۱: تفریق، قطری بودن و همانی بودن.
+#   mat_sub([[5,6],[7,8]], [[1,1],[1,1]])   # [[4, 5], [6, 7]]
+#   mat_is_diagonal([[1,2],[0,3]])          # false
+#   mat_is_identity([[1,0],[0,1]])          # true
+
+# تفریق خانه‌به‌خانه؛ بُعدهای ناهم‌اندازه مثل mat_add فهرست تهی می‌دهند، نه خطا.
+pub fn mat_sub(a: [[Int]], b: [[Int]]) -> [[Int]]:
+    var out: [[Int]] = []
+    if mat_rows(a) != mat_rows(b):
+        return out
+    if mat_cols(a) != mat_cols(b):
+        return out
+    var i = 0
+    while i < len(a):
+        var line: [Int] = []
+        var j = 0
+        while j < len(a[i]):
+            line.push(a[i][j] - b[i][j])
+            j = j + 1
+        out.push(line)
+        i = i + 1
+    return out
+
+# قطری یعنی مربع و هر عنصر بیرون قطر اصلی صفر. ماتریس غیرمربع و تهی نادرست است.
+pub fn mat_is_diagonal(m: [[Int]]) -> Bool:
+    let r = mat_rows(m)
+    if r == 0:
+        return false
+    if r != mat_cols(m):
+        return false
+    var i = 0
+    while i < r:
+        var j = 0
+        while j < r:
+            if i != j and m[i][j] != 0:
+                return false
+            j = j + 1
+        i = i + 1
+    return true
+
+# همانی یعنی مربع، همهٔ عناصر قطر اصلی یک و بقیه صفر؛ ماتریس تهی نادرست است.
+pub fn mat_is_identity(m: [[Int]]) -> Bool:
+    let r = mat_rows(m)
+    if r == 0:
+        return false
+    if not mat_is_diagonal(m):
+        return false
+    var i = 0
+    while i < r:
+        if m[i][i] != 1:
+            return false
+        i = i + 1
+    return true
