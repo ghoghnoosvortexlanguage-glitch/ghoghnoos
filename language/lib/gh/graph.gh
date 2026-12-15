@@ -779,3 +779,48 @@ pub fn tree_height(adj: [[Int]], root: Int) -> Int:
         if h < d:
             h = d
     return h
+
+# برگ‌های درخت ریشه‌دار از root: گره‌های درختِ ریشه‌دار که از آن‌ها یال رو به جلو به بیرون نیست
+# خروجی به ترتیب شمار گره (صعودی) است؛ ریشهٔ تک‌گره برگ است. root بیرون از گراف فهرست تهی می‌دهد
+pub fn tree_leaves(adj: [[Int]], root: Int) -> [Int]:
+    var out: [Int] = []
+    let n = len(adj)
+    if root < 0 or n <= root:
+        return out
+    let par = tree_parents(adj, root)
+    var v = 0
+    while v < n:
+        if par[v] != -1:
+            var is_leaf = true
+            for w in adj[v]:
+                if 0 <= w and w < n and par[w] == v and w != root:
+                    is_leaf = false
+            if is_leaf:
+                out.push(v)
+        v = v + 1
+    if n == 1:
+        out.push(root)
+    return out
+
+# قطر درخت ریشه‌دار از root: بلندترین مسیر دو سرِ درخت در نگارهٔ بی‌جهت آن، شمار یال‌هایش
+# دو گام bfs روی یال‌های بی‌جهت: دورترین گره از root، سپس دورترین گره از همان — فاصلهٔ دوم قطر است
+# root بیرون از گراف ۱- می‌دهد
+pub fn tree_diameter(adj: [[Int]], root: Int) -> Int:
+    if root < 0 or len(adj) <= root:
+        return -1
+    let und = undirected_of(adj)
+    let d1 = bfs_dist(und, root)
+    var far = root
+    var best = 0
+    var v = 0
+    while v < len(d1):
+        if d1[v] > best:
+            best = d1[v]
+            far = v
+        v = v + 1
+    let d2 = bfs_dist(und, far)
+    var dia = 0
+    for x in d2:
+        if dia < x:
+            dia = x
+    return dia
