@@ -994,3 +994,45 @@ pub fn hang_indent(text: Str, width: Int, indent: Int) -> Str:
             out.push(pad + ls[i])
         i = i + 1
     return out.join("\n")
+
+# تورفتن هر سطرِ متن با پیشوند داده‌شده (پیشوند تهی یعنی همان متن)
+pub fn indent_text(text: Str, prefix: Str) -> Str:
+    let p = if len(prefix) == 0:
+        "  "
+    else:
+        prefix
+    let ls = text.split("\n")
+    var out: [Str] = []
+    var i = 0
+    while i < len(ls):
+        out.push(p + ls[i])
+        i = i + 1
+    return out.join("\n")
+
+# برداشتن تورفتن مشترک: از هر سطرِ دارای نویسه، بیشترین پیشوند فاصلهٔ مشترک برداشته می‌شود؛
+# سطرهای تهی دست‌نخورده می‌مانند و اگر هیچ تورفتن مشترکی نباشد متن برمی‌گردد.
+pub fn dedent_text(text: Str) -> Str:
+    let ls = text.split("\n")
+    var min_ind = -1
+    var i = 0
+    while i < len(ls):
+        let ln = ls[i]
+        if len(ln) > 0:
+            var n = 0
+            while n < len(ln) and char_at(ln, n) == " ":
+                n = n + 1
+            if n < len(ln) and (min_ind < 0 or n < min_ind):
+                min_ind = n
+        i = i + 1
+    if min_ind <= 0:
+        return text
+    var out: [Str] = []
+    i = 0
+    while i < len(ls):
+        let ln = ls[i]
+        if len(ln) == 0:
+            out.push(ln)
+        else:
+            out.push(substr(ln, min_ind, len(ln) - min_ind))
+        i = i + 1
+    return out.join("\n")
