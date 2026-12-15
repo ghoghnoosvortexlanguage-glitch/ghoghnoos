@@ -346,6 +346,8 @@ fn check_program(p: Node):
         for t in s.kids[0].kids:
             tps.push(t.name)
         c_struct_tps[s.name] = tps
+    c_traits["Eq"] = builtin_trait_method("eq", "TBool")
+    c_traits["Ord"] = builtin_trait_method("cmp", "TInt")
     for t in p.kids[0].kids:
         if c_traits.has(t.name):
             cerr(t.line, "نوع «" + t.name + "» دوباره تعریف شده است")
@@ -539,11 +541,50 @@ fn as_param_type(t: Node, names: [Str]) -> Node:
     c.name = t.name
     return c
 
+# G443: built-in traits Eq and Ord — every program has them without a declaration
+fn builtin_trait_method(name: Str, ret_kind: Str) -> [Node]:
+    let ts = with_kids("Types", [named("TParam", "Self", 0)], 0)
+    var selfp = with_kids("Param", [named("TParam", "Self", 0)], 0)
+    selfp.name = "self"
+    var otherp = with_kids("Param", [named("TParam", "Self", 0)], 0)
+    otherp.name = "other"
+    let ps = with_kids("Params", [selfp, otherp], 0)
+    var m = with_kids("TMethod", [ts, ty(ret_kind), ps, node("Block", 0)], 0)
+    m.name = name
+    m.flag = false
+    var out: [Node] = []
+    out.push(m)
+    return out
+
+# G443: a type whose values are ordered by the comparison operators < <= > >=
+fn ordered_ok(t: Node) -> Bool:
+    if t.k == "TInt" or t.k == "TFloat" or t.k == "TStr" or t.k == "TChar":
+        return true
+    if t.k == "TParam":
+        return c_tparams.has(t.name) and c_tparams[t.name].contains("Ord")
+    return nt_base(t) != ""
+
 fn implements(t: Node, tr: Str) -> Bool:
     if t.k == "TParam":
         if c_tparams.has(t.name):
             return c_tparams[t.name].contains(tr)
         return false
+    if tr == "Ord":
+        return ordered_ok(t)
+    if tr == "Eq":
+        if t.k == "TInt" or t.k == "TFloat" or t.k == "TStr" or t.k == "TChar" or t.k == "TBool":
+            return true
+        if t.k == "TNamed":
+            return true
+        if t.k == "TArray" or t.k == "TOption":
+            if len(t.kids) == 1:
+                return implements(t.kids[0], "Eq")
+            return false
+        if t.k == "TTuple":
+            for q in t.kids:
+                if not implements(q, "Eq"):
+                    return false
+            return true
     return c_impls.contains(key_of(t) + "|" + tr)
 
 fn check_func_body(f: Node):
@@ -1360,7 +1401,7 @@ fn check_args(what: Str, params: [Node], names: [Str], args: [Node], line: Int):
         if not widens(params[idx], t):
             cerr(line, "آرگومان " + str(idx + 1) + " تابع «" + what + "» باید " + tname(params[idx]) + " باشد ولی " + tname(t) + " است")
 
-fn check_generic(what: Str, params: [Node], names: [Str], tps: [Str], bounds: [[Str]], ret: Node, pre: [Node], args: [Node], seed: Map[Str, Node], line: Int) -> Node:
+fn check_generic(what: Str, params: [Node], names: [Str], tps: [Str], bounds: [[Str]], ret: Node, pre: [Node], args: [Node], seed: Map[Str, Node], hint: Node, line: Int) -> Node:
     if len(pre) + len(args) != len(params):
         cerr(line, "تابع «" + what + "» " + str(len(params)) + " آرگومان می‌خواهد ولی " + str(len(pre) + len(args)) + " داده شد")
     var m = seed
@@ -1396,6 +1437,12 @@ fn check_generic(what: Str, params: [Node], names: [Str], tps: [Str], bounds: [[
             m = r.m
             if not r.ok:
                 cerr(line, "آرگومان " + str(idx + 1) + " تابع «" + what + "» باید " + tname(want) + " باشد ولی " + tname(t) + " است")
+    # G443: پارامتری که از آرگومان‌ها حل نشد را می‌شود از نوع مورد انتظارِ نتیجه گرفت
+    # (مثل let e: [Int] = empty())؛ اگر نگشت، خطای «معلوم نمی‌شود» سر جای خودش می‌آید
+    if has_t(hint):
+        let hr = unify(ret, hint, m)
+        if hr.ok:
+            m = hr.m
     for i in 0..len(tps):
         if not m.has(tps[i]):
             cerr(line, "نوع پارامتر «" + tps[i] + "» از آرگومان‌ها معلوم نمی‌شود")
@@ -1434,7 +1481,7 @@ fn construct(name: Str, args: [Node], expect: Node, line: Int) -> Node:
         let none: [Str] = []
         nb.push(none)
     let pre: [Node] = []
-    return check_generic(name, types, names, tps, nb, ret, pre, args, seed, line)
+    return check_generic(name, types, names, tps, nb, ret, pre, args, seed, expect, line)
 
 fn is_type_name(e: Node) -> Str:
     if e.k == "Var":
@@ -1661,7 +1708,8 @@ fn check_expr(e: Node, expect: Node) -> Node:
                 bad_op(line, "==", a)
             return ty("TBool")
         if op == "Lt" or op == "Le" or op == "Gt" or op == "Ge":
-            if ak == "TInt" or ak == "TFloat" or ak == "TStr" or ak == "TChar":
+            # G443: ordering needs an ordered type; a type parameter only with the Ord bound
+            if ordered_ok(a):
                 return ty("TBool")
             bad_op(line, "مقایسه", a)
         if op == "And" or op == "Or":
@@ -1823,7 +1871,7 @@ fn check_expr(e: Node, expect: Node) -> Node:
             let s = c_funcs[e.name]
             let pre: [Node] = []
             if len(s.tps) > 0:
-                return check_generic(e.name, s.params, s.names, s.tps, s.bounds, s.ret, pre, e.kids, {}, line)
+                return check_generic(e.name, s.params, s.names, s.tps, s.bounds, s.ret, pre, e.kids, {}, expect, line)
             check_args(e.name, s.params, s.names, e.kids, line)
             return s.ret
         cerr(line, "تابع «" + e.name + "» تعریف نشده است")
@@ -1864,7 +1912,7 @@ fn check_call(e: Node, expect: Node) -> Node:
         let sig = c_funcs[name]
         let pre: [Node] = []
         if len(sig.tps) > 0:
-            let r = check_generic(name, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, pre, wrap_args(e.kids), {}, line)
+            let r = check_generic(name, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, pre, wrap_args(e.kids), {}, expect, line)
             sink_check(name, sig.mods, e.kids, line)
             return r
         check_args(name, sig.params, sig.names, wrap_args(e.kids), line)
@@ -2039,7 +2087,7 @@ fn check_method(e: Node, expect: Node) -> Node:
             for p in tps:
                 let e: [Str] = []
                 nob.push(e)
-            return check_generic(m, types, names, tps, nob, rt, [], args, enum_seed(tn, tps, expect), line)
+            return check_generic(m, types, names, tps, nob, rt, [], args, enum_seed(tn, tps, expect), expect, line)
         check_args(m, types, names, args, line)
         return named("TNamed", tn, 0)
     let bt = check_expr(base, no_type())
@@ -2077,7 +2125,7 @@ fn check_method(e: Node, expect: Node) -> Node:
         if len(sig.tps) == 0:
             check_args(m, sig.params.slice(1, len(sig.params)), sig.names.slice(1, len(sig.names)), args, line)
             return sig.ret
-        return check_generic(m, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, [bt], args, {}, line)
+        return check_generic(m, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, [bt], args, {}, expect, line)
     if bt.k == "TParam" and c_tparams.has(bt.name):
         for b in c_tparams[bt.name]:
             if c_traits.has(b):
@@ -2101,7 +2149,7 @@ fn check_method(e: Node, expect: Node) -> Node:
     if c_funcs.has(m):
         let sig = c_funcs[m]
         if len(sig.tps) > 0 and len(sig.params) > 0 and unify(sig.params[0], bt, {}).ok:
-            return check_generic(m, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, [bt], args, {}, line)
+            return check_generic(m, sig.params, sig.names, sig.tps, sig.bounds, sig.ret, [bt], args, {}, expect, line)
         if len(sig.params) > 0 and teq(sig.params[0], bt):
             check_args(m, sig.params.slice(1, len(sig.params)), sig.names.slice(1, len(sig.names)), args, line)
             return sig.ret
