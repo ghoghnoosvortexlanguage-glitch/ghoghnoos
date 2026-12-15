@@ -518,6 +518,58 @@ pub fn dec_floor(d: Decimal) -> Decimal:
         return dec_sub(t, dec_from_int(1))
     return t
 
+# باقی‌ماندهٔ تقسیم، هم‌قاعده با `dec_trunc`: `a - trunc(a / b) * b`، پس هم‌علامت
+# مقسوم است و در تقسیم درست صفر می‌شود: `-7.5 % 2` می‌شود `-1.5` و `7.5 % -2`
+# می‌شود `1.5`. هر دو طرف نخست به مقیاس مشترک بالا می‌روند تا تقسیم کاملاً صحیح
+# بماند و هیچ رقمی گم نشود. مقسوم‌علیه صفر صفر می‌دهد، هم‌رفتار با `big_div` و
+# `dec_div` تا برنامه‌ای که بر دادهٔ خالی می‌افتد متوقف نشود.
+pub fn dec_mod(a: Decimal, b: Decimal) -> Decimal:
+    if b.limbs.is_empty():
+        return dec_from_int(0)
+    let sa = dec_scale_of(a)
+    let sb = dec_scale_of(b)
+    var to = sa
+    if sb > to:
+        to = sb
+    let la = dec_at_scale(a, to)
+    let lb = dec_at_scale(b, to)
+    let r = big_divmod_abs(la, lb)
+    return dec_make(a.neg and not la.is_empty(), r.1, to)
+
+# نشانهٔ عدد: `-1`، `0` یا `1`. صفر همیشه صفر است، هر مقیاسی داشته باشد.
+pub fn dec_sign(d: Decimal) -> Int:
+    if d.limbs.is_empty():
+        return 0
+    if d.neg:
+        return -1
+    return 1
+
+# محدود کردن به بازهٔ بستهٔ [lo, hi]. اگر دو سر جابه‌جا داده شوند، خودشان مرتب
+# می‌شوند، پس `clamp(5, 10, 0)` هم `5` می‌دهد.
+pub fn dec_clamp(v: Decimal, lo: Decimal, hi: Decimal) -> Decimal:
+    var low = lo
+    var high = hi
+    if dec_cmp(low, high) > 0:
+        let t = low
+        low = high
+        high = t
+    if dec_cmp(v, low) < 0:
+        return low
+    if dec_cmp(v, high) > 0:
+        return high
+    return v
+
+# آیا عدد در بازهٔ بستهٔ [lo, hi] است؟ هر دو سر شمرده می‌شوند و جابه‌جایی دو سر
+# مانند `dec_clamp` پذیرفته است.
+pub fn dec_between(v: Decimal, lo: Decimal, hi: Decimal) -> Bool:
+    var low = lo
+    var high = hi
+    if dec_cmp(low, high) > 0:
+        let t = low
+        low = high
+        high = t
+    return dec_cmp(v, low) >= 0 and dec_cmp(v, high) <= 0
+
 # مجموع یک فهرست اعشاری؛ فهرست خالی صفر می‌دهد. دقت هر عضو پیش از جمع به
 # بزرگ‌ترین مقیاس فهرست بالا می‌رود، پس هیچ رقمی گم نمی‌شود.
 pub fn dec_sum(xs: [Decimal]) -> Decimal:
