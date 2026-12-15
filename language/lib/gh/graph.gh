@@ -1036,3 +1036,29 @@ pub fn bipartition(adj: [[Int]]) -> [[Int]]:
     out2.push(a)
     out2.push(b)
     return out2
+
+# دورترین فاصله: روی گراف بی‌دور، بیشترین فاصلهٔ هر گره تا سرچشمه (به شمار یال)
+# گره‌های دست‌نیافتنی -۱ و سرچشمه ۰ می‌گیرند؛ اگر سرچشمه بیرون باشد همه -۱ می‌ماند
+# گراف تهی یا دارای دور فهرست تهی می‌دهد؛ یال به گرهٔ بیرون نادیده گرفته می‌شود
+pub fn dag_longest_dist(adj: [[Int]], src: Int) -> [Int]:
+    let n = len(adj)
+    if n == 0:
+        return []
+    if src < 0 or src >= n:
+        return []
+    let order = topo_sort(adj)
+    if len(order) == 0:
+        return []
+    var dist: [Int] = []
+    var i = 0
+    while i < n:
+        dist.push(-1)
+        i = i + 1
+    dist[src] = 0
+    for u in order:
+        if 0 <= u and u < n and dist[u] >= 0:
+            for v in adj[u]:
+                if 0 <= v and v < n:
+                    if dist[u] + 1 > dist[v]:
+                        dist[v] = dist[u] + 1
+    return dist
