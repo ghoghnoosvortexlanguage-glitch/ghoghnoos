@@ -15479,3 +15479,35 @@ main()
 - `unrotate` همان `rotate` با `n - s` است و قرارداد را وارون می‌کند: `unrotate(rotate(q, 2), 2)` همان q می‌شود و `k` منفی هم به همان حساب می‌نشیند (`k % n` نرمال و سپس به راست).
 - `window_sums` با پنجرهٔ جمع‌شونده جلو می‌رود: پس از نخستین جمع، هر گام یک عضو را می‌اندازد و یکی برمی‌دارد، پس هزینهٔ کل از رشد دوم درنمی‌آید. اندازهٔ نامعتبر (صفر، منفی، بزرگ‌تر از طول) و فهرست تهی همه `[]` می‌دهند؛ برای خودِ پنجره‌ها نه جمع‌شان، `sliding_windows` است.
 - `chunked` تکهٔ آخر را کوتاه می‌پذیرد — `[1,2,3,4,5]` با اندازهٔ ۲ می‌شود `[[1,2],[3,4],[5]]` — و اندازهٔ صفر یا منفی فهرست تهی می‌دهد، نه خطا.
+
+## مرجع ۳۳۶ — نام تازه، برگ‌ها و تفاوت دو سند: `json_rename_key`، `json_leaves`، `json_count` و `json_diff`
+
+خواندن یک سند کافی نیست؛ گاهی باید کلیدی را بی‌آنکه جایش عوض شود نام داد، همهٔ مقادیر برگ را با مسیرشان برداشت، شمرد، و دو سند را سطر به سطر مقایسه کرد. برگ یعنی هر مقدار غیرشیء و غیرآرایه؛ مسیر نقطه‌ای است و اندیس آرایه هم جزو مسیر می‌آید.
+
+```ghoghnoos
+import gh.json
+
+fn main():
+    let doc = json_parse("{\"name\":\"old\",\"tags\":[\"a\",\"b\"],\"deep\":{\"x\":1}}").unwrap()
+    print(json_write(json_rename_key(doc, "name", "title")))
+    print(json_write(json_rename_key(doc, "nope", "z")))
+    let lv = json_leaves(doc)
+    print(lv.len(), lv[0].0, json_write(lv[1].1), lv[3].0)
+    print(json_count(doc), json_count(json_parse("[]").unwrap()), json_count(json_parse("3").unwrap()))
+    let other = json_parse("{\"title\":\"new\",\"tags\":[\"a\",\"c\"],\"extra\":true}").unwrap()
+    print(json_diff(doc, other))
+    print(json_diff(doc, doc))
+main()
+```
+```text
+{"title":"old","tags":["a","b"],"deep":{"x":1.0}}
+{"name":"old","tags":["a","b"],"deep":{"x":1.0}}
+4 name "a" deep.x
+4 0 1
+["removed:name", "changed:tags.1", "removed:deep.x", "added:title", "added:extra"]
+[]
+```
+
+- `json_rename_key` جای کلید را نگه می‌دارد و تنها نامش را عوض می‌کند، پس ترتیب سند به هم نمی‌ریزد؛ کلید ناموجود سند را دست‌نخورده برمی‌گرداند و مقدار غیرشیء هم نسخهٔ خودش را.
+- `json_leaves` برگ‌ها را به ترتیب سند و به شکل جفت «مسیر، مقدار» می‌دهد: `name`، `tags.0`، `tags.1` و `deep.x`. شیء و آرایهٔ تهی برگ ندارند، پس `json_count([])` صفر است و `json_count(3)` یک.
+- `json_diff` سه برچسب دارد: `added`، `removed` و `changed`؛ سند نخست پیش می‌آید و سند دوم پس از آن. برابری با `json_equal` سنجیده می‌شود، پس ترتیب کلیدها تفاوت نیست و دو سند یکسان فهرست تهی می‌دهد. تغییر نام کلید در این نگاه «removed + added» است، چون مسیر برگ عوض شده است.

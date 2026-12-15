@@ -699,3 +699,83 @@ fn json_omit(j: Json, keys: [Str]) -> Json:
             out.items.push(j.items[i])
         i = i + 1
     return out
+
+# گام ۱.۵۳ برش‌ها: تغییر نام کلید در جای خودش — ترتیب و موقعیت همهٔ کلیدها
+# می‌مانَد و تنها نام یکی عوض می‌شود. کلید غایب کاری نمی‌کند و شیء نبودن سند هم
+# نسخهٔ دست‌نخورده‌اش را برمی‌گرداند.
+fn json_rename_key(j: Json, old: Str, new: Str) -> Json:
+    if j.k != 5:
+        return json_copy(j)
+    var out = json_copy(j)
+    var i = 0
+    while i < len(out.keys):
+        if out.keys[i] == old:
+            out.keys[i] = new
+        i = i + 1
+    return out
+
+# برگ‌های سند: هر مقدار غیرشیء و غیرآرایه با مسیر نقطه‌ای‌اش (اندیس آرایه هم جزو
+# مسیر است، مثل json_path). شیء و آرایهٔ تهی برگ ندارند.
+fn json_leaves_acc(j: Json, prefix: Str, out: [(Str, Json)]) -> [(Str, Json)]:
+    var acc = out
+    if j.k == 5:
+        var i = 0
+        while i < len(j.keys):
+            var p = j.keys[i]
+            if prefix != "":
+                p = prefix + "." + p
+            acc = json_leaves_acc(j.items[i], p, acc)
+            i = i + 1
+        return acc
+    if j.k == 4:
+        var i = 0
+        while i < len(j.items):
+            var p = str(i)
+            if prefix != "":
+                p = prefix + "." + p
+            acc = json_leaves_acc(j.items[i], p, acc)
+            i = i + 1
+        return acc
+    acc.push((prefix, json_copy(j)))
+    return acc
+
+fn json_leaves(j: Json) -> [(Str, Json)]:
+    var out: [(Str, Json)] = []
+    return json_leaves_acc(j, "", out)
+
+# شمار برگ‌های سند: یک مقدار خودش یک برگ است و شیء/آرایهٔ تهی صفر.
+fn json_count(j: Json) -> Int:
+    return len(json_leaves(j))
+
+# جای یک مسیر در برگ‌ها؛ نیامدن ⇒ 1-.
+fn json_leaf_find(pairs: [(Str, Json)], path: Str) -> Int:
+    var i = 0
+    while i < len(pairs):
+        if pairs[i].0 == path:
+            return i
+        i = i + 1
+    return 0 - 1
+
+# تفاوت دو سند در سطح برگ: «added:مسیر»، «removed:مسیر» و «changed:مسیر» به
+# ترتیب مسیرهای سند نخست و سپس سند دوم. برابری با json_equal سنجیده می‌شود،
+# پس ترتیب کلیدها تفاوت نیست. شیء/آرایهٔ تهی در این نگاه هیچ برگ ندارد و
+# با «همهٔ کلیدهایش حذف شد» فرقش داده نمی‌شود.
+fn json_diff(a: Json, b: Json) -> [Str]:
+    var out: [Str] = []
+    let la = json_leaves(a)
+    let lb = json_leaves(b)
+    var i = 0
+    while i < len(la):
+        let k = json_leaf_find(lb, la[i].0)
+        if k < 0:
+            out.push("removed:" + la[i].0)
+        else:
+            if not json_equal(la[i].1, lb[k].1):
+                out.push("changed:" + la[i].0)
+        i = i + 1
+    var j = 0
+    while j < len(lb):
+        if json_leaf_find(la, lb[j].0) < 0:
+            out.push("added:" + lb[j].0)
+        j = j + 1
+    return out
