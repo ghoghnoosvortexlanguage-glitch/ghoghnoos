@@ -8,6 +8,10 @@
 #   push_front(q, x)           # افزودن به سر صف (دوسر)
 #   enqueue_all(q, xs)         # افزودن همهٔ عضوهای xs به ته صف، به همان ترتیب
 #   rotate(q, k)               # چرخش به چپ به اندازهٔ k؛ k منفی به راست
+#   unrotate(q, k)             # وارونِ چرخش: `unrotate(rotate(q, k), k) == q`
+#   pop_back(q)                # برداشتن از ته صف؛ صف تهی تهی می‌ماند
+#   window_sums(xs, k)         # جمع هر پنجرهٔ پیوستهٔ اندازهٔ k، به ترتیب شروع
+#   chunked(xs, n)             # برش به تکه‌های اندازهٔ n؛ تکهٔ آخر کوتاه‌تر مجاز
 #   sliding_windows(xs, k)     # همهٔ پنجره‌های پیوستهٔ اندازهٔ k، به ترتیب شروع
 # قاعده‌ها: صف همان فهرست است و هیچ تابعی فهرست ورودی را در جا تغییر نمی‌دهد؛ خروجی تازه
 # است. `dequeue` روی صف تهی استثنا نمی‌دهد و تهی برمی‌گرداند تا حلقهٔ مصرف‌کننده ساده بماند؛
@@ -108,4 +112,52 @@ pub fn sliding_windows[T](xs: [T], k: Int) -> [[T]]:
             j = j + 1
         out.push(w)
         i = i + 1
+    return out
+
+pub fn pop_back[T](q: [T]) -> [T]:
+    var out: [T] = []
+    var i = 0
+    while i < len(q) - 1:
+        out.push(q[i])
+        i = i + 1
+    return out
+
+pub fn unrotate[T](q: [T], k: Int) -> [T]:
+    let n = len(q)
+    if n == 0:
+        return q
+    var s = k % n
+    if s < 0:
+        s = s + n
+    return rotate(q, n - s)
+
+pub fn window_sums(xs: [Int], k: Int) -> [Int]:
+    var out: [Int] = []
+    if k <= 0 or k > len(xs):
+        return out
+    var total = 0
+    var i = 0
+    while i < k:
+        total = total + xs[i]
+        i = i + 1
+    out.push(total)
+    while i < len(xs):
+        total = total - xs[i - k] + xs[i]
+        out.push(total)
+        i = i + 1
+    return out
+
+pub fn chunked[T](xs: [T], n: Int) -> [[T]]:
+    var out: [[T]] = []
+    if n <= 0:
+        return out
+    var i = 0
+    while i < len(xs):
+        var c: [T] = []
+        var j = 0
+        while j < n and i < len(xs):
+            c.push(xs[i])
+            i = i + 1
+            j = j + 1
+        out.push(c)
     return out
