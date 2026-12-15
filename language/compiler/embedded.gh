@@ -23188,6 +23188,16 @@ fn emb_46() -> Str:
     p.push("            dia = x")
     p.push("    return dia")
     p.push("")
+    p.push("# ماتریس فاصله‌های کوتاه‌ترین مسیر بی‌وزن: سطر i ستون j فاصلهٔ i تا j روی یال‌های رو به جلو")
+    p.push("# فاصلهٔ هر گره از خودش ۰ و دست‌نیافتنی ۱- می‌گیرد؛ گراف تهی ماتریس تهی می‌دهد")
+    p.push("pub fn dist_matrix(adj: [[Int]]) -> [[Int]]:")
+    p.push("    var out: [[Int]] = []")
+    p.push("    var i = 0")
+    p.push("    while i < len(adj):")
+    p.push("        out.push(bfs_dist(adj, i))")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_47() -> Str:
@@ -51048,7 +51058,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "86876513-805421429"
+    return "970893884-956999492"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

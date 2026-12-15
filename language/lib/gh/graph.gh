@@ -824,3 +824,13 @@ pub fn tree_diameter(adj: [[Int]], root: Int) -> Int:
         if dia < x:
             dia = x
     return dia
+
+# ماتریس فاصله‌های کوتاه‌ترین مسیر بی‌وزن: سطر i ستون j فاصلهٔ i تا j روی یال‌های رو به جلو
+# فاصلهٔ هر گره از خودش ۰ و دست‌نیافتنی ۱- می‌گیرد؛ گراف تهی ماتریس تهی می‌دهد
+pub fn dist_matrix(adj: [[Int]]) -> [[Int]]:
+    var out: [[Int]] = []
+    var i = 0
+    while i < len(adj):
+        out.push(bfs_dist(adj, i))
+        i = i + 1
+    return out
