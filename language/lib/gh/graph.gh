@@ -631,3 +631,79 @@ pub fn mst_weight(adj: [[Int]], ws: [[Int]]) -> Int:
     for e in mst_edges(adj, ws):
         total = total + e[2]
     return total
+
+# همان گراف با یال‌ها به هر دو سو؛ مبنای پرسش‌های دوبخشی (مثل components_of)
+fn undirected_of(adj: [[Int]]) -> [[Int]]:
+    let n = len(adj)
+    var und: [[Int]] = []
+    var i = 0
+    while i < n:
+        var row: [Int] = []
+        und.push(row)
+        i = i + 1
+    var u = 0
+    while u < n:
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                und[u].push(v)
+                und[v].push(u)
+        u = u + 1
+    return und
+
+# دورنگ‌آمیزی دوبخشی: رنگ ۰ یا ۱ هر گره، به‌گونه‌ای که هر یال دو سرِ ناهم‌رنگ دارد
+# گراف بی‌جهت سنجیده می‌شود (مثل components_of)؛ حلقهٔ خودی یعنی دور فرد و None
+pub fn two_color(adj: [[Int]]) -> Option[[Int]]:
+    let n = len(adj)
+    var none: Option[[Int]] = None
+    if n == 0:
+        return Some([])
+    let und = undirected_of(adj)
+    var color: [Int] = []
+    var i = 0
+    while i < n:
+        color.push(-1)
+        i = i + 1
+    var s = 0
+    while s < n:
+        if color[s] == -1:
+            color[s] = 0
+            var q: [Int] = [s]
+            var head = 0
+            while head < len(q):
+                let u = q[head]
+                head = head + 1
+                for v in und[u]:
+                    if color[v] == -1:
+                        color[v] = 1 - color[u]
+                        q.push(v)
+                    elif color[v] == color[u]:
+                        return none
+        s = s + 1
+    return Some(color)
+
+# آیا گراف دوبخشی است؟ گراف تهی (بی‌گره) دوبخشی است؛ حلقهٔ خودی دوبخشی نیست
+pub fn is_bipartite(adj: [[Int]]) -> Bool:
+    let n = len(adj)
+    let und = undirected_of(adj)
+    var color: [Int] = []
+    var i = 0
+    while i < n:
+        color.push(-1)
+        i = i + 1
+    var s = 0
+    while s < n:
+        if color[s] == -1:
+            color[s] = 0
+            var q: [Int] = [s]
+            var head = 0
+            while head < len(q):
+                let u = q[head]
+                head = head + 1
+                for v in und[u]:
+                    if color[v] == -1:
+                        color[v] = 1 - color[u]
+                        q.push(v)
+                    elif color[v] == color[u]:
+                        return false
+        s = s + 1
+    return true
