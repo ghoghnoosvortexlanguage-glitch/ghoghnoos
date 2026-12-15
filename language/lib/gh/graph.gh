@@ -1415,3 +1415,83 @@ pub fn euler_circuit(adj: [[Int]]) -> [Int]:
     if p[0] == p[len(p) - 1]:
         return p
     return out
+
+# ---------------------------- یافتن چرخه ----------------------------
+# یک چرخهٔ جهت‌دار به شکل دنبالهٔ گره‌ها که آغاز و پایانش یکی است؛ بدون چرخه فهرست تهی
+# جست‌وجوی عمقی از کوچک‌ترین گرهٔ بازنشده؛ نخستین یال برگشتی به گرهی روی پشته همان چرخه را می‌دهد
+pub fn cycle_of(adj: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    let n = len(adj)
+    if n == 0:
+        return out
+    var state: [Int] = []
+    var parent: [Int] = []
+    var i = 0
+    while i < n:
+        state.push(0)
+        parent.push(-1)
+        i = i + 1
+    var start = 0
+    while start < n:
+        if state[start] == 0:
+            var st: [Int] = [start]
+            var idxs: [Int] = [0]
+            state[start] = 1
+            while 0 < len(st):
+                let x = st[len(st) - 1]
+                let k = idxs[len(idxs) - 1]
+                if k < len(adj[x]):
+                    idxs[len(idxs) - 1] = k + 1
+                    let y = adj[x][k]
+                    if y < 0 or n <= y:
+                        continue
+                    if state[y] == 0:
+                        parent[y] = x
+                        state[y] = 1
+                        st.push(y)
+                        idxs.push(0)
+                    elif state[y] == 1:
+                        var path: [Int] = [x]
+                        var cur = x
+                        while cur != y:
+                            cur = parent[cur]
+                            path.push(cur)
+                        var rev: [Int] = []
+                        var j = len(path) - 1
+                        while 0 <= j:
+                            rev.push(path[j])
+                            j = j - 1
+                        rev.push(y)
+                        return rev
+                else:
+                    state[x] = 2
+                    st.pop()
+                    idxs.pop()
+        start = start + 1
+    return out
+
+# گره‌هایی که روی دست‌کم یک چرخه‌اند، به ترتیب صعودی
+# گرهی روی چرخه است که مؤلفهٔ قویاً همبندش بیش از یک گره داشته باشد یا خودحلقه داشته باشد
+pub fn cycle_vertices(adj: [[Int]]) -> [Int]:
+    let n = len(adj)
+    var out: [Int] = []
+    if n == 0:
+        return out
+    let comp = scc_of(adj)
+    var size: [Int] = []
+    var i = 0
+    while i < n:
+        size.push(0)
+        i = i + 1
+    for c in comp:
+        size[c] = size[c] + 1
+    var u = 0
+    while u < n:
+        if 1 < size[comp[u]] or adj[u].contains(u):
+            out.push(u)
+        u = u + 1
+    return out
+
+# گراف بی‌چرخه (DAG)؛ گراف تهی هم بی‌چرخه است
+pub fn is_dag(adj: [[Int]]) -> Bool:
+    return not has_cycle(adj)
