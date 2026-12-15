@@ -296,3 +296,69 @@ pub fn mat_pow(m: [[Int]], k: Int) -> [[Int]]:
         base = mat_mul(base, base)
         e = e / 2
     return acc
+
+# گام ۴۲۰: قطر، تقارن و جمع سطر و ستون.
+#   mat_diag([[1,2],[3,4]])              # [1, 4]
+#   mat_is_symmetric([[1,2],[2,3]])      # true
+#   mat_row_sums([[1,2],[3,4]])          # [3, 7]
+#   mat_col_sums([[1,2],[3,4]])          # [4, 6]
+
+# عناصر قطر اصلی تا کوچک‌ترین بُعد؛ ماتریس تهی ⇒ فهرست تهی.
+pub fn mat_diag(m: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    var n = mat_rows(m)
+    if mat_cols(m) < n:
+        n = mat_cols(m)
+    var i = 0
+    while i < n:
+        out.push(m[i][i])
+        i = i + 1
+    return out
+
+# متقارن یعنی مربع و هر عنصر با قرینه‌اش برابر. ماتریس غیرمربع و تهی نادرست است.
+pub fn mat_is_symmetric(m: [[Int]]) -> Bool:
+    let r = mat_rows(m)
+    if r == 0:
+        return false
+    if r != mat_cols(m):
+        return false
+    var i = 0
+    while i < r:
+        var j = i + 1
+        while j < r:
+            if m[i][j] != m[j][i]:
+                return false
+            j = j + 1
+        i = i + 1
+    return true
+
+# جمع هر سطر، به ترتیب سطرها؛ ماتریس تهی ⇒ فهرست تهی.
+pub fn mat_row_sums(m: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < mat_rows(m):
+        var acc = 0
+        var j = 0
+        while j < len(m[i]):
+            acc = acc + m[i][j]
+            j = j + 1
+        out.push(acc)
+        i = i + 1
+    return out
+
+# جمع هر ستون، به ترتیب ستون‌ها؛ سطرهای کوتاه‌تر از ماتریس نادیده گرفته می‌شوند و
+# ستون‌هایی که هیچ سطری ندارند صفر می‌گیرند. ماتریس تهی ⇒ فهرست تهی.
+pub fn mat_col_sums(m: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    let c = mat_cols(m)
+    var j = 0
+    while j < c:
+        var acc = 0
+        var i = 0
+        while i < mat_rows(m):
+            if j < len(m[i]):
+                acc = acc + m[i][j]
+            i = i + 1
+        out.push(acc)
+        j = j + 1
+    return out
