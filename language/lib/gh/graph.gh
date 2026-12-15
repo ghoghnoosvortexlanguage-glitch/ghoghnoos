@@ -1150,3 +1150,44 @@ pub fn articulation_points(adj: [[Int]]) -> [Int]:
             out.push(v)
         v = v + 1
     return out
+
+# ---------------------------- بستار تراگذری ----------------------------
+# گره‌هایی که از src مسیر (یک یا چند یال) به آن‌ها هست؛ خود src همیشه هست
+# گراف جهت‌دار همان‌طور که هست گرفته می‌شود؛ خروجی صعودی است
+pub fn reaches(adj: [[Int]], src: Int) -> [Int]:
+    let n = len(adj)
+    var out: [Int] = []
+    if src < 0 or n <= src:
+        return out
+    var seen: [Bool] = []
+    var i = 0
+    while i < n:
+        seen.push(false)
+        i = i + 1
+    seen[src] = true
+    var q: [Int] = [src]
+    var head = 0
+    while head < len(q):
+        let u = q[head]
+        head = head + 1
+        for v in adj[u]:
+            if 0 <= v and v < n and not seen[v]:
+                seen[v] = true
+                q.push(v)
+    var v = 0
+    while v < n:
+        if seen[v]:
+            out.push(v)
+        v = v + 1
+    return out
+
+# بستار تراگذری: سطر u فهرست گره‌هایی است که از u مسیر هست
+# حلقه به خودش هم می‌رسد؛ گره‌های تنها فقط خودشان
+pub fn transitive_closure(adj: [[Int]]) -> [[Int]]:
+    let n = len(adj)
+    var out: [[Int]] = []
+    var u = 0
+    while u < n:
+        out.push(reaches(adj, u))
+        u = u + 1
+    return out
