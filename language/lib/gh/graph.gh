@@ -707,3 +707,75 @@ pub fn is_bipartite(adj: [[Int]]) -> Bool:
                         return false
         s = s + 1
     return true
+
+# شمار یال‌های سادهٔ بی‌جهت‌شده: هر جفت {u, v} با u≠v یک بار شمرده می‌شود
+# یال نوشته‌شدهٔ تکراری (در هر دو جهت یا دوبار در یک فهرست) همان یک یال است؛ همسایهٔ بیرون از گراف نادیده گرفته می‌شود
+fn simple_undirected_count(adj: [[Int]]) -> Int:
+    let n = len(adj)
+    var keys: [Int] = []
+    var u = 0
+    while u < n:
+        for v in adj[u]:
+            if v != u and 0 <= v and v < n:
+                var lo = u
+                var hi = v
+                if hi < lo:
+                    let t = lo
+                    lo = hi
+                    hi = t
+                let key = lo * n + hi
+                if not keys.contains(key):
+                    keys.push(key)
+        u = u + 1
+    return len(keys)
+
+# آیا گراف جنگل است؟ یعنی بدون حلقهٔ خودی، بدون دور، و یال ساده‌اش به شمار گره‌ها منهای مولفه‌ها می‌رسد
+# قاعده: شمار یال ساده + شمار مولفه‌ها = شمار گره‌ها؛ گراف تهی جنگل است
+pub fn is_forest(adj: [[Int]]) -> Bool:
+    let n = len(adj)
+    var i = 0
+    while i < n:
+        if adj[i].contains(i):
+            return false
+        i = i + 1
+    return simple_undirected_count(adj) + len(components_of(adj)) == n
+
+# آیا گراف درخت است؟ درخت = جنگلی که یک مولفه دارد؛ گراف تهی درخت نیست
+pub fn is_tree(adj: [[Int]]) -> Bool:
+    if len(adj) == 0:
+        return false
+    return is_forest(adj) and is_connected(adj)
+
+# پدر هر گره در درخت ریشه‌دار از root: پیمایش سطح‌به‌سطح روی یال‌های رو به جلو
+# root خودش ۱- است و گره‌های دست‌نیافتنی هم ۱-؛ root بیرون از گراف همه ۱- می‌گیرند
+pub fn tree_parents(adj: [[Int]], root: Int) -> [Int]:
+    let n = len(adj)
+    var par: [Int] = []
+    var i = 0
+    while i < n:
+        par.push(-1)
+        i = i + 1
+    if root < 0 or n <= root:
+        return par
+    var q: [Int] = [root]
+    var head = 0
+    while head < len(q):
+        let u = q[head]
+        head = head + 1
+        for v in adj[u]:
+            if 0 <= v and v < n and par[v] == -1 and v != root:
+                par[v] = u
+                q.push(v)
+    return par
+
+# بلندی درخت ریشه‌دار از root: بیشترین فاصلهٔ یالی از root روی یال‌های رو به جلو
+# root بیرون از گراف ۱- است؛ گره‌های دست‌نیافتنی در شمارش نمی‌آیند
+pub fn tree_height(adj: [[Int]], root: Int) -> Int:
+    if root < 0 or len(adj) <= root:
+        return -1
+    let dist = bfs_dist(adj, root)
+    var h = 0
+    for d in dist:
+        if h < d:
+            h = d
+    return h
