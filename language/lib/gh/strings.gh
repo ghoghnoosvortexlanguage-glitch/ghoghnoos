@@ -917,3 +917,80 @@ pub fn join_with(xs: [Str], sep: Str) -> Str:
         out = out + xs[i]
         i = i + 1
     return out
+
+# گام ۴۱۹: سه ابزار دیگر روی متن — بازچینش پاراگراف، بریدن از میانه و تودرتوی آویزان.
+#   reflow("a  b\nc", 10)             # "a b c" یک پاراگراف یک‌تکه
+#   truncate_middle("report-2026-final.json", 14)    # "report…l.json"
+#   hang_indent("الف ب پ ت", 8, 2)    # خط اول بی‌تو، خط‌های بعد با دو فاصله
+
+# پاراگراف‌ها را دوباره می‌چیند: فاصله‌های پشت‌سرهم و خط‌های درون پاراگراف یکی می‌شوند و
+# هر پاراگراف تا عرض `width` شکسته می‌شود. مرز پاراگراف یک خط خالی است و همان‌جا می‌مانَد.
+# عرض صفر یا منفی فقط فاصله‌ها را جمع می‌کند و نمی‌شکند.
+pub fn reflow(text: Str, width: Int) -> Str:
+    var out: [Str] = []
+    var buf = ""
+    var i = 0
+    let ls = split_lines(text)
+    while i < len(ls):
+        let l = ls[i]
+        if is_blank(l):
+            if buf != "":
+                if width > 0:
+                    for w in wrap_lines(buf, width):
+                        out.push(w)
+                else:
+                    out.push(buf)
+                buf = ""
+            out.push("")
+        else:
+            let t = collapse_ws(l)
+            if buf == "":
+                buf = t
+            else:
+                buf = buf + " " + t
+        i = i + 1
+    if buf != "":
+        if width > 0:
+            for w in wrap_lines(buf, width):
+                out.push(w)
+        else:
+            out.push(buf)
+    return out.join("\n")
+
+# متن بلندتر از `width` را از میانه می‌بُرد و «…» جایش می‌گذارد: سر و ته هر دو می‌مانَد،
+# چون در نشانی و نام فایل ته رشته معنادار است. طول خروجی هرگز از `width` نمی‌گذرد و
+# `width` کمتر از ۲ ممکن نیست (جای «…» تنها). متن کوتاه‌تر یا هم‌اندازه دست‌نخورده می‌مانَد.
+pub fn truncate_middle(s: Str, width: Int) -> Str:
+    if width <= 0:
+        return ""
+    if len(s) <= width:
+        return s
+    if width == 1:
+        return "…"
+    let keep = width - 1
+    let head = keep - keep / 2
+    let tail = keep / 2
+    return substr(s, 0, head) + "…" + substr(s, len(s) - tail, tail)
+
+# شکستن متن با تودرتوی آویزان: متن با عرض `width` شکسته می‌شود، خط اول از ستون صفر
+# می‌آید و خط‌های بعد با `indent` فاصله تو می‌روند. عرض پیش از افزودن تو سنجیده می‌شود،
+# پس خط‌های بعدی به‌اندازهٔ همان تو از `width` می‌گذرند؛ اگر سقف سخت می‌خواهید `width` را
+# به‌اندازهٔ `indent` کمتر بدهید. برای فهرست‌های نقطه‌ای و تعریف‌ها به کار می‌آید.
+# `indent` منفی صفر گرفته می‌شود و عرض صفر یا منفی متن را دست‌نخورده می‌دهد.
+pub fn hang_indent(text: Str, width: Int, indent: Int) -> Str:
+    var ind = 0
+    if indent > 0:
+        ind = indent
+    if width <= 0:
+        return text
+    let ls = wrap_lines(text, width)
+    var out: [Str] = []
+    var pad = str_repeat(" ", ind)
+    var i = 0
+    while i < len(ls):
+        if i == 0:
+            out.push(ls[i])
+        else:
+            out.push(pad + ls[i])
+        i = i + 1
+    return out.join("\n")
