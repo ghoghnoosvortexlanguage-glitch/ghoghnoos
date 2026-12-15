@@ -286,3 +286,42 @@ pub fn geo_hull(points: [[Int]]) -> [[Int]]:
 
 pub fn geo_hull_area2(points: [[Int]]) -> Int:
     return geo_abs_area2(geo_hull(points))
+
+# برخورد دو پاره‌خط بسته، شامل مماس‌شدن و هم‌پوشانی هم‌راستا.
+pub fn geo_segments_cross(ax: Int, ay: Int, bx: Int, by: Int, cx: Int, cy: Int, dx: Int, dy: Int) -> Bool:
+    let d1 = geo_orient(cx, cy, dx, dy, ax, ay)
+    let d2 = geo_orient(cx, cy, dx, dy, bx, by)
+    let d3 = geo_orient(ax, ay, bx, by, cx, cy)
+    let d4 = geo_orient(ax, ay, bx, by, dx, dy)
+    if ((d1 > 0 and d2 < 0) or (d1 < 0 and d2 > 0)) and ((d3 > 0 and d4 < 0) or (d3 < 0 and d4 > 0)):
+        return true
+    if d1 == 0 and geo_on_segment(cx, cy, dx, dy, ax, ay):
+        return true
+    if d2 == 0 and geo_on_segment(cx, cy, dx, dy, bx, by):
+        return true
+    if d3 == 0 and geo_on_segment(ax, ay, bx, by, cx, cy):
+        return true
+    if d4 == 0 and geo_on_segment(ax, ay, bx, by, dx, dy):
+        return true
+    return false
+
+# عدد پیچش نقطه نسبت به چندضلعی: هر دور کامل مثبت یک است؛ نقطه روی ضلع صفر نمی‌شود
+# (برای پاسخ داخل/خارج geo_inside است، این برای شمار دورهاست، مثلاً در مسیرهای خودپیچان)
+pub fn geo_winding(poly: [[Int]], x: Int, y: Int) -> Int:
+    let n = len(poly)
+    var w = 0
+    var i = 0
+    while i < n:
+        let ax = geo_vertex_x(poly, i)
+        let ay = geo_vertex_y(poly, i)
+        let bx = geo_vertex_x(poly, (i + 1) % n)
+        let by = geo_vertex_y(poly, (i + 1) % n)
+        if ay <= y:
+            if by > y:
+                if geo_cross(ax, ay, bx, by, x, y) > 0:
+                    w = w + 1
+        elif by <= y:
+            if geo_cross(ax, ay, bx, by, x, y) < 0:
+                w = w - 1
+        i = i + 1
+    return w
