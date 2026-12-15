@@ -15660,3 +15660,33 @@ false false
 - `mat_sub(a, [[1, 1]])` فهرست تهی می‌دهد چون بُعدها یکی نیستند؛ تفریق هیچ‌وقت خطا نمی‌دهد.
 - `mat_is_diagonal` مربع‌بودن را شرط می‌کند، پس ماتریس ۲×۳ با ستون سوم صفر هم `false` است.
 - `mat_is_identity` روی `mat_identity(3)` درست و روی ماتریسی که یک عنصر قطرش ۲ است نادرست می‌شود.
+
+## مرجع ۳۴۱ — مثلثی بودن و تهی بودن: `mat_is_upper`، `mat_is_lower` و `mat_is_zero`
+
+`mat_is_upper` و `mat_is_lower` مثلثی‌بودن را می‌پرسند: ماتریس باید مربع باشد و همهٔ درایه‌های یک‌سوی قطر اصلی صفر. ماتریس قطری هم بالامثلثی است هم پایین‌مثلثی. `mat_is_zero` تنها می‌پرسد آیا هیچ درایه‌ای صفر نیست — برای ماتریس تهی که درایه‌ای ندارد `true` می‌دهد، برخلاف دو تابع مثلثی که ماتریس تهی را `false` می‌گیرند.
+
+```ghoghnoos
+import gh.matrix
+
+fn main():
+    let u: [[Int]] = [[1, 2, 3], [0, 4, 5], [0, 0, 6]]
+    let l: [[Int]] = [[1, 0, 0], [7, 2, 0], [8, 9, 3]]
+    let d: [[Int]] = [[1, 0], [0, 2]]
+    print(mat_is_upper(u), mat_is_upper(l), mat_is_upper(d))
+    print(mat_is_lower(l), mat_is_lower(u), mat_is_lower(d))
+    print(mat_is_upper([[1, 2]]), mat_is_lower([]), mat_is_upper([]))
+    print(mat_is_zero([[0, 0], [0, 0]]), mat_is_zero([[0, 1]]))
+    print(mat_is_zero([]), mat_is_zero([[0], []]))
+main()
+```
+```text
+true false true
+true false true
+false false false
+true false
+true true
+```
+
+- `mat_is_upper(d)` و `mat_is_lower(d)` هر دو درست‌اند: ماتریس قطری هم بالامثلثی است هم پایین‌مثلثی.
+- سطرِ تنها `[[1, 2]]` مربع نیست، پس هر دو پرسش مثلثی `false` می‌دهند.
+- `mat_is_zero` برخلاف توابع مثلثی ماتریس تهی و ماتریس با سطر تهی را `true` می‌گیرد، چون درایه‌ای برای نارضایتی ندارد.

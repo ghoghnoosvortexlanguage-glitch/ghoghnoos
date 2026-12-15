@@ -18,6 +18,8 @@
 #   mat_minor(m, r, c)          # ریز حذف سطر r و ستون c؛ خارج از بازه ← ماتریس تهی
 #   mat_det(m)                  # دترمینان عمومی با الگوریتم بریس (صحیح دقیق)؛ نامربع ۰
 #   mat_pow(m, k)               # توان ماتریسی k≥0 با توان‌رسانی سریع؛ نامربع یا k منفی ← تهی
+#   mat_is_diagonal(m)          # قطری: مربع و همهٔ درایه‌های بیرون قطر صفر
+#   mat_is_identity(m)          # همانی: مربع، قطر یک و بقیه صفر
 # قاعده‌ها: هیچ تابعی ورودی را در جا تغییر نمی‌دهد و هر خروجی فهرست تازه است.
 # سطر ناهم‌دراز در ورودی پذیرفته نمی‌شود: mat_rows/mat_cols تنها سطر نخست را می‌شمارند و
 # توابعی که درایهٔ بیرون از سطر می‌خواهند آن را ۰ می‌گیرند تا خواندن از بازه بیرون نزند.
@@ -403,6 +405,9 @@ pub fn mat_is_diagonal(m: [[Int]]) -> Bool:
         i = i + 1
     return true
 
+#   mat_is_upper(m)             # بالامثلثی: مربع و همهٔ درایه‌های زیر قطر صفر
+#   mat_is_lower(m)             # پایین‌مثلثی: مربع و همهٔ درایه‌های بالای قطر صفر
+#   mat_is_zero(m)              # همهٔ درایه‌ها صفر؛ ماتریس تهی درست است
 # همانی یعنی مربع، همهٔ عناصر قطر اصلی یک و بقیه صفر؛ ماتریس تهی نادرست است.
 pub fn mat_is_identity(m: [[Int]]) -> Bool:
     let r = mat_rows(m)
@@ -414,5 +419,51 @@ pub fn mat_is_identity(m: [[Int]]) -> Bool:
     while i < r:
         if m[i][i] != 1:
             return false
+        i = i + 1
+    return true
+
+# بالامثلثی یعنی مربع و همهٔ درایه‌های سطر i ستون j با j < i صفر؛ ماتریس تهی نادرست است.
+pub fn mat_is_upper(m: [[Int]]) -> Bool:
+    let r = mat_rows(m)
+    if r == 0:
+        return false
+    if r != mat_cols(m):
+        return false
+    var i = 0
+    while i < r:
+        var j = 0
+        while j < i:
+            if m[i][j] != 0:
+                return false
+            j = j + 1
+        i = i + 1
+    return true
+
+# پایین‌مثلثی یعنی مربع و همهٔ درایه‌های سطر i ستون j با j > i صفر؛ ماتریس تهی نادرست است.
+pub fn mat_is_lower(m: [[Int]]) -> Bool:
+    let r = mat_rows(m)
+    if r == 0:
+        return false
+    if r != mat_cols(m):
+        return false
+    var i = 0
+    while i < r:
+        var j = i + 1
+        while j < r:
+            if m[i][j] != 0:
+                return false
+            j = j + 1
+        i = i + 1
+    return true
+
+# تهی‌بودن: همهٔ درایه‌ها صفر. ماتریس بدون سطر یا با سطر تهی درست است چون درایه‌ای ندارد.
+pub fn mat_is_zero(m: [[Int]]) -> Bool:
+    var i = 0
+    while i < mat_rows(m):
+        var j = 0
+        while j < len(m[i]):
+            if m[i][j] != 0:
+                return false
+            j = j + 1
         i = i + 1
     return true
