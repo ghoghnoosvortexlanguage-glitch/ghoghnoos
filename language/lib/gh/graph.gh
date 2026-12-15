@@ -947,3 +947,44 @@ pub fn topo_sort(adj: [[Int]]) -> [Int]:
                 deg[v] = deg[v] - 1
         k = k + 1
     return order
+
+# مسیر بحرانی: بلندترین مسیر گراف بی‌دور (به شمار یال)
+# بر پایهٔ مرتب‌سازی توپولوژیک؛ گره پایانی، کوچک‌ترین اندیسِ بیشینه است تا خروجی یکتا بماند
+# گراف تهی یا دارای دور فهرست تهی می‌دهد؛ یال به گرهٔ بیرون نادیده گرفته می‌شود
+pub fn critical_path(adj: [[Int]]) -> [Int]:
+    let n = len(adj)
+    if n == 0:
+        return []
+    let order = topo_sort(adj)
+    if len(order) == 0:
+        return []
+    var dist: [Int] = []
+    var prev: [Int] = []
+    var i = 0
+    while i < n:
+        dist.push(0)
+        prev.push(-1)
+        i = i + 1
+    var k = n - 1
+    while k >= 0:
+        let u = order[k]
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                if dist[v] + 1 > dist[u]:
+                    dist[u] = dist[v] + 1
+                    prev[u] = v
+        k = k - 1
+    var end = 0
+    var j = 1
+    while j < n:
+        if dist[j] > dist[end]:
+            end = j
+        j = j + 1
+    if dist[end] == 0:
+        return [end]
+    var path: [Int] = []
+    var cur = end
+    while cur != -1:
+        path.push(cur)
+        cur = prev[cur]
+    return path
