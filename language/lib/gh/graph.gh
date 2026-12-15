@@ -1191,3 +1191,65 @@ pub fn transitive_closure(adj: [[Int]]) -> [[Int]]:
         out.push(reaches(adj, u))
         u = u + 1
     return out
+
+# ---------------------------- کاهش تراگذری و شمار مسیر ----------------------------
+# کاهش تراگذری: سبک‌ترین زیرگرافی که همهٔ مسیرها را نگه می‌دارد
+# یال u→v تنها وقتی می‌ماند که مسیری با دست‌کم دو یال از u به v نباشد
+# گراف تهی یا دارای دور فهرست تهی می‌دهد؛ یال به گرهٔ بیرون نادیده گرفته می‌شود
+pub fn transitive_reduction(adj: [[Int]]) -> [[Int]]:
+    let n = len(adj)
+    if n == 0 or has_cycle(adj):
+        return []
+    var out: [[Int]] = []
+    var u = 0
+    while u < n:
+        # گره‌هایی که از u با دست‌کم دو یال در دسترس‌اند: بسط فرزندان و بعد دنباله‌شان
+        var far: [Bool] = []
+        var k = 0
+        while k < n:
+            far.push(false)
+            k = k + 1
+        var q: [Int] = []
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                for w in adj[v]:
+                    if 0 <= w and w < n and not far[w]:
+                        far[w] = true
+                        q.push(w)
+        var head = 0
+        while head < len(q):
+            let x = q[head]
+            head = head + 1
+            for w in adj[x]:
+                if 0 <= w and w < n and not far[w]:
+                    far[w] = true
+                    q.push(w)
+        var row: [Int] = []
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                if not far[v]:
+                    row.push(v)
+        out.push(row)
+        u = u + 1
+    return out
+
+# شمار مسیرهای یکتا از src تا هر گره در گراف بی‌دور
+# خود src یک راه است (مسیر تهی)؛ گرهٔ دست‌نیافتنی صفر می‌گیرد
+# گراف تهی، دارای دور یا سرچشمهٔ بیرون فهرست تهی می‌دهد؛ یال به گرهٔ بیرون نادیده گرفته می‌شود
+pub fn path_counts(adj: [[Int]], src: Int) -> [Int]:
+    let n = len(adj)
+    var out: [Int] = []
+    if n == 0 or src < 0 or n <= src or has_cycle(adj):
+        return out
+    let order = topo_sort(adj)
+    var counts: [Int] = []
+    var i = 0
+    while i < n:
+        counts.push(0)
+        i = i + 1
+    counts[src] = 1
+    for u in order:
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                counts[v] = counts[v] + counts[u]
+    return counts
