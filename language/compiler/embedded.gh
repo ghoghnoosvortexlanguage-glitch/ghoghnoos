@@ -23404,6 +23404,37 @@ fn emb_48() -> Str:
     p.push("        return INT_MAX_64")
     p.push("    return INT_MIN_64")
     p.push("")
+    p.push("# تقسیم با بازبینی. سنجیده شد (۱۴۰۴-۰۹-۲۵): تقسیم بومی بر صفر و MIN / -1")
+    p.push("# در هر دو موتور خطای زمان اجرا می‌دهند، پس هر دو پیش از تقسیم رد می‌شوند.")
+    p.push("pub fn checked_div(a: Int, b: Int) -> Option[Int]:")
+    p.push("    if b == 0:")
+    p.push("        return None")
+    p.push("    if a == INT_MIN_64 and b == -1:")
+    p.push("        return None")
+    p.push("    return Some(a / b)")
+    p.push("")
+    p.push("# باقیمانده با بازبینی. سنجیده شد: باقیمانده بر صفر خطاست ولی MIN % -1 صفر است.")
+    p.push("pub fn checked_rem(a: Int, b: Int) -> Option[Int]:")
+    p.push("    if b == 0:")
+    p.push("        return None")
+    p.push("    return Some(a % b)")
+    p.push("")
+    p.push("# نفی اشباعی: نفیِ MIN خود MIN نیست و به مرز بالا می‌چسبد")
+    p.push("pub fn saturating_neg(a: Int) -> Int:")
+    p.push("    if a == INT_MIN_64:")
+    p.push("        return INT_MAX_64")
+    p.push("    return 0 - a")
+    p.push("")
+    p.push("# |a - b| بی‌سرریز: تفاضل پیش از کم‌کردن سنجیده می‌شود و از INT_MAX نمی‌گذرد")
+    p.push("pub fn abs_diff(a: Int, b: Int) -> Int:")
+    p.push("    if a >= b:")
+    p.push("        if b < 0 and a > INT_MAX_64 + b:")
+    p.push("            return INT_MAX_64")
+    p.push("        return a - b")
+    p.push("    if a < 0 and b > INT_MAX_64 + a:")
+    p.push("        return INT_MAX_64")
+    p.push("    return b - a")
+    p.push("")
     return p.join("\n")
 
 fn emb_49() -> Str:
@@ -50777,7 +50808,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "352464520-626960888"
+    return "757721202-1342635"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

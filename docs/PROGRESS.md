@@ -2007,7 +2007,8 @@
 - **یافتهٔ دوم:** عدد `-9223372036854775808` را نمی‌شود مستقیم نوشت («عدد صحیح خیلی بزرگ است»)، چون عدد پیش از اعمال علامت تجزیه می‌شود؛ پس `INT_MIN_64 = -9223372036854775807 - 1` تعریف شد.
 - **مقادیر سنجیده‌شده با اجرای واقعی:** `checked_add(MAX,1)` ← `None`، `checked_add(MAX,-1)` ← `Some(9223372036854775806)`، `checked_add(MIN,-1)` ← `None`، `checked_sub(0,MIN)` ← `None`، `checked_mul(2^62,2)` ← `None`، `checked_mul(-2^62,2)` ← `Some(MIN)`، `checked_neg(MIN)` ← `None`؛ `wrapping_add(MAX,1)` ← `MIN`، `wrapping_add(MIN,-1)` ← `MAX`، `wrapping_add(MIN,MIN)` ← `0`، `wrapping_add(2^62,2^62)` ← `MIN`، `wrapping_mul(MAX,2)` ← `-2`، `wrapping_mul(MIN,2)` ← `0`، `wrapping_mul(MIN,3)` ← `MIN`، `wrapping_neg(MIN)` ← `MIN`؛ `saturating_add(MAX,5)` ← `MAX`، `saturating_sub(MIN,5)` ← `MIN`، `saturating_mul(MAX,-2)` ← `MIN`. همه با حساب مستقل ۶۴بیتی مقایسه و برابر شدند.
 - **آزمون:** آموزش مرجع ۲۸۳ نمونهٔ اجراشده با همین خروجی دارد؛ دروازه‌های پروژه روی همین کد اجرا شد.
-- **باز:** انواع اندازه‌دار (`i32`، `u8`، …) در تحلیل‌گر نیست و این برش آن را نمی‌پوشاند؛ `checked_div` عمداً نیامد چون تقسیم بومی هنگام صفر و `MIN / -1` چه می‌کند هنوز سنجیده نشده است.
+- **باز:** انواع اندازه‌دار (`i32`، `u8`، …) در تحلیل‌گر نیست و این برش آن را نمی‌پوشاند.
+- **تکمیل در برش ۴۲۵ (2026-12-15):** `checked_div` و `checked_rem` با اندازه‌گیری واقعی آمدند: تقسیم بومی بر صفر («تقسیم بر صفر») و `MIN / -1` («سرریز عدد صحیح») در هر دو موتور خطای زمان اجرا می‌دهند و در `checked_div` پیش از عمل رد می‌شوند؛ `MIN % -1` خطا نیست و صفر است. همراه با `saturating_neg` و `abs_diff`.
 
 ## G314 برش ۲۰ — `gh.interval`: بازهٔ بسته و پوشش — 2026-12-13
 - **افزوده:** ماژول تازهٔ `language/lib/gh/interval.gh`: `iv_make`، `iv_empty`، `iv_len`، `iv_has`، `iv_clamp`، `iv_overlap`، `iv_merge`، `iv_merge_all`، `iv_span`، `iv_covered_len`، `iv_gaps`، `iv_within`؛ بازه فهرست دو عضوی `[lo, hi]` و بازهٔ تهی فهرست تهی.

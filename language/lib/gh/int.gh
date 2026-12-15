@@ -184,3 +184,34 @@ pub fn saturating_mul(a: Int, b: Int) -> Int:
     if (a > 0 and b > 0) or (a < 0 and b < 0):
         return INT_MAX_64
     return INT_MIN_64
+
+# تقسیم با بازبینی. سنجیده شد (۱۴۰۴-۰۹-۲۵): تقسیم بومی بر صفر و MIN / -1
+# در هر دو موتور خطای زمان اجرا می‌دهند، پس هر دو پیش از تقسیم رد می‌شوند.
+pub fn checked_div(a: Int, b: Int) -> Option[Int]:
+    if b == 0:
+        return None
+    if a == INT_MIN_64 and b == -1:
+        return None
+    return Some(a / b)
+
+# باقیمانده با بازبینی. سنجیده شد: باقیمانده بر صفر خطاست ولی MIN % -1 صفر است.
+pub fn checked_rem(a: Int, b: Int) -> Option[Int]:
+    if b == 0:
+        return None
+    return Some(a % b)
+
+# نفی اشباعی: نفیِ MIN خود MIN نیست و به مرز بالا می‌چسبد
+pub fn saturating_neg(a: Int) -> Int:
+    if a == INT_MIN_64:
+        return INT_MAX_64
+    return 0 - a
+
+# |a - b| بی‌سرریز: تفاضل پیش از کم‌کردن سنجیده می‌شود و از INT_MAX نمی‌گذرد
+pub fn abs_diff(a: Int, b: Int) -> Int:
+    if a >= b:
+        if b < 0 and a > INT_MAX_64 + b:
+            return INT_MAX_64
+        return a - b
+    if a < 0 and b > INT_MAX_64 + a:
+        return INT_MAX_64
+    return b - a
