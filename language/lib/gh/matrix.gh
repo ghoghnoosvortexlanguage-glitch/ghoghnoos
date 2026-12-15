@@ -14,6 +14,10 @@
 #   mat_det2(m)                 # دترمینان ۲×۲؛ ابعاد دیگر ۰
 #   mat_det3(m)                 # دترمینان ۳×۳؛ ابعاد دیگر ۰
 #   mat_sum(m)                  # جمع همهٔ درایه‌ها
+#   mat_vec_mul(m, v)           # ضرب ماتریس در بردار؛ ناسازگاری ابعاد ← فهرست تهی
+#   mat_minor(m, r, c)          # ریز حذف سطر r و ستون c؛ خارج از بازه ← ماتریس تهی
+#   mat_det(m)                  # دترمینان عمومی با الگوریتم بریس (صحیح دقیق)؛ نامربع ۰
+#   mat_pow(m, k)               # توان ماتریسی k≥0 با توان‌رسانی سریع؛ نامربع یا k منفی ← تهی
 # قاعده‌ها: هیچ تابعی ورودی را در جا تغییر نمی‌دهد و هر خروجی فهرست تازه است.
 # سطر ناهم‌دراز در ورودی پذیرفته نمی‌شود: mat_rows/mat_cols تنها سطر نخست را می‌شمارند و
 # توابعی که درایهٔ بیرون از سطر می‌خواهند آن را ۰ می‌گیرند تا خواندن از بازه بیرون نزند.
@@ -184,4 +188,111 @@ pub fn mat_sum(m: [[Int]]) -> Int:
             acc = acc + m[i][j]
             j = j + 1
         i = i + 1
+    return acc
+
+pub fn mat_vec_mul(m: [[Int]], v: [Int]) -> [Int]:
+    var out: [Int] = []
+    let inner = mat_cols(m)
+    if inner != len(v):
+        return out
+    var i = 0
+    while i < len(m):
+        var acc = 0
+        var t = 0
+        while t < inner:
+            acc = acc + mat_at(m, i, t) * v[t]
+            t = t + 1
+        out.push(acc)
+        i = i + 1
+    return out
+
+pub fn mat_minor(m: [[Int]], r: Int, c: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    if r < 0 or r >= len(m):
+        return out
+    if len(m) == 0 or c < 0 or c >= len(m[0]):
+        return out
+    var i = 0
+    while i < len(m):
+        if i != r:
+            var line: [Int] = []
+            var j = 0
+            while j < len(m[i]):
+                if j != c:
+                    line.push(m[i][j])
+                j = j + 1
+            out.push(line)
+        i = i + 1
+    return out
+
+pub fn mat_det(m: [[Int]]) -> Int:
+    # الگوریتم بریس: دترمینان صحیح دقیق، بدون کسر و بدون گردکردن
+    let n = mat_rows(m)
+    if n != mat_cols(m) or n == 0:
+        return 0
+    if n == 1:
+        return m[0][0]
+    var a: [[Int]] = []
+    var i = 0
+    while i < n:
+        var line: [Int] = []
+        var j = 0
+        while j < n:
+            line.push(mat_at(m, i, j))
+            j = j + 1
+        a.push(line)
+        i = i + 1
+    var sign = 1
+    var det = 1
+    var k = 0
+    while k < n:
+        # هر ستون با جای‌گشت سطر پیش می‌رود؛ صفر در قطر یعنی دترمینان صفر
+        if a[k][k] == 0:
+            var r = k + 1
+            while r < n and a[r][k] == 0:
+                r = r + 1
+            if r == n:
+                return 0
+            var t = a[k]
+            a[k] = a[r]
+            a[r] = t
+            sign = -sign
+        var i2 = k + 1
+        while i2 < n:
+            var j2 = k + 1
+            while j2 < n:
+                # تقسیم دقیق است: باقیماندهٔ بریس همیشه صفر می‌ماند
+                a[i2][j2] = (a[i2][j2] * a[k][k] - a[i2][k] * a[k][j2]) / det
+                j2 = j2 + 1
+            a[i2][k] = 0
+            i2 = i2 + 1
+        det = a[k][k]
+        k = k + 1
+    return sign * a[n - 1][n - 1]
+
+pub fn mat_pow(m: [[Int]], k: Int) -> [[Int]]:
+    # توان ماتریسی با توان‌رسانی سریع؛ ماتریس نامربع یا توان منفی ← ماتریس تهی
+    let n = mat_rows(m)
+    var out: [[Int]] = []
+    if n != mat_cols(m) or k < 0:
+        return out
+    if k == 0:
+        return mat_identity(n)
+    var base: [[Int]] = []
+    var i = 0
+    while i < n:
+        var line: [Int] = []
+        var j = 0
+        while j < n:
+            line.push(mat_at(m, i, j))
+            j = j + 1
+        base.push(line)
+        i = i + 1
+    var acc = mat_identity(n)
+    var e = k
+    while e > 0:
+        if e % 2 == 1:
+            acc = mat_mul(acc, base)
+        base = mat_mul(base, base)
+        e = e / 2
     return acc
