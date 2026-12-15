@@ -1062,3 +1062,91 @@ pub fn dag_longest_dist(adj: [[Int]], src: Int) -> [Int]:
                     if dist[u] + 1 > dist[v]:
                         dist[v] = dist[u] + 1
     return dist
+
+# ---------------------------- پل و رأس مفصل ----------------------------
+# شمار مؤلفه‌های پیوندیِ گراف بی‌جهت‌شده، با چشم‌پوشی از گرهٔ skip
+# skip بیرون از بازه یعنی هیچ گره‌ای برداشته نمی‌شود؛ یال‌های به گرهٔ برداشته‌شده نمی‌رسند
+fn comp_count_without(adj: [[Int]], skip: Int) -> Int:
+    let n = len(adj)
+    var und: [[Int]] = []
+    var i = 0
+    while i < n:
+        var row: [Int] = []
+        und.push(row)
+        i = i + 1
+    var u = 0
+    while u < n:
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                und[u].push(v)
+                und[v].push(u)
+        u = u + 1
+    var seen: [Bool] = []
+    var k = 0
+    while k < n:
+        seen.push(false)
+        k = k + 1
+    var count = 0
+    var s = 0
+    while s < n:
+        if s != skip and not seen[s]:
+            count = count + 1
+            seen[s] = true
+            var q: [Int] = [s]
+            var head = 0
+            while head < len(q):
+                let x = q[head]
+                head = head + 1
+                for v in und[x]:
+                    if v != skip and not seen[v]:
+                        seen[v] = true
+                        q.push(v)
+        s = s + 1
+    return count
+
+# حذف یک رخداد از یال u—v در نسخهٔ کپی؛ یال موازی دوم سر جای خود می‌ماند
+fn without_edge(adj: [[Int]], u: Int, v: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    var i = 0
+    while i < len(adj):
+        var row: [Int] = []
+        var dropped = false
+        for x in adj[i]:
+            if not dropped and ((i == u and x == v) or (i == v and x == u)):
+                dropped = true
+            else:
+                row.push(x)
+        out.push(row)
+        i = i + 1
+    return out
+
+# یال‌های پل: برداشتنشان شمار مؤلفه‌های پیوندی را زیاد می‌کند
+# گراف بی‌جهت گرفته می‌شود؛ حلقه و یال موازی هرگز پل نیستند
+# خروجی به ترتیب گرهٔ کوچک‌تر و سپس ترتیب نوشتن همسایه‌هاست
+pub fn bridges(adj: [[Int]]) -> [[Int]]:
+    let n = len(adj)
+    var out: [[Int]] = []
+    let base = comp_count_without(adj, -1)
+    var u = 0
+    while u < n:
+        for v in adj[u]:
+            if 0 <= v and v < n and u < v:
+                if comp_count_without(without_edge(adj, u, v), -1) > base:
+                    out.push([u, v])
+        u = u + 1
+    return out
+
+# رأس‌های مفصل: برداشتنشان شمار مؤلفه‌های پیوندی را زیاد می‌کند
+# گرهٔ تنها (بدون یال) رأس مفصل نیست؛ خروجی صعودی و بدون تکرار است
+pub fn articulation_points(adj: [[Int]]) -> [Int]:
+    let n = len(adj)
+    var out: [Int] = []
+    if n == 0:
+        return out
+    let base = comp_count_without(adj, -1)
+    var v = 0
+    while v < n:
+        if comp_count_without(adj, v) > base:
+            out.push(v)
+        v = v + 1
+    return out
