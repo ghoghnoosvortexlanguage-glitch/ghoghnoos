@@ -834,3 +834,44 @@ pub fn dist_matrix(adj: [[Int]]) -> [[Int]]:
         out.push(bfs_dist(adj, i))
         i = i + 1
     return out
+
+# برون‌مرکزی هر گره: دورترین گره دست‌نیافتنی است، پس تنها فاصله‌های رسیده شمرده می‌شوند
+# گرهی که به هیچ گرهی نمی‌رسد (و خودش تنهاست) برون‌مرکزی ۰ دارد؛ خروجی به ترتیب شمار گره
+pub fn eccentricity_of(adj: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < len(adj):
+        let d = bfs_dist(adj, i)
+        var e = 0
+        for x in d:
+            if e < x:
+                e = x
+        out.push(e)
+        i = i + 1
+    return out
+
+# شعاع گراف: کمترین برون‌مرکزی؛ گراف تهی ۱- می‌دهد
+pub fn graph_radius(adj: [[Int]]) -> Int:
+    if len(adj) == 0:
+        return -1
+    let ecc = eccentricity_of(adj)
+    var r = ecc[0]
+    for e in ecc:
+        if e < r:
+            r = e
+    return r
+
+# مرکز گراف: همهٔ گره‌هایی که برون‌مرکزیشان برابر شعاع است، به ترتیب شمار گره
+# گراف تهی فهرست تهی می‌دهد
+pub fn graph_center(adj: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    if len(adj) == 0:
+        return out
+    let r = graph_radius(adj)
+    let ecc = eccentricity_of(adj)
+    var i = 0
+    while i < len(ecc):
+        if ecc[i] == r:
+            out.push(i)
+        i = i + 1
+    return out
