@@ -1253,3 +1253,165 @@ pub fn path_counts(adj: [[Int]], src: Int) -> [Int]:
             if 0 <= v and v < n:
                 counts[v] = counts[v] + counts[u]
     return counts
+
+# ---------------------------- مسیر اویلر ----------------------------
+# درجهٔ خروجی هر گره؛ یال به گرهٔ بیرون از بازه شمرده نمی‌شود
+fn out_deg_all(adj: [[Int]]) -> [Int]:
+    let n = len(adj)
+    var out: [Int] = []
+    var i = 0
+    while i < n:
+        out.push(0)
+        i = i + 1
+    var u = 0
+    while u < n:
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                out[u] = out[u] + 1
+        u = u + 1
+    return out
+
+# درجهٔ ورودی هر گره؛ همان قاعدهٔ یال معتبر
+fn in_deg_all(adj: [[Int]]) -> [Int]:
+    let n = len(adj)
+    var out: [Int] = []
+    var i = 0
+    while i < n:
+        out.push(0)
+        i = i + 1
+    var u = 0
+    while u < n:
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                out[v] = out[v] + 1
+        u = u + 1
+    return out
+
+# گره‌های دارای یال باید در یک تکهٔ همبند (بی‌جهت) باشند
+fn euler_one_piece(adj: [[Int]], outs: [Int], ins: [Int]) -> Bool:
+    let n = len(adj)
+    var first = -1
+    var live = 0
+    var i = 0
+    while i < n:
+        if 0 < outs[i] or 0 < ins[i]:
+            if first < 0:
+                first = i
+            live = live + 1
+        i = i + 1
+    if first < 0:
+        return true
+    let und = undirected_of(adj)
+    var seen: [Bool] = []
+    i = 0
+    while i < n:
+        seen.push(false)
+        i = i + 1
+    seen[first] = true
+    var q: [Int] = [first]
+    var head = 0
+    var count = 1
+    while head < len(q):
+        let u = q[head]
+        head = head + 1
+        for v in und[u]:
+            if not seen[v]:
+                seen[v] = true
+                count = count + 1
+                q.push(v)
+    return count == live
+
+# آیا همهٔ یال‌ها با یک پیمایش، هر یال درست یک بار، پیمودنی‌اند؟
+# شرط: گره‌های دارای یال یک‌تکه باشند و درجه‌ها جز یک آغاز (out−in=1) و یک پایان (in−out=1) برابر
+# گراف تهی یالی ندارد و نادرست است؛ گراف تک‌گرهی بی‌یال مسیر تهی دارد و درست
+pub fn has_euler_path(adj: [[Int]]) -> Bool:
+    let n = len(adj)
+    if n == 0:
+        return false
+    let outs = out_deg_all(adj)
+    let ins = in_deg_all(adj)
+    var starts = 0
+    var ends = 0
+    var i = 0
+    while i < n:
+        let d = outs[i] - ins[i]
+        if d == 1:
+            starts = starts + 1
+        if d == -1:
+            ends = ends + 1
+        if 1 < d or d < -1:
+            return false
+        i = i + 1
+    if 1 < starts or 1 < ends or starts != ends:
+        return false
+    return euler_one_piece(adj, outs, ins)
+
+# دنبالهٔ گره‌های مسیر اویلر؛ هر یال یک بار، پس طولش یکی بیش از شمار یال‌های معتبر است
+# آغاز همان گرهٔ out−in=1 است و در دور، کوچک‌ترین گرهٔ دارای یال؛ ناممکن یعنی فهرست تهی
+pub fn euler_path(adj: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    let n = len(adj)
+    if n == 0 or not has_euler_path(adj):
+        return out
+    let outs = out_deg_all(adj)
+    let ins = in_deg_all(adj)
+    var start = -1
+    var first = -1
+    var i = 0
+    while i < n:
+        if outs[i] - ins[i] == 1:
+            start = i
+        if first < 0 and (0 < outs[i] or 0 < ins[i]):
+            first = i
+        i = i + 1
+    if start < 0:
+        start = first
+    if start < 0:
+        start = 0
+    # نسخهٔ کاری یال‌ها با نشانگر خواندن هر سطر، به‌جای حذف یال
+    var work: [[Int]] = []
+    var ptr: [Int] = []
+    var u = 0
+    while u < n:
+        var row: [Int] = []
+        for v in adj[u]:
+            if 0 <= v and v < n:
+                row.push(v)
+        work.push(row)
+        ptr.push(0)
+        u = u + 1
+    var stack: [Int] = [start]
+    var sp = 0
+    var rev: [Int] = []
+    while 0 <= sp:
+        let x = stack[sp]
+        if ptr[x] < len(work[x]):
+            let y = work[x][ptr[x]]
+            ptr[x] = ptr[x] + 1
+            sp = sp + 1
+            if sp < len(stack):
+                stack[sp] = y
+            else:
+                stack.push(y)
+        else:
+            rev.push(x)
+            sp = sp - 1
+    var k = len(rev) - 1
+    while 0 <= k:
+        out.push(rev[k])
+        k = k - 1
+    return out
+
+# دور اویلر: پیمایشی که هر یال یک بار و به همان گرهٔ آغاز برگردد
+# بدون دور، فهرست تهی؛ گراف تک‌گرهی بی‌یال دور تهی دارد و [0] می‌دهد
+pub fn euler_circuit(adj: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    let n = len(adj)
+    if n == 0:
+        return out
+    let p = euler_path(adj)
+    if len(p) == 0:
+        return out
+    if p[0] == p[len(p) - 1]:
+        return p
+    return out
