@@ -1015,3 +1015,87 @@ pub fn smoothstep(e0: Float, e1: Float, x: Float) -> Float:
     if t > 1.0:
         t = 1.0
     return t * t * (3.0 - 2.0 * t)
+
+# تبدیل فوریهٔ گسسته با هر طول: O(n²). قرارداد: توان منفی، e^{-2πi jk/n}
+# ورودی دو فهرست مؤلفه‌های حقیقی و موهومی هم‌طول؛ خروجی هم به همین شکل
+pub fn dft(re: [Float], im: [Float]) -> ([Float], [Float]):
+    let n = len(re)
+    var out_r: [Float] = []
+    var out_i: [Float] = []
+    var k = 0
+    while k < n:
+        var sr = 0.0
+        var si = 0.0
+        var j = 0
+        while j < n:
+            let ang = 0.0 - 2.0 * P_PI * float(k * j) / float(n)
+            let c = cos(ang)
+            let s = sin(ang)
+            sr = sr + re[j] * c - im[j] * s
+            si = si + re[j] * s + im[j] * c
+            j = j + 1
+        out_r.push(sr)
+        out_i.push(si)
+        k = k + 1
+    return (out_r, out_i)
+
+# معکوس بیت‌های x در عرض w بیت؛ ابزار جای‌چینی مرحلهٔ اول fft
+fn reverse_bits(x: Int, w: Int) -> Int:
+    var r = 0
+    var v = x
+    var k = 0
+    while k < w:
+        r = (r << 1) | (v & 1)
+        v = v >> 1
+        k = k + 1
+    return r
+
+# تبدیل فوریهٔ سریع ریشه‌دو (Cooley–Tukey): طول باید توان دو باشد، وگرنه None
+# هزینه O(n log n)؛ نتیجه با dft تا خطای گردکردن یکی است
+pub fn fft(re: [Float], im: [Float]) -> Option[([Float], [Float])]:
+    let n = len(re)
+    if n == 0 or not is_pow2(n):
+        return None
+    let w = bit_len(n) - 1
+    var ar: [Float] = []
+    var ai: [Float] = []
+    var i = 0
+    while i < n:
+        ar.push(re[i])
+        ai.push(im[i])
+        i = i + 1
+    # جای‌چینی بیت‌معکوس، بعد پروانه‌های پایه‌دو در log2(n) مرحله
+    var p = 0
+    while p < n:
+        let r = reverse_bits(p, w)
+        if p < r:
+            let tr = ar[p]
+            ar[p] = ar[r]
+            ar[r] = tr
+            let ti = ai[p]
+            ai[p] = ai[r]
+            ai[r] = ti
+        p = p + 1
+    var size = 2
+    while size <= n:
+        let half = size / 2
+        let base = 0.0 - 2.0 * P_PI / float(size)
+        var start = 0
+        while start < n:
+            var t = 0
+            while t < half:
+                let ang = base * float(t)
+                let c = cos(ang)
+                let s = sin(ang)
+                let a = start + t
+                let b = a + half
+                let tr = ar[b] * c - ai[b] * s
+                let ti = ar[b] * s + ai[b] * c
+                ar[b] = ar[a] - tr
+                ai[b] = ai[a] - ti
+                ar[a] = ar[a] + tr
+                ai[a] = ai[a] + ti
+                t = t + 1
+            start = start + size
+        size = size * 2
+    return Some((ar, ai))
