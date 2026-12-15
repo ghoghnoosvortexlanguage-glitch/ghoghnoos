@@ -23251,6 +23251,30 @@ fn emb_46() -> Str:
     p.push("        i = i + 1")
     p.push("    return out")
     p.push("")
+    p.push("# فاصلهٔ هر گره تا نزدیک‌ترین عضو مجموعه: پیمایش سطح‌به‌سطح از همهٔ اعضا هم‌زمان")
+    p.push("# عضوهای بیرون از گراف و فهرست تهی نادیده گرفته می‌شوند؛ دست‌نیافتنی ۱- می‌گیرد")
+    p.push("pub fn nearest_of(adj: [[Int]], starts: [Int]) -> [Int]:")
+    p.push("    let n = len(adj)")
+    p.push("    var dist: [Int] = []")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        dist.push(-1)")
+    p.push("        i = i + 1")
+    p.push("    var q: [Int] = []")
+    p.push("    for s in starts:")
+    p.push("        if 0 <= s and s < n and dist[s] == -1:")
+    p.push("            dist[s] = 0")
+    p.push("            q.push(s)")
+    p.push("    var head = 0")
+    p.push("    while head < len(q):")
+    p.push("        let u = q[head]")
+    p.push("        head = head + 1")
+    p.push("        for v in adj[u]:")
+    p.push("            if 0 <= v and v < n and dist[v] == -1:")
+    p.push("                dist[v] = dist[u] + 1")
+    p.push("                q.push(v)")
+    p.push("    return dist")
+    p.push("")
     return p.join("\n")
 
 fn emb_47() -> Str:
@@ -51111,7 +51135,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "502704375-144125659"
+    return "706021279-549850596"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
