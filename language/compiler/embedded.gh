@@ -23275,6 +23275,42 @@ fn emb_46() -> Str:
     p.push("                q.push(v)")
     p.push("    return dist")
     p.push("")
+    p.push("# مرتب‌سازی توپولوژیک: ترتیبی که هر یال از زودتر به دیرتر برود")
+    p.push("# هر بار کوچک‌ترین گرهٔ بی‌پیش‌نیازِ باقی‌مانده برمی‌آید تا خروجی یکتا باشد")
+    p.push("# یال به گرهٔ بیرون از گراف نادیده گرفته می‌شود؛ با دور برقرار، فهرست تهی می‌دهد")
+    p.push("pub fn topo_sort(adj: [[Int]]) -> [Int]:")
+    p.push("    let n = len(adj)")
+    p.push("    var deg: [Int] = []")
+    p.push("    var used: [Bool] = []")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        deg.push(0)")
+    p.push("        used.push(false)")
+    p.push("        i = i + 1")
+    p.push("    for outs in adj:")
+    p.push("        for v in outs:")
+    p.push("            if 0 <= v and v < n:")
+    p.push("                deg[v] = deg[v] + 1")
+    p.push("    var order: [Int] = []")
+    p.push("    var k = 0")
+    p.push("    while k < n:")
+    p.push("        var pick = -1")
+    p.push("        var j = 0")
+    p.push("        while j < n:")
+    p.push("            if not used[j] and deg[j] == 0:")
+    p.push("                pick = j")
+    p.push("                break")
+    p.push("            j = j + 1")
+    p.push("        if pick == -1:")
+    p.push("            return []")
+    p.push("        used[pick] = true")
+    p.push("        order.push(pick)")
+    p.push("        for v in adj[pick]:")
+    p.push("            if 0 <= v and v < n:")
+    p.push("                deg[v] = deg[v] - 1")
+    p.push("        k = k + 1")
+    p.push("    return order")
+    p.push("")
     return p.join("\n")
 
 fn emb_47() -> Str:
@@ -51135,7 +51171,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "706021279-549850596"
+    return "131504391-384046785"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

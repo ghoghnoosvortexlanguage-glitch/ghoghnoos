@@ -911,3 +911,39 @@ pub fn nearest_of(adj: [[Int]], starts: [Int]) -> [Int]:
                 dist[v] = dist[u] + 1
                 q.push(v)
     return dist
+
+# مرتب‌سازی توپولوژیک: ترتیبی که هر یال از زودتر به دیرتر برود
+# هر بار کوچک‌ترین گرهٔ بی‌پیش‌نیازِ باقی‌مانده برمی‌آید تا خروجی یکتا باشد
+# یال به گرهٔ بیرون از گراف نادیده گرفته می‌شود؛ با دور برقرار، فهرست تهی می‌دهد
+pub fn topo_sort(adj: [[Int]]) -> [Int]:
+    let n = len(adj)
+    var deg: [Int] = []
+    var used: [Bool] = []
+    var i = 0
+    while i < n:
+        deg.push(0)
+        used.push(false)
+        i = i + 1
+    for outs in adj:
+        for v in outs:
+            if 0 <= v and v < n:
+                deg[v] = deg[v] + 1
+    var order: [Int] = []
+    var k = 0
+    while k < n:
+        var pick = -1
+        var j = 0
+        while j < n:
+            if not used[j] and deg[j] == 0:
+                pick = j
+                break
+            j = j + 1
+        if pick == -1:
+            return []
+        used[pick] = true
+        order.push(pick)
+        for v in adj[pick]:
+            if 0 <= v and v < n:
+                deg[v] = deg[v] - 1
+        k = k + 1
+    return order
