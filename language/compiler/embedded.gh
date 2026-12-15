@@ -23224,6 +23224,18 @@ fn emb_46() -> Str:
     p.push("            r = e")
     p.push("    return r")
     p.push("")
+    p.push("# قطر گراف: بیشترین برون‌مرکزی؛ گراف تهی ۱- می‌دهد")
+    p.push("# گره‌های گسسته برون‌مرکزی ۰ دارند، پس قطرِ گرافِ همه‌جای‌گسسته ۰ می‌ماند")
+    p.push("pub fn graph_diameter(adj: [[Int]]) -> Int:")
+    p.push("    if len(adj) == 0:")
+    p.push("        return -1")
+    p.push("    let ecc = eccentricity_of(adj)")
+    p.push("    var d = ecc[0]")
+    p.push("    for e in ecc:")
+    p.push("        if d < e:")
+    p.push("            d = e")
+    p.push("    return d")
+    p.push("")
     p.push("# مرکز گراف: همهٔ گره‌هایی که برون‌مرکزیشان برابر شعاع است، به ترتیب شمار گره")
     p.push("# گراف تهی فهرست تهی می‌دهد")
     p.push("pub fn graph_center(adj: [[Int]]) -> [Int]:")
@@ -51099,7 +51111,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "851243865-740893057"
+    return "502704375-144125659"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
