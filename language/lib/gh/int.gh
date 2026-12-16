@@ -246,6 +246,33 @@ pub fn div_euclid(a: Int, b: Int) -> Int:
         return q - 1
     return q
 
+# تقسیم رو به پایین: چه خارج‌قسمت را به -∞ گرد می‌کند (floor) چه به +∞ (ceil).
+# تقسیم بومی این زبان رو به صفر است؛ وقتی باقیمانده ناصفر است و علامتش با b یکی نیست
+# یکی از خارج‌قسمت کم (floor) یا به آن افزوده (ceil) می‌شود تا a = q*b + r با 0 ≤ r < |b|.
+pub fn div_floor(a: Int, b: Int) -> Int:
+    if b == 0:
+        panic("int: تقسیم بر صفر در div_floor")
+    if a == INT_MIN_64 and b == -1:
+        panic("int: سرریز تقسیم در div_floor")
+    let q = a / b
+    let r = a % b
+    if r != 0:
+        if (r < 0) != (b < 0):
+            return q - 1
+    return q
+
+pub fn div_ceil(a: Int, b: Int) -> Int:
+    if b == 0:
+        panic("int: تقسیم بر صفر در div_ceil")
+    if a == INT_MIN_64 and b == -1:
+        panic("int: سرریز تقسیم در div_ceil")
+    let q = a / b
+    let r = a % b
+    if r != 0:
+        if (r < 0) == (b < 0):
+            return q + 1
+    return q
+
 # توان با بازبینی: فقط توان نامنفی پذیرفته می‌شود (0^0 = 1)؛ سرریز در هر گام None می‌دهد.
 pub fn checked_pow(a: Int, e: Int) -> Option[Int]:
     if e < 0:

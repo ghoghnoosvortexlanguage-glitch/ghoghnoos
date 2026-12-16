@@ -24655,6 +24655,33 @@ fn emb_49() -> Str:
     p.push("        return q - 1")
     p.push("    return q")
     p.push("")
+    p.push("# تقسیم رو به پایین: چه خارج‌قسمت را به -∞ گرد می‌کند (floor) چه به +∞ (ceil).")
+    p.push("# تقسیم بومی این زبان رو به صفر است؛ وقتی باقیمانده ناصفر است و علامتش با b یکی نیست")
+    p.push("# یکی از خارج‌قسمت کم (floor) یا به آن افزوده (ceil) می‌شود تا a = q*b + r با 0 ≤ r < |b|.")
+    p.push("pub fn div_floor(a: Int, b: Int) -> Int:")
+    p.push("    if b == 0:")
+    p.push("        panic(\"int: تقسیم بر صفر در div_floor\")")
+    p.push("    if a == INT_MIN_64 and b == -1:")
+    p.push("        panic(\"int: سرریز تقسیم در div_floor\")")
+    p.push("    let q = a / b")
+    p.push("    let r = a % b")
+    p.push("    if r != 0:")
+    p.push("        if (r < 0) != (b < 0):")
+    p.push("            return q - 1")
+    p.push("    return q")
+    p.push("")
+    p.push("pub fn div_ceil(a: Int, b: Int) -> Int:")
+    p.push("    if b == 0:")
+    p.push("        panic(\"int: تقسیم بر صفر در div_ceil\")")
+    p.push("    if a == INT_MIN_64 and b == -1:")
+    p.push("        panic(\"int: سرریز تقسیم در div_ceil\")")
+    p.push("    let q = a / b")
+    p.push("    let r = a % b")
+    p.push("    if r != 0:")
+    p.push("        if (r < 0) == (b < 0):")
+    p.push("            return q + 1")
+    p.push("    return q")
+    p.push("")
     p.push("# توان با بازبینی: فقط توان نامنفی پذیرفته می‌شود (0^0 = 1)؛ سرریز در هر گام None می‌دهد.")
     p.push("pub fn checked_pow(a: Int, e: Int) -> Option[Int]:")
     p.push("    if e < 0:")
@@ -52204,7 +52231,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "111962796-595796431"
+    return "891569342-104381890"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
