@@ -10,6 +10,8 @@
 #   gray_code(a), gray_decode(g)                 # کد گری و بازگشتش
 #   rotate_left(a, n), rotate_right(a, n)                       # چرخش حلقه‌ای ۶۴بیتی به چپ/راست؛ n پیمانهٔ ۶۴
 #   bit_width(a)                                 # شمار بیت‌های لازم برای نمایش؛ ۰ برای صفر و ۶۴ برای منفی
+#   swap_endian32(a), swap_endian64(a)           # جابه‌جایی ترتیب بایت‌ها؛ ۳۲بیتی با بسط علامت از بیت ۳۱
+#   parity(a)                                    # ۱ اگر شمار بیت‌های یک فرد باشد، وگرنه ۰
 #   bin_text(a), hex_text(a)                     # نمایش دودویی و شانزده‌شانزدهی بدون پیشوند
 #   parse_bin(s), parse_hex(s)                   # خواندن با پیشوند اختیاری 0b/0x
 # قاعده‌ها: عدد صحیح ۶۴بیتی متمم دو فرض می‌شود؛ بیت ۶۳ بیت علامت است. الگوی «همهٔ بیت‌ها»
@@ -126,6 +128,33 @@ pub fn rotate_right(a: Int, n: Int) -> Int:
 
 pub fn bit_width(a: Int) -> Int:
     return 64 - leading_zeros(a)
+
+pub fn swap_endian32(a: Int) -> Int:
+    var r = 0
+    var i = 0
+    while i < 4:
+        r = shl(r, 8) | ((a >> (i * 8)) & 255)
+        i = i + 1
+    if bit_at(r, 31):
+        r = r - 4294967296
+    return r
+
+pub fn swap_endian64(a: Int) -> Int:
+    var r = 0
+    var i = 0
+    while i < 8:
+        r = shl(r, 8) | ((a >> (i * 8)) & 255)
+        i = i + 1
+    return r
+
+pub fn parity(a: Int) -> Int:
+    var p = 0
+    var i = 0
+    while i < 64:
+        if bit_at(a, i):
+            p = p ^ 1
+        i = i + 1
+    return p
 
 pub fn bin_text(a: Int) -> Str:
     if a == 0:
