@@ -7,6 +7,7 @@
 #   POST /api/ghoghnoos/intent                 {"text":...} → {"kind","action","target"}
 #   POST /api/ghoghnoos/v1/chat/completions    شخصیت ققنوس + پاسخ موتور محلی
 #   POST /api/simorgh/v1/chat/completions      همان مسیر قدیمی، تا کلیدها نشکنند
+#   POST /api/ghoghnoos/media/image            ساخت سریع تصویر با مدل تصویرِ همین سیستم (LCM، ۶ قدم)
 #
 # مسیر پاسخ‌دهی سریع:
 #   - اگر بدنهٔ چت "stream":true داشته باشد، پاسخ موتور خط‌به‌خط از همان سوکت به فراخوان
@@ -33,6 +34,8 @@ global cfg_port = 3000
 global cfg_http = true
 global cfg_key = ""
 global cfg_site = "کارافزار"
+global cfg_media = "http://127.0.0.1:8100"
+global cfg_media_key = ""
 
 fn pick_str(c: Bool, a: Str, b: Str) -> Str:
     if c:
@@ -166,6 +169,61 @@ fn json_of(s: Str) -> Json:
         None:
             return json_null()
 
+# کلید داخلی سرویس رسانه: از محیط، وگرنه از فایل محیط دروازه (فقط همان سطر خوانده می‌شود).
+fn media_key() -> Str:
+    var k = trim(env("SIMORGH_INTERNAL_KEY"))
+    if k != "":
+        return k
+    var f = trim(env("SIMORGH_GATEWAY_ENV"))
+    if f == "":
+        f = "../simorgh/state/gateway.env"
+    let raw = read_file(f)
+    if raw == "":
+        return ""
+    let marker = "SIMORGH_INTERNAL_KEY="
+    let at = find(raw, marker, 0)
+    if at < 0:
+        return ""
+    let start = at + len(marker)
+    var end = find(raw, "\n", start)
+    if end < 0:
+        end = len(raw)
+    k = trim(substr(raw, start, end - start))
+    if len(k) >= 2 and starts_with(k, "\"") and ends_with(k, "\""):
+        k = substr(k, 1, len(k) - 2)
+    return k
+
+# ساخت سریع تصویر با مدل تصویرِ همان سیستم (LCM، ۶ قدم، ۷۶۸): بدنهٔ سبک‌شده به سرویس رسانه.
+fn media_image(body: Str) -> Str:
+    let j = json_of(body)
+    let prompt = json_text(json_get_or(j, "prompt", json_string("")))
+    if json_type_name(j) != "object" or trim(prompt) == "":
+        return json_answer("400 Bad Request", "{\"error\":{\"message\":\"درخواست باید JSON با prompt داشته باشد.\",\"code\":\"bad_request\"}}")
+    let neg = json_text(json_get_or(j, "negative_prompt", json_string("")))
+    var size = json_text(json_get_or(j, "size", json_string("")))
+    if size == "":
+        size = "768x768"
+    let steps_v = json_get_or(j, "steps", json_null())
+    var steps = 6
+    if json_type_name(steps_v) == "number":
+        steps = int(steps_v.n)
+    if steps <= 0 or steps > 8:
+        steps = 6
+    let seed_v = json_get_or(j, "seed", json_null())
+    var fwd = "{\"prompt\":" + json_quote(prompt) + ",\"size\":" + json_quote(size) + ",\"steps\":" + str(steps) + ",\"lcm\":true"
+    if neg != "":
+        fwd = fwd + ",\"negative_prompt\":" + json_quote(neg)
+    if json_type_name(seed_v) == "number":
+        fwd = fwd + ",\"seed\":" + str(int(seed_v.n))
+    fwd = fwd + "}"
+    let key = media_key()
+    if key == "":
+        return json_answer("503 Service Unavailable", "{\"error\":{\"message\":\"کلید داخلی سرویس رسانه پیدا نشد.\",\"code\":\"media_key_missing\"}}")
+    let out = web_request("POST", cfg_media + "/image", "X-Simorgh-Internal: " + key + "\nContent-Type: application/json\n", fwd, 900000)
+    if web_status() != 200 or out == "":
+        return json_answer("502 Bad Gateway", "{\"error\":{\"message\":\"سرویس تصویر پاسخ نداد.\",\"code\":\"media_unavailable\"}}")
+    return json_answer("200 OK", out)
+
 fn json_flag(j: Json, key: Str) -> Bool:
     let v = json_get_or(j, key, json_null())
     if json_type_name(v) == "bool":
@@ -243,6 +301,8 @@ fn handle(s: Int, method: Str, target: Str, body: Str) -> Str:
         let action = route_verb(text)
         let kind = pick_str(action == "", "chat", "command")
         return json_answer("200 OK", "{\"kind\":\"" + kind + "\",\"action\":\"" + action + "\",\"target\":" + json_quote(subject_of(text)) + "}")
+    if method == "POST" and target == "/api/ghoghnoos/media/image":
+        return media_image(body)
     if method == "POST" and (target == "/api/ghoghnoos/v1/chat/completions" or target == "/api/simorgh/v1/chat/completions"):
         let j = json_of(body)
         let messages = json_get_or(j, "messages", json_null())
