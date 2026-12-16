@@ -16933,6 +16933,7 @@ fn emb_36() -> Str:
     p.push("#   bits_on(a)                                   # شمار بیت‌های یک (بر پایهٔ popcount داخلی)")
     p.push("#   trailing_zeros(a), leading_zeros(a)          # شمار صفرهای کم‌ارزش/پرارزش")
     p.push("#   low_power(a)                                 # کم‌ارزش‌ترین توان دو در a")
+    p.push("#   log2_floor(a), log2_ceil(a)                  # پایهٔ دو کف و سقف؛ برای صفر و منفی ۰ می‌دهد")
     p.push("#   gray_code(a), gray_decode(g)                 # کد گری و بازگشتش")
     p.push("#   rotate_left(a, n), rotate_right(a, n)                       # چرخش حلقه‌ای ۶۴بیتی به چپ/راست؛ n پیمانهٔ ۶۴")
     p.push("#   bit_width(a)                                 # شمار بیت‌های لازم برای نمایش؛ ۰ برای صفر و ۶۴ برای منفی")
@@ -17015,6 +17016,20 @@ fn emb_36() -> Str:
     p.push("    if a == 0:")
     p.push("        return 0")
     p.push("    return a & (0 - a)")
+    p.push("")
+    p.push("# توان دو: log2 کف و سقف بر پایهٔ شمار صفرهای پرارزش/کم‌ارزش؛ برای صفر و منفی ۰ می‌دهد.")
+    p.push("# توان دو خودش (is_pow2) و next_pow2 در gh.math تعریف شده‌اند.")
+    p.push("pub fn log2_floor(a: Int) -> Int:")
+    p.push("    if a <= 0:")
+    p.push("        return 0")
+    p.push("    return 63 - leading_zeros(a)")
+    p.push("")
+    p.push("pub fn log2_ceil(a: Int) -> Int:")
+    p.push("    if a <= 0:")
+    p.push("        return 0")
+    p.push("    if low_power(a) == a and a > 0:")
+    p.push("        return 63 - leading_zeros(a)")
+    p.push("    return 64 - leading_zeros(a)")
     p.push("")
     p.push("pub fn gray_code(a: Int) -> Int:")
     p.push("    return a ^ (a >> 1)")
@@ -52231,7 +52246,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "891569342-104381890"
+    return "636758399-107998832"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

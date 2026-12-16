@@ -7,6 +7,7 @@
 #   bits_on(a)                                   # شمار بیت‌های یک (بر پایهٔ popcount داخلی)
 #   trailing_zeros(a), leading_zeros(a)          # شمار صفرهای کم‌ارزش/پرارزش
 #   low_power(a)                                 # کم‌ارزش‌ترین توان دو در a
+#   log2_floor(a), log2_ceil(a)                  # پایهٔ دو کف و سقف؛ برای صفر و منفی ۰ می‌دهد
 #   gray_code(a), gray_decode(g)                 # کد گری و بازگشتش
 #   rotate_left(a, n), rotate_right(a, n)                       # چرخش حلقه‌ای ۶۴بیتی به چپ/راست؛ n پیمانهٔ ۶۴
 #   bit_width(a)                                 # شمار بیت‌های لازم برای نمایش؛ ۰ برای صفر و ۶۴ برای منفی
@@ -89,6 +90,20 @@ pub fn low_power(a: Int) -> Int:
     if a == 0:
         return 0
     return a & (0 - a)
+
+# توان دو: log2 کف و سقف بر پایهٔ شمار صفرهای پرارزش/کم‌ارزش؛ برای صفر و منفی ۰ می‌دهد.
+# توان دو خودش (is_pow2) و next_pow2 در gh.math تعریف شده‌اند.
+pub fn log2_floor(a: Int) -> Int:
+    if a <= 0:
+        return 0
+    return 63 - leading_zeros(a)
+
+pub fn log2_ceil(a: Int) -> Int:
+    if a <= 0:
+        return 0
+    if low_power(a) == a and a > 0:
+        return 63 - leading_zeros(a)
+    return 64 - leading_zeros(a)
 
 pub fn gray_code(a: Int) -> Int:
     return a ^ (a >> 1)
