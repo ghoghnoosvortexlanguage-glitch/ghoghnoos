@@ -40393,6 +40393,19 @@ fn emb_74() -> Str:
     p.push("        i = i + 1")
     p.push("    return out")
     p.push("")
+    p.push("# پیوند هر نوع فهرست با جداکننده: هر عضو اول با show به متن می‌رود")
+    p.push("#   join_any([1, 2, 3], \"، \", (n) => \"\\{n:d}\")   # \"1، 2، 3\"")
+    p.push("# فهرست تهی ⇒ \"\"")
+    p.push("pub fn join_any[T](xs: [T], sep: Str, show: Fn(T) -> Str) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    var i = 0")
+    p.push("    while i < len(xs):")
+    p.push("        if i > 0:")
+    p.push("            out = out + sep")
+    p.push("        out = out + show(xs[i])")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     p.push("# گام ۴۱۹: سه ابزار دیگر روی متن — بازچینش پاراگراف، بریدن از میانه و تودرتوی آویزان.")
     p.push("#   reflow(\"a  b\\nc\", 10)             # \"a b c\" یک پاراگراف یک‌تکه")
     p.push("#   truncate_middle(\"report-2026-final.json\", 14)    # \"report…l.json\"")
@@ -51751,7 +51764,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "622676750-245058842"
+    return "556114505-790770172"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

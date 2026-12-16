@@ -918,6 +918,19 @@ pub fn join_with(xs: [Str], sep: Str) -> Str:
         i = i + 1
     return out
 
+# پیوند هر نوع فهرست با جداکننده: هر عضو اول با show به متن می‌رود
+#   join_any([1, 2, 3], "، ", (n) => "\{n:d}")   # "1، 2، 3"
+# فهرست تهی ⇒ ""
+pub fn join_any[T](xs: [T], sep: Str, show: Fn(T) -> Str) -> Str:
+    var out = ""
+    var i = 0
+    while i < len(xs):
+        if i > 0:
+            out = out + sep
+        out = out + show(xs[i])
+        i = i + 1
+    return out
+
 # گام ۴۱۹: سه ابزار دیگر روی متن — بازچینش پاراگراف، بریدن از میانه و تودرتوی آویزان.
 #   reflow("a  b\nc", 10)             # "a b c" یک پاراگراف یک‌تکه
 #   truncate_middle("report-2026-final.json", 14)    # "report…l.json"
