@@ -1,0 +1,764 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# ساخت پروژهٔ وب از پاسخ گفتگوی سیمرغ، بومی‌سازی کتابخانه‌های مشترک و بسته‌بندی zip — به خودِ زبان ققنوس:
+#   ./bin/ghoghnoos run ai/appbuild.gh extract --out <dir> --in <reply.txt> --manifest <runtime.json>
+#   ./bin/ghoghnoos run ai/appbuild.gh pack --project <dir> --target web --out <zip> --runtime <dir> --manifest <runtime.json>
+#
+# خروجی extract یک سطر JSON است: {"kind":"web","files":[...],"skipped":n,"runtime":[...]}
+# خروجی pack: {"target":"web","bytes":n,"out":"..."}
+
+import gh.json
+
+struct Extract:
+    files: Map[Str, Str]
+    skipped: Int
+
+struct Loc:
+    files: Map[Str, Str]
+    used: [Str]
+
+struct Manifest:
+    names: [Str]
+    pfiles: [[Str]]
+
+const MAX_FILES = 60
+const MAX_BYTES = 2097152
+
+global web_ext: [Str] = ["html", "htm", "css", "js", "mjs", "json", "svg", "txt", "md", "xml", "webmanifest", "csv"]
+global cdn_from: [Str] = ["twitter-bootstrap", "bootstrap", "font-awesome", "Chart.js", "three.js", "jquery", "vue", "react", "react-dom", "babel-standalone", "lodash.js", "axios", "gsap", "d3", "leaflet", "animate.css", "sweetalert2", "Swiper", "marked", "alpinejs"]
+global cdn_to: [Str] = ["bootstrap", "bootstrap", "@fortawesome/fontawesome-free", "chart.js", "three", "jquery", "vue", "react", "react-dom", "@babel/standalone", "lodash", "axios", "gsap", "d3", "leaflet", "animate.css", "sweetalert2", "swiper", "marked", "alpinejs"]
+
+# ---------- کمکی‌های رشته ----------
+
+fn is_space(c: Str) -> Bool:
+    return c == " " or c == "\t" or c == "\n" or c == "\r"
+
+fn ltrim(s: Str) -> Str:
+    var i = 0
+    let n = len(s)
+    while i < n and is_space(substr(s, i, 1)):
+        i += 1
+    return substr(s, i, n - i)
+
+fn scontains(s: Str, sub: Str) -> Bool:
+    return find(s, sub, 0) >= 0
+
+fn strip_cr(s: Str) -> Str:
+    if ends_with(s, "\r"):
+        return substr(s, 0, len(s) - 1)
+    return s
+
+fn count_char(s: Str, c: Str) -> Int:
+    var n = 0
+    var i = 0
+    while i < len(s):
+        if substr(s, i, 1) == c:
+            n += 1
+        i += 1
+    return n
+
+fn index_of_char(s: Str, c: Str, from: Int) -> Int:
+    var i = from
+    while i < len(s):
+        if substr(s, i, 1) == c:
+            return i
+        i += 1
+    return -1
+
+fn last_index_of_char(s: Str, c: Str) -> Int:
+    var i = len(s) - 1
+    while i >= 0:
+        if substr(s, i, 1) == c:
+            return i
+        i -= 1
+    return -1
+
+fn strip_prefix(s: Str, p: Str) -> Str:
+    if starts_with(s, p):
+        return substr(s, len(p), len(s) - len(p))
+    return s
+
+fn any_ends(keys: [Str], suffix: Str) -> Bool:
+    for k in keys:
+        if ends_with(k, suffix):
+            return true
+    return false
+
+fn count_ends(keys: [Str], suffix: Str) -> Int:
+    var n = 0
+    for k in keys:
+        if ends_with(k, suffix):
+            n += 1
+    return n
+
+# آخرین رخداد needle در s بی‌توجه به بزرگی و کوچکی (سند html همیشه طول یکسان با lower دارد)
+fn find_ci(s: Str, needle: Str) -> Int:
+    let ls = lower(s)
+    let nl = lower(needle)
+    var best = -1
+    var from = 0
+    while from <= len(ls) - len(nl):
+        let i = find(ls, nl, from)
+        if i < 0:
+            break
+        best = i
+        from = i + 1
+    return best
+
+fn split_ws(s: Str) -> [Str]:
+    var out: [Str] = []
+    var cur = ""
+    var i = 0
+    while i < len(s):
+        let c = substr(s, i, 1)
+        if is_space(c):
+            if cur != "":
+                out.push(cur)
+            cur = ""
+        else:
+            cur = cur + c
+        i += 1
+    if cur != "":
+        out.push(cur)
+    return out
+
+# ---------- مسیرهای امن و نام فایل ----------
+
+fn seg_char_ok(c: Str) -> Bool:
+    let o = ord(c)
+    if c == "-" or c == "_" or c == ".":
+        return true
+    if o >= 48 and o <= 57:
+        return true
+    if o >= 65 and o <= 90:
+        return true
+    if o >= 97 and o <= 122:
+        return true
+    return false
+
+fn safe_path(p: Str) -> Str:
+    var r = replace(p, "\\", "/")
+    while starts_with(r, "/"):
+        r = substr(r, 1, len(r) - 1)
+    if r == "" or len(r) > 120:
+        return ""
+    let segs = r.split("/")
+    var out = ""
+    var k = 0
+    while k < len(segs):
+        let seg = segs[k]
+        if seg == "" or seg == "." or seg == ".." or starts_with(seg, "."):
+            return ""
+        var j = 0
+        while j < len(seg):
+            if not seg_char_ok(substr(seg, j, 1)):
+                return ""
+            j += 1
+        if k == 0 and seg == "runtime":
+            return ""
+        if k > 0:
+            out = out + "/"
+        out = out + seg
+        k += 1
+    return out
+
+fn is_web_ext(e: Str) -> Bool:
+    let le = lower(e)
+    for x in web_ext:
+        if le == x:
+            return true
+    return false
+
+fn hint_of(raw: Str) -> Str:
+    var a = 0
+    var b = len(raw)
+    let ends_dot = ends_with(raw, ".")
+    while a < b:
+        let c = substr(raw, a, 1)
+        if c == "#" or (c == "." and ends_dot):
+            a += 1
+        else:
+            break
+    while b > a:
+        let c = substr(raw, b - 1, 1)
+        if c == "#" or (c == "." and ends_dot):
+            b -= 1
+        else:
+            break
+    var w = substr(raw, a, b - a)
+    while starts_with(w, "./"):
+        w = substr(w, 2, len(w) - 2)
+    let dot = last_index_of_char(w, ".")
+    if dot <= 0:
+        return ""
+    let ext = substr(w, dot + 1, len(w) - dot - 1)
+    if not is_web_ext(ext):
+        return ""
+    return safe_path(w)
+
+fn hint_delim(c: Str) -> Bool:
+    if is_space(c):
+        return true
+    return scontains("`*:،,()[]«»\"'", c)
+
+fn file_hint(line: Str) -> Str:
+    var cur = ""
+    var i = 0
+    let n = len(line)
+    while i <= n:
+        var c = ""
+        if i < n:
+            c = substr(line, i, 1)
+        if i == n or hint_delim(c):
+            if cur != "":
+                let r = hint_of(cur)
+                if r != "":
+                    return r
+            cur = ""
+        else:
+            cur = cur + c
+        i += 1
+    return ""
+
+fn lang_ext(x: Str) -> Str:
+    let l = lower(trim(x))
+    if l == "html" or l == "htm" or l == "xhtml":
+        return "html"
+    if l == "css":
+        return "css"
+    if l == "js" or l == "mjs" or l == "jsx" or l == "javascript":
+        return "js"
+    if l == "json":
+        return "json"
+    if l == "svg":
+        return "svg"
+    if l == "xml":
+        return "xml"
+    return ""
+
+fn free_name(files: Map[Str, Str], base: Str, ext: Str) -> Str:
+    let first = base + "." + ext
+    if not files.has(first):
+        return first
+    var n = 2
+    while true:
+        let cand = base + str(n) + "." + ext
+        if not files.has(cand):
+            return cand
+        n += 1
+    return first
+
+# ---------- استخراج پروژهٔ وب از متن پاسخ ----------
+
+fn extract_text(text: Str) -> Extract:
+    var files: Map[Str, Str] = {}
+    var skipped = 0
+    var total = 0
+    var prev = ""
+    let src = text.lines()
+    var idx = 0
+    while idx < len(src):
+        let line = strip_cr(src[idx])
+        idx += 1
+        let t = ltrim(line)
+        var fence = ""
+        if starts_with(t, "```"):
+            fence = "```"
+        elif starts_with(t, "~~~"):
+            fence = "~~~"
+        if fence == "":
+            if trim(t) != "":
+                prev = t
+            continue
+        var info = t
+        while starts_with(info, fence):
+            info = substr(info, len(fence), len(info) - len(fence))
+        info = trim(info)
+        let itoks = split_ws(info)
+        var lang = ""
+        if len(itoks) > 0:
+            lang = itoks[0]
+        var body = ""
+        while idx < len(src):
+            let bl = strip_cr(src[idx])
+            idx += 1
+            if starts_with(ltrim(bl), fence):
+                break
+            body = body + bl + "\n"
+        var hint = file_hint(info)
+        if hint == "":
+            hint = file_hint(prev)
+        prev = ""
+        var ext = lang_ext(lang)
+        if ext == "" and hint != "":
+            let d = last_index_of_char(hint, ".")
+            if d >= 0:
+                let he = substr(hint, d + 1, len(hint) - d - 1)
+                ext = lang_ext(he)
+                if ext == "":
+                    let lhe = lower(he)
+                    if lhe == "txt" or lhe == "md" or lhe == "csv" or lhe == "webmanifest":
+                        ext = "txt"
+        if ext == "":
+            skipped += 1
+            continue
+        var name = ""
+        if hint != "" and not files.has(hint):
+            name = hint
+        elif ext == "html":
+            var base = "index"
+            if any_ends(files.keys(), ".html"):
+                base = "page"
+            name = free_name(files, base, "html")
+        elif ext == "css":
+            name = free_name(files, "style", "css")
+        elif ext == "js":
+            name = free_name(files, "script", "js")
+        elif ext == "json":
+            name = free_name(files, "data", "json")
+        elif ext == "svg":
+            name = free_name(files, "image", "svg")
+        else:
+            name = free_name(files, "file", ext)
+        if len(files) >= MAX_FILES or total + len(body) > MAX_BYTES:
+            skipped += 1
+            continue
+        files[name] = body
+        total += len(body)
+    if not (any_ends(files.keys(), ".html") or any_ends(files.keys(), ".css") or any_ends(files.keys(), ".js")):
+        return Extract(files: {}, skipped: skipped)
+    return Extract(files: link_assets(files), skipped: skipped)
+
+# index.html باشد و هر stylesheet / script پروژه‌ای که هنوز صفحه‌ای بارش نکرده را بار کند
+fn link_assets(files: Map[Str, Str]) -> Map[Str, Str]:
+    var out: Map[Str, Str] = {}
+    var keys = files.keys().sorted()
+    if not files.has("index.html"):
+        var first = ""
+        for k in keys:
+            if ends_with(k, ".html") or ends_with(k, ".htm"):
+                first = k
+                break
+        if first != "":
+            if scontains(first, "/") or count_ends(keys, ".html") == 1:
+                for k in keys:
+                    if k == first:
+                        out["index.html"] = files[k]
+                    else:
+                        out[k] = files[k]
+                keys = out.keys().sorted()
+        if not out.has("index.html") and first == "":
+            out["index.html"] = "<!doctype html>\n<html dir=\"auto\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>App</title>\n</head>\n<body>\n</body>\n</html>\n"
+    for k in keys:
+        if not out.has(k):
+            out[k] = files[k]
+    var pages = ""
+    for k in out.keys().sorted():
+        if ends_with(k, ".html") or ends_with(k, ".htm"):
+            pages = pages + out[k]
+    var css: [Str] = []
+    var js: [Str] = []
+    for k in out.keys().sorted():
+        if ends_with(k, ".css") and find(pages, k, 0) < 0:
+            css.push(k)
+        elif (ends_with(k, ".js") or ends_with(k, ".mjs")) and find(pages, k, 0) < 0:
+            js.push(k)
+    if len(css) == 0 and len(js) == 0:
+        return out
+    var html = out["index.html"]
+    var links = ""
+    for c in css:
+        links = links + "<link rel=\"stylesheet\" href=\"" + c + "\">\n"
+    var scripts = ""
+    for j in js:
+        if find(out[j], "import ", 0) >= 0:
+            scripts = scripts + "<script type=\"module\" src=\"" + j + "\"></script>\n"
+        else:
+            scripts = scripts + "<script src=\"" + j + "\"></script>\n"
+    if links != "":
+        let i = find_ci(html, "</head>")
+        if i >= 0:
+            html = substr(html, 0, i) + links + substr(html, i, len(html) - i)
+        else:
+            html = links + html
+    if scripts != "":
+        let i = find_ci(html, "</body>")
+        if i >= 0:
+            html = substr(html, 0, i) + scripts + substr(html, i, len(html) - i)
+        else:
+            html = html + scripts
+    out["index.html"] = html
+    return out
+
+# ---------- کتابخانه‌های مشترک: نشانی‌های شبکه را به runtime/ می‌بَرد ----------
+
+fn pkg_dir(name: Str) -> Str:
+    var n = name
+    if starts_with(n, "@"):
+        n = substr(n, 1, len(n) - 1)
+    return replace(n, "/", "__")
+
+fn npm_ref(r: Str) -> [Str]:
+    var name = ""
+    var rest = ""
+    if starts_with(r, "@"):
+        let s = index_of_char(r, "/", 0)
+        if s < 0:
+            return []
+        let scope = substr(r, 0, s)
+        let r2 = substr(r, s + 1, len(r) - s - 1)
+        let p = index_of_char(r2, "/", 0)
+        if p < 0:
+            name = r2
+            rest = ""
+        else:
+            name = substr(r2, 0, p)
+            rest = substr(r2, p + 1, len(r2) - p - 1)
+        let at = index_of_char(name, "@", 0)
+        if at > 0:
+            name = substr(name, 0, at)
+        return [scope + "/" + name, rest]
+    let p = index_of_char(r, "/", 0)
+    if p < 0:
+        return []
+    name = substr(r, 0, p)
+    rest = substr(r, p + 1, len(r) - p - 1)
+    let at = index_of_char(name, "@", 0)
+    if at > 0:
+        name = substr(name, 0, at)
+    return [name, rest]
+
+fn cdnjs_ref(lib: Str, path: Str) -> [Str]:
+    var i = 0
+    while i < len(cdn_from):
+        if cdn_from[i] == lib:
+            return [cdn_to[i], path]
+        i += 1
+    return []
+
+fn cdn_ref(u: Str) -> [Str]:
+    var r = strip_prefix(u, "https:")
+    r = strip_prefix(r, "http:")
+    while starts_with(r, "//"):
+        r = substr(r, 2, len(r) - 2)
+    if starts_with(r, "cdn.jsdelivr.net/npm/"):
+        return npm_ref(strip_prefix(r, "cdn.jsdelivr.net/npm/"))
+    if starts_with(r, "unpkg.com/"):
+        return npm_ref(strip_prefix(r, "unpkg.com/"))
+    if starts_with(r, "cdnjs.cloudflare.com/ajax/libs/"):
+        let rr = strip_prefix(r, "cdnjs.cloudflare.com/ajax/libs/")
+        let s1 = index_of_char(rr, "/", 0)
+        if s1 < 0:
+            return []
+        let lib = substr(rr, 0, s1)
+        let r2 = substr(rr, s1 + 1, len(rr) - s1 - 1)
+        let s2 = index_of_char(r2, "/", 0)
+        if s2 < 0:
+            return []
+        return cdnjs_ref(lib, substr(r2, s2 + 1, len(r2) - s2 - 1))
+    if starts_with(r, "code.jquery.com/"):
+        let rr = strip_prefix(r, "code.jquery.com/")
+        if starts_with(rr, "jquery-") and ends_with(rr, ".js"):
+            return ["jquery", "dist/jquery.min.js"]
+        return []
+    if starts_with(r, "cdn.tailwindcss.com"):
+        return ["tailwindcss-play", "tailwind.js"]
+    return []
+
+fn pkg_files_at(names: [Str], pfiles: [[Str]], pkg: Str) -> [Str]:
+    var i = 0
+    while i < len(names):
+        if names[i] == pkg:
+            return pfiles[i]
+        i += 1
+    return []
+
+fn match_file(fs: [Str], want: Str) -> Str:
+    if len(fs) == 0:
+        return ""
+    var w = want
+    let q = index_of_char(w, "?", 0)
+    let h = index_of_char(w, "#", 0)
+    if q >= 0:
+        w = substr(w, 0, q)
+    if h >= 0 and (q < 0 or h < q):
+        w = substr(w, 0, h)
+    if w == "" or w == "+esm":
+        return fs[0]
+    for f in fs:
+        if f == w:
+            return f
+    let bn = base_name(w)
+    for f in fs:
+        if base_name(f) == bn:
+            return f
+    return ""
+
+fn url_end_char(c: Str) -> Bool:
+    return scontains("\"\n\r\t<>') `", c)
+
+fn earliest_of(s: Str, pats: [Str]) -> Int:
+    var best = -1
+    for p in pats:
+        let i = find(s, p, 0)
+        if i >= 0 and (best < 0 or i < best):
+            best = i
+    return best
+
+fn drop_integrity(h: Str) -> Str:
+    var out = ""
+    var rest = h
+    var guard = 0
+    while guard < 1000000:
+        guard += 1
+        let i = find(rest, " integrity=", 0)
+        if i < 0:
+            break
+        out = out + substr(rest, 0, i)
+        let after = substr(rest, i + 11, len(rest) - i - 11)
+        var q = "\""
+        if len(after) > 0:
+            q = substr(after, 0, 1)
+        if q == "\"" or q == "'":
+            let j = find(after, q, 1)
+            if j < 0:
+                rest = after
+            else:
+                rest = substr(after, j + 1, len(after) - j - 1)
+        else:
+            rest = after
+    out = out + rest
+    return out
+
+fn localize(files: Map[Str, Str], names: [Str], pfiles: [[Str]]) -> Loc:
+    var used: Map[Str, Bool] = {}
+    var out: Map[Str, Str] = {}
+    let keys = files.keys().sorted()
+    for name in keys:
+        let text = files[name]
+        if not (ends_with(name, ".html") or ends_with(name, ".htm") or ends_with(name, ".css") or ends_with(name, ".js") or ends_with(name, ".mjs")):
+            out[name] = text
+            continue
+        let up = repeat("../", count_char(name, "/"))
+        var res = ""
+        var rest = text
+        var changed = false
+        var guard = 0
+        while guard < 1000000:
+            guard += 1
+            let i = earliest_of(rest, ["https://", "http://", "//cdn", "//unpkg", "//code.jquery"])
+            if i < 0:
+                break
+            res = res + substr(rest, 0, i)
+            let tail = substr(rest, i, len(rest) - i)
+            var end = len(tail)
+            var k = 0
+            while k < len(tail):
+                if url_end_char(substr(tail, k, 1)):
+                    end = k
+                    break
+                k += 1
+            let url = substr(tail, 0, end)
+            var repl = ""
+            var pkg = ""
+            let cr = cdn_ref(url)
+            if len(cr) == 2:
+                pkg = cr[0]
+                let f = match_file(pkg_files_at(names, pfiles, pkg), cr[1])
+                if f != "":
+                    repl = up + "runtime/" + pkg_dir(pkg) + "/" + f
+            if repl != "":
+                res = res + repl
+                used[pkg] = true
+                changed = true
+            else:
+                res = res + url
+            rest = substr(tail, end, len(tail) - end)
+        res = res + rest
+        if changed and (ends_with(name, ".html") or ends_with(name, ".htm")):
+            res = drop_integrity(res)
+        out[name] = res
+    var used_list: [Str] = []
+    for k in used.keys().sorted():
+        used_list.push(k)
+    return Loc(files: out, used: used_list)
+
+# ---------- فهرست وابسته‌ها ----------
+
+fn read_manifest(path: Str) -> Manifest:
+    var names: [Str] = []
+    var pfiles: [[Str]] = []
+    let t = read_file(path)
+    if t == "":
+        return Manifest(names: names, pfiles: pfiles)
+    match json_parse(t):
+        Some(j):
+            let ps = json_get_or(j, "packages", json_array([]))
+            var i = 0
+            while i < json_len(ps):
+                let p = json_at(ps, i)
+                names.push(json_text(json_get_or(p, "name", json_string(""))))
+                let fs = json_get_or(p, "files", json_array([]))
+                var one: [Str] = []
+                var k = 0
+                while k < json_len(fs):
+                    one.push(json_text(json_at(fs, k)))
+                    k += 1
+                pfiles.push(one)
+                i += 1
+        None:
+            let _z = 0
+    return Manifest(names: names, pfiles: pfiles)
+
+# ---------- پاک‌سازی و پیمایش پوشه ----------
+
+fn clear_dir(d: Str):
+    if not is_dir(d):
+        return
+    let ls = list_dir(d)
+    for ent in ls.lines():
+        if ent == "":
+            continue
+        let p = join_path(d, ent)
+        if ends_with(ent, "/"):
+            clear_dir(p)
+        else:
+            remove_file(p)
+
+fn walk(dir: Str, prefix: Str) -> [Str]:
+    var out: [Str] = []
+    let ls = list_dir(dir)
+    if ls == "":
+        return out
+    for ent in ls.lines():
+        if ent == "":
+            continue
+        if ends_with(ent, "/"):
+            let rel = substr(ent, 0, len(ent) - 1)
+            for sub in walk(join_path(dir, rel), prefix + rel + "/"):
+                out.push(sub)
+        else:
+            out.push(prefix + ent)
+    return out
+
+# ---------- فرمان‌ها ----------
+
+fn opt(args: [Str], name: Str) -> Str:
+    var i = 0
+    while i + 1 < len(args):
+        if args[i] == name:
+            return args[i + 1]
+        i += 1
+    return ""
+
+fn json_str_list(xs: [Str]) -> Json:
+    var items: [Json] = []
+    for x in xs:
+        items.push(json_string(x))
+    return json_array(items)
+
+fn write_out_files(out_dir: Str, files: Map[Str, Str]):
+    clear_dir(join_path(out_dir, "files"))
+    let keys = files.keys().sorted()
+    for k in keys:
+        let dst = join_path(join_path(out_dir, "files"), k)
+        make_dir(dir_name(dst))
+        write_file(dst, files[k])
+
+fn used_json(info: Json) -> [Str]:
+    var out: [Str] = []
+    let u = json_get_or(info, "runtime", json_array([]))
+    var i = 0
+    while i < json_len(u):
+        let s = json_text(json_at(u, i))
+        if s != "":
+            out.push(s)
+        i += 1
+    return out
+
+fn used_from_manifest(names: [Str], pfiles: [[Str]], used: [Str]) -> [Str]:
+    var out: [Str] = []
+    for u in used:
+        if len(pkg_files_at(names, pfiles, u)) > 0:
+            out.push(u)
+    return out
+
+fn used_files_of(names: [Str], pfiles: [[Str]], pkg: Str) -> [Str]:
+    return pkg_files_at(names, pfiles, pkg)
+
+let cmd = arg(1)
+var rest_args: [Str] = []
+var ai = 2
+while arg(ai) != "":
+    rest_args.push(arg(ai))
+    ai += 1
+
+if cmd == "extract":
+    let out_dir = opt(rest_args, "--out")
+    let in_file = opt(rest_args, "--in")
+    let man_path = opt(rest_args, "--manifest")
+    if out_dir == "" or man_path == "":
+        print_err("error: usage: extract --out DIR --in FILE --manifest FILE")
+        exit(1)
+    let man = read_manifest(man_path)
+    var text = ""
+    if in_file != "":
+        text = read_file(in_file)
+    if len(text) > MAX_BYTES:
+        text = substr(text, 0, MAX_BYTES)
+    let e = extract_text(text)
+    let loc = localize(e.files, man.names, man.pfiles)
+    make_dir(out_dir)
+    write_out_files(out_dir, loc.files)
+    var keys: [Str] = []
+    for k in loc.files.keys().sorted():
+        keys.push(k)
+    var kind = "none"
+    if len(keys) > 0:
+        kind = "web"
+    let info_text = "{\"files\":" + json_write(json_str_list(keys)) + ",\"kind\":\"" + kind + "\",\"runtime\":" + json_write(json_str_list(loc.used)) + ",\"skipped\":" + str(e.skipped) + "}"
+    write_file(join_path(out_dir, "project.json"), info_text)
+    print(info_text)
+elif cmd == "pack":
+    let project = opt(rest_args, "--project")
+    let target = opt(rest_args, "--target")
+    let out = opt(rest_args, "--out")
+    let runtime_dir = opt(rest_args, "--runtime")
+    let man_path = opt(rest_args, "--manifest")
+    if project == "" or out == "" or man_path == "":
+        print_err("error: usage: pack --project DIR --target web --out ZIP --runtime DIR --manifest FILE")
+        exit(1)
+    if target != "web":
+        print_err("error: هدف پشتیبانی‌نشده؛ این سازنده فقط web می‌سازد")
+        exit(1)
+    let man = read_manifest(man_path)
+    var used: [Str] = []
+    let pjson = read_file(join_path(project, "project.json"))
+    if pjson != "":
+        match json_parse(pjson):
+            Some(j):
+                used = used_json(j)
+            None:
+                let _z = 0
+    let stage = out + ".stage"
+    clear_dir(stage)
+    for rel in walk(join_path(project, "files"), ""):
+        let dst = join_path(stage, rel)
+        make_dir(dir_name(dst))
+        copy_file(join_path(join_path(project, "files"), rel), dst)
+    for pkg in used:
+        for f in used_files_of(man.names, man.pfiles, pkg):
+            let src = join_path(join_path(runtime_dir, pkg_dir(pkg)), f)
+            let dst = join_path(join_path(join_path(stage, "runtime"), pkg_dir(pkg)), f)
+            make_dir(dir_name(dst))
+            let copied = copy_file(src, dst)
+            if not copied:
+                continue
+    let tmp = out + ".tmp"
+    remove_file(tmp)
+    zip_dir(stage, tmp)
+    rename_file(tmp, out)
+    let bytes = len(read_bytes(out))
+    print("{\"bytes\":" + str(bytes) + ",\"out\":\"" + out + "\",\"target\":\"" + target + "\"}")
+else:
+    print_err("error: usage: appbuild extract|pack (see ai/appbuild.gh header)")
+    exit(1)
