@@ -293,6 +293,27 @@ pub fn is_divisible(a: Int, b: Int) -> Bool:
         return true
     return a % b == 0
 
+# قدر مطلق در سه حالت: checked_abs(INT_MIN) سرریز است و None می‌دهد؛
+# wrapping_abs(INT_MIN) همان INT_MIN می‌ماند؛ saturating_abs(INT_MIN) به INT_MAX می‌چسبد.
+pub fn checked_abs(a: Int) -> Option[Int]:
+    if a == INT_MIN_64:
+        return None
+    if a < 0:
+        return Some(0 - a)
+    return Some(a)
+
+pub fn wrapping_abs(a: Int) -> Int:
+    if a < 0:
+        return wrapping_neg(a)
+    return a
+
+pub fn saturating_abs(a: Int) -> Int:
+    if a == INT_MIN_64:
+        return INT_MAX_64
+    if a < 0:
+        return 0 - a
+    return a
+
 # توان با بازبینی: فقط توان نامنفی پذیرفته می‌شود (0^0 = 1)؛ سرریز در هر گام None می‌دهد.
 pub fn checked_pow(a: Int, e: Int) -> Option[Int]:
     if e < 0:

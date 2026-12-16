@@ -24717,6 +24717,27 @@ fn emb_49() -> Str:
     p.push("        return true")
     p.push("    return a % b == 0")
     p.push("")
+    p.push("# قدر مطلق در سه حالت: checked_abs(INT_MIN) سرریز است و None می‌دهد؛")
+    p.push("# wrapping_abs(INT_MIN) همان INT_MIN می‌ماند؛ saturating_abs(INT_MIN) به INT_MAX می‌چسبد.")
+    p.push("pub fn checked_abs(a: Int) -> Option[Int]:")
+    p.push("    if a == INT_MIN_64:")
+    p.push("        return None")
+    p.push("    if a < 0:")
+    p.push("        return Some(0 - a)")
+    p.push("    return Some(a)")
+    p.push("")
+    p.push("pub fn wrapping_abs(a: Int) -> Int:")
+    p.push("    if a < 0:")
+    p.push("        return wrapping_neg(a)")
+    p.push("    return a")
+    p.push("")
+    p.push("pub fn saturating_abs(a: Int) -> Int:")
+    p.push("    if a == INT_MIN_64:")
+    p.push("        return INT_MAX_64")
+    p.push("    if a < 0:")
+    p.push("        return 0 - a")
+    p.push("    return a")
+    p.push("")
     p.push("# توان با بازبینی: فقط توان نامنفی پذیرفته می‌شود (0^0 = 1)؛ سرریز در هر گام None می‌دهد.")
     p.push("pub fn checked_pow(a: Int, e: Int) -> Option[Int]:")
     p.push("    if e < 0:")
@@ -52266,7 +52287,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "624145973-699320589"
+    return "43749506-4405686"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

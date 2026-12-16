@@ -16691,6 +16691,22 @@ print(is_divisible(12, 4), is_divisible(12, 5), is_divisible(-9, 3), is_divisibl
 true false true true
 ```
 
+## مرجع ۳۷۶ — قدر مطلق در سه حالت: `checked_abs`، `wrapping_abs` و `saturating_abs` در `gh.int`
+
+قدر مطلق `INT_MIN_64` در حساب ۶۴بیتی جا نمی‌شود چون قدر مطلقش یکی بیش از `INT_MAX_64` است؛ سه تابع این مرز را هرکدام به شیوهٔ خودشان می‌بندند. `checked_abs(a)` برای `INT_MIN_64` برابر `None` و برای دیگران `Some` می‌دهد: `checked_abs(5)` برابر `Some(5)`، `checked_abs(-7)` برابر `Some(7)` و `checked_abs(0)` برابر `Some(0)`. `wrapping_abs(a)` پیمانهٔ ۲^۶۴ می‌پیچد، پس `wrapping_abs(INT_MIN_64)` همان `-9223372036854775808` می‌ماند. `saturating_abs(a)` به مرز می‌چسبد: `saturating_abs(-7)` برابر `7` و `saturating_abs(INT_MIN_64)` برابر `9223372036854775807` است.
+
+```ghoghnoos
+import gh.int
+print(checked_abs(5), checked_abs(-7), checked_abs(0), checked_abs(INT_MIN_64))
+print(wrapping_abs(5), wrapping_abs(-7), wrapping_abs(INT_MIN_64))
+print(saturating_abs(5), saturating_abs(-7), saturating_abs(INT_MIN_64))
+```
+```text
+Some(5) Some(7) Some(0) None
+5 7 -9223372036854775808
+5 7 9223372036854775807
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
