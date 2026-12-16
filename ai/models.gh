@@ -1,0 +1,83 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# انتخاب مدل‌های نصب‌شده روی همین سیستم و نوشتن در simorgh/state/registry.json
+#   ./bin/ghoghnoos run ai/models.gh            # انتخاب پیشنهادی (mixtral برای چت، بزرگ‌ترین مدل تصویر)
+#   ./bin/ghoghnoos run ai/models.gh show       # فقط نشان دادن انتخاب فعلی
+# چیزی دانلود نمی‌شود؛ فقط مسیر فایل‌های موجود بررسی و ثبت می‌شود.
+
+import gh.json
+import gh.fs
+
+global root = "/home/sadegh/karafzar"
+global reg_path = root + "/simorgh/state/registry.json"
+
+# نامزدهای چت به ترتیب اولویت (اولی که روی دیسک باشد)؛ mixtral-v2 همان mixtral.gguf است
+# با تنسورهای خبرگان در قالب تازهٔ موتور (بدون دانلود، بازنویسی محلی).
+let chat_models = [
+    root + "/llm/models-local/mixtral-v2.gguf",
+    root + "/llm/models/Qwen3-Omni-30B-A3B-Instruct-Q4_K_M.gguf",
+    root + "/llm/models/Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+]
+
+# مدل‌های ساخت تصویر نصب‌شده (فقط مدل‌های diffusion تصویری؛ 3D و ویدیو اینجا نیستند)
+let image_models = [
+    root + "/simorgh/models/hdd-hf/models--Lykon--dreamshaper-8/snapshots/a7e52b98680b1ba8ff7bce97c7f9f2e2e5337917"
+]
+
+fn installed(path: Str) -> Bool:
+    if path == "":
+        return false
+    return exists(path) or is_dir(path)
+
+fn first_installed(xs: [Str]) -> Str:
+    for p in xs:
+        if installed(p):
+            return p
+    return ""
+
+fn json_of(s: Str) -> Json:
+    match json_parse(s):
+        Some(j):
+            return j
+        None:
+            return json_null()
+
+fn load_registry() -> Json:
+    let j = json_of(read_file(reg_path))
+    if json_type_name(j) == "object":
+        return j
+    return json_object([], [])
+
+fn put(j: Json, path: Str, v: Json) -> Json:
+    match json_set(j, path, v):
+        Some(out):
+            return out
+        None:
+            return j
+
+let mode = trim(arg(1))
+let reg = load_registry()
+
+if mode == "show" or mode == "status":
+    print("chat.base = " + json_text(json_get_or(reg, "chat.base", json_string(""))))
+    print("image.base = " + json_text(json_get_or(reg, "image.base", json_string(""))))
+else:
+    let chat = first_installed(chat_models)
+    let image = first_installed(image_models)
+    if chat == "":
+        print("هیچ مدل چتی روی دیسک پیدا نشد")
+    if image == "":
+        print("هیچ مدل تصویری روی دیسک پیدا نشد")
+    var out = reg
+    if chat != "":
+        out = put(out, "chat.base", json_string(chat))
+        out = put(out, "chat.use", json_boolean(true))
+        print("chat.base = " + chat)
+    if image != "":
+        out = put(out, "image.base", json_string(image))
+        out = put(out, "image.use", json_boolean(true))
+        print("image.base = " + image)
+    let ok = write_file(reg_path, json_pretty(out, 2) + "\n")
+    if ok:
+        print("رجیستری به‌روز شد؛ سرویس چت با تغییر فایل خودش مدل را عوض می‌کند.")
+    else:
+        print("نوشتن رجیستری ناموفق بود")

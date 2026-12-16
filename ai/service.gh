@@ -282,7 +282,8 @@ fn relay_stream(client: Int, req: Str) -> Bool:
         tcp_close(fd)
         tcp_send(client, json_answer("502 Bad Gateway", "{\"error\":{\"message\":\"موتور پاسخ نداد.\",\"code\":\"engine_unavailable\"}}"))
         return false
-    let deadline = time_us() + 180000000
+    # مدل بزرگ روی CPU می‌تواند چند دقیقه طول بکشد؛ مهلت جریان ۱۵ دقیقه
+    let deadline = time_us() + 900000000
     while time_us() < deadline:
         let chunk = tcp_recv(fd, 180000)
         if chunk == "":
@@ -292,9 +293,21 @@ fn relay_stream(client: Int, req: Str) -> Bool:
     tcp_close(fd)
     return true
 
+# مدل‌های فعال از رجیستری همان سیستم (فقط خواندن)
+fn models_json() -> Str:
+    var p = trim(env("SIMORGH_REGISTRY"))
+    if p == "":
+        p = "../simorgh/state/registry.json"
+    let j = json_of(read_file(p))
+    let chat = json_text(json_get_or(j, "chat.base", json_string("")))
+    let image = json_text(json_get_or(j, "image.base", json_string("")))
+    return "{\"chat\":" + json_quote(chat) + ",\"image\":" + json_quote(image) + ",\"media\":\"" + cfg_media + "\"}"
+
 fn handle(s: Int, method: Str, target: Str, body: Str) -> Str:
     if method == "GET" and (target == "/health" or target == "/api/health"):
         return json_answer("200 OK", "{\"ok\":true,\"service\":\"ghoghnoos-ai\",\"model\":\"" + model_id() + "\"}")
+    if method == "GET" and target == "/api/ghoghnoos/models":
+        return json_answer("200 OK", models_json())
     if method == "POST" and target == "/api/ghoghnoos/intent":
         let j = json_of(body)
         let text = lower(json_text(json_get_or(j, "text", json_string(""))))
@@ -315,7 +328,7 @@ fn handle(s: Int, method: Str, target: Str, body: Str) -> Str:
             relay_stream(s, req)
             return ""
         let auth = pick_str(cfg_key == "", "Bearer", "Bearer " + cfg_key)
-        let out = web_request("POST", cfg_origin + cfg_path, "Content-Type: application/json\r\nAuthorization: " + auth, req, 180000)
+        let out = web_request("POST", cfg_origin + cfg_path, "Content-Type: application/json\r\nAuthorization: " + auth + "\n", req, 900000)
         if web_status() != 200 or out == "":
             return json_answer("502 Bad Gateway", "{\"error\":{\"message\":\"موتور پاسخ نداد.\",\"code\":\"engine_unavailable\"}}")
         return json_answer("200 OK", reply_json(out))
