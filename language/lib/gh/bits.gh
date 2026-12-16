@@ -249,3 +249,24 @@ pub fn parse_bin(s: Str) -> Option[Int]:
 
 pub fn parse_hex(s: Str) -> Option[Int]:
     return parse_digits(s, "x", 16)
+
+# برش بیتی: عرض بیت از جای offset را نامنفی و بدون علامت برمی‌گرداند.
+# offset بیرون از ۰..۶۳ یا عرض نامثبت ⇒ ۰؛ عرض از انتهای ۶۴ بیت فراتر نمی‌رود.
+pub fn bit_extract(a: Int, offset: Int, width: Int) -> Int:
+    if not in_range(offset) or width <= 0:
+        return 0
+    var w = width
+    if offset + w > 64:
+        w = 64 - offset
+    return (a >> offset) & low_mask(w)
+
+# جای‌گذاری بیت: عرض بیت از offset را با کم‌ارزش‌ترین بیت‌های value عوض می‌کند و
+# بقیهٔ بیت‌های a را دست‌نخورده می‌گذارد. offset بیرون از ۰..۶۳ یا عرض نامثبت ⇒ a.
+pub fn bit_insert(a: Int, offset: Int, width: Int, value: Int) -> Int:
+    if not in_range(offset) or width <= 0:
+        return a
+    var w = width
+    if offset + w > 64:
+        w = 64 - offset
+    let m = low_mask(w)
+    return (a & bit_not(m << offset)) | ((value & m) << offset)

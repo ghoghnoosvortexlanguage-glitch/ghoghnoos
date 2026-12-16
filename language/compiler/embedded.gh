@@ -17176,6 +17176,27 @@ fn emb_36() -> Str:
     p.push("pub fn parse_hex(s: Str) -> Option[Int]:")
     p.push("    return parse_digits(s, \"x\", 16)")
     p.push("")
+    p.push("# برش بیتی: عرض بیت از جای offset را نامنفی و بدون علامت برمی‌گرداند.")
+    p.push("# offset بیرون از ۰..۶۳ یا عرض نامثبت ⇒ ۰؛ عرض از انتهای ۶۴ بیت فراتر نمی‌رود.")
+    p.push("pub fn bit_extract(a: Int, offset: Int, width: Int) -> Int:")
+    p.push("    if not in_range(offset) or width <= 0:")
+    p.push("        return 0")
+    p.push("    var w = width")
+    p.push("    if offset + w > 64:")
+    p.push("        w = 64 - offset")
+    p.push("    return (a >> offset) & low_mask(w)")
+    p.push("")
+    p.push("# جای‌گذاری بیت: عرض بیت از offset را با کم‌ارزش‌ترین بیت‌های value عوض می‌کند و")
+    p.push("# بقیهٔ بیت‌های a را دست‌نخورده می‌گذارد. offset بیرون از ۰..۶۳ یا عرض نامثبت ⇒ a.")
+    p.push("pub fn bit_insert(a: Int, offset: Int, width: Int, value: Int) -> Int:")
+    p.push("    if not in_range(offset) or width <= 0:")
+    p.push("        return a")
+    p.push("    var w = width")
+    p.push("    if offset + w > 64:")
+    p.push("        w = 64 - offset")
+    p.push("    let m = low_mask(w)")
+    p.push("    return (a & bit_not(m << offset)) | ((value & m) << offset)")
+    p.push("")
     return p.join("\n")
 
 fn emb_37() -> Str:
@@ -52287,7 +52308,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "43749506-4405686"
+    return "448851551-68222179"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
