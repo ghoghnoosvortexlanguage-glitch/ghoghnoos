@@ -273,6 +273,26 @@ pub fn div_ceil(a: Int, b: Int) -> Int:
             return q + 1
     return q
 
+# div_rem: خارج‌قسمت و باقیماندهٔ تقسیم رو به صفر را با هم در فهرست [q، r] می‌دهد
+# (r هم‌علامت a است). is_divisible: آیا a بدون باقیمانده بر b بخش‌پذیر است؟
+# تقسیم بر صفر و INT_MIN_64 / -1 در هر دو خطای زمان اجراست.
+pub fn div_rem(a: Int, b: Int) -> [Int]:
+    if b == 0:
+        panic("int: تقسیم بر صفر در div_rem")
+    if a == INT_MIN_64 and b == -1:
+        panic("int: سرریز تقسیم در div_rem")
+    var out: [Int] = []
+    out.push(a / b)
+    out.push(a % b)
+    return out
+
+pub fn is_divisible(a: Int, b: Int) -> Bool:
+    if b == 0:
+        panic("int: تقسیم بر صفر در is_divisible")
+    if a == INT_MIN_64 and b == -1:
+        return true
+    return a % b == 0
+
 # توان با بازبینی: فقط توان نامنفی پذیرفته می‌شود (0^0 = 1)؛ سرریز در هر گام None می‌دهد.
 pub fn checked_pow(a: Int, e: Int) -> Option[Int]:
     if e < 0:

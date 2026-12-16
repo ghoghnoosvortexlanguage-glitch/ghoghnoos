@@ -16677,6 +16677,20 @@ print(log2_ceil(1), log2_ceil(64), log2_ceil(100), log2_ceil(65), log2_ceil(0))
 0 6 7 7 0
 ```
 
+## مرجع ۳۷۵ — خارج‌قسمت و باقیمانده با هم: `div_rem` و `is_divisible` در `gh.int`
+
+`div_rem(a, b)` هر دو نتیجهٔ تقسیم رو به صفر را در یک فهرست می‌دهد: عنصر اول خارج‌قسمت و عنصر دوم باقیمانده که هم‌علامت `a` است. پس `div_rem(7, 2)` برابر `[3, 1]`، `div_rem(-7, 2)` برابر `[-3, -1]`، `div_rem(-6, 3)` برابر `[-2, 0]` و `div_rem(0, 5)` برابر `[0, 0]` است. `is_divisible(a, b)` می‌گوید آیا باقیمانده صفر است: `is_divisible(12, 4)` برابر `true`، `is_divisible(12, 5)` برابر `false` و `is_divisible(-9, 3)` برابر `true` است؛ `INT_MIN_64` بر `-1` بخش‌پذیر است و `true` می‌دهد. تقسیم بر صفر و `INT_MIN_64 / -1` در `div_rem` خطای زمان اجراست.
+
+```ghoghnoos
+import gh.int
+print(div_rem(7, 2), div_rem(-7, 2), div_rem(-6, 3), div_rem(0, 5))
+print(is_divisible(12, 4), is_divisible(12, 5), is_divisible(-9, 3), is_divisible(0, 7))
+```
+```text
+[3, 1] [-3, -1] [-2, 0] [0, 0]
+true false true true
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

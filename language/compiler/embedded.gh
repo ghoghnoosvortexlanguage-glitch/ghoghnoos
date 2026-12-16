@@ -24697,6 +24697,26 @@ fn emb_49() -> Str:
     p.push("            return q + 1")
     p.push("    return q")
     p.push("")
+    p.push("# div_rem: خارج‌قسمت و باقیماندهٔ تقسیم رو به صفر را با هم در فهرست [q، r] می‌دهد")
+    p.push("# (r هم‌علامت a است). is_divisible: آیا a بدون باقیمانده بر b بخش‌پذیر است؟")
+    p.push("# تقسیم بر صفر و INT_MIN_64 / -1 در هر دو خطای زمان اجراست.")
+    p.push("pub fn div_rem(a: Int, b: Int) -> [Int]:")
+    p.push("    if b == 0:")
+    p.push("        panic(\"int: تقسیم بر صفر در div_rem\")")
+    p.push("    if a == INT_MIN_64 and b == -1:")
+    p.push("        panic(\"int: سرریز تقسیم در div_rem\")")
+    p.push("    var out: [Int] = []")
+    p.push("    out.push(a / b)")
+    p.push("    out.push(a % b)")
+    p.push("    return out")
+    p.push("")
+    p.push("pub fn is_divisible(a: Int, b: Int) -> Bool:")
+    p.push("    if b == 0:")
+    p.push("        panic(\"int: تقسیم بر صفر در is_divisible\")")
+    p.push("    if a == INT_MIN_64 and b == -1:")
+    p.push("        return true")
+    p.push("    return a % b == 0")
+    p.push("")
     p.push("# توان با بازبینی: فقط توان نامنفی پذیرفته می‌شود (0^0 = 1)؛ سرریز در هر گام None می‌دهد.")
     p.push("pub fn checked_pow(a: Int, e: Int) -> Option[Int]:")
     p.push("    if e < 0:")
@@ -52246,7 +52266,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "636758399-107998832"
+    return "624145973-699320589"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
