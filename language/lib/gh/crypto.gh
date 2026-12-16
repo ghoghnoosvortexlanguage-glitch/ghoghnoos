@@ -51,6 +51,31 @@ pub fn ct_equal_text(a: Str, b: Str) -> Bool:
         i += 1
     return d == 0
 
+# compare two byte sequences in constant time (G448): same rule as ct_equal_text, over raw bytes of
+# type Bytes. The loop walks the longer side and never leaves early, so the position of the first
+# differing byte does not show in the timing. Lengths are the only thing exposed.
+pub fn ct_equal_bytes(a: Bytes, b: Bytes) -> Bool:
+    let la = bytes_len(a)
+    let lb = bytes_len(b)
+    var n = la
+    if lb > n:
+        n = lb
+    var d = 1
+    if la == lb:
+        d = 0
+    var i = 0
+    while i < n:
+        var sa = bytes("")
+        var sb = bytes("")
+        if i < la:
+            sa = bytes_slice(a, i, 1)
+        if i < lb:
+            sb = bytes_slice(b, i, 1)
+        if sa != sb:
+            d = 1
+        i += 1
+    return d == 0
+
 # lowercase hex, two digits per byte; the internal name is kept for the crypto code that uses it
 pub fn hex_encode(bs: [Int]) -> Str:
     return hex(bs)

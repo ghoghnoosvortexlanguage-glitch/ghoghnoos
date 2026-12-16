@@ -18353,6 +18353,31 @@ fn emb_40() -> Str:
     p.push("        i += 1")
     p.push("    return d == 0")
     p.push("")
+    p.push("# compare two byte sequences in constant time (G448): same rule as ct_equal_text, over raw bytes of")
+    p.push("# type Bytes. The loop walks the longer side and never leaves early, so the position of the first")
+    p.push("# differing byte does not show in the timing. Lengths are the only thing exposed.")
+    p.push("pub fn ct_equal_bytes(a: Bytes, b: Bytes) -> Bool:")
+    p.push("    let la = bytes_len(a)")
+    p.push("    let lb = bytes_len(b)")
+    p.push("    var n = la")
+    p.push("    if lb > n:")
+    p.push("        n = lb")
+    p.push("    var d = 1")
+    p.push("    if la == lb:")
+    p.push("        d = 0")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        var sa = bytes(\"\")")
+    p.push("        var sb = bytes(\"\")")
+    p.push("        if i < la:")
+    p.push("            sa = bytes_slice(a, i, 1)")
+    p.push("        if i < lb:")
+    p.push("            sb = bytes_slice(b, i, 1)")
+    p.push("        if sa != sb:")
+    p.push("            d = 1")
+    p.push("        i += 1")
+    p.push("    return d == 0")
+    p.push("")
     p.push("# lowercase hex, two digits per byte; the internal name is kept for the crypto code that uses it")
     p.push("pub fn hex_encode(bs: [Int]) -> Str:")
     p.push("    return hex(bs)")
@@ -52037,7 +52062,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "140729746-775200694"
+    return "476462814-674672629"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

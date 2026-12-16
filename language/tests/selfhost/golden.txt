@@ -1343,8 +1343,8 @@ parse	language/tests/ok/slice.gh	dd4a480a340f57d545a70261d8db875158d00781d9a81c8
 check	language/tests/ok/slice.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/slice.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/slice.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
-tokens	language/tests/ok/std_import.gh	6cbf819ebb9cf5b4153fa7aef0ee9c0253ee0f809d732013d349b965bfd6da84
-parse	language/tests/ok/std_import.gh	db71da142ed90cacc21c14fb38a9c234999f06cb370cdf6edd9bb958e97e303e
+tokens	language/tests/ok/std_import.gh	712b13dc21cf9145f42f5f51fae598d3a63645f2a8332ce5f246bb28b1efdedf
+parse	language/tests/ok/std_import.gh	f4632d161b5987c2eefe9b5f32f928abafa7b20377101c5fde3ecec259ae41b1
 check	language/tests/ok/std_import.gh	9dcb11149839ccb185258f3afbe8682a6f54fee371ea5db720c0a8454c6f038b
 --lang en check	language/tests/ok/std_import.gh	ccab44dae794fa6c327c7261ce540faacfe72af54ebb98477e9731c014fe5228
 --lang ja --diag=lines check	language/tests/ok/std_import.gh	48979a28655349cb77897de0a561827f2350cd422cd1aa8a5421c76c2522f70c
