@@ -16627,6 +16627,22 @@ print(div_euclid(-7, -3), rem_euclid(7, -3))
 3 1
 ```
 
+## مرجع ۳۷۲ — توان صحیح: `checked_pow`، `wrapping_pow` و `saturating_pow` در `gh.int`
+
+سه تابع توان با مربع‌سازی پیاپی کار می‌کنند و تفاوتشان فقط در رفتار هنگام سرریز است. `checked_pow(a, e)` فقط توان نامنفی می‌پذیرد (`0^0 = 1`) و اگر در هیچ گامی سرریز رخ ندهد `Some` می‌دهد: `checked_pow(2, 62)` برابر `Some(4611686018427387904)` است ولی `checked_pow(10, 19)` چون از `INT_MAX` می‌گذرد `None` می‌شود و `checked_pow(5, -1)` هم `None` است. `wrapping_pow(a, e)` پیمانهٔ ۲^۶۴ می‌پیچد: `wrapping_pow(2, 63)` همان `INT_MIN` یعنی `-9223372036854775808` است و `wrapping_pow(2, 64)` صفر می‌شود. `saturating_pow(a, e)` به مرز می‌چسبد: `saturating_pow(10, 19)` برابر `INT_MAX` است، و `saturating_pow(-2, 64)` که قدر مطلقش از `|INT_MIN|` می‌گذرد به `INT_MAX` می‌چسبد چون نخستین عبور از مرز با جمع/ضرب مثبت است. توان منفی در دو تای دوم خطای زمان اجراست.
+
+```ghoghnoos
+import gh.int
+print(checked_pow(2, 10), checked_pow(2, 62), checked_pow(10, 19), checked_pow(0, 0), checked_pow(5, -1))
+print(wrapping_pow(2, 63), wrapping_pow(2, 64), wrapping_pow(3, 5))
+print(saturating_pow(10, 19), saturating_pow(-2, 63), saturating_pow(-2, 64), saturating_pow(2, 10))
+```
+```text
+Some(1024) Some(4611686018427387904) None Some(1) None
+-9223372036854775808 0 243
+9223372036854775807 -9223372036854775808 9223372036854775807 1024
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

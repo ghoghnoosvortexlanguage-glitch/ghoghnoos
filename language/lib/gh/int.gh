@@ -7,6 +7,8 @@
 # سنجش سرریز همیشه پیش از عمل و با مقایسه است، تا خودِ سنجش سرریز نکند.
 # is_pow2 و next_pow2 در gh.math هستند و این‌جا تکرار نشده‌اند.
 # div_euclid و rem_euclid: تقسیم اقلیدسی؛ باقیمانده همیشه در [۰، |b|) است، نه هم‌علامت a.
+# checked_pow/wrapping_pow/saturating_pow: توان صحیح نامنفی با مربع‌سازی پیاپی؛
+#   در checked_pow توان منفی None می‌دهد و در دو تای دیگر خطای زمان اجراست.
 
 pub const INT_MAX_64: Int = 9223372036854775807
 pub const INT_MIN_64: Int = -9223372036854775807 - 1
@@ -243,3 +245,56 @@ pub fn div_euclid(a: Int, b: Int) -> Int:
             return q + 1
         return q - 1
     return q
+
+# توان با بازبینی: فقط توان نامنفی پذیرفته می‌شود (0^0 = 1)؛ سرریز در هر گام None می‌دهد.
+pub fn checked_pow(a: Int, e: Int) -> Option[Int]:
+    if e < 0:
+        return None
+    var result = 1
+    var base = a
+    var n = e
+    while n > 0:
+        if n % 2 != 0:
+            let p = checked_mul(result, base)
+            if p is Some(v):
+                result = v
+            else:
+                return None
+        n = n / 2
+        if n > 0:
+            let q = checked_mul(base, base)
+            if q is Some(v):
+                base = v
+            else:
+                return None
+    return Some(result)
+
+# توان پیمانه‌ای ۲^۶۴: نتیجه همان است که ضرب‌های پیاپیِ پیچیده می‌دهد
+pub fn wrapping_pow(a: Int, e: Int) -> Int:
+    if e < 0:
+        panic("int: توان منفی در wrapping_pow")
+    var result = 1
+    var base = a
+    var n = e
+    while n > 0:
+        if n % 2 != 0:
+            result = wrapping_mul(result, base)
+        n = n / 2
+        if n > 0:
+            base = wrapping_mul(base, base)
+    return result
+
+# توان اشباعی: از مرز INT_MAX/INT_MIN نمی‌گذرد؛ مثلاً 10^19 به INT_MAX می‌چسبد
+pub fn saturating_pow(a: Int, e: Int) -> Int:
+    if e < 0:
+        panic("int: توان منفی در saturating_pow")
+    var result = 1
+    var base = a
+    var n = e
+    while n > 0:
+        if n % 2 != 0:
+            result = saturating_mul(result, base)
+        n = n / 2
+        if n > 0:
+            base = saturating_mul(base, base)
+    return result
