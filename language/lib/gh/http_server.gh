@@ -1,0 +1,159 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gh.http_server: سرور HTTP/1.1 روی سوکت‌های خود زبان (tcp_listen/tcp_accept/tcp_recv/tcp_send).
+#   http_read(conn, timeout_ms) -> Option[HttpReq]   # یک درخواست را می‌خواند (هدر + بدنه تا Content-Length)
+#   http_respond(conn, status, content_type, body) -> Bool   # پاسخ کامل می‌فرستد و اتصال را می‌بندد
+#   http_status_text(code) -> Str                    # متن وضعیت برای کد رایج
+#   http_header(req, name) -> Str                    # مقدار هدر (نام بی‌توجه به بزرگی/کوچکی)، یا ""
+#   http_query_param(req, key) -> Str                # مقدار خام پارامتر query، یا ""
+# قاعده‌ها: بدنهٔ درخواست بیشتر از ۸ مگابایت رد می‌شود؛ هدر ناتمام بیشتر از ۶۴ کیلوبایت رد می‌شود.
+# یک درخواست برای هر اتصال: پاسخ همیشه «Connection: close» دارد.
+
+import gh.strings
+
+pub struct HttpReq:
+    method: Str
+    target: Str
+    path: Str
+    query: Str
+    headers: [Str]
+    body: Str
+
+# متن وضعیت برای کدهای رایج HTTP؛ کد ناشناخته «Unknown» می‌دهد.
+pub fn http_status_text(code: Int) -> Str:
+    if code == 200:
+        return "OK"
+    if code == 201:
+        return "Created"
+    if code == 204:
+        return "No Content"
+    if code == 301:
+        return "Moved Permanently"
+    if code == 302:
+        return "Found"
+    if code == 304:
+        return "Not Modified"
+    if code == 400:
+        return "Bad Request"
+    if code == 401:
+        return "Unauthorized"
+    if code == 403:
+        return "Forbidden"
+    if code == 404:
+        return "Not Found"
+    if code == 405:
+        return "Method Not Allowed"
+    if code == 409:
+        return "Conflict"
+    if code == 413:
+        return "Payload Too Large"
+    if code == 429:
+        return "Too Many Requests"
+    if code == 500:
+        return "Internal Server Error"
+    if code == 502:
+        return "Bad Gateway"
+    if code == 503:
+        return "Service Unavailable"
+    return "Unknown"
+
+fn __http_content_length(head: Str) -> Int:
+    for line in head.split("\r\n"):
+        let i = byte_find(line, ":", 0)
+        if i > 0:
+            let k = lower(trim(byte_slice(line, 0, i)))
+            if k == "content-length":
+                let v = to_int_or(trim(byte_slice(line, i + 1, byte_len(line) - i - 1)), -1)
+                if v < 0:
+                    return -1
+                return v
+    return 0
+
+fn __http_parse(raw: Str, total: Int) -> Option[HttpReq]:
+    let he = byte_find(raw, "\r\n\r\n", 0)
+    if he < 0:
+        return None
+    let head = byte_slice(raw, 0, he)
+    let lines = head.split("\r\n")
+    if len(lines) == 0 or lines[0] == "":
+        return None
+    let rl = lines[0].split(" ")
+    if len(rl) < 3:
+        return None
+    var headers: [Str] = []
+    var i = 1
+    while i < len(lines):
+        if lines[i] != "":
+            headers.push(lines[i])
+        i = i + 1
+    let target = rl[1]
+    let qpos = byte_find(target, "?", 0)
+    var path = target
+    var query = ""
+    if qpos >= 0:
+        path = byte_slice(target, 0, qpos)
+        query = byte_slice(target, qpos + 1, byte_len(target) - qpos - 1)
+    let body_len = total - (he + 4)
+    var body = ""
+    if body_len > 0:
+        body = byte_slice(raw, he + 4, body_len)
+    return Some(HttpReq(rl[0], target, path, query, headers, body))
+
+# یک درخواست HTTP/1.1 را از اتصال می‌خواند و تجزیه می‌کند؛ ناقص یا خراب None است.
+fn http_read(conn: Int, timeout_ms: Int) -> Option[HttpReq]:
+    var raw = ""
+    var he = -1
+    var guard = 0
+    while he < 0 and guard < 256:
+        let chunk = tcp_recv(conn, timeout_ms)
+        if chunk == "":
+            break
+        raw = raw + chunk
+        if byte_len(raw) > 65536 and byte_find(raw, "\r\n\r\n", 0) < 0:
+            return None
+        he = byte_find(raw, "\r\n\r\n", 0)
+        guard = guard + 1
+    if he < 0:
+        return None
+    let cl = __http_content_length(byte_slice(raw, 0, he))
+    if cl < 0 or cl > 8388608:
+        return None
+    let need = he + 4 + cl
+    guard = 0
+    while byte_len(raw) < need and guard < 256:
+        let chunk = tcp_recv(conn, timeout_ms)
+        if chunk == "":
+            break
+        raw = raw + chunk
+        guard = guard + 1
+    if byte_len(raw) < need:
+        return None
+    return __http_parse(raw, need)
+
+# پاسخ HTTP/1.1 کامل را می‌فرستد و اتصال را می‌بندد.
+pub fn http_respond(conn: Int, status: Int, content_type: Str, body: Str) -> Bool:
+    let head = "HTTP/1.1 " + str(status) + " " + http_status_text(status) + "\r\nContent-Type: " + content_type + "\r\nContent-Length: " + str(byte_len(body)) + "\r\nConnection: close\r\n\r\n"
+    let ok = tcp_send(conn, head + body)
+    tcp_close(conn)
+    return ok
+
+# مقدار هدر با نام داده‌شده (بی‌توجه به بزرگی/کوچکی)؛ نبودنش "" است.
+pub fn http_header(req: HttpReq, name: Str) -> Str:
+    let want = lower(name)
+    for h in req.headers:
+        let i = byte_find(h, ":", 0)
+        if i > 0:
+            if lower(trim(byte_slice(h, 0, i))) == want:
+                return trim(byte_slice(h, i + 1, byte_len(h) - i - 1))
+    return ""
+
+# مقدار خام پارامتر query با نام داده‌شده؛ نبودنش "" است. درصدی‌ها رمزگشایی نمی‌شوند.
+pub fn http_query_param(req: HttpReq, key: Str) -> Str:
+    for pair in req.query.split("&"):
+        let eq = byte_find(pair, "=", 0)
+        if eq < 0:
+            if pair == key:
+                return ""
+        else:
+            if byte_slice(pair, 0, eq) == key:
+                return byte_slice(pair, eq + 1, byte_len(pair) - eq - 1)
+    return ""

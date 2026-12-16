@@ -1,0 +1,38 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# یک سرور کوچک HTTP با gh.http_server؛ بدون کتابخانهٔ بیرونی.
+# Run: ./bin/ghoghnoos run examples/http_server.gh 8080
+# Try: curl http://127.0.0.1:8080/health
+#      curl "http://127.0.0.1:8080/hello?name=ghoghnoos"
+#      curl -X POST -d 'salam' http://127.0.0.1:8080/echo
+import gh.http_server
+
+var port = to_int_or(arg(1), 8080)
+if port <= 0:
+    port = 8080
+let srv = tcp_listen("127.0.0.1", port)
+if srv < 0:
+    print("listen failed on port", port)
+    exit(1)
+print("listening on http://127.0.0.1:" + str(port))
+
+while true:
+    let conn = tcp_accept(srv, 60000)
+    if conn < 0:
+        continue
+    match http_read(conn, 5000):
+        Some(req):
+            if req.method == "GET" and req.path == "/health":
+                http_respond(conn, 200, "application/json; charset=utf-8", "{\"ok\":true}")
+            elif req.method == "GET" and req.path == "/":
+                http_respond(conn, 200, "text/html; charset=utf-8", "<!doctype html><meta charset=utf-8><h1>سرور ققنوس</h1>")
+            elif req.method == "GET" and req.path == "/hello":
+                var name = http_query_param(req, "name")
+                if name == "":
+                    name = "جهان"
+                http_respond(conn, 200, "text/plain; charset=utf-8", "سلام " + name)
+            elif req.method == "POST" and req.path == "/echo":
+                http_respond(conn, 200, "text/plain; charset=utf-8", req.body)
+            else:
+                http_respond(conn, 404, "text/plain; charset=utf-8", "not found")
+        None:
+            tcp_close(conn)

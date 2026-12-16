@@ -121,7 +121,7 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
         cmp(RSI, RCX)
         jcc(JAE, empty)
         ldx(RDI, RAX, RSI, 8)
-        # length of the C string
+        # length of the null-terminated string
         mov(RSI, RDI)
         let lp = new_label()
         let end = new_label()

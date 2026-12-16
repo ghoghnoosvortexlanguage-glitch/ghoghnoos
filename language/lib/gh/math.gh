@@ -527,18 +527,11 @@ pub fn percentile(xs: [Float], p: Float) -> Option[Float]:
     return Some(s[lo] + (s[hi] - s[lo]) * (k - float(lo)))
 
 # واریانس جمعیت: میانگین مجذور فاصله از میانگین، تقسیم بر n (نه n-1)؛ فهرست خالی 0.0 می‌دهد
+# همان `variance` است با نتیجهٔ حتمی به‌جای Option.
 pub fn variance_f(xs: [Float]) -> Float:
-    let n = len(xs)
-    if n == 0:
-        return 0.0
-    let m = mean(xs)
-    match m:
-        Some(mu):
-            var t = 0.0
-            for x in xs:
-                let d = x - mu
-                t = t + d * d
-            return t / float(n)
+    match variance(xs):
+        Some(v):
+            return v
         None:
             return 0.0
 
@@ -546,9 +539,10 @@ pub fn variance_f(xs: [Float]) -> Float:
 pub fn stdev_f(xs: [Float]) -> Float:
     return sqrt(variance_f(xs))
 
-# میان‌یابی خطی: t=0 می‌دهد a و t=1 می‌دهد b؛ بیرون از [0,1] هم خط را ادامه می‌دهد
+# میان‌یابی خطی: t=0 می‌دهد a و t=1 می‌دهد b؛ بیرون از [0,1] هم خط را ادامه می‌دهد.
+# پیاده‌سازی مشترک با `lerp_f` است تا دو نسخه از هم جدا نشوند.
 pub fn lerp(a: Float, b: Float, t: Float) -> Float:
-    return a + (b - a) * t
+    return lerp_f(a, b, t)
 
 # گِرد کردن به تعداد رقم اعشار: `round_to(2.345, 2)`. places منفی هم معنا دارد:
 # یعنی گِرد به دهگان (`-1`) یا صدگان (`-2`) — همان مسیر، فقط مقیاس برعکس.
