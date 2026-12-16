@@ -3,3 +3,9 @@
 import gh.crypto
 print(hex(sha256(text_bytes("abc"))))
 print(hex(hmac_sha256(text_bytes("key"), text_bytes("سلام"))))
+print(ct_equal_text("کد", "کد"))
+print(ct_equal_text("abc", "abd"))
+print(ct_equal_text("abc", "ab"))
+print(ct_equal_text("سلام", "سلام"))
+print(ct_equal_text("✨🚀", "✨🚀"))
+print(ct_equal_text("", ""))

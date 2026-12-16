@@ -26,6 +26,31 @@ fn unhex(s: Str) -> [Int]:
 
 # ---------------- hex, public ----------------
 
+# compare two texts in constant time (G447): the loop always walks the longer text and never
+# leaves early on the first difference, so the time does not leak where the two diverge.
+# Characters are compared by code point so multi-byte Persian text behaves the same as ASCII.
+# A fixed dummy value keeps the accumulator busy even when one side is empty.
+pub fn ct_equal_text(a: Str, b: Str) -> Bool:
+    let la = len(a)
+    let lb = len(b)
+    var n = la
+    if lb > n:
+        n = lb
+    var d = 0
+    if la != lb:
+        d = 1
+    var i = 0
+    while i < n:
+        var va = 0
+        var vb = 0
+        if i < la:
+            va = char_code(char_at(a, i))
+        if i < lb:
+            vb = char_code(char_at(b, i))
+        d = d | (va ^ vb)
+        i += 1
+    return d == 0
+
 # lowercase hex, two digits per byte; the internal name is kept for the crypto code that uses it
 pub fn hex_encode(bs: [Int]) -> Str:
     return hex(bs)

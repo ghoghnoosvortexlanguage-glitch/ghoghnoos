@@ -18328,6 +18328,31 @@ fn emb_40() -> Str:
     p.push("")
     p.push("# ---------------- hex, public ----------------")
     p.push("")
+    p.push("# compare two texts in constant time (G447): the loop always walks the longer text and never")
+    p.push("# leaves early on the first difference, so the time does not leak where the two diverge.")
+    p.push("# Characters are compared by code point so multi-byte Persian text behaves the same as ASCII.")
+    p.push("# A fixed dummy value keeps the accumulator busy even when one side is empty.")
+    p.push("pub fn ct_equal_text(a: Str, b: Str) -> Bool:")
+    p.push("    let la = len(a)")
+    p.push("    let lb = len(b)")
+    p.push("    var n = la")
+    p.push("    if lb > n:")
+    p.push("        n = lb")
+    p.push("    var d = 0")
+    p.push("    if la != lb:")
+    p.push("        d = 1")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        var va = 0")
+    p.push("        var vb = 0")
+    p.push("        if i < la:")
+    p.push("            va = char_code(char_at(a, i))")
+    p.push("        if i < lb:")
+    p.push("            vb = char_code(char_at(b, i))")
+    p.push("        d = d | (va ^ vb)")
+    p.push("        i += 1")
+    p.push("    return d == 0")
+    p.push("")
     p.push("# lowercase hex, two digits per byte; the internal name is kept for the crypto code that uses it")
     p.push("pub fn hex_encode(bs: [Int]) -> Str:")
     p.push("    return hex(bs)")
@@ -52012,7 +52037,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "781983746-406709359"
+    return "140729746-775200694"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
