@@ -8,8 +8,17 @@
 #   POST /api/ghoghnoos/v1/chat/completions    شخصیت ققنوس + پاسخ موتور محلی
 #   POST /api/simorgh/v1/chat/completions      همان مسیر قدیمی، تا کلیدها نشکنند
 #
+# مسیر پاسخ‌دهی سریع:
+#   - اگر بدنهٔ چت "stream":true داشته باشد، پاسخ موتور خط‌به‌خط از همان سوکت به فراخوان
+#     منتقل می‌شود (SSE، بدون بافر کردن کل پاسخ) تا نخستین نشانه سریع برسد.
+#   - GH_AI_UPSTREAM اگر خالی باشد، خود سایت (http://127.0.0.1:3000) صدا زده می‌شود؛
+#     اگر صریحاً داده شود، مبنای موتور سازگار با OpenAI است و نشانی
+#     <base>/v1/chat/completions (یا <base>/chat/completions اگر base به /v1 ختم شود)
+#     مستقیم صدا زده می‌شود؛ hop سایت و سنجش سهمیهٔ آن در این حالت دور زده می‌شود.
+#   - شخصیت و تنظیمات (نشانی موتور، کلید، نام سایت) یک بار هنگام راه‌اندازی خوانده می‌شوند.
+#
 # شخصیت و قاعدهٔ بی‌نام‌بودن این‌جاست، نه در کد سایت: یک پیاده‌سازی و به زبان ققنوس.
-# موتور پیش‌بینی واژه‌ها سرور مدل می‌ماند (GH_AI_UPSTREAM، پیش‌فرض خود سایت روی 127.0.0.1:3000).
+# موتور پیش‌بینی واژه‌ها سرور مدل می‌ماند.
 import gh.json
 import gh.web
 
@@ -17,27 +26,64 @@ var port = 8791
 if arg(1) != "":
     port = int(arg(1))
 
-fn upstream_url() -> Str:
-    var u = trim(env("GH_AI_UPSTREAM"))
-    if u == "":
-        u = "http://127.0.0.1:3000"
-    if ends_with(u, "/"):
-        u = substr(u, 0, len(u) - 1)
-    return u
-
-fn site_title() -> Str:
-    let n = trim(env("GH_SITE_NAME"))
-    if n == "":
-        return "کارافزار"
-    return n
-
-fn model_id() -> Str:
-    return "ghoghnoos"
+global cfg_origin = "http://127.0.0.1:3000"
+global cfg_path = "/api/simorgh/v1/chat/completions"
+global cfg_host = "127.0.0.1"
+global cfg_port = 3000
+global cfg_http = true
+global cfg_key = ""
+global cfg_site = "کارافزار"
 
 fn pick_str(c: Bool, a: Str, b: Str) -> Str:
     if c:
         return a
     return b
+
+fn load_config():
+    cfg_key = trim(env("GH_AI_KEY"))
+    let site = trim(env("GH_SITE_NAME"))
+    if site != "":
+        cfg_site = site
+    var u = trim(env("GH_AI_UPSTREAM"))
+    if u == "":
+        return
+    if ends_with(u, "/"):
+        u = substr(u, 0, len(u) - 1)
+    var scheme = "http"
+    var rest = u
+    if starts_with(rest, "http://"):
+        rest = substr(rest, 7, len(rest) - 7)
+    elif starts_with(rest, "https://"):
+        scheme = "https"
+        rest = substr(rest, 8, len(rest) - 8)
+    let slash = find(rest, "/", 0)
+    var authority = rest
+    var path = ""
+    if slash >= 0:
+        authority = substr(rest, 0, slash)
+        path = substr(rest, slash, len(rest) - slash)
+    var host = authority
+    var pnum = 80
+    if scheme == "https":
+        pnum = 443
+    let colon = find(authority, ":", 0)
+    if colon >= 0:
+        host = substr(authority, 0, colon)
+        pnum = int(substr(authority, colon + 1, len(authority) - colon - 1))
+    if ends_with(path, "/chat/completions"):
+        path = path
+    elif ends_with(path, "/v1"):
+        path = path + "/chat/completions"
+    else:
+        path = path + "/v1/chat/completions"
+    cfg_origin = scheme + "://" + authority
+    cfg_path = path
+    cfg_host = host
+    cfg_port = pnum
+    cfg_http = scheme == "http"
+
+fn model_id() -> Str:
+    return "ghoghnoos"
 
 fn letter_at(c: Str) -> Bool:
     if c == "":
@@ -54,27 +100,29 @@ fn word_at(low: Str, w: Str, k: Int) -> Bool:
 
 fn replace_banned(text: Str, w: Str) -> Str:
     let low = lower(text)
-    var out = ""
+    var parts: [Str] = []
     var at = 0
     while true:
         let k = find(low, w, at)
         if k < 0:
-            out = out + substr(text, at, len(text) - at)
-            return out
-        out = out + substr(text, at, k - at)
+            parts.push(substr(text, at, len(text) - at))
+            return parts.join("")
+        parts.push(substr(text, at, k - at))
         if word_at(low, w, k):
-            out = out + "ققنوس"
+            parts.push("ققنوس")
         else:
-            out = out + substr(text, k, len(w))
+            parts.push(substr(text, k, len(w)))
         at = k + len(w)
-    return out
+    return text
 
 fn clean(text: Str) -> Str:
     let banned = ["simorgh", "python", "javascript", "typescript", "golang", "kotlin", "react"]
     var out = text
+    var low = lower(out)
     for w in banned:
-        if find(lower(out), w, 0) >= 0:
+        if find(low, w, 0) >= 0:
             out = replace_banned(out, w)
+            low = lower(out)
     return out
 
 # فرمان فارسی → کنشی که سایت اجرا می‌کند.
@@ -109,7 +157,7 @@ fn persona(mode: Str) -> Str:
     var rules = "پاسخ‌ها فارسی و کوتاه باشند و اگر کد خواسته شد، کد GhOGhNOOS بده."
     if mode == "code":
         rules = rules + " این حالت کد است: فایل باز را در نظر بگیر و فقط تغییرهای لازم را در یک بلوک کد بنویس."
-    return "تو «ققنوس» هستی، هوش مصنوعی فارسی‌زبان " + site_title() + "؛ هوش مصنوعی همین سایت. " + rules
+    return "تو «ققنوس» هستی، هوش مصنوعی فارسی‌زبان " + cfg_site + "؛ هوش مصنوعی همین سایت. " + rules
 
 fn json_of(s: Str) -> Json:
     match json_parse(s):
@@ -118,33 +166,33 @@ fn json_of(s: Str) -> Json:
         None:
             return json_null()
 
+fn json_flag(j: Json, key: Str) -> Bool:
+    let v = json_get_or(j, key, json_null())
+    if json_type_name(v) == "bool":
+        return v.b
+    return false
+
 # بدنهٔ درخواست موتور: پیام‌های فراخوان + شخصیت در صدر (اگر خودش system نفرستاده باشد).
-fn with_persona(body: Str) -> Str:
-    let j = json_of(body)
-    if json_type_name(j) != "object":
-        return ""
+fn build_request(j: Json, messages: Json, stream_on: Bool) -> Str:
     let mode = json_text(json_get_or(j, "mode", json_string("")))
-    let messages = json_get_or(j, "messages", json_null())
-    if json_type_name(messages) != "array":
-        return ""
     var has_system = false
     for m in json_items(messages):
         if json_text(json_get_or(m, "role", json_string(""))) == "system":
             has_system = true
-    var out = ""
+    var parts: [Str] = []
     if not has_system:
-        out = "[{\"role\":\"system\",\"content\":" + json_quote(persona(mode)) + "}"
-    var first = out == ""
+        parts.push("{\"role\":\"system\",\"content\":" + json_quote(persona(mode)) + "}")
     for m in json_items(messages):
         let role = json_text(json_get_or(m, "role", json_string("")))
-        if role == "system" or role == "":
+        if role == "":
             continue
-        if first:
-            first = false
-        else:
-            out = out + ","
-        out = out + "{\"role\":\"" + role + "\",\"content\":" + json_quote(json_text(json_get_or(m, "content", json_string("")))) + "}"
-    return "{\"model\":\"" + model_id() + "\",\"messages\":" + out + "]}"
+        if not has_system and role == "system":
+            continue
+        parts.push("{\"role\":\"" + role + "\",\"content\":" + json_quote(json_text(json_get_or(m, "content", json_string("")))) + "}")
+    var tail = ""
+    if stream_on:
+        tail = ",\"stream\":true"
+    return "{\"model\":\"" + model_id() + "\",\"messages\":[" + parts.join(",") + "]" + tail + "}"
 
 fn answer_text(body: Str) -> Str:
     let j = json_of(body)
@@ -163,7 +211,30 @@ fn reply_json(body: Str) -> Str:
 fn json_answer(code: Str, body: Str) -> Str:
     return "HTTP/1.1 " + code + "\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: " + str(byte_len(body)) + "\r\nConnection: close\r\n\r\n" + body
 
-fn handle(method: Str, target: Str, body: Str) -> Str:
+# جریان‌سازی: درخواست را مستقیم روی سوکت به موتور می‌فرستیم و هر تکهٔ پاسخ را همان
+# لحظه به فراخوان می‌رسانیم؛ سرآیند و قاب‌بندی پاسخ موتور دست‌نخورده می‌ماند.
+fn relay_stream(client: Int, req: Str) -> Bool:
+    let fd = tcp_connect(cfg_host, cfg_port, 5000)
+    if fd < 0:
+        tcp_send(client, json_answer("502 Bad Gateway", "{\"error\":{\"message\":\"موتور پاسخ نداد.\",\"code\":\"engine_unavailable\"}}"))
+        return false
+    let auth = pick_str(cfg_key == "", "Bearer", "Bearer " + cfg_key)
+    let head = "POST " + cfg_path + " HTTP/1.1\r\nHost: " + cfg_host + ":" + str(cfg_port) + "\r\nContent-Type: application/json\r\nAccept: text/event-stream\r\nAuthorization: " + auth + "\r\nContent-Length: " + str(byte_len(req)) + "\r\nConnection: close\r\n\r\n"
+    if not tcp_send(fd, head + req):
+        tcp_close(fd)
+        tcp_send(client, json_answer("502 Bad Gateway", "{\"error\":{\"message\":\"موتور پاسخ نداد.\",\"code\":\"engine_unavailable\"}}"))
+        return false
+    let deadline = time_us() + 180000000
+    while time_us() < deadline:
+        let chunk = tcp_recv(fd, 180000)
+        if chunk == "":
+            break
+        if not tcp_send(client, chunk):
+            break
+    tcp_close(fd)
+    return true
+
+fn handle(s: Int, method: Str, target: Str, body: Str) -> Str:
     if method == "GET" and (target == "/health" or target == "/api/health"):
         return json_answer("200 OK", "{\"ok\":true,\"service\":\"ghoghnoos-ai\",\"model\":\"" + model_id() + "\"}")
     if method == "POST" and target == "/api/ghoghnoos/intent":
@@ -173,17 +244,24 @@ fn handle(method: Str, target: Str, body: Str) -> Str:
         let kind = pick_str(action == "", "chat", "command")
         return json_answer("200 OK", "{\"kind\":\"" + kind + "\",\"action\":\"" + action + "\",\"target\":" + json_quote(subject_of(text)) + "}")
     if method == "POST" and (target == "/api/ghoghnoos/v1/chat/completions" or target == "/api/simorgh/v1/chat/completions"):
-        let req = with_persona(body)
-        if req == "":
+        let j = json_of(body)
+        let messages = json_get_or(j, "messages", json_null())
+        if json_type_name(j) != "object" or json_type_name(messages) != "array":
             return json_answer("400 Bad Request", "{\"error\":{\"message\":\"بدنهٔ درخواست JSON معتبر با messages نبود.\",\"code\":\"bad_request\"}}")
-        let key = trim(env("GH_AI_KEY"))
-        let auth = pick_str(key == "", "Bearer", "Bearer " + key)
-        let out = web_request("POST", upstream_url() + "/api/simorgh/v1/chat/completions", "Content-Type: application/json\r\nAuthorization: " + auth, req, 180000)
+        let stream_wanted = json_flag(j, "stream")
+        let can_stream = stream_wanted and cfg_http
+        let req = build_request(j, messages, can_stream)
+        if can_stream:
+            relay_stream(s, req)
+            return ""
+        let auth = pick_str(cfg_key == "", "Bearer", "Bearer " + cfg_key)
+        let out = web_request("POST", cfg_origin + cfg_path, "Content-Type: application/json\r\nAuthorization: " + auth, req, 180000)
         if web_status() != 200 or out == "":
             return json_answer("502 Bad Gateway", "{\"error\":{\"message\":\"موتور پاسخ نداد.\",\"code\":\"engine_unavailable\"}}")
         return json_answer("200 OK", reply_json(out))
     return json_answer("404 Not Found", "{\"error\":{\"message\":\"نشانی ناشناخته\",\"code\":\"not_found\"}}")
 
+load_config()
 let srv = tcp_listen("127.0.0.1", port)
 if srv < 0:
     print_err("listen failed on " + str(port))
@@ -193,29 +271,36 @@ while true:
     let s = tcp_accept(srv, 0)
     if s < 0:
         continue
-    var req = ""
+    var chunks: [Str] = []
+    var total = 0
+    var head_end = -1
+    var need = 0
     while true:
         let chunk = tcp_recv(s, 30000)
         if chunk == "":
             break
-        req = req + chunk
-        let he = byte_find(req, "\r\n\r\n", 0)
-        if he >= 0:
-            let head = lower(byte_slice(req, 0, he))
-            var need = 0
-            let k = find(head, "content-length:", 0)
-            if k >= 0:
-                var e = find(head, "\r\n", k)
-                if e < 0:
-                    e = len(head)
-                need = int(trim(substr(head, k + 15, e - k - 15)))
-            if byte_len(req) - he - 4 >= need:
-                break
-        if byte_len(req) > 8000000:
+        chunks.push(chunk)
+        total = total + byte_len(chunk)
+        if head_end < 0 and total >= 4:
+            let joined = chunks.join("")
+            let he = byte_find(joined, "\r\n\r\n", 0)
+            if he >= 0:
+                head_end = he
+                let head = lower(byte_slice(joined, 0, he))
+                let k = find(head, "content-length:", 0)
+                if k >= 0:
+                    var e = find(head, "\r\n", k)
+                    if e < 0:
+                        e = len(head)
+                    need = int(trim(substr(head, k + 15, e - k - 15)))
+        if head_end >= 0 and total - head_end - 4 >= need:
             break
-    if req == "":
+        if total > 8000000:
+            break
+    if total == 0:
         tcp_close(s)
         continue
+    let req = chunks.join("")
     let first = line_at(req, 0)
     let method = part(first, " ", 0)
     let target = part(first, " ", 1)
@@ -223,5 +308,7 @@ while true:
     var body = ""
     if he >= 0:
         body = byte_slice(req, he + 4, byte_len(req) - he - 4)
-    tcp_send(s, handle(method, target, body))
+    let resp = handle(s, method, target, body)
+    if resp != "":
+        tcp_send(s, resp)
     tcp_close(s)
