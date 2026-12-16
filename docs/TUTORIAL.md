@@ -16572,6 +16572,29 @@ print(ct_equal_bytes(bytes("سلام"), bytes("سلام")), ct_equal_bytes(bytes
 true false
 ```
 
+## مرجع ۳۶۹ — چرخش حلقه‌ای و عرض بیت: `rotate_left`، `rotate_right` و `bit_width` در `gh.bits`
+
+`rotate_left(a, n)` و `rotate_right(a, n)` بیت‌های عدد صحیح ۶۴بیتی متمم دو را در یک حلقهٔ ۶۴تایی می‌چرخانند؛ شاید `n` بزرگ‌تر از ۶۴ یا منفی باشد، چون نخست به پیمانهٔ ۶۴ (با نتیجهٔ نامنفی) درمی‌آید. چرخش با `n = 0` (یا هر مضرب ۶۴) خودِ عدد را بی‌تغییر برمی‌گرداند و `rotate_right(rotate_left(a, k), k)` همیشه `a` است.
+
+- برای عدد منفی، جابه‌جایی راست حساب‌شده (`>>`) جلو نمی‌آید؛ نتیجه با ماسک `(1 << k) - 1` بریده می‌شود تا بیت‌های بالایی درست به پایین بچرخند نه اینکه با بیت علامت پر شوند.
+- `bit_width(a)` تعداد بیت‌های لازم برای نمایش `a` را می‌دهد: برای صفر ۰، برای ۱ تا `2^63-1` برابر `floor(log2(a)) + 1`، و برای هر عدد منفی ۶۴ (همهٔ بیت‌های علامت‌گسترده). این همان `64 - leading_zeros(a)` است.
+
+```ghoghnoos
+import gh.bits
+print(hex_text(rotate_left(0x123456789abcdef0, 8)))
+print(hex_text(rotate_right(0x123456789abcdef0, 8)))
+print(hex_text(rotate_left(-2, 1)), hex_text(rotate_left(1, -1)), rotate_left(5, 64))
+print(hex_text(rotate_right(1, 1)), hex_text(rotate_right(-1, 3)))
+print(bit_width(0), bit_width(1), bit_width(255), bit_width(-1))
+```
+```text
+3456789abcdef012
+f0123456789abcde
+fffffffffffffffd 8000000000000000 5
+8000000000000000 ffffffffffffffff
+0 1 8 64
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

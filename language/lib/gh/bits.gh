@@ -8,6 +8,8 @@
 #   trailing_zeros(a), leading_zeros(a)          # شمار صفرهای کم‌ارزش/پرارزش
 #   low_power(a)                                 # کم‌ارزش‌ترین توان دو در a
 #   gray_code(a), gray_decode(g)                 # کد گری و بازگشتش
+#   rotate_left(a, n), rotate_right(a, n)                       # چرخش حلقه‌ای ۶۴بیتی به چپ/راست؛ n پیمانهٔ ۶۴
+#   bit_width(a)                                 # شمار بیت‌های لازم برای نمایش؛ ۰ برای صفر و ۶۴ برای منفی
 #   bin_text(a), hex_text(a)                     # نمایش دودویی و شانزده‌شانزدهی بدون پیشوند
 #   parse_bin(s), parse_hex(s)                   # خواندن با پیشوند اختیاری 0b/0x
 # قاعده‌ها: عدد صحیح ۶۴بیتی متمم دو فرض می‌شود؛ بیت ۶۳ بیت علامت است. الگوی «همهٔ بیت‌ها»
@@ -96,6 +98,34 @@ pub fn gray_decode(g: Int) -> Int:
         x = x ^ s
         s = s >> 1
     return x
+
+fn low_mask(k: Int) -> Int:
+    if k <= 0:
+        return 0
+    if k >= 64:
+        return -1
+    if k == 63:
+        return 9223372036854775807
+    return (1 << k) - 1
+
+pub fn rotate_left(a: Int, n: Int) -> Int:
+    var k = n % 64
+    if k < 0:
+        k = k + 64
+    if k == 0:
+        return a
+    return (a << k) | ((a >> (64 - k)) & low_mask(k))
+
+pub fn rotate_right(a: Int, n: Int) -> Int:
+    var k = n % 64
+    if k < 0:
+        k = k + 64
+    if k == 0:
+        return a
+    return ((a >> k) & low_mask(64 - k)) | (a << (64 - k))
+
+pub fn bit_width(a: Int) -> Int:
+    return 64 - leading_zeros(a)
 
 pub fn bin_text(a: Int) -> Str:
     if a == 0:
