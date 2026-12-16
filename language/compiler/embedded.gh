@@ -24415,6 +24415,7 @@ fn emb_49() -> Str:
     p.push("#   saturating_* → به نزدیک‌ترین مرز می‌چسبد، به‌جای پیچیدن")
     p.push("# سنجش سرریز همیشه پیش از عمل و با مقایسه است، تا خودِ سنجش سرریز نکند.")
     p.push("# is_pow2 و next_pow2 در gh.math هستند و این‌جا تکرار نشده‌اند.")
+    p.push("# div_euclid و rem_euclid: تقسیم اقلیدسی؛ باقیمانده همیشه در [۰، |b|) است، نه هم‌علامت a.")
     p.push("")
     p.push("pub const INT_MAX_64: Int = 9223372036854775807")
     p.push("pub const INT_MIN_64: Int = -9223372036854775807 - 1")
@@ -24624,6 +24625,33 @@ fn emb_49() -> Str:
     p.push("    if a < 0 and b > INT_MAX_64 + a:")
     p.push("        return INT_MAX_64")
     p.push("    return b - a")
+    p.push("")
+    p.push("# تقسیم اقلیدسی: باقیمانده همیشه نامنفی و کم‌تر از |b| است، حتی وقتی a منفی باشد.")
+    p.push("# باقیماندهٔ بومی (a % b) هم‌علامت a است؛ این‌جا اگر منفی بود یک |b| به آن افزوده می‌شود.")
+    p.push("pub fn rem_euclid(a: Int, b: Int) -> Int:")
+    p.push("    if b == 0:")
+    p.push("        panic(\"int: تقسیم بر صفر در rem_euclid\")")
+    p.push("    let r = a % b")
+    p.push("    if r < 0:")
+    p.push("        if b < 0:")
+    p.push("            return r - b")
+    p.push("        return r + b")
+    p.push("    return r")
+    p.push("")
+    p.push("# خارج‌قسمت اقلیدسی: a = div_euclid(a, b) * b + rem_euclid(a, b).")
+    p.push("# MIN / -1 در این زبان خطای زمان اجراست، پس پیش از تقسیم رد می‌شود.")
+    p.push("pub fn div_euclid(a: Int, b: Int) -> Int:")
+    p.push("    if b == 0:")
+    p.push("        panic(\"int: تقسیم بر صفر در div_euclid\")")
+    p.push("    if a == INT_MIN_64 and b == -1:")
+    p.push("        panic(\"int: سرریز تقسیم در div_euclid\")")
+    p.push("    let q = a / b")
+    p.push("    let r = a % b")
+    p.push("    if r < 0:")
+    p.push("        if b < 0:")
+    p.push("            return q + 1")
+    p.push("        return q - 1")
+    p.push("    return q")
     p.push("")
     return p.join("\n")
 
@@ -52121,7 +52149,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "161008482-270885870"
+    return "992199673-218418444"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

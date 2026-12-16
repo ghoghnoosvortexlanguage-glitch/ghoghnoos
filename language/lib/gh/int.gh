@@ -6,6 +6,7 @@
 #   saturating_* → به نزدیک‌ترین مرز می‌چسبد، به‌جای پیچیدن
 # سنجش سرریز همیشه پیش از عمل و با مقایسه است، تا خودِ سنجش سرریز نکند.
 # is_pow2 و next_pow2 در gh.math هستند و این‌جا تکرار نشده‌اند.
+# div_euclid و rem_euclid: تقسیم اقلیدسی؛ باقیمانده همیشه در [۰، |b|) است، نه هم‌علامت a.
 
 pub const INT_MAX_64: Int = 9223372036854775807
 pub const INT_MIN_64: Int = -9223372036854775807 - 1
@@ -215,3 +216,30 @@ pub fn abs_diff(a: Int, b: Int) -> Int:
     if a < 0 and b > INT_MAX_64 + a:
         return INT_MAX_64
     return b - a
+
+# تقسیم اقلیدسی: باقیمانده همیشه نامنفی و کم‌تر از |b| است، حتی وقتی a منفی باشد.
+# باقیماندهٔ بومی (a % b) هم‌علامت a است؛ این‌جا اگر منفی بود یک |b| به آن افزوده می‌شود.
+pub fn rem_euclid(a: Int, b: Int) -> Int:
+    if b == 0:
+        panic("int: تقسیم بر صفر در rem_euclid")
+    let r = a % b
+    if r < 0:
+        if b < 0:
+            return r - b
+        return r + b
+    return r
+
+# خارج‌قسمت اقلیدسی: a = div_euclid(a, b) * b + rem_euclid(a, b).
+# MIN / -1 در این زبان خطای زمان اجراست، پس پیش از تقسیم رد می‌شود.
+pub fn div_euclid(a: Int, b: Int) -> Int:
+    if b == 0:
+        panic("int: تقسیم بر صفر در div_euclid")
+    if a == INT_MIN_64 and b == -1:
+        panic("int: سرریز تقسیم در div_euclid")
+    let q = a / b
+    let r = a % b
+    if r < 0:
+        if b < 0:
+            return q + 1
+        return q - 1
+    return q
