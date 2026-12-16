@@ -276,3 +276,6 @@ check.for_index_type=for با اندیس فقط روی فهرست، Map و مت�
 
 main.retired_ext=پسوند .qq منسوخ شده؛ فایل را به .gh تغییر نام بده
 main.bad_ext=فقط فایل .gh پذیرفته می‌شود؛ این فایل: {1}
+parse.default_not_free=پارامتر پیش‌فرض فقط در تابع آفاقی مجاز است
+parse.default_no_mod=پارامتر sink/inout مقدار پیش‌فرض ندارد
+parse.default_not_last=پارامتر بی‌پیش‌فرض بعد از پارامتر پیش‌فرض نمی‌آید

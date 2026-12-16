@@ -276,3 +276,6 @@ check.for_index_type=for có chỉ số chỉ chạy trên danh sách, Map hoặ
 
 main.retired_ext=Phần mở rộng .qq đã bị bỏ; đổi tên tệp thành .gh
 main.bad_ext=Chỉ chấp nhận tệp .gh; tệp này: {1}
+parse.default_not_free=Tham số mặc định chỉ được phép trong hàm tự do
+parse.default_no_mod=Tham số sink/inout không được có giá trị mặc định
+parse.default_not_last=Tham số không có giá trị mặc định không được đứng sau tham số có giá trị mặc định

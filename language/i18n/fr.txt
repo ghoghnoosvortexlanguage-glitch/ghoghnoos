@@ -276,3 +276,6 @@ check.for_index_type=un for avec indice ne s'applique qu'à une liste, un Map ou
 
 main.retired_ext=L'extension .qq est abandonnée ; renommez le fichier en .gh
 main.bad_ext=Seuls les fichiers .gh sont acceptés ; ce fichier est {1}
+parse.default_not_free=Un paramètre par défaut n'est autorisé que dans une fonction libre
+parse.default_no_mod=Un paramètre sink/inout ne peut pas avoir de valeur par défaut
+parse.default_not_last=Un paramètre sans valeur par défaut ne peut pas suivre un paramètre avec valeur par défaut

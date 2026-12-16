@@ -276,3 +276,6 @@ check.for_index_type=een for met index kan alleen over een lijst, een Map of tek
 
 main.retired_ext=De extensie .qq is afgeschaft; hernoem het bestand naar .gh
 main.bad_ext=Alleen .gh-bestanden worden geaccepteerd; dit bestand: {1}
+parse.default_not_free=Een standaardparameter is alleen toegestaan in een vrije functie
+parse.default_no_mod=Een sink/inout-parameter kan geen standaardwaarde hebben
+parse.default_not_last=Een parameter zonder standaardwaarde mag niet volgen op een parameter met standaardwaarde

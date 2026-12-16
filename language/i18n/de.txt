@@ -276,3 +276,6 @@ check.for_index_type=ein for mit Index geht nur über eine Liste, eine Map oder 
 
 main.retired_ext=Die Endung .qq ist abgeschafft; benennen Sie die Datei in .gh um
 main.bad_ext=Nur .gh-Dateien werden akzeptiert; diese Datei ist {1}
+parse.default_not_free=Ein Standardparameter ist nur in einer freien Funktion erlaubt
+parse.default_no_mod=Ein sink/inout-Parameter kann keinen Standardwert haben
+parse.default_not_last=Ein Parameter ohne Standardwert darf nicht nach einem Parameter mit Standardwert stehen

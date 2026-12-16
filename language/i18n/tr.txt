@@ -276,3 +276,6 @@ check.for_index_type=indeksli for yalnız liste, Map veya metin üzerinde olur, 
 
 main.retired_ext=.qq uzantısı kaldırıldı; dosyayı .gh olarak yeniden adlandırın
 main.bad_ext=Yalnızca .gh dosyaları kabul edilir; bu dosya: {1}
+parse.default_not_free=Varsayılan parametre yalnızca serbest fonksiyonda kullanılabilir
+parse.default_no_mod=sink/inout parametresinin varsayılan değeri olamaz
+parse.default_not_last=Varsayılan değeri olmayan parametre, varsayılan değeri olan parametreden sonra gelemez

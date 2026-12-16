@@ -56,6 +56,98 @@ fn first_line(st: Node, index: Int) -> Int:
         return st.line
     return index * line_base
 
+# G445: مقدار پیش‌فرض پارامترها — هر فراخوانی با آرگومان کم را پیش از مدقق و کدساز و مفسر کامل
+# می‌کند؛ مقدار پیش‌فرض در محل فراخوانی ارزیابی می‌شود.
+fn def_param_names(f: Node) -> [Str]:
+    var out: [Str] = []
+    for p in f.kids[1].kids:
+        out.push(p.name)
+    return out
+
+fn def_param_vals(f: Node) -> [Node]:
+    var out: [Node] = []
+    for p in f.kids[1].kids:
+        if len(p.kids) > 1:
+            out.push(p.kids[1])
+        else:
+            out.push(node("Absent", 0))
+    return out
+
+fn has_default_params(f: Node) -> Bool:
+    for p in f.kids[1].kids:
+        if len(p.kids) > 1:
+            return true
+    return false
+
+fn collect_bound(n: Node) -> [Str]:
+    var out: [Str] = []
+    if n.k == "Param" or n.k == "LParam" or n.k == "Let" or n.k == "For" or n.k == "ForEach" or n.k == "PBind" or n.k == "Name":
+        if n.name != "" and not out.contains(n.name):
+            out.push(n.name)
+    for kd in n.kids:
+        for s in collect_bound(kd):
+            if not out.contains(s):
+                out.push(s)
+    return out
+
+fn fill_defaults(n: Node, names: Map[Str, [Str]], vals: Map[Str, [Node]], depth: Int, sh: [Str]) -> Node:
+    if depth > 8 or n.k == "Param":
+        return n
+    var locals = sh
+    if n.k == "Func" or n.k == "Lambda":
+        locals = sh + collect_bound(n)
+    var ks: [Node] = []
+    for kd in n.kids:
+        ks.push(fill_defaults(kd, names, vals, depth + 1, locals))
+    if (n.k == "Call" or n.k == "CallNamed") and names.has(n.name) and not locals.contains(n.name):
+        let pns = names[n.name]
+        let pvs = vals[n.name]
+        if n.k == "Call":
+            var i = len(ks)
+            while i < len(pns) and pvs[i].k != "Absent":
+                ks.push(ncopy(pvs[i]))
+                i = i + 1
+        else:
+            var used: [Bool] = []
+            for j in 0..len(pns):
+                used.push(false)
+            var pos = 0
+            for a in ks:
+                if a.flag:
+                    let idx = pns.index_of(a.name)
+                    if idx >= 0:
+                        used[idx] = true
+                else:
+                    if pos < len(pns):
+                        used[pos] = true
+                    pos = pos + 1
+            for j in 0..len(pns):
+                if not used[j] and pvs[j].k != "Absent":
+                    var a = node("Arg", n.line)
+                    a.name = pns[j]
+                    a.flag = true
+                    a.kids = [ncopy(pvs[j])]
+                    ks.push(a)
+    var out = node(n.k, n.line)
+    out.name = n.name
+    out.num = n.num
+    out.fl = n.fl
+    out.flag = n.flag
+    out.kids = ks
+    return out
+
+fn fill_default_calls(prog: Node) -> Node:
+    var names: Map[Str, [Str]] = {}
+    var vals: Map[Str, [Node]] = {}
+    for f in prog.kids[6].kids:
+        if f.k == "Func" and has_default_params(f):
+            names[f.name] = def_param_names(f)
+            vals[f.name] = def_param_vals(f)
+    if len(names) == 0:
+        return prog
+    let no_shadow: [Str] = []
+    return fill_defaults(prog, names, vals, 0, no_shadow)
+
 fn load_program(src: Str, path: Str) -> Node:
     src_files = [base_name(path)]
     var prog = parse_file(src, 0)
@@ -151,7 +243,7 @@ fn load_program(src: Str, path: Str) -> Node:
             if not pl.contains(nm):
                 compile_fail(fix_lines("خطا [خط " + str(from_line[fi]) + "]: «" + nm + "» در ماژول «" + mn + "» عمومی نیست (pub ندارد)"))
         fi = fi + 1
-    return expand_inline(prog)
+    return expand_inline(fill_default_calls(prog))
 
 fn pub_list(p: Node, only_pub: Bool) -> [Str]:
     var out: [Str] = []

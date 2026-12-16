@@ -276,3 +276,6 @@ check.for_index_type=an indexed for works only over a list, a Map or a text, not
 
 main.retired_ext=The .qq extension is retired; rename the file to .gh
 main.bad_ext=Only .gh files are accepted; this file is {1}
+parse.default_not_free=A default parameter is only allowed in a free function
+parse.default_no_mod=A sink/inout parameter cannot have a default value
+parse.default_not_last=A parameter without a default cannot follow a parameter with a default

@@ -276,3 +276,6 @@ check.for_index_type=帶索引的 for 只能用於清單、Map 或文字，不�
 
 main.retired_ext=副檔名 .qq 已廢止；請將檔案重新命名為 .gh
 main.bad_ext=僅接受 .gh 檔案；此檔案：{1}
+parse.default_not_free=預設參數只允許在自由函式中使用
+parse.default_no_mod=sink/inout 參數不能有預設值
+parse.default_not_last=沒有預設值的參數不能放在有預設值的參數之後

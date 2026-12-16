@@ -276,3 +276,6 @@ check.for_index_type=for berindeks hanya bisa pada daftar, Map atau teks, bukan 
 
 main.retired_ext=Ekstensi .qq dihentikan; ganti nama berkas menjadi .gh
 main.bad_ext=Hanya berkas .gh yang diterima; berkas ini: {1}
+parse.default_not_free=Parameter bawaan hanya diizinkan di fungsi bebas
+parse.default_no_mod=Parameter sink/inout tidak boleh memiliki nilai bawaan
+parse.default_not_last=Parameter tanpa nilai bawaan tidak boleh setelah parameter bernilai bawaan

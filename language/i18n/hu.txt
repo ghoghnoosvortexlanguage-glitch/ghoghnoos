@@ -276,3 +276,6 @@ check.for_index_type=indexelt for csak listán, Mapon vagy szövegen lehetséges
 
 main.retired_ext=A(z) .qq kiterjesztés megszűnt; nevezze át a fájlt .gh névre
 main.bad_ext=Csak .gh fájlok fogadhatók el; ez a fájl: {1}
+parse.default_not_free=Az alapértelmezett paraméter csak szabad függvényben engedélyezett
+parse.default_no_mod=A sink/inout paraméternek nem lehet alapértelmezett értéke
+parse.default_not_last=Alapértelmezés nélküli paraméter nem követheti az alapértelmezett paramétert

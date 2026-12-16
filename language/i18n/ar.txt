@@ -276,3 +276,6 @@ check.for_index_type=حلقة for بالفهرس ممكنة فقط على قائ
 
 main.retired_ext=امتداد .qq مهجور؛ أعد تسمية الملف إلى .gh
 main.bad_ext=تُقبل ملفات .gh فقط؛ هذا الملف: {1}
+parse.default_not_free=معلمة افتراضية مسموحة فقط في دالة حرة
+parse.default_no_mod=معلمة sink/inout لا تحمل قيمة افتراضية
+parse.default_not_last=معلمة بلا قيمة افتراضية لا تأتي بعد معلمة لها قيمة افتراضية

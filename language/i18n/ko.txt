@@ -276,3 +276,6 @@ check.for_index_type=인덱스가 있는 for는 목록, Map, 텍스트에만 쓸
 
 main.retired_ext=.qq 확장자는 폐지되었습니다. 파일 이름을 .gh(으)로 바꾸세요
 main.bad_ext=.gh 파일만 허용됩니다. 이 파일: {1}
+parse.default_not_free=기본 매개변수는 자유 함수에서만 허용됩니다
+parse.default_no_mod=sink/inout 매개변수에는 기본값을 지정할 수 없습니다
+parse.default_not_last=기본값이 없는 매개변수는 기본값이 있는 매개변수 뒤에 올 수 없습니다

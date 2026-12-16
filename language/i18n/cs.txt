@@ -276,3 +276,6 @@ check.for_index_type=for s indexem je možný jen nad seznamem, Map nebo textem,
 
 main.retired_ext=Přípona .qq je zrušena; přejmenujte soubor na .gh
 main.bad_ext=Přijímají se jen soubory .gh; tento soubor je {1}
+parse.default_not_free=Výchozí parametr je povolen jen ve volné funkci
+parse.default_no_mod=Parametr sink/inout nemůže mít výchozí hodnotu
+parse.default_not_last=Parametr bez výchozí hodnoty nemůže následovat po parametru s výchozí hodnotou

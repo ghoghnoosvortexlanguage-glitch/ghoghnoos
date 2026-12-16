@@ -276,3 +276,6 @@ check.for_index_type=um for com índice só vale sobre uma lista, um Map ou um t
 
 main.retired_ext=A extensão .qq foi retirada; renomeie o arquivo para .gh
 main.bad_ext=Apenas arquivos .gh são aceitos; este arquivo é {1}
+parse.default_not_free=Um parâmetro padrão só é permitido em uma função livre
+parse.default_no_mod=Um parâmetro sink/inout não pode ter valor padrão
+parse.default_not_last=Um parâmetro sem valor padrão não pode vir depois de um com valor padrão

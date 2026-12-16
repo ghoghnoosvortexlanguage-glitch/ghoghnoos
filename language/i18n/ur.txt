@@ -276,3 +276,6 @@ check.for_index_type=انڈیکس والا for صرف فہرست، Map یا مت
 
 main.retired_ext=.qq ایکسٹینشن متروک ہو گئی؛ فائل کا نام .gh رکھیں
 main.bad_ext=صرف .gh فائلیں قبول ہوتی ہیں؛ یہ فائل: {1}
+parse.default_not_free=ڈیفالٹ پیرامیٹر صرف آزاد فنکشن میں جائز ہے
+parse.default_no_mod=sink/inout پیرامیٹر کی ڈیفالٹ قدر نہیں ہو سکتی
+parse.default_not_last=بغیر ڈیفالٹ والا پیرامیٹر ڈیفالٹ والے پیرامیٹر کے بعد نہیں آ سکتا

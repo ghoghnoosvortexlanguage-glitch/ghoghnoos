@@ -276,3 +276,6 @@ check.for_index_type=un for cu indice merge doar pe o listă, un Map sau un text
 
 main.retired_ext=Extensia .qq a fost retrasă; redenumiți fișierul în .gh
 main.bad_ext=Sunt acceptate doar fișierele .gh; acest fișier este {1}
+parse.default_not_free=Un parametru implicit este permis doar într-o funcție liberă
+parse.default_no_mod=Un parametru sink/inout nu poate avea valoare implicită
+parse.default_not_last=Un parametru fără valoare implicită nu poate urma după un parametru cu valoare implicită

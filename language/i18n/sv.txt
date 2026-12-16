@@ -276,3 +276,6 @@ check.for_index_type=en for med index går bara över en lista, en Map eller tex
 
 main.retired_ext=Filändelsen .qq är avskaffad; byt namn på filen till .gh
 main.bad_ext=Endast .gh-filer accepteras; den här filen: {1}
+parse.default_not_free=En standardparameter är endast tillåten i en fri funktion
+parse.default_no_mod=En sink/inout-parameter kan inte ha ett standardvärde
+parse.default_not_last=En parameter utan standardvärde får inte följa en parameter med standardvärde

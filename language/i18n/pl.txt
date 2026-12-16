@@ -276,3 +276,6 @@ check.for_index_type=for z indeksem działa tylko na liście, Map lub tekście, 
 
 main.retired_ext=Rozszerzenie .qq zostało wycofane; zmień nazwę pliku na .gh
 main.bad_ext=Akceptowane są tylko pliki .gh; ten plik to {1}
+parse.default_not_free=Parametr domyślny jest dozwolony tylko w funkcji wolnej
+parse.default_no_mod=Parametr sink/inout nie może mieć wartości domyślnej
+parse.default_not_last=Parametr bez wartości domyślnej nie może następować po parametrze z wartością domyślną

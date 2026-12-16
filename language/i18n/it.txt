@@ -276,3 +276,6 @@ check.for_index_type=un for con indice vale solo su una lista, una Map o un test
 
 main.retired_ext=L'estensione .qq è ritirata; rinomina il file in .gh
 main.bad_ext=Sono accettati solo file .gh; questo file è {1}
+parse.default_not_free=Un parametro predefinito è consentito solo in una funzione libera
+parse.default_no_mod=Un parametro sink/inout non può avere un valore predefinito
+parse.default_not_last=Un parametro senza valore predefinito non può seguire uno con valore predefinito

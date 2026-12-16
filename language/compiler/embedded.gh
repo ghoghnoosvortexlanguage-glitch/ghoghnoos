@@ -7855,6 +7855,9 @@ fn emb_4() -> Str:
     p.push("")
     p.push("main.retired_ext=امتداد .qq مهجور؛ أعد تسمية الملف إلى .gh")
     p.push("main.bad_ext=تُقبل ملفات .gh فقط؛ هذا الملف: {1}")
+    p.push("parse.default_not_free=معلمة افتراضية مسموحة فقط في دالة حرة")
+    p.push("parse.default_no_mod=معلمة sink/inout لا تحمل قيمة افتراضية")
+    p.push("parse.default_not_last=معلمة بلا قيمة افتراضية لا تأتي بعد معلمة لها قيمة افتراضية")
     p.push("")
     return p.join("\n")
 
@@ -8138,6 +8141,9 @@ fn emb_5() -> Str:
     p.push("")
     p.push("main.retired_ext=.qq uzantısı ləğv edildi; faylın adını .gh kimi dəyişin")
     p.push("main.bad_ext=Yalnızca .gh faylları qəbul edilir; bu fayl: {1}")
+    p.push("parse.default_not_free=Standart parametr yalnız sərbəst funksiyada icazəlidir")
+    p.push("parse.default_no_mod=sink/inout parametrinin standart dəyəri ola bilməz")
+    p.push("parse.default_not_last=Standart dəyəri olmayan parametr standart dəyəri olan parametrdən sonra gələ bilməz")
     p.push("")
     return p.join("\n")
 
@@ -8421,6 +8427,9 @@ fn emb_6() -> Str:
     p.push("")
     p.push("main.retired_ext=Přípona .qq je zrušena; přejmenujte soubor na .gh")
     p.push("main.bad_ext=Přijímají se jen soubory .gh; tento soubor je {1}")
+    p.push("parse.default_not_free=Výchozí parametr je povolen jen ve volné funkci")
+    p.push("parse.default_no_mod=Parametr sink/inout nemůže mít výchozí hodnotu")
+    p.push("parse.default_not_last=Parametr bez výchozí hodnoty nemůže následovat po parametru s výchozí hodnotou")
     p.push("")
     return p.join("\n")
 
@@ -8704,6 +8713,9 @@ fn emb_7() -> Str:
     p.push("")
     p.push("main.retired_ext=Die Endung .qq ist abgeschafft; benennen Sie die Datei in .gh um")
     p.push("main.bad_ext=Nur .gh-Dateien werden akzeptiert; diese Datei ist {1}")
+    p.push("parse.default_not_free=Ein Standardparameter ist nur in einer freien Funktion erlaubt")
+    p.push("parse.default_no_mod=Ein sink/inout-Parameter kann keinen Standardwert haben")
+    p.push("parse.default_not_last=Ein Parameter ohne Standardwert darf nicht nach einem Parameter mit Standardwert stehen")
     p.push("")
     return p.join("\n")
 
@@ -8987,6 +8999,9 @@ fn emb_8() -> Str:
     p.push("")
     p.push("main.retired_ext=Η επέκταση .qq καταργήθηκε· μετονομάστε το αρχείο σε .gh")
     p.push("main.bad_ext=Γίνονται δεκτά μόνο αρχεία .gh· αυτό το αρχείο: {1}")
+    p.push("parse.default_not_free=Η προεπιλεγμένη παράμετρος επιτρέπεται μόνο σε ελεύθερη συνάρτηση")
+    p.push("parse.default_no_mod=Παράμετρος sink/inout δεν μπορεί να έχει προεπιλεγμένη τιμή")
+    p.push("parse.default_not_last=Παράμετρος χωρίς προεπιλογή δεν μπορεί να ακολουθεί παράμετρο με προεπιλογή")
     p.push("")
     return p.join("\n")
 
@@ -9270,6 +9285,9 @@ fn emb_9() -> Str:
     p.push("")
     p.push("main.retired_ext=The .qq extension is retired; rename the file to .gh")
     p.push("main.bad_ext=Only .gh files are accepted; this file is {1}")
+    p.push("parse.default_not_free=A default parameter is only allowed in a free function")
+    p.push("parse.default_no_mod=A sink/inout parameter cannot have a default value")
+    p.push("parse.default_not_last=A parameter without a default cannot follow a parameter with a default")
     p.push("")
     return p.join("\n")
 
@@ -9553,6 +9571,9 @@ fn emb_10() -> Str:
     p.push("")
     p.push("main.retired_ext=La extensión .qq está retirada; cambie el nombre del archivo a .gh")
     p.push("main.bad_ext=Solo se aceptan archivos .gh; este archivo es {1}")
+    p.push("parse.default_not_free=Un parámetro predeterminado solo se permite en una función libre")
+    p.push("parse.default_no_mod=Un parámetro sink/inout no puede tener valor predeterminado")
+    p.push("parse.default_not_last=Un parámetro sin valor predeterminado no puede ir después de uno con valor predeterminado")
     p.push("")
     return p.join("\n")
 
@@ -9836,6 +9857,9 @@ fn emb_11() -> Str:
     p.push("")
     p.push("main.retired_ext=پسوند .qq منسوخ شده؛ فایل را به .gh تغییر نام بده")
     p.push("main.bad_ext=فقط فایل .gh پذیرفته می‌شود؛ این فایل: {1}")
+    p.push("parse.default_not_free=پارامتر پیش‌فرض فقط در تابع آفاقی مجاز است")
+    p.push("parse.default_no_mod=پارامتر sink/inout مقدار پیش‌فرض ندارد")
+    p.push("parse.default_not_last=پارامتر بی‌پیش‌فرض بعد از پارامتر پیش‌فرض نمی‌آید")
     p.push("")
     return p.join("\n")
 
@@ -10119,6 +10143,9 @@ fn emb_12() -> Str:
     p.push("")
     p.push("main.retired_ext=L'extension .qq est abandonnée ; renommez le fichier en .gh")
     p.push("main.bad_ext=Seuls les fichiers .gh sont acceptés ; ce fichier est {1}")
+    p.push("parse.default_not_free=Un paramètre par défaut n'est autorisé que dans une fonction libre")
+    p.push("parse.default_no_mod=Un paramètre sink/inout ne peut pas avoir de valeur par défaut")
+    p.push("parse.default_not_last=Un paramètre sans valeur par défaut ne peut pas suivre un paramètre avec valeur par défaut")
     p.push("")
     return p.join("\n")
 
@@ -10402,6 +10429,9 @@ fn emb_13() -> Str:
     p.push("")
     p.push("main.retired_ext=הסיומת .qq בוטלה; שנה את שם הקובץ ל-.gh")
     p.push("main.bad_ext=מתקבלים רק קבצי .gh; הקובץ הזה: {1}")
+    p.push("parse.default_not_free=פרמטר ברירת מחדל מותר רק בפונקציה חופשית")
+    p.push("parse.default_no_mod=לפרמטר sink/inout אין ערך ברירת מחדל")
+    p.push("parse.default_not_last=פרמטר ללא ערך ברירת מחדל אינו יכול לבוא אחרי פרמטר עם ערך ברירת מחדל")
     p.push("")
     return p.join("\n")
 
@@ -10685,6 +10715,9 @@ fn emb_14() -> Str:
     p.push("")
     p.push("main.retired_ext=.qq एक्सटेंशन हटा दिया गया है; फ़ाइल का नाम .gh रखें")
     p.push("main.bad_ext=केवल .gh फ़ाइलें स्वीकार की जाती हैं; यह फ़ाइल: {1}")
+    p.push("parse.default_not_free=डिफ़ॉल्ट पैरामीटर केवल मुक्त फ़ंक्शन में मान्य है")
+    p.push("parse.default_no_mod=sink/inout पैरामीटर का डिफ़ॉल्ट मान नहीं हो सकता")
+    p.push("parse.default_not_last=बिना डिफ़ॉल्ट वाला पैरामीटर डिफ़ॉल्ट वाले पैरामीटर के बाद नहीं आ सकता")
     p.push("")
     return p.join("\n")
 
@@ -10968,6 +11001,9 @@ fn emb_15() -> Str:
     p.push("")
     p.push("main.retired_ext=A(z) .qq kiterjesztés megszűnt; nevezze át a fájlt .gh névre")
     p.push("main.bad_ext=Csak .gh fájlok fogadhatók el; ez a fájl: {1}")
+    p.push("parse.default_not_free=Az alapértelmezett paraméter csak szabad függvényben engedélyezett")
+    p.push("parse.default_no_mod=A sink/inout paraméternek nem lehet alapértelmezett értéke")
+    p.push("parse.default_not_last=Alapértelmezés nélküli paraméter nem követheti az alapértelmezett paramétert")
     p.push("")
     return p.join("\n")
 
@@ -11251,6 +11287,9 @@ fn emb_16() -> Str:
     p.push("")
     p.push("main.retired_ext=Ekstensi .qq dihentikan; ganti nama berkas menjadi .gh")
     p.push("main.bad_ext=Hanya berkas .gh yang diterima; berkas ini: {1}")
+    p.push("parse.default_not_free=Parameter bawaan hanya diizinkan di fungsi bebas")
+    p.push("parse.default_no_mod=Parameter sink/inout tidak boleh memiliki nilai bawaan")
+    p.push("parse.default_not_last=Parameter tanpa nilai bawaan tidak boleh setelah parameter bernilai bawaan")
     p.push("")
     return p.join("\n")
 
@@ -11534,6 +11573,9 @@ fn emb_17() -> Str:
     p.push("")
     p.push("main.retired_ext=L'estensione .qq è ritirata; rinomina il file in .gh")
     p.push("main.bad_ext=Sono accettati solo file .gh; questo file è {1}")
+    p.push("parse.default_not_free=Un parametro predefinito è consentito solo in una funzione libera")
+    p.push("parse.default_no_mod=Un parametro sink/inout non può avere un valore predefinito")
+    p.push("parse.default_not_last=Un parametro senza valore predefinito non può seguire uno con valore predefinito")
     p.push("")
     return p.join("\n")
 
@@ -11817,6 +11859,9 @@ fn emb_18() -> Str:
     p.push("")
     p.push("main.retired_ext=拡張子 .qq は廃止されました。ファイル名を .gh に変更してください")
     p.push("main.bad_ext=.gh ファイルのみ受け付けます。このファイル: {1}")
+    p.push("parse.default_not_free=デフォルト引数は自由関数でのみ許可されます")
+    p.push("parse.default_no_mod=sink/inout パラメータにデフォルト値は設定できません")
+    p.push("parse.default_not_last=デフォルト値のないパラメータはデフォルト値のあるパラメータの後に置けません")
     p.push("")
     return p.join("\n")
 
@@ -12100,6 +12145,9 @@ fn emb_19() -> Str:
     p.push("")
     p.push("main.retired_ext=.qq 확장자는 폐지되었습니다. 파일 이름을 .gh(으)로 바꾸세요")
     p.push("main.bad_ext=.gh 파일만 허용됩니다. 이 파일: {1}")
+    p.push("parse.default_not_free=기본 매개변수는 자유 함수에서만 허용됩니다")
+    p.push("parse.default_no_mod=sink/inout 매개변수에는 기본값을 지정할 수 없습니다")
+    p.push("parse.default_not_last=기본값이 없는 매개변수는 기본값이 있는 매개변수 뒤에 올 수 없습니다")
     p.push("")
     return p.join("\n")
 
@@ -12383,6 +12431,9 @@ fn emb_20() -> Str:
     p.push("")
     p.push("main.retired_ext=De extensie .qq is afgeschaft; hernoem het bestand naar .gh")
     p.push("main.bad_ext=Alleen .gh-bestanden worden geaccepteerd; dit bestand: {1}")
+    p.push("parse.default_not_free=Een standaardparameter is alleen toegestaan in een vrije functie")
+    p.push("parse.default_no_mod=Een sink/inout-parameter kan geen standaardwaarde hebben")
+    p.push("parse.default_not_last=Een parameter zonder standaardwaarde mag niet volgen op een parameter met standaardwaarde")
     p.push("")
     return p.join("\n")
 
@@ -12666,6 +12717,9 @@ fn emb_21() -> Str:
     p.push("")
     p.push("main.retired_ext=Rozszerzenie .qq zostało wycofane; zmień nazwę pliku na .gh")
     p.push("main.bad_ext=Akceptowane są tylko pliki .gh; ten plik to {1}")
+    p.push("parse.default_not_free=Parametr domyślny jest dozwolony tylko w funkcji wolnej")
+    p.push("parse.default_no_mod=Parametr sink/inout nie może mieć wartości domyślnej")
+    p.push("parse.default_not_last=Parametr bez wartości domyślnej nie może następować po parametrze z wartością domyślną")
     p.push("")
     return p.join("\n")
 
@@ -12949,6 +13003,9 @@ fn emb_22() -> Str:
     p.push("")
     p.push("main.retired_ext=A extensão .qq foi retirada; renomeie o arquivo para .gh")
     p.push("main.bad_ext=Apenas arquivos .gh são aceitos; este arquivo é {1}")
+    p.push("parse.default_not_free=Um parâmetro padrão só é permitido em uma função livre")
+    p.push("parse.default_no_mod=Um parâmetro sink/inout não pode ter valor padrão")
+    p.push("parse.default_not_last=Um parâmetro sem valor padrão não pode vir depois de um com valor padrão")
     p.push("")
     return p.join("\n")
 
@@ -13232,6 +13289,9 @@ fn emb_23() -> Str:
     p.push("")
     p.push("main.retired_ext=Extensia .qq a fost retrasă; redenumiți fișierul în .gh")
     p.push("main.bad_ext=Sunt acceptate doar fișierele .gh; acest fișier este {1}")
+    p.push("parse.default_not_free=Un parametru implicit este permis doar într-o funcție liberă")
+    p.push("parse.default_no_mod=Un parametru sink/inout nu poate avea valoare implicită")
+    p.push("parse.default_not_last=Un parametru fără valoare implicită nu poate urma după un parametru cu valoare implicită")
     p.push("")
     return p.join("\n")
 
@@ -13515,6 +13575,9 @@ fn emb_24() -> Str:
     p.push("")
     p.push("main.retired_ext=Расширение .qq устарело; переименуйте файл в .gh")
     p.push("main.bad_ext=Принимаются только файлы .gh; этот файл: {1}")
+    p.push("parse.default_not_free=Параметр по умолчанию разрешён только в свободной функции")
+    p.push("parse.default_no_mod=Параметр sink/inout не может иметь значение по умолчанию")
+    p.push("parse.default_not_last=Параметр без значения по умолчанию не может идти после параметра со значением по умолчанию")
     p.push("")
     return p.join("\n")
 
@@ -13798,6 +13861,9 @@ fn emb_25() -> Str:
     p.push("")
     p.push("main.retired_ext=Filändelsen .qq är avskaffad; byt namn på filen till .gh")
     p.push("main.bad_ext=Endast .gh-filer accepteras; den här filen: {1}")
+    p.push("parse.default_not_free=En standardparameter är endast tillåten i en fri funktion")
+    p.push("parse.default_no_mod=En sink/inout-parameter kan inte ha ett standardvärde")
+    p.push("parse.default_not_last=En parameter utan standardvärde får inte följa en parameter med standardvärde")
     p.push("")
     return p.join("\n")
 
@@ -14081,6 +14147,9 @@ fn emb_26() -> Str:
     p.push("")
     p.push("main.retired_ext=Kiendelezi .qq kimeondolewa; badilisha jina la faili kuwa .gh")
     p.push("main.bad_ext=Faili za .gh pekee zinakubaliwa; faili hii: {1}")
+    p.push("parse.default_not_free=Kigezo chaguo-msingi kinaruhusiwa tu katika kitendakazi huru")
+    p.push("parse.default_no_mod=Kigezo sink/inout hakiwezi kuwa na thamani chaguo-msingi")
+    p.push("parse.default_not_last=Kigezo kisicho na chaguo-msingi hakiwezi kufuata kigezo chenye chaguo-msingi")
     p.push("")
     return p.join("\n")
 
@@ -14364,6 +14433,9 @@ fn emb_27() -> Str:
     p.push("")
     p.push("main.retired_ext=นามสกุล .qq ถูกยกเลิกแล้ว; เปลี่ยนชื่อไฟล์เป็น .gh")
     p.push("main.bad_ext=รับเฉพาะไฟล์ .gh เท่านั้น; ไฟล์นี้: {1}")
+    p.push("parse.default_not_free=พารามิเตอร์ค่าเริ่มต้นอนุญาตเฉพาะในฟังก์ชันอิสระ")
+    p.push("parse.default_no_mod=พารามิเตอร์ sink/inout ไม่มีค่าเริ่มต้น")
+    p.push("parse.default_not_last=พารามิเตอร์ที่ไม่มีค่าเริ่มต้นต้องไม่อยู่หลังพารามิเตอร์ที่มีค่าเริ่มต้น")
     p.push("")
     return p.join("\n")
 
@@ -14647,6 +14719,9 @@ fn emb_28() -> Str:
     p.push("")
     p.push("main.retired_ext=.qq uzantısı kaldırıldı; dosyayı .gh olarak yeniden adlandırın")
     p.push("main.bad_ext=Yalnızca .gh dosyaları kabul edilir; bu dosya: {1}")
+    p.push("parse.default_not_free=Varsayılan parametre yalnızca serbest fonksiyonda kullanılabilir")
+    p.push("parse.default_no_mod=sink/inout parametresinin varsayılan değeri olamaz")
+    p.push("parse.default_not_last=Varsayılan değeri olmayan parametre, varsayılan değeri olan parametreden sonra gelemez")
     p.push("")
     return p.join("\n")
 
@@ -14930,6 +15005,9 @@ fn emb_29() -> Str:
     p.push("")
     p.push("main.retired_ext=Розширення .qq скасовано; перейменуйте файл на .gh")
     p.push("main.bad_ext=Приймаються лише файли .gh; цей файл: {1}")
+    p.push("parse.default_not_free=Параметр за замовчуванням дозволено лише у вільній функції")
+    p.push("parse.default_no_mod=Параметр sink/inout не може мати значення за замовчуванням")
+    p.push("parse.default_not_last=Параметр без значення за замовчуванням не може йти після параметра зі значенням за замовчуванням")
     p.push("")
     return p.join("\n")
 
@@ -15213,6 +15291,9 @@ fn emb_30() -> Str:
     p.push("")
     p.push("main.retired_ext=.qq ایکسٹینشن متروک ہو گئی؛ فائل کا نام .gh رکھیں")
     p.push("main.bad_ext=صرف .gh فائلیں قبول ہوتی ہیں؛ یہ فائل: {1}")
+    p.push("parse.default_not_free=ڈیفالٹ پیرامیٹر صرف آزاد فنکشن میں جائز ہے")
+    p.push("parse.default_no_mod=sink/inout پیرامیٹر کی ڈیفالٹ قدر نہیں ہو سکتی")
+    p.push("parse.default_not_last=بغیر ڈیفالٹ والا پیرامیٹر ڈیفالٹ والے پیرامیٹر کے بعد نہیں آ سکتا")
     p.push("")
     return p.join("\n")
 
@@ -15496,6 +15577,9 @@ fn emb_31() -> Str:
     p.push("")
     p.push("main.retired_ext=Phần mở rộng .qq đã bị bỏ; đổi tên tệp thành .gh")
     p.push("main.bad_ext=Chỉ chấp nhận tệp .gh; tệp này: {1}")
+    p.push("parse.default_not_free=Tham số mặc định chỉ được phép trong hàm tự do")
+    p.push("parse.default_no_mod=Tham số sink/inout không được có giá trị mặc định")
+    p.push("parse.default_not_last=Tham số không có giá trị mặc định không được đứng sau tham số có giá trị mặc định")
     p.push("")
     return p.join("\n")
 
@@ -15779,6 +15863,9 @@ fn emb_32() -> Str:
     p.push("")
     p.push("main.retired_ext=扩展名 .qq 已废止；请将文件重命名为 .gh")
     p.push("main.bad_ext=仅接受 .gh 文件；此文件：{1}")
+    p.push("parse.default_not_free=默认参数只允许在自由函数中使用")
+    p.push("parse.default_no_mod=sink/inout 参数不能有默认值")
+    p.push("parse.default_not_last=没有默认值的参数不能放在有默认值的参数之后")
     p.push("")
     return p.join("\n")
 
@@ -16062,6 +16149,9 @@ fn emb_33() -> Str:
     p.push("")
     p.push("main.retired_ext=副檔名 .qq 已廢止；請將檔案重新命名為 .gh")
     p.push("main.bad_ext=僅接受 .gh 檔案；此檔案：{1}")
+    p.push("parse.default_not_free=預設參數只允許在自由函式中使用")
+    p.push("parse.default_no_mod=sink/inout 參數不能有預設值")
+    p.push("parse.default_not_last=沒有預設值的參數不能放在有預設值的參數之後")
     p.push("")
     return p.join("\n")
 
@@ -51764,7 +51854,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "556114505-790770172"
+    return "934283289-216868484"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

@@ -276,3 +276,6 @@ check.for_index_type=带下标的 for 只能用于列表、Map 或文本，不�
 
 main.retired_ext=扩展名 .qq 已废止；请将文件重命名为 .gh
 main.bad_ext=仅接受 .gh 文件；此文件：{1}
+parse.default_not_free=默认参数只允许在自由函数中使用
+parse.default_no_mod=sink/inout 参数不能有默认值
+parse.default_not_last=没有默认值的参数不能放在有默认值的参数之后

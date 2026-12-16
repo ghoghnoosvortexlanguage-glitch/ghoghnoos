@@ -276,3 +276,6 @@ check.for_index_type=for yenye kielezo inawezekana tu juu ya orodha, Map au maan
 
 main.retired_ext=Kiendelezi .qq kimeondolewa; badilisha jina la faili kuwa .gh
 main.bad_ext=Faili za .gh pekee zinakubaliwa; faili hii: {1}
+parse.default_not_free=Kigezo chaguo-msingi kinaruhusiwa tu katika kitendakazi huru
+parse.default_no_mod=Kigezo sink/inout hakiwezi kuwa na thamani chaguo-msingi
+parse.default_not_last=Kigezo kisicho na chaguo-msingi hakiwezi kufuata kigezo chenye chaguo-msingi

@@ -693,6 +693,7 @@ fn parse_func_in(self_ty: Node, need_body: Bool) -> Node:
     let tps = parse_type_params()
     expect("LParen", "'('")
     var params = node("Params", 0)
+    var seen_default = false
     if pk() != "RParen":
         while true:
             var pname = ident("نام پارامتر")
@@ -717,6 +718,18 @@ fn parse_func_in(self_ty: Node, need_body: Bool) -> Node:
             var p = with_kids("Param", [parse_type()], 0)
             p.name = pname
             p.num = mod
+            # G445: `b: T = expr` — مقدار پیش‌فرض برای پارامترهای پایانی تابع آفاقی
+            if pk() == "Assign":
+                if self_ty.k != "None":
+                    pfail("پارامتر پیش‌فرض فقط در تابع آفاقی مجاز است")
+                if mod != 0:
+                    pfail("پارامتر sink/inout مقدار پیش‌فرض ندارد")
+                advance()
+                p.kids.push(parse_expr())
+                p.flag = true
+                seen_default = true
+            elif seen_default:
+                pfail("پارامتر بی‌پیش‌فرض بعد از پارامتر پیش‌فرض نمی‌آید")
             params.kids.push(p)
             if pk() == "Comma":
                 advance()

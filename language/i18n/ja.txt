@@ -276,3 +276,6 @@ check.for_index_type=添字付きの for はリスト・Map・テキストにだ
 
 main.retired_ext=拡張子 .qq は廃止されました。ファイル名を .gh に変更してください
 main.bad_ext=.gh ファイルのみ受け付けます。このファイル: {1}
+parse.default_not_free=デフォルト引数は自由関数でのみ許可されます
+parse.default_no_mod=sink/inout パラメータにデフォルト値は設定できません
+parse.default_not_last=デフォルト値のないパラメータはデフォルト値のあるパラメータの後に置けません
