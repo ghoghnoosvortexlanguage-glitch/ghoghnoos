@@ -39331,6 +39331,8 @@ fn emb_72() -> Str:
     p.push("#   toggle_member(xs, x)       # برداشتن اگر هست، وگرنه افزودن")
     p.push("#   power_set(xs)              # همهٔ زیرمجموعه‌ها، ترتیب شمارش دودویی")
     p.push("#   cartesian(a, b)            # همهٔ زوج‌های مرتب a×b")
+    p.push("#   unique_of(xs)              # فهرست بی‌تکرار با ترتیب نخستین ظهور")
+    p.push("#   count_unique(xs)           # شمار اعضای بی‌تکرار")
     p.push("#   push_new(out, x)           # افزودن تنها اگر تازه باشد (ابزار درونی همین ماژول)")
     p.push("# قاعده‌ها: «مجموعه» فهرستی بی‌تکرار با ترتیب پایدار است، نه ساختار هش؛ برابری با `==`")
     p.push("# سنجیده می‌شود، پس متن فارسی پس از `fa_normalize` هم می‌تواند برابر شود. هزینهٔ هر عمل")
@@ -39505,6 +39507,25 @@ fn emb_72() -> Str:
     p.push("            pair.push(y)")
     p.push("            out.push(pair)")
     p.push("    return out")
+    p.push("")
+    p.push("# فهرست بی‌تکرار با ترتیب نخستین ظهور: از هر مقدار فقط نخستین بار می‌ماند و")
+    p.push("# ورودی دست‌نخورده است؛ «مجموعه‌سازی» از یک فهرست خام است.")
+    p.push("pub fn unique_of[T](xs: [T]) -> [T]:")
+    p.push("    var out: [T] = []")
+    p.push("    for x in xs:")
+    p.push("        if not has_member(out, x):")
+    p.push("            out.push(x)")
+    p.push("    return out")
+    p.push("")
+    p.push("# شمار اعضای بی‌تکرار: count_unique([1, 1, 2, 3, 3]) برابر ۳ است. همان len(unique_of(xs))")
+    p.push("# است بدون ساختن فهرست تازه.")
+    p.push("pub fn count_unique[T](xs: [T]) -> Int:")
+    p.push("    var seen: [T] = []")
+    p.push("    for x in xs:")
+    p.push("        if not has_member(seen, x):")
+    p.push("            seen.push(x)")
+    p.push("    return len(seen)")
+    p.push("")
     p.push("")
     return p.join("\n")
 
@@ -52906,7 +52927,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "819296788-556119546"
+    return "96724372-124190450"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

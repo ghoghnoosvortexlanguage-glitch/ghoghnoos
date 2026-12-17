@@ -18,6 +18,8 @@
 #   toggle_member(xs, x)       # برداشتن اگر هست، وگرنه افزودن
 #   power_set(xs)              # همهٔ زیرمجموعه‌ها، ترتیب شمارش دودویی
 #   cartesian(a, b)            # همهٔ زوج‌های مرتب a×b
+#   unique_of(xs)              # فهرست بی‌تکرار با ترتیب نخستین ظهور
+#   count_unique(xs)           # شمار اعضای بی‌تکرار
 #   push_new(out, x)           # افزودن تنها اگر تازه باشد (ابزار درونی همین ماژول)
 # قاعده‌ها: «مجموعه» فهرستی بی‌تکرار با ترتیب پایدار است، نه ساختار هش؛ برابری با `==`
 # سنجیده می‌شود، پس متن فارسی پس از `fa_normalize` هم می‌تواند برابر شود. هزینهٔ هر عمل
@@ -192,3 +194,22 @@ pub fn cartesian[T](a: [T], b: [T]) -> [[T]]:
             pair.push(y)
             out.push(pair)
     return out
+
+# فهرست بی‌تکرار با ترتیب نخستین ظهور: از هر مقدار فقط نخستین بار می‌ماند و
+# ورودی دست‌نخورده است؛ «مجموعه‌سازی» از یک فهرست خام است.
+pub fn unique_of[T](xs: [T]) -> [T]:
+    var out: [T] = []
+    for x in xs:
+        if not has_member(out, x):
+            out.push(x)
+    return out
+
+# شمار اعضای بی‌تکرار: count_unique([1, 1, 2, 3, 3]) برابر ۳ است. همان len(unique_of(xs))
+# است بدون ساختن فهرست تازه.
+pub fn count_unique[T](xs: [T]) -> Int:
+    var seen: [T] = []
+    for x in xs:
+        if not has_member(seen, x):
+            seen.push(x)
+    return len(seen)
+
