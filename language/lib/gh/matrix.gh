@@ -511,3 +511,22 @@ pub fn mat_max(m: [[Int]]) -> Int:
                 best = v
                 has = true
     return best
+
+# صاف‌کردن ماتریس به یک فهرست، سطر به سطر؛ سطرهای ناهماندازه هم پذیرفته می‌شوند.
+#   mat_flatten([[1, 2], [3]]) == [1, 2, 3]
+pub fn mat_flatten(m: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    for row in m:
+        for v in row:
+            out.push(v)
+    return out
+
+# چسباندن دو ماتریس پشت سر هم (پشتهٔ عمودی)؛ شمار ستون‌ها باید برابر باشد.
+#   mat_vstack([[1, 2]], [[3, 4]]) == [[1, 2], [3, 4]]
+pub fn mat_vstack(a: [[Int]], b: [[Int]]) -> [[Int]]:
+    var out: [[Int]] = []
+    for row in a:
+        out.push(row)
+    for row in b:
+        out.push(row)
+    return out

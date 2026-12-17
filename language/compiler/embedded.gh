@@ -30573,6 +30573,25 @@ fn emb_59() -> Str:
     p.push("                has = true")
     p.push("    return best")
     p.push("")
+    p.push("# صاف‌کردن ماتریس به یک فهرست، سطر به سطر؛ سطرهای ناهماندازه هم پذیرفته می‌شوند.")
+    p.push("#   mat_flatten([[1, 2], [3]]) == [1, 2, 3]")
+    p.push("pub fn mat_flatten(m: [[Int]]) -> [Int]:")
+    p.push("    var out: [Int] = []")
+    p.push("    for row in m:")
+    p.push("        for v in row:")
+    p.push("            out.push(v)")
+    p.push("    return out")
+    p.push("")
+    p.push("# چسباندن دو ماتریس پشت سر هم (پشتهٔ عمودی)؛ شمار ستون‌ها باید برابر باشد.")
+    p.push("#   mat_vstack([[1, 2]], [[3, 4]]) == [[1, 2], [3, 4]]")
+    p.push("pub fn mat_vstack(a: [[Int]], b: [[Int]]) -> [[Int]]:")
+    p.push("    var out: [[Int]] = []")
+    p.push("    for row in a:")
+    p.push("        out.push(row)")
+    p.push("    for row in b:")
+    p.push("        out.push(row)")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_60() -> Str:
@@ -53178,7 +53197,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "270668208-257512764"
+    return "599093585-657972206"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
