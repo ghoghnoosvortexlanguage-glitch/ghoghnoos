@@ -17265,6 +17265,29 @@ hELLO wORLD
 
 - `split_words("my-varName")` روی گذار حرف کوچک به بزرگ هم می‌شکند؛ `split_words("")` فهرست تهی می‌دهد.
 
+## مرجع ۴۰۲ — حذف تکرارهای پیوسته و شمار رشته‌ها: `dedupe_adjacent` و `run_count` در `gh.queue`
+
+`dedupe_adjacent(xs)` از هر رشتهٔ عضوهای برابر فقط نخستین را نگه می‌دارد؛ برخلاف `dedupe` در `gh.lists`، عضو تکراریِ جدا از هم می‌ماند (`[1, 2, 1]`). `run_count(xs)` می‌گوید فهرست از چند رشتهٔ پیوستهٔ برابر ساخته شده و برای فهرست تهی صفر می‌دهد. هر دو روی هر نوع عضو کار می‌کنند و ورودی را تغییر نمی‌دهند.
+
+```ghoghnoos
+import gh.queue
+print(dedupe_adjacent([1, 1, 2, 2, 2, 1]))
+print(dedupe_adjacent(["a", "a", "b"]))
+print(run_count([1, 1, 2, 2, 2, 1]))
+print(run_count([]))
+let q0: [Int] = []
+print(dedupe_adjacent(q0))
+```
+```text
+[1, 2, 1]
+["a", "b"]
+3
+0
+[]
+```
+
+- `len(dedupe_adjacent(xs))` برابر `run_count(xs)` است؛ `run_count([7])` یک است.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
