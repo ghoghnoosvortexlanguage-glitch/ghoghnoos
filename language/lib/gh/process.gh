@@ -90,3 +90,42 @@ pub unsafe fn run_parallel(commands: [Str]) -> [Int]:
         else:
             codes.push(-1)
     return codes
+
+# اجرای فرمان درون پوشهٔ داده‌شده: پوشهٔ کاری فرایندِ فعلی موقتاً عوض می‌شود و بعد
+# به همان جا برمی‌گردد، حتی اگر فرمان شکست بخورد. جفتِ [کد خروج، خروجی] مثل run.
+#   run_in_dir("/tmp", "ls")   # محتوای /tmp، بی آنکه جای برنامه عوض بماند
+pub unsafe fn run_in_dir(dir: Str, command: Str) -> [Str]:
+    let saved = getcwd()
+    if chdir(dir) != 0:
+        return ["-2", ""]
+    let r = run_shell(command)
+    if len(saved) > 0:
+        chdir(saved)
+    return r
+
+# کد خروج چند فرمان، هرکدام جدا: فهرستی هم‌اندازهٔ ورودی؛ فرمانی که لوله‌اش نشد -1.
+# خروجی متن دور ریخته می‌شود تا فقط وضعیت مهم باشد.
+#   run_codes(["true", "false"]) == [0, 1]
+pub unsafe fn run_codes(commands: [Str]) -> [Int]:
+    var out: [Int] = []
+    for c in commands:
+        let r = run_shell(c)
+        if len(r) < 1:
+            out.push(-1)
+        else:
+            let t = trim(r[0])
+            var n = 0
+            var i = 0
+            var ok = len(t) > 0
+            while i < len(t):
+                let ch = char_at(t, i)
+                if ch < "0" or ch > "9":
+                    ok = false
+                else:
+                    n = n * 10 + ord(ch) - 48
+                i = i + 1
+            if ok:
+                out.push(n)
+            else:
+                out.push(-1)
+    return out
