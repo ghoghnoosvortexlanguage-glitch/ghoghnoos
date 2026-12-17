@@ -225,3 +225,17 @@ pub fn hash_map_load_percent[T](m: HashMap[T]) -> Int:
         if len(row) > 0:
             used = used + 1
     return used * 100 / m.cap
+
+# ادغام دو نقشه: نقشهٔ b بر a می‌نشیند (کلید مشترک مقدار b را می‌گیرد)؛ نقشه‌های
+# ورودی دست‌نخورده می‌مانند و خروجی همان ظرفیت a را دارد.
+#   hash_map_merge(hash_map_seed("a", 1, 8), hash_map_seed("b", 2, 8))
+pub fn hash_map_merge[T](a: HashMap[T], b: HashMap[T]) -> HashMap[T]:
+    var out = a
+    var i = 0
+    while i < b.cap:
+        var j = 0
+        while j < len(b.keys[i]):
+            out = hash_map_put(out, b.keys[i][j], b.vals[i][j])
+            j = j + 1
+        i = i + 1
+    return out

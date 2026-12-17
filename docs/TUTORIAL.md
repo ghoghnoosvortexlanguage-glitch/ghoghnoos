@@ -17414,6 +17414,26 @@ print(mat_vstack([], [[9]]))
 
 - `len(mat_flatten(m))` برابر شمار همهٔ درایه‌هاست؛ برای چسباندن کنار به کنار (افقی) هنوز تابعی نیست و با `mat_map`/حلقه ساخته می‌شود.
 
+## مرجع ۴۰۹ — ادغام دو نقشه: `hash_map_merge` در `gh.hashmap`
+
+`hash_map_merge(a, b)` نقشهٔ تازه‌ای می‌سازد که همهٔ جفت‌های `a` و `b` را دارد؛ برای کلید مشترک، مقدار `b` برنده است. نقشه‌های ورودی دست‌نخورده می‌مانند و ظرفیت خروجی همان ظرفیت `a` است.
+
+```ghoghnoos
+import gh.hashmap
+let a = hash_map_from([("a", 1), ("b", 2)], 8)
+let b = hash_map_from([("b", 20), ("c", 3)], 8)
+let m = hash_map_merge(a, b)
+print(hash_map_len(m), hash_map_get_or(m, "a", 0), hash_map_get_or(m, "b", 0), hash_map_get_or(m, "c", 0))
+let n = hash_map_merge(hash_map_seed("x", 9, 8), m)
+print(hash_map_len(n), hash_map_get_or(n, "x", 0))
+```
+```text
+3 1 20 3
+4 9
+```
+
+- برای نگه‌داشتن فقط بعضی جفت‌ها `hash_map_keep` و برای تبدیل مقدارها `hash_map_map_values` است؛ `hash_map_merge(m, m)` خودش برابر خودش می‌شود.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
