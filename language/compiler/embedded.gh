@@ -21902,7 +21902,8 @@ fn emb_43() -> Str:
 
 fn emb_44() -> Str:
     var p: [Str] = []
-    p.push("# کار روزمرهٔ فایل در یک جا: خواندن و نوشتن کل فایل، افزودن، اندازه، نقشهٔ حافظه، قفل و")
+    p.push("# کار روزمرهٔ فایل در یک جا: خواندن و نوشتن کل فایل، افزودن، کپی و جابه‌جایی، اندازه،")
+    p.push("# نقشهٔ حافظه، قفل و")
     p.push("# دیدن تغییرهای پوشه. سطح‌پایین (بازکردن، بستن، mmap، flock، inotify) در `gh.os_linux` است؛")
     p.push("# این ماژول خطاها را به مقدار امن تبدیل می‌کند (متن خالی، `false`، `-1`) تا برنامه‌ی")
     p.push("# روزمره برای هر بازکردن، شاخهٔ خطا ننویسد.")
@@ -21919,14 +21920,16 @@ fn emb_44() -> Str:
     p.push("    return text")
     p.push("")
     p.push("# نوشتن متن در فایل: می‌سازد یا از نو می‌نویسد. `true` یعنی همهٔ بایت‌ها نوشته شد؛")
-    p.push("# مقایسه با `len(text)` لازم است چون `write` می‌تواند ناقص بنویسد.")
+    p.push("# مقایسه با بایت‌شمار متن لازم است چون `write` می‌تواند ناقص بنویسد و `len` روی متن")
+    p.push("# شمار نویسه‌هاست، نه بایت — «سلام» یازده نویسه و بیست بایت دارد و مقایسه با `len`")
+    p.push("# برای متن فارسی به‌غلط `false` می‌داد.")
     p.push("pub unsafe fn write(path: Str, text: Str) -> Bool:")
     p.push("    let fd = open_write(path)")
     p.push("    if fd < 0:")
     p.push("        return false")
     p.push("    let n = write_all(fd, text)")
     p.push("    close(fd)")
-    p.push("    return n == len(text)")
+    p.push("    return n == bytes_len(bytes(text))")
     p.push("")
     p.push("# افزودن به پایان فایل (می‌سازد اگر نبود)؛ `true` یعنی نوشته شد.")
     p.push("pub unsafe fn append(path: Str, text: Str) -> Bool:")
@@ -21948,6 +21951,24 @@ fn emb_44() -> Str:
     p.push("# حذف فایل؛ `true` یعنی رفت.")
     p.push("pub unsafe fn remove(path: Str) -> Bool:")
     p.push("    return del_file(path) == 0")
+    p.push("")
+    p.push("# کپی کل متن یک فایل به فایلی دیگر (بازنویسی مقصد). فایل مبدأ نبودنی ⇒ `false`؛")
+    p.push("# با `size` از فایل تهیِ واقعی جدا می‌شود که آن هم درست کپی می‌شود.")
+    p.push("# مبدأ و مقصد یک مسیر باشند (پس از تمیزکردن) بی‌کار است و `true` می‌دهد،")
+    p.push("# تا «کپی روی خودش» فایل را پاک نکند.")
+    p.push("pub unsafe fn copy_text(src: Str, dst: Str) -> Bool:")
+    p.push("    if norm_path(src) == norm_path(dst):")
+    p.push("        return true")
+    p.push("    if size(src) < 0:")
+    p.push("        return false")
+    p.push("    return write(dst, read(src))")
+    p.push("")
+    p.push("# جابه‌جایی فایل: کپی به مقصد و با موفقیتِ کپی، برداشتن مبدأ. اگر کپی نشد یا")
+    p.push("# مبدأ و مقصد یکی بودند، مبدأ دست‌نخورده می‌ماند؛ `true` یعنی مبدأ رفت و متن در مقصد است.")
+    p.push("pub unsafe fn move_text(src: Str, dst: Str) -> Bool:")
+    p.push("    if not copy_text(src, dst):")
+    p.push("        return false")
+    p.push("    return remove(src)")
     p.push("")
     p.push("# کل فایل با نقشهٔ حافظه خوانده می‌شود: برای فایل بزرگ یک کپی کمتر از `read` دارد.")
     p.push("# نقشه پیش از برگشتن آزاد می‌شود، پس متن برگشتی به فایل وابسته نیست.")
@@ -52786,7 +52807,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "283013883-124893566"
+    return "358248922-471682514"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

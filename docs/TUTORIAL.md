@@ -17043,6 +17043,42 @@ Some("3") Some("local")
 - اگر مقدار `a` باید برنده باشد، جای دو آرگومان را عوض کنید: `kv_merge(b, a)`.
 - `kv_starting(kv, "")` همهٔ انبار را برمی‌گرداند؛ پیشوند ناموجود انبار تهی می‌دهد.
 
+## مرجع ۳۹۳ — کپی و جابه‌جایی فایل متنی: `copy_text` و `move_text` در `gh.fs`
+
+`copy_text(src, dst)` کل متن مبدأ را در مقصد بازنویسی می‌کند و `move_text(src, dst)` پس از کپیِ موفق، مبدأ را برمی‌دارد. هر دو `unsafe` هستند و `true` یعنی کار انجام شد.
+
+- فایل مبدأ نبودنی ⇒ `false`؛ با `size` از فایل تهیِ واقعی جدا می‌شود که آن هم درست کپی می‌شود.
+- مبدأ و مقصد پس از تمیزکردن یک مسیر باشند ⇒ بی‌کاری و `true`؛ تا «کپی روی خودش» فایل را پاک نکند.
+- اگر کپی نشود، `move_text` مبدأ را دست‌نخورده می‌گذارد و `false` می‌دهد.
+- همین مرجع باگی قدیمی `write` را هم می‌بندد: بازگشتِ `write` پیش‌تر با شمار نویسه‌ها مقایسه می‌شد و برای متن فارسی («سلام» یازده نویسه و بیست بایت) با نوشتنِ کامل هم `false` می‌داد؛ اکنون با بایت‌شمار مقایسه می‌شود.
+
+```ghoghnoos
+import gh.fs
+
+unsafe:
+    write("/tmp/gh-copy-src.txt", "سلام ققنوس\n")
+    print(copy_text("/tmp/gh-copy-src.txt", "/tmp/gh-copy-dst.txt"))
+    print(read("/tmp/gh-copy-dst.txt") == "سلام ققنوس\n")
+    print(move_text("/tmp/gh-copy-dst.txt", "/tmp/gh-copy-moved.txt"))
+    print(size("/tmp/gh-copy-dst.txt"), read("/tmp/gh-copy-moved.txt"))
+    print(copy_text("/tmp/gh-none.txt", "/tmp/gh-copy-x.txt"))
+    print(copy_text("/tmp/gh-copy-src.txt", "/tmp/gh-copy-src.txt"), size("/tmp/gh-copy-src.txt"))
+    remove("/tmp/gh-copy-src.txt")
+    remove("/tmp/gh-copy-moved.txt")
+```
+```text
+true
+true
+true
+-1 سلام ققنوس
+
+false
+true 20
+```
+
+- برای جابه‌جایی بدون خواندن کل متن (همان rename هسته) تابع سطح‌پایین در `gh.os_linux` است؛ این دو تابع ساده و امن‌اند و متن را می‌خوانند.
+- مقصد موجود بازنویسی می‌شود؛ پیش از کپی با `size(dst)` نبودنش را بررسی کنید.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

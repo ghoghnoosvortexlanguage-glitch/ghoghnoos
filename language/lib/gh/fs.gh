@@ -1,4 +1,5 @@
-# کار روزمرهٔ فایل در یک جا: خواندن و نوشتن کل فایل، افزودن، اندازه، نقشهٔ حافظه، قفل و
+# کار روزمرهٔ فایل در یک جا: خواندن و نوشتن کل فایل، افزودن، کپی و جابه‌جایی، اندازه،
+# نقشهٔ حافظه، قفل و
 # دیدن تغییرهای پوشه. سطح‌پایین (بازکردن، بستن، mmap، flock، inotify) در `gh.os_linux` است؛
 # این ماژول خطاها را به مقدار امن تبدیل می‌کند (متن خالی، `false`، `-1`) تا برنامه‌ی
 # روزمره برای هر بازکردن، شاخهٔ خطا ننویسد.
@@ -15,14 +16,16 @@ pub unsafe fn read(path: Str) -> Str:
     return text
 
 # نوشتن متن در فایل: می‌سازد یا از نو می‌نویسد. `true` یعنی همهٔ بایت‌ها نوشته شد؛
-# مقایسه با `len(text)` لازم است چون `write` می‌تواند ناقص بنویسد.
+# مقایسه با بایت‌شمار متن لازم است چون `write` می‌تواند ناقص بنویسد و `len` روی متن
+# شمار نویسه‌هاست، نه بایت — «سلام» یازده نویسه و بیست بایت دارد و مقایسه با `len`
+# برای متن فارسی به‌غلط `false` می‌داد.
 pub unsafe fn write(path: Str, text: Str) -> Bool:
     let fd = open_write(path)
     if fd < 0:
         return false
     let n = write_all(fd, text)
     close(fd)
-    return n == len(text)
+    return n == bytes_len(bytes(text))
 
 # افزودن به پایان فایل (می‌سازد اگر نبود)؛ `true` یعنی نوشته شد.
 pub unsafe fn append(path: Str, text: Str) -> Bool:
@@ -44,6 +47,24 @@ pub unsafe fn append_line(path: Str, line: Str) -> Bool:
 # حذف فایل؛ `true` یعنی رفت.
 pub unsafe fn remove(path: Str) -> Bool:
     return del_file(path) == 0
+
+# کپی کل متن یک فایل به فایلی دیگر (بازنویسی مقصد). فایل مبدأ نبودنی ⇒ `false`؛
+# با `size` از فایل تهیِ واقعی جدا می‌شود که آن هم درست کپی می‌شود.
+# مبدأ و مقصد یک مسیر باشند (پس از تمیزکردن) بی‌کار است و `true` می‌دهد،
+# تا «کپی روی خودش» فایل را پاک نکند.
+pub unsafe fn copy_text(src: Str, dst: Str) -> Bool:
+    if norm_path(src) == norm_path(dst):
+        return true
+    if size(src) < 0:
+        return false
+    return write(dst, read(src))
+
+# جابه‌جایی فایل: کپی به مقصد و با موفقیتِ کپی، برداشتن مبدأ. اگر کپی نشد یا
+# مبدأ و مقصد یکی بودند، مبدأ دست‌نخورده می‌ماند؛ `true` یعنی مبدأ رفت و متن در مقصد است.
+pub unsafe fn move_text(src: Str, dst: Str) -> Bool:
+    if not copy_text(src, dst):
+        return false
+    return remove(src)
 
 # کل فایل با نقشهٔ حافظه خوانده می‌شود: برای فایل بزرگ یک کپی کمتر از `read` دارد.
 # نقشه پیش از برگشتن آزاد می‌شود، پس متن برگشتی به فایل وابسته نیست.
