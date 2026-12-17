@@ -355,7 +355,7 @@ fn doc_head(code: Str, t: Map[Str, Str], en: Map[Str, Str]) -> Str:
 
 # ---------------- شیوه‌نامه ----------------
 fn style_text() -> Str:
-    return page_css()
+    return page_style()
 
 # ---------------- اجرا ----------------
 if arg_count() < 2:

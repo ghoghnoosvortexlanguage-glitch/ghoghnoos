@@ -755,12 +755,12 @@ pub fn collapse_ws(s: Str) -> Str:
             out = out + c
     return out
 
-# متن را برای نشستن در HTML امن می‌کند: هر پنج نویسهٔ خطرناک & < > " ' به موجودیت
+# متن را برای نشستن در سند وب امن می‌کند: هر پنج نویسهٔ خطرناک & < > " ' به موجودیت
 # تبدیل می‌شود و بقیه دست‌نخورده می‌ماند. gh.page هم از همین یک پیاده‌سازی استفاده
 # می‌کند تا دو نسخه از هم جدا نیفتند.
-#   escape_html("a & <b>")       # "a &amp; &lt;b&gt;"
-#   escape_html("\"x\" 'y'")     # "&quot;x&quot; &#39;y&#39;"
-pub fn escape_html(s: Str) -> Str:
+#   escape_markup("a & <b>")       # "a &amp; &lt;b&gt;"
+#   escape_markup("\"x\" 'y'")     # "&quot;x&quot; &#39;y&#39;"
+pub fn escape_markup(s: Str) -> Str:
     var out: [Str] = []
     for c in s:
         if c == "&":

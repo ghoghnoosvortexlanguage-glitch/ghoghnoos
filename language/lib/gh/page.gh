@@ -12,7 +12,7 @@ import gh.strings
 # متن را برای نشستن میان تگ‌ها امن می‌کند: & < > " '
 # یک پیاده‌سازی مشترک با gh.strings تا دو نسخه از هم جدا نیفتند (G311).
 fn esc(s: Str) -> Str:
-    return escape_html(s)
+    return escape_markup(s)
 
 # نام تگ: فقط حروف/ارقام/خط تیره و شروع با حرف؛ تگ‌های اجراپذیر (script، iframe، object، style) هم رد می‌شوند
 fn __tag_ok(tag: Str) -> Bool:
@@ -160,7 +160,7 @@ fn table(headers: [Str], rows: [[Str]], cls: Str) -> Str:
 #   dl([("a", "1")], "")   # <dl><dt>a</dt><dd>1</dd></dl>
 #   heading(9, "x")        # <h6>x</h6>
 
-# فهرست شماره‌دار. برخلاف list که تکهٔ آمادهٔ HTML می‌گیرد، اینجا هر آیتم متن است و
+# فهرست شماره‌دار. برخلاف list که تکهٔ آمادهٔ نشانه‌گذاری وب می‌گیرد، اینجا هر آیتم متن است و
 # escape می‌شود — مانند table.
 fn ol(items: [Str], cls: Str) -> Str:
     var at = ""
@@ -216,7 +216,7 @@ fn checkbox(label: Str, checked: Bool) -> Str:
         a = a + attr_on("checked")
     return el("label", "", void_el("input", a) + " " + esc_text(label))
 
-# بخش تاشو؛ خلاصه escape می‌شود و بدنه تکهٔ از پیش امن HTML است
+# بخش تاشو؛ خلاصه escape می‌شود و بدنه تکهٔ از پیش امن نشانه‌گذاری وب است
 fn details(summary: Str, body: Str) -> Str:
     return el("details", "", el_text("summary", "", summary) + raw(body))
 
@@ -230,14 +230,14 @@ fn p(text: Str, cls: Str) -> Str:
     return el("p", a, esc(text))
 
 # پاراگراف از تکهٔ امن ساخته‌شده: برای گذاشتن `strong`/`em`/`link` داخل پاراگراف
-#   p_html(strong("مهم") + " و " + em("کج"), "")   # <p><strong>مهم</strong> و <em>کج</em></p>
-fn p_html(inner: Str, cls: Str) -> Str:
+#   p_fragment(strong("مهم") + " و " + em("کج"), "")   # <p><strong>مهم</strong> و <em>کج</em></p>
+fn p_fragment(inner: Str, cls: Str) -> Str:
     var a = ""
     if cls != "":
         a = attr("class", cls)
     return el("p", a, raw(inner))
 
-# تأکید درون‌خطی: متن escape می‌شود؛ برای گذاشتن داخل پاراگراف از `p_html` استفاده کن
+# تأکید درون‌خطی: متن escape می‌شود؛ برای گذاشتن داخل پاراگراف از `p_fragment` استفاده کن
 #   strong("مهم")       # <strong>مهم</strong>
 fn strong(text: Str) -> Str:
     return el_text("strong", "", text)

@@ -7,7 +7,7 @@
 #        و embedded.gh ساخته‌شده.
 cd "$(dirname "$0")/.." || exit 2
 rc=0
-WORDS='Rust|Python|JavaScript|TypeScript|Golang|Java|C\+\+|C#|Lua|Ruby|Haskell|Kotlin|Swift|Zig|PHP|Perl|Node\.js|OCaml|Scala|Clojure|Elixir|Erlang|Dart|Julia|Nim|Crystal|Odin|Fortran|COBOL|Smalltalk|Scheme|Lisp|Prolog|Forth|Awk|Tcl|Solidity|WebAssembly|CoffeeScript|QML|Bootstrap'
+WORDS='Rust|Python|JavaScript|TypeScript|Golang|Java|C\+\+|C#|Lua|Ruby|Haskell|Kotlin|Swift|Zig|PHP|Perl|Node\.js|OCaml|Scala|Clojure|Elixir|Erlang|Dart|Julia|Nim|Crystal|Odin|Fortran|COBOL|Smalltalk|Scheme|Lisp|Prolog|Forth|Awk|Tcl|Solidity|WebAssembly|CoffeeScript|QML|Bootstrap|HTML|CSS|SQL|Next\.js|Nuxt|Django|Flask|Rails|Laravel|Spring|ASP\.NET|Express|Kubernetes|Docker|Terraform|Ansible|Helm|TensorFlow|PyTorch'
 # ارجاع مستقیم یا غیرمستقیم به «C» (نه متغیر C_، نه C(n,k) ریاضی، نه واژه‌های اسپانیایی).
 C_REFS='C[[:space:]]+(string|program|code|source|compiler)|(زبان|رشتهٔ|برنامهٔ|کد)[[:space:]]+C([^A-Za-z0-9]|$)'
 NAMES="(^|[^A-Za-z0-9])($WORDS)([^A-Za-z0-9]|$)|($C_REFS)"

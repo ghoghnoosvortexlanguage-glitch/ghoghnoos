@@ -136,7 +136,7 @@
 | موازی‌سازی سراسری | Chapel | `parallel for` روی هسته‌ها و GPU | 17 | ○ |
 | گرامر و parser داخل زبان | Raku | `gh.grammar` برای ساخت parser | 21 | ○ |
 
-## ۱۵. نشانه‌گذاری، داده و پیکربندی (زبان ر، زبان ز، زبان ژ، TOML، INI، HCL، Protobuf، Avro، MessagePack، CBOR، Markdown، AsciiDoc، reST، SVG، MathML، Dockerfile، Nix، Terraform، Ansible، Kubernetes، Helm، Dhall، CUE، Jsonnet، Starlark، Make، CMake، Meson، Bazel، Gradle، Puppet، Chef)
+## ۱۵. نشانه‌گذاری، داده و پیکربندی (قالب‌های داده و نشانه‌گذاری: TOML، INI، Protobuf، Avro، MessagePack، CBOR، Markdown، AsciiDoc، reST، SVG، MathML؛ و پیکربندی، زیرساخت و بیلد)
 | قابلیت | ایده از | طراحی ققنوس | محور | وضعیت |
 |---|---|---|---|---|
 | خواندن/نوشتن قالب‌های داده | زبان ز، زبان ژ، TOML، زبان ر، Protobuf... | `@derive(Serialize)` با comptime برای همه‌ی قالب‌ها | 23 | ○ |

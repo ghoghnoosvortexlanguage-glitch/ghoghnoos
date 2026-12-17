@@ -550,7 +550,7 @@ fn head_extra() -> Str:
     h.push(void_el("meta", attr("property", "og:type") + attr("content", "article")))
     h.push(void_el("meta", attr("property", "og:title") + attr("content", "آموزش ققنوس: مسیر یادگیری و مرجع پیشرفته")))
     h.push(void_el("meta", attr("property", "og:description") + attr("content", descr)))
-    h.push(raw("<style>" + learn_css() + "</style>"))
+    h.push(raw("<style>" + learn_style() + "</style>"))
     return h.join("")
 
 if arg_count() < 2:

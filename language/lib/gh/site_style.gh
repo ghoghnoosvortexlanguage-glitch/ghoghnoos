@@ -383,7 +383,7 @@ fn stamp() -> Str:
 fn foundation() -> [Str]:
     return append(tokens(), base())
 
-fn page_css() -> Str:
+fn page_style() -> Str:
     return stamp() + "\n" + foundation().join("\n") + "\n"
 
 # ---------------- صفحهٔ آموزش ----------------
@@ -570,7 +570,7 @@ fn learn_responsive() -> [Str]:
     return c
 
 # نشانه‌گذاری هر بخش: نشانی کوتاه، شمارهٔ ردیف در فهرست کنار صفحه، و پیمایش پیش/پس
-fn learn_nav_css() -> [Str]:
+fn learn_nav_style() -> [Str]:
     var c: [Str] = []
     c.push(rule(".gh-crumb", [
         decl("margin", "0 0 .3rem"),
@@ -617,7 +617,7 @@ fn learn_nav_css() -> [Str]:
     c.push(rule1(".gh-pn-gap", "min-width", "1rem"))
     return c
 
-fn learn_css() -> Str:
+fn learn_style() -> Str:
     var c = foundation()
     c = append(c, learn_hero())
     c = append(c, learn_layout())
@@ -625,7 +625,7 @@ fn learn_css() -> Str:
     c = append(c, learn_steps())
     c = append(c, learn_parts())
     c = append(c, learn_tables())
-    c = append(c, learn_nav_css())
+    c = append(c, learn_nav_style())
     c = append(c, learn_responsive())
     return stamp() + "\n" + c.join("\n") + "\n"
 

@@ -1,7 +1,7 @@
 # UV فاز 15: ممیزی برابری (prompts/_PARITY.md را کامل بخوان)
 
 ## گام 15.1 ممیزی کتابخانه‌های بینایی
-مراجع: MediaPipe، OpenCV (همه‌ی ماژول‌ها)، OpenPose، TensorFlow، PyTorch (و torchvision/torchaudio-مفهومی)، Ultralytics YOLO، MMPose، RTMPose، MoveNet، PoseNet، Kornia، DeepFace، InsightFace، Dlib، Detectron2، DeepLabCut، Roboflow، Supervision، FiftyOne، Open3D، PaddleOCR، EasyOCR، Tesseract.
+مراجع قابلیتی: کتابخانه‌های بینایی ماشین، ردیابی ژست، تشخیص چهره، متن‌خوان و یادگیری عمیق (تنسور، آموزش، استنتاج و مفهوم ماژول‌های بینایی/صدا).
 تحویلی: docs/parity/<مرجع>.md با هر ماژول/کلاس/تابع/مدل/وظیفه‌ی عمومی؛ نگاشت به فازهای 1 تا 14؛ شکاف‌ها → گام جدید در phase-16.md و خط جدید در ORDER.
 
 ## گام 15.2 دور دوم و جمع‌بندی
