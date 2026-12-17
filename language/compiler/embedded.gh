@@ -40565,6 +40565,18 @@ fn emb_75() -> Str:
     p.push("        return substr(s, 0, len(s) - len(p))")
     p.push("    return s")
     p.push("")
+    p.push("# گذاشتن پیشوند فقط اگر نباشد؛ پیشوند تهی یا پیشوندی که از قبل هست رشته را بی‌تغییر می‌گذارد")
+    p.push("pub fn ensure_prefix(s: Str, p: Str) -> Str:")
+    p.push("    if p == \"\" or starts_with(s, p):")
+    p.push("        return s")
+    p.push("    return p + s")
+    p.push("")
+    p.push("# گذاشتن پسوند فقط اگر نباشد؛ پسوند تهی یا پسوندی که از قبل هست رشته را بی‌تغییر می‌گذارد")
+    p.push("pub fn ensure_suffix(s: Str, p: Str) -> Str:")
+    p.push("    if p == \"\" or ends_with(s, p):")
+    p.push("        return s")
+    p.push("    return s + p")
+    p.push("")
     p.push("# بریدن فقط روی نخستین جداکننده: [پیش، پس]. نبودن جداکننده [s, \"\"] می‌دهد")
     p.push("# (برخلاف split که همه را می‌شکند) و جداکنندهٔ تهی هم همان [s, \"\"].")
     p.push("pub fn split_once(s: Str, sep: Str) -> [Str]:")
@@ -52431,7 +52443,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "552553576-752048764"
+    return "50932647-211234151"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

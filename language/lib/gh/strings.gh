@@ -456,6 +456,18 @@ pub fn strip_suffix(s: Str, p: Str) -> Str:
         return substr(s, 0, len(s) - len(p))
     return s
 
+# گذاشتن پیشوند فقط اگر نباشد؛ پیشوند تهی یا پیشوندی که از قبل هست رشته را بی‌تغییر می‌گذارد
+pub fn ensure_prefix(s: Str, p: Str) -> Str:
+    if p == "" or starts_with(s, p):
+        return s
+    return p + s
+
+# گذاشتن پسوند فقط اگر نباشد؛ پسوند تهی یا پسوندی که از قبل هست رشته را بی‌تغییر می‌گذارد
+pub fn ensure_suffix(s: Str, p: Str) -> Str:
+    if p == "" or ends_with(s, p):
+        return s
+    return s + p
+
 # بریدن فقط روی نخستین جداکننده: [پیش، پس]. نبودن جداکننده [s, ""] می‌دهد
 # (برخلاف split که همه را می‌شکند) و جداکنندهٔ تهی هم همان [s, ""].
 pub fn split_once(s: Str, sep: Str) -> [Str]:

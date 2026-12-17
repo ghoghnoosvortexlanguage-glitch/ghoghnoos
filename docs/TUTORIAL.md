@@ -16867,6 +16867,20 @@ print(count_overlap("aaa", "aa"), count_of("aaa", "aa"), count_overlap("aaaa", "
 2 1 3 0 2
 ```
 
+## مرجع ۳۸۵ — گذاشتن پیشوند و پسوند: `ensure_prefix` و `ensure_suffix` در `gh.strings`
+
+`ensure_prefix(s, p)` پیشوند `p` را فقط وقتی می‌گذارد که `s` از قبل با آن شروع نشود؛ `ensure_suffix(s, p)` همین کار را برای پسوند می‌کند. پیشوند یا پسوند تهی، یا پیشوند و پسوندی که از قبل هست، رشته را بی‌تغییر می‌گذارد — پس دوباره‌زدنشان نتیجه را عوض نمی‌کند.
+
+```ghoghnoos
+import gh.strings
+print(ensure_prefix("bar", "foo"), ensure_prefix("foobar", "foo"), ensure_prefix("x", ""))
+print(ensure_suffix("bar", ".txt"), ensure_suffix("a.txt", ".txt"), ensure_prefix("سلام", "به "))
+```
+```text
+foobar foobar x
+bar.txt a.txt به سلام
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
