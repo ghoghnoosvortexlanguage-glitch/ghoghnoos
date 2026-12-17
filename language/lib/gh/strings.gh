@@ -502,6 +502,23 @@ pub fn is_digits(s: Str) -> Bool:
             return false
     return true
 
+# یک نویسهٔ رقم است؟ لاتین، فارسی یا عربی؛ نه رشتهٔ چندنویسه‌ای و نه رشتهٔ تهی
+pub fn is_digit_char(c: Str) -> Bool:
+    if len(c) != 1:
+        return false
+    let n = ord(c)
+    return (n >= 48 and n <= 57) or (n >= 1776 and n <= 1785) or (n >= 1632 and n <= 1641)
+
+# یک نویسهٔ حرف است؟ لاتین، یا حرف خط عربی و فارسی (از «ء» تا «ی» و نویسه‌های فارسی)
+# رقم و نشانه و فاصله حرف نیستند؛ رشتهٔ تهی یا چندنویسه‌ای نادرست است
+pub fn is_alpha_char(c: Str) -> Bool:
+    if len(c) != 1:
+        return false
+    let n = ord(c)
+    let latin = (n >= 65 and n <= 90) or (n >= 97 and n <= 122)
+    let ar = (n >= 1569 and n <= 1610) or (n >= 1649 and n <= 1747)
+    return latin or ar
+
 # تبدیل متن به عدد صحیح؛ هر چیز نامعتبر (نویسهٔ غیررقم، تهی، سرریز ۶۴ بیتی) مقدار
 # پیش‌فرض می‌دهد. ارقام فارسی و عربی هم پذیرفته می‌شوند و یک «+» یا «-» ابتدایی مجاز است.
 pub fn to_int_or(s: Str, fallback: Int) -> Int:

@@ -17,17 +17,6 @@
 import gh.strings
 import gh.lists
 
-fn is_digit_char(c: Str) -> Bool:
-    if c == "0" or c == "1" or c == "2" or c == "3" or c == "4":
-        return true
-    if c == "5" or c == "6" or c == "7" or c == "8" or c == "9":
-        return true
-    if c == "۰" or c == "۱" or c == "۲" or c == "۳" or c == "۴":
-        return true
-    if c == "۵" or c == "۶" or c == "۷" or c == "۸" or c == "۹":
-        return true
-    return false
-
 fn is_decimal_char(c: Str) -> Bool:
     return c == "." or c == "٫"
 

@@ -16841,6 +16841,20 @@ print(hash_map_len(hash_map_map_values(emp382, (n) => n * 2)))
 0
 ```
 
+## مرجع ۳۸۳ — تشخیص رقم و حرف تک‌نویسه: `is_digit_char` و `is_alpha_char` در `gh.strings`
+
+`is_digit_char(c)` می‌گوید `c` یک نویسهٔ رقم است یا نه — لاتین، فارسی یا عربی؛ `is_alpha_char(c)` می‌گوید حرف است — لاتین یا حرف خط عربی و فارسی. هر دو فقط یک نویسه می‌پذیرند: رشتهٔ تهی یا چندنویسه‌ای نادرست است، نه خطا. رقم و نشانه و فاصله حرف نیستند و حرف رقم نیست.
+
+```ghoghnoos
+import gh.strings
+print(is_digit_char("7"), is_digit_char("۷"), is_digit_char("٣"), is_digit_char("a"), is_digit_char(""), is_digit_char("12"))
+print(is_alpha_char("A"), is_alpha_char("م"), is_alpha_char("گ"), is_alpha_char("ک"), is_alpha_char("7"), is_alpha_char(" "), is_alpha_char("ab"), is_alpha_char("۵"))
+```
+```text
+true true true false false false
+true true true true false false false false
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
