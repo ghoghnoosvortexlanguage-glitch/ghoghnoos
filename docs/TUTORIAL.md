@@ -17288,6 +17288,31 @@ print(dedupe_adjacent(q0))
 
 - `len(dedupe_adjacent(xs))` برابر `run_count(xs)` است؛ `run_count([7])` یک است.
 
+## مرجع ۴۰۳ — شمار حلقه‌ها و مکمل گراف: `loop_count` و `complement_graph` در `gh.graph`
+
+`loop_count(adj)` شمار یال‌های `u → u` را می‌دهد؛ حلقهٔ تکراری هم جداگانه شمرده می‌شود، پس `[[0, 0], []]` دو حلقه دارد. `complement_graph(adj)` گراف تازه‌ای با همان گره‌ها (۰ تا n-1) می‌سازد که هر یال `u → v` آن در گراف اصلی نیست؛ حلقه هیچ‌وقت وارد مکمل نمی‌شود و همسایه‌های هر گره در مکمل صعودی‌اند.
+
+```ghoghnoos
+import gh.graph
+print(loop_count([[0, 1], [2], []]))
+print(loop_count([[1], [0]]))
+print(loop_count([[0, 0], []]))
+print(complement_graph([[1, 2], [2], []]))
+print(complement_graph([[0], []]))
+let g0: [[Int]] = []
+print(complement_graph(g0))
+```
+```text
+1
+0
+2
+[[], [0], [0, 1]]
+[[1], [0]]
+[]
+```
+
+- `edge_count(complement_graph(adj))` برابر است با `n * (n - 1) - edge_count(adj) + loop_count(adj)` وقتی یال تکراری نباشد؛ `complement_graph` روی گراف تهی فهرست تهی می‌دهد.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

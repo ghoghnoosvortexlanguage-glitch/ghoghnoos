@@ -45,6 +45,37 @@ pub fn has_edge(adj: [[Int]], u: Int, v: Int) -> Bool:
         return false
     return adj[u].contains(v)
 
+# شمار حلقه‌ها (یال u → u)؛ حلقهٔ تکراری هم شمرده می‌شود.
+#   loop_count([[0, 1], [2], []]) == 1
+#   loop_count([[1], [0]]) == 0
+pub fn loop_count(adj: [[Int]]) -> Int:
+    var n = 0
+    var u = 0
+    while u < len(adj):
+        for v in adj[u]:
+            if v == u:
+                n = n + 1
+        u = u + 1
+    return n
+
+# مکمل گراف: گره‌های تازه ۰ تا n-1 و هر یال u → v که در گراف اصلی نیست
+# (حلقهٔ u → u هیچ‌وقت در مکمل نمی‌آید). ترتیب همسایه‌های مکمل صعودی است.
+#   complement_graph([[1, 2], [2], []]) == [[], [0], [0, 1]]
+pub fn complement_graph(adj: [[Int]]) -> [[Int]]:
+    var n = len(adj)
+    var out: [[Int]] = []
+    var u = 0
+    while u < n:
+        var row: [Int] = []
+        var v = 0
+        while v < n:
+            if v != u and not adj[u].contains(v):
+                row.push(v)
+            v = v + 1
+        out.push(row)
+        u = u + 1
+    return out
+
 # یال‌های نامعتبر: همسایه‌ای که شناسه‌اش بیرون از ۰..n-1 است؛ شمارش برای اعتبارسنجی ورودی
 pub fn bad_edges(adj: [[Int]]) -> Int:
     var bad = 0
