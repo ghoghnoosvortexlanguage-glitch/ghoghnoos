@@ -16991,6 +16991,58 @@ unsafe:
 - `spawn_all` و `wait_all` مثل `spawn` و `wait` باید درون بلوک `unsafe` صدا زده شوند، چون فرایند خارجی اجرا می‌کنند.
 - هر فرمان از راه پوستهٔ سیستم اجرا می‌شود، پس `"exit 3"` هم کار می‌کند؛ برای کار سنگین، چند فرمان مستقل بدهید تا روی هسته‌های آزاد پخش شوند.
 
+## مرجع ۳۹۱ — فیلتر و گردآوری نقشهٔ تجزئه: `hash_map_keep` و `hash_map_to_pairs` در `gh.hashmap`
+
+`hash_map_keep(m, f)` نقشه‌ای تازه می‌سازد که فقط خانه‌هایی را نگه می‌دارد که `f(کلید، مقدار)` درست باشد؛ ظرفیت و جای سبد همان نقشهٔ اصلی است و `hash_map_len` شمارِ نگه‌داشته‌ها را می‌دهد. `hash_map_to_pairs(m)` همهٔ جفت‌های `(کلید، مقدار)` را در یک فهرست می‌گذارد تا با تابع‌های فهرستی (مرتب‌سازی، پیوند، شمارش) کار شوند؛ ترتیب آن همان ترتیب `hash_map_keys` و `hash_map_vals` است. هیچ‌کدام نقشهٔ ورودی را عوض نمی‌کنند و نقشهٔ تهی هم درست کار می‌کند.
+
+```ghoghnoos
+import gh.hashmap
+let m0: HashMap[Int] = hash_map_seed("آ", 1, 8)
+let m1 = hash_map_put(m0, "bb", 20)
+let m2 = hash_map_put(m1, "ccc", 300)
+let big = hash_map_keep(m2, (k, v) => v >= 20)
+print(hash_map_keys(big), hash_map_len(big))
+print(hash_map_to_pairs(big))
+let none471: [(Str, Int)] = []
+let emp471: HashMap[Int] = hash_map_from(none471, 2)
+print(hash_map_to_pairs(emp471), hash_map_len(hash_map_keep(emp471, (k, v) => true)))
+```
+```text
+["bb", "ccc"] 2
+[("bb", 20), ("ccc", 300)]
+[] 0
+```
+
+- گزینشگر هم دو آرگومان می‌گیرد: کلید و مقدار؛ اگر فقط مقدار مهم است، نام کلید را نادیده بگیرید.
+- برای بازگرداندن نقشهٔ فیلترشده به جفت‌های مرتب‌شده، خروجی `hash_map_to_pairs` را با `sort_by_str_key` (مرجع ۲۵۹) مرتب کنید.
+- `hash_map_map_values` (مرجع ۳۸۲) مقدارها را عوض می‌کند ولی خانه‌ها را نمی‌زُد؛ برای زُدن، همین `hash_map_keep` است.
+
+## مرجع ۳۹۲ — پیوند و پیشوندِ انبار کلید-مقدار: `kv_merge` و `kv_starting` در `gh.kv`
+
+`kv_merge(a, b)` دو انبار مرتب را در یک گذر پیوند می‌دهد؛ کلید مشترک از `b` می‌آید و خروجی هم مرتب است. `kv_starting(kv, prefix)` انبار تازه‌ای با کلیدهایی می‌دهد که با پیشوند داده‌شده آغاز می‌شوند — برای فضای نام‌گذاری کلیدها مثل `db.host` و `db.port`. هر دو ورودی را دست‌نخورده می‌گذارند و انبار تهی را هم درست پاسخ می‌دهند.
+
+```ghoghnoos
+import gh.kv
+let a = kv_set(kv_set(kv_empty(), "app.name", "ققنوس"), "app.version", "2")
+let b = kv_set(kv_set(kv_empty(), "app.version", "3"), "db.host", "local")
+let merged = kv_merge(a, b)
+print(kv_keys(merged))
+print(kv_get(merged, "app.version"), kv_get(merged, "db.host"))
+let db = kv_starting(merged, "db.")
+print(kv_keys(db), kv_len(db))
+let none472 = kv_starting(kv_empty(), "x")
+print(kv_len(none472), kv_keys(kv_merge(kv_empty(), a)))
+```
+```text
+["app.name", "app.version", "db.host"]
+Some("3") Some("local")
+["db.host"] 1
+0 ["app.name", "app.version"]
+```
+
+- اگر مقدار `a` باید برنده باشد، جای دو آرگومان را عوض کنید: `kv_merge(b, a)`.
+- `kv_starting(kv, "")` همهٔ انبار را برمی‌گرداند؛ پیشوند ناموجود انبار تهی می‌دهد.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

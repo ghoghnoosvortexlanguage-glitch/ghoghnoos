@@ -10,6 +10,8 @@
 #   hash_map_keys(m), hash_map_vals(m)   # کلیدها و مقدارها به ترتیب سبد، سپس زنجیره
 #   hash_map_from(pairs, cap)      # ساختن از جفت‌های (کلید، مقدار)
 #   hash_map_map_values(m, f)      # تبدیل همهٔ مقادیر با f؛ کلیدها و ظرفیت همان‌اند
+#   hash_map_keep(m, f)            # نگه‌داشتن خانه‌هایی که f(کلید، مقدار) درست می‌دهد
+#   hash_map_to_pairs(m)           # همهٔ جفت‌های (کلید، مقدار) به ترتیب سبد، سپس زنجیره
 #   hash_map_load_percent(m)       # درصد پرشدگی سبد‌ها
 # قاعده‌ها: شمارهٔ سبد از باقی‌ماندهٔ hash_str بر cap می‌آید و برخورد با زنجیره در همان سبد حل
 # می‌شود. هیچ تابعی نقشهٔ ورودی را در جا تغییر نمی‌دهد؛ خروجی نقشهٔ تازه است و سبد‌های
@@ -181,6 +183,41 @@ pub fn hash_map_map_values[T, U](m: HashMap[T], f: Fn(T) -> U) -> HashMap[U]:
         vs.push(rv)
         i = i + 1
     return HashMap(m.keys, vs, m.cap, m.count)
+
+# فیلتر: فقط خانه‌هایی می‌مانند که f(کلید، مقدار) درست است؛ ظرفیت و جای سبد همان‌اند و
+# شمار، شمارِ نگه‌داشته‌هاست. نقشهٔ ورودی دست‌نخورده می‌ماند.
+pub fn hash_map_keep[T](m: HashMap[T], f: Fn(Str, T) -> Bool) -> HashMap[T]:
+    var ks: [[Str]] = []
+    var vs: [[T]] = []
+    var kept = 0
+    var i = 0
+    while i < m.cap:
+        var rk: [Str] = []
+        var rv: [T] = []
+        var j = 0
+        while j < len(m.keys[i]):
+            if f(m.keys[i][j], m.vals[i][j]):
+                rk.push(m.keys[i][j])
+                rv.push(m.vals[i][j])
+                kept = kept + 1
+            j = j + 1
+        ks.push(rk)
+        vs.push(rv)
+        i = i + 1
+    return HashMap(ks, vs, m.cap, kept)
+
+# همهٔ جفت‌های (کلید، مقدار) در یک فهرست؛ ترتیب همان keys/vals است: سبد به سبد، سپس زنجیره.
+# برای پیوند با تابع‌های فهرستی (مرتب‌سازی، شمارش، join) به کار می‌آید.
+pub fn hash_map_to_pairs[T](m: HashMap[T]) -> [(Str, T)]:
+    var out: [(Str, T)] = []
+    var i = 0
+    while i < m.cap:
+        var j = 0
+        while j < len(m.keys[i]):
+            out.push((m.keys[i][j], m.vals[i][j]))
+            j = j + 1
+        i = i + 1
+    return out
 
 pub fn hash_map_load_percent[T](m: HashMap[T]) -> Int:
     var used = 0

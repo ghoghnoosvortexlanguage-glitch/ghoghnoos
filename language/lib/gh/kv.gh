@@ -11,6 +11,8 @@
 #   kv_del(kv, key)       → انبار تازه بی‌آن کلید
 #   kv_keys(kv)           → کلیدها به ترتیب الفبا
 #   kv_len(kv)            → شمار جفت‌ها
+#   kv_merge(a, b)        → پیوند دو انبار مرتب؛ کلید مشترک از b می‌آید
+#   kv_starting(kv, p)    → انبار تازه با کلیدهایی که با پیشوند p آغاز می‌شوند
 #   kv_read/kv_put/kv_remove/kv_count(path, ...) → همان کارها مستقیم روی پرونده
 # چیدمان: جفت‌ها در دو فهرست موازی و مرتب نگه داشته می‌شوند؛ جست‌وجو دودویی است، پس
 # انبار بزرگ هم بی‌درنگ پاسخ می‌دهد. `\` و TAB و خط نو در کلید و مقدار پیش از نوشتن
@@ -184,3 +186,59 @@ pub fn kv_remove(path: Str, key: Str) -> Bool:
 
 pub fn kv_count(path: Str) -> Int:
     return kv_len(kv_load(path))
+
+# پیوند دو انبار مرتب در یک گذر: کلید مشترک از b می‌آید (b بر a می‌چربد). هر دو ورودی
+# دست‌نخورده می‌مانند و خروجی هم مرتب است؛ برای ادغام دو پروندهٔ پیکربندی به کار می‌آید.
+pub fn kv_merge(a: Kv, b: Kv) -> Kv:
+    var keys: [Str] = []
+    var vals: [Str] = []
+    var i = 0
+    var j = 0
+    while i < len(a.keys) or j < len(b.keys):
+        if j >= len(b.keys):
+            keys.push(a.keys[i])
+            vals.push(a.vals[i])
+            i = i + 1
+        elif i >= len(a.keys):
+            keys.push(b.keys[j])
+            vals.push(b.vals[j])
+            j = j + 1
+        elif a.keys[i] == b.keys[j]:
+            keys.push(b.keys[j])
+            vals.push(b.vals[j])
+            i = i + 1
+            j = j + 1
+        elif a.keys[i] < b.keys[j]:
+            keys.push(a.keys[i])
+            vals.push(a.vals[i])
+            i = i + 1
+        else:
+            keys.push(b.keys[j])
+            vals.push(b.vals[j])
+            j = j + 1
+    return Kv(keys, vals)
+
+# آیا k با پیشوند p آغاز می‌شود؟ نویسه‌به‌نویسه؛ تا gh.strings وابسته نگیرد.
+fn kv_starts(k: Str, p: Str) -> Bool:
+    let n = len(p)
+    if n > len(k):
+        return false
+    var i = 0
+    while i < n:
+        if char_at(k, i) != char_at(p, i):
+            return false
+        i = i + 1
+    return true
+
+# انبار تازه با جفت‌هایی که کلیدشان با پیشوند p آغاز می‌شود؛ ترتیب و مقدارها همان‌اند.
+# برای فضای نام‌گذاری کلیدها مثل «db.host» و «db.port» به کار می‌آید.
+pub fn kv_starting(kv: Kv, prefix: Str) -> Kv:
+    var keys: [Str] = []
+    var vals: [Str] = []
+    var i = 0
+    while i < len(kv.keys):
+        if kv_starts(kv.keys[i], prefix):
+            keys.push(kv.keys[i])
+            vals.push(kv.vals[i])
+        i = i + 1
+    return Kv(keys, vals)
