@@ -28799,6 +28799,7 @@ fn emb_58() -> Str:
     p.push("#   print(sqrt(2.0))            # 1.4142135623730951")
     p.push("#   print(pow_f(2.0, 10))       # 1024.0")
     p.push("#   print(next_prime(10))       # 11")
+    p.push("#   print(nth_prime(100))       # 541")
     p.push("")
     p.push("pub fn abs_f(x: Float) -> Float:")
     p.push("    if x < 0.0:")
@@ -29649,6 +29650,19 @@ fn emb_58() -> Str:
     p.push("            count = count + 1")
     p.push("        m = m + 2")
     p.push("    return count")
+    p.push("")
+    p.push("# nمین عدد اول با شمارش از یک: ۱ → ۲ و ۵ → ۱۱ و ۱۰۰ → ۵۴۱. برای n < 1 عددی در کار")
+    p.push("# نیست و صفر برمی‌گرداند تا «نبودن» از یافته جدا بماند؛ جست‌وجو از next_prime بهره")
+    p.push("# می‌گیرد و زوج‌ها را می‌پرد.")
+    p.push("pub fn nth_prime(n: Int) -> Int:")
+    p.push("    if n < 1:")
+    p.push("        return 0")
+    p.push("    var count = 1")
+    p.push("    var m = 2")
+    p.push("    while count < n:")
+    p.push("        m = next_prime(m)")
+    p.push("        count = count + 1")
+    p.push("    return m")
     p.push("")
     p.push("# توان پیمانه‌ای نبود و هر برنامه توان‌رسانی دودویی خودش را می‌نوشت؛ نسخهٔ ساده با")
     p.push("# توان بزرگ روی Int سرریز می‌کرد. پایهٔ منفی به باقی‌ماندهٔ مثبت تبدیل می‌شود تا خروجی در [0, m) بماند.")
@@ -52807,7 +52821,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "358248922-471682514"
+    return "51913710-845031765"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

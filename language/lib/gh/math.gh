@@ -7,6 +7,7 @@
 #   print(sqrt(2.0))            # 1.4142135623730951
 #   print(pow_f(2.0, 10))       # 1024.0
 #   print(next_prime(10))       # 11
+#   print(nth_prime(100))       # 541
 
 pub fn abs_f(x: Float) -> Float:
     if x < 0.0:
@@ -857,6 +858,19 @@ pub fn prime_pi(n: Int) -> Int:
             count = count + 1
         m = m + 2
     return count
+
+# nمین عدد اول با شمارش از یک: ۱ → ۲ و ۵ → ۱۱ و ۱۰۰ → ۵۴۱. برای n < 1 عددی در کار
+# نیست و صفر برمی‌گرداند تا «نبودن» از یافته جدا بماند؛ جست‌وجو از next_prime بهره
+# می‌گیرد و زوج‌ها را می‌پرد.
+pub fn nth_prime(n: Int) -> Int:
+    if n < 1:
+        return 0
+    var count = 1
+    var m = 2
+    while count < n:
+        m = next_prime(m)
+        count = count + 1
+    return m
 
 # توان پیمانه‌ای نبود و هر برنامه توان‌رسانی دودویی خودش را می‌نوشت؛ نسخهٔ ساده با
 # توان بزرگ روی Int سرریز می‌کرد. پایهٔ منفی به باقی‌ماندهٔ مثبت تبدیل می‌شود تا خروجی در [0, m) بماند.
