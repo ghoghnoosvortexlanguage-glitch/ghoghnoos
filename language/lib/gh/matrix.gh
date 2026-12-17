@@ -489,3 +489,25 @@ pub fn mat_map(m: [[Int]], f: Fn(Int) -> Int) -> [[Int]]:
             line.push(f(v))
         out.push(line)
     return out
+
+# کوچک‌ترین درایهٔ ماتریس؛ ماتریس تهی یا بی‌درایه صفر می‌دهد.
+pub fn mat_min(m: [[Int]]) -> Int:
+    var has = false
+    var best = 0
+    for row in m:
+        for v in row:
+            if not has or v < best:
+                best = v
+                has = true
+    return best
+
+# بزرگ‌ترین درایهٔ ماتریس؛ ماتریس تهی یا بی‌درایه صفر می‌دهد.
+pub fn mat_max(m: [[Int]]) -> Int:
+    var has = false
+    var best = 0
+    for row in m:
+        for v in row:
+            if not has or v > best:
+                best = v
+                has = true
+    return best
