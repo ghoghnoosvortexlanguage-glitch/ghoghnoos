@@ -789,3 +789,26 @@ pub fn has_suffix[T](xs: [T], suffix: [T]) -> Bool:
             return false
         i = i + 1
     return true
+
+# پیشوند آغاز xs را اگر آن باشد برمی‌دارد؛ وگرنه xs را بی‌تغییر برمی‌گرداند
+pub fn drop_prefix[T](xs: [T], prefix: [T]) -> [T]:
+    if not has_prefix(xs, prefix):
+        return xs
+    var out: [T] = []
+    var i = len(prefix)
+    while i < len(xs):
+        out.push(xs[i])
+        i = i + 1
+    return out
+
+# پسوند پایان xs را اگر آن باشد برمی‌دارد؛ وگرنه xs را بی‌تغییر برمی‌گرداند
+pub fn drop_suffix[T](xs: [T], suffix: [T]) -> [T]:
+    if not has_suffix(xs, suffix):
+        return xs
+    var out: [T] = []
+    var i = 0
+    let stop = len(xs) - len(suffix)
+    while i < stop:
+        out.push(xs[i])
+        i = i + 1
+    return out

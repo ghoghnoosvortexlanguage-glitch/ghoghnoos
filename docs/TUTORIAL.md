@@ -16784,6 +16784,25 @@ true false true
 true false true
 ```
 
+## مرجع ۳۸۰ — برداشتن پیشوند و پسوند فهرست: `drop_prefix` و `drop_suffix` در `gh.lists`
+
+`drop_prefix(xs, prefix)` اگر آغاز `xs` دقیقاً همان `prefix` باشد آن را برمی‌دارد و بقیه را برمی‌گرداند، وگرنه کل `xs` را بی‌تغییر برمی‌گرداند؛ `drop_suffix` همین کار را برای `suffix` در پایان انجام می‌دهد. پیشوند یا پسوند تهی فهرست را عوض نمی‌کند: `drop_prefix([1, 2, 3], [1])` برابر `[2, 3]`، `drop_prefix([1, 2, 3], [2])` برابر `[1, 2, 3]`، و `drop_suffix([1, 2, 3], [2, 3])` برابر `[1]` است. روی فهرست‌های غیرعددی هم کار می‌کند: `drop_prefix(["a", "b"], ["a"])` برابر `["b"]` است.
+
+```ghoghnoos
+import gh.lists
+let e: [Int] = []
+print(drop_prefix([1, 2, 3], [1]), drop_prefix([1, 2, 3], [2]), drop_prefix([1, 2, 3], []))
+print(drop_prefix([1, 2, 3], [1, 2]), drop_prefix(e, e), drop_prefix([1], [1, 2]))
+print(drop_suffix([1, 2, 3], [2, 3]), drop_suffix([1, 2, 3], [1, 2]), drop_suffix([1, 2, 3], []))
+print(drop_suffix(["a", "b"], ["b"]), drop_suffix(["a"], ["a"]), drop_suffix(e, e))
+```
+```text
+[2, 3] [1, 2, 3] [1, 2, 3]
+[3] [] [1]
+[1] [1, 2, 3] [1, 2, 3]
+["a"] [] []
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
