@@ -16803,6 +16803,22 @@ print(drop_suffix(["a", "b"], ["b"]), drop_suffix(["a"], ["a"]), drop_suffix(e, 
 ["a"] [] []
 ```
 
+## مرجع ۳۸۱ — پاک کردن همهٔ تکرارهای یک زیررشته: `remove_all` در `gh.strings`
+
+`remove_all(s, sub)` هر تکرار غیرهم‌پوشان `sub` را از `s` پاک می‌کند و بقیه را به هم می‌چسباند؛ زیررشتهٔ خالی `s` را بی‌تغییر برمی‌گرداند. `remove_all("a-b-a-c", "a-")` برابر `"b-c"`، `remove_all("aaaa", "aa")` برابر `""` (جفت‌جفت، نه هم‌پوشان) و `remove_all("abc", "x")` برابر `"abc"` است.
+
+```ghoghnoos
+import gh.strings
+print(remove_all("a-b-a-c", "a-"), remove_all("aaaa", "aa"), remove_all("abc", "x"))
+print(remove_all("abc", ""), remove_all("a b c", " "), remove_all("", "a"))
+print(remove_all("one two two", "two"), remove_all("xababx", "ab"))
+```
+```text
+b-c  abc
+abc abc 
+one   xx
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
