@@ -1115,3 +1115,13 @@ pub fn dedent_text(text: Str) -> Str:
             out.push(substr(ln, min_ind, len(ln) - min_ind))
         i = i + 1
     return out.join("\n")
+
+# برداشتن سطرهای تکراری: از هر سطر فقط نخستین بارش، به همان ترتیب، می‌ماند
+pub fn unique_lines(text: Str) -> Str:
+    var seen: [Str] = []
+    var out: [Str] = []
+    for ln in text.split("\n"):
+        if not seen.contains(ln):
+            seen.push(ln)
+            out.push(ln)
+    return out.join("\n")

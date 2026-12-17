@@ -41234,6 +41234,16 @@ fn emb_75() -> Str:
     p.push("        i = i + 1")
     p.push("    return out.join(\"\\n\")")
     p.push("")
+    p.push("# برداشتن سطرهای تکراری: از هر سطر فقط نخستین بارش، به همان ترتیب، می‌ماند")
+    p.push("pub fn unique_lines(text: Str) -> Str:")
+    p.push("    var seen: [Str] = []")
+    p.push("    var out: [Str] = []")
+    p.push("    for ln in text.split(\"\\n\"):")
+    p.push("        if not seen.contains(ln):")
+    p.push("            seen.push(ln)")
+    p.push("            out.push(ln)")
+    p.push("    return out.join(\"\\n\")")
+    p.push("")
     return p.join("\n")
 
 fn emb_76() -> Str:
@@ -52462,7 +52472,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "341555774-478982789"
+    return "747759935-57047298"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
