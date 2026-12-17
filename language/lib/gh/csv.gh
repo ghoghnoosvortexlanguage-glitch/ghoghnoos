@@ -426,6 +426,39 @@ pub fn csv_avg_col(rows: [[Str]], col: Int) -> Int:
         return 0
     return csv_sum_col(rows, col) / n
 
+# آیا این خانه یک عدد صحیح کامل است؟ دو فراخوانی to_int_or با fallback متفاوت:
+# خانهٔ عددی هر دو را برابر می‌دهد و خانهٔ غیرعددی خود fallback را پس می‌دهد.
+fn csv_is_int_cell(s: Str) -> Bool:
+    return to_int_or(s, 0) == to_int_or(s, 1)
+
+# کوچک‌ترین و بزرگ‌ترین خانهٔ عددی یک ستون روی ردیف‌های داده؛ خانه‌های غیرعددی
+# (مثل خانهٔ خالی) نادیده گرفته می‌شوند و اگر هیچ خانهٔ عددی نباشد صفر می‌دهد.
+#   csv_min_col([["name","age"],["آرش","31"],["مریم","7"]], 1) == 7
+#   csv_max_col([["name","age"],["آرش","31"],["مریم","7"]], 1) == 31
+pub fn csv_min_col(rows: [[Str]], col: Int) -> Int:
+    var has = false
+    var best = 0
+    for r in csv_data(rows):
+        let v = csv_col_value(r, col)
+        if csv_is_int_cell(v):
+            let n = to_int_or(v, 0)
+            if not has or n < best:
+                best = n
+                has = true
+    return best
+
+pub fn csv_max_col(rows: [[Str]], col: Int) -> Int:
+    var has = false
+    var best = 0
+    for r in csv_data(rows):
+        let v = csv_col_value(r, col)
+        if csv_is_int_cell(v):
+            let n = to_int_or(v, 0)
+            if not has or n > best:
+                best = n
+                has = true
+    return best
+
 # G416: صفحه‌بندی جدول با نگه‌داشتن سرصفحه
 #   csv_head(rows, 2)   # سرصفحه + دو ردیف نخست داده
 #   csv_tail(rows, 2)   # سرصفحه + دو ردیف آخر داده
