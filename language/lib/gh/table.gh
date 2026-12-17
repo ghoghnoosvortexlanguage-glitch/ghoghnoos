@@ -246,12 +246,20 @@ fn md_table_cell(s: Str) -> Str:
     c = replace(c, "\n", " ")
     return c
 
-# جدول ساده با «|» و خط جداکنندهٔ «---» که هر ردیف داده به تعداد سرصفحه خانه دارد
-#   render_markdown_table(["نام","سن"], [["سارا","31"]])
+# نشانهٔ جداکنندهٔ یک ستون در جدول نشانه‌گذاری‌شده بر پایهٔ محاذات آن ستون
+fn md_align_mark(a: Str) -> Str:
+    if a == ">" or a == "r":
+        return "---:"
+    if a == "^" or a == "c":
+        return ":---:"
+    return "---"
+
+# جدول نشانه‌گذاری‌شده با محاذات هر ستون: «<» یا «l» چپ، «>» یا «r» راست، «^» یا «c» وسط
+#   render_markdown_table_aligned(["نام","سن"], [["سارا","31"]], ["<", ">"])
 #   # | نام | سن |
-#   # | --- | --- |
+#   # | --- | ---: |
 #   # | سارا | 31 |
-fn render_markdown_table(head: [Str], rows: [[Str]]) -> Str:
+fn render_markdown_table_aligned(head: [Str], rows: [[Str]], aligns: [Str]) -> Str:
     var lines: [Str] = []
     var hrow = "|"
     for h in head:
@@ -260,7 +268,7 @@ fn render_markdown_table(head: [Str], rows: [[Str]]) -> Str:
     var sep = "|"
     var i = 0
     while i < len(head):
-        sep = sep + " --- |"
+        sep = sep + " " + md_align_mark(cell_at(aligns, i)) + " |"
         i += 1
     lines.push(sep)
     for r in rows:
@@ -271,3 +279,15 @@ fn render_markdown_table(head: [Str], rows: [[Str]]) -> Str:
             j += 1
         lines.push(row)
     return lines.join("\n")
+
+# جدول ساده با «|» و خط جداکنندهٔ «---» که هر ردیف داده به تعداد سرصفحه خانه دارد
+#   render_markdown_table(["نام","سن"], [["سارا","31"]])
+#   # | نام | سن |
+#   # | --- | --- |
+#   # | سارا | 31 |
+fn render_markdown_table(head: [Str], rows: [[Str]]) -> Str:
+    return render_markdown_table_aligned(head, rows, [])
+
+# جدول کلید/مقدار نشانه‌گذاری‌شده برای تنظیم‌ها و خلاصه‌ها
+fn render_markdown_kv(pairs: [[Str]]) -> Str:
+    return render_markdown_table_aligned(["کلید", "مقدار"], pairs, ["<", "<"])
