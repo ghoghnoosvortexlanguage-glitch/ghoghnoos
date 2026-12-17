@@ -9,6 +9,9 @@
 #   table_line(cells, ws, aligns, sep) # یک سطر با ستون‌های هم‌عرض
 #   render_table_sep(head, rows, sep) # سرستون + خط تیره + سطرها، با جداکنندهٔ دلخواه
 #   render_table(head, rows)          # همان با « | » و خط «-+-»
+#   wrap_cell(s, w)                   # شکستن یک خانه به خط‌های حداکثر w نویسه
+#   wrapped_row_lines(cells, ws, aligns, sep) # سطرهای یک ردیف پس از پیچیدن خانه‌ها
+#   render_table_wrapped(head, rows, max_width, floor_w) # جدول با پیچیدن خانه‌ها به‌جای بریدن
 # قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون
 # با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،
 # پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم
@@ -291,3 +294,56 @@ fn render_markdown_table(head: [Str], rows: [[Str]]) -> Str:
 # جدول کلید/مقدار نشانه‌گذاری‌شده برای تنظیم‌ها و خلاصه‌ها
 fn render_markdown_kv(pairs: [[Str]]) -> Str:
     return render_markdown_table_aligned(["کلید", "مقدار"], pairs, ["<", "<"])
+
+# ——— پیچیدن خانه در چند سطر ———
+
+# شکستن یک خانه به خط‌هایی که هیچ‌کدام از w نویسه پهن‌تر نیست؛ خانهٔ تهی یک خط تهی می‌دهد
+fn wrap_cell(s: Str, w: Int) -> [Str]:
+    if len(s) == 0:
+        return [""]
+    return wrap_lines(s, w)
+
+# سطرهای یک ردیف پس از پیچیدن هر خانه در عرض ستونش؛ سطرهای کوتاه‌تر با خانهٔ تهی پر می‌شوند
+fn wrapped_row_lines(cells: [Str], ws: [Int], aligns: [Str], sep: Str) -> [Str]:
+    var wrapped: [[Str]] = []
+    var height = 1
+    var c = 0
+    while c < len(ws):
+        let ls = wrap_cell(cell_at(cells, c), ws[c])
+        wrapped.push(ls)
+        if len(ls) > height:
+            height = len(ls)
+        c = c + 1
+    var out: [Str] = []
+    var k = 0
+    while k < height:
+        var parts: [Str] = []
+        var j = 0
+        while j < len(ws):
+            let ls = wrapped[j]
+            var txt = ""
+            if k < len(ls):
+                txt = ls[k]
+            parts.push(pad_cell(txt, ws[j], cell_at(aligns, j)))
+            j = j + 1
+        out.push(parts.join(sep))
+        k = k + 1
+    return out
+
+# جدول پیچیده در عرض اقصی: ستون‌ها تا جا شدن در max_width کوتاه می‌شوند (با کف floor_w) و
+# هر خانه به‌جای بریده شدن در عرض ستونش به چند سطر می‌شکند؛ عددها همچنان راست‌چین می‌مانند.
+fn render_table_wrapped(head: [Str], rows: [[Str]], max_width: Int, floor_w: Int) -> Str:
+    var all: [[Str]] = []
+    all.push(head)
+    for r in rows:
+        all.push(r)
+    let ws = shrink_widths(cell_widths(all), max_width, floor_w, " | ")
+    let aligns = aligns_for(head, rows)
+    var lines: [Str] = []
+    for l in wrapped_row_lines(head, ws, aligns, " | "):
+        lines.push(l)
+    lines.push(rule_line(ws, " | "))
+    for r in rows:
+        for l in wrapped_row_lines(r, ws, aligns, " | "):
+            lines.push(l)
+    return lines.join("\n")
