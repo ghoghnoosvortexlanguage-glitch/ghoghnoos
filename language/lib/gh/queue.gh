@@ -3,6 +3,8 @@
 #   dequeue(q)                 # برداشتن از سر صف؛ صف تهی تهی می‌ماند
 #   front_of(q), back_of(q)    # سر و ته صف به شکل Option
 #   drain_front(q, n)          # تا n عضو سر، به همان ترتیب
+#   drop_front(q, n)           # همه جز n عضو سر، به همان ترتیب
+#   keep_front(q, n)           # n عضو سر صف، به همان ترتیب
 #   keep_last(q, n)            # نگه‌داشتن n عضو آخر؛ n<=0 ⇒ تهی
 #   push_capped(q, x, cap)     # افزودن و نگه‌داشتن cap عضو آخر (صف با ظرفیت)
 #   push_front(q, x)           # افزودن به سر صف (دوسر)
@@ -160,4 +162,30 @@ pub fn chunked[T](xs: [T], n: Int) -> [[T]]:
             i = i + 1
             j = j + 1
         out.push(c)
+    return out
+
+# برداشتن n عضو سر صف: همه جز n تای نخست، به همان ترتیب. n<=0 کل صف را کپی می‌کند
+# و n بزرگ‌تر از طول، صف تهی می‌دهد؛ ورودی دست‌نخورده می‌ماند.
+pub fn drop_front[T](q: [T], n: Int) -> [T]:
+    var out: [T] = []
+    if n <= 0:
+        for v in q:
+            out.push(v)
+        return out
+    var i = n
+    while i < len(q):
+        out.push(q[i])
+        i = i + 1
+    return out
+
+# نگه‌داشتن n عضو سر صف (همتای `keep_last` از انتها): n<=0 صف تهی و n بزرگ‌تر از طول،
+# کل صف را کپی می‌کند. برای «n عضو بعدی را ببین» بی‌برداشت به کار می‌آید.
+pub fn keep_front[T](q: [T], n: Int) -> [T]:
+    var out: [T] = []
+    if n <= 0:
+        return out
+    var i = 0
+    while i < len(q) and i < n:
+        out.push(q[i])
+        i = i + 1
     return out
