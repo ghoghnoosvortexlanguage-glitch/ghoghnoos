@@ -467,3 +467,25 @@ pub fn mat_is_zero(m: [[Int]]) -> Bool:
             j = j + 1
         i = i + 1
     return true
+
+# منفیِ ماتریس: هر درایه قرینهٔ خودش؛ شکل و شمار سطرها و ستون‌ها همان می‌ماند،
+# پس روی ماتریس نایکنواخت هم درست کار می‌کند.
+pub fn mat_neg(m: [[Int]]) -> [[Int]]:
+    var out: [[Int]] = []
+    for row in m:
+        var line: [Int] = []
+        for v in row:
+            line.push(-v)
+        out.push(line)
+    return out
+
+# نگاشت درایه‌به‌درایه با f؛ شکل ماتریس (حتی سطرهای ناهماندازه) دست‌نخورده می‌ماند.
+# برای مربع‌کردن، قالب‌بندی پیمانه‌ای یا هر تبدیل درایه‌ای به کار می‌آید.
+pub fn mat_map(m: [[Int]], f: Fn(Int) -> Int) -> [[Int]]:
+    var out: [[Int]] = []
+    for row in m:
+        var line: [Int] = []
+        for v in row:
+            line.push(f(v))
+        out.push(line)
+    return out
