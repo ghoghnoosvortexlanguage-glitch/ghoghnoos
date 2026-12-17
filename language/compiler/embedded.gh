@@ -40259,6 +40259,19 @@ fn emb_75() -> Str:
     p.push("        at = find(s, sub, at + k)")
     p.push("    return n")
     p.push("")
+    p.push("# شمار تکرارهای هم‌پوشان sub در s؛ هر بار یک نویسه جلو می‌رود، پس «aa» در «aaa» دو بار شمرده می‌شود")
+    p.push("# زیررشتهٔ خالی صفر می‌دهد (نه حلقهٔ بی‌پایان)")
+    p.push("pub fn count_overlap(s: Str, sub: Str) -> Int:")
+    p.push("    let k = len(sub)")
+    p.push("    if k == 0:")
+    p.push("        return 0")
+    p.push("    var n = 0")
+    p.push("    var at = find(s, sub, 0)")
+    p.push("    while at >= 0:")
+    p.push("        n = n + 1")
+    p.push("        at = find(s, sub, at + 1)")
+    p.push("    return n")
+    p.push("")
     p.push("# همهٔ تکرارهای غیرهم‌پوشان sub را از s پاک می‌کند؛ زیررشتهٔ خالی s را بی‌تغییر برمی‌گرداند")
     p.push("pub fn remove_all(s: Str, sub: Str) -> Str:")
     p.push("    let k = len(sub)")
@@ -52418,7 +52431,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "467273500-958716714"
+    return "552553576-752048764"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

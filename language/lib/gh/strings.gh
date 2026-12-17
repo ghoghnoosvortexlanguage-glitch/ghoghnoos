@@ -150,6 +150,19 @@ pub fn count_of(s: Str, sub: Str) -> Int:
         at = find(s, sub, at + k)
     return n
 
+# شمار تکرارهای هم‌پوشان sub در s؛ هر بار یک نویسه جلو می‌رود، پس «aa» در «aaa» دو بار شمرده می‌شود
+# زیررشتهٔ خالی صفر می‌دهد (نه حلقهٔ بی‌پایان)
+pub fn count_overlap(s: Str, sub: Str) -> Int:
+    let k = len(sub)
+    if k == 0:
+        return 0
+    var n = 0
+    var at = find(s, sub, 0)
+    while at >= 0:
+        n = n + 1
+        at = find(s, sub, at + 1)
+    return n
+
 # همهٔ تکرارهای غیرهم‌پوشان sub را از s پاک می‌کند؛ زیررشتهٔ خالی s را بی‌تغییر برمی‌گرداند
 pub fn remove_all(s: Str, sub: Str) -> Str:
     let k = len(sub)

@@ -16855,6 +16855,18 @@ true true true false false false
 true true true true false false false false
 ```
 
+## مرجع ۳۸۴ — شمار تکرارهای هم‌پوشان: `count_overlap` در `gh.strings`
+
+`count_overlap(s, sub)` شمار تکرارهای `sub` در `s` است، ولی برخلاف `count_of` تکرارهای هم‌پوشان را هم می‌شمارد: در «aaa» زیررشتهٔ «aa» را دو بار می‌بیند چون هر بار یک نویسه جلو می‌رود. زیررشتهٔ خالی صفر می‌دهد، نه حلقهٔ بی‌پایان.
+
+```ghoghnoos
+import gh.strings
+print(count_overlap("aaa", "aa"), count_of("aaa", "aa"), count_overlap("aaaa", "aa"), count_overlap("abc", ""), count_overlap("سلام سلام", "سلام"))
+```
+```text
+2 1 3 0 2
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
