@@ -40305,6 +40305,16 @@ fn emb_75() -> Str:
     p.push("pub fn split_lines(text: Str) -> [Str]:")
     p.push("    return normalize_newlines(text).lines()")
     p.push("")
+    p.push("# شمار خط‌ها: متن تهی صفر، خط نوِ پایانی خط خالیِ اضافه نمی‌سازد؛ «\\n» یک خط است")
+    p.push("pub fn count_lines(text: Str) -> Int:")
+    p.push("    let t = normalize_newlines(text)")
+    p.push("    if len(t) == 0:")
+    p.push("        return 0")
+    p.push("    let k = len(t.lines())")
+    p.push("    if ends_with(t, \"\\n\"):")
+    p.push("        return k - 1")
+    p.push("    return k")
+    p.push("")
     p.push("# G415: کتل‌های متن — تودرتوكردن، برداشتن تودرتویی مشترک، و بریدن خط‌های خالیِ دو سر")
     p.push("#   indent(\"a\\nb\", 2)              # \"  a\\n  b\"")
     p.push("#   dedent(\"  a\\n    b\")           # \"a\\n  b\"")
@@ -52443,7 +52453,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "50932647-211234151"
+    return "545879684-188701300"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

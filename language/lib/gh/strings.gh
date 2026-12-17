@@ -196,6 +196,16 @@ pub fn normalize_newlines(text: Str) -> Str:
 pub fn split_lines(text: Str) -> [Str]:
     return normalize_newlines(text).lines()
 
+# شمار خط‌ها: متن تهی صفر، خط نوِ پایانی خط خالیِ اضافه نمی‌سازد؛ «\n» یک خط است
+pub fn count_lines(text: Str) -> Int:
+    let t = normalize_newlines(text)
+    if len(t) == 0:
+        return 0
+    let k = len(t.lines())
+    if ends_with(t, "\n"):
+        return k - 1
+    return k
+
 # G415: کتل‌های متن — تودرتوكردن، برداشتن تودرتویی مشترک، و بریدن خط‌های خالیِ دو سر
 #   indent("a\nb", 2)              # "  a\n  b"
 #   dedent("  a\n    b")           # "a\n  b"

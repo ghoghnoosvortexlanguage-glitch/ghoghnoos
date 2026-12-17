@@ -16881,6 +16881,18 @@ foobar foobar x
 bar.txt a.txt به سلام
 ```
 
+## مرجع ۳۸۶ — شمار خط‌ها: `count_lines` در `gh.strings`
+
+`count_lines(text)` شمار خط‌های متن است: متن تهی صفر خط دارد و خط نوِ پایانی خط خالیِ اضافه نمی‌سازد، پس «a» و «a\n» هر دو یک خط‌اند و «\n» یک خط. خط نوِ پنجره‌ای هم همان خط نو شمرده می‌شود.
+
+```ghoghnoos
+import gh.strings
+print(count_lines(""), count_lines("a"), count_lines("a\n"), count_lines("a\nb"), count_lines("\n"), count_lines("\n\n"), count_lines("a\r\nb\r\n"))
+```
+```text
+0 1 1 2 1 2 2
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
