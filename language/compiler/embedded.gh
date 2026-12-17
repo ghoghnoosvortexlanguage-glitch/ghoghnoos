@@ -27037,6 +27037,15 @@ fn emb_55() -> Str:
     p.push("        out.push(f(x))")
     p.push("    return out")
     p.push("")
+    p.push("# تبدیل هر عضو همراه با جایگاهش: f(جایگاه، عضو)؛ جایگاه از ۰ تا طول منهای یک")
+    p.push("pub fn map_indexed[T, U](xs: [T], f: Fn(Int, T) -> U) -> [U]:")
+    p.push("    var out: [U] = []")
+    p.push("    var i = 0")
+    p.push("    while i < len(xs):")
+    p.push("        out.push(f(i, xs[i]))")
+    p.push("        i = i + 1")
+    p.push("    return out")
+    p.push("")
     p.push("# فقط عضوهایی را نگه می‌دارد که شرط f درباره‌شان درست است")
     p.push("pub fn keep_if[T](xs: [T], f: Fn(T) -> Bool) -> [T]:")
     p.push("    var out: [T] = []")
@@ -52453,7 +52462,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "545879684-188701300"
+    return "341555774-478982789"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
