@@ -766,3 +766,26 @@ pub fn is_sorted[T: Ord](xs: [T]) -> Bool:
             return false
         i = i + 1
     return true
+
+# آیا پیشوند xs همان آغاز xs است؟ پیشوند تهی همیشه آغاز هر فهرستی است
+pub fn has_prefix[T](xs: [T], prefix: [T]) -> Bool:
+    if len(prefix) > len(xs):
+        return false
+    var i = 0
+    while i < len(prefix):
+        if xs[i] != prefix[i]:
+            return false
+        i = i + 1
+    return true
+
+# آیا پسوند xs همان پایان xs است؟ پسوند تهی همیشه پایان هر فهرستی است
+pub fn has_suffix[T](xs: [T], suffix: [T]) -> Bool:
+    if len(suffix) > len(xs):
+        return false
+    let off = len(xs) - len(suffix)
+    var i = 0
+    while i < len(suffix):
+        if xs[off + i] != suffix[i]:
+            return false
+        i = i + 1
+    return true

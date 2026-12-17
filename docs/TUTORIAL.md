@@ -16765,6 +16765,25 @@ print(t3[0], t3[1], t3[2])
 1 -2 3
 ```
 
+## مرجع ۳۷۹ — پیشوند و پسوند فهرست: `has_prefix` و `has_suffix` در `gh.lists`
+
+`has_prefix(xs, prefix)` می‌گوید آیا نخستین جزءهای `xs` دقیقاً همان `prefix` است و `has_suffix(xs, suffix)` همین را برای جزءهای پایانی با `suffix` می‌سنجد. پیشوند یا پسوند تهی همیشه درست است، و طول بزرگ‌تر از خود `xs` همیشه نادرست: `has_prefix([1, 2, 3], [1, 2])` برابر `true` و `has_prefix([1, 2, 3], [2])` برابر `false` است؛ `has_suffix([1, 2, 3], [2, 3])` برابر `true` و `has_suffix([1, 2, 3], [1, 2])` برابر `false`. روی فهرست‌های غیرعددی هم کار می‌کند: `has_suffix(["a"], ["a"])` برابر `true` است.
+
+```ghoghnoos
+import gh.lists
+let e: [Int] = []
+print(has_prefix([1, 2, 3], [1, 2]), has_prefix([1, 2, 3], [2]), has_prefix([1, 2, 3], []))
+print(has_prefix(e, e), has_prefix(e, [1]), has_prefix([1, 2], [1, 2, 3]))
+print(has_suffix([1, 2, 3], [2, 3]), has_suffix([1, 2, 3], [1, 2]), has_suffix([1, 2, 3], []))
+print(has_suffix(["a"], ["a"]), has_suffix([1, 2, 3], [1, 2, 3, 4]), has_suffix(e, e))
+```
+```text
+true false true
+true false false
+true false true
+true false true
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

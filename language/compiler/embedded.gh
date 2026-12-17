@@ -27775,6 +27775,29 @@ fn emb_55() -> Str:
     p.push("        i = i + 1")
     p.push("    return true")
     p.push("")
+    p.push("# آیا پیشوند xs همان آغاز xs است؟ پیشوند تهی همیشه آغاز هر فهرستی است")
+    p.push("pub fn has_prefix[T](xs: [T], prefix: [T]) -> Bool:")
+    p.push("    if len(prefix) > len(xs):")
+    p.push("        return false")
+    p.push("    var i = 0")
+    p.push("    while i < len(prefix):")
+    p.push("        if xs[i] != prefix[i]:")
+    p.push("            return false")
+    p.push("        i = i + 1")
+    p.push("    return true")
+    p.push("")
+    p.push("# آیا پسوند xs همان پایان xs است؟ پسوند تهی همیشه پایان هر فهرستی است")
+    p.push("pub fn has_suffix[T](xs: [T], suffix: [T]) -> Bool:")
+    p.push("    if len(suffix) > len(xs):")
+    p.push("        return false")
+    p.push("    let off = len(xs) - len(suffix)")
+    p.push("    var i = 0")
+    p.push("    while i < len(suffix):")
+    p.push("        if xs[off + i] != suffix[i]:")
+    p.push("            return false")
+    p.push("        i = i + 1")
+    p.push("    return true")
+    p.push("")
     return p.join("\n")
 
 fn emb_56() -> Str:
@@ -52338,7 +52361,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "943084958-767688679"
+    return "467871516-464250351"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
