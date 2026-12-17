@@ -229,6 +229,37 @@ pub fn in_deg(adj: [[Int]], v: Int) -> Int:
         u = u + 1
     return d
 
+# گره‌هایی که هیچ یالی به آن‌ها نیست و هیچ یالی از آن‌ها بیرون نمی‌رود، به ترتیب شماره؛
+# حلقه (u → u) گره را تک‌افتاده نمی‌گذارد چون همسایه دارد و درجهٔ ورودی‌اش یک است.
+pub fn isolated_nodes(adj: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    var u = 0
+    while u < len(adj):
+        if len(adj[u]) == 0 and in_deg(adj, u) == 0:
+            out.push(u)
+        u = u + 1
+    return out
+
+# گره‌های چشمه (درجهٔ ورودی ۰) و چاه (درجهٔ خروجی ۰) در گراف جهت‌دار، به ترتیب شماره؛
+# گرهٔ تک‌افتاده هم چشمه است هم چاه و در هر دو فهرست می‌آید.
+pub fn source_nodes(adj: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    var u = 0
+    while u < len(adj):
+        if in_deg(adj, u) == 0:
+            out.push(u)
+        u = u + 1
+    return out
+
+pub fn sink_nodes(adj: [[Int]]) -> [Int]:
+    var out: [Int] = []
+    var u = 0
+    while u < len(adj):
+        if len(adj[u]) == 0:
+            out.push(u)
+        u = u + 1
+    return out
+
 # همان گراف با یال‌های برگشته: هر یال u → v در خروجی v → u می‌شود
 # ترتیب همسایه‌ها بر اساس شمارهٔ گرهٔ مبدأ است، پس خروجی از ورودی قابل پیش‌بینی است
 pub fn reverse_adj(adj: [[Int]]) -> [[Int]]:
