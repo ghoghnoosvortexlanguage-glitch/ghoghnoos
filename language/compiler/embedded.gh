@@ -29510,6 +29510,36 @@ fn emb_57() -> Str:
     p.push("        size = size * 2")
     p.push("    return Some((ar, ai))")
     p.push("")
+    p.push("# بزرگ‌ترین مقسوم‌علیه مشترک گسترده: [g, x, y] چنان که a*x + b*y = g و g نامنفی است.")
+    p.push("# egcd(0, 0) برابر [0, 1, 0] است؛ g همان gcd(a, b) است.")
+    p.push("pub fn egcd(a: Int, b: Int) -> [Int]:")
+    p.push("    var old_r = a")
+    p.push("    var r = b")
+    p.push("    var old_s = 1")
+    p.push("    var s = 0")
+    p.push("    var old_t = 0")
+    p.push("    var t = 1")
+    p.push("    while r != 0:")
+    p.push("        let q = old_r / r")
+    p.push("        let nr = old_r - q * r")
+    p.push("        old_r = r")
+    p.push("        r = nr")
+    p.push("        let ns = old_s - q * s")
+    p.push("        old_s = s")
+    p.push("        s = ns")
+    p.push("        let nt = old_t - q * t")
+    p.push("        old_t = t")
+    p.push("        t = nt")
+    p.push("    if old_r < 0:")
+    p.push("        old_r = -old_r")
+    p.push("        old_s = -old_s")
+    p.push("        old_t = -old_t")
+    p.push("    var out: [Int] = []")
+    p.push("    out.push(old_r)")
+    p.push("    out.push(old_s)")
+    p.push("    out.push(old_t)")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_58() -> Str:
@@ -52308,7 +52338,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "448851551-68222179"
+    return "943084958-767688679"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

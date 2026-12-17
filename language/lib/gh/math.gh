@@ -1093,3 +1093,33 @@ pub fn fft(re: [Float], im: [Float]) -> Option[([Float], [Float])]:
             start = start + size
         size = size * 2
     return Some((ar, ai))
+
+# بزرگ‌ترین مقسوم‌علیه مشترک گسترده: [g, x, y] چنان که a*x + b*y = g و g نامنفی است.
+# egcd(0, 0) برابر [0, 1, 0] است؛ g همان gcd(a, b) است.
+pub fn egcd(a: Int, b: Int) -> [Int]:
+    var old_r = a
+    var r = b
+    var old_s = 1
+    var s = 0
+    var old_t = 0
+    var t = 1
+    while r != 0:
+        let q = old_r / r
+        let nr = old_r - q * r
+        old_r = r
+        r = nr
+        let ns = old_s - q * s
+        old_s = s
+        s = ns
+        let nt = old_t - q * t
+        old_t = t
+        t = nt
+    if old_r < 0:
+        old_r = -old_r
+        old_s = -old_s
+        old_t = -old_t
+    var out: [Int] = []
+    out.push(old_r)
+    out.push(old_s)
+    out.push(old_t)
+    return out
