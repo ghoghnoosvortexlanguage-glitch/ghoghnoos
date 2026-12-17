@@ -576,3 +576,41 @@ pub fn uri_filename_stem(u: Str) -> Str:
     if last <= 0:
         return name
     return substr(name, 0, last)
+
+# fragment تازه را می‌گذارد یا برمی‌دارد (frag تهی = بی‌قطعه)؛ «#» آغازین در frag هم پذیرفته می‌شود
+#   uri_with_fragment("https://x.ir/a?q=1#old", "new")   # "https://x.ir/a?q=1#new"
+pub fn uri_with_fragment(u: Str, frag: Str) -> Str:
+    let head = uri_without_fragment(u)
+    if len(frag) == 0:
+        return head
+    var f = frag
+    if substr(f, 0, 1) == "#":
+        f = substr(f, 1, len(f) - 1)
+    return head + "#" + f
+
+# مسیر را با مسیر تازه عوض می‌کند؛ پرسش و قطعه و پیشوند میزبان سر جایشان می‌مانند
+#   uri_with_path("https://x.ir/old/page?q=1#f", "/new")   # "https://x.ir/new?q=1#f"
+pub fn uri_with_path(u: Str, path: Str) -> Str:
+    let h = find(u, "#", 0)
+    var head = u
+    var frag = ""
+    if h >= 0:
+        head = substr(u, 0, h)
+        frag = substr(u, h, len(u) - h)
+    let qm = find(head, "?", 0)
+    var q = ""
+    if qm >= 0:
+        q = substr(head, qm, len(head) - qm)
+        head = substr(head, 0, qm)
+    var prefix = ""
+    let scheme = find(head, "://", 0)
+    if scheme >= 0:
+        let slash = find(head, "/", scheme + 3)
+        if slash < 0:
+            prefix = head
+        else:
+            prefix = substr(head, 0, slash)
+    var p = path
+    if len(p) > 0 and substr(p, 0, 1) != "/":
+        p = "/" + p
+    return prefix + p + q + frag

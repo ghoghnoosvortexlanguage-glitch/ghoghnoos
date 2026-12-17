@@ -17518,6 +17518,31 @@ print(csv_map_col(rows, 5, (v) => v + "!"))
 - جای بیرون از بازه در هر دو تابع یعنی «کاری نکن»؛ همان جدول برگردانده می‌شود.
 - برای گرد کردن یا پاک‌کردن فاصلهٔ یک ستون، `csv_map_col(rows, i, (v) => trim(v))` را بزنید.
 
+## مرجع ۴۱۴ — عوض‌کردن مسیر و قطعهٔ نشانی: `uri_with_path` و `uri_with_fragment` در `gh.uri`
+
+`uri_with_fragment(u, frag)` قطعهٔ نشانی را جایگزین می‌کند و با `frag` تهی آن را برمی‌دارد. `uri_with_path(u, path)` مسیر را عوض می‌کند و پرسش، قطعه و پیشوند میزبان را دست‌نخورده نگه می‌دارد؛ اگر مسیر با `/` شروع نشود، خودش آن را می‌گذارد.
+
+```ghoghnoos
+import gh.uri
+print(uri_with_fragment("https://x.ir/a?q=1#old", "new"))
+print(uri_with_fragment("https://x.ir/a?q=1#old", ""))
+print(uri_with_fragment("https://x.ir/a", "#top"))
+print(uri_with_path("https://x.ir/old/page?q=1#f", "/new"))
+print(uri_with_path("https://x.ir", "about"))
+print(uri_with_path("https://x.ir/a?q=1", ""))
+```
+```text
+https://x.ir/a?q=1#new
+https://x.ir/a?q=1
+https://x.ir/a#top
+https://x.ir/new?q=1#f
+https://x.ir/about
+https://x.ir?q=1
+```
+
+- در `uri_with_fragment` اگر `frag` با `#` بیاید همان یک بار گذاشته می‌شود.
+- جای پرسش را با `uri_with_query` عوض کنید؛ این دو تابع پرسش را حفظ می‌کنند.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

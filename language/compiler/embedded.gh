@@ -50196,6 +50196,44 @@ fn emb_85() -> Str:
     p.push("        return name")
     p.push("    return substr(name, 0, last)")
     p.push("")
+    p.push("# fragment تازه را می‌گذارد یا برمی‌دارد (frag تهی = بی‌قطعه)؛ «#» آغازین در frag هم پذیرفته می‌شود")
+    p.push("#   uri_with_fragment(\"https://x.ir/a?q=1#old\", \"new\")   # \"https://x.ir/a?q=1#new\"")
+    p.push("pub fn uri_with_fragment(u: Str, frag: Str) -> Str:")
+    p.push("    let head = uri_without_fragment(u)")
+    p.push("    if len(frag) == 0:")
+    p.push("        return head")
+    p.push("    var f = frag")
+    p.push("    if substr(f, 0, 1) == \"#\":")
+    p.push("        f = substr(f, 1, len(f) - 1)")
+    p.push("    return head + \"#\" + f")
+    p.push("")
+    p.push("# مسیر را با مسیر تازه عوض می‌کند؛ پرسش و قطعه و پیشوند میزبان سر جایشان می‌مانند")
+    p.push("#   uri_with_path(\"https://x.ir/old/page?q=1#f\", \"/new\")   # \"https://x.ir/new?q=1#f\"")
+    p.push("pub fn uri_with_path(u: Str, path: Str) -> Str:")
+    p.push("    let h = find(u, \"#\", 0)")
+    p.push("    var head = u")
+    p.push("    var frag = \"\"")
+    p.push("    if h >= 0:")
+    p.push("        head = substr(u, 0, h)")
+    p.push("        frag = substr(u, h, len(u) - h)")
+    p.push("    let qm = find(head, \"?\", 0)")
+    p.push("    var q = \"\"")
+    p.push("    if qm >= 0:")
+    p.push("        q = substr(head, qm, len(head) - qm)")
+    p.push("        head = substr(head, 0, qm)")
+    p.push("    var prefix = \"\"")
+    p.push("    let scheme = find(head, \"://\", 0)")
+    p.push("    if scheme >= 0:")
+    p.push("        let slash = find(head, \"/\", scheme + 3)")
+    p.push("        if slash < 0:")
+    p.push("            prefix = head")
+    p.push("        else:")
+    p.push("            prefix = substr(head, 0, slash)")
+    p.push("    var p = path")
+    p.push("    if len(p) > 0 and substr(p, 0, 1) != \"/\":")
+    p.push("        p = \"/\" + p")
+    p.push("    return prefix + p + q + frag")
+    p.push("")
     return p.join("\n")
 
 fn emb_86() -> Str:
@@ -53336,7 +53374,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "795590535-304714324"
+    return "185147761-759640154"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
