@@ -20416,7 +20416,7 @@ fn emb_41() -> Str:
     p.push("#   csv_map_col(rows, 0, (v) => trim(v)) # f روی ستون اولِ ردیف‌های داده، سرصفحه دست‌نخورده")
     p.push("")
     p.push("# ستون i از همهٔ ردیف‌ها برداشته می‌شود؛ ردیفی که ستون i را ندارد دست‌نخورده می‌ماند")
-    p.push("fn csv_drop_col(rows: [[Str]], i: Int) -> [[Str]]:")
+    p.push("pub fn csv_drop_col(rows: [[Str]], i: Int) -> [[Str]]:")
     p.push("    var out: [[Str]] = []")
     p.push("    for row in rows:")
     p.push("        if i < 0 or i >= len(row):")
@@ -20432,7 +20432,7 @@ fn emb_41() -> Str:
     p.push("    return out")
     p.push("")
     p.push("# f روی ستون i در ردیف‌های داده اعمال می‌شود؛ سرصفحه و ردیف‌های کوتاه‌تر دست نمی‌خورند")
-    p.push("fn csv_map_col(rows: [[Str]], i: Int, f: Fn(Str) -> Str) -> [[Str]]:")
+    p.push("pub fn csv_map_col(rows: [[Str]], i: Int, f: Fn(Str) -> Str) -> [[Str]]:")
     p.push("    var out: [[Str]] = []")
     p.push("    var r = 0")
     p.push("    while r < len(rows):")
@@ -53336,7 +53336,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "606052592-897052095"
+    return "795590535-304714324"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

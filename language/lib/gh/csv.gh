@@ -500,7 +500,7 @@ fn csv_tail(rows: [[Str]], n: Int) -> [[Str]]:
 #   csv_map_col(rows, 0, (v) => trim(v)) # f روی ستون اولِ ردیف‌های داده، سرصفحه دست‌نخورده
 
 # ستون i از همهٔ ردیف‌ها برداشته می‌شود؛ ردیفی که ستون i را ندارد دست‌نخورده می‌ماند
-fn csv_drop_col(rows: [[Str]], i: Int) -> [[Str]]:
+pub fn csv_drop_col(rows: [[Str]], i: Int) -> [[Str]]:
     var out: [[Str]] = []
     for row in rows:
         if i < 0 or i >= len(row):
@@ -516,7 +516,7 @@ fn csv_drop_col(rows: [[Str]], i: Int) -> [[Str]]:
     return out
 
 # f روی ستون i در ردیف‌های داده اعمال می‌شود؛ سرصفحه و ردیف‌های کوتاه‌تر دست نمی‌خورند
-fn csv_map_col(rows: [[Str]], i: Int, f: Fn(Str) -> Str) -> [[Str]]:
+pub fn csv_map_col(rows: [[Str]], i: Int, f: Fn(Str) -> Str) -> [[Str]]:
     var out: [[Str]] = []
     var r = 0
     while r < len(rows):
