@@ -1035,6 +1035,23 @@ pub fn days_in_year(y: Int) -> Int:
         return 366
     return 365
 
+# طول ماه میلادی: ۲۸/۲۹ برای فوریه (کبیسه)، ۳۰ برای فروردین‌ماه‌های ۴/۶/۹/۱۱،
+# وگرنه ۳۱. ماه بیرون از بازهٔ ۱ تا ۱۲ صفر برمی‌گرداند تا خطا خاموش نماند.
+#   month_length(2024, 2) == 29   (کبیسه)
+#   month_length(2023, 2) == 28
+#   month_length(2026, 9) == 30
+#   month_length(2026, 13) == 0
+pub fn month_length(y: Int, m: Int) -> Int:
+    if m < 1 or m > 12:
+        return 0
+    return days_in_month(y, m)
+
+# جابه‌جایی به اندازهٔ n سال؛ همان بستنِ ماهِ کوتاه: ۲۹ فوریهٔ کبیسه + ۱ سال =
+# ۲۸ فوریهٔ سال بعد، چون n*12 ماه جابه‌جا می‌شود.
+#   date_add_years(Date(year: 2024, month: 2, day: 29), 1)  # Date(2025, 2, 28)
+pub fn date_add_years(d: Date, n: Int) -> Date:
+    return date_add_months(d, n * 12)
+
 # G423: تبدیل تقویم برای مصرف بیرونی — همان الگوریتم درونی، بدون خواندن سیستم.
 #   date_to_jalali(Date(year: 2026, month: 12, day: 3))      # Jalali(1405, 9, 12)
 #   date_to_hijri(Date(year: 2026, month: 12, day: 3))       # Hijri(1448, 6, 22)

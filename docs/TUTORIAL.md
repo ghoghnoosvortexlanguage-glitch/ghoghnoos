@@ -17220,6 +17220,27 @@ print(keep_front(q, -1), drop_front(q, -3))
 
 - `keep_front(q, n)` همان `drain_front(q, n)` است ولی نامش از سمت «نگه‌داشتن» می‌آید؛ برای پیمایش پنجره‌ای، جفتش با `drop_front(q, 1)` را در حلقه به کار ببرید.
 
+## مرجع ۴۰۰ — طول ماه و افزودن سال: `month_length` و `date_add_years` در `gh.time`
+
+`month_length(y, m)` شمار روزهای ماه میلادی را می‌دهد (فوریه در سال کبیسه ۲۹، ماه‌های ۴/۶/۹/۱۱ سه‌سی، بقیه سی‌ویک) و برای ماه بیرون از بازهٔ ۱ تا ۱۲ صفر برمی‌گرداند. `date_add_years(d, n)` همان `date_add_months(d, n * 12)` است، پس قاعدهٔ بستن روز به آخر ماه مقصد را هم دارد: ۲۹ فوریهٔ کبیسه با یک سال جلو رفتن ۲۸ فوریهٔ سال بعد می‌شود.
+
+```ghoghnoos
+import gh.time
+let d0 = Date(year: 2024, month: 2, day: 29)
+let d1 = date_add_years(d0, 1)
+print(month_length(2024, 2), month_length(2023, 2), month_length(2026, 9), month_length(2026, 13))
+print(d1.year, d1.month, d1.day)
+let d2 = date_add_years(Date(year: 2026, month: 12, day: 3), -2)
+print(d2.year, d2.month, d2.day)
+```
+```text
+29 28 30 0
+2025 2 28
+2024 12 3
+```
+
+- `month_length(2026, 0)` هم صفر است؛ برای خواندن طول ماه از روی یک تاریخ، `month_length(d.year, d.month)` را بدهید.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

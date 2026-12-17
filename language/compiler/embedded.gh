@@ -43250,6 +43250,23 @@ fn emb_80() -> Str:
     p.push("        return 366")
     p.push("    return 365")
     p.push("")
+    p.push("# طول ماه میلادی: ۲۸/۲۹ برای فوریه (کبیسه)، ۳۰ برای فروردین‌ماه‌های ۴/۶/۹/۱۱،")
+    p.push("# وگرنه ۳۱. ماه بیرون از بازهٔ ۱ تا ۱۲ صفر برمی‌گرداند تا خطا خاموش نماند.")
+    p.push("#   month_length(2024, 2) == 29   (کبیسه)")
+    p.push("#   month_length(2023, 2) == 28")
+    p.push("#   month_length(2026, 9) == 30")
+    p.push("#   month_length(2026, 13) == 0")
+    p.push("pub fn month_length(y: Int, m: Int) -> Int:")
+    p.push("    if m < 1 or m > 12:")
+    p.push("        return 0")
+    p.push("    return days_in_month(y, m)")
+    p.push("")
+    p.push("# جابه‌جایی به اندازهٔ n سال؛ همان بستنِ ماهِ کوتاه: ۲۹ فوریهٔ کبیسه + ۱ سال =")
+    p.push("# ۲۸ فوریهٔ سال بعد، چون n*12 ماه جابه‌جا می‌شود.")
+    p.push("#   date_add_years(Date(year: 2024, month: 2, day: 29), 1)  # Date(2025, 2, 28)")
+    p.push("pub fn date_add_years(d: Date, n: Int) -> Date:")
+    p.push("    return date_add_months(d, n * 12)")
+    p.push("")
     p.push("# G423: تبدیل تقویم برای مصرف بیرونی — همان الگوریتم درونی، بدون خواندن سیستم.")
     p.push("#   date_to_jalali(Date(year: 2026, month: 12, day: 3))      # Jalali(1405, 9, 12)")
     p.push("#   date_to_hijri(Date(year: 2026, month: 12, day: 3))       # Hijri(1448, 6, 22)")
@@ -52955,7 +52972,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "782696756-537867633"
+    return "898071932-104648438"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
