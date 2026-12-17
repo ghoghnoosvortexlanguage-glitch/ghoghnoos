@@ -1,0 +1,186 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# gh.kv: ذخیره‌سازی پایدار کلید-مقدار روی یک پروندهٔ متنی، با کلیدهای مرتب.
+#   kv_empty()            → انبار خالی
+#   kv_render(kv)         → متن پرونده: هر رکورد `کلید<TAB>مقدار` در یک سطر
+#   kv_parse(text)        → انبار از متن پرونده؛ سطرهای بی‌قاعده نادیده گرفته می‌شوند
+#   kv_load(path)         → خواندن از دیسک؛ پروندهٔ ناموجود انبار خالی است
+#   kv_save(path, kv)     → نوشتن اتمیک: ابتدا پروندهٔ کنارش، سپس جای‌گزینی با rename_file
+#   kv_get(kv, key)       → Option[Str]
+#   kv_has(kv, key)       → Bool
+#   kv_set(kv, key, val)  → انبار تازه با کلیدِ افزوده یا به‌روزشده (بدون تغییر انبار ورودی)
+#   kv_del(kv, key)       → انبار تازه بی‌آن کلید
+#   kv_keys(kv)           → کلیدها به ترتیب الفبا
+#   kv_len(kv)            → شمار جفت‌ها
+#   kv_read/kv_put/kv_remove/kv_count(path, ...) → همان کارها مستقیم روی پرونده
+# چیدمان: جفت‌ها در دو فهرست موازی و مرتب نگه داشته می‌شوند؛ جست‌وجو دودویی است، پس
+# انبار بزرگ هم بی‌درنگ پاسخ می‌دهد. `\` و TAB و خط نو در کلید و مقدار پیش از نوشتن
+# گریخته می‌شوند تا هر رکورد دقیقاً یک سطر بماند.
+
+pub struct Kv:
+    keys: [Str]
+    vals: [Str]
+
+pub fn kv_empty() -> Kv:
+    return Kv([], [])
+
+fn kv_esc(s: Str) -> Str:
+    var out = ""
+    for c in chars(s):
+        if c == "\\":
+            out = out + "\\\\"
+        elif c == "\t":
+            out = out + "\\t"
+        elif c == "\n":
+            out = out + "\\n"
+        else:
+            out = out + c
+    return out
+
+fn kv_unesc(s: Str) -> Str:
+    var out = ""
+    var i = 0
+    let n = len(s)
+    while i < n:
+        let c = char_at(s, i)
+        if c == "\\" and i + 1 < n:
+            let next = char_at(s, i + 1)
+            if next == "t":
+                out = out + "\t"
+            elif next == "n":
+                out = out + "\n"
+            elif next == "\\":
+                out = out + "\\"
+            else:
+                out = out + next
+            i = i + 2
+        else:
+            out = out + c
+            i = i + 1
+    return out
+
+pub fn kv_render(kv: Kv) -> Str:
+    var out = ""
+    var i = 0
+    while i < len(kv.keys):
+        out = out + kv_esc(kv.keys[i]) + "\t" + kv_esc(kv.vals[i]) + "\n"
+        i = i + 1
+    return out
+
+pub fn kv_parse(text: Str) -> Kv:
+    var keys: [Str] = []
+    var vals: [Str] = []
+    for line in text.split("\n"):
+        if len(line) == 0:
+            continue
+        let parts = line.split("\t")
+        if len(parts) < 2:
+            continue
+        keys.push(kv_unesc(parts[0]))
+        vals.push(kv_unesc(parts[1]))
+    # مرتب‌سازی با جفت‌کردن دوباره: کلیدها الفبایی، مقدار هم‌جای همان کلید می‌ماند.
+    var sorted_keys: [Str] = []
+    var sorted_vals: [Str] = []
+    var idx = 0
+    while idx < len(keys):
+        var at = idx
+        var j = idx + 1
+        while j < len(keys):
+            if keys[j] < keys[at]:
+                at = j
+            j = j + 1
+        sorted_keys.push(keys[at])
+        sorted_vals.push(vals[at])
+        keys[at] = keys[idx]
+        vals[at] = vals[idx]
+        idx = idx + 1
+    return Kv(sorted_keys, sorted_vals)
+
+fn kv_find(kv: Kv, key: Str) -> Int:
+    var lo = 0
+    var hi = len(kv.keys)
+    while lo < hi:
+        let mid = (lo + hi) / 2
+        if kv.keys[mid] == key:
+            return mid
+        elif kv.keys[mid] < key:
+            lo = mid + 1
+        else:
+            hi = mid
+    return -1
+
+pub fn kv_get(kv: Kv, key: Str) -> Option[Str]:
+    let at = kv_find(kv, key)
+    if at < 0:
+        let none: Option[Str] = None
+        return none
+    return Some(kv.vals[at])
+
+pub fn kv_has(kv: Kv, key: Str) -> Bool:
+    return kv_find(kv, key) >= 0
+
+pub fn kv_len(kv: Kv) -> Int:
+    return len(kv.keys)
+
+pub fn kv_keys(kv: Kv) -> [Str]:
+    return kv.keys
+
+pub fn kv_set(kv: Kv, key: Str, val: Str) -> Kv:
+    var keys: [Str] = []
+    var vals: [Str] = []
+    let at = kv_find(kv, key)
+    if at >= 0:
+        keys = kv.keys
+        vals = kv.vals
+        vals[at] = val
+        return Kv(keys, vals)
+    var i = 0
+    var placed = false
+    while i < len(kv.keys):
+        if not placed and key < kv.keys[i]:
+            keys.push(key)
+            vals.push(val)
+            placed = true
+        keys.push(kv.keys[i])
+        vals.push(kv.vals[i])
+        i = i + 1
+    if not placed:
+        keys.push(key)
+        vals.push(val)
+    return Kv(keys, vals)
+
+pub fn kv_del(kv: Kv, key: Str) -> Kv:
+    let at = kv_find(kv, key)
+    if at < 0:
+        return Kv(kv.keys, kv.vals)
+    var keys: [Str] = []
+    var vals: [Str] = []
+    var i = 0
+    while i < len(kv.keys):
+        if i != at:
+            keys.push(kv.keys[i])
+            vals.push(kv.vals[i])
+        i = i + 1
+    return Kv(keys, vals)
+
+pub fn kv_load(path: Str) -> Kv:
+    if not exists(path):
+        return kv_empty()
+    return kv_parse(read_file(path))
+
+pub fn kv_save(path: Str, kv: Kv) -> Bool:
+    let tmp = path + ".tmp"
+    if not write_file(tmp, kv_render(kv)):
+        return false
+    return rename_file(tmp, path)
+
+pub fn kv_read(path: Str, key: Str) -> Option[Str]:
+    return kv_get(kv_load(path), key)
+
+pub fn kv_put(path: Str, key: Str, val: Str) -> Bool:
+    return kv_save(path, kv_set(kv_load(path), key, val))
+
+pub fn kv_remove(path: Str, key: Str) -> Bool:
+    return kv_save(path, kv_del(kv_load(path), key))
+
+pub fn kv_count(path: Str) -> Int:
+    return kv_len(kv_load(path))

@@ -6,7 +6,7 @@
 # خروجیِ اجراشدهٔ هر نمونه. مسیر Next همین سند را بی‌هیچ React-ای تحویل می‌دهد.
 #
 # اجرا (کدساز بومی، نه مفسر):
-#   bash scripts/site-pages.sh [ریشهٔ سایت]
+#   scripts/site-pages.sh [ریشهٔ سایت]
 # خروجی: <سایت>/public/ghoghnoos/learn.fa.html
 import gh.page
 import gh.site_style
@@ -577,7 +577,7 @@ var n_ref = 0
 for h in heads:
     if h.part == "مرجع":
         n_ref = n_ref + 1
-    else:
+    elif h.part == "گام":
         n_learn = n_learn + 1
 
 var samples = 0

@@ -62,3 +62,31 @@ pub unsafe fn spawn(command: Str) -> Int:
 # چشم‌به‌راهِ پایان فرزندِ پس‌زمینه: جفت ِ [کد خروج، شمارهٔ سیگنال]. فرزندی نبودن ⇒ فهرست خالی.
 pub unsafe fn wait(pid: Int) -> [Int]:
     return wait_child(pid)
+
+# چند فرمان را هم‌زمان در پس‌زمینه می‌اندازد و شمارهٔ فرزند هر کدام را به ترتیب ورودی می‌دهد؛
+# فرمانی که آغاز نشد `-1` می‌گیرد. این هم‌روندی فرایندی است، نه ریسه‌ای: هر فرزند حافظهٔ خودش را دارد.
+pub unsafe fn spawn_all(commands: [Str]) -> [Int]:
+    var pids: [Int] = []
+    for c in commands:
+        pids.push(spawn(c))
+    return pids
+
+# انتظار برای پایان همهٔ فرزندان، به همان ترتیب صدا زدن؛ هر عضو جفت [کد خروج، سیگنال] است.
+pub unsafe fn wait_all(pids: [Int]) -> [[Int]]:
+    var out: [[Int]] = []
+    for p in pids:
+        out.push(wait(p))
+    return out
+
+# اجرای موازی چند فرمان: همه هم‌زمان آغاز می‌شوند، بعد به ترتیب انتظار کشیده می‌شود.
+# کد خروج هر فرمان در همان جای فهرست ورودی می‌نشیند؛ فرزندی که پاسخ نداد `-1`.
+pub unsafe fn run_parallel(commands: [Str]) -> [Int]:
+    let pids = spawn_all(commands)
+    var codes: [Int] = []
+    for p in pids:
+        let r = wait(p)
+        if len(r) > 0:
+            codes.push(r[0])
+        else:
+            codes.push(-1)
+    return codes
