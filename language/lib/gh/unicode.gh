@@ -1476,3 +1476,14 @@ pub fn group_digits(n: Int) -> Str:
 # همان جداکننده با ارقام فارسی و ممیز هزارگان «٬».
 pub fn fa_group(n: Int) -> Str:
     return fa_digits(replace(group_digits(n), ",", "٬"))
+
+# حذف حرکت‌های فارسی و عربی (فتحه، ضمه، کسره، سکون، تشدید، تنوین و الف خنجری).
+# بازهٔ حذف‌شده U+064B..U+065F و U+0670 است؛ بقیهٔ متن دست‌نخورده می‌ماند.
+#   strip_harakat("مُحَمَّد")  # "محمد"
+pub fn strip_harakat(s: Str) -> Str:
+    var out = ""
+    for ch in s.chars():
+        let o = ord(ch)
+        if not ((o >= 1611 and o <= 1631) or o == 1648):
+            out = out + ch
+    return out

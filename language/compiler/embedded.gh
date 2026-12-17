@@ -45754,6 +45754,17 @@ fn emb_82() -> Str:
     p.push("pub fn fa_group(n: Int) -> Str:")
     p.push("    return fa_digits(replace(group_digits(n), \",\", \"٬\"))")
     p.push("")
+    p.push("# حذف حرکت‌های فارسی و عربی (فتحه، ضمه، کسره، سکون، تشدید، تنوین و الف خنجری).")
+    p.push("# بازهٔ حذف‌شده U+064B..U+065F و U+0670 است؛ بقیهٔ متن دست‌نخورده می‌ماند.")
+    p.push("#   strip_harakat(\"مُحَمَّد\")  # \"محمد\"")
+    p.push("pub fn strip_harakat(s: Str) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    for ch in s.chars():")
+    p.push("        let o = ord(ch)")
+    p.push("        if not ((o >= 1611 and o <= 1631) or o == 1648):")
+    p.push("            out = out + ch")
+    p.push("    return out")
+    p.push("")
     return p.join("\n")
 
 fn emb_83() -> Str:
@@ -53325,7 +53336,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "628336162-18450894"
+    return "606052592-897052095"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
