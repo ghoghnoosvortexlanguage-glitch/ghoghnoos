@@ -237,6 +237,38 @@ pub fn big_pow(a: BigInt, e: Int) -> BigInt:
         i = i + 1
     return r
 
+# باقی‌ماندهٔ نامنفی: a mod b در بازهٔ [0, |b|) — همان قرارداد pow_mod — نه علامتِ
+# باقی‌ماندهٔ بریدن‌به‌صفر. برای b تهی، صفر برمی‌گرداند تا صفرِ تقسیم نشت نکند.
+pub fn big_mod(a: BigInt, b: BigInt) -> BigInt:
+    if big_is_zero(b):
+        return big_zero()
+    let r = big_divmod(a, b).1
+    let zero = big_zero()
+    var absb = b
+    if big_cmp(b, zero) < 0:
+        absb = big_neg(b)
+    if big_cmp(r, zero) < 0:
+        return big_add(r, absb)
+    return r
+
+# بزرگ‌ترین مقسوم‌علیه مشترک دو عدد بزرگ با الگوریتم اقلیدس روی قدر مطلق‌ها؛
+# gcd(a, 0) = |a| و همیشه نامنفی است.
+pub fn big_gcd(a: BigInt, b: BigInt) -> BigInt:
+    let zero = big_zero()
+    var x = a
+    var y = b
+    if big_cmp(x, zero) < 0:
+        x = big_neg(x)
+    if big_cmp(y, zero) < 0:
+        y = big_neg(y)
+    while not big_is_zero(y):
+        let r = big_divmod(x, y).1
+        x = y
+        y = r
+    if big_cmp(x, zero) < 0:
+        x = big_neg(x)
+    return x
+
 pub fn big_to_str(b: BigInt) -> Str:
     if b.limbs.is_empty():
         return "0"

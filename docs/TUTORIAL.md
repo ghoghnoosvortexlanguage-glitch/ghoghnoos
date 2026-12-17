@@ -17098,6 +17098,30 @@ print(prime_pi(nth_prime(100)))
 - سنجش خودکار: `prime_pi(nth_prime(100))` همیشه ۱۰۰ می‌دهد — شمارشِ اول‌های تا صدمین اول، باز همان صدمین اول است.
 - برای فهرست همهٔ اول‌های تا n، حلقه با `next_prime` بنویسید؛ برای شمارش، `prime_pi` مستقیم است.
 
+## مرجع ۳۹۵ — باقی‌مانده و بزرگ‌ترین مقسوم‌علیهٔ عدد بزرگ: `big_mod` و `big_gcd` در `gh.numeric`
+
+`big_mod(a, b)` باقی‌ماندهٔ نامنفی `a mod b` را در بازهٔ `[0, |b|)` می‌دهد — همان قرارداد `pow_mod` — و برخلاف `big_divmod` علامتِ بریدن‌به‌صفر ندارد: ‎(−1) mod 7 برابر ۶ است نه ‎−1. `big_gcd(a, b)` بزرگ‌ترین مقسوم‌علیهٔ مشترک را با الگوریتم اقلیدس روی قدر مطلق‌ها می‌دهد؛ `gcd(a, 0) = |a|` و نتیجه همیشه نامنفی است. برای `b` تهی، `big_mod` صفر برمی‌گرداند تا صفرِ تقسیم نشت نکند.
+
+```ghoghnoos
+import gh.numeric
+let a = big_pow(big_from_int(10), 30)
+print(big_to_str(big_mod(a, big_from_int(7))))
+print(big_to_str(big_mod(big_sub(big_zero(), big_from_int(1)), big_from_int(7))))
+print(big_to_str(big_gcd(big_from_int(1071), big_from_int(462))))
+print(big_to_str(big_gcd(big_pow(big_from_int(2), 40), big_pow(big_from_int(2), 12))))
+print(big_to_str(big_mod(big_from_int(5), big_zero())), big_to_str(big_gcd(big_zero(), big_from_int(12))))
+```
+```text
+1
+6
+21
+4096
+0 12
+```
+
+- برای توان بزرگ پیمانه‌ای، حلقهٔ ضرب و همین `big_mod` را در هر گام بنویسید؛ نتیجه هرگز از `b` بزرگ نمی‌شود.
+- `big_divmod` (همان مرجع) باقی‌ماندهٔ علامت‌دار می‌دهد؛ برای ریاضی پیمانه‌ای، `big_mod` راست است.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
