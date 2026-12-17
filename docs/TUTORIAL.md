@@ -16819,6 +16819,28 @@ abc abc
 one   xx
 ```
 
+## مرجع ۳۸۲ — تبدیل همهٔ مقادیر نقشهٔ تجزئه: `hash_map_map_values` در `gh.hashmap`
+
+`hash_map_map_values(m, f)` نقشه‌ای هم‌اندازه با همان کلیدها و همان ظرفیت برمی‌گرداند که مقدار هر خانه با `f` تبدیل شده است؛ `f` می‌تواند نوع مقدار را هم عوض کند (از متن به عدد یا برعکس). نقشهٔ تهی هم تهی برمی‌گردد و `hash_map_get_or` روی کلید غایب مقدار پیش‌فرض می‌دهد.
+
+```ghoghnoos
+import gh.hashmap
+let m: HashMap[Str] = hash_map_seed("آ", "یک", 4)
+let m2 = hash_map_put(m, "ب", "دو")
+let len_map = hash_map_map_values(m2, (s) => len(s))
+print(hash_map_get_or(len_map, "آ", 0), hash_map_get_or(len_map, "ب", 0), hash_map_get_or(len_map, "zz", -1))
+let bang = hash_map_map_values(m2, (s) => s + "!")
+print(hash_map_get_or(bang, "ب", "-"), hash_map_len(bang))
+let none382: [(Str, Int)] = []
+let emp382: HashMap[Int] = hash_map_from(none382, 2)
+print(hash_map_len(hash_map_map_values(emp382, (n) => n * 2)))
+```
+```text
+2 2 -1
+دو! 2
+0
+```
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

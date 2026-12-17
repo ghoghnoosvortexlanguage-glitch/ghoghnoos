@@ -163,3 +163,18 @@ let im341 = sorted_int_map([(10, "x"), (20, "y")])
 print(im341.get_or(20, "?"), im341.get_or(99, "?"), im341.get_or(99, ""))
 let none341: [(Str, Int)] = []
 print(sorted_str_map(none341).get_or("k", 7))
+
+# برش ۴۶۳: تبدیل همهٔ مقادیر نقشهٔ تجزئه با نگه‌داشتن کلیدها و ظرفیت
+import gh.hashmap
+let hm463: HashMap[Str] = hash_map_seed("آ", "یک", 4)
+let hm463b = hash_map_put(hm463, "ب", "دو")
+let hm463c = hash_map_put(hm463b, "پ", "سه")
+let mapped463 = hash_map_map_values(hm463c, (s) => len(s))
+print(hash_map_get_or(mapped463, "آ", 0), hash_map_get_or(mapped463, "ب", 0), hash_map_get_or(mapped463, "پ", 0))
+print(hash_map_len(mapped463), hash_map_keys(mapped463) == hash_map_keys(hm463c))
+let mapped463b = hash_map_map_values(hm463c, (s) => s + "!")
+print(hash_map_get_or(mapped463b, "ب", "-"), hash_map_get_or(mapped463b, "zz", "-"))
+let none463: [(Str, Int)] = []
+let emp463: HashMap[Int] = hash_map_from(none463, 2)
+let emp463b = hash_map_map_values(emp463, (n) => n * 2)
+print(hash_map_len(emp463b), hash_map_is_empty(emp463b), hash_map_load_percent(emp463b))

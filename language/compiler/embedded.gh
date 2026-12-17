@@ -24109,6 +24109,7 @@ fn emb_47() -> Str:
     p.push("#   hash_map_len(m), hash_map_is_empty(m)")
     p.push("#   hash_map_keys(m), hash_map_vals(m)   # کلیدها و مقدارها به ترتیب سبد، سپس زنجیره")
     p.push("#   hash_map_from(pairs, cap)      # ساختن از جفت‌های (کلید، مقدار)")
+    p.push("#   hash_map_map_values(m, f)      # تبدیل همهٔ مقادیر با f؛ کلیدها و ظرفیت همان‌اند")
     p.push("#   hash_map_load_percent(m)       # درصد پرشدگی سبد‌ها")
     p.push("# قاعده‌ها: شمارهٔ سبد از باقی‌ماندهٔ hash_str بر cap می‌آید و برخورد با زنجیره در همان سبد حل")
     p.push("# می‌شود. هیچ تابعی نقشهٔ ورودی را در جا تغییر نمی‌دهد؛ خروجی نقشهٔ تازه است و سبد‌های")
@@ -24267,6 +24268,19 @@ fn emb_47() -> Str:
     p.push("        let (k, v) = p")
     p.push("        m = hash_map_put(m, k, v)")
     p.push("    return m")
+    p.push("")
+    p.push("pub fn hash_map_map_values[T, U](m: HashMap[T], f: Fn(T) -> U) -> HashMap[U]:")
+    p.push("    var vs: [[U]] = []")
+    p.push("    var i = 0")
+    p.push("    while i < m.cap:")
+    p.push("        var rv: [U] = []")
+    p.push("        var j = 0")
+    p.push("        while j < len(m.vals[i]):")
+    p.push("            rv.push(f(m.vals[i][j]))")
+    p.push("            j = j + 1")
+    p.push("        vs.push(rv)")
+    p.push("        i = i + 1")
+    p.push("    return HashMap(m.keys, vs, m.cap, m.count)")
     p.push("")
     p.push("pub fn hash_map_load_percent[T](m: HashMap[T]) -> Int:")
     p.push("    var used = 0")
@@ -52398,7 +52412,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "88643639-379363358"
+    return "328075773-644472402"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

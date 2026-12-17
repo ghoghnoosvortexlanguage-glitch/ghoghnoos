@@ -9,6 +9,7 @@
 #   hash_map_len(m), hash_map_is_empty(m)
 #   hash_map_keys(m), hash_map_vals(m)   # کلیدها و مقدارها به ترتیب سبد، سپس زنجیره
 #   hash_map_from(pairs, cap)      # ساختن از جفت‌های (کلید، مقدار)
+#   hash_map_map_values(m, f)      # تبدیل همهٔ مقادیر با f؛ کلیدها و ظرفیت همان‌اند
 #   hash_map_load_percent(m)       # درصد پرشدگی سبد‌ها
 # قاعده‌ها: شمارهٔ سبد از باقی‌ماندهٔ hash_str بر cap می‌آید و برخورد با زنجیره در همان سبد حل
 # می‌شود. هیچ تابعی نقشهٔ ورودی را در جا تغییر نمی‌دهد؛ خروجی نقشهٔ تازه است و سبد‌های
@@ -167,6 +168,19 @@ pub fn hash_map_from[T](pairs: [(Str, T)], cap: Int) -> HashMap[T]:
         let (k, v) = p
         m = hash_map_put(m, k, v)
     return m
+
+pub fn hash_map_map_values[T, U](m: HashMap[T], f: Fn(T) -> U) -> HashMap[U]:
+    var vs: [[U]] = []
+    var i = 0
+    while i < m.cap:
+        var rv: [U] = []
+        var j = 0
+        while j < len(m.vals[i]):
+            rv.push(f(m.vals[i][j]))
+            j = j + 1
+        vs.push(rv)
+        i = i + 1
+    return HashMap(m.keys, vs, m.cap, m.count)
 
 pub fn hash_map_load_percent[T](m: HashMap[T]) -> Int:
     var used = 0
