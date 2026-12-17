@@ -17456,6 +17456,25 @@ true
 
 - `html_escape` بایت‌به‌بایت پیش می‌رود، پس همهٔ بایت‌های متن فارسی دست‌نخورده رد می‌شوند؛ `html_unescape` تا `;` جلو می‌رود و اگر موجودیت معتبر نباشد همان `&` را می‌نویسد.
 
+## مرجع ۴۱۱ — همهٔ کوکی‌ها و پاسخ تغییر مسیر: `http_cookie_pairs` و `http_redirect` در `gh.http_server`
+
+`http_cookie_pairs(req)` همهٔ کوکی‌های هدر `Cookie` را به ترتیب به شکل فهرستِ (نام، مقدار) می‌دهد؛ بخش‌های تهی و بی‌«=» نادیده گرفته می‌شوند. `http_redirect(conn, location)` پاسخ `302 Found` با هدر `Location` و بدنهٔ تهی را روی اتصال می‌فرستد، اتصال را می‌بندد و درستی ارسال را برمی‌گرداند.
+
+```ghoghnoos
+import gh.http_server
+let req = HttpReq(method: "GET", target: "/", path: "/", query: "", headers: ["Cookie: sid=abc; theme=dark; x=1"], body: "")
+print(http_cookie_pairs(req))
+let req0 = HttpReq(method: "GET", target: "/", path: "/", query: "", headers: [], body: "")
+print(len(http_cookie_pairs(req0)))
+```
+```text
+[("sid", "abc"), ("theme", "dark"), ("x", "1")]
+0
+```
+
+- `http_cookie(req, name)` وقتی فقط یک کوکی را می‌خواهید کوتاه‌تر است؛ به‌جای شمردن دستی، طول `http_cookie_pairs(req)` را بگیرید.
+- برای تغییر مسیر موقت از این تابع استفاده کنید؛ برای کدهای دیگر `http_respond(conn, status, content_type, body)` را بزنید.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

@@ -24650,6 +24650,27 @@ fn emb_48() -> Str:
     p.push("            return trim(byte_slice(piece, eq + 1, byte_len(piece) - eq - 1))")
     p.push("    return \"\"")
     p.push("")
+    p.push("# همهٔ کوکی‌های هدر Cookie به ترتیب، به شکل (نام، مقدار)؛ بخش تهی و بی‌«=» نادیده گرفته می‌شود.")
+    p.push("#   Cookie: sid=abc; theme=dark   →  http_cookie_pairs(req) == [(\"sid\", \"abc\"), (\"theme\", \"dark\")]")
+    p.push("pub fn http_cookie_pairs(req: HttpReq) -> [(Str, Str)]:")
+    p.push("    var out: [(Str, Str)] = []")
+    p.push("    let all = http_header(req, \"cookie\")")
+    p.push("    if byte_len(all) == 0:")
+    p.push("        return out")
+    p.push("    for part in all.split(\";\"):")
+    p.push("        let piece = trim(part)")
+    p.push("        let eq = byte_find(piece, \"=\", 0)")
+    p.push("        if eq > 0:")
+    p.push("            out.push((trim(byte_slice(piece, 0, eq)), trim(byte_slice(piece, eq + 1, byte_len(piece) - eq - 1))))")
+    p.push("    return out")
+    p.push("")
+    p.push("# پاسخ ۳۰۲ با هدر Location و بدنهٔ تهی را می‌فرستد و اتصال را می‌بندد.")
+    p.push("pub fn http_redirect(conn: Int, location: Str) -> Bool:")
+    p.push("    let head = \"HTTP/1.1 302 \" + http_status_text(302) + \"\\r\\nLocation: \" + location + \"\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n\"")
+    p.push("    let ok = tcp_send(conn, head)")
+    p.push("    tcp_close(conn)")
+    p.push("    return ok")
+    p.push("")
     return p.join("\n")
 
 fn emb_49() -> Str:
@@ -53304,7 +53325,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "993160545-346793588"
+    return "628336162-18450894"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
