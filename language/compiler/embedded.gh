@@ -42268,6 +42268,39 @@ fn emb_78() -> Str:
     p.push("fn render_kv(pairs: [[Str]]) -> Str:")
     p.push("    return render_table([\"کلید\", \"مقدار\"], pairs)")
     p.push("")
+    p.push("# ——— جدول نشانه‌گذاری‌شده ———")
+    p.push("")
+    p.push("fn md_table_cell(s: Str) -> Str:")
+    p.push("    var c = replace(s, \"|\", \"\\\\|\")")
+    p.push("    c = replace(c, \"\\n\", \" \")")
+    p.push("    return c")
+    p.push("")
+    p.push("# جدول ساده با «|» و خط جداکنندهٔ «---» که هر ردیف داده به تعداد سرصفحه خانه دارد")
+    p.push("#   render_markdown_table([\"نام\",\"سن\"], [[\"سارا\",\"31\"]])")
+    p.push("#   # | نام | سن |")
+    p.push("#   # | --- | --- |")
+    p.push("#   # | سارا | 31 |")
+    p.push("fn render_markdown_table(head: [Str], rows: [[Str]]) -> Str:")
+    p.push("    var lines: [Str] = []")
+    p.push("    var hrow = \"|\"")
+    p.push("    for h in head:")
+    p.push("        hrow = hrow + \" \" + md_table_cell(h) + \" |\"")
+    p.push("    lines.push(hrow)")
+    p.push("    var sep = \"|\"")
+    p.push("    var i = 0")
+    p.push("    while i < len(head):")
+    p.push("        sep = sep + \" --- |\"")
+    p.push("        i += 1")
+    p.push("    lines.push(sep)")
+    p.push("    for r in rows:")
+    p.push("        var row = \"|\"")
+    p.push("        var j = 0")
+    p.push("        while j < len(head):")
+    p.push("            row = row + \" \" + md_table_cell(cell_at(r, j)) + \" |\"")
+    p.push("            j += 1")
+    p.push("        lines.push(row)")
+    p.push("    return lines.join(\"\\n\")")
+    p.push("")
     return p.join("\n")
 
 fn emb_79() -> Str:
@@ -53374,7 +53407,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "185147761-759640154"
+    return "976611346-959809523"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

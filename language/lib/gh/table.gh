@@ -238,3 +238,36 @@ fn render_table_capped(head: [Str], rows: [[Str]], max_width: Int, floor_w: Int)
 # جدول کلید/مقدار دوستونی برای تنظیم‌ها و خلاصه‌ها
 fn render_kv(pairs: [[Str]]) -> Str:
     return render_table(["کلید", "مقدار"], pairs)
+
+# ——— جدول نشانه‌گذاری‌شده ———
+
+fn md_table_cell(s: Str) -> Str:
+    var c = replace(s, "|", "\\|")
+    c = replace(c, "\n", " ")
+    return c
+
+# جدول ساده با «|» و خط جداکنندهٔ «---» که هر ردیف داده به تعداد سرصفحه خانه دارد
+#   render_markdown_table(["نام","سن"], [["سارا","31"]])
+#   # | نام | سن |
+#   # | --- | --- |
+#   # | سارا | 31 |
+fn render_markdown_table(head: [Str], rows: [[Str]]) -> Str:
+    var lines: [Str] = []
+    var hrow = "|"
+    for h in head:
+        hrow = hrow + " " + md_table_cell(h) + " |"
+    lines.push(hrow)
+    var sep = "|"
+    var i = 0
+    while i < len(head):
+        sep = sep + " --- |"
+        i += 1
+    lines.push(sep)
+    for r in rows:
+        var row = "|"
+        var j = 0
+        while j < len(head):
+            row = row + " " + md_table_cell(cell_at(r, j)) + " |"
+            j += 1
+        lines.push(row)
+    return lines.join("\n")
