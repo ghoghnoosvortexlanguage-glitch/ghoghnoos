@@ -804,3 +804,96 @@ pub fn url_decode(s: Str) -> Str:
                 k += 1
             i += 1
     return web_utf8(out)
+
+# ---------------- وب: امن‌سازی متن نشانه‌گذاری ----------------
+# html_escape(s): the five characters & < > " ' become &amp; &lt; &gt; &quot; &#39;.
+pub fn html_escape(s: Str) -> Str:
+    var parts: [Str] = []
+    var i = 0
+    while i < byte_len(s):
+        let c = byte_slice(s, i, 1)
+        if c == "&":
+            parts.push("&amp;")
+        elif c == "<":
+            parts.push("&lt;")
+        elif c == ">":
+            parts.push("&gt;")
+        elif c == "\"":
+            parts.push("&quot;")
+        elif c == "'":
+            parts.push("&#39;")
+        else:
+            parts.push(c)
+        i += 1
+    return parts.join("")
+
+fn web_html_digit(c: Str) -> Int:
+    let b = byte_at(c, 0)
+    if b >= 48 and b <= 57:
+        return b - 48
+    if b >= 65 and b <= 70:
+        return b - 55
+    if b >= 97 and b <= 102:
+        return b - 87
+    return -1
+
+# "" when the body between & and ; is not one of the entities this function knows
+fn web_html_entity(body: Str) -> Str:
+    if body == "amp":
+        return "&"
+    if body == "lt":
+        return "<"
+    if body == "gt":
+        return ">"
+    if body == "quot":
+        return "\""
+    if body == "apos":
+        return "'"
+    if body == "nbsp":
+        return chr(160)
+    if byte_len(body) >= 2 and byte_at(body, 0) == 35:
+        var value = 0
+        var ok = true
+        if byte_len(body) >= 3 and (byte_at(body, 1) == 120 or byte_at(body, 1) == 88):
+            var k = 2
+            while k < byte_len(body):
+                let d = web_html_digit(byte_slice(body, k, 1))
+                if d < 0:
+                    ok = false
+                else:
+                    value = value * 16 + d
+                k += 1
+        else:
+            var k = 1
+            while k < byte_len(body):
+                let b = byte_at(body, k)
+                if b < 48 or b > 57:
+                    ok = false
+                else:
+                    value = value * 10 + (b - 48)
+                k += 1
+        if ok and value > 0 and value <= 1114111:
+            return chr(value)
+    return ""
+
+# html_unescape(s): named entities (&amp; &lt; &gt; &quot; &apos; &nbsp;) and numeric ones (&#39; &#x27;).
+# An entity it does not know stays as written.
+pub fn html_unescape(s: Str) -> Str:
+    var parts: [Str] = []
+    var i = 0
+    let n = byte_len(s)
+    while i < n:
+        var skip = 0
+        if byte_at(s, i) == 38:
+            let semi = find(s, ";", i + 1)
+            if semi > i + 1 and semi - i <= 12:
+                let decoded = web_html_entity(byte_slice(s, i + 1, semi - i - 1))
+                if decoded != "":
+                    parts.push(decoded)
+                    skip = semi + 1 - i
+        if skip > 0:
+            i += skip
+        else:
+            parts.push(byte_slice(s, i, 1))
+            i += 1
+    return parts.join("")

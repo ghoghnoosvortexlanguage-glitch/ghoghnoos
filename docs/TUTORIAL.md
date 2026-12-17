@@ -17434,6 +17434,28 @@ print(hash_map_len(n), hash_map_get_or(n, "x", 0))
 
 - برای نگه‌داشتن فقط بعضی جفت‌ها `hash_map_keep` و برای تبدیل مقدارها `hash_map_map_values` است؛ `hash_map_merge(m, m)` خودش برابر خودش می‌شود.
 
+## مرجع ۴۱۰ — امن‌سازی متن برای نشانه‌گذاری وب: `html_escape` و `html_unescape` در `gh.web`
+
+`html_escape(s)` پنج نویسهٔ `& < > " '` را به `&amp; &lt; &gt; &quot; &#39;` بدل می‌کند و `html_unescape(s)` همان‌ها را برمی‌گرداند؛ نویسه‌های عددی مانند `&#39;` و `&#x27;` را هم می‌خواند و هر موجودیتی را که نشناسد دست‌نخورده می‌گذارد.
+
+```ghoghnoos
+import gh.web
+print(html_escape("<a href=\"x\">Tom & Jerry's</a>"))
+print(html_unescape("&lt;a&gt; &amp; &#39;x&#x27; ok"))
+print(html_unescape(html_escape("a < b & c > d")))
+print(html_unescape("&unknown; &amp"))
+print(html_escape("") == "")
+```
+```text
+&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#39;s&lt;/a&gt;
+<a> & 'x' ok
+a < b & c > d
+&unknown; &amp
+true
+```
+
+- `html_escape` بایت‌به‌بایت پیش می‌رود، پس همهٔ بایت‌های متن فارسی دست‌نخورده رد می‌شوند؛ `html_unescape` تا `;` جلو می‌رود و اگر موجودیت معتبر نباشد همان `&` را می‌نویسد.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
