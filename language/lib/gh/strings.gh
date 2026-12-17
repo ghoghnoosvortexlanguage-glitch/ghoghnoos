@@ -1125,3 +1125,27 @@ pub fn unique_lines(text: Str) -> Str:
             seen.push(ln)
             out.push(ln)
     return out.join("\n")
+
+# جابه‌جایی بزرگی و کوچکی هر حرف لاتین (ASCII)؛ بقیهٔ نویسه‌ها (فارسی، رقم، نشانه)
+# دست‌نخورده می‌مانند.
+#   swap_case("Hello World") == "hELLO wORLD"
+#   swap_case("سلام A1") == "سلام a1"
+pub fn swap_case(s: Str) -> Str:
+    var out = ""
+    for i in 0..len(s):
+        let c = char_at(s, i)
+        let n = ord(c)
+        if n >= 65 and n <= 90:
+            out = out + chr(n + 32)
+        elif n >= 97 and n <= 122:
+            out = out + chr(n - 32)
+        else:
+            out = out + c
+    return out
+
+# شکستن متن به فهرست واژه‌ها با همان قاعدهٔ snake_case: جداکننده‌های ASCII،
+# و مرز روی گذار حرف کوچک به بزرگ. نویسه‌های بالای ۱۲۷ بخشی از واژه می‌مانند.
+#   split_words("hello_world  again") == ["hello", "world", "again"]
+#   split_words("my-varName") == ["my", "var", "Name"]
+pub fn split_words(s: Str) -> [Str]:
+    return sc_words(s)

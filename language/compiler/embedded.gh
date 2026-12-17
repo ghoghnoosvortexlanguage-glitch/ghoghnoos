@@ -41727,6 +41727,30 @@ fn emb_76() -> Str:
     p.push("            out.push(ln)")
     p.push("    return out.join(\"\\n\")")
     p.push("")
+    p.push("# جابه‌جایی بزرگی و کوچکی هر حرف لاتین (ASCII)؛ بقیهٔ نویسه‌ها (فارسی، رقم، نشانه)")
+    p.push("# دست‌نخورده می‌مانند.")
+    p.push("#   swap_case(\"Hello World\") == \"hELLO wORLD\"")
+    p.push("#   swap_case(\"سلام A1\") == \"سلام a1\"")
+    p.push("pub fn swap_case(s: Str) -> Str:")
+    p.push("    var out = \"\"")
+    p.push("    for i in 0..len(s):")
+    p.push("        let c = char_at(s, i)")
+    p.push("        let n = ord(c)")
+    p.push("        if n >= 65 and n <= 90:")
+    p.push("            out = out + chr(n + 32)")
+    p.push("        elif n >= 97 and n <= 122:")
+    p.push("            out = out + chr(n - 32)")
+    p.push("        else:")
+    p.push("            out = out + c")
+    p.push("    return out")
+    p.push("")
+    p.push("# شکستن متن به فهرست واژه‌ها با همان قاعدهٔ snake_case: جداکننده‌های ASCII،")
+    p.push("# و مرز روی گذار حرف کوچک به بزرگ. نویسه‌های بالای ۱۲۷ بخشی از واژه می‌مانند.")
+    p.push("#   split_words(\"hello_world  again\") == [\"hello\", \"world\", \"again\"]")
+    p.push("#   split_words(\"my-varName\") == [\"my\", \"var\", \"Name\"]")
+    p.push("pub fn split_words(s: Str) -> [Str]:")
+    p.push("    return sc_words(s)")
+    p.push("")
     return p.join("\n")
 
 fn emb_77() -> Str:
@@ -52972,7 +52996,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "898071932-104648438"
+    return "977454727-506137296"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

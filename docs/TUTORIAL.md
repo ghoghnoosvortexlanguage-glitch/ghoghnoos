@@ -17241,6 +17241,30 @@ print(d2.year, d2.month, d2.day)
 
 - `month_length(2026, 0)` هم صفر است؛ برای خواندن طول ماه از روی یک تاریخ، `month_length(d.year, d.month)` را بدهید.
 
+## مرجع ۴۰۱ — جابه‌جایی بزرگی حروف و شکستن به واژه: `swap_case` و `split_words` در `gh.strings`
+
+`swap_case(s)` بزرگی و کوچکی هر حرف لاتین را عوض می‌کند و نویسه‌های دیگر (فارسی، رقم، نشانه) را دست‌نخورده می‌گذارد. `split_words(s)` متن را با همان قاعدهٔ `snake_case` به فهرست واژه‌ها می‌شکند: جداکننده‌های ASCII و گذار حرف کوچک به بزرگ مرز واژه‌اند. (برای بزرگ‌کردن حرف نخست یا عنوان‌نویسی یونیکد، `capitalize` و `title_case` در `gh.unicode` هستند.)
+
+```ghoghnoos
+import gh.strings
+print(swap_case("Hello World"))
+print(swap_case("سلام A1"))
+print(split_words("hello_world  again"))
+print(split_words("my-varName"))
+print(split_words("سلام دنیا"))
+print(len(split_words("")))
+```
+```text
+hELLO wORLD
+سلام a1
+["hello", "world", "again"]
+["my", "var", "Name"]
+["سلام", "دنیا"]
+0
+```
+
+- `split_words("my-varName")` روی گذار حرف کوچک به بزرگ هم می‌شکند؛ `split_words("")` فهرست تهی می‌دهد.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
