@@ -17353,6 +17353,26 @@ print(csv_min_col([["k", "v"], ["x", "-5"], ["y", "2"]], 1), csv_max_col([["k", 
 
 - این دو تابع سرصفحه را نمی‌بینند؛ ستون را با شماره بدهید و برای یافتن شماره از نام، `csv_row_map` یا ترتیب سرصفحه را بسنجید.
 
+## مرجع ۴۰۶ — همهٔ پارامترهای query و خواندن کوکی: `http_query_pairs` و `http_cookie` در `gh.http_server`
+
+`http_query_pairs(req)` همهٔ پارامترهای query را به ترتیب به شکل فهرستِ (نام، مقدار خام) می‌دهد؛ بخش بی‌«=» مقدار "" دارد و query تهی فهرست تهی می‌دهد. `http_cookie(req, name)` کوکی با نام داده‌شده را از هدر `Cookie` می‌خواند و اگر نباشد "" می‌دهد. هیچ‌کدام درصدی‌ها را رمزگشایی نمی‌کنند؛ برای رمزگشایی `url_decode` در `gh.web` را بدهید.
+
+```ghoghnoos
+import gh.http_server
+let req = HttpReq(method: "GET", target: "/x?a=1&b&c=", path: "/x", query: "a=1&b&c=", headers: ["Cookie: sid=abc; theme=dark", "Host: example.com"], body: "")
+print(http_query_pairs(req))
+print(http_cookie(req, "theme"), http_cookie(req, "sid"), http_cookie(req, "none") == "")
+let req0 = HttpReq(method: "GET", target: "/", path: "/", query: "", headers: [], body: "")
+print(len(http_query_pairs(req0)), http_cookie(req0, "x") == "")
+```
+```text
+[("a", "1"), ("b", ""), ("c", "")]
+dark abc true
+0 true
+```
+
+- برای یک پارامترِ تنها `http_query_param` کوتاه‌تر است؛ برای کوکی‌های چندتایی یا شمردن آن‌ها، `http_query_pairs` را با `http_header(req, "cookie")` ترکیب کنید.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

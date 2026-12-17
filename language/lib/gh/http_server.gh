@@ -157,3 +157,33 @@ pub fn http_query_param(req: HttpReq, key: Str) -> Str:
             if byte_slice(pair, 0, eq) == key:
                 return byte_slice(pair, eq + 1, byte_len(pair) - eq - 1)
     return ""
+
+# همهٔ پارامترهای query به ترتیب، به شکل (نام، مقدار خام)؛ بخش بی‌«=» مقدار "" دارد
+# و بخش تهی نادیده گرفته می‌شود. درصدی‌ها رمزگشایی نمی‌شوند.
+#   http_query_pairs(req)  # [("a", "1"), ("b", "")]
+pub fn http_query_pairs(req: HttpReq) -> [(Str, Str)]:
+    var out: [(Str, Str)] = []
+    if byte_len(req.query) == 0:
+        return out
+    for pair in req.query.split("&"):
+        if byte_len(pair) > 0:
+            let eq = byte_find(pair, "=", 0)
+            if eq < 0:
+                out.push((pair, ""))
+            else:
+                out.push((byte_slice(pair, 0, eq), byte_slice(pair, eq + 1, byte_len(pair) - eq - 1)))
+    return out
+
+# مقدار کوکی با نام داده‌شده از هدر Cookie؛ نبودنش "" است. نام و مقدارِ دورِ آن
+# با trim پاک می‌شوند و مقدار خام (بدون درصدگشایی) برمی‌گردد.
+#   Cookie: sid=abc; theme=dark   →  http_cookie(req, "theme") == "dark"
+pub fn http_cookie(req: HttpReq, name: Str) -> Str:
+    let all = http_header(req, "cookie")
+    if byte_len(all) == 0:
+        return ""
+    for part in all.split(";"):
+        let piece = trim(part)
+        let eq = byte_find(piece, "=", 0)
+        if eq > 0 and byte_slice(piece, 0, eq) == name:
+            return trim(byte_slice(piece, eq + 1, byte_len(piece) - eq - 1))
+    return ""

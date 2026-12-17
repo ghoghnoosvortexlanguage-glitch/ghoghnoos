@@ -24606,6 +24606,36 @@ fn emb_48() -> Str:
     p.push("                return byte_slice(pair, eq + 1, byte_len(pair) - eq - 1)")
     p.push("    return \"\"")
     p.push("")
+    p.push("# همهٔ پارامترهای query به ترتیب، به شکل (نام، مقدار خام)؛ بخش بی‌«=» مقدار \"\" دارد")
+    p.push("# و بخش تهی نادیده گرفته می‌شود. درصدی‌ها رمزگشایی نمی‌شوند.")
+    p.push("#   http_query_pairs(req)  # [(\"a\", \"1\"), (\"b\", \"\")]")
+    p.push("pub fn http_query_pairs(req: HttpReq) -> [(Str, Str)]:")
+    p.push("    var out: [(Str, Str)] = []")
+    p.push("    if byte_len(req.query) == 0:")
+    p.push("        return out")
+    p.push("    for pair in req.query.split(\"&\"):")
+    p.push("        if byte_len(pair) > 0:")
+    p.push("            let eq = byte_find(pair, \"=\", 0)")
+    p.push("            if eq < 0:")
+    p.push("                out.push((pair, \"\"))")
+    p.push("            else:")
+    p.push("                out.push((byte_slice(pair, 0, eq), byte_slice(pair, eq + 1, byte_len(pair) - eq - 1)))")
+    p.push("    return out")
+    p.push("")
+    p.push("# مقدار کوکی با نام داده‌شده از هدر Cookie؛ نبودنش \"\" است. نام و مقدارِ دورِ آن")
+    p.push("# با trim پاک می‌شوند و مقدار خام (بدون درصدگشایی) برمی‌گردد.")
+    p.push("#   Cookie: sid=abc; theme=dark   →  http_cookie(req, \"theme\") == \"dark\"")
+    p.push("pub fn http_cookie(req: HttpReq, name: Str) -> Str:")
+    p.push("    let all = http_header(req, \"cookie\")")
+    p.push("    if byte_len(all) == 0:")
+    p.push("        return \"\"")
+    p.push("    for part in all.split(\";\"):")
+    p.push("        let piece = trim(part)")
+    p.push("        let eq = byte_find(piece, \"=\", 0)")
+    p.push("        if eq > 0 and byte_slice(piece, 0, eq) == name:")
+    p.push("            return trim(byte_slice(piece, eq + 1, byte_len(piece) - eq - 1))")
+    p.push("    return \"\"")
+    p.push("")
     return p.join("\n")
 
 fn emb_49() -> Str:
@@ -53109,7 +53139,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "889593424-702201422"
+    return "29333686-327203268"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
