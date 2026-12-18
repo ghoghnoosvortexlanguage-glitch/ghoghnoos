@@ -23,6 +23,9 @@
 #   col_index(head, name)             # شمارهٔ ستون با این نام سرستون، یا -1
 #   filter_rows_all(rows, needle)     # ردیف‌هایی که «needle» در یکی از خانه‌هایشان است
 #   distinct_rows(rows)               # حذف ردیف‌های کاملاً تکراری به ترتیب نخستین دیدن
+#   count_rows(rows, c, needle)       # شمار ردیف‌هایی که خانهٔ ستون c «needle» را دارد
+#   group_count(rows, c)              # مقدارهای یکتای ستون c با شمار هر کدام
+#   col_sum(rows, c)                  # جمع عددهای یک ستون (خانهٔ نامعتبر صفر)
 # قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون
 # با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،
 # پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم
@@ -491,3 +494,47 @@ fn distinct_rows(rows: [[Str]]) -> [[Str]]:
         if not dup:
             out.push(r)
     return out
+
+# ——— شمارش، گروه‌بندی و جمع ستون ———
+
+# شمار ردیف‌هایی که خانهٔ ستون c آن‌ها needle را به‌عنوان زیررشته دارد؛ مانند filter_rows فارسی‌محور
+fn count_rows(rows: [[Str]], c: Int, needle: Str) -> Int:
+    var n = 0
+    for r in rows:
+        if fa_contains(cell_at(r, c), needle):
+            n = n + 1
+    return n
+
+# مقدارهای یکتای ستون c را با شمار هر کدام می‌دهد: هر ردیف [مقدار، شمار]، به ترتیب نخستین دیدن؛
+# برابری مقدارها دقیق است (مانند unique_col) و ردیف کوتاه‌تر خانهٔ تهی می‌دهد
+fn group_count(rows: [[Str]], c: Int) -> [[Str]]:
+    var vals: [Str] = []
+    var cnts: [Int] = []
+    for r in rows:
+        let v = cell_at(r, c)
+        var at = -1
+        var i = 0
+        while i < len(vals):
+            if vals[i] == v:
+                at = i
+            i = i + 1
+        if at < 0:
+            vals.push(v)
+            cnts.push(1)
+        else:
+            cnts[at] = cnts[at] + 1
+    var out: [[Str]] = []
+    var j = 0
+    while j < len(vals):
+        out.push([vals[j], str(cnts[j])])
+        j = j + 1
+    return out
+
+# جمع خانه‌های عددی ستون c؛ خانه‌ای که looks_number نباشد (تهی، خط تیره، متن) صفر شمرده می‌شود
+fn col_sum(rows: [[Str]], c: Int) -> Int:
+    var s = 0
+    for r in rows:
+        let v = cell_at(r, c)
+        if looks_number(v):
+            s = s + to_int_or(v, 0)
+    return s
