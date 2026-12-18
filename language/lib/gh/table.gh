@@ -20,6 +20,9 @@
 #   filter_rows(rows, c, needle)      # ردیف‌هایی که خانهٔ ستون c «needle» را دارد (زیررشته، فارسی‌محور)
 #   find_row(rows, c, needle)         # شمارهٔ نخستین ردیف پیدا‌شده در ستون c، یا -1
 #   unique_col(rows, c)               # مقدارهای یکتای ستون c به ترتیب نخستین دیدن
+#   col_index(head, name)             # شمارهٔ ستون با این نام سرستون، یا -1
+#   filter_rows_all(rows, needle)     # ردیف‌هایی که «needle» در یکی از خانه‌هایشان است
+#   distinct_rows(rows)               # حذف ردیف‌های کاملاً تکراری به ترتیب نخستین دیدن
 # قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون
 # با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،
 # پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم
@@ -443,4 +446,48 @@ fn unique_col(rows: [[Str]], c: Int) -> [Str]:
         if not dup:
             seen.push(v)
             out.push(v)
+    return out
+
+# شمارهٔ ستونی که سرستون head آن name را دارد؛ مقایسه فارسی‌محور است (ی/ي و ک/ك یکی‌اند)
+# و نبودنش -1 است
+fn col_index(head: [Str], name: Str) -> Int:
+    var i = 0
+    while i < len(head):
+        if fa_equal(head[i], name):
+            return i
+        i = i + 1
+    return -1
+
+# ردیف‌هایی که needle در دست‌کم یکی از خانه‌هایشان به‌عنوان زیررشته هست؛ needle تهی همه را می‌دهد
+fn filter_rows_all(rows: [[Str]], needle: Str) -> [[Str]]:
+    var out: [[Str]] = []
+    for r in rows:
+        var hit = false
+        for v in r:
+            if fa_contains(v, needle):
+                hit = true
+        if hit:
+            out.push(r)
+    return out
+
+fn same_row(a: [Str], b: [Str]) -> Bool:
+    if len(a) != len(b):
+        return false
+    var i = 0
+    while i < len(a):
+        if a[i] != b[i]:
+            return false
+        i = i + 1
+    return true
+
+# ردیف‌های یکتا به ترتیب نخستین دیدن؛ دو ردیف وقتی یکی‌اند که طول و همهٔ خانه‌هایشان یکی باشد
+fn distinct_rows(rows: [[Str]]) -> [[Str]]:
+    var out: [[Str]] = []
+    for r in rows:
+        var dup = false
+        for s in out:
+            if same_row(s, r):
+                dup = true
+        if not dup:
+            out.push(r)
     return out
