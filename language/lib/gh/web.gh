@@ -250,7 +250,7 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
         addrs = web_addresses(host)
     if addrs.is_empty():
         return web_fail("name not found: " + host)
-    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\n"
+    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: keep-alive\r\n"
     # a caller's User-Agent replaces the default: two of them make servers answer 400
     if byte_find(lower(headers), "user-agent", 0) < 0:
         req = req + "User-Agent: ghoghnoos\r\n"
@@ -293,46 +293,70 @@ global web_attempt_ok = false
 fn https_attempt(ip: Str, port: Int, host: Str, req: Str, timeout_ms: Int, connect_timeout_ms: Int) -> Str:
     web_attempt_ok = false
     web_req_sent = false
-    if starts_with(ip, "proxy:"):
-        let fd = web_tunnel(byte_slice(ip, 6, byte_len(ip) - 6), host, port, timeout_ms)
-        if fd < 0:
-            return ""
-        if not tls_connect_on(fd, host, timeout_ms):
-            web_last_error = tls_error
-            return ""
-    elif not tls_connect_with_timeouts(ip, port, host, connect_timeout_ms, timeout_ms):
-        web_last_error = tls_error
-        return ""
-    if not tls_send(req):
-        tls_close()
-        web_last_error = "send failed"
-        return ""
-    web_req_sent = true
-    let end = time_ms() + timeout_ms
+    var reused = false
+    if not starts_with(ip, "proxy:") and web_keep_usable(host, port):
+        if tls_send(req):
+            reused = true
+        else:
+            web_keep_forget()
+    if not reused:
+        web_keep_forget()
     var got = ""
     var whole = false
-    while time_ms() < end:
-        var wait = max(1, end - time_ms())
-        if got != "":
-            wait = min(web_stall_ms, wait)
-        let part = tls_recv(wait)
-        if part == "":
-            # closed by the server: the answer ends here; nothing for a while: this path stalled
-            whole = tls_closed_flag or tcp_closed()
-            break
-        got = got + part
-        if byte_len(got) > web_max_body:
+    var err = ""
+    var retried = false
+    while true:
+        if not reused:
+            if starts_with(ip, "proxy:"):
+                let fd = web_tunnel(byte_slice(ip, 6, byte_len(ip) - 6), host, port, timeout_ms)
+                if fd < 0:
+                    return ""
+                if not tls_connect_on(fd, host, timeout_ms):
+                    web_last_error = tls_error
+                    return ""
+            elif not tls_connect_with_timeouts(ip, port, host, connect_timeout_ms, timeout_ms):
+                web_last_error = tls_error
+                return ""
+            if not tls_send(req):
+                tls_close()
+                web_last_error = "send failed"
+                return ""
+        web_req_sent = true
+        let end = time_ms() + timeout_ms
+        got = ""
+        whole = false
+        while time_ms() < end:
+            var wait = max(1, end - time_ms())
+            if got != "":
+                wait = min(web_stall_ms, wait)
+            let part = tls_recv(wait)
+            if part == "":
+                # closed by the server: the answer ends here; nothing for a while: this path stalled
+                whole = tls_closed_flag or tcp_closed()
+                break
+            got = got + part
+            if byte_len(got) > web_max_body:
+                tls_close()
+                web_attempt_ok = true
+                return web_fail("answer larger than " + str(web_max_body) + " bytes")
+            if web_complete(got):
+                whole = true
+                break
+        err = tls_error
+        # اتصال نگه‌داشته‌ای که سرور در فاصله بسته بود: یک بار با اتصال تازه
+        if reused and got == "" and not retried:
+            retried = true
+            reused = false
             tls_close()
-            web_attempt_ok = true
-            return web_fail("answer larger than " + str(web_max_body) + " bytes")
-        if web_complete(got):
-            whole = true
-            break
-    let err = tls_error
-    tls_close()
+            wb_keep_on = false
+            continue
+        break
     if err != "":
+        tls_close()
+        wb_keep_on = false
         web_last_error = err
         return ""
+    web_keep_hold(host, port, got)
     if not whole:
         web_last_error = "answer incomplete (" + ip + " stopped sending)"
         return ""
@@ -469,6 +493,58 @@ global wb_proxy = ""
 global wb_pfd = -1
 global wb_phead = ""
 
+# اتصال نگه‌داشته (keep-alive): پس از پاسخ کامل، اتصال TLS باز می‌ماند تا درخواست بعدی به
+# همان میزبان بی‌دست‌دادن تازه فرستاده شود. اگر سرور در فاصله اتصال را بسته باشد و چیزی
+# نرسیده باشد، همان درخواست یک بار با اتصال تازه آزموده می‌شود.
+global wb_keep_on = false
+global wb_keep_host = ""
+global wb_keep_port = 0
+global wb_reused = false
+
+# آیا اتصال نگه‌داشته برای این میزبان سالم است؟ (یک tls_recv بی‌انتظار می‌کشد تا مرگ اتصال آشکار شود)
+fn web_keep_usable(host: Str, port: Int) -> Bool:
+    if not wb_keep_on or wb_keep_host != host or wb_keep_port != port:
+        return false
+    if tls_fd < 0 or tls_state != 3 or tls_closed_flag:
+        return false
+    if tls_recv(0) != "":
+        return false
+    return tls_state == 3 and tls_fd >= 0 and not tls_closed_flag
+
+# کنار گذاشتن اتصال نگه‌داشته
+fn web_keep_forget():
+    if wb_keep_on:
+        tls_close()
+        wb_keep_on = false
+    wb_reused = false
+
+# آیا این پاسخ کامل را می‌توان روی همان اتصال ادامه داد؟ (پاسخ کامل، HTTP/1.1، بدون Connection: close)
+fn web_keep_answer(got: Str) -> Bool:
+    if tls_fd < 0 or tls_state != 3 or tls_closed_flag:
+        return false
+    if not web_complete(got):
+        return false
+    let he = byte_find(got, "\r\n\r\n", 0)
+    if he < 0:
+        return false
+    let head = lower(byte_slice(got, 0, he))
+    let conn = header_value(head, "connection")
+    if conn == "close":
+        return false
+    if starts_with(byte_slice(got, 0, 8), "HTTP/1.0") and conn != "keep-alive":
+        return false
+    return true
+
+# پس از پایان پاسخ: یا اتصال نگه داشته می‌شود یا بسته
+fn web_keep_hold(host: Str, port: Int, got: Str):
+    if web_keep_answer(got):
+        wb_keep_on = true
+        wb_keep_host = host
+        wb_keep_port = port
+    else:
+        tls_close()
+        wb_keep_on = false
+
 # starts the connection to the current address (or through the proxy); false when it could not even start
 fn wb_start() -> Bool:
     if wb_proxy == "":
@@ -557,7 +633,7 @@ fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) ->
         web_last_error = "name not found: " + host
         return false
     let ip = wb_addrs[0]
-    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: close\r\n"
+    var req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nConnection: keep-alive\r\n"
     # a caller's User-Agent replaces the default: two of them make servers answer 400
     if byte_find(lower(headers), "user-agent", 0) < 0:
         req = req + "User-Agent: ghoghnoos\r\n"
@@ -569,7 +645,17 @@ fn web_begin(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int) ->
     if not body.is_empty() or method == "POST" or method == "PUT":
         req = req + "Content-Length: " + str(byte_len(body)) + "\r\n"
     wb_req = req + "\r\n" + body
+    if wb_proxy == "" and web_keep_usable(host, port):
+        if tls_send(wb_req):
+            web_req_sent = true
+            wb_reused = true
+            wb_keep_on = false
+            wb_stage = "answer"
+            wb_last_data = time_ms()
+            return true
+    web_keep_forget()
     web_req_sent = false
+    wb_reused = false
     wb_stage = "handshake"
     if not wb_start():
         wb_stage = ""
@@ -631,6 +717,21 @@ fn web_done() -> Bool:
             web_last_error = "answer larger than " + str(web_max_body) + " bytes"
             wb_stage = "over"
             return true
+    # اتصال نگه‌داشته‌ای که سرور در فاصله بسته بود و چیزی نرسید: یک بار اتصال تازه
+    if wb_reused and wb_got == "" and (tls_closed_flag or tls_state != 3):
+        wb_reused = false
+        tls_close()
+        wb_keep_on = false
+        tls_error = ""
+        web_req_sent = false
+        wb_got = ""
+        wb_end = time_ms() + wb_timeout
+        wb_stage = "handshake"
+        if not wb_start():
+            wb_stage = ""
+            web_last_error = tls_error
+            return true
+        return false
     if web_complete(wb_got) or tls_closed_flag:
         wb_stage = "over"
         return true
@@ -658,7 +759,15 @@ fn web_finish() -> Str:
         return b
     while not web_done():
         sleep_ms(1)
-    tls_close()
+    # پاسخ کامل بود: اتصال برای درخواست بعدی به همان میزبان باز می‌ماند
+    if wb_proxy == "" and web_keep_answer(wb_got):
+        wb_keep_on = true
+        wb_keep_host = wb_host
+        wb_keep_port = wb_port
+    else:
+        tls_close()
+        wb_keep_on = false
+    wb_reused = false
     wb_stage = ""
     if web_last_error != "" and not web_complete(wb_got):
         return ""
