@@ -26,6 +26,9 @@
 #   count_rows(rows, c, needle)       # شمار ردیف‌هایی که خانهٔ ستون c «needle» را دارد
 #   group_count(rows, c)              # مقدارهای یکتای ستون c با شمار هر کدام
 #   col_sum(rows, c)                  # جمع عددهای یک ستون (خانهٔ نامعتبر صفر)
+#   col_min(rows, c)                  # متن خانهٔ عددی کمینهٔ ستون c (تهی اگر عددی نباشد)
+#   col_max(rows, c)                  # متن خانهٔ عددی بیشینهٔ ستون c (تهی اگر عددی نباشد)
+#   col_avg(rows, c, places)          # میانگین دقیق خانه‌های عددی ستون c با places رقم اعشار
 # قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون
 # با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،
 # پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم
@@ -33,6 +36,7 @@
 # گروه‌بندی هزارگان بررسی نمی‌شود و فقط جای جداکننده درست بودنش شرط است؛ جدول خانه را نمی‌بُرد.
 import gh.strings
 import gh.lists
+import gh.numeric
 
 fn is_decimal_char(c: Str) -> Bool:
     return c == "." or c == "٫"
@@ -538,3 +542,68 @@ fn col_sum(rows: [[Str]], c: Int) -> Int:
         if looks_number(v):
             s = s + to_int_or(v, 0)
     return s
+
+# ——— کمینه، بیشینه و میانگین ستون با حساب اعشاری دقیق ———
+
+# متن خانه را برای dec_from_str ساده می‌کند: ارقام لاتین، بی جداکنندهٔ هزارگان، ممیز «.»
+fn num_plain(s: Str) -> Str:
+    let t = en_digits(trim(s))
+    var out = ""
+    for i in 0..len(t):
+        let c = char_at(t, i)
+        if c == "," or c == "٬":
+            out = out + ""
+        elif c == "٫":
+            out = out + "."
+        else:
+            out = out + str(c)
+    return out
+
+# خانهٔ عددی ستون c به Decimal؛ خانهٔ تهی، خط تیره و متن نادیده گرفته می‌شود
+fn col_numbers(rows: [[Str]], c: Int) -> [Decimal]:
+    var xs: [Decimal] = []
+    for r in rows:
+        let v = trim(cell_at(r, c))
+        if looks_number(v):
+            xs.push(dec_from_str(num_plain(v)))
+    return xs
+
+# متن خانهٔ عددی کمینهٔ ستون c همان‌گونه که در جدول است؛ اگر ستون خانهٔ عددی نداشته باشد ""
+fn col_min(rows: [[Str]], c: Int) -> Str:
+    var best = ""
+    var bestd = dec_from_int(0)
+    var has = false
+    for r in rows:
+        let v = trim(cell_at(r, c))
+        if looks_number(v):
+            let d = dec_from_str(num_plain(v))
+            if (not has) or dec_cmp(d, bestd) < 0:
+                best = v
+                bestd = d
+                has = true
+    return best
+
+# متن خانهٔ عددی بیشینهٔ ستون c همان‌گونه که در جدول است؛ اگر ستون خانهٔ عددی نداشته باشد ""
+fn col_max(rows: [[Str]], c: Int) -> Str:
+    var best = ""
+    var bestd = dec_from_int(0)
+    var has = false
+    for r in rows:
+        let v = trim(cell_at(r, c))
+        if looks_number(v):
+            let d = dec_from_str(num_plain(v))
+            if (not has) or dec_cmp(d, bestd) > 0:
+                best = v
+                bestd = d
+                has = true
+    return best
+
+# میانگین دقیق خانه‌های عددی ستون c با حداکثر places رقم اعشار؛ ستون بی‌عدد "" می‌دهد
+fn col_avg(rows: [[Str]], c: Int, places: Int) -> Str:
+    let xs = col_numbers(rows, c)
+    if len(xs) == 0:
+        return ""
+    var p = places
+    if p < 0:
+        p = 0
+    return dec_to_str(dec_avg(xs, p))
