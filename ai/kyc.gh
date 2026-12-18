@@ -1,0 +1,385 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# احراز هویت مدارک (kvc): موتور دروازهٔ kvc سایت — به خودِ زبان ققنوس تا پاسخ در حد
+# میلی‌ثانیه بیاید. سه کار را یک‌جا می‌کند:
+#   ۱) خواندن نوار خواندنی ماشین (MRZ) از متن پشتِ گواهی‌نامه/کارت ملی/پاسپورت، با رقم کنترل
+#   ۲) اثر انگشت تصویر مدرک (جمع blake3 بایت‌ها) برای جست‌وجو میان همهٔ مدارک ثبت‌شده
+#   ۳) نشانه‌های «این تصویر ساختهٔ هوش مصنوعی است یا دوربین واقعی» روی خودِ بایت‌ها
+# جست‌وجو در «کل دنیا» یعنی فهرست مدارک و کاربرانی که سایت می‌فرستد (پاسپورت هر کشور،
+# کارت ملی، گواهی‌نامه) روی همان اثر انگشت و شمارهٔ مدرک مقایسه می‌شود.
+#
+#   ghoghnoos run ai/kyc.gh <تصویر> <فایل MRZ یا ""> <فایل فهرست JSON یا "">
+# خروجی: یک سطر JSON با فیلدهای image، mrz، match، ai، checks، phases و total_ms.
+
+import gh.blake3
+import gh.crypto
+import gh.json
+import gh.strings
+
+pub struct Mrz:
+    kind: Str
+    number: Str
+    country: Str
+    nationality: Str
+    birth: Str
+    expiry: Str
+    sex: Str
+    surname: Str
+    given: Str
+    checks_ok: Bool
+
+# رقم کنترل نوار MRZ: وزن‌های ۷ و ۳ و ۱؛ رقم ۰ تا ۹ خودش، حرف A تا Z ده تا سی‌وپنج، «<» صفر
+fn mrz_char_value(c: Str) -> Int:
+    let code = char_code(c)
+    if code >= 48 and code <= 57:
+        return code - 48
+    if code >= 65 and code <= 90:
+        return code - 55
+    return 0
+
+fn mrz_check(field: Str) -> Int:
+    let w = [7, 3, 1]
+    var sum = 0
+    var i = 0
+    while i < len(field):
+        sum = sum + mrz_char_value(char_at(field, i)) * w[i % 3]
+        i = i + 1
+    return sum % 10
+
+# خط تمیز MRZ: فقط حرف بزرگ، رقم و «<» بماند
+fn mrz_clean(line: Str) -> Str:
+    var out = ""
+    for c in chars(en_digits(fa_normalize(line))):
+        let code = char_code(c)
+        if (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or c == "<":
+            out = out + c
+    return out
+
+# تاریخ شش‌رقمی YYMMDD به شکل خوانا؛ ماه و روز بیرون از بازه «؟» می‌گیرد
+fn mrz_date(d: Str) -> Str:
+    if len(d) != 6 or not is_digits(d):
+        return d
+    let mm = to_int_or(substr(d, 2, 2), 0)
+    let dd = to_int_or(substr(d, 4, 2), 0)
+    if mm < 1 or mm > 12 or dd < 1 or dd > 31:
+        return d + "؟"
+    return d
+
+# خواندن نوار دوخطی پاسپورت (TD3) و سه‌خطی کارت/گواهی‌نامه (TD1) — رقم‌های کنترل
+# هر بخش با mrz_check سنجیده می‌شوند و یکی غلط باشد checks_ok نادرست می‌شود
+fn mrz_parse_lines(ls: [Str]) -> Option[Mrz]:
+    var clean: [Str] = []
+    for l in ls:
+        let c = mrz_clean(l)
+        if len(c) >= 20:
+            clean.push(c)
+    if len(clean) == 0:
+        return None
+    if len(clean) >= 2 and len(clean[0]) >= 36 and contains_str(["P", "V"], substr(clean[0], 0, 1)):
+        let l1 = clean[0]
+        let l2 = clean[1]
+        let number_field = substr(l2, 0, 9)
+        let number_ok = mrz_check(number_field) == mrz_char_value(char_at(l2, 9))
+        let dob_field = substr(l2, 13, 6)
+        let dob_ok = mrz_check(dob_field) == mrz_char_value(char_at(l2, 19))
+        let exp_field = substr(l2, 21, 6)
+        let exp_ok = mrz_check(exp_field) == mrz_char_value(char_at(l2, 27))
+        let name_part = substr(l1, 5, len(l1) - 5)
+        let name_bits = split_once(name_part, "<<")
+        let surname = replace(name_bits[0], "<", " ")
+        let given = replace(name_bits[1], "<", " ")
+        let ok = number_ok and dob_ok and exp_ok
+        return Some(Mrz("پاسپورت", trim_end(replace(number_field, "<", "")),
+            trim_end(replace(substr(l1, 2, 3), "<", "")),
+            trim_end(replace(substr(l2, 10, 3), "<", "")),
+            mrz_date(dob_field), mrz_date(exp_field), char_at(l2, 20),
+            trim_end(trim_start(surname)), trim_end(trim_start(given)), ok))
+    if len(clean) >= 3 and len(clean[0]) == 30:
+        let l1 = clean[0]
+        let l2 = clean[1]
+        let l3 = clean[2]
+        let number_field = substr(l1, 5, 9)
+        let number_ok = mrz_check(number_field) == mrz_char_value(char_at(l1, 14))
+        let dob_field = substr(l2, 0, 6)
+        let dob_ok = mrz_check(dob_field) == mrz_char_value(char_at(l2, 6))
+        let exp_field = substr(l2, 8, 6)
+        let exp_ok = mrz_check(exp_field) == mrz_char_value(char_at(l2, 14))
+        let name_bits = split_once(l3, "<<")
+        let surname = replace(name_bits[0], "<", " ")
+        let given = replace(name_bits[1], "<", " ")
+        let ok = number_ok and dob_ok and exp_ok
+        return Some(Mrz("کارت/گواهی‌نامه", trim_end(replace(number_field, "<", "")),
+            trim_end(replace(substr(l1, 2, 3), "<", "")),
+            trim_end(replace(substr(l2, 15, 3), "<", "")),
+            mrz_date(dob_field), mrz_date(exp_field), char_at(l2, 7),
+            trim_end(trim_start(surname)), trim_end(trim_start(given)), ok))
+    return None
+
+fn mrz_from_text(t: Str) -> Option[Mrz]:
+    let a = mrz_parse_lines(split_lines(t))
+    match a:
+        Some(m):
+            return Some(m)
+        None:
+            return mrz_parse_lines([t])
+
+pub struct PhotoInfo:
+    kind: Str
+    size: Int
+    hash: Str
+    exif: Bool
+    ai_like: Bool
+    ai_reasons: [Str]
+
+# جست‌وجوی الگوی لاتین (بی‌توجه به بزرگی و کوچکی حرف) مستقیم روی بایت‌های تصویر —
+# بی‌ساختن رشتهٔ بزرگ، تا فاز تصویر میلی‌ثانیه‌ای بماند
+fn bytes_has(data: [Int], pat: Str) -> Bool:
+    let pn = len(pat)
+    let dn = len(data)
+    if pn == 0 or pn > dn:
+        return false
+    var i = 0
+    while i <= dn - pn:
+        var ok = true
+        var j = 0
+        while j < pn and ok:
+            let pb = char_code(char_at(pat, j))
+            var want = pb
+            var b = data[i + j]
+            if b >= 65 and b <= 90:
+                b = b + 32
+            if pb >= 65 and pb <= 90:
+                want = pb + 32
+            if b != want:
+                ok = false
+            j = j + 1
+        if ok:
+            return true
+        i = i + 1
+    return false
+
+# نشانه‌های ساختگی‌بودن روی بایت‌های خام: نبودِ EXIF دوربین، نبودِ سازندهٔ معروف،
+# نویسه‌های پرامپت یا نام ابزار ساخت در بایت‌ها و انتهای بی‌ارزش فایل
+fn photo_ai_reasons(data: [Int], size: Int) -> [Str]:
+    var reasons: [Str] = []
+    if not bytes_has(data, "exif"):
+        reasons.push("نشانهٔ دوربین (EXIF) در تصویر نیست")
+    var has_maker = false
+    for mk in ["apple", "samsung", "canon", "nikon", "xiaomi", "huawei", "google", "oneplus", "oppo"]:
+        if bytes_has(data, mk):
+            has_maker = true
+    if not has_maker:
+        reasons.push("نام سازندهٔ دوربین در داده‌ها پیدا نشد")
+    for tool in ["stable", "midjourney", "diffus", "prompt", "generated", "lcm", "checkpoint", "safetensors"]:
+        if bytes_has(data, tool):
+            reasons.push("نشانهٔ ابزار ساخت تصویر در داده‌ها هست: " + tool)
+    if size < 12000:
+        reasons.push("حجم تصویر برای مدرک واقعی خیلی کوچک است")
+    var tail_zero = 0
+    var i = size - 1
+    while i >= size - 64 and i >= 0:
+        if data[i] == 0:
+            tail_zero = tail_zero + 1
+        i = i - 1
+    if tail_zero > 48:
+        reasons.push("انتهای فایل مقدار بی‌ارزش دارد، نه دادهٔ دوربین")
+    return reasons
+
+# اثر انگشت تصویر: نوع از جادوی بایت‌ها، جمع blake3 همهٔ بایت‌ها — یکسان بودن دو آپلود
+# همین مدرک (حتی با نام فایل متفاوت) با هش یکسان پیدا می‌شود
+fn photo_info(path: Str) -> PhotoInfo:
+    let data = read_bytes(path)
+    let n = len(data)
+    var kind = "ناشناخته"
+    if n >= 3 and data[0] == 255 and data[1] == 216:
+        kind = "JPEG"
+    elif n >= 8 and data[0] == 137 and data[1] == 80 and data[2] == 78 and data[3] == 71:
+        kind = "PNG"
+    elif n >= 4 and data[0] == 82 and data[1] == 73 and data[2] == 70 and data[3] == 70:
+        kind = "WEBP"
+    let h = substr(hex_encode(blake3(data)), 0, 32)
+    let reasons = photo_ai_reasons(data, n)
+    return PhotoInfo(kind, n, h, bytes_has(data, "exif"), len(reasons) >= 2, reasons)
+
+# ——— فهرست مدارک و کاربران ———
+
+pub struct KycMatch:
+    who: Str
+    kind: Str
+    detail: Str
+    by: Str
+
+# جست‌وجو میان همهٔ مدارک ثبت‌شدهٔ دنیا که سایت می‌فرستد: نخست اثر انگشت تصویر،
+# سپس شمارهٔ مدرک؛ در فهرست فیلدهای hash و docNumber و username خوانده می‌شود
+fn registry_match(reg: Json, hash: Str, number: Str) -> Option[KycMatch]:
+    for it in json_arr_of(json_field(reg, "docs")):
+        let h = json_text_of(it, "hash")
+        if len(hash) > 0 and len(h) > 0 and h == hash:
+            return Some(KycMatch(json_text_of(it, "username"), json_text_of(it, "docType"),
+                "همان تصویر پیش‌تر با مدرک «" + json_text_of(it, "docType") + "» ثبت شده است",
+                "اثر انگشت تصویر"))
+        let dn = json_text_of(it, "docNumber")
+        if len(number) > 3 and len(dn) > 3 and dn == number:
+            return Some(KycMatch(json_text_of(it, "username"), json_text_of(it, "docType"),
+                "شمارهٔ مدرک در فهرست مدارک هست", "شمارهٔ مدرک"))
+    for it in json_arr_of(json_field(reg, "users")):
+        let dn = json_text_of(it, "docNumber")
+        if len(number) > 3 and len(dn) > 3 and dn == number:
+            return Some(KycMatch(json_text_of(it, "username"), json_text_of(it, "docType"),
+                "این شمارهٔ مدرک پیش‌تر در سایت ثبت شده است", "کاربران سایت"))
+    return None
+
+fn json_text_of(obj: Json, key: Str) -> Str:
+    return json_text(json_field(obj, key))
+
+fn json_field(obj: Json, key: Str) -> Json:
+    match json_path(obj, key):
+        Some(v):
+            return v
+        None:
+            return json_object([], [])
+
+fn json_arr_of(j: Json) -> [Json]:
+    if json_type_name(j) != "array":
+        return []
+    return json_items(j)
+
+# ——— خروجی ———
+
+pub struct KycResult:
+    image: PhotoInfo
+    mrz: Option[Mrz]
+    kyc_match: Option[KycMatch]
+    checks: [Str]
+    phases_ms: [Int]
+    total_ms: Int
+
+fn ms_since(start: Int) -> Int:
+    return time_ms() - start
+
+fn phase_ms_list(starts: [Int]) -> [Int]:
+    var out: [Int] = []
+    var i = 0
+    while i < len(starts) - 1:
+        out.push(starts[i + 1] - starts[i])
+        i = i + 1
+    return out
+
+# اجرای کامل: تصویر، متن MRZ اختیاری و فهرست مدارک/کاربران اختیاری
+pub fn kyc_scan(image_path: Str, mrz_text: Str, registry_text: Str) -> KycResult:
+    let t0 = time_ms()
+    let img = photo_info(image_path)
+    let t1 = time_ms()
+    var m: Option[Mrz] = None
+    if len(mrz_text) > 0:
+        m = mrz_from_text(mrz_text)
+    let t2 = time_ms()
+    var reg: Json = json_object([], [])
+    if len(registry_text) > 0:
+        match json_parse(registry_text):
+            Some(v):
+                reg = v
+            None:
+                reg = json_object([], [])
+    let number = match m:
+        Some(mrz):
+            mrz.number
+        None:
+            ""
+    let mt = registry_match(reg, img.hash, number)
+    let t3 = time_ms()
+    var checks: [Str] = []
+    checks.push("نوع تصویر: " + img.kind)
+    checks.push("اثر انگشت تصویر: " + img.hash)
+    match m:
+        Some(mrz):
+            var ok_text = "نادرست"
+            if mrz.checks_ok:
+                ok_text = "درست"
+            checks.push("نوار MRZ: " + mrz.kind + " «" + mrz.number + "» — رقم‌های کنترل " + ok_text)
+            checks.push("نام: " + mrz.surname + " / " + mrz.given)
+            checks.push("تولد: " + mrz.birth + " — انقضا: " + mrz.expiry)
+        None:
+            checks.push("نوار MRZ خوانا پیدا نشد")
+    match mt:
+        Some(mt):
+            checks.push("یافته: " + mt.who + " — " + mt.detail)
+        None:
+            checks.push("در فهرست مدارک و کاربران هیچ نشانی از این مدرک نیست")
+    if img.ai_like:
+        checks.push("احتمال ساخت هوش مصنوعی: زیاد")
+    else:
+        checks.push("نشانه‌های دوربین واقعی برتری دارند")
+    let t4 = time_ms()
+    let phases = phase_ms_list([t0, t1, t2, t3, t4])
+    return KycResult(img, m, mt, checks, phases, time_ms() - t0)
+
+# صدا از خط فرمان سایت: سه فرمان‌خط، خروجی یک سطر JSON برای صفحهٔ اسکن
+fn main():
+    let image_path = arg(1)
+    var mrz_text = ""
+    if arg_count() >= 3:
+        let p = arg(2)
+        if len(p) > 0:
+            mrz_text = read_file(p)
+    var reg_text = ""
+    if arg_count() >= 4:
+        let p = arg(3)
+        if len(p) > 0:
+            reg_text = read_file(p)
+    let r = kyc_scan(image_path, mrz_text, reg_text)
+    var mrz_json = "null"
+    match r.mrz:
+        Some(m):
+            mrz_json = json_write(json_object(["kind", "number", "country", "nationality", "birth", "expiry", "sex", "surname", "given", "checks_ok"],
+                [json_string(m.kind), json_string(m.number), json_string(m.country), json_string(m.nationality),
+                 json_string(m.birth), json_string(m.expiry), json_string(m.sex), json_string(m.surname),
+                 json_string(m.given), json_string(mrz_ok_text(m.checks_ok))]))
+        None:
+            mrz_json = "null"
+    var match_json = "null"
+    match r.kyc_match:
+        Some(mt):
+            match_json = json_write(json_object(["who", "kind", "detail", "by"],
+                [json_string(mt.who), json_string(mt.kind), json_string(mt.detail), json_string(mt.by)]))
+        None:
+            match_json = "null"
+    let reasons = json_write(json_string_array(r.image.ai_reasons))
+    let checks = json_write(json_string_array(r.checks))
+    var phase_nums: [Json] = []
+    for x in r.phases_ms:
+        phase_nums.push(json_number(float(x)))
+    let phases = json_write(json_array(phase_nums))
+    let image_json = json_write(json_object(["kind", "size", "hash", "exif", "ai_like"],
+        [json_string(r.image.kind), json_number(float(r.image.size)), json_string(r.image.hash),
+         json_string(yes_no(r.image.exif)), json_string(yes_no(r.image.ai_like))]))
+    let out = "{\"image\":" + image_json + ",\"mrz\":" + mrz_json + ",\"match\":" + match_json + ",\"ai_reasons\":" + reasons + ",\"checks\":" + checks + ",\"phases_ms\":" + phases + ",\"total_ms\":" + str(r.total_ms) + "}"
+    print(out)
+
+fn contains_str(xs: [Str], v: Str) -> Bool:
+    for x in xs:
+        if x == v:
+            return true
+    return false
+
+fn mrz_ok_text(ok: Bool) -> Str:
+    if ok:
+        return "درست"
+    return "نادرست"
+
+fn yes_no(v: Bool) -> Str:
+    if v:
+        return "بله"
+    return "خیر"
+
+fn json_string_array(xs: [Str]) -> Json:
+    var js: [Json] = []
+    for x in xs:
+        js.push(json_string(x))
+    return json_array(js)
+
+fn json_number_array(xs: [Int]) -> Json:
+    var js: [Json] = []
+    for x in xs:
+        js.push(json_number(float(x)))
+    return json_array(js)
+main()
