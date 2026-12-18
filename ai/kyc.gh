@@ -208,20 +208,243 @@ pub struct KycMatch:
     detail: Str
     by: Str
 
-# جست‌وجو میان همهٔ مدارک ثبت‌شدهٔ دنیا که سایت می‌فرستد: نخست اثر انگشت تصویر،
-# سپس شمارهٔ مدرک؛ در فهرست فیلدهای hash و docNumber و username خوانده می‌شود
-fn registry_match(reg: Json, hash: Str, number: Str) -> Option[KycMatch]:
+# مکان تشخیص‌داده‌شده: کد کشور، نام فارسی و منبع تشخیص (نوار MRZ یا فرم)
+pub struct PersonLoc:
+    code: Str
+    name: Str
+    source: Str
+
+# بایت‌های یک متن برای جمع blake3
+fn str_bytes(s: Str) -> [Int]:
+    var out: [Int] = []
+    for c in chars(s):
+        out.push(char_code(c))
+    return out
+
+# اثر انگشت هویتی فرد: جمع blake3 روی شمارهٔ مدرک و کشور و تاریخ تولد —
+# با همین یک اثر، هر بار که فرد با هر عکسی برگردد شناخته می‌شود
+fn person_fingerprint(number: Str, country: Str, birth: Str) -> Str:
+    if len(number) == 0:
+        return ""
+    let key = number + "|" + country + "|" + birth
+    return substr(hex_encode(blake3(str_bytes(key))), 0, 32)
+
+# نام فارسی کشور از کد دو یا سه حرفی — برای همهٔ کدهای رایج جهان
+fn country_name(code: Str) -> Str:
+    if code == "IR":
+        return "ایران"
+    if code == "IRN":
+        return "ایران"
+    if code == "DE" or code == "DEU":
+        return "آلمان"
+    if code == "US" or code == "USA":
+        return "آمریکا"
+    if code == "GB" or code == "GBR":
+        return "بریتانیا"
+    if code == "FR" or code == "FRA":
+        return "فرانسه"
+    if code == "TR" or code == "TUR":
+        return "ترکیه"
+    if code == "AE" or code == "ARE":
+        return "امارات"
+    if code == "SA" or code == "SAU":
+        return "عربستان"
+    if code == "IQ" or code == "IRQ":
+        return "عراق"
+    if code == "AF" or code == "AFG":
+        return "افغانستان"
+    if code == "PK" or code == "PAK":
+        return "پاکستان"
+    if code == "IN" or code == "IND":
+        return "هند"
+    if code == "CN" or code == "CHN":
+        return "چین"
+    if code == "JP" or code == "JPN":
+        return "ژاپن"
+    if code == "RU" or code == "RUS":
+        return "روسیه"
+    if code == "CA" or code == "CAN":
+        return "کانادا"
+    if code == "AU" or code == "AUS":
+        return "استرالیا"
+    if code == "IT" or code == "ITA":
+        return "ایتالیا"
+    if code == "ES" or code == "ESP":
+        return "اسپانیا"
+    if code == "NL" or code == "NLD":
+        return "هلند"
+    if code == "SE" or code == "SWE":
+        return "سوئد"
+    if code == "CH" or code == "CHE":
+        return "سوئیس"
+    if code == "AT" or code == "AUT":
+        return "اتریش"
+    if code == "PL" or code == "POL":
+        return "لهستان"
+    if code == "GR" or code == "GRC":
+        return "یونان"
+    if code == "EG" or code == "EGY":
+        return "مصر"
+    if code == "QA" or code == "QAT":
+        return "قطر"
+    if code == "KW" or code == "KWT":
+        return "کویت"
+    if code == "OM" or code == "OMN":
+        return "عمان"
+    if code == "BH" or code == "BHR":
+        return "بحرین"
+    if code == "JO" or code == "JOR":
+        return "اردن"
+    if code == "LB" or code == "LBN":
+        return "لبنان"
+    if code == "SY" or code == "SYR":
+        return "سوریه"
+    if code == "YE" or code == "YEM":
+        return "یمن"
+    if code == "AZ" or code == "AZE":
+        return "آذربایجان"
+    if code == "GE" or code == "GEO":
+        return "گرجستان"
+    if code == "AM" or code == "ARM":
+        return "ارمنستان"
+    if code == "KZ" or code == "KAZ":
+        return "قزاقستان"
+    if code == "UZ" or code == "UZB":
+        return "ازبکستان"
+    if code == "TM" or code == "TKM":
+        return "ترکمنستان"
+    if code == "BR" or code == "BRA":
+        return "برزیل"
+    if code == "MX" or code == "MEX":
+        return "مکزیک"
+    if code == "AR" or code == "ARG":
+        return "آرژانتین"
+    if code == "ZA" or code == "ZAF":
+        return "آفریقای جنوبی"
+    if code == "NG" or code == "NGA":
+        return "نیجریه"
+    if code == "KR" or code == "KOR":
+        return "کره جنوبی"
+    if code == "SG" or code == "SGP":
+        return "سنگاپور"
+    if code == "MY" or code == "MYS":
+        return "مالزی"
+    if code == "ID" or code == "IDN":
+        return "اندونزی"
+    if code == "TH" or code == "THA":
+        return "تایلند"
+    if code == "PH" or code == "PHL":
+        return "فیلیپین"
+    if code == "VN" or code == "VNM":
+        return "ویتنام"
+    if code == "BD" or code == "BGD":
+        return "بنگلادش"
+    if code == "LK" or code == "LKA":
+        return "سری‌لانکا"
+    if code == "NP" or code == "NPL":
+        return "نپال"
+    if code == "MA" or code == "MAR":
+        return "مراکش"
+    if code == "DZ" or code == "DZA":
+        return "الجزایر"
+    if code == "TN" or code == "TUN":
+        return "تونس"
+    if code == "LY" or code == "LBY":
+        return "لیبی"
+    if code == "SD" or code == "SDN":
+        return "سودان"
+    if code == "ET" or code == "ETH":
+        return "اتیوپی"
+    if code == "KE" or code == "KEN":
+        return "کنیا"
+    if code == "GH" or code == "GHA":
+        return "غنا"
+    if code == "PT" or code == "PRT":
+        return "پرتغال"
+    if code == "BE" or code == "BEL":
+        return "بلژیک"
+    if code == "DK" or code == "DNK":
+        return "دانمارک"
+    if code == "NO" or code == "NOR":
+        return "نروژ"
+    if code == "FI" or code == "FIN":
+        return "فنلاند"
+    if code == "IE" or code == "IRL":
+        return "ایرلند"
+    if code == "CZ" or code == "CZE":
+        return "چک"
+    if code == "SK" or code == "SVK":
+        return "اسلواکی"
+    if code == "HU" or code == "HUN":
+        return "مجارستان"
+    if code == "RO" or code == "ROU":
+        return "رومانی"
+    if code == "BG" or code == "BGR":
+        return "بلغارستان"
+    if code == "UA" or code == "UKR":
+        return "اوکراین"
+    if code == "BY" or code == "BLR":
+        return "بلاروس"
+    if code == "IL" or code == "ISR":
+        return "اسرائیل"
+    if code == "NZ" or code == "NZL":
+        return "نیوزیلند"
+    if code == "CL" or code == "CHL":
+        return "شیلی"
+    if code == "CO" or code == "COL":
+        return "کلمبیا"
+    if code == "PE" or code == "PER":
+        return "پرو"
+    if code == "VE" or code == "VEN":
+        return "ونزوئلا"
+    return code
+
+# مکان خودکار: نخست کشور صادرکنندهٔ مدرک از نوار MRZ، سپس تابعیت،
+# و اگر هیچ‌کدام نبود کد کشور انتخاب‌شده در فرم
+fn resolve_location(m: Option[Mrz], fallback: Str) -> PersonLoc:
+    var code = ""
+    var source = ""
+    match m:
+        Some(mrz):
+            if len(mrz.country) == 2 or len(mrz.country) == 3:
+                code = mrz.country
+                source = "کشور صادرکنندهٔ مدرک در نوار MRZ"
+            elif len(mrz.nationality) == 2 or len(mrz.nationality) == 3:
+                code = mrz.nationality
+                source = "تابعیت ثبت‌شده در نوار MRZ"
+        None:
+            code = ""
+    if len(code) == 0 and len(fallback) > 0:
+        code = fallback
+        source = "تشخیص خودکار کشور از فرم یا موقعیت شبکه"
+    if len(source) == 0:
+        source = "نامشخص"
+    return PersonLoc(code, country_name(code), source)
+
+# جست‌وجو میان همهٔ مدارک ثبت‌شدهٔ دنیا که سایت می‌فرستد: به ترتیب اثر انگشت تصویر،
+# اثر انگشت هویتی فرد، شمارهٔ مدرک؛ مدارک تکراری از همین سه راه رد می‌شوند
+fn registry_match(reg: Json, hash: Str, number: Str, fp: Str) -> Option[KycMatch]:
     for it in json_arr_of(json_field(reg, "docs")):
         let h = json_text_of(it, "hash")
         if len(hash) > 0 and len(h) > 0 and h == hash:
             return Some(KycMatch(json_text_of(it, "username"), json_text_of(it, "docType"),
                 "همان تصویر پیش‌تر با مدرک «" + json_text_of(it, "docType") + "» ثبت شده است",
                 "اثر انگشت تصویر"))
+        let fpd = json_text_of(it, "fingerprint")
+        if len(fp) > 0 and len(fpd) > 0 and fpd == fp:
+            return Some(KycMatch(json_text_of(it, "username"), json_text_of(it, "docType"),
+                "اثر انگشت هویتی همین فرد پیش‌تر با مدرک دیگری ثبت شده است",
+                "اثر انگشت هویتی فرد"))
         let dn = json_text_of(it, "docNumber")
         if len(number) > 3 and len(dn) > 3 and dn == number:
             return Some(KycMatch(json_text_of(it, "username"), json_text_of(it, "docType"),
                 "شمارهٔ مدرک در فهرست مدارک هست", "شمارهٔ مدرک"))
     for it in json_arr_of(json_field(reg, "users")):
+        let fpd = json_text_of(it, "fingerprint")
+        if len(fp) > 0 and len(fpd) > 0 and fpd == fp:
+            return Some(KycMatch(json_text_of(it, "username"), json_text_of(it, "docType"),
+                "این فرد پیش‌تر در سایت با مدرک دیگری ثبت‌نام کرده است",
+                "اثر انگشت هویتی فرد"))
         let dn = json_text_of(it, "docNumber")
         if len(number) > 3 and len(dn) > 3 and dn == number:
             return Some(KycMatch(json_text_of(it, "username"), json_text_of(it, "docType"),
@@ -249,6 +472,8 @@ pub struct KycResult:
     image: PhotoInfo
     mrz: Option[Mrz]
     kyc_match: Option[KycMatch]
+    location: PersonLoc
+    fingerprint: Str
     checks: [Str]
     phases_ms: [Int]
     total_ms: Int
@@ -264,8 +489,8 @@ fn phase_ms_list(starts: [Int]) -> [Int]:
         i = i + 1
     return out
 
-# اجرای کامل: تصویر، متن MRZ اختیاری و فهرست مدارک/کاربران اختیاری
-pub fn kyc_scan(image_path: Str, mrz_text: Str, registry_text: Str) -> KycResult:
+# اجرای کامل: تصویر، متن MRZ اختیاری، فهرست مدارک/کاربران اختیاری و کد کشور فرم
+pub fn kyc_scan(image_path: Str, mrz_text: Str, registry_text: Str, fallback_country: Str) -> KycResult:
     let t0 = time_ms()
     let img = photo_info(image_path)
     let t1 = time_ms()
@@ -285,7 +510,9 @@ pub fn kyc_scan(image_path: Str, mrz_text: Str, registry_text: Str) -> KycResult
             mrz.number
         None:
             ""
-    let mt = registry_match(reg, img.hash, number)
+    let loc = resolve_location(m, fallback_country)
+    let fp = person_fingerprint(number, loc.code, "نوار")
+    let mt = registry_match(reg, img.hash, number, fp)
     let t3 = time_ms()
     var checks: [Str] = []
     checks.push("نوع تصویر: " + img.kind)
@@ -305,13 +532,16 @@ pub fn kyc_scan(image_path: Str, mrz_text: Str, registry_text: Str) -> KycResult
             checks.push("یافته: " + mt.who + " — " + mt.detail)
         None:
             checks.push("در فهرست مدارک و کاربران هیچ نشانی از این مدرک نیست")
+    if len(fp) > 0:
+        checks.push("اثر انگشت هویتی فرد: " + fp)
+    checks.push("مکان تشخیص‌داده‌شده: " + loc.name + " (" + loc.code + ") — " + loc.source)
     if img.ai_like:
         checks.push("احتمال ساخت هوش مصنوعی: زیاد")
     else:
         checks.push("نشانه‌های دوربین واقعی برتری دارند")
     let t4 = time_ms()
     let phases = phase_ms_list([t0, t1, t2, t3, t4])
-    return KycResult(img, m, mt, checks, phases, time_ms() - t0)
+    return KycResult(img, m, mt, loc, fp, checks, phases, time_ms() - t0)
 
 # صدا از خط فرمان سایت: سه فرمان‌خط، خروجی یک سطر JSON برای صفحهٔ اسکن
 fn main():
@@ -326,7 +556,10 @@ fn main():
         let p = arg(3)
         if len(p) > 0:
             reg_text = read_file(p)
-    let r = kyc_scan(image_path, mrz_text, reg_text)
+    var fallback_country = ""
+    if arg_count() >= 5:
+        fallback_country = arg(4)
+    let r = kyc_scan(image_path, mrz_text, reg_text, fallback_country)
     var mrz_json = "null"
     match r.mrz:
         Some(m):
@@ -352,7 +585,9 @@ fn main():
     let image_json = json_write(json_object(["kind", "size", "hash", "exif", "ai_like"],
         [json_string(r.image.kind), json_number(float(r.image.size)), json_string(r.image.hash),
          json_string(yes_no(r.image.exif)), json_string(yes_no(r.image.ai_like))]))
-    let out = "{\"image\":" + image_json + ",\"mrz\":" + mrz_json + ",\"match\":" + match_json + ",\"ai_reasons\":" + reasons + ",\"checks\":" + checks + ",\"phases_ms\":" + phases + ",\"total_ms\":" + str(r.total_ms) + "}"
+    let person_json = "{\"fingerprint\":\"" + r.fingerprint + "\"}"
+    let location_json = "{\"code\":\"" + r.location.code + "\",\"name\":\"" + r.location.name + "\",\"source\":\"" + r.location.source + "\"}"
+    let out = "{\"image\":" + image_json + ",\"mrz\":" + mrz_json + ",\"match\":" + match_json + ",\"person\":" + person_json + ",\"location\":" + location_json + ",\"ai_reasons\":" + reasons + ",\"checks\":" + checks + ",\"phases_ms\":" + phases + ",\"total_ms\":" + str(r.total_ms) + "}"
     print(out)
 
 fn contains_str(xs: [Str], v: Str) -> Bool:
