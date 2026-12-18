@@ -13,6 +13,9 @@
 #   wrapped_row_lines(cells, ws, aligns, sep) # سطرهای یک ردیف پس از پیچیدن خانه‌ها
 #   render_table_wrapped_sep(head, rows, max_width, floor_w, sep) # همان با جداکنندهٔ دلخواه
 #   render_table_wrapped(head, rows, max_width, floor_w) # جدول با پیچیدن خانه‌ها به‌جای بریدن
+#   col_values(rows, c)               # خانه‌های یک ستون
+#   select_cols(rows, idxs)           # نگه‌داشتن چند ستون به ترتیب دلخواه
+#   transpose_table(rows)             # جابه‌جایی سطر و ستون
 # قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون
 # با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،
 # پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم
@@ -352,3 +355,32 @@ fn render_table_wrapped_sep(head: [Str], rows: [[Str]], max_width: Int, floor_w:
 
 fn render_table_wrapped(head: [Str], rows: [[Str]], max_width: Int, floor_w: Int) -> Str:
     return render_table_wrapped_sep(head, rows, max_width, floor_w, " | ")
+
+# ——— بریدن ستون‌ها و ترانهاده ———
+
+# خانه‌های یک ستون از همهٔ ردیف‌ها؛ ردیف کوتاه‌تر از آن ستون خانهٔ تهی می‌دهد
+fn col_values(rows: [[Str]], c: Int) -> [Str]:
+    var out: [Str] = []
+    for r in rows:
+        out.push(cell_at(r, c))
+    return out
+
+# ستون‌های هر ردیف به ترتیب idxs؛ اندیس بیرون از ردیف خانهٔ تهی می‌شود
+fn select_cols(rows: [[Str]], idxs: [Int]) -> [[Str]]:
+    var out: [[Str]] = []
+    for r in rows:
+        var nr: [Str] = []
+        for i in idxs:
+            nr.push(cell_at(r, i))
+        out.push(nr)
+    return out
+
+# جابه‌جایی سطر و ستون: ردیف c ام نتیجه، ستون c ام ورودی است؛ تعداد ستون‌ها بیشترین طول ردیف است
+fn transpose_table(rows: [[Str]]) -> [[Str]]:
+    let n = col_count(rows)
+    var out: [[Str]] = []
+    var c = 0
+    while c < n:
+        out.push(col_values(rows, c))
+        c = c + 1
+    return out
