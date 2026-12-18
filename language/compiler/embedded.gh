@@ -42045,6 +42045,7 @@ fn emb_78() -> Str:
     p.push("#   col_values(rows, c)               # خانه‌های یک ستون")
     p.push("#   select_cols(rows, idxs)           # نگه‌داشتن چند ستون به ترتیب دلخواه")
     p.push("#   transpose_table(rows)             # جابه‌جایی سطر و ستون")
+    p.push("#   sort_rows_by(rows, c, numeric, desc) # مرتب‌سازی ردیف‌ها با یک ستون (پایدار)")
     p.push("# قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون")
     p.push("# با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،")
     p.push("# پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم")
@@ -42413,6 +42414,26 @@ fn emb_78() -> Str:
     p.push("        out.push(col_values(rows, c))")
     p.push("        c = c + 1")
     p.push("    return out")
+    p.push("")
+    p.push("# ——— مرتب‌سازی ردیف‌ها با یک ستون ———")
+    p.push("")
+    p.push("# مقایسهٔ دو خانه: با numeric دو عدد صحیح عددی مقایسه می‌شوند، عدد پیش از متن می‌آید و")
+    p.push("# بقیه (یا numeric=false) به ترتیب کد‌نقطه‌ای مقایسه می‌شوند")
+    p.push("fn cell_less(a: Str, b: Str, numeric: Bool) -> Bool:")
+    p.push("    let an = looks_number(a)")
+    p.push("    let bn = looks_number(b)")
+    p.push("    if numeric and an and bn:")
+    p.push("        return to_int_or(a, 0) < to_int_or(b, 0)")
+    p.push("    if numeric and an != bn:")
+    p.push("        return an")
+    p.push("    return a < b")
+    p.push("")
+    p.push("# ردیف‌ها را بر اساس ستون c مرتب می‌کند و فهرست تازه می‌دهد؛ ورودی دست نمی‌خورد و")
+    p.push("# در مقادیر مساوی ترتیب اصلی ردیف‌ها می‌ماند (چه صعودی چه نزولی)")
+    p.push("fn sort_rows_by(rows: [[Str]], c: Int, numeric: Bool, desc: Bool) -> [[Str]]:")
+    p.push("    if desc:")
+    p.push("        return sort_by(rows, (a, b) => cell_less(cell_at(b, c), cell_at(a, c), numeric))")
+    p.push("    return sort_by(rows, (a, b) => cell_less(cell_at(a, c), cell_at(b, c), numeric))")
     p.push("")
     return p.join("\n")
 
@@ -53520,7 +53541,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "254920441-493710463"
+    return "69932883-255475087"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:

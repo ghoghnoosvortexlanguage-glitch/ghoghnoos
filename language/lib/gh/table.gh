@@ -16,6 +16,7 @@
 #   col_values(rows, c)               # خانه‌های یک ستون
 #   select_cols(rows, idxs)           # نگه‌داشتن چند ستون به ترتیب دلخواه
 #   transpose_table(rows)             # جابه‌جایی سطر و ستون
+#   sort_rows_by(rows, c, numeric, desc) # مرتب‌سازی ردیف‌ها با یک ستون (پایدار)
 # قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون
 # با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،
 # پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم
@@ -384,3 +385,23 @@ fn transpose_table(rows: [[Str]]) -> [[Str]]:
         out.push(col_values(rows, c))
         c = c + 1
     return out
+
+# ——— مرتب‌سازی ردیف‌ها با یک ستون ———
+
+# مقایسهٔ دو خانه: با numeric دو عدد صحیح عددی مقایسه می‌شوند، عدد پیش از متن می‌آید و
+# بقیه (یا numeric=false) به ترتیب کد‌نقطه‌ای مقایسه می‌شوند
+fn cell_less(a: Str, b: Str, numeric: Bool) -> Bool:
+    let an = looks_number(a)
+    let bn = looks_number(b)
+    if numeric and an and bn:
+        return to_int_or(a, 0) < to_int_or(b, 0)
+    if numeric and an != bn:
+        return an
+    return a < b
+
+# ردیف‌ها را بر اساس ستون c مرتب می‌کند و فهرست تازه می‌دهد؛ ورودی دست نمی‌خورد و
+# در مقادیر مساوی ترتیب اصلی ردیف‌ها می‌ماند (چه صعودی چه نزولی)
+fn sort_rows_by(rows: [[Str]], c: Int, numeric: Bool, desc: Bool) -> [[Str]]:
+    if desc:
+        return sort_by(rows, (a, b) => cell_less(cell_at(b, c), cell_at(a, c), numeric))
+    return sort_by(rows, (a, b) => cell_less(cell_at(a, c), cell_at(b, c), numeric))
