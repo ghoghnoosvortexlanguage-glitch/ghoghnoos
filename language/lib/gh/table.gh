@@ -17,6 +17,9 @@
 #   select_cols(rows, idxs)           # نگه‌داشتن چند ستون به ترتیب دلخواه
 #   transpose_table(rows)             # جابه‌جایی سطر و ستون
 #   sort_rows_by(rows, c, numeric, desc) # مرتب‌سازی ردیف‌ها با یک ستون (پایدار)
+#   filter_rows(rows, c, needle)      # ردیف‌هایی که خانهٔ ستون c «needle» را دارد (زیررشته، فارسی‌محور)
+#   find_row(rows, c, needle)         # شمارهٔ نخستین ردیف پیدا‌شده در ستون c، یا -1
+#   unique_col(rows, c)               # مقدارهای یکتای ستون c به ترتیب نخستین دیدن
 # قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون
 # با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،
 # پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم
@@ -405,3 +408,39 @@ fn sort_rows_by(rows: [[Str]], c: Int, numeric: Bool, desc: Bool) -> [[Str]]:
     if desc:
         return sort_by(rows, (a, b) => cell_less(cell_at(b, c), cell_at(a, c), numeric))
     return sort_by(rows, (a, b) => cell_less(cell_at(a, c), cell_at(b, c), numeric))
+
+# ——— پالایش، جست‌وجو و یکتا کردن ردیف‌ها ———
+
+# ردیف‌هایی که خانهٔ ستون c آن‌ها needle را به‌عنوان زیررشته دارد؛ جست‌وجو فارسی‌محور است
+# (تفاوت ی/ي، ک/ك و ارقام عربی در جست‌وجو اثری ندارد)؛ needle تهی همهٔ ردیف‌ها را می‌دهد
+fn filter_rows(rows: [[Str]], c: Int, needle: Str) -> [[Str]]:
+    var out: [[Str]] = []
+    for r in rows:
+        if fa_contains(cell_at(r, c), needle):
+            out.push(r)
+    return out
+
+# شمارهٔ نخستین ردیفی که خانهٔ ستون c آن needle را دارد؛ نبودنش -1 است
+fn find_row(rows: [[Str]], c: Int, needle: Str) -> Int:
+    var i = 0
+    while i < len(rows):
+        if fa_contains(cell_at(rows[i], c), needle):
+            return i
+        i = i + 1
+    return -1
+
+# مقدارهای یکتای ستون c به ترتیب نخستین دیدن؛ ردیف کوتاه‌تر خانهٔ تهی می‌دهد و
+# خانهٔ تهی یک بار در فهرست می‌آید
+fn unique_col(rows: [[Str]], c: Int) -> [Str]:
+    var out: [Str] = []
+    var seen: [Str] = []
+    for r in rows:
+        let v = cell_at(r, c)
+        var dup = false
+        for s in seen:
+            if s == v:
+                dup = true
+        if not dup:
+            seen.push(v)
+            out.push(v)
+    return out
