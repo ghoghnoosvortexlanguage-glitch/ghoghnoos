@@ -593,6 +593,27 @@ global wb_last_data = 0
 global wb_proxy = ""
 global wb_pfd = -1
 global wb_phead = ""
+global wb_socks_asked = false
+
+# آغاز گفت‌وگوی SOCKS5 بی‌انتظار: اتصال به راه‌یاب و فرستادن پیش‌درود (روش ۰ = بی‌رمز)؛ پاسخ در گام‌های web_done خوانده می‌شود
+fn web_socks_start(proxy: Str) -> Int:
+    let authority = web_authority(proxy, 1080)
+    if authority == "":
+        web_last_error = "invalid proxy address"
+        return -1
+    let proxy_parts = split_text_by(authority, "\n")
+    var pip = proxy_parts[0]
+    if pip == "localhost":
+        pip = "127.0.0.1"
+    let fd = tcp_connect(pip, int(proxy_parts[1]), 3000)
+    if fd < 0:
+        web_last_error = "no connection to the proxy " + proxy
+        return -1
+    if not tcp_send(fd, bytes_from([5, 1, 0])):
+        tcp_close(fd)
+        web_last_error = "no connection to the proxy " + proxy
+        return -1
+    return fd
 
 # اتصال نگه‌داشته (keep-alive): پس از پاسخ کامل، اتصال TLS باز می‌ماند تا درخواست بعدی به
 # همان میزبان بی‌دست‌دادن تازه فرستاده شود. اگر سرور در فاصله اتصال را بسته باشد و چیزی
@@ -656,23 +677,24 @@ fn web_keep_hold(host: Str, port: Int, got: Str):
 # starts the connection to the current address (or through the proxy); false when it could not even start
 fn wb_start() -> Bool:
     if wb_proxy == "":
-        var connect_timeout = wb_timeout
+        var connect_timeout = min(wb_timeout, 4000)
         if wb_ai == 0 and len(wb_addrs) > 1:
             connect_timeout = min(wb_timeout, 250)
         return tls_begin_with_timeouts(wb_addrs[wb_ai], wb_port, wb_host, connect_timeout, wb_timeout)
+    if starts_with(wb_proxy, "socks5://"):
+        # بی‌انتظار: پیش‌درود همین‌جا فرستاده می‌شود و پاسخ در گام‌های «socks» خوانده می‌شود تا پنجره نایستد
+        wb_pfd = web_socks_start(byte_slice(wb_proxy, 9, byte_len(wb_proxy) - 9))
+        if wb_pfd < 0:
+            tls_error = web_last_error
+            return false
+        wb_phead = ""
+        wb_socks_asked = false
+        wb_stage = "socks"
+        return true
     wb_pfd = web_tunnel_begin(wb_proxy, wb_host, wb_port, wb_timeout)
     if wb_pfd < 0:
         tls_error = web_last_error
         return false
-    if starts_with(wb_proxy, "socks5://"):
-        # the socks5 handshake finished inside begin: go straight to the site's TLS
-        let fd = wb_pfd
-        wb_pfd = -1
-        wb_stage = "handshake"
-        if not tls_begin_on(fd, wb_host, wb_timeout):
-            tls_error = web_last_error
-            return false
-        return true
     wb_phead = ""
     wb_stage = "proxy"
     return true
@@ -859,6 +881,53 @@ fn web_done() -> Bool:
     if time_ms() > wb_end:
         if not wb_next_address("no answer in time"):
             return true
+        return false
+    if wb_stage == "socks":
+        while true:
+            let part = tcp_recv(wb_pfd, 0)
+            if part == "":
+                break
+            wb_phead = wb_phead + part
+        if not wb_socks_asked:
+            if len(wb_phead) >= 2:
+                if byte_at(wb_phead, 0) != 5 or byte_at(wb_phead, 1) != 0:
+                    tcp_close(wb_pfd)
+                    wb_pfd = -1
+                    if not wb_next_address("the proxy did not accept the socks greeting"):
+                        return true
+                    return false
+                let ask = bytes_from([5, 1, 0, 3, byte_len(wb_host)]) + wb_host + bytes_from([wb_port / 256, wb_port % 256])
+                if not tcp_send(wb_pfd, ask):
+                    tcp_close(wb_pfd)
+                    wb_pfd = -1
+                    if not wb_next_address("no connection to the proxy"):
+                        return true
+                    return false
+                wb_socks_asked = true
+                wb_phead = ""
+        else:
+            let total = web_socks_total(wb_phead)
+            if total < 0:
+                tcp_close(wb_pfd)
+                wb_pfd = -1
+                if not wb_next_address("the proxy gave an unknown socks answer"):
+                    return true
+                return false
+            if total > 0 and len(wb_phead) >= total:
+                if byte_at(wb_phead, 1) != 0:
+                    tcp_close(wb_pfd)
+                    wb_pfd = -1
+                    if not wb_next_address("the proxy refused the way"):
+                        return true
+                    return false
+                let fd = wb_pfd
+                wb_pfd = -1
+                wb_stage = "handshake"
+                if not tls_begin_on(fd, wb_host, wb_timeout):
+                    if not wb_next_address(tls_error):
+                        return true
+                    return false
+                return false
         return false
     if wb_stage == "proxy":
         while true:
