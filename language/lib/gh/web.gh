@@ -15,10 +15,14 @@ global web_last_status = -1
 global web_stall_ms = 8000
 # true once the request went out on the current address: only GET and HEAD may then be sent again on another one
 global web_req_sent = false
+# forces every name through this proxy when not empty ("socks5://127.0.0.1:9050" or "http://host:port")
+global web_proxy_force = ""
 
-# ---------------- the system proxy (https_proxy / no_proxy, like the other programs of the system) ----------------
-# Only http:// proxies, through CONNECT: the TLS connection and every certificate check still run end to end with the
-# site, so the proxy sees only the name and the amount of data. Local addresses never go through it.
+# ---------------- the system proxy (https_proxy / all_proxy / no_proxy, like the other programs of the system) ----
+# http:// proxies are asked through CONNECT; socks5:// proxies (and the short socks://) speak SOCKS5 and get the site's
+# name, not its address, so the name is resolved at the proxy side. The TLS connection and every certificate check
+# still run end to end with the site, so the proxy sees only the name and the amount of data. Local addresses never
+# go through it.
 fn web_env2(a: Str, b: Str) -> Str:
     if env(a) != "":
         return env(a)
@@ -26,13 +30,24 @@ fn web_env2(a: Str, b: Str) -> Str:
 
 # "host:port" of the proxy for this name, or ""
 fn web_proxy(host: Str) -> Str:
-    var p = trim(web_env2("https_proxy", "HTTPS_PROXY"))
+    var p = web_proxy_force
+    if p == "":
+        p = trim(web_env2("https_proxy", "HTTPS_PROXY"))
+        if p == "":
+            p = trim(web_env2("all_proxy", "ALL_PROXY"))
     if p == "" or host == "localhost" or starts_with(host, "127.") or host == "::1":
         return ""
+    var socks = false
     if starts_with(p, "http://"):
         p = byte_slice(p, 7, byte_len(p) - 7)
+    elif starts_with(p, "socks5://"):
+        socks = true
+        p = byte_slice(p, 9, byte_len(p) - 9)
+    elif starts_with(p, "socks://"):
+        socks = true
+        p = byte_slice(p, 8, byte_len(p) - 8)
     elif contains(p, "://"):
-        # socks and others are not spoken here: go direct
+        # other schemes are not spoken here: go direct
         return ""
     let at = byte_find(p, "@", 0)
     if at >= 0:
@@ -41,7 +56,10 @@ fn web_proxy(host: Str) -> Str:
     let sl = byte_find(p, "/", 0)
     if sl >= 0:
         p = byte_slice(p, 0, sl)
-    let proxy_authority = web_authority(p, 80)
+    var dport = 80
+    if socks:
+        dport = 1080
+    let proxy_authority = web_authority(p, dport)
     if proxy_authority == "":
         return ""
     let proxy_parts = split_text_by(proxy_authority, "\n")
@@ -60,6 +78,8 @@ fn web_proxy(host: Str) -> Str:
             n = byte_slice(n, 1, byte_len(n) - 2)
         if n != "" and (h == n or ends_with(h, "." + n)):
             return ""
+    if socks:
+        return "socks5://" + p
     return p
 
 fn split_text_by(s: Str, sep: Str) -> [Str]:
@@ -68,11 +88,90 @@ fn split_text_by(s: Str, sep: Str) -> [Str]:
         out.push(part(s, sep, k))
     return out
 
+# total bytes of a socks5 answer once its head is known: 0 not known yet, -1 a type not spoken here
+fn web_socks_total(got: Str) -> Int:
+    if len(got) < 5:
+        return 0
+    let atyp = byte_at(got, 3)
+    if atyp == 1:
+        return 10
+    if atyp == 4:
+        return 22
+    if atyp == 3:
+        return 7 + byte_at(got, 4)
+    return -1
+
+# exactly want bytes from the proxy before end_ms; "" when it did not answer in time
+fn web_socks_read(fd: Int, want: Int, end_ms: Int) -> Str:
+    var got = ""
+    while len(got) < want:
+        let left = end_ms - time_ms()
+        if left <= 0:
+            return ""
+        let part = tcp_recv(fd, max(1, left))
+        if part != "":
+            got = got + part
+    return got
+
+# the whole SOCKS5 handshake on a new connection: method 0 (no password), then CONNECT with the name itself
+# (type 3) so the name is resolved at the proxy side and no local lookup is needed for a blocked name
+fn web_socks_tunnel(proxy: Str, host: Str, port: Int, timeout_ms: Int, full: Str) -> Int:
+    let authority = web_authority(proxy, 1080)
+    if authority == "":
+        web_last_error = "invalid proxy address"
+        return -1
+    let proxy_parts = split_text_by(authority, "\n")
+    var pip = proxy_parts[0]
+    if pip == "localhost":
+        pip = "127.0.0.1"
+    let fd = tcp_connect(pip, int(proxy_parts[1]), timeout_ms)
+    if fd < 0:
+        web_last_error = "no connection to the proxy " + full
+        return -1
+    let end = time_ms() + timeout_ms
+    if not tcp_send(fd, bytes_from([5, 1, 0])):
+        tcp_close(fd)
+        web_last_error = "no connection to the proxy " + full
+        return -1
+    let g = web_socks_read(fd, 2, end)
+    if len(g) < 2 or byte_at(g, 0) != 5 or byte_at(g, 1) != 0:
+        tcp_close(fd)
+        web_last_error = "the proxy did not accept the socks greeting: " + full
+        return -1
+    let ask = bytes_from([5, 1, 0, 3, byte_len(host)]) + host + bytes_from([port / 256, port % 256])
+    if not tcp_send(fd, ask):
+        tcp_close(fd)
+        web_last_error = "no connection to the proxy " + full
+        return -1
+    var got = ""
+    while true:
+        let left = end - time_ms()
+        if left <= 0:
+            got = ""
+            break
+        let part = tcp_recv(fd, max(1, left))
+        if part != "":
+            got = got + part
+        let total = web_socks_total(got)
+        if total < 0:
+            got = ""
+            break
+        if total > 0 and len(got) >= total:
+            break
+    if len(got) < 2 or byte_at(got, 1) != 0:
+        tcp_close(fd)
+        web_last_error = "the proxy refused the way: " + full
+        return -1
+    return fd
+
 # opens the proxy and asks it for host:port; the socket, or -1 (web_last_error set). Waits at most timeout_ms.
+# For socks5 the whole handshake happens inside web_tunnel_begin, so the socket is ready as returned.
 fn web_tunnel(proxy: Str, host: Str, port: Int, timeout_ms: Int) -> Int:
     let fd = web_tunnel_begin(proxy, host, port, timeout_ms)
     if fd < 0:
         return -1
+    if starts_with(proxy, "socks5://"):
+        return fd
     let end = time_ms() + timeout_ms
     var got = ""
     while time_ms() < end:
@@ -88,6 +187,8 @@ fn web_tunnel(proxy: Str, host: Str, port: Int, timeout_ms: Int) -> Int:
     return -1
 
 fn web_tunnel_begin(proxy: Str, host: Str, port: Int, timeout_ms: Int) -> Int:
+    if starts_with(proxy, "socks5://"):
+        return web_socks_tunnel(byte_slice(proxy, 9, byte_len(proxy) - 9), host, port, timeout_ms, proxy)
     let authority = web_authority(proxy, 80)
     if authority == "":
         web_last_error = "invalid proxy address"
@@ -563,6 +664,15 @@ fn wb_start() -> Bool:
     if wb_pfd < 0:
         tls_error = web_last_error
         return false
+    if starts_with(wb_proxy, "socks5://"):
+        # the socks5 handshake finished inside begin: go straight to the site's TLS
+        let fd = wb_pfd
+        wb_pfd = -1
+        wb_stage = "handshake"
+        if not tls_begin_on(fd, wb_host, wb_timeout):
+            tls_error = web_last_error
+            return false
+        return true
     wb_phead = ""
     wb_stage = "proxy"
     return true
