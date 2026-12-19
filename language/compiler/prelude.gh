@@ -5183,6 +5183,8 @@ fn __x_translate(e: Str) -> Str:
             kind = "down"
         return kind + ":" + str(x) + ":" + str(y) + ":" + str(b)
     if t == 6:
+        __x_root_x = __rds16(e, 20)
+        __x_root_y = __rds16(e, 22)
         return "move:" + str(__rds16(e, 24)) + ":" + str(__rds16(e, 26))
     if t == 12:
         __x_full = true
@@ -5452,13 +5454,86 @@ fn clipboard_get(site: Str) -> Str:
     let n = __rd32(r, 16) * (__imax(__byte(r, 1), 8) / 8)
     return __lossy(__str_slice(r, 32, __imin(n, __blen(r) - 32)))
 
+# Moves the window with ConfigureWindow (opcode 12, value-mask 3 = x|y)
+fn __x_win_move(x: Int, y: Int):
+    var b = __sb_new(16)
+    b = __le(b, __x_win, 4)
+    b = __le(b, 3, 2)
+    b = __le(b, 0, 2)
+    b = __le(b, x & 65535, 4)
+    b = __le(b, y & 65535, 4)
+    __x_send(12, 0, b)
+
+# The window's top-left corner in screen coordinates: TranslateCoordinates (opcode 40), reply dst-x at 8, dst-y at 10
+fn __x_win_pos() -> [Int]:
+    var b = __sb_new(16)
+    b = __le(b, __x_win, 4)
+    b = __le(b, __x_root, 4)
+    b = __le(b, 0, 2)
+    b = __le(b, 0, 2)
+    b = __le(b, 0, 2)
+    b = __le(b, 0, 2)
+    __x_send(40, 0, b)
+    let r = __x_reply()
+    if __blen(r) < 32:
+        return [0, 0]
+    return [__rds16(r, 8), __rds16(r, 10)]
+
+# GrabPointer (opcode 26): owner-events 0, event-mask 8|64 = ButtonRelease|PointerMotion, both modes 1 = Async
+fn __x_grab() -> Bool:
+    var b = __sb_new(20)
+    b = __le(b, __x_win, 4)
+    b = __le(b, 72, 2)
+    b = __sb_byte(b, 1)
+    b = __sb_byte(b, 1)
+    b = __le(b, 0, 4)
+    b = __le(b, 0, 4)
+    b = __le(b, 0, 4)
+    __x_send(26, 0, b)
+    let r = __x_reply()
+    return __blen(r) >= 32 and __byte(r, 1) == 0
+
+# Moves the window while the pointer is held: the window follows the pointer until the button is released.
+# It is driven here (pointer grab + motion events + ConfigureWindow) rather than asking the window manager,
+# so it works with any window manager, including ones that ignore the moveresize request.
 fn win_drag(site: Str):
     __need_canvas(site)
     if __x_win == 0:
         return
     __x_send(27, 0, __l32(0))
-    let a = __x_atom("_NET_WM_MOVERESIZE")
-    __x_client_msg(a, [__x_root_x & 4294967295, __x_root_y & 4294967295, 8, 1, 1])
+    if not __x_grab():
+        return
+    let pos = __x_win_pos()
+    let wx = pos[0]
+    let wy = pos[1]
+    let sx = __x_root_x
+    let sy = __x_root_y
+    var lastx = wx
+    var lasty = wy
+    var done = false
+    let deadline = time_ms() + 60000
+    while not done:
+        let p = __x_packet(true)
+        if __blen(p) == 0:
+            break
+        if time_ms() > deadline:
+            break
+        let t = __byte(p, 0) & 127
+        if t == 6:
+            # MotionNotify: root_x at 20, root_y at 22
+            let nx = wx + __rds16(p, 20) - sx
+            let ny = wy + __rds16(p, 22) - sy
+            if nx != lastx or ny != lasty:
+                lastx = nx
+                lasty = ny
+                __x_win_move(nx, ny)
+        elif t == 5:
+            # ButtonRelease: detail 1 is the first button
+            if __byte(p, 1) == 1:
+                done = true
+        elif t != 1 and t != 0:
+            __x_events.push(__str_slice(p, 0, 32))
+    __x_send(27, 0, __l32(0))
 
 fn win_minimize(site: Str):
     __need_canvas(site)
