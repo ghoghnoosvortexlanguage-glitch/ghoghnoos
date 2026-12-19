@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`.
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate (مرجع ۴۲۸) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`.
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -17876,6 +17876,38 @@ for r in sort_rows_by_num(rows, 1, true):
 - در هر دو حالت TLS و همهٔ بررسی‌های گواهی سرتاسری با خود سایت انجام می‌شود و راه‌یاب فقط نام و حجم داده را می‌بیند.
 - `web_proxy_force` (رشتهٔ سراسری، پیش‌فرض `""`) — اگر مقدار بگیرد، همهٔ نام‌های غیرمحلی از همان راه‌یاب می‌روند و متغیرهای محیطی نادیده گرفته می‌شوند؛ برای برنامه‌ای که می‌خواهد پس از شکست راه مستقیم خودش راه‌یاب محلی (مثلاً تور روی `socks5://127.0.0.1:9050`) را امتحان کند.
 - در راه بی‌انتظار (`web_begin` و گام‌های `web_done`) دست‌دادن SOCKS5 هم بی‌انتظار است: `web_begin` بی‌درنگ برمی‌گردد و پاسخ راه‌یاب در گام‌های بعدی خوانده می‌شود، پس پنجرهٔ برنامه هنگام رفتن از راه‌یاب نمی‌ایستد. اتصال مستقیم هم در آغاز حداکثر ۴ ثانیه منتظر می‌ماند تا نشانی‌ای که پاسخ نمی‌دهد پنجره را طولانی نگه ندارد.
+
+## مرجع ۴۲۸ — `Content-Encoding: deflate` در `gh.web`
+
+`gh.web` در سرصفحهٔ درخواست `Accept-Encoding: gzip, deflate` می‌فرستد. اگر پاسخ با `Content-Encoding: deflate` (یا `x-deflate`) بیاید، بدنه پیش از برگشتن باز می‌شود:
+
+- نخست جریان zlib (RFC 1950، با سرصفحهٔ دو بایتی و Adler-32 پایانی) امتحان می‌شود؛ اگر باز نشد، جریان خام DEFLATE (RFC 1951) امتحان می‌شود، چون بعضی سرورها بدون پوشش zlib می‌فرستند.
+- سقف اندازهٔ بدنه (`web_max_body`) روی بدنهٔ بازشده اعمال می‌شود.
+- اگر هیچ‌کدام باز نشود، `web_decode_body` رشتهٔ خالی برمی‌گرداند و `web_error()` پیام «broken deflate answer» را می‌دهد.
+- `gzip` و `x-gzip` مثل پیش باز می‌شوند و `identity` یا سرصفحهٔ خالی بدنه را دست‌نخورده برمی‌گرداند؛ هر کدگذاری دیگر با «content-encoding not supported» رد می‌شود.
+
+```ghoghnoos
+import gh.web
+import gh.deflate
+
+let text = "سلام ققنوس — متن آزمایشی برای deflate"
+let h = "HTTP/1.1 200 OK\r\nContent-Encoding: deflate\r\n"
+let z = zlib_compress(text, 6)
+print(web_decode_body(z, h) == text)
+let raw = bytes_from(deflate_compress_bytes(text, 6))
+print(web_decode_body(raw, h) == text)
+print(web_decode_body("x", "HTTP/1.1 200 OK\r\nContent-Encoding: br\r\n") == "")
+print(web_error())
+print(web_decode_body(text, "") == text)
+```
+
+```text
+true
+true
+true
+content-encoding not supported: br
+true
+```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 

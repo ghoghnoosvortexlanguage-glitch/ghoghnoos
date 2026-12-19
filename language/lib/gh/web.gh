@@ -319,7 +319,7 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
     if starts_with(url, "http://"):
         var hdrs = headers
         if byte_find(lower(hdrs), "accept-encoding", 0) < 0:
-            hdrs = hdrs + "Accept-Encoding: gzip\r\n"
+            hdrs = hdrs + "Accept-Encoding: gzip, deflate\r\n"
         let b = http_request(method, url, hdrs, body, timeout_ms)
         web_last_status = http_status()
         web_last_headers = http_headers()
@@ -359,7 +359,7 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
         if not h.is_empty():
             req = req + h + "\r\n"
     if byte_find(lower(headers), "accept-encoding", 0) < 0:
-        req = req + "Accept-Encoding: gzip\r\n"
+        req = req + "Accept-Encoding: gzip, deflate\r\n"
     if not body.is_empty() or method == "POST" or method == "PUT":
         req = req + "Content-Length: " + str(byte_len(body)) + "\r\n"
     req = req + "\r\n" + body
@@ -557,13 +557,33 @@ fn web_parse(r: Str) -> Str:
         p = crlf + 2 + n + 2
     return web_decode_body(parts.join(""), lower(head))
 
-# a body sent with Content-Encoding: gzip (we ask for it with Accept-Encoding) is unpacked here, so the caller
-# always sees plain bytes; the cap on the size applies to the unpacked answer
+# a body sent with Content-Encoding: gzip or deflate (we ask for them with Accept-Encoding) is unpacked here, so the
+# caller always sees plain bytes; the cap on the size applies to the unpacked answer
 fn web_decode_body(body: Str, head_text: Str) -> Str:
     let hl = replace(lower(head_text), "\n", "\r\n")
     let ce = trim(header_value(hl, "content-encoding"))
     if ce == "" or ce == "identity" or body.is_empty():
         return body
+    if ce == "deflate" or ce == "x-deflate":
+        # RFC 9110 names zlib (RFC 1950); a few servers send the bare DEFLATE stream, so it is tried second
+        var out = ""
+        var ok = false
+        match zlib_decompress(body):
+            Some(z):
+                out = z
+                ok = true
+            None:
+                match deflate_decompress(body):
+                    Some(d):
+                        out = d
+                        ok = true
+                    None:
+                        ok = false
+        if not ok:
+            return web_fail("broken deflate answer")
+        if byte_len(out) > web_max_body:
+            return web_fail("answer larger than " + str(web_max_body) + " bytes")
+        return out
     if ce != "gzip" and ce != "x-gzip":
         return web_fail("content-encoding not supported: " + ce)
     match gunzip(body):
@@ -825,7 +845,7 @@ fn wb_begin_now(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int)
         if not h.is_empty():
             req = req + h + "\r\n"
     if byte_find(lower(headers), "accept-encoding", 0) < 0:
-        req = req + "Accept-Encoding: gzip\r\n"
+        req = req + "Accept-Encoding: gzip, deflate\r\n"
     if not body.is_empty() or method == "POST" or method == "PUT":
         req = req + "Content-Length: " + str(byte_len(body)) + "\r\n"
     wb_req = req + "\r\n" + body
