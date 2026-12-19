@@ -29,6 +29,9 @@
 #   col_min(rows, c)                  # متن خانهٔ عددی کمینهٔ ستون c (تهی اگر عددی نباشد)
 #   col_max(rows, c)                  # متن خانهٔ عددی بیشینهٔ ستون c (تهی اگر عددی نباشد)
 #   col_avg(rows, c, places)          # میانگین دقیق خانه‌های عددی ستون c با places رقم اعشار
+#   col_median(rows, c, places)       # میانهٔ دقیق خانه‌های عددی ستون c با places رقم اعشار
+#   filter_rows_gt(rows, c, n)        # ردیف‌هایی که خانهٔ عددی ستون c آن‌ها از n بیشتر است
+#   filter_rows_lt(rows, c, n)        # ردیف‌هایی که خانهٔ عددی ستون c آن‌ها از n کمتر است
 # قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون
 # با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،
 # پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم
@@ -607,3 +610,39 @@ fn col_avg(rows: [[Str]], c: Int, places: Int) -> Str:
     if p < 0:
         p = 0
     return dec_to_str(dec_avg(xs, p))
+
+# میانهٔ دقیق خانه‌های عددی ستون c با حداکثر places رقم اعشار؛ برای شمار زوج میانگین دو خانهٔ
+# میانی است و برای شمار فرد خودِ خانهٔ میانی (بی‌گرد کردن به places)؛ ستون بی‌عدد "" می‌دهد
+fn col_median(rows: [[Str]], c: Int, places: Int) -> Str:
+    let xs = col_numbers(rows, c)
+    let n = len(xs)
+    if n == 0:
+        return ""
+    var p = places
+    if p < 0:
+        p = 0
+    let a = sort_by(xs, (x, y) => dec_cmp(x, y) < 0)
+    if n % 2 == 1:
+        return dec_to_str(a[n / 2])
+    return dec_to_str(dec_avg([a[n / 2 - 1], a[n / 2]], p))
+
+# ردیف‌هایی که خانهٔ ستون c آن‌ها عددی است و از n بیشتر است؛ ترتیب اصلی می‌ماند و
+# خانهٔ تهی، خط تیره و متن در نتیجه نمی‌آید
+fn filter_rows_gt(rows: [[Str]], c: Int, n: Int) -> [[Str]]:
+    var out: [[Str]] = []
+    let lim = dec_from_int(n)
+    for r in rows:
+        let v = trim(cell_at(r, c))
+        if looks_number(v) and dec_cmp(dec_from_str(num_plain(v)), lim) > 0:
+            out.push(r)
+    return out
+
+# ردیف‌هایی که خانهٔ ستون c آن‌ها عددی است و از n کمتر است؛ ترتیب اصلی می‌ماند
+fn filter_rows_lt(rows: [[Str]], c: Int, n: Int) -> [[Str]]:
+    var out: [[Str]] = []
+    let lim = dec_from_int(n)
+    for r in rows:
+        let v = trim(cell_at(r, c))
+        if looks_number(v) and dec_cmp(dec_from_str(num_plain(v)), lim) < 0:
+            out.push(r)
+    return out
