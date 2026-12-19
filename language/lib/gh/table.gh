@@ -32,6 +32,9 @@
 #   col_median(rows, c, places)       # میانهٔ دقیق خانه‌های عددی ستون c با places رقم اعشار
 #   filter_rows_gt(rows, c, n)        # ردیف‌هایی که خانهٔ عددی ستون c آن‌ها از n بیشتر است
 #   filter_rows_lt(rows, c, n)        # ردیف‌هایی که خانهٔ عددی ستون c آن‌ها از n کمتر است
+#   filter_rows_between(rows, c, lo, hi) # ردیف‌هایی که خانهٔ عددی ستون c بین lo و hi (شامل هر دو)
+#   sort_rows_by_num(rows, c, desc)   # مرتب‌سازی دقیق اعشاری با ستون c؛ خانهٔ نامعتبر در پایان
+#   col_count_numeric(rows, c)        # شمار خانه‌های عددی ستون c
 # قاعده‌ها: عرض با شمار نویسه است تا متن فارسی درست تراز شود؛ سطر کوتاه‌تر از سرستون
 # با خانهٔ تهی پر می‌شود؛ خانهٔ تهی یا خط تیره («-» یا «—») در تشخیص ستون عددی شمرده نمی‌شود،
 # پس ستونی که چند خانهٔ بی‌مقدار دارد هنوز می‌تواند عددی باشد؛ عدد هم با ارقام لاتین و هم
@@ -646,3 +649,46 @@ fn filter_rows_lt(rows: [[Str]], c: Int, n: Int) -> [[Str]]:
         if looks_number(v) and dec_cmp(dec_from_str(num_plain(v)), lim) < 0:
             out.push(r)
     return out
+
+# ردیف‌هایی که خانهٔ عددی ستون c بین lo و hi است (هر دو سر شامل)؛ اگر lo از hi بیشتر
+# باشد نتیجه خالی است و ترتیب اصلی ردیف‌ها می‌ماند
+fn filter_rows_between(rows: [[Str]], c: Int, lo: Int, hi: Int) -> [[Str]]:
+    var out: [[Str]] = []
+    let a = dec_from_int(lo)
+    let b = dec_from_int(hi)
+    for r in rows:
+        let v = trim(cell_at(r, c))
+        if looks_number(v):
+            let x = dec_from_str(num_plain(v))
+            if dec_cmp(x, a) >= 0 and dec_cmp(x, b) <= 0:
+                out.push(r)
+    return out
+
+# مقایسهٔ دو خانه برای sort_rows_by_num: عددها با دقت اعشاری سنجیده می‌شوند و خانهٔ
+# نامعتبر یا تهی همیشه پس از عددها می‌آید (چه صعودی چه نزولی)
+fn num_row_less(a: Str, b: Str, desc: Bool) -> Bool:
+    let av = trim(a)
+    let bv = trim(b)
+    let an = looks_number(av)
+    let bn = looks_number(bv)
+    if an and bn:
+        let d = dec_cmp(dec_from_str(num_plain(av)), dec_from_str(num_plain(bv)))
+        if desc:
+            return d > 0
+        return d < 0
+    if an != bn:
+        return an
+    return false
+
+# ردیف‌ها را با عدد اعشاری دقیق ستون c مرتب می‌کند (برخلاف sort_rows_by که فقط صحیح
+# می‌خواند)؛ پایدار است و خانهٔ نامعتبر در پایان هر دو جهت می‌ماند
+fn sort_rows_by_num(rows: [[Str]], c: Int, desc: Bool) -> [[Str]]:
+    return sort_by(rows, (a, b) => num_row_less(cell_at(a, c), cell_at(b, c), desc))
+
+# شمار خانه‌های عددی ستون c (تهی و خط تیره و متن شمرده نمی‌شوند)
+fn col_count_numeric(rows: [[Str]], c: Int) -> Int:
+    var n = 0
+    for r in rows:
+        if looks_number(trim(cell_at(r, c))):
+            n = n + 1
+    return n
