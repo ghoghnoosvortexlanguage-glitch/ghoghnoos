@@ -192,7 +192,7 @@ for m in run interp; do
     check "proxy choice per name ($m)" '[ "$out" = "$(cat language/tests/net/proxy_env.out)" ]'
 done
 out="$(https_proxy="socks5://127.0.0.1:9050" "$BIN" run language/tests/net/proxy_env.gh 2>&1 | head -1)"
-check "a socks proxy is not spoken: direct" '[ "$out" = "www.example.org -> []" ]'
+check "a socks5 proxy is kept as a socks5 proxy" '[ "$out" = "www.example.org -> [socks5://127.0.0.1:9050]" ]'
 # a server that thinks long before its first byte is not a stalled path (stall limit 300 ms, answer after 1.5 s)
 openssl s_server -accept 127.0.0.1:39445 -tls1_3 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 -groups X25519 -key "$TMP/pk.pem" -cert "$TMP/pc.pem" -www -naccept 2 > "$TMP/srv.log" 2>&1 &
 srv=$!
