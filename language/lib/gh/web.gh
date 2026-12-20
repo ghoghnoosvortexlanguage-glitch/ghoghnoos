@@ -2317,3 +2317,184 @@ pub fn sabk_pseudo_arg(sel: Str, name: Str) -> Str:
             return ""
         i += 1
     return ""
+
+# web_sabk_sel_steps(sel): a complex selector as a flat list [compound, combinator, compound, ...].
+# Combinators are ">", "+", "~" or " " (descendant); brackets, parentheses and quotes are skipped.
+fn web_sabk_sel_steps(sel: Str) -> [Str]:
+    var out: [Str] = []
+    let n = byte_len(sel)
+    var i = 0
+    var st = 0
+    var depth = 0
+    var quote = 0
+    var pending = ""
+    while i < n:
+        let c = byte_at(sel, i)
+        if quote != 0:
+            if c == 92 and i + 1 < n:
+                i += 2
+                continue
+            if c == quote:
+                quote = 0
+            i += 1
+            continue
+        if c == 34 or c == 39:
+            quote = c
+            i += 1
+            continue
+        if c == 40 or c == 91:
+            depth += 1
+            i += 1
+            continue
+        if c == 41 or c == 93:
+            if depth > 0:
+                depth -= 1
+            i += 1
+            continue
+        let iscomb = depth == 0 and (c == 62 or c == 43 or c == 126 or web_ws_byte(c))
+        if not iscomb:
+            i += 1
+            continue
+        let comp = trim(byte_slice(sel, st, i - st))
+        if comp != "":
+            if len(out) > 0 and pending != "":
+                out.push(pending)
+                pending = ""
+            out.push(comp)
+        var k = i
+        var comb = 0
+        while k < n and web_ws_byte(byte_at(sel, k)):
+            k += 1
+        if k < n:
+            let c2 = byte_at(sel, k)
+            if c2 == 62 or c2 == 43 or c2 == 126:
+                comb = c2
+                k += 1
+                while k < n and web_ws_byte(byte_at(sel, k)):
+                    k += 1
+        if len(out) > 0 and comb == 0:
+            pending = " "
+        elif comb == 62:
+            pending = ">"
+        elif comb == 43:
+            pending = "+"
+        elif comb == 126:
+            pending = "~"
+        st = k
+        i = k
+    let last = trim(byte_slice(sel, st, n - st))
+    if last != "":
+        if len(out) > 0 and pending != "":
+            out.push(pending)
+        out.push(last)
+    return out
+
+# sabk_sel_compounds(sel): the compound selectors of a complex selector in order.
+# "ul.nav > li + li a" gives ["ul.nav", "li", "li", "a"]; brackets, parentheses and quotes are skipped.
+pub fn sabk_sel_compounds(sel: Str) -> [Str]:
+    let steps = web_sabk_sel_steps(sel)
+    var out: [Str] = []
+    var i = 0
+    while i < len(steps):
+        out.push(steps[i])
+        i += 2
+    return out
+
+# sabk_sel_combinators(sel): the combinators between the compounds of a complex selector.
+# "ul.nav > li + li a" gives [">", "+", " "]; the count is one less than the compound count.
+pub fn sabk_sel_combinators(sel: Str) -> [Str]:
+    let steps = web_sabk_sel_steps(sel)
+    var out: [Str] = []
+    var i = 1
+    while i < len(steps):
+        out.push(steps[i])
+        i += 2
+    return out
+
+# web_sabk_parse_int(s): a signed decimal integer as a one-element list [value], or [] when invalid.
+fn web_sabk_parse_int(s: Str) -> [Int]:
+    let n = byte_len(s)
+    if n == 0:
+        return []
+    var i = 0
+    var sign = 1
+    if byte_at(s, 0) == 43:
+        i = 1
+    elif byte_at(s, 0) == 45:
+        sign = -1
+        i = 1
+    if i >= n:
+        return []
+    var v = 0
+    while i < n:
+        let c = byte_at(s, i)
+        if c < 48 or c > 57:
+            return []
+        v = v * 10 + (c - 48)
+        i += 1
+    var out: [Int] = []
+    out.push(sign * v)
+    return out
+
+# sabk_nth_match(expr, pos): whether a 1-based position matches an an+b form such as "2n+1".
+# expr may be "odd", "even", an integer, or an+b ("2n+1", "-n+3", "3n", " n - 2 ").
+# An invalid expression or a position below 1 gives false.
+pub fn sabk_nth_match(expr: Str, pos: Int) -> Bool:
+    if pos < 1:
+        return false
+    var t = ""
+    let raw = lower(expr)
+    var ri = 0
+    while ri < byte_len(raw):
+        let b = byte_at(raw, ri)
+        if not web_ws_byte(b):
+            t = t + byte_slice(raw, ri, 1)
+        ri += 1
+    if t == "":
+        return false
+    if t == "odd":
+        return pos % 2 == 1
+    if t == "even":
+        return pos % 2 == 0
+    let ni = find(t, "n", 0)
+    if ni < 0:
+        let r = web_sabk_parse_int(t)
+        if len(r) == 0:
+            return false
+        return pos == r[0]
+    let ap = byte_slice(t, 0, ni)
+    var a = 0
+    if ap == "" or ap == "+":
+        a = 1
+    elif ap == "-":
+        a = -1
+    else:
+        let ra = web_sabk_parse_int(ap)
+        if len(ra) == 0:
+            return false
+        a = ra[0]
+    let bp = byte_slice(t, ni + 1, byte_len(t) - ni - 1)
+    var b = 0
+    if bp != "":
+        if byte_at(bp, 0) != 43 and byte_at(bp, 0) != 45:
+            return false
+        let rb = web_sabk_parse_int(bp)
+        if len(rb) == 0:
+            return false
+        b = rb[0]
+    if a == 0:
+        return pos == b
+    let d = pos - b
+    if a > 0:
+        return d >= 0 and d % a == 0
+    return d <= 0 and (0 - d) % (0 - a) == 0
+
+# tag_has_attr(tag, name): whether a start tag carries an attribute with that name (without case).
+pub fn tag_has_attr(tag: Str, name: Str) -> Bool:
+    let want = lower(trim(name))
+    if want == "":
+        return false
+    for a in tag_attrs(tag):
+        if a == want:
+            return true
+    return false

@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳)، و شرط‌های `@media` و متغیرهای محلی استایل با `sabk_media` و `sabk_var_defs` (مرجع ۴۳۴)، وزن گزینشگر و پیوندهای سند با `sabk_specificity` و `markup_links` (مرجع ۴۳۵)، و تبدیل طول‌های استایل با `sabk_px` (مرجع ۴۳۶)، و سنجش شرط `@media` و نقطهٔ شکست آن با `sabk_media_match` و `sabk_media_breakpoint` (مرجع ۴۳۷)، و کلاس تگ و آرگومان شبه‌گزینشگر با `markup_has_class` و `sabk_pseudo_arg` (مرجع ۴۳۸).
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳)، و شرط‌های `@media` و متغیرهای محلی استایل با `sabk_media` و `sabk_var_defs` (مرجع ۴۳۴)، وزن گزینشگر و پیوندهای سند با `sabk_specificity` و `markup_links` (مرجع ۴۳۵)، و تبدیل طول‌های استایل با `sabk_px` (مرجع ۴۳۶)، و سنجش شرط `@media` و نقطهٔ شکست آن با `sabk_media_match` و `sabk_media_breakpoint` (مرجع ۴۳۷)، و کلاس تگ و آرگومان شبه‌گزینشگر با `markup_has_class` و `sabk_pseudo_arg` (مرجع ۴۳۸)، و شکستن گزینشگر مرکب به بخش و پیوند با `sabk_sel_compounds` و `sabk_sel_combinators`، سنجش جایگاه با `sabk_nth_match` و بررسی ویژگی تگ با `tag_has_attr` (مرجع ۴۳۹).
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -18147,6 +18147,42 @@ print(sabk_pseudo_arg("li.item:nth-child(2n+1) > a", "nth-child") + "|" + sabk_p
 ```text
 true true false false
 2n+1|:is(.a, .b)|.m, .n|||
+```
+
+## مرجع ۴۳۹ — گزینشگر مرکب، سنجش an+b و ویژگی تگ با `sabk_sel_compounds`، `sabk_sel_combinators`، `sabk_nth_match` و `tag_has_attr`
+
+`sabk_sel_compounds(sel)` یک گزینشگر مرکب را به بخش‌های ساده‌اش می‌شکند و `sabk_sel_combinators(sel)` پیوند میان آن‌ها را می‌دهد: `>` فرزند، `+` هم‌نیای بلافصل، `~` هم‌نیای بعدی و `" "` نواده. کروشه، پرانتز و گیومه شکسته نمی‌شوند؛ پس `>` داخل `[title="x > y"]` یا `+` داخل `:not(.a, .b)` پیوند حساب نمی‌شود. شمار پیوندها یکی کمتر از شمار بخش‌هاست.
+
+`sabk_nth_match(expr, pos)` می‌گوید جایگاه یک‌پایهٔ `pos` با صورت `an+b` جور است یا نه. `expr` می‌تواند `odd`، `even`، یک عدد صحیح، یا صورت‌هایی مانند `2n+1`، `-n+3`، `3n` و ` n - 2 ` باشد (فاصله‌ها نادیده گرفته می‌شوند). عبارت نامعتبر یا جایگاه کمتر از ۱ نتیجهٔ نادرست می‌دهد.
+
+`tag_has_attr(tag, name)` می‌گوید تگ آغازین ویژگی‌ای با آن نام دارد یا نه؛ نام بی‌حساسیت به بزرگی و کوچکی حرف است.
+
+```ghoghnoos
+import gh.web
+
+print(sabk_sel_compounds("ul.nav > li + li a").join("|"))
+let cs = sabk_sel_combinators("ul.nav > li + li a")
+var cs2 = ""
+for c in cs:
+    cs2 = cs2 + "[" + c + "]"
+print(cs2)
+print(sabk_sel_compounds("div:not(.a, .b) ~ p[title=\"x > y\"] span").join("|"))
+let cs3 = sabk_sel_combinators("div:not(.a, .b) ~ p[title=\"x > y\"] span")
+var cs4 = ""
+for c in cs3:
+    cs4 = cs4 + "[" + c + "]"
+print(cs4)
+print(str(sabk_nth_match("2n+1", 3)) + " " + str(sabk_nth_match("2n+1", 4)) + " " + str(sabk_nth_match("odd", 5)) + " " + str(sabk_nth_match("even", 5)) + " " + str(sabk_nth_match("-n+3", 2)) + " " + str(sabk_nth_match("-n+3", 4)) + " " + str(sabk_nth_match("3", 3)) + " " + str(sabk_nth_match(" n - 2 ", 5)) + " " + str(sabk_nth_match("2n1", 3)) + " " + str(sabk_nth_match("2n+1", 0)))
+print(str(tag_has_attr("<input type=\"checkbox\" disabled>", "DISABLED")) + " " + str(tag_has_attr("<input type=\"checkbox\" disabled>", "checked")) + " " + str(tag_has_attr("<a href=#>x</a>", "href")))
+```
+
+```text
+ul.nav|li|li|a
+[>][+][ ]
+div:not(.a, .b)|p[title="x > y"]|span
+[~][ ]
+true false true false true false true true false false
+true false true
 ```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
