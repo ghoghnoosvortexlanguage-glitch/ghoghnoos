@@ -1865,3 +1865,59 @@ pub fn sabk_urls(sheet: Str) -> [Str]:
                 out.push(u)
             i = j + 1
     return out
+
+# sabk_media(sheet): conditions of top-level @media blocks in a style sheet, in order.
+pub fn sabk_media(sheet: Str) -> [Str]:
+    let clean = sabk_strip_comments(sheet)
+    let low = lower(clean)
+    let n = byte_len(clean)
+    var out: [Str] = []
+    var i = 0
+    while i < n:
+        let p = find(low, "@media", i)
+        if p < 0:
+            break
+        var j = p + 6
+        while j < n and (byte_at(clean, j) == 32 or byte_at(clean, j) == 9 or byte_at(clean, j) == 10 or byte_at(clean, j) == 13):
+            j += 1
+        let st = j
+        while j < n and byte_at(clean, j) != 123:
+            j += 1
+        let cond = trim(byte_slice(clean, st, j - st))
+        if cond != "":
+            out.push(cond)
+        if j >= n:
+            break
+        let close = web_sabk_match(clean, j)
+        if close < 0:
+            break
+        i = close + 1
+    return out
+
+# sabk_var_defs(sheet): custom property declarations (--name: value) anywhere in a style sheet, in order.
+pub fn sabk_var_defs(sheet: Str) -> [[Str]]:
+    let clean = sabk_strip_comments(sheet)
+    let n = byte_len(clean)
+    var out: [[Str]] = []
+    var i = 0
+    while i + 2 < n:
+        if byte_at(clean, i) == 45 and byte_at(clean, i + 1) == 45:
+            var prev = 0
+            if i > 0:
+                prev = byte_at(clean, i - 1)
+            if prev == 32 or prev == 9 or prev == 10 or prev == 13 or prev == 123 or prev == 59:
+                var j = i + 2
+                while j < n and byte_at(clean, j) != 58 and byte_at(clean, j) != 123 and byte_at(clean, j) != 125 and byte_at(clean, j) != 59:
+                    j += 1
+                if j < n and byte_at(clean, j) == 58:
+                    let nm = lower(trim(byte_slice(clean, i, j - i)))
+                    var k = j + 1
+                    while k < n and byte_at(clean, k) != 59 and byte_at(clean, k) != 125:
+                        k += 1
+                    let vv = trim(byte_slice(clean, j + 1, k - j - 1))
+                    if nm != "--":
+                        out.push([nm, vv])
+                    i = k
+                    continue
+        i += 1
+    return out
