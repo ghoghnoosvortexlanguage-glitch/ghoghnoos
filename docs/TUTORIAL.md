@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`.
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `html_tag_name`، `html_attr`، `html_strip_tags` و `html_text` (مرجع ۴۳۰).
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -17934,6 +17934,34 @@ print(web_error())
 true
 true
 broken deflate answer
+```
+
+## مرجع ۴۳۰ — خواندن نشانه‌گذاری وب در `gh.web`: نام تگ، مقدار ویژگی و متن
+
+چهار تابع تازه در `gh.web` کار ساختن مرورگر، پاک‌کننده یا هر ابزاری را که با نشانه‌گذاری وب سر و کار دارد ساده می‌کند:
+
+- `html_tag_name(tag)` — نام تگ شروع یا پایان را با حروف کوچک می‌دهد؛ اگر رشته تگ نباشد `""`.
+- `html_attr(tag, name)` — مقدار یک ویژگی را بدون گیومه و با رمزگشایی موجودیت‌ها می‌دهد؛ نام ویژگی به بزرگی و کوچکی حرف حساس نیست. ویژگی غایب یا بی‌مقدار `""` است.
+- `html_strip_tags(s)` — تگ‌ها را از یک قطعهٔ نشانه‌گذاری وب برمی‌دارد و موجودیت‌ها را دست‌نخورده می‌گذارد.
+- `html_text(s)` — متن سادهٔ یک قطعهٔ نشانه‌گذاری وب: تگ‌ها برداشته و موجودیت‌ها رمزگشایی می‌شوند.
+
+```ghoghnoos
+import gh.web
+
+let t = "<a class=\"nav-link\" href=\"/docs?a=1&amp;b=2\">Docs</a>"
+print(html_tag_name(t))
+print(html_attr(t, "HREF"))
+print(html_attr(t, "title") == "")
+print(html_strip_tags(t))
+print(html_text("<p>A &lt; B &amp; C</p>"))
+```
+
+```text
+a
+/docs?a=1&b=2
+true
+Docs
+A < B & C
 ```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟

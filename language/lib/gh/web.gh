@@ -1318,3 +1318,106 @@ pub fn html_unescape(s: Str) -> Str:
             parts.push(byte_slice(s, i, 1))
             i += 1
     return parts.join("")
+
+# html_tag_name(tag): name of a start or end tag in lower case ("<DIV class=x>" -> "div"); "" when not a tag.
+pub fn html_tag_name(tag: Str) -> Str:
+    let t = trim(tag)
+    if not starts_with(t, "<"):
+        return ""
+    var i = 1
+    if i < byte_len(t) and byte_at(t, i) == 47:
+        i += 1
+    var out = ""
+    while i < byte_len(t):
+        let b = byte_at(t, i)
+        if (b >= 48 and b <= 57) or (b >= 65 and b <= 90) or (b >= 97 and b <= 122) or b == 45 or b == 58:
+            out = out + byte_slice(t, i, 1)
+            i += 1
+        else:
+            break
+    return lower(out)
+
+# html_attr(tag, name): value of an attribute in a start tag, quotes removed and entities decoded.
+# The name is compared without case. A missing attribute, or one without a value, gives "".
+pub fn html_attr(tag: Str, name: Str) -> Str:
+    let low = lower(tag)
+    let key = lower(trim(name))
+    if key == "":
+        return ""
+    let n = byte_len(low)
+    var i = 1
+    while i < n:
+        let b = byte_at(low, i)
+        if b == 32 or b == 9 or b == 10 or b == 13 or b == 47:
+            i += 1
+            continue
+        if b == 62:
+            break
+        var j = i
+        while j < n:
+            let c = byte_at(low, j)
+            if c == 32 or c == 9 or c == 10 or c == 13 or c == 61 or c == 62 or c == 47:
+                break
+            j += 1
+        let an = byte_slice(low, i, j - i)
+        var k = j
+        while k < n and (byte_at(low, k) == 32 or byte_at(low, k) == 9 or byte_at(low, k) == 10 or byte_at(low, k) == 13):
+            k += 1
+        if k < n and byte_at(low, k) == 61:
+            k += 1
+            while k < n and (byte_at(low, k) == 32 or byte_at(low, k) == 9 or byte_at(low, k) == 10 or byte_at(low, k) == 13):
+                k += 1
+            var val = ""
+            if k < n and (byte_at(low, k) == 34 or byte_at(low, k) == 39):
+                let q = byte_at(low, k)
+                let v0 = k + 1
+                var v1 = v0
+                while v1 < n and byte_at(low, v1) != q:
+                    v1 += 1
+                val = byte_slice(tag, v0, v1 - v0)
+                k = v1 + 1
+            else:
+                let v0 = k
+                var v1 = v0
+                while v1 < n:
+                    let c2 = byte_at(low, v1)
+                    if c2 == 32 or c2 == 9 or c2 == 10 or c2 == 13 or c2 == 62:
+                        break
+                    v1 += 1
+                val = byte_slice(tag, v0, v1 - v0)
+                k = v1
+            if an == key:
+                return html_unescape(val)
+            i = k
+        else:
+            if an == key:
+                return ""
+            i = j
+    return ""
+
+# html_strip_tags(s): text of a web markup fragment with its tags removed; entities are left as written.
+pub fn html_strip_tags(s: Str) -> Str:
+    var parts: [Str] = []
+    var i = 0
+    let n = byte_len(s)
+    while i < n:
+        if byte_at(s, i) == 60:
+            let close = find(s, ">", i + 1)
+            if close < 0:
+                parts.push(byte_slice(s, i, n - i))
+                i = n
+            else:
+                i = close + 1
+        else:
+            let next = find(s, "<", i)
+            if next < 0:
+                parts.push(byte_slice(s, i, n - i))
+                i = n
+            else:
+                parts.push(byte_slice(s, i, next - i))
+                i = next
+    return parts.join("")
+
+# html_text(s): plain text of a web markup fragment: tags removed and entities decoded.
+pub fn html_text(s: Str) -> Str:
+    return html_unescape(html_strip_tags(s))
