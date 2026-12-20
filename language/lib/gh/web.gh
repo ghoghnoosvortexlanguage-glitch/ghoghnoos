@@ -1619,3 +1619,108 @@ pub fn css_selector_split(sel: Str) -> [Str]:
             st = cuts[ci] + 1
         ci += 1
     return out
+
+# css_decls(decl): a declaration list such as "color: red; margin: 0" as pairs [name, value].
+# Names are lower case, values are trimmed, and a declaration without a name or a colon is skipped.
+pub fn css_decls(decl: Str) -> [[Str]]:
+    let clean = css_strip_comments(decl)
+    let cuts = web_css_top(clean, 59)
+    var out: [[Str]] = []
+    var st = 0
+    var ci = 0
+    while ci <= len(cuts):
+        var en = byte_len(clean)
+        if ci < len(cuts):
+            en = cuts[ci]
+        let piece = trim(byte_slice(clean, st, en - st))
+        let colon = find(piece, ":", 0)
+        if colon > 0:
+            let nm = lower(trim(substr(piece, 0, colon)))
+            let vv = trim(substr(piece, colon + 1, byte_len(piece) - colon - 1))
+            if nm != "":
+                out.push([nm, vv])
+        if ci < len(cuts):
+            st = cuts[ci] + 1
+        ci += 1
+    return out
+
+# html_style_blocks(s): the raw text inside every <style> element of a document, in order.
+pub fn html_style_blocks(s: Str) -> [Str]:
+    var out: [Str] = []
+    let low = lower(s)
+    let n = byte_len(s)
+    var i = 0
+    while i < n:
+        let p = find(low, "<style", i)
+        if p < 0:
+            break
+        let after = p + 6
+        if after < n:
+            let c = byte_at(low, after)
+            if not (c == 62 or c == 32 or c == 9 or c == 10 or c == 13 or c == 47):
+                i = after
+                continue
+        let gt = find(low, ">", after)
+        if gt < 0:
+            break
+        let close = find(low, "</style", gt + 1)
+        if close < 0:
+            break
+        out.push(byte_slice(s, gt + 1, close - gt - 1))
+        i = close + 8
+    return out
+
+# web_tag_close_at(s, lt): end index (past ">") of the tag starting at lt, or -1 when it never closes.
+fn web_tag_close_at(s: Str, lt: Int) -> Int:
+    let n = byte_len(s)
+    var j = lt + 1
+    var quote = 0
+    while j < n:
+        let c = byte_at(s, j)
+        if quote != 0:
+            if c == quote:
+                quote = 0
+        elif c == 34 or c == 39:
+            quote = c
+        elif c == 62:
+            return j + 1
+        j += 1
+    return -1
+
+# html_tag_end(s, start): index just past the closing tag that matches the start tag at start.
+# Empty elements end at their own ">"; nested tags of the same name are counted; -1 when unmatched.
+pub fn html_tag_end(s: Str, start: Int) -> Int:
+    let n = byte_len(s)
+    if start < 0 or start >= n:
+        return -1
+    if byte_at(s, start) != 60:
+        return -1
+    let first = web_tag_close_at(s, start)
+    if first < 0:
+        return -1
+    let open = byte_slice(s, start, first - start)
+    let nm = html_tag_name(open)
+    if nm == "" or html_is_void(open):
+        return first
+    let low = lower(s)
+    var depth = 1
+    var i = first
+    while i < n:
+        let lt = find(low, "<", i)
+        if lt < 0:
+            return -1
+        let te = web_tag_close_at(s, lt)
+        if te < 0:
+            return -1
+        let frag = byte_slice(s, lt, te - lt)
+        if html_tag_name(frag) == nm:
+            if lt + 1 < n and byte_at(s, lt + 1) == 47:
+                depth -= 1
+                if depth == 0:
+                    return te
+            else:
+                let f2 = trim(frag)
+                if not ends_with(f2, "/>"):
+                    depth += 1
+        i = te
+    return -1

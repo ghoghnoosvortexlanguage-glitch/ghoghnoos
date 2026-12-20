@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `html_tag_name`، `html_attr`، `html_strip_tags` و `html_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `html_attrs`، `html_tags`، `html_is_void`، `css_strip_comments`، `css_value` و `css_selector_split` (مرجع ۴۳۱).
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `html_tag_name`، `html_attr`، `html_strip_tags` و `html_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `html_attrs`، `html_tags`، `html_is_void`، `css_strip_comments`، `css_value` و `css_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `css_decls`، `html_style_blocks` و `html_tag_end` (مرجع ۴۳۲).
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -17994,6 +17994,34 @@ true
 a {  color: red }
 blue
 a|.b:not(.c, .d)|[title="x,y"]
+```
+
+## مرجع ۴۳۲ — تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ در `gh.web`
+
+سه تابع تازه در `gh.web` موتور چیدمان و مرورگر را کامل‌تر می‌کند:
+
+- `css_decls(decl)` — فهرست اعلان‌ها مانند `color: red; margin: 0` را به جفت‌های `[نام، مقدار]` می‌شکند؛ نام با حروف کوچک است، مقدار پیراسته می‌شود و `;` داخل پرانتز یا گیومه نمی‌شکند.
+- `html_style_blocks(s)` — متن خام درون هر عنصر `<style>` سند را به ترتیب می‌دهد.
+- `html_tag_end(s, start)` — شاخص درست پس از تگ پایانی متناظر با تگ شروعی که در `start` است؛ عنصر خالی در `>` خودش تمام می‌شود، تگ‌های هم‌نام تودرتو شمرده می‌شوند و اگر جفتی نباشد `-1` می‌دهد.
+
+```ghoghnoos
+import gh.web
+
+for p in css_decls("color: red; margin: 0 4px; --x: url(a;b)"):
+    print(p[0] + "=" + p[1])
+print(html_style_blocks("<style>a{color:red}</style><p>x</p><style>b{}</style>").join("|"))
+let s = "<div><div>in</div>out</div>tail"
+print(substr(s, 0, html_tag_end(s, 0)))
+print(html_tag_end("<br>after", 0))
+```
+
+```text
+color=red
+margin=0 4px
+--x=url(a;b)
+a{color:red}|b{}
+<div><div>in</div>out</div>
+4
 ```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
