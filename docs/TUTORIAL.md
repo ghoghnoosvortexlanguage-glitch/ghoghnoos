@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `html_tag_name`، `html_attr`، `html_strip_tags` و `html_text` (مرجع ۴۳۰).
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `html_tag_name`، `html_attr`، `html_strip_tags` و `html_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `html_attrs`، `html_tags`، `html_is_void`، `css_strip_comments`، `css_value` و `css_selector_split` (مرجع ۴۳۱).
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -17962,6 +17962,38 @@ a
 true
 Docs
 A < B & C
+```
+
+## مرجع ۴۳۱ — خواندن تگ‌ها و استایل‌نامه در `gh.web`: فهرست ویژگی‌ها، تگ‌های سند و اعلان‌های استایل‌نامه
+
+شش تابع تازه در `gh.web` کار موتور مرورگر و پاک‌کننده‌ها را ساده می‌کند:
+
+- `html_attrs(tag)` — نام ویژگی‌های یک تگ شروع را به ترتیب نوشته و با حروف کوچک می‌دهد.
+- `html_tags(s)` — همهٔ تگ‌های یک سند را به ترتیب می‌دهد؛ یادداشت‌ها و اعلان‌ها (`<!-- -->`، `<!...>`، `<?...>`) رد می‌شوند و `>` داخل مقدار گیومه‌دار تگ را نمی‌بندد.
+- `html_is_void(tag)` — آیا تگ عنصری خالی است که تگ پایان ندارد (`br`، `img`، `input`، `meta`، `link`، ...).
+- `css_strip_comments(s)` — یادداشت‌های `/* ... */` یک استایل‌نامه یا اعلان را برمی‌دارد.
+- `css_value(decl, prop)` — مقدار یک ویژگی در فهرست اعلان‌ها مانند `color: red; margin: 0`؛ نام ویژگی بی‌حساسیت به بزرگی و کوچکی حرف است، اعلان آخر برنده است و `;` داخل پرانتز یا گیومه نمی‌شکند.
+- `css_selector_split(sel)` — فهرست گزینشگر را از ویرگول‌های سطح بالا می‌شکند و هر بخش را پیراسته می‌دهد؛ ویرگول داخل پرانتز و گیومه نمی‌شکند.
+
+```ghoghnoos
+import gh.web
+
+let t = "<a class=\"nav-link\" href=\"/docs\" data-x>Docs</a>"
+print(html_attrs(t).join(","))
+print(html_tags("<p title=\"a>b\"><!-- <i> --><img src=x></p>").join("|"))
+print(html_is_void("<br>"))
+print(css_strip_comments("a { /* x */ color: red }"))
+print(css_value("color: red; margin: 0; COLOR: blue", "Color"))
+print(css_selector_split("a, .b:not(.c, .d), [title=\"x,y\"]").join("|"))
+```
+
+```text
+class,href,data-x
+<p title="a>b">|<img src=x>|</p>
+true
+a {  color: red }
+blue
+a|.b:not(.c, .d)|[title="x,y"]
 ```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟

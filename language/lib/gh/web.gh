@@ -1421,3 +1421,201 @@ pub fn html_strip_tags(s: Str) -> Str:
 # html_text(s): plain text of a web markup fragment: tags removed and entities decoded.
 pub fn html_text(s: Str) -> Str:
     return html_unescape(html_strip_tags(s))
+
+# html_attrs(tag): names of the attributes of a start tag in order of appearance, in lower case.
+pub fn html_attrs(tag: Str) -> [Str]:
+    let low = lower(tag)
+    let n = byte_len(low)
+    var out: [Str] = []
+    var i = 1
+    while i < n:
+        let b = byte_at(low, i)
+        if b == 32 or b == 9 or b == 10 or b == 13 or b == 47:
+            i += 1
+        else:
+            break
+    while i < n:
+        let b0 = byte_at(low, i)
+        if b0 == 62 or b0 == 32 or b0 == 9 or b0 == 10 or b0 == 13:
+            break
+        i += 1
+    while i < n:
+        let c0 = byte_at(low, i)
+        if c0 == 62:
+            break
+        if c0 == 32 or c0 == 9 or c0 == 10 or c0 == 13 or c0 == 61 or c0 == 47:
+            i += 1
+            continue
+        var j = i
+        while j < n:
+            let c = byte_at(low, j)
+            if c == 32 or c == 9 or c == 10 or c == 13 or c == 61 or c == 62 or c == 47:
+                break
+            j += 1
+        if j > i:
+            out.push(byte_slice(low, i, j - i))
+        var k = j
+        while k < n and (byte_at(low, k) == 32 or byte_at(low, k) == 9 or byte_at(low, k) == 10 or byte_at(low, k) == 13):
+            k += 1
+        if k < n and byte_at(low, k) == 61:
+            k += 1
+            while k < n and (byte_at(low, k) == 32 or byte_at(low, k) == 9 or byte_at(low, k) == 10 or byte_at(low, k) == 13):
+                k += 1
+            if k < n and (byte_at(low, k) == 34 or byte_at(low, k) == 39):
+                let q = byte_at(low, k)
+                k += 1
+                while k < n and byte_at(low, k) != q:
+                    k += 1
+                if k < n:
+                    k += 1
+            else:
+                while k < n:
+                    let c2 = byte_at(low, k)
+                    if c2 == 32 or c2 == 9 or c2 == 10 or c2 == 13 or c2 == 62:
+                        break
+                    k += 1
+        i = k
+    return out
+
+# html_tags(s): every tag fragment of a document in order ("<div id=a>" -> ["<div id=a>"]).
+# Comments and declarations (!... or ?...) are skipped; a ">" inside a quoted value does not end a tag.
+pub fn html_tags(s: Str) -> [Str]:
+    var out: [Str] = []
+    let n = byte_len(s)
+    var i = 0
+    while i < n:
+        if byte_at(s, i) != 60:
+            i += 1
+            continue
+        if i + 3 < n and byte_at(s, i + 1) == 33 and byte_at(s, i + 2) == 45 and byte_at(s, i + 3) == 45:
+            let ce = find(s, "-->", i + 4)
+            if ce < 0:
+                break
+            i = ce + 3
+            continue
+        if i + 1 < n and (byte_at(s, i + 1) == 33 or byte_at(s, i + 1) == 63):
+            let de = find(s, ">", i + 2)
+            if de < 0:
+                break
+            i = de + 1
+            continue
+        var j = i + 1
+        var quote = 0
+        var closed = -1
+        while j < n:
+            let c = byte_at(s, j)
+            if quote != 0:
+                if c == quote:
+                    quote = 0
+            elif c == 34 or c == 39:
+                quote = c
+            elif c == 62:
+                closed = j
+                break
+            j += 1
+        if closed < 0:
+            break
+        out.push(byte_slice(s, i, closed - i + 1))
+        i = closed + 1
+    return out
+
+# html_is_void(tag): whether the tag is an empty element that has no closing tag (br, img, input, meta, link, ...).
+pub fn html_is_void(tag: Str) -> Bool:
+    let nm = html_tag_name(tag)
+    if nm == "area" or nm == "base" or nm == "br" or nm == "col" or nm == "embed" or nm == "hr" or nm == "img" or nm == "input":
+        return true
+    if nm == "link" or nm == "meta" or nm == "param" or nm == "source" or nm == "track" or nm == "wbr":
+        return true
+    return false
+
+# css_strip_comments(s): a style sheet or declaration with its /* ... */ comments removed.
+pub fn css_strip_comments(s: Str) -> Str:
+    var parts: [Str] = []
+    let n = byte_len(s)
+    var i = 0
+    while i < n:
+        if byte_at(s, i) == 47 and i + 1 < n and byte_at(s, i + 1) == 42:
+            let ce = find(s, "*/", i + 2)
+            if ce < 0:
+                i = n
+            else:
+                i = ce + 2
+        else:
+            let st = i
+            while i < n:
+                if byte_at(s, i) == 47 and i + 1 < n and byte_at(s, i + 1) == 42:
+                    break
+                i += 1
+            parts.push(byte_slice(s, st, i - st))
+    return parts.join("")
+
+# web_css_top(s, sep): positions of sep at the top level (outside quotes, parentheses and brackets).
+fn web_css_top(s: Str, sep: Int) -> [Int]:
+    var out: [Int] = []
+    let n = byte_len(s)
+    var i = 0
+    var depth = 0
+    var quote = 0
+    while i < n:
+        let c = byte_at(s, i)
+        if quote != 0:
+            if c == 92 and i + 1 < n:
+                i += 2
+                continue
+            if c == quote:
+                quote = 0
+        elif c == 34 or c == 39:
+            quote = c
+        elif c == 40 or c == 91:
+            depth += 1
+        elif c == 41 or c == 93:
+            if depth > 0:
+                depth -= 1
+        elif c == sep and depth == 0:
+            out.push(i)
+        i += 1
+    return out
+
+# css_value(decl, prop): value of one property in a declaration list such as "color: red; margin: 0".
+# The property name is compared without case; the last declaration wins; "" when the property is absent.
+pub fn css_value(decl: Str, prop: Str) -> Str:
+    let key = lower(trim(prop))
+    if key == "":
+        return ""
+    let clean = css_strip_comments(decl)
+    let cuts = web_css_top(clean, 59)
+    var out = ""
+    var st = 0
+    var ci = 0
+    while ci <= len(cuts):
+        var en = byte_len(clean)
+        if ci < len(cuts):
+            en = cuts[ci]
+        let piece = trim(byte_slice(clean, st, en - st))
+        let colon = find(piece, ":", 0)
+        if colon > 0:
+            if lower(trim(substr(piece, 0, colon))) == key:
+                out = trim(substr(piece, colon + 1, byte_len(piece) - colon - 1))
+        if ci < len(cuts):
+            st = cuts[ci] + 1
+        ci += 1
+    return out
+
+# css_selector_split(sel): a selector list split at its top-level commas, trimmed, empty parts dropped.
+pub fn css_selector_split(sel: Str) -> [Str]:
+    let clean = css_strip_comments(sel)
+    let cuts = web_css_top(clean, 44)
+    var out: [Str] = []
+    var st = 0
+    var ci = 0
+    while ci <= len(cuts):
+        var en = byte_len(clean)
+        if ci < len(cuts):
+            en = cuts[ci]
+        let piece = trim(byte_slice(clean, st, en - st))
+        if piece != "":
+            out.push(piece)
+        if ci < len(cuts):
+            st = cuts[ci] + 1
+        ci += 1
+    return out
