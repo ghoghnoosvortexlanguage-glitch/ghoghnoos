@@ -3980,6 +3980,12 @@ fn __caret(l: __Layout, idx: Int) -> Float:
 
 global __fonts_ready = false
 global __styles: [[Int]] = []
+# قلم‌های پویا: هر (فهرست خانوادهٔ خواسته‌شده، وزن) یک نشانه در __styles پیدا می‌کند؛
+# __style_names[i] برچسب قلم انتخاب‌شده برای نشانه i است تا گزارش‌ها بتوانند نشانش بدهند
+global __style_names: [Str] = ["", "", ""]
+global __fam_style_cache: Map[Str, Int] = {}
+global __font_dir_cache: [Str] = []
+global __font_all_cache: [Str] = []
 global __gcache: Map[Int, __Bm] = {}
 
 fn __search_font(dir: Str, name: Str, depth: Int) -> Str:
@@ -4062,6 +4068,237 @@ fn __ensure_fonts():
         if i >= 0:
             __fonts[i].arabic_pref = true
     __styles = [__pick([la, fa, he, hi, th, cjk, cjk2]), __pick([la_b, fa_b, la, fa, he, hi_b, th_b, hi, th, cjk, cjk2]), __pick([mono, fa, la, he, hi, th, cjk, cjk2])]
+    __style_names = ["", "", ""]
+
+# ---- انتخاب قلم از روی فهرست خانوادهٔ صفحه (نخستین خانواده‌ای که روی این رایانه هست) ----
+
+# نشانه‌های قلم یک سبک: نشانه‌های پویا (۳ و بیشتر) مستقیم از __styles، بقیه سه سبک پایه
+fn __style_fs(style: Int) -> [Int]:
+    __ensure_fonts()
+    if style >= 0 and style < len(__styles):
+        return __styles[style]
+    return __styles[__clamp(style, 0, 2)]
+
+fn __font_base(p: Str) -> Str:
+    let n = __blen(p)
+    var i = n - 1
+    while i >= 0:
+        if __byte(p, i) == 47:
+            return byte_slice(p, i + 1, n - i - 1)
+        i = i - 1
+    return p
+
+fn __font_norm(s: Str) -> Str:
+    let lo = lower(trim(s))
+    let n = __blen(lo)
+    var out = __sb_new(n)
+    var i = 0
+    while i < n:
+        let c = __byte(lo, i)
+        if (c >= 97 and c <= 122) or (c >= 48 and c <= 57):
+            out = __sb_byte(out, c)
+        i = i + 1
+    return out
+
+# پوشه‌های قلم از پیکربندی سامانه: <dir> در fonts.conf و پوشه‌های خانگی و پیش‌فرض
+fn __font_dirs() -> [Str]:
+    if len(__font_dir_cache) > 0:
+        return __font_dir_cache
+    var dirs: [Str] = []
+    if __map_has_env("GH_FONT_DIR"):
+        let gd = env("GH_FONT_DIR")
+        if is_dir(gd):
+            dirs.push(gd)
+    match __read("/etc/fonts/fonts.conf"):
+        Some(s):
+            var p = 0
+            var n = 0
+            while n < 64:
+                let a = __bfind(s, "<dir", p)
+                if a < 0:
+                    break
+                if __byte(s, a + 4) != 62 and __byte(s, a + 4) != 32:
+                    p = a + 4
+                    n = n + 1
+                    continue
+                let gt = __bfind(s, ">", a)
+                if gt < 0:
+                    break
+                let lt = __bfind(s, "</dir", gt)
+                if lt < 0:
+                    break
+                let d = trim(byte_slice(s, gt + 1, lt - gt - 1))
+                if __blen(d) > 0 and not contains(d, "<") and is_dir(d):
+                    var seen = false
+                    for x in dirs:
+                        if x == d:
+                            seen = true
+                    if not seen:
+                        dirs.push(d)
+                p = lt + 5
+                n = n + 1
+        None:
+            let no_conf = 0
+    if __map_has_env("HOME"):
+        let hm = env("HOME")
+        if is_dir(hm + "/.local/share/fonts"):
+            dirs.push(hm + "/.local/share/fonts")
+        if is_dir(hm + "/.fonts"):
+            dirs.push(hm + "/.fonts")
+    for d3 in ["/usr/share/fonts", "/usr/local/share/fonts"]:
+        if is_dir(d3):
+            var seen2 = false
+            for x in dirs:
+                if x == d3:
+                    seen2 = true
+            if not seen2:
+                dirs.push(d3)
+    __font_dir_cache = dirs
+    return dirs
+
+fn __font_walk(dir: Str, depth: Int, out: [Str]) -> [Str]:
+    if depth > 4 or len(out) > 6000:
+        return out
+    var res = out
+    for ln in lines(list_dir(dir)):
+        if __blen(ln) == 0:
+            continue
+        if ends_with(ln, "/"):
+            res = __font_walk(join_path(dir, byte_slice(ln, 0, __blen(ln) - 1)), depth + 1, res)
+        else:
+            let lo = lower(ln)
+            if ends_with(lo, ".ttf") or ends_with(lo, ".otf") or ends_with(lo, ".ttc"):
+                res.push(join_path(dir, ln))
+    return res
+
+fn __font_inventory() -> [Str]:
+    if len(__font_all_cache) > 0:
+        return __font_all_cache
+    var out: [Str] = []
+    for d in __font_dirs():
+        out = __font_walk(d, 0, out)
+    __font_all_cache = out
+    return out
+
+fn __font_by_base(name: Str) -> Str:
+    let lo = lower(name)
+    for p in __font_inventory():
+        if lower(__font_base(p)) == lo:
+            return p
+    return ""
+
+fn __font_label(p: Str) -> Str:
+    let b = __font_base(p)
+    let d = __bfind(b, ".", 0)
+    if d >= 0:
+        return byte_slice(b, 0, d)
+    return b
+
+# خانواده‌های هم‌متر و خانواده‌های عام: نام پرونده‌های نصب‌شده به ترتیب دلخواه
+fn __font_candidates(nrm: Str, bold: Bool) -> [Str]:
+    if bold:
+        if nrm == "arial" or nrm == "helvetica" or nrm == "helveticaneue" or nrm == "verdana" or nrm == "tahoma" or nrm == "segoeui" or nrm == "roboto" or nrm == "opensans" or nrm == "sansserif" or nrm == "sans" or nrm == "systemui" or nrm == "uisansserif" or nrm == "applesystem" or nrm == "cursive" or nrm == "fantasy" or nrm == "lato":
+            return ["LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf", "Lato-Bold.ttf"]
+        if nrm == "times" or nrm == "timesnewroman" or nrm == "georgia" or nrm == "serif" or nrm == "uiserif" or nrm == "cambria":
+            return ["LiberationSerif-Bold.ttf", "DejaVuSerif-Bold.ttf"]
+        if nrm == "monospace" or nrm == "mono" or nrm == "uimonospace" or nrm == "courier" or nrm == "couriernew" or nrm == "consolas" or nrm == "menlo" or nrm == "monaco":
+            return ["LiberationMono-Bold.ttf", "DejaVuSansMono-Bold.ttf"]
+        return []
+    if nrm == "arial" or nrm == "helvetica" or nrm == "helveticaneue" or nrm == "roboto" or nrm == "opensans":
+        return ["LiberationSans-Regular.ttf", "DejaVuSans.ttf"]
+    if nrm == "verdana" or nrm == "tahoma" or nrm == "segoeui" or nrm == "systemui" or nrm == "uisansserif" or nrm == "applesystem" or nrm == "sansserif" or nrm == "sans" or nrm == "cursive" or nrm == "fantasy" or nrm == "lato":
+        return ["DejaVuSans.ttf", "LiberationSans-Regular.ttf", "Lato-Regular.ttf"]
+    if nrm == "times" or nrm == "timesnewroman" or nrm == "georgia" or nrm == "serif" or nrm == "uiserif" or nrm == "cambria":
+        return ["DejaVuSerif.ttf", "LiberationSerif-Regular.ttf"]
+    if nrm == "monospace" or nrm == "mono" or nrm == "uimonospace" or nrm == "courier" or nrm == "couriernew" or nrm == "consolas" or nrm == "menlo" or nrm == "monaco":
+        return ["DejaVuSansMono.ttf", "LiberationMono-Regular.ttf"]
+    return []
+
+# پروندهٔ نصب‌شده برای یک خانوادهٔ مشخص: پیشوند نام پروندهٔ نرمال‌شده
+fn __font_find_named(nrm: Str, bold: Bool) -> Str:
+    var best = ""
+    var best_sc = -1
+    for p in __font_inventory():
+        let bn = lower(__font_base(p))
+        if contains(bn, "italic") or contains(bn, "oblique"):
+            continue
+        let bnorm = __font_norm(bn)
+        if not starts_with(bnorm, nrm):
+            continue
+        let isb = contains(bn, "bold")
+        var sc = 10
+        if bold:
+            if isb:
+                sc = sc + 30
+        else:
+            if not isb:
+                sc = sc + 25
+        if bnorm == nrm:
+            sc = sc + 20
+        elif bnorm == nrm + "regular":
+            sc = sc + 18
+        if __blen(bnorm) > __blen(nrm):
+            let d = __cp_at(bnorm, __blen(nrm))
+            if d == 0:
+                sc = sc - 5
+        if sc > best_sc:
+            best_sc = sc
+            best = p
+    return best
+
+# نخستین خانوادهٔ موجود از فهرست صفحه؛ وزن ۱ پررنگ. برگشت: نشانهٔ سبک (۳ و بیشتر) یا −۱
+fn sabk_font_style(families: Str, weight: Int, site: Str) -> Int:
+    __ensure_fonts()
+    let bold = weight == 1
+    let key = lower(trim(families)) + "|" + str(weight)
+    if __fam_style_cache.has(key):
+        return __fam_style_cache[key]
+    var res = -1
+    for raw in split(families, ","):
+        let fam = trim(raw)
+        if __blen(fam) == 0:
+            continue
+        let nrm = __font_norm(fam)
+        if nrm == "":
+            continue
+        var path = ""
+        var files = __font_candidates(nrm, bold)
+        for fn0 in files:
+            if __blen(path) == 0:
+                path = __font_by_base(fn0)
+        if __blen(path) == 0:
+            path = __font_find_named(nrm, bold)
+        if __blen(path) == 0:
+            continue
+        match __read(path):
+            Some(data):
+                let fi = __font_parse(data)
+                if fi < 0:
+                    continue
+                var arr: [Int] = []
+                arr.push(fi)
+                var base = 0
+                if bold:
+                    base = 1
+                for df in __styles[base]:
+                    if df != fi:
+                        arr.push(df)
+                __styles.push(arr)
+                __style_names.push(__font_label(path))
+                res = len(__styles) - 1
+            None:
+                continue
+        if res >= 0:
+            break
+    __fam_style_cache[key] = res
+    return res
+
+# قلمی که برای این نشانهٔ سبک انتخاب شد؛ برای سبک‌های پایه متن خالی می‌دهد
+fn sabk_font_used(style: Int, site: Str) -> Str:
+    __ensure_fonts()
+    if style >= 3 and style < len(__style_names):
+        return __style_names[style]
+    return ""
 
 # layout with the fonts of a style; glyph.font becomes the global font index
 # shaped text depends only on (text, size, style) once the fonts are loaded: an interface draws the same labels and
@@ -4080,7 +4317,7 @@ fn __plat_layout(s: Str, size: Int, style: Int) -> Option[__Layout]:
 
 fn __plat_layout_new(s: Str, size: Int, style: Int) -> Option[__Layout]:
     __ensure_fonts()
-    let fs = __styles[__clamp(style, 0, 2)]
+    let fs = __style_fs(style)
     if len(fs) == 0:
         return None
     var order = fs
@@ -4106,7 +4343,7 @@ fn __plat_layout_new(s: Str, size: Int, style: Int) -> Option[__Layout]:
     return Some(l)
 
 fn __ascent(size: Int, style: Int) -> Float:
-    let fs = __styles[__clamp(style, 0, 2)]
+    let fs = __style_fs(style)
     if len(fs) > 0:
         return __fmul(__fdiv(__fonts[fs[0]].ascent, __fonts[fs[0]].upem), __ff(size))
     return __fmul(__ff(size), __f32(0.8))

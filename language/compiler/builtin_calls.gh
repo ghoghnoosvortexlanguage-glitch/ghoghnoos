@@ -178,6 +178,8 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
     if name == "camera_close":
         camera_close(a[0].i)
         return vunit()
+    if name == "camera_draw":
+        return vbool(camera_draw(a[0].i, a[1].i, a[2].i, a[3].i, a[4].i))
     if name == "yuyv_to_rgb":
         return vstr(yuyv_to_rgb(a[0].s, a[1].i, a[2].i))
     if name == "dns_lookup":
@@ -318,6 +320,10 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
     if name == "text_width":
         need_canvas(line)
         return vint(text_width(a[0].s, a[1].i, a[2].i))
+    if name == "sabk_font_style":
+        return vint(sabk_font_style(a[0].s, a[1].i))
+    if name == "sabk_font_used":
+        return vstr(sabk_font_used(a[0].i))
     if name == "caret_x":
         need_canvas(line)
         return vint(caret_x(a[0].s, a[1].i, a[2].i, a[3].i))

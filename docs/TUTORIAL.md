@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳)، و شرط‌های `@media` و متغیرهای محلی استایل با `sabk_media` و `sabk_var_defs` (مرجع ۴۳۴)، وزن گزینشگر و پیوندهای سند با `sabk_specificity` و `markup_links` (مرجع ۴۳۵)، و تبدیل طول‌های استایل با `sabk_px` (مرجع ۴۳۶)، و سنجش شرط `@media` و نقطهٔ شکست آن با `sabk_media_match` و `sabk_media_breakpoint` (مرجع ۴۳۷)، و کلاس تگ و آرگومان شبه‌گزینشگر با `markup_has_class` و `sabk_pseudo_arg` (مرجع ۴۳۸)، و شکستن گزینشگر مرکب به بخش و پیوند با `sabk_sel_compounds` و `sabk_sel_combinators`، سنجش جایگاه با `sabk_nth_match` و بررسی ویژگی تگ با `tag_has_attr` (مرجع ۴۳۹)، و کوتاه‌نویسی کادر با `sabk_box4`، خواندن رنگ با `sabk_color` و حل نشانی نسبی با `sabk_url_join` (مرجع ۴۴۰).
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳)، و شرط‌های `@media` و متغیرهای محلی استایل با `sabk_media` و `sabk_var_defs` (مرجع ۴۳۴)، وزن گزینشگر و پیوندهای سند با `sabk_specificity` و `markup_links` (مرجع ۴۳۵)، و تبدیل طول‌های استایل با `sabk_px` (مرجع ۴۳۶)، و سنجش شرط `@media` و نقطهٔ شکست آن با `sabk_media_match` و `sabk_media_breakpoint` (مرجع ۴۳۷)، و کلاس تگ و آرگومان شبه‌گزینشگر با `markup_has_class` و `sabk_pseudo_arg` (مرجع ۴۳۸)، و شکستن گزینشگر مرکب به بخش و پیوند با `sabk_sel_compounds` و `sabk_sel_combinators`، سنجش جایگاه با `sabk_nth_match` و بررسی ویژگی تگ با `tag_has_attr` (مرجع ۴۳۹)، و کوتاه‌نویسی کادر با `sabk_box4`، خواندن رنگ با `sabk_color` و حل نشانی نسبی با `sabk_url_join` (مرجع ۴۴۰)، و انتخاب قلم از فهرست خانوادهٔ صفحه با `sabk_font_style` و نام قلم انتخاب‌شده با `sabk_font_used` (مرجع ۴۴۱).
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -18253,6 +18253,38 @@ https://example.com/a/b?q=1#top
 https://cdn.x.org/y.js
 http://other/x
 https://example.com/a/b/e
+```
+
+## مرجع ۴۴۱ — انتخاب قلم از فهرست خانوادهٔ صفحه با `sabk_font_style` و `sabk_font_used`
+
+`sabk_font_style(families, weight)` فهرست خانواده‌های قلم صفحه را از چپ به راست بررسی می‌کند و نخستین خانواده‌ای را که روی این رایانه نصب است به نشانهٔ قلمی (عددی ۳ و بیشتر) می‌برد که همان وزن خواسته‌شده (۰ معمولی، ۱ پررنگ) را دارد و خانواده‌های هم‌متر و عام (`sans-serif`، `serif`، `monospace`، `Arial`، `Times New Roman` و مانند آن) را به قلم‌های نصب‌شدهٔ معادل وصل می‌کند. اگر هیچ خانواده‌ای از فهرست پیدا نشود نتیجه −۱ است؛ فهرستی که فقط یک نام ناشناخته دارد −۱ می‌دهد.
+
+`sabk_font_used(style)` نام قلمی را که برای آن نشانه انتخاب شد می‌دهد؛ برای سبک‌های پایه (۰ تا ۲) و نشانهٔ نامعتبر رشتهٔ تهی برمی‌گردد.
+
+```ghoghnoos
+import gh.web
+
+let a = sabk_font_style("NoSuchFamily, sans-serif", 0)
+print(str(a >= 3))
+print(str(len(sabk_font_used(a)) > 0))
+let b = sabk_font_style("NoSuchFamily, DejaVu Sans", 1)
+print(str(b >= 3))
+let c = sabk_font_style("NoSuchFamily", 0)
+print(str(c))
+print(sabk_font_used(c) + "|")
+print(sabk_font_used(0) + "|")
+let d = sabk_font_style("NoSuchFamily, sans-serif", 0)
+print(str(d == a))
+```
+
+```text
+true
+true
+true
+-1
+|
+|
+true
 ```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟

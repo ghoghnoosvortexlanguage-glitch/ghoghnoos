@@ -137,6 +137,8 @@ fn builtin_table() -> [Str]:
         "draw_text (Str, Int, Int, Int, Int, Int) -> Int",
         "draw_text_range (Str, Int, Int, Int, Int, Int, Int, Int) -> Unit",
         "text_width (Str, Int, Int) -> Int",
+        "sabk_font_style (Str, Int) -> Int",
+        "sabk_font_used (Int) -> Str",
         "caret_x (Str, Int, Int, Int) -> Int",
         "hit_index (Str, Int, Int, Int) -> Int",
         "clip (Int, Int, Int, Int) -> Unit",
