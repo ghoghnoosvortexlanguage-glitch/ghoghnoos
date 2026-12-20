@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳)، و شرط‌های `@media` و متغیرهای محلی استایل با `sabk_media` و `sabk_var_defs` (مرجع ۴۳۴)، وزن گزینشگر و پیوندهای سند با `sabk_specificity` و `markup_links` (مرجع ۴۳۵)، و تبدیل طول‌های استایل با `sabk_px` (مرجع ۴۳۶).
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳)، و شرط‌های `@media` و متغیرهای محلی استایل با `sabk_media` و `sabk_var_defs` (مرجع ۴۳۴)، وزن گزینشگر و پیوندهای سند با `sabk_specificity` و `markup_links` (مرجع ۴۳۵)، و تبدیل طول‌های استایل با `sabk_px` (مرجع ۴۳۶)، و سنجش شرط `@media` و نقطهٔ شکست آن با `sabk_media_match` و `sabk_media_breakpoint` (مرجع ۴۳۷).
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -18110,6 +18110,24 @@ print(str(sabk_px("24px", 1000)) + " " + str(sabk_px("1.5em", 1000)) + " " + str
 
 ```text
 24 24 400 -1 16
+```
+
+## مرجع ۴۳۷ — سنجش شرط رسانه‌ای با `sabk_media_match` و `sabk_media_breakpoint`
+
+`sabk_media_match(cond, width)` می‌گوید شرط یک بلوک `@media` در عرض پنجرهٔ داده‌شده (پیکسل) برقرار است یا نه. بخش‌های جداشده با ویرگول جایگزین هم‌اند (اگر یکی برقرار باشد نتیجه درست است). `print` و `speech` و ویژگی‌هایی که این سنجش نمی‌داند (`prefers-color-scheme`، `prefers-reduced-motion`، `hover`، `pointer`، `orientation`، `forced-colors`) نادرست می‌دهند. یکاهای عرض `px` و عدد بی‌یکا و `em`/`rem` (۱۶ پیکسل) هستند؛ `min-width` و `max-width` هر دو سر را شامل می‌شوند و صورت‌های بازه‌ای `width >= N`، `width < N` و `width = N` هم خوانده می‌شوند.
+
+`sabk_media_breakpoint(cond)` نخستین عرض نام‌برده‌شده در شرط را به پیکسل می‌دهد (همان یکاها)، و اگر شرط عرضی ندارد `0`.
+
+```ghoghnoos
+import gh.web
+
+print(str(sabk_media_match("(max-width: 48em)", 600)) + " " + str(sabk_media_match("(max-width: 48em)", 900)) + " " + str(sabk_media_match("screen and (min-width: 768px)", 800)) + " " + str(sabk_media_match("print", 800)) + " " + str(sabk_media_match("(width >= 1000px), (max-width: 500px)", 400)))
+print(str(sabk_media_breakpoint("screen and (min-width: 768px)")) + " " + str(sabk_media_breakpoint("(max-width: 48em)")) + " " + str(sabk_media_breakpoint("(width < 600px)")) + " " + str(sabk_media_breakpoint("screen")))
+```
+
+```text
+true false true false true
+768 768 600 0
 ```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟

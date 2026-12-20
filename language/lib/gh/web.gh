@@ -2067,3 +2067,153 @@ pub fn sabk_var_defs(sheet: Str) -> [[Str]]:
                     continue
         i += 1
     return out
+
+# web_sabk_media_val(c, j): a width value starting near index j, in whole pixels, or -1.
+# Units: px and plain numbers, and em/rem (16 px each).
+fn web_sabk_media_val(c: Str, j: Int) -> Int:
+    let n = byte_len(c)
+    var k = j
+    while k < n:
+        let s = byte_at(c, k)
+        if s == 32 or s == 9 or s == 58 or s == 62 or s == 60 or s == 61:
+            k += 1
+        else:
+            break
+    var v = 0
+    var digits = 0
+    while k < n:
+        let d = byte_at(c, k)
+        if d >= 48 and d <= 57:
+            v = v * 10 + (d - 48)
+            digits += 1
+            k += 1
+        else:
+            break
+    if digits == 0:
+        return -1
+    let rest = byte_slice(c, k, n - k)
+    if byte_len(rest) >= 2 and byte_slice(rest, 0, 2) == "em":
+        return v * 16
+    if byte_len(rest) >= 3 and byte_slice(rest, 0, 3) == "rem":
+        return v * 16
+    return v
+
+# web_sabk_media_axis(c, width): check range forms (width >= Npx, width < Npx, width = Npx).
+fn web_sabk_media_axis(c: Str, width: Int) -> Bool:
+    let n = byte_len(c)
+    var pos = 0
+    var guard = 0
+    while guard < 60:
+        guard += 1
+        let i = find(c, "width", pos)
+        if i < 0:
+            return true
+        var good = i == 0
+        if not good:
+            let p = byte_at(c, i - 1)
+            good = p == 40 or p == 32 or p == 9
+        if not good:
+            pos = i + 5
+            continue
+        var j = i + 5
+        while j < n and (byte_at(c, j) == 32 or byte_at(c, j) == 9):
+            j += 1
+        let op = byte_at(c, j)
+        if op != 62 and op != 60 and op != 61:
+            pos = i + 5
+            continue
+        let eq = j + 1 < n and byte_at(c, j + 1) == 61
+        let v = web_sabk_media_val(c, j + 1)
+        if v >= 0:
+            if op == 62:
+                if eq and width < v:
+                    return false
+                if not eq and width <= v:
+                    return false
+            elif op == 60:
+                if eq and width > v:
+                    return false
+                if not eq and width >= v:
+                    return false
+            elif v != width:
+                return false
+        pos = j + 1
+        if pos <= i:
+            break
+    return true
+
+# web_sabk_media_one(c, width): one comma-free @media condition against a viewport width.
+fn web_sabk_media_one(c: Str, width: Int) -> Bool:
+    if contains(c, "print") or contains(c, "speech"):
+        return false
+    if contains(c, "prefers-color-scheme") or contains(c, "prefers-reduced-motion"):
+        return false
+    if contains(c, "forced-colors") or contains(c, "orientation"):
+        return false
+    if contains(c, "pointer") or contains(c, "hover"):
+        return false
+    let p = find(c, "min-width", 0)
+    if p >= 0:
+        let v = web_sabk_media_val(c, p + 9)
+        if v > 0 and width < v:
+            return false
+    let q = find(c, "max-width", 0)
+    if q >= 0:
+        let v = web_sabk_media_val(c, q + 9)
+        if v > 0 and width > v:
+            return false
+    return web_sabk_media_axis(c, width)
+
+# sabk_media_match(cond, width): whether an @media condition holds at viewport width (px).
+# Parts separated by commas are alternatives. print, speech and features this test cannot
+# know (prefers-color-scheme, hover, pointer, orientation, forced-colors) are false.
+# Width units: px (plain) and em/rem (16 px). Range forms width >= N, width < N and
+# width = N are understood; min-width and max-width are inclusive.
+pub fn sabk_media_match(cond: Str, width: Int) -> Bool:
+    for pt in cond.split(","):
+        let c = lower(trim(pt))
+        if c != "" and web_sabk_media_one(c, width):
+            return true
+    return false
+
+# sabk_media_breakpoint(cond): the first width named in an @media condition, in pixels, or 0.
+# min-width, max-width and range forms (width >= N, width < N, width = N) are read; em/rem count 16 px.
+pub fn sabk_media_breakpoint(cond: Str) -> Int:
+    let c = lower(cond)
+    let n = byte_len(c)
+    var pos = -1
+    var off = 0
+    let a = find(c, "min-width", 0)
+    if a >= 0:
+        pos = a
+        off = 9
+    let b = find(c, "max-width", 0)
+    if b >= 0 and (pos < 0 or b < pos):
+        pos = b
+        off = 9
+    var i = 0
+    var guard = 0
+    while guard < 60:
+        guard += 1
+        let w = find(c, "width", i)
+        if w < 0:
+            break
+        var good = w == 0
+        if not good:
+            let p = byte_at(c, w - 1)
+            good = p == 40 or p == 32 or p == 9
+        if good:
+            var j = w + 5
+            while j < n and (byte_at(c, j) == 32 or byte_at(c, j) == 9):
+                j += 1
+            let op = byte_at(c, j)
+            if (op == 62 or op == 60 or op == 61) and (pos < 0 or w < pos):
+                pos = w
+                off = 5
+        i = w + 5
+    if pos < 0:
+        return 0
+    let v = web_sabk_media_val(c, pos + off)
+    if v < 0:
+        return 0
+    return v
