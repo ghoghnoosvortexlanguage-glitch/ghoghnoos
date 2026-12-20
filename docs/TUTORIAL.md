@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `html_tag_name`، `html_attr`، `html_strip_tags` و `html_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `html_attrs`، `html_tags`، `html_is_void`، `css_strip_comments`، `css_value` و `css_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `css_decls`، `html_style_blocks` و `html_tag_end` (مرجع ۴۳۲).
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳).
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -17434,17 +17434,17 @@ print(hash_map_len(n), hash_map_get_or(n, "x", 0))
 
 - برای نگه‌داشتن فقط بعضی جفت‌ها `hash_map_keep` و برای تبدیل مقدارها `hash_map_map_values` است؛ `hash_map_merge(m, m)` خودش برابر خودش می‌شود.
 
-## مرجع ۴۱۰ — امن‌سازی متن برای نشانه‌گذاری وب: `html_escape` و `html_unescape` در `gh.web`
+## مرجع ۴۱۰ — امن‌سازی متن برای نشانه‌گذاری وب: `markup_escape` و `markup_unescape` در `gh.web`
 
-`html_escape(s)` پنج نویسهٔ `& < > " '` را به `&amp; &lt; &gt; &quot; &#39;` بدل می‌کند و `html_unescape(s)` همان‌ها را برمی‌گرداند؛ نویسه‌های عددی مانند `&#39;` و `&#x27;` را هم می‌خواند و هر موجودیتی را که نشناسد دست‌نخورده می‌گذارد.
+`markup_escape(s)` پنج نویسهٔ `& < > " '` را به `&amp; &lt; &gt; &quot; &#39;` بدل می‌کند و `markup_unescape(s)` همان‌ها را برمی‌گرداند؛ نویسه‌های عددی مانند `&#39;` و `&#x27;` را هم می‌خواند و هر موجودیتی را که نشناسد دست‌نخورده می‌گذارد.
 
 ```ghoghnoos
 import gh.web
-print(html_escape("<a href=\"x\">Tom & Jerry's</a>"))
-print(html_unescape("&lt;a&gt; &amp; &#39;x&#x27; ok"))
-print(html_unescape(html_escape("a < b & c > d")))
-print(html_unescape("&unknown; &amp"))
-print(html_escape("") == "")
+print(markup_escape("<a href=\"x\">Tom & Jerry's</a>"))
+print(markup_unescape("&lt;a&gt; &amp; &#39;x&#x27; ok"))
+print(markup_unescape(markup_escape("a < b & c > d")))
+print(markup_unescape("&unknown; &amp"))
+print(markup_escape("") == "")
 ```
 ```text
 &lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#39;s&lt;/a&gt;
@@ -17454,7 +17454,7 @@ a < b & c > d
 true
 ```
 
-- `html_escape` بایت‌به‌بایت پیش می‌رود، پس همهٔ بایت‌های متن فارسی دست‌نخورده رد می‌شوند؛ `html_unescape` تا `;` جلو می‌رود و اگر موجودیت معتبر نباشد همان `&` را می‌نویسد.
+- `markup_escape` بایت‌به‌بایت پیش می‌رود، پس همهٔ بایت‌های متن فارسی دست‌نخورده رد می‌شوند؛ `markup_unescape` تا `;` جلو می‌رود و اگر موجودیت معتبر نباشد همان `&` را می‌نویسد.
 
 ## مرجع ۴۱۱ — همهٔ کوکی‌ها و پاسخ تغییر مسیر: `http_cookie_pairs` و `http_redirect` در `gh.http_server`
 
@@ -17940,20 +17940,20 @@ broken deflate answer
 
 چهار تابع تازه در `gh.web` کار ساختن مرورگر، پاک‌کننده یا هر ابزاری را که با نشانه‌گذاری وب سر و کار دارد ساده می‌کند:
 
-- `html_tag_name(tag)` — نام تگ شروع یا پایان را با حروف کوچک می‌دهد؛ اگر رشته تگ نباشد `""`.
-- `html_attr(tag, name)` — مقدار یک ویژگی را بدون گیومه و با رمزگشایی موجودیت‌ها می‌دهد؛ نام ویژگی به بزرگی و کوچکی حرف حساس نیست. ویژگی غایب یا بی‌مقدار `""` است.
-- `html_strip_tags(s)` — تگ‌ها را از یک قطعهٔ نشانه‌گذاری وب برمی‌دارد و موجودیت‌ها را دست‌نخورده می‌گذارد.
-- `html_text(s)` — متن سادهٔ یک قطعهٔ نشانه‌گذاری وب: تگ‌ها برداشته و موجودیت‌ها رمزگشایی می‌شوند.
+- `tag_name(tag)` — نام تگ شروع یا پایان را با حروف کوچک می‌دهد؛ اگر رشته تگ نباشد `""`.
+- `tag_attr(tag, name)` — مقدار یک ویژگی را بدون گیومه و با رمزگشایی موجودیت‌ها می‌دهد؛ نام ویژگی به بزرگی و کوچکی حرف حساس نیست. ویژگی غایب یا بی‌مقدار `""` است.
+- `markup_strip_tags(s)` — تگ‌ها را از یک قطعهٔ نشانه‌گذاری وب برمی‌دارد و موجودیت‌ها را دست‌نخورده می‌گذارد.
+- `markup_text(s)` — متن سادهٔ یک قطعهٔ نشانه‌گذاری وب: تگ‌ها برداشته و موجودیت‌ها رمزگشایی می‌شوند.
 
 ```ghoghnoos
 import gh.web
 
 let t = "<a class=\"nav-link\" href=\"/docs?a=1&amp;b=2\">Docs</a>"
-print(html_tag_name(t))
-print(html_attr(t, "HREF"))
-print(html_attr(t, "title") == "")
-print(html_strip_tags(t))
-print(html_text("<p>A &lt; B &amp; C</p>"))
+print(tag_name(t))
+print(tag_attr(t, "HREF"))
+print(tag_attr(t, "title") == "")
+print(markup_strip_tags(t))
+print(markup_text("<p>A &lt; B &amp; C</p>"))
 ```
 
 ```text
@@ -17968,23 +17968,23 @@ A < B & C
 
 شش تابع تازه در `gh.web` کار موتور مرورگر و پاک‌کننده‌ها را ساده می‌کند:
 
-- `html_attrs(tag)` — نام ویژگی‌های یک تگ شروع را به ترتیب نوشته و با حروف کوچک می‌دهد.
-- `html_tags(s)` — همهٔ تگ‌های یک سند را به ترتیب می‌دهد؛ یادداشت‌ها و اعلان‌ها (`<!-- -->`، `<!...>`، `<?...>`) رد می‌شوند و `>` داخل مقدار گیومه‌دار تگ را نمی‌بندد.
-- `html_is_void(tag)` — آیا تگ عنصری خالی است که تگ پایان ندارد (`br`، `img`، `input`، `meta`، `link`، ...).
-- `css_strip_comments(s)` — یادداشت‌های `/* ... */` یک استایل‌نامه یا اعلان را برمی‌دارد.
-- `css_value(decl, prop)` — مقدار یک ویژگی در فهرست اعلان‌ها مانند `color: red; margin: 0`؛ نام ویژگی بی‌حساسیت به بزرگی و کوچکی حرف است، اعلان آخر برنده است و `;` داخل پرانتز یا گیومه نمی‌شکند.
-- `css_selector_split(sel)` — فهرست گزینشگر را از ویرگول‌های سطح بالا می‌شکند و هر بخش را پیراسته می‌دهد؛ ویرگول داخل پرانتز و گیومه نمی‌شکند.
+- `tag_attrs(tag)` — نام ویژگی‌های یک تگ شروع را به ترتیب نوشته و با حروف کوچک می‌دهد.
+- `markup_tags(s)` — همهٔ تگ‌های یک سند را به ترتیب می‌دهد؛ یادداشت‌ها و اعلان‌ها (`<!-- -->`، `<!...>`، `<?...>`) رد می‌شوند و `>` داخل مقدار گیومه‌دار تگ را نمی‌بندد.
+- `tag_is_void(tag)` — آیا تگ عنصری خالی است که تگ پایان ندارد (`br`، `img`، `input`، `meta`، `link`، ...).
+- `sabk_strip_comments(s)` — یادداشت‌های `/* ... */` یک استایل‌نامه یا اعلان را برمی‌دارد.
+- `sabk_value(decl, prop)` — مقدار یک ویژگی در فهرست اعلان‌ها مانند `color: red; margin: 0`؛ نام ویژگی بی‌حساسیت به بزرگی و کوچکی حرف است، اعلان آخر برنده است و `;` داخل پرانتز یا گیومه نمی‌شکند.
+- `sabk_selector_split(sel)` — فهرست گزینشگر را از ویرگول‌های سطح بالا می‌شکند و هر بخش را پیراسته می‌دهد؛ ویرگول داخل پرانتز و گیومه نمی‌شکند.
 
 ```ghoghnoos
 import gh.web
 
 let t = "<a class=\"nav-link\" href=\"/docs\" data-x>Docs</a>"
-print(html_attrs(t).join(","))
-print(html_tags("<p title=\"a>b\"><!-- <i> --><img src=x></p>").join("|"))
-print(html_is_void("<br>"))
-print(css_strip_comments("a { /* x */ color: red }"))
-print(css_value("color: red; margin: 0; COLOR: blue", "Color"))
-print(css_selector_split("a, .b:not(.c, .d), [title=\"x,y\"]").join("|"))
+print(tag_attrs(t).join(","))
+print(markup_tags("<p title=\"a>b\"><!-- <i> --><img src=x></p>").join("|"))
+print(tag_is_void("<br>"))
+print(sabk_strip_comments("a { /* x */ color: red }"))
+print(sabk_value("color: red; margin: 0; COLOR: blue", "Color"))
+print(sabk_selector_split("a, .b:not(.c, .d), [title=\"x,y\"]").join("|"))
 ```
 
 ```text
@@ -18000,19 +18000,19 @@ a|.b:not(.c, .d)|[title="x,y"]
 
 سه تابع تازه در `gh.web` موتور چیدمان و مرورگر را کامل‌تر می‌کند:
 
-- `css_decls(decl)` — فهرست اعلان‌ها مانند `color: red; margin: 0` را به جفت‌های `[نام، مقدار]` می‌شکند؛ نام با حروف کوچک است، مقدار پیراسته می‌شود و `;` داخل پرانتز یا گیومه نمی‌شکند.
-- `html_style_blocks(s)` — متن خام درون هر عنصر `<style>` سند را به ترتیب می‌دهد.
-- `html_tag_end(s, start)` — شاخص درست پس از تگ پایانی متناظر با تگ شروعی که در `start` است؛ عنصر خالی در `>` خودش تمام می‌شود، تگ‌های هم‌نام تودرتو شمرده می‌شوند و اگر جفتی نباشد `-1` می‌دهد.
+- `sabk_decls(decl)` — فهرست اعلان‌ها مانند `color: red; margin: 0` را به جفت‌های `[نام، مقدار]` می‌شکند؛ نام با حروف کوچک است، مقدار پیراسته می‌شود و `;` داخل پرانتز یا گیومه نمی‌شکند.
+- `sabk_blocks(s)` — متن خام درون هر عنصر `<style>` سند را به ترتیب می‌دهد.
+- `tag_end(s, start)` — شاخص درست پس از تگ پایانی متناظر با تگ شروعی که در `start` است؛ عنصر خالی در `>` خودش تمام می‌شود، تگ‌های هم‌نام تودرتو شمرده می‌شوند و اگر جفتی نباشد `-1` می‌دهد.
 
 ```ghoghnoos
 import gh.web
 
-for p in css_decls("color: red; margin: 0 4px; --x: url(a;b)"):
+for p in sabk_decls("color: red; margin: 0 4px; --x: url(a;b)"):
     print(p[0] + "=" + p[1])
-print(html_style_blocks("<style>a{color:red}</style><p>x</p><style>b{}</style>").join("|"))
+print(sabk_blocks("<style>a{color:red}</style><p>x</p><style>b{}</style>").join("|"))
 let s = "<div><div>in</div>out</div>tail"
-print(substr(s, 0, html_tag_end(s, 0)))
-print(html_tag_end("<br>after", 0))
+print(substr(s, 0, tag_end(s, 0)))
+print(tag_end("<br>after", 0))
 ```
 
 ```text
@@ -18022,6 +18022,35 @@ margin=0 4px
 a{color:red}|b{}
 <div><div>in</div>out</div>
 4
+```
+
+## مرجع ۴۳۳ — قواعد استایل، نشانی‌ها، عنوان و مقدار ویژگی‌ها در `gh.web`
+
+چهار تابع تازه در `gh.web` موتور مرورگر را کامل‌تر می‌کند:
+
+- `markup_title(s)` — متن نخستین عنصر `<title>` سند، پیراسته و با رمزگشایی موجودیت‌ها؛ اگر نبود `""`.
+- `markup_attr_values(s, name)` — مقدار یک ویژگی از همهٔ تگ‌های سندی که آن را دارند، به ترتیب سند و با رمزگشایی.
+- `sabk_rules(sheet)` — قاعده‌های سطح بالای استایل‌نامه به‌صورت جفت‌های `[گزینشگر، بدنه]`؛ یادداشت‌ها برداشته می‌شوند، آکولاد داخل گیومه شمرده نمی‌شود و قاعدهٔ بی‌گزینشگر رد می‌شود.
+- `sabk_urls(sheet)` — نشانی‌های نوشته‌شده در `url(...)` استایل‌نامه، بی‌گیومه و به ترتیب.
+
+```ghoghnoos
+import gh.web
+
+let doc = "<html><head><title> A &amp; B </title></head><body><a href=\"/x\">x</a><img src=\"y.png\"><a href=\"z\">z</a></body></html>"
+print(markup_title(doc))
+print(markup_attr_values(doc, "href").join("|"))
+let sh = "/* c */ .a, .b { color: red; } .d { x: url(data:image/png;base64,AA) }"
+for r in sabk_rules(sh):
+    print(r[0] + " => " + r[1])
+print(sabk_urls(sh).join("|"))
+```
+
+```text
+A & B
+/x|z
+.a, .b => color: red;
+.d => x: url(data:image/png;base64,AA)
+data:image/png;base64,AA
 ```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟

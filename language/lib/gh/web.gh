@@ -1227,8 +1227,8 @@ pub fn url_decode(s: Str) -> Str:
     return web_utf8(out)
 
 # ---------------- وب: امن‌سازی متن نشانه‌گذاری ----------------
-# html_escape(s): the five characters & < > " ' become &amp; &lt; &gt; &quot; &#39;.
-pub fn html_escape(s: Str) -> Str:
+# markup_escape(s): the five characters & < > " ' become &amp; &lt; &gt; &quot; &#39;.
+pub fn markup_escape(s: Str) -> Str:
     var parts: [Str] = []
     var i = 0
     while i < byte_len(s):
@@ -1248,7 +1248,7 @@ pub fn html_escape(s: Str) -> Str:
         i += 1
     return parts.join("")
 
-fn web_html_digit(c: Str) -> Int:
+fn web_markup_digit(c: Str) -> Int:
     let b = byte_at(c, 0)
     if b >= 48 and b <= 57:
         return b - 48
@@ -1259,7 +1259,7 @@ fn web_html_digit(c: Str) -> Int:
     return -1
 
 # "" when the body between & and ; is not one of the entities this function knows
-fn web_html_entity(body: Str) -> Str:
+fn web_markup_entity(body: Str) -> Str:
     if body == "amp":
         return "&"
     if body == "lt":
@@ -1278,7 +1278,7 @@ fn web_html_entity(body: Str) -> Str:
         if byte_len(body) >= 3 and (byte_at(body, 1) == 120 or byte_at(body, 1) == 88):
             var k = 2
             while k < byte_len(body):
-                let d = web_html_digit(byte_slice(body, k, 1))
+                let d = web_markup_digit(byte_slice(body, k, 1))
                 if d < 0:
                     ok = false
                 else:
@@ -1297,9 +1297,9 @@ fn web_html_entity(body: Str) -> Str:
             return chr(value)
     return ""
 
-# html_unescape(s): named entities (&amp; &lt; &gt; &quot; &apos; &nbsp;) and numeric ones (&#39; &#x27;).
+# markup_unescape(s): named entities (&amp; &lt; &gt; &quot; &apos; &nbsp;) and numeric ones (&#39; &#x27;).
 # An entity it does not know stays as written.
-pub fn html_unescape(s: Str) -> Str:
+pub fn markup_unescape(s: Str) -> Str:
     var parts: [Str] = []
     var i = 0
     let n = byte_len(s)
@@ -1308,7 +1308,7 @@ pub fn html_unescape(s: Str) -> Str:
         if byte_at(s, i) == 38:
             let semi = find(s, ";", i + 1)
             if semi > i + 1 and semi - i <= 12:
-                let decoded = web_html_entity(byte_slice(s, i + 1, semi - i - 1))
+                let decoded = web_markup_entity(byte_slice(s, i + 1, semi - i - 1))
                 if decoded != "":
                     parts.push(decoded)
                     skip = semi + 1 - i
@@ -1319,8 +1319,8 @@ pub fn html_unescape(s: Str) -> Str:
             i += 1
     return parts.join("")
 
-# html_tag_name(tag): name of a start or end tag in lower case ("<DIV class=x>" -> "div"); "" when not a tag.
-pub fn html_tag_name(tag: Str) -> Str:
+# tag_name(tag): name of a start or end tag in lower case ("<DIV class=x>" -> "div"); "" when not a tag.
+pub fn tag_name(tag: Str) -> Str:
     let t = trim(tag)
     if not starts_with(t, "<"):
         return ""
@@ -1337,9 +1337,9 @@ pub fn html_tag_name(tag: Str) -> Str:
             break
     return lower(out)
 
-# html_attr(tag, name): value of an attribute in a start tag, quotes removed and entities decoded.
+# tag_attr(tag, name): value of an attribute in a start tag, quotes removed and entities decoded.
 # The name is compared without case. A missing attribute, or one without a value, gives "".
-pub fn html_attr(tag: Str, name: Str) -> Str:
+pub fn tag_attr(tag: Str, name: Str) -> Str:
     let low = lower(tag)
     let key = lower(trim(name))
     if key == "":
@@ -1387,7 +1387,7 @@ pub fn html_attr(tag: Str, name: Str) -> Str:
                 val = byte_slice(tag, v0, v1 - v0)
                 k = v1
             if an == key:
-                return html_unescape(val)
+                return markup_unescape(val)
             i = k
         else:
             if an == key:
@@ -1395,8 +1395,8 @@ pub fn html_attr(tag: Str, name: Str) -> Str:
             i = j
     return ""
 
-# html_strip_tags(s): text of a web markup fragment with its tags removed; entities are left as written.
-pub fn html_strip_tags(s: Str) -> Str:
+# markup_strip_tags(s): text of a web markup fragment with its tags removed; entities are left as written.
+pub fn markup_strip_tags(s: Str) -> Str:
     var parts: [Str] = []
     var i = 0
     let n = byte_len(s)
@@ -1418,12 +1418,12 @@ pub fn html_strip_tags(s: Str) -> Str:
                 i = next
     return parts.join("")
 
-# html_text(s): plain text of a web markup fragment: tags removed and entities decoded.
-pub fn html_text(s: Str) -> Str:
-    return html_unescape(html_strip_tags(s))
+# markup_text(s): plain text of a web markup fragment: tags removed and entities decoded.
+pub fn markup_text(s: Str) -> Str:
+    return markup_unescape(markup_strip_tags(s))
 
-# html_attrs(tag): names of the attributes of a start tag in order of appearance, in lower case.
-pub fn html_attrs(tag: Str) -> [Str]:
+# tag_attrs(tag): names of the attributes of a start tag in order of appearance, in lower case.
+pub fn tag_attrs(tag: Str) -> [Str]:
     let low = lower(tag)
     let n = byte_len(low)
     var out: [Str] = []
@@ -1477,9 +1477,9 @@ pub fn html_attrs(tag: Str) -> [Str]:
         i = k
     return out
 
-# html_tags(s): every tag fragment of a document in order ("<div id=a>" -> ["<div id=a>"]).
+# markup_tags(s): every tag fragment of a document in order ("<div id=a>" -> ["<div id=a>"]).
 # Comments and declarations (!... or ?...) are skipped; a ">" inside a quoted value does not end a tag.
-pub fn html_tags(s: Str) -> [Str]:
+pub fn markup_tags(s: Str) -> [Str]:
     var out: [Str] = []
     let n = byte_len(s)
     var i = 0
@@ -1519,17 +1519,17 @@ pub fn html_tags(s: Str) -> [Str]:
         i = closed + 1
     return out
 
-# html_is_void(tag): whether the tag is an empty element that has no closing tag (br, img, input, meta, link, ...).
-pub fn html_is_void(tag: Str) -> Bool:
-    let nm = html_tag_name(tag)
+# tag_is_void(tag): whether the tag is an empty element that has no closing tag (br, img, input, meta, link, ...).
+pub fn tag_is_void(tag: Str) -> Bool:
+    let nm = tag_name(tag)
     if nm == "area" or nm == "base" or nm == "br" or nm == "col" or nm == "embed" or nm == "hr" or nm == "img" or nm == "input":
         return true
     if nm == "link" or nm == "meta" or nm == "param" or nm == "source" or nm == "track" or nm == "wbr":
         return true
     return false
 
-# css_strip_comments(s): a style sheet or declaration with its /* ... */ comments removed.
-pub fn css_strip_comments(s: Str) -> Str:
+# sabk_strip_comments(s): a style sheet or declaration with its /* ... */ comments removed.
+pub fn sabk_strip_comments(s: Str) -> Str:
     var parts: [Str] = []
     let n = byte_len(s)
     var i = 0
@@ -1549,8 +1549,8 @@ pub fn css_strip_comments(s: Str) -> Str:
             parts.push(byte_slice(s, st, i - st))
     return parts.join("")
 
-# web_css_top(s, sep): positions of sep at the top level (outside quotes, parentheses and brackets).
-fn web_css_top(s: Str, sep: Int) -> [Int]:
+# web_sabk_top(s, sep): positions of sep at the top level (outside quotes, parentheses and brackets).
+fn web_sabk_top(s: Str, sep: Int) -> [Int]:
     var out: [Int] = []
     let n = byte_len(s)
     var i = 0
@@ -1576,14 +1576,14 @@ fn web_css_top(s: Str, sep: Int) -> [Int]:
         i += 1
     return out
 
-# css_value(decl, prop): value of one property in a declaration list such as "color: red; margin: 0".
+# sabk_value(decl, prop): value of one property in a declaration list such as "color: red; margin: 0".
 # The property name is compared without case; the last declaration wins; "" when the property is absent.
-pub fn css_value(decl: Str, prop: Str) -> Str:
+pub fn sabk_value(decl: Str, prop: Str) -> Str:
     let key = lower(trim(prop))
     if key == "":
         return ""
-    let clean = css_strip_comments(decl)
-    let cuts = web_css_top(clean, 59)
+    let clean = sabk_strip_comments(decl)
+    let cuts = web_sabk_top(clean, 59)
     var out = ""
     var st = 0
     var ci = 0
@@ -1601,10 +1601,10 @@ pub fn css_value(decl: Str, prop: Str) -> Str:
         ci += 1
     return out
 
-# css_selector_split(sel): a selector list split at its top-level commas, trimmed, empty parts dropped.
-pub fn css_selector_split(sel: Str) -> [Str]:
-    let clean = css_strip_comments(sel)
-    let cuts = web_css_top(clean, 44)
+# sabk_selector_split(sel): a selector list split at its top-level commas, trimmed, empty parts dropped.
+pub fn sabk_selector_split(sel: Str) -> [Str]:
+    let clean = sabk_strip_comments(sel)
+    let cuts = web_sabk_top(clean, 44)
     var out: [Str] = []
     var st = 0
     var ci = 0
@@ -1620,11 +1620,11 @@ pub fn css_selector_split(sel: Str) -> [Str]:
         ci += 1
     return out
 
-# css_decls(decl): a declaration list such as "color: red; margin: 0" as pairs [name, value].
+# sabk_decls(decl): a declaration list such as "color: red; margin: 0" as pairs [name, value].
 # Names are lower case, values are trimmed, and a declaration without a name or a colon is skipped.
-pub fn css_decls(decl: Str) -> [[Str]]:
-    let clean = css_strip_comments(decl)
-    let cuts = web_css_top(clean, 59)
+pub fn sabk_decls(decl: Str) -> [[Str]]:
+    let clean = sabk_strip_comments(decl)
+    let cuts = web_sabk_top(clean, 59)
     var out: [[Str]] = []
     var st = 0
     var ci = 0
@@ -1644,8 +1644,8 @@ pub fn css_decls(decl: Str) -> [[Str]]:
         ci += 1
     return out
 
-# html_style_blocks(s): the raw text inside every <style> element of a document, in order.
-pub fn html_style_blocks(s: Str) -> [Str]:
+# sabk_blocks(s): the raw text inside every <style> element of a document, in order.
+pub fn sabk_blocks(s: Str) -> [Str]:
     var out: [Str] = []
     let low = lower(s)
     let n = byte_len(s)
@@ -1687,9 +1687,9 @@ fn web_tag_close_at(s: Str, lt: Int) -> Int:
         j += 1
     return -1
 
-# html_tag_end(s, start): index just past the closing tag that matches the start tag at start.
+# tag_end(s, start): index just past the closing tag that matches the start tag at start.
 # Empty elements end at their own ">"; nested tags of the same name are counted; -1 when unmatched.
-pub fn html_tag_end(s: Str, start: Int) -> Int:
+pub fn tag_end(s: Str, start: Int) -> Int:
     let n = byte_len(s)
     if start < 0 or start >= n:
         return -1
@@ -1699,8 +1699,8 @@ pub fn html_tag_end(s: Str, start: Int) -> Int:
     if first < 0:
         return -1
     let open = byte_slice(s, start, first - start)
-    let nm = html_tag_name(open)
-    if nm == "" or html_is_void(open):
+    let nm = tag_name(open)
+    if nm == "" or tag_is_void(open):
         return first
     let low = lower(s)
     var depth = 1
@@ -1713,7 +1713,7 @@ pub fn html_tag_end(s: Str, start: Int) -> Int:
         if te < 0:
             return -1
         let frag = byte_slice(s, lt, te - lt)
-        if html_tag_name(frag) == nm:
+        if tag_name(frag) == nm:
             if lt + 1 < n and byte_at(s, lt + 1) == 47:
                 depth -= 1
                 if depth == 0:
@@ -1724,3 +1724,144 @@ pub fn html_tag_end(s: Str, start: Int) -> Int:
                     depth += 1
         i = te
     return -1
+
+# markup_title(s): text of the first <title> element, trimmed and with entities decoded; "" when absent.
+pub fn markup_title(s: Str) -> Str:
+    let low = lower(s)
+    let n = byte_len(s)
+    var i = 0
+    while i < n:
+        let p = find(low, "<title", i)
+        if p < 0:
+            return ""
+        let after = p + 6
+        if after < n:
+            let c = byte_at(low, after)
+            if not (c == 62 or c == 32 or c == 9 or c == 10 or c == 13 or c == 47):
+                i = after
+                continue
+        let gt = find(low, ">", after)
+        if gt < 0:
+            return ""
+        let close = find(low, "</title", gt + 1)
+        if close < 0:
+            return ""
+        return trim(markup_text(byte_slice(s, gt + 1, close - gt - 1)))
+    return ""
+
+# markup_attr_values(s, name): value of one attribute from every tag of a document that carries it.
+# Values are decoded, empty values are skipped, and order follows the document.
+pub fn markup_attr_values(s: Str, name: Str) -> [Str]:
+    var out: [Str] = []
+    for t in markup_tags(s):
+        let v = tag_attr(t, name)
+        if v != "":
+            out.push(v)
+    return out
+
+# web_sabk_match(clean, open_at): index of the "}" matching the "{" at open_at, or -1.
+fn web_sabk_match(clean: Str, open_at: Int) -> Int:
+    let n = byte_len(clean)
+    var depth = 0
+    var j = open_at
+    var quote = 0
+    while j < n:
+        let c = byte_at(clean, j)
+        if quote != 0:
+            if c == 92 and j + 1 < n:
+                j += 2
+                continue
+            if c == quote:
+                quote = 0
+        elif c == 34 or c == 39:
+            quote = c
+        elif c == 123:
+            depth += 1
+        elif c == 125:
+            depth -= 1
+            if depth == 0:
+                return j
+        j += 1
+    return -1
+
+# sabk_rules(sheet): top-level rules of a style sheet as pairs [selector, body].
+# Comments are removed, quoted braces do not count, and a rule without a selector is skipped.
+pub fn sabk_rules(sheet: Str) -> [[Str]]:
+    let clean = sabk_strip_comments(sheet)
+    let n = byte_len(clean)
+    var out: [[Str]] = []
+    var i = 0
+    while i < n:
+        var j = i
+        var quote = 0
+        var open = -1
+        while j < n:
+            let c = byte_at(clean, j)
+            if quote != 0:
+                if c == 92 and j + 1 < n:
+                    j += 2
+                    continue
+                if c == quote:
+                    quote = 0
+            elif c == 34 or c == 39:
+                quote = c
+            elif c == 123:
+                open = j
+                break
+            elif c == 125:
+                # stray closing brace; skip it
+                i = j + 1
+                j = -1
+                break
+            j += 1
+        if j == -1:
+            continue
+        if open < 0:
+            break
+        let sel = trim(byte_slice(clean, i, open - i))
+        let close = web_sabk_match(clean, open)
+        if close < 0:
+            if sel != "":
+                out.push([sel, trim(byte_slice(clean, open + 1, n - open - 1))])
+            break
+        if sel != "":
+            out.push([sel, trim(byte_slice(clean, open + 1, close - open - 1))])
+        i = close + 1
+    return out
+
+# sabk_urls(sheet): addresses written as url(...) in a style sheet, without quotes, in order.
+pub fn sabk_urls(sheet: Str) -> [Str]:
+    let clean = sabk_strip_comments(sheet)
+    let low = lower(clean)
+    let n = byte_len(clean)
+    var out: [Str] = []
+    var i = 0
+    while i < n:
+        let p = find(low, "url(", i)
+        if p < 0:
+            break
+        var j = p + 4
+        while j < n and (byte_at(clean, j) == 32 or byte_at(clean, j) == 9 or byte_at(clean, j) == 10 or byte_at(clean, j) == 13):
+            j += 1
+        if j < n and (byte_at(clean, j) == 34 or byte_at(clean, j) == 39):
+            let q = byte_at(clean, j)
+            j += 1
+            let st = j
+            while j < n and byte_at(clean, j) != q:
+                j += 1
+            let u = trim(byte_slice(clean, st, j - st))
+            if u != "":
+                out.push(u)
+            let rp = find(clean, ")", j)
+            if rp < 0:
+                break
+            i = rp + 1
+        else:
+            let st = j
+            while j < n and byte_at(clean, j) != 41:
+                j += 1
+            let u = trim(byte_slice(clean, st, j - st))
+            if u != "":
+                out.push(u)
+            i = j + 1
+    return out
