@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳)، و شرط‌های `@media` و متغیرهای محلی استایل با `sabk_media` و `sabk_var_defs` (مرجع ۴۳۴)، وزن گزینشگر و پیوندهای سند با `sabk_specificity` و `markup_links` (مرجع ۴۳۵)، و تبدیل طول‌های استایل با `sabk_px` (مرجع ۴۳۶)، و سنجش شرط `@media` و نقطهٔ شکست آن با `sabk_media_match` و `sabk_media_breakpoint` (مرجع ۴۳۷).
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳)، و شرط‌های `@media` و متغیرهای محلی استایل با `sabk_media` و `sabk_var_defs` (مرجع ۴۳۴)، وزن گزینشگر و پیوندهای سند با `sabk_specificity` و `markup_links` (مرجع ۴۳۵)، و تبدیل طول‌های استایل با `sabk_px` (مرجع ۴۳۶)، و سنجش شرط `@media` و نقطهٔ شکست آن با `sabk_media_match` و `sabk_media_breakpoint` (مرجع ۴۳۷)، و کلاس تگ و آرگومان شبه‌گزینشگر با `markup_has_class` و `sabk_pseudo_arg` (مرجع ۴۳۸).
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -18128,6 +18128,25 @@ print(str(sabk_media_breakpoint("screen and (min-width: 768px)")) + " " + str(sa
 ```text
 true false true false true
 768 768 600 0
+```
+
+## مرجع ۴۳۸ — کلاس تگ و آرگومان شبه‌گزینشگر با `markup_has_class` و `sabk_pseudo_arg`
+
+`markup_has_class(tag, name)` می‌گوید تگ آغازین داده‌شده یک توکن کلاس برابر با `name` دارد یا نه. کلاس‌ها با فاصله، تب و سطر نو جدا می‌شوند و مقایسه دقیق است (بزرگی و کوچکی حرف مهم است).
+
+`sabk_pseudo_arg(sel, name)` متنی را که داخل `:name(...)` در گزینشگر نوشته شده برمی‌گرداند، با فاصله‌های سر و ته زدوده. دونقطه باید در سطح بالا باشد (نه داخل کوتیشن، کروشه یا پرانتز دیگر). اگر آن شبه‌کلاس نباشد، پرانتز نداشته باشد یا پرانتزش بسته نشود، نتیجه تهی است.
+
+```ghoghnoos
+import gh.web
+
+let t = "<span class=\"DataMarquee__stat_value__UlEd0y big\" id=\"x\">"
+print(str(markup_has_class(t, "DataMarquee__stat_value__UlEd0y")) + " " + str(markup_has_class(t, "big")) + " " + str(markup_has_class(t, "datamarquee")) + " " + str(markup_has_class("<a href=#>x</a>", "big")))
+print(sabk_pseudo_arg("li.item:nth-child(2n+1) > a", "nth-child") + "|" + sabk_pseudo_arg("div:not(:is(.a, .b)) span", "not") + "|" + sabk_pseudo_arg("a[href=\":hover(x)\"]:where(.m, .n)", "where") + "|" + sabk_pseudo_arg("p:first-child", "nth-child") + "|" + sabk_pseudo_arg("p:nth-child(3n", "nth-child") + "|")
+```
+
+```text
+true true false false
+2n+1|:is(.a, .b)|.m, .n|||
 ```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟

@@ -2217,3 +2217,103 @@ pub fn sabk_media_breakpoint(cond: Str) -> Int:
     if v < 0:
         return 0
     return v
+
+# markup_has_class(tag, name): whether a start tag has a class token equal to name.
+# Tokens are split on spaces, tabs, newlines and carriage returns; the name is compared exactly.
+pub fn markup_has_class(tag: Str, name: Str) -> Bool:
+    let want = trim(name)
+    if want == "":
+        return false
+    let cls = tag_attr(tag, "class")
+    let n = byte_len(cls)
+    var i = 0
+    while i < n:
+        while i < n and web_ws_byte(byte_at(cls, i)):
+            i += 1
+        var j = i
+        while j < n and not web_ws_byte(byte_at(cls, j)):
+            j += 1
+        if j > i and byte_slice(cls, i, j - i) == want:
+            return true
+        if j == i:
+            break
+        i = j
+    return false
+
+# web_ws_byte(b): whether a byte is whitespace (space, tab, newline, carriage return).
+fn web_ws_byte(b: Int) -> Bool:
+    return b == 32 or b == 9 or b == 10 or b == 13
+
+# sabk_pseudo_arg(sel, name): the argument written inside :name(...) in a selector, trimmed.
+# The colon must be at top level (not inside quotes, brackets or parentheses). When the
+# pseudo-class is absent, has no parentheses, or its parentheses never close, the result is "".
+pub fn sabk_pseudo_arg(sel: Str, name: Str) -> Str:
+    let want = lower(trim(name))
+    if want == "":
+        return ""
+    let s = sel
+    let n = byte_len(s)
+    let pat = ":" + want + "("
+    let plen = byte_len(pat)
+    var i = 0
+    var depth = 0
+    var sq = 0
+    var quote = 0
+    while i < n:
+        let b = byte_at(s, i)
+        if quote != 0:
+            if b == 92 and i + 1 < n:
+                i += 2
+                continue
+            if b == quote:
+                quote = 0
+            i += 1
+            continue
+        if b == 34 or b == 39:
+            quote = b
+            i += 1
+            continue
+        if b == 91:
+            sq += 1
+            i += 1
+            continue
+        if b == 93:
+            if sq > 0:
+                sq -= 1
+            i += 1
+            continue
+        if b == 40:
+            depth += 1
+            i += 1
+            continue
+        if b == 41:
+            if depth > 0:
+                depth -= 1
+            i += 1
+            continue
+        if depth == 0 and sq == 0 and b == 58 and i + plen <= n and lower(byte_slice(s, i, plen)) == pat:
+            var k = i + plen
+            var d = 1
+            var q = 0
+            while k < n:
+                let c = byte_at(s, k)
+                if q != 0:
+                    if c == 92 and k + 1 < n:
+                        k += 2
+                        continue
+                    if c == q:
+                        q = 0
+                    k += 1
+                    continue
+                if c == 34 or c == 39:
+                    q = c
+                elif c == 40:
+                    d += 1
+                elif c == 41:
+                    d -= 1
+                    if d == 0:
+                        return trim(byte_slice(s, i + plen, k - i - plen))
+                k += 1
+            return ""
+        i += 1
+    return ""
