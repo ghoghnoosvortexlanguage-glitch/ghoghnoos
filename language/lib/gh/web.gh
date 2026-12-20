@@ -557,42 +557,46 @@ fn web_parse(r: Str) -> Str:
         p = crlf + 2 + n + 2
     return web_decode_body(parts.join(""), lower(head))
 
+fn web_encoding_known(code: Str) -> Bool:
+    return code == "gzip" or code == "x-gzip" or code == "deflate" or code == "x-deflate"
+
+fn web_unpack_one(body: Str, code: Str) -> Option[Str]:
+    if code == "deflate" or code == "x-deflate":
+        # RFC 9110 names zlib (RFC 1950); a few servers send the bare DEFLATE stream, so it is tried second
+        match zlib_decompress(body):
+            Some(z):
+                return Some(z)
+            None:
+                return deflate_decompress(body)
+    return gunzip(body)
+
 # a body sent with Content-Encoding: gzip or deflate (we ask for them with Accept-Encoding) is unpacked here, so the
-# caller always sees plain bytes; the cap on the size applies to the unpacked answer
+# caller always sees plain bytes; a list such as "deflate, gzip" is undone in reverse order, the way the sender applied
+# it (RFC 9110); the cap on the size applies to the unpacked answer after each layer
 fn web_decode_body(body: Str, head_text: Str) -> Str:
     let hl = replace(lower(head_text), "\n", "\r\n")
     let ce = trim(header_value(hl, "content-encoding"))
-    if ce == "" or ce == "identity" or body.is_empty():
+    if ce == "" or body.is_empty():
         return body
-    if ce == "deflate" or ce == "x-deflate":
-        # RFC 9110 names zlib (RFC 1950); a few servers send the bare DEFLATE stream, so it is tried second
-        var out = ""
-        var ok = false
-        match zlib_decompress(body):
-            Some(z):
-                out = z
-                ok = true
-            None:
-                match deflate_decompress(body):
-                    Some(d):
-                        out = d
-                        ok = true
-                    None:
-                        ok = false
-        if not ok:
-            return web_fail("broken deflate answer")
-        if byte_len(out) > web_max_body:
-            return web_fail("answer larger than " + str(web_max_body) + " bytes")
-        return out
-    if ce != "gzip" and ce != "x-gzip":
-        return web_fail("content-encoding not supported: " + ce)
-    match gunzip(body):
-        Some(out):
-            if byte_len(out) > web_max_body:
-                return web_fail("answer larger than " + str(web_max_body) + " bytes")
-            return out
-        None:
-            return web_fail("broken gzip answer: " + df_error)
+    let codes = ce.split(",")
+    var out = body
+    var i = len(codes) - 1
+    while i >= 0:
+        let code = trim(codes[i])
+        if code != "" and code != "identity":
+            if not web_encoding_known(code):
+                return web_fail("content-encoding not supported: " + code)
+            match web_unpack_one(out, code):
+                Some(d):
+                    out = d
+                    if byte_len(out) > web_max_body:
+                        return web_fail("answer larger than " + str(web_max_body) + " bytes")
+                None:
+                    if code == "gzip" or code == "x-gzip":
+                        return web_fail("broken gzip answer: " + df_error)
+                    return web_fail("broken deflate answer")
+        i = i - 1
+    return out
 
 # ---------------- without waiting (windowed programs, the GhOGhNOOS IDE) ----------------
 # web_begin starts a request and returns at once; web_done reads what has arrived (true when the answer is complete or

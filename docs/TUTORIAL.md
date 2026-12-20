@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و deflate (مرجع ۴۲۸) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`.
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`.
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -17907,6 +17907,33 @@ true
 true
 content-encoding not supported: br
 true
+```
+
+## مرجع ۴۲۹ — چند لایهٔ `Content-Encoding` در `gh.web`
+
+اگر سرور چند کدگذاری را پشت سر هم گذاشته باشد (مثل `Content-Encoding: deflate, gzip`)، بدنه از آخرین کدگذاری به اولی باز می‌شود؛ یعنی همان ترتیبی که فرستنده لایه‌ها را روی هم گذاشته، برعکس. فاصلهٔ دور هر نام و مقدار `identity` نادیده گرفته می‌شود.
+
+- اگر یکی از لایه‌ها شناخته‌شده نباشد، `web_decode_body` با «content-encoding not supported: <نام>» رد می‌کند.
+- اگر باز کردن یک لایه شکست بخورد، پیام «broken gzip answer» یا «broken deflate answer» می‌آید.
+- سقف `web_max_body` پس از هر لایه اعمال می‌شود تا بدنهٔ میانی بزرگ‌تر از سقف هم پذیرفته نشود.
+
+```ghoghnoos
+import gh.web
+import gh.deflate
+
+let text = "ققنوس — دو لایه"
+let inner = zlib_compress(text, 6)
+let outer = gzip(inner, 6)
+let h = "HTTP/1.1 200 OK\r\nContent-Encoding: deflate, gzip\r\n"
+print(web_decode_body(outer, h) == text)
+print(web_decode_body(outer, "HTTP/1.1 200 OK\r\nContent-Encoding: gzip, deflate\r\n") == "")
+print(web_error())
+```
+
+```text
+true
+true
+broken deflate answer
 ```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
