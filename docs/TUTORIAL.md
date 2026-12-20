@@ -1900,7 +1900,7 @@ match json_parse(doc):
 - `gh.sha3` — SHA3-256/SHAKE. `gh.blake2` و `gh.blake3` — هش‌های تازه‌تر (BLAKE3 هم جریانی و هم کلیددار).
 - `gh.argon2` و `gh.kdf` — مشتق‌گیری کلید از گذرواژه.
 - `gh.x509` — تجزیهٔ DER/ASN.1 و گواهی X.509. `gh.tls` — کلاینت TLS 1.3.
-- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳)، و شرط‌های `@media` و متغیرهای محلی استایل با `sabk_media` و `sabk_var_defs` (مرجع ۴۳۴)، وزن گزینشگر و پیوندهای سند با `sabk_specificity` و `markup_links` (مرجع ۴۳۵)، و تبدیل طول‌های استایل با `sabk_px` (مرجع ۴۳۶)، و سنجش شرط `@media` و نقطهٔ شکست آن با `sabk_media_match` و `sabk_media_breakpoint` (مرجع ۴۳۷)، و کلاس تگ و آرگومان شبه‌گزینشگر با `markup_has_class` و `sabk_pseudo_arg` (مرجع ۴۳۸)، و شکستن گزینشگر مرکب به بخش و پیوند با `sabk_sel_compounds` و `sabk_sel_combinators`، سنجش جایگاه با `sabk_nth_match` و بررسی ویژگی تگ با `tag_has_attr` (مرجع ۴۳۹).
+- `gh.web` — درخواست HTTP/1.1 با gzip و deflate و چند لایهٔ کدگذاری (مرجع‌های ۴۲۸ و ۴۲۹) و redirect و سقف بدنه، و راه‌یاب `http://` یا `socks5://` از `https_proxy`/`all_proxy`؛ و خواندن نشانه‌گذاری وب با `tag_name`، `tag_attr`، `markup_strip_tags` و `markup_text` (مرجع ۴۳۰)، و خواندن تگ‌ها و استایل‌نامه با `tag_attrs`، `markup_tags`، `tag_is_void`، `sabk_strip_comments`، `sabk_value` و `sabk_selector_split` (مرجع ۴۳۱)، و تجزیهٔ اعلان‌ها و بلوک‌های استایل و پایان تگ با `sabk_decls`، `sabk_blocks` و `tag_end` (مرجع ۴۳۲)، و خواندن قواعد و نشانی‌های استایل و عنوان و مقدار ویژگی‌ها با `markup_title`، `markup_attr_values`، `sabk_rules` و `sabk_urls` (مرجع ۴۳۳)، و شرط‌های `@media` و متغیرهای محلی استایل با `sabk_media` و `sabk_var_defs` (مرجع ۴۳۴)، وزن گزینشگر و پیوندهای سند با `sabk_specificity` و `markup_links` (مرجع ۴۳۵)، و تبدیل طول‌های استایل با `sabk_px` (مرجع ۴۳۶)، و سنجش شرط `@media` و نقطهٔ شکست آن با `sabk_media_match` و `sabk_media_breakpoint` (مرجع ۴۳۷)، و کلاس تگ و آرگومان شبه‌گزینشگر با `markup_has_class` و `sabk_pseudo_arg` (مرجع ۴۳۸)، و شکستن گزینشگر مرکب به بخش و پیوند با `sabk_sel_compounds` و `sabk_sel_combinators`، سنجش جایگاه با `sabk_nth_match` و بررسی ویژگی تگ با `tag_has_attr` (مرجع ۴۳۹)، و کوتاه‌نویسی کادر با `sabk_box4`، خواندن رنگ با `sabk_color` و حل نشانی نسبی با `sabk_url_join` (مرجع ۴۴۰).
 - `gh.json` — خواندن و نوشتن JSON. `gh.jpeg` و `gh.audio` — تصویر و صدا.
 - `gh.deflate` — فشرده‌سازی و بازکردن DEFLATE/gzip/zlib. `gh.zstd` — بازکردن فایل‌های `.zst`.
 - `gh.collections` — ظرف‌های مقدارمحور: `Deque`، `Set`، `IntHeap`، `StrHeap`، `SortedIntMap`، `SortedStrMap`. `gh.iter` — تکرارگرهای تنبل: `range`، `skip`، `take`.
@@ -18183,6 +18183,76 @@ div:not(.a, .b)|p[title="x > y"]|span
 [~][ ]
 true false true false true false true true false false
 true false true
+```
+
+## مرجع ۴۴۰ — کوتاه‌نویسی کادر، رنگ و نشانی نسبی با `sabk_box4`، `sabk_color` و `sabk_url_join`
+
+`sabk_box4(v)` کوتاه‌نویسی یک تا چهار مقداری کادر (مانند `margin` و `padding`) را به چهار مقدار `[بالا، راست، پایین، چپ]` باز می‌کند: یک مقدار برای هر چهار سو، دو مقدار بالا/پایین و راست/چپ، سه مقدار بالا و راست/چپ و پایین، چهار مقدار به ترتیب. پرانتز و گیومه کنار هم می‌مانند؛ صفر مقدار یا بیش از چهار مقدار نتیجهٔ تهی می‌دهد.
+
+`sabk_color(v)` رنگ را به `[r, g, b, a]` در بازهٔ ۰ تا ۲۵۵ می‌خواند: `#rgb`، `#rgba`، `#rrggbb`، `#rrggbbaa`، `rgb()`/`rgba()` (با درصد یا عدد و با جداکنندهٔ کاما یا فاصله)، `hsl()`/`hsla()` (درجه، `grad`، `turn`، `rad`)، `transparent` و نام‌های رایج رنگ. مقداری که خوانده نشود نتیجهٔ تهی می‌دهد.
+
+`sabk_url_join(base, rel)` نشانی نسبی `rel` را در برابر نشانی مطلق `base` حل می‌کند: نشانی با طرح خودش دست‌نخورده می‌ماند، `//میزبان/...` طرح پایه را می‌گیرد، `/مسیر`، `?پرسش`، `#تکه` و مسیرهای نسبی با `.` و `..` درست می‌شوند.
+
+```ghoghnoos
+import gh.web
+
+fn csv(xs: [Int]) -> Str:
+    var o = ""
+    var i = 0
+    while i < len(xs):
+        if i > 0:
+            o = o + ","
+        o = o + str(xs[i])
+        i += 1
+    return o
+
+print(sabk_box4("10px").join(" "))
+print(sabk_box4("10px 20px").join(" "))
+print(sabk_box4("1px 2px 3px").join(" "))
+print(sabk_box4("calc(10px + 2px) 4px 0 auto").join(" "))
+print(sabk_box4("a b c d e").join(" ") + "|")
+print(csv(sabk_color("#f0a")))
+print(csv(sabk_color("#336699")))
+print(csv(sabk_color("#11223380")))
+print(csv(sabk_color("rgb(255, 128, 0)")))
+print(csv(sabk_color("rgba(10 20 30 / 50%)")))
+print(csv(sabk_color("hsl(120, 100%, 50%)")))
+print(csv(sabk_color("tomato")))
+print(csv(sabk_color("transparent")))
+print(str(len(sabk_color("nope"))))
+print(sabk_url_join("https://example.com/a/b/c.html?x=1#f", "d.png"))
+print(sabk_url_join("https://example.com/a/b/c.html", "../img/x.png?v=2"))
+print(sabk_url_join("https://example.com/a/b/", "/root"))
+print(sabk_url_join("https://example.com/a/b?q=1", "?z=2"))
+print(sabk_url_join("https://example.com/a/b?q=1#f", "#top"))
+print(sabk_url_join("https://example.com/a/b", "//cdn.x.org/y.js"))
+print(sabk_url_join("https://example.com/a/b", "http://other/x"))
+print(sabk_url_join("https://example.com/a/b/c", "././d/../e"))
+```
+
+```text
+10px 10px 10px 10px
+10px 20px 10px 20px
+1px 2px 3px 2px
+calc(10px + 2px) 4px 0 auto
+|
+255,0,170,255
+51,102,153,255
+17,34,51,128
+255,128,0,255
+10,20,30,128
+0,255,0,255
+255,99,71,255
+0,0,0,0
+0
+https://example.com/a/b/d.png
+https://example.com/a/img/x.png?v=2
+https://example.com/root
+https://example.com/a/b?z=2
+https://example.com/a/b?q=1#top
+https://cdn.x.org/y.js
+http://other/x
+https://example.com/a/b/e
 ```
 
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟

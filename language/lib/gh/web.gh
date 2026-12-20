@@ -2498,3 +2498,582 @@ pub fn tag_has_attr(tag: Str, name: Str) -> Bool:
         if a == want:
             return true
     return false
+
+# sabk_box4(v): expand a one-to-four value box shorthand (margin, padding) to [top, right, bottom, left].
+# Parentheses and quotes stay together; zero values or more than four give [].
+pub fn sabk_box4(v: Str) -> [Str]:
+    var parts: [Str] = []
+    let n = byte_len(v)
+    var i = 0
+    var depth = 0
+    var quote = 0
+    var st = -1
+    while i < n:
+        let c = byte_at(v, i)
+        if quote != 0:
+            if c == 92 and i + 1 < n:
+                i += 2
+                continue
+            if c == quote:
+                quote = 0
+            i += 1
+            continue
+        if c == 34 or c == 39:
+            if st < 0:
+                st = i
+            quote = c
+            i += 1
+            continue
+        if c == 40:
+            if st < 0:
+                st = i
+            depth += 1
+            i += 1
+            continue
+        if c == 41:
+            if depth > 0:
+                depth -= 1
+            i += 1
+            continue
+        if depth == 0 and web_ws_byte(c):
+            if st >= 0:
+                parts.push(byte_slice(v, st, i - st))
+                st = -1
+            i += 1
+            continue
+        if st < 0:
+            st = i
+        i += 1
+    if st >= 0:
+        parts.push(byte_slice(v, st, n - st))
+    var out: [Str] = []
+    let m = len(parts)
+    if m == 1:
+        out.push(parts[0])
+        out.push(parts[0])
+        out.push(parts[0])
+        out.push(parts[0])
+    elif m == 2:
+        out.push(parts[0])
+        out.push(parts[1])
+        out.push(parts[0])
+        out.push(parts[1])
+    elif m == 3:
+        out.push(parts[0])
+        out.push(parts[1])
+        out.push(parts[2])
+        out.push(parts[1])
+    elif m == 4:
+        out.push(parts[0])
+        out.push(parts[1])
+        out.push(parts[2])
+        out.push(parts[3])
+    return out
+
+# web_sabk_hex(b): value 0..15 of one hex digit byte, or -1.
+fn web_sabk_hex(b: Int) -> Int:
+    if b >= 48 and b <= 57:
+        return b - 48
+    if b >= 97 and b <= 102:
+        return b - 87
+    if b >= 65 and b <= 70:
+        return b - 55
+    return -1
+
+# web_sabk_hex2(s, i): value 0..255 of two hex digits at i, or -1.
+fn web_sabk_hex2(s: Str, i: Int) -> Int:
+    let a = web_sabk_hex(byte_at(s, i))
+    let b = web_sabk_hex(byte_at(s, i + 1))
+    if a < 0 or b < 0:
+        return -1
+    return a * 16 + b
+
+# web_sabk_numf(s): a decimal number (sign and one dot allowed) as Float, or -1.0 when invalid.
+fn web_sabk_numf(s: Str) -> Float:
+    let n = byte_len(s)
+    if n == 0:
+        return -1.0
+    var i = 0
+    var digits = 0
+    var dots = 0
+    if byte_at(s, 0) == 43 or byte_at(s, 0) == 45:
+        i = 1
+    while i < n:
+        let c = byte_at(s, i)
+        if c == 46:
+            dots += 1
+            if dots > 1:
+                return -1.0
+        elif c >= 48 and c <= 57:
+            digits += 1
+        else:
+            return -1.0
+        i += 1
+    if digits == 0:
+        return -1.0
+    var t = s
+    if byte_at(t, 0) == 43:
+        t = byte_slice(t, 1, byte_len(t) - 1)
+    elif byte_at(t, 0) == 46:
+        t = "0" + t
+    elif byte_len(t) > 1 and byte_at(t, 0) == 45 and byte_at(t, 1) == 46:
+        t = "-0" + byte_slice(t, 1, byte_len(t) - 1)
+    return float(t)
+
+# web_sabk_clamp255(v): round to the nearest whole number and clamp into 0..255.
+fn web_sabk_clamp255(v: Float) -> Int:
+    if v <= 0.0:
+        return 0
+    if v >= 255.0:
+        return 255
+    return int(v + 0.5)
+
+# web_sabk_split_vals(s): split a comma, slash or whitespace separated value list.
+fn web_sabk_split_vals(s: Str) -> [Str]:
+    var out: [Str] = []
+    let n = byte_len(s)
+    var i = 0
+    var st = -1
+    while i < n:
+        let c = byte_at(s, i)
+        let sep = c == 44 or c == 47 or web_ws_byte(c)
+        if sep:
+            if st >= 0:
+                out.push(byte_slice(s, st, i - st))
+                st = -1
+        else:
+            if st < 0:
+                st = i
+        i += 1
+    if st >= 0:
+        out.push(byte_slice(s, st, n - st))
+    return out
+
+# web_sabk_chan(s): one colour channel "128" or "50%" as Float 0..255, or -1.0 when invalid.
+fn web_sabk_chan(s: Str) -> Float:
+    let n = byte_len(s)
+    if n == 0:
+        return -1.0
+    if byte_at(s, n - 1) == 37:
+        let v = web_sabk_numf(byte_slice(s, 0, n - 1))
+        if v < 0.0:
+            return -1.0
+        return v * 255.0 / 100.0
+    let w = web_sabk_numf(s)
+    if w < 0.0:
+        return -1.0
+    return w
+
+# web_sabk_alpha(s): alpha "0.5" or "50%" as Float 0..255, or -1.0 when invalid.
+fn web_sabk_alpha(s: Str) -> Float:
+    let n = byte_len(s)
+    if n == 0:
+        return -1.0
+    if byte_at(s, n - 1) == 37:
+        let v = web_sabk_numf(byte_slice(s, 0, n - 1))
+        if v < 0.0:
+            return -1.0
+        return v * 255.0 / 100.0
+    let w = web_sabk_numf(s)
+    if w < 0.0:
+        return -1.0
+    return w * 255.0
+
+# web_sabk_rgb(inner): the arguments of rgb() or rgba() as [r, g, b, a] in 0..255, or [].
+fn web_sabk_rgb(inner: Str) -> [Int]:
+    let t = web_sabk_split_vals(inner)
+    if len(t) != 3 and len(t) != 4:
+        return []
+    var out: [Int] = []
+    var i = 0
+    while i < 3:
+        let x = web_sabk_chan(t[i])
+        if x < 0.0:
+            return []
+        out.push(web_sabk_clamp255(x))
+        i += 1
+    if len(t) == 4:
+        let a = web_sabk_alpha(t[3])
+        if a < 0.0:
+            return []
+        out.push(web_sabk_clamp255(a))
+    else:
+        out.push(255)
+    return out
+
+# web_sabk_absf(v): absolute value of a Float.
+fn web_sabk_absf(v: Float) -> Float:
+    if v < 0.0:
+        return 0.0 - v
+    return v
+
+# web_sabk_deg(s): an angle in degrees ("120", "120deg", "0.5turn", "200grad", "3rad"), or -1000000.0.
+fn web_sabk_deg(s: Str) -> Float:
+    let t = lower(trim(s))
+    let n = byte_len(t)
+    if n == 0:
+        return -1000000.0
+    var body = t
+    var mul = 1.0
+    if ends_with(t, "grad"):
+        body = byte_slice(t, 0, n - 4)
+        mul = 0.9
+    elif ends_with(t, "turn"):
+        body = byte_slice(t, 0, n - 4)
+        mul = 360.0
+    elif ends_with(t, "rad"):
+        body = byte_slice(t, 0, n - 3)
+        mul = 57.29577951308232
+    elif ends_with(t, "deg"):
+        body = byte_slice(t, 0, n - 3)
+    let v = web_sabk_numf(trim(body))
+    if v < 0.0:
+        return -1000000.0
+    return v * mul
+
+# web_sabk_pctf(s): a percentage ("50%") or bare number as Float, or -1.0 when invalid.
+fn web_sabk_pctf(s: Str) -> Float:
+    let t = trim(s)
+    let n = byte_len(t)
+    if n == 0:
+        return -1.0
+    if byte_at(t, n - 1) == 37:
+        return web_sabk_numf(byte_slice(t, 0, n - 1))
+    return web_sabk_numf(t)
+
+# web_sabk_hsl(inner): the arguments of hsl() or hsla() as [r, g, b, a] in 0..255, or [].
+fn web_sabk_hsl(inner: Str) -> [Int]:
+    let t = web_sabk_split_vals(inner)
+    if len(t) != 3 and len(t) != 4:
+        return []
+    var h = web_sabk_deg(t[0])
+    if h < -999999.0:
+        return []
+    var sv = web_sabk_pctf(t[1])
+    var lv = web_sabk_pctf(t[2])
+    if sv < 0.0 or lv < 0.0:
+        return []
+    if sv > 100.0:
+        sv = 100.0
+    if lv > 100.0:
+        lv = 100.0
+    while h < 0.0:
+        h = h + 360.0
+    while h >= 360.0:
+        h = h - 360.0
+    let sf = sv / 100.0
+    let lf = lv / 100.0
+    let c = (1.0 - web_sabk_absf(2.0 * lf - 1.0)) * sf
+    let hp = h / 60.0
+    var hm = hp
+    while hm >= 2.0:
+        hm = hm - 2.0
+    let x = c * (1.0 - web_sabk_absf(hm - 1.0))
+    var r1 = 0.0
+    var g1 = 0.0
+    var b1 = 0.0
+    if h < 60.0:
+        r1 = c
+        g1 = x
+    elif h < 120.0:
+        r1 = x
+        g1 = c
+    elif h < 180.0:
+        g1 = c
+        b1 = x
+    elif h < 240.0:
+        g1 = x
+        b1 = c
+    elif h < 300.0:
+        r1 = x
+        b1 = c
+    else:
+        r1 = c
+        b1 = x
+    let m = lf - c / 2.0
+    var out: [Int] = []
+    out.push(web_sabk_clamp255((r1 + m) * 255.0))
+    out.push(web_sabk_clamp255((g1 + m) * 255.0))
+    out.push(web_sabk_clamp255((b1 + m) * 255.0))
+    if len(t) == 4:
+        let a = web_sabk_alpha(t[3])
+        if a < 0.0:
+            return []
+        out.push(web_sabk_clamp255(a))
+    else:
+        out.push(255)
+    return out
+
+# web_sabk_named(s): the common named colours as [r, g, b, a] in 0..255, or [] when unknown.
+fn web_sabk_named(s: Str) -> [Int]:
+    if s == "black":
+        return [0, 0, 0, 255]
+    if s == "white":
+        return [255, 255, 255, 255]
+    if s == "red":
+        return [255, 0, 0, 255]
+    if s == "green":
+        return [0, 128, 0, 255]
+    if s == "blue":
+        return [0, 0, 255, 255]
+    if s == "yellow":
+        return [255, 255, 0, 255]
+    if s == "gray" or s == "grey":
+        return [128, 128, 128, 255]
+    if s == "silver":
+        return [192, 192, 192, 255]
+    if s == "maroon":
+        return [128, 0, 0, 255]
+    if s == "purple":
+        return [128, 0, 128, 255]
+    if s == "fuchsia" or s == "magenta":
+        return [255, 0, 255, 255]
+    if s == "lime":
+        return [0, 255, 0, 255]
+    if s == "olive":
+        return [128, 128, 0, 255]
+    if s == "navy":
+        return [0, 0, 128, 255]
+    if s == "teal":
+        return [0, 128, 128, 255]
+    if s == "aqua" or s == "cyan":
+        return [0, 255, 255, 255]
+    if s == "orange":
+        return [255, 165, 0, 255]
+    if s == "pink":
+        return [255, 192, 203, 255]
+    if s == "brown":
+        return [165, 42, 42, 255]
+    if s == "gold":
+        return [255, 215, 0, 255]
+    if s == "violet":
+        return [238, 130, 238, 255]
+    if s == "indigo":
+        return [75, 0, 130, 255]
+    if s == "coral":
+        return [255, 127, 80, 255]
+    if s == "crimson":
+        return [220, 20, 60, 255]
+    if s == "darkgray" or s == "darkgrey":
+        return [169, 169, 169, 255]
+    if s == "lightgray" or s == "lightgrey":
+        return [211, 211, 211, 255]
+    if s == "whitesmoke":
+        return [245, 245, 245, 255]
+    if s == "steelblue":
+        return [70, 130, 180, 255]
+    if s == "rebeccapurple":
+        return [102, 51, 153, 255]
+    if s == "tomato":
+        return [255, 99, 71, 255]
+    return []
+
+# sabk_color(v): a colour value as [r, g, b, a] in 0..255, or [] when it cannot be read.
+# Reads #rgb, #rgba, #rrggbb, #rrggbbaa, rgb()/rgba(), hsl()/hsla(), "transparent"
+# and the common colour names.
+pub fn sabk_color(v: Str) -> [Int]:
+    let s = trim(lower(v))
+    if s == "":
+        return []
+    if s == "transparent":
+        return [0, 0, 0, 0]
+    let named = web_sabk_named(s)
+    if len(named) == 4:
+        return named
+    if byte_at(s, 0) == 35:
+        let h = byte_slice(s, 1, byte_len(s) - 1)
+        let hl = byte_len(h)
+        if hl == 3 or hl == 4:
+            var d: [Int] = []
+            var k = 0
+            while k < hl:
+                let x = web_sabk_hex(byte_at(h, k))
+                if x < 0:
+                    return []
+                d.push(x * 17)
+                k += 1
+            if hl == 3:
+                d.push(255)
+            return d
+        if hl == 6 or hl == 8:
+            var d2: [Int] = []
+            var k2 = 0
+            while k2 < hl:
+                let y = web_sabk_hex2(h, k2)
+                if y < 0:
+                    return []
+                d2.push(y)
+                k2 += 2
+            if hl == 6:
+                d2.push(255)
+            return d2
+        return []
+    let lp = find(s, "(", 0)
+    if lp > 0 and ends_with(s, ")"):
+        let fname = trim(byte_slice(s, 0, lp))
+        let inner = trim(byte_slice(s, lp + 1, byte_len(s) - lp - 2))
+        if fname == "rgb" or fname == "rgba":
+            return web_sabk_rgb(inner)
+        if fname == "hsl" or fname == "hsla":
+            return web_sabk_hsl(inner)
+    return []
+
+# web_sabk_has_scheme(s): whether s starts with a URL scheme such as "https:".
+fn web_sabk_has_scheme(s: Str) -> Bool:
+    let n = byte_len(s)
+    if n < 2:
+        return false
+    let c0 = byte_at(s, 0)
+    if not ((c0 >= 65 and c0 <= 90) or (c0 >= 97 and c0 <= 122)):
+        return false
+    var i = 1
+    while i < n:
+        let c = byte_at(s, i)
+        if c == 58:
+            return true
+        if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or (c >= 48 and c <= 57) or c == 43 or c == 45 or c == 46:
+            i += 1
+            continue
+        return false
+    return false
+
+# web_sabk_scheme_end(s): index just after the scheme colon, or 0 when there is no scheme.
+fn web_sabk_scheme_end(s: Str) -> Int:
+    let n = byte_len(s)
+    if n == 0:
+        return 0
+    let c0 = byte_at(s, 0)
+    if not ((c0 >= 65 and c0 <= 90) or (c0 >= 97 and c0 <= 122)):
+        return 0
+    var i = 1
+    while i < n:
+        let c = byte_at(s, i)
+        if c == 58:
+            return i + 1
+        if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or (c >= 48 and c <= 57) or c == 43 or c == 45 or c == 46:
+            i += 1
+            continue
+        return 0
+    return 0
+
+# web_sabk_split_ref(r): [path, tail] where tail begins at the first "?" or "#".
+fn web_sabk_split_ref(r: Str) -> [Str]:
+    var k = 0
+    while k < byte_len(r):
+        let c = byte_at(r, k)
+        if c == 63 or c == 35:
+            var out1: [Str] = []
+            out1.push(byte_slice(r, 0, k))
+            out1.push(byte_slice(r, k, byte_len(r) - k))
+            return out1
+        k += 1
+    var out2: [Str] = []
+    out2.push(r)
+    out2.push("")
+    return out2
+
+# web_sabk_query_only(rest): the "?..." query of a base URL without its "#..." fragment, or "".
+fn web_sabk_query_only(rest: Str) -> Str:
+    var st = -1
+    var k = 0
+    while k < byte_len(rest):
+        let c = byte_at(rest, k)
+        if c == 63 and st < 0:
+            st = k
+        elif c == 35:
+            if st >= 0:
+                return byte_slice(rest, st, k - st)
+            return ""
+        k += 1
+    if st >= 0:
+        return byte_slice(rest, st, byte_len(rest) - st)
+    return ""
+
+# web_sabk_norm_path(p): remove "." and ".." segments; "/" stays "/".
+fn web_sabk_norm_path(p: Str) -> Str:
+    var segs: [Str] = []
+    let n = byte_len(p)
+    var i = 0
+    var trailing = false
+    if starts_with(p, "/"):
+        i = 1
+    while i <= n:
+        var j = i
+        while j < n and byte_at(p, j) != 47:
+            j += 1
+        let seg = byte_slice(p, i, j - i)
+        if seg == ".":
+            trailing = true
+        elif seg == "..":
+            if len(segs) > 0:
+                segs.pop()
+            trailing = true
+        elif seg != "":
+            segs.push(seg)
+            trailing = false
+        else:
+            if j >= n and n > 0 and byte_at(p, n - 1) == 47:
+                trailing = true
+        i = j + 1
+    var out = ""
+    for s in segs:
+        out = out + "/" + s
+    if trailing and out != "":
+        out = out + "/"
+    if out == "":
+        return "/"
+    return out
+
+# sabk_url_join(base, rel): resolve a relative reference rel against an absolute base URL.
+# A rel with its own scheme is returned as is; "//host/..." takes the base scheme;
+# "/path", "?query", "#frag" and relative paths with "." and ".." are resolved.
+pub fn sabk_url_join(base: Str, rel: Str) -> Str:
+    let b = trim(base)
+    let r = trim(rel)
+    if r == "":
+        return b
+    if web_sabk_has_scheme(r):
+        return r
+    let bs = web_sabk_scheme_end(b)
+    var scheme = ""
+    if bs > 0:
+        scheme = byte_slice(b, 0, bs - 1)
+    var rest = byte_slice(b, bs, byte_len(b) - bs)
+    var authority = ""
+    if starts_with(rest, "//"):
+        var ae = 2
+        while ae < byte_len(rest) and byte_at(rest, ae) != 47 and byte_at(rest, ae) != 63 and byte_at(rest, ae) != 35:
+            ae += 1
+        authority = byte_slice(rest, 0, ae)
+        rest = byte_slice(rest, ae, byte_len(rest) - ae)
+    var bpath = rest
+    var cut = byte_len(bpath)
+    var k = 0
+    while k < byte_len(bpath):
+        let c = byte_at(bpath, k)
+        if c == 63 or c == 35:
+            cut = k
+            break
+        k += 1
+    bpath = byte_slice(bpath, 0, cut)
+    if starts_with(r, "//"):
+        return scheme + ":" + r
+    if starts_with(r, "#"):
+        return scheme + ":" + authority + bpath + web_sabk_query_only(rest) + r
+    if starts_with(r, "?"):
+        return scheme + ":" + authority + bpath + r
+    let q = web_sabk_split_ref(r)
+    if starts_with(r, "/"):
+        return scheme + ":" + authority + web_sabk_norm_path(q[0]) + q[1]
+    var dir = bpath
+    var last = -1
+    var j = 0
+    while j < byte_len(dir):
+        if byte_at(dir, j) == 47:
+            last = j
+        j += 1
+    if last >= 0:
+        dir = byte_slice(dir, 0, last + 1)
+    else:
+        dir = "/"
+    return scheme + ":" + authority + web_sabk_norm_path(dir + q[0]) + q[1]
