@@ -18287,6 +18287,34 @@ true
 true
 ```
 
+## مرجع ۴۴۲ — فرم، درصدگشایی، هدر پاسخ و نوع فایل در `gh.http_server`
+
+`http_url_decode(s)` هر `%XX` را به بایتش برمی‌گرداند و بقیه را دست‌نخورده می‌گذارد؛ `http_form_decode(s)` همان است با این تفاوت که `+` را فاصله می‌کند. `http_form_param(req, key)` مقدار پارامتر بدنهٔ فرم `application/x-www-form-urlencoded` را با نام داده‌شده (هر دو رمزگشایی‌شده) می‌دهد و اگر نباشد `""`. `http_file_type(path)` نوع محتوای فایل را از پسوند آن می‌دهد (پسوند ناشناخته `application/octet-stream`). `http_respond_with(conn, status, content_type, headers, body)` مانند `http_respond` است ولی هدرهای اضافی (هر کدام `«نام: مقدار»`، مثل `Set-Cookie` یا `Cache-Control`) را هم پیش از `Content-Length` می‌فرستد.
+
+```ghoghnoos
+import gh.http_server
+
+print(http_url_decode("a%20b%2Fc"))
+print(http_form_decode("salam+donya%21"))
+let req = HttpReq(method: "POST", target: "/x", path: "/x", query: "", headers: ["Content-Type: application/x-www-form-urlencoded"], body: "user=ali&note=salam+donya")
+print(http_form_param(req, "note"))
+print(http_form_param(req, "user"), http_form_param(req, "none") == "")
+print(http_file_type("/a/learn.fa.htm"))
+print(http_file_type("x.bin"))
+```
+
+```text
+a b/c
+salam donya!
+salam donya
+ali true
+text/html; charset=utf-8
+application/octet-stream
+```
+
+- برای پارامترهای query همچنان `http_query_param` و `http_query_pairs` را بزنید؛ این تابع‌ها فقط بدنهٔ فرم را می‌خوانند.
+- برای پاسخ ساده بدون هدر اضافی `http_respond` کوتاه‌تر است؛ برای سرو فایل ایستا نوع را با `http_file_type` بگیرید.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

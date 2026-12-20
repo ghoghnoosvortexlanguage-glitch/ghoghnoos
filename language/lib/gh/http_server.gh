@@ -208,3 +208,109 @@ pub fn http_redirect(conn: Int, location: Str) -> Bool:
     let ok = tcp_send(conn, head)
     tcp_close(conn)
     return ok
+
+# پاسخ HTTP/1.1 با هدرهای اضافی؛ هر هدر به شکل «نام: مقدار» است (مانند «Set-Cookie: sid=abc; Path=/»
+# یا «Cache-Control: max-age=60»). هدرهای اضافی پیش از Content-Length می‌آیند و اتصال بسته می‌شود.
+pub fn http_respond_with(conn: Int, status: Int, content_type: Str, headers: [Str], body: Str) -> Bool:
+    var extra = ""
+    for h in headers:
+        extra = extra + h + "\r\n"
+    let head = "HTTP/1.1 " + str(status) + " " + http_status_text(status) + "\r\nContent-Type: " + content_type + "\r\n" + extra + "Content-Length: " + str(byte_len(body)) + "\r\nConnection: close\r\n\r\n"
+    let ok = tcp_send(conn, head + body)
+    tcp_close(conn)
+    return ok
+
+fn __http_hexval(c: Int) -> Int:
+    if c >= 48 and c <= 57:
+        return c - 48
+    if c >= 65 and c <= 70:
+        return c - 55
+    if c >= 97 and c <= 102:
+        return c - 87
+    return -1
+
+# درصدگشایی نشانی: هر «%XX» به بایت آن تبدیل می‌شود و بقیهٔ بایت‌ها دست‌نخورده می‌مانند؛
+# درصدِ ناتمام یا نامعتبر همان‌جا می‌ماند. «+» را فاصله نمی‌کند (برای فرم http_form_decode را بزنید).
+#   http_url_decode("a%20b%2Fc") == "a b/c"
+pub fn http_url_decode(s: Str) -> Str:
+    var out: [Int] = []
+    let n = byte_len(s)
+    var i = 0
+    while i < n:
+        let c = byte_at(s, i)
+        if c == 37 and i + 2 < n:
+            let h1 = __http_hexval(byte_at(s, i + 1))
+            let h2 = __http_hexval(byte_at(s, i + 2))
+            if h1 >= 0 and h2 >= 0:
+                out.push(h1 * 16 + h2)
+                i = i + 3
+                continue
+        out.push(c)
+        i = i + 1
+    return bytes_from(out)
+
+# رمزگشایی مقدار فرم application/x-www-form-urlencoded: درصدی‌ها و «+» به فاصله.
+#   http_form_decode("salam+donya%21") == "salam donya!"
+pub fn http_form_decode(s: Str) -> Str:
+    return http_url_decode(replace(s, "+", " "))
+
+# مقدار پارامتر بدنهٔ فرم application/x-www-form-urlencoded با نام داده‌شده (نام و مقدار
+# رمزگشایی‌شده)؛ نبودنش "" است. برای query از http_query_param استفاده کنید.
+#   body = "user=ali&note=salam+donya"  →  http_form_param(req, "note") == "salam donya"
+pub fn http_form_param(req: HttpReq, key: Str) -> Str:
+    for pair in req.body.split("&"):
+        let eq = byte_find(pair, "=", 0)
+        if eq < 0:
+            if http_form_decode(pair) == key:
+                return ""
+        else:
+            if http_form_decode(byte_slice(pair, 0, eq)) == key:
+                return http_form_decode(byte_slice(pair, eq + 1, byte_len(pair) - eq - 1))
+    return ""
+
+# نوع محتوای یک مسیر فایل از روی پسوندش، برای سرو کردن فایل ایستا؛ پسوند ناشناخته
+# application/octet-stream می‌دهد. پسوند بی‌توجه به بزرگی/کوچکی حرف است.
+#   http_file_type("/a/note.TXT") == "text/plain; charset=utf-8"
+pub fn http_file_type(path: Str) -> Str:
+    let p = lower(path)
+    if ends_with(p, ".html") or ends_with(p, ".htm"):
+        return "text/html; charset=utf-8"
+    if ends_with(p, ".css"):
+        return "text/css; charset=utf-8"
+    if ends_with(p, ".js") or ends_with(p, ".mjs"):
+        return "text/javascript; charset=utf-8"
+    if ends_with(p, ".json"):
+        return "application/json; charset=utf-8"
+    if ends_with(p, ".svg"):
+        return "image/svg+xml"
+    if ends_with(p, ".png"):
+        return "image/png"
+    if ends_with(p, ".jpg") or ends_with(p, ".jpeg"):
+        return "image/jpeg"
+    if ends_with(p, ".gif"):
+        return "image/gif"
+    if ends_with(p, ".webp"):
+        return "image/webp"
+    if ends_with(p, ".avif"):
+        return "image/avif"
+    if ends_with(p, ".ico"):
+        return "image/x-icon"
+    if ends_with(p, ".txt"):
+        return "text/plain; charset=utf-8"
+    if ends_with(p, ".xml"):
+        return "application/xml; charset=utf-8"
+    if ends_with(p, ".woff2"):
+        return "font/woff2"
+    if ends_with(p, ".woff"):
+        return "font/woff"
+    if ends_with(p, ".mp4"):
+        return "video/mp4"
+    if ends_with(p, ".webm"):
+        return "video/webm"
+    if ends_with(p, ".mp3"):
+        return "audio/mpeg"
+    if ends_with(p, ".pdf"):
+        return "application/pdf"
+    if ends_with(p, ".wasm"):
+        return "application/wasm"
+    return "application/octet-stream"
