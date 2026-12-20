@@ -1759,6 +1759,81 @@ pub fn markup_attr_values(s: Str, name: Str) -> [Str]:
             out.push(v)
     return out
 
+# markup_links(s): every link of a document as [href, text], in document order.
+# The text is the decoded, tag-free text of the link's content; links without href are skipped.
+pub fn markup_links(s: Str) -> [[Str]]:
+    var out: [[Str]] = []
+    let n = byte_len(s)
+    var i = 0
+    while i < n:
+        let p = find(lower(s), "<a", i)
+        if p < 0:
+            break
+        let after = p + 2
+        if after < n:
+            let c = byte_at(s, after)
+            if not (c == 62 or c == 32 or c == 9 or c == 10 or c == 13):
+                i = after
+                continue
+        let gt = find(s, ">", after)
+        if gt < 0:
+            break
+        let close = find(lower(s), "</a", gt + 1)
+        if close < 0:
+            break
+        let href = tag_attr(byte_slice(s, p, gt - p), "href")
+        if href != "":
+            let txt = markup_text(byte_slice(s, gt + 1, close - gt - 1))
+            out.push([href, txt])
+        i = close + 3
+    return out
+
+# sabk_specificity(sel): weight of one simple selector as h*d + c*b + a.
+# h = count of ids, c = count of classes/attributes/pseudo-classes, a = count of element names.
+pub fn sabk_specificity(sel: Str) -> Int:
+    let s2 = lower(trim(sel))
+    let n = byte_len(s2)
+    var h = 0
+    var c = 0
+    var a = 0
+    var i = 0
+    while i < n:
+        let ch = byte_at(s2, i)
+        if ch == 35:
+            h += 1
+            i += 1
+            while i < n and byte_at(s2, i) != 32 and byte_at(s2, i) != 46 and byte_at(s2, i) != 35 and byte_at(s2, i) != 62 and byte_at(s2, i) != 58 and byte_at(s2, i) != 91:
+                i += 1
+        elif ch == 46 or ch == 91:
+            c += 1
+            if ch == 46:
+                i += 1
+                while i < n and byte_at(s2, i) != 32 and byte_at(s2, i) != 46 and byte_at(s2, i) != 35 and byte_at(s2, i) != 62 and byte_at(s2, i) != 58 and byte_at(s2, i) != 91:
+                    i += 1
+            else:
+                let e = find(s2, "]", i)
+                if e < 0:
+                    i = n
+                else:
+                    i = e + 1
+        elif ch == 58:
+            if i + 1 < n and byte_at(s2, i + 1) == 58:
+                a += 1
+            else:
+                c += 1
+            i += 1
+            while i < n and byte_at(s2, i) != 32 and byte_at(s2, i) != 46 and byte_at(s2, i) != 35 and byte_at(s2, i) != 62 and byte_at(s2, i) != 58 and byte_at(s2, i) != 91:
+                i += 1
+        elif ch == 62:
+            i += 1
+        elif ch == 32:
+            i += 1
+        else:
+            a += 1
+            while i < n and byte_at(s2, i) != 32 and byte_at(s2, i) != 46 and byte_at(s2, i) != 35 and byte_at(s2, i) != 62 and byte_at(s2, i) != 58 and byte_at(s2, i) != 91:
+                i += 1
+    return h * 10000 + c * 100 + a
+
 # web_sabk_match(clean, open_at): index of the "}" matching the "{" at open_at, or -1.
 fn web_sabk_match(clean: Str, open_at: Int) -> Int:
     let n = byte_len(clean)
