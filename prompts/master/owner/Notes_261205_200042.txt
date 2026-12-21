@@ -1,6 +1,6 @@
 Task: Complete migration from .qq to .gh, then build qq.mikhi (decorative + anti-reverse-engineering library)
 
-Everything in this task — including qq.mikhi's own source files — is written in Qoqnoos and saved with the .gh extension. No .qq file is created or kept anywhere, by any part of this task. No other language, library, or compiler is used anywhere. No code, algorithm, or structure is copied from any other project, language, or paper — design everything from first principles. Report anything you have not actually executed as "not run" — never claim something "works" without having run it yourself.
+Everything in this task — including qq.mikhi's own source files — is written in GhOGhNOOS and saved with the .gh extension. No .qq file is created or kept anywhere, by any part of this task. No other language, library, or compiler is used anywhere. No code, algorithm, or structure is copied from any other project, language, or paper — design everything from first principles. Report anything you have not actually executed as "not run" — never claim something "works" without having run it yourself.
 
 =====================================================================
 PART 0 — FULL extension migration: .qq → .gh (complete, not partial)
@@ -37,7 +37,7 @@ Once Part 0 is approved and fully complete, create a new standard library module
 • mikhi_border(w: Int, h: Int, seed: Seed, style: Str) -&gt; Str — SVG/CSS border or frame built from rows of cuneiform glyphs.
 • mikhi_pattern(kind: Str, seed: Seed, size: Int) -&gt; Str — repeating geometric background patterns (e.g. triangle, hexagon, star), parameterized by color and size.
 • mikhi_glyphs(text_len: Int, seed: Seed) -&gt; Str — a symbolic row of cuneiform glyphs for title decoration, marked aria-hidden="true".
-• mikhi_animate(svg: Str, mode: Str, seed: Seed) -&gt; Str — gentle motion via CSS, or a requestAnimationFrame loop generated entirely by Qoqnoos — never hand-written JS from the programmer.
+• mikhi_animate(svg: Str, mode: Str, seed: Seed) -&gt; Str — gentle motion via CSS, or a requestAnimationFrame loop generated entirely by GhOGhNOOS — never hand-written JS from the programmer.
 • Accessibility: every decorative element gets aria-hidden="true"; respect prefers-reduced-motion (disable motion when set); keep sufficient color contrast; support automatic light/dark via CSS custom properties.
 • Glyphs are drawn as SVG paths (render identically everywhere, no installed font required). If a font fallback is offered instead, document the exact font-family fallback chain.
 • style parameter (e.g. "calm", "bold") changes density and color; still seed-driven and fully reproducible.
@@ -76,10 +76,10 @@ Layer 4 — Per-build uniqueness:
 1. Behavior preservation: output of obfuscated code must match unobfuscated code exactly, for every existing test in the suite — actually run them, don't assume.
 2. Determinism: same seed → identical output, every layer, every mode.
 3. Property-based tests (qq.test: for_all_str, for_all_int) proving decode∘encode = identity for literal obfuscation, across random inputs; fuzz_bytes for malformed/tampered input hitting the integrity checks.
-4. Actually execute the obfuscated output (a JS engine for web output, or the Qoqnoos interpreter/native binary for non-web output) and diff the result against the unobfuscated baseline — do not claim equivalence from reading the code alone. If no JS engine is available in this environment, state that explicitly and do not skip the check silently.
+4. Actually execute the obfuscated output (a JS engine for web output, or the GhOGhNOOS interpreter/native binary for non-web output) and diff the result against the unobfuscated baseline — do not claim equivalence from reading the code alone. If no JS engine is available in this environment, state that explicitly and do not skip the check silently.
 5. For Mode A: validate that generated SVG is well-formed, and test across multiple seeds.
 6. Measure and report: size increase, runtime overhead, and build time, for both a 1MB decorative-mode build and a 1MB security-mode build, at low/medium/high obfuscation levels.
-7. No dependency on any non-Qoqnoos tool, library, or language anywhere inside the library.
+7. No dependency on any non-GhOGhNOOS tool, library, or language anywhere inside the library.
 
 --- Documentation ---
 • A new tutorial step, with real, executed, CI-checked examples, covering both Mode A and Mode B, clearly separated, with real output shown.
