@@ -314,3 +314,27 @@ pub fn http_file_type(path: Str) -> Str:
     if ends_with(p, ".wasm"):
         return "application/wasm"
     return "application/octet-stream"
+
+# نوع محتوای برگهٔ وب و پسوند فایلش، برای پاسخ صفحه‌ها و ساخت نشانی فایل‌های ایستا.
+#   http_safhe_type() == "text/html; charset=utf-8"   http_safhe_ext() == "html"
+pub fn http_safhe_type() -> Str:
+    return "text/html; charset=utf-8"
+
+pub fn http_safhe_ext() -> Str:
+    return "html"
+
+# نوع محتوای شیوه‌نامه و پسوند فایلش.
+#   http_sabk_type() == "text/css; charset=utf-8"   http_sabk_ext() == "css"
+pub fn http_sabk_type() -> Str:
+    return "text/css; charset=utf-8"
+
+pub fn http_sabk_ext() -> Str:
+    return "css"
+
+# سرآغاز و پایان سند برگهٔ وب: doctype، ریشه با زبان و جهت، و سر و تن.
+#   http_sanad_baz("fa", "rtl", "<title>خانه</title>") + "<p>متن</p>" + http_sanad_bast()
+pub fn http_sanad_baz(zaban: Str, jahat: Str, sar: Str) -> Str:
+    return "<!doctype html><html lang=\"" + zaban + "\" dir=\"" + jahat + "\"><head>" + sar + "</head><body>"
+
+pub fn http_sanad_bast() -> Str:
+    return "</body></html>"

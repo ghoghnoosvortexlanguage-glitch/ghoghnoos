@@ -18393,6 +18393,26 @@ true
 - برای بررسی کدهای TOTP در برنامه، ساعت را از `time_ms()` بگیرید و در `totp_verify` بدهید.
 - راز را در جایی امن نگه دارید و از `totp_new_secret()` برای ساختن راز تازه هنگام راه‌اندازی دو مرحله‌ای استفاده کنید.
 
+## مرجع ۴۴۶ — نوع محتوا، پسوند و پوستهٔ سند در `gh.http_server`
+
+`http_safhe_type()` نوع محتوای برگهٔ وب و `http_safhe_ext()` پسوند فایلش را می‌دهد؛ `http_sabk_type()` و `http_sabk_ext()` همین دو را برای شیوه‌نامه. `http_sanad_baz(zaban, jahat, sar)` سرآغاز سند (doctype، ریشه با زبان و جهت، گشودن سر و تن) را با متن سر می‌سازد و `http_sanad_bast()` پایان آن است. با این‌ها کد برنامه نام قالب و پسوند فایل را از خود کتابخانه می‌گیرد.
+
+```ghoghnoos
+import gh.http_server
+
+print(http_safhe_type())
+print(http_sabk_ext())
+print(http_sanad_baz("fa", "rtl", "<title>خانه</title>") + "<p>متن</p>" + http_sanad_bast())
+```
+
+```text
+text/html; charset=utf-8
+css
+<!doctype html><html lang="fa" dir="rtl"><head><title>خانه</title></head><body><p>متن</p></body></html>
+```
+
+- برای سرو فایل‌های ایستا همچنان `http_file_type(path)` را بزنید؛ این‌ها برای جایی است که خود برنامه پاسخ را می‌سازد یا نشانی فایل را با پسوند درست می‌چیند.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

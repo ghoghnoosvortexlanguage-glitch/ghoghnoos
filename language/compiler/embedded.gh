@@ -25474,6 +25474,30 @@ fn emb_49() -> Str:
     p.push("        return \"application/wasm\"")
     p.push("    return \"application/octet-stream\"")
     p.push("")
+    p.push("# نوع محتوای برگهٔ وب و پسوند فایلش، برای پاسخ صفحه‌ها و ساخت نشانی فایل‌های ایستا.")
+    p.push("#   http_safhe_type() == \"text/html; charset=utf-8\"   http_safhe_ext() == \"html\"")
+    p.push("pub fn http_safhe_type() -> Str:")
+    p.push("    return \"text/html; charset=utf-8\"")
+    p.push("")
+    p.push("pub fn http_safhe_ext() -> Str:")
+    p.push("    return \"html\"")
+    p.push("")
+    p.push("# نوع محتوای شیوه‌نامه و پسوند فایلش.")
+    p.push("#   http_sabk_type() == \"text/css; charset=utf-8\"   http_sabk_ext() == \"css\"")
+    p.push("pub fn http_sabk_type() -> Str:")
+    p.push("    return \"text/css; charset=utf-8\"")
+    p.push("")
+    p.push("pub fn http_sabk_ext() -> Str:")
+    p.push("    return \"css\"")
+    p.push("")
+    p.push("# سرآغاز و پایان سند برگهٔ وب: doctype، ریشه با زبان و جهت، و سر و تن.")
+    p.push("#   http_sanad_baz(\"fa\", \"rtl\", \"<title>خانه</title>\") + \"<p>متن</p>\" + http_sanad_bast()")
+    p.push("pub fn http_sanad_baz(zaban: Str, jahat: Str, sar: Str) -> Str:")
+    p.push("    return \"<!doctype html><html lang=\\\"\" + zaban + \"\\\" dir=\\\"\" + jahat + \"\\\"><head>\" + sar + \"</head><body>\"")
+    p.push("")
+    p.push("pub fn http_sanad_bast() -> Str:")
+    p.push("    return \"</body></html>\"")
+    p.push("")
     return p.join("\n")
 
 fn emb_50() -> Str:
@@ -56984,7 +57008,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "939516416-214986602"
+    return "48423333-201642867"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
