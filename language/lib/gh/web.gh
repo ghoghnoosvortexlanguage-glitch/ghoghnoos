@@ -286,7 +286,7 @@ fn web_mark_bad(ip: Str):
 fn web_addresses(host: Str) -> [Str]:
     var good: [Str] = []
     var bad: [Str] = []
-    for ip in split_lines(dns_lookup_all(host)):
+    for ip in web_split_lines(dns_lookup_all(host)):
         if ip == "":
             continue
         if web_bad.has(ip) and web_bad[ip] > time_ms():
@@ -355,7 +355,7 @@ fn web_request_once(method: Str, url: Str, headers: Str, body: Str, timeout_ms: 
     # a caller's User-Agent replaces the default: two of them make servers answer 400
     if byte_find(lower(headers), "user-agent", 0) < 0:
         req = req + "User-Agent: ghoghnoos\r\n"
-    for h in split_lines(headers):
+    for h in web_split_lines(headers):
         if not h.is_empty():
             req = req + h + "\r\n"
     if byte_find(lower(headers), "accept-encoding", 0) < 0:
@@ -464,7 +464,7 @@ fn https_attempt(ip: Str, port: Int, host: Str, req: Str, timeout_ms: Int, conne
     web_attempt_ok = true
     return web_parse(got)
 
-fn split_lines(s: Str) -> [Str]:
+fn web_split_lines(s: Str) -> [Str]:
     var out: [Str] = []
     for k in 0..part_count(s, "\n"):
         out.push(trim_cr(part(s, "\n", k)))
@@ -845,7 +845,7 @@ fn wb_begin_now(method: Str, url: Str, headers: Str, body: Str, timeout_ms: Int)
     # a caller's User-Agent replaces the default: two of them make servers answer 400
     if byte_find(lower(headers), "user-agent", 0) < 0:
         req = req + "User-Agent: ghoghnoos\r\n"
-    for h in split_lines(headers):
+    for h in web_split_lines(headers):
         if not h.is_empty():
             req = req + h + "\r\n"
     if byte_find(lower(headers), "accept-encoding", 0) < 0:
@@ -1070,7 +1070,7 @@ fn web_set_max_body(n: Int):
 # value of a header of the last answer ("" when it is not there)
 fn web_header(name: Str) -> Str:
     let want = lower(name) + ":"
-    for line in split_lines(web_last_headers):
+    for line in web_split_lines(web_last_headers):
         if starts_with(lower(line), want):
             return trim(byte_slice(line, byte_len(want), byte_len(line) - byte_len(want)))
     return ""

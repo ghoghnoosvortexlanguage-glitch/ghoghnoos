@@ -72,7 +72,7 @@ fn __http_content_length(head: Str) -> Int:
                 return v
     return 0
 
-fn __http_parse(raw: Str, total: Int) -> Option[HttpReq]:
+fn http_parse_req(raw: Str, total: Int) -> Option[HttpReq]:
     let he = byte_find(raw, "\r\n\r\n", 0)
     if he < 0:
         return None
@@ -131,7 +131,7 @@ fn http_read(conn: Int, timeout_ms: Int) -> Option[HttpReq]:
         guard = guard + 1
     if byte_len(raw) < need:
         return None
-    return __http_parse(raw, need)
+    return http_parse_req(raw, need)
 
 # هدرهای امنیتی پیش‌فرض هر پاسخ سرور (لایهٔ نخست امنیت پاسخ‌ها). هدر هم‌نامی که خودِ پاسخ
 # بدهد بر این‌ها مقدم است. frame_self فقط برای صفحه‌ای است که خود سایت در قاب نشان می‌دهد

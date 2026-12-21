@@ -25231,7 +25231,7 @@ fn emb_49() -> Str:
     p.push("                return v")
     p.push("    return 0")
     p.push("")
-    p.push("fn __http_parse(raw: Str, total: Int) -> Option[HttpReq]:")
+    p.push("fn http_parse_req(raw: Str, total: Int) -> Option[HttpReq]:")
     p.push("    let he = byte_find(raw, \"\\r\\n\\r\\n\", 0)")
     p.push("    if he < 0:")
     p.push("        return None")
@@ -25290,7 +25290,7 @@ fn emb_49() -> Str:
     p.push("        guard = guard + 1")
     p.push("    if byte_len(raw) < need:")
     p.push("        return None")
-    p.push("    return __http_parse(raw, need)")
+    p.push("    return http_parse_req(raw, need)")
     p.push("")
     p.push("# هدرهای امنیتی پیش‌فرض هر پاسخ سرور (لایهٔ نخست امنیت پاسخ‌ها). هدر هم‌نامی که خودِ پاسخ")
     p.push("# بدهد بر این‌ها مقدم است. frame_self فقط برای صفحه‌ای است که خود سایت در قاب نشان می‌دهد")
@@ -52083,7 +52083,7 @@ fn emb_88() -> Str:
     p.push("fn web_addresses(host: Str) -> [Str]:")
     p.push("    var good: [Str] = []")
     p.push("    var bad: [Str] = []")
-    p.push("    for ip in split_lines(dns_lookup_all(host)):")
+    p.push("    for ip in web_split_lines(dns_lookup_all(host)):")
     p.push("        if ip == \"\":")
     p.push("            continue")
     p.push("        if web_bad.has(ip) and web_bad[ip] > time_ms():")
@@ -52152,7 +52152,7 @@ fn emb_88() -> Str:
     p.push("    # a caller's User-Agent replaces the default: two of them make servers answer 400")
     p.push("    if byte_find(lower(headers), \"user-agent\", 0) < 0:")
     p.push("        req = req + \"User-Agent: ghoghnoos\\r\\n\"")
-    p.push("    for h in split_lines(headers):")
+    p.push("    for h in web_split_lines(headers):")
     p.push("        if not h.is_empty():")
     p.push("            req = req + h + \"\\r\\n\"")
     p.push("    if byte_find(lower(headers), \"accept-encoding\", 0) < 0:")
@@ -52261,7 +52261,7 @@ fn emb_88() -> Str:
     p.push("    web_attempt_ok = true")
     p.push("    return web_parse(got)")
     p.push("")
-    p.push("fn split_lines(s: Str) -> [Str]:")
+    p.push("fn web_split_lines(s: Str) -> [Str]:")
     p.push("    var out: [Str] = []")
     p.push("    for k in 0..part_count(s, \"\\n\"):")
     p.push("        out.push(trim_cr(part(s, \"\\n\", k)))")
@@ -52642,7 +52642,7 @@ fn emb_88() -> Str:
     p.push("    # a caller's User-Agent replaces the default: two of them make servers answer 400")
     p.push("    if byte_find(lower(headers), \"user-agent\", 0) < 0:")
     p.push("        req = req + \"User-Agent: ghoghnoos\\r\\n\"")
-    p.push("    for h in split_lines(headers):")
+    p.push("    for h in web_split_lines(headers):")
     p.push("        if not h.is_empty():")
     p.push("            req = req + h + \"\\r\\n\"")
     p.push("    if byte_find(lower(headers), \"accept-encoding\", 0) < 0:")
@@ -52867,7 +52867,7 @@ fn emb_88() -> Str:
     p.push("# value of a header of the last answer (\"\" when it is not there)")
     p.push("fn web_header(name: Str) -> Str:")
     p.push("    let want = lower(name) + \":\"")
-    p.push("    for line in split_lines(web_last_headers):")
+    p.push("    for line in web_split_lines(web_last_headers):")
     p.push("        if starts_with(lower(line), want):")
     p.push("            return trim(byte_slice(line, byte_len(want), byte_len(line) - byte_len(want)))")
     p.push("    return \"\"")
@@ -57111,7 +57111,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "434197598-232515911"
+    return "250021425-665458443"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
