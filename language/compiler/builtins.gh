@@ -93,6 +93,8 @@ fn builtin_table() -> [Str]:
         "http_headers () -> Str",
         "sleep_ms (Int) -> Unit",
         "exit (Int) -> Unit",
+        "proc_fork () -> Int",
+        "proc_reap () -> Int",
         "base_name (Str) -> Str",
         "dir_name (Str) -> Str",
         "join_path (Str, Str) -> Str",

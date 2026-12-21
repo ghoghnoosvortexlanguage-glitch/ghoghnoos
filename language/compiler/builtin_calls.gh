@@ -196,6 +196,10 @@ fn call_builtin(name: Str, a: [Val], line: Int) -> Val:
     if name == "exit":
         exit(a[0].i)
         return vunit()
+    if name == "proc_fork":
+        return vint(proc_fork())
+    if name == "proc_reap":
+        return vint(proc_reap())
     if name == "base_name":
         return vstr(base_name(a[0].s))
     if name == "dir_name":

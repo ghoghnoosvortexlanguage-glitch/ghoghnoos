@@ -1215,6 +1215,17 @@ global __dicts: Map[Str, Map[Str, Str]] = {}
 fn exit(code: Int):
     __exit(__clamp(code, 0, 255))
 
+# فرایند فرزند از همین جای برنامه: در پدر شناسهٔ فرزند (> ۰)، در خود فرزند ۰، و در خطا ۱-. (57 = fork)
+fn proc_fork() -> Int:
+    return __syscall(57, 0, 0, 0, 0, 0, 0)
+
+# فرزند پایان‌یافته را بی‌معطلی جمع می‌کند: شناسهٔ فرزند، یا ۰ اگر هنوز هیچ فرزندی تمام نشده باشد. (61 = wait4 با ۱ = WNOHANG)
+fn proc_reap() -> Int:
+    let r = __syscall(61, 0 - 1, 0, 1, 0, 0, 0)
+    if r > 0:
+        return r
+    return 0
+
 fn __cstr(s: Str) -> Int:
     return __ptr(s + "\0")
 

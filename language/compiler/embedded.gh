@@ -1220,6 +1220,17 @@ fn emb_0() -> Str:
     p.push("fn exit(code: Int):")
     p.push("    __exit(__clamp(code, 0, 255))")
     p.push("")
+    p.push("# فرایند فرزند از همین جای برنامه: در پدر شناسهٔ فرزند (> ۰)، در خود فرزند ۰، و در خطا ۱-. (57 = fork)")
+    p.push("fn proc_fork() -> Int:")
+    p.push("    return __syscall(57, 0, 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("# فرزند پایان‌یافته را بی‌معطلی جمع می‌کند: شناسهٔ فرزند، یا ۰ اگر هنوز هیچ فرزندی تمام نشده باشد. (61 = wait4 با ۱ = WNOHANG)")
+    p.push("fn proc_reap() -> Int:")
+    p.push("    let r = __syscall(61, 0 - 1, 0, 1, 0, 0, 0)")
+    p.push("    if r > 0:")
+    p.push("        return r")
+    p.push("    return 0")
+    p.push("")
     p.push("fn __cstr(s: Str) -> Int:")
     p.push("    return __ptr(s + \"\\0\")")
     p.push("")
@@ -56973,7 +56984,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "537841357-482766850"
+    return "939516416-214986602"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
