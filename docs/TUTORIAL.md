@@ -18413,6 +18413,38 @@ css
 
 - برای سرو فایل‌های ایستا همچنان `http_file_type(path)` را بزنید؛ این‌ها برای جایی است که خود برنامه پاسخ را می‌سازد یا نشانی فایل را با پسوند درست می‌چیند.
 
+## مرجع ۴۴۷ — هدرهای امنیتی پاسخ، نشانی بازدیدکننده و میزبان Origin در `gh.http_server`
+
+`http_security_headers(frame_self)` فهرست هدرهای امنیتی پیش‌فرض را می‌دهد: `X-Content-Type-Options`، `Referrer-Policy`، `X-DNS-Prefetch-Control`، `Permissions-Policy`، `Cross-Origin-Opener-Policy`، `Strict-Transport-Security`، `Content-Security-Policy` و `X-Frame-Options`. `http_respond`، `http_respond_with` و `http_redirect` این هدرها را خودکار به هر پاسخ می‌افزایند و هر هدر هم‌نامی که خود پاسخ داده باشد بر پیش‌فرض مقدم است؛ اگر پاسخ `X-Frame-Options: SAMEORIGIN` بدهد، سیاست قاب هم `'self'` می‌شود. `http_client_ip(req)` نشانی واقعی بازدیدکننده را از پشت واسط محلی می‌خواند: نخست `cf-connecting-ip` و اگر نبود نخستین جزء `x-forwarded-for`؛ `http_ip_valid(s)` اعتبار رشتهٔ نشانی را می‌سنجد. `http_origin_host(origin)` نام میزبان هدر `Origin` را با حروف کوچک و با درگاهش می‌دهد و برای `null` تهی برمی‌گرداند. کدهای `414` و `308` هم در `http_status_text` متن گرفتند.
+
+```ghoghnoos
+import gh.http_server
+
+let hs = http_security_headers(false)
+print(len(hs))
+print(hs[0])
+print(hs[6].split(":")[0])
+print(hs[7])
+print(http_origin_host("https://www.Example.com:8443/x"))
+print(http_origin_host("null") == "")
+print(http_ip_valid("203.0.113.7"), http_ip_valid("a b"))
+print(http_status_text(414), http_status_text(308))
+```
+
+```text
+8
+X-Content-Type-Options: nosniff
+Content-Security-Policy
+X-Frame-Options: DENY
+www.example.com:8443
+true
+true false
+URI Too Long Permanent Redirect
+```
+
+- برای بازکردن قاب‌گرفتن از خود سایت (ویرایشگر سه‌بعدی) هدر `X-Frame-Options: SAMEORIGIN` را در فهرست هدرهای `http_respond_with` بدهید.
+- برای جلوگیری از تکرار هدر در پاسخ‌هایی که خودشان هدر امنیتی دارند لازم نیست کاری کنید؛ ادغام در همان سه تابع پاسخ انجام می‌شود.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
