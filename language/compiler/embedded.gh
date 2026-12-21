@@ -41236,6 +41236,7 @@ fn emb_76() -> Str:
     p.push("        decl(\"border\", \"1px solid var(--gh-line)\"),")
     p.push("        decl(\"border-radius\", \"12px\"),")
     p.push("        decl(\"overflow-x\", \"auto\"),")
+    p.push("        decl(\"max-width\", \"100%\"),")
     p.push("        decl(\"font-size\", \".86rem\"),")
     p.push("        decl(\"direction\", \"ltr\"),")
     p.push("        decl(\"text-align\", \"left\"),")
@@ -57008,7 +57009,7 @@ fn embedded_names() -> [Str]:
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "48423333-201642867"
+    return "44803887-701535261"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
