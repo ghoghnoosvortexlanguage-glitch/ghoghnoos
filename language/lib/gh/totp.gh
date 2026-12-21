@@ -1,0 +1,168 @@
+# GhOGhNOOS language — GhOGhNOOS license (LICENSE)
+# TOTP one-time codes (RFC 6238) with HMAC-SHA-1 and base32 (RFC 4648): 6 digits, 30-second steps, ±1 step drift.
+# SHA-1 (FIPS 180-4) is written here over 32-bit words; nothing outside the language is used.
+
+global TP_M = 4294967295
+
+fn tp_rotl(x: Int, n: Int) -> Int:
+    return ((x << n) | (x >> (32 - n))) & TP_M
+
+fn tp_sha1_blocks(h_in: [Int], data: [Int]) -> [Int]:
+    var hh = [h_in[0], h_in[1], h_in[2], h_in[3], h_in[4]]
+    var off = 0
+    let n = len(data)
+    while off + 64 <= n:
+        var w: [Int] = []
+        for i in 0..16:
+            let p = off + i * 4
+            w.push(((data[p] << 24) | (data[p + 1] << 16) | (data[p + 2] << 8) | data[p + 3]) & TP_M)
+        for i in 16..80:
+            w.push(tp_rotl(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1))
+        var a = hh[0]
+        var b = hh[1]
+        var c = hh[2]
+        var d = hh[3]
+        var e = hh[4]
+        for i in 0..80:
+            var f = 0
+            var k = 0
+            if i < 20:
+                f = (b & c) | ((b ^ TP_M) & d)
+                k = 0x5a827999
+            elif i < 40:
+                f = b ^ c ^ d
+                k = 0x6ed9eba1
+            elif i < 60:
+                f = (b & c) | (b & d) | (c & d)
+                k = 0x8f1bbcdc
+            else:
+                f = b ^ c ^ d
+                k = 0xca62c1d6
+            let temp = (tp_rotl(a, 5) + f + e + k + w[i]) & TP_M
+            e = d
+            d = c
+            c = tp_rotl(b, 30)
+            b = a
+            a = temp
+        hh[0] = (hh[0] + a) & TP_M
+        hh[1] = (hh[1] + b) & TP_M
+        hh[2] = (hh[2] + c) & TP_M
+        hh[3] = (hh[3] + d) & TP_M
+        hh[4] = (hh[4] + e) & TP_M
+        off = off + 64
+    return hh
+
+fn tp_sha1_bytes(msg: [Int]) -> [Int]:
+    var data = msg
+    let bits = len(data) * 8
+    data.push(0x80)
+    while (len(data) % 64) != 56:
+        data.push(0)
+    data.push(0)
+    data.push(0)
+    data.push(0)
+    data.push(0)
+    data.push((bits >> 24) & 255)
+    data.push((bits >> 16) & 255)
+    data.push((bits >> 8) & 255)
+    data.push(bits & 255)
+    let h = tp_sha1_blocks([0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0], data)
+    var out: [Int] = []
+    for i in 0..5:
+        out.push((h[i] >> 24) & 255)
+        out.push((h[i] >> 16) & 255)
+        out.push((h[i] >> 8) & 255)
+        out.push(h[i] & 255)
+    return out
+
+fn tp_hmac_sha1(key: [Int], msg: [Int]) -> [Int]:
+    var k = key
+    if len(k) > 64:
+        k = tp_sha1_bytes(k)
+    while len(k) < 64:
+        k.push(0)
+    var inner: [Int] = []
+    for i in 0..64:
+        inner.push(k[i] ^ 0x36)
+    for b in msg:
+        inner.push(b)
+    let ih = tp_sha1_bytes(inner)
+    var outer: [Int] = []
+    for i in 0..64:
+        outer.push(k[i] ^ 0x5c)
+    for b in ih:
+        outer.push(b)
+    return tp_sha1_bytes(outer)
+
+fn tp_base32_decode(s: Str) -> [Int]:
+    let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+    let up = upper(s)
+    var bits = 0
+    var value = 0
+    var out: [Int] = []
+    for i in 0..byte_len(up):
+        let c = byte_slice(up, i, 1)
+        let idx = find(alphabet, c, 0)
+        if idx >= 0:
+            value = (value << 5) | idx
+            bits = bits + 5
+            if bits >= 8:
+                out.push((value >> (bits - 8)) & 255)
+                bits = bits - 8
+                value = value & ((1 << bits) - 1)
+    return out
+
+fn tp_base32_encode(bs: [Int]) -> Str:
+    let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+    var bits = 0
+    var value = 0
+    var out = ""
+    for b in bs:
+        value = (value << 8) | b
+        bits = bits + 8
+        while bits >= 5:
+            out = out + byte_slice(alphabet, (value >> (bits - 5)) & 31, 1)
+            bits = bits - 5
+            value = value & ((1 << bits) - 1)
+    if bits > 0:
+        out = out + byte_slice(alphabet, (value << (5 - bits)) & 31, 1)
+    return out
+
+fn tp_hotp(secret: Str, counter: Int) -> Str:
+    let key = tp_base32_decode(secret)
+    var msg: [Int] = [0, 0, 0, 0]
+    msg.push((counter >> 24) & 255)
+    msg.push((counter >> 16) & 255)
+    msg.push((counter >> 8) & 255)
+    msg.push(counter & 255)
+    let h = tp_hmac_sha1(key, msg)
+    let off = h[19] & 15
+    let code = (((h[off] & 127) << 24) | (h[off + 1] << 16) | (h[off + 2] << 8) | h[off + 3]) % 1000000
+    var txt = str(code)
+    while len(txt) < 6:
+        txt = "0" + txt
+    return txt
+
+fn totp_code(secret: Str, at_ms: Int) -> Str:
+    return tp_hotp(secret, at_ms / 30000)
+
+fn totp_verify(secret: Str, token: Str, at_ms: Int) -> Bool:
+    let clean = trim(token)
+    if len(clean) != 6:
+        return false
+    for i in 0..6:
+        if find("0123456789", byte_slice(clean, i, 1), 0) < 0:
+            return false
+    let counter = at_ms / 30000
+    for d in 0..3:
+        let want = tp_hotp(secret, counter + d - 1)
+        if want == clean:
+            return true
+    return false
+
+fn totp_new_secret() -> Str:
+    let r = random_bytes(20)
+    var bs: [Int] = []
+    for i in 0..20:
+        bs.push(byte_at(r, i))
+    return tp_base32_encode(bs)

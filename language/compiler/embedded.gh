@@ -45522,6 +45522,179 @@ fn emb_82() -> Str:
 fn emb_83() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
+    p.push("# TOTP one-time codes (RFC 6238) with HMAC-SHA-1 and base32 (RFC 4648): 6 digits, 30-second steps, ±1 step drift.")
+    p.push("# SHA-1 (FIPS 180-4) is written here over 32-bit words; nothing outside the language is used.")
+    p.push("")
+    p.push("global TP_M = 4294967295")
+    p.push("")
+    p.push("fn tp_rotl(x: Int, n: Int) -> Int:")
+    p.push("    return ((x << n) | (x >> (32 - n))) & TP_M")
+    p.push("")
+    p.push("fn tp_sha1_blocks(h_in: [Int], data: [Int]) -> [Int]:")
+    p.push("    var hh = [h_in[0], h_in[1], h_in[2], h_in[3], h_in[4]]")
+    p.push("    var off = 0")
+    p.push("    let n = len(data)")
+    p.push("    while off + 64 <= n:")
+    p.push("        var w: [Int] = []")
+    p.push("        for i in 0..16:")
+    p.push("            let p = off + i * 4")
+    p.push("            w.push(((data[p] << 24) | (data[p + 1] << 16) | (data[p + 2] << 8) | data[p + 3]) & TP_M)")
+    p.push("        for i in 16..80:")
+    p.push("            w.push(tp_rotl(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1))")
+    p.push("        var a = hh[0]")
+    p.push("        var b = hh[1]")
+    p.push("        var c = hh[2]")
+    p.push("        var d = hh[3]")
+    p.push("        var e = hh[4]")
+    p.push("        for i in 0..80:")
+    p.push("            var f = 0")
+    p.push("            var k = 0")
+    p.push("            if i < 20:")
+    p.push("                f = (b & c) | ((b ^ TP_M) & d)")
+    p.push("                k = 0x5a827999")
+    p.push("            elif i < 40:")
+    p.push("                f = b ^ c ^ d")
+    p.push("                k = 0x6ed9eba1")
+    p.push("            elif i < 60:")
+    p.push("                f = (b & c) | (b & d) | (c & d)")
+    p.push("                k = 0x8f1bbcdc")
+    p.push("            else:")
+    p.push("                f = b ^ c ^ d")
+    p.push("                k = 0xca62c1d6")
+    p.push("            let temp = (tp_rotl(a, 5) + f + e + k + w[i]) & TP_M")
+    p.push("            e = d")
+    p.push("            d = c")
+    p.push("            c = tp_rotl(b, 30)")
+    p.push("            b = a")
+    p.push("            a = temp")
+    p.push("        hh[0] = (hh[0] + a) & TP_M")
+    p.push("        hh[1] = (hh[1] + b) & TP_M")
+    p.push("        hh[2] = (hh[2] + c) & TP_M")
+    p.push("        hh[3] = (hh[3] + d) & TP_M")
+    p.push("        hh[4] = (hh[4] + e) & TP_M")
+    p.push("        off = off + 64")
+    p.push("    return hh")
+    p.push("")
+    p.push("fn tp_sha1_bytes(msg: [Int]) -> [Int]:")
+    p.push("    var data = msg")
+    p.push("    let bits = len(data) * 8")
+    p.push("    data.push(0x80)")
+    p.push("    while (len(data) % 64) != 56:")
+    p.push("        data.push(0)")
+    p.push("    data.push(0)")
+    p.push("    data.push(0)")
+    p.push("    data.push(0)")
+    p.push("    data.push(0)")
+    p.push("    data.push((bits >> 24) & 255)")
+    p.push("    data.push((bits >> 16) & 255)")
+    p.push("    data.push((bits >> 8) & 255)")
+    p.push("    data.push(bits & 255)")
+    p.push("    let h = tp_sha1_blocks([0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0], data)")
+    p.push("    var out: [Int] = []")
+    p.push("    for i in 0..5:")
+    p.push("        out.push((h[i] >> 24) & 255)")
+    p.push("        out.push((h[i] >> 16) & 255)")
+    p.push("        out.push((h[i] >> 8) & 255)")
+    p.push("        out.push(h[i] & 255)")
+    p.push("    return out")
+    p.push("")
+    p.push("fn tp_hmac_sha1(key: [Int], msg: [Int]) -> [Int]:")
+    p.push("    var k = key")
+    p.push("    if len(k) > 64:")
+    p.push("        k = tp_sha1_bytes(k)")
+    p.push("    while len(k) < 64:")
+    p.push("        k.push(0)")
+    p.push("    var inner: [Int] = []")
+    p.push("    for i in 0..64:")
+    p.push("        inner.push(k[i] ^ 0x36)")
+    p.push("    for b in msg:")
+    p.push("        inner.push(b)")
+    p.push("    let ih = tp_sha1_bytes(inner)")
+    p.push("    var outer: [Int] = []")
+    p.push("    for i in 0..64:")
+    p.push("        outer.push(k[i] ^ 0x5c)")
+    p.push("    for b in ih:")
+    p.push("        outer.push(b)")
+    p.push("    return tp_sha1_bytes(outer)")
+    p.push("")
+    p.push("fn tp_base32_decode(s: Str) -> [Int]:")
+    p.push("    let alphabet = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567\"")
+    p.push("    let up = upper(s)")
+    p.push("    var bits = 0")
+    p.push("    var value = 0")
+    p.push("    var out: [Int] = []")
+    p.push("    for i in 0..byte_len(up):")
+    p.push("        let c = byte_slice(up, i, 1)")
+    p.push("        let idx = find(alphabet, c, 0)")
+    p.push("        if idx >= 0:")
+    p.push("            value = (value << 5) | idx")
+    p.push("            bits = bits + 5")
+    p.push("            if bits >= 8:")
+    p.push("                out.push((value >> (bits - 8)) & 255)")
+    p.push("                bits = bits - 8")
+    p.push("                value = value & ((1 << bits) - 1)")
+    p.push("    return out")
+    p.push("")
+    p.push("fn tp_base32_encode(bs: [Int]) -> Str:")
+    p.push("    let alphabet = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567\"")
+    p.push("    var bits = 0")
+    p.push("    var value = 0")
+    p.push("    var out = \"\"")
+    p.push("    for b in bs:")
+    p.push("        value = (value << 8) | b")
+    p.push("        bits = bits + 8")
+    p.push("        while bits >= 5:")
+    p.push("            out = out + byte_slice(alphabet, (value >> (bits - 5)) & 31, 1)")
+    p.push("            bits = bits - 5")
+    p.push("            value = value & ((1 << bits) - 1)")
+    p.push("    if bits > 0:")
+    p.push("        out = out + byte_slice(alphabet, (value << (5 - bits)) & 31, 1)")
+    p.push("    return out")
+    p.push("")
+    p.push("fn tp_hotp(secret: Str, counter: Int) -> Str:")
+    p.push("    let key = tp_base32_decode(secret)")
+    p.push("    var msg: [Int] = [0, 0, 0, 0]")
+    p.push("    msg.push((counter >> 24) & 255)")
+    p.push("    msg.push((counter >> 16) & 255)")
+    p.push("    msg.push((counter >> 8) & 255)")
+    p.push("    msg.push(counter & 255)")
+    p.push("    let h = tp_hmac_sha1(key, msg)")
+    p.push("    let off = h[19] & 15")
+    p.push("    let code = (((h[off] & 127) << 24) | (h[off + 1] << 16) | (h[off + 2] << 8) | h[off + 3]) % 1000000")
+    p.push("    var txt = str(code)")
+    p.push("    while len(txt) < 6:")
+    p.push("        txt = \"0\" + txt")
+    p.push("    return txt")
+    p.push("")
+    p.push("fn totp_code(secret: Str, at_ms: Int) -> Str:")
+    p.push("    return tp_hotp(secret, at_ms / 30000)")
+    p.push("")
+    p.push("fn totp_verify(secret: Str, token: Str, at_ms: Int) -> Bool:")
+    p.push("    let clean = trim(token)")
+    p.push("    if len(clean) != 6:")
+    p.push("        return false")
+    p.push("    for i in 0..6:")
+    p.push("        if find(\"0123456789\", byte_slice(clean, i, 1), 0) < 0:")
+    p.push("            return false")
+    p.push("    let counter = at_ms / 30000")
+    p.push("    for d in 0..3:")
+    p.push("        let want = tp_hotp(secret, counter + d - 1)")
+    p.push("        if want == clean:")
+    p.push("            return true")
+    p.push("    return false")
+    p.push("")
+    p.push("fn totp_new_secret() -> Str:")
+    p.push("    let r = random_bytes(20)")
+    p.push("    var bs: [Int] = []")
+    p.push("    for i in 0..20:")
+    p.push("        bs.push(byte_at(r, i))")
+    p.push("    return tp_base32_encode(bs)")
+    p.push("")
+    return p.join("\n")
+
+fn emb_84() -> Str:
+    var p: [Str] = []
+    p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.unicode: Unicode text properties and segmentation (UAX #29) over the Unicode Character Database.")
     p.push("# Data: UCD 18.0.0, generated into gh.unicode_data by language/tools/gen_unicode.gh.")
     p.push("#   import gh.unicode")
@@ -47013,7 +47186,7 @@ fn emb_83() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_84() -> Str:
+fn emb_85() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# GENERATED by language/tools/gen_unicode.gh from the Unicode Character Database 18.0.0")
@@ -50712,7 +50885,7 @@ fn emb_84() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_85() -> Str:
+fn emb_86() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.units: units of measurement whose mismatches are compile errors (G219).")
@@ -50861,7 +51034,7 @@ fn emb_85() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_86() -> Str:
+fn emb_87() -> Str:
     var p: [Str] = []
     p.push("# gh.uri — تجزیهٔ نشانی وب (برش ۳۷۷)")
     p.push("#   uri_scheme(u)        # پیش از «://» یا خالی")
@@ -51482,7 +51655,7 @@ fn emb_86() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_87() -> Str:
+fn emb_88() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses gh.tls: TLS 1.3 with the")
@@ -54566,7 +54739,7 @@ fn emb_87() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_88() -> Str:
+fn emb_89() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -55826,7 +55999,7 @@ fn emb_88() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_89() -> Str:
+fn emb_90() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only")
@@ -56796,11 +56969,11 @@ fn emb_89() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/gh/argon2.gh", "lib/gh/audio.gh", "lib/gh/bcrypt.gh", "lib/gh/bits.gh", "lib/gh/blake2.gh", "lib/gh/blake3.gh", "lib/gh/collections.gh", "lib/gh/crypto.gh", "lib/gh/csv.gh", "lib/gh/deflate.gh", "lib/gh/ed25519.gh", "lib/gh/fs.gh", "lib/gh/geo.gh", "lib/gh/graph.gh", "lib/gh/hashmap.gh", "lib/gh/http_server.gh", "lib/gh/int.gh", "lib/gh/interval.gh", "lib/gh/iter.gh", "lib/gh/jpeg.gh", "lib/gh/json.gh", "lib/gh/kdf.gh", "lib/gh/kv.gh", "lib/gh/lists.gh", "lib/gh/locale.gh", "lib/gh/math.gh", "lib/gh/matrix.gh", "lib/gh/mem.gh", "lib/gh/mikhi.gh", "lib/gh/mlkem.gh", "lib/gh/money.gh", "lib/gh/numeric.gh", "lib/gh/os_linux.gh", "lib/gh/p256.gh", "lib/gh/page.gh", "lib/gh/process.gh", "lib/gh/queue.gh", "lib/gh/rand.gh", "lib/gh/regex.gh", "lib/gh/sets.gh", "lib/gh/sha3.gh", "lib/gh/shared.gh", "lib/gh/site_style.gh", "lib/gh/strings.gh", "lib/gh/style.gh", "lib/gh/table.gh", "lib/gh/test.gh", "lib/gh/time.gh", "lib/gh/tls.gh", "lib/gh/unicode.gh", "lib/gh/unicode_data.gh", "lib/gh/units.gh", "lib/gh/uri.gh", "lib/gh/web.gh", "lib/gh/x509.gh", "lib/gh/zstd.gh"]
+    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/gh/argon2.gh", "lib/gh/audio.gh", "lib/gh/bcrypt.gh", "lib/gh/bits.gh", "lib/gh/blake2.gh", "lib/gh/blake3.gh", "lib/gh/collections.gh", "lib/gh/crypto.gh", "lib/gh/csv.gh", "lib/gh/deflate.gh", "lib/gh/ed25519.gh", "lib/gh/fs.gh", "lib/gh/geo.gh", "lib/gh/graph.gh", "lib/gh/hashmap.gh", "lib/gh/http_server.gh", "lib/gh/int.gh", "lib/gh/interval.gh", "lib/gh/iter.gh", "lib/gh/jpeg.gh", "lib/gh/json.gh", "lib/gh/kdf.gh", "lib/gh/kv.gh", "lib/gh/lists.gh", "lib/gh/locale.gh", "lib/gh/math.gh", "lib/gh/matrix.gh", "lib/gh/mem.gh", "lib/gh/mikhi.gh", "lib/gh/mlkem.gh", "lib/gh/money.gh", "lib/gh/numeric.gh", "lib/gh/os_linux.gh", "lib/gh/p256.gh", "lib/gh/page.gh", "lib/gh/process.gh", "lib/gh/queue.gh", "lib/gh/rand.gh", "lib/gh/regex.gh", "lib/gh/sets.gh", "lib/gh/sha3.gh", "lib/gh/shared.gh", "lib/gh/site_style.gh", "lib/gh/strings.gh", "lib/gh/style.gh", "lib/gh/table.gh", "lib/gh/test.gh", "lib/gh/time.gh", "lib/gh/tls.gh", "lib/gh/totp.gh", "lib/gh/unicode.gh", "lib/gh/unicode_data.gh", "lib/gh/units.gh", "lib/gh/uri.gh", "lib/gh/web.gh", "lib/gh/x509.gh", "lib/gh/zstd.gh"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "727186756-517461814"
+    return "537841357-482766850"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -56970,18 +57143,20 @@ fn embedded_text(name: Str) -> Str:
         return emb_81()
     if name == "lib/gh/tls.gh":
         return emb_82()
-    if name == "lib/gh/unicode.gh":
+    if name == "lib/gh/totp.gh":
         return emb_83()
-    if name == "lib/gh/unicode_data.gh":
+    if name == "lib/gh/unicode.gh":
         return emb_84()
-    if name == "lib/gh/units.gh":
+    if name == "lib/gh/unicode_data.gh":
         return emb_85()
-    if name == "lib/gh/uri.gh":
+    if name == "lib/gh/units.gh":
         return emb_86()
-    if name == "lib/gh/web.gh":
+    if name == "lib/gh/uri.gh":
         return emb_87()
-    if name == "lib/gh/x509.gh":
+    if name == "lib/gh/web.gh":
         return emb_88()
-    if name == "lib/gh/zstd.gh":
+    if name == "lib/gh/x509.gh":
         return emb_89()
+    if name == "lib/gh/zstd.gh":
+        return emb_90()
     return ""
