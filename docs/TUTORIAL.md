@@ -18315,6 +18315,29 @@ application/octet-stream
 - برای پارامترهای query همچنان `http_query_param` و `http_query_pairs` را بزنید؛ این تابع‌ها فقط بدنهٔ فرم را می‌خوانند.
 - برای پاسخ ساده بدون هدر اضافی `http_respond` کوتاه‌تر است؛ برای سرو فایل ایستا نوع را با `http_file_type` بگیرید.
 
+## مرجع ۴۴۳ — هش و بررسی رمز عبور bcrypt در `gh.bcrypt`
+
+`bcrypt_verify(password, hash)` یک هش `$2a$CC$...` (CC هزینه از ۰۴ تا ۳۱) را در برابر رمز عبور بررسی می‌کند و `true` یا `false` می‌دهد؛ هش ناخوانا یا کوتاه `false` می‌دهد. `bcrypt_hash(password, cost, salt22)` با هزینهٔ داده‌شده و نمک ۲۲ نویسه‌ای (الفبای `./A-Za-z0-9`، مثل نمک درون هش) هش تازه‌ای به شکل `$2a$CC$<نمک><۲۹ نویسه>` می‌سازد.
+
+```ghoghnoos
+import gh.bcrypt
+
+print(bcrypt_verify("salam123", "$2a$04$VNuiIMkLawuU7gDXx8UjWu5d6ln0cQtBpS/osq6xmebNDWBBJ8oYW"))
+print(bcrypt_verify("wrong", "$2a$04$VNuiIMkLawuU7gDXx8UjWu5d6ln0cQtBpS/osq6xmebNDWBBJ8oYW"))
+print(bcrypt_hash("salam123", 4, "DCq7YPn5Rq63x1Lad4cll."))
+print(bcrypt_hash("password", 6, "DCq7YPn5Rq63x1Lad4cll."))
+```
+
+```text
+true
+false
+$2a$04$DCq7YPn5Rq63x1Lad4cll.yeCjos40em/9rfqiieTGx9JbWFScPQe
+$2a$06$DCq7YPn5Rq63x1Lad4cll.kD3zZ845LsvMekyowTQk2VNmbDdQsWO
+```
+
+- جدول‌های بلوفیش داخل ماژول از رقم‌های هگز قسمت اعشاری π ساخته شده‌اند و نیازی به تنظیم ندارند؛ هر بار که `bcrypt_verify` یا `bcrypt_hash` صدا زده شود جدول‌ها از نو گسترش می‌یابند.
+- هزینهٔ بالاتر کندتر است: هزینهٔ ۱۰ برای ورود حدود یک ثانیه طول می‌کشد و برای آزمون سریع ۴ یا ۶ به کار ببرید.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
