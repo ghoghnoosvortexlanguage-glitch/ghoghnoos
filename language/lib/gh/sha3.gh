@@ -187,3 +187,21 @@ fn shake256(msg: [Int], outlen: Int) -> [Int]:
     if outlen < 0:
         return none
     return k3_sponge(msg, 136, 31, outlen)
+
+# HMAC-SHA3-256 (RFC 2104 روی SHA3-256؛ FIPS 202): کلید و پیام هر دو بایت‌اند (۰..۲۵۵)
+# و ۳۲ بایت برمی‌گردد. برای مهر و امضای پساکوانتومی که به جای خانوادهٔ SHA-2 با SHA-3
+# ساخته می‌شود؛ اندازهٔ بلوک SHA3-256 = ۱۳۶ بایت است و کلید بلندتر نخست هش می‌شود.
+#   hmac_sha3_256([107], [109])
+pub fn hmac_sha3_256(key: [Int], msg: [Int]) -> [Int]:
+    var k = key
+    if len(k) > 136:
+        k = sha3_256(k)
+    var ipad: [Int] = []
+    var opad: [Int] = []
+    for i in 0..136:
+        var b = 0
+        if i < len(k):
+            b = k[i]
+        ipad.push(b ^ 54)
+        opad.push(b ^ 92)
+    return sha3_256(cat(opad, sha3_256(cat(ipad, msg))))

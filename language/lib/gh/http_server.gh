@@ -103,7 +103,14 @@ fn http_parse_req(raw: Str, total: Int) -> Option[HttpReq]:
     return Some(HttpReq(rl[0], target, path, query, headers, body))
 
 # یک درخواست HTTP/1.1 را از اتصال می‌خواند و تجزیه می‌کند؛ ناقص یا خراب None است.
+# سقف بدنهٔ آن ۸ مگابایت است؛ برای سقف دلخواه http_read_max را بزنید.
 fn http_read(conn: Int, timeout_ms: Int) -> Option[HttpReq]:
+    return http_read_max(conn, timeout_ms, 8388608)
+
+# همان http_read با سقف دلخواه بدنه (بایت). سرور لبه برای مسیرهای بارگذاری سقف بزرگ‌تر
+# و برای مسیرهای نوشتاری کوچک سقف کوچک‌تر می‌دهد تا پیش از خواندن بدنه ریزش را ببندد.
+#   http_read_max(conn, 30000, 65536)
+pub fn http_read_max(conn: Int, timeout_ms: Int, max_body: Int) -> Option[HttpReq]:
     var raw = ""
     var he = -1
     var guard = 0
@@ -119,7 +126,7 @@ fn http_read(conn: Int, timeout_ms: Int) -> Option[HttpReq]:
     if he < 0:
         return None
     let cl = __http_content_length(byte_slice(raw, 0, he))
-    if cl < 0 or cl > 8388608:
+    if cl < 0 or cl > max_body:
         return None
     let need = he + 4 + cl
     guard = 0
@@ -440,3 +447,90 @@ pub fn http_sanad_baz(zaban: Str, jahat: Str, sar: Str) -> Str:
 
 pub fn http_sanad_bast() -> Str:
     return "</body></html>"
+
+# ---------------------------------------------------------------- پیش‌خوان (پروکسی)
+
+# درخواستِ دریافت‌شده را به سرور پشتی می‌فرستد و پاسخ خام (سرخط + هدرها + بدنه) را برمی‌گرداند.
+# پایهٔ سرور لبه: لبه درخواست بازدیدکننده را می‌گیرد، به پیش‌خوان (میزبان برنامهٔ اصلی) می‌فرستد
+# و پاسخش را به بازدیدکننده می‌دهد. اگر پیش‌خوان نرسید رشتهٔ تهی برمی‌گردد تا لبه خودش پاسخ دهد.
+# «Connection: close» همیشه فرستاده می‌شود تا پایان پاسخ با بستن اتصال روشن باشد؛ اگر درخواست
+# هدر Host نداشته باشد، از host و port ساخته می‌شود.
+#   http_forward_request(req, "127.0.0.1", 3001, 5000)
+pub fn http_forward_request(req: HttpReq, host: Str, port: Int, timeout_ms: Int) -> Str:
+    var head = req.method + " " + req.target + " HTTP/1.1\r\n"
+    var have_host = false
+    for h in req.headers:
+        if lower(__http_header_name(h)) == "host":
+            have_host = true
+    if not have_host:
+        head = head + "Host: " + host
+        if port != 80:
+            head = head + ":" + str(port)
+        head = head + "\r\n"
+    for h in req.headers:
+        if lower(__http_header_name(h)) == "connection":
+            continue
+        head = head + h + "\r\n"
+    head = head + "Connection: close\r\n\r\n"
+    let fd = tcp_connect(host, port, timeout_ms)
+    if fd < 0:
+        return ""
+    if not tcp_send(fd, head + req.body):
+        tcp_close(fd)
+        return ""
+    var raw = ""
+    var guard = 0
+    while guard < 4096:
+        let chunk = tcp_recv(fd, timeout_ms)
+        if chunk == "":
+            if tcp_closed():
+                break
+            guard = guard + 1
+            continue
+        raw = raw + chunk
+        if byte_len(raw) > 134217728:
+            break
+        guard = 0
+    tcp_close(fd)
+    return raw
+
+# کد وضعیت از پاسخ خام پیش‌خوان؛ پاسخ ناخوانا یا تهی صفر می‌دهد.
+#   http_resp_code("HTTP/1.1 200 OK\r\n\r\n") == 200
+pub fn http_resp_code(raw: Str) -> Int:
+    if byte_len(raw) < 12 or byte_find(raw, " ", 0) != 8:
+        return 0
+    let v = to_int_or(trim(byte_slice(raw, 9, 3)), 0)
+    return v
+
+# بدنهٔ پاسخ خام پیش‌خوان: هرچه پس از یک خط خالی (پایان هدرها) آمده باشد.
+#   http_resp_body("HTTP/1.1 200 OK\r\nX: y\r\n\r\nsalam") == "salam"
+pub fn http_resp_body(raw: Str) -> Str:
+    let i = byte_find(raw, "\r\n\r\n", 0)
+    if i < 0:
+        return ""
+    return byte_slice(raw, i + 4, byte_len(raw) - i - 4)
+
+# نوع محتوا (هدر Content-Type) از پاسخ خام پیش‌خوان، با حروف کوچک؛ اگر نبود رشتهٔ تهی.
+#   http_resp_type("HTTP/1.1 200 OK\r\nContent-Type: Text/Plain\r\n\r\n") == "text/plain"
+pub fn http_resp_type(raw: Str) -> Str:
+    let he = byte_find(raw, "\r\n\r\n", 0)
+    if he < 0:
+        return ""
+    let head = lower(byte_slice(raw, 0, he))
+    let i = byte_find(head, "\r\ncontent-type:", 0)
+    if i < 0:
+        return ""
+    let start = i + 15
+    let rest = byte_slice(head, start, he - start)
+    let e = byte_find(rest, "\r\n", 0)
+    if e < 0:
+        return trim(rest)
+    return trim(byte_slice(rest, 0, e))
+
+# پاسخ خام پیش‌خوان را بی‌دست‌کاری (همان سرخط، هدرها و بدنه: کوکی، تغییر مکان، جریان)
+# به بازدیدکننده می‌فرستد و اتصال را می‌بندد؛ true اگر فرستادن انجام شد.
+#   http_forward_pass(conn, raw)
+pub fn http_forward_pass(conn: Int, raw: Str) -> Bool:
+    let ok = tcp_send(conn, raw)
+    tcp_close(conn)
+    return ok
