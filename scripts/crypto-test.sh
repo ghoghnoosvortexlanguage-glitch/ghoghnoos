@@ -76,4 +76,51 @@ fi
 run_p256_vectors "NIST CAVS 14.1 P-256 CDH" language/tests/crypto/vectors_p256_cavp.gh "all 25 NIST CAVP P-256 CDH cases"
 run_p256_vectors "Wycheproof P-256 valid ECDH (330 cases)" language/tests/crypto/vectors_p256_wycheproof.gh "all 330 Wycheproof valid P-256 ECDH cases"
 run_p256_vectors "Wycheproof P-256 invalid-curve attacks (16 cases)" language/tests/crypto/vectors_p256_wycheproof_invalid.gh "all 16 Wycheproof invalid-curve attacks rejected"
+# آزمون واقعی قفل میخی (سطح ۳): ساخت با کامپایلر، اجرای مفسر و بومی برابر با برنامهٔ اصلی،
+# و تشخیص دستکاری متن با هر هشت بررسی (تمام ۶۴ نویسهٔ هش)
+MT="$(mktemp -d)"
+trap 'rm -rf "$MT"' EXIT
+printf 'fn secret(x: Int) -> Int:\n    return x * 7 + 41\n\nlet name = "ققنوس"\nprint(name, secret(3))\n' > "$MT/prog.gh"
+want="$("$BIN" run "$MT/prog.gh" 2>&1)"
+{
+    echo 'import gh.mikhi'
+    echo 'let s = mikhi_build_seed(20261223, "آزمون واقعی")'
+    echo "let src = read_file(\"$MT/prog.gh\")"
+    echo 'match mikhi_build(src, s, 3, "security"):'
+    echo '    Ok(code):'
+    echo "        write_file(\"$MT/sealed.gh\", code)"
+    echo '        print("PASS seal build", contains(code, "mikhi-seal"), len(code) > len(src))'
+    echo '    Err(e):'
+    echo '        print("FAIL seal build", e)'
+} > "$MT/gen.gh"
+gen="$("$BIN" run "$MT/gen.gh" 2>&1)"
+if echo "$gen" | grep -q "PASS seal build true true" && [ -f "$MT/sealed.gh" ]; then
+    echo "PASS  mikhi seal: ساخته شد"
+else
+    echo "FAIL  mikhi seal: ساخت"; echo "$gen"; rc=1
+fi
+run_out="$("$BIN" run "$MT/sealed.gh" 2>&1)"
+if [ "$run_out" == "$want" ]; then
+    echo "PASS  mikhi seal: اجرای مفسر برابر برنامهٔ اصلی"
+else
+    echo "FAIL  mikhi seal: مفسر"; echo "$run_out"; rc=1
+fi
+if "$BIN" build "$MT/sealed.gh" -o "$MT/sealed.bin" > /dev/null 2>&1; then
+    bin_out="$("$MT/sealed.bin" 2>&1)"
+    if [ "$bin_out" == "$want" ]; then
+        echo "PASS  mikhi seal: اجرای بومی برابر برنامهٔ اصلی"
+    else
+        echo "FAIL  mikhi seal: بومی"; echo "$bin_out"; rc=1
+    fi
+else
+    echo "FAIL  mikhi seal: ساخت بومی"; rc=1
+fi
+{ echo "# دستکاری"; cat "$MT/sealed.gh"; } > "$MT/sealed_bad.gh"
+bad_out="$("$BIN" run "$MT/sealed_bad.gh" 2>&1)"
+warn_n="$(echo "$bad_out" | grep -c "هشدار میکخی")"
+if [ "$warn_n" == "8" ] && echo "$bad_out" | grep -q "هشدار میکخی 1" && echo "$bad_out" | grep -q "هشدار میکخی 8" && echo "$bad_out" | grep -q "ققنوس 62"; then
+    echo "PASS  mikhi seal: دستکاری متن تشخیص داده شد (۸ هشدار، خروجی دست‌نخورده)"
+else
+    echo "FAIL  mikhi seal: تشخیص دستکاری ($warn_n هشدار)"; echo "$bad_out" | head -12; rc=1
+fi
 exit $rc

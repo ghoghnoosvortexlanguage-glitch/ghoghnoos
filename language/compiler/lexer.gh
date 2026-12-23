@@ -183,23 +183,31 @@ fn lex(src: Str) -> LexResult:
                     return lex_error(line, "عدد شانزده‌شانزدهی نامعتبر")
         elif lex_is_digit_b(b):
             let num_start = i
+            var value = 0
+            var overflow = false
             while i < nb and lex_is_digit_b(byte_at(src, i)):
+                let d = byte_at(src, i) - 48
+                if value > 922337203685477580 or (value == 922337203685477580 and d > 7):
+                    overflow = true
+                else:
+                    value = value * 10 + d
                 i += 1
-            var text = byte_slice(src, num_start, i - num_start)
+            var text = ""
             var is_float = false
             var after_dot = len(toks) > 0 and toks[len(toks) - 1].kind == "Dot"
             if not after_dot and i + 1 < nb and byte_at(src, i) == 46 and lex_is_digit_b(byte_at(src, i + 1)):
                 is_float = true
-                let fs = i
                 i += 1
                 while i < nb and lex_is_digit_b(byte_at(src, i)):
                     i += 1
-                text = text + byte_slice(src, fs, i - fs)
+                text = byte_slice(src, num_start, i - num_start)
             if i < nb and (byte_at(src, i) == 101 or byte_at(src, i) == 69):
                 var j = i + 1
                 if j < nb and (byte_at(src, j) == 43 or byte_at(src, j) == 45):
                     j += 1
                 if j < nb and lex_is_digit_b(byte_at(src, j)):
+                    if not is_float:
+                        text = byte_slice(src, num_start, i - num_start)
                     text = text + "e"
                     if byte_at(src, i + 1) == 45:
                         text = text + "-"
@@ -213,14 +221,12 @@ fn lex(src: Str) -> LexResult:
                 var t = tok("Float", line)
                 t.fval = float(text)
                 toks.push(t)
+            elif overflow:
+                return lex_error(line, "عدد صحیح خیلی بزرگ است")
             else:
-                match dec_value(text):
-                    Some(v):
-                        var t = tok("Int", line)
-                        t.ival = v
-                        toks.push(t)
-                    None:
-                        return lex_error(line, "عدد صحیح خیلی بزرگ است")
+                var t = tok("Int", line)
+                t.ival = value
+                toks.push(t)
         elif b == 34:
             let start_line = line
             i += 1
@@ -393,6 +399,29 @@ fn lex(src: Str) -> LexResult:
             else:
                 toks.push(tok("LBrace", line))
             i += 1
+        elif (b >= 65 and b <= 90) or (b >= 97 and b <= 122) or b == 95:
+            let ws = i
+            i += 1
+            while i < nb:
+                let bb = byte_at(src, i)
+                if (bb >= 48 and bb <= 57) or (bb >= 65 and bb <= 90) or (bb >= 97 and bb <= 122) or bb == 95:
+                    i += 1
+                elif bb >= 128:
+                    let cw = lex_char_at(src, i)
+                    if is_alnum(cw) or cw == lex_zwnj:
+                        i += lex_cplen(bb)
+                    else:
+                        break
+                else:
+                    break
+            let word = byte_slice(src, ws, i - ws)
+            let wk = keyword_kind(word)
+            if wk != "":
+                toks.push(tok(wk, line))
+            else:
+                var t = tok("Ident", line)
+                t.text = word
+                toks.push(t)
         else:
             let k = lex_cplen(b)
             let c = lex_char_at(src, i)

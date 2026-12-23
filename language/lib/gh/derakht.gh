@@ -1,18 +1,21 @@
 # GhOGhNOOS — GhOGhNOOS License (LICENSE). قفل درختی (G449): یک درخت مجازی با میلیون‌ها ریشه، شاخه و برگ و زنجیره‌ای
-# از صدها هزار بعد که هر بعد فقط با باز شدن بعد پیشین ساخته می‌شود. کلید هر گره با هش کلیددار BLAKE3 از کلید پدر و
-# برچسب خودش مشتق می‌شود؛ هیچ درختی در حافظه ساخته نمی‌شود و هر گره در زمان لازم با هزینه‌ی مسیر محاسبه می‌گردد،
-# پس مجموعه‌ی قفل‌های ممکن (۱۰^۳۲ نقطه) بدون ذخیره‌کردن هیچ‌کدام واقعاً موجود است.
+# از ابعاد کوآدریلیونی (۱۰^۱۵) که هر بعد فقط با باز شدن بعد پیشین ساخته می‌شود. کلید هر گره با هش کلیددار BLAKE3 از
+# کلید پدر و برچسب خودش مشتق می‌شود؛ هیچ درختی در حافظه ساخته نمی‌شود و هر گره در زمان لازم با هزینه‌ی مسیر محاسبه
+# می‌گردد، پس مجموعه‌ی قفل‌های ممکن (۱۰^۵۱ نقطه در هر قفل) بدون ذخیره‌کردن هیچ‌کدام واقعاً موجود است.
 #
-# ساختار هر بعد: یک میلیون ریشه (شماره ۰ تا ۹۹۹۹۹۹)؛ از هر گره هزار شاخه در هر یک از شش لایه؛ از هر شاخه‌ی لایه‌ی
-# آخر هزار برگ. برگ‌های هر بعد ۱۰^۶ × ۱۰^۱۸ × ۱۰^۳ = ۱۰^۲۷ و در کل ۱۰۰٬۰۰۰ بعد ۱۰^۳۲ است.
+# ساختار هر بعد: یک میلیون ریشه (شماره ۰ تا ۹۹۹۹۹۹)؛ از هر گره ده‌هزار شاخه در هر یک از شش لایه؛ از هر شاخه‌ی لایه‌ی
+# آخر یک میلیون برگ. برگ‌های هر بعد ۱۰^۶ × ۱۰^۲۴ × ۱۰^۶ = ۱۰^۳۶ و در کل ۱۰^۱۵ بعد ۱۰^۵۱ است.
 # زنجیره‌ی ابعاد: دانه‌ی بعد ۰ از دانه‌ی اصلی می‌آید؛ کلید گشودن بعد d (برگ مسیر آن) تنها ورودی ساخت دانه‌ی بعد d+1 است،
 # پس باز کردن هر بعد بدون باز کردن همه‌ی بعدهای پیشین ناممکن است.
+# هر نوع (کهکشان، سیاره، موجود، درخت، برگ، ریشه، شاخه، سلول) دانه‌ی مستقل و شمار ابعاد خودش را دارد و شمارش دقیق
+# کیهانی با عددهای چندرقمی (BigInt در gh.numeric) بدون سرریز ۶۴ بیتی محاسبه می‌شود.
 #   import gh.derakht
 #   let s = derakht_seed("نام قفل")
 #   let paths = [[3, 1, 2, 3, 4, 5, 6, 7], [0, 0, 0, 0, 0, 0, 0, 1]]
 #   match derakht_chain(s, paths): ...
 import gh.blake3
 import gh.crypto
+import gh.numeric
 
 global D_UP = 1
 
@@ -20,16 +23,114 @@ pub fn derakht_roots() -> Int:
     return 1000000
 
 pub fn derakht_fan() -> Int:
-    return 1000
+    return 10000
 
 pub fn derakht_levels() -> Int:
     return 6
 
 pub fn derakht_leafs() -> Int:
-    return 1000
+    return 1000000
 
+# شمار بعدهای زنجیره‌ی یک قفل: یک کوآدریلیون (۱۰^۱۵)
 pub fn derakht_dims() -> Int:
-    return 100000
+    return 1000000000000000
+
+# همان شمار بعد به‌شکل چندرقمی برای مقایسه و نمایش دقیق
+pub fn derakht_dims_big() -> BigInt:
+    return big_pow(big_from_int(10), 15)
+
+# ---------------- مقیاس کیهانی: نوع‌ها و شمارش دقیق ----------------
+
+# نام نوع‌های قفل درختی؛ هر نوع دانه‌ی مستقل و ابعاد خودش را دارد
+pub fn derakht_types() -> [Str]:
+    return ["کهکشان", "سیاره", "موجود", "درخت", "برگ", "ریشه", "شاخه", "سلول"]
+
+# شمار بعدهای هر نوع: کهکشان/سیاره/موجود یک تریلیون، درخت/برگ/ریشه/شاخه/سلول یک کوآدریلیون
+pub fn derakht_type_dims(kind: Str) -> BigInt:
+    if kind == "کهکشان" or kind == "سیاره" or kind == "موجود":
+        return big_pow(big_from_int(10), 12)
+    if kind == "درخت" or kind == "برگ" or kind == "ریشه" or kind == "شاخه" or kind == "سلول":
+        return big_pow(big_from_int(10), 15)
+    return big_zero()
+
+# جمع بعدهای همه‌ی نوع‌ها: ۳ × ۱۰^۱۲ + ۵ × ۱۰^۱۵ = ۵٬۰۰۳٬۰۰۰٬۰۰۰٬۰۰۰٬۰۰۰
+pub fn derakht_all_dims() -> BigInt:
+    var total = big_zero()
+    for k in derakht_types():
+        total = big_add(total, derakht_type_dims(k))
+    return total
+
+fn dr_ten(e: Int) -> BigInt:
+    return big_pow(big_from_int(10), e)
+
+# شمار ثابت‌های کیهانی (اعداد دقیق، بدون سرریز)
+pub fn derakht_galaxies() -> BigInt:
+    return big_mul(big_from_int(2), dr_ten(12))
+
+pub fn derakht_galaxy_planets() -> BigInt:
+    return dr_ten(11)
+
+pub fn derakht_planet_creatures() -> BigInt:
+    return big_mul(big_from_int(2), dr_ten(9))
+
+pub fn derakht_creature_cells() -> BigInt:
+    return big_mul(big_from_int(372), dr_ten(11))
+
+pub fn derakht_planet_trees() -> BigInt:
+    return big_mul(big_from_int(304), dr_ten(10))
+
+pub fn derakht_tree_leaves() -> BigInt:
+    return dr_ten(6)
+
+pub fn derakht_tree_roots() -> BigInt:
+    return dr_ten(7)
+
+pub fn derakht_tree_branches() -> BigInt:
+    return dr_ten(5)
+
+pub fn derakht_total_planets() -> BigInt:
+    return big_mul(derakht_galaxies(), derakht_galaxy_planets())
+
+pub fn derakht_total_creatures() -> BigInt:
+    return big_mul(derakht_total_planets(), derakht_planet_creatures())
+
+pub fn derakht_total_cells() -> BigInt:
+    return big_mul(derakht_total_creatures(), derakht_creature_cells())
+
+pub fn derakht_total_trees() -> BigInt:
+    return big_mul(derakht_total_planets(), derakht_planet_trees())
+
+pub fn derakht_total_leaves() -> BigInt:
+    return big_mul(derakht_total_trees(), derakht_tree_leaves())
+
+pub fn derakht_total_roots() -> BigInt:
+    return big_mul(derakht_total_trees(), derakht_tree_roots())
+
+pub fn derakht_total_branches() -> BigInt:
+    return big_mul(derakht_total_trees(), derakht_tree_branches())
+
+# جمع همه‌ی گره‌های کیهانی: کهکشان + سیاره + موجود + سلول + درخت + برگ + ریشه + شاخه
+pub fn derakht_cosmos_total() -> BigInt:
+    var t = derakht_galaxies()
+    t = big_add(t, derakht_total_planets())
+    t = big_add(t, derakht_total_creatures())
+    t = big_add(t, derakht_total_cells())
+    t = big_add(t, derakht_total_trees())
+    t = big_add(t, derakht_total_leaves())
+    t = big_add(t, derakht_total_roots())
+    t = big_add(t, derakht_total_branches())
+    return t
+
+# ظرفیت یک قفل درختی: برگ‌های هر بعد × شمار بعدها = ۱۰^۳۶ × ۱۰^۱۵ = ۱۰^۵۱
+pub fn derakht_lock_capacity() -> BigInt:
+    let branches = big_pow(big_from_int(derakht_fan()), derakht_levels())
+    let leaves = big_mul(branches, big_from_int(derakht_leafs()))
+    let per_dim = big_mul(big_from_int(derakht_roots()), leaves)
+    return big_mul(per_dim, derakht_dims_big())
+
+# دانه‌ی مستقل هر نوع: از دانه‌ی اصلی و نام نوع
+pub fn derakht_type_seed(label: Str, kind: Str) -> [Int]:
+    return blake3_keyed(derakht_seed(label), text_bytes("derakht/type/" + kind))
 
 fn dr_u64(n: Int) -> [Int]:
     var out: [Int] = []
@@ -48,7 +149,7 @@ pub fn derakht_seed(label: Str) -> [Int]:
 pub fn derakht_root(seed: [Int], root: Int) -> [Int]:
     return blake3_keyed(seed, dr_tag("derakht/root", root))
 
-# کلید شاخه‌ی idx در [0, 1000) از کلید گره‌ی پدر
+# کلید شاخه‌ی idx در [0, 10000) از کلید گره‌ی پدر
 pub fn derakht_branch(node: [Int], idx: Int) -> [Int]:
     return blake3_keyed(node, dr_tag("derakht/branch", idx))
 
@@ -59,7 +160,7 @@ pub fn derakht_node_key(seed: [Int], path: [Int]) -> [Int]:
         k = derakht_branch(k, path[i])
     return k
 
-# کلید برگ شماره‌ی leaf در [0, 1000) زیر گره‌ی مسیر
+# کلید برگ شماره‌ی leaf در [0, 1000000) زیر گره‌ی مسیر
 pub fn derakht_leaf_key(seed: [Int], path: [Int], leaf: Int) -> [Int]:
     return blake3_keyed(derakht_node_key(seed, path), dr_tag("derakht/leaf", leaf))
 
@@ -91,8 +192,8 @@ pub fn derakht_chain(seed: [Int], paths: [[Int]]) -> Result[[Int], Str]:
     let n = len(paths)
     if n == 0:
         return Err("زنجیره‌ی ابعاد خالی است")
-    if n > derakht_dims():
-        return Err("بیش از " + str(derakht_dims()) + " بعد")
+    if big_cmp(big_from_int(n), derakht_dims_big()) > 0:
+        return Err("بیش از " + big_to_str(derakht_dims_big()) + " بعد")
     var s = derakht_dim0_seed(seed)
     var open_key: [Int] = []
     for d in 0..n:
@@ -117,6 +218,12 @@ pub fn derakht_unlock(seed: [Int], paths: [[Int]], code_hex: Str) -> Bool:
             return ct_equal_text(derakht_code(k), lower(code_hex))
         Err(e):
             return false
+
+# باز کردن قفل یک نوع مشخص (کهکشان، سیاره، ...) با دانه‌ی مستقل همان نوع
+pub fn derakht_type_unlock(label: Str, kind: Str, paths: [[Int]], code_hex: Str) -> Bool:
+    if big_is_zero(derakht_type_dims(kind)):
+        return false
+    return derakht_unlock(derakht_type_seed(label, kind), paths, code_hex)
 
 # تنها یک بعد (بدون زنجیره) — برای ساختن قفل یک بعد مستقل: کلید برگ از دانه‌ی همان بعد
 pub fn derakht_dim_leaf(seed: [Int], dim: Int, path: [Int]) -> [Int]:
