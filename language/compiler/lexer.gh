@@ -69,37 +69,69 @@ global lex_ops2 = {"+=": "PlusEq", "->": "Arrow", "-=": "MinusEq", "*=": "StarEq
 global lex_ops1 = {",": "Comma", ":": "Colon", "+": "Plus", "-": "Minus", "*": "Star", "/": "Slash", "%": "Percent", "|": "Bar", "&": "Amp", "^": "Caret", "~": "Tilde", "?": "Question", "=": "Assign", "<": "Lt", ">": "Gt", ".": "Dot", "@": "At"}
 global lex_zwnj = from_code(8204)
 
+# the lexer scans UTF-8 bytes directly: one shared table of ASCII one-character strings
+# (the old shape built a list of every character of the source, one heap string each)
+global lex_ascii: [Str] = []
+
+fn lex_ascii_str(b: Int) -> Str:
+    if len(lex_ascii) == 0:
+        var k = 0
+        while k < 128:
+            lex_ascii.push(from_code(k))
+            k += 1
+    return lex_ascii[b]
+
+fn lex_cplen(b: Int) -> Int:
+    if b < 128:
+        return 1
+    if b >= 240:
+        return 4
+    if b >= 224:
+        return 3
+    if b >= 192:
+        return 2
+    return 1
+
+fn lex_char_at(src: Str, i: Int) -> Str:
+    let b = byte_at(src, i)
+    if b < 128:
+        return lex_ascii_str(b)
+    return byte_slice(src, i, lex_cplen(b))
+
+fn lex_is_digit_b(b: Int) -> Bool:
+    return b >= 48 and b <= 57
+
+fn lex_is_hex_b(b: Int) -> Bool:
+    return (b >= 48 and b <= 57) or (b >= 97 and b <= 102) or (b >= 65 and b <= 70)
+
 fn lex(src: Str) -> LexResult:
-    var chars: [Str] = []
-    for c in src:
-        chars.push(c)
-    let n = len(chars)
+    let nb = byte_len(src)
     var i = 0
     var line = 1
     var toks: [Token] = []
     var indents = [0]
     var depth = 0
     var at_line_start = true
-    while i < n:
+    while i < nb:
         if at_line_start and depth == 0:
             var width = 0
-            while i < n and chars[i] == " ":
+            while i < nb and byte_at(src, i) == 32:
                 width += 1
                 i += 1
-            if i >= n:
+            if i >= nb:
                 break
-            let c0 = chars[i]
-            if c0 == "\t":
+            let b0 = byte_at(src, i)
+            if b0 == 9:
                 return lex_error(line, "استفاده از Tab مجاز نیست؛ از فاصله استفاده کنید")
-            if c0 == "\r":
+            if b0 == 13:
                 i += 1
                 continue
-            if c0 == "\n":
+            if b0 == 10:
                 i += 1
                 line += 1
                 continue
-            if c0 == "#":
-                while i < n and chars[i] != "\n":
+            if b0 == 35:
+                while i < nb and byte_at(src, i) != 10:
                     i += 1
                 continue
             let cur = indents[len(indents) - 1]
@@ -113,28 +145,35 @@ fn lex(src: Str) -> LexResult:
                 if width != indents[len(indents) - 1]:
                     return lex_error(line, "تورفتگی ناسازگار با سطوح قبلی")
             at_line_start = false
-        let c = chars[i]
-        var next = ""
-        if i + 1 < n:
-            next = chars[i + 1]
-        if c == " " or c == "\r" or c == "\t":
+        let b = byte_at(src, i)
+        if b == 32 or b == 13 or b == 9:
             i += 1
-        elif c == "\n":
+        elif b == 10:
             i += 1
             line += 1
             if depth == 0:
                 toks.push(tok("Newline", line - 1))
                 at_line_start = true
-        elif c == "#":
-            while i < n and chars[i] != "\n":
+        elif b == 35:
+            while i < nb and byte_at(src, i) != 10:
                 i += 1
-        elif c == "0" and (next == "x" or next == "X"):
+        elif b == 48 and i + 1 < nb and (byte_at(src, i + 1) == 120 or byte_at(src, i + 1) == 88):
             i += 2
-            var text = ""
-            while i < n and (is_hex(chars[i]) or chars[i] == "_"):
-                if chars[i] != "_":
-                    text = text + chars[i]
+            let hs = i
+            var has_us = false
+            while i < nb and (lex_is_hex_b(byte_at(src, i)) or byte_at(src, i) == 95):
+                if byte_at(src, i) == 95:
+                    has_us = true
                 i += 1
+            var text = ""
+            if not has_us:
+                text = byte_slice(src, hs, i - hs)
+            else:
+                var k = hs
+                while k < i:
+                    if byte_at(src, k) != 95:
+                        text = text + lex_char_at(src, k)
+                    k += 1
             match hex_value(text):
                 Some(v):
                     var t = tok("Int", line)
@@ -142,31 +181,32 @@ fn lex(src: Str) -> LexResult:
                     toks.push(t)
                 None:
                     return lex_error(line, "عدد شانزده‌شانزدهی نامعتبر")
-        elif is_ascii_digit(c):
-            var text = ""
-            while i < n and is_ascii_digit(chars[i]):
-                text = text + chars[i]
+        elif lex_is_digit_b(b):
+            let num_start = i
+            while i < nb and lex_is_digit_b(byte_at(src, i)):
                 i += 1
+            var text = byte_slice(src, num_start, i - num_start)
             var is_float = false
             var after_dot = len(toks) > 0 and toks[len(toks) - 1].kind == "Dot"
-            if not after_dot and i + 1 < n and chars[i] == "." and is_ascii_digit(chars[i + 1]):
+            if not after_dot and i + 1 < nb and byte_at(src, i) == 46 and lex_is_digit_b(byte_at(src, i + 1)):
                 is_float = true
-                text = text + "."
+                let fs = i
                 i += 1
-                while i < n and is_ascii_digit(chars[i]):
-                    text = text + chars[i]
+                while i < nb and lex_is_digit_b(byte_at(src, i)):
                     i += 1
-            if i < n and (chars[i] == "e" or chars[i] == "E"):
+                text = text + byte_slice(src, fs, i - fs)
+            if i < nb and (byte_at(src, i) == 101 or byte_at(src, i) == 69):
                 var j = i + 1
-                if j < n and (chars[j] == "+" or chars[j] == "-"):
+                if j < nb and (byte_at(src, j) == 43 or byte_at(src, j) == 45):
                     j += 1
-                if j < n and is_ascii_digit(chars[j]):
+                if j < nb and lex_is_digit_b(byte_at(src, j)):
                     text = text + "e"
-                    if chars[i + 1] == "-":
+                    if byte_at(src, i + 1) == 45:
                         text = text + "-"
-                    while j < n and is_ascii_digit(chars[j]):
-                        text = text + chars[j]
+                    let es = j
+                    while j < nb and lex_is_digit_b(byte_at(src, j)):
                         j += 1
+                    text = text + byte_slice(src, es, j - es)
                     i = j
                     is_float = true
             if is_float:
@@ -181,64 +221,78 @@ fn lex(src: Str) -> LexResult:
                         toks.push(t)
                     None:
                         return lex_error(line, "عدد صحیح خیلی بزرگ است")
-        elif c == "\"":
+        elif b == 34:
             let start_line = line
             i += 1
             var s = ""
             var parts: [Str] = []
             var codes: [Bool] = []
+            var seg = i
             while true:
-                if i >= n or chars[i] == "\n":
+                if i >= nb:
                     return lex_error(start_line, "رشته بسته نشده است")
-                let ch = chars[i]
-                if ch == "\"":
+                let sb = byte_at(src, i)
+                if sb == 10:
+                    return lex_error(start_line, "رشته بسته نشده است")
+                if sb == 34:
+                    if i > seg:
+                        s = s + byte_slice(src, seg, i - seg)
                     i += 1
                     break
-                if ch == "\\":
+                if sb == 92:
+                    if i > seg:
+                        s = s + byte_slice(src, seg, i - seg)
                     i += 1
-                    if i >= n:
+                    if i >= nb:
                         return lex_error(start_line, "رشته بسته نشده است")
-                    if chars[i] == "{":
+                    if byte_at(src, i) == 123:
                         var d = 1
-                        var code = ""
                         i += 1
-                        while i < n and chars[i] != "\n":
-                            if chars[i] == "{":
+                        let code_start = i
+                        var found = false
+                        while i < nb and byte_at(src, i) != 10:
+                            let bb = byte_at(src, i)
+                            if bb == 123:
                                 d += 1
-                            elif chars[i] == "}":
+                                i += 1
+                            elif bb == 125:
                                 d -= 1
                                 if d == 0:
+                                    found = true
                                     break
-                            code = code + chars[i]
-                            i += 1
-                        if i >= n or chars[i] != "}":
+                                i += 1
+                            else:
+                                i += lex_cplen(bb)
+                        if not found:
                             return lex_error(start_line, "رشته بسته نشده است")
+                        let code = byte_slice(src, code_start, i - code_start)
                         i += 1
                         parts.push(s)
                         codes.push(false)
                         s = ""
                         parts.push(code)
                         codes.push(true)
+                        seg = i
                         continue
-                    let e = chars[i]
-                    if e == "n":
+                    let eb = byte_at(src, i)
+                    if eb == 110:
                         s = s + "\n"
-                    elif e == "t":
+                    elif eb == 116:
                         s = s + "\t"
-                    elif e == "r":
+                    elif eb == 114:
                         s = s + "\r"
-                    elif e == "\"":
+                    elif eb == 34:
                         s = s + "\""
-                    elif e == "\\":
+                    elif eb == 92:
                         s = s + "\\"
-                    elif e == "0":
+                    elif eb == 48:
                         s = s + "\0"
                     else:
-                        return lex_error(line, "escape ناشناخته: \\" + e)
+                        return lex_error(line, "escape ناشناخته: \\" + lex_char_at(src, i))
                     i += 1
+                    seg = i
                 else:
-                    s = s + ch
-                    i += 1
+                    i += lex_cplen(sb)
             if len(parts) == 0:
                 var t = tok("Str", start_line)
                 t.text = s
@@ -250,50 +304,51 @@ fn lex(src: Str) -> LexResult:
                 t.parts = parts
                 t.codes = codes
                 toks.push(t)
-        elif c == "'":
+        elif b == 39:
             let start_line = line
             i += 1
             var body = ""
             var closed = false
-            while i < n and chars[i] != "\n" and not closed:
-                let ch = chars[i]
-                if ch == "'":
+            while i < nb and byte_at(src, i) != 10 and not closed:
+                let cb = byte_at(src, i)
+                if cb == 39:
                     i += 1
                     closed = true
-                elif ch == "\\":
+                elif cb == 92:
                     i += 1
-                    if i >= n:
+                    if i >= nb:
                         i += 1
                     else:
-                        let e = chars[i]
-                        if e == "n":
+                        let eb = byte_at(src, i)
+                        if eb == 110:
                             body = body + "\n"
                             i += 1
-                        elif e == "t":
+                        elif eb == 116:
                             body = body + "\t"
                             i += 1
-                        elif e == "r":
+                        elif eb == 114:
                             body = body + "\r"
                             i += 1
-                        elif e == "'":
+                        elif eb == 39:
                             body = body + "'"
                             i += 1
-                        elif e == "\\":
+                        elif eb == 92:
                             body = body + "\\"
                             i += 1
-                        elif e == "0":
+                        elif eb == 48:
                             body = body + "\0"
                             i += 1
-                        elif e == "u":
+                        elif eb == 117:
                             i += 1
                             var done = false
                             var hx = ""
-                            if i < n and chars[i] == "{":
+                            if i < nb and byte_at(src, i) == 123:
                                 i += 1
-                                while i < n and chars[i] != "}":
-                                    hx = hx + chars[i]
+                                let hxs = i
+                                while i < nb and byte_at(src, i) != 125:
                                     i += 1
-                                if i < n:
+                                hx = byte_slice(src, hxs, i - hxs)
+                                if i < nb:
                                     i += 1
                                     match hex_value(hx):
                                         Some(v):
@@ -305,10 +360,10 @@ fn lex(src: Str) -> LexResult:
                             if not done:
                                 return lex_error(start_line, "escape ناشناخته: \\u{" + hx + "}")
                         else:
-                            return lex_error(start_line, "escape ناشناخته: \\" + e)
+                            return lex_error(start_line, "escape ناشناخته: \\" + lex_char_at(src, i))
                 else:
-                    body = body + ch
-                    i += 1
+                    body = body + lex_char_at(src, i)
+                    i += lex_cplen(cb)
             if not closed:
                 return lex_error(start_line, "رشته بسته نشده است")
             if body == "" or char_at(body, 1) != "":
@@ -316,31 +371,36 @@ fn lex(src: Str) -> LexResult:
             var ct = tok("Char", start_line)
             ct.text = body
             toks.push(ct)
-        elif c == "(":
+        elif b == 40:
             depth += 1
             toks.push(tok("LParen", line))
             i += 1
-        elif c == ")" or c == "]" or c == "}":
+        elif b == 41 or b == 93 or b == 125:
             depth -= 1
             if depth < 0:
                 return lex_error(line, "پرانتز بسته اضافی")
-            if c == ")":
+            if b == 41:
                 toks.push(tok("RParen", line))
-            elif c == "]":
+            elif b == 93:
                 toks.push(tok("RBracket", line))
             else:
                 toks.push(tok("RBrace", line))
             i += 1
-        elif c == "[" or c == "{":
+        elif b == 91 or b == 123:
             depth += 1
-            if c == "[":
+            if b == 91:
                 toks.push(tok("LBracket", line))
             else:
                 toks.push(tok("LBrace", line))
             i += 1
         else:
+            let k = lex_cplen(b)
+            let c = lex_char_at(src, i)
+            var next = ""
+            if i + k < nb:
+                next = lex_char_at(src, i + k)
             let two = c + next
-            if two == ".." and i + 2 < n and chars[i + 2] == "=":
+            if two == ".." and i + 2 < nb and byte_at(src, i + 2) == 61:
                 toks.push(tok("DotDotEq", line))
                 i += 3
             elif lex_ops2.has(two):
@@ -352,19 +412,31 @@ fn lex(src: Str) -> LexResult:
             elif c == "!":
                 return lex_error(line, "نویسه '!' به‌تنهایی مجاز نیست؛ از not یا != استفاده کنید")
             elif (is_letter(c) and c != lex_zwnj):
-                var word = ""
-                while i < n and (is_alnum(chars[i]) or chars[i] == "_" or chars[i] == lex_zwnj):
-                    word = word + chars[i]
-                    i += 1
+                let ws = i
+                i += k
+                while i < nb:
+                    let bb = byte_at(src, i)
+                    if bb < 128:
+                        if (bb >= 48 and bb <= 57) or (bb >= 65 and bb <= 90) or (bb >= 97 and bb <= 122) or bb == 95:
+                            i += 1
+                        else:
+                            break
+                    else:
+                        let cw = lex_char_at(src, i)
+                        if is_alnum(cw) or cw == lex_zwnj:
+                            i += lex_cplen(bb)
+                        else:
+                            break
+                let word = byte_slice(src, ws, i - ws)
                 # old Persian keywords can only be non-Latin words
                 var en = ""
                 if char_code(c) > 127:
                     en = old_persian(word)
                 if en != "":
                     return lex_error(line, "کلمه‌ی کلیدی «" + word + "» در زبان نیست؛ کد ققنوس انگلیسی است: از «" + en + "» استفاده کنید")
-                let k = keyword_kind(word)
-                if k != "":
-                    toks.push(tok(k, line))
+                let wk = keyword_kind(word)
+                if wk != "":
+                    toks.push(tok(wk, line))
                 else:
                     var t = tok("Ident", line)
                     t.text = word

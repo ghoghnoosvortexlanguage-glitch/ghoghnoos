@@ -7,6 +7,7 @@
 # ---------------- runtime errors ----------------
 
 fn __fail(msg: Str, site: Str):
+    __audit_log("runtime_fail", msg)
     var out = __sb_new(__blen(site) + __blen(msg) + 1)
     let n = __blen(site)
     var i = 0
@@ -20,6 +21,22 @@ fn __fail(msg: Str, site: Str):
     out = __sb_byte(out, 10)
     __write_err(out)
     __exit(1)
+
+fn __rt_fail(code: Int, site: Str):
+    if code == 1:
+        __fail(__tr("تقسیم بر صفر"), site)
+    elif code == 2:
+        __fail(__tr("باقی‌مانده‌ی تقسیم بر صفر"), site)
+    elif code == 3:
+        __fail(__tr("سرریز عدد صحیح"), site)
+    else:
+        __fail(__tr("عمق بازگشت بیش از حد مجاز است (سرریز پشته)"), site)
+
+# S17: نقض گارد پشته یا پشته‌ی سایه در لاگ ممیزی زنجیره‌ای ثبت می‌شود، سپس پیام و خروج ۱۳۴
+fn __guard_fail(kind: Str, msg: Str):
+    __audit_log(kind, msg)
+    __write_err(msg)
+    __exit(134)
 
 fn __index_fail(i: Int, n: Int, site: Str):
     __fail(replace(replace(__tr("اندیس {1} بیرون از محدوده است (طول {2})"), "{1}", str(i)), "{2}", str(n)), site)
@@ -35,6 +52,7 @@ fn __pop_fail(site: Str):
 
 # G221: پیام panic و سپس رد پشته (درونی‌ترین قاب اول)؛ خروج با کد ۱
 fn __panic(msg: Str, line: Int):
+    __audit_log("panic", msg)
     var out = __sb_new(__blen(msg) + 64)
     out = __sb_add(out, replace(replace(__tr("panic [خط {1}]: {2}"), "{1}", str(line)), "{2}", msg))
     out = __sb_byte(out, 10)
@@ -50,6 +68,171 @@ fn __panic(msg: Str, line: Int):
         i -= 1
     __write_err(out)
     __exit(1)
+
+# ---------------- S17: runtime audit log ----------------
+# SHA-256 (FIPS 180-4) of a text, 64 lowercase hex characters. Used only by the audit hash chain.
+global __sha_k: [Int] = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0xfc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x6ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]
+
+fn __sha_rotr(x: Int, n: Int) -> Int:
+    let v = __and(x, 4294967295)
+    return __and(__or(__shr(v, n), __shl(v, 32 - n)), 4294967295)
+
+fn __sha_hex32(v: Int) -> Str:
+    let d = "0123456789abcdef"
+    var out = ""
+    var shift = 28
+    while shift >= 0:
+        out = out + __str_slice(d, __and(__shr(v, shift), 15), 1)
+        shift -= 4
+    return out
+
+fn __sha256_hex(text: Str) -> Str:
+    var h: [Int] = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225]
+    var m: [Int] = []
+    let n = __blen(text)
+    var i = 0
+    while i < n:
+        m.push(__byte(text, i))
+        i += 1
+    m.push(128)
+    while __and(len(m), 63) != 56:
+        m.push(0)
+    let bits = n * 8
+    var sh = 56
+    while sh >= 0:
+        m.push(__and(__shr(bits, sh), 255))
+        sh -= 8
+    var off = 0
+    while off < len(m):
+        var w: [Int] = []
+        var j = 0
+        while j < 16:
+            let b0 = m[off + j * 4]
+            let b1 = m[off + j * 4 + 1]
+            let b2 = m[off + j * 4 + 2]
+            let b3 = m[off + j * 4 + 3]
+            w.push(__or(__or(__shl(b0, 24), __shl(b1, 16)), __or(__shl(b2, 8), b3)))
+            j += 1
+        j = 16
+        while j < 64:
+            let x15 = w[j - 15]
+            let x2 = w[j - 2]
+            let s0 = __xor(__xor(__sha_rotr(x15, 7), __sha_rotr(x15, 18)), __shr(x15, 3))
+            let s1 = __xor(__xor(__sha_rotr(x2, 17), __sha_rotr(x2, 19)), __shr(x2, 10))
+            w.push(__and(__and(w[j - 16] + s0, 4294967295) + __and(w[j - 7] + s1, 4294967295), 4294967295))
+            j += 1
+        var a = h[0]
+        var b = h[1]
+        var c = h[2]
+        var d = h[3]
+        var e = h[4]
+        var f = h[5]
+        var g = h[6]
+        var hh = h[7]
+        j = 0
+        while j < 64:
+            let s1 = __xor(__xor(__sha_rotr(e, 6), __sha_rotr(e, 11)), __sha_rotr(e, 25))
+            let ch = __xor(__and(e, f), __and(__xor(e, 4294967295), g))
+            var t1 = __and(hh + s1, 4294967295)
+            t1 = __and(t1 + ch, 4294967295)
+            t1 = __and(t1 + __sha_k[j], 4294967295)
+            t1 = __and(t1 + w[j], 4294967295)
+            let s0 = __xor(__xor(__sha_rotr(a, 2), __sha_rotr(a, 13)), __sha_rotr(a, 22))
+            let maj = __xor(__xor(__and(a, b), __and(a, c)), __and(b, c))
+            let t2 = __and(s0 + maj, 4294967295)
+            hh = g
+            g = f
+            f = e
+            e = __and(d + t1, 4294967295)
+            d = c
+            c = b
+            b = a
+            a = __and(t1 + t2, 4294967295)
+            j += 1
+        h[0] = __and(h[0] + a, 4294967295)
+        h[1] = __and(h[1] + b, 4294967295)
+        h[2] = __and(h[2] + c, 4294967295)
+        h[3] = __and(h[3] + d, 4294967295)
+        h[4] = __and(h[4] + e, 4294967295)
+        h[5] = __and(h[5] + f, 4294967295)
+        h[6] = __and(h[6] + g, 4294967295)
+        h[7] = __and(h[7] + hh, 4294967295)
+        off += 64
+    var out = ""
+    var q = 0
+    while q < 8:
+        out = out + __sha_hex32(h[q])
+        q += 1
+    return out
+
+# Audit record line: seq time prevhash eventhash kind detailhash (detail is stored only as a hash)
+# eventhash = SHA-256(key + " " + seq + " " + time + " " + prev + " " + kind + " " + detailhash)
+# key = GH_AUDIT_KEY or "ghoghnoos/audit/v1"; log path = GH_AUDIT_LOG (empty = audit off)
+# With GH_AUDIT_STRICT set, a write failure stops the program with code 3 (fail-closed).
+fn __audit_parse_int(s: Str) -> Int:
+    var v = 0
+    var i = 0
+    while i < __blen(s):
+        let b = __byte(s, i)
+        if b < 48 or b > 57:
+            return 0 - 1
+        v = v * 10 + (b - 48)
+        i += 1
+    return v
+
+fn __audit_key() -> Str:
+    let k = env("GH_AUDIT_KEY")
+    if __blen(k) == 0:
+        return "ghoghnoos/audit/v1"
+    return k
+
+fn __audit_event_hash(key: Str, seq: Int, ts: Int, prev: Str, kind: Str, dh: Str) -> Str:
+    return __sha256_hex(key + " " + str(seq) + " " + str(ts) + " " + prev + " " + kind + " " + dh)
+
+fn __audit_write_fail() -> Bool:
+    __write_err(__tr("نوشتن لاگ ممیزی ناموفق بود") + "\n")
+    if __blen(env("GH_AUDIT_STRICT")) > 0:
+        __exit(3)
+    return false
+
+fn __audit_log(kind: Str, detail: Str) -> Bool:
+    let path = env("GH_AUDIT_LOG")
+    if __blen(path) == 0:
+        return true
+    var seq = 1
+    var prev = __sha256_hex("ghoghnoos/audit/v1")
+    var old = ""
+    if exists(path):
+        old = read_raw(path)
+        if __blen(old) > 0:
+            let ls = lines(old)
+            var k = len(ls) - 1
+            while k >= 0 and __blen(trim(ls[k])) == 0:
+                k -= 1
+            if k >= 0:
+                let parts = split(trim(ls[k]), " ")
+                if len(parts) != 6:
+                    return __audit_write_fail()
+                let s = __audit_parse_int(parts[0])
+                if s < 1:
+                    return __audit_write_fail()
+                seq = s + 1
+                prev = parts[3]
+    let ts = time_ms() / 1000
+    let dh = __sha256_hex(detail)
+    let key = __audit_key()
+    let ev = __audit_event_hash(key, seq, ts, prev, kind, dh)
+    let rec = str(seq) + " " + str(ts) + " " + prev + " " + ev + " " + kind + " " + dh + "\n"
+    if not write_file(path, old + rec):
+        return __audit_write_fail()
+    return true
 
 # ---------------- UTF-8 helpers ----------------
 
@@ -155,6 +338,38 @@ fn byte_at(s: Str, i: Int) -> Int:
     if i < 0 or i >= __blen(s):
         return -1
     return __byte(s, i)
+
+# G444: equality of two secrets and nothing else. Full scan over the longer of the two
+# with no early exit; only the lengths steer control flow, never the contents.
+fn __secret_eq(a: Str, b: Str) -> Bool:
+    let n = __blen(a)
+    let m = __blen(b)
+    var mx = n
+    if m > mx:
+        mx = m
+    var d = 0
+    var i = 0
+    while i < mx:
+        var x = 0
+        var y = 0
+        if i < n:
+            x = __byte(a, i)
+        if i < m:
+            y = __byte(b, i)
+        d = d | (x ^ y)
+        i += 1
+    return (d | (n ^ m)) == 0
+
+# G1706/S16: zero every byte of a secret's own buffer with raw stores (no copy-on-write,
+# no elision); a secret made with bytes_from() has a private heap buffer to wipe.
+fn __wipe_bytes(s: Str) -> Bool:
+    let p = __ptr(s)
+    let n = __blen(s)
+    var i = 0
+    while i < n:
+        __pokeb(p + i, 0)
+        i += 1
+    return true
 
 # how many bytes equal b
 fn byte_count(s: Str, b: Int) -> Int:
@@ -7326,3 +7541,129 @@ fn __dns_skip_name(m: Str, start: Int) -> Int:
         None:
             return -1
     return -1
+
+# ---------- S6: سندباکس برای `ghoghnoos run --sandbox` ----------
+# سه لایه پشت سر هم پیش از exec: no_new_privs (۱۵۷/۳۸)، Landlock (۴۴۴/۴۴۵/۴۴۶) و
+# فیلتر seccomp (۳۱۷). چون در prelude است، کد کامپایلر بدون unsafe صدایش می‌زند.
+# عددها از /usr/include/x86_64-linux-gnu/asm/unistd_64.h اندازه‌گیری شده‌اند.
+
+# یک دستور BPF هشت‌بایتی: کد ۱۶بیتی در +0، jt در +2، jf در +3، k ۳۲بیتی در +4.
+fn __sbx_insn(prog: Str, i: Int, code: Int, jt: Int, jf: Int, k: Int):
+    let p = __ptr(prog) + i * 8
+    __pokeb(p, code & 255)
+    __pokeb(p + 1, (code >> 8) & 255)
+    __pokeb(p + 2, jt)
+    __pokeb(p + 3, jf)
+    __poke32(p + 4, k)
+
+# افزودن قاعدهٔ PATH_BENEATH برای یک پوشه: باز کردن با O_PATH (۲۵۷ = openat، ۶۵۵۳۶ = O_PATH).
+fn __sbx_allow(rfd: Int, path: Str, allowed: Int) -> Bool:
+    let c = path + "\0"
+    let dir = __syscall(257, -100, __ptr(c), 65536, 0, 0, 0)
+    if dir < 0:
+        return false
+    let r = __buf(16)
+    __poke(__ptr(r), allowed)
+    __poke32(__ptr(r) + 8, dir)
+    let rc = __syscall(445, rfd, 1, __ptr(r), 0, 0, 0)
+    __syscall(3, dir, 0, 0, 0, 0, 0)
+    return rc == 0
+
+# مجموعهٔ Landlock: بیت‌های v1 همه ۸۱۹۱ است (۱ اجرا، ۲ نوشتن، ۴ خواندن پرونده، ۸ خواندن پوشه،
+# ۱۶/۳۲ حذف، ۶۴ تا ۴۰۹۶ ساختن)؛ نسخهٔ ۲ دو بیت ۸۱۹۲ (REFER) و ۱۶۳۸۴ (TRUNCATE) و
+# نسخهٔ ۳ بیت ۳۲۷۶۸ (IOCTL_DEV) را افزود. پوشهٔ ro فقط اجرا/خواندن می‌گیرد (۱۳)،
+# پوشهٔ rw همهٔ بیت‌های مدیریت‌شده.
+fn __sbx_landlock(ro_dirs: [Str], rw_dirs: [Str]) -> Bool:
+    let abi = __syscall(444, 0, 0, 1, 0, 0, 0)
+    if abi < 1:
+        return false
+    var handled = 8191
+    if abi >= 2:
+        handled = handled + 8192 + 16384
+    if abi >= 3:
+        handled = handled + 32768
+    let a = __buf(8)
+    __poke(__ptr(a), handled)
+    let rfd = __syscall(444, __ptr(a), 8, 0, 0, 0, 0)
+    if rfd < 0:
+        return false
+    var ok = true
+    for d in ro_dirs:
+        if not __sbx_allow(rfd, d, 13):
+            ok = false
+    for d in rw_dirs:
+        if not __sbx_allow(rfd, d, handled):
+            ok = false
+    if not ok:
+        __syscall(3, rfd, 0, 0, 0, 0, 0)
+        return false
+    let rc = __syscall(446, rfd, 0, 0, 0, 0, 0)
+    __syscall(3, rfd, 0, 0, 0, 0, 0)
+    return rc == 0
+
+# فهرست فراخوانی‌های ممنوع (شمارهٔ x86_64، اندازه‌گیری‌شده از هدر هسته):
+fn __sbx_deny() -> [Int]:
+    return [
+        41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 288,
+        101, 310, 311, 434, 438,
+        105, 106, 113, 114, 116, 117, 119, 122, 123, 126, 155, 157, 161, 163, 165, 166, 167, 168, 169, 272, 308, 317,
+        175, 176, 246, 298, 313, 320, 321, 323, 425,
+        248, 249, 250,
+        303, 304,
+        56, 57, 58, 322, 435,
+        103, 135
+    ]
+
+# فیلتر seccomp: نخست معماری را می‌سنجد (x86_64 = 0xC000003E؛ جزیرهٔ x32 یعنی nr >= 0x40000000
+# کشته می‌شود)، سپس هر شمارهٔ ممنوع ERRNO|EPERM (۰x۰۰۰۵۰۰۰۱) و بقیه ALLOW (۰x۷FFF0000).
+# خطای معماری اشتباه KILL_PROCESS (۰x۸۰۰۰۰۰۰۰) است.
+fn __sbx_seccomp() -> Bool:
+    let deny = __sbx_deny()
+    let n = len(deny)
+    let total = 7 + 2 * n
+    let prog = __buf(total * 8)
+    var i = 0
+    __sbx_insn(prog, i, 32, 0, 0, 4)
+    i = i + 1
+    __sbx_insn(prog, i, 21, 1, 0, 3221225534)
+    i = i + 1
+    __sbx_insn(prog, i, 6, 0, 0, 2147483648)
+    i = i + 1
+    __sbx_insn(prog, i, 32, 0, 0, 0)
+    i = i + 1
+    __sbx_insn(prog, i, 53, 0, 1, 1073741824)
+    i = i + 1
+    __sbx_insn(prog, i, 6, 0, 0, 2147483648)
+    i = i + 1
+    for nr in deny:
+        __sbx_insn(prog, i, 21, 0, 1, nr)
+        i = i + 1
+        __sbx_insn(prog, i, 6, 0, 0, 327681)
+        i = i + 1
+    __sbx_insn(prog, i, 6, 0, 0, 2147418112)
+    let f = __buf(16)
+    __pokeb(__ptr(f), total & 255)
+    __pokeb(__ptr(f) + 1, (total >> 8) & 255)
+    var j = 2
+    while j < 8:
+        __pokeb(__ptr(f) + j, 0)
+        j = j + 1
+    __poke(__ptr(f) + 8, __ptr(prog))
+    return __syscall(317, 1, 0, __ptr(f), 0, 0, 0) == 0
+
+# آماده‌سازی نهایی سندباکس؛ پوشه‌ها با \n از هم جدا آمده‌اند (خالی یعنی هیچ).
+# متن خالی یعنی موفق، وگرنه نام لایهٔ ناموفق: "nnp"، "landlock"، "seccomp".
+fn sandbox_prepare(ro_dirs: Str, rw_dirs: Str) -> Str:
+    var ro: [Str] = []
+    if __blen(ro_dirs) > 0:
+        ro = __split(ro_dirs, "\n")
+    var rw: [Str] = []
+    if __blen(rw_dirs) > 0:
+        rw = __split(rw_dirs, "\n")
+    if __syscall(157, 38, 1, 0, 0, 0, 0) != 0:
+        return "nnp"
+    if not __sbx_landlock(ro, rw):
+        return "landlock"
+    if not __sbx_seccomp():
+        return "seccomp"
+    return ""

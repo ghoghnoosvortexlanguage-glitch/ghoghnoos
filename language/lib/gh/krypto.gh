@@ -1,0 +1,97 @@
+# gh.krypto — چابکی رمزنگاری و ترکیب پساکوانتومی (G1718/S19)
+#
+# یک رابط ثابت برای همهٔ الگوریتم‌ها: فراخواننده یک نام می‌دهد و با عوض‌کردن آن نام،
+# الگوریتم عوض می‌شود بی‌آنکه کد صدازننده تغییر کند (مهاجرت بدون تغییر کد).
+#
+# الگوریتم‌های امروز:
+#   KEM:     "mlkem768" (فقط پساکوانتومی) و "x25519-mlkem768" (ترکیبی: کلاسیک + پساکوانتومی)
+#   امضا:    "ed25519"
+#
+# در حالت ترکیبی، کلید مشترک هش BLAKE3ِ (برچسب || راز X25519 || راز ML-KEM) است؛
+# اگر یکی از دو الگوریتم بشکند، دیگری هنوز کلید مشترک را پنهان نگه می‌دارد.
+import gh.crypto
+import gh.mlkem
+import gh.ed25519
+import gh.blake3
+
+fn krypto_cat(a: [Int], b: [Int]) -> [Int]:
+    var o: [Int] = []
+    var i = 0
+    while i < len(a):
+        o.push(a[i])
+        i += 1
+    i = 0
+    while i < len(b):
+        o.push(b[i])
+        i += 1
+    return o
+
+fn krypto_slice(a: [Int], from: Int, to: Int) -> [Int]:
+    var o: [Int] = []
+    var i = from
+    while i < to:
+        o.push(a[i])
+        i += 1
+    return o
+
+fn krypto_label() -> [Int]:
+    return [103, 104, 46, 107, 114, 121, 112, 116, 111, 47, 118, 49]
+
+pub fn krypto_kem_names() -> [Str]:
+    return ["mlkem768", "x25519-mlkem768"]
+
+pub fn krypto_sig_names() -> [Str]:
+    return ["ed25519"]
+
+pub fn krypto_kem_known(name: Str) -> Bool:
+    return name == "mlkem768" or name == "x25519-mlkem768"
+
+pub fn krypto_sig_known(name: Str) -> Bool:
+    return name == "ed25519"
+
+# کلید عمومی گیرنده برای حالت ترکیبی: ۳۲ بایت X25519 || کلید عمومی ML-KEM-768 (۱۱۸۴ بایت)
+pub fn krypto_hybrid_pub(x_priv: [Int], mlkem_ek: [Int]) -> [Int]:
+    return krypto_cat(x25519_base(x_priv), mlkem_ek)
+
+# کلید خصوصی گیرنده برای حالت ترکیبی: ۳۲ بایت X25519 || کلید خصوصی ML-KEM-768 (۲۴۰۰ بایت)
+pub fn krypto_hybrid_sk(x_priv: [Int], mlkem_dk: [Int]) -> [Int]:
+    return krypto_cat(x_priv, mlkem_dk)
+
+# خروجی: [رمزنهشته، راز مشترک ۳۲ بایتی]
+pub fn krypto_encap(name: Str, pk: [Int], m: [Int], eph: [Int]) -> [[Int]]:
+    if name == "mlkem768":
+        let e = mlkem768_encaps(pk, m)
+        return [e[1], e[0]]
+    if name == "x25519-mlkem768":
+        let xpk = krypto_slice(pk, 0, 32)
+        let ek = krypto_slice(pk, 32, len(pk))
+        let ex_pub = x25519_base(eph)
+        let xs = x25519(eph, xpk)
+        let e = mlkem768_encaps(ek, m)
+        let ss = blake3(krypto_cat(krypto_label(), krypto_cat(xs, e[0])))
+        return [krypto_cat(ex_pub, e[1]), ss]
+    return [[], []]
+
+# خروجی: راز مشترک ۳۲ بایتی (در صورت ناسازگاری، مقدار متفاوت؛ مقایسه با راز فرستنده لازم است)
+pub fn krypto_decap(name: Str, sk: [Int], ct: [Int]) -> [Int]:
+    if name == "mlkem768":
+        return mlkem768_decaps(sk, ct)
+    if name == "x25519-mlkem768":
+        let xsk = krypto_slice(sk, 0, 32)
+        let dk = krypto_slice(sk, 32, len(sk))
+        let epk = krypto_slice(ct, 0, 32)
+        let c = krypto_slice(ct, 32, len(ct))
+        let xs = x25519(xsk, epk)
+        let ms = mlkem768_decaps(dk, c)
+        return blake3(krypto_cat(krypto_label(), krypto_cat(xs, ms)))
+    return []
+
+pub fn krypto_sign(name: Str, seed: [Int], msg: [Int]) -> [Int]:
+    if name == "ed25519":
+        return ed_sign(seed, msg)
+    return []
+
+pub fn krypto_verify(name: Str, pk: [Int], msg: [Int], sig: [Int]) -> Bool:
+    if name == "ed25519":
+        return ed_verify(pk, msg, sig)
+    return false

@@ -9,6 +9,8 @@ import check
 import interp
 import test_runner
 import gen_calls
+from gh.blake3 import blake3
+from gh.ed25519 import ed_public_key, ed_sign, ed_verify
 
 fn pad_left(s: Str, w: Int) -> Str:
     var out = s
@@ -18,12 +20,162 @@ fn pad_left(s: Str, w: Int) -> Str:
 
 global time_file = ""
 global run_t0 = 0
+# S6: `run --sandbox` — Landlock + seccomp پیش از exec روی برنامهٔ ساخته‌شده
+global sbx_on = false
+global sbx_ro: [Str] = []
+global sbx_rw: [Str] = []
+
+# S6: یک دستور BPF هشت‌بایتی (کد در +0، jt در +2، jf در +3، k ۳۲بیتی در +4)
+unsafe fn sbx_insn(prog: Str, i: Int, code: Int, jt: Int, jf: Int, k: Int):
+    let p = __ptr(prog) + i * 8
+    __pokeb(p, code & 255)
+    __pokeb(p + 1, (code >> 8) & 255)
+    __pokeb(p + 2, jt)
+    __pokeb(p + 3, jf)
+    __poke32(p + 4, k)
+
+# افزودن قاعدهٔ PATH_BENEATH: باز کردن پوشه با O_PATH (۲۵۷=openat، ۶۵۵۳۶=O_PATH) و ۴۴۵=landlock_add_rule
+unsafe fn sbx_allow(rfd: Int, path: Str, allowed: Int) -> Bool:
+    let c = path + "\0"
+    let dir = __syscall(257, -100, __ptr(c), 65536, 0, 0, 0)
+    if dir < 0:
+        return false
+    let r = __buf(16)
+    __poke(__ptr(r), allowed)
+    __poke32(__ptr(r) + 8, dir)
+    let rc = __syscall(445, rfd, 1, __ptr(r), 0, 0, 0)
+    __syscall(3, dir, 0, 0, 0, 0, 0)
+    return rc == 0
+
+# Landlock: بیت‌های v1 برابر ۸۱۹۱؛ v2 دو بیت ۸۱۹۲ و ۱۶۳۸۴؛ v3 بیت ۳۲۷۶۸.
+# پوشهٔ فقط‌خواندنی ۱۳ (اجرا+خواندن پرونده+خواندن پوشه) و پوشهٔ خواندن‌ونوشتن همهٔ بیت‌های مدیریت‌شده.
+unsafe fn sbx_landlock(ro: [Str], rw: [Str]) -> Bool:
+    let abi = __syscall(444, 0, 0, 1, 0, 0, 0)
+    if abi < 1:
+        return false
+    var handled = 8191
+    if abi >= 2:
+        handled = handled + 8192 + 16384
+    if abi >= 3:
+        handled = handled + 32768
+    let a = __buf(8)
+    __poke(__ptr(a), handled)
+    let rfd = __syscall(444, __ptr(a), 8, 0, 0, 0, 0)
+    if rfd < 0:
+        return false
+    var ok = true
+    for d in ro:
+        if not sbx_allow(rfd, d, 13):
+            ok = false
+    for d in rw:
+        if not sbx_allow(rfd, d, handled):
+            ok = false
+    if not ok:
+        __syscall(3, rfd, 0, 0, 0, 0, 0)
+        return false
+    let rc = __syscall(446, rfd, 0, 0, 0, 0, 0)
+    __syscall(3, rfd, 0, 0, 0, 0, 0)
+    return rc == 0
+
+# شماره‌های x86_64 اندازه‌گیری‌شده از /usr/include/x86_64-linux-gnu/asm/unistd_64.h
+fn sbx_deny() -> [Int]:
+    return [
+        41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 288,
+        101, 310, 311, 434, 438,
+        105, 106, 113, 114, 116, 117, 119, 122, 123, 126, 155, 157, 161, 163, 165, 166, 167, 168, 169, 272, 308, 317,
+        175, 176, 246, 298, 313, 320, 321, 323, 425,
+        248, 249, 250,
+        303, 304,
+        56, 57, 58, 322, 435,
+        103, 135
+    ]
+
+# seccomp: بررسی معماری (x86_64 = 0xC000003E؛ x32 یعنی nr >= 0x40000000 کشته می‌شود)،
+# هر شمارهٔ ممنوع ERRNO|EPERM = 0x00050001 و بقیه ALLOW = 0x7FFF0000؛ معماری بد KILL_PROCESS = 0x80000000.
+unsafe fn sbx_seccomp() -> Bool:
+    let deny = sbx_deny()
+    let n = len(deny)
+    let total = 7 + 2 * n
+    let prog = __buf(total * 8)
+    var i = 0
+    sbx_insn(prog, i, 32, 0, 0, 4)
+    i = i + 1
+    sbx_insn(prog, i, 21, 1, 0, 3221225534)
+    i = i + 1
+    sbx_insn(prog, i, 6, 0, 0, 2147483648)
+    i = i + 1
+    sbx_insn(prog, i, 32, 0, 0, 0)
+    i = i + 1
+    sbx_insn(prog, i, 53, 0, 1, 1073741824)
+    i = i + 1
+    sbx_insn(prog, i, 6, 0, 0, 2147483648)
+    i = i + 1
+    for nr in deny:
+        sbx_insn(prog, i, 21, 0, 1, nr)
+        i = i + 1
+        sbx_insn(prog, i, 6, 0, 0, 327681)
+        i = i + 1
+    sbx_insn(prog, i, 6, 0, 0, 2147418112)
+    let f = __buf(16)
+    __pokeb(__ptr(f), total & 255)
+    __pokeb(__ptr(f) + 1, (total >> 8) & 255)
+    var j = 2
+    while j < 8:
+        __pokeb(__ptr(f) + j, 0)
+        j = j + 1
+    __poke(__ptr(f) + 8, __ptr(prog))
+    return __syscall(317, 1, 0, __ptr(f), 0, 0, 0) == 0
+
+# no_new_privs (۱۵۷/۳۸) و سپس Landlock و seccomp؛ متن خالی موفق، وگرنه نام لایهٔ ناموفق
+unsafe fn sbx_prepare(ro: [Str], rw: [Str]) -> Str:
+    if __syscall(157, 38, 1, 0, 0, 0, 0) != 0:
+        return "nnp"
+    if not sbx_landlock(ro, rw):
+        return "landlock"
+    if not sbx_seccomp():
+        return "seccomp"
+    return ""
+
+# آماده‌سازی سندباکس و سپس exec؛ خطا در هر لایه بسته می‌ماند و برنامه اجرا نمی‌شود (fail-closed)
+fn run_exec(exe: Str, rest: Str):
+    if sbx_on:
+        var ro: [Str] = [dir_name(exe)]
+        var rw: [Str] = []
+        var bad = ""
+        for d in sbx_ro:
+            let full = abs_path(d)
+            if not exists(full):
+                bad = full
+            ro.push(full)
+        for d in sbx_rw:
+            let full = abs_path(d)
+            if not exists(full):
+                bad = full
+            rw.push(full)
+        if bad != "":
+            report(tr("سندباکس: پوشهٔ مجاز وجود ندارد: {1}").replace("{1}", bad))
+            exit(2)
+        var err = ""
+        unsafe:
+            err = sbx_prepare(ro, rw)
+        if err == "nnp":
+            report(tr("سندباکس راه‌اندازی نشد: {1}").replace("{1}", "no_new_privs"))
+            exit(2)
+        if err == "landlock":
+            report(tr("سندباکس راه‌اندازی نشد: {1}").replace("{1}", "Landlock"))
+            exit(2)
+        if err == "seccomp":
+            report(tr("سندباکس راه‌اندازی نشد: {1}").replace("{1}", "seccomp"))
+            exit(2)
+    exec(exe, rest)
 
 # like the seed: options before the file name (--lang, --diag=lines, --time-file) are taken out
 fn global_args() -> [Str]:
     let env_lang = env("GH_LANG")
     if env_lang != "" and not set_lang(env_lang):
         set_lang("fa")
+    if env("GH_SANDBOX") != "":
+        sbx_on = true
     var out: [Str] = []
     var i = 0
     var positional = 0
@@ -56,6 +208,18 @@ fn global_args() -> [Str]:
             arena_mode = true
             no_gc = true
             i += 1
+            continue
+        if positional < 3 and a == "--sandbox":
+            sbx_on = true
+            i += 1
+            continue
+        if positional < 3 and a == "--allow-ro" and i + 1 < arg_count():
+            sbx_ro.push(arg(i + 1))
+            i += 2
+            continue
+        if positional < 3 and a == "--allow-rw" and i + 1 < arg_count():
+            sbx_rw.push(arg(i + 1))
+            i += 2
             continue
         if positional < 3 and a == "--diag=lines":
             diag_lines = true
@@ -101,11 +265,33 @@ fn pad_right(s: Str, w: Int) -> Str:
         out = out + " "
     return out
 
+fn caps_sorted(xs: [Str]) -> [Str]:
+    var out: [Str] = []
+    var rest: [Str] = xs
+    while len(rest) > 0:
+        var mi = 0
+        for i in 0..len(rest):
+            if rest[i] < rest[mi]:
+                mi = i
+        out.push(rest[mi])
+        var nr: [Str] = []
+        for i in 0..len(rest):
+            if i != mi:
+                nr.push(rest[i])
+        rest = nr
+    return out
+
+fn caps_line(declared: [Str], used: [Str], on: Bool) -> Str:
+    var d = "declared: *\n"
+    if on:
+        d = "declared: " + caps_sorted(declared).join(",") + "\n"
+    return d + "used: " + caps_sorted(used).join(",") + "\n"
+
 fn usage():
     print("GhOGhNOOS " + GH_VERSION)
     print("")
     print(tr("استفاده:"))
-    let rows = [["ghoghnoos run <file.gh>", "بررسی نوع، ساخت کد ماشین و اجرا"], ["ghoghnoos interp <file.gh>", "اجرا با مفسر (بدون ساخت کد ماشین)"], ["ghoghnoos build <file.gh> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["ghoghnoos check <file.gh>", "فقط بررسی نحو و نوع"], ["ghoghnoos tokens <file.gh>", "نمایش توکن‌ها"], ["ghoghnoos ast <file.gh>", "نمایش درخت نحو"], ["ghoghnoos builtins", "فهرست توابع داخلی"], ["ghoghnoos version", "نمایش نسخه"]]
+    let rows = [["ghoghnoos run <file.gh>", "بررسی نوع، ساخت کد ماشین و اجرا"], ["ghoghnoos interp <file.gh>", "اجرا با مفسر (بدون ساخت کد ماشین)"], ["ghoghnoos build <file.gh> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["ghoghnoos verify <file> <pubhex>", "بررسی امضای Ed25519 فایل (امضا در file.sig)"], ["ghoghnoos build <file.gh> --sbom --tlog <log>", "فهرست اجزا در out.sbom و ثبت امضا در لاگ شفافیت"], ["ghoghnoos tlog-verify <log> [minseq]", "بررسی زنجیرهٔ لاگ شفافیت و ضدبازگشت"], ["ghoghnoos audit-verify <log> [minseq]", "بررسی زنجیرهٔ لاگ ممیزی و ضدبازگشت"], ["ghoghnoos selfcheck <file.gh>", "راستی‌آزمایی کامپایلر: دو ساخت یکسان و تطبیق مفسر و بومی"], ["ghoghnoos check <file.gh>", "فقط بررسی نحو و نوع"], ["ghoghnoos caps <file.gh>", "سقف قابلیت‌های اعلام‌شده و قابلیت‌های به‌کاررفته"], ["ghoghnoos tokens <file.gh>", "نمایش توکن‌ها"], ["ghoghnoos ast <file.gh>", "نمایش درخت نحو"], ["ghoghnoos builtins", "فهرست توابع داخلی"], ["ghoghnoos version", "نمایش نسخه"]]
     for r in rows:
         print("  " + pad_right(r[0], 34) + " " + tr(r[1]))
     print("")
@@ -114,7 +300,124 @@ fn usage():
     print("  " + pad_right("--time-file <file>", 34) + " " + tr("run: زمان کامپایل در این فایل نوشته می‌شود (برای محیط)"))
     print("  " + pad_right("--diag=lines", 34) + " " + tr("خطاها به شکل error:LINE: پیام (برای ابزارها و محیط)"))
     print("  " + pad_right("--no-gc", 34) + " " + tr("بدون جمع‌آور: برنامه هرگز برای جمع‌آوری مکث نمی‌کند (rc همه را فوراً آزاد می‌کند)"))
+    print("  " + pad_right("--sandbox", 34) + " " + tr("run --sandbox: اجرا در سندباکس (Landlock و seccomp؛ فقط پوشهٔ باینری، بدون شبکه و فرزند)"))
+    print("  " + pad_right("--allow-ro <dir>", 34) + " " + tr("run --sandbox: افزودن پوشهٔ مجاز فقط‌خواندنی (تکرارشدنی)"))
+    print("  " + pad_right("--allow-rw <dir>", 34) + " " + tr("run --sandbox: افزودن پوشهٔ مجاز خواندن و نوشتن (تکرارشدنی)"))
     print("  " + lang_codes().join(" "))
+
+# S13: امضای باینری با Ed25519 — کلید امضا ۳۲ بایت هگز است؛ امضا در <out>.sig و کلید عمومی در <out>.pub
+fn gx_hex_enc(bs: [Int]) -> Str:
+    let digits = "0123456789abcdef"
+    var out = ""
+    for b in bs:
+        let v = b & 255
+        out = out + substr(digits, v >> 4, 1) + substr(digits, v & 15, 1)
+    return out
+
+fn gx_nib(c: Str) -> Int:
+    let digits = "0123456789abcdef"
+    let i = find(digits, lower(c), 0)
+    if i < 0:
+        return -1
+    return i
+
+fn gx_hex_dec(s: Str) -> [Int]:
+    var out: [Int] = []
+    let t = trim(s)
+    if len(t) % 2 != 0:
+        return []
+    var i = 0
+    while i < len(t):
+        let a = gx_nib(substr(t, i, 1))
+        let b = gx_nib(substr(t, i + 1, 1))
+        if a < 0 or b < 0:
+            return []
+        out.push(a * 16 + b)
+        i = i + 2
+    return out
+
+# گزینه‌های build --sign <کلید هگز یا @فایل> : امضای Ed25519 کنار باینری
+fn sign_option(args: [Str]) -> Str:
+    var i = 3
+    while i < len(args):
+        if args[i] == "--sign" and i + 1 < len(args):
+            return args[i + 1]
+        i += 1
+    return ""
+
+# S7/S13: گزینه‌های build — پرچم --sbom و مقدار --tlog <path>
+fn flag_option(args: [Str], name: Str) -> Bool:
+    var i = 3
+    while i < len(args):
+        if args[i] == name:
+            return true
+        i += 1
+    return false
+
+fn value_option(args: [Str], name: Str) -> Str:
+    var i = 3
+    while i < len(args):
+        if args[i] == name and i + 1 < len(args):
+            return args[i + 1]
+        i += 1
+    return ""
+
+# S7: فهرست اجزای نرم‌افزار — نسخهٔ کامپایلر، خروجی و هش BLAKE3 آن، هر فایل منبع با هش، سقف قابلیت‌ها
+fn sbom_text(main_abs: Str, out: Str, bytes: [Int]) -> Str:
+    var s = "sbom 1\n"
+    s = s + "compiler " + GH_VERSION + " " + embedded_stamp() + "\n"
+    s = s + "lang " + lang_code + "\n"
+    s = s + "output " + out + " " + str(len(bytes)) + " " + gx_hex_enc(blake3(bytes)) + "\n"
+    let root = dir_name(main_abs)
+    for i in 0..len(src_files):
+        var p = join_path(root, src_files[i])
+        if starts_with(src_files[i], "/"):
+            p = src_files[i]
+        let bs = read_bytes(p)
+        s = s + "source " + src_files[i] + " " + str(len(bs)) + " " + gx_hex_enc(blake3(bs)) + "\n"
+    var capstr = "*"
+    if c_caps_on:
+        capstr = "none"
+        if len(c_caps) > 0:
+            capstr = caps_sorted(c_caps).join(",")
+    s = s + "caps " + capstr + "\n"
+    return s
+
+# S13: لاگ شفافیت با زنجیرهٔ هش — هر خط: seq time prevhash eventhash pubhex sighex
+# هش هر رویداد = BLAKE3(«seq time prev pub sig»)؛ خط بعدی باید seq+1 و prev=هش قبلی داشته باشد.
+fn tlog_genesis() -> Str:
+    return gx_hex_enc(blake3(utf8_bytes("ghoghnoos/tlog/v1")))
+
+fn tlog_event_hash(seq: Int, t: Str, prev: Str, pub: Str, sig: Str) -> Str:
+    return gx_hex_enc(blake3(utf8_bytes(str(seq) + " " + t + " " + prev + " " + pub + " " + sig)))
+
+fn tlog_append(path: Str, pubhex: Str, sighex: Str) -> Bool:
+    var body = ""
+    var seq = 1
+    var prev = tlog_genesis()
+    if exists(path):
+        body = read_file(path)
+        let n = line_count(body)
+        var last = ""
+        var i = n - 1
+        while i >= 0:
+            let ln = trim(line_at(body, i))
+            if ln != "":
+                last = ln
+                i = -1
+            else:
+                i = i - 1
+        if last != "":
+            if part_count(last, " ") != 6:
+                return false
+            seq = int(part(last, " ", 0)) + 1
+            prev = part(last, " ", 3)
+        if body != "" and not ends_with(body, "\n"):
+            body = body + "\n"
+    let t = str(time_ms() / 1000)
+    let eh = tlog_event_hash(seq, t, prev, pubhex, sighex)
+    let rec = str(seq) + " " + t + " " + prev + " " + eh + " " + pubhex + " " + sighex + "\n"
+    return write_file(path, body + rec)
 
 # where `run` keeps the machine code of a program: ~/.cache/ghoghnoos/run/<name>-<hash of its full path>
 fn run_cache_path(main_abs: Str) -> Str:
@@ -197,6 +500,127 @@ if cmd == "builtins-sig":
     for row in builtin_table():
         print(row)
     exit(0)
+if cmd == "verify":
+    # S13: بررسی امضای Ed25519 یک فایل — کلید عمومی ۳۲ بایت هگز، امضا در <file>.sig (یا آرگومان سوم)
+    if len(args) < 4:
+        usage()
+        exit(2)
+    let target = args[2]
+    if not exists(target):
+        report(tr("امضا نامعتبر است"))
+        exit(2)
+    var sighex = read_file(target + ".sig")
+    if len(args) > 4:
+        sighex = args[4]
+    let pub = gx_hex_dec(args[3])
+    let sig = gx_hex_dec(sighex)
+    let ok = len(pub) == 32 and len(sig) == 64 and ed_verify(pub, blake3(read_bytes(target)), sig)
+    if ok:
+        print(tr("امضا درست است"))
+        exit(0)
+    report(tr("امضا نامعتبر است"))
+    exit(1)
+if cmd == "tlog-verify":
+    # S13: بررسی کامل زنجیرهٔ لاگ شفافیت و ضدبازگشت — آرگومان چهارم (اختیاری) حداقل شمارهٔ مجاز است
+    if len(args) < 3:
+        usage()
+        exit(2)
+    let lpath = args[2]
+    var minseq = 0
+    if len(args) > 3:
+        minseq = int(args[3])
+    if not exists(lpath):
+        report(tr("زنجیرهٔ لاگ شفافیت نامعتبر است: {1}").replace("{1}", lpath))
+        exit(1)
+    let ltxt = read_file(lpath)
+    var prev = tlog_genesis()
+    var expect = 1
+    var lastseq = 0
+    var bad = ""
+    let ln_count = line_count(ltxt)
+    for i in 0..ln_count:
+        let ln = trim(line_at(ltxt, i))
+        if ln != "":
+            if bad == "":
+                if part_count(ln, " ") != 6:
+                    bad = str(i + 1)
+                else:
+                    let seq = int(part(ln, " ", 0))
+                    let tt = part(ln, " ", 1)
+                    let ph = part(ln, " ", 2)
+                    let eh = part(ln, " ", 3)
+                    let pub = part(ln, " ", 4)
+                    let sg = part(ln, " ", 5)
+                    if seq != expect or ph != prev or eh != tlog_event_hash(seq, tt, ph, pub, sg):
+                        bad = str(seq)
+                    prev = eh
+                    lastseq = seq
+                    expect = expect + 1
+    if bad != "":
+        report(tr("زنجیرهٔ لاگ شفافیت نامعتبر است: {1}").replace("{1}", bad))
+        exit(1)
+    if minseq > 0 and lastseq < minseq:
+        report(tr("لاگ شفافیت عقب‌تر از حداقل مجاز است: {1} < {2}").replace("{1}", str(lastseq)).replace("{2}", str(minseq)))
+        exit(1)
+    print(tr("زنجیرهٔ لاگ شفافیت درست است") + " " + str(lastseq))
+    exit(0)
+if cmd == "audit-verify":
+    # S17: بررسی زنجیرهٔ لاگ ممیزی زمان اجرا (همان قالب خطی که prelude می‌نویسد) و ضدبازگشت
+    if len(args) < 3:
+        usage()
+        exit(2)
+    let lpath = args[2]
+    var minseq = 0
+    if len(args) > 3:
+        minseq = int(args[3])
+    let ac = audit_check(lpath, minseq)
+    if ac.code == 1:
+        report(tr("زنجیرهٔ لاگ ممیزی نامعتبر است: {1}").replace("{1}", ac.bad))
+        exit(1)
+    if ac.code == 2:
+        let ab = ac.bad.split(" ")
+        report(tr("لاگ ممیزی عقب‌تر از حداقل مجاز است: {1} < {2}").replace("{1}", ab[0]).replace("{2}", ab[1]))
+        exit(1)
+    print(tr("زنجیرهٔ لاگ ممیزی درست است") + " " + str(ac.last))
+    exit(0)
+if cmd == "selfcheck":
+    # S14: راستی‌آزمایی کامپایلر — دو ساخت پیاپی باید بایت‌به‌بایت یکسان باشند و خروجی و کد خروج
+    # مفسر و باینری بومی یکی باشد (تطبیق دو مسیر مستقل ترجمه در سطح برنامه)
+    if len(args) < 3:
+        usage()
+        exit(2)
+    let target = abs_path(args[2])
+    let exe = self_exe()
+    if exe == "":
+        report(tr("راستی‌آزمایی کامپایلر ناموفق بود: {1}").replace("{1}", "self_exe"))
+        exit(1)
+    let base = "/tmp/ghoghnoos-selfcheck-" + str(time_ms())
+    let b1 = base + "-a.bin"
+    let b2 = base + "-b.bin"
+    let dontcare1 = run_cmd(exe, "build\n" + target + "\n-o\n" + b1, 300000)
+    let rc1 = exit_code()
+    let dontcare2 = run_cmd(exe, "build\n" + target + "\n-o\n" + b2, 300000)
+    let rc2 = exit_code()
+    if rc1 != 0 or rc2 != 0 or not exists(b1) or not exists(b2):
+        remove_file(b1)
+        remove_file(b2)
+        report(tr("راستی‌آزمایی کامپایلر ناموفق بود: {1}").replace("{1}", "build"))
+        exit(1)
+    let same = blake3(read_bytes(b1)) == blake3(read_bytes(b2))
+    let oi = run_cmd(exe, "interp\n" + target, 300000)
+    let rci = exit_code()
+    let on = run_cmd(b1, "", 300000)
+    let rcn = exit_code()
+    remove_file(b1)
+    remove_file(b2)
+    if not same:
+        report(tr("راستی‌آزمایی کامپایلر ناموفق بود: {1}").replace("{1}", "determinism"))
+        exit(1)
+    if oi != on or rci != rcn:
+        report(tr("راستی‌آزمایی کامپایلر ناموفق بود: {1}").replace("{1}", "interp-native"))
+        exit(1)
+    print(tr("راستی‌آزمایی کامپایلر درست است: دو ساخت یکسان و خروجی مفسر = بومی"))
+    exit(0)
 if len(args) < 2 or cmd == "help" or cmd == "--help" or cmd == "-h":
     usage()
     exit(0)
@@ -239,7 +663,7 @@ elif cmd == "run":
         # nothing changed since the last build (program, modules, compiler, language): run it right away
         if time_file != "":
             write_file(time_file, "cached " + str(time_us() - run_t0))
-        exec(exe, rest)
+        run_exec(exe, rest)
     check_program(prog)
     generate(prog, main_abs)
     let tmp = exe + "." + str(time_ms()) + ".new"
@@ -250,7 +674,7 @@ elif cmd == "run":
     write_file(exe + ".fp", fp)
     if time_file != "":
         write_file(time_file, "compiled " + str(time_us() - run_t0))
-    exec(exe, rest)
+    run_exec(exe, rest)
     report("نوشتن «" + exe + "» ناموفق بود")
     exit(1)
 elif cmd == "interp":
@@ -289,9 +713,52 @@ elif cmd == "build":
     if not write_bytes(out, bytes) or not set_exec(out):
         report("نوشتن «" + out + "» ناموفق بود")
         exit(1)
+    # G446: a declared capability ceiling is published next to the binary as its manifest
+    if c_caps_on:
+        write_file(out + ".caps", caps_line(c_caps, c_caps_used, true))
+    # S13: with --sign the binary is signed with Ed25519: <out>.sig holds the signature, <out>.pub the public key
+    let sign_key = sign_option(args)
+    var sighex = ""
+    var pubhex = ""
+    if sign_key != "":
+        var sk = sign_key
+        if starts_with(sk, "@"):
+            sk = trim(read_file(substr(sk, 1, len(sk) - 1)))
+        let seed = gx_hex_dec(sk)
+        let sig = ed_sign(seed, blake3(bytes))
+        if len(seed) != 32 or len(sig) != 64:
+            report(tr("کلید امضا باید ۳۲ بایت هگز باشد"))
+            exit(2)
+        sighex = gx_hex_enc(sig)
+        pubhex = gx_hex_enc(ed_public_key(seed))
+        write_file(out + ".sig", sighex)
+        write_file(out + ".pub", pubhex)
+    if flag_option(args, "--sbom"):
+        write_file(out + ".sbom", sbom_text(main_abs, out, bytes))
+    let tlog_path = value_option(args, "--tlog")
+    if tlog_path != "":
+        if sighex == "":
+            report(tr("ثبت در لاگ شفافیت نیاز به امضا دارد (--sign)"))
+            exit(2)
+        if not tlog_append(tlog_path, pubhex, sighex):
+            report(tr("زنجیرهٔ لاگ شفافیت نامعتبر است: {1}").replace("{1}", tlog_path))
+            exit(2)
     if timing:
         print_err("elf+write " + str(time_ms() - t0))
     print(tr("ساخته شد: " + out + " (" + str(len(bytes)) + " بایت)"))
+elif cmd == "caps":
+    check_program(load_program(src, file))
+    var decl = "ندارد (بدون محدودیت)"
+    if c_caps_on:
+        decl = "بدون قابلیت (فقط هستهٔ خالص)"
+        if len(c_caps) > 0:
+            decl = caps_sorted(c_caps).join(", ")
+    let used = caps_sorted(c_caps_used)
+    var ul = "هیچ"
+    if len(used) > 0:
+        ul = used.join(", ")
+    print(tr("سقف اعلام‌شده:") + " " + decl)
+    print(tr("قابلیت‌های به‌کاررفته:") + " " + ul)
 elif cmd == "ast":
     let prog = load_program(src, file)
     check_program(prog)

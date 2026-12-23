@@ -309,7 +309,7 @@ fn ed_scalar_of(h: [Int], md: Mod) -> [Int]:
     return sc_reduce32(a32, md)
 
 # the 32-byte public key of a 32-byte secret seed
-fn ed_public_key(seed: [Int]) -> [Int]:
+pub fn ed_public_key(seed: [Int]) -> [Int]:
     if len(seed) != 32:
         return []
     ed_setup()
@@ -319,7 +319,7 @@ fn ed_public_key(seed: [Int]) -> [Int]:
     return ed_encode(ed_mul(a, ED_BASE, ED_D2))
 
 # the 64-byte signature (R || S) of a message
-fn ed_sign(seed: [Int], msg: [Int]) -> [Int]:
+pub fn ed_sign(seed: [Int], msg: [Int]) -> [Int]:
     if len(seed) != 32:
         return []
     ed_setup()
@@ -335,7 +335,7 @@ fn ed_sign(seed: [Int], msg: [Int]) -> [Int]:
     return cat(r_enc, sc_bytes(s))
 
 # true only for a signature RFC 8032 5.1.7 accepts: R and A decode, S < L, and [S]B = R + [k]A
-fn ed_verify(pub: [Int], msg: [Int], sig: [Int]) -> Bool:
+pub fn ed_verify(pub: [Int], msg: [Int], sig: [Int]) -> Bool:
     if len(pub) != 32 or len(sig) != 64:
         return false
     ed_setup()

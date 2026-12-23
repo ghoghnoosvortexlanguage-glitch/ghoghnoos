@@ -633,7 +633,7 @@ fn fe_to_bytes(a: [Int]) -> [Int]:
 global A24: [Int] = [56129, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
 # scalar times the point with u-coordinate u (both 32 bytes, little-endian)
-fn x25519(scalar: [Int], u: [Int]) -> [Int]:
+pub fn x25519(scalar: [Int], u: [Int]) -> [Int]:
     var k = scalar
     k[0] = k[0] & 248
     k[31] = (k[31] & 127) | 64
@@ -672,7 +672,7 @@ fn x25519(scalar: [Int], u: [Int]) -> [Int]:
     let fz2 = fe_select(z2, z3, swap)
     return fe_to_bytes(fe_mul(fx2, fe_inv(fz2)))
 
-fn x25519_base(scalar: [Int]) -> [Int]:
+pub fn x25519_base(scalar: [Int]) -> [Int]:
     var nine: [Int] = [9]
     while len(nine) < 32:
         nine.push(0)

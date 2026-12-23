@@ -103,6 +103,29 @@ global g_map_on = false
 global g_map = ""
 global g_main_path = ""
 global g_argv_slot = 0
+global g_canary_slot = 0
+global g_canary_fail = 0
+global g_canary_msg = 0
+global g_shadow_fail = 0
+global g_shadow_msg = 0
+
+# S5: software shadow return stack — every compiled function keeps a private copy of its return
+# address; a frame rewrite of the machine return address is detected before `ret`
+fn shadow_push():
+    ld(RCX, RBP, 8)
+    ld(RDX, R15, M_SHDW_TOP)
+    st(RDX, 0, RCX)
+    addi(RDX, 8)
+    st(R15, M_SHDW_TOP, RDX)
+
+fn shadow_check():
+    ld(RCX, R15, M_SHDW_TOP)
+    subi(RCX, 8)
+    st(R15, M_SHDW_TOP, RCX)
+    ld(RDX, RCX, 0)
+    ld(RCX, RBP, 8)
+    cmp(RDX, RCX)
+    jcc(JNE, g_shadow_fail)
 global g_builtin_names: Map[Str, Bool] = {}
 global g_trace_on = false
 
@@ -242,12 +265,23 @@ fn err_label(msg: Str) -> Int:
     let key = g_line * 100000 + g_err_msgs[msg]
     if g_err_labels.has(key):
         return g_err_labels[key]
-    let text = rt_message(g_line, msg) + "\n"
-    let off = intern(text)
+    # the shared runtime failure records the error in the audit log (S17), so the stub passes a
+    # message number and the calling line's prefix instead of jumping straight to the printer
+    var code = 4
+    if msg == "تقسیم بر صفر":
+        code = 1
+    elif msg == "باقی‌مانده‌ی تقسیم بر صفر":
+        code = 2
+    elif msg == "سرریز عدد صحیح":
+        code = 3
+    let off = site()
     let l = new_label()
     g_err_stubs.push(l)
+    g_err_stubs.push(code)
     g_err_stubs.push(off)
+    let none: Map[Str, Node] = {}
     g_err_labels[key] = l
+    instance("__rt_fail", none)
     return l
 
 # run-time error prefix of this line with the message place (\u{2}) for prelude functions
@@ -600,6 +634,12 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
     mov_rbp_rsp()
     let pos = sub_rsp_imm32(0)
     zero_frame()
+    # S5: stack canary — every function keeps the process canary in its own frame and checks it on return
+    let canary_off = alloc_slot()
+    mov_data(RCX, g_canary_slot)
+    ld(RCX, RCX, 0)
+    st(RBP, canary_off, RCX)
+    shadow_push()
     let ps = fn_params(f)
     let n = len(ps)
     let body = ra_number(f.kids[3]).kids
@@ -678,6 +718,14 @@ fn compile_inst(name: Str, subst: Map[Str, Node], key: Str):
         ld(saves[q], RBP, saves[q + 1])
         q += 2
     g_ra = {}
+    push_rax()
+    mov_data(RCX, g_canary_slot)
+    ld(RCX, RCX, 0)
+    ld(RDX, RBP, canary_off)
+    cmp(RDX, RCX)
+    jcc(JNE, g_canary_fail)
+    shadow_check()
+    pop_rax()
     mov_rsp_rbp()
     pop_rbp()
     ret()
@@ -1443,6 +1491,9 @@ fn gen_match_arms(s: Node, as_expr: Bool) -> Node:
     if is_obj(st0):
         ld(RDI, RBP, slot)
         call_drop()
+        # تنها یک بار رها شود: نه drop_frame (اسلات مالک) و نه دور بعدی حلقه نباید دوباره رهایش کنند
+        xor_eax_eax()
+        store_rbp_rax(slot)
     if as_expr:
         pop(RAX)
     else:

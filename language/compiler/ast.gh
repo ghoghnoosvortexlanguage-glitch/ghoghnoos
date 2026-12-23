@@ -302,6 +302,8 @@ fn tname(t: Node) -> Str:
         return "Option[" + tname(t.kids[0]) + "]"
     if k == "TResult":
         return "Result[" + tname(t.kids[0]) + ", " + tname(t.kids[1]) + "]"
+    if k == "TSecret":
+        return "Secret[" + tname(t.kids[0]) + "]"
     if k == "TNamed" or k == "TParam":
         return t.name
     if k == "TTuple":

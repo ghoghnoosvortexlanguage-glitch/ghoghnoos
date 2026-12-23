@@ -119,10 +119,12 @@ fn vvariant(name: Str, field: Str, x: Val) -> Val:
     return venum(ty, name, [field], [x])
 
 fn rt_fail(line: Int, msg: Str):
+    audit_log("runtime_fail", msg)
     compile_fail("خطای زمان اجرا [خط " + str(line) + "]: " + msg)
 
 # G221: panic prints its message and the call stack (innermost frame first), then exits with code 1
 fn rt_panic(line: Int, msg: Str):
+    audit_log("panic", msg)
     var outs: [Str] = []
     outs.push(tr(fix_lines("panic [خط " + str(line) + "]: " + msg)))
     var i = len(i_fn_lines) - 1

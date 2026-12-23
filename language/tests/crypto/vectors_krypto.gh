@@ -1,0 +1,85 @@
+# ققنوس — مجوز ققنوس (LICENSE)
+# G1718/S19: آزمون gh.krypto — ترکیب X25519+ML-KEM-768، رد دست‌کاری، مهاجرت با تغییر نام الگوریتم و امضای چابک.
+# GH_CRYPTO_QUICK=1 فقط بخش‌های ارزان را در مفسر می‌آزماید.
+import gh.krypto
+import gh.mlkem
+import gh.ed25519
+
+global failures = 0
+
+let quick = env("GH_CRYPTO_QUICK") != ""
+
+fn check(name: Str, ok: Bool):
+    if ok:
+        print("PASS", name)
+    else:
+        print("FAIL", name)
+        failures += 1
+
+fn eq(a: [Int], b: [Int]) -> Bool:
+    if len(a) != len(b):
+        return false
+    var i = 0
+    while i < len(a):
+        if a[i] != b[i]:
+            return false
+        i += 1
+    return true
+
+fn seq(n: Int, k: Int) -> [Int]:
+    var o: [Int] = []
+    var i = 0
+    while i < n:
+        o.push((i * 7 + k * 13 + 3) % 256)
+        i += 1
+    return o
+
+fn roundtrip(alg: Str, pk: [Int], sk: [Int], m: [Int], eph: [Int]) -> Bool:
+    let e = krypto_encap(alg, pk, m, eph)
+    let s = krypto_decap(alg, sk, e[0])
+    return eq(s, e[1]) and len(s) == 32
+
+if quick:
+    check("krypto names", len(krypto_kem_names()) == 2 and krypto_kem_known("x25519-mlkem768") and not krypto_kem_known("none"))
+    check("unknown alg empty", len(krypto_sign("none", [1], [2])) == 0)
+else:
+    let x_priv = seq(32, 1)
+    let d = seq(32, 2)
+    let z = seq(32, 3)
+    let m = seq(32, 4)
+    let eph = seq(32, 5)
+    let mk = mlkem768_keygen(d, z)
+    let ek = mk[0]
+    let dk = mk[1]
+    let hpk = krypto_hybrid_pub(x_priv, ek)
+    let hsk = krypto_hybrid_sk(x_priv, dk)
+    check("hybrid pk size", len(hpk) == 32 + 1184)
+    check("hybrid sk size", len(hsk) == 32 + 2400)
+
+    let e1 = krypto_encap("x25519-mlkem768", hpk, m, eph)
+    check("hybrid ct size", len(e1[0]) == 32 + 1088)
+    let s1 = krypto_decap("x25519-mlkem768", hsk, e1[0])
+    check("hybrid roundtrip", eq(s1, e1[1]) and len(s1) == 32)
+
+    var bad = e1[0]
+    bad[40] = (bad[40] + 1) % 256
+    let s2 = krypto_decap("x25519-mlkem768", hsk, bad)
+    check("hybrid tamper rejected", not eq(s2, e1[1]))
+
+    let e2 = krypto_encap("mlkem768", ek, m, eph)
+    let s3 = krypto_decap("mlkem768", dk, e2[0])
+    check("mlkem768 roundtrip", eq(s3, e2[1]) and len(s3) == 32)
+
+    check("migration same code mlkem768", roundtrip("mlkem768", ek, dk, m, eph))
+    check("migration same code hybrid", roundtrip("x25519-mlkem768", hpk, hsk, m, eph))
+
+    let seed = seq(32, 6)
+    let msg = [104, 105]
+    let sig = krypto_sign("ed25519", seed, msg)
+    let epk = ed_public_key(seed)
+    check("sig verify", krypto_verify("ed25519", epk, msg, sig))
+    check("sig bad msg", not krypto_verify("ed25519", epk, [104, 106], sig))
+    check("unknown alg empty", len(krypto_sign("none", seed, msg)) == 0)
+
+if failures == 0:
+    print("ALL PASS")

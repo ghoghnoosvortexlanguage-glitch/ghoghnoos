@@ -195,6 +195,11 @@ fn parse_type() -> Node:
         let t = parse_type()
         expect("RBracket", "']'")
         return with_kids("TOption", [t], 0)
+    if name == "Secret" and pk() == "LBracket":
+        advance()
+        let t = parse_type()
+        expect("RBracket", "']'")
+        return with_kids("TSecret", [t], 0)
     if name == "Result" and pk() == "LBracket":
         advance()
         let t = parse_type()
@@ -369,6 +374,9 @@ fn parse_program() -> Node:
     var funcs = node("L", 0)
     var main = node("L", 0)
     var attrs = node("L", 0)
+    # G445: capability ceiling of this file (`caps fs, net`; bare `caps` = nothing outside the pure core)
+    var caps_n = node("Caps", 0)
+    var caps_on = false
     while true:
         while pk() == "Newline":
             advance()
@@ -489,6 +497,23 @@ fn parse_program() -> Node:
                 fsegs.kids.push(named("IName", ident("نام"), 0))
             end_stmt()
             imports.kids.push(fsegs)
+        elif k == "Ident" and peek().text == "caps":
+            let line = pline()
+            advance()
+            if caps_on:
+                pfail("«caps» در یک فایل فقط یک‌بار می‌آید")
+            caps_on = true
+            caps_n.line = line
+            while pk() == "Ident" or pk() == "Comma":
+                if pk() == "Comma":
+                    advance()
+                else:
+                    let cn = ident("نام قابلیت")
+                    for q in caps_n.kids:
+                        if q.name == cn:
+                            pfail("قابلیت «" + cn + "» دوباره اعلام شده است")
+                    caps_n.kids.push(named("Name", cn, line))
+            end_stmt()
         elif k == "Struct":
             let st = parse_struct()
             if len(attrs.kids) > 0:
@@ -557,7 +582,7 @@ fn parse_program() -> Node:
         pubs.kids.push(named("D", f.name, 0))
     for tr in traits.kids:
         pubs.kids.push(named("D", tr.name, 0))
-    return with_kids("Program", [traits, impls, imports, structs, enums, globals, all_funcs, main, attrs, pubs], 0)
+    return with_kids("Program", [traits, impls, imports, structs, enums, globals, all_funcs, main, attrs, pubs, caps_n], 0)
 
 # a trait method with a body is a default: impls that skip it get a copy typed for their target
 fn default_methods(traits: Node, impls: Node, funcs: Node) -> Node:
@@ -1505,7 +1530,7 @@ fn paramize(t: Node, names: [Str]) -> Node:
     if t.k == "TNamed" and names.contains(t.name):
         r.k = "TParam"
         return r
-    if t.k == "TArray" or t.k == "TOption" or t.k == "TMap" or t.k == "TResult" or t.k == "TFunc" or t.k == "TApp" or t.k == "TTuple":
+    if t.k == "TArray" or t.k == "TOption" or t.k == "TMap" or t.k == "TResult" or t.k == "TSecret" or t.k == "TFunc" or t.k == "TApp" or t.k == "TTuple":
         for j in 0..len(r.kids):
             r.kids[j] = paramize(r.kids[j], names)
     return r

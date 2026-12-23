@@ -226,7 +226,7 @@ fn b3_output(rec: [Int], n: Int) -> [Int]:
     return sub_bytes(out, 0, n)
 
 # the BLAKE3 hash of data, 32 bytes
-fn blake3(data: [Int]) -> [Int]:
+pub fn blake3(data: [Int]) -> [Int]:
     return b3_output(b3_root_record(data, B3_IV, 0), 32)
 
 # the extended output of data, n bytes (the first 32 are the hash)

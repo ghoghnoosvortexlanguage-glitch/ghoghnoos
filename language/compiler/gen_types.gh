@@ -82,6 +82,8 @@ fn is_obj(t: Node) -> Bool:
     if t.k == "TNamed" and gt_newtypes.has(t.name):
         return is_obj(gt_newtypes[t.name])
     let k = t.k
+    if k == "TSecret":
+        return is_obj(t.kids[0])
     return k == "TArray" or k == "TMap" or k == "TNamed" or k == "TApp" or k == "TOption" or k == "TResult" or k == "TFunc" or k == "TTuple"
 
 # fills the unknown parts of a from b
@@ -91,7 +93,7 @@ fn merge(a: Node, b: Node) -> Node:
     let k = a.k
     if k != b.k:
         return a
-    if k == "TArray" or k == "TOption" or k == "TMap" or k == "TResult" or (k == "TTuple" and len(a.kids) == len(b.kids)):
+    if k == "TArray" or k == "TOption" or k == "TMap" or k == "TResult" or k == "TSecret" or (k == "TTuple" and len(a.kids) == len(b.kids)):
         var c = a
         for i in 0..len(a.kids):
             c.kids[i] = merge(a.kids[i], b.kids[i])
@@ -104,13 +106,16 @@ fn merge(a: Node, b: Node) -> Node:
     return a
 
 fn is_compound(k: Str) -> Bool:
-    return k == "TArray" or k == "TMap" or k == "TOption" or k == "TResult" or k == "TFunc" or k == "TApp" or k == "TTuple"
+    return k == "TArray" or k == "TMap" or k == "TOption" or k == "TResult" or k == "TSecret" or k == "TFunc" or k == "TApp" or k == "TTuple"
 
 fn apply(t: Node, s: Map[Str, Node]) -> Node:
     if t.k == "TDynamic":
         g_unsup("Dynamic (فقط در مفسر)")
     if t.k == "TChar" or t.k == "TBytes":
         return t_str()
+    # G444: a secret keeps the run-time shape of what it seals, so codegen forgets the wrapper
+    if t.k == "TSecret":
+        return apply(t.kids[0], s)
     # G402: for codegen a raw pointer is one machine word — an Int carrying the marker `raw`,
     # so every existing Int path (load, store, add, compare, drops) works unchanged
     if t.k == "TRaw":
@@ -152,7 +157,7 @@ fn g_unify(p: Node, a: Node, tps: [Str], s: Map[Str, Node]) -> Map[Str, Node]:
         return out
     if p.k != a.k:
         return out
-    if p.k == "TArray" or p.k == "TOption" or p.k == "TMap" or p.k == "TResult" or p.k == "TTuple":
+    if p.k == "TArray" or p.k == "TOption" or p.k == "TMap" or p.k == "TResult" or p.k == "TSecret" or p.k == "TTuple":
         for i in 0..min(len(p.kids), len(a.kids)):
             out = g_unify(p.kids[i], a.kids[i], tps, out)
         return out

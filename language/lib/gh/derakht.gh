@@ -1,0 +1,127 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). قفل درختی (G449): یک درخت مجازی با میلیون‌ها ریشه، شاخه و برگ و زنجیره‌ای
+# از صدها هزار بعد که هر بعد فقط با باز شدن بعد پیشین ساخته می‌شود. کلید هر گره با هش کلیددار BLAKE3 از کلید پدر و
+# برچسب خودش مشتق می‌شود؛ هیچ درختی در حافظه ساخته نمی‌شود و هر گره در زمان لازم با هزینه‌ی مسیر محاسبه می‌گردد،
+# پس مجموعه‌ی قفل‌های ممکن (۱۰^۳۲ نقطه) بدون ذخیره‌کردن هیچ‌کدام واقعاً موجود است.
+#
+# ساختار هر بعد: یک میلیون ریشه (شماره ۰ تا ۹۹۹۹۹۹)؛ از هر گره هزار شاخه در هر یک از شش لایه؛ از هر شاخه‌ی لایه‌ی
+# آخر هزار برگ. برگ‌های هر بعد ۱۰^۶ × ۱۰^۱۸ × ۱۰^۳ = ۱۰^۲۷ و در کل ۱۰۰٬۰۰۰ بعد ۱۰^۳۲ است.
+# زنجیره‌ی ابعاد: دانه‌ی بعد ۰ از دانه‌ی اصلی می‌آید؛ کلید گشودن بعد d (برگ مسیر آن) تنها ورودی ساخت دانه‌ی بعد d+1 است،
+# پس باز کردن هر بعد بدون باز کردن همه‌ی بعدهای پیشین ناممکن است.
+#   import gh.derakht
+#   let s = derakht_seed("نام قفل")
+#   let paths = [[3, 1, 2, 3, 4, 5, 6, 7], [0, 0, 0, 0, 0, 0, 0, 1]]
+#   match derakht_chain(s, paths): ...
+import gh.blake3
+import gh.crypto
+
+global D_UP = 1
+
+pub fn derakht_roots() -> Int:
+    return 1000000
+
+pub fn derakht_fan() -> Int:
+    return 1000
+
+pub fn derakht_levels() -> Int:
+    return 6
+
+pub fn derakht_leafs() -> Int:
+    return 1000
+
+pub fn derakht_dims() -> Int:
+    return 100000
+
+fn dr_u64(n: Int) -> [Int]:
+    var out: [Int] = []
+    for i in 0..8:
+        out.push((n >> (8 * i)) & 255)
+    return out
+
+fn dr_tag(tag: Str, idx: Int) -> [Int]:
+    return cat(text_bytes(tag), dr_u64(idx))
+
+# دانه‌ی اصلی ۳۲ بایتی از نام قفل
+pub fn derakht_seed(label: Str) -> [Int]:
+    return blake3_derive_key("ghoghnoos-derakht-v1", text_bytes(label))
+
+# کلید ریشه با شماره‌ی root در [0, 1000000)
+pub fn derakht_root(seed: [Int], root: Int) -> [Int]:
+    return blake3_keyed(seed, dr_tag("derakht/root", root))
+
+# کلید شاخه‌ی idx در [0, 1000) از کلید گره‌ی پدر
+pub fn derakht_branch(node: [Int], idx: Int) -> [Int]:
+    return blake3_keyed(node, dr_tag("derakht/branch", idx))
+
+# کلید گره‌ی داخلی روی مسیر [root, c1, ..., c6] (طول 1 + levels)
+pub fn derakht_node_key(seed: [Int], path: [Int]) -> [Int]:
+    var k = derakht_root(seed, path[0])
+    for i in 1..len(path):
+        k = derakht_branch(k, path[i])
+    return k
+
+# کلید برگ شماره‌ی leaf در [0, 1000) زیر گره‌ی مسیر
+pub fn derakht_leaf_key(seed: [Int], path: [Int], leaf: Int) -> [Int]:
+    return blake3_keyed(derakht_node_key(seed, path), dr_tag("derakht/leaf", leaf))
+
+# دانه‌ی درخت بعد ۰
+pub fn derakht_dim0_seed(seed: [Int]) -> [Int]:
+    return blake3_keyed(seed, text_bytes("derakht/dim/0"))
+
+# دانه‌ی درخت بعد next_dim: تنها از کلید گشودن بعد پیشین
+pub fn derakht_next_seed(open_key: [Int], next_dim: Int) -> [Int]:
+    return blake3_keyed(open_key, dr_tag("derakht/dim", next_dim))
+
+# بررسی بازه‌ی یک مسیر کامل [root, c1..c6, leaf]؛ "" یعنی درست
+fn dr_path_error(path: [Int], d: Int) -> Str:
+    if len(path) != 2 + derakht_levels():
+        return "طول مسیر بعد " + str(d) + " باید " + str(2 + derakht_levels()) + " باشد"
+    if path[0] < 0 or path[0] >= derakht_roots():
+        return "ریشه‌ی بعد " + str(d) + " بیرون از بازه است"
+    for i in 1..1 + derakht_levels():
+        if path[i] < 0 or path[i] >= derakht_fan():
+            return "شاخه‌ی لایه‌ی " + str(i) + " در بعد " + str(d) + " بیرون از بازه است"
+    let leaf = path[len(path) - 1]
+    if leaf < 0 or leaf >= derakht_leafs():
+        return "برگ بعد " + str(d) + " بیرون از بازه است"
+    return ""
+
+# باز کردن زنجیره‌ی ابعاد: paths[d] مسیر بعد d است برای d = 0..n-1. خروجی کلید گشودن آخرین بعد است.
+# بعد d+1 تنها از کلید گشودن بعد d ساخته می‌شود، پس برای رسیدن به بعد d باید همه‌ی d+1 مسیر درست باشند.
+pub fn derakht_chain(seed: [Int], paths: [[Int]]) -> Result[[Int], Str]:
+    let n = len(paths)
+    if n == 0:
+        return Err("زنجیره‌ی ابعاد خالی است")
+    if n > derakht_dims():
+        return Err("بیش از " + str(derakht_dims()) + " بعد")
+    var s = derakht_dim0_seed(seed)
+    var open_key: [Int] = []
+    for d in 0..n:
+        let p = paths[d]
+        let e = dr_path_error(p, d)
+        if e != "":
+            return Err(e)
+        let inner = sub_bytes(p, 0, len(p) - 1)
+        open_key = derakht_leaf_key(s, inner, p[len(p) - 1])
+        if d + 1 < n:
+            s = derakht_next_seed(open_key, d + 1)
+    return Ok(open_key)
+
+# کلید گشودن بعد d به‌شکل هگز
+pub fn derakht_code(key: [Int]) -> Str:
+    return hex_encode(key)
+
+# باز کردن زنجیره و مقایسه‌ی ثابت‌زمان با کد هگز مورد انتظار
+pub fn derakht_unlock(seed: [Int], paths: [[Int]], code_hex: Str) -> Bool:
+    match derakht_chain(seed, paths):
+        Ok(k):
+            return ct_equal_text(derakht_code(k), lower(code_hex))
+        Err(e):
+            return false
+
+# تنها یک بعد (بدون زنجیره) — برای ساختن قفل یک بعد مستقل: کلید برگ از دانه‌ی همان بعد
+pub fn derakht_dim_leaf(seed: [Int], dim: Int, path: [Int]) -> [Int]:
+    var s = derakht_dim0_seed(seed)
+    if dim > 0:
+        s = blake3_keyed(seed, dr_tag("derakht/open-dim", dim))
+    let inner = sub_bytes(path, 0, len(path) - 1)
+    return derakht_leaf_key(s, inner, path[len(path) - 1])

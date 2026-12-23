@@ -208,6 +208,10 @@ fn load_program(src: Str, path: Str) -> Node:
         if len(m.kids[7].kids) > 0:
             let l = first_line(m.kids[7].kids[0], index)
             compile_fail(fix_lines("خطا [خط " + str(l) + "]: ماژول «" + name + "» فقط می‌تواند تعریف داشته باشد (fn، struct، enum، global، import)"))
+        # G446: the capability ceiling belongs to the main file only; a module declaring it would
+        # silently widen the whole program
+        if len(m.kids) > 10 and m.kids[10].line > 0:
+            compile_fail(fix_lines("خطا [خط " + str(m.kids[10].line) + "]: سقف قابلیت‌ها (caps) فقط در فایل اصلی برنامه می‌آید، نه در ماژول «" + name + "»"))
         let mdir = dir_name(file)
         mod_pubs[name] = pub_list(m, true)
         mod_all[name] = pub_list(m, false)

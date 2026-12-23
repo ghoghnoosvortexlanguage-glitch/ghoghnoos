@@ -219,7 +219,7 @@ while k < len(a_dfix):
 if want_elf:
     let f = build_elf(a_code, [1, 2, 3, 4, 5])
     var h = ""
-    for i in 0..120:
+    for i in 0..ELF_HEADERS:
         h = h + hexb(f[i])
     var t = ""
     for i in len(f) - 8..len(f):

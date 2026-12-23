@@ -76,3 +76,220 @@ fn warn_msg(e0: Str):
         print_err("warning:0: " + tr(e))
     else:
         print_err(tr(e))
+
+# ---------------- S17: audit log (interpreter and audit-verify) ----------------
+# The same record format and hash as prelude.gh __audit_log, so native programs and `ghoghnoos run` share one chain:
+# seq time prevhash eventhash kind detailhash; event = SHA-256(key + " " + seq + " " + time + " " + prev + " " + kind + " " + detailhash)
+# key = GH_AUDIT_KEY or "ghoghnoos/audit/v1"; log path = GH_AUDIT_LOG (empty = off); GH_AUDIT_STRICT stops on write failure.
+struct AuditCheck:
+    code: Int
+    bad: Str
+    last: Int
+
+global audit_k: [Int] = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0xfc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x6ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]
+
+fn audit_rotr(x: Int, n: Int) -> Int:
+    let v = x & 4294967295
+    return ((v >> n) | (v << (32 - n))) & 4294967295
+
+fn audit_hex32(v: Int) -> Str:
+    let d = "0123456789abcdef"
+    var out = ""
+    var shift = 28
+    while shift >= 0:
+        out = out + substr(d, (v >> shift) & 15, 1)
+        shift -= 4
+    return out
+
+fn audit_sha256_hex(text: Str) -> Str:
+    var h: [Int] = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225]
+    var m: [Int] = []
+    let n = byte_len(text)
+    var i = 0
+    while i < n:
+        m.push(byte_at(text, i))
+        i += 1
+    m.push(128)
+    while (len(m) & 63) != 56:
+        m.push(0)
+    let bits = n * 8
+    var sh = 56
+    while sh >= 0:
+        m.push((bits >> sh) & 255)
+        sh -= 8
+    var off = 0
+    while off < len(m):
+        var w: [Int] = []
+        var j = 0
+        while j < 16:
+            let b0 = m[off + j * 4]
+            let b1 = m[off + j * 4 + 1]
+            let b2 = m[off + j * 4 + 2]
+            let b3 = m[off + j * 4 + 3]
+            w.push(((b0 << 24) | (b1 << 16) | (b2 << 8) | b3) & 4294967295)
+            j += 1
+        j = 16
+        while j < 64:
+            let x15 = w[j - 15]
+            let x2 = w[j - 2]
+            let s0 = audit_rotr(x15, 7) ^ audit_rotr(x15, 18) ^ (x15 >> 3)
+            let s1 = audit_rotr(x2, 17) ^ audit_rotr(x2, 19) ^ (x2 >> 10)
+            w.push((((w[j - 16] + s0) & 4294967295) + ((w[j - 7] + s1) & 4294967295)) & 4294967295)
+            j += 1
+        var a = h[0]
+        var b = h[1]
+        var c = h[2]
+        var d = h[3]
+        var e = h[4]
+        var f = h[5]
+        var g = h[6]
+        var hh = h[7]
+        j = 0
+        while j < 64:
+            let s1 = audit_rotr(e, 6) ^ audit_rotr(e, 11) ^ audit_rotr(e, 25)
+            let ch = (e & f) ^ ((e ^ 4294967295) & g)
+            var t1 = (hh + s1) & 4294967295
+            t1 = (t1 + ch) & 4294967295
+            t1 = (t1 + audit_k[j]) & 4294967295
+            t1 = (t1 + w[j]) & 4294967295
+            let s0 = audit_rotr(a, 2) ^ audit_rotr(a, 13) ^ audit_rotr(a, 22)
+            let maj = (a & b) ^ (a & c) ^ (b & c)
+            let t2 = (s0 + maj) & 4294967295
+            hh = g
+            g = f
+            f = e
+            e = (d + t1) & 4294967295
+            d = c
+            c = b
+            b = a
+            a = (t1 + t2) & 4294967295
+            j += 1
+        h[0] = (h[0] + a) & 4294967295
+        h[1] = (h[1] + b) & 4294967295
+        h[2] = (h[2] + c) & 4294967295
+        h[3] = (h[3] + d) & 4294967295
+        h[4] = (h[4] + e) & 4294967295
+        h[5] = (h[5] + f) & 4294967295
+        h[6] = (h[6] + g) & 4294967295
+        h[7] = (h[7] + hh) & 4294967295
+        off += 64
+    var out = ""
+    var q = 0
+    while q < 8:
+        out = out + audit_hex32(h[q])
+        q += 1
+    return out
+
+fn audit_parse_int(s: Str) -> Int:
+    var v = 0
+    var i = 0
+    while i < len(s):
+        let b = byte_at(s, i)
+        if b < 48 or b > 57:
+            return 0 - 1
+        v = v * 10 + (b - 48)
+        i += 1
+    return v
+
+fn audit_key() -> Str:
+    let k = env("GH_AUDIT_KEY")
+    if len(k) == 0:
+        return "ghoghnoos/audit/v1"
+    return k
+
+fn audit_event_hash(key: Str, seq: Int, ts: Int, prev: Str, kind: Str, dh: Str) -> Str:
+    return audit_sha256_hex(key + " " + str(seq) + " " + str(ts) + " " + prev + " " + kind + " " + dh)
+
+fn audit_write_fail() -> Bool:
+    print_err(tr("نوشتن لاگ ممیزی ناموفق بود") + "\n")
+    if len(env("GH_AUDIT_STRICT")) > 0:
+        exit(3)
+    return false
+
+# a record line split on single spaces (the writer never emits runs of spaces)
+fn audit_fields(line: Str) -> [Str]:
+    var out: [Str] = []
+    var start = 0
+    var i = 0
+    while i < len(line):
+        if byte_at(line, i) == 32:
+            out.push(substr(line, start, i - start))
+            start = i + 1
+        i += 1
+    out.push(substr(line, start, len(line) - start))
+    return out
+
+# the last non-empty line of a log text
+fn audit_last_line(text: Str) -> Str:
+    var e = len(text)
+    while e > 0 and (byte_at(text, e - 1) == 10 or byte_at(text, e - 1) == 13 or byte_at(text, e - 1) == 32):
+        e -= 1
+    var s = e
+    while s > 0 and byte_at(text, s - 1) != 10:
+        s -= 1
+    return substr(text, s, e - s)
+
+fn audit_log(kind: Str, detail: Str) -> Bool:
+    let path = env("GH_AUDIT_LOG")
+    if len(path) == 0:
+        return true
+    var seq = 1
+    var prev = audit_sha256_hex("ghoghnoos/audit/v1")
+    var old = ""
+    if exists(path):
+        old = read_file(path)
+        let last = audit_last_line(old)
+        if last != "":
+            let parts = audit_fields(last)
+            if len(parts) != 6:
+                return audit_write_fail()
+            let s = audit_parse_int(parts[0])
+            if s < 1:
+                return audit_write_fail()
+            seq = s + 1
+            prev = parts[3]
+    let ts = time_ms() / 1000
+    let dh = audit_sha256_hex(detail)
+    let key = audit_key()
+    let ev = audit_event_hash(key, seq, ts, prev, kind, dh)
+    let rec = str(seq) + " " + str(ts) + " " + prev + " " + ev + " " + kind + " " + dh + "\n"
+    if not write_file(path, old + rec):
+        return audit_write_fail()
+    return true
+
+fn audit_check(path: Str, minseq: Int) -> AuditCheck:
+    if not exists(path):
+        return AuditCheck(code: 1, bad: path, last: 0)
+    let text = read_file(path)
+    var prev = audit_sha256_hex("ghoghnoos/audit/v1")
+    let key = audit_key()
+    var expect = 1
+    var lastseq = 0
+    let total = len(text)
+    var pos = 0
+    var line_no = 0
+    while pos < total:
+        var nl = find(text, "\n", pos)
+        if nl < 0:
+            nl = total
+        let ln = trim(substr(text, pos, nl - pos))
+        line_no += 1
+        if ln != "":
+            let parts = audit_fields(ln)
+            if len(parts) != 6:
+                return AuditCheck(code: 1, bad: str(line_no), last: lastseq)
+            let seq = audit_parse_int(parts[0])
+            let tt = audit_parse_int(parts[1])
+            let ph = parts[2]
+            let eh = parts[3]
+            let kind = parts[4]
+            let dh = parts[5]
+            if seq != expect or ph != prev or eh != audit_event_hash(key, seq, tt, ph, kind, dh):
+                return AuditCheck(code: 1, bad: str(seq), last: lastseq)
+            prev = eh
+            lastseq = seq
+            expect += 1
+        pos = nl + 1
+    if minseq > 0 and lastseq < minseq:
+        return AuditCheck(code: 2, bad: str(lastseq) + " " + str(minseq), last: lastseq)
+    return AuditCheck(code: 0, bad: "", last: lastseq)

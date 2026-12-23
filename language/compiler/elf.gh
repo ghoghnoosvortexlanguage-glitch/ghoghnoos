@@ -1,8 +1,11 @@
-# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 5: the ELF64 file writer (same bytes as src/elf.rs):
-# one static load segment (read + write + execute) holding headers, code and data.
+# GhOGhNOOS — GhOGhNOOS License (LICENSE). Self-hosted compiler, stage 5: the ELF64 file writer.
+# S5: three program headers — code LOAD (R+X, offset 0), data LOAD (R+W, page aligned),
+# GNU_STACK (R+W, non-executable): no writable+executable mapping (W^X) and no executable stack.
 
 global ELF_BASE = 4194304
-global ELF_HEADERS = 120
+global ELF_PAGE = 4096
+# ehdr 64 + 3 program headers of 56 = 232
+global ELF_HEADERS = 232
 
 fn le_n(out: [Int], v: Int, n: Int) -> [Int]:
     var o = out
@@ -10,8 +13,28 @@ fn le_n(out: [Int], v: Int, n: Int) -> [Int]:
         o.push((v >> (8 * k)) & 255)
     return o
 
+fn elf_align_page(v: Int) -> Int:
+    return ((v + ELF_PAGE - 1) / ELF_PAGE) * ELF_PAGE
+
+# آدرس مجازی بخش داده وقتی کد cl بایت است (همان عددی که mov_data ها با آن پر می‌شوند)
+fn elf_data_vaddr(cl: Int) -> Int:
+    return ELF_BASE + elf_align_page(ELF_HEADERS + cl)
+
+fn elf_phdr(out: [Int], kind: Int, flags: Int, off: Int, va: Int, fsz: Int, msz: Int, al: Int) -> [Int]:
+    var v = le_n(out, kind, 4)
+    v = le_n(v, flags, 4)
+    v = le_n(v, off, 8)
+    v = le_n(v, va, 8)
+    v = le_n(v, va, 8)
+    v = le_n(v, fsz, 8)
+    v = le_n(v, msz, 8)
+    v = le_n(v, al, 8)
+    return v
+
 fn build_elf(code: [Int], data: [Int]) -> [Int]:
-    let total = ELF_HEADERS + len(code) + len(data)
+    let code_end = ELF_HEADERS + len(code)
+    let data_off = elf_align_page(code_end)
+    let data_va = ELF_BASE + data_off
     var v = [127, 69, 76, 70, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     v = le_n(v, 2, 2)
     v = le_n(v, 62, 2)
@@ -22,21 +45,20 @@ fn build_elf(code: [Int], data: [Int]) -> [Int]:
     v = le_n(v, 0, 4)
     v = le_n(v, 64, 2)
     v = le_n(v, 56, 2)
-    v = le_n(v, 1, 2)
+    v = le_n(v, 3, 2)
     v = le_n(v, 64, 2)
     v = le_n(v, 0, 2)
     v = le_n(v, 0, 2)
-    # program header
-    v = le_n(v, 1, 4)
-    v = le_n(v, 7, 4)
-    v = le_n(v, 0, 8)
-    v = le_n(v, ELF_BASE, 8)
-    v = le_n(v, ELF_BASE, 8)
-    v = le_n(v, total, 8)
-    v = le_n(v, total, 8)
-    v = le_n(v, 4096, 8)
+    # ۱) کد و سرصفحه‌ها: R+X (پرچم ۵ = R|X)
+    v = elf_phdr(v, 1, 5, 0, ELF_BASE, code_end, code_end, ELF_PAGE)
+    # ۲) داده: R+W (پرچم ۶ = R|W)، هم‌تراز با صفحه
+    v = elf_phdr(v, 1, 6, data_off, data_va, len(data), len(data), ELF_PAGE)
+    # ۳) پشته: R+W و بدون اجرا (0x6474e551 = PT_GNU_STACK، NX)
+    v = elf_phdr(v, 1685382481, 6, 0, 0, 0, 0, 16)
     for b in code:
         v.push(b)
+    while len(v) < data_off:
+        v.push(0)
     for b in data:
         v.push(b)
     return v

@@ -31,12 +31,29 @@ global c_impls: [Str] = []
 global c_tparams: Map[Str, [Str]] = {}
 global c_enums: Map[Str, [Node]] = {}
 global c_globals: Map[Str, VI] = {}
+# G1704/S4: AST of constant globals, evaluated at compile time by static_assert
+global c_const_vals: Map[Str, Node] = {}
+global c_ce_depth = 0
 global c_scopes: [Map[Str, VI]] = []
 global c_ret = node("NoType", 0)
 global c_loops = 0
 global c_defer_depth = 0
 # G401: depth of `unsafe:` blocks / `unsafe fn` bodies we are inside, and the names of unsafe functions
 global c_unsafe_depth = 0
+# G446: capability ceiling of the whole program (`caps ...` in the main file) and the caps actually used
+global c_caps_on = false
+global c_caps: [Str] = []
+global c_caps_used: [Str] = []
+
+fn known_cap(c: Str) -> Bool:
+    return c == "fs" or c == "net" or c == "process" or c == "env" or c == "time" or c == "device" or c == "unsafe"
+
+fn caps_of_program(prog: Node) -> [Str]:
+    var out: [Str] = []
+    for q in prog.kids[10].kids:
+        if not out.contains(q.name):
+            out.push(q.name)
+    return out
 global c_unsafe_funcs: Map[Str, Bool] = {}
 
 # G401 نیمهٔ دوم: ذاتی‌های حافظهٔ خام فقط درون unsafe مجازند (دروازه در check_call)
@@ -151,6 +168,31 @@ fn func_params(t: Node) -> [Node]:
 fn func_ret(t: Node) -> Node:
     return t.kids[len(t.kids) - 1]
 
+# G444: whether a value of this type carries (or wraps) a secret anywhere inside
+fn holds_secret_v(t: Node, seen: [Str]) -> Bool:
+    if t.k == "TSecret":
+        return true
+    if t.k == "TNamed" and not seen.contains(t.name):
+        var s2 = seen
+        s2.push(t.name)
+        if c_structs.has(t.name):
+            for f in c_structs[t.name]:
+                if holds_secret_v(f, s2):
+                    return true
+        if c_enums.has(t.name):
+            for v in c_enums[t.name]:
+                for f in v.kids:
+                    if holds_secret_v(f, s2):
+                        return true
+    for q in t.kids:
+        if holds_secret_v(q, seen):
+            return true
+    return false
+
+fn holds_secret(t: Node) -> Bool:
+    var seen: [Str] = []
+    return holds_secret_v(t, seen)
+
 fn unify(p: Node, a: Node, m0: Map[Str, Node]) -> UR:
     var m = m0
     if p.k == "TParam":
@@ -159,7 +201,7 @@ fn unify(p: Node, a: Node, m0: Map[Str, Node]) -> UR:
         m[p.name] = a
         return UR(ok: true, m: m)
     let same_kind = p.k == a.k
-    if same_kind and (p.k == "TArray" or p.k == "TOption" or p.k == "TMap" or p.k == "TResult" or p.k == "TTuple"):
+    if same_kind and (p.k == "TArray" or p.k == "TOption" or p.k == "TMap" or p.k == "TResult" or p.k == "TSecret" or p.k == "TTuple"):
         for i in 0..len(p.kids):
             let r = unify(p.kids[i], a.kids[i], m)
             if not r.ok:
@@ -327,10 +369,23 @@ fn target_tvars_into(t: Node, out: [Str]) -> [Str]:
 
 fn check_program(p: Node):
     load_builtins()
+    c_const_vals.clear()
     c_deprecated.clear()
     c_inline_ok.clear()
     c_scopes = [{}]
     c_moved = [{}]
+    # G446: read the capability ceiling before anything is checked
+    c_caps_on = false
+    c_caps = []
+    c_caps_used = []
+    if len(p.kids) > 10:
+        for q in p.kids[10].kids:
+            if not known_cap(q.name):
+                cerr(p.kids[10].line, "قابلیت «" + q.name + "» شناخته نیست (fs، net، process، env، time، device، unsafe)")
+            if not c_caps.contains(q.name):
+                c_caps.push(q.name)
+        if len(p.kids[10].kids) > 0 or p.kids[10].line > 0:
+            c_caps_on = true
     let structs = p.kids[3].kids
     c_newtypes.clear()
     for s in structs:
@@ -473,6 +528,8 @@ fn check_program(p: Node):
             cerr(g.line, "متغیر سراسری «" + g.name + "» دوباره تعریف شده است")
         if g.flag and not c_const_expr(g.kids[1]):
             cerr(g.line, "مقدار ثابت باید خودش ثابت باشد: عدد، متن، بول یا ترکیبشان")
+        if g.flag:
+            c_const_vals[g.name] = g.kids[1]
         c_globals[g.name] = VI(ty: t, mutable: not g.flag)
     for f in p.kids[6].kids:
         set_tparams(tp_names(f), tp_bounds(f))
@@ -502,7 +559,7 @@ fn valid_type(t: Node, line: Int):
             cerr(line, "نوع «" + t.name + "»: تعداد پارامترهای نوع لازم " + str(want) + "، داده‌شده " + str(len(t.kids)))
         for a in t.kids:
             valid_type(a, line)
-    elif k == "TArray" or k == "TOption":
+    elif k == "TArray" or k == "TOption" or k == "TSecret":
         valid_type(t.kids[0], line)
     elif k == "TRaw":
         # G402: a raw pointer is an unsafe type — it may not appear outside an `unsafe` block
@@ -514,7 +571,7 @@ fn valid_type(t: Node, line: Int):
         if not (kk == "TInt" or kk == "TStr" or kk == "TBool"):
             cerr(line, "کلید Map باید Int، Str یا Bool باشد، نه " + tname(t.kids[0]))
         valid_type(t.kids[1], line)
-    elif k == "TResult" or k == "TFunc":
+    elif k == "TResult" or k == "TFunc" or k == "TSecret":
         for a in t.kids:
             valid_type(a, line)
     elif k == "TNamed":
@@ -622,6 +679,109 @@ fn c_const_expr(n: Node) -> Bool:
     if k == "Binary":
         return c_const_expr(n.kids[0]) and c_const_expr(n.kids[1])
     return false
+
+# G1704/S4: compile-time constant value used by static_assert (k: 0 Int, 2 Bool, 3 Str)
+struct CV:
+    ok: Bool
+    k: Int
+    i: Int
+    b: Bool
+    s: Str
+
+fn cv_none() -> CV:
+    return CV(ok: false, k: 0, i: 0, b: false, s: "")
+
+fn cv_int(v: Int) -> CV:
+    return CV(ok: true, k: 0, i: v, b: false, s: "")
+
+fn cv_bool(v: Bool) -> CV:
+    return CV(ok: true, k: 2, i: 0, b: v, s: "")
+
+fn cv_str(v: Str) -> CV:
+    return CV(ok: true, k: 3, i: 0, b: false, s: v)
+
+fn ce_eval(n: Node) -> CV:
+    let k = n.k
+    if k == "Int":
+        return cv_int(n.num)
+    if k == "Bool":
+        return cv_bool(n.flag)
+    if k == "Str":
+        return cv_str(n.name)
+    if k == "Var":
+        if c_const_vals.has(n.name) and c_ce_depth < 64:
+            c_ce_depth += 1
+            let v = ce_eval(c_const_vals[n.name])
+            c_ce_depth -= 1
+            return v
+        return cv_none()
+    if k == "Unary":
+        let a = ce_eval(n.kids[0])
+        if not a.ok:
+            return a
+        if n.name == "Neg" and a.k == 0:
+            return cv_int(0 - a.i)
+        if n.name == "Not" and a.k == 2:
+            return cv_bool(not a.b)
+        return cv_none()
+    if k == "Binary":
+        let a = ce_eval(n.kids[0])
+        if not a.ok:
+            return a
+        let b = ce_eval(n.kids[1])
+        if not b.ok:
+            return b
+        let op = n.name
+        if a.k == 0 and b.k == 0:
+            if op == "Add":
+                return cv_int(a.i + b.i)
+            if op == "Sub":
+                return cv_int(a.i - b.i)
+            if op == "Mul":
+                return cv_int(a.i * b.i)
+            if op == "Div" and b.i != 0:
+                return cv_int(a.i / b.i)
+            if op == "Rem" and b.i != 0:
+                return cv_int(a.i % b.i)
+            if op == "BitAnd":
+                return cv_int(a.i & b.i)
+            if op == "BitOr":
+                return cv_int(a.i | b.i)
+            if op == "BitXor":
+                return cv_int(a.i ^ b.i)
+            if op == "Eq":
+                return cv_bool(a.i == b.i)
+            if op == "Ne":
+                return cv_bool(a.i != b.i)
+            if op == "Lt":
+                return cv_bool(a.i < b.i)
+            if op == "Le":
+                return cv_bool(a.i <= b.i)
+            if op == "Gt":
+                return cv_bool(a.i > b.i)
+            if op == "Ge":
+                return cv_bool(a.i >= b.i)
+            return cv_none()
+        if a.k == 3 and b.k == 3:
+            if op == "Add":
+                return cv_str(a.s + b.s)
+            if op == "Eq":
+                return cv_bool(a.s == b.s)
+            if op == "Ne":
+                return cv_bool(a.s != b.s)
+            return cv_none()
+        if a.k == 2 and b.k == 2:
+            if op == "And":
+                return cv_bool(a.b and b.b)
+            if op == "Or":
+                return cv_bool(a.b or b.b)
+            if op == "Eq":
+                return cv_bool(a.b == b.b)
+            if op == "Ne":
+                return cv_bool(a.b != b.b)
+            return cv_none()
+        return cv_none()
+    return cv_none()
 
 fn lookup(name: Str) -> Option[VI]:
     var i = len(c_scopes) - 1
@@ -1684,6 +1844,13 @@ fn check_expr(e: Node, expect: Node) -> Node:
                 if a.k == "TRaw" and teq(a, b):
                     return ty("TBool")
             bad_op(line, bin_sym(e.name), a)
+        # G444: a secret never leaks through an operator — only `secret_eq` (constant-time) may compare it,
+        # and only `reveal` may open it. Str is the runtime shape of Secret[Str], so this must come
+        # before the texty fallback below.
+        if a.k == "TSecret" or b.k == "TSecret":
+            if a.k == "TSecret" and b.k == "TSecret" and teq(a, b) and (e.name == "Eq" or e.name == "Ne"):
+                cerr(line, "مقایسهٔ راز با == راز را در زمان اجرا لو می‌دهد؛ از secret_eq استفاده کنید")
+            bad_op(line, bin_sym(e.name), a)
         if not teq(a, b) and not (texty(a.k) and texty(b.k)):
             cerr(line, "نوع دو طرف عملگر یکی نیست: " + tname(a) + " و " + tname(b) + " (تبدیل خودکار وجود ندارد؛ از int() یا float() استفاده کنید)")
         let op = e.name
@@ -1880,11 +2047,33 @@ fn check_expr(e: Node, expect: Node) -> Node:
     cerr(line, "?")
     return no_type()
 
+# G446: which capability a builtin needs ("" = free); classified once, tested in tests/caps
+fn cap_of_builtin(name: Str) -> Str:
+    if starts_with(name, "tcp_") or starts_with(name, "udp_") or starts_with(name, "dns_lookup"):
+        return "net"
+    if name == "unix_connect" or name == "http_request" or name == "http_begin" or name == "http_done" or name == "http_finish" or name == "http_status" or name == "http_headers":
+        return "net"
+    if starts_with(name, "camera_") or name == "clipboard_set" or name == "clipboard_get" or starts_with(name, "win_") or name == "screen_w" or name == "screen_h":
+        return "device"
+    if name == "run_cmd" or name == "exec" or name == "exit_code" or name == "exit" or name == "proc_fork" or name == "proc_reap":
+        return "process"
+    if name == "env" or name == "home_dir":
+        return "env"
+    if name == "time_ms" or name == "time_us" or name == "sleep_ms":
+        return "time"
+    if name == "read_file" or name == "write_file" or name == "exists" or name == "is_dir" or name == "list_dir" or name == "make_dir" or name == "copy_file" or name == "remove_file" or name == "rename_file" or name == "read_bytes" or name == "read_raw" or name == "write_bytes" or name == "set_exec" or name == "zip_dir" or name == "dict_load" or name == "dict_save" or name == "save_png" or name == "load_image":
+        return "fs"
+    return ""
+
 fn check_call(e: Node, expect: Node) -> Node:
     let name = e.name
     let line = e.line
-    if c_unsafe_depth == 0 and (is_raw_only(name) or c_unsafe_funcs.has(name)):
-        cerr(line, "فراخوانی «" + name + "» فقط درون بلوک unsafe یا تابع unsafe fn مجاز است")
+    if is_raw_only(name) or c_unsafe_funcs.has(name):
+        if c_unsafe_depth == 0:
+            cerr(line, "فراخوانی «" + name + "» فقط درون بلوک unsafe یا تابع unsafe fn مجاز است")
+        # G446: the capability ceiling — a declared `caps` line is the whole program's reach
+        elif c_caps_on and not c_caps.contains("unsafe"):
+            cerr(line, "قابلیت «unsafe» در سقف این برنامه اعلام نشده است")
     if c_deprecated.has(name):
         warn_msg("هشدار [خط " + str(line) + "]: تابع «" + name + "» منسوخ است: " + c_deprecated[name])
     match lookup(name):
@@ -1931,9 +2120,13 @@ fn check_call(e: Node, expect: Node) -> Node:
         for t in ts:
             if t.k == "TUnit":
                 cerr(line, "نمی‌توان مقدار Unit را چاپ کرد")
+            if holds_secret(t):
+                cerr(line, "نمی‌توان راز را چاپ کرد؛ فقط با reveal بازش کنید")
         return ty("TUnit")
     if name == "dyn":
         if one and ts[0].k != "TUnit":
+            if holds_secret(ts[0]):
+                cerr(line, "راز به Dynamic تبدیل نمی‌شود؛ فقط با reveal بازش کنید")
             return ty("TDynamic")
         cerr(line, "dyn دقیقاً یک آرگومان (غیر Unit) می‌گیرد")
     if name == "dyn_kind":
@@ -1946,6 +2139,8 @@ fn check_call(e: Node, expect: Node) -> Node:
         cerr(line, "len فقط یک آرگومان Str می‌گیرد")
     if name == "str":
         if one and ts[0].k != "TUnit":
+            if holds_secret(ts[0]):
+                cerr(line, "نمی‌توان راز را به متن تبدیل کرد؛ فقط با reveal بازش کنید")
             return ty("TStr")
         cerr(line, "str دقیقاً یک آرگومان (غیر Unit) می‌گیرد")
     if name == "int":
@@ -1956,7 +2151,52 @@ fn check_call(e: Node, expect: Node) -> Node:
         if one and (ts[0].k == "TInt" or ts[0].k == "TFloat" or ts[0].k == "TStr"):
             return ty("TFloat")
         cerr(line, "float یک آرگومان Int/Float/Str می‌گیرد")
+    if name == "secret":
+        # G444: seal a value into a Secret[T]; the sealed value may only leave via reveal or be
+        # compared with secret_eq (constant time)
+        if one and ts[0].k != "TUnit" and ts[0].k != "TDynamic" and ts[0].k != "TSecret":
+            return tk1("TSecret", ts[0])
+        if one and ts[0].k == "TSecret":
+            cerr(line, "راز را دوباره نمی‌پیچیم؛ همان Secret[" + tname(ts[0].kids[0]) + "] را نگه دارید")
+        cerr(line, "secret یک آرگومان (غیر Unit، غیر Dynamic، غیر Secret) می‌گیرد")
+    if name == "reveal":
+        if one and ts[0].k == "TSecret":
+            return ts[0].kids[0]
+        cerr(line, "reveal فقط یک Secret[T] می‌گیرد")
+    if name == "secret_eq":
+        if len(ts) == 2 and ts[0].k == "TSecret" and ts[1].k == "TSecret" and teq(ts[0], ts[1]):
+            let inner = ts[0].kids[0].k
+            if inner == "TStr" or inner == "TBytes" or inner == "TChar" or inner == "TInt":
+                return ty("TBool")
+            cerr(line, "secret_eq فعلاً برای Secret[Str]، Secret[Bytes]، Secret[Char] و Secret[Int] است")
+        cerr(line, "secret_eq دو راز هم‌نوع می‌گیرد و مقایسهٔ ثابت‌زمان می‌کند")
+    if name == "secret_select":
+        # G444/S12: branchless select on a Secret[Bool]; either arm has the same run time
+        if len(ts) == 3 and ts[0].k == "TSecret" and ts[0].kids[0].k == "TBool" and teq(ts[1], ts[2]) and (ts[1].k == "TInt" or ts[1].k == "TBool"):
+            return ts[1]
+        cerr(line, "secret_select یک Secret[Bool] و دو مقدار هم‌نوع Int یا Bool می‌گیرد")
+    if name == "secret_wipe":
+        # G1706/S16: zeroes the secret's backing bytes in place (native run-time)
+        if one and ts[0].k == "TSecret" and (ts[0].kids[0].k == "TBytes" or ts[0].kids[0].k == "TStr"):
+            return ty("TBool")
+        cerr(line, "secret_wipe فقط یک Secret[Bytes] یا Secret[Str] می‌گیرد")
+    if name == "static_assert":
+        # G1704/S4: checked entirely at compile time; emits no code
+        if len(ts) != 2 or ts[0].k != "TBool" or ts[1].k != "TStr":
+            cerr(line, "static_assert یک شرط Bool و یک متن پیام می‌گیرد")
+        let cv = ce_eval(e.kids[0])
+        if not cv.ok:
+            cerr(line, "آرگومان static_assert باید ثابتِ زمان کامپایل باشد")
+        if not cv.b:
+            let cm = ce_eval(e.kids[1])
+            var mt = ""
+            if cm.ok and cm.k == 3:
+                mt = cm.s
+            cerr(line, "شرط static_assert نادرست است: " + mt)
+        return ty("TUnit")
     if name == "__fmt":
+        if holds_secret(ts[0]):
+            cerr(line, "راز در متن قالبی نوشته نمی‌شود؛ فقط با reveal بازش کنید")
         if ts[0].k != "TInt" and ts[0].k != "TFloat" and ts[0].k != "TBool" and ts[0].k != "TStr" and ts[0].k != "TChar":
             cerr(line, "قالب‌بندی برای نوع «" + tname(ts[0]) + "» تعریف نشده است")
         var spec = ""
@@ -1967,6 +2207,12 @@ fn check_call(e: Node, expect: Node) -> Node:
             cerr(line, "قالب‌بندی «" + spec + "» نامعتبر است")
         return ty("TStr")
     if c_builtins.has(name):
+        let need = cap_of_builtin(name)
+        if need != "":
+            if not c_caps_used.contains(need):
+                c_caps_used.push(need)
+            if c_caps_on and not c_caps.contains(need):
+                cerr(line, "قابلیت «" + need + "» در سقف این برنامه اعلام نشده است («" + name + "»)؛ بالای فایل بنویسید: caps " + need)
         let b = c_builtins[name]
         if len(b.params) != len(ts):
             cerr(line, "تابع داخلی «" + name + "» " + str(len(b.params)) + " آرگومان می‌خواهد ولی " + str(len(ts)) + " داده شد")

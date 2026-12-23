@@ -29,6 +29,7 @@ global rl_seq_reserve = 0
 global rl_seq_insert = 0
 global rl_seq_remove = 0
 global rl_map_find = 0
+global rl_map_find_ro = 0
 global rl_map_slot = 0
 global rl_map_flush = 0
 global rl_map_flush_any = 0
@@ -63,6 +64,7 @@ fn rt_labels():
     rl_seq_insert = new_label()
     rl_seq_remove = new_label()
     rl_map_find = new_label()
+    rl_map_find_ro = new_label()
     rl_map_slot = new_label()
     rl_map_flush = new_label()
     rl_map_flush_any = new_label()
@@ -537,6 +539,36 @@ fn g_gen_runtime():
     ld(RCX, RAX, 8)
     call(bsearch)
     ret()
+    # map_find_ro: rdi = Map، rsi = کلید -> rdx = پیدا شد؟ بدون ادغام (فقط خواندن: اصلی و سپس B)
+    bind(rl_map_find_ro)
+    push(RBX)
+    push(R12)
+    mov(R12, RDI)
+    mov(RBX, RSI)
+    ld(RDI, R12, 32)
+    ld(RSI, R12, 16)
+    ld(RCX, R12, 8)
+    mov(RDX, RBX)
+    call(bsearch)
+    let ro_hit = new_label()
+    let ro_out = new_label()
+    test(RDX, RDX)
+    jcc(JNE, ro_hit)
+    ld(RAX, R12, 40)
+    test(RAX, RAX)
+    jcc(JE, ro_out)
+    ld(RDI, RAX, 32)
+    ld(RSI, RAX, 16)
+    ld(RCX, R12, 8)
+    mov(RDX, RBX)
+    call(bsearch)
+    jmp(ro_out)
+    bind(ro_hit)
+    movi(RDX, 1)
+    bind(ro_out)
+    pop(R12)
+    pop(RBX)
+    ret()
     # map_slot: rdi = Map، rsi = کلید، rdx = ساختن؟ -> rax = نشانی مقدار یا ۰
     bind(rl_map_slot)
     push_rbp()
@@ -917,12 +949,13 @@ fn g_gen_drop():
     cmpi(R11, 16)
     jcc(JAE, keep_ret)
     mov(RCX, R11)
-    movi(RDX, -1)
+    movi(RDX, 1)
     shl_cl(RDX)
+    subi(RDX, 1)
     mov(R10, RBX)
     and_r(R10, RDX)
     test(R10, R10)
-    jcc(JNE, keep_ret)  # بازه‌ی بزرگ: کار جمع‌کننده
+    jcc(JNE, keep_ret)  # نشانگر با اندازهٔ بلوک هم‌تراز نیست: کار جمع‌کننده
     # G309: بلوکی که پیش‌تر آزاد شده و دوباره آزاد می‌شود = double free
     if memcheck:
         mov(R10, R9)
@@ -936,6 +969,24 @@ fn g_gen_drop():
         movi(RDI, 70)
         call(rl_exit)
         bind(not_dbl)
+        # S11: برچسب بلوک باید «زنده» (0xA5) باشد؛ وگرنه رویداد امن ثبت و خروج ۱۳۴
+        mov(R10, R9)
+        shri(R10, 4)
+        ld(RCX, R15, M_TAGS)
+        add(RCX, R10)
+        ldb(R10, RCX, 0)
+        let tag_ok = new_label()
+        cmpi(R10, 0xA5)
+        jcc(JE, tag_ok)
+        let guard_lab = g_insts["__guard_fail"].label
+        mov_data(RDI, intern("memtag"))
+        push(RDI)
+        mov_data(RDI, intern(tr("خطای زمان اجرا: برچسب حافظهٔ بلوک مخدوش است (آزادسازی نامعتبر)") + "\n"))
+        push(RDI)
+        call(guard_lab)
+        bind(tag_ok)
+        movi(R10, 0x5A)
+        stb(RCX, 0, R10)
     mov(R10, R9)
     shri(R10, 4)
     ld(RCX, R15, M_MARKS)
@@ -1197,6 +1248,9 @@ global M_DEPTH = 240
 global M_DEPTH_MAX = 248
 global M_RSTACK = 256
 global M_RDEPTH = 264
+global M_SHDW = 272
+global M_SHDW_TOP = 280
+global M_TAGS = 288
 global M_RMAX = 20001
 global M_HEADS = 96
 global M_LARGE = 232
@@ -1247,6 +1301,10 @@ fn g_gen_heap_init():
     st(R15, M_END, RAX)
     g_mmap(HEAP / 16)
     st(R15, M_MARKS, RAX)
+    # S11: جدول برچسب بلوک‌ها فقط در حالت debug حافظه (جایگزین نرم‌افزاری برچسب‌گذاری حافظه)
+    if memcheck:
+        g_mmap(HEAP / 16)
+        st(R15, M_TAGS, RAX)
     g_mmap(HEAP / 2)
     st(R15, M_MS_BASE, RAX)
     st(R15, M_MS_TOP, RAX)
@@ -1265,6 +1323,10 @@ fn g_gen_heap_init():
     st(R15, M_RSTACK, RAX)
     xor(RAX, RAX)
     st(R15, M_RDEPTH, RAX)
+    # S5: پشته‌ی سایه — یک مگابایت نشانی بازگشت (بیش از بیشینه‌ی ۲۰۰۰۰ قاب فراخوانی)
+    g_mmap(1 << 20)
+    st(R15, M_SHDW, RAX)
+    st(R15, M_SHDW_TOP, RAX)
     mov_data(RAX, 0)
     st(R15, M_DATA, RAX)
     raw([0x48, 0xB9])  # mov rcx, imm64 (طول بخش داده؛ در پایان پر می‌شود)
@@ -1382,6 +1444,20 @@ fn g_gen_alloc_gc():
     xor(RAX, RAX)
     raw([0xF3, 0x48, 0xAB])  # rep stosq
     mov(RAX, R9)
+    # S11: برچسب «زنده» 0xA5 برای بلوک تازه‌تخصیص‌یافته
+    if memcheck:
+        push(R10)
+        push(R11)
+        ld(R10, R15, M_START)
+        mov(R11, RAX)
+        sub(R11, R10)
+        shri(R11, 4)
+        ld(R10, R15, M_TAGS)
+        add(R10, R11)
+        movi(R11, 0xA5)
+        stb(R10, 0, R11)
+        pop(R11)
+        pop(R10)
     ret()
     # ---- بلوک بزرگ: چند صفحه‌ی پشت‌سرهم ----
     bind(large)

@@ -6,6 +6,51 @@ import fmt_text
 
 # built-in functions (print, len, str, ... and the prelude intrinsics starting with __)
 fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
+    if name == "secret" or name == "reveal":
+        # G444: a secret has the run-time shape of its inner value; sealing and opening cost nothing
+        return apply(gen_expr(args[0], None), g_subst)
+    if name == "secret_eq":
+        # G444: constant-time equality — one full scan (__secret_eq) for byte secrets, one
+        # comparison instruction for integer secrets
+        let t1 = gen_expr(args[0], None)
+        push_rax()
+        gen_expr(args[1], None)
+        if t1.k == "TInt":
+            mov_rcx_rax()
+            pop_rax()
+            cmp_rax_rcx()
+            setcc(SETE)
+            return t_bool()
+        push_rax()
+        call_pushed("__secret_eq", [t_str(), t_str()])
+        return t_bool()
+    if name == "secret_select":
+        # G444/S12: branchless select — mask = -cond (0 or -1), result = (a & mask) | (b & ~mask)
+        gen_expr(args[0], None)
+        push_rax()
+        let t1 = gen_expr(args[1], None)
+        push_rax()
+        gen_expr(args[2], None)
+        pop(RCX)
+        pop(RDX)
+        movi(RSI, 0)
+        sub(RSI, RDX)
+        mov(RDI, RCX)
+        and_r(RDI, RSI)
+        movi(R8, -1)
+        xor(R8, RSI)
+        and_r(RAX, R8)
+        or_r(RAX, RDI)
+        return t1
+    if name == "secret_wipe":
+        # G1706/S16: raw byte stores over the secret's buffer
+        gen_expr(args[0], None)
+        push_rax()
+        call_pushed("__wipe_bytes", [t_str()])
+        return t_bool()
+    if name == "static_assert":
+        # G1704/S4: checked in the checker; no run-time code
+        return t_unit()
     if name == "panic":
         # G221: پیام و خط فراخوانی به __panic در prelude؛ رد پشته را می‌خواند و با کد ۱ خارج می‌شود
         gen_expr(args[0], None)
@@ -727,7 +772,7 @@ fn builtin(name: Str, args: [Node], want: Option[Node]) -> Node:
         gen_expr(args[1], None)
         mov(RSI, RAX)
         ld(RDI, RSP, 0)
-        call(rl_map_find)
+        call(rl_map_find_ro)
         mov(RAX, RDX)
         drop_under(t)
         return t_bool()
@@ -883,6 +928,7 @@ fn lambda_fn(params: [Node], body: Node, want: Option[Node]) -> Node:
     mov_rbp_rsp()
     let pos = sub_rsp_imm32(0)
     zero_frame()
+    shadow_push()
     let n = len(params)
     var pslots: [Slot] = []
     for i in 0..n:
@@ -929,6 +975,7 @@ fn lambda_fn(params: [Node], body: Node, want: Option[Node]) -> Node:
             dparams.push(pslots[i])
     dparams.push(Slot(off: 16, t: t_func(nop, t_unit())))
     drop_frame(dparams)
+    shadow_check()
     mov_rsp_rbp()
     pop_rbp()
     ret()
@@ -1051,7 +1098,7 @@ fn method(recv: Node, m: Str, args: [Node], want: Option[Node]) -> Node:
             gen_expr(plain[0], None)
             mov(RSI, RAX)
             ld(RDI, RSP, 0)
-            call(rl_map_find)
+            call(rl_map_find_ro)
             mov(RAX, RDX)
             drop_under(t)
             return t_bool()
@@ -1342,6 +1389,21 @@ fn generate(p: Node, main_path: Str):
     mov(RBX, RSP)
     mov_data(RCX, g_argv_slot)
     st(RCX, 0, RSP)
+    # S5: stack canary — 8 random bytes from the kernel (getrandom), a fixed non-zero word if that fails
+    g_canary_slot = len(g_data)
+    d_u64(0)
+    mov_data(RCX, g_canary_slot)
+    movi(RAX, 0x0BADF00D)
+    st(RCX, 0, RAX)
+    mov_data(RDI, g_canary_slot)
+    movi(RSI, 8)
+    xor(RDX, RDX)
+    movi(RAX, 318)
+    syscall()
+    g_canary_msg = intern("خطای زمان اجرا: نوشتن خارج از محدوده در پشته (گارد پشته)\n")
+    g_canary_fail = new_label()
+    g_shadow_msg = intern("خطای زمان اجرا: دستکاری نشانی بازگشت (پشته‌ی سایه)\n")
+    g_shadow_fail = new_label()
     g_gen_heap_init()
     mov_rbp_rsp()
     let pos = sub_rsp_imm32(0)
@@ -1379,6 +1441,9 @@ fn generate(p: Node, main_path: Str):
     g_ra = {}
     xor(RDI, RDI)
     jmp(rl_exit)
+    # S17: گارد پشته و پشته‌ی سایه از این تابع برای ثبت رویداد امن و خروج ۱۳۴ استفاده می‌کنند
+    let guard_subst: Map[Str, Node] = {}
+    instance("__guard_fail", guard_subst)
     while len(g_pending) > 0:
         let pd = g_pending.pop()
         compile_inst(pd.name, pd.subst, pd.key)
@@ -1389,11 +1454,30 @@ fn generate(p: Node, main_path: Str):
 
 fn g_finish():
     var k = 0
+    let rt_fail_label = g_insts["__rt_fail"].label
     while k < len(g_err_stubs):
         bind(g_err_stubs[k])
-        mov_data(RAX, g_err_stubs[k + 1])
-        jmp(rl_fail)
-        k += 2
+        movi(RAX, g_err_stubs[k + 1])
+        push(RAX)
+        mov_data(RAX, g_err_stubs[k + 2])
+        push(RAX)
+        call(rt_fail_label)
+        k += 3
+    # S5+S17: stack canary failure — audited event, message on stderr and exit code 134
+    let guard_label = g_insts["__guard_fail"].label
+    bind(g_canary_fail)
+    mov_data(RAX, intern("stack_guard"))
+    push(RAX)
+    mov_data(RAX, g_canary_msg)
+    push(RAX)
+    call(guard_label)
+    # S5+S17: shadow return stack mismatch — audited event, message on stderr and exit code 134
+    bind(g_shadow_fail)
+    mov_data(RAX, intern("shadow_stack"))
+    push(RAX)
+    mov_data(RAX, g_shadow_msg)
+    push(RAX)
+    call(guard_label)
     # code and data 8-aligned (the data part's roots are walked word by word)
     while code_len() % 8 != 0:
         raw([144])
@@ -1410,5 +1494,5 @@ fn g_finish():
     let cl = code_len()
     var q = 0
     while q < len(a_dfix):
-        patch_u64(a_dfix[q], ELF_BASE + ELF_HEADERS + cl + a_dfix[q + 1])
+        patch_u64(a_dfix[q], elf_data_vaddr(cl) + a_dfix[q + 1])
         q += 2

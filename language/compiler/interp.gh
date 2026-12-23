@@ -1358,7 +1358,43 @@ fn i_float_text_ok(s: Str) -> Bool:
             return false
     return i == n
 
+fn i_secret_eq(a: Val, b: Val) -> Bool:
+    if a.k == 0 and b.k == 0:
+        return (a.i ^ b.i) == 0
+    if a.k == 3 and b.k == 3:
+        # G444: full scan over the longer length with no early exit; only the lengths steer control flow
+        let n = byte_len(a.s)
+        let m = byte_len(b.s)
+        var mx = n
+        if m > mx:
+            mx = m
+        var d = 0
+        var i = 0
+        while i < mx:
+            var x = 0
+            var y = 0
+            if i < n:
+                x = byte_at(a.s, i)
+            if i < m:
+                y = byte_at(b.s, i)
+            d = d | (x ^ y)
+            i += 1
+        return (d | (n ^ m)) == 0
+    return false
+
 fn i_call_named(name: Str, vals: [Val], line: Int) -> Val:
+    if name == "secret" or name == "reveal":
+        return vals[0]
+    if name == "secret_eq":
+        return vbool(i_secret_eq(vals[0], vals[1]))
+    if name == "secret_select":
+        if vals[0].i != 0:
+            return vals[1]
+        return vals[2]
+    if name == "static_assert":
+        return vunit()
+    if name == "secret_wipe":
+        rt_fail(line, "پاک‌سازی حافظه فقط در اجرای بومی تضمین می‌شود")
     # DNS policy lives in the shared GhOGhNOOS prelude; only the socket operations it uses are host built-ins.
     if (name == "dns_lookup" or name == "dns_lookup_all") and i_funcs.has(name):
         return i_call_user(name, vals, line)

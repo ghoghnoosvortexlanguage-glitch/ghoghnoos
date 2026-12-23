@@ -78,7 +78,7 @@ fn code_len() -> Int:
 fn b1(x: Int):
     a_code.push(x & 255)
 
-fn le32(v: Int):
+fn asm_le32(v: Int):
     a_code.push(v & 255)
     a_code.push((v >> 8) & 255)
     a_code.push((v >> 16) & 255)
@@ -99,7 +99,7 @@ fn patch_u64(pos: Int, v: Int):
 fn rel32(l: Int):
     a_rel.push(len(a_code))
     a_rel.push(l)
-    le32(0)
+    asm_le32(0)
 
 fn jmp(l: Int):
     b1(233)
@@ -156,12 +156,12 @@ fn mov_rsp_rbp():
 fn sub_rsp_imm32(v: Int) -> Int:
     raw3(72, 129, 236)
     let pos = len(a_code)
-    le32(v)
+    asm_le32(v)
     return pos
 
 fn add_rsp_imm32(v: Int):
     raw3(72, 129, 196)
-    le32(v)
+    asm_le32(v)
 
 fn mov_rax_imm64(v: Int):
     movi(RAX, v)
@@ -182,7 +182,7 @@ fn rbp_op(op: Int, r: Int, disp: Int):
         b1(disp & 255)
     else:
         b1(133 | (r << 3))
-        le32(disp)
+        asm_le32(disp)
 
 # mov rax, <absolute data address>; filled in after the final layout
 fn mov_rax_data(off: Int):
@@ -279,7 +279,7 @@ fn mem(reg: Int, base: Int, disp: Int):
     b1(128 | ((reg & 7) << 3) | (base & 7))
     if base & 7 == 4:
         b1(36)
-    le32(disp)
+    asm_le32(disp)
 
 # ModRM memory [base+index*8+disp32]
 fn mem_idx(reg: Int, base: Int, index: Int, disp: Int):
@@ -290,7 +290,7 @@ fn mem_idx(reg: Int, base: Int, index: Int, disp: Int):
         return
     b1(128 | ((reg & 7) << 3) | 4)
     b1(192 | ((index & 7) << 3) | (base & 7))
-    le32(disp)
+    asm_le32(disp)
 
 fn rr(op: Int, dst: Int, src: Int):
     rex(true, src, 0, dst)
@@ -331,7 +331,7 @@ fn ri(ext: Int, dst: Int, v: Int):
         return
     b1(129)
     b1(192 | (ext << 3) | (dst & 7))
-    le32(v)
+    asm_le32(v)
 
 fn addi(dst: Int, v: Int):
     ri(0, dst, v)
@@ -352,14 +352,14 @@ fn movi(dst: Int, v: Int):
         if dst >= 8:
             b1(65)
         b1(184 + (dst & 7))
-        le32(v)
+        asm_le32(v)
         return
     if fits32(v):
         # mov r64, sign-extended imm32
         rex(true, 0, 0, dst)
         b1(199)
         b1(192 | (dst & 7))
-        le32(v)
+        asm_le32(v)
         return
     rex(true, 0, 0, dst)
     b1(184 + (dst & 7))
