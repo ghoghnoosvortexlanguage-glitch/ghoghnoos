@@ -116,7 +116,8 @@ for n in $SIZES; do
     t_check=$BEST
 
     out_bin="$TMP/prog$n"
-    run_best "$REPS" "$BIN" build "$src" -o "$out_bin"
+    # GH_NO_CACHE=1: سنجش ساخت کامل (سرد)، نه بازگشت از کش ساخت
+    run_best "$REPS" env GH_NO_CACHE=1 "$BIN" build "$src" -o "$out_bin"
     t_build=$BEST
     size_kb=$(( $(stat -c %s "$out_bin") / 1024 ))
 

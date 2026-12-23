@@ -291,7 +291,7 @@ fn usage():
     print("GhOGhNOOS " + GH_VERSION)
     print("")
     print(tr("استفاده:"))
-    let rows = [["ghoghnoos run <file.gh>", "بررسی نوع، ساخت کد ماشین و اجرا"], ["ghoghnoos interp <file.gh>", "اجرا با مفسر (بدون ساخت کد ماشین)"], ["ghoghnoos build <file.gh> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["ghoghnoos verify <file> <pubhex>", "بررسی امضای Ed25519 فایل (امضا در file.sig)"], ["ghoghnoos build <file.gh> --sbom --tlog <log>", "فهرست اجزا در out.sbom و ثبت امضا در لاگ شفافیت"], ["ghoghnoos tlog-verify <log> [minseq]", "بررسی زنجیرهٔ لاگ شفافیت و ضدبازگشت"], ["ghoghnoos audit-verify <log> [minseq]", "بررسی زنجیرهٔ لاگ ممیزی و ضدبازگشت"], ["ghoghnoos selfcheck <file.gh>", "راستی‌آزمایی کامپایلر: دو ساخت یکسان و تطبیق مفسر و بومی"], ["ghoghnoos check <file.gh>", "فقط بررسی نحو و نوع"], ["ghoghnoos caps <file.gh>", "سقف قابلیت‌های اعلام‌شده و قابلیت‌های به‌کاررفته"], ["ghoghnoos tokens <file.gh>", "نمایش توکن‌ها"], ["ghoghnoos ast <file.gh>", "نمایش درخت نحو"], ["ghoghnoos builtins", "فهرست توابع داخلی"], ["ghoghnoos version", "نمایش نسخه"]]
+    let rows = [["ghoghnoos run <file.gh>", "بررسی نوع، ساخت کد ماشین و اجرا"], ["ghoghnoos interp <file.gh>", "اجرا با مفسر (بدون ساخت کد ماشین)"], ["ghoghnoos build <file.gh> [-o out]", "ساخت فایل اجرایی بومی (Linux x86-64)"], ["ghoghnoos watch <file.gh> [-o out]", "watch: rebuild on change"], ["ghoghnoos verify <file> <pubhex>", "بررسی امضای Ed25519 فایل (امضا در file.sig)"], ["ghoghnoos build <file.gh> --sbom --tlog <log>", "فهرست اجزا در out.sbom و ثبت امضا در لاگ شفافیت"], ["ghoghnoos tlog-verify <log> [minseq]", "بررسی زنجیرهٔ لاگ شفافیت و ضدبازگشت"], ["ghoghnoos audit-verify <log> [minseq]", "بررسی زنجیرهٔ لاگ ممیزی و ضدبازگشت"], ["ghoghnoos selfcheck <file.gh>", "راستی‌آزمایی کامپایلر: دو ساخت یکسان و تطبیق مفسر و بومی"], ["ghoghnoos check <file.gh>", "فقط بررسی نحو و نوع"], ["ghoghnoos caps <file.gh>", "سقف قابلیت‌های اعلام‌شده و قابلیت‌های به‌کاررفته"], ["ghoghnoos tokens <file.gh>", "نمایش توکن‌ها"], ["ghoghnoos ast <file.gh>", "نمایش درخت نحو"], ["ghoghnoos builtins", "فهرست توابع داخلی"], ["ghoghnoos version", "نمایش نسخه"]]
     for r in rows:
         print("  " + pad_right(r[0], 34) + " " + tr(r[1]))
     print("")
@@ -434,15 +434,7 @@ fn run_cache_path(main_abs: Str) -> Str:
 
 # what a built program depends on: its sources (main and modules), the compiler as built (embedded_stamp),
 # and the message language
-fn run_fingerprint(src: Str, main_abs: Str) -> Str:
-    var paths = [main_abs]
-    let root = dir_name(main_abs)
-    for i in 1..len(src_files):
-        # library modules (gh.*) have an absolute path; changing one of them must rebuild the program
-        if starts_with(src_files[i], "/"):
-            paths.push(src_files[i])
-        else:
-            paths.push(join_path(root, src_files[i]))
+fn fingerprint_paths(paths: [Str]) -> Str:
     var n = 0
     var h1 = 7
     var h2 = 11
@@ -462,6 +454,79 @@ fn run_fingerprint(src: Str, main_abs: Str) -> Str:
     if memcheck:
         suffix = suffix + "-memcheck"
     return lang_code + "-" + GH_VERSION + "-" + embedded_stamp() + "-" + str(n) + "-" + str(h1) + "-" + str(h2) + suffix
+
+fn run_fingerprint(src: Str, main_abs: Str) -> Str:
+    var paths = [main_abs]
+    let root = dir_name(main_abs)
+    for i in 1..len(src_files):
+        # library modules (gh.*) have an absolute path; changing one of them must rebuild the program
+        if starts_with(src_files[i], "/"):
+            paths.push(src_files[i])
+        else:
+            paths.push(join_path(root, src_files[i]))
+    return fingerprint_paths(paths)
+
+# G1303/G1304: کش ساخت — خروجی هر ساخت با اثر انگشت همه‌ی فایل‌های ورودی (اصلی، ماژول‌ها، کامپایلر و گزینه‌ها)
+# کنار هم نگه داشته می‌شود؛ اگر چیزی عوض نشده باشد همان باینری بایت‌به‌بایت برگردانده می‌شود، وگرنه ساخت کامل اجرا می‌شود
+fn build_cache_path(main_abs: Str, out: Str) -> Str:
+    var d = join_path(env("HOME"), ".cache")
+    make_dir(d)
+    d = join_path(d, "ghoghnoos")
+    make_dir(d)
+    d = join_path(d, "build")
+    make_dir(d)
+    return join_path(d, "b-" + str(str_hash(utf8_bytes(main_abs + "\n" + abs_path(out)))))
+
+fn plain_build(args: [Str]) -> Bool:
+    var i = 3
+    while i < len(args):
+        if args[i] == "-o" and i + 1 < len(args):
+            i += 2
+        else:
+            return false
+    return true
+
+fn read_dep_list(path: Str) -> [Str]:
+    var out: [Str] = []
+    if not exists(path):
+        return out
+    let t = read_file(path)
+    var from = 0
+    while from <= len(t):
+        let nl = find(t, "\n", from)
+        if nl < 0:
+            if len(t) > from:
+                out.push(substr(t, from, len(t) - from))
+            return out
+        if nl > from:
+            out.push(substr(t, from, nl - from))
+        from = nl + 1
+    return out
+
+fn deps_ok(paths: [Str]) -> Bool:
+    if len(paths) == 0:
+        return false
+    for p in paths:
+        if not exists(p) or is_dir(p):
+            return false
+    return true
+
+fn build_dep_paths(main_abs: Str) -> [Str]:
+    var deps = [main_abs]
+    let root = dir_name(main_abs)
+    for i in 1..len(src_files):
+        if starts_with(src_files[i], "/"):
+            deps.push(src_files[i])
+        else:
+            deps.push(join_path(root, src_files[i]))
+    return deps
+
+fn watch_sig(main_abs: Str, cpath: Str) -> Str:
+    if exists(cpath + ".deps"):
+        let deps = read_dep_list(cpath + ".deps")
+        if deps_ok(deps):
+            return fingerprint_paths(deps)
+    return fingerprint_paths([main_abs])
 
 # the interpreter below needs more depth than the 20000 calls it allows the programs it runs
 set_recursion_limit(100000000)
@@ -689,6 +754,16 @@ elif cmd == "test":
 elif cmd == "build":
     # full path so arg(0) of the program points at its source (like the seed)
     let main_abs = abs_path(file)
+    let out = output_path(args)
+    let plain = plain_build(args)
+    let cpath = build_cache_path(main_abs, out)
+    # cache hit: every input file is unchanged, so the cached binary is the exact same bytes
+    if plain and env("GH_NO_CACHE") == "" and exists(cpath) and exists(cpath + ".deps") and exists(cpath + ".fp"):
+        let deps = read_dep_list(cpath + ".deps")
+        if deps_ok(deps) and fingerprint_paths(deps) == read_file(cpath + ".fp"):
+            if copy_file(cpath, out) and set_exec(out):
+                print(tr("ساخته شد: " + out + " (" + str(len(read_bytes(out))) + " بایت)"))
+                exit(0)
     # GH_TIME=1: milliseconds of every phase on stderr (profiling aid)
     let timing = env("GH_TIME") != ""
     var t0 = time_ms()
@@ -709,7 +784,6 @@ elif cmd == "build":
         write_file(env("GH_MAP"), g_map)
     t0 = time_ms()
     let bytes = build_elf(a_code, g_data)
-    let out = output_path(args)
     if not write_bytes(out, bytes) or not set_exec(out):
         report("نوشتن «" + out + "» ناموفق بود")
         exit(1)
@@ -745,7 +819,35 @@ elif cmd == "build":
             exit(2)
     if timing:
         print_err("elf+write " + str(time_ms() - t0))
+    if plain and not c_caps_on:
+        let deps = build_dep_paths(main_abs)
+        if write_bytes(cpath, bytes) and set_exec(cpath):
+            write_file(cpath + ".fp", fingerprint_paths(deps))
+            write_file(cpath + ".deps", deps.join("\n"))
     print(tr("ساخته شد: " + out + " (" + str(len(bytes)) + " بایت)"))
+elif cmd == "watch":
+    # G1306: پایش فایل اصلی و ماژول‌هایش؛ با هر تغییر ساخت تازه (کش‌دار) اجرا می‌شود
+    let main_abs = abs_path(file)
+    let out = output_path(args)
+    let exe = self_exe()
+    let cpath = build_cache_path(main_abs, out)
+    var last = ""
+    var first = true
+    print("watch: " + main_abs + " -> " + out)
+    while true:
+        let sig = watch_sig(main_abs, cpath)
+        if first or sig != last:
+            first = false
+            last = sig
+            let res = trim(run_cmd(exe, "build\n" + main_abs + "\n-o\n" + out, 600000))
+            let rc = exit_code()
+            if res != "":
+                print(res)
+            print("watch: build rc=" + str(rc))
+            let s2 = watch_sig(main_abs, cpath)
+            if s2 != "":
+                last = s2
+        sleep_ms(200)
 elif cmd == "caps":
     check_program(load_program(src, file))
     var decl = "ندارد (بدون محدودیت)"

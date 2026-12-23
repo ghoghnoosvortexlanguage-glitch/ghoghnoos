@@ -259,6 +259,7 @@ print(pi * 2)
 | `ghoghnoos interp f.gh` | اجرا با مفسر (بدون ساخت کد) |
 | `ghoghnoos check f.gh` | فقط بررسی نحو و نوع |
 | `ghoghnoos build f.gh` | ساخت فایل اجرایی بومی (کد ماشین) |
+| `ghoghnoos watch f.gh -o out` | پایش فایل اصلی و ماژول‌ها؛ با هر تغییر دوباره می‌سازد |
 | `ghoghnoos tokens f.gh` | نمایش توکن‌ها (برای فهم نحو) |
 | `ghoghnoos ast f.gh` | نمایش درخت نحو |
 | `ghoghnoos builtins` | فهرست توابع داخلی |
