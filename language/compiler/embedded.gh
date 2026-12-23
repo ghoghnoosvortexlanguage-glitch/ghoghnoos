@@ -18411,6 +18411,292 @@ fn emb_33() -> Str:
 
 fn emb_34() -> Str:
     var p: [Str] = []
+    p.push("# GhOGhNOOS — GhOGhNOOS License (LICENSE)")
+    p.push("# gh.aghaz — S18: زنجیرهٔ بوت امضا‌شده و اندازه‌گیری زنجیره‌ای.")
+    p.push("# هر مرحلهٔ بوت (هسته، آغازگر، مرحلهٔ بعدی) با BLAKE3 هش می‌شود و امضای Ed25519 آن")
+    p.push("# روی پیوند زنجیره‌ای (نسخه، شمار مرحله، هش مرحلهٔ پیشین، هش همین مرحله) است؛ پس")
+    p.push("# جابه‌جایی، حذف، دست‌کاری یا امضای مرحلهٔ دیگر برای همان جایگاه زنجیره را می‌شکند.")
+    p.push("# اندازه‌گیری زنجیره‌ای (شبیه گسترش یک ثبات اندازه‌گیری) از ۳۲ بایت صفر شروع می‌شود و")
+    p.push("# با هر مرحله pcr = BLAKE3(pcr || hash(stage)) می‌شود. شمار نسخه پاد‌بازگشت است:")
+    p.push("# تأییدکننده نسخهٔ پایین‌تر از سقف ذخیره‌شده را رد می‌کند.")
+    p.push("# محدودیت صادقانه: زنجیره در حافظه ساخته و تأیید می‌شود و امضای UEFI/بوت‌لودر")
+    p.push("# سخت‌افزاری در اینجا نیست؛ دستگاه TPM روی این ماشین نیست، پس گسترش در ثبات واقعی")
+    p.push("# TPM آزموده نشده و `aghaz_tpm_extend` بی دستگاه با Err صریح رد می‌شود.")
+    p.push("import gh.ed25519")
+    p.push("import gh.blake3")
+    p.push("import gh.crypto")
+    p.push("import gh.os_linux")
+    p.push("")
+    p.push("global AGHAZ_MAX_STAGES = 64")
+    p.push("global AGHAZ_GENESIS = \"aghaz|genesis\"")
+    p.push("")
+    p.push("# زنجیرهٔ امضا‌شدهٔ مراحل بوت: متن هر مرحله، هش شانزده‌شانزدهی هر مرحله، امضای")
+    p.push("# ۶۴بایتی هر مرحله، ثبات اندازه‌گیری نهایی و شمار نسخهٔ پاد‌بازگشت.")
+    p.push("pub struct AghazChain:")
+    p.push("    stages: [Str]")
+    p.push("    hashes: [Str]")
+    p.push("    sigs: [[Int]]")
+    p.push("    pcr: Str")
+    p.push("    version: Int")
+    p.push("")
+    p.push("fn aghaz_zero_pcr() -> [Int]:")
+    p.push("    var p: [Int] = []")
+    p.push("    var i = 0")
+    p.push("    while i < 32:")
+    p.push("        p.push(0)")
+    p.push("        i = i + 1")
+    p.push("    return p")
+    p.push("")
+    p.push("# هش BLAKE3 بایت‌های یک مرحله (۳۲ بایت).")
+    p.push("pub fn aghaz_stage_hash(stage: Str) -> [Int]:")
+    p.push("    return blake3(text_bytes(stage))")
+    p.push("")
+    p.push("# گسترش ثبات اندازه‌گیری با یک هش مرحله: pcr = BLAKE3(pcr || h).")
+    p.push("pub fn aghaz_measure(pcr: [Int], h: [Int]) -> [Int]:")
+    p.push("    var joined: [Int] = []")
+    p.push("    for b in pcr:")
+    p.push("        joined.push(b & 255)")
+    p.push("    for b in h:")
+    p.push("        joined.push(b & 255)")
+    p.push("    return blake3(joined)")
+    p.push("")
+    p.push("# پیام امضاشدهٔ مرحله (i از ۱) — یک جایگاه مشترک برای امضا و تأیید.")
+    p.push("pub fn aghaz_stage_message(version: Int, index: Int, prev_hex: Str, h_hex: Str) -> Str:")
+    p.push("    return \"aghaz|boot|v=\" + str(version) + \"|i=\" + str(index) + \"|prev=\" + prev_hex + \"|stage=\" + h_hex")
+    p.push("")
+    p.push("# اندازه‌گیری مورد انتظار مراحل (بی نیاز از کلید و امضا): زنجیرهٔ BLAKE3 مراحل.")
+    p.push("pub fn aghaz_expected_pcr(stages: [Str]) -> Str:")
+    p.push("    var pcr = aghaz_zero_pcr()")
+    p.push("    for s in stages:")
+    p.push("        pcr = aghaz_measure(pcr, aghaz_stage_hash(s))")
+    p.push("    return hex_encode(pcr)")
+    p.push("")
+    p.push("# امضای زنجیرهٔ مراحل با کلید خصوصی (۳۲ بایت) و شمار نسخه (۱ تا ۹۹۹۹۹۹۹۹۹).")
+    p.push("# مراحل ۱ تا ۶۴ تا، هر کدام کمتر از ۱۶ مگابایت.")
+    p.push("pub fn aghaz_sign_chain(seed: [Int], stages: [Str], version: Int) -> Result[AghazChain, Str]:")
+    p.push("    if len(seed) != 32:")
+    p.push("        return Err(\"کلید خصوصی باید ۳۲ بایت باشد\")")
+    p.push("    if version < 1 or version > 999999999:")
+    p.push("        return Err(\"شمار نسخه باید بین ۱ و ۹۹۹۹۹۹۹۹۹ باشد\")")
+    p.push("    let n = len(stages)")
+    p.push("    if n < 1 or n > AGHAZ_MAX_STAGES:")
+    p.push("        return Err(\"شمار مراحل باید بین ۱ و \" + str(AGHAZ_MAX_STAGES) + \" باشد\")")
+    p.push("    var hashes: [Str] = []")
+    p.push("    var sigs: [[Int]] = []")
+    p.push("    var pcr = aghaz_zero_pcr()")
+    p.push("    var prev = AGHAZ_GENESIS")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        let stage = stages[i]")
+    p.push("        if bytes_len(bytes(stage)) > 16777216:")
+    p.push("            return Err(\"مرحلهٔ \" + str(i + 1) + \" بیش از ۱۶ مگابایت است\")")
+    p.push("        let h = aghaz_stage_hash(stage)")
+    p.push("        let hh = hex_encode(h)")
+    p.push("        let msg = aghaz_stage_message(version, i + 1, prev, hh)")
+    p.push("        let sig = ed_sign(seed, text_bytes(msg))")
+    p.push("        if len(sig) != 64:")
+    p.push("            return Err(\"امضای مرحلهٔ \" + str(i + 1) + \" ساخته نشد\")")
+    p.push("        hashes.push(hh)")
+    p.push("        sigs.push(sig)")
+    p.push("        pcr = aghaz_measure(pcr, h)")
+    p.push("        prev = hh")
+    p.push("        i = i + 1")
+    p.push("    return Ok(AghazChain(stages, hashes, sigs, hex_encode(pcr), version))")
+    p.push("")
+    p.push("pub fn aghaz_count(chain: AghazChain) -> Int:")
+    p.push("    return len(chain.stages)")
+    p.push("")
+    p.push("# تأیید کامل زنجیره با کلید عمومی (۳۲ بایت) و سقف نسخهٔ پاد‌بازگشت.")
+    p.push("# درستی: Ok(ثبات اندازه‌گیری نهایی)؛ هر دست‌کاری، جابه‌جایی، حذف، امضای بیگانه یا")
+    p.push("# نسخهٔ کهنه Err می‌دهد.")
+    p.push("pub fn aghaz_verify(pub: [Int], chain: AghazChain, version_min: Int) -> Result[Str, Str]:")
+    p.push("    if len(pub) != 32:")
+    p.push("        return Err(\"کلید عمومی باید ۳۲ بایت باشد\")")
+    p.push("    if chain.version < 1:")
+    p.push("        return Err(\"شمار نسخهٔ زنجیره نامعتبر است\")")
+    p.push("    if chain.version < version_min:")
+    p.push("        return Err(\"بازگشت نسخه: \" + str(chain.version) + \" کمتر از \" + str(version_min) + \" است\")")
+    p.push("    let n = len(chain.stages)")
+    p.push("    if n < 1 or n > AGHAZ_MAX_STAGES:")
+    p.push("        return Err(\"شمار مراحل زنجیره نامعتبر است\")")
+    p.push("    if len(chain.hashes) != n or len(chain.sigs) != n:")
+    p.push("        return Err(\"بلندی هش‌ها یا امضاها با مراحل یکی نیست\")")
+    p.push("    var pcr = aghaz_zero_pcr()")
+    p.push("    var prev = AGHAZ_GENESIS")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        let h = aghaz_stage_hash(chain.stages[i])")
+    p.push("        let hh = hex_encode(h)")
+    p.push("        if chain.hashes[i] != hh:")
+    p.push("            return Err(\"دست‌کاری در مرحلهٔ \" + str(i + 1) + \": هش نمی‌خواند\")")
+    p.push("        let msg = aghaz_stage_message(chain.version, i + 1, prev, hh)")
+    p.push("        if not ed_verify(pub, text_bytes(msg), chain.sigs[i]):")
+    p.push("            return Err(\"امضای مرحلهٔ \" + str(i + 1) + \" نامعتبر است\")")
+    p.push("        pcr = aghaz_measure(pcr, h)")
+    p.push("        prev = hh")
+    p.push("        i = i + 1")
+    p.push("    let final_hex = hex_encode(pcr)")
+    p.push("    if not ct_equal_text(chain.pcr, final_hex):")
+    p.push("        return Err(\"ثبات اندازه‌گیری با زنجیره نمی‌خواند\")")
+    p.push("    return Ok(final_hex)")
+    p.push("")
+    p.push("# آیا دستگاه TPM واقعی روی این ماشین حاضر است؟")
+    p.push("pub unsafe fn aghaz_tpm_available() -> Bool:")
+    p.push("    return file_ino(\"/dev/tpmrm0\") >= 0 or file_ino(\"/dev/tpm0\") >= 0")
+    p.push("")
+    p.push("# گسترش ثبات اندازه‌گیری واقعی TPM (PCR). بی دستگاه TPM با Err صریح رد می‌شود؛")
+    p.push("# مسیر سخت‌افزاری روی این ماشین آزموده نشده و به‌عنوان پیاده‌نشده اعلام می‌شود.")
+    p.push("pub unsafe fn aghaz_tpm_extend(chain: AghazChain) -> Result[Str, Str]:")
+    p.push("    if not aghaz_tpm_available():")
+    p.push("        return Err(\"هیچ دستگاه TPM روی این ماشین نیست\")")
+    p.push("    return Err(\"گسترش ثبات سخت‌افزاری TPM روی این ماشین پیاده نشده است\")")
+    p.push("")
+    return p.join("\n")
+
+fn emb_35() -> Str:
+    var p: [Str] = []
+    p.push("# GhOGhNOOS — GhOGhNOOS License (LICENSE)")
+    p.push("# gh.aman — S15: نگهداری راز و کلید.")
+    p.push("# راز در حلقه‌کلیدِ فرایندِ همین هسته (add_key/keyctl روی گونهٔ «user») می‌نشیند، نه")
+    p.push("# در متغیر رشته‌ای برنامه و نه در argv یا محیط؛ حلقهٔ «فرایند» (۲-) انتخاب می‌شود")
+    p.push("# تا با پایان فرایند برود و فرزندان پس از fork آن را به ارث نبرند. عملیات: افزودن،")
+    p.push("# خواندن، برابر‌سنجی ثابت‌زمان، چرخش (به‌روزرسانی درجا)، باطل‌کردن و جداسازی.")
+    p.push("# قاعدهٔ هسته: افزودن با همان نام، همان کلید را به‌روز می‌کند (شناسه عوض نمی‌شود).")
+    p.push("# تشخیص پشتیبان سخت‌افزاری (TPM/SGX/TDX/SEV/TEE) فقط وجود دستگاه واقعی را گزارش")
+    p.push("# می‌کند؛ روی ماشینی که این دستگاه‌ها را ندارد، مهر سخت‌افزاری با Err صریح رد می‌شود")
+    p.push("# و آزمون واقعی آن ممکن نیست — این را صادقانه در سند آمده است.")
+    p.push("import gh.os_linux")
+    p.push("import gh.crypto")
+    p.push("import gh.blake3")
+    p.push("")
+    p.push("global AMAN_MAX_NAME = 200")
+    p.push("global AMAN_MAX_SECRET = 32767")
+    p.push("")
+    p.push("# دستهٔ کلید: شناسهٔ هسته و نام.")
+    p.push("pub struct AmanKey:")
+    p.push("    id: Int")
+    p.push("    name: Str")
+    p.push("")
+    p.push("fn aman_ok_name(name: Str) -> Str:")
+    p.push("    let n = bytes_len(bytes(name))")
+    p.push("    if n == 0 or n > AMAN_MAX_NAME:")
+    p.push("        return \"نام کلید باید بین ۱ و \" + str(AMAN_MAX_NAME) + \" بایت باشد\"")
+    p.push("    if contains(name, \"\\0\") or contains(name, \"\\n\"):")
+    p.push("        return \"نام کلید نویسهٔ صفر یا خط نو دارد\"")
+    p.push("    return \"\"")
+    p.push("")
+    p.push("fn aman_ok_secret(secret: Str) -> Str:")
+    p.push("    let n = bytes_len(bytes(secret))")
+    p.push("    if n == 0:")
+    p.push("        return \"راز خالی است\"")
+    p.push("    if n > AMAN_MAX_SECRET:")
+    p.push("        return \"راز بیش از \" + str(AMAN_MAX_SECRET) + \" بایت است\"")
+    p.push("    return \"\"")
+    p.push("")
+    p.push("# نگه‌داشتن راز تازه در حلقه‌کلید فرایند. شناسهٔ Next را هسته می‌دهد.")
+    p.push("pub unsafe fn aman_store(name: Str, secret: Str) -> Result[AmanKey, Str]:")
+    p.push("    let e1 = aman_ok_name(name)")
+    p.push("    if e1 != \"\":")
+    p.push("        return Err(e1)")
+    p.push("    let e2 = aman_ok_secret(secret)")
+    p.push("    if e2 != \"\":")
+    p.push("        return Err(e2)")
+    p.push("    let id = key_add(\"user\", name, secret)")
+    p.push("    if id <= 0:")
+    p.push("        return Err(\"نگه‌داشتن کلید در حلقه‌کلید هسته ممکن نشد\")")
+    p.push("    return Ok(AmanKey(id, name))")
+    p.push("")
+    p.push("# خواندن راز از روی دسته. کلید ناموجود، باطل‌شده یا جداشده Err می‌دهد.")
+    p.push("pub unsafe fn aman_load(k: AmanKey) -> Result[Str, Str]:")
+    p.push("    if k.id <= 0:")
+    p.push("        return Err(\"دستهٔ کلید معتبر نیست\")")
+    p.push("    let v = key_read(k.id)")
+    p.push("    if len(v) == 0:")
+    p.push("        return Err(\"کلید در دسترس نیست یا باطل شده است\")")
+    p.push("    return Ok(v)")
+    p.push("")
+    p.push("# برابر‌سنجی ثابت‌زمان رازِ خوانده‌شده با مقدار مورد انتظار.")
+    p.push("pub unsafe fn aman_verify(k: AmanKey, expected: Str) -> Bool:")
+    p.push("    match aman_load(k):")
+    p.push("        Ok(v):")
+    p.push("            return ct_equal_text(v, expected)")
+    p.push("        Err(e):")
+    p.push("            return false")
+    p.push("")
+    p.push("# اثرانگشت BLAKE3 راز (۶۴ نویسهٔ شانزده‌شانزدهی) بدون آشکارکردن خود راز.")
+    p.push("pub unsafe fn aman_fingerprint(k: AmanKey) -> Result[Str, Str]:")
+    p.push("    match aman_load(k):")
+    p.push("        Ok(v):")
+    p.push("            return Ok(hex_encode(blake3(text_bytes(v))))")
+    p.push("        Err(e):")
+    p.push("            return Err(e)")
+    p.push("")
+    p.push("# چرخش راز: به‌روزرسانی درجای همان کلید با راز تازه (KEYCTL_UPDATE = ۲ روی ۲۵۰).")
+    p.push("# پس از آن فقط راز تازه خواندنی است.")
+    p.push("pub unsafe fn aman_rotate(k: AmanKey, new_secret: Str) -> Result[Bool, Str]:")
+    p.push("    if k.id <= 0:")
+    p.push("        return Err(\"دستهٔ کلید معتبر نیست\")")
+    p.push("    let e = aman_ok_secret(new_secret)")
+    p.push("    if e != \"\":")
+    p.push("        return Err(e)")
+    p.push("    let n = bytes_len(bytes(new_secret))")
+    p.push("    let r = __syscall(250, 2, k.id, __ptr(new_secret), n, 0, 0)")
+    p.push("    if r != 0:")
+    p.push("        return Err(\"چرخش کلید ممکن نشد\")")
+    p.push("    return Ok(true)")
+    p.push("")
+    p.push("# باطل‌کردن کلید (KEYCTL_REVOKE = ۳ روی ۲۵۰): از این پس خواندنش ممکن نیست.")
+    p.push("pub unsafe fn aman_revoke(k: AmanKey) -> Result[Bool, Str]:")
+    p.push("    if k.id <= 0:")
+    p.push("        return Err(\"دستهٔ کلید معتبر نیست\")")
+    p.push("    let r = __syscall(250, 3, k.id, 0, 0, 0, 0)")
+    p.push("    if r != 0:")
+    p.push("        return Err(\"باطل‌کردن کلید ممکن نشد\")")
+    p.push("    return Ok(true)")
+    p.push("")
+    p.push("# جدا کردن کلید از حلقه‌کلید فرایند و آزاد کردنش؛ پس از آن خواندن Err می‌دهد.")
+    p.push("pub unsafe fn aman_unlink(k: AmanKey) -> Result[Bool, Str]:")
+    p.push("    if k.id <= 0:")
+    p.push("        return Err(\"دستهٔ کلید معتبر نیست\")")
+    p.push("    let r = key_unlink(k.id)")
+    p.push("    if r != 0:")
+    p.push("        return Err(\"جدا کردن کلید ممکن نشد\")")
+    p.push("    return Ok(true)")
+    p.push("")
+    p.push("# نام دستگاه‌های سخت‌افزاری نگهبانِ راز که روی این ماشین واقعاً حاضرند.")
+    p.push("# خالی یعنی هیچ پشتیبان سخت‌افزاری در دسترس نیست.")
+    p.push("pub unsafe fn aman_hw_backends() -> [Str]:")
+    p.push("    let paths = [")
+    p.push("        \"/dev/tpmrm0\", \"/dev/tpm0\",")
+    p.push("        \"/dev/sgx_enclave\", \"/dev/sgx_provision\",")
+    p.push("        \"/dev/tdx_guest\", \"/dev/sev\", \"/dev/sev-guest\",")
+    p.push("        \"/dev/tee0\", \"/dev/teepriv0\"")
+    p.push("    ]")
+    p.push("    var out: [Str] = []")
+    p.push("    for p in paths:")
+    p.push("        if file_ino(p) >= 0:")
+    p.push("            out.push(p)")
+    p.push("    return out")
+    p.push("")
+    p.push("pub unsafe fn aman_hw_available() -> Bool:")
+    p.push("    return len(aman_hw_backends()) > 0")
+    p.push("")
+    p.push("# مهر راز به سخت‌افزار (فقط اگر دستگاه واقعی باشد). بی دستگاه، Err صریح.")
+    p.push("pub unsafe fn aman_seal_hardware(name: Str, secret: Str) -> Result[Str, Str]:")
+    p.push("    let e1 = aman_ok_name(name)")
+    p.push("    if e1 != \"\":")
+    p.push("        return Err(e1)")
+    p.push("    let e2 = aman_ok_secret(secret)")
+    p.push("    if e2 != \"\":")
+    p.push("        return Err(e2)")
+    p.push("    if not aman_hw_available():")
+    p.push("        return Err(\"هیچ دستگاه نگهبان سخت‌افزاری (TPM/TEE) روی این ماشین نیست\")")
+    p.push("    return Err(\"مهر سخت‌افزاری روی این دستگاه پیاده نشده است\")")
+    p.push("")
+    return p.join("\n")
+
+fn emb_36() -> Str:
+    var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-13 (D-111): scripts/argon2-test.sh, 20 checks green with the vectors of RFC 9106 section 5 (also run by scripts/ci.sh).")
     p.push("# Argon2d, Argon2i and Argon2id (RFC 9106, version 0x13), written from the algorithm description of the RFC (sections 3.2 to 3.6)")
@@ -18698,7 +18984,7 @@ fn emb_34() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_35() -> Str:
+fn emb_37() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.audio (G2908, D-092): sound through the desktop's sound server (PulseAudio protocol, also spoken by PipeWire), on its")
@@ -19176,7 +19462,7 @@ fn emb_35() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_36() -> Str:
+fn emb_38() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Blowfish tables and bcrypt password verification (<https://www.usenix.org/legacy/events/usenix99/provos.html>).")
@@ -19550,7 +19836,348 @@ fn emb_36() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_37() -> Str:
+fn emb_39() -> Str:
+    var p: [Str] = []
+    p.push("# GhOGhNOOS — GhOGhNOOS License (LICENSE)")
+    p.push("# gh.biruni — S10: مرز امن برای فراخوانی کد بیرونی (FFI).")
+    p.push("# هر فراخوانی در فرزندی جدا انجام می‌شود که پیش از exec در سندباکس Landlock و seccomp")
+    p.push("# می‌رود (بدون شبکه، بدون ساختن فرزند، بدون دسترسی به مسیرهای جز فهرست صریح)، محیطش")
+    p.push("# از نو و تهی ساخته می‌شود، ورودی‌اش از پیش سنجیده می‌شود، خروجی‌اش سقف دارد و مهلت")
+    p.push("# دارد. مسیر برنامه، آرگومان‌ها، پوشه‌ها و اندازه‌ها پیش از هر فراخوانی اعتبارسنجی")
+    p.push("# می‌شوند و خطا به‌صورت Result برمی‌گردد، نه استثنا. اگر سندباکس در دسترس نباشد")
+    p.push("# فراخوانی بسته شکست می‌خورد (کد ۱۲۶) و کد بیرونی بی‌سندباکس اجرا نمی‌شود.")
+    p.push("import gh.os_linux")
+    p.push("import gh.blake3")
+    p.push("import gh.crypto")
+    p.push("")
+    p.push("global BIRUNI_MAX_ARGS = 64")
+    p.push("global BIRUNI_MAX_ARG_BYTES = 4096")
+    p.push("global BIRUNI_MAX_INPUT = 1048576")
+    p.push("global BIRUNI_MAX_OUTPUT = 1048576")
+    p.push("global BIRUNI_MAX_TIMEOUT_MS = 60000")
+    p.push("global BIRUNI_EXIT_SANDBOX = 126")
+    p.push("global BIRUNI_EXIT_NOEXEC = 127")
+    p.push("")
+    p.push("# خروجی یک فراخوانی: کد خروج یا شمارهٔ سیگنالی که فرزند را کشت، متن خروجی (خطای")
+    p.push("# استاندارد هم در همان آمده)، بریده‌شدن خروجی، مهلت‌خوردن و هش BLAKE3 خروجی.")
+    p.push("pub struct BiruniOut:")
+    p.push("    code: Int")
+    p.push("    signal: Int")
+    p.push("    output: Str")
+    p.push("    truncated: Bool")
+    p.push("    timed_out: Bool")
+    p.push("    digest: Str")
+    p.push("")
+    p.push("# سقف‌های پیمانه: [آرگومان، بایت هر آرگومان، ورودی، خروجی، مهلت (میلی‌ثانیه)]")
+    p.push("pub fn biruni_limits() -> [Int]:")
+    p.push("    return [BIRUNI_MAX_ARGS, BIRUNI_MAX_ARG_BYTES, BIRUNI_MAX_INPUT, BIRUNI_MAX_OUTPUT, BIRUNI_MAX_TIMEOUT_MS]")
+    p.push("")
+    p.push("fn biruni_has_dotdot(path: Str) -> Bool:")
+    p.push("    return contains(path, \"/../\") or ends_with(path, \"/..\") or path == \"..\"")
+    p.push("")
+    p.push("# اعتبارسنجی مسیر برنامه: مطلق، بی‌صفر و خط‌نو، بی‌«..»، فایل معمولیِ اجراشدنی.")
+    p.push("# متن خالی یعنی معتبر.")
+    p.push("pub unsafe fn biruni_check_program(path: Str) -> Str:")
+    p.push("    let n = bytes_len(bytes(path))")
+    p.push("    if n == 0:")
+    p.push("        return \"مسیر برنامه خالی است\"")
+    p.push("    if n > 4096:")
+    p.push("        return \"مسیر برنامه بیش از ۴۰۹۶ بایت است\"")
+    p.push("    if not starts_with(path, \"/\"):")
+    p.push("        return \"مسیر برنامه باید مطلق باشد\"")
+    p.push("    if contains(path, \"\\0\") or contains(path, \"\\n\"):")
+    p.push("        return \"مسیر برنامه نویسهٔ صفر یا خط نو دارد\"")
+    p.push("    if biruni_has_dotdot(path):")
+    p.push("        return \"مسیر برنامه «..» دارد\"")
+    p.push("    if not can_access(path, 1):")
+    p.push("        return \"برنامه اجراشدنی نیست: \" + path")
+    p.push("    if file_ino(path) < 0:")
+    p.push("        return \"برنامه وجود ندارد: \" + path")
+    p.push("    return \"\"")
+    p.push("")
+    p.push("# اعتبارسنجی آرگومان‌ها: شمار و اندازه سقف دارد و هیچ‌کدام نویسهٔ صفر یا خط نو ندارد.")
+    p.push("pub fn biruni_check_args(args: [Str]) -> Str:")
+    p.push("    if len(args) > BIRUNI_MAX_ARGS:")
+    p.push("        return \"شمار آرگومان‌ها بیش از \" + str(BIRUNI_MAX_ARGS) + \" است\"")
+    p.push("    for a in args:")
+    p.push("        if bytes_len(bytes(a)) > BIRUNI_MAX_ARG_BYTES:")
+    p.push("            return \"یک آرگومان بیش از \" + str(BIRUNI_MAX_ARG_BYTES) + \" بایت است\"")
+    p.push("        if contains(a, \"\\0\"):")
+    p.push("            return \"آرگومان نویسهٔ صفر دارد\"")
+    p.push("        if contains(a, \"\\n\"):")
+    p.push("            return \"آرگومان خط نو دارد\"")
+    p.push("    return \"\"")
+    p.push("")
+    p.push("# اعتبارسنجی فهرست پوشه‌ها (خط‌به‌خط): هر کدام مطلق، بی‌«..»، موجود و پوشه باشد.")
+    p.push("pub unsafe fn biruni_check_dirs(dirs: [Str], label: Str) -> Str:")
+    p.push("    for d in dirs:")
+    p.push("        if len(d) == 0:")
+    p.push("            continue")
+    p.push("        if not starts_with(d, \"/\"):")
+    p.push("            return label + \": پوشه باید مطلق باشد: \" + d")
+    p.push("        if contains(d, \"\\0\") or contains(d, \"\\n\"):")
+    p.push("            return label + \": پوشه نویسهٔ نامجاز دارد\"")
+    p.push("        if biruni_has_dotdot(d):")
+    p.push("            return label + \": پوشه «..» دارد: \" + d")
+    p.push("        if not is_dir(d):")
+    p.push("            return label + \": پوشه وجود ندارد: \" + d")
+    p.push("    return \"\"")
+    p.push("")
+    p.push("# پوشه‌های پیش‌فرض فقط‌خواندنی برای اجرای برنامهٔ سیستمی: کتابخانه‌ها و فرمان‌ها.")
+    p.push("# `/etc` عمداً نیست تا برنامهٔ بیرونی به پیکربندی و رازهای سیستم دست نبرد.")
+    p.push("pub fn biruni_std_ro() -> [Str]:")
+    p.push("    return [\"/usr\", \"/bin\", \"/lib\", \"/lib64\"]")
+    p.push("")
+    p.push("# متن خط‌به‌خط به فهرست")
+    p.push("pub fn biruni_lines(text: Str) -> [Str]:")
+    p.push("    if len(text) == 0:")
+    p.push("        return []")
+    p.push("    let parts = text.split(\"\\n\")")
+    p.push("    var out: [Str] = []")
+    p.push("    for p in parts:")
+    p.push("        if len(p) > 0:")
+    p.push("            out.push(p)")
+    p.push("    return out")
+    p.push("")
+    p.push("# یک دستور BPF هشت‌بایتی با دو پرش (jt/jf). کنار هم‌گذاری‌شده با `os_linux.bpf_insn`")
+    p.push("# که پرش ندارد؛ برای فیلتر seccomp پرش لازم است.")
+    p.push("unsafe fn biruni_bpf(prog: Str, i: Int, code: Int, jt: Int, jf: Int, k: Int):")
+    p.push("    let p = __ptr(prog) + i * 8")
+    p.push("    __pokeb(p, code & 255)")
+    p.push("    __pokeb(p + 1, (code >> 8) & 255)")
+    p.push("    __pokeb(p + 2, jt)")
+    p.push("    __pokeb(p + 3, jf)")
+    p.push("    __poke32(p + 4, k)")
+    p.push("")
+    p.push("# فهرست فراخوانی‌های ممنوع فرزند (شمارهٔ x86_64 اندازه‌گیری‌شده از هدر هسته): سوکت و")
+    p.push("# شبکه (۴۱ تا ۵۵، ۲۸۸)، نام‌گذاری فضای نام (۲۷۲، ۳۰۸ و ...)، ptrace/پرچم‌های ptrace")
+    p.push("# (۱۰۱، ۳۱۰، ۳۱۱، ۴۳۴، ۴۳۸)، بارگذاری ماژول و تغییر سیستم، کلیدهای هسته (۲۴۸ تا ۲۵۰)،")
+    p.push("# ساختن فرزند (۵۶، ۵۷، ۵۸، ۳۲۲، ۴۳۵) و تغییر زمان (۱۰۳، ۱۳۵).")
+    p.push("fn biruni_deny() -> [Int]:")
+    p.push("    return [")
+    p.push("        41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 288,")
+    p.push("        101, 310, 311, 434, 438,")
+    p.push("        105, 106, 113, 114, 116, 117, 119, 122, 123, 126, 155, 157, 161, 163, 165, 166, 167, 168, 169, 272, 308, 317,")
+    p.push("        175, 176, 246, 298, 313, 320, 321, 323, 425,")
+    p.push("        248, 249, 250,")
+    p.push("        303, 304,")
+    p.push("        56, 57, 58, 322, 435,")
+    p.push("        103, 135")
+    p.push("    ]")
+    p.push("")
+    p.push("# فیلتر seccomp: نخست معماری (x86_64 = ۰xC000003E؛ جزیرهٔ x32 با nr >= 0x40000000")
+    p.push("# کشته می‌شود)، پس هر شمارهٔ ممنوع ERRNO|EPERM (۰x۰۰۰۵۰۰۰۱) و بقیه ALLOW (۰x۷FFF0000).")
+    p.push("unsafe fn biruni_seccomp() -> Bool:")
+    p.push("    let deny = biruni_deny()")
+    p.push("    let n = len(deny)")
+    p.push("    let total = 7 + 2 * n")
+    p.push("    let prog = __buf(total * 8)")
+    p.push("    var i = 0")
+    p.push("    biruni_bpf(prog, i, 32, 0, 0, 4)")
+    p.push("    i = i + 1")
+    p.push("    biruni_bpf(prog, i, 21, 1, 0, 3221225534)")
+    p.push("    i = i + 1")
+    p.push("    biruni_bpf(prog, i, 6, 0, 0, 2147483648)")
+    p.push("    i = i + 1")
+    p.push("    biruni_bpf(prog, i, 32, 0, 0, 0)")
+    p.push("    i = i + 1")
+    p.push("    biruni_bpf(prog, i, 53, 0, 1, 1073741824)")
+    p.push("    i = i + 1")
+    p.push("    biruni_bpf(prog, i, 6, 0, 0, 2147483648)")
+    p.push("    i = i + 1")
+    p.push("    for nr in deny:")
+    p.push("        biruni_bpf(prog, i, 21, 0, 1, nr)")
+    p.push("        i = i + 1")
+    p.push("        biruni_bpf(prog, i, 6, 0, 0, 327681)")
+    p.push("        i = i + 1")
+    p.push("    biruni_bpf(prog, i, 6, 0, 0, 2147418112)")
+    p.push("    return seccomp_filter(prog, total) == 0")
+    p.push("")
+    p.push("# قفل کردن فرزند در سه لایه پیش از exec: بی‌امتیاز (no_new_privs)، Landlock روی")
+    p.push("# فهرست پوشه‌ها (فقط‌خواندنی: اجرا/خواندن؛ نوشتنی: همهٔ دسترسی‌ها) و فیلتر seccomp.")
+    p.push("# متن خالی یعنی همه برقرار شد؛ وگرنه نام لایهٔ ناموفق (\"nnp\"/\"landlock\"/\"seccomp\").")
+    p.push("unsafe fn biruni_sandbox_lock(ro_dirs: [Str], rw_dirs: [Str]) -> Str:")
+    p.push("    if no_new_privs() != 0:")
+    p.push("        return \"nnp\"")
+    p.push("    let abi = landlock_abi()")
+    p.push("    if abi < 1:")
+    p.push("        return \"landlock\"")
+    p.push("    var handled = 8191")
+    p.push("    if abi >= 2:")
+    p.push("        handled = handled + 8192 + 16384")
+    p.push("    if abi >= 3:")
+    p.push("        handled = handled + 32768")
+    p.push("    let rfd = landlock_ruleset(handled)")
+    p.push("    if rfd < 0:")
+    p.push("        return \"landlock\"")
+    p.push("    var ok = true")
+    p.push("    for d in ro_dirs:")
+    p.push("        if len(d) == 0:")
+    p.push("            continue")
+    p.push("        let c = d + \"\\0\"")
+    p.push("        let pfd = __syscall(257, -100, __ptr(c), 65536, 0, 0, 0)")
+    p.push("        if pfd < 0:")
+    p.push("            ok = false")
+    p.push("        else:")
+    p.push("            if landlock_allow(rfd, pfd, 13) != 0:")
+    p.push("                ok = false")
+    p.push("            close(pfd)")
+    p.push("    for d in rw_dirs:")
+    p.push("        if len(d) == 0:")
+    p.push("            continue")
+    p.push("        let c = d + \"\\0\"")
+    p.push("        let pfd = __syscall(257, -100, __ptr(c), 65536, 0, 0, 0)")
+    p.push("        if pfd < 0:")
+    p.push("            ok = false")
+    p.push("        else:")
+    p.push("            if landlock_allow(rfd, pfd, handled) != 0:")
+    p.push("                ok = false")
+    p.push("            close(pfd)")
+    p.push("    if ok:")
+    p.push("        if landlock_restrict(rfd) != 0:")
+    p.push("            ok = false")
+    p.push("    close(rfd)")
+    p.push("    if not ok:")
+    p.push("        return \"landlock\"")
+    p.push("    if not biruni_seccomp():")
+    p.push("        return \"seccomp\"")
+    p.push("    return \"\"")
+    p.push("")
+    p.push("# اجرای برنامهٔ بیرونی در فرزندِ جداشده و سندباکس‌شده.")
+    p.push("# ro_dirs/rw_dirs فهرست خط‌به‌خط پوشه‌های مجازند؛ بقیهٔ مسیرها برای فرزند بسته است.")
+    p.push("# token_hex اگر تهی نباشد باید با هش BLAKE3 خروجی برابر باشد وگرنه Err برمی‌گردد.")
+    p.push("pub unsafe fn biruni_run_checked(path: Str, args: [Str], input: Str,")
+    p.push("                                 ro_dirs: [Str], rw_dirs: [Str],")
+    p.push("                                 max_out: Int, timeout_ms: Int) -> Result[BiruniOut, Str]:")
+    p.push("    let e1 = biruni_check_program(path)")
+    p.push("    if e1 != \"\":")
+    p.push("        return Err(e1)")
+    p.push("    let e2 = biruni_check_args(args)")
+    p.push("    if e2 != \"\":")
+    p.push("        return Err(e2)")
+    p.push("    let e3 = biruni_check_dirs(ro_dirs, \"ro\")")
+    p.push("    if e3 != \"\":")
+    p.push("        return Err(e3)")
+    p.push("    let e4 = biruni_check_dirs(rw_dirs, \"rw\")")
+    p.push("    if e4 != \"\":")
+    p.push("        return Err(e4)")
+    p.push("    if bytes_len(bytes(input)) > BIRUNI_MAX_INPUT:")
+    p.push("        return Err(\"ورودی بیش از \" + str(BIRUNI_MAX_INPUT) + \" بایت است\")")
+    p.push("    if max_out <= 0 or max_out > BIRUNI_MAX_OUTPUT:")
+    p.push("        return Err(\"سقف خروجی باید بین ۱ و \" + str(BIRUNI_MAX_OUTPUT) + \" باشد\")")
+    p.push("    if timeout_ms <= 0 or timeout_ms > BIRUNI_MAX_TIMEOUT_MS:")
+    p.push("        return Err(\"مهلت باید بین ۱ و \" + str(BIRUNI_MAX_TIMEOUT_MS) + \" میلی‌ثانیه باشد\")")
+    p.push("")
+    p.push("    let tag = str(getpid()) + \"-\" + str(mono_ns())")
+    p.push("    let in_path = \"/tmp/biruni-\" + tag + \".in\"")
+    p.push("    let out_path = \"/tmp/biruni-\" + tag + \".out\"")
+    p.push("    let fi = open_write(in_path)")
+    p.push("    if fi < 0:")
+    p.push("        return Err(\"ساختن فایل ورودی موقت ممکن نشد\")")
+    p.push("    let w = write_all(fi, input)")
+    p.push("    close(fi)")
+    p.push("    if w != bytes_len(bytes(input)):")
+    p.push("        __syscall(87, __ptr(cstr(in_path)), 0, 0, 0, 0, 0)")
+    p.push("        return Err(\"نوشتن ورودی موقت ناقص ماند\")")
+    p.push("    let fo = open_write(out_path)")
+    p.push("    if fo < 0:")
+    p.push("        __syscall(87, __ptr(cstr(in_path)), 0, 0, 0, 0, 0)")
+    p.push("        return Err(\"ساختن فایل خروجی موقت ممکن نشد\")")
+    p.push("    close(fo)")
+    p.push("")
+    p.push("    let fdi = open_read(in_path)")
+    p.push("    let fdo = open_write(out_path)")
+    p.push("    if fdi < 0 or fdo < 0:")
+    p.push("        if fdi >= 0:")
+    p.push("            close(fdi)")
+    p.push("        if fdo >= 0:")
+    p.push("            close(fdo)")
+    p.push("        __syscall(87, __ptr(cstr(in_path)), 0, 0, 0, 0, 0)")
+    p.push("        __syscall(87, __ptr(cstr(out_path)), 0, 0, 0, 0, 0)")
+    p.push("        return Err(\"بازکردن فایل‌های موقت ممکن نشد\")")
+    p.push("")
+    p.push("    let pid = fork_child()")
+    p.push("    if pid < 0:")
+    p.push("        close(fdi)")
+    p.push("        close(fdo)")
+    p.push("        __syscall(87, __ptr(cstr(in_path)), 0, 0, 0, 0, 0)")
+    p.push("        __syscall(87, __ptr(cstr(out_path)), 0, 0, 0, 0, 0)")
+    p.push("        return Err(\"ساختن فرزند ممکن نشد\")")
+    p.push("    if pid == 0:")
+    p.push("        dup2_fd(fdi, 0)")
+    p.push("        dup2_fd(fdo, 1)")
+    p.push("        dup2_fd(fdo, 2)")
+    p.push("        close(fdi)")
+    p.push("        close(fdo)")
+    p.push("        let sb = biruni_sandbox_lock(ro_dirs, rw_dirs)")
+    p.push("        if sb != \"\":")
+    p.push("            exit_now(BIRUNI_EXIT_SANDBOX)")
+    p.push("        exec_env(path, args, [\"PATH=/usr/bin:/bin\", \"LC_ALL=C\"])")
+    p.push("        exit_now(BIRUNI_EXIT_NOEXEC)")
+    p.push("")
+    p.push("    close(fdi)")
+    p.push("    close(fdo)")
+    p.push("")
+    p.push("    let st = __buf(8)")
+    p.push("    __poke(__ptr(st), 0)")
+    p.push("    let start = mono_ns()")
+    p.push("    let limit_ns = timeout_ms * 1000000")
+    p.push("    var timed_out = false")
+    p.push("    var reaped = false")
+    p.push("    while not reaped:")
+    p.push("        let r = __syscall(61, pid, __ptr(st), 1, 0, 0, 0)")
+    p.push("        if r == pid:")
+    p.push("            reaped = true")
+    p.push("        elif r < 0:")
+    p.push("            reaped = true")
+    p.push("        else:")
+    p.push("            if mono_ns() - start >= limit_ns:")
+    p.push("                signal_to(pid, 9)")
+    p.push("                __syscall(61, pid, __ptr(st), 0, 0, 0, 0)")
+    p.push("                timed_out = true")
+    p.push("                reaped = true")
+    p.push("            else:")
+    p.push("                wait_ns(2000000)")
+    p.push("")
+    p.push("    let raw = __peek32(__ptr(st))")
+    p.push("    let lo = raw & 127")
+    p.push("    var code = 0")
+    p.push("    var sig = 0")
+    p.push("    if lo == 0:")
+    p.push("        code = (raw >> 8) & 255")
+    p.push("    else:")
+    p.push("        sig = lo")
+    p.push("")
+    p.push("    let total = file_size(out_path)")
+    p.push("    var out = \"\"")
+    p.push("    var truncated = false")
+    p.push("    if total > 0:")
+    p.push("        let ro_fd = open_read(out_path)")
+    p.push("        if ro_fd >= 0:")
+    p.push("            if total > max_out:")
+    p.push("                truncated = true")
+    p.push("                out = read_all(ro_fd, max_out)")
+    p.push("            else:")
+    p.push("                out = read_all(ro_fd, total)")
+    p.push("            close(ro_fd)")
+    p.push("    __syscall(87, __ptr(cstr(in_path)), 0, 0, 0, 0, 0)")
+    p.push("    __syscall(87, __ptr(cstr(out_path)), 0, 0, 0, 0, 0)")
+    p.push("")
+    p.push("    let digest = hex_encode(blake3(text_bytes(out)))")
+    p.push("    return Ok(BiruniOut(code, sig, out, truncated, timed_out, digest))")
+    p.push("")
+    p.push("# همان، با پوشه‌های پیش‌فرض سیستمی (فقط خواندن) و بدون پوشهٔ نوشتنی.")
+    p.push("pub unsafe fn biruni_run(path: Str, args: [Str], input: Str,")
+    p.push("                         max_out: Int, timeout_ms: Int) -> Result[BiruniOut, Str]:")
+    p.push("    return biruni_run_checked(path, args, input, biruni_std_ro(), [], max_out, timeout_ms)")
+    p.push("")
+    p.push("# مقایسهٔ ثابت‌زمان هش خروجی با هش مورد انتظار: قرارداد یکپارچگی خروجی FFI.")
+    p.push("pub fn biruni_digest_matches(out: BiruniOut, expected_hex: Str) -> Bool:")
+    p.push("    return ct_equal_text(out.digest, lower(expected_hex))")
+    p.push("")
+    return p.join("\n")
+
+fn emb_40() -> Str:
     var p: [Str] = []
     p.push("# عملیات بیتی روی عدد صحیح ۶۴بیتی")
     p.push("#   bit_and(a, b), bit_or(a, b), bit_xor(a, b)   # سه عمل دوتایی")
@@ -19827,7 +20454,7 @@ fn emb_37() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_38() -> Str:
+fn emb_41() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-13 (D-110): bash scripts/blake2-test.sh, 9 checks green with the vectors of RFC 7693 (also run by scripts/ci.sh).")
@@ -20071,7 +20698,7 @@ fn emb_38() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_39() -> Str:
+fn emb_42() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# BLAKE3 (hash of 32 bytes, extended output of any length, keyed hash and derive_key), written from the algorithm")
@@ -20449,7 +21076,7 @@ fn emb_39() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_40() -> Str:
+fn emb_43() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.collections: value-semantics containers (G212).")
@@ -21021,7 +21648,7 @@ fn emb_40() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_41() -> Str:
+fn emb_44() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Cryptography for TLS 1.3, written from the standards (D-075): SHA-256 (FIPS 180-4), HMAC (RFC 2104), HKDF (RFC 5869),")
@@ -22540,7 +23167,7 @@ fn emb_41() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_42() -> Str:
+fn emb_45() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.csv: خواندن و نوشتن CSV بر پایهٔ RFC 4180.")
@@ -23114,7 +23741,7 @@ fn emb_42() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_43() -> Str:
+fn emb_46() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# DEFLATE (RFC 1951), gzip (RFC 1952) and zlib (RFC 1950), written from the structure of the standards;")
@@ -24198,7 +24825,7 @@ fn emb_43() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_44() -> Str:
+fn emb_47() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS — GhOGhNOOS License (LICENSE). قفل درختی (G449): یک درخت مجازی با میلیون‌ها ریشه، شاخه و برگ و زنجیره‌ای")
     p.push("# از ابعاد کوآدریلیونی (۱۰^۱۵) که هر بعد فقط با باز شدن بعد پیشین ساخته می‌شود. کلید هر گره با هش کلیددار BLAKE3 از")
@@ -24437,7 +25064,7 @@ fn emb_44() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_45() -> Str:
+fn emb_48() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Ed25519 signatures (RFC 8032 5.1): key generation, sign and verify, written from RFC 8032 alone.")
@@ -24800,7 +25427,7 @@ fn emb_45() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_46() -> Str:
+fn emb_49() -> Str:
     var p: [Str] = []
     p.push("# کار روزمرهٔ فایل در یک جا: خواندن و نوشتن کل فایل، افزودن، کپی و جابه‌جایی، اندازه،")
     p.push("# نقشهٔ حافظه، قفل و")
@@ -25183,7 +25810,7 @@ fn emb_46() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_47() -> Str:
+fn emb_50() -> Str:
     var p: [Str] = []
     p.push("# هندسهٔ صفحهٔ صحیح: نقطه، فاصله، جهت، مساحت و درون‌سنجی")
     p.push("# نقطه جفت (x, y) است و چندضلعی فهرستی از نقطه‌ها: [[x0, y0], [x1, y1], ...]")
@@ -25515,7 +26142,7 @@ fn emb_47() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_48() -> Str:
+fn emb_51() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.graph: گراف جهت‌دار به شکل فهرست همسایگی و پیمایش‌های آن (G314 برش ۳۵۶ تا ۳۵۸).")
@@ -27079,7 +27706,7 @@ fn emb_48() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_49() -> Str:
+fn emb_52() -> Str:
     var p: [Str] = []
     p.push("# نقشهٔ تجزئه: کلید متنی، مقدار از هر نوع، با سبد‌های شماره‌دار")
     p.push("#   hash_str(k)                    # عدد تجزئهٔ کلید، همیشه نا‌منفی")
@@ -27325,7 +27952,7 @@ fn emb_49() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_50() -> Str:
+fn emb_53() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.http_server: سرور HTTP/1.1 روی سوکت‌های خود زبان (tcp_listen/tcp_accept/tcp_recv/tcp_send).")
@@ -27866,7 +28493,7 @@ fn emb_50() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_51() -> Str:
+fn emb_54() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.int: مرزهای Int و حسابِ بی‌سرریزِ ناخواسته (بند G202، بخش کتابخانه‌ای).")
@@ -28239,7 +28866,7 @@ fn emb_51() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_52() -> Str:
+fn emb_55() -> Str:
     var p: [Str] = []
     p.push("# بازهٔ بستهٔ عددی و کار با فهرست بازه‌ها")
     p.push("# بازه، فهرست دو عضوی [lo, hi] است با lo <= hi؛ بازهٔ تهی فهرست تهی است.")
@@ -28596,7 +29223,7 @@ fn emb_52() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_53() -> Str:
+fn emb_56() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.iter: lazy iterators (G209). An iterator is any value type whose method is")
@@ -28870,7 +29497,7 @@ fn emb_53() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_54() -> Str:
+fn emb_57() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11 (D-107): bash scripts/jpeg-test.sh, 17 checks green. The AC coefficients and the 3-component colour path are only exercised by a real picture.")
@@ -29484,7 +30111,7 @@ fn emb_54() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_55() -> Str:
+fn emb_58() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.json (moved from ide/, D-087): a full JSON reader (objects, arrays, strings with \\uXXXX and surrogate pairs, numbers,")
@@ -30270,7 +30897,7 @@ fn emb_55() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_56() -> Str:
+fn emb_59() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11 (D-108): scripts/kdf-test.sh, 11 checks green with the vectors of RFC 7914 (not the N = 16384 one; GH_KDF_FULL=1 runs it).")
@@ -30429,7 +31056,7 @@ fn emb_56() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_57() -> Str:
+fn emb_60() -> Str:
     var p: [Str] = []
     p.push("# gh.krypto — چابکی رمزنگاری و ترکیب پساکوانتومی (G1718/S19)")
     p.push("#")
@@ -30531,7 +31158,7 @@ fn emb_57() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_58() -> Str:
+fn emb_61() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.kv: ذخیره‌سازی پایدار کلید-مقدار روی یک پروندهٔ متنی، با کلیدهای مرتب.")
@@ -30780,7 +31407,7 @@ fn emb_58() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_59() -> Str:
+fn emb_62() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.lists: ساختن یک فهرست از فهرست دیگر، بی حلقهٔ دستی (G314 برش ۵).")
@@ -31608,7 +32235,7 @@ fn emb_59() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_60() -> Str:
+fn emb_63() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("import gh.strings")
@@ -32243,7 +32870,7 @@ fn emb_60() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_61() -> Str:
+fn emb_64() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.math: floating-point helpers that the core language keeps out of the compiler")
@@ -33387,7 +34014,7 @@ fn emb_61() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_62() -> Str:
+fn emb_65() -> Str:
     var p: [Str] = []
     p.push("# ماتریس صحیح: ساخت، جابه‌جایی، ضرب و دترمینان")
     p.push("# ماتریس، فهرستی از سطرها است و هر سطر فهرستی از اعداد؛ همهٔ سطرها هم‌دراز فرض می‌شوند.")
@@ -33924,7 +34551,7 @@ fn emb_62() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_63() -> Str:
+fn emb_66() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS — GhOGhNOOS License (LICENSE)")
     p.push("# gh.mem: explicit ownership wrappers (G307).")
@@ -33978,7 +34605,7 @@ fn emb_63() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_64() -> Str:
+fn emb_67() -> Str:
     var p: [Str] = []
     p.push("# gh.mikhi — نقش میخی: طرح‌های تزئینی و لایهٔ مقاوم‌سازی کد")
     p.push("#")
@@ -35316,7 +35943,7 @@ fn emb_64() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_65() -> Str:
+fn emb_68() -> Str:
     var p: [Str] = []
     p.push("# gh.mlkem — ML-KEM (FIPS 203)، کلید عمومی پساکوانتومی (KEM).")
     p.push("#")
@@ -35836,7 +36463,187 @@ fn emb_65() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_66() -> Str:
+fn emb_69() -> Str:
+    var p: [Str] = []
+    p.push("# GhOGhNOOS — GhOGhNOOS License (LICENSE)")
+    p.push("# gh.mohafez — S9: محفظه‌های حافظهٔ جدا درون یک فرایند (جداسازی در سطح صفحه).")
+    p.push("# هر محفظه چند صفحهٔ جدا با mmap است و همیشه با mprotect در حالت PROT_NONE مهروموم")
+    p.push("# می‌ماند. فقط محفظهٔ فعال — و فقط از راه رابط اعلام‌شده با بررسی محدوده و تراز —")
+    p.push("# خواندنی و نوشتنی است؛ هر دسترسی خام به محفظهٔ مهروموم یا محفظهٔ غیرفعال، خطای")
+    p.push("# صفحه (SIGSEGV) می‌دهد. ورود به یک محفظه، محفظهٔ فعال قبلی را مهروموم می‌کند.")
+    p.push("# محدودیت صادقانه: حفاظت با جدول صفحه‌ها (mprotect) است نه کلید محافظهٔ پردازنده")
+    p.push("# (pku) چون زبان دستور wrpkru ندارد؛ پس مرز از هسته می‌آید و برای یک رشته‌ای کافی")
+    p.push("# است، ولی کد unsafe درون همان تابع فعال را جدا نمی‌کند.")
+    p.push("import gh.os_linux")
+    p.push("")
+    p.push("global MOH_PAGE = 4096")
+    p.push("global MOH_MAX_PAGES = 4096")
+    p.push("global mh_addrs: [Int] = []")
+    p.push("global mh_lens: [Int] = []")
+    p.push("global mh_active = -1")
+    p.push("")
+    p.push("# دستهٔ محفظه: شناسه، شمار صفحه‌ها و اندازهٔ بایتی.")
+    p.push("pub struct Mohafez:")
+    p.push("    id: Int")
+    p.push("    pages: Int")
+    p.push("    size: Int")
+    p.push("")
+    p.push("pub fn mohafez_page_size() -> Int:")
+    p.push("    return MOH_PAGE")
+    p.push("")
+    p.push("fn mohafez_valid(m: Mohafez) -> Bool:")
+    p.push("    if m.id < 0 or m.id >= len(mh_addrs):")
+    p.push("        return false")
+    p.push("    if mh_addrs[m.id] == 0:")
+    p.push("        return false")
+    p.push("    if mh_lens[m.id] != m.size:")
+    p.push("        return false")
+    p.push("    return true")
+    p.push("")
+    p.push("# ساختن محفظهٔ تازه: نقشهٔ ناشناس، مهروموم فوری با PROT_NONE و ثبت در دفتر.")
+    p.push("pub unsafe fn mohafez_create(pages: Int) -> Result[Mohafez, Str]:")
+    p.push("    if pages < 1 or pages > MOH_MAX_PAGES:")
+    p.push("        return Err(\"شمار صفحه‌ها باید بین ۱ و \" + str(MOH_MAX_PAGES) + \" باشد\")")
+    p.push("    let size = pages * MOH_PAGE")
+    p.push("    let addr = mmap_anon(size)")
+    p.push("    if addr <= 0:")
+    p.push("        return Err(\"نقشه‌کردن حافظهٔ محفظه ممکن نشد\")")
+    p.push("    if protect(addr, size, 0) != 0:")
+    p.push("        unmap(addr, size)")
+    p.push("        return Err(\"مهروموم‌کردن محفظه ممکن نشد\")")
+    p.push("    let id = len(mh_addrs)")
+    p.push("    mh_addrs.push(addr)")
+    p.push("    mh_lens.push(size)")
+    p.push("    return Ok(Mohafez(id, pages, size))")
+    p.push("")
+    p.push("# شمار محفظه‌های زنده")
+    p.push("pub fn mohafez_count() -> Int:")
+    p.push("    var c = 0")
+    p.push("    for a in mh_addrs:")
+    p.push("        if a != 0:")
+    p.push("            c = c + 1")
+    p.push("    return c")
+    p.push("")
+    p.push("# شناسهٔ محفظهٔ فعال یا ۱- اگر هیچ محفظه‌ای فعال نیست.")
+    p.push("pub fn mohafez_active() -> Int:")
+    p.push("    return mh_active")
+    p.push("")
+    p.push("# آیا این محفظه فعال است؟ (فقط محفظهٔ فعال از راه رابط خواندنی/نوشتنی است)")
+    p.push("pub fn mohafez_is_active(m: Mohafez) -> Bool:")
+    p.push("    return mh_active == m.id and mohafez_valid(m)")
+    p.push("")
+    p.push("# ورود به محفظه: محفظهٔ فعال قبلی (اگر باشد) مهروموم و سپس این محفظه فقط برای")
+    p.push("# خواندن و نوشتن باز می‌شود.")
+    p.push("pub unsafe fn mohafez_enter(m: Mohafez) -> Result[Bool, Str]:")
+    p.push("    if not mohafez_valid(m):")
+    p.push("        return Err(\"محفظه معتبر نیست\")")
+    p.push("    if mh_active == m.id:")
+    p.push("        return Ok(true)")
+    p.push("    if mh_active >= 0:")
+    p.push("        protect(mh_addrs[mh_active], mh_lens[mh_active], 0)")
+    p.push("    if protect(mh_addrs[m.id], m.size, 3) != 0:")
+    p.push("        return Err(\"بازکردن محفظه ممکن نشد\")")
+    p.push("    mh_active = m.id")
+    p.push("    return Ok(true)")
+    p.push("")
+    p.push("# خروج از محفظه: مهروموم دوباره و هیچ محفظهٔ فعالی نمی‌ماند.")
+    p.push("pub unsafe fn mohafez_leave(m: Mohafez) -> Result[Bool, Str]:")
+    p.push("    if not mohafez_valid(m):")
+    p.push("        return Err(\"محفظه معتبر نیست\")")
+    p.push("    if mh_active != m.id:")
+    p.push("        return Err(\"این محفظه فعال نیست\")")
+    p.push("    protect(mh_addrs[m.id], m.size, 0)")
+    p.push("    mh_active = -1")
+    p.push("    return Ok(true)")
+    p.push("")
+    p.push("# رابط اعلام‌شده: نوشتن یک عدد ۶۴بیتی در جایگاه تراز‌شده و در محدودهٔ محفظهٔ فعال.")
+    p.push("pub unsafe fn mohafez_put(m: Mohafez, offset: Int, value: Int) -> Result[Bool, Str]:")
+    p.push("    if not mohafez_valid(m):")
+    p.push("        return Err(\"محفظه معتبر نیست\")")
+    p.push("    if mh_active != m.id:")
+    p.push("        return Err(\"محفظه فعال نیست\")")
+    p.push("    if offset < 0 or offset % 8 != 0 or offset + 8 > m.size:")
+    p.push("        return Err(\"جایگاه خارج از محدوده یا ناهم‌تراز است\")")
+    p.push("    __poke(mh_addrs[m.id] + offset, value)")
+    p.push("    return Ok(true)")
+    p.push("")
+    p.push("# رابط اعلام‌شده: خواندن یک عدد ۶۴بیتی از جایگاه تراز‌شدهٔ محفظهٔ فعال.")
+    p.push("pub unsafe fn mohafez_get(m: Mohafez, offset: Int) -> Result[Int, Str]:")
+    p.push("    if not mohafez_valid(m):")
+    p.push("        return Err(\"محفظه معتبر نیست\")")
+    p.push("    if mh_active != m.id:")
+    p.push("        return Err(\"محفظه فعال نیست\")")
+    p.push("    if offset < 0 or offset % 8 != 0 or offset + 8 > m.size:")
+    p.push("        return Err(\"جایگاه خارج از محدوده یا ناهم‌تراز است\")")
+    p.push("    return Ok(__peek(mh_addrs[m.id] + offset))")
+    p.push("")
+    p.push("# رابط اعلام‌شده: رونوشت بایت‌های یک متن در محفظهٔ فعال (با بررسی کامل محدوده).")
+    p.push("pub unsafe fn mohafez_put_text(m: Mohafez, offset: Int, data: Str) -> Result[Bool, Str]:")
+    p.push("    if not mohafez_valid(m):")
+    p.push("        return Err(\"محفظه معتبر نیست\")")
+    p.push("    if mh_active != m.id:")
+    p.push("        return Err(\"محفظه فعال نیست\")")
+    p.push("    let n = bytes_len(bytes(data))")
+    p.push("    if offset < 0 or offset + n > m.size:")
+    p.push("        return Err(\"محدودهٔ نوشتن بیرون از محفظه است\")")
+    p.push("    let base = mh_addrs[m.id]")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        __pokeb(base + offset + i, byte_at(data, i))")
+    p.push("        i = i + 1")
+    p.push("    return Ok(true)")
+    p.push("")
+    p.push("# رابط اعلام‌شده: خواندن n بایت از محفظهٔ فعال به‌صورت فهرست عددهای ۰ تا ۲۵۵.")
+    p.push("pub unsafe fn mohafez_get_bytes(m: Mohafez, offset: Int, n: Int) -> Result[[Int], Str]:")
+    p.push("    if not mohafez_valid(m):")
+    p.push("        return Err(\"محفظه معتبر نیست\")")
+    p.push("    if mh_active != m.id:")
+    p.push("        return Err(\"محفظه فعال نیست\")")
+    p.push("    if n < 0 or offset < 0 or offset + n > m.size:")
+    p.push("        return Err(\"محدودهٔ خواندن بیرون از محفظه است\")")
+    p.push("    let base = mh_addrs[m.id]")
+    p.push("    var out: [Int] = []")
+    p.push("    var i = 0")
+    p.push("    while i < n:")
+    p.push("        out.push(__peekb(base + offset + i) & 255)")
+    p.push("        i = i + 1")
+    p.push("    return Ok(out)")
+    p.push("")
+    p.push("# پاک‌کردن امن محفظهٔ فعال (نوشتن صفر روی همهٔ بایت‌ها) پیش از آزادسازی؛ محفظه پس از")
+    p.push("# این باید مهروموم یا نابود شود.")
+    p.push("pub unsafe fn mohafez_zero(m: Mohafez) -> Result[Bool, Str]:")
+    p.push("    if not mohafez_valid(m):")
+    p.push("        return Err(\"محفظه معتبر نیست\")")
+    p.push("    if mh_active != m.id:")
+    p.push("        return Err(\"محفظه فعال نیست\")")
+    p.push("    let base = mh_addrs[m.id]")
+    p.push("    var i = 0")
+    p.push("    while i < m.size:")
+    p.push("        __pokeb(base + i, 0)")
+    p.push("        i = i + 1")
+    p.push("    return Ok(true)")
+    p.push("")
+    p.push("# نابودکردن محفظهٔ غیرفعال: نقشه آزاد و شناسه از دفتر برداشته می‌شود.")
+    p.push("pub unsafe fn mohafez_destroy(m: Mohafez) -> Result[Bool, Str]:")
+    p.push("    if not mohafez_valid(m):")
+    p.push("        return Err(\"محفظه معتبر نیست\")")
+    p.push("    if mh_active == m.id:")
+    p.push("        return Err(\"محفظه فعال را نمی‌توان نابود کرد\")")
+    p.push("    unmap(mh_addrs[m.id], m.size)")
+    p.push("    mh_addrs[m.id] = 0")
+    p.push("    mh_lens[m.id] = 0")
+    p.push("    return Ok(true)")
+    p.push("")
+    p.push("# نشانی خام صفحهٔ نخست — فقط برای عیب‌یابی و شبیه‌سازی حملهٔ خام. کد معمولی از رابط")
+    p.push("# اعلام‌شده استفاده می‌کند؛ دسترسی خام به محفظهٔ مهروموم خطای صفحه می‌دهد.")
+    p.push("pub unsafe fn mohafez_address(m: Mohafez) -> Int:")
+    p.push("    if not mohafez_valid(m):")
+    p.push("        return 0")
+    p.push("    return mh_addrs[m.id]")
+    p.push("")
+    return p.join("\n")
+
+fn emb_70() -> Str:
     var p: [Str] = []
     p.push("# پول با واحد خرد: همه‌چیز عدد صحیح است، هیچ اعشاری در کار نیست")
     p.push("#   money_pow10(n)              # 10^n برای n >= 0 (n منفی ← ۱)")
@@ -36328,7 +37135,7 @@ fn emb_66() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_67() -> Str:
+fn emb_71() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.numeric: exact arithmetic that does not fit an Int (G218).")
@@ -37129,7 +37936,7 @@ fn emb_67() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_68() -> Str:
+fn emb_72() -> Str:
     var p: [Str] = []
     p.push("# gh.os_linux — فراخوانی سیستمی نوع‌دار روی شماره‌های ثابت معماری میزبان.")
     p.push("#")
@@ -40970,7 +41777,7 @@ fn emb_68() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_69() -> Str:
+fn emb_73() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# Tested 2026-11-11: RFC 6979 and RFC 5903 vectors, the ladder against gh.crypto's double-and-add, refusal of bad input; scripts/p256-check.sh and scripts/ci.sh green (D-105).")
@@ -41274,7 +42081,7 @@ fn emb_69() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_70() -> Str:
+fn emb_74() -> Str:
     var p: [Str] = []
     p.push("# gh.page — ساخت سند وب امن از داخل ققنوس (G310)")
     p.push("#")
@@ -41545,7 +42352,7 @@ fn emb_70() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_71() -> Str:
+fn emb_75() -> Str:
     var p: [Str] = []
     p.push("# اجرای فرایندها در یک جا: پیش‌زمینه، پس‌زمینه و پوشهٔ اجرا. هر چیز سطح‌پایین (لوله،")
     p.push("# `fork`، `execve`، `wait4`، `dup2`) در `gh.os_linux` است؛ این ماژول همان‌ها را به")
@@ -41681,7 +42488,7 @@ fn emb_71() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_72() -> Str:
+fn emb_76() -> Str:
     var p: [Str] = []
     p.push("# صف و پنجرهٔ لغزان روی فهرست‌ها")
     p.push("#   enqueue(q, x)              # افزودن به ته صف")
@@ -41904,7 +42711,7 @@ fn emb_72() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_73() -> Str:
+fn emb_77() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.rand: deterministic pseudo-random numbers (xoshiro256** seeded with SplitMix64) and helpers.")
@@ -42120,7 +42927,7 @@ fn emb_73() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_74() -> Str:
+fn emb_78() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.regex — الگوی نمطی در زمان خطی (G806).")
@@ -42870,7 +43677,7 @@ fn emb_74() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_75() -> Str:
+fn emb_79() -> Str:
     var p: [Str] = []
     p.push("# عملیات مجموعه‌ای روی فهرست‌ها با ترتیب پایدار")
     p.push("#   has_member(xs, x)          # آیا x در xs هست؟")
@@ -43090,7 +43897,7 @@ fn emb_75() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_76() -> Str:
+fn emb_80() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# NOT COMPILED AND NOT TESTED YET (written 2026-11-17 without being able to run the compiler). Run: bash scripts/sha3-test.sh")
@@ -43302,7 +44109,7 @@ fn emb_76() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_77() -> Str:
+fn emb_81() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.shared: one block of memory several values point at, with an explicit count (G307b).")
@@ -43452,7 +44259,7 @@ fn emb_77() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_78() -> Str:
+fn emb_82() -> Str:
     var p: [Str] = []
     p.push("# gh.site_style — شیوه‌نامهٔ صفحه‌های ققنوس در سایت، یک منبع برای همه (G312)")
     p.push("#")
@@ -44149,7 +44956,7 @@ fn emb_78() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_79() -> Str:
+fn emb_83() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.strings: کارهای متنی که self-language ندارد — پد کردن برای هم‌ترازی جدول،")
@@ -45305,7 +46112,7 @@ fn emb_79() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_80() -> Str:
+fn emb_84() -> Str:
     var p: [Str] = []
     p.push("# gh.style — سازندهٔ شیوه‌نامه برای صفحه‌های وب")
     p.push("#")
@@ -45341,7 +46148,7 @@ fn emb_80() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_81() -> Str:
+fn emb_85() -> Str:
     var p: [Str] = []
     p.push("# جدول متنی هم‌تراز: سرستون، خط جداکننده و سطرها با عرض نویسه (نه بایت)")
     p.push("#   max_len_col(rows, c)              # بلندترین خانهٔ ستون c")
@@ -46040,7 +46847,7 @@ fn emb_81() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_82() -> Str:
+fn emb_86() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.test: assertion‌ها، چیدمان (fixture)، آزمون ویژگی‌محور و آشفت‌سنجی (fuzz) روی زیرساخت")
@@ -46241,7 +47048,7 @@ fn emb_82() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_83() -> Str:
+fn emb_87() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.time: wall clock and calendars. The wall clock is CLOCK_REALTIME (`time_ms`), the")
@@ -47318,7 +48125,7 @@ fn emb_83() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_84() -> Str:
+fn emb_88() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TLS 1.3 (RFC 8446) client parts, written from the standard (D-076): key schedule (section 7), record protection")
@@ -48043,7 +48850,7 @@ fn emb_84() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_85() -> Str:
+fn emb_89() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# TOTP one-time codes (RFC 6238) with HMAC-SHA-1 and base32 (RFC 4648): 6 digits, 30-second steps, ±1 step drift.")
@@ -48216,7 +49023,7 @@ fn emb_85() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_86() -> Str:
+fn emb_90() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.unicode: Unicode text properties and segmentation (UAX #29) over the Unicode Character Database.")
@@ -49710,7 +50517,7 @@ fn emb_86() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_87() -> Str:
+fn emb_91() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# GENERATED by language/tools/gen_unicode.gh from the Unicode Character Database 18.0.0")
@@ -53409,7 +54216,7 @@ fn emb_87() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_88() -> Str:
+fn emb_92() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.units: units of measurement whose mismatches are compile errors (G219).")
@@ -53558,7 +54365,7 @@ fn emb_88() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_89() -> Str:
+fn emb_93() -> Str:
     var p: [Str] = []
     p.push("# gh.uri — تجزیهٔ نشانی وب (برش ۳۷۷)")
     p.push("#   uri_scheme(u)        # پیش از «://» یا خالی")
@@ -54179,7 +54986,7 @@ fn emb_89() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_90() -> Str:
+fn emb_94() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.web: HTTP/1.1 requests to http:// and https:// addresses (G110, D-083). https uses gh.tls: TLS 1.3 with the")
@@ -57263,7 +58070,7 @@ fn emb_90() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_91() -> Str:
+fn emb_95() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# X.509 certificates for TLS (D-077), from RFC 5280 / X.690 (DER): strict length/tree checks, system trust store,")
@@ -58523,7 +59330,7 @@ fn emb_91() -> Str:
     p.push("")
     return p.join("\n")
 
-fn emb_92() -> Str:
+fn emb_96() -> Str:
     var p: [Str] = []
     p.push("# GhOGhNOOS language — GhOGhNOOS license (LICENSE)")
     p.push("# gh.zstd — a standalone decoder of the Zstandard format (RFC 8878), written with the public string API only")
@@ -59493,11 +60300,11 @@ fn emb_92() -> Str:
     return p.join("\n")
 
 fn embedded_names() -> [Str]:
-    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/gh/argon2.gh", "lib/gh/audio.gh", "lib/gh/bcrypt.gh", "lib/gh/bits.gh", "lib/gh/blake2.gh", "lib/gh/blake3.gh", "lib/gh/collections.gh", "lib/gh/crypto.gh", "lib/gh/csv.gh", "lib/gh/deflate.gh", "lib/gh/derakht.gh", "lib/gh/ed25519.gh", "lib/gh/fs.gh", "lib/gh/geo.gh", "lib/gh/graph.gh", "lib/gh/hashmap.gh", "lib/gh/http_server.gh", "lib/gh/int.gh", "lib/gh/interval.gh", "lib/gh/iter.gh", "lib/gh/jpeg.gh", "lib/gh/json.gh", "lib/gh/kdf.gh", "lib/gh/krypto.gh", "lib/gh/kv.gh", "lib/gh/lists.gh", "lib/gh/locale.gh", "lib/gh/math.gh", "lib/gh/matrix.gh", "lib/gh/mem.gh", "lib/gh/mikhi.gh", "lib/gh/mlkem.gh", "lib/gh/money.gh", "lib/gh/numeric.gh", "lib/gh/os_linux.gh", "lib/gh/p256.gh", "lib/gh/page.gh", "lib/gh/process.gh", "lib/gh/queue.gh", "lib/gh/rand.gh", "lib/gh/regex.gh", "lib/gh/sets.gh", "lib/gh/sha3.gh", "lib/gh/shared.gh", "lib/gh/site_style.gh", "lib/gh/strings.gh", "lib/gh/style.gh", "lib/gh/table.gh", "lib/gh/test.gh", "lib/gh/time.gh", "lib/gh/tls.gh", "lib/gh/totp.gh", "lib/gh/unicode.gh", "lib/gh/unicode_data.gh", "lib/gh/units.gh", "lib/gh/uri.gh", "lib/gh/web.gh", "lib/gh/x509.gh", "lib/gh/zstd.gh"]
+    return ["compiler/prelude.gh", "compiler/fmt_text.gh", "compiler/unicode_tables.txt", "compiler/os_errors.txt", "i18n/ar.txt", "i18n/az.txt", "i18n/cs.txt", "i18n/de.txt", "i18n/el.txt", "i18n/en.txt", "i18n/es.txt", "i18n/fa.txt", "i18n/fr.txt", "i18n/he.txt", "i18n/hi.txt", "i18n/hu.txt", "i18n/id.txt", "i18n/it.txt", "i18n/ja.txt", "i18n/ko.txt", "i18n/nl.txt", "i18n/pl.txt", "i18n/pt.txt", "i18n/ro.txt", "i18n/ru.txt", "i18n/sv.txt", "i18n/sw.txt", "i18n/th.txt", "i18n/tr.txt", "i18n/uk.txt", "i18n/ur.txt", "i18n/vi.txt", "i18n/zh-CN.txt", "i18n/zh-TW.txt", "lib/gh/aghaz.gh", "lib/gh/aman.gh", "lib/gh/argon2.gh", "lib/gh/audio.gh", "lib/gh/bcrypt.gh", "lib/gh/biruni.gh", "lib/gh/bits.gh", "lib/gh/blake2.gh", "lib/gh/blake3.gh", "lib/gh/collections.gh", "lib/gh/crypto.gh", "lib/gh/csv.gh", "lib/gh/deflate.gh", "lib/gh/derakht.gh", "lib/gh/ed25519.gh", "lib/gh/fs.gh", "lib/gh/geo.gh", "lib/gh/graph.gh", "lib/gh/hashmap.gh", "lib/gh/http_server.gh", "lib/gh/int.gh", "lib/gh/interval.gh", "lib/gh/iter.gh", "lib/gh/jpeg.gh", "lib/gh/json.gh", "lib/gh/kdf.gh", "lib/gh/krypto.gh", "lib/gh/kv.gh", "lib/gh/lists.gh", "lib/gh/locale.gh", "lib/gh/math.gh", "lib/gh/matrix.gh", "lib/gh/mem.gh", "lib/gh/mikhi.gh", "lib/gh/mlkem.gh", "lib/gh/mohafez.gh", "lib/gh/money.gh", "lib/gh/numeric.gh", "lib/gh/os_linux.gh", "lib/gh/p256.gh", "lib/gh/page.gh", "lib/gh/process.gh", "lib/gh/queue.gh", "lib/gh/rand.gh", "lib/gh/regex.gh", "lib/gh/sets.gh", "lib/gh/sha3.gh", "lib/gh/shared.gh", "lib/gh/site_style.gh", "lib/gh/strings.gh", "lib/gh/style.gh", "lib/gh/table.gh", "lib/gh/test.gh", "lib/gh/time.gh", "lib/gh/tls.gh", "lib/gh/totp.gh", "lib/gh/unicode.gh", "lib/gh/unicode_data.gh", "lib/gh/units.gh", "lib/gh/uri.gh", "lib/gh/web.gh", "lib/gh/x509.gh", "lib/gh/zstd.gh"]
 
 # a mark that changes whenever any built-in file changes (the run cache uses it)
 fn embedded_stamp() -> Str:
-    return "635425948-741297814"
+    return "930731037-636713604"
 
 # the built-in copy of a data file ("" if there is none)
 fn embedded_text(name: Str) -> Str:
@@ -59569,122 +60376,130 @@ fn embedded_text(name: Str) -> Str:
         return emb_32()
     if name == "i18n/zh-TW.txt":
         return emb_33()
-    if name == "lib/gh/argon2.gh":
+    if name == "lib/gh/aghaz.gh":
         return emb_34()
-    if name == "lib/gh/audio.gh":
+    if name == "lib/gh/aman.gh":
         return emb_35()
-    if name == "lib/gh/bcrypt.gh":
+    if name == "lib/gh/argon2.gh":
         return emb_36()
-    if name == "lib/gh/bits.gh":
+    if name == "lib/gh/audio.gh":
         return emb_37()
-    if name == "lib/gh/blake2.gh":
+    if name == "lib/gh/bcrypt.gh":
         return emb_38()
-    if name == "lib/gh/blake3.gh":
+    if name == "lib/gh/biruni.gh":
         return emb_39()
-    if name == "lib/gh/collections.gh":
+    if name == "lib/gh/bits.gh":
         return emb_40()
-    if name == "lib/gh/crypto.gh":
+    if name == "lib/gh/blake2.gh":
         return emb_41()
-    if name == "lib/gh/csv.gh":
+    if name == "lib/gh/blake3.gh":
         return emb_42()
-    if name == "lib/gh/deflate.gh":
+    if name == "lib/gh/collections.gh":
         return emb_43()
-    if name == "lib/gh/derakht.gh":
+    if name == "lib/gh/crypto.gh":
         return emb_44()
-    if name == "lib/gh/ed25519.gh":
+    if name == "lib/gh/csv.gh":
         return emb_45()
-    if name == "lib/gh/fs.gh":
+    if name == "lib/gh/deflate.gh":
         return emb_46()
-    if name == "lib/gh/geo.gh":
+    if name == "lib/gh/derakht.gh":
         return emb_47()
-    if name == "lib/gh/graph.gh":
+    if name == "lib/gh/ed25519.gh":
         return emb_48()
-    if name == "lib/gh/hashmap.gh":
+    if name == "lib/gh/fs.gh":
         return emb_49()
-    if name == "lib/gh/http_server.gh":
+    if name == "lib/gh/geo.gh":
         return emb_50()
-    if name == "lib/gh/int.gh":
+    if name == "lib/gh/graph.gh":
         return emb_51()
-    if name == "lib/gh/interval.gh":
+    if name == "lib/gh/hashmap.gh":
         return emb_52()
-    if name == "lib/gh/iter.gh":
+    if name == "lib/gh/http_server.gh":
         return emb_53()
-    if name == "lib/gh/jpeg.gh":
+    if name == "lib/gh/int.gh":
         return emb_54()
-    if name == "lib/gh/json.gh":
+    if name == "lib/gh/interval.gh":
         return emb_55()
-    if name == "lib/gh/kdf.gh":
+    if name == "lib/gh/iter.gh":
         return emb_56()
-    if name == "lib/gh/krypto.gh":
+    if name == "lib/gh/jpeg.gh":
         return emb_57()
-    if name == "lib/gh/kv.gh":
+    if name == "lib/gh/json.gh":
         return emb_58()
-    if name == "lib/gh/lists.gh":
+    if name == "lib/gh/kdf.gh":
         return emb_59()
-    if name == "lib/gh/locale.gh":
+    if name == "lib/gh/krypto.gh":
         return emb_60()
-    if name == "lib/gh/math.gh":
+    if name == "lib/gh/kv.gh":
         return emb_61()
-    if name == "lib/gh/matrix.gh":
+    if name == "lib/gh/lists.gh":
         return emb_62()
-    if name == "lib/gh/mem.gh":
+    if name == "lib/gh/locale.gh":
         return emb_63()
-    if name == "lib/gh/mikhi.gh":
+    if name == "lib/gh/math.gh":
         return emb_64()
-    if name == "lib/gh/mlkem.gh":
+    if name == "lib/gh/matrix.gh":
         return emb_65()
-    if name == "lib/gh/money.gh":
+    if name == "lib/gh/mem.gh":
         return emb_66()
-    if name == "lib/gh/numeric.gh":
+    if name == "lib/gh/mikhi.gh":
         return emb_67()
-    if name == "lib/gh/os_linux.gh":
+    if name == "lib/gh/mlkem.gh":
         return emb_68()
-    if name == "lib/gh/p256.gh":
+    if name == "lib/gh/mohafez.gh":
         return emb_69()
-    if name == "lib/gh/page.gh":
+    if name == "lib/gh/money.gh":
         return emb_70()
-    if name == "lib/gh/process.gh":
+    if name == "lib/gh/numeric.gh":
         return emb_71()
-    if name == "lib/gh/queue.gh":
+    if name == "lib/gh/os_linux.gh":
         return emb_72()
-    if name == "lib/gh/rand.gh":
+    if name == "lib/gh/p256.gh":
         return emb_73()
-    if name == "lib/gh/regex.gh":
+    if name == "lib/gh/page.gh":
         return emb_74()
-    if name == "lib/gh/sets.gh":
+    if name == "lib/gh/process.gh":
         return emb_75()
-    if name == "lib/gh/sha3.gh":
+    if name == "lib/gh/queue.gh":
         return emb_76()
-    if name == "lib/gh/shared.gh":
+    if name == "lib/gh/rand.gh":
         return emb_77()
-    if name == "lib/gh/site_style.gh":
+    if name == "lib/gh/regex.gh":
         return emb_78()
-    if name == "lib/gh/strings.gh":
+    if name == "lib/gh/sets.gh":
         return emb_79()
-    if name == "lib/gh/style.gh":
+    if name == "lib/gh/sha3.gh":
         return emb_80()
-    if name == "lib/gh/table.gh":
+    if name == "lib/gh/shared.gh":
         return emb_81()
-    if name == "lib/gh/test.gh":
+    if name == "lib/gh/site_style.gh":
         return emb_82()
-    if name == "lib/gh/time.gh":
+    if name == "lib/gh/strings.gh":
         return emb_83()
-    if name == "lib/gh/tls.gh":
+    if name == "lib/gh/style.gh":
         return emb_84()
-    if name == "lib/gh/totp.gh":
+    if name == "lib/gh/table.gh":
         return emb_85()
-    if name == "lib/gh/unicode.gh":
+    if name == "lib/gh/test.gh":
         return emb_86()
-    if name == "lib/gh/unicode_data.gh":
+    if name == "lib/gh/time.gh":
         return emb_87()
-    if name == "lib/gh/units.gh":
+    if name == "lib/gh/tls.gh":
         return emb_88()
-    if name == "lib/gh/uri.gh":
+    if name == "lib/gh/totp.gh":
         return emb_89()
-    if name == "lib/gh/web.gh":
+    if name == "lib/gh/unicode.gh":
         return emb_90()
-    if name == "lib/gh/x509.gh":
+    if name == "lib/gh/unicode_data.gh":
         return emb_91()
-    if name == "lib/gh/zstd.gh":
+    if name == "lib/gh/units.gh":
         return emb_92()
+    if name == "lib/gh/uri.gh":
+        return emb_93()
+    if name == "lib/gh/web.gh":
+        return emb_94()
+    if name == "lib/gh/x509.gh":
+        return emb_95()
+    if name == "lib/gh/zstd.gh":
+        return emb_96()
     return ""

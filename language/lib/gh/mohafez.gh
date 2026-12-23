@@ -1,0 +1,175 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE)
+# gh.mohafez — S9: محفظه‌های حافظهٔ جدا درون یک فرایند (جداسازی در سطح صفحه).
+# هر محفظه چند صفحهٔ جدا با mmap است و همیشه با mprotect در حالت PROT_NONE مهروموم
+# می‌ماند. فقط محفظهٔ فعال — و فقط از راه رابط اعلام‌شده با بررسی محدوده و تراز —
+# خواندنی و نوشتنی است؛ هر دسترسی خام به محفظهٔ مهروموم یا محفظهٔ غیرفعال، خطای
+# صفحه (SIGSEGV) می‌دهد. ورود به یک محفظه، محفظهٔ فعال قبلی را مهروموم می‌کند.
+# محدودیت صادقانه: حفاظت با جدول صفحه‌ها (mprotect) است نه کلید محافظهٔ پردازنده
+# (pku) چون زبان دستور wrpkru ندارد؛ پس مرز از هسته می‌آید و برای یک رشته‌ای کافی
+# است، ولی کد unsafe درون همان تابع فعال را جدا نمی‌کند.
+import gh.os_linux
+
+global MOH_PAGE = 4096
+global MOH_MAX_PAGES = 4096
+global mh_addrs: [Int] = []
+global mh_lens: [Int] = []
+global mh_active = -1
+
+# دستهٔ محفظه: شناسه، شمار صفحه‌ها و اندازهٔ بایتی.
+pub struct Mohafez:
+    id: Int
+    pages: Int
+    size: Int
+
+pub fn mohafez_page_size() -> Int:
+    return MOH_PAGE
+
+fn mohafez_valid(m: Mohafez) -> Bool:
+    if m.id < 0 or m.id >= len(mh_addrs):
+        return false
+    if mh_addrs[m.id] == 0:
+        return false
+    if mh_lens[m.id] != m.size:
+        return false
+    return true
+
+# ساختن محفظهٔ تازه: نقشهٔ ناشناس، مهروموم فوری با PROT_NONE و ثبت در دفتر.
+pub unsafe fn mohafez_create(pages: Int) -> Result[Mohafez, Str]:
+    if pages < 1 or pages > MOH_MAX_PAGES:
+        return Err("شمار صفحه‌ها باید بین ۱ و " + str(MOH_MAX_PAGES) + " باشد")
+    let size = pages * MOH_PAGE
+    let addr = mmap_anon(size)
+    if addr <= 0:
+        return Err("نقشه‌کردن حافظهٔ محفظه ممکن نشد")
+    if protect(addr, size, 0) != 0:
+        unmap(addr, size)
+        return Err("مهروموم‌کردن محفظه ممکن نشد")
+    let id = len(mh_addrs)
+    mh_addrs.push(addr)
+    mh_lens.push(size)
+    return Ok(Mohafez(id, pages, size))
+
+# شمار محفظه‌های زنده
+pub fn mohafez_count() -> Int:
+    var c = 0
+    for a in mh_addrs:
+        if a != 0:
+            c = c + 1
+    return c
+
+# شناسهٔ محفظهٔ فعال یا ۱- اگر هیچ محفظه‌ای فعال نیست.
+pub fn mohafez_active() -> Int:
+    return mh_active
+
+# آیا این محفظه فعال است؟ (فقط محفظهٔ فعال از راه رابط خواندنی/نوشتنی است)
+pub fn mohafez_is_active(m: Mohafez) -> Bool:
+    return mh_active == m.id and mohafez_valid(m)
+
+# ورود به محفظه: محفظهٔ فعال قبلی (اگر باشد) مهروموم و سپس این محفظه فقط برای
+# خواندن و نوشتن باز می‌شود.
+pub unsafe fn mohafez_enter(m: Mohafez) -> Result[Bool, Str]:
+    if not mohafez_valid(m):
+        return Err("محفظه معتبر نیست")
+    if mh_active == m.id:
+        return Ok(true)
+    if mh_active >= 0:
+        protect(mh_addrs[mh_active], mh_lens[mh_active], 0)
+    if protect(mh_addrs[m.id], m.size, 3) != 0:
+        return Err("بازکردن محفظه ممکن نشد")
+    mh_active = m.id
+    return Ok(true)
+
+# خروج از محفظه: مهروموم دوباره و هیچ محفظهٔ فعالی نمی‌ماند.
+pub unsafe fn mohafez_leave(m: Mohafez) -> Result[Bool, Str]:
+    if not mohafez_valid(m):
+        return Err("محفظه معتبر نیست")
+    if mh_active != m.id:
+        return Err("این محفظه فعال نیست")
+    protect(mh_addrs[m.id], m.size, 0)
+    mh_active = -1
+    return Ok(true)
+
+# رابط اعلام‌شده: نوشتن یک عدد ۶۴بیتی در جایگاه تراز‌شده و در محدودهٔ محفظهٔ فعال.
+pub unsafe fn mohafez_put(m: Mohafez, offset: Int, value: Int) -> Result[Bool, Str]:
+    if not mohafez_valid(m):
+        return Err("محفظه معتبر نیست")
+    if mh_active != m.id:
+        return Err("محفظه فعال نیست")
+    if offset < 0 or offset % 8 != 0 or offset + 8 > m.size:
+        return Err("جایگاه خارج از محدوده یا ناهم‌تراز است")
+    __poke(mh_addrs[m.id] + offset, value)
+    return Ok(true)
+
+# رابط اعلام‌شده: خواندن یک عدد ۶۴بیتی از جایگاه تراز‌شدهٔ محفظهٔ فعال.
+pub unsafe fn mohafez_get(m: Mohafez, offset: Int) -> Result[Int, Str]:
+    if not mohafez_valid(m):
+        return Err("محفظه معتبر نیست")
+    if mh_active != m.id:
+        return Err("محفظه فعال نیست")
+    if offset < 0 or offset % 8 != 0 or offset + 8 > m.size:
+        return Err("جایگاه خارج از محدوده یا ناهم‌تراز است")
+    return Ok(__peek(mh_addrs[m.id] + offset))
+
+# رابط اعلام‌شده: رونوشت بایت‌های یک متن در محفظهٔ فعال (با بررسی کامل محدوده).
+pub unsafe fn mohafez_put_text(m: Mohafez, offset: Int, data: Str) -> Result[Bool, Str]:
+    if not mohafez_valid(m):
+        return Err("محفظه معتبر نیست")
+    if mh_active != m.id:
+        return Err("محفظه فعال نیست")
+    let n = bytes_len(bytes(data))
+    if offset < 0 or offset + n > m.size:
+        return Err("محدودهٔ نوشتن بیرون از محفظه است")
+    let base = mh_addrs[m.id]
+    var i = 0
+    while i < n:
+        __pokeb(base + offset + i, byte_at(data, i))
+        i = i + 1
+    return Ok(true)
+
+# رابط اعلام‌شده: خواندن n بایت از محفظهٔ فعال به‌صورت فهرست عددهای ۰ تا ۲۵۵.
+pub unsafe fn mohafez_get_bytes(m: Mohafez, offset: Int, n: Int) -> Result[[Int], Str]:
+    if not mohafez_valid(m):
+        return Err("محفظه معتبر نیست")
+    if mh_active != m.id:
+        return Err("محفظه فعال نیست")
+    if n < 0 or offset < 0 or offset + n > m.size:
+        return Err("محدودهٔ خواندن بیرون از محفظه است")
+    let base = mh_addrs[m.id]
+    var out: [Int] = []
+    var i = 0
+    while i < n:
+        out.push(__peekb(base + offset + i) & 255)
+        i = i + 1
+    return Ok(out)
+
+# پاک‌کردن امن محفظهٔ فعال (نوشتن صفر روی همهٔ بایت‌ها) پیش از آزادسازی؛ محفظه پس از
+# این باید مهروموم یا نابود شود.
+pub unsafe fn mohafez_zero(m: Mohafez) -> Result[Bool, Str]:
+    if not mohafez_valid(m):
+        return Err("محفظه معتبر نیست")
+    if mh_active != m.id:
+        return Err("محفظه فعال نیست")
+    let base = mh_addrs[m.id]
+    var i = 0
+    while i < m.size:
+        __pokeb(base + i, 0)
+        i = i + 1
+    return Ok(true)
+
+# نابودکردن محفظهٔ غیرفعال: نقشه آزاد و شناسه از دفتر برداشته می‌شود.
+pub unsafe fn mohafez_destroy(m: Mohafez) -> Result[Bool, Str]:
+    if not mohafez_valid(m):
+        return Err("محفظه معتبر نیست")
+    if mh_active == m.id:
+        return Err("محفظه فعال را نمی‌توان نابود کرد")
+    unmap(mh_addrs[m.id], m.size)
+    mh_addrs[m.id] = 0
+    mh_lens[m.id] = 0
+    return Ok(true)
+
+# نشانی خام صفحهٔ نخست — فقط برای عیب‌یابی و شبیه‌سازی حملهٔ خام. کد معمولی از رابط
+# اعلام‌شده استفاده می‌کند؛ دسترسی خام به محفظهٔ مهروموم خطای صفحه می‌دهد.
+pub unsafe fn mohafez_address(m: Mohafez) -> Int:
+    if not mohafez_valid(m):
+        return 0
+    return mh_addrs[m.id]

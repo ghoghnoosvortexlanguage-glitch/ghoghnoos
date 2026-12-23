@@ -1,0 +1,139 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE)
+# gh.aghaz — S18: زنجیرهٔ بوت امضا‌شده و اندازه‌گیری زنجیره‌ای.
+# هر مرحلهٔ بوت (هسته، آغازگر، مرحلهٔ بعدی) با BLAKE3 هش می‌شود و امضای Ed25519 آن
+# روی پیوند زنجیره‌ای (نسخه، شمار مرحله، هش مرحلهٔ پیشین، هش همین مرحله) است؛ پس
+# جابه‌جایی، حذف، دست‌کاری یا امضای مرحلهٔ دیگر برای همان جایگاه زنجیره را می‌شکند.
+# اندازه‌گیری زنجیره‌ای (شبیه گسترش یک ثبات اندازه‌گیری) از ۳۲ بایت صفر شروع می‌شود و
+# با هر مرحله pcr = BLAKE3(pcr || hash(stage)) می‌شود. شمار نسخه پاد‌بازگشت است:
+# تأییدکننده نسخهٔ پایین‌تر از سقف ذخیره‌شده را رد می‌کند.
+# محدودیت صادقانه: زنجیره در حافظه ساخته و تأیید می‌شود و امضای UEFI/بوت‌لودر
+# سخت‌افزاری در اینجا نیست؛ دستگاه TPM روی این ماشین نیست، پس گسترش در ثبات واقعی
+# TPM آزموده نشده و `aghaz_tpm_extend` بی دستگاه با Err صریح رد می‌شود.
+import gh.ed25519
+import gh.blake3
+import gh.crypto
+import gh.os_linux
+
+global AGHAZ_MAX_STAGES = 64
+global AGHAZ_GENESIS = "aghaz|genesis"
+
+# زنجیرهٔ امضا‌شدهٔ مراحل بوت: متن هر مرحله، هش شانزده‌شانزدهی هر مرحله، امضای
+# ۶۴بایتی هر مرحله، ثبات اندازه‌گیری نهایی و شمار نسخهٔ پاد‌بازگشت.
+pub struct AghazChain:
+    stages: [Str]
+    hashes: [Str]
+    sigs: [[Int]]
+    pcr: Str
+    version: Int
+
+fn aghaz_zero_pcr() -> [Int]:
+    var p: [Int] = []
+    var i = 0
+    while i < 32:
+        p.push(0)
+        i = i + 1
+    return p
+
+# هش BLAKE3 بایت‌های یک مرحله (۳۲ بایت).
+pub fn aghaz_stage_hash(stage: Str) -> [Int]:
+    return blake3(text_bytes(stage))
+
+# گسترش ثبات اندازه‌گیری با یک هش مرحله: pcr = BLAKE3(pcr || h).
+pub fn aghaz_measure(pcr: [Int], h: [Int]) -> [Int]:
+    var joined: [Int] = []
+    for b in pcr:
+        joined.push(b & 255)
+    for b in h:
+        joined.push(b & 255)
+    return blake3(joined)
+
+# پیام امضاشدهٔ مرحله (i از ۱) — یک جایگاه مشترک برای امضا و تأیید.
+pub fn aghaz_stage_message(version: Int, index: Int, prev_hex: Str, h_hex: Str) -> Str:
+    return "aghaz|boot|v=" + str(version) + "|i=" + str(index) + "|prev=" + prev_hex + "|stage=" + h_hex
+
+# اندازه‌گیری مورد انتظار مراحل (بی نیاز از کلید و امضا): زنجیرهٔ BLAKE3 مراحل.
+pub fn aghaz_expected_pcr(stages: [Str]) -> Str:
+    var pcr = aghaz_zero_pcr()
+    for s in stages:
+        pcr = aghaz_measure(pcr, aghaz_stage_hash(s))
+    return hex_encode(pcr)
+
+# امضای زنجیرهٔ مراحل با کلید خصوصی (۳۲ بایت) و شمار نسخه (۱ تا ۹۹۹۹۹۹۹۹۹).
+# مراحل ۱ تا ۶۴ تا، هر کدام کمتر از ۱۶ مگابایت.
+pub fn aghaz_sign_chain(seed: [Int], stages: [Str], version: Int) -> Result[AghazChain, Str]:
+    if len(seed) != 32:
+        return Err("کلید خصوصی باید ۳۲ بایت باشد")
+    if version < 1 or version > 999999999:
+        return Err("شمار نسخه باید بین ۱ و ۹۹۹۹۹۹۹۹۹ باشد")
+    let n = len(stages)
+    if n < 1 or n > AGHAZ_MAX_STAGES:
+        return Err("شمار مراحل باید بین ۱ و " + str(AGHAZ_MAX_STAGES) + " باشد")
+    var hashes: [Str] = []
+    var sigs: [[Int]] = []
+    var pcr = aghaz_zero_pcr()
+    var prev = AGHAZ_GENESIS
+    var i = 0
+    while i < n:
+        let stage = stages[i]
+        if bytes_len(bytes(stage)) > 16777216:
+            return Err("مرحلهٔ " + str(i + 1) + " بیش از ۱۶ مگابایت است")
+        let h = aghaz_stage_hash(stage)
+        let hh = hex_encode(h)
+        let msg = aghaz_stage_message(version, i + 1, prev, hh)
+        let sig = ed_sign(seed, text_bytes(msg))
+        if len(sig) != 64:
+            return Err("امضای مرحلهٔ " + str(i + 1) + " ساخته نشد")
+        hashes.push(hh)
+        sigs.push(sig)
+        pcr = aghaz_measure(pcr, h)
+        prev = hh
+        i = i + 1
+    return Ok(AghazChain(stages, hashes, sigs, hex_encode(pcr), version))
+
+pub fn aghaz_count(chain: AghazChain) -> Int:
+    return len(chain.stages)
+
+# تأیید کامل زنجیره با کلید عمومی (۳۲ بایت) و سقف نسخهٔ پاد‌بازگشت.
+# درستی: Ok(ثبات اندازه‌گیری نهایی)؛ هر دست‌کاری، جابه‌جایی، حذف، امضای بیگانه یا
+# نسخهٔ کهنه Err می‌دهد.
+pub fn aghaz_verify(pub: [Int], chain: AghazChain, version_min: Int) -> Result[Str, Str]:
+    if len(pub) != 32:
+        return Err("کلید عمومی باید ۳۲ بایت باشد")
+    if chain.version < 1:
+        return Err("شمار نسخهٔ زنجیره نامعتبر است")
+    if chain.version < version_min:
+        return Err("بازگشت نسخه: " + str(chain.version) + " کمتر از " + str(version_min) + " است")
+    let n = len(chain.stages)
+    if n < 1 or n > AGHAZ_MAX_STAGES:
+        return Err("شمار مراحل زنجیره نامعتبر است")
+    if len(chain.hashes) != n or len(chain.sigs) != n:
+        return Err("بلندی هش‌ها یا امضاها با مراحل یکی نیست")
+    var pcr = aghaz_zero_pcr()
+    var prev = AGHAZ_GENESIS
+    var i = 0
+    while i < n:
+        let h = aghaz_stage_hash(chain.stages[i])
+        let hh = hex_encode(h)
+        if chain.hashes[i] != hh:
+            return Err("دست‌کاری در مرحلهٔ " + str(i + 1) + ": هش نمی‌خواند")
+        let msg = aghaz_stage_message(chain.version, i + 1, prev, hh)
+        if not ed_verify(pub, text_bytes(msg), chain.sigs[i]):
+            return Err("امضای مرحلهٔ " + str(i + 1) + " نامعتبر است")
+        pcr = aghaz_measure(pcr, h)
+        prev = hh
+        i = i + 1
+    let final_hex = hex_encode(pcr)
+    if not ct_equal_text(chain.pcr, final_hex):
+        return Err("ثبات اندازه‌گیری با زنجیره نمی‌خواند")
+    return Ok(final_hex)
+
+# آیا دستگاه TPM واقعی روی این ماشین حاضر است؟
+pub unsafe fn aghaz_tpm_available() -> Bool:
+    return file_ino("/dev/tpmrm0") >= 0 or file_ino("/dev/tpm0") >= 0
+
+# گسترش ثبات اندازه‌گیری واقعی TPM (PCR). بی دستگاه TPM با Err صریح رد می‌شود؛
+# مسیر سخت‌افزاری روی این ماشین آزموده نشده و به‌عنوان پیاده‌نشده اعلام می‌شود.
+pub unsafe fn aghaz_tpm_extend(chain: AghazChain) -> Result[Str, Str]:
+    if not aghaz_tpm_available():
+        return Err("هیچ دستگاه TPM روی این ماشین نیست")
+    return Err("گسترش ثبات سخت‌افزاری TPM روی این ماشین پیاده نشده است")

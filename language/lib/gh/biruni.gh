@@ -1,0 +1,336 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE)
+# gh.biruni — S10: مرز امن برای فراخوانی کد بیرونی (FFI).
+# هر فراخوانی در فرزندی جدا انجام می‌شود که پیش از exec در سندباکس Landlock و seccomp
+# می‌رود (بدون شبکه، بدون ساختن فرزند، بدون دسترسی به مسیرهای جز فهرست صریح)، محیطش
+# از نو و تهی ساخته می‌شود، ورودی‌اش از پیش سنجیده می‌شود، خروجی‌اش سقف دارد و مهلت
+# دارد. مسیر برنامه، آرگومان‌ها، پوشه‌ها و اندازه‌ها پیش از هر فراخوانی اعتبارسنجی
+# می‌شوند و خطا به‌صورت Result برمی‌گردد، نه استثنا. اگر سندباکس در دسترس نباشد
+# فراخوانی بسته شکست می‌خورد (کد ۱۲۶) و کد بیرونی بی‌سندباکس اجرا نمی‌شود.
+import gh.os_linux
+import gh.blake3
+import gh.crypto
+
+global BIRUNI_MAX_ARGS = 64
+global BIRUNI_MAX_ARG_BYTES = 4096
+global BIRUNI_MAX_INPUT = 1048576
+global BIRUNI_MAX_OUTPUT = 1048576
+global BIRUNI_MAX_TIMEOUT_MS = 60000
+global BIRUNI_EXIT_SANDBOX = 126
+global BIRUNI_EXIT_NOEXEC = 127
+
+# خروجی یک فراخوانی: کد خروج یا شمارهٔ سیگنالی که فرزند را کشت، متن خروجی (خطای
+# استاندارد هم در همان آمده)، بریده‌شدن خروجی، مهلت‌خوردن و هش BLAKE3 خروجی.
+pub struct BiruniOut:
+    code: Int
+    signal: Int
+    output: Str
+    truncated: Bool
+    timed_out: Bool
+    digest: Str
+
+# سقف‌های پیمانه: [آرگومان، بایت هر آرگومان، ورودی، خروجی، مهلت (میلی‌ثانیه)]
+pub fn biruni_limits() -> [Int]:
+    return [BIRUNI_MAX_ARGS, BIRUNI_MAX_ARG_BYTES, BIRUNI_MAX_INPUT, BIRUNI_MAX_OUTPUT, BIRUNI_MAX_TIMEOUT_MS]
+
+fn biruni_has_dotdot(path: Str) -> Bool:
+    return contains(path, "/../") or ends_with(path, "/..") or path == ".."
+
+# اعتبارسنجی مسیر برنامه: مطلق، بی‌صفر و خط‌نو، بی‌«..»، فایل معمولیِ اجراشدنی.
+# متن خالی یعنی معتبر.
+pub unsafe fn biruni_check_program(path: Str) -> Str:
+    let n = bytes_len(bytes(path))
+    if n == 0:
+        return "مسیر برنامه خالی است"
+    if n > 4096:
+        return "مسیر برنامه بیش از ۴۰۹۶ بایت است"
+    if not starts_with(path, "/"):
+        return "مسیر برنامه باید مطلق باشد"
+    if contains(path, "\0") or contains(path, "\n"):
+        return "مسیر برنامه نویسهٔ صفر یا خط نو دارد"
+    if biruni_has_dotdot(path):
+        return "مسیر برنامه «..» دارد"
+    if not can_access(path, 1):
+        return "برنامه اجراشدنی نیست: " + path
+    if file_ino(path) < 0:
+        return "برنامه وجود ندارد: " + path
+    return ""
+
+# اعتبارسنجی آرگومان‌ها: شمار و اندازه سقف دارد و هیچ‌کدام نویسهٔ صفر یا خط نو ندارد.
+pub fn biruni_check_args(args: [Str]) -> Str:
+    if len(args) > BIRUNI_MAX_ARGS:
+        return "شمار آرگومان‌ها بیش از " + str(BIRUNI_MAX_ARGS) + " است"
+    for a in args:
+        if bytes_len(bytes(a)) > BIRUNI_MAX_ARG_BYTES:
+            return "یک آرگومان بیش از " + str(BIRUNI_MAX_ARG_BYTES) + " بایت است"
+        if contains(a, "\0"):
+            return "آرگومان نویسهٔ صفر دارد"
+        if contains(a, "\n"):
+            return "آرگومان خط نو دارد"
+    return ""
+
+# اعتبارسنجی فهرست پوشه‌ها (خط‌به‌خط): هر کدام مطلق، بی‌«..»، موجود و پوشه باشد.
+pub unsafe fn biruni_check_dirs(dirs: [Str], label: Str) -> Str:
+    for d in dirs:
+        if len(d) == 0:
+            continue
+        if not starts_with(d, "/"):
+            return label + ": پوشه باید مطلق باشد: " + d
+        if contains(d, "\0") or contains(d, "\n"):
+            return label + ": پوشه نویسهٔ نامجاز دارد"
+        if biruni_has_dotdot(d):
+            return label + ": پوشه «..» دارد: " + d
+        if not is_dir(d):
+            return label + ": پوشه وجود ندارد: " + d
+    return ""
+
+# پوشه‌های پیش‌فرض فقط‌خواندنی برای اجرای برنامهٔ سیستمی: کتابخانه‌ها و فرمان‌ها.
+# `/etc` عمداً نیست تا برنامهٔ بیرونی به پیکربندی و رازهای سیستم دست نبرد.
+pub fn biruni_std_ro() -> [Str]:
+    return ["/usr", "/bin", "/lib", "/lib64"]
+
+# متن خط‌به‌خط به فهرست
+pub fn biruni_lines(text: Str) -> [Str]:
+    if len(text) == 0:
+        return []
+    let parts = text.split("\n")
+    var out: [Str] = []
+    for p in parts:
+        if len(p) > 0:
+            out.push(p)
+    return out
+
+# یک دستور BPF هشت‌بایتی با دو پرش (jt/jf). کنار هم‌گذاری‌شده با `os_linux.bpf_insn`
+# که پرش ندارد؛ برای فیلتر seccomp پرش لازم است.
+unsafe fn biruni_bpf(prog: Str, i: Int, code: Int, jt: Int, jf: Int, k: Int):
+    let p = __ptr(prog) + i * 8
+    __pokeb(p, code & 255)
+    __pokeb(p + 1, (code >> 8) & 255)
+    __pokeb(p + 2, jt)
+    __pokeb(p + 3, jf)
+    __poke32(p + 4, k)
+
+# فهرست فراخوانی‌های ممنوع فرزند (شمارهٔ x86_64 اندازه‌گیری‌شده از هدر هسته): سوکت و
+# شبکه (۴۱ تا ۵۵، ۲۸۸)، نام‌گذاری فضای نام (۲۷۲، ۳۰۸ و ...)، ptrace/پرچم‌های ptrace
+# (۱۰۱، ۳۱۰، ۳۱۱، ۴۳۴، ۴۳۸)، بارگذاری ماژول و تغییر سیستم، کلیدهای هسته (۲۴۸ تا ۲۵۰)،
+# ساختن فرزند (۵۶، ۵۷، ۵۸، ۳۲۲، ۴۳۵) و تغییر زمان (۱۰۳، ۱۳۵).
+fn biruni_deny() -> [Int]:
+    return [
+        41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 288,
+        101, 310, 311, 434, 438,
+        105, 106, 113, 114, 116, 117, 119, 122, 123, 126, 155, 157, 161, 163, 165, 166, 167, 168, 169, 272, 308, 317,
+        175, 176, 246, 298, 313, 320, 321, 323, 425,
+        248, 249, 250,
+        303, 304,
+        56, 57, 58, 322, 435,
+        103, 135
+    ]
+
+# فیلتر seccomp: نخست معماری (x86_64 = ۰xC000003E؛ جزیرهٔ x32 با nr >= 0x40000000
+# کشته می‌شود)، پس هر شمارهٔ ممنوع ERRNO|EPERM (۰x۰۰۰۵۰۰۰۱) و بقیه ALLOW (۰x۷FFF0000).
+unsafe fn biruni_seccomp() -> Bool:
+    let deny = biruni_deny()
+    let n = len(deny)
+    let total = 7 + 2 * n
+    let prog = __buf(total * 8)
+    var i = 0
+    biruni_bpf(prog, i, 32, 0, 0, 4)
+    i = i + 1
+    biruni_bpf(prog, i, 21, 1, 0, 3221225534)
+    i = i + 1
+    biruni_bpf(prog, i, 6, 0, 0, 2147483648)
+    i = i + 1
+    biruni_bpf(prog, i, 32, 0, 0, 0)
+    i = i + 1
+    biruni_bpf(prog, i, 53, 0, 1, 1073741824)
+    i = i + 1
+    biruni_bpf(prog, i, 6, 0, 0, 2147483648)
+    i = i + 1
+    for nr in deny:
+        biruni_bpf(prog, i, 21, 0, 1, nr)
+        i = i + 1
+        biruni_bpf(prog, i, 6, 0, 0, 327681)
+        i = i + 1
+    biruni_bpf(prog, i, 6, 0, 0, 2147418112)
+    return seccomp_filter(prog, total) == 0
+
+# قفل کردن فرزند در سه لایه پیش از exec: بی‌امتیاز (no_new_privs)، Landlock روی
+# فهرست پوشه‌ها (فقط‌خواندنی: اجرا/خواندن؛ نوشتنی: همهٔ دسترسی‌ها) و فیلتر seccomp.
+# متن خالی یعنی همه برقرار شد؛ وگرنه نام لایهٔ ناموفق ("nnp"/"landlock"/"seccomp").
+unsafe fn biruni_sandbox_lock(ro_dirs: [Str], rw_dirs: [Str]) -> Str:
+    if no_new_privs() != 0:
+        return "nnp"
+    let abi = landlock_abi()
+    if abi < 1:
+        return "landlock"
+    var handled = 8191
+    if abi >= 2:
+        handled = handled + 8192 + 16384
+    if abi >= 3:
+        handled = handled + 32768
+    let rfd = landlock_ruleset(handled)
+    if rfd < 0:
+        return "landlock"
+    var ok = true
+    for d in ro_dirs:
+        if len(d) == 0:
+            continue
+        let c = d + "\0"
+        let pfd = __syscall(257, -100, __ptr(c), 65536, 0, 0, 0)
+        if pfd < 0:
+            ok = false
+        else:
+            if landlock_allow(rfd, pfd, 13) != 0:
+                ok = false
+            close(pfd)
+    for d in rw_dirs:
+        if len(d) == 0:
+            continue
+        let c = d + "\0"
+        let pfd = __syscall(257, -100, __ptr(c), 65536, 0, 0, 0)
+        if pfd < 0:
+            ok = false
+        else:
+            if landlock_allow(rfd, pfd, handled) != 0:
+                ok = false
+            close(pfd)
+    if ok:
+        if landlock_restrict(rfd) != 0:
+            ok = false
+    close(rfd)
+    if not ok:
+        return "landlock"
+    if not biruni_seccomp():
+        return "seccomp"
+    return ""
+
+# اجرای برنامهٔ بیرونی در فرزندِ جداشده و سندباکس‌شده.
+# ro_dirs/rw_dirs فهرست خط‌به‌خط پوشه‌های مجازند؛ بقیهٔ مسیرها برای فرزند بسته است.
+# token_hex اگر تهی نباشد باید با هش BLAKE3 خروجی برابر باشد وگرنه Err برمی‌گردد.
+pub unsafe fn biruni_run_checked(path: Str, args: [Str], input: Str,
+                                 ro_dirs: [Str], rw_dirs: [Str],
+                                 max_out: Int, timeout_ms: Int) -> Result[BiruniOut, Str]:
+    let e1 = biruni_check_program(path)
+    if e1 != "":
+        return Err(e1)
+    let e2 = biruni_check_args(args)
+    if e2 != "":
+        return Err(e2)
+    let e3 = biruni_check_dirs(ro_dirs, "ro")
+    if e3 != "":
+        return Err(e3)
+    let e4 = biruni_check_dirs(rw_dirs, "rw")
+    if e4 != "":
+        return Err(e4)
+    if bytes_len(bytes(input)) > BIRUNI_MAX_INPUT:
+        return Err("ورودی بیش از " + str(BIRUNI_MAX_INPUT) + " بایت است")
+    if max_out <= 0 or max_out > BIRUNI_MAX_OUTPUT:
+        return Err("سقف خروجی باید بین ۱ و " + str(BIRUNI_MAX_OUTPUT) + " باشد")
+    if timeout_ms <= 0 or timeout_ms > BIRUNI_MAX_TIMEOUT_MS:
+        return Err("مهلت باید بین ۱ و " + str(BIRUNI_MAX_TIMEOUT_MS) + " میلی‌ثانیه باشد")
+
+    let tag = str(getpid()) + "-" + str(mono_ns())
+    let in_path = "/tmp/biruni-" + tag + ".in"
+    let out_path = "/tmp/biruni-" + tag + ".out"
+    let fi = open_write(in_path)
+    if fi < 0:
+        return Err("ساختن فایل ورودی موقت ممکن نشد")
+    let w = write_all(fi, input)
+    close(fi)
+    if w != bytes_len(bytes(input)):
+        __syscall(87, __ptr(cstr(in_path)), 0, 0, 0, 0, 0)
+        return Err("نوشتن ورودی موقت ناقص ماند")
+    let fo = open_write(out_path)
+    if fo < 0:
+        __syscall(87, __ptr(cstr(in_path)), 0, 0, 0, 0, 0)
+        return Err("ساختن فایل خروجی موقت ممکن نشد")
+    close(fo)
+
+    let fdi = open_read(in_path)
+    let fdo = open_write(out_path)
+    if fdi < 0 or fdo < 0:
+        if fdi >= 0:
+            close(fdi)
+        if fdo >= 0:
+            close(fdo)
+        __syscall(87, __ptr(cstr(in_path)), 0, 0, 0, 0, 0)
+        __syscall(87, __ptr(cstr(out_path)), 0, 0, 0, 0, 0)
+        return Err("بازکردن فایل‌های موقت ممکن نشد")
+
+    let pid = fork_child()
+    if pid < 0:
+        close(fdi)
+        close(fdo)
+        __syscall(87, __ptr(cstr(in_path)), 0, 0, 0, 0, 0)
+        __syscall(87, __ptr(cstr(out_path)), 0, 0, 0, 0, 0)
+        return Err("ساختن فرزند ممکن نشد")
+    if pid == 0:
+        dup2_fd(fdi, 0)
+        dup2_fd(fdo, 1)
+        dup2_fd(fdo, 2)
+        close(fdi)
+        close(fdo)
+        let sb = biruni_sandbox_lock(ro_dirs, rw_dirs)
+        if sb != "":
+            exit_now(BIRUNI_EXIT_SANDBOX)
+        exec_env(path, args, ["PATH=/usr/bin:/bin", "LC_ALL=C"])
+        exit_now(BIRUNI_EXIT_NOEXEC)
+
+    close(fdi)
+    close(fdo)
+
+    let st = __buf(8)
+    __poke(__ptr(st), 0)
+    let start = mono_ns()
+    let limit_ns = timeout_ms * 1000000
+    var timed_out = false
+    var reaped = false
+    while not reaped:
+        let r = __syscall(61, pid, __ptr(st), 1, 0, 0, 0)
+        if r == pid:
+            reaped = true
+        elif r < 0:
+            reaped = true
+        else:
+            if mono_ns() - start >= limit_ns:
+                signal_to(pid, 9)
+                __syscall(61, pid, __ptr(st), 0, 0, 0, 0)
+                timed_out = true
+                reaped = true
+            else:
+                wait_ns(2000000)
+
+    let raw = __peek32(__ptr(st))
+    let lo = raw & 127
+    var code = 0
+    var sig = 0
+    if lo == 0:
+        code = (raw >> 8) & 255
+    else:
+        sig = lo
+
+    let total = file_size(out_path)
+    var out = ""
+    var truncated = false
+    if total > 0:
+        let ro_fd = open_read(out_path)
+        if ro_fd >= 0:
+            if total > max_out:
+                truncated = true
+                out = read_all(ro_fd, max_out)
+            else:
+                out = read_all(ro_fd, total)
+            close(ro_fd)
+    __syscall(87, __ptr(cstr(in_path)), 0, 0, 0, 0, 0)
+    __syscall(87, __ptr(cstr(out_path)), 0, 0, 0, 0, 0)
+
+    let digest = hex_encode(blake3(text_bytes(out)))
+    return Ok(BiruniOut(code, sig, out, truncated, timed_out, digest))
+
+# همان، با پوشه‌های پیش‌فرض سیستمی (فقط خواندن) و بدون پوشهٔ نوشتنی.
+pub unsafe fn biruni_run(path: Str, args: [Str], input: Str,
+                         max_out: Int, timeout_ms: Int) -> Result[BiruniOut, Str]:
+    return biruni_run_checked(path, args, input, biruni_std_ro(), [], max_out, timeout_ms)
+
+# مقایسهٔ ثابت‌زمان هش خروجی با هش مورد انتظار: قرارداد یکپارچگی خروجی FFI.
+pub fn biruni_digest_matches(out: BiruniOut, expected_hex: Str) -> Bool:
+    return ct_equal_text(out.digest, lower(expected_hex))

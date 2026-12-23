@@ -1,0 +1,137 @@
+# GhOGhNOOS — GhOGhNOOS License (LICENSE)
+# gh.aman — S15: نگهداری راز و کلید.
+# راز در حلقه‌کلیدِ فرایندِ همین هسته (add_key/keyctl روی گونهٔ «user») می‌نشیند، نه
+# در متغیر رشته‌ای برنامه و نه در argv یا محیط؛ حلقهٔ «فرایند» (۲-) انتخاب می‌شود
+# تا با پایان فرایند برود و فرزندان پس از fork آن را به ارث نبرند. عملیات: افزودن،
+# خواندن، برابر‌سنجی ثابت‌زمان، چرخش (به‌روزرسانی درجا)، باطل‌کردن و جداسازی.
+# قاعدهٔ هسته: افزودن با همان نام، همان کلید را به‌روز می‌کند (شناسه عوض نمی‌شود).
+# تشخیص پشتیبان سخت‌افزاری (TPM/SGX/TDX/SEV/TEE) فقط وجود دستگاه واقعی را گزارش
+# می‌کند؛ روی ماشینی که این دستگاه‌ها را ندارد، مهر سخت‌افزاری با Err صریح رد می‌شود
+# و آزمون واقعی آن ممکن نیست — این را صادقانه در سند آمده است.
+import gh.os_linux
+import gh.crypto
+import gh.blake3
+
+global AMAN_MAX_NAME = 200
+global AMAN_MAX_SECRET = 32767
+
+# دستهٔ کلید: شناسهٔ هسته و نام.
+pub struct AmanKey:
+    id: Int
+    name: Str
+
+fn aman_ok_name(name: Str) -> Str:
+    let n = bytes_len(bytes(name))
+    if n == 0 or n > AMAN_MAX_NAME:
+        return "نام کلید باید بین ۱ و " + str(AMAN_MAX_NAME) + " بایت باشد"
+    if contains(name, "\0") or contains(name, "\n"):
+        return "نام کلید نویسهٔ صفر یا خط نو دارد"
+    return ""
+
+fn aman_ok_secret(secret: Str) -> Str:
+    let n = bytes_len(bytes(secret))
+    if n == 0:
+        return "راز خالی است"
+    if n > AMAN_MAX_SECRET:
+        return "راز بیش از " + str(AMAN_MAX_SECRET) + " بایت است"
+    return ""
+
+# نگه‌داشتن راز تازه در حلقه‌کلید فرایند. شناسهٔ Next را هسته می‌دهد.
+pub unsafe fn aman_store(name: Str, secret: Str) -> Result[AmanKey, Str]:
+    let e1 = aman_ok_name(name)
+    if e1 != "":
+        return Err(e1)
+    let e2 = aman_ok_secret(secret)
+    if e2 != "":
+        return Err(e2)
+    let id = key_add("user", name, secret)
+    if id <= 0:
+        return Err("نگه‌داشتن کلید در حلقه‌کلید هسته ممکن نشد")
+    return Ok(AmanKey(id, name))
+
+# خواندن راز از روی دسته. کلید ناموجود، باطل‌شده یا جداشده Err می‌دهد.
+pub unsafe fn aman_load(k: AmanKey) -> Result[Str, Str]:
+    if k.id <= 0:
+        return Err("دستهٔ کلید معتبر نیست")
+    let v = key_read(k.id)
+    if len(v) == 0:
+        return Err("کلید در دسترس نیست یا باطل شده است")
+    return Ok(v)
+
+# برابر‌سنجی ثابت‌زمان رازِ خوانده‌شده با مقدار مورد انتظار.
+pub unsafe fn aman_verify(k: AmanKey, expected: Str) -> Bool:
+    match aman_load(k):
+        Ok(v):
+            return ct_equal_text(v, expected)
+        Err(e):
+            return false
+
+# اثرانگشت BLAKE3 راز (۶۴ نویسهٔ شانزده‌شانزدهی) بدون آشکارکردن خود راز.
+pub unsafe fn aman_fingerprint(k: AmanKey) -> Result[Str, Str]:
+    match aman_load(k):
+        Ok(v):
+            return Ok(hex_encode(blake3(text_bytes(v))))
+        Err(e):
+            return Err(e)
+
+# چرخش راز: به‌روزرسانی درجای همان کلید با راز تازه (KEYCTL_UPDATE = ۲ روی ۲۵۰).
+# پس از آن فقط راز تازه خواندنی است.
+pub unsafe fn aman_rotate(k: AmanKey, new_secret: Str) -> Result[Bool, Str]:
+    if k.id <= 0:
+        return Err("دستهٔ کلید معتبر نیست")
+    let e = aman_ok_secret(new_secret)
+    if e != "":
+        return Err(e)
+    let n = bytes_len(bytes(new_secret))
+    let r = __syscall(250, 2, k.id, __ptr(new_secret), n, 0, 0)
+    if r != 0:
+        return Err("چرخش کلید ممکن نشد")
+    return Ok(true)
+
+# باطل‌کردن کلید (KEYCTL_REVOKE = ۳ روی ۲۵۰): از این پس خواندنش ممکن نیست.
+pub unsafe fn aman_revoke(k: AmanKey) -> Result[Bool, Str]:
+    if k.id <= 0:
+        return Err("دستهٔ کلید معتبر نیست")
+    let r = __syscall(250, 3, k.id, 0, 0, 0, 0)
+    if r != 0:
+        return Err("باطل‌کردن کلید ممکن نشد")
+    return Ok(true)
+
+# جدا کردن کلید از حلقه‌کلید فرایند و آزاد کردنش؛ پس از آن خواندن Err می‌دهد.
+pub unsafe fn aman_unlink(k: AmanKey) -> Result[Bool, Str]:
+    if k.id <= 0:
+        return Err("دستهٔ کلید معتبر نیست")
+    let r = key_unlink(k.id)
+    if r != 0:
+        return Err("جدا کردن کلید ممکن نشد")
+    return Ok(true)
+
+# نام دستگاه‌های سخت‌افزاری نگهبانِ راز که روی این ماشین واقعاً حاضرند.
+# خالی یعنی هیچ پشتیبان سخت‌افزاری در دسترس نیست.
+pub unsafe fn aman_hw_backends() -> [Str]:
+    let paths = [
+        "/dev/tpmrm0", "/dev/tpm0",
+        "/dev/sgx_enclave", "/dev/sgx_provision",
+        "/dev/tdx_guest", "/dev/sev", "/dev/sev-guest",
+        "/dev/tee0", "/dev/teepriv0"
+    ]
+    var out: [Str] = []
+    for p in paths:
+        if file_ino(p) >= 0:
+            out.push(p)
+    return out
+
+pub unsafe fn aman_hw_available() -> Bool:
+    return len(aman_hw_backends()) > 0
+
+# مهر راز به سخت‌افزار (فقط اگر دستگاه واقعی باشد). بی دستگاه، Err صریح.
+pub unsafe fn aman_seal_hardware(name: Str, secret: Str) -> Result[Str, Str]:
+    let e1 = aman_ok_name(name)
+    if e1 != "":
+        return Err(e1)
+    let e2 = aman_ok_secret(secret)
+    if e2 != "":
+        return Err(e2)
+    if not aman_hw_available():
+        return Err("هیچ دستگاه نگهبان سخت‌افزاری (TPM/TEE) روی این ماشین نیست")
+    return Err("مهر سخت‌افزاری روی این دستگاه پیاده نشده است")
