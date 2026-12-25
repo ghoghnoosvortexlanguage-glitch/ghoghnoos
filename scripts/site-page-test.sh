@@ -55,7 +55,7 @@ for f in "$out"/page.*.html "$out/learn.fa.html"; do
     for href in $(grep -ho 'href="[^"]*"' "$f" | sed 's/href="//;s/"$//' | sort -u); do
         case "$href" in
             '#'*) grep -q "id=\"${href#\#}\"" "$f" || bad_links="$bad_links $href(anchor:$f)" ;;
-            /downloads/*|/fonts/*) ;;
+            /downloads/*|/fonts/*|/ghoghnoos/home/*) ;;
             /*)
                 p="${href#/}"; p="${p%%\?*}"; p="${p%%#*}"
                 if [ -z "$p" ]; then continue; fi

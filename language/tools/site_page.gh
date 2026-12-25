@@ -373,7 +373,7 @@ info["version"] = "1.0.0"
 info["builtins"] = "134"
 info["size"] = "9.0"
 info["pkg"] = "/downloads/ghoghnoos/"
-info["vsix"] = "/downloads/ghoghnoos/"
+info["vsix"] = "/ghoghnoos/home/downloads/"
 info["grammar"] = "/downloads/ghoghnoos/"
 var example = "print(\"سلام، ققنوس\")"
 
