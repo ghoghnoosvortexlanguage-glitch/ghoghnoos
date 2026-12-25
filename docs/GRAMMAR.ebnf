@@ -98,5 +98,6 @@ primary      = literal | ident | "self" | "(" expr ")" | "(" expr "," [ expr { "
              | "[" [ expr { "," expr } ] "]" | "[" expr ";" expr "]"
              | "if" expr ":" expr "else" ":" expr | "comptime" expr ;
 
-literal      = int | float | string | fstring | char | "true" | "false" ;
+literal      = int | float | string | rawstring | fstring | char | "true" | "false" ;
+rawstring    = '"""' { any char except '"""' } '"""' ;  (* چندخطی، بی‌escape و بی‌درون‌یابی *)
 (* کلمات فارسی هر کلمه‌ی کلیدی معادل انگلیسی‌اش در جدول ۲.۴ مشخصات است. *)

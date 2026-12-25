@@ -4,7 +4,7 @@
 #   --install  also installs the .vsix into VS Code with `code --install-extension`.
 # Output: extension/vscode/out/ghoghnoos-lang-<version>.vsix
 
-global VERSION = "0.6.0"
+global VERSION = "0.7.0"
 global here = ""
 global repo = ""
 global out = ""
@@ -88,17 +88,18 @@ fn grammar() -> Str:
     var s = "{\n"
     s = s + "  \"name\": \"GhOGhNOOS\",\n  \"scopeName\": \"source.ghoghnoos\",\n  \"fileTypes\": [\"gh\"],\n"
     s = s + "  \"patterns\": [\n"
-    let parts = "comment,string,number,function-def,keyword,constant,type,builtin,call"
+    let parts = "comment,raw-string,string,number,function-def,keyword,constant,type,builtin,call"
     for i in 0..part_count(parts, ","):
         s = s + "    { \"include\": \"#" + part(parts, ",", i) + "\" }" + pick_str(i + 1 < part_count(parts, ","), ",\n", "\n")
     s = s + "  ],\n  \"repository\": {\n"
     s = s + j("    ¤comment¤: { ¤name¤: ¤comment.line.number-sign.ghoghnoos¤, ¤match¤: ¤#.*$¤ },\n")
+    s = s + j("    ¤raw-string¤: { ¤name¤: ¤string.quoted.triple.ghoghnoos¤, ¤begin¤: ¤§¤§¤§¤¤, ¤end¤: ¤§¤§¤§¤¤ },\n")
     s = s + j("    ¤string¤: { ¤name¤: ¤string.quoted.double.ghoghnoos¤, ¤begin¤: ¤§¤¤, ¤end¤: ¤§¤¤, ¤patterns¤: [{ ¤name¤: ¤constant.character.escape.ghoghnoos¤, ¤match¤: ¤§§§§[nrt0§¤§§§§]¤ }] },\n")
     s = s + j("    ¤number¤: { ¤patterns¤: [{ ¤name¤: ¤constant.numeric.hex.ghoghnoos¤, ¤match¤: ¤§§b0[xX][0-9A-Fa-f_]+§§b¤ }, { ¤name¤: ¤constant.numeric.float.ghoghnoos¤, ¤match¤: ¤§§b[0-9]+§§.[0-9]+§§b¤ }, { ¤name¤: ¤constant.numeric.integer.ghoghnoos¤, ¤match¤: ¤§§b[0-9]+§§b¤ }] },\n")
     s = s + j("    ¤function-def¤: { ¤match¤: ¤§§b(fn)§§s+([A-Za-z_][A-Za-z0-9_]*)¤, ¤captures¤: { ¤1¤: { ¤name¤: ¤storage.type.function.ghoghnoos¤ }, ¤2¤: { ¤name¤: ¤entity.name.function.ghoghnoos¤ } } },\n")
-    s = s + j("    ¤keyword¤: { ¤patterns¤: [{ ¤name¤: ¤keyword.control.ghoghnoos¤, ¤match¤: ¤§§b(if|elif|else|while|for|in|return|break|continue|match)§§b¤ }, { ¤name¤: ¤keyword.operator.logical.ghoghnoos¤, ¤match¤: ¤§§b(and|or|not)§§b¤ }, { ¤name¤: ¤storage.type.ghoghnoos¤, ¤match¤: ¤§§b(let|var|global|fn|struct|enum|trait|impl|import|self)§§b¤ }] },\n")
+    s = s + j("    ¤keyword¤: { ¤patterns¤: [{ ¤name¤: ¤keyword.control.ghoghnoos¤, ¤match¤: ¤§§b(if|elif|else|while|for|in|loop|return|break|continue|match|defer)§§b¤ }, { ¤name¤: ¤keyword.operator.logical.ghoghnoos¤, ¤match¤: ¤§§b(and|or|not|as|is)§§b¤ }, { ¤name¤: ¤storage.type.ghoghnoos¤, ¤match¤: ¤§§b(let|var|global|fn|struct|enum|trait|impl|import|self|type|const|newtype|pub)§§b¤ }] },\n")
     s = s + j("    ¤constant¤: { ¤name¤: ¤constant.language.boolean.ghoghnoos¤, ¤match¤: ¤§§b(true|false|None|Some|Ok|Err)§§b¤ },\n")
-    s = s + j("    ¤type¤: { ¤name¤: ¤support.type.primitive.ghoghnoos¤, ¤match¤: ¤§§b(Int|Float|Bool|Str|Unit|Map|Option|Result|Fn)§§b¤ },\n")
+    s = s + j("    ¤type¤: { ¤name¤: ¤support.type.primitive.ghoghnoos¤, ¤match¤: ¤§§b(Int|Float|Bool|Str|Char|Bytes|Secret|Unit|Map|Option|Result|Fn)§§b¤ },\n")
     s = s + j("    ¤builtin¤: { ¤name¤: ¤support.function.builtin.ghoghnoos¤, ¤match¤: ¤§§b(" + builtin_alternation() + ")(?=§§s*§§()¤ },\n")
     s = s + j("    ¤call¤: { ¤name¤: ¤entity.name.function.call.ghoghnoos¤, ¤match¤: ¤§§b[A-Za-z_][A-Za-z0-9_]*(?=§§s*§§()¤ }\n")
     return s + "  }\n}\n"

@@ -227,6 +227,36 @@ fn lex(src: Str) -> LexResult:
                 var t = tok("Int", line)
                 t.ival = value
                 toks.push(t)
+        elif b == 34 and i + 2 < nb and byte_at(src, i + 1) == 34 and byte_at(src, i + 2) == 34:
+            # رشتهٔ خام چندخطی: با سه کوتیشن باز و با سه کوتیشن بسته می‌شود؛
+            # محتوا بی‌escape و بی‌درون‌یابی و با همان خطوط می‌ماند.
+            let start_line = line
+            i += 3
+            let cs = i
+            var ce = i
+            var closed = false
+            while i < nb:
+                let rb = byte_at(src, i)
+                if rb == 34:
+                    var r = 0
+                    while i + r < nb and byte_at(src, i + r) == 34:
+                        r += 1
+                    if r >= 3:
+                        ce = i + (r - 3)
+                        i += r
+                        closed = true
+                        break
+                    i += r
+                elif rb == 10:
+                    line += 1
+                    i += 1
+                else:
+                    i += 1
+            if not closed:
+                return lex_error(start_line, "رشته بسته نشده است")
+            var rawt = tok("Str", start_line)
+            rawt.text = byte_slice(src, cs, ce - cs)
+            toks.push(rawt)
         elif b == 34:
             let start_line = line
             i += 1

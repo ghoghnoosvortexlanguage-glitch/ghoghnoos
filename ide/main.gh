@@ -96,6 +96,8 @@ global output = ""
 global problems = ""
 global error_count = 0
 global warning_count = 0
+global diag_due = 0
+global diag_path = ""
 global term_log = ""
 global term_input = ""
 global messages = ""
@@ -109,6 +111,12 @@ global replace_text = ""
 global qi_mode = ""
 global qi_text = ""
 global qi_sel = 0
+# completion popup
+global comp_open = false
+global comp_items = ""
+global comp_sel = 0
+global comp_prefix = ""
+global comp_at = 0
 # toast
 global toast_text = ""
 global toast_until = 0
@@ -1145,6 +1153,7 @@ fn open_quick_input(mode: Str, text: Str):
     qi_text = text
     qi_sel = 0
     open_menu = ""
+    close_completion()
     focus = "qi"
 
 fn draw_quick_input():
@@ -1224,6 +1233,32 @@ fn accept_quick_input(index: Int):
         else:
             command(value)
 
+# ---------------- completion popup ----------------
+fn draw_completion():
+    if not comp_open or comp_items == "" or path == "":
+        return
+    let n = line_count(comp_items)
+    let shown = min(8, n)
+    let first = clampi(comp_sel - 3, 0, max(0, n - shown))
+    var w = 120
+    for i in first..first + shown:
+        w = max(w, text_width(line_at(comp_items, i), code_size, 0) + 32)
+    w = min(w, main_w() - 8)
+    let x0 = code_x() - scroll_x
+    let px = clampi(x0 + line_x(current_line(), comp_at), main_x() + 4, main_x() + main_w() - w - 4)
+    let h = shown * ROW_H + 6
+    var py = code_y() + (row - top + 1) * line_h + 2
+    if py + h > code_y() + code_h():
+        py = max(code_y() + 2, code_y() + (row - top) * line_h - h - 2)
+    fill_rrect(px, py, w, h, 5, 0xFF232236)
+    stroke_rrect(px, py, w, h, 5, 1, 0xFF3B3A58)
+    for i in 0..shown:
+        let idx = first + i
+        let ry = py + 3 + i * ROW_H
+        if idx == comp_sel:
+            fill_rrect(px + 3, ry, w - 6, ROW_H, 3, 0xFF04395E)
+        label(line_at(comp_items, idx), px + 10, ry + ROW_H / 2 + 1, code_size, pick(idx == comp_sel, C_BRIGHT, C_TEXT), 0)
+
 # ---------------- toast ----------------
 fn draw_toast():
     if toast_text == "" or time_ms() > toast_until:
@@ -1253,6 +1288,7 @@ fn redraw():
     draw_title_bar()
     draw_menu_dropdown()
     draw_quick_input()
+    draw_completion()
     draw_toast()
     present()
 
@@ -1265,6 +1301,9 @@ fn store_current():
 fn mark_dirty():
     if path != "":
         dict_set("dirty", path, "1")
+        if ends_with(path, ".gh"):
+            diag_path = path
+            diag_due = time_ms() + 400
 
 fn open_file(p: Str):
     store_current()
@@ -1287,6 +1326,12 @@ fn open_file(p: Str):
     tree_selected = p
     focus = "editor"
     last_edit_kind = ""
+    if ends_with(p, ".gh"):
+        diag_path = p
+        diag_due = time_ms() + 200
+    else:
+        diag_path = ""
+        diag_due = 0
 
 fn save_file(p: Str) -> Bool:
     if p == path:
@@ -1454,9 +1499,104 @@ fn closing_of(c: Str) -> Str:
         return "\""
     return ""
 
+fn comp_word_char(c: Str) -> Bool:
+    return c != "" and (is_letter(c) or is_digit(c) or c == "_")
+
+fn close_completion():
+    comp_open = false
+    comp_items = ""
+    comp_sel = 0
+
+fn in_comment_or_string(l: Str, c: Int) -> Bool:
+    var in_str = false
+    var esc = false
+    var i = 0
+    while i < c:
+        let ch = char_at(l, i)
+        if in_str:
+            if esc:
+                esc = false
+            elif ch == "\\":
+                esc = true
+            elif ch == "\"":
+                in_str = false
+        else:
+            if ch == "#":
+                return true
+            elif ch == "\"":
+                in_str = true
+        i += 1
+    return in_str
+
+fn comp_try(items: Str, cand: Str, pre: Str) -> Str:
+    if len(cand) > len(pre) and starts_with(cand, pre) and not dict_has("comp_seen", cand):
+        dict_set("comp_seen", cand, "1")
+        return list_add(items, cand)
+    return items
+
+fn completion_items(pre: Str) -> Str:
+    dict_clear("comp_seen")
+    var items = ""
+    for kw in ["fn", "let", "var", "global", "struct", "enum", "match", "if", "elif", "else", "while", "for", "in", "break", "continue", "return", "import", "pub", "true", "false", "and", "or", "not", "newtype", "type", "trait", "impl", "defer", "unsafe", "extern", "comptime", "const", "as"]:
+        items = comp_try(items, kw, pre)
+    for b in ["print", "print_err", "len", "str", "int", "float", "bool", "abs", "min", "max", "trim", "substr", "contains", "starts_with", "ends_with", "replace", "part", "part_count", "line_at", "line_count", "char_at", "char_code", "bytes", "text", "bytes_len", "bytes_slice", "list_add", "list_remove", "list_index", "read_file", "write_file", "exists", "remove_file", "copy_file", "rename_file", "list_dir", "make_dir", "base_name", "dir_name", "join_path", "abs_path", "home_dir", "run_cmd", "exit", "exit_code", "time_ms", "time_us", "sleep_ms", "dict_get", "dict_set", "dict_has", "dict_clear", "dict_count", "dict_keys", "lower", "upper", "repeat", "find", "is_digit", "is_letter", "is_alnum", "fill_rect", "stroke_rrect", "fill_rrect", "label", "label_right", "icon", "text_width", "region", "clip", "unclip"]:
+        items = comp_try(items, b, pre)
+    # identifiers already written in the open file
+    for ln in 0..line_count(buffer):
+        let line = line_at(buffer, ln)
+        var i = 0
+        while i < len(line):
+            if comp_word_char(char_at(line, i)) and not is_digit(char_at(line, i)):
+                var j = i
+                while j < len(line) and comp_word_char(char_at(line, j)):
+                    j += 1
+                if not in_comment_or_string(line, i):
+                    items = comp_try(items, substr(line, i, j - i), pre)
+                i = j
+            else:
+                i += 1
+    return items
+
+fn update_completion():
+    if path == "" or focus != "editor" or not ends_with(path, ".gh") or has_selection():
+        close_completion()
+        return
+    let l = current_line()
+    if in_comment_or_string(l, col):
+        close_completion()
+        return
+    var s = col
+    while s > 0 and comp_word_char(char_at(l, s - 1)):
+        s -= 1
+    let pre = substr(l, s, col - s)
+    if pre == "" or is_digit(char_at(pre, 0)):
+        close_completion()
+        return
+    let items = completion_items(pre)
+    if items == "":
+        close_completion()
+        return
+    comp_prefix = pre
+    comp_at = s
+    comp_items = items
+    comp_sel = 0
+    comp_open = true
+
+fn accept_completion():
+    if not comp_open or comp_items == "":
+        close_completion()
+        return
+    let it = line_at(comp_items, clampi(comp_sel, 0, line_count(comp_items) - 1))
+    let rest = substr(it, len(comp_prefix), len(it))
+    close_completion()
+    if rest != "":
+        insert_text(rest)
+
 fn type_char(c: Str):
     if path == "":
         return
+    if not comp_word_char(c):
+        close_completion()
     push_undo("type")
     let l = current_line()
     let next = char_at(l, col)
@@ -1470,6 +1610,8 @@ fn type_char(c: Str):
         col -= 1
         return
     insert_text(c)
+    if comp_word_char(c):
+        update_completion()
 
 fn indent_of(l: Str) -> Int:
     var i = 0
@@ -1511,6 +1653,8 @@ fn backspace():
         row -= 1
         col = len(prev)
         mark_dirty()
+    if comp_open:
+        update_completion()
     scroll_to_caret()
 
 fn delete_forward():
@@ -1693,6 +1837,38 @@ fn record_output(header: Str, text: Str, success: Str, p: Str):
         if error_count > 0:
             panel_tab = "problems"
             panel_visible = true
+
+fn record_diag(text: Str, p: Str):
+    problems = ""
+    error_count = 0
+    warning_count = 0
+    for i in 0..line_count(text):
+        let l = line_at(text, i)
+        let kind = part(l, ":", 0)
+        if (kind == "error" or kind == "warning") and is_digit(char_at(part(l, ":", 1), 0)):
+            let ln = part(l, ":", 1)
+            let msg = trim(substr(l, len(kind) + len(ln) + 2, len(l)))
+            if kind == "warning":
+                warning_count += 1
+                problems = list_add(problems, p + "\t" + str(max(1, int(ln))) + "\t" + msg + "\tw")
+            else:
+                error_count += 1
+                problems = list_add(problems, p + "\t" + str(max(1, int(ln))) + "\t" + msg + "\te")
+
+# live diagnostics: check the unsaved buffer through the compiler (a hidden copy beside the file,
+# so imports resolve the same way), then remove the copy and fill the problems panel.
+fn live_diag():
+    let p = diag_path
+    diag_due = 0
+    if p == "" or p != path or not ends_with(p, ".gh"):
+        return
+    let tmp = join_path(dir_name(p), ".ghoghnoos-diag-" + str(time_ms()) + ".gh")
+    if not write_file(tmp, buffer):
+        return
+    let out = run_cmd(compiler(), qq_args("check\n" + tmp), 15000)
+    remove_file(tmp)
+    if p == path:
+        record_diag(out, p)
 
 # Arguments for the compiler: messages in the UI language, machine-readable errors.
 fn qq_args(rest: Str) -> Str:
@@ -2346,6 +2522,24 @@ fn key_event(ev: Str):
     let ctrl = contains(mods, "ctrl")
     let shift = contains(mods, "shift")
     let alt = contains(mods, "alt")
+    if comp_open:
+        let cn = line_count(comp_items)
+        if name == "Escape":
+            close_completion()
+            return
+        if name == "Down" and not alt and not ctrl:
+            comp_sel = min(cn - 1, comp_sel + 1)
+            return
+        if name == "Up" and not alt and not ctrl:
+            comp_sel = max(0, comp_sel - 1)
+            return
+        if name == "Return" or (name == "Tab" and not shift):
+            accept_completion()
+            return
+        if name == "Space" or name == "space":
+            close_completion()
+        else:
+            close_completion()
     if name == "Escape":
         if qi_mode != "":
             qi_mode = ""
@@ -2595,6 +2789,8 @@ if snapshot_mode:
         ev = next_event(0)
     # a chat request started by the events finishes before the picture (time limit for tests)
     chat_finish_all(20000)
+    if diag_due != 0:
+        live_diag()
     redraw()
     if save_png(snapshot):
         print("snapshot:", snapshot)
@@ -2606,7 +2802,7 @@ elif running:
         var ev = pending
         pending = ""
         if ev == "":
-            ev = next_event(pick(voice_speaking or voice_rec, 33, pick(chat_active(), 100, pick(toast_text != "", 300, 1000))))
+            ev = next_event(pick(voice_speaking or voice_rec, 33, pick(chat_active(), 100, pick(toast_text != "", 300, pick(diag_due != 0, 100, 1000)))))
         # mouse moves queue up while a frame is drawn (dragging a panel edge): only the newest one counts
         if starts_with(ev, "move:"):
             var nxt = next_event(0)
@@ -2616,7 +2812,10 @@ elif running:
             pending = nxt
         let chat_changed = chat_tick()
         if ev == "":
-            if toast_text != "" or chat_changed:
+            if diag_due != 0 and time_ms() >= diag_due:
+                live_diag()
+                redraw()
+            elif toast_text != "" or chat_changed:
                 redraw()
         elif ev == "expose":
             present()

@@ -2102,6 +2102,16 @@ fn gen_expr(e: Node, want: Option[Node]) -> Node:
         return t
     if k == "Unary":
         g_set_line(e.line)
+        let c = e.kids[0]
+        if e.name == "Neg" and c.k == "Int" and c.num != I64_MIN:
+            mov_rax_imm64(-c.num)
+            return t_int()
+        if e.name == "Not" and c.k == "Bool":
+            mov_rax_imm64(bool_int(not c.flag))
+            return t_bool()
+        if e.name == "BitNot" and c.k == "Int":
+            mov_rax_imm64(-1 - c.num)
+            return t_int()
         let t = gen_expr(e.kids[0], want)
         # G219: a unit is its base value at run time, so the operator runs on the plain type and
         # the result keeps the unit type
@@ -2656,7 +2666,67 @@ fn cc_for(op: Str) -> Int:
         return SETG
     return SETGE
 
+# constant folding: two literal operands of a binary operator become one immediate.
+# Anything that fails at run time (overflow, division by zero, I64_MIN / -1) stays unfolded so the
+# generated code raises the same error as before.
+fn fold_cmp(op: Str, a: Int, b: Int) -> Option[Int]:
+    if op == "Eq":
+        return Some(bool_int(a == b))
+    if op == "Ne":
+        return Some(bool_int(a != b))
+    if op == "Lt":
+        return Some(bool_int(a < b))
+    if op == "Le":
+        return Some(bool_int(a <= b))
+    if op == "Gt":
+        return Some(bool_int(a > b))
+    if op == "Ge":
+        return Some(bool_int(a >= b))
+    return None
+
+fn fold_int_bin(op: Str, l: Node, r: Node) -> Option[Int]:
+    if l.k == "Bool" and r.k == "Bool":
+        return fold_cmp(op, bool_int(l.flag), bool_int(r.flag))
+    if l.k != "Int" or r.k != "Int":
+        return None
+    let a = l.num
+    let b = r.num
+    if op == "Add":
+        if (b > 0 and a > 9223372036854775807 - b) or (b < 0 and a < I64_MIN - b):
+            return None
+        return Some(a + b)
+    if op == "Sub":
+        if (b < 0 and a > 9223372036854775807 + b) or (b > 0 and a < I64_MIN + b):
+            return None
+        return Some(a - b)
+    if op == "Mul":
+        if a > 3037000499 or a < -3037000499 or b > 3037000499 or b < -3037000499:
+            return None
+        return Some(a * b)
+    if op == "Div" or op == "Rem":
+        if b == 0 or (a == I64_MIN and b == -1):
+            return None
+        if op == "Div":
+            return Some(a / b)
+        return Some(a % b)
+    return fold_cmp(op, a, b)
+
 fn binary(op: Str, l: Node, r: Node, line: Int) -> Node:
+    g_set_line(line)
+    match fold_int_bin(op, l, r):
+        Some(v):
+            mov_rax_imm64(v)
+            if is_cmp(op):
+                return t_bool()
+            match bunit(l, r):
+                Some(u):
+                    return u
+                None:
+                    return t_int()
+        None:
+            return binary_code(op, l, r, line)
+
+fn binary_code(op: Str, l: Node, r: Node, line: Int) -> Node:
     g_set_line(line)
     if op == "And" or op == "Or":
         let end = new_label()
@@ -2908,12 +2978,18 @@ fn gen_cond_jump(e: Node, label: Int, when: Bool):
         return
     if e.k == "Binary" and is_cmp(e.name):
         g_set_line(e.line)
-        let t = binary_operands(e.kids[0], e.kids[1], e.line)
-        if t.k == "TInt" or t.k == "TBool":
-            cmp_rax_rcx()
-            jcc(jcc_for(e.name, when), label)
-            return
-        binary_emit(e.name, t, e.line)
+        match fold_int_bin(e.name, e.kids[0], e.kids[1]):
+            Some(v):
+                if (v != 0) == when:
+                    jmp(label)
+                return
+            None:
+                let t = binary_operands(e.kids[0], e.kids[1], e.line)
+                if t.k == "TInt" or t.k == "TBool":
+                    cmp_rax_rcx()
+                    jcc(jcc_for(e.name, when), label)
+                    return
+                binary_emit(e.name, t, e.line)
     else:
         gen_expr(e, Some(t_bool()))
     test_rax_rax()

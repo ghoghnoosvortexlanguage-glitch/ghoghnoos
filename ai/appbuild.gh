@@ -11,6 +11,10 @@ import gh.json
 struct Extract:
     files: Map[Str, Str]
     skipped: Int
+    order: [Str]
+    kind: Str
+    lang: Str
+    entry: Str
 
 struct Loc:
     files: Map[Str, Str]
@@ -191,7 +195,7 @@ fn hint_of(raw: Str) -> Str:
     if dot <= 0:
         return ""
     let ext = substr(w, dot + 1, len(w) - dot - 1)
-    if not is_web_ext(ext):
+    if not is_web_ext(ext) and lang_ext(ext) == "":
         return ""
     return safe_path(w)
 
@@ -233,6 +237,118 @@ fn lang_ext(x: Str) -> Str:
         return "svg"
     if l == "xml":
         return "xml"
+    if l == "py" or l == "python" or l == "python3" or l == "py3":
+        return "py"
+    if l == "ts" or l == "typescript" or l == "tsx":
+        return "ts"
+    if l == "sh" or l == "bash" or l == "shell" or l == "zsh" or l == "console" or l == "shellscript":
+        return "sh"
+    if l == "c" or l == "h":
+        return "c"
+    if l == "cpp" or l == "c++" or l == "cc" or l == "cxx" or l == "hpp":
+        return "cpp"
+    if l == "rs" or l == "rust":
+        return "rs"
+    if l == "go" or l == "golang":
+        return "go"
+    if l == "java":
+        return "java"
+    if l == "kt" or l == "kotlin" or l == "kts":
+        return "kt"
+    if l == "rb" or l == "ruby":
+        return "rb"
+    if l == "pl" or l == "perl":
+        return "pl"
+    if l == "php":
+        return "php"
+    if l == "cs" or l == "csharp":
+        return "cs"
+    if l == "swift":
+        return "swift"
+    if l == "lua":
+        return "lua"
+    if l == "dart":
+        return "dart"
+    if l == "asm" or l == "nasm":
+        return "s"
+    if l == "gh" or l == "qq" or l == "ghoghnoos":
+        return "gh"
+    if l == "sql":
+        return "sql"
+    if l == "yaml" or l == "yml":
+        return "yaml"
+    if l == "toml":
+        return "toml"
+    if l == "ini" or l == "conf":
+        return "ini"
+    if l == "dockerfile" or l == "docker":
+        return "dockerfile"
+    if l == "md" or l == "markdown":
+        return "md"
+    if l == "txt" or l == "text":
+        return "txt"
+    return ""
+
+# نام پیش‌فرض پرونده برای هر نوع کد
+fn code_base(ext: Str) -> Str:
+    if ext == "sh" or ext == "dockerfile":
+        return "run"
+    if ext == "java" or ext == "kt" or ext == "cs":
+        return "Main"
+    if ext == "php":
+        return "index"
+    if ext == "sql":
+        return "query"
+    if ext == "yaml" or ext == "toml" or ext == "ini":
+        return "config"
+    if ext == "md":
+        return "README"
+    if ext == "s":
+        return "main"
+    return "main"
+
+# زبان‌هایی که سرویس سایت می‌تواند روی سرور اجرا کند
+fn runnable_ext(e: Str) -> Bool:
+    return e == "gh" or e == "py" or e == "js" or e == "ts" or e == "sh" or e == "c" or e == "cpp" or e == "rs" or e == "java" or e == "rb" or e == "pl" or e == "go" or e == "swift" or e == "cs" or e == "lua" or e == "dart" or e == "kt" or e == "php"
+
+fn file_ext(name: Str) -> Str:
+    let d = last_index_of_char(name, ".")
+    if d < 0:
+        return ""
+    return lower(substr(name, d + 1, len(name) - d - 1))
+
+# پروندهٔ اصلی برنامه: نخستین بلوکِ زبان قابل‌اجرا به ترتیب پاسخ
+fn pick_entry(order: [Str], files: Map[Str, Str]) -> Str:
+    for n in order:
+        if files.has(n) and runnable_ext(file_ext(n)):
+            return n
+    if len(order) > 0:
+        return order[0]
+    if len(files) > 0:
+        return files.keys().sorted()[0]
+    return ""
+
+# تشخیص خودکار زبان بلوک بی‌برچسب از روی نشانه‌های درون آن
+fn sniff_code(body: Str) -> Str:
+    let l = lower(body)
+    if starts_with(l, "#!/bin/bash") or starts_with(l, "#!/bin/sh") or starts_with(l, "#!/usr/bin/env bash") or starts_with(l, "#!/usr/bin/env sh"):
+        return "sh"
+    if contains(l, "<?php"):
+        return "php"
+    if contains(l, "#include <") or contains(l, "#include \""):
+        if contains(l, "iostream") or contains(l, "std::") or contains(l, "using namespace std"):
+            return "cpp"
+        return "c"
+    if contains(l, "fn main(") and (contains(l, "println!") or contains(l, "let mut ")):
+        return "rs"
+    if contains(l, "def ") and contains(l, "print(") and contains(l, ":"):
+        return "py"
+    if contains(l, "console.log(") and (contains(l, "const ") or contains(l, "let ") or contains(l, "function ")):
+        return "js"
+    if contains(l, "public class ") and (contains(l, "system.out") or contains(l, "public static void main")):
+        return "java"
+    if contains(l, "package main") and contains(l, "func main("):
+        return "go"
     return ""
 
 fn free_name(files: Map[Str, Str], base: Str, ext: Str) -> Str:
@@ -247,10 +363,33 @@ fn free_name(files: Map[Str, Str], base: Str, ext: Str) -> Str:
         n += 1
     return first
 
+# تشخیص خودکار: بلوکی که برچسب زبان ندارد ولی درونش نشانه‌گذاری صفحهٔ وب است، صفحهٔ وب حساب می‌شود
+fn sniff_html(body: Str) -> Bool:
+    let l = lower(body)
+    return contains(l, "<!doctype html") or contains(l, "<html") or contains(l, "<body")
+
+# نشانه‌گذاری صفحهٔ وب بدون بلوک کد (متن خام) را از پاسخ بیرون می‌کشد
+fn raw_html(text: Str) -> Str:
+    let l = lower(text)
+    var start = find(l, "<!doctype html", 0)
+    if start < 0:
+        start = find(l, "<html", 0)
+    if start < 0:
+        start = find(l, "<body", 0)
+    if start < 0:
+        return ""
+    var end = find(l, "</html>", start)
+    if end >= start:
+        end = end + 7
+        if len(text) >= end:
+            return substr(text, start, end - start)
+    return substr(text, start, len(text) - start)
+
 # ---------- استخراج پروژهٔ وب از متن پاسخ ----------
 
 fn extract_text(text: Str) -> Extract:
     var files: Map[Str, Str] = {}
+    var order: [Str] = []
     var skipped = 0
     var total = 0
     var prev = ""
@@ -298,6 +437,10 @@ fn extract_text(text: Str) -> Extract:
                     let lhe = lower(he)
                     if lhe == "txt" or lhe == "md" or lhe == "csv" or lhe == "webmanifest":
                         ext = "txt"
+        if ext == "" and sniff_html(body):
+            ext = "html"
+        if ext == "":
+            ext = sniff_code(body)
         if ext == "":
             skipped += 1
             continue
@@ -317,16 +460,42 @@ fn extract_text(text: Str) -> Extract:
             name = free_name(files, "data", "json")
         elif ext == "svg":
             name = free_name(files, "image", "svg")
-        else:
+        elif ext == "dockerfile":
+            if not files.has("Dockerfile"):
+                name = "Dockerfile"
+            else:
+                name = free_name(files, "Dockerfile", "dockerfile")
+        elif is_web_ext(ext):
             name = free_name(files, "file", ext)
+        else:
+            name = free_name(files, code_base(ext), ext)
         if len(files) >= MAX_FILES or total + len(body) > MAX_BYTES:
             skipped += 1
             continue
         files[name] = body
+        order.push(name)
         total += len(body)
     if not (any_ends(files.keys(), ".html") or any_ends(files.keys(), ".css") or any_ends(files.keys(), ".js")):
-        return Extract(files: {}, skipped: skipped)
-    return Extract(files: link_assets(files), skipped: skipped)
+        let raw = raw_html(text)
+        if raw != "":
+            if len(files) < MAX_FILES and total + len(raw) <= MAX_BYTES:
+                let rawname = free_name(files, "index", "html")
+                files[rawname] = raw
+                order.push(rawname)
+    var has_page = any_ends(files.keys(), ".html") or any_ends(files.keys(), ".css")
+    if not has_page and any_ends(files.keys(), ".js"):
+        for k in files.keys():
+            if ends_with(k, ".js"):
+                let b = files[k]
+                if scontains(b, "document.") or scontains(b, "window.") or scontains(b, "addEventListener") or scontains(b, "querySelector"):
+                    has_page = true
+    if has_page:
+        return Extract(files: link_assets(files), skipped: skipped, order: order, kind: "web", lang: "", entry: "")
+    if len(files) == 0:
+        return Extract(files: {}, skipped: skipped, order: [], kind: "none", lang: "", entry: "")
+    let ent = pick_entry(order, files)
+    let lng = file_ext(ent)
+    return Extract(files: files, skipped: skipped, order: order, kind: "code", lang: lng, entry: ent)
 
 # index.html باشد و هر stylesheet / script پروژه‌ای که هنوز صفحه‌ای بارش نکرده را بار کند
 fn link_assets(files: Map[Str, Str]) -> Map[Str, Str]:
@@ -713,9 +882,15 @@ if cmd == "extract":
     for k in loc.files.keys().sorted():
         keys.push(k)
     var kind = "none"
-    if len(keys) > 0:
+    var lang = ""
+    var entry = ""
+    if e.kind == "web" and len(keys) > 0:
         kind = "web"
-    let info_text = "{\"files\":" + json_write(json_str_list(keys)) + ",\"kind\":\"" + kind + "\",\"runtime\":" + json_write(json_str_list(loc.used)) + ",\"skipped\":" + str(e.skipped) + "}"
+    elif e.kind == "code" and len(keys) > 0:
+        kind = "code"
+        lang = e.lang
+        entry = e.entry
+    let info_text = "{\"files\":" + json_write(json_str_list(keys)) + ",\"kind\":\"" + kind + "\",\"lang\":\"" + lang + "\",\"entry\":\"" + entry + "\",\"runtime\":" + json_write(json_str_list(loc.used)) + ",\"skipped\":" + str(e.skipped) + "}"
     write_file(join_path(out_dir, "project.json"), info_text)
     print(info_text)
 elif cmd == "pack":
@@ -724,11 +899,11 @@ elif cmd == "pack":
     let out = opt(rest_args, "--out")
     let runtime_dir = opt(rest_args, "--runtime")
     let man_path = opt(rest_args, "--manifest")
-    if project == "" or out == "" or man_path == "":
+    if project == "" or out == "" or man_path == "" or target == "":
         print_err("error: usage: pack --project DIR --target web --out ZIP --runtime DIR --manifest FILE")
         exit(1)
-    if target != "web":
-        print_err("error: هدف پشتیبانی‌نشده؛ این سازنده فقط web می‌سازد")
+    if target != "web" and target != "source":
+        print_err("error: هدف پشتیبانی‌نشده؛ این سازنده فقط web و source می‌سازد")
         exit(1)
     let man = read_manifest(man_path)
     var used: [Str] = []
