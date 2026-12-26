@@ -1,0 +1,87 @@
+GHOGHNOOS FREE USE LICENSE (GFUL) - DRAFT v0.1
+================================================
+
+NOTE: This is a DRAFT written without legal review. It must be reviewed by a
+qualified lawyer in the Licensor's jurisdiction before public release.
+
+Copyright (c) 2026 GhOGhNOOS Language Authors. All rights reserved, except as
+expressly granted below.
+
+1. DEFINITIONS
+   "Licensor" means the owner of the Software and of the GhOGhNOOS trademarks.
+   "Software" means the GhOGhNOOS compiler, interpreter, standard library
+   (gh.std), integrated libraries (gh.*), tools, specifications and
+   documentation distributed by the Licensor under this license.
+   "Your Programs" means programs, libraries and other works that you create
+   using the Software, excluding the Software itself.
+   "Runtime Components" means the parts of the Software that the compiler
+   links into or embeds in its output (for example, parts of the standard
+   library and runtime support code).
+
+2. GRANT OF RIGHTS
+   The Licensor grants you a worldwide, non-exclusive, royalty-free,
+   non-transferable license to:
+   (a) install and use the Software for any lawful purpose, including
+       commercial purposes;
+   (b) create, compile, distribute and sell Your Programs under terms of your
+       choice; and
+   (c) distribute the Runtime Components, unmodified and only as embedded in
+       the output produced by the Software, as part of Your Programs.
+
+3. RESTRICTIONS
+   You may not, and may not permit others to:
+   (a) modify, adapt, translate or create derivative works of the Software;
+   (b) distribute, sublicense, sell, rent or lend the Software itself, or any
+       copy of it, except as permitted by Section 2(c) or through official
+       distribution channels of the Licensor;
+   (c) decompile, disassemble or reverse engineer the Software, except to the
+       extent that applicable law expressly permits this despite this
+       limitation;
+   (d) remove or alter any notice, name or trademark in the Software;
+   (e) use non-public parts of the Software to create a competing compiler or
+       language implementation;
+   (f) offer the Software to third parties as a hosted compilation service
+       without a separate written agreement; or
+   (g) circumvent any technical protection or integrity check in the Software.
+
+4. YOUR PROGRAMS
+   As between you and the Licensor, you own Your Programs. Nothing in this
+   license grants the Licensor ownership of Your Programs.
+
+5. THIRD-PARTY PACKAGES
+   Packages published by other people through the official package registry
+   are licensed by their own authors. This license does not apply to them.
+
+6. TRADEMARKS
+   This license grants no right to use the names GhOGhNOOS, ققنوس, ashiyan, par,
+   or related logos, except to truthfully state that Your Programs were built
+   with, or are compatible with, the Software. See TRADEMARK.md.
+
+7. FEEDBACK
+   If you send feedback, suggestions or bug reports, you grant the Licensor a
+   perpetual, irrevocable, royalty-free right to use them without obligation.
+   Code contributions are accepted only under a separate written agreement.
+
+8. TERMINATION
+   Your rights under this license end automatically if you materially breach
+   Section 3 or Section 6. On termination you must stop using the Software and
+   delete your copies. Programs you lawfully distributed under Section 2(b)
+   and 2(c) before termination are not affected.
+
+9. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE AND NON-INFRINGEMENT.
+
+10. LIMITATION OF LIABILITY
+   TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE LICENSOR IS NOT LIABLE FOR ANY
+   INDIRECT, INCIDENTAL, SPECIAL OR CONSEQUENTIAL DAMAGES, OR FOR ANY LOSS OF
+   DATA OR PROFITS, ARISING FROM THE USE OF THE SOFTWARE.
+
+11. NEW VERSIONS
+   The Licensor may publish new versions of this license. The version in force
+   when you obtained a release of the Software continues to apply to that
+   release.
+
+12. GOVERNING LAW
+   [TO BE DECIDED WITH LEGAL COUNSEL]

@@ -1,24 +1,30 @@
-# زبان ققنوس
+# GhOGhNOOS
 
-زبان برنامه‌نویسی ققنوس **کاملاً با خود ققنوس** نوشته و ساخته می‌شود: lexer، parser، بررسی نوع، مفسر، کدساز ماشین x86-64،
-runtime، جمع‌آوری زباله، گرافیک و پنجره، محیط برنامه‌نویسی و ابزارها. هیچ زبان یا ابزار دیگری برای ساخت لازم نیست (D-065).
+The GhOGhNOOS programming language is written and built **entirely in GhOGhNOOS itself**: lexer, parser, type checker, interpreter, x86-64 machine code generator, runtime, garbage collector, graphics and windowing, programming environment and tools. No other language or tool is needed to build it (D-065).
 
-## ساخت و اجرا (Linux x86-64)
+## Website
+
+Note: this site runs on a home server, so it may occasionally be unavailable.
+
+- Step-by-step GhOGhNOOS tutorial: https://www.ghoghnoosvortex.com/ghoghnoos/learn
+- Download the tools: https://www.ghoghnoosvortex.com/ghoghnoos#download
+
+## Build and run (Linux x86-64)
 
 ```bash
-bash scripts/build.sh            # bin/ghoghnoos و bin/ghoghnoos-ide، فقط با ققنوس (از language/seed/ghoghnoos)
-bin/ghoghnoos run برنامه.gh        # بررسی نوع و اجرا
-bin/ghoghnoos build برنامه.gh      # فایل اجرایی بومی
-bin/ghoghnoos-ide [پوشه‌ی پروژه]    # محیط ققنوس
-bash scripts/ci.sh               # همه‌ی آزمون‌ها
+bash scripts/build.sh            # bin/ghoghnoos and bin/ghoghnoos-ide, from language/seed/ghoghnoos
+bin/ghoghnoos run program.gh     # type check and run
+bin/ghoghnoos build program.gh   # native executable
+bin/ghoghnoos-ide [project-dir]  # the GhOGhNOOS IDE
+bash scripts/ci.sh               # all tests
 ```
 
-- `language/seed/ghoghnoos` کامپایلر ققنوسِ ازپیش‌ساخته است؛ ساخت هر بار بررسی می‌کند کامپایلر ساخته‌شده با خودش همان باشد.
-  بعد از تغییر کامپایلر: `bash scripts/build.sh --update-seed`.
+- `language/seed/ghoghnoos` is the prebuilt GhOGhNOOS compiler; every build checks that the compiler it produces matches itself.
+  After changing the compiler: `bash scripts/build.sh --update-seed`.
 
-## دریافت بذر کامپایلر
+## Getting the compiler seed
 
-اگر `language/seed/ghoghnoos` را ندارید، فایل `ghoghnoos` را از Releases مخزن (تگ `seed-v1`) دانلود کنید و در `language/seed/` بگذارید:
+The prebuilt compiler is attached to the repository Releases (tag `seed-v1`). Download the asset `ghoghnoos` and place it at `language/seed/ghoghnoos`:
 
 ```bash
 mkdir -p language/seed
@@ -26,30 +32,31 @@ chmod +x language/seed/ghoghnoos
 sha256sum language/seed/ghoghnoos
 ```
 
-خروجی باید دقیقاً این باشد:
+The output must be exactly:
 
 ```text
 f4253237c64202a77d16901b502dfdd0a415a43df6f2a2350a9fd970ebc356a3  language/seed/ghoghnoos
 ```
 
-## بخش‌ها
+## Sections
 
-| پوشه | چیست |
+| Folder | What it is |
 |---|---|
-| `language/compiler/` | زبان: کامپایلر (`ghoghnoos.gh` ورودی خط فرمان)، lexer، parser، بررسی نوع، مفسر، کدساز x86-64، runtime (`prelude.gh`) |
-| `language/i18n/` | پیام‌های کامپایلر به ۳۰ زبان |
-| `language/tests/` | آزمون‌های زبان (خروجی، خطا، کد بومی، گرافیک، سیستم، مرجع‌ها) |
-| `language/tools/` | ابزارهای زبان: بررسی ترجمه‌ها، بنچمارک، تولید جدول توابع داخلی |
-| `language/seed/` | کامپایلر ازپیش‌ساخته برای نخستین ساخت |
-| `ide/` | محیط ققنوس (`main.gh`)، ترجمه‌های رابط، نمونه‌ی پروژه، برگه‌های بازبینی ترجمه، ابزارهایش |
-| `extension/vscode/` | اکستنشن VS Code که برنامه‌ی ققنوس `build.gh` می‌سازد |
-| `assets/` | نشان ققنوس (مشترک) |
-| `scripts/`، `docs/`، `bin/` | ساخت و آزمون، مستندات، خروجی ساخت (در git نیست) |
+| `language/compiler/` | The language: compiler (`ghoghnoos.gh` command-line entry point), lexer, parser, type checker, interpreter, x86-64 code generator, runtime (`prelude.gh`) |
+| `language/lib/` | Standard libraries `gh.*` |
+| `language/i18n/` | Compiler messages in 30 languages |
+| `language/tests/` | Language tests (output, errors, native code, graphics, system, references) |
+| `language/tools/` | Language tools: translation checker, benchmark runner, builtin function table generator |
+| `language/seed/` | Prebuilt compiler for the first build |
+| `ide/` | The GhOGhNOOS IDE (`main.gh`), interface translations, sample project, its tools |
+| `extension/vscode/` | VS Code extension that builds GhOGhNOOS programs (`build.gh`) |
+| `assets/` | The GhOGhNOOS emblem |
+| `scripts/` | Build and test scripts |
+| `docs/` | Language documentation: `SPEC.md`, `GRAMMAR.ebnf`, `TUTORIAL.md`, `NATIVE.md`, `IDE.md`, `IDENTITY.md` and more |
+| `examples/` | Examples |
 
-تازه‌کار هستی؟ از `docs/TUTORIAL.md` شروع کن: آموزش گام‌به‌گام فارسی از صفر، و هر نمونه‌اش با کامپایلر واقعی سنجیده می‌شود (`scripts/tutorial-check.sh` در CI).
+New here? Start with `docs/TUTORIAL.md`, the step-by-step Persian tutorial, whose every sample is checked against the real compiler by `scripts/tutorial-check.sh` (run in CI).
 
+## License
 
-## هویت
-
-- اسم‌های رسمی بخش‌ها: `docs/IDENTITY.md`
-- سیاست اسم و لوگو: `TRADEMARK.md`
+`LICENSE` — GhOGhNOOS Free Use License (GFUL) draft v0.1.

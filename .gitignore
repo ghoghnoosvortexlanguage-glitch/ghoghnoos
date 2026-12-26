@@ -18,3 +18,4 @@ _backup/
 tmp/
 .next-build/
 .next-check/
+prompts/
