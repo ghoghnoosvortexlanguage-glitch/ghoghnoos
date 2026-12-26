@@ -690,3 +690,58 @@ pub fn uri_query_append(q: Str, name: Str, value: Str) -> Str:
 
 pub fn uri_url_query_append(u: Str, name: Str, value: Str) -> Str:
     return uri_with_query(u, uri_query_append(uri_query(u), name, value))
+
+# قطعه‌های مسیر را جدا و درصدی باز می‌کند؛ قطعهٔ تهی (از «//» یا «/» پایانی) نمی‌آید
+#   uri_path_segments("/a/b%20c/")   # ["a", "b c"]
+pub fn uri_path_segments(u: Str) -> [Str]:
+    let p = uri_path(u)
+    var out: [Str] = []
+    let n = len(p)
+    var i = 0
+    while i < n:
+        let sl = find(p, "/", i)
+        var end = n
+        if sl >= 0:
+            end = sl
+        let seg = substr(p, i, end - i)
+        if len(seg) > 0:
+            out.push(uri_pct_decode(seg))
+        if sl < 0:
+            i = n
+        else:
+            i = sl + 1
+    return out
+
+# شمار جفت‌های رشتهٔ پرسش
+#   uri_query_count("a=1&b=2&c")   # 3
+pub fn uri_query_count(q: Str) -> Int:
+    return len(uri_query_pairs(q))
+
+# طرح http یا https را بی‌توجه به بزرگی و کوچکی حروف می‌گوید
+#   uri_is_http("HTTPS://x.ir/a")   # true
+pub fn uri_is_http(u: Str) -> Bool:
+    let s = lower(uri_scheme(u))
+    return s == "http" or s == "https"
+
+# اطلاعات کاربری را می‌گذارد یا برمی‌دارد (user تهی آن را برمی‌دارد)؛ نام و گذرواژه درصدی رمز می‌شوند
+#   uri_with_userinfo("https://x.ir:8443/a", "u", "p:w")   # "https://u:p%3Aw@x.ir:8443/a"
+pub fn uri_with_userinfo(u: Str, user: Str, pass: Str) -> Str:
+    let rest = uri_after_scheme(u)
+    let host = uri_host(u)
+    if host == "":
+        return u
+    let end = uri_first(rest, "/", "?", "#")
+    var tail = ""
+    if end >= 0:
+        tail = substr(rest, end, len(rest) - end)
+    let old_port = uri_port(u)
+    var port = ""
+    if old_port > 0:
+        port = ":" + str(old_port)
+    let prefix = substr(u, 0, len(u) - len(rest))
+    if user == "":
+        return prefix + host + port + tail
+    var info = uri_pct_encode(user)
+    if pass != "":
+        info = info + ":" + uri_pct_encode(pass)
+    return prefix + info + "@" + host + port + tail

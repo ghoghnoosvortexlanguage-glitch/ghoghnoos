@@ -18692,6 +18692,30 @@ https://x.ir/a?x=1&y=a%20b#f
 - درگاه در `uri_with_port` عددی است؛ اگر درگاه فعلی غیرعددی باشد در `uri_with_host` بی‌درگاه می‌ماند.
 - `uri_query_append` به `q` نگاه می‌کند نه به نشانی کامل؛ برای نشانی کامل `uri_url_query_append` را به‌کار ببرید.
 
+## مرجع ۴۵۴ — خواندن و ویرایش بیشتر نشانی: `uri_path_segments`، `uri_query_count`، `uri_is_http` و `uri_with_userinfo` در `gh.uri`
+
+`uri_path_segments(u)` قطعه‌های مسیر را جدا و درصدی باز می‌کند و قطعهٔ تهی (از `//` یا `/` پایانی) را نمی‌آورد. `uri_query_count(q)` شمار جفت‌های رشتهٔ پرسش را می‌دهد. `uri_is_http(u)` می‌گوید طرح `http` یا `https` است یا نه، بی‌توجه به بزرگی و کوچکی حروف. `uri_with_userinfo(u, user, pass)` اطلاعات کاربری را می‌گذارد (نام و گذرواژه درصدی رمز می‌شوند) و اگر `user` تهی باشد آن را برمی‌دارد و میزبان و درگاه و مسیر و پرسش و قطعه را نگه می‌دارد.
+
+```ghoghnoos
+import gh.uri
+print(uri_path_segments("/a/b%20c//d/"))
+print(uri_query_count("a=1&b=2&c"))
+print(uri_is_http("HTTPS://x.ir/a"))
+print(uri_with_userinfo("https://x.ir:8443/a?q=1", "u", "p:w"))
+print(uri_with_userinfo("https://u@x.ir/a", "", ""))
+```
+
+```text
+["a", "b c", "d"]
+3
+true
+https://u:p%3Aw@x.ir:8443/a?q=1
+https://x.ir/a
+```
+
+- برداشتن یک جفت از پرسش را `uri_query_without` انجام می‌دهد نه `uri_query_remove` (چنین تابعی نیست).
+- اگر درگاه نشانی عددی نباشد، `uri_with_userinfo` آن را نمی‌آورد؛ برای درگاه عددی هر دو می‌مانند.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
