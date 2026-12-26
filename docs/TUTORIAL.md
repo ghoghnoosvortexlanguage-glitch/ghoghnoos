@@ -18774,6 +18774,46 @@ https://x.ir/a/c?q=1#f
 - `uri_host_under("x.ir", "x.ir")` درست است ولی `uri_host_under("notx.ir", "x.ir")` نادرست، چون مرز نقطهٔ پیش از دامنه سنجیده می‌شود.
 - `uri_normalize` درگاه غیرپیش‌فرض را نگه می‌دارد و اگر مسیر تهی باشد هیچ «/» اضافه نمی‌کند.
 
+## مرجع ۴۵۷ — جعبهٔ مرزی و تبدیل شکل: `geo_bbox_contains`، `geo_bbox_overlap`، `geo_bbox_union`، `geo_bbox_pad`، `geo_translate`، `geo_scale` و `geo_scale_about` در `gh.geo`
+
+جعبهٔ مرزی همان قالب خروجی `geo_bbox` است: دو نقطهٔ «کمینه» و «بیشینه». `geo_bbox_contains(box, x, y)` می‌گوید نقطه داخل جعبه است (لبه‌ها هم حساب می‌شوند). `geo_bbox_overlap(a, b)` هم‌پوشانی یا تماس دو جعبه را می‌گوید. `geo_bbox_union(a, b)` کوچک‌ترین جعبهٔ دربرگیرندهٔ هر دو را می‌دهد و اگر یکی تهی باشد دیگری را برمی‌گرداند. `geo_bbox_pad(box, m)` جعبه را از هر طرف به اندازهٔ m باز می‌کند (m منفی آن را تنگ می‌کند). `geo_translate(pts, dx, dy)` همهٔ نقطه‌ها را جابه‌جا می‌کند. `geo_scale(pts, k)` شکل را حول مبدأ و `geo_scale_about(pts, k, cx, cy)` حول نقطهٔ دلخواه بزرگ یا کوچک می‌کند (k=1 بی‌تغییر، k=-1 قرینهٔ مرکزی).
+
+```ghoghnoos
+import gh.geo
+
+let box = geo_bbox([[0, 0], [10, 5], [4, 9]])
+print(box)
+print(geo_bbox_contains(box, 5, 5))
+print(geo_bbox_contains(box, 11, 5))
+print(geo_bbox_overlap(box, [[9, 4], [20, 8]]))
+print(geo_bbox_union(box, [[9, 4], [20, 8]]))
+print(geo_bbox_pad(box, 2))
+print(geo_translate([[0, 0], [3, 4]], 10, -2))
+print(geo_scale([[1, 2], [-3, 4]], 2))
+print(geo_scale_about([[1, 1], [5, 1]], 2, 1, 1))
+print(geo_bbox_overlap([], box))
+print(geo_bbox_union(box, []))
+print(geo_bbox_contains([], 0, 0))
+```
+
+```text
+[[0, 0], [10, 9]]
+true
+false
+true
+[[0, 0], [20, 9]]
+[[-2, -2], [12, 11]]
+[[10, -2], [13, 2]]
+[[2, 4], [-6, 8]]
+[[1, 1], [9, 1]]
+false
+[[0, 0], [10, 9]]
+false
+```
+
+- همهٔ این تابع‌ها با هندسهٔ صحیح کار می‌کنند و گردکردن ندارند؛ جعبهٔ تهی (خروجی `geo_bbox` روی فهرست تهی) هیچ‌جا نقطه‌ای را دربر نمی‌گیرد.
+- `geo_scale` همان `geo_scale_about` حول `(0, 0)` است؛ مقیاس منفی قرینه و مقیاس صفر همهٔ نقطه‌ها را روی نقطهٔ مرکز می‌نشاند.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

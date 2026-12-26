@@ -325,3 +325,64 @@ pub fn geo_winding(poly: [[Int]], x: Int, y: Int) -> Int:
                 w = w - 1
         i = i + 1
     return w
+
+# آیا نقطه داخل جعبهٔ مرزی است (لبه‌ها هم حساب می‌شوند)؛ جعبه همان قالب geo_bbox است: [[کمینهٔ x، کمینهٔ y]، [بیشینهٔ x، بیشینهٔ y]]
+#   geo_bbox_contains([[0, 0], [10, 9]], 5, 5)   # true
+pub fn geo_bbox_contains(box: [[Int]], x: Int, y: Int) -> Bool:
+    if len(box) < 2:
+        return false
+    return x >= geo_vertex_x(box, 0) and x <= geo_vertex_x(box, 1) and y >= geo_vertex_y(box, 0) and y <= geo_vertex_y(box, 1)
+
+# آیا دو جعبهٔ مرزی هم‌پوشانی یا تماس دارند
+#   geo_bbox_overlap([[0, 0], [10, 9]], [[9, 4], [20, 8]])   # true
+pub fn geo_bbox_overlap(a: [[Int]], b: [[Int]]) -> Bool:
+    if len(a) < 2 or len(b) < 2:
+        return false
+    return geo_vertex_x(a, 0) <= geo_vertex_x(b, 1) and geo_vertex_x(b, 0) <= geo_vertex_x(a, 1) and geo_vertex_y(a, 0) <= geo_vertex_y(b, 1) and geo_vertex_y(b, 0) <= geo_vertex_y(a, 1)
+
+# کوچک‌ترین جعبه‌ای که هر دو جعبه را در بر می‌گیرد؛ اگر یکی تهی باشد دیگری برمی‌گردد
+#   geo_bbox_union([[0, 0], [10, 9]], [[9, 4], [20, 8]])   # [[0, 0], [20, 9]]
+pub fn geo_bbox_union(a: [[Int]], b: [[Int]]) -> [[Int]]:
+    if len(a) < 2:
+        return b
+    if len(b) < 2:
+        return a
+    var out: [[Int]] = []
+    out.push([min_i2(geo_vertex_x(a, 0), geo_vertex_x(b, 0)), min_i2(geo_vertex_y(a, 0), geo_vertex_y(b, 0))])
+    out.push([max_i2(geo_vertex_x(a, 1), geo_vertex_x(b, 1)), max_i2(geo_vertex_y(a, 1), geo_vertex_y(b, 1))])
+    return out
+
+# جعبه را از هر طرف به اندازهٔ m باز می‌کند (m منفی آن را تنگ می‌کند)
+#   geo_bbox_pad([[0, 0], [10, 9]], 2)   # [[-2, -2], [12, 11]]
+pub fn geo_bbox_pad(box: [[Int]], m: Int) -> [[Int]]:
+    if len(box) < 2:
+        return box
+    var out: [[Int]] = []
+    out.push([geo_vertex_x(box, 0) - m, geo_vertex_y(box, 0) - m])
+    out.push([geo_vertex_x(box, 1) + m, geo_vertex_y(box, 1) + m])
+    return out
+
+# همهٔ نقطه‌ها یا رأس‌های شکل را به اندازهٔ (dx, dy) جابه‌جا می‌کند
+#   geo_translate([[0, 0], [3, 4]], 10, -2)   # [[10, -2], [13, 2]]
+pub fn geo_translate(pts: [[Int]], dx: Int, dy: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    var i = 0
+    while i < len(pts):
+        out.push([geo_vertex_x(pts, i) + dx, geo_vertex_y(pts, i) + dy])
+        i = i + 1
+    return out
+
+# شکل را حول مبدأ به اندازهٔ k بزرگ (یا کوچک) می‌کند؛ k=1 بی‌تغییر، k=-1 قرینهٔ مرکزی
+#   geo_scale([[1, 2], [-3, 4]], 2)   # [[2, 4], [-6, 8]]
+pub fn geo_scale(pts: [[Int]], k: Int) -> [[Int]]:
+    return geo_scale_about(pts, k, 0, 0)
+
+# شکل را حول نقطهٔ (cx, cy) به اندازهٔ k بزرگ (یا کوچک) می‌کند؛ k=1 بی‌تغییر، k=-1 قرینهٔ مرکزی
+#   geo_scale_about([[1, 1], [5, 1]], 2, 1, 1)   # [[1, 1], [9, 1]]
+pub fn geo_scale_about(pts: [[Int]], k: Int, cx: Int, cy: Int) -> [[Int]]:
+    var out: [[Int]] = []
+    var i = 0
+    while i < len(pts):
+        out.push([cx + (geo_vertex_x(pts, i) - cx) * k, cy + (geo_vertex_y(pts, i) - cy) * k])
+        i = i + 1
+    return out
