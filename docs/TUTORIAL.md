@@ -18742,6 +18742,38 @@ false
 - در `uri_query_merge` اگر کلیدی در `q2` چند بار بیاید همهٔ جفت‌هایش می‌مانند و فقط کلیدهای همنام `q1` برداشته می‌شوند.
 - `uri_same_origin` برای نشانی بی‌طرح (مثل `/a`) همیشه `false` می‌دهد.
 
+## مرجع ۴۵۶ — مرتب‌سازی پرسش، یکدست‌سازی و زیردامنه: `uri_is_https`، `uri_without_query`، `uri_query_sorted`، `uri_url_query_sorted`، `uri_without_userinfo`، `uri_host_under` و `uri_normalize` در `gh.uri`
+
+`uri_is_https(u)` می‌گوید طرح نشانی `https` است و به حروف بزرگ و کوچک حساس نیست. `uri_without_query(u)` پرسش را از نشانی برمی‌دارد و قطعه را سر جایش نگه می‌دارد. `uri_query_sorted(q)` جفت‌های پرسش را بر اساس کلید (بازگشایی‌شده) صعودی مرتب می‌کند و جفت‌های هم‌کلید ترتیب خودشان را نگه می‌دارند؛ `uri_url_query_sorted(u)` همین کار را روی نشانی کامل می‌کند. `uri_without_userinfo(u)` بخش `user@` یا `user:pass@` را برمی‌دارد و میزبان و درگاه و مسیر و پرسش و قطعه می‌مانند. `uri_host_under(host, domain)` می‌گوید میزبان خود دامنه یا زیردامنه‌ای از آن است (بی حساسیت به حروف بزرگ و کوچک؛ نقطهٔ آغازین دامنه پذیرفته است). `uri_normalize(u)` شکل یکدست نشانی را می‌دهد: طرح و میزبان کوچک، درگاه پیش‌فرض طرح برداشته، مسیر نرمال‌شده، و کاربر و پرسش و قطعه دست‌نخورده؛ نشانی بی‌طرح یا بی‌میزبان بی‌تغییر برمی‌گردد.
+
+```ghoghnoos
+import gh.uri
+
+print(uri_is_https("HTTPS://x.ir/a"))
+print(uri_without_query("https://x.ir/a?b=1#f"))
+print(uri_query_sorted("b=2&a=1&c=3"))
+print(uri_url_query_sorted("https://x.ir/a?b=2&a=1#f"))
+print(uri_without_userinfo("https://u:p@x.ir:8443/a?q=1"))
+print(uri_host_under("a.b.x.ir", ".x.ir"))
+print(uri_host_under("notx.ir", "x.ir"))
+print(uri_normalize("HTTPS://X.IR:443/a/./b/../c?q=1#f"))
+```
+
+```text
+true
+https://x.ir/a#f
+a=1&b=2&c=3
+https://x.ir/a?a=1&b=2#f
+https://x.ir:8443/a?q=1
+true
+false
+https://x.ir/a/c?q=1#f
+```
+
+- در `uri_query_sorted` مقدار کلید بزرگ و کوچک در مرتب‌سازی فرق دارد (مقایسهٔ نویسه‌به‌نویسه) و «؟» آغازین پرسش پذیرفته است.
+- `uri_host_under("x.ir", "x.ir")` درست است ولی `uri_host_under("notx.ir", "x.ir")` نادرست، چون مرز نقطهٔ پیش از دامنه سنجیده می‌شود.
+- `uri_normalize` درگاه غیرپیش‌فرض را نگه می‌دارد و اگر مسیر تهی باشد هیچ «/» اضافه نمی‌کند.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
