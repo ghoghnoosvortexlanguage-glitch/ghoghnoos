@@ -18662,6 +18662,36 @@ print(q)
 یک "دوتا" سه
 ```
 
+## مرجع ۴۵۳ — ویرایش نشانی: `uri_with_scheme`، `uri_with_host`، `uri_with_port` و `uri_query_append` در `gh.uri`
+
+`uri_with_scheme(u, scheme)` پیشوند طرح را عوض می‌کند؛ `scheme` تهی پیشوند را برمی‌دارد و `://` یا `:` پایانی در آن پذیرفته است. `uri_with_host(u, host)` میزبان را عوض می‌کند و کاربر، درگاه، مسیر، پرسش و قطعه را نگه می‌دارد؛ میزبانِ درون‌براکت‌نشده با `:` خودش در `[...]` می‌رود. `uri_with_port(u, port)` درگاه را می‌گذارد و `port = 0` آن را برمی‌دارد. `uri_query_append(q, name, value)` جفت تازه را به پایان رشتهٔ پرسش (با یا بی `?` آغازین) می‌افزاید و نام و مقدار را درصدی رمز می‌کند؛ `uri_url_query_append(u, name, value)` همین کار را روی خود نشانی می‌کند.
+
+```ghoghnoos
+import gh.uri
+print(uri_with_scheme("https://x.ir/a?q=1", "http"))
+print(uri_with_scheme("https://x.ir/a", ""))
+print(uri_with_host("https://u@x.ir:8443/a?q=1#f", "y.ir"))
+print(uri_with_host("https://x.ir/a", "::1"))
+print(uri_with_port("https://x.ir:8443/a?q=1#f", 443))
+print(uri_with_port("https://u@x.ir:8443/a", 0))
+print(uri_query_append("a=1", "b", "سلام"))
+print(uri_url_query_append("https://x.ir/a?x=1#f", "y", "a b"))
+```
+
+```text
+http://x.ir/a?q=1
+x.ir/a
+https://u@y.ir:8443/a?q=1#f
+https://[::1]/a
+https://x.ir:443/a?q=1#f
+https://u@x.ir/a
+a=1&b=%D8%B3%D9%84%D8%A7%D9%85
+https://x.ir/a?x=1&y=a%20b#f
+```
+
+- درگاه در `uri_with_port` عددی است؛ اگر درگاه فعلی غیرعددی باشد در `uri_with_host` بی‌درگاه می‌ماند.
+- `uri_query_append` به `q` نگاه می‌کند نه به نشانی کامل؛ برای نشانی کامل `uri_url_query_append` را به‌کار ببرید.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

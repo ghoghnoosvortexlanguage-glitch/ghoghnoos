@@ -614,3 +614,79 @@ pub fn uri_with_path(u: Str, path: Str) -> Str:
     if len(p) > 0 and substr(p, 0, 1) != "/":
         p = "/" + p
     return prefix + p + q + frag
+
+# پیشوند طرح را عوض می‌کند؛ scheme تهی پیشوند را برمی‌دارد و «://» یا «:» پایانی در آن پذیرفته شده است
+#   uri_with_scheme("https://x.ir/a?q=1", "http")   # "http://x.ir/a?q=1"
+pub fn uri_with_scheme(u: Str, scheme: Str) -> Str:
+    var rest = u
+    let at = find(u, "://", 0)
+    if at > 0:
+        rest = substr(u, at + 3, len(u) - at - 3)
+    elif substr(u, 0, 2) == "//":
+        rest = substr(u, 2, len(u) - 2)
+    var s = scheme
+    if len(s) >= 3 and substr(s, len(s) - 3, 3) == "://":
+        s = substr(s, 0, len(s) - 3)
+    elif len(s) > 0 and substr(s, len(s) - 1, 1) == ":":
+        s = substr(s, 0, len(s) - 1)
+    if len(s) == 0:
+        return rest
+    return s + "://" + rest
+
+# میزبان را عوض می‌کند؛ کاربر، درگاه، مسیر، پرسش و قطعه سر جایشان می‌مانند
+#   uri_with_host("https://u@x.ir:8443/a?q=1", "y.ir")   # "https://u@y.ir:8443/a?q=1"
+pub fn uri_with_host(u: Str, host: Str) -> Str:
+    let rest = uri_after_scheme(u)
+    let end = uri_first(rest, "/", "?", "#")
+    var tail = ""
+    if end >= 0:
+        tail = substr(rest, end, len(rest) - end)
+    var user = ""
+    let at = find(rest, "@", 0)
+    if at >= 0 and at + 1 < len(rest):
+        user = substr(rest, 0, at + 1)
+    var port = ""
+    let old_port = uri_port(u)
+    if old_port > 0:
+        port = ":" + str(old_port)
+    var hh = host
+    if find(hh, ":", 0) >= 0 and substr(hh, 0, 1) != "[":
+        hh = "[" + hh + "]"
+    let prefix = substr(u, 0, len(u) - len(rest))
+    return prefix + user + hh + port + tail
+
+# درگاه را عوض می‌کند؛ ۰ آن را برمی‌دارد و میزبان، کاربر، مسیر، پرسش و قطعه می‌مانند
+#   uri_with_port("https://x.ir:8443/a?q=1", 443)   # "https://x.ir:443/a?q=1"
+pub fn uri_with_port(u: Str, port: Int) -> Str:
+    let rest = uri_after_scheme(u)
+    let end = uri_first(rest, "/", "?", "#")
+    var tail = ""
+    if end >= 0:
+        tail = substr(rest, end, len(rest) - end)
+    let host = uri_host(u)
+    if host == "":
+        return u
+    var user = ""
+    let at = find(rest, "@", 0)
+    if at >= 0 and at + 1 < len(rest):
+        user = substr(rest, 0, at + 1)
+    let prefix = substr(u, 0, len(u) - len(rest))
+    if port > 0:
+        return prefix + user + host + ":" + str(port) + tail
+    return prefix + user + host + tail
+
+# جفت تازه را به پایان رشتهٔ پرسش می‌افزاید؛ نام و مقدار درصدی رمز می‌شوند و پرسش قبلی دست‌نخورده می‌ماند
+#   uri_query_append("a=1", "b", "سلام")   # "a=1&b=%D8%B3%D9%84%D8%A7%D9%85"
+pub fn uri_query_append(q: Str, name: Str, value: Str) -> Str:
+    if name == "":
+        return q
+    var body = q
+    if substr(body, 0, 1) == "?":
+        body = substr(body, 1, len(body) - 1)
+    let pair = uri_pct_encode(name) + "=" + uri_pct_encode(value)
+    if body == "":
+        return pair
+    return body + "&" + pair
+
+pub fn uri_url_query_append(u: Str, name: Str, value: Str) -> Str:
+    return uri_with_query(u, uri_query_append(uri_query(u), name, value))
