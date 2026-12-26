@@ -18995,6 +18995,45 @@ print(kv_keys(kv_rename_prefix(a, "", "x.")))
 - `kv_rename(a, "none", "zz")` انبار را بی‌تغییر برمی‌گرداند چون کلیدی به نام «none» نبود.
 - `kv_rename_prefix` با پیشوند تهی یا برابر پیشوند تازه انبار را بی‌تغییر می‌دهد؛ در `db.` به `pg.` کلید `app.name` دست‌نخورده می‌ماند و مقدارها با کلیدها جابه‌جا نمی‌شوند.
 
+## مرجع ۴۶۲ — مبلغ: قدر مطلق، بازه، بیس‌پوینت: `money_abs`، `money_min`، `money_max`، `money_clamp`، `money_share_bp` و `money_apply_bp` در `gh.money`
+
+`money_abs(a)` قدر مطلق مبلغ است؛ `money_min` و `money_max` کوچک‌تر و بزرگ‌تر از دو مبلغ و `money_clamp(a, lo, hi)` مبلغ را در بازهٔ [lo, hi] نگه می‌دارد (اگر lo از hi بزرگ‌تر باشد lo برمی‌گردد). `money_share_bp(part, whole)` سهم part از whole را به بیس‌پوینت (۰٫۰۱ درصد) با گرد کردن نیم‌بالا می‌دهد و whole صفر نتیجهٔ صفر دارد. `money_apply_bp(a, bp)` bp بیس‌پوینت از مبلغ را (برابر bp صدم درصد) با گرد کردن نیم‌بالا حساب می‌کند؛ برای نرخ کسری مثل ۹٫۵ درصد برابر ۹۵۰ بیس‌پوینت است.
+
+```ghoghnoos
+import gh.money
+
+print(money_abs(-250))
+print(money_abs(0))
+print(money_min(300, 200))
+print(money_max(300, 200))
+print(money_clamp(500, 100, 400))
+print(money_clamp(50, 100, 400))
+print(money_share_bp(1, 3))
+print(money_share_bp(1, 0))
+print(money_share_bp(-1, 3))
+print(money_apply_bp(100000, 950))
+print(money_apply_bp(999, 5))
+print(money_apply_bp(1000, 5))
+```
+
+```text
+250
+0
+200
+300
+400
+100
+3333
+0
+-3333
+9500
+0
+1
+```
+
+- `money_apply_bp(1000, 5)` نیم دقیقاً ۰٫۵ می‌شود و گرد کردن نیم‌بالا آن را به ۱ می‌رساند، ولی `money_apply_bp(999, 5)` زیر نیم می‌ماند و صفر است.
+- `money_share_bp(-1, 3)` علامت را نگه می‌دارد و −۳۳۳۳ می‌دهد؛ مقدار money_div_round روی قدر مطلق گرد و سپس علامت می‌گذارد.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
