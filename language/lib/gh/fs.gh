@@ -376,3 +376,59 @@ pub fn size_human(n: Int) -> Str:
     if tenths % 10 == 0:
         return str(tenths / 10) + " " + units[u]
     return str(tenths / 10) + "." + str(tenths % 10) + " " + units[u]
+
+# مسیر کامل بدون آخرین پسوند (بر پایهٔ file_ext)؛ مسیر بی‌پسوند و نام پنهان دست‌نخورده می‌مانند.
+# مسیر تمیز می‌شود، پس «/a/./b.tar.gz» ⇒ «/a/b.tar».
+#   path_without_ext("/home/x/a.tar.gz")   # "/home/x/a.tar"
+pub fn path_without_ext(p: Str) -> Str:
+    let e = file_ext(p)
+    if e == "":
+        return p
+    let n = norm_path(p)
+    let cut = len(n) - len(e) - 1
+    if cut < 0:
+        return p
+    return substr(n, 0, cut)
+
+# آیا target خود base (پس از تمیز کردن) یا زیرمسیری از آن است؛ مطلق و نسبی با هم قاطی نمی‌شوند.
+# «..» در بخش‌ها حل نمی‌شود و نویسه‌به‌نویسه مقایسه می‌شود، پس «/ab» زیر «/a» نیست.
+#   path_is_under("/home/x", "/home/x/a/b.txt")   # true
+pub fn path_is_under(base: Str, target: Str) -> Bool:
+    if is_abs(base) != is_abs(target):
+        return false
+    let pb = path_parts(base)
+    let pt = path_parts(target)
+    if len(pb) > len(pt):
+        return false
+    var i = 0
+    while i < len(pb):
+        if pb[i] != pt[i]:
+            return false
+        i = i + 1
+    return true
+
+# مثل path_is_under ولی خود base حساب نمی‌شود: زیرمسیر سخت‌گیرانه
+#   path_is_inside("/home/x", "/home/x")   # false
+pub fn path_is_inside(base: Str, target: Str) -> Bool:
+    return path_is_under(base, target) and norm_path(base) != norm_path(target)
+
+# بلندترین پیشوند مشترک همهٔ مسیرهای فهرست، با همان قاعدهٔ path_common؛ فهرست تهی رشتهٔ تهی می‌دهد
+#   path_common_all(["/a/b/c", "/a/bx/d", "/a/b/e"])   # "/a"
+pub fn path_common_all(xs: [Str]) -> Str:
+    if len(xs) == 0:
+        return ""
+    var acc = xs[0]
+    var i = 1
+    while i < len(xs):
+        acc = path_common(acc, xs[i])
+        i = i + 1
+    return acc
+
+# فقط مسیرهایی از فهرست که زیر base هستند (با path_is_under)، به همان ترتیب
+#   paths_under(["/a/x", "/b/y", "/a/z/1"], "/a")   # ["/a/x", "/a/z/1"]
+pub fn paths_under(xs: [Str], base: Str) -> [Str]:
+    var out: [Str] = []
+    for p in xs:
+        if path_is_under(base, p):
+            out.push(p)
+    return out

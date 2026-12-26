@@ -18814,6 +18814,45 @@ false
 - همهٔ این تابع‌ها با هندسهٔ صحیح کار می‌کنند و گردکردن ندارند؛ جعبهٔ تهی (خروجی `geo_bbox` روی فهرست تهی) هیچ‌جا نقطه‌ای را دربر نمی‌گیرد.
 - `geo_scale` همان `geo_scale_about` حول `(0, 0)` است؛ مقیاس منفی قرینه و مقیاس صفر همهٔ نقطه‌ها را روی نقطهٔ مرکز می‌نشاند.
 
+## مرجع ۴۵۸ — مسیر بی‌پسوند و زیرمسیر: `path_without_ext`، `path_is_under`، `path_is_inside`، `path_common_all` و `paths_under` در `gh.fs`
+
+`path_without_ext(p)` مسیر کامل را بدون آخرین پسوندش می‌دهد (بر پایهٔ `file_ext`)، پس نام پنهان مثل `.bashrc` و مسیر بی‌پسوند دست‌نخورده می‌مانند و مسیر تمیز می‌شود. `path_is_under(base, target)` می‌گوید target خود base یا زیرمسیری از آن است؛ بخش‌ها کامل و نویسه‌به‌نویسه مقایسه می‌شوند (پس `/ab` زیر `/a` نیست)، مطلق و نسبی با هم قاطی نمی‌شوند و `..` حل نمی‌شود. `path_is_inside(base, target)` همان است ولی خود base را حساب نمی‌کند. `path_common_all(xs)` بلندترین پیشوند مشترک همهٔ مسیرهای فهرست را می‌دهد (فهرست تهی ⇒ رشتهٔ تهی) و `paths_under(xs, base)` فقط مسیرهای زیر base را به همان ترتیب نگه می‌دارد.
+
+```ghoghnoos
+import gh.fs
+
+print(path_without_ext("/home/x/a.tar.gz"))
+print(path_without_ext("/home/x/.bashrc"))
+print(path_without_ext("/home/x/plain"))
+print(path_is_under("/home/x", "/home/x/a/b.txt"))
+print(path_is_under("/home/x", "/home/xy/a.txt"))
+print(path_is_under("/home/x", "/home/x"))
+print(path_is_under("rel", "/home/x"))
+print(path_is_inside("/home/x", "/home/x"))
+print(path_is_inside("/home/x", "/home/x/a"))
+print(path_common_all(["/a/b/c", "/a/bx/d", "/a/b/e"]))
+print(path_common_all([]))
+print(paths_under(["/a/x", "/b/y", "/a/z/1"], "/a"))
+```
+
+```text
+/home/x/a.tar
+/home/x/.bashrc
+/home/x/plain
+true
+false
+true
+false
+false
+true
+/a
+
+["/a/x", "/a/z/1"]
+```
+
+- `path_is_under("/", "/a/b")` درست است چون ریشه بخشی ندارد و هر مسیر مطلق از آن آغاز می‌شود؛ برای مسیرهای نسبی هم `path_is_under("a", "a/b")` درست است.
+- `path_common_all` روی فهرست تک‌عضوی خود آن مسیر را برمی‌گرداند و مثل `path_common` پیشوند را فقط تا مرز بخش می‌برد.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
