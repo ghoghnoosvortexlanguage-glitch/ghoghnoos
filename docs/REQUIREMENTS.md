@@ -1,179 +1,178 @@
-# خواسته‌های کامل پروژه‌ی زبان سیمرغ
+# Complete requirements of the Simorgh language project
 
-این سند فهرست دقیق خواسته‌های صاحب پروژه است. هر خواسته شناسه دارد (R-xxx).
-هر تصمیمی که با این سند تضاد داشته باشد باید اول با صاحب پروژه هماهنگ شود.
+This document is the exact list of the project owner's requirements. Every requirement has an id (R-xxx).
+Any decision that conflicts with this document must first be agreed with the project owner.
 
-## بخش ۰: نام و هویت (منسوخ — بخش ۱۱ جایگزین آن است)
-- R-001: نام زبان **سیمرغ (Simorgh)** است (نام قبلی: ققنوس). چون «سیمرغ» نام چند پروژه‌ی
-  دیگر صاحب پروژه هم هست (سیستم‌عامل، مدل زبانی، بخش سایت)، در متن رسمی همیشه «زبان سیمرغ» نوشته شود.
-- R-002: اسم‌های اختصاصی: فرمان `simorgh`، پسوند فایل `.sg`، پکیج منیجر `ashiyan` (آشیان)،
-  هر پکیج `par` (پر)، مخزن مرکزی `qaf` (قاف)، کتابخانه‌ی استاندارد `sg.std`، کتابخانه‌های یکپارچه `sg.*`.
-- R-003: مجوز **Apache-2.0** (فایل‌های LICENSE و NOTICE)، همه‌ی جامعه به زبان دسترسی کامل دارد.
-  اسم و لوگو طبق TRADEMARK.md محافظت می‌شوند. سایت و مخزن رسمی را صاحب پروژه اداره می‌کند.
-- R-004: سایت و مستندات فقط **قابلیت‌های زبان** را معرفی می‌کنند، نه اسم و برند زبان‌های دیگر.
-  هیچ ادعای «برتر از X» بدون بنچمارک قابل تکرار نوشته نمی‌شود.
+## Section 0: Name and identity (obsolete — section 11 replaces it)
+- R-001: The language's name is **Simorgh** (previous name: GhOGhNOOS). Because "Simorgh" is also the name of several
+  other project owner projects (operating system, language model, site section), formal text must always say "the Simorgh language".
+- R-002: Proper names: command `simorgh`, file extension `.sg`, package manager `ashiyan` (Ashiyan),
+  each package `par` (Par), central repository `qaf` (Qaf), standard library `sg.std`, integrated libraries `sg.*`.
+- R-003: License **Apache-2.0** (LICENSE and NOTICE files), the whole community has full access to the language.
+  The name and logo are protected per TRADEMARK.md. The project owner runs the official site and repository.
+- R-004: The site and documentation introduce only **language capabilities**, not the names and brands of other languages.
+  No "better than X" claim is written without a repeatable benchmark.
 
-## بخش ۱: خود زبان
-- R-010: زبانی **کاملاً جدید و کامپایلری** است (مفسر فقط برای تست، playground و مرجع تست تفاضلی).
-- R-011: **ترکیب بهترین ویژگی‌های همه‌ی زبان‌ها**: حافظه‌ی امن بدون garbage collector، سینتکس خوانا و کم‌نویز،
-  نوع‌های جبری و pattern matching، استنتاج نوع، اجرای کد در زمان کامپایل، همروندی امن (async و کانال)،
-  ماکرو، فراخوانی ساده‌ی زبان الف.
-- R-012: **نزدیک به زبان انسان**: سینتکس خوانا، ساده، آسان و سریع برای نوشتن، بدون ابهام برای کامپایلر.
-  **زبان برنامه‌نویسی انگلیسی است** (کلمات کلیدی، توابع داخلی، کتابخانه‌ها و ارقام کد). رابط کاربری ابزارها، پیام‌های خطا،
-  مستندات و متن رشته‌ها می‌توانند فارسی باشند. (تغییر به خواست صاحب پروژه، 2026-11-01؛ قبلاً دوزبانه بود. زبان ب-037)
-- R-013: **سرعت، امنیت، قدرت و توانمندی** هم‌زمان و در یک سطح.
-- R-014: جایگزین زبان‌های دیگر برای **همه‌ی حوزه‌ها**: سیستم‌نویسی و سیستم‌عامل، وب (بک‌اند و فرانت‌اند با وب‌اسمبلی)،
-  بازی، کاربردهای عمومی، هوش مصنوعی، موبایل.
-- R-015: **مدل حافظه‌ی دوسطحی**: حالت پیش‌فرض ساده (مالکیت خودکار، بدون نوشتن lifetime در بیشتر موارد)
-  و حالت سطح پایین صریح برای کنترل کامل.
-- R-016: حالت پیش‌فرض امن است؛ کد خطرناک فقط داخل بلوک `unsafe` صریح مجاز است.
-- R-017: اجرای کد در زمان کامپایل (comptime) به‌جای ماکروهای پیچیده، برای ژنریک، تنسور و کرنل GPU.
-- R-018: نوع‌های ایستا با استنتاج نوع؛ بدون تبدیل نوع ضمنی.
-- R-019: کامپایل سریع و افزایشی، پیام خطای خوانا و فارسی.
+## Section 1: The language itself
+- R-010: It is a **completely new, compiled** language (the interpreter only for tests, the playground and the differential test reference).
+- R-011: **Combining the best features of all languages**: safe memory without a garbage collector, readable and low-noise syntax,
+  algebraic types and pattern matching, type inference, compile-time execution, safe concurrency (async and channels),
+  macros, simple language A foreign calling.
+- R-012: **Close to human language**: readable, simple syntax, easy and fast to write, unambiguous for the compiler.
+  **The programming language is English** (keywords, builtins, libraries and code numerals). Tool user interfaces, error messages,
+  documentation and string contents can be Persian. (Changed at the project owner's wish, 2026-11-01; it was previously bilingual. language B-037)
+- R-013: **Speed, safety, power and capability** at the same time and at the same level.
+- R-014: A replacement for other languages in **all fields**: systems programming and operating systems, the web (backend and frontend with a web binary),
+  games, general applications, artificial intelligence, mobile.
+- R-015: **Two-level memory model**: simple default mode (automatic ownership, no lifetime annotations in most cases)
+  and an explicit low-level mode for full control.
+- R-016: The default mode is safe; dangerous code is allowed only inside an explicit `unsafe` block.
+- R-017: Compile-time execution (comptime) instead of complex macros, for generics, tensors and GPU kernels.
+- R-018: Static types with type inference; no implicit type conversion.
+- R-019: Fast and incremental compilation, readable Persian error messages.
 
-## بخش ۲: کامپایلر
-- R-020: کامپایلر **خودمیزبان (self-hosting)** است: با خود زبان سیمرغ نوشته می‌شود. روش زبان الف سه‌مرحله‌ای؛
-  تست درستی: خروجی مرحله‌ی ۲ و ۳ بایت‌به‌بایت یکی باشد.
-- R-021: کامپایلر بذر (مرحله‌ی ۰) با زبان ب و **بدون هیچ crate خارجی** است و بعد از خودمیزبانی کنار گذاشته می‌شود.
-- R-022: **بدون LLVM، GCC، linker و libc خارجی**: IR (SSA) و بهینه‌ساز خودمان (inlining، حذف کد مرده،
-  تخصیص ثبات، vectorization)، تولید مستقیم کد ماشین x86-64 و ARM64، نوشتن مستقیم فایل‌های ELF و PE و Mach-O،
-  و خروجی وب‌اسمبلی.
-- R-023: اول backend ساده ولی درست، بعد به‌تدریج بهینه‌سازی قوی‌تر.
-- R-024: **cross-compile از روز اول** از Ubuntu برای همه‌ی سیستم‌عامل‌ها (به‌محض وجود backend هر هدف).
-- R-025: کامپایلر شیدر و کرنل GPU **داخل همین کامپایلر** است تا یک زبان برای CPU و GPU کافی باشد.
-- R-026: ابزارهای همراه: formatter، پکیج منیجر آشیان، language server، دیباگر، اجراکننده‌ی تست، مولد مستندات.
-- R-027: هر مرحله‌ی کامپایلر تست خودکار دارد؛ مفسر و کد بومی روی همه‌ی برنامه‌های تست باید خروجی یکسان بدهند.
+## Section 2: Compiler
+- R-020: The compiler is **self-hosting**: written in the Simorgh language itself. The three-stage language A method;
+  correctness test: stage 2 and stage 3 outputs are byte-for-byte identical.
+- R-021: The seed compiler (stage 0) is in language B and has **no external crate**; it is set aside after self-hosting.
+- R-022: **No external optimizing compiler backend, system compiler, linker or libc**: our own IR (SSA) and optimizer (inlining, dead-code elimination,
+  register allocation, vectorization), direct machine-code generation for x86-64 and ARM64, direct writing of ELF, PE and Mach-O files,
+  and web binary output.
+- R-023: First a simple but correct backend, then gradually stronger optimization.
+- R-024: **Cross-compile from day one** from Ubuntu for all operating systems (as soon as a backend exists for each target).
+- R-025: The shader and GPU kernel compiler is **inside this same compiler**, so one language suffices for CPU and GPU.
+- R-026: Companion tools: formatter, ashiyan package manager, language server, debugger, test runner, documentation generator.
+- R-027: Each compiler stage has automated tests; the interpreter and native code must give identical output on all test programs.
 
-## بخش ۳: کتابخانه‌ها
-- R-030: کتابخانه‌های جدید که از **ترکیب قابلیت‌های چندین کتابخانه‌ی موجود دنیا** ساخته می‌شوند
-  (هر کتابخانه‌ی فعلی یک کار را خوب انجام می‌دهد؛ ما ترکیب و قوی‌ترشان می‌کنیم).
-- R-031: یک **لایه‌ی یکپارچه که همه‌ی قابلیت‌های Vulkan و DirectX** (و Metal و WebGPU) را یکجا بدهد،
-  با سربار کمتر و امنیت بیشتر. (توافق صادقانه: از سقف درایور و سخت‌افزار سریع‌تر نمی‌شود؛ برتری از حذف سربار،
-  امنیت و یکپارچگی می‌آید.)
-- R-032: **سازگار با هر چیزی**: هر سیستم‌عامل، هر سخت‌افزار، هر زبان و کتابخانه‌ی دیگر (زبان الف ABI، JNI، زبان پ، WASM، UE5).
-- R-033: **اجرا روی همه‌ی سیستم‌عامل‌ها**: Linux، Windows، macOS، Android، iOS، وب. Linux فقط محیط توسعه است.
-  این مزیت رقابتی اصلی است.
-- R-034: **صفر وابستگی خارجی**: پنجره، ورودی، فایل، صدا، شبکه، UI، فیزیک، زبان پ، فشرده‌سازی، رمزنگاری،
-  کامپایلر شیدر، تنسور و غیره را خودمان می‌نویسیم. فقط خود زبان، API سیستم‌عامل و درایور GPU (که نمی‌شود بازنویسی‌شان کرد).
-- R-035: همه‌ی لایه‌ها یک مدل حافظه و نوع مشترک دارند؛ انتقال داده بین حوزه‌ها (گرافیک، هوش مصنوعی، صدا) **بدون کپی**.
-- R-036: ساختار لایه‌ای؛ هر لایه جدا قابل استفاده است تا حجم برنامه بی‌دلیل بالا نرود.
-  لایه‌ها: core، platform، math، shader، gpu، ai، audio، net، ui، physics، crypto، data، bindings.
-- R-037: قابلیت‌سنجی در زمان اجرا با مسیر جایگزین خودکار (مثلاً بدون ray tracing یا Tensor Core).
-- R-038: تست خودکار (CI) روی همه‌ی سیستم‌عامل‌ها؛ بیلد iOS و macOS روی مک یا CI مک.
+## Section 3: Libraries
+- R-030: New libraries built from **combining the capabilities of several existing libraries in the world**
+  (each current library does one job well; we combine them and make them stronger).
+- R-031: One **unified layer that provides all Vulkan and DirectX capabilities** (and Metal and WebGPU) in one place,
+  with less overhead and more safety. (Honest agreement: it cannot be faster than the driver and hardware ceiling; the advantage comes from removing overhead,
+  safety and unification.)
+- R-032: **Compatible with everything**: every operating system, every hardware, every other language and library (language A ABI, JNI, language P, web binary, UE5).
+- R-033: **Running on all operating systems**: Linux, Windows, macOS, Android, iOS, the web. Linux is only the development environment.
+  This is the main competitive advantage.
+- R-034: **Zero external dependencies**: windows, input, files, audio, network, UI, physics, language P, compression, cryptography,
+  shader compiler, tensors and so on, we write ourselves. Only the language itself, the operating-system API and the GPU driver (which cannot be rewritten).
+- R-035: All layers share one memory model and types; moving data between domains (graphics, artificial intelligence, audio) is **copy-free**.
+- R-036: Layered structure; each layer is usable on its own so a program's size does not grow needlessly.
+  Layers: core, platform, math, shader, gpu, ai, audio, net, ui, physics, crypto, data, bindings.
+- R-037: Run-time capability detection with an automatic fallback path (for example without ray tracing or Tensor Core).
+- R-038: Automated tests (CI) on all operating systems; iOS and macOS builds on a Mac or Mac CI.
 
-## بخش ۴: هوش مصنوعی (یکی از حوزه‌های زبان)
-- R-040: کتابخانه‌ی AI بخشی از اکوسیستم زبان است (نه بازنویسی جداگانه‌ی کتابخانه‌های یادگیری عمیق دیگر): تنسور با شکل در زمان کامپایل،
-  autograd، کرنل‌های CPU و GPU، fusion، autotuning، mixed precision، کوانتیزه‌سازی، آموزش توزیع‌شده.
-- R-041: فرمت مدل خودمان و خواندن فرمت‌های رایج (فقط پیاده‌سازی مشخصات فرمت، بدون وابستگی).
-- R-042: بارگذاری مدل امن: هیچ فرمتی که اجرای کد دلخواه (مثل pickle) بدهد.
-- R-043: حافظه‌ی مشترک بدون کپی بین تنسور AI و لایه‌ی GPU.
+## Section 4: Artificial intelligence (one of the language's fields)
+- R-040: The AI library is part of the language's ecosystem (not a separate rewrite of other deep-learning libraries): tensors with compile-time shape,
+  autograd, CPU and GPU kernels, fusion, autotuning, mixed precision, quantization, distributed training.
+- R-041: Our own model format and reading common formats (only the implementation of the format specification, no dependency).
+- R-042: Safe model loading: no format that allows running arbitrary code (like pickle).
+- R-043: Shared, copy-free memory between AI tensors and the GPU layer.
 
-## بخش ۵: امنیت
-- R-050: رمزنگاری فقط با **الگوریتم‌های استاندارد** (AES-GCM، ChaCha20-Poly1305، SHA-2 و SHA-3،
-  Ed25519، X25519، Argon2)، با بردارهای تست رسمی (NIST و RFC)، به‌صورت constant-time. **ابداع الگوریتم جدید ممنوع** است.
-  قبل از استفاده در محصول جدی، بازبینی امنیتی بیرونی لازم است.
-- R-051: امنیت زنجیره‌ی تأمین: صفر وابستگی، بیلد تکرارپذیر (reproducible).
-- R-052: امنیت حافظه به‌صورت پیش‌فرض در خود زبان.
+## Section 5: Security
+- R-050: Cryptography only with **standard algorithms** (AES-GCM, ChaCha20-Poly1305, SHA-2 and SHA-3,
+  Ed25519, X25519, Argon2), with official test vectors (NIST and RFC), in constant time. **Inventing a new algorithm is forbidden.**
+  Before use in a serious product, an outside security review is needed.
+- R-051: Supply-chain security: zero dependencies, reproducible build.
+- R-052: Memory safety by default in the language itself.
 
-## بخش ۶: مرزهای صادقانه (توافق‌شده)
-- درایور GPU و هسته‌ی سیستم‌عامل بازنویسی نمی‌شوند؛ مستقیم با آن‌ها حرف می‌زنیم.
-- در سال‌های اول، backend بومی از بهینه‌ساز LLVM کندتر است؛ این پذیرفته شده و با بهینه‌سازی تدریجی جبران می‌شود.
-- اکوسیستم و جامعه از خود زبان سخت‌ترند؛ برای همین سایت و مستندات و playground جزو پروژه‌اند.
-- امنیت «سطح مدل» هوش مصنوعی (prompt injection، مسموم‌سازی داده و ...) با زبان حل نمی‌شود و جداگانه مدیریت می‌شود.
+## Section 6: Honest boundaries (agreed)
+- The GPU driver and the operating-system kernel are not rewritten; we talk to them directly.
+- In the first years, the native backend is slower than an optimizing compiler backend; this is accepted and made up for by gradual optimization.
+- The ecosystem and the community are harder than the language itself; that is why the site, documentation and playground are part of the project.
+- The "model-level" security of artificial intelligence (prompt injection, data poisoning and so on) cannot be solved by the language and is managed separately.
 
-## بخش ۷: جامعه و سایت
-- R-060: تبلیغ و معرفی زبان در بخش «سیمرغ» سایت صاحب پروژه، برای ساخت جامعه‌ی بزرگ.
-- R-061: playground آنلاین در مرورگر (کامپایلر به وب‌اسمبلی)، مستندات و آموزش فارسی با مثال‌های کوتاه،
-  مخزن کد باز، پکیج منیجر و فهرست کتابخانه‌ها (قاف)، نمونه‌پروژه‌های واقعی (بازی، وب، هوش مصنوعی).
-- (باطل‌شده؛ جایگزین در بخش ۱۰) R-062: سایت‌های اصلی صاحب پروژه (کارافزار و غیره) **با فناوری‌های فعلی** ساخته می‌شوند و منتظر زبان نمی‌مانند؛
-  معماری آن‌ها API-first است تا بعداً بخش‌به‌بخش با سیمرغ جایگزین شود. اول بخش‌های کوچک (بک‌اند playground،
-  مولد مستندات، مخزن قاف) با سیمرغ ساخته می‌شوند.
-- R-063: دامنه به انتخاب زبان ربطی ندارد؛ فقط برای سایت لازم است.
+## Section 7: Community and site
+- R-060: Promoting and introducing the language in the "Simorgh" section of the project owner's site, to build a large community.
+- R-061: Online playground in the browser (compiler to web binary), Persian documentation and tutorial with short examples,
+  open code repository, package manager and library index (Qaf), real sample projects (games, web, artificial intelligence).
+- (Voided; replaced in section 10) R-062: The project owner's main sites (Karafzar and others) are **built with current technologies** and do not wait for the language;
+  their architecture is API-first so they can later be replaced part by part with Simorgh. First the small parts (playground backend,
+  documentation generator, Qaf repository) are built with Simorgh.
+- R-063: The domain has nothing to do with the choice of language; it is only needed for the site.
 
-## بخش ۸: روش کار
-- R-070: همه‌ی کد را هوش مصنوعی می‌نویسد؛ صاحب پروژه تست، اجرا و تصمیم‌گیری می‌کند.
-- R-071: محیط توسعه Ubuntu Linux است؛ دستورها و اسکریپت‌ها زبان ت.
-- R-072: هر چیزی که نوشته می‌شود تست خودکار دارد؛ بدون اجرای واقعی تست، «انجام شد» گفته نمی‌شود.
-- R-073: خروجی هر مرحله به‌صورت گزارش یکجا (خطاها و نتایج) جمع می‌شود.
-- R-074: تصمیم‌های مبهم را هوش مصنوعی خودش می‌گیرد، در docs/DECISIONS.md ثبت می‌کند و ادامه می‌دهد.
+## Section 8: Way of working
+- R-070: Artificial intelligence writes all the code; the project owner tests, runs and decides.
+- R-071: The development environment is Ubuntu Linux; commands and scripts are in language T.
+- R-072: Everything written has automated tests; without actually running the test, "done" is not said.
+- R-073: Each stage's output is collected as a single report (errors and results).
+- R-074: Artificial intelligence takes ambiguous decisions itself, records them in docs/DECISIONS.md and continues.
 
-## بخش ۹: وضعیت فعلی (تا زمان نوشتن این سند)
-- مرحله‌ی ۰: lexer، parser، type checker و مفسر برای زیرمجموعه‌ی کوچکی از زبان (Int، Float، Bool، Str، تابع،
-  if/while/for) نوشته شده.
-- مرحله‌ی ۱ و ۱٫۵: backend بومی x86-64 با خروجی ELF ایستا، heap و رشته‌ها **نوشته شده ولی هنوز راستی‌آزمایی نشده**
-  (ممکن است خطای کامپایل یا باگ کد ماشین داشته باشد). اولین کار، اجرای `./report.sh` و اصلاح همه‌ی خطاهاست.
+## Section 9: Current status (at the time of writing this document)
+- Stage 0: lexer, parser, type checker and interpreter were written for a small subset of the language (Int, Float, Bool, Str, function,
+  if/while/for).
+- Stages 1 and 1.5: the x86-64 native backend with static ELF output, heap and strings are **written but not yet verified**
+  (it may have compile errors or machine-code bugs). The first task is running `./report.sh` and fixing all errors.
 
-## بخش ۱۰: تصمیم‌های به‌روزشده
+## Section 10: Updated decisions
 
-- R-062 (جایگزین): **سایت و پروژه‌های صاحب پروژه از همان ابتدا با خود زبان سیمرغ ساخته می‌شوند**
-  (dogfooding)، هم‌زمان با ساخت زبان و کتابخانه‌ها. دلیل: چون محدودیت زمان و منابع در کار نیست،
-  هیچ مهاجرت بعدی لازم نیست و هر نیاز واقعی زبان را کامل‌تر می‌کند.
-- R-064: **قاعده‌ی رفع باگ در لحظه**: وقتی هنگام ساخت سایت یا هر پروژه‌ی دیگر خطایی در زبان، کامپایلر یا
-  کتابخانه‌ها پیدا شد، کار روی سایت متوقف می‌شود، یک تست مینیمال تکرارکننده در `tests/regress/` ساخته می‌شود،
-  **علت ریشه‌ای** در زبان یا کتابخانه اصلاح می‌شود (نه دور زدن در کد سایت)، کامپایلر دوباره ساخته می‌شود و
-  کار سایت ادامه می‌یابد. همه‌ی این موارد در `docs/DOGFOOD_LOG.md` ثبت می‌شوند.
-- R-065: **نقطه‌ی M1** (شروع ساخت سایت): کامپایلر کامل تا مرحله‌ی ۰۵ (ELF ایستا و پویا برای x86-64)، هسته‌ی
-  کتابخانه (فاز ۰۶)، سرور HTTP و زبان پ و پایگاه داده‌ی تعبیه‌شده (زیرمجموعه‌ی لازم از فازهای ۱۴ و ۱۵).
-  بعد از M1 ساخت سایت و ادامه‌ی فازهای زبان هم‌زمان پیش می‌روند.
-- R-066: **پایداری سایت زنده**: نسخه‌ی کامپایلر هر ساخت سایت قفل شود؛ هر باگ پیداشده تست رگرسیون دائمی شود؛
-  انتشار عمومی فقط پس از آزمون ۲۴ ساعته‌ی پایداری، fuzz ورودی‌های شبکه، و بازبینی امنیتی.
-  تا آماده‌شدن و بازبینی TLS خودنوشت، خاتمه‌ی TLS روی reverse proxy استاندارد مجاز است (تصمیم استقرار، نه وابستگی زبان).
-- R-067: جزئیات سایت در `docs/SITE_REQUIREMENTS.md` نگهداری می‌شود و کد سایت در پوشه‌ی جدا (`/home/sadegh/karafzar/simorgh-site`) با
-  مخزن git جدا قرار دارد.
+- R-062 (replacement): **The site and the project owner's projects are built with the Simorgh language itself from the start**
+  (dogfooding), at the same time as building the language and libraries. Reason: because there is no time or resource constraint,
+  no later migration is needed and every real requirement makes the language more complete.
+- R-064: **Fix-on-the-spot rule**: when while building the site or any other project an error is found in the language, compiler or
+  libraries, work on the site stops, a minimal reproducing test is created in `tests/regress/`, the **root cause** is fixed in the language
+  or library (not worked around in site code), the compiler is rebuilt and site work continues. All of this is recorded in `docs/DOGFOOD_LOG.md`.
+- R-065: **M1 point** (start of site building): a complete compiler through stage 05 (static and dynamic ELF for x86-64), the library
+  core (phase 06), the HTTP server, language P and the embedded database (the necessary subset of phases 14 and 15).
+  After M1, site building and the remaining language phases proceed at the same time.
+- R-066: **Live site stability**: the compiler version of every site build is locked; every bug found becomes a permanent regression test;
+  public release only after a 24-hour stability test, network-input fuzz and a security review.
+  Until the self-written TLS is ready and reviewed, TLS termination on a standard reverse proxy is allowed (a deployment decision, not a language dependency).
+- R-067: Site details are kept in `docs/SITE_REQUIREMENTS.md` and the site code is in a separate folder (`/home/sadegh/karafzar/simorgh-site`) with a
+  separate git repository.
 
-## بخش ۱۱: تغییر نام به ققنوس (جایگزین R-001 و R-002)
-- R-001 (جایگزین): نام زبان **ققنوس (GhOGhNOOS)** است. هرجا در این سند «سیمرغ»، «Simorgh»، `simorgh`، `.sg`، `sg.std`، `sg.*`
-  آمده، معادل جدیدش `ققنوس`، `GhOGhNOOS`، `ghoghnoos`، `.gh`، `gh.std`، `gh.*` است. جزئیات: `docs/IDENTITY.md`.
-- R-002 (جایگزین): اسم‌های `ashiyan` و `par` بدون تغییر ماندند؛ اسم مخزن `qaf` موقت است (زبان ب-024).
-- پوشه‌ی پروژه: `ghoghnoos-lang`؛ پوشه‌ی سایت: `ghoghnoos-site`.
+## Section 11: Renaming to GhOGhNOOS (replacing R-001 and R-002)
+- R-001 (replacement): The language's name is **GhOGhNOOS**. Wherever in this document "Simorgh", "Simorgh", `simorgh`, `.sg`, `sg.std`, `sg.*`
+  appear, their new equivalents are `ققنوس`, `GhOGhNOOS`, `ghoghnoos`, `.gh`, `gh.std`, `gh.*`. Details: `docs/IDENTITY.md`.
+- R-002 (replacement): The names `ashiyan` and `par` stayed unchanged; the repository name `qaf` is temporary (language B-024).
+- Project folder: `ghoghnoos-lang`; site folder: `ghoghnoos-site`.
 
-## بخش ۱۲: اولویت‌ها، یادگیری آسان، سرعت کامپایل و پوشش همه‌ی زبان‌ها
-- R-080: **اولویت اول: آسان‌ترین زبان برای یادگیری مردم عادی.** یک زبان به‌جای یادگیری چند زبان. هر جا بین سادگی و قدرت تعارض بود،
-  سطح پیش‌فرض ساده می‌ماند و قدرت در لایه‌های اختیاری بالاتر قرار می‌گیرد (R-081).
-- R-081: **پله‌های یادگیری:** زبان در پله‌های ۰ تا ۶ آموخته می‌شود و کد هر پله به دانش پله‌ی بالاتر نیاز ندارد. جزئیات: `docs/LEARNING_LAYERS.md`.
-- R-082: **پوشش قابلیت‌های همه‌ی زبان‌های برنامه‌نویسی** (فهرست ۲۲۷ زبان صاحب پروژه) از راه: ویژگی‌های خود زبان، DSL های تعبیه‌شده با comptime،
-  هدف‌های کامپایل (backend ها) و کتابخانه‌ها. جدول انطباق و محدودیت‌های صادقانه: `docs/FEATURE_COVERAGE.md`.
-- R-083: **دسترسی به لایه‌های عمیق‌تر از زبان ب:** inline زبان ث، intrinsics، چیدمان صریح حافظه، تخصیص‌دهنده‌ی سفارشی، syscall مستقیم، SIMD،
-  حالت freestanding (بدون runtime)، هدف‌گیری سخت‌افزار.
-- R-084: **سرعت کامپایل بیشتر از هر زبان دیگر**، حتی برای چند ثانیه، چون در پروژه‌ی بزرگ به دقیقه و ساعت تبدیل می‌شود. هدف طراحی:
-  هزینه‌ی بازسازی متناسب با **اندازه‌ی تغییر**، نه اندازه‌ی پروژه (کامپایل افزایشی، موازی، کش). بودجه‌ی اندازه‌گیری‌شده و تکنیک‌ها: `docs/COMPILE_SPEED.md`.
-  (این یک هدف قابل اندازه‌گیری است؛ برتری فقط با بنچمارک تکرارپذیر اعلام می‌شود.)
-- R-085: در طراحی فعلی، **قرض‌گرفتن مدل مالکیت به سبک زبان ب مجاز است** تا زبان ساخته شود؛ مدل نهایی با خود ققنوس و بعد از خودمیزبانی تکامل می‌یابد (زبان ب-028).
+## Section 12: Priorities, easy learning, compile speed and coverage of all languages
+- R-080: **First priority: the easiest language for ordinary people to learn.** One language instead of learning several. Wherever simplicity and power conflict,
+  the default level stays simple and the power sits in higher optional layers (R-081).
+- R-081: **Learning steps:** the language is learned in steps 0 to 6 and each step's code needs no knowledge of a higher step. Details: `docs/LEARNING_LAYERS.md`.
+- R-082: **Covering the capabilities of all programming languages** (the project owner's list of 227 languages) through: the language's own features, DSLs embedded with comptime,
+  compile targets (backends) and libraries. The compatibility table and honest limitations: `docs/FEATURE_COVERAGE.md`.
+- R-083: **Access to layers deeper than language B:** inline language S, intrinsics, explicit memory layout, custom allocator, direct syscall, SIMD,
+  freestanding mode (no runtime), targeting hardware.
+- R-084: **Compile speed faster than any other language**, even for a few seconds, because in a large project it turns into minutes and hours. Design goal:
+  rebuild cost proportional to the **size of the change**, not the size of the project (incremental, parallel compilation, cache). Measured budget and techniques: `docs/COMPILE_SPEED.md`.
+  (This is a measurable goal; superiority is only claimed with a repeatable benchmark.)
+- R-085: In the current design, **borrowing the ownership model in the style of language B is allowed** so that the language can be built; the final model evolves with GhOGhNOOS itself and after self-hosting (language B-028).
 
-## بخش ۱۳: مجوز انحصاری، یکی‌شدن قابلیت‌ها، عمق و ایمنی چندلایه، سرعت کامپایل در حد صدم ثانیه
-- R-090 (جایگزین R-003): **زبان انحصاری است؛ عموم رایگان دسترسی و استفاده دارند ولی حق تغییر ندارند.** برنامه‌های کاربران مال خودشان است.
-  مجوز پیش‌نویس: `LICENSE` و `docs/LICENSE_POLICY.md` (بدون بازبینی وکیل). مخزن عمومی فقط برای مستندات، مشخصات، نمونه‌ها و آزمون‌های سازگاری است؛
-  این، عبارت «مخزن کد باز» در R-061 را جایگزین می‌کند.
-- R-086: **قابلیت‌ها، نه کپی.** از هیچ زبان کد یا سینتکس کپی نمی‌شود؛ فقط قابلیت‌ها (ایده‌ها) یک‌بار و به‌صورت یکپارچه پیاده می‌شوند. چون زبان‌ها به هم نزدیک‌اند،
-  با ادغام آن‌ها فقط قابلیت‌های واقعاً متمایز و جدید می‌مانند. روش: **ماتریس قابلیت** (`docs/CAPABILITY_MATRIX.md`) به‌جای فهرست زبان‌ها.
-- R-087: **عمق** تا جایی که هیچ لایه‌ای مجبور نکند کاربر از زبان بیرون برود (تا کد ماشین، سخت‌افزار و هسته‌ی سیستم‌عامل) و **ایمنی چندلایه** (دفاع در عمق)،
-  طبق `docs/DEPTH_AND_SAFETY.md`.
-- R-088 (جایگزین هدف عددی R-084): **بازسازی افزایشی در حد صدم ثانیه** (هدف کشیده ۱۰ میلی‌ثانیه؛ هدف متعهد ۵۰ میلی‌ثانیه) بعد از ویرایش معمولی، **مستقل از اندازه‌ی پروژه**؛
-  و ساخت کامل پروژه‌های سنگین در چند ثانیه (با کش مشترک و موازی‌سازی) به‌جای ساعت‌ها. `docs/COMPILE_SPEED.md`.
-- R-089: دسته‌های فهرست دوم (فریم‌ورک‌ها و پیش‌پردازنده‌های زبان ت، پیکربندی و زیرساخت، PLC، قالب‌های سریال‌سازی، بلاکچین، زبان‌های پرس‌وجوی بیشتر،
-  زبان‌های بلوکی و آموزشی و غیره) در `docs/FEATURE_COVERAGE.md` اضافه شد.
+## Section 13: Exclusive license, merging capabilities, depth and multilayer safety, compile speed of tenths of a second
+- R-090 (replacing R-003): **The language is exclusive; the public has free access and use but no right to change it.** Users' programs belong to them.
+  Draft license: `LICENSE` and `docs/LICENSE_POLICY.md` (not reviewed by a lawyer). The public repository is only for documentation, specifications, samples and compatibility tests;
+  this replaces the phrase "open code repository" in R-061.
+- R-086: **Capabilities, not copies.** No code or syntax is copied from any language; only capabilities (ideas) are implemented once and in a unified way. Since languages are close to each other,
+  merging them leaves only truly distinct and new capabilities. Method: a **capability matrix** (`docs/CAPABILITY_MATRIX.md`) instead of a language list.
+- R-087: **Depth** to a point where no layer forces the user out of the language (down to machine code, hardware and the operating-system kernel) and **multilayer safety** (defence in depth),
+  per `docs/DEPTH_AND_SAFETY.md`.
+- R-088 (replacing R-084's numeric goal): **Incremental rebuild in tenths of a second** (stretch goal 10 milliseconds; committed goal 50 milliseconds) after a normal edit, **independent of project size**;
+  and a full build of heavy projects in a few seconds (with a shared cache and parallelization) instead of hours. `docs/COMPILE_SPEED.md`.
+- R-089: The second-list categories (language T frameworks and preprocessors, configuration and infrastructure, PLC, serialization formats, blockchain, more query languages,
+  block and educational languages and so on) were added to `docs/FEATURE_COVERAGE.md`.
 
-## بخش ۱۴: یادداشت هم‌گامی (2026-11) — کدام بندها جایگزین شده‌اند
-> این بخش را Claude Code در ترک T00 نوشت تا خواننده‌ی بعدی بداند کدام متن بالا هنوز معتبر است. **هیچ متنی از بالا پاک نشد**؛
-> متن قدیمی خواسته‌ی ثبت‌شده‌ی صاحب پروژه است و برای تاریخچه می‌ماند.
+## Section 14: Alignment note (2026-11) — which clauses have been replaced
+> Claude Code wrote this section in track T00 so the next reader knows which text above is still valid. **No text above was deleted**;
+> the old text is the project owner's recorded requirement and stays for history.
 
-| بند قدیمی | وضعیت | جایگزین |
+| Old clause | Status | Replacement |
 |---|---|---|
-| R-001، R-002 (نام «سیمرغ»، `simorgh`، `.sg`) | جایگزین‌شده | بخش ۱۱: «زبان ققنوس»، `ghoghnoos`، `.gh` |
-| R-003 (مجوز Apache-2.0) | جایگزین‌شده | R-090 در بخش ۱۳: انحصاری، استفاده‌ی رایگان، بدون حق تغییر |
-| R-020 (خودمیزبانی) | انجام‌شده | زبان الف سه‌مرحله‌ای با نقطه‌ی ثابت (`scripts/build.sh`، زبان ب-063، زبان ب-064) |
-| R-021 (بذر زبان ب) | جایگزین‌شده | زبان ب-065: بذر زبان ب حذف شد؛ مرحله‌ی ۰ کامپایلر ققنوس ازپیش‌ساخته‌ی `language/seed/ghoghnoos` است |
-| بخش ۹ «وضعیت فعلی» | کهنه (تاریخی) | وضعیت واقعی: `docs/PROGRESS.md`، `prompts/master/STATE_AUDIT.md`، `prompts/master/CHECKLIST.md` |
+| R-001, R-002 (the name "Simorgh", `simorgh`, `.sg`) | replaced | section 11: "the GhOGhNOOS language", `ghoghnoos`, `.gh` |
+| R-003 (Apache-2.0 license) | replaced | R-090 in section 13: exclusive, free use, no right to change |
+| R-020 (self-hosting) | done | the three-stage language A with a fixed point (`scripts/build.sh`, language B-063, language B-064) |
+| R-021 (language B seed) | replaced | language B-065: the language B seed was removed; stage 0 of the GhOGhNOOS compiler is the prebuilt `language/seed/ghoghnoos` |
+| section 9 "Current status" | stale (historical) | actual status: `docs/PROGRESS.md`, `prompts/master/STATE_AUDIT.md`, `prompts/master/CHECKLIST.md` |
 
-**تناقض R-011 حل شد (زبان ب-116، پاسخ Q1 در بخش ۱۵):** R-011 «حافظه‌ی امن بدون garbage collector» را می‌خواست؛ تفسیر تأییدشده این است که
-شمارش ارجاع دقیق مالک آزادسازی است و جمع‌کننده‌ی محافظه‌کار فقط چرخه‌ها را جمع می‌کند (`--no-gc` خاموشش می‌کند). متن R-011 عوض نشد؛
-تصمیم کامل در زبان ب-116 و `prompts/master/tracks/T02-memory-model.md` است و SPEC §۶ با آن یکی شد.
+**R-011 contradiction resolved (language B-116, answer Q1 in section 15):** R-011 asked for "safe memory without a garbage collector"; the confirmed interpretation is that
+precise owner reference counting does the freeing and the conservative collector only collects cycles (`--no-gc` turns it off). R-011's text was not changed;
+the full decision is in language B-116 and `prompts/master/tracks/T02-memory-model.md`, and SPEC section 6 was aligned with it.
 
-## بخش ۱۵: پاسخ صاحب پروژه به سؤال‌های باز (2026-11-03، «انجام بده»)
-- **Q1 مدل حافظه — تأیید پیشنهاد T02:** آزادسازی قطعی (rc دقیق + آزادسازی فوری در صفر + انتقال)، جمع‌کننده فقط برای چرخه‌ها، حالت `--no-gc`
-  که چرخه را خطا کند؛ قرض بدون lifetime. جای R-011 «بدون GC» را در عمل این تفسیر می‌گیرد (زبان ب-082).
-- **Q2 زبان ب-025 — تأیید:** پارامتر پیش‌فرض فقط‌خواندنی و بی‌کپی؛ `inout` برای تغییر درجا؛ `sink` برای گرفتن مالکیت.
-- **Q3 سورس — خصوصی** (همان R-090 و زبان ب-031).
-- **Q5 سخت‌افزار آزمون — پاسخ (2026-11-03):** «همه چیز را برای همه‌ی سیستم‌عامل‌ها انجام بده؛ یک زبان همه‌کاره، بدون کپی.» یعنی هدف همه‌ی
-  سیستم‌عامل‌هاست و آزمون با هر شبیه‌ساز موجود (زبان ب-084)؛ سخت‌افزار جدا معرفی نشد، پس مک و iOS «راستی‌آزمایی نشده» می‌مانند.
-- پوشه‌های خالی `hamegan` و `UniversalVision` پیش از اقدام Claude برداشته شده بودند؛ `ide/sample/src/hello.gh` صاحب پروژه کامیت شد (`8281fe9`).
+## Section 15: The project owner's answers to open questions (2026-11-03, "do it")
+- **Q1 memory model — confirming the T02 proposal:** deterministic freeing (precise rc + immediate free at zero + move), the collector only for cycles, a `--no-gc` mode
+  that turns a cycle into an error; borrowing without lifetime. This interpretation takes the place of R-011's "without GC" in practice (language B-082).
+- **Q2 language B-025 — confirmed:** default parameter is read-only and copy-free; `inout` for in-place change; `sink` for taking ownership.
+- **Q3 source — private** (the same R-090 and language B-031).
+- **Q5 test hardware — answer (2026-11-03):** "Do everything for all operating systems; one all-purpose language, no copies." That means the target is all
+  operating systems and testing with every available emulator (language B-084); no separate hardware was named, so Mac and iOS stay "not verified".
+- The empty folders `hamegan` and `UniversalVision` had been removed before Claude's action; `ide/sample/src/hello.gh` was committed by the project owner (`8281fe9`).

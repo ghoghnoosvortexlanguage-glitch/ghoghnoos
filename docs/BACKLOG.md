@@ -1,12 +1,12 @@
-> **(T00، 2026-11-03)** این فهرست قدیمی است؛ فهرست زنده‌ی کارها `prompts/master/CHECKLIST.md` است.
+> **(T00, 2026-11-03)** This list is old; the live task list is `prompts/master/CHECKLIST.md`.
 
-# کارهای باقی‌مانده (از فازهای بسته‌شده)
+# Remaining tasks (from closed phases)
 
-## از فاز ۰۱
-- [ ] جدول تست یکای انکودر x86-64 (هر دستور در برابر بایت‌های مرجع objdump)
-- [x] (انجام شد، T00 2026-11-03) تشخیص سرریز پشته در برنامه‌ی بومی (پیام فارسی و کد خروج ۱ به‌جای segfault)
-- [ ] تست‌های بیشتر برای حلقه‌های تودرتوی عمیق و رشته‌های بزرگ در heap
-- [ ] تکمیل تست‌های tests/grammar تا ۴۰ نمونه
+## From phase 01
+- [ ] Unit test table for the x86-64 encoder (each instruction against the reference bytes from objdump)
+- [x] (done, T00 2026-11-03) Stack overflow detection in native programs (Persian message and exit code 1 instead of a segfault)
+- [ ] More tests for deeply nested loops and large strings on the heap
+- [ ] Complete the tests/grammar tests up to 40 cases
 
-## به‌تعویق‌افتاده‌ها
-- [x] (انجام شد، زبان الف-057) `Float` در backend بومی (زبان الف-014)
+## Deferred items
+- [x] (done, D-057) `Float` in the native backend (D-014)

@@ -1,123 +1,123 @@
-# ماتریس قابلیت‌ها (R-086)
+# Capability matrix (R-086)
 
-**روش:** به‌جای تقلید زبان‌ها، فهرست صدها زبان را به **محور قابلیت** تبدیل می‌کنیم. هر قابلیت فقط **یک‌بار** و یکپارچه در ققنوس پیاده می‌شود.
-زبان‌ها در جدول فقط **منبع ایده** هستند، نه چیزی که کپی شود.
+**Method:** instead of imitating languages, we turn the list of hundreds of languages into **capability axes**. Each capability is implemented only **once**, coherently, in GhOGhNOOS.
+The languages in the table are only **sources of ideas**, not something to copy.
 
-وضعیت: **✓** پیاده‌شده، **◐** پیاده‌ی جزئی یا طراحی‌شده در SPEC، **○** برنامه‌ریزی‌شده، **✕** خارج از برنامه.
-**وضعیت (T00، 2026-11-03):** ستون آخر هر ردیف وضعیت واقعی است؛ فهرست کارها با شناسه در `prompts/master/CHECKLIST.md`. نگاشت زبان‌به‌زبان: `docs/CAPABILITIES_BY_LANGUAGE.md`.
+Status: **✓** implemented, **◐** partially implemented or designed in SPEC, **○** planned, **✕** out of scope.
+**Status (T00, 2026-11-03):** the last column of every row is the real status; the task list with IDs is in `prompts/master/CHECKLIST.md`. Language-to-language mapping: `docs/CAPABILITIES_BY_LANGUAGE.md`.
 
-## الف) هسته‌ی زبان
-| # | قابلیت | منبع ایده | طرح در ققنوس | وضعیت |
+## A) Language core
+| # | Capability | Idea source | Design in GhOGhNOOS | Status |
 |---|---|---|---|---|
-| 1 | نوع‌های ایستا و استنتاج محلی | زبان الف، زبان الف، زبان ب، زبان ب، زبان پ | زبان پ-027 | ◐ (نوع پایه ✓) |
-| 2 | نوع‌های جبری و تطبیق الگو | زبان ت، زبان ت، زبان الف، زبان ث، زبان ج | `enum` و `match` | ✓ (مفسر و بومی) |
-| 3 | ژنریک و رابط (typeclass) | زبان ت، زبان الف، زبان پ | `fn f[T: A]`، `struct S[T]`، `trait`/`impl` | ✓ (مفسر و بومی) |
-| 4 | تابع درجه‌یک، closure، pipeline | زبان چ، JS، زبان ث، زبان ح | `(a) => expr`، `|>`، map/filter/reduce ✓ (مفسر و بومی)؛ iterator ○ | ◐ |
-| 5 | تغییرناپذیری پیش‌فرض | زبان خ، زبان ت، زبان د | `let` و `var` | ✓ |
-| 6 | مالکیت بدون GC | زبان الف، Hylo، Mojo | زبان پ-007 و پیشنهاد زبان پ-025 | ◐ |
-| 7 | نوع پویا (اختیاری، پله‌ی اسکریپت) | زبان ث، زبان ج، JS، زبان چ | `Dynamic` | ○ |
-| 8 | شی‌گرایی با ترکیب (بدون وراثت پیاده‌سازی) | زبان ح، زبان ذ، زبان ر | `struct` + متد بدون کلاس ✓؛ `trait`/`impl` ✓ (متد پیش‌فرض trait ○) | ◐ |
-| 9 | ارزیابی تنبل (اختیاری) | زبان ت | `Lazy[T]`، iterator | ○ |
-| 10 | فرابرنامه‌نویسی در زمان کامپایل | زبان چ، زبان خ، زبان الف، زبان ز، زبان ژ | `comptime`، AST بهداشتی | ◐ |
-| 11 | مقدار در نوع (شکل تنسور) | Idris، زبان ژ، Mojo | `Tensor[f32, 3, 4]` | ◐ |
-| 12 | قرارداد و اثبات سبک (SMT) | زبان س/SPARK، Dafny، Eiffel | `requires`/`ensures` | ○ |
-| 13 | دستیار اثبات کامل | Coq، Lean، Agda | — | ✕ (شاید صادرات بعداً) |
+| 1 | Static types and local inference | language A, language A, language B, language B, language P | D-027 | ◐ (basic types ✓) |
+| 2 | Algebraic types and pattern matching | language T, language T, language A, language The, language J | `enum` and `match` | ✓ (interpreter and native) |
+| 3 | Generics and interfaces (typeclass) | language T, language A, language P | `fn f[T: A]`, `struct S[T]`, `trait`/`impl` | ✓ (interpreter and native) |
+| 4 | First-class functions, closures, pipeline | language Ch, JS, language The, language Ha | `(a) => expr`, `|>`, map/filter/reduce ✓ (interpreter and native); iterator ○ | ◐ |
+| 5 | Immutability by default | language Khe, language T, language D | `let` and `var` | ✓ |
+| 6 | Ownership without GC | language A, Hylo, Mojo | D-007 and the D-025 proposal | ◐ |
+| 7 | Dynamic type (optional, scripting step) | language The, language J, JS, language Ch | `Dynamic` | ○ |
+| 8 | Object-orientation by composition (no implementation inheritance) | language Ha, language Zal, language R | `struct` + methods without classes ✓; `trait`/`impl` ✓ (default trait methods ○) | ◐ |
+| 9 | Lazy evaluation (optional) | language T | `Lazy[T]`, iterator | ○ |
+| 10 | Metaprogramming at compile time | language Ch, language Khe, language A, language Ze, language Zhe | `comptime`, hygienic AST | ◐ |
+| 11 | Value in the type (tensor shape) | Idris, language Zhe, Mojo | `Tensor[f32, 3, 4]` | ◐ |
+| 12 | Contracts and lightweight proof (SMT) | language S/SPARK, Dafny, Eiffel | `requires`/`ensures` | ○ |
+| 13 | Full proof assistant | Coq, Lean, Agda | — | ✕ (maybe export later) |
 
-## ب) همروندی و موازی
-| # | قابلیت | منبع ایده | طرح | وضعیت |
+## B) Concurrency and parallelism
+| # | Capability | Idea source | Design | Status |
 |---|---|---|---|---|
-| 14 | ریسه، atomic، کانال | زبان ب، زبان الف | `spawn`، `Channel` | ◐ |
-| 15 | async/await | JS، زبان ذ، زبان الف | `async` | ◐ |
-| 16 | بازیگر و ناظر (supervision) | زبان ش، زبان ج، Pony | کتابخانه‌ی `gh.actor` | ○ |
-| 17 | داده‌موازی، SIMD، GPU | CUDA، Futhark، Halide، Triton، Mojo | `@gpu`، `@simd` | ◐ (SIMD بایت‌ها با SSE2 ✓، زبان پ-074: 10GB/s؛ @simd عمومی و GPU ○) |
-| 18 | واکنشی و جریان داده | Rx، LabVIEW | کتابخانه | ○ |
+| 14 | Threads, atomics, channels | language B, language A | `spawn`, `Channel` | ◐ |
+| 15 | async/await | JS, language Zal, language A | `async` | ◐ |
+| 16 | Actor and supervisor | language Sh, language J, Pony | the `gh.actor` library | ○ |
+| 17 | Data parallelism, SIMD, GPU | CUDA, Futhark, Halide, Triton, Mojo | `@gpu`, `@simd` | ◐ (byte SIMD with SSE2 ✓, D-074: 10GB/s; general @simd and GPU ○) |
+| 18 | Reactive and dataflow | Rx, LabVIEW | library | ○ |
 
-## پ) داده و متن
-| # | قابلیت | منبع ایده | طرح | وضعیت |
+## C) Data and text
+| # | Capability | Idea source | Design | Status |
 |---|---|---|---|---|
-| 19 | آرایه و تنسور (برنامه‌نویسی آرایه‌ای) | APL، J، BQN، MATLAB، زبان ژ | فهرست `[T]` و `Map` ✓؛ تنسور و عملیات عنصری ○ | ◐ |
-| 20 | دیتافریم و آمار | R، Pandas، SAS، Stata | `gh.data` | ○ |
-| 21 | رشته‌ی یونیکد، regex، bidi، فارسی | زبان د، Raku، زبان ث | `Str` UTF-8، `gh.unicode` | ◐ (رشته ✓، توابع رشته ✓، خوشهٔ گرافیمی/مرز واژه و جمله با UAX #29 ✓، نرمال‌سازی NFC/NFD/NFKC/NFKD ✓، bidi کامل ✓ (UAX #9، BidiTest/BidiCharacterTest)، regex ✗) |
-| 22 | دهدهی ثابت و واحدها | زبان ص، زبان س، زبان ح | `Decimal`، نوع‌های واحد | ○ |
-| 23 | سریال‌سازی (زبان ض، زبان ط، TOML، زبان ع، Protobuf، Avro، MessagePack، CBOR) | — | `@derive` با comptime | ○ |
-| 24 | پرس‌وجوی تعبیه‌شده (زبان غ، LINQ، زبان ف، Cypher، SPARQL، PromQL، KQL، DAX) | — | DSL نوع‌دار با comptime | ○ |
-| 25 | منطق و قاعده | زبان ق، miniKanren، CLIPS، MiniZinc | `gh.logic` | ○ |
+| 19 | Arrays and tensors (array programming) | APL, J, BQN, MATLAB, language Zhe | the `[T]` list and `Map` ✓; tensors and element-wise operations ○ | ◐ |
+| 20 | Dataframes and statistics | R, Pandas, SAS, Stata | `gh.data` | ○ |
+| 21 | Unicode strings, regex, bidi, Persian | language D, Raku, language The | `Str` UTF-8, `gh.unicode` | ◐ (string ✓, string functions ✓, grapheme cluster/word and sentence boundaries with UAX #29 ✓, NFC/NFD/NFKC/NFKD normalisation ✓, full bidi ✓ (UAX #9, BidiTest/BidiCharacterTest), regex ✗) |
+| 22 | Exact decimal and units | language Sad, language S, language Ha | `Decimal`, unit types | ○ |
+| 23 | Serialisation (language Zad, language Ta, TOML, language Ain, Protobuf, Avro, MessagePack, CBOR) | — | `@derive` with comptime | ○ |
+| 24 | Embedded queries (language Ghain, LINQ, language F, Cypher, SPARQL, PromQL, KQL, DAX) | — | a typed DSL with comptime | ○ |
+| 25 | Logic and rules | language Ghaf, miniKanren, CLIPS, MiniZinc | `gh.logic` | ○ |
 
-## ت) سیستم و سخت‌افزار (عمق: `docs/DEPTH_AND_SAFETY.md`)
-| # | قابلیت | منبع ایده | طرح | وضعیت |
+## D) Systems and hardware (depth: `docs/DEPTH_AND_SAFETY.md`)
+| # | Capability | Idea source | Design | Status |
 |---|---|---|---|---|
-| 26 | اشاره‌گر خام، چیدمان، union، bitfield | زبان ک، زبان الف، زبان خ، زبان س | `unsafe`، `@repr` | ◐ |
-| 27 | inline زبان گ و intrinsics | زبان ک، زبان الف، زبان خ | `asm` | ○ |
-| 28 | بدون runtime، سخت‌افزار خام، MMIO، وقفه | زبان ک، زبان الف embedded، زبان س، زبان ل | `freestanding`، `@interrupt` | ○ |
-| 29 | تخصیص‌دهنده‌ی سفارشی و arena | زبان خ، زبان م، زبان ک | `Allocator` | ◐ |
-| 30 | FFI با زبان ک و زبان ذ و ObjC و JVM و WASM | همه | `extern`، `@export` | ○ |
-| 31 | بلادرنگ و قطعی | زبان س، زبان الف RTIC | بدون تخصیص در مسیر بحرانی | ○ |
-| 32 | نوشتن هسته‌ی سیستم‌عامل و درایور | زبان ک، زبان الف | سطح عمق D5 | ○ |
-| 33 | هدف eBPF | eBPF زبان ک | زیرمجموعه‌ی سازگار با verifier | ○ |
+| 26 | Raw pointers, layout, union, bitfield | language K, language A, language Khe, language S | `unsafe`, `@repr` | ◐ |
+| 27 | inline language G and intrinsics | language K, language A, language Khe | `asm` | ○ |
+| 28 | No runtime, bare hardware, MMIO, interrupts | language K, language A embedded, language S, language L | `freestanding`, `@interrupt` | ○ |
+| 29 | Custom allocator and arena | language Khe, language M, language K | `Allocator` | ◐ |
+| 30 | FFI with language K and language Zal and ObjC, bytecode virtual machines and WASM | all | `extern`, `@export` | ○ |
+| 31 | Real-time and deterministic | language S, language A RTIC | no allocation on the critical path | ○ |
+| 32 | Writing an operating system kernel and drivers | language K, language A | depth level D5 | ○ |
+| 33 | eBPF target | eBPF language K | a verifier-compatible subset | ○ |
 
-## ث) هدف‌ها و پلتفرم‌ها
-| # | قابلیت | طرح | وضعیت |
+## E) Targets and platforms
+| # | Capability | Design | Status |
 |---|---|---|---|
-| 34 | کد بومی x86-64 و ARM64 | backend خودمان (فاز ۰۴ و ۰۵) | ◐ (x86-64 ✓) |
-| 35 | وب‌اسمبلی و DOM | backend وب‌اسمبلی | ○ |
-| 36 | همکاری با JVM و .NET | فقط FFI | ○ |
-| 37 | موبایل | فاز ۱۶ | ○ |
-| 38 | بازی: ECS و hot reload | `gh.game` | ○ |
-| 39 | زبان‌های شیدر (HLSL، GLSL، MSL، WGSL، SPIR-زبان ن) | `@gpu` (فاز ۱۰) | ○ |
-| 40 | قرارداد هوشمند | هدف WASM، بعداً EVM | ○ |
-| 41 | سخت‌افزار (Verilog، VHDL) و PLC (ST، LD، FBD، IL) | تولید Verilog و ST از زیرمجموعه | ○ تحقیقاتی |
-| 42 | مدار کوانتومی | کتابخانه و خروجی OpenQASM | ○ |
+| 34 | Native x86-64 and ARM64 code | our own backend (phases 04 and 05) | ◐ (x86-64 ✓) |
+| 35 | WASM and DOM | WASM backend | ○ |
+| 36 | Interop with bytecode virtual machines and .NET | FFI only | ○ |
+| 37 | Mobile | phase 16 | ○ |
+| 38 | Games: ECS and hot reload | `gh.game` | ○ |
+| 39 | Shader languages (HLSL, GLSL, MSL, WGSL, SPIR-language N) | `@gpu` (phase 10) | ○ |
+| 40 | Smart contract | WASM target, later EVM | ○ |
+| 41 | Hardware (Verilog, VHDL) and PLC (ST, LD, FBD, IL) | generating Verilog and ST from a subset | ○ research |
+| 42 | Quantum circuit | library and OpenQASM output | ○ |
 
-## ج) ابزار و عملیات
-| # | قابلیت | طرح | وضعیت |
+## F) Tools and operations
+| # | Capability | Design | Status |
 |---|---|---|---|
-| 43 | REPL و نوت‌بوک | `ghoghnoos repl`، playground | ○ |
-| 44 | پکیج‌منیجر و بیلد تکرارپذیر | `ashiyan` | ○ |
-| 45 | زبان‌های بیلد و پیکربندی (ابزارهای کانتینر، زیرساخت و بیلد) | **یک فایل `build.gh` نوع‌دار و DSL پیکربندی نوع‌دار به‌جای ده‌ها زبان** | ○ |
-| 46 | اسکریپت و پوسته (زبان و، PowerShell، زبان ه) | حالت اسکریپت، API پردازه | ◐ (`ghoghnoos run` با کش ۱۴ms، `run_cmd`، `exec`، فایل و پوشه ✓؛ shebang و حالت تعاملی ○) |
-| 47 | مستندسازی (Markdown، AsciiDoc، reST) | کامنت مستند و `.gh.md` ادبی | ○ |
-| 48 | زبان بلوکی آموزشی (Scratch، Blockly) | ویرایشگر بلوکی در playground که `.gh` تولید می‌کند | ○ |
-| 49 | نشانه‌گذاری و استایل (زبان ر، زبان ز، زبان ی، زبان الف، Tailwind، زبان ژ) | DSL نوع‌دار زبان ر و زبان ز، توکن‌های طراحی، کتابخانه‌ی UI (فریم‌ورک‌های زبان ز «کتابخانه‌اند»، نه زبان) | ○ |
-| 50 | ایمنی: sandbox و مجوزدهی قابلیت | `docs/DEPTH_AND_SAFETY.md` | سقف قابلیت `caps`؛ سندباکس فرایند بیرونی با `gh.biruni` (Landlock + seccomp، fail-closed)؛ محفظهٔ حافظه با `gh.mohafez` (`mprotect`)؛ راز در حلقه‌کلید هسته با `gh.aman`؛ زنجیرهٔ بوت امضاشده با `gh.aghaz` | ◐ (آزمون دائمی واقعی ✓ در `scripts/security-test.sh`؛ اتصال به `par`/`import` و سخت‌افزار ○) |
-| 51 | رشته‌ی درون‌یابی‌شده | زبان ث، زبان ب، زبان پ | `"x = \{x}"` | ✓ (مفسر و بومی) |
-| 52 | iterator و generator | زبان ث، زبان چ، زبان ذ | `yield` | ○ |
-| 53 | نوع ساختاری اختیاری | زبان س، زبان ب | تطبیق شکل برای `trait` | ○ |
-| 54 | مقایسه/ترتیب/چاپ خودکار | زبان ت، زبان الف | `@derive(Eq, Ord, Show)` | ○ |
-| 55 | بارگذاری داغ کد در توسعه | زبان ش، زبان ر، GDScript | محیط و REPL | ○ |
-| 56 | خطای ساختاریافته و `?` | زبان الف، زبان پ | `Option`، `Result[T, E]`، `?` | ✓ (مفسر و بومی) |
-| 57 | بازه و برش | زبان ث، زبان ب | `a[1..3]` | ○ |
-| 58 | تاپل و بازکردن | زبان ث، زبان الف | `let (a, b) = pair` | ○ |
-| 59 | آرگومان نام‌دار و پیش‌فرض | زبان ث، زبان ب، زبان پ | `f(x: 1)` | ◐ (سازنده‌ی struct) |
-| 60 | رابط کاربری اعلانی | زبان د، زبان دیگر، Flutter | `gh.ui` | ◐ (اولیه‌ها و محیط ✓) |
-| 61 | مدل‌سازی معادله‌ای | Modelica، Simulink، SPICE | `gh.sim` | ○ |
-| 62 | قالب متنی امن | — | زبان ر بدون تزریق | ○ |
-| 63 | زمان و تقویم (شمسی/میلادی) | — | `gh.time` | ○ |
-| 64 | مشتق خودکار و ریاضی نمادین | JAX، Wolfram، Maple | `grad`، `gh.symbolic` | ○ |
-| 65 | عملگرهای بیتی | زبان ک، زبان الف، زبان ب، زبان ح | `& | ^ ~ << >>` روی Int، شمار شیفت بررسی‌شده | ✓ (مفسر و بومی) |
-| 66 | شبکه: TCP و کلاینت/سرور HTTP | زبان ب، زبان ش، Node | `tcp_connect/listen/accept/send/recv/close`، `http_request` (زبان پ-071)؛ فقط با system call | ◐ (TCP/UDP IPv4 و IPv6، DNS A/AAAA، HTTP/1.1، https با `gh.web` ✓؛ X.509 شامل SAN/KU/EKU، اعمال EKU/pathLen و DNS nameConstraints؛ GeneralNameهای غیر-DNS و حدود پشتیبانی‌نشده fail-closed رد می‌شوند؛ https غیرمسدود در محیط و پراکسی سیستم `https_proxy` با CONNECT (زبان پ-092) ✓؛ قابلیت‌های دیگر مانده‌اند) |
-| 67a | کلیدسازی از گذرواژه و هش‌های افزوده: PBKDF2، scrypt، Argon2d/i/id، BLAKE2b/s، BLAKE3، SHA-3/SHAKE | RFC 7914، 9106، 7693، FIPS 202 و توضیح الگوریتم BLAKE3 | `gh.kdf`، `gh.argon2`، `gh.blake2`، `gh.blake3`، `gh.sha3` (زبان پ-108، زبان پ-110، زبان پ-111، زبان پ-113) | ◐ (بردارهای رسمی ✓ و در `ci.sh` برای KDF/BLAKE2/Argon2/SHA-3/BLAKE3؛ BLAKE3 با همه‌ی ۳۵ بردار رسمی و آزمون دائمی `vectors_blake3.gh`/`blake3-test.sh` در `ci.sh` ✓؛ سرعت Argon2 با حافظه‌ی بزرگ اندازه‌گیری نشده) |
-| 67b | دوربین و تصویر: V4L2 با YUYV و MJPEG، رمزگشای JPEG پایه | Linux V4L2 و T.81 (فقط مشخصات) | `camera_*` و `yuyv_to_rgb` در prelude، `gh.jpeg` (زبان پ-106، زبان پ-107، زبان پ-109) | ◐ (آزمون بدون دوربین ✓؛ دوربین واقعی و مسیر AC و رنگ سه‌مؤلفه‌ای آزموده نشده؛ پنل محیط نیست) |
-| 67c | ECDH روی P-256 با حساب ثابت‌زمان و HelloRetryRequest | RFC 8446، 5903، SP 800-56A | `gh.p256`، `tls.gh` (زبان پ-105) | ◐ (بردارهای RFC 5903، CAVS و Wycheproof ✓؛ ثابت‌زمان بودن فقط در سطح الگوریتم، زمان‌سنجی نشده) |
-| 67 | رمزنگاری استاندارد (هش، MAC، AEAD، تبادل کلید) | زبان ب crypto، libsodium (فقط ایده) | SHA-256، HMAC، HKDF، ChaCha20-Poly1305، X25519 (زبان پ-075) | ◐ (بردارهای رسمی ✓؛ TLS 1.3 با ECDSA و RSA ✓ (زبان پ-076، زبان پ-077، زبان پ-087)؛ AES-GCM سخت‌افزاری/نرم‌افزاری (زبان پ-095/زبان پ-097)، TLS_AES_128_GCM_SHA256 و AES_256_GCM_SHA384 (زبان پ-099)، PCLMULQDQ (زبان پ-104)، P-256/HRR، KeyUpdate و close_notify/fatal alert، بردارهای NIST CAVS و Wycheproof (G107) ✓؛ Ed25519 (زبان پ-115، RFC 8032) ✓ و امضای کاربر در TLS ○؛ nameConstraints فقط برای DNS پیاده شده و فرم‌های دیگر fail-closed رد می‌شوند) |
-| 68 | صدا: ضبط و پخش، WAV | Web Audio، PortAudio (فقط ایده) | `gh.audio`: پروتکل بومی سرور صدای سیستم روی سوکت یونیکس، پخش و ضبط بی‌انتظار، `pcm_from_wav`/`wav_from_pcm` (زبان پ-092) | ◐ (لینوکس با PulseAudio/PipeWire ✓ زنده؛ ALSA مستقیم، ویندوز WASAPI، مک CoreAudio ○؛ کدک‌های فشرده ○) |
+| 43 | REPL and notebook | `ghoghnoos repl`, playground | ○ |
+| 44 | Package manager and reproducible build | `ashiyan` | ○ |
+| 45 | Build and configuration languages (container, infrastructure and build tools) | **one typed `build.gh` file and a typed configuration DSL instead of dozens of languages** | ○ |
+| 46 | Scripting and shell (language V, PowerShell, language Heh) | script mode, process API | ◐ (`ghoghnoos run` with a 14ms cache, `run_cmd`, `exec`, files and folders ✓; shebang and interactive mode ○) |
+| 47 | Documentation (Markdown, AsciiDoc, reST) | doc comments and literary `.gh.md` | ○ |
+| 48 | Educational block language (Scratch, Blockly) | a block editor in the playground that generates `.gh` | ○ |
+| 49 | Markup and styles (language R, language Ze, language Y, language A, Tailwind, language Zhe) | a typed DSL for language R and language Ze, design tokens, a UI library (language Ze frameworks are «libraries», not languages) | ○ |
+| 50 | Safety: sandbox and capability permissions | `docs/DEPTH_AND_SAFETY.md` | capability ceiling `caps`; external process sandbox with `gh.biruni` (Landlock + seccomp, fail-closed); memory enclosure with `gh.mohafez` (`mprotect`); secrets in the kernel keyring with `gh.aman`; signed boot chain with `gh.aghaz` | ◐ (real permanent test ✓ in `scripts/security-test.sh`; wiring to `par`/`import` and hardware ○) |
+| 51 | Interpolated strings | language The, language B, language P | `"x = \{x}"` | ✓ (interpreter and native) |
+| 52 | Iterators and generators | language The, language Ch, language Zal | `yield` | ○ |
+| 53 | Optional structural typing | language S, language B | shape matching for `trait` | ○ |
+| 54 | Automatic comparison/ordering/printing | language T, language A | `@derive(Eq, Ord, Show)` | ○ |
+| 55 | Hot code loading in development | language Sh, language R, GDScript | IDE and REPL | ○ |
+| 56 | Structured errors and `?` | language A, language P | `Option`, `Result[T, E]`, `?` | ✓ (interpreter and native) |
+| 57 | Ranges and slicing | language The, language B | `a[1..3]` | ○ |
+| 58 | Tuples and destructuring | language The, language A | `let (a, b) = pair` | ○ |
+| 59 | Named and default arguments | language The, language B, language P | `f(x: 1)` | ◐ (struct constructor) |
+| 60 | Declarative user interface | language D, another language, Flutter | `gh.ui` | ◐ (primitives and IDE ✓) |
+| 61 | Equation-based modelling | Modelica, Simulink, SPICE | `gh.sim` | ○ |
+| 62 | Safe text template | — | language R without injection | ○ |
+| 63 | Time and calendar (Solar Hijri/Gregorian) | — | `gh.time` | ○ |
+| 64 | Automatic differentiation and symbolic mathematics | JAX, Wolfram, Maple | `grad`, `gh.symbolic` | ○ |
+| 65 | Bitwise operators | language K, language A, language B, language Ha | `& | ^ ~ << >>` on Int, shift count checked | ✓ (interpreter and native) |
+| 66 | Networking: TCP and HTTP client/server | language B, language Sh, Node | `tcp_connect/listen/accept/send/recv/close`, `http_request` (D-071); only through system calls | ◐ (TCP/UDP IPv4 and IPv6, DNS A/AAAA, HTTP/1.1, https with `gh.web` ✓; X.509 including SAN/KU/EKU, enforcement of EKU/pathLen and DNS nameConstraints; non-DNS GeneralNames and unsupported constraints are rejected fail-closed; non-blocked https in the IDE and the system proxy `https_proxy` with CONNECT (D-092) ✓; other capabilities remain) |
+| 67a | Password key derivation and extra hashes: PBKDF2, scrypt, Argon2d/i/id, BLAKE2b/s, BLAKE3, SHA-3/SHAKE | RFC 7914, 9106, 7693, FIPS 202 and the BLAKE3 algorithm description | `gh.kdf`, `gh.argon2`, `gh.blake2`, `gh.blake3`, `gh.sha3` (D-108, D-110, D-111, D-113) | ◐ (official vectors ✓ and in `ci.sh` for KDF/BLAKE2/Argon2/SHA-3/BLAKE3; BLAKE3 with all 35 official vectors and the permanent test `vectors_blake3.gh`/`blake3-test.sh` in `ci.sh` ✓; Argon2 speed with large memory not measured) |
+| 67b | Camera and image: V4L2 with YUYV and MJPEG, baseline JPEG decoder | Linux V4L2 and T.81 (specification only) | `camera_*` and `yuyv_to_rgb` in the prelude, `gh.jpeg` (D-106, D-107, D-109) | ◐ (test without a camera ✓; a real camera, the AC path and three-component colour are not tested; the panel is not in the IDE) |
+| 67c | ECDH on P-256 with constant-time arithmetic and HelloRetryRequest | RFC 8446, 5903, SP 800-56A | `gh.p256`, `tls.gh` (D-105) | ◐ (RFC 5903, CAVS and Wycheproof vectors ✓; constant-time only at the algorithm level, not timed) |
+| 67 | Standard cryptography (hash, MAC, AEAD, key exchange) | language B crypto, libsodium (idea only) | SHA-256, HMAC, HKDF, ChaCha20-Poly1305, X25519 (D-075) | ◐ (official vectors ✓; TLS 1.3 with ECDSA and RSA ✓ (D-076, D-077, D-087); hardware/software AES-GCM (D-095/D-097), TLS_AES_128_GCM_SHA256 and AES_256_GCM_SHA384 (D-099), PCLMULQDQ (D-104), P-256/HRR, KeyUpdate and close_notify/fatal alert, NIST CAVS and Wycheproof vectors (G107) ✓; Ed25519 (D-115, RFC 8032) ✓ and user signing in TLS ○; nameConstraints is implemented only for DNS and other forms are rejected fail-closed) |
+| 68 | Audio: recording and playback, WAV | Web Audio, PortAudio (idea only) | `gh.audio`: the system sound server's native protocol over a Unix socket, asynchronous playback and recording, `pcm_from_wav`/`wav_from_pcm` (D-092) | ◐ (Linux with PulseAudio/PipeWire ✓ live; direct ALSA, Windows WASAPI, macOS CoreAudio ○; compressed codecs ○) |
 
-| 69 | فشرده‌سازی (DEFLATE، gzip، zlib، zstd، brotli) | zlib، zstd، brotli | `gh.deflate` با رمزگذار و رمزگشای مستقل، `gh.zstd` رمزگشا | ◐ (DEFLATE/gzip/zlib ✓ با هر ۱۰ سطح و ۱۹۰ بررسی؛ zstd ✓ رمزگشا با ۲۵۲ نمونهٔ ابزار سیستم و ۱۱ بررسی دائمی، رمزگذار ○؛ brotli ○) |
+| 69 | Compression (DEFLATE, gzip, zlib, zstd, brotli) | zlib, zstd, brotli | `gh.deflate` with independent encoder and decoder, `gh.zstd` decoder | ◐ (DEFLATE/gzip/zlib ✓ with all 10 levels and 190 checks; zstd ✓ decoder with 252 samples from the system tool and 11 permanent checks, encoder ○; brotli ○) |
 
-## تعارض‌ها: اجتماع همه‌ی ویژگی‌ها سازگار نیست
-بعضی ویژگی‌ها هم‌دیگر را نقض می‌کنند. پس **یک هسته‌ی منسجم** انتخاب می‌کنیم و بقیه را به لایه، کتابخانه یا DSL می‌سپاریم:
-| تعارض | راه‌حل |
+## Conflicts: the union of all features is not consistent
+Some features contradict each other. So we choose **one coherent core** and hand the rest to a layer, a library or a DSL:
+| Conflict | Solution |
 |---|---|
-| GC یا مالکیت | مالکیت پیش‌فرض، arena، و `Gc[T]` اختیاری و صریح؛ بدون GC سراسری |
-| نوع ایستا یا پویا | ایستا پیش‌فرض؛ `Dynamic` اختیاری در پله‌ی اسکریپت |
-| استثنا یا Result | `Result` و `Option` و `panic`؛ بدون استثنا |
-| وراثت یا ترکیب | ترکیب و رابط با متد پیش‌فرض؛ بدون وراثت پیاده‌سازی |
-| تنبل یا مشتاق | مشتاق پیش‌فرض؛ تنبل با `Lazy[T]` و iterator |
-| تغییرپذیر یا ناپذیر | ناپذیر پیش‌فرض (`let`)، `var` صریح |
-| null | ندارد؛ `Option` |
-| سربارگذاری تابع | ندارد؛ توزیع با رابط (وضوح و سرعت کامپایل) |
-| تبدیل ضمنی | ممنوع (زبان پ-022) |
-| ماکرو متنی یا نحوی | فقط ماکروی نحوی بهداشتی (comptime) |
-| بازتاب زمان اجرا | بازتاب در زمان کامپایل؛ اطلاعات نوع زمان اجرا اختیاری |
-| `eval` و monkey patching | فقط در مفسر و REPL و درون sandbox؛ نه در کد کامپایل‌شده |
-| وضعیت سراسری | ناپسند؛ زمینه (context) و قابلیت‌ها صریح پاس داده می‌شوند |
-| مقاوم‌سازی کد | اختیاری با `gh.mikhi` (`mikhi_build`، سطح ۱ تا ۳)؛ بالا بردن هزینهٔ خواندن، نه ادعای نشکستن |
+| GC or ownership | ownership by default, arena, and optional explicit `Gc[T]`; no global GC |
+| Static or dynamic typing | static by default; optional `Dynamic` at the scripting step |
+| Exceptions or Result | `Result`, `Option` and `panic`; no exceptions |
+| Inheritance or composition | composition and interfaces with default methods; no implementation inheritance |
+| Lazy or eager | eager by default; lazy with `Lazy[T]` and iterators |
+| Mutable or immutable | immutable by default (`let`), explicit `var` |
+| null | none; `Option` |
+| Function overloading | none; dispatch through interfaces (clarity and compile speed) |
+| Implicit conversion | forbidden (D-022) |
+| Textual or syntactic macros | only hygienic syntactic macros (comptime) |
+| Runtime reflection | compile-time reflection; runtime type information optional |
+| `eval` and monkey patching | only in the interpreter and REPL, inside a sandbox; not in compiled code |
+| Global state | discouraged; context and capabilities are passed explicitly |
+| Code hardening | optional with `gh.mikhi` (`mikhi_build`, levels 1 to 3); raising the cost of reading, not a claim of being unbreakable |

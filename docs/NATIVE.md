@@ -1,116 +1,116 @@
-# backend بومی
+# Native backend
 
-## وضعیت امروز (T00، 2026-11-03 — بخش‌های پایین تاریخچه‌اند)
-- `ghoghnoos build file.gh -o out` و `ghoghnoos run` فایل اجرایی **ELF64 ایستا** برای Linux x86-64 می‌سازند؛ بدون linker، بدون libc، فقط syscall.
-- **همه‌ی زبان فعلی** در کد ماشین: Int، Float (SSE2)، Bool، Str، struct، enum، match، فهرست، Map، Option/Result، lambda، generic، trait
-  (۶۶ آزمون بومی، برابر مفسر). کدساز با خود ققنوس است (`language/compiler/gen*.gh`، `asm.gh`، `elf.gh`، `rt.gh`)، مستقیم از درخت، بدون IR.
-- **حافظه:** heap با جمع‌کننده‌ی علامت‌وجاروی محافظه‌کار + شمارش ارجاع دقیق + انتقال در آخرین استفاده (زبان الف-058، زبان الف-062)؛ heap آزاد می‌شود.
-- **ثبات‌ها:** تا ۴ متغیر محلی در rbx/r12/r13/r14 (زبان الف-069)؛ تقسیم بر ثابت با ضرب جادویی؛ SIMD بایت‌ها با SSE2 (زبان الف-074).
-- **سرریز پشته** با پیام خطا تشخیص داده می‌شود (دیگر segfault نیست).
-- **امنیت ELF (بررسی‌شده با `readelf -lW`):** یک بخش LOAD با مجوز **RWE** (خواندن+نوشتن+اجرا) و بدون سرآیند GNU_STACK — هم در برنامه‌ی
-  ساخته‌شده و هم در خود `bin/ghoghnoos`. این ضعف امنیتی است؛ رفعش (W^X، PIE، canary، CET) کار G509 در T04 است.
-- **هنوز نیست:** ELF پویا، PE، Mach-O، ARM64، WASM (T09)؛ IR و بهینه‌ساز (T04)؛ اطلاعات اشکال‌زدایی DWARF.
+## Today's status (T00, 2026-11-03 — the sections below are history)
+- `ghoghnoos build file.gh -o out` and `ghoghnoos run` produce a **static ELF64** executable for Linux x86-64; no linker, no libc, syscalls only.
+- **The whole current language** in machine code: Int, Float (SSE2), Bool, Str, struct, enum, match, list, Map, Option/Result, lambda, generic, trait
+  (66 native tests, identical to the interpreter). The code generator is written in GhOGhNOOS itself (`language/compiler/gen*.gh`, `asm.gh`, `elf.gh`, `rt.gh`), straight from the tree, with no IR.
+- **Memory:** heap with a conservative mark-and-sweep collector + precise reference counting + move at last use (language A-058, language A-062); the heap is freed.
+- **Registers:** up to 4 local variables in rbx/r12/r13/r14 (language A-069); division by a constant with magic multiplication; byte SIMD with SSE2 (language A-074).
+- **Stack overflow** is detected with an error message (no longer a segfault).
+- **ELF security (checked with `readelf -lW`):** one LOAD segment with **RWE** permission (read+write+execute) and no GNU_STACK header — both in the generated program
+  and in `bin/ghoghnoos` itself. This is a security weakness; fixing it (W^X, PIE, canary, CET) is work G509 in T04.
+- **Not yet there:** dynamic ELF, PE, Mach-O, ARM64, web binaries (T09); IR and optimizer (T04); DWARF debug info.
 
 ---
-## تاریخچه
+## History
 
-### مرحله‌ی ۱ (متن اولیه)
+### Stage 1 (original text)
 
-`ghoghnoos build file.gh -o out` فایل اجرایی ELF64 برای Linux x86-64 می‌سازد.
-بدون LLVM، بدون linker، بدون libc: خود کامپایلر کد ماشین را می‌نویسد و فقط
-از syscall های سیستم‌عامل (write و exit) استفاده می‌کند.
+`ghoghnoos build file.gh -o out` produces an ELF64 executable for Linux x86-64.
+No optimizing backend, no linker, no libc: the compiler itself writes the machine code and uses only
+operating-system syscalls (write and exit).
 
-## طراحی
-- تولید کد مستقیم از درخت نوع‌بررسی‌شده (بدون بهینه‌سازی): هر عبارت نتیجه را در `rax` می‌گذارد.
-- متغیرهای محلی روی پشته (`[rbp-8*k]`)؛ پارامترها روی پشته (`[rbp+16+...]`).
-- فراخوانی: آرگومان‌ها به ترتیب push می‌شوند، نتیجه در `rax`.
-- رشته‌ها در بخش داده: `[طول بایت][طول نویسه][بایت‌ها]` (UTF-8).
-- سرریز Int و تقسیم بر صفر در زمان اجرا تشخیص داده می‌شوند (پیام در stderr، کد خروج ۱).
+## Design
+- Direct code generation from the type-checked tree (no optimization): each expression leaves its result in `rax`.
+- Local variables on the stack (`[rbp-8*k]`); parameters on the stack (`[rbp+16+...]`).
+- Calls: arguments are pushed in order, the result is in `rax`.
+- Strings in the data section: `[byte length][char length][bytes]` (UTF-8).
+- Int overflow and division by zero are detected at run time (message on stderr, exit code 1).
 
-## پشتیبانی‌شده
-Int، Bool، Str (لیترال، متغیر، پارامتر، `len`، چاپ)، تابع و بازگشت، `if/elif/else`،
-`while`، `for`، `break/continue`، `and/or/not`، مقایسه‌ی Int، `print`.
+## Supported
+Int, Bool, Str (literal, variable, parameter, `len`, printing), function and return, `if/elif/else`,
+`while`, `for`, `break/continue`, `and/or/not`, Int comparison, `print`.
 
-## هنوز نیست (کد خروج ۳ از build)
-Float، اتصال و مقایسه‌ی Str، `str()` و `int()` و `float()`.
+## Not yet there (exit code 3 from build)
+Float, Str concatenation and comparison, `str()`, `int()` and `float()`.
 
-## محدودیت‌های شناخته‌شده
-- بازگشت بی‌نهایت باعث segfault می‌شود (پشته‌ی ۸ مگابایتی سیستم‌عامل).
-- بخش بارگذاری RWX است (برای سادگی)؛ در مرحله‌های بعد جدا می‌شود.
+## Known limitations
+- Infinite recursion causes a segfault (the operating system's 8 MB stack).
+- The load segment is RWX (for simplicity); it is split later.
 
-## قدم‌های بعدی
-IR مرتبه‌ی میانی (SSA) و تخصیص ثبات، بهینه‌سازها، backend ‏ARM64 و وب‌اسمبلی.
+## Next steps
+Intermediate representation (SSA) and register allocation, optimizers, ARM64 and web binary backends.
 
-## مرحله‌ی ۱٫۵: heap و رشته‌ها
-- heap: یک ناحیه‌ی ۶۴ مگابایتی با `mmap` در شروع برنامه. تخصیص‌دهنده‌ی «bump» است
-  (اشاره‌گر در `r15`، انتها در `r14`) و **حافظه آزاد نمی‌شود** تا مدل مالکیت (مرحله‌ی ۳) بیاید.
-  با تمام شدن heap، پیام خطا و کد خروج ۱.
-- رشته‌ها: `+` (اتصال)، `==` و `!=`، `len`، `str(Int)`، `str(Bool)`، `str(Str)`.
-- `int(Int)` و `int(Bool)` پشتیبانی می‌شوند.
+## Stage 1.5: heap and strings
+- heap: a 64 MB region mapped with `mmap` at program start. The allocator is "bump"
+  (pointer in `r15`, end in `r14`) and **memory is not freed** until the ownership model (stage 3) arrives.
+  When the heap is exhausted, an error message and exit code 1.
+- strings: `+` (concatenation), `==` and `!=`, `len`, `str(Int)`, `str(Bool)`, `str(Str)`.
+- `int(Int)` and `int(Bool)` are supported.
 
-### هنوز نیست
-Float، مقایسه‌ی ترتیبی رشته‌ها (`<` و `>`)، `int(Str)`، `int(Float)`، `float()`.
+### Not yet there
+Float, ordering comparison of strings (`<` and `>`), `int(Str)`, `int(Float)`, `float()`.
 
-## بسته‌ی خودبسنده (زبان الف-056)
-اگر کد ماشین برای برنامه هنوز ممکن نیست، `build` به‌جای شکست یک فایل اجرایی مستقل می‌سازد (runtime ققنوس + منبع‌ها).
-- `ghoghnoos build --native-only f.gh` : فقط کد ماشین؛ اگر ممکن نیست کد خروج ۳ (رفتار قبلی؛ تست‌های بومی).
-- `ghoghnoos build --bundle f.gh` : همیشه بسته.
-- بسته از هر پوشه‌ای اجرا می‌شود، آرگومان‌ها را می‌گیرد، `GH_LANG` را رعایت می‌کند و خطاها/کد خروجش برابر `run` است.
+## Self-contained bundle (language A-056)
+If machine code for the program is not yet possible, `build` produces a standalone executable (GhOGhNOOS runtime + sources) instead of failing.
+- `ghoghnoos build --native-only f.gh` : machine code only; if not possible, exit code 3 (previous behaviour; native tests).
+- `ghoghnoos build --bundle f.gh` : always a bundle.
+- The bundle runs from any folder, accepts arguments, honours `GH_LANG`, and its errors/exit code match `run`.
 
-## مرحله‌ی ۲: همه‌ی زبان در کد ماشین (زبان الف-057، 2026-11-02)
-`src/codegen/` همه‌ی زبان مرحله‌ی ۰۳ را به کد ماشین x86-64 می‌برد؛ هر ۴۶ برنامه‌ی tests/ok بومی ساخته می‌شوند و خروجی‌شان
-بایت‌به‌بایت با مفسر یکی است (هیچ برنامه‌ای «ردشده» نیست). پیام‌های خطای زمان اجرا هم (با شماره‌ی خط و به ۳۰ زبان) یکی‌اند.
+## Stage 2: the whole language in machine code (language A-057, 2026-11-02)
+`src/codegen/` compiles the whole stage 03 language to x86-64 machine code; all 46 programs in tests/ok are built natively and their output is
+byte-for-byte identical to the interpreter (no program is "rejected"). The run-time error messages are identical too (with line number and in 30 languages).
 
-### مدل مقدار
-- هر مقدار ۸ بایت: Int و Bool خام، Float بیت‌های f64 (SSE2)، Str اشاره‌گر به `[طول بایت][طول نویسه][بایت‌ها]` (تغییرناپذیر).
-- شیء (struct، enum، Option، Result، بستار): `[rc][mask][n][w0..]`؛ mask می‌گوید کدام کلمه خودش شیء است.
-- فهرست: `[rc][flags][len][cap][buf]`؛ Map: همان با جفت‌های (کلید، مقدار) مرتب + بافر کوچک مرتب B در `+40`
-  (درج سرشکن O(√n)، ادغام درجا از انتها؛ ترتیب کلیدها مثل مفسر).
-- معنای مقداری با «کپی هنگام نوشتن» و **شمارش دقیق ارجاع (زبان الف-062)**: rc = تعداد صاحبان واقعی. هر عبارت مرکب یک ارجاع «مالک»
-  می‌سازد (خواندن متغیر/عضو/اندیس rc++)؛ ذخیره (متغیر، آرگومان، عضو، بازگشت، گرفته‌ی بستار) آن را منتقل می‌کند و استفاده‌ی فقط‌خواندنی
-  (len، has، موقت‌ها، نتیجه‌ی دستور عبارتی) رهایش می‌کند. بازنویسی خانه/عضو مقدار قبلی را رها می‌کند؛ پایان تابع خانه‌های صاحب ارجاع
-  و پارامترها را (قاب در آغاز صفر می‌شود)؛ بستار env و گرفته‌هایش را. `drop` در rt.rs: rc−۱ و در صفر، فرزندان (mask شیء، مقدارهای
-  فهرست/Map و بافر B). بیت ۶۳ کلمه‌ی flags فهرست را از شیء جدا می‌کند. پیش از تغییر، اگر rc > 1 باشد کپی می‌شود و نسخه‌ی قدیم یک صاحب کم.
-- **انتقال در آخرین استفاده (`moves.rs`):** خواندن متغیر محلی بدون rc++ و با خالی کردن خانه، وقتی (۱) در `x = E` تنها خواندن x در E است،
-  (۲) آخرین خواندن متنی نام است و در همان حلقه‌های تعریفش، یا (۳) تنها خواندن نام در یک `return`. پس `xs = add(xs, زبان ب)` و
-  `var زبان پ = param` و `return زبان پ` کپی نمی‌سازند. کپی‌های موقت عبارت در کدساز نشان انتقال را می‌گیرند و با رها شدنشان پاک می‌شوند.
+### Value model
+- Each value is 8 bytes: raw Int and Bool, Float as f64 bits (SSE2), Str a pointer to `[byte length][char length][bytes]` (immutable).
+- Object (struct, enum, Option, Result, closure): `[rc][mask][n][w0..]`; mask says which word is itself an object.
+- List: `[rc][flags][len][cap][buf]`; Map: the same with sorted (key, value) pairs + a small sorted B buffer at `+40`
+  (amortized insertion O(√n), in-place merge from the end; key order like the interpreter).
+- Value semantics with copy-on-write and **precise reference counting (language A-062)**: rc = number of real owners. Every compound expression creates an "owner" reference
+  (reading a variable/member/index rc++); storing (variable, argument, member, return, closure capture) transfers it, and read-only use
+  (len, has, temporaries, statement-expression result) releases it. Overwriting a cell/member releases the previous value; the end of a function releases the owner cells
+  and parameters (the frame is zeroed at entry); a closure releases its env and captures. `drop` in rt.rs: rc–1 and at zero, the children (object mask, list/Map values
+  and the B buffer). Bit 63 of the list's flags word separates it from an object. Before a change, if rc > 1 it is copied and the old version loses one owner.
+- **Move at last use (`moves.rs`):** reading a local variable without rc++ and emptying its cell, when (1) in `x = E` it is the only read of x in E,
+  (2) it is the last textual read of the name and in the same loop as its definition, or (3) it is the only read of the name in a `return`. So `xs = add(xs, زبان ب)` and
+  `var language P = param` and `return language P` make no copy. Temporary copies of an expression in the code generator take the move flag and are cleaned up when they are released.
 
-### کامپایل
-- generic ها با تک‌ریخت‌سازی؛ trait/impl با توزیع ایستا («Type.method»)؛ بستار = شیء با اشاره‌گر تابع و کپی متغیرهای گرفته‌شده.
-- runtime دو بخش دارد: روال‌های کد ماشین (`rt.rs`: تخصیص، کپی، فهرست/Map، رشته‌ساز، مقایسه‌ی رشته) و کتابخانه‌ای
-  **به خود ققنوس** (`prelude.gh`: نمایش مقدارها، چاپ Float با کوتاه‌ترین رقم‌های برگشت‌پذیر، مرتب‌سازی پایدار، map/filter/...،
-  توابع رشته‌ای) که با همین backend کامپایل می‌شود؛ فقط تابع‌هایی که برنامه به کار می‌برد در فایل اجرایی می‌آیند.
-- جدول‌های Unicode (حروف، فاصله، نگاشت حروف بزرگ/کوچک، نویسه‌های نیازمند `\u{..}`) هنگام ساخت از خود std کامپایلر بذر
-  تولید می‌شوند، پس upper/lower/trim/is_letter و نمایش رشته دقیقاً مثل مفسرند.
-- heap: ناحیه‌ی ۸ گیگابایتی با MAP_NORESERVE (صفحه فقط هنگام استفاده گرفته می‌شود).
-- **حافظه (زبان الف-058):** تخصیص‌دهنده با کلاس اندازه (۱۶ بایت تا ۳۲ کیلوبایت روی صفحه‌های ۶۴ کیلوبایتی، بزرگ‌تر = چند صفحه) و
-  جمع‌آوری زباله‌ی علامت‌وجاروی محافظه‌کار (`gc.rs`): وقتی از آخرین جمع‌آوری بیشینه‌ی (۶۴ مگابایت، حجم زنده) تخصیص شد اجرا
-  می‌شود؛ ریشه‌ها پشته، ثبات‌ها و متغیرهای سراسری‌اند؛ اشاره‌گر به میانه‌ی بلوک هم بلوک را زنده نگه می‌دارد. محافظه‌کار یعنی
-  عددی شبیه نشانی فقط ممکن است زباله‌ای را نگه دارد، هرگز مقدار زنده‌ای آزاد نمی‌شود. کد تولیدشده تغییری نمی‌خواهد.
-- عمق فراخوانی تابع‌های کاربر و بستارها مثل مفسر حداکثر ۲۰٬۰۰۰ است (همان پیام و خط)؛ مرز پشته‌ی سیستم هم با getrlimit بررسی می‌شود.
+### Compilation
+- generics by monomorphization; trait/impl by static dispatch ("Type.method"); closure = object with a function pointer and a copy of the captured variables.
+- the runtime has two parts: machine-code routines (`rt.rs`: allocation, copy, list/Map, string builder, string comparison) and a library
+  **written in GhOGhNOOS itself** (`prelude.gh`: value display, Float printing with the shortest round-tripping digits, stable sort, map/filter/...,
+  string functions) that is compiled with this same backend; only the functions the program uses end up in the executable.
+- Unicode tables (letters, whitespace, upper/lower casing maps, characters needing `\u{..}`) are generated at build time from the seed compiler's own std,
+  so upper/lower/trim/is_letter and string display are exactly like the interpreter.
+- heap: an 8 GB region with MAP_NORESERVE (pages are taken only when used).
+- **Memory (language A-058):** an allocator with size classes (16 bytes to 32 KB on 64 KB pages, larger = several pages) and
+  a conservative mark-and-sweep garbage collector (`gc.rs`): it runs when max(64 MB, live size) has been allocated since the last collection;
+  roots are the stack, registers and globals; a pointer into the middle of a block keeps the block alive too. Conservative means
+  a number that looks like an address may only keep garbage alive, a live value is never freed. The generated code needs no change.
+- The call depth of user functions and closures is at most 20,000, like the interpreter (same message and line); the system stack limit is also checked with getrlimit.
 
-### هنوز نیست
-- rc برای کپی هنگام نوشتن است؛ بلوکی که rc اش صفر می‌شود هنوز با جمع‌آوری زباله پس گرفته می‌شود (نه فوری). کلیدهای رشته‌ای Map و
-  برخی ذاتی‌های prelude ارجاعشان را رها نمی‌کنند (rc فقط بیشتر از واقع می‌ماند: یک کپی اضافه، هرگز خطا).
-- تحلیل انتقال محافظه‌کار است و بر اساس نام: `let` هم‌نام در حلقه‌ی دیگر یا خواندن درون تابع بی‌نام انتقال را خاموش می‌کند.
-- بازه‌های بزرگ آزاد به هم نمی‌پیوندند (تکه‌تکه شدن ممکن است).
-- چاپ Float با توان‌های بسیار بزرگ/کوچک (زیرنرمال، حدود 1e±300) کند است (حدود ۸۰ میکروثانیه برای هر عدد؛ حساب دقیق اعداد بزرگ در prelude).
-- هیچ ویژگی زبان یا تابع داخلی‌ای نیست که فقط در مفسر باشد (گرافیک، پنجره، float(Str)، Float %، چاپ و برابری تابع همه
-  بومی‌اند). بسته‌ی خودبسنده (زبان الف-056) فقط با `--bundle` یا برای ویژگی‌های آینده‌ای که هنوز بومی نشده‌اند به کار می‌رود.
-- arg(0) در کد بومی مسیر کامل منبع برنامه است؛ مفسر مسیر را همان‌طور که نوشته شده می‌دهد.
+### Not yet there
+- rc is for copy-on-write; a block whose rc reaches zero is still reclaimed by the garbage collector (not immediately). String keys of Map and
+  some prelude intrinsics do not release their reference (rc only stays higher than real: one extra copy, never an error).
+- The move analysis is conservative and name-based: a same-named `let` in another loop or a read inside an unnamed function turns the move off.
+- Large free ranges are not coalesced (fragmentation is possible).
+- Printing Float with very large/small exponents (subnormal, around 1e±300) is slow (about 80 microseconds per number; exact big-number arithmetic in prelude).
+- There is no language feature or builtin that exists only in the interpreter (graphics, windows, float(Str), Float %, printing and comparing functions are all
+  native). The self-contained bundle (language A-056) is used only with `--bundle` or for future features that are not yet native.
+- arg(0) in native code is the full path of the program source; the interpreter gives the path as written.
 
-## توابع سیستم به خود ققنوس (زبان الف-060)
-پرونده، پوشه، مسیر، env، زمان، run_cmd (fork/execve، دو لوله با poll، مهلت)، دیکشنری‌های نام‌دار و zip_dir در `prelude.gh` به خود
-ققنوس نوشته شده‌اند و فقط از فراخوانی‌های سیستمی Linux استفاده می‌کنند (ذاتی‌های `__syscall`، `__ptr`، `__peek`/`__poke`،
-`__buf`، `__str_at`، `__argv` و عمل‌های بیتی `__and`/`__or`/`__xor`/`__shl`/`__shr`). `scripts/native-sys-test.sh` خروجی، کد خروج
-و بایت‌های zip را در فارسی و انگلیسی با مفسر مقایسه می‌کند. arg(0) مثل مفسر خود برنامه است.
-- `lower` برای Σ قاعده‌ی «Final_Sigma» را با تقریب (بدون نویسه‌های Case_Ignorable) پیاده می‌کند.
+## System functions in GhOGhNOOS itself (language A-060)
+File, folder, path, env, time, run_cmd (fork/execve, two pipes with poll, timeout), named dictionaries and zip_dir are written in `prelude.gh` in
+GhOGhNOOS itself and use only Linux system calls (the intrinsics `__syscall`, `__ptr`, `__peek`/`__poke`,
+`__buf`, `__str_at`, `__argv` and the bit operations `__and`/`__or`/`__xor`/`__shl`/`__shr`). `scripts/native-sys-test.sh` compares the output, exit code
+and zip bytes in Persian and English with the interpreter. arg(0) is the program itself, like in the interpreter.
+- `lower` implements the Σ "Final_Sigma" rule approximately (without Case_Ignorable characters).
 
-## کدساز به خود ققنوس (مرحله‌ی ۵ خودمیزبانی، زبان الف-064)
-**بررسی خودکار (G408):** `scripts/elf-test.sh` در CI سه چیز را با ابزار خودِ زبان (`language/tools/elf_deps.gh`، سرآیند ELF را می‌خواند) بررسی می‌کند: کامپایلر، محیط توسعه و یک برنامهٔ تازه‌ساخته هیچ بخش پویا و هیچ PT_INTERP ندارند، و ابزار فایل پویا را پویا و فایل غیر ELF را با کد ۲ رد می‌کند. همان ابزار با `read_raw_at` بایت خام می‌خواند، چون `read_part_at` روی دادهٔ دودویی `text()` می‌زند و می‌ایستد.
+## Code generator in GhOGhNOOS itself (self-hosting stage 5, language A-064)
+**Automatic check (G408):** `scripts/elf-test.sh` in CI checks three things with the language's own tool (`language/tools/elf_deps.gh`, which reads the ELF header): the compiler, the development environment and a freshly built program have no dynamic section and no PT_INTERP, and the tool rejects a dynamic file as dynamic and a non-ELF file with code 2. The same tool reads raw bytes with `read_raw_at`, because `read_part_at` calls `text()` on binary data and stops.
 
-همین backend در `selfhost/` به خود ققنوس هم نوشته شده است: `asm.gh` (رمزگذار دستورها)، `elf.gh`، `rt.gh` (روال‌های کد ماشین و
-جمع‌آوری زباله)، `moves.gh` (انتقال در آخرین استفاده)، `gen_types.gh`، `gen.gh` و `gen_calls.gh`. فرمان `ghoghnoos build <file.gh> [-o out]`
-فایل اجرایی‌ای می‌سازد که **بایت‌به‌بایت** با `ghoghnoos build` بذر یکی است (۷۳ برنامه‌ی آزمون، محیط ققنوس و خود کامپایلر، به فارسی
-و انگلیسی). کامپایلر خودمیزبان خودش را هم می‌سازد: ghoghnoos ساخته‌ی بذر = qq2 ساخته‌ی ghoghnoos = qq3 (`scripts/selfhost-test.sh`).
-- تفاوت: فایل خروجی `ghoghnoos build` مجوز اجرا را مثل `chmod +x` می‌گیرد (به umask بستگی دارد)؛ بذر دقیقاً 755 می‌گذارد.
+This same backend is also written in GhOGhNOOS itself in `selfhost/`: `asm.gh` (instruction encoder), `elf.gh`, `rt.gh` (machine-code routines and
+garbage collection), `moves.gh` (move at last use), `gen_types.gh`, `gen.gh` and `gen_calls.gh`. The command `ghoghnoos build <file.gh> [-o out]`
+produces an executable that is **byte-for-byte** identical to the seed's `ghoghnoos build` (73 test programs, the GhOGhNOOS environment and the compiler itself, in Persian
+and English). The self-hosting compiler builds itself too: ghoghnoos built by the seed = qq2 built by ghoghnoos = qq3 (`scripts/selfhost-test.sh`).
+- Difference: the output file of `ghoghnoos build` gets the execute permission like `chmod +x` (depends on umask); the seed sets exactly 755.

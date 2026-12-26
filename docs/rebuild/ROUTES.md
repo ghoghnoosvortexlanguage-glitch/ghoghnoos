@@ -1,74 +1,74 @@
-# فاز ۰ — نقشهٔ مسیرهای سایت (G3020)
+# Phase 0 — site route map (G3020)
 
-تاریخ: 2026-12-15. فقط خواندن؛ هیچ پرونده‌ای از کد سایت تغییر نکرد.
-منبع: شمارش مستقیم درخت پروژه در `/home/sadegh/karafzar` (پوشه‌های `app/` و `lib/`).
+Date: 2026-12-15. Read only; no file of the site code was changed.
+Source: direct count of the project tree in `/home/sadegh/karafzar` (`app/` and `lib/` folders).
 
-## صفحه‌ها — ۵۴ مسیر (پروندهٔ `page`)
+## Pages — 54 routes (`page` file)
 
-خانوادهٔ بازاریابی و فروشگاه (۹):
+Marketing and store family (9):
 `/`, `/about`, `/contact`, `/developers`, `/products`, `/products/[slug]`,
 `/compare`, `/wishlist`, `/p/[slug]`.
 
-احراز هویت (۲):
+Authentication (2):
 `/auth`, `/auth/reset`.
 
-سه‌بعدی، انیمیشن و عکس (۶):
+3D, animation and photos (6):
 `/3d`, `/3d/character`, `/animations`, `/model3d/[id]`, `/model3d/[id]/studio`, `/photomix`.
 
-هوش مصنوعی (۴):
+Artificial intelligence (4):
 `/ai`, `/ai/api`, `/ai/os`, `/ai/sources`.
 
-حساب و پرداخت (۳):
+Account and payment (3):
 `/dashboard`, `/profile`, `/payment/result`.
 
-پنل (۳۰):
-`/[panel]` و بیست‌ونه زیرمسیر:
+Panel (30):
+`/[panel]` and twenty-nine subroutes:
 `ai`, `animations`, `audit`, `banners`, `categories`, `chat`, `coupons`, `edge`,
 `inventory`, `lists`, `media`, `messages`, `model3d`, `orders`, `pages`, `pages/[id]`,
 `pages/new`, `photomix`, `products`, `products/[id]`, `products/new`, `reviews`, `rig`,
 `settings`, `shipping`, `simorgh`, `simorgh-train`, `users`, `webhooks`.
 
-جمع: ۹ + ۲ + ۶ + ۴ + ۳ + ۳۰ = ۵۴.
+Total: 9 + 2 + 6 + 4 + 3 + 30 = 54.
 
-## میان‌گیرهای پاسخ — ۱۵۹ پرونده (۲۲۹ تابع پاسخ)
+## Response handlers — 159 files (229 handler functions)
 
-از این ۱۵۹، ۱۵۴ زیر `app/api/` و ۵ جای دیگر است:
+Of these 159, 154 are under `app/api/` and 5 elsewhere:
 `app/ghoghnoos`, `app/ghoghnoos/learn`, `app/uploads/[...path]`,
 `app/downloads/ghoghnoos`, `app/auth/logout`.
 
-شمار تابع‌ها بر پایهٔ روش درخواست:
-GET ۸۹، POST ۹۳ (۹۰ غیرهمگام + ۳ همگام)، PUT ۲۵، DELETE ۲۲.
+Number of functions by request method:
+GET 89, POST 93 (90 asynchronous + 3 synchronous), PUT 25, DELETE 22.
 
-| گروه زیر `app/api/` | تعداد مسیر |
+| Group under `app/api/` | Route count |
 |---|---|
-| `admin` | ۷۲ |
-| `simorgh` | ۲۱ |
-| `model3d` | ۱۵ |
-| `auth` | ۱۴ |
-| `internal` | ۳ |
-| `chat` | ۳ |
-| `banners` | ۳ |
-| `ai-gen` | ۳ |
-| `shipping` | ۲ |
-| `reviews` | ۲ |
-| `profile` | ۲ |
-| `payment` | ۲ |
-| `studio-render`, `stats`, `site-skin`, `products`, `orders`, `health`, `download`, `coupons`, `contact`, `checkout`, `ai`, `3d` | هرکدام ۱ (۱۲) |
-| جمع | ۱۵۴ |
+| `admin` | 72 |
+| `simorgh` | 21 |
+| `model3d` | 15 |
+| `auth` | 14 |
+| `internal` | 3 |
+| `chat` | 3 |
+| `banners` | 3 |
+| `ai-gen` | 3 |
+| `shipping` | 2 |
+| `reviews` | 2 |
+| `profile` | 2 |
+| `payment` | 2 |
+| `studio-render`, `stats`, `site-skin`, `products`, `orders`, `health`, `download`, `coupons`, `contact`, `checkout`, `ai`, `3d` | 1 each (12) |
+| Total | 154 |
 
-## مسیرهایی که امروز سندشان را خود ققنوس ساخته است
+## Routes whose document GhOGhNOOS itself builds today
 
-- `/ghoghnoos` — صفحهٔ معرفی زبان در ۸ زبان (از `language/tools/site_page.gh`)
-- `/ghoghnoos/learn` — صفحهٔ آموزش (از `language/tools/learn_page.gh`)
-- شیوه‌نامهٔ مشترک صفحه‌ها (از `language/lib/gh/site_style.gh`)
+- `/ghoghnoos` — the language introduction page in 8 languages (from `language/tools/site_page.gh`)
+- `/ghoghnoos/learn` — the tutorial page (from `language/tools/learn_page.gh`)
+- the shared style guide of the pages (from `language/lib/gh/site_style.gh`)
 
-این دو مسیر هنوز از میان‌گیرهای پشتهٔ فعلی سرو می‌شوند؛ سرو مستقیم با سرور ققنوس
-به بستن G602/G607 وابسته است (نگاه کنید به `GAPS.md`).
+These two routes are still served by the current stack's handlers; serving them directly with the GhOGhNOOS server
+depends on closing G602/G607 (see `GAPS.md`).
 
-## ریسک‌ها
+## Risks
 
-- ۳۰ مسیر پنل مدیریت با ۷۲ میان‌گیر `admin`: بیشترین حجم؛ نیازمند نشست، نقش، و
-  قفل‌گذاری روی داده.
-- ۹۳ تابع POST: نوشتن؛ هر جا فایل بارگذاری می‌شود نیازمند بدنهٔ چندبخشی و سقف
-  اندازه است.
-- مسیرهای سه‌بعدی و صوتی به هدف مرورگر و گرافیک وابسته‌اند.
+- 30 admin panel routes with 72 `admin` handlers: the largest volume; needs session, role, and
+  locking on data.
+- 93 POST functions: writing; wherever a file is uploaded it needs a multipart body and a size
+  limit.
+- The 3D and audio routes depend on the browser target and graphics.

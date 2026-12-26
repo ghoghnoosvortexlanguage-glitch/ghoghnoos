@@ -1,26 +1,26 @@
-# پله‌های یادگیری ققنوس (R-080 و R-081)
+# GhOGhNOOS learning steps (R-080 and R-081)
 
-هدف: کسی که برنامه‌نویسی بلد نیست، در یک عصر اولین برنامه‌اش را بنویسد، و همان آدم بعداً برای سیستم‌نویسی
-هیچ زبان دیگری لازم نداشته باشد.
+Goal: someone who does not know programming writes their first program in one evening, and the same person later
+needs no other language for systems programming.
 
-| پله | چه چیزی یاد می‌گیرد | ویژگی‌ها |
+| Step | What they learn | Features |
 |---|---|---|
-| ۰ | اولین برنامه (اسکریپت) | `print`، متغیر `let` و `var`، عدد، رشته، شرط، حلقه `for` و `while`، تابع ساده |
-| ۱ | داده‌ی ساخت‌یافته | `struct`، `enum`، `match`، `Option`، `Result`، آرایه و `Vec` |
-| ۲ | برنامه‌ی واقعی | ماژول و `import`، فایل و شبکه‌ی ساده، خطاها با `?`، تست با `@test` (برنامه‌ریزی‌شده؛ فعلاً تابع `fn check(...) -> Int` که `PASS`/`FAIL` چاپ می‌کند)، `Map` و `Set` |
-| ۳ | انتزاع | ژنریک، رابط (`trait`)، closure، iterator، `async` |
-| ۴ | کنترل حافظه و همروندی | مالکیت و قرض صریح، `Box`، `Rc`/`Arc`، `spawn`، کانال، `comptime` |
-| ۵ | سیستم‌نویسی | `unsafe`، اشاره‌گر خام، چیدمان `@repr`، inline زبان الف، SIMD، syscall، `freestanding` |
-| ۶ | تخصصی | `@gpu`، تنسور و AI، DSL های تعبیه‌شده، FFI، هدف‌گیری سخت‌افزار |
+| 0 | The first program (a script) | `print`, `let` and `var` variables, numbers, strings, conditions, `for` and `while` loops, simple functions |
+| 1 | Structured data | `struct`, `enum`, `match`, `Option`, `Result`, arrays and `Vec` |
+| 2 | A real program | modules and `import`, simple file and network access, errors with `?`, testing with `@test` (planned; currently the `fn check(...) -> Int` function that prints `PASS`/`FAIL`), `Map` and `Set` |
+| 3 | Abstraction | generics, interfaces (`trait`), closures, iterators, `async` |
+| 4 | Memory control and concurrency | ownership and explicit borrowing, `Box`, `Rc`/`Arc`, `spawn`, channels, `comptime` |
+| 5 | Systems programming | `unsafe`, raw pointers, `@repr` layout, inline language A, SIMD, syscall, `freestanding` |
+| 6 | Specialised | `@gpu`, tensors and AI, embedded DSLs, FFI, hardware targeting |
 
-## قواعد
-1. **کد هر پله به دانش پله‌ی بالاتر نیاز ندارد.** مثلاً پله‌ی ۱ بدون هیچ مفهومی از مالکیت کار می‌کند (قراردادهای پارامتر زبان ب-025 برای همین پیشنهاد شده‌اند).
-2. **یک راه آشکار برای هر کار** (به‌جای چند سبک رقیب).
-3. **پیام خطا آموزش می‌دهد:** هر خطا توضیح فارسی، محل دقیق، و پیشنهاد اصلاح دارد؛ `ghoghnoos explain <کد-خطا>` توضیح کامل می‌دهد (برنامه‌ریزی‌شده).
-4. **`--level=N`** (برنامه‌ریزی‌شده): ویژگی‌های بالاتر از پله‌ی N را غیرفعال می‌کند تا در آموزش شاگرد درگیر پیچیدگی زودهنگام نشود.
-5. ~~**کلمات فارسی و انگلیسی هر دو معتبرند**~~ **[جایگزین‌شده با زبان ب-037]:** کد فقط کلیدواژه‌ی انگلیسی دارد؛ یادگیری با زبان مادری از راه پیام‌ها و راهنما به ۳۰ زبان است و کلیدواژه‌ی فارسی با پیام راهنما رد می‌شود.
-6. **مستندات پله‌به‌پله**، هر پله با تمرین‌های کوتاه، و **playground** مرورگری (فاز ۱۷). آموزش صفر تا صدِ فارسی این پله‌ها در `docs/TUTORIAL.md` است و هر نمونه‌اش با کامپایلر واقعی سنجیده می‌شود (`scripts/tutorial-check.sh` در CI)؛ هر تغییر زبان باید همان‌جا هم به‌روز شود.
+## Rules
+1. **The code of each step does not need the knowledge of higher steps.** For example, step 1 works without any notion of ownership (the D-025 parameter contracts were proposed for this very reason).
+2. **One obvious way for each task** (instead of several competing styles).
+3. **Error messages teach:** every error has a Persian explanation, the exact location, and a suggested fix; `ghoghnoos explain <error-code>` gives the full explanation (planned).
+4. **`--level=N`** (planned): disables features above step N so a learner in training is not dragged into early complexity.
+5. ~~**Persian and English words are both valid**~~ **[replaced by D-037]:** code has only English keywords; learning in the mother tongue comes through messages and guides in 30 languages, and a Persian keyword is rejected with a guide message.
+6. **Step-by-step documentation**, each step with short exercises, and a browser **playground** (phase 17). The complete Persian zero-to-hundred tutorial for these steps is in `docs/TUTORIAL.md`, and every example in it is checked with the real compiler (`scripts/tutorial-check.sh` in CI); any language change must be updated there too.
 
-## تنش صادقانه
-یادگیری آسان، سرعت اجرا و امنیت حافظه گاهی با هم می‌جنگند (مالکیت، سخت‌ترین مفهوم زبان الف برای تازه‌کارها). راه‌حل ما: پیش‌فرض ساده و امن،
-و قدرت در پله‌های بالاتر به‌صورت صریح و اختیاری. ریسک: ساده‌کردن بیش‌ازحد می‌تواند سرعت را کم کند؛ همین باید با بنچمارک سنجیده شود.
+## Honest tension
+Easy learning, execution speed and memory safety sometimes fight each other (ownership, the hardest concept of language A for beginners). Our solution: simple, safe defaults,
+and power in the higher steps, explicit and optional. Risk: over-simplifying can reduce speed; that has to be measured with benchmarks.

@@ -1,37 +1,37 @@
-# سیاست مجوز و جامعه (R-090)
+# License and Community Policy (R-090)
 
-**وضعیت: پیش‌نویس، بدون بازبینی وکیل.** قبل از انتشار عمومی حتماً با وکیل صلاحیت‌دار بازبینی شود.
+**Status: draft, not reviewed by a lawyer.** Before public release it must be reviewed by a qualified lawyer.
 
-## تصمیم صاحب پروژه
-زبان **انحصاری** است: همه‌ی مردم **رایگان دسترسی و استفاده** دارند، ولی **حق تغییر ندارند**. این جایگزین تصمیم قبلی (Apache-2.0) شد.
+## Project owner's decision
+The language is **proprietary**: everyone has **free access and use**, but **no right to modify**. This replaces the previous decision (Apache-2.0).
 
-## چه چیزی آزاد است
-- استفاده از کامپایلر، کتابخانه‌ها و ابزارها برای هر کاری، حتی تجاری.
-- برنامه‌هایی که با ققنوس می‌نویسید **مال خودتان** است: هر مجوزی بگذارید، بفروشید یا منتشر کنید.
-- فایل اجرایی ساخته‌شده می‌تواند قطعه‌های Runtime (بخش‌هایی از کتابخانه‌ی استاندارد) را **بدون تغییر** در خود داشته باشد و همراه برنامه‌تان پخش شود
-  (این استثنا لازم است تا خروجی برنامه‌ها به مجوز ما گره نخورد).
+## What is free
+- Using the compiler, libraries and tools for any purpose, even commercial.
+- Programs you write with GhOGhNOOS are **yours**: put any license on them, sell them or publish them.
+- A built executable may contain pieces of the Runtime (parts of the standard library) **unmodified** and be distributed with your program
+  (this exception is needed so that program output is not tied to our license).
 
-## چه چیزی ممنوع است
-تغییر نرم‌افزار، ساخت فورک، پخش نسخه‌ی تغییریافته یا خود ابزار (خارج از کانال رسمی)، مهندسی معکوس (جز آنچه قانون صریحاً اجازه می‌دهد)،
-ارائه‌ی کامپایلر به‌عنوان سرویس به دیگران بدون توافق جدا، و استفاده از نام و لوگو (`TRADEMARK.md`).
+## What is prohibited
+Modifying the software, making a fork, distributing a modified version or the tool itself (outside the official channel), reverse engineering (except what the law expressly allows),
+providing the compiler as a service to others without a separate agreement, and using the name and logo (`TRADEMARK.md`).
 
-## جامعه بدون حق تغییر
-- **بازخورد، گزارش خطا، پیشنهاد (RFC) و پرسش‌وپاسخ** باز است.
-- **پکیج‌های کاربران** (`par` در مخزن رسمی) کد خود کاربر است و مجوز خودش را دارد؛ پس جامعه می‌تواند کتابخانه و برنامه بسازد، بدون اینکه ابزار اصلی را عوض کند.
-- مشارکت کد در خود کامپایلر فقط با قرارداد کتبی جدا (واگذاری حق یا CLA).
-- هر جا در `prompts/` از «کد باز»، «مخزن کد باز» یا «مشارکت کد» نوشته شده، مطابق این سند تفسیر شود: **مخزن عمومی فقط برای مستندات، مشخصات،
-  نمونه‌ها و آزمون‌های سازگاری است**، نه سورس کامپایلر.
+## A community without the right to modify
+- **Feedback, bug reports, proposals (RFC) and questions and answers** are open.
+- **User packages** (`par` in the official repository) are the user's own code and carry their own license; so the community can build libraries and programs without changing the main tool.
+- Code contributions to the compiler itself only under a separate written agreement (rights assignment or CLA).
+- Wherever `prompts/` says "open source", "open-source repository" or "code contribution", interpret it according to this document: **the public repository is only for documentation, specifications,
+  samples and compatibility tests**, not the compiler source.
 
-## دسترسی به سورس (تصمیم باز: زبان الف-031)
-پیش‌فرض: **سورس خصوصی** است و فقط فایل‌های اجرایی و مستندات منتشر می‌شوند. گزینه‌ی بعدی: انتشار سورس **فقط برای خواندن** (source-available)
-بدون حق تغییر، که اعتماد را بالا می‌برد ولی مجوز بالا هنوز تغییر را ممنوع نگه می‌دارد.
+## Access to the source (open decision: D-031)
+Default: the **source is private** and only executables and documentation are published. Next option: publishing the source **read-only only** (source-available)
+without the right to modify, which raises trust but the license above still prohibits modification.
 
-## هشدارهای صادقانه
-1. **اعتماد و رشد:** زبان‌های بسته و بدون حق تغییر کندتر رشد می‌کنند و برخی توسعه‌دهندگان از آن‌ها دوری می‌کنند. جبران: مستندات و مشخصات عمومی،
-   فایل‌های اجرایی رایگان، آزمون‌های عمومی، پکیج‌های جامعه، و در صورت تمایل سورس فقط‌خواندنی.
-2. **اعتماد به باینری:** وقتی سورس بسته است، کاربران باید به فایل اجرایی اعتماد کنند. جبران: بیلد تکرارپذیر، امضای انتشارها و هش‌های عمومی (R-051).
-3. **بازپیاده‌سازی مستقل:** مجوز فقط کد شما را محدود می‌کند. جلوگیری حقوقی از نوشتن یک کامپایلر مستقل برای همان سینتکس و معنا همیشه ممکن نیست
-   (حقوق زبان‌ها و API ها در کشورها متفاوت و مبهم است). نام و لوگو را علامت تجاری حفظ می‌کند. این را حتماً با وکیل بررسی کن.
-4. **قابلیت‌ها کپی‌رایت ندارند، ولی ثبت اختراع دارند:** ایده‌ی یک قابلیت آزاد است و ما کد کسی را کپی نمی‌کنیم (R-034)، اما بعضی الگوریتم‌ها و کدک‌ها
-   دارای پتنت‌اند (مثلاً H.264، H.265، AAC). برای رسانه از قالب‌های بدون حق امتیاز (AV1، VP9، Opus، FLAC، Vorbis) شروع کن و بقیه را بعد از بررسی حقوقی.
-5. **فایل‌های سورس:** تا وقتی سورس عمومی نیست، سرآیند مجوز در فایل‌ها لازم نیست؛ فقط یک خط حق نشر کافی است.
+## Honest warnings
+1. **Trust and growth:** closed languages without the right to modify grow more slowly and some developers avoid them. Compensation: public documentation and specifications,
+   free executables, public tests, community packages, and read-only source if desired.
+2. **Trust in the binary:** when the source is closed, users have to trust the executable. Compensation: reproducible builds, signed releases and public hashes (R-051).
+3. **Independent reimplementation:** the license only restricts your code. Legal prevention of writing an independent compiler for the same syntax and semantics is not always possible
+   (the law on languages and APIs varies between countries and is ambiguous). Trademark protects the name and logo. Be sure to check this with a lawyer.
+4. **Capabilities are not copyrightable, but they can be patented:** the idea of a capability is free and we do not copy anyone's code (R-034), but some algorithms and codecs
+   are patented (for example H.264, H.265, AAC). For media, start with royalty-free formats (AV1, VP9, Opus, FLAC, Vorbis) and handle the rest after legal review.
+5. **Source files:** as long as the source is not public, a license header in files is not needed; a single copyright line is enough.

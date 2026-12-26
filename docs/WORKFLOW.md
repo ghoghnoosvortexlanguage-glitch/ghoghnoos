@@ -1,18 +1,18 @@
-# روش کار سریع (مسیر M1 و بعد از آن)
+# Fast way of working (path M1 and after it)
 
-## ترتیب تا M1 (فقط زبان)
-01 راستی‌آزمایی، 02 طراحی، 03 فرانت‌اند، 04 IR و x86-64، 05 (فقط ELF ایستا و پویا برای Linux x86-64)،
-06 هسته‌ی کتابخانه، زیرمجموعه‌ی شبکه و HTTP از 14، زیرمجموعه‌ی زبان الف، فشرده‌سازی ساده و پایگاه داده از 15.
+## Order up to M1 (language only)
+01 verification, 02 design, 03 front end, 04 IR and x86-64, 05 (static and dynamic ELF for Linux x86-64 only),
+06 library core, the network and HTTP subset of 14, the language A subset, simple compression and database from 15.
 
-## بعد از M1 (هم‌زمان)
-- مسیر A (زبان): 07 خودمیزبانی، 05 باقی‌مانده (PE، Mach-O، ARM64، WASM)، 08 ابزارها، 09، 10، 11، 12، 13، 14، 15، 16، 17، 18.
-- مسیر B (سایت): prompts/master/LEGACY_PHASES.md (فاز ۱۹) و CHECKLIST G2506 با رفع باگ در لحظه.
-- هر دو مسیر در شاخه‌ها و worktree های جدا؛ ادغام وقتی ci.sh سبز است.
+## After M1 (at the same time)
+- Path A (language): 07 self-hosting, the rest of 05 (PE, Mach-O, ARM64, web binary), 08 tools, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18.
+- Path B (site): prompts/master/LEGACY_PHASES.md (phase 19) and CHECKLIST G2506 with fix-on-the-spot.
+- Both paths in separate branches and worktrees; merge when ci.sh is green.
 
-## کار موازی
-`scripts/new-worktree.sh <اسم-شاخه>` یک پوشه‌ی کاری جدا کنار پروژه می‌سازد. در هر پوشه یک نشست Claude Code جدا بگیر.
-فازهایی که با هم تداخل فایل ندارند (مثلاً 09 پلتفرم و 13 رمزنگاری) را هم‌زمان بزن.
+## Parallel work
+`scripts/new-worktree.sh <branch-name>` creates a separate working folder next to the project. In each folder take a separate Claude Code session.
+Run phases that do not conflict in files (for example 09 platform and 13 cryptography) at the same time.
 
-## دروازه‌ی انتشار عمومی سایت (R-066)
-آزمون ۲۴ ساعته‌ی پایداری، fuzz ورودی‌های شبکه، بازبینی امنیتی، پشتیبان‌گیری و برنامه‌ی بازگشت (rollback)،
-محیط staging جدا، و نسخه‌ی قفل‌شده‌ی کامپایلر.
+## Public release gate of the site (R-066)
+24-hour stability test, network-input fuzz, security review, backup and rollback plan,
+a separate staging environment, and a locked compiler version.

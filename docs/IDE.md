@@ -1,50 +1,50 @@
-# محیط توسعه‌ی ققنوس (GhOGhNOOS Compiler)
+# The GhOGhNOOS IDE (GhOGhNOOS Compiler)
 
-![محیط به انگلیسی](ide-screenshot.png)
-![محیط به فارسی با ابزار یافتن](ide-screenshot-fa.png)
+![IDE in English](ide-screenshot.png)
+![IDE in Persian with the find tool](ide-screenshot-fa.png)
 
-- **کد:** `ide/main.gh`، کامل به زبان ققنوس (کد انگلیسی). رابط به **۳۰ زبان** (`ide/i18n/*.txt`، فهرست: `ide/i18n/languages.txt`).
-- **اجرا:** `ghoghnoos run ide/main.gh [پوشه‌ی پروژه] [--lang CODE]`. بدون پنجره: `... --snapshot out.png` با رویدادهای `GH_EVENTS`.
-- **تنظیمات:** `~/.config/ghoghnoos/settings.txt` (زبان، اندازه‌ی متن، عرض نوار کناری، ارتفاع پنل، اندازه‌ی پنجره). متغیر `GH_SETTINGS` مسیر دیگری می‌دهد.
-- **آزمون:** `scripts/ide-smoke.sh` (۱۵ آزمون، در `scripts/ci.sh`).
+- **Code:** `ide/main.gh`, written entirely in the GhOGhNOOS language (English code). The interface is in **30 languages** (`ide/i18n/*.txt`, list: `ide/i18n/languages.txt`).
+- **Run:** `ghoghnoos run ide/main.gh [project-folder] [--lang CODE]`. Headless: `... --snapshot out.png` with the `GH_EVENTS` events.
+- **Settings:** `~/.config/ghoghnoos/settings.txt` (language, text size, sidebar width, panel height, window size). The `GH_SETTINGS` variable gives another path.
+- **Test:** `scripts/ide-smoke.sh` (15 tests, in `scripts/ci.sh`).
 
-## اندازه‌ها (مثل VS Code)
-| بخش | مقدار |
+## Sizes (like VS Code)
+| Part | Value |
 |---|---|
-| پنجره‌ی تازه | دوسوم صفحه، کمینه 1024×768 (روی 1920×1080: 1280×768)؛ کمینه‌ی قابل‌کوچک‌شدن 400×270؛ وسط صفحه |
-| نوار عنوان / فعالیت / وضعیت | 35 / 48 / 22 پیکسل |
-| تب / breadcrumb / ردیف درخت | 35 / 22 / 22 پیکسل |
-| نوار کناری | 300 پیکسل (کمینه 170، قابل کشیدن) |
-| پنل پایین | 30٪ ارتفاع (قابل کشیدن) |
-| فونت رابط / کوچک / کد | 13 / 11 / 14 پیکسل؛ ارتفاع خط کد 19 (ضریب 1.35) |
-| مینی‌مپ / نوار پیمایش | 90 / 14 پیکسل |
+| New window | two-thirds of the screen, minimum 1024×768 (on 1920×1080: 1280×768); minimum resizable size 400×270; centred on the screen |
+| Title bar / activity bar / status bar | 35 / 48 / 22 pixels |
+| Tab / breadcrumb / tree row | 35 / 22 / 22 pixels |
+| Sidebar | 300 pixels (minimum 170, draggable) |
+| Bottom panel | 30% of the height (draggable) |
+| Interface / small / code font | 13 / 11 / 14 pixels; code line height 19 (factor 1.35) |
+| Minimap / scrollbar | 90 / 14 pixels |
 
-## قابلیت‌ها
-- **نوار عنوان:** آیکون ققنوس، منوهای File, Edit, Selection, View, زبان الف, Run, Terminal, Help با کلید میانبر هر فرمان، Command Center (جستجوی فایل)، کوچک/بزرگ/بستن، دوبار کلیک = بزرگ‌کردن، کشیدن پنجره.
-- **نوار فعالیت:** Explorer, Search, Run and Build، و پایین: زبان نمایش و تنظیمات.
-- **Explorer:** درخت پوشه، فایل جدید، جمع‌کردن پوشه‌ها. **Search:** جستجو در همه‌ی فایل‌ها با نتیجه‌های قابل کلیک.
-- **ویرایشگر:** تب‌ها با نشان تغییر، breadcrumb، رنگ‌آمیزی نحوی، خط جاری، شماره خط، خط موج‌دار قرمز زیر خط خطا، مینی‌مپ، نوار پیمایش، پیمایش افقی.
-- **ویرایش:** انتخاب با Shift و موس و دوبار کلیک، کپی/برش/چسباندن با کلیپ‌بورد واقعی سیستم، Undo/Redo، بستن خودکار پرانتز و نقل‌قول، تورفتگی خودکار، Tab/Shift+Tab، Ctrl+/، Alt+Up/Down، Ctrl+Shift+K، Home هوشمند، Ctrl+چپ/راست.
-- **Find/Replace:** Ctrl+F و Ctrl+H، شمارش «i از n»، F3، جایگزینی یکی/همه.
-- **Quick Input:** Command Palette (Ctrl+Shift+P/F1)، زبان الف to File (Ctrl+P، با «>» به فرمان‌ها می‌رود)، زبان الف to Line (Ctrl+G)، انتخاب زبان، Open Folder.
-- **پنل:** Problems (کلیک = رفتن به خط)، Output، Terminal (فرمان‌های shell در پوشه‌ی پروژه)، Messages.
-- **نوار وضعیت:** تعداد خطا/هشدار، سطر و ستون، Spaces، UTF-8، LF، GhOGhNOOS، زبان نمایش (کلیک = تغییر).
-- **اعلان:** پیام کوتاه گوشه‌ی پایین برای ۴ ثانیه.
-- **کامپایل/اجرا/ساخت:** F7، F5، Ctrl+Shift+B (فایل اجرایی بومی در `build/`). کامپایلر با زبان رابط (`--lang`) و `--diag=lines` اجرا می‌شود، پس پیام‌های خطا هم به همان زبان‌اند.
+## Features
+- **Title bar:** GhOGhNOOS icon, the File, Edit, Selection, View, Language A, Run, Terminal and Help menus with the shortcut key of each command, Command Center (file search), minimise/maximise/close, double click = maximise, window dragging.
+- **Activity bar:** Explorer, Search, Run and Build, and at the bottom: display language and settings.
+- **Explorer:** folder tree, new file, collapsing folders. **Search:** search in all files with clickable results.
+- **Editor:** tabs with a change marker, breadcrumb, syntax colouring, current line, line numbers, red squiggle under the error line, minimap, scrollbar, horizontal scrolling.
+- **Editing:** selection with Shift and the mouse and double click, copy/cut/paste with the real system clipboard, Undo/Redo, auto-closing brackets and quotes, auto-indent, Tab/Shift+Tab, Ctrl+/, Alt+Up/Down, Ctrl+Shift+K, smart Home, Ctrl+Left/Right.
+- **Find/Replace:** Ctrl+F and Ctrl+H, "i of n" counter, F3, replace one/all.
+- **Quick Input:** Command Palette (Ctrl+Shift+P/F1), Language A to File (Ctrl+P, with ">" it goes to commands), Language A to Line (Ctrl+G), language selection, Open Folder.
+- **Panel:** Problems (click = go to the line), Output, Terminal (shell commands in the project folder), Messages.
+- **Status bar:** error/warning counts, line and column, Spaces, UTF-8, LF, GhOGhNOOS, display language (click = change).
+- **Notification:** a short message in the bottom corner for 4 seconds.
+- **Compile/Run/Build:** F7, F5, Ctrl+Shift+B (native executable in `build/`). The compiler runs in the interface language (`--lang`) and with `--diag=lines`, so error messages are in the same language too.
 
-## اکستنشن VS Code (ساخته‌شده با ققنوس)
-`ghoghnoos run tools/vscode/build.gh [--install]` یک `.vsix` می‌سازد: گرامر رنگ‌آمیزی (فهرست توابع داخلی از `ghoghnoos builtins`)،
-تنظیمات زبان (توضیح `#`، پرانتزها، تورفتگی بعد از `:`)، ۸ snippet، آیکون ققنوس برای فایل‌های `.gh`، و نام/توضیح به ۳۰ زبان.
-بسته‌بندی zip و آیکون‌ها با توابع داخلی ققنوس ساخته می‌شوند؛ هیچ ابزار Node لازم نیست. نصب روی این سیستم انجام و تأیید شد
-(`code --list-extensions` → `ghoghnoos.ghoghnoos-lang@0.2.0`). حذف: `code --uninstall-extension ghoghnoos.ghoghnoos-lang`.
+## VS Code extension (built with GhOGhNOOS)
+`ghoghnoos run tools/vscode/build.gh [--install]` builds a `.vsix`: a syntax colouring grammar (the list of built-in functions from `ghoghnoos builtins`),
+language settings (comment `#`, brackets, indentation after `:`), 8 snippets, the GhOGhNOOS icon for `.gh` files, and name/description in 30 languages.
+Zip packaging and icons are built with GhOGhNOOS built-in functions; no Node tooling is needed. Installation was done and confirmed on this system
+(`code --list-extensions` → `ghoghnoos.ghoghnoos-lang@0.2.0`). Removal: `code --uninstall-extension ghoghnoos.ghoghnoos-lang`.
 
-![آیکون اکستنشن](vscode-extension-icon.png)
+![Extension icon](vscode-extension-icon.png)
 
-## معماری (زبان ب-036)
-اولیه‌های سطح پایین در بذر زبان الف بدون هیچ crate: X11 (پنجره، کلیپ‌بورد، نشانگر)، PNG، فونت TrueType و CFF/TTC، شکل حروف عربی/فارسی
-و هندی، دوجهته‌سازی، بوم. همه‌ی منطق محیط و اکستنشن در فایل‌های `.gh` است.
+## Architecture (D-036)
+Low-level primitives in the language A bootstrap with no crates: X11 (window, clipboard, cursor), PNG, TrueType and CFF/TTC fonts, Arabic/Persian and Indic
+letter shaping, bidirectional text, canvas. All the IDE and extension logic is in `.gh` files.
 
-## محدودیت‌ها
-- راستی‌آزمایی‌نشده در پنجره‌ی واقعی: تایپ با صفحه‌کلید فارسی، کشیدن sash با موس، کلیپ‌بورد با برنامه‌های دیگر (کد هست، با ابزار خودکار آزموده نشده).
-- هنوز ندارد: چند مکان‌نما، تا کردن کد (folding)، تکمیل خودکار و LSP، اشکال‌زدایی گام‌به‌گام، Git، اجرای ناهمگام برنامه.
-- شکل‌دهی خط هندی پایه است (واکه‌ی پیش‌پایه و پیوندهای ساده)؛ «رِف» هنوز جابه‌جا نمی‌شود.
+## Limitations
+- Not verified in a real window: typing with a Persian keyboard, dragging the sash with the mouse, clipboard with other programs (the code exists, not tested by the automated tool).
+- Missing so far: multiple cursors, code folding, autocompletion and LSP, step-by-step debugging, Git, asynchronous program execution.
+- Indic line shaping is basic (pre-base vowel and simple ligatures); «reph» is not moved yet.

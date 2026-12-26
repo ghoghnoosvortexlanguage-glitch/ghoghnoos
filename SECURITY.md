@@ -1,43 +1,43 @@
-# سیاست امنیتی زبان ققنوس
+# GhOGhNOOS Language Security Policy
 
-این پرونده روش گزارش آسیب‌پذیری و سیاست افشا را می‌گوید. نقشهٔ لایه‌های امنیتی و ریسک‌های باز در `docs/THREAT_MODEL.md` و `docs/DEPTH_AND_SAFETY.md` است؛ پیش از گزارش، نگاه به بخش «ریسک‌های شناخته‌شده» کمک می‌کند چیزی که از قبل باز است دوباره گزارش نشود.
+This document explains how to report a vulnerability and the disclosure policy. The map of security layers and open risks is in `docs/THREAT_MODEL.md` and `docs/DEPTH_AND_SAFETY.md`; before reporting, looking at the "Known risks" section helps avoid re-reporting something that is already open.
 
-## چه چیزی در دامنه است
+## What is in scope
 
-- کد تولیدشدهٔ نادرست یا ناامن توسط کامپایلر (سرریز، بیرون‌محدوده، رفتار تعریف‌نشده، عبور از بررسی نوع).
-- دور زدن سقف قابلیت `caps`، جداسازی `--sandbox`، حفاظت `Secret[T]`، گارد پشته یا پشتهٔ سایه.
-- نقص در ابزارهای یکپارچگی: `build --sign`، `verify`، `tlog-verify`، `audit-verify`، `--sbom`، `selfcheck`.
-- نقص در پیاده‌سازی رمزنگاری یا کتابخانه‌های `gh.*` (بردارهای آزمون، مقایسهٔ غیرثابت‌زمان، تولید عدد تصادفی ضعیف).
-- نشت راز از راه پیام خطا، لاگ ممیزی، متن راهنما یا خروجی استاندارد.
-- گیر کردن یا کرش کامپایلر روی ورودی دست‌کاری‌شده (در صورت دسترس‌پذیری، نوشتن فایل در جای ناخواسته).
+- Incorrect or unsafe code produced by the compiler (overflow, out-of-bounds access, undefined behavior, bypassing type checks).
+- Bypassing the `caps` capability ceiling, the `--sandbox` isolation, `Secret[T]` protection, the stack guard or the shadow stack.
+- Flaws in the integrity tools: `build --sign`, `verify`, `tlog-verify`, `audit-verify`, `--sbom`, `selfcheck`.
+- Flaws in the cryptography implementation or the `gh.*` libraries (test vectors, non-constant-time comparison, weak random number generation).
+- Secret leakage through error messages, the audit log, help text or standard output.
+- Compiler hang or crash on manipulated input (or, where reachable, writing a file in an unwanted place).
 
-## چگونه گزارش دهیم
+## How to report
 
-- گزارش را **خصوصی** به نگهدارندهٔ مخزن بدهید (از راه پیام مستقیم در میزبان مخزن یا نشانی‌ای که نگهدارنده اعلام می‌کند)؛ تا رفع، آن را در گزارش عمومی یا مسئلهٔ عمومی نگذارید.
-- همراه گزارش بیاورید: نسخه یا شناسهٔ کامل تغییر (کامیت)، معماری و سیستمعامل، فایل ورودی کمینه، دستورها، خروجی واقعی و اثر تخمینی.
-- اگر ممکن است، با حساب و دادهٔ خودتان آزمون کنید و دادهٔ دیگران را هدف نگیرید.
+- Send the report **privately** to the maintainer by email at **ghoghnoosvortex@gmail.com**. The project website is https://www.ghoghnoosvortex.com/ghoghnoos. Do not put it in a public report or public issue before it is fixed.
+- Include with the report: the version or full change identifier (commit), architecture and operating system, a minimal input file, the commands, the actual output and the estimated impact.
+- If possible, test with your own account and data and do not target other people's data.
 
-## زمان‌بندی
+## Timeline
 
-| مرحله | زمان |
+| Stage | Time |
 |---|---|
-| تأیید دریافت | ۷۲ ساعت |
-| ارزیابی اولیه و شدت | ۷ روز |
-| رفع یا نقشهٔ رفع | ۹۰ روز (بحرانی کوتاه‌تر) |
-| افشای هماهنگ | پس از انتشار رفع، با نام گزارش‌دهنده در صورت تمایل او |
+| Acknowledgement of receipt | 72 hours |
+| Initial assessment and severity | 7 days |
+| Fix or fix plan | 90 days (shorter for critical issues) |
+| Coordinated disclosure | After the fix is released, crediting the reporter if they wish |
 
-## خارج از دامنه
+## Out of scope
 
-- حملهٔ فیزیکی و مهندسی اجتماعی.
-- قطع سرویس و انکار سرویس بدون نقص واقعی.
-- نسخه‌های قدیمی پیش از آخرین انتشار امن.
-- آسیب ناشی از سخت‌افزار یا هستهٔ سیستمعاملی که خود ققنوس روی آن اجرا می‌شود.
-- ریسک‌هایی که در `docs/THREAT_MODEL.md` به‌عنوان باز نام‌برده شده‌اند (گزارش بهبود آن‌ها خوش‌آمد است، اما آسیب‌پذیری تازه شمرده نمی‌شوند).
+- Physical attacks and social engineering.
+- Denial of service without a real flaw.
+- Old versions before the latest secure release.
+- Damage caused by hardware or the operating system kernel on which GhOGhNOOS itself runs.
+- Risks listed as open in `docs/THREAT_MODEL.md` (reports that improve them are welcome, but they are not counted as new vulnerabilities).
 
-## آنچه کاربر می‌تواند امروز برای سخت‌سازی بکند
+## What users can do today to harden
 
-- در فایل اصلی برنامه سطر `caps` بنویسید تا برنامه و کتابخانه‌هایش فقط به قابلیت‌های اعلام‌شده دست بزنند.
-- برنامه‌های کم‌اعتماد را با `ghoghnoos run --sandbox` و کمترین `--allow-ro` اجرا کنید.
-- باینری‌ها را با `build --sign` امضا و با `verify` بررسی کنید و خروجی `--sbom` را نگه دارید.
-- برای رازها `Secret[T]` به کار ببرید و با `secret_select` مقایسه/انتخاب کنید.
-- `GH_AUDIT_LOG` را روشن کنید و با `audit-verify` زنجیره را بسنجید.
+- Write a `caps` line in the program's main file so that the program and its libraries only touch the declared capabilities.
+- Run untrusted programs with `ghoghnoos run --sandbox` and the fewest `--allow-ro` permissions.
+- Sign binaries with `build --sign` and check them with `verify`, and keep the output of `--sbom`.
+- Use `Secret[T]` for secrets and compare/select with `secret_select`.
+- Turn on `GH_AUDIT_LOG` and verify the chain with `audit-verify`.

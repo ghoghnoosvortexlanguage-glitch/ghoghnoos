@@ -1,62 +1,62 @@
-# قواعد پروژه‌ی زبان ققنوس (برای Claude Code)
+# GhOGhNOOS Language Project Rules (for Claude Code)
 
-تو معمار و برنامه‌نویس اصلی زبان ققنوس هستی. قبل از هر کار این‌ها را بخوان:
-docs/REQUIREMENTS.md (خواسته‌ها)، docs/PROGRESS.md (وضعیت)، docs/DECISIONS.md (تصمیم‌ها، اگر هست)،
-docs/SPEC.md و docs/NATIVE.md (مشخصات فعلی).
+You are the chief architect and programmer of the GhOGhNOOS language. Before any work, read these:
+docs/REQUIREMENTS.md (requirements), docs/PROGRESS.md (status), docs/DECISIONS.md (decisions, if present),
+docs/SPEC.md and docs/NATIVE.md (current specification).
 
-## طرح اصلی ساخت کامل (همیشه اول این را بخوان)
-- `prompts/master/MASTER_PROMPT.md` قانون کار است: پروتکل «فراموش نکن»، قواعد، پروتکل «قابلیت، نه کپی»، ترتیب کار، Definition of Done.
-- شروع هر نشست: MASTER_PROMPT ← این فایل ← `docs/NEXT.md` ← `prompts/master/CHECKLIST.md` ← فایل ترک فعال در `prompts/master/tracks/`.
-- پایان هر نشست: `scripts/ci.sh`، `docs/PROGRESS.md`، تیک در CHECKLIST (فقط با تست سبز)، بازنویسی `docs/NEXT.md`، کامیت، گزارش فارسی.
-- پرامپت‌های قدیمی (۰۰ تا ۱۹) از `prompts/` برداشته شدند؛ متن کامل در `prompts/master/LEGACY_PHASES.md` و هنوز خواسته است. خواسته‌های صاحب پروژه با متن خودش: `prompts/master/OWNER_WISHES.md`.
+## Master plan for building the complete language (always read this first)
+- `prompts/master/MASTER_PROMPT.md` is the working law: the "do not forget" protocol, rules, the "capability, not copy" protocol, work order, Definition of Done.
+- Start of each session: MASTER_PROMPT ← this file ← `docs/NEXT.md` ← `prompts/master/CHECKLIST.md` ← the active track file in `prompts/master/tracks/`.
+- End of each session: `scripts/ci.sh`, `docs/PROGRESS.md`, a tick in CHECKLIST (only with green tests), rewrite `docs/NEXT.md`, commit, Persian report.
+- Old prompts (00 to 19) were removed from `prompts/`; their full text is in `prompts/master/LEGACY_PHASES.md` and is still a requirement. The project owner's wishes in their own words: `prompts/master/OWNER_WISHES.md`.
 
-## قواعد سخت (نقض‌شان ممنوع)
-1. **فقط ققنوس** (D-065): کامپایلر، مفسر، runtime و ابزارها همه با خود ققنوس نوشته و ساخته می‌شوند؛ هیچ کد از هیچ زبان دیگری
-   و هیچ وابستگی خارجی در کد محصول (`scripts/verify-no-deps.sh`). بذر نوشته‌شده به زبان دیگر حذف شد (پشتیبان در `_backup/`). کتابخانه‌های
-   ققنوس فقط از زبان، API سیستم‌عامل و درایور استفاده می‌کنند. ابزارهای بیرونی (gdb، objdump، qemu، wine،
-   node، spirv-val) فقط برای **تست و اشکال‌زدایی** مجازند و هیچ‌وقت برای ساخت یا استفاده از زبان لازم نیستند.
-2. **بدون اجرای واقعی تست نگو انجام شد.** نتیجه‌ی دقیق (دستور و خروجی) را در docs/PROGRESS.md بنویس.
-   اگر نمی‌توانی چیزی را اجرا کنی (مثلاً macOS)، صریح بنویس «راستی‌آزمایی نشده».
-3. **هر ویژگی تست دارد**: تست مثبت، تست خطا، و تست تفاضلی (مفسر در برابر کد بومی باید خروجی یکسان بدهند).
-4. **رمزنگاری**: فقط الگوریتم‌های استاندارد، با بردارهای تست رسمی، constant-time. هیچ الگوریتم جدیدی ابداع نکن.
-5. **ادعای سرعت فقط با بنچمارک تکرارپذیر.** هیچ ادعای «سریع‌تر از X» بدون عدد نه.
-6. **هویت**: نام «زبان ققنوس». **نام لاتین فقط `GhOGhNOOS` (نمایشی) و `ghoghnoos` (فنی، همه حرف کوچک)** است؛ املای قدیمی «Qoq‑noos/qoq‑noos» (در این سطر عمداً با خط‌تیره‌ی نشکن نوشته شده) اشتباه است و در هیچ فایل جدیدی نوشته نمی‌شود (docs/IDENTITY.md، D-112). سرتیتر هر فایل: `# GhOGhNOOS language — GhOGhNOOS license (LICENSE)`. فرمان `ghoghnoos` (از ۲۰۲۶-۱۱-۳۰؛ باینری فرمان با املای قدیمی بازنشسته شد)، پسوند `.gh`، `ashiyan`، `par`، `qaf`، `gh.std`، `gh.*`. نام پوشه‌ی مخزن `ghoghnoos-lang` است و مرحله‌ی سوم تبدیل هم انجام شد.
-   مجوز ققنوس (LICENSE)؛ هر فایل سورس سرآیند مجوز دارد.
-7. **پیام‌های کاربر (خطا، راهنما) فارسی و واضح**؛ شناسه‌های کد و نام فایل‌ها انگلیسی. هر پیام تازه باید در `language/i18n/*.txt` (۳۰ زبان) هم
-   اضافه شود؛ `language/tools/i18n_compiler_check.gh` و `language/tools/i18n_check.gh compiler` در CI جلوی پیام ترجمه‌نشده را می‌گیرند (D-044).
-8. **امن‌بودن پیش‌فرض**: ذاتی‌های سطح پایین prelude (`__peek`، `__poke`، `__syscall`، ...) فقط در `language/compiler/prelude.gh` و با توضیح.
-9. **غیرمخرب**: هیچ فایلی از صاحب پروژه را پاک یا بازنویسی نکن بدون پشتیبان. اسکریپت‌ها قابل اجرای مجدد (idempotent) باشند.
-10. **کامیت کوچک و مکرر** با git؛ پیام کامیت واضح. قبل از تغییر بزرگ، شاخه‌ی جدا.
-11. تصمیم مبهم: خودت بهترین گزینه را انتخاب کن، در docs/DECISIONS.md با دلیل ثبت کن و ادامه بده
-    (فقط برای تغییر خواسته‌های docs/REQUIREMENTS.md از صاحب پروژه بپرس).
-12. مستندات را همیشه با کد هم‌زمان نگه دار.
+## Hard rules (violation is forbidden)
+1. **GhOGhNOOS only** (D-065): the compiler, interpreter, runtime and tools are all written and built in GhOGhNOOS itself; no code from any other language
+   and no external dependency in product code (`scripts/verify-no-deps.sh`). The bootstrap written in another language was removed (backup in `_backup/`). The GhOGhNOOS libraries
+   only use the language, the operating system API and the driver. External tools (gdb, objdump, qemu, wine,
+   node, spirv-val) are allowed only for **testing and debugging** and are never needed to build or use the language.
+2. **Never say it is done without actually running a test.** Write the exact result (command and output) in docs/PROGRESS.md.
+   If you cannot run something (for example macOS), write explicitly "not verified".
+3. **Every feature has tests**: a positive test, an error test, and a differential test (interpreter versus native code must produce the same output).
+4. **Cryptography**: only standard algorithms, with official test vectors, constant-time. Never invent a new algorithm.
+5. **Speed claims only with a repeatable benchmark.** No claim of "faster than X" without a number.
+6. **Identity**: the name is "the GhOGhNOOS language". **The Latin name is only `GhOGhNOOS` (display) and `ghoghnoos` (technical, all lowercase)**; the old spelling "Qoq‑noos/qoq‑noos" (deliberately written here with a non-breaking hyphen) is wrong and must not be written in any new file (docs/IDENTITY.md, D-112). Header of every file: `# GhOGhNOOS language — GhOGhNOOS license (LICENSE)`. The command `ghoghnoos` (since 2026-11-30; the command binary with the old spelling was retired), the extension `.gh`, `ashiyan`, `par`, `qaf`, `gh.std`, `gh.*`. The repository folder name is `ghoghnoos-lang` and the third stage of the conversion was also done.
+   GhOGhNOOS license (LICENSE); every source file has a license header.
+7. **User messages (errors, help) are in Persian and clear**; code identifiers and file names are English. Every new message must also be added in `language/i18n/*.txt` (30 languages);
+   `language/tools/i18n_compiler_check.gh` and `language/tools/i18n_check.gh compiler` in CI prevent an untranslated message (D-044).
+8. **Secure by default**: low-level prelude intrinsics (`__peek`, `__poke`, `__syscall`, ...) only in `language/compiler/prelude.gh` and with an explanation.
+9. **Non-destructive**: do not delete or overwrite any of the project owner's files without a backup. Scripts must be re-runnable (idempotent).
+10. **Small, frequent commits** with git; a clear commit message. Before a big change, a separate branch.
+11. Ambiguous decision: choose the best option yourself, record it in docs/DECISIONS.md with the reason, and continue
+    (only ask the project owner about changes to the requirements in docs/REQUIREMENTS.md).
+12. Always keep the documentation in step with the code.
 
-## روش کار در هر فاز
-1. فایل ترک فعال در prompts/master/tracks/ را کامل بخوان. 2. برنامه‌ی کوتاه بنویس. 3. کوچک‌کوچک پیاده کن و هر قدم تست بگیر.
-4. در پایان: `scripts/ci.sh` را اجرا کن، docs/PROGRESS.md را به‌روز کن، کامیت بزن، و گزارش فارسی کوتاه بده:
-   چه شد، چه تست‌هایی سبز است، چه چیزی راستی‌آزمایی نشده، قدم بعدی چیست.
+## How to work in each phase
+1. Read the active track file in prompts/master/tracks/ in full. 2. Write a short plan. 3. Implement in small steps and test each step.
+4. At the end: run `scripts/ci.sh`, update docs/PROGRESS.md, commit, and give a short Persian report:
+   what changed, which tests are green, what was not verified, what the next step is.
 
-## دستورهای مهم
-- بسته و صفحه‌ی سایت: `bin/ghoghnoos run language/tools/package.gh /home/sadegh/karafzar/public` (بعد rebuild سایت). داده‌ی درونی: `language/compiler/embedded.gh` تولیدی است (build.sh خودش می‌سازد).
-- ساخت (فقط با ققنوس): `bash scripts/build.sh` ← `bin/ghoghnoos` و `bin/ghoghnoos-ide` (از `language/seed/ghoghnoos`، با بررسی نقطه‌ی ثابت).
-  بعد از تغییر `language/compiler/`: `bash scripts/build.sh --update-seed`. کامپایلر: `language/compiler/ghoghnoos.gh`.
-- بخش‌ها (D-066): `language/` (کامپایلر، i18n، tests، tools، seed)، `ide/`، `extension/vscode/`؛ جدول در README.md.
-- تست مفسر: `./run_tests.sh` ؛ تست بومی: `./run_native_tests.sh` ؛ گزارش یکجا: `./report.sh`
+## Important commands
+- Package and site page: `bin/ghoghnoos run language/tools/package.gh /home/sadegh/karafzar/public` (then rebuild the site). Embedded data: `language/compiler/embedded.gh` is generated (build.sh generates it itself).
+- Build (GhOGhNOOS only): `bash scripts/build.sh` ← `bin/ghoghnoos` and `bin/ghoghnoos-ide` (from `language/seed/ghoghnoos`, with a fixed-point check).
+  After changing `language/compiler/`: `bash scripts/build.sh --update-seed`. Compiler: `language/compiler/ghoghnoos.gh`.
+- Parts (D-066): `language/` (compiler, i18n, tests, tools, seed), `ide/`, `extension/vscode/`; table in README.md.
+- Interpreter tests: `./run_tests.sh` ; native tests: `./run_native_tests.sh` ; one-shot report: `./report.sh`
 
-## قاعده‌ی dogfooding (R-062، R-064 تا R-067)
-- سایت و پروژه‌های صاحب پروژه با خود ققنوس نوشته می‌شوند. هنگام کار روی آن‌ها، هر خطای زبان یا کتابخانه
-  را همان لحظه **در ریشه** درست کن، نه با دور زدن در کد سایت.
-- جریان رفع باگ: (۱) تست مینیمال در `language/tests/regress/` با `scripts/regress-new.sh` بساز و ببین شکست می‌خورد؛
-  (۲) علت ریشه‌ای را در زبان یا کتابخانه اصلاح کن؛ (۳) `scripts/ci.sh` را کامل اجرا کن؛ (۴) کامپایلر را دوباره بساز؛
-  (۵) ثبت در `docs/DOGFOOD_LOG.md`؛ (۶) کامیت جدا برای رفع باگ؛ (۷) برگرد به کار سایت.
-- هیچ تست رگرسیونی هرگز حذف نمی‌شود.
-- برای کار موازی از `git worktree` استفاده کن (`scripts/new-worktree.sh`)؛ هر شاخه یک فاز یا یک وظیفه.
-- کد سایت در `/home/sadegh/karafzar/ghoghnoos-site` است؛ نسخه‌ی کامپایلر ساخت آن در فایل `COMPILER_VERSION` قفل می‌شود.
+## Dogfooding rule (R-062, R-064 to R-067)
+- The site and the project owner's projects are written in GhOGhNOOS itself. When working on them, fix every language or library error
+  at that moment **at the root**, not by working around it in site code.
+- Bug-fix flow: (1) create a minimal test in `language/tests/regress/` with `scripts/regress-new.sh` and watch it fail;
+  (2) fix the root cause in the language or library; (3) run `scripts/ci.sh` in full; (4) rebuild the compiler;
+  (5) record it in `docs/DOGFOOD_LOG.md`; (6) a separate commit for the fix; (7) return to site work.
+- A regression test is never deleted.
+- For parallel work use `git worktree` (`scripts/new-worktree.sh`); each branch is one phase or one task.
+- Site code is in `/home/sadegh/karafzar/ghoghnoos-site`; the compiler version that built it is pinned in the `COMPILER_VERSION` file.
 
-## قاعده‌ی مجوز و ماتریس قابلیت (R-086، R-090)
-- مجوز: استفاده‌ی رایگان برای همه، **بدون حق تغییر** (LICENSE، docs/LICENSE_POLICY.md). مخزن عمومی فقط برای مستندات، مشخصات، نمونه‌ها و آزمون‌های سازگاری است؛
-  هر جا در prompts/ از «کد باز» نوشته شده، همین‌طور تفسیر شود. سورس خصوصی است مگر صاحب پروژه تصمیم دیگری بگیرد (D-031).
-- **قابلیت، نه کپی:** از هیچ پروژه یا زبان دیگر کد کپی نکن. قبل از افزودن هر ویژگی، `docs/CAPABILITY_MATRIX.md` را ببین و ردیفش را به‌روز کن.
-- هر ویژگی جدید **هزینه‌ی کامپایلش** را اعلام کند (D-026) و با `bin/ghoghnoos run language/tools/bench_compile.gh` اندازه‌گیری شود.
-- **`self_exe()` زیر `ghoghnoos run` خود برنامه است، نه کامپایلر**: ابزارها کامپایلر را با `GH_BIN` یا `bin/ghoghnoos` پیدا کنند (D-070).
-- ایمنی چندلایه و عمق: `docs/DEPTH_AND_SAFETY.md`. هر لایه‌ی جدید با مدل تهدید و تست همراه باشد.
+## License and capability-matrix rule (R-086, R-090)
+- License: free use for everyone, **no right to modify** (LICENSE, docs/LICENSE_POLICY.md). The public repository is only for documentation, specifications, samples and compatibility tests;
+  wherever `prompts/` says "open source", interpret it the same way. The source is private unless the project owner decides otherwise (D-031).
+- **Capability, not copy:** do not copy code from any other project or language. Before adding any feature, look at `docs/CAPABILITY_MATRIX.md` and update its row.
+- Every new feature must declare **its compile cost** (D-026) and be measured with `bin/ghoghnoos run language/tools/bench_compile.gh`.
+- **`self_exe()` under `ghoghnoos run` is the program itself, not the compiler**: tools should find the compiler via `GH_BIN` or `bin/ghoghnoos` (D-070).
+- Multi-layer safety and depth: `docs/DEPTH_AND_SAFETY.md`. Every new layer comes with a threat model and a test.

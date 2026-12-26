@@ -1,117 +1,117 @@
-# سرعت کامپایل (R-084، زبان الف-026)
+# Compile speed (R-084, D-026)
 
-**مسئله:** چند ثانیه در پروژه‌ی کوچک، در پروژه‌ی بزرگ به دقیقه و ساعت می‌رسد. پس هدف فقط «کامپایلر سریع» نیست، بلکه
-**هزینه‌ی بازسازی متناسب با اندازه‌ی تغییر**، نه اندازه‌ی پروژه.
+**Problem:** a few seconds in a small project becomes minutes and hours in a large one. So the goal is not just «a fast compiler» but
+**a rebuild cost proportional to the size of the change**, not to the size of the project.
 
-## هدف‌های قابل‌اندازه‌گیری (هنوز ادعا نیستند)
-| معیار | هدف |
+## Measurable goals (not claims yet)
+| Criterion | Goal |
 |---|---|
-| بخش جلویی (lex + parse + type check) | بیش از ۱ میلیون خط در ثانیه به ازای هر هسته |
-| ساخت کامل debug بومی | بیش از ۵۰۰ هزار خط در ثانیه به ازای هر هسته، مقیاس‌پذیر با تعداد هسته |
-| بازسازی افزایشی بعد از تغییر یک تابع در پروژه‌ی ۱ میلیون خطی | زیر ۱۰۰ میلی‌ثانیه |
-| ساخت کامل ۱ میلیون خط (debug، ۸ هسته) | زیر ۳ ثانیه |
-| ساخت release | چندپله‌ای: سطح سریع تقریباً هم‌سرعت debug؛ سطح کامل در پس‌زمینه |
-**برتری بر زبان‌های دیگر فقط وقتی اعلام می‌شود که با بنچمارک تکرارپذیر (برنامه‌ی مشابه، همان ماشین) اثبات شده باشد.**
+| Front end (lex + parse + type check) | more than 1 million lines per second per core |
+| Full native debug build | more than 500 thousand lines per second per core, scaling with the number of cores |
+| Incremental rebuild after changing one function in a 1-million-line project | under 100 milliseconds |
+| Full build of 1 million lines (debug, 8 cores) | under 3 seconds |
+| Release build | multi-stage: a fast level roughly as fast as debug; the full level in the background |
+**Superiority over other languages is claimed only when it is proven with a reproducible benchmark (a similar program, the same machine).**
 
-## تکنیک‌ها
-1. **ساختار داده‌محور:** AST و IR به‌صورت آرایه‌های تخت با شاخص `u32` در arena؛ رشته‌ها یکتا (interned)؛ بدون تخصیص جدا برای هر گره.
-2. **lexer بایت‌محور UTF-8** (نه آرایه‌ی `char`)، بعداً با SIMD.
-3. **ماژول = فایل با import صریح؛ بدون header.** گراف وابستگی را می‌شود موازی کامپایل کرد.
-4. **رابط ماژول با هش (early cutoff):** هر ماژول فایل رابطی با هش می‌سازد؛ وابسته‌ها فقط وقتی هش رابط عوض شد دوباره کامپایل می‌شوند.
-5. **کش در سطح تابع:** IR و کد ماشین هر تابع با هش محتوا و هش رابط‌ها ذخیره می‌شود؛ بدون linker، جدول نمادها اصلاح می‌شود (حتی اصلاح درجا و hot reload).
-6. **قیدهای نوع‌سیستم برای سرعت:** فقط استنتاج محلی (زبان الف-027)؛ بدون استنتاج سراسری؛ جست‌وجوی پیاده‌سازی رابط‌ها محدود؛ نوع‌سیستمی که خودش تورینگ‌کامل باشد ممنوع.
-7. **ژنریک:** monomorphization با حذف تکرار بین ماژول‌ها و کش؛ در حالت debug اختیاری «ژنریک مشترک» (عبور جدول) برای کم‌کردن حجم کد.
-8. **بررسی مالکیت و قرض:** تابع‌محور و خطی در اندازه‌ی تابع (قاعده‌ی زبان الف-016: بدون lifetime در امضا).
-9. **comptime:** مفسر بایت‌کد با حافظه‌ی نهان نتایج و سقف گام.
-10. **backend:** مسیر debug تک‌گذر و خطی؛ مسیر بهینه با پاس‌های **بودجه‌دار** (فقط الگوریتم‌های خطی یا نزدیک به خطی؛ بدون تحلیل مربعی).
-11. **موازی‌سازی:** thread pool خودنوشت با work stealing؛ هر ماژول و هر تابع مستقل.
-12. **حافظه:** تخصیص bump و آزادسازی یک‌جا.
-13. **سرور کامپایل ماندگار** (`ghoghnoos watch`) که کش‌ها را داغ نگه می‌دارد.
-14. **بودجه‌ی هزینه‌ی ویژگی‌ها:** هر RFC ویژگی جدید، کلاس پیچیدگی کامپایلش را اعلام می‌کند؛ ویژگی‌ای که بررسی را فراخطی کند رد می‌شود.
-15. **دروازه‌ی رگرسیون در CI:** کندشدن بیش از ۵٪ در بنچمارک‌های `bench/` ادغام را متوقف می‌کند.
+## Techniques
+1. **Data-oriented structure:** AST and IR as flat arrays with a `u32` index in an arena; strings interned; no separate allocation per node.
+2. **Byte-oriented UTF-8 lexer** (not a `char` array), later with SIMD.
+3. **Module = file with explicit import; no headers.** The dependency graph can be compiled in parallel.
+4. **Module interface by hash (early cutoff):** each module makes an interface file with a hash; dependents are recompiled only when the interface hash changes.
+5. **Function-level cache:** the IR and machine code of each function are stored with the content hash and the interface hashes; no linker, the symbol table is patched (even in-place patching and hot reload).
+6. **Type system constraints for speed:** local inference only (D-027); no global inference; bounded search for interface implementations; a type system that is itself Turing-complete is forbidden.
+7. **Generics:** monomorphization with deduplication across modules and caching; in debug mode an optional «shared generic» (passing a table) to reduce code size.
+8. **Ownership and borrow checking:** function-scoped and linear, on the scale of a function (the D-016 rule: no lifetime in signatures).
+9. **comptime:** bytecode interpreter with a result cache and a step limit.
+10. **Backend:** a single-pass, linear debug path; an optimised path with **budgeted** passes (only linear or near-linear algorithms; no quadratic analysis).
+11. **Parallelism:** our own thread pool with work stealing; every module and every function is independent.
+12. **Memory:** bump allocation and releasing everything at once.
+13. **A persistent compile server** (`ghoghnoos watch`) that keeps caches hot.
+14. **Feature cost budget:** every new feature's RFC declares its compile complexity class; a feature that makes checking superlinear is rejected.
+15. **Regression gate in CI:** a slowdown of more than 5% in the `bench/` benchmarks stops the merge.
 
-## وضعیت واقعی امروز (کامپایلر بذر زبان الف)
-- بذر عمداً ساده است (آرایه‌ی `char`، درخت با Box، بدون کش و موازی‌سازی). **انتظار برتری ندارد**؛ فقط **خط پایه‌ی واقعی** می‌دهد.
-- `language/tools/bench_compile.gh` (به خود ققنوس؛ نسخه‌ی پایتونی قدیم با زبان الف-065 حذف شد) برنامه‌های مصنوعی ۱ هزار تا ۱ میلیون خطی می‌سازد، زمان `check` و `build` را اندازه می‌گیرد، برنامه‌ی بومی را اجرا می‌کند و
-  خروجی‌اش را با مفسر مقایسه می‌کند. اجرا: `bin/ghoghnoos run language/tools/bench_compile.gh` (اختیاری: `--big` برای ۱ میلیون خط).
-- بازسازی افزایشی هنوز وجود ندارد؛ هر ساخت کامل است. این در خط پایه‌ی گزارش صراحتاً ذکر می‌شود.
-- **مقایسه با زبان‌های دیگر:** بعداً برنامه‌ی معادل را به زبان ب، زبان الف، زبان ب و زبان پ می‌نویسیم و روی همین ماشین می‌سنجیم؛ تا آن موقع هیچ ادعای مقایسه‌ای نمی‌کنیم.
+## The real state today (the language A bootstrap compiler)
+- The bootstrap is deliberately simple (a `char` array, a tree with Box, no cache and no parallelism). **It is not expected to be faster**; it only gives a **real baseline**.
+- `language/tools/bench_compile.gh` (written in GhOGhNOOS itself; the old version written in another language was removed by D-065) generates synthetic programs of 1 thousand to 1 million lines, measures `check` and `build` time, runs the native program and
+  compares its output with the interpreter. Run: `bin/ghoghnoos run language/tools/bench_compile.gh` (optional: `--big` for 1 million lines).
+- Incremental rebuild does not exist yet; every build is a full build. This is stated explicitly in the baseline report.
+- **Comparison with other languages:** later we will write the equivalent program in language B, language A, language B and language P and measure on the same machine; until then we make no comparative claim.
 
-## هدف بازنگری‌شده: صدم ثانیه (R-088)
-منظور صاحب پروژه: اگر زبان موفق شود، هر بار ویرایش و اجرا در حد **صدم ثانیه** باشد و پروژه‌های سنگین به‌جای ساعت‌ها در زمان کم ساخته شوند.
-| سناریو | هدف متعهد | هدف کشیده | چه چیزی لازم است |
+## Revised goal: a hundredth of a second (R-088)
+The owner's meaning: if the language succeeds, every edit and run should take on the order of **a hundredth of a second**, and heavy projects should be built in a short time instead of hours.
+| Scenario | Committed goal | Stretch goal | What is needed |
 |---|---|---|---|
-| ویرایش یک تابع، ساخت و اجرا (هر اندازه‌ی پروژه) | ≤ ۵۰ میلی‌ثانیه | ≈ ۱۰ میلی‌ثانیه | کش در سطح تابع، وصله‌ی درجا در حافظه (hot reload)، بدون linker، سرور کامپایل ماندگار |
-| ویرایش یک ماژول با تغییر رابط | ≤ ۵۰۰ میلی‌ثانیه | ≤ ۱۰۰ میلی‌ثانیه | هش رابط و قطع زودهنگام، بازسازی موازی وابسته‌ها |
-| ساخت کامل ۱ میلیون خط | ≤ ۳ ثانیه (۸ هسته) | ≤ ۱ ثانیه | مسیر debug تک‌گذر، موازی‌سازی ماژول‌ها |
-| ساخت کامل ۱۰ میلیون خط | ≤ ۳۰ ثانیه | ≤ ۱۰ ثانیه | کش مشترک تیمی و CI با آدرس‌دهی محتوا؛ روی ساخت‌های تکراری نزدیک به صفر |
-| ساخت release کامل (با بهینه‌سازی) | چندپله‌ای | — | سطح سریع هم‌سرعت debug؛ بهینه‌ی کامل در پس‌زمینه |
+| Edit one function, build and run (any project size) | ≤ 50 milliseconds | ≈ 10 milliseconds | function-level cache, in-place patching in memory (hot reload), no linker, a persistent compile server |
+| Edit one module with an interface change | ≤ 500 milliseconds | ≤ 100 milliseconds | interface hash and early cutoff, parallel rebuild of dependents |
+| Full build of 1 million lines | ≤ 3 seconds (8 cores) | ≤ 1 second | single-pass debug path, parallelising modules |
+| Full build of 10 million lines | ≤ 30 seconds | ≤ 10 seconds | team and CI shared cache with content addressing; near zero on repeated builds |
+| Full release build (with optimisation) | multi-stage | — | a fast level as fast as debug; full optimisation in the background |
 
-**صادقانه:**
-- «صدم ثانیه» برای **بازسازی افزایشی** واقع‌بینانه است (زبان‌های دیگر هم به همین جهت می‌روند). برای **ساخت اولِ سرد** یک پروژه‌ی ده‌میلیون‌خطی نیست،
-  چون فقط خواندن و تجزیه‌ی آن فایل‌ها از دیسک زمان می‌برد. ساعت‌ها در زبان پ و زبان الف بیشتر از **تکرار تجزیه‌ی header ها، monomorphization،
-  LTO و linker** می‌آید؛ ما هر چهار را در طراحی حذف یا کوچک می‌کنیم.
-- سرعت **اجرای** برنامه از سرعت **کامپایل** جداست: حالت debug سریع‌ترین ساخت را می‌دهد و release بهینه‌تر است.
-- هیچ‌کدام از این اعداد هنوز نتیجه نیست؛ فقط بعد از اندازه‌گیری تکرارپذیر (`bench/`) ادعا می‌شود.
+**Honestly:**
+- «a hundredth of a second» is realistic for an **incremental rebuild** (other languages are heading the same way). It is not realistic for a **cold first build** of a ten-million-line project,
+  because just reading and parsing those files from disk takes time. The hours in language P and language A come mostly from **repeated parsing of headers, monomorphization,
+  LTO and the linker**; we remove or shrink all four in the design.
+- The **run** speed of a program is separate from its **compile** speed: debug mode gives the fastest build and release is more optimised.
+- None of these numbers is a result yet; they are claimed only after reproducible measurement (`bench/`).
 
-## بهبود 2026-12-22 (کامپایلر خودمیزبان)
-- علت کندی مقیاس‌پذیر: `rl_map_find` در `language/compiler/rt.gh` پیش از هر جست‌وجو بافر دوم B را در آرایهٔ اصلی ادغام می‌کرد؛ هر `has` و درج نامرتب O(n) می‌شد و ساخت را در n درجه‌دو می‌کرد (چک روی ۲۵٬۰۰۰ تابع با نام‌های نزولی ۵٫۵۵ ثانیه در برابر نام‌های مرتب ۰٫۷۸ ثانیه).
-- `rl_map_find_ro` اضافه شد: جست‌وجوی دودویی در آرایهٔ اصلی و سپس B، بدون ادغام؛ `__map_has` و متد `Map.has` از آن استفاده می‌کنند و `remove` مسیر ادغام‌دار را نگه می‌دارد (نشانهٔ آرایهٔ اصلی را لازم دارد).
-- نتیجه (`bash scripts/bench-compile.sh --reps 3`، ماشین ۱۲ هسته؛ کمینهٔ ۳ اجرا؛ در `bench/compile-results.txt` ثبت شد):
-  | اندازه | check قبل | check بعد | build قبل | build بعد |
+## 2026-12-22 improvement (self-hosted compiler)
+- Cause of the non-scaling slowness: `rl_map_find` in `language/compiler/rt.gh` merged buffer B into the main array before every search; each `has` and out-of-order insertion became O(n), making the build quadratic in n (check on 25,000 functions with descending names: 5.55 seconds versus 0.78 seconds with sorted names).
+- `rl_map_find_ro` was added: binary search in the main array and then B, without merging; `__map_has` and the `Map.has` method use it, and `remove` keeps the merging path (it needs the main-array marker).
+- Result (`bash scripts/bench-compile.sh --reps 3`, a 12-core machine; minimum of 3 runs; recorded in `bench/compile-results.txt`):
+  | Size | check before | check after | build before | build after |
   |---|---|---|---|---|
-  | ۱٬۰۰۰ خط | ۰٫۰۱۵ s | ۰٫۰۱۵ s | ۰٫۱۸۷ s | ۰٫۲۰۵ s |
-  | ۱۰٬۰۰۰ خط | ۰٫۱۵۲ s | ۰٫۱۲۵ s | ۰٫۶۴۷ s | ۰٫۴۹۲ s |
-  | ۱۰۰٬۰۰۰ خط | ۵٫۲۵۱ s | ۱٫۳۸۲ s | ۲۵٫۱۲۸ s | ۴٫۰۲۱ s |
-  برای ۱۰۰ هزار خط: check ۷۲٬۳۵۴ خط/ثانیه (۳٫۸ برابر سریع‌تر)، build ۲۴٬۸۷۱ خط/ثانیه (۶٫۲۵ برابر سریع‌تر).
-- هزینهٔ گارد پشته (canary، لایهٔ S5) در ۱۰۰٬۰۰۳ خط: check ۱٫۴۱۱ s (۷۰٬۸۸۴ خط/ثانیه) و build ۴٫۰۹۵ s (۲۴٬۴۱۸ خط/ثانیه) — حدود ۱ تا ۲ درصد کندتر از سطر بالا؛ سطر تازه در `bench/compile-results.txt` ثبت شد.
-- باز: بخش جلویی هنوز حدود ۷۲ هزار خط بر ثانیه است نه ۱ میلیون؛ کش افزایشی و موازی‌سازی وجود ندارد؛ هدف‌های سطرهای بالا هنوز برآورده نشده‌اند.
+  | 1,000 lines | 0.015 s | 0.015 s | 0.187 s | 0.205 s |
+  | 10,000 lines | 0.152 s | 0.125 s | 0.647 s | 0.492 s |
+  | 100,000 lines | 5.251 s | 1.382 s | 25.128 s | 4.021 s |
+  For 100 thousand lines: check 72,354 lines/second (3.8× faster), build 24,871 lines/second (6.25× faster).
+- Cost of the stack guard (canary, layer S5) at 100,003 lines: check 1.411 s (70,884 lines/second) and build 4.095 s (24,418 lines/second) — about 1 to 2 percent slower than the row above; the new row was recorded in `bench/compile-results.txt`.
+- Open: the front end is still about 72 thousand lines per second, not 1 million; there is no incremental cache and no parallelism; the goals in the rows above are not met yet.
 
-## بهبود 2026-12-22 (واژه‌کاو بایتی)
-- واژه‌کاو (`language/compiler/lexer.gh`) پیش از این با `for c in src` یک آرایه از همهٔ نویسه‌های سورس می‌ساخت (برای هر نویسه یک رشتهٔ heap جدا) و واژه‌ها و اعداد را نویسه‌به‌نویسه با `+` می‌ساخت (کپی مربعی). اکنون مستقیم روی بایت‌های UTF-8 می‌خواند (`byte_len`/`byte_at`)، برای ASCII از جدول ۱۲۸تایی رشته‌های یک‌نویسه‌ای استفاده می‌کند و متن شناسه‌ها، اعداد و بخش‌های سادهٔ رشته‌ها را یک‌جا با `byte_slice` برمی‌دارد؛ متغیرهای سراسری نقشه‌های کلیدواژه هم یک بار ساخته می‌شوند. کدگذاری طول نویسه‌های غیرASCII محلی است (چون `__cp_len` در سورس کامپایلر در دسترس نیست).
-- `GH_TIME=1` روی برنامهٔ ۱۰۰٬۰۰۲ خطی: load از ۱۰۶۳ به ۶۸۶ میلی‌ثانیه (واژه‌کاوی ۶۱۱→حدود ۲۵۰)، check حدود ۳۰۰–۳۷۰، generate حدود ۲۲۰۰ (گلوگاه اصلی اکنون تولید کد است). ساخت کامل با `scripts/build.sh` نقطهٔ ثابت برقرار کرد.
-- نتیجه در `bench/compile-results.txt` (کمینهٔ ۳ اجرا): ۱۰۰٬۰۰۳ خط: check ۱٫۱۲۶ s (۸۸٬۸۲۱ خط/ثانیه، پیش‌تر ۱٫۴۱۱ s) و build ۳٫۴۴۹ s (۲۸٬۹۹۵ خط/ثانیه، پیش‌تر ۴٫۰۹۵ s)؛ ۱۰٬۰۰۳ خط: check ۰٫۱۰۵ s و build ۰٫۴۳۰ s؛ ۱٬۰۰۳ خط: check ۰٫۰۱۴ s و build ۰٫۱۶۷ s؛ خروجی بومی و مفسر برای هر سه اندازه برابر است. دروازه‌ها پس از این تغییر: `run_tests` ۲۱۴/۰، `golden` ۱۹۲۰ برابر، `tutorial-check` ۶۷۷ نمونه، `selfhost-test` ۱۱۰ برنامه.
-- باز: هدف «بیش از ۱ میلیون خط در ثانیه در بخش جلویی» و «زیر ۳ ثانیه برای ۱ میلیون خط» هنوز برآورده نشده؛ گلوگاه بعدی تولید کد (حدود ۶۵٪ زمان) است و کش افزایشی و موازی‌سازی وجود ندارد.
+## 2026-12-22 improvement (byte lexer)
+- The lexer (`language/compiler/lexer.gh`) previously built an array of all source characters with `for c in src` (a separate heap string for every character) and built tokens and numbers character by character with `+` (quadratic copying). Now it reads directly over UTF-8 bytes (`byte_len`/`byte_at`), for ASCII uses a 128-entry table of one-character strings, and takes identifier, number and simple-string slice text at once with `byte_slice`; the global keyword-map variables are also built once. Decoding the length of non-ASCII characters is local (because `__cp_len` is not available in the compiler source).
+- `GH_TIME=1` on a 100,002-line program: load from 1063 to 686 milliseconds (lexing 611→about 250), check about 300–370, generate about 2200 (code generation is now the main bottleneck). A full build with `scripts/build.sh` reached a fixed point.
+- Result in `bench/compile-results.txt` (minimum of 3 runs): 100,003 lines: check 1.126 s (88,821 lines/second, previously 1.411 s) and build 3.449 s (28,995 lines/second, previously 4.095 s); 10,003 lines: check 0.105 s and build 0.430 s; 1,003 lines: check 0.014 s and build 0.167 s; native and interpreter output are equal for all three sizes. Gates after this change: `run_tests` 214/0, `golden` 1920 equal, `tutorial-check` 677 samples, `selfhost-test` 110 programs.
+- Open: the goals of «more than 1 million lines per second in the front end» and «under 3 seconds for 1 million lines» are not met yet; the next bottleneck is code generation (about 65% of the time) and there is no incremental cache and no parallelism.
 
-## بهبود 2026-12-23 (رفع باگ ماسک آزادسازی و گاردهای امنیتی)
-- باگ هم‌ترازی ماسک مسیر آزادسازی در `language/compiler/rt.gh` رفع شد (ماسک بلوک = اندازهٔ بلوک منهای ۱)؛ اکنون بررسی برچسب حافظهٔ `0xA5` و تشخیص double free واقعاً در حالت `--memcheck` اجرا می‌شوند.
-- نتیجهٔ `bash scripts/bench-compile.sh --append --reps 3` (کمینهٔ ۳ اجرا؛ تاریخ 2026-12-23 00:30، ۱۲ هسته؛ خروجی بومی و مفسر در هر سه اندازه برابر؛ در `bench/compile-results.txt` ثبت شد):
-  | اندازه | check | check (خط/ثانیه) | build | build (خط/ثانیه) | اجرا |
+## 2026-12-23 improvement (fixing the free-mask bug and the safety guards)
+- The alignment bug of the free-path mask in `language/compiler/rt.gh` was fixed (block mask = block size minus 1); now the `0xA5` memory label check and double free detection really run in `--memcheck` mode.
+- Result of `bash scripts/bench-compile.sh --append --reps 3` (minimum of 3 runs; date 2026-12-23 00:30, 12 cores; native and interpreter output equal at all three sizes; recorded in `bench/compile-results.txt`):
+  | Size | check | check (lines/second) | build | build (lines/second) | run |
   |---|---|---|---|---|---|
-  | ۱٬۰۰۳ خط | ۰٫۰۱۳ s | ۷۷٬۱۱۷ | ۰٫۱۵۰ s | ۶٬۶۷۰ | ۰٫۰۰۴ s |
-  | ۱۰٬۰۰۳ خط | ۰٫۰۹۴ s | ۱۰۶٬۹۷۹ | ۰٫۳۸۶ s | ۲۵٬۹۴۶ | ۰٫۰۰۴ s |
-  | ۱۰۰٬۰۰۳ خط | ۱٫۰۳۰ s | ۹۷٬۱۳۳ | ۳٫۱۴۵ s | ۳۱٬۷۹۲ | ۰٫۰۰۶ s |
-- گاردهای پشته، پشتهٔ سایه و برچسب حافظه در `scripts/memcheck-test.sh` (۹ آزمون) با gdb و باینری واقعی آزموده شدند؛ هزینهٔ گاردها در همین اعداد لحاظ شده است.
-- باز: هدف «بیش از ۱ میلیون خط در ثانیه در بخش جلویی»، «ساخت ۱ میلیون خط زیر ۳ ثانیه»، و «کش افزایشی/موازی زیر ۵۰ میلی‌ثانیه» با این اعداد برآورده نشده‌اند؛ گلوگاه اصلی هنوز تولید کد است و کش افزایشی و موازی‌سازی وجود ندارد.
+  | 1,003 lines | 0.013 s | 77,117 | 0.150 s | 6,670 | 0.004 s |
+  | 10,003 lines | 0.094 s | 106,979 | 0.386 s | 25,946 | 0.004 s |
+  | 100,003 lines | 1.030 s | 97,133 | 3.145 s | 31,792 | 0.006 s |
+- Stack guards, the shadow stack and the memory label were tested in `scripts/memcheck-test.sh` (9 tests) with gdb and a real binary; the cost of the guards is included in these numbers.
+- Open: the goals of «more than 1 million lines per second in the front end», «building 1 million lines under 3 seconds», and «an incremental/parallel cache under 50 milliseconds» are not met by these numbers; code generation is still the main bottleneck and there is no incremental cache and no parallelism.
 
-## سناریوی R-088 (G1308): پروژهٔ ۱۰۰٬۰۰۳ خطی، ویرایش یک تابع، ساخت+اجرا — 2026-12-23
-- برنامهٔ ۱۰۰٬۰۰۳ خطی با ۲۵٬۰۰۰ تابع کوچک و ۲۵٬۰۰۰ سطر فراخوانی (همان شکل خط پایهٔ `scripts/bench-compile.sh`).
-- ساخت پیش از ویرایش: ۳٬۴۸۰ میلی‌ثانیه؛ اجرا: ۶ میلی‌ثانیه (خروجی 15620907384).
-- یک عدد در بدنهٔ `f12345` عوض شد (`+ 12345` → `+ 999999`). ساخت دوباره: ۳٬۴۳۱ میلی‌ثانیه (تکرارها: ۳٬۲۰۸ و ۳٬۲۲۵)؛ اجرا: ۶ میلی‌ثانیه؛ خروجی درست و دقیقاً ۹۸۷٬۶۵۴ بیشتر شد (999999 − 12345).
-- تفکیک مراحل روی همین برنامه (`GH_TIME=1`): load ۷۵۷، check ۳۳۹، generate ۲٬۰۹۵، elf+write ۱۴۲ میلی‌ثانیه؛ روی ۱۰٬۰۰۳ خط: parse prelude ۱۱۴، generate ۲۹۰، کل ۰٫۴۱۴ ثانیه (سربار ثابت پیش‌درآمد و مقدمات حدود ۰٫۱۵ ثانیه در هر ساخت).
-- نتیجه: با ویرایش یک تابع، بازسازی هنوز کامل است (حدود ۳٫۳ ثانیه روی ۱۰۰٬۰۰۰ خط، نه ≤۵۰ میلی‌ثانیه)؛ کش کل‌برنامه فقط برای `run` تکراری (۱۴ میلی‌ثانیه) وجود دارد و کش سطح‌تابع (G1304) و موازی‌سازی (G1305) هنوز نیست.
+## R-088 scenario (G1308): a 100,003-line project, editing one function, build+run — 2026-12-23
+- A 100,003-line program with 25,000 small functions and 25,000 call lines (the same shape as the baseline in `scripts/bench-compile.sh`).
+- Build before the edit: 3,480 milliseconds; run: 6 milliseconds (output 15620907384).
+- One number in the body of `f12345` was changed (`+ 12345` → `+ 999999`). Build again: 3,431 milliseconds (repeats: 3,208 and 3,225); run: 6 milliseconds; the output was correct and exactly 987,654 larger (999999 − 12345).
+- Stage breakdown on the same program (`GH_TIME=1`): load 757, check 339, generate 2,095, elf+write 142 milliseconds; on 10,003 lines: parse prelude 114, generate 290, total 0.414 seconds (fixed prelude and setup overhead of about 0.15 seconds in every build).
+- Result: after editing one function, the rebuild is still full (about 3.3 seconds on 100,000 lines, not ≤50 milliseconds); there is only a whole-program cache for a repeated `run` (14 milliseconds), and a function-level cache (G1304) and parallelism (G1305) do not exist yet.
 
-## اندازه‌گیری مسیر اجرا (۲۰۲۶-۱۲-۰۱)
-- `ghoghnoos build language/tests/ok/hello.gh -o /tmp/qqhello` → ELF 64-bit x86-64 استاتیک، ۹۲۰۰ بایت، بدون section header؛ خروجی درست و کد خروج ۰.
-- کمینه‌ی ۱۰۰ اجرا با اندازه‌گیری بیرونی (زبان ت3، `subprocess`، `perf_counter`): باینری بومی ققنوس **۱۷۸٫۷ میکروثانیه**، `/bin/true` روی همین ماشین **۳۴۸٫۶ میکروثانیه**، `bin/ghoghnoos version` **۲۳۵٫۳ میکروثانیه**، `ghoghnoos run` روی فایل کش‌شده **کمتر از ۱ سانتی‌ثانیه (۰٫۰۰ s در /usr/bin/time)**.
-- یعنی سربار راه‌اندازی باینری ساخته‌شده از یک پروسه‌ی خالی سیستم‌عامل هم کمتر است؛ آنچه مانده، رسیدن به هدف «کمتر از ۱ میلی‌ثانیه» برای **ساخت** هر بار است (خط پایه‌ی بالا).
+## Measuring the run path (2026-12-01)
+- `ghoghnoos build language/tests/ok/hello.gh -o /tmp/qqhello` → a static ELF 64-bit x86-64, 9200 bytes, no section header; the output is correct and the exit code is 0.
+- Minimum of 100 runs with external timing (language T3, `subprocess`, `perf_counter`): the native GhOGhNOOS binary **178.7 microseconds**, `/bin/true` on the same machine **348.6 microseconds**, `bin/ghoghnoos version` **235.3 microseconds**, `ghoghnoos run` on a cached file **under 1 centisecond (0.00 s in /usr/bin/time)**.
+- That is, the startup overhead of the built binary is even lower than an empty operating-system process; what remains is reaching the «less than 1 millisecond» goal for each **build** (the baseline above).
 
-## دروازهٔ CI سرعت (G1307) — 2026-12-23
-- `scripts/bench-gate.sh` پنج بار `scripts/bench-compile.sh --reps 1` را اجرا می‌کند، میانهٔ `check` و `build` هر سه اندازه را با خط پایهٔ `bench/compile-gate.txt` مقایسه می‌کند و اگر کندی بیش از ۵٪ باشد با کد ۱ شکست می‌خورد؛ خروجی نابرابر بومی و مفسر هم شکست است. `--update-baseline` خط پایه را از نو می‌نویسد.
-- خط پایهٔ فعلی (میانهٔ ۵ اجرا): ۱٬۰۰۳ خط check ۰٫۰۱۳ s و build ۰٫۱۵۰ s؛ ۱۰٬۰۰۳ خط check ۰٫۰۹۳ s و build ۰٫۳۸۷ s؛ ۱۰۰٬۰۰۳ خط check ۱٫۰۴۵ s و build ۳٫۱۶۲ s.
-- آزمون واقعی: روی خط پایه ۶ PASS و کد ۰؛ با خط پایهٔ نصف‌شده ۶ FAIL و کد ۱؛ پس از بازگرداندن خط پایه دوباره ۶ PASS. در `scripts/ci.sh` پس از `tutorial-check.sh` وصل شد.
+## The speed CI gate (G1307) — 2026-12-23
+- `scripts/bench-gate.sh` runs `scripts/bench-compile.sh --reps 1` five times, compares the median of `check` and `build` at all three sizes with the baseline in `bench/compile-gate.txt`, and fails with code 1 if the slowdown is more than 5%; unequal native and interpreter output is also a failure. `--update-baseline` rewrites the baseline.
+- Current baseline (median of 5 runs): 1,003 lines check 0.013 s and build 0.150 s; 10,003 lines check 0.093 s and build 0.387 s; 100,003 lines check 1.045 s and build 3.162 s.
+- A real test: on the baseline 6 PASS and code 0; with the baseline halved 6 FAIL and code 1; after restoring the baseline again 6 PASS. It is wired into `scripts/ci.sh` after `tutorial-check.sh`.
 
-## اندازهٔ ۱ میلیون خط (G1301) — 2026-12-23
-- `bin/ghoghnoos run language/tools/bench_compile.gh 1000000` (۱۲ هسته): ۱٬۰۰۰٬۲۰۲ خط؛ `check` ۱۱٫۷۳۱ ثانیه (۸۵٬۲۶۱ خط/ثانیه)؛ `build` ۱۳٫۳۰۲ ثانیه (۷۵٬۱۹۱ خط/ثانیه، باینری ۸۱۹ کیلوبایت)؛ اجرا ۰٫۰۰۷ ثانیه؛ خروجی بومی و مفسر یکی (۶۳۲۳۲۷)؛ ۰ ناموفق.
+## The 1-million-line size (G1301) — 2026-12-23
+- `bin/ghoghnoos run language/tools/bench_compile.gh 1000000` (12 cores): 1,000,202 lines; `check` 11.731 seconds (85,261 lines/second); `build` 13.302 seconds (75,191 lines/second, binary 819 kilobytes); run 0.007 seconds; native and interpreter output identical (632327); 0 failures.
 
-## بهینه‌سازی واژه‌گشا (G1301/G1303) — 2026-12-23
-- در `language/compiler/lexer.gh` مسیر سریع برای شناسه‌های اسکی‌بیس و انباشت درونی مقدار عدد صحیح اضافه شد (ساخت رشتهٔ عدد فقط برای اعشار/توان)؛ خروجی نشانه‌ها و پیام خطاها یکسان است.
-- سنجش روی `bin/bench/b1000000.gh` (۱ میلیون خط، ۲۰ مگابایت): `GH_TIME=1 build` کل ۱۲٫۱۷ ثانیه (پیش از آن ۱۳٫۳۰۲ ثانیه، حدود ۸٫۵٪ سریع‌تر)؛ تفکیک: load ۶٬۵۴۵، check ۳٬۳۶۹، generate ۱٬۹۷۴، elf+write ۹ میلی‌ثانیه. باینری ۸۳۹٬۱۱۲ بایت.
-- دروازهٔ سرعت `scripts/bench-gate.sh`: ۶ PASS، rc=0؛ میانهٔ check ۱٬۰۰۰ خط −۷٫۷٪، ۱۰٬۰۰۰ خط −۱۲٫۹٪، ۱۰۰٬۰۰۰ خط −۱۱٫۹٪ نسبت به خط پایه؛ build سه اندازه −۱۲٫۷٪، −۷٫۲٪، +۰٫۵٪ (در محدودهٔ ۵٪).
-- هنوز باز: کش سطح‌تابع (G1304)، موازی‌سازی (G1305) و watch (G1306) پیاده نشده‌اند.
+## Lexer optimisation (G1301/G1303) — 2026-12-23
+- In `language/compiler/lexer.gh`, a fast path for ASCII-based identifiers and internal accumulation of integer values were added (a string for a number is built only for decimal/exponent); token output and error messages are identical.
+- Measurement on `bin/bench/b1000000.gh` (1 million lines, 20 megabytes): `GH_TIME=1 build` total 12.17 seconds (previously 13.302 seconds, about 8.5% faster); breakdown: load 6,545, check 3,369, generate 1,974, elf+write 9 milliseconds. Binary 839,112 bytes.
+- The speed gate `scripts/bench-gate.sh`: 6 PASS, rc=0; median check 1,000 lines −7.7%, 10,000 lines −12.9%, 100,000 lines −11.9% against the baseline; build at the three sizes −12.7%, −7.2%, +0.5% (within the 5% limit).
+- Still open: a function-level cache (G1304), parallelism (G1305) and watch (G1306) are not implemented.
 
-## کش ساخت و پایش (G1303/G1304/G1306) — 2026-12-23
-- کش ساخت در `language/compiler/ghoghnoos.gh`: برای `build` ساده (بدون گزینهٔ اضافه و بدون `caps`)، اثر انگشت همهٔ فایل‌های ورودی (اصلی، ماژول‌ها، نسخه و مهر کامپایلر) و مسیر خروجی در `~/.cache/ghoghnoos/build/` نگه داشته می‌شود. اگر چیزی عوض نشده باشد همان باینری بایت‌به‌بایت کپی می‌شود؛ با تغییر هر فایل، ساخت کامل اجرا و کش تازه می‌شود.
-- سنجش: برنامهٔ کوچک ۱۰۰ به ۳ میلی‌ثانیه و بایت‌ها برابر؛ `bin/bench/b1000000.gh` (۲۰ مگابایت) ۱۱٫۹۹ به ۰٫۴۲ ثانیه و بایت‌ها برابر. `GH_NO_CACHE=1` کش را خاموش می‌کند و `scripts/bench-compile.sh` برای سنجش ساخت سرد از همین استفاده می‌کند.
-- دستور `ghoghnoos watch f.gh -o out`: هر ۲۰۰ میلی‌ثانیه تغییر فایل اصلی و ماژول‌ها را می‌سنجد و با هر تغییر `build` را دوباره اجرا می‌کند؛ روی فایل موقت آزموده شد (ساخت نخست، سپس ساخت دوباره پس از تغییر و اجرای خروجی تازه).
-- هنوز باز: کش در سطح تابع/دستور (نوع G1304 اصلی) و موازی‌سازی (G1305) پیاده نشده‌اند؛ کش فعلی در سطح برنامه است و ساخت پس از ویرایش هنوز کامل است.
+## Build cache and watching (G1303/G1304/G1306) — 2026-12-23
+- Build cache in `language/compiler/ghoghnoos.gh`: for a simple `build` (no extra options and no `caps`), the fingerprint of all input files (main file, modules, compiler version and stamp) and the output path are kept in `~/.cache/ghoghnoos/build/`. If nothing has changed, the same binary is copied byte for byte; if any file changes, a full build runs and the cache is refreshed.
+- Measurement: the small program 100 to 3 milliseconds with identical bytes; `bin/bench/b1000000.gh` (20 megabytes) 11.99 to 0.42 seconds with identical bytes. `GH_NO_CACHE=1` turns the cache off, and `scripts/bench-compile.sh` uses it to measure a cold build.
+- The command `ghoghnoos watch f.gh -o out`: every 200 milliseconds it checks for changes to the main file and the modules and re-runs `build` on every change; it was tested on a temporary file (the first build, then a rebuild after a change and running the fresh output).
+- Still open: the function/statement-level cache (the main part of G1304) and parallelism (G1305) are not implemented; the current cache is at program level, and the build after an edit is still full.

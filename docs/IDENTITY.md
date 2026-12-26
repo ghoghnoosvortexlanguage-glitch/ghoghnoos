@@ -1,35 +1,35 @@
-# هویت زبان ققنوس
+# Identity of the GhOGhNOOS language
 
-«زبان ققنوس» (GhOGhNOOS Language) نام رسمی این زبان است. نام «سیمرغ» برای پروژه‌های دیگر صاحب پروژه
-(سیستم‌عامل، مدل زبانی، بخش سایت) کنار گذاشته شد تا تداخلی پیش نیاید.
+«The GhOGhNOOS language» (GhOGhNOOS Language) is the official name of this language. The name «Simurgh» was set aside for the owner's other
+projects (operating system, language model, site section) so that nothing collides.
 
-## نام لاتین (تصمیم صاحب پروژه، زبان الف-112؛ جایگزین نام لاتین قبلی در زبان الف-023)
-> **املای درست و تنها املای مجاز:**
-> - **`GhOGhNOOS`** برای نام نمایشی: متن مستندات، سرتیتر فایل‌ها، پیام‌ها، عنوان‌ها، لوگو و متن‌های رسمی.
-> - **`ghoghnoos`** (همه حرف‌ها کوچک) برای نام فنی: فرمان، فایل و پوشه، بسته، شناسه‌ی اکستنشن، متغیرها و مسیرها.
+## Latin name (owner decision, D-112; replaced the previous Latin name in D-023)
+> **The correct spelling, and the only allowed spelling:**
+> - **`GhOGhNOOS`** for the display name: documentation text, file headers, messages, titles, logo and official texts.
+> - **`ghoghnoos`** (all lowercase) for the technical name: command, files and folders, packages, extension identifier, variables and paths.
 >
-> این املا دقیقاً همین است. املای قدیمی «Qoq‑noos» و «qoq‑noos» (در این سند عمداً با خط‌تیره‌ی نشکن جدا نوشته شده‌اند تا جایگزینی خودکار خرابشان نکند؛ در خود فایل‌های قدیمی بدون خط‌تیره بودند) **اشتباه** هستند و نباید در هیچ فایل جدید، سند، آزمون،
-> پیام یا گزارشی نوشته شوند. هر هوش مصنوعی یا ابزاری که روی این پروژه کار می‌کند، پیش از نوشتن هر نام لاتین این بند را بخواند.
-> نام فارسی همیشه «ققنوس» است.
+> This spelling is exactly this. The old spellings «Qoq‑noos» and «qoq‑noos» (in this document deliberately written with a non-breaking hyphen so automatic replacement does not break them; in the old files themselves they had no hyphen) are **wrong** and must not be written in any new file, document, test,
+> message or report. Any AI or tool working on this project should read this paragraph before writing any Latin name.
+> The Persian name is always `ققنوس`.
 
-وضعیت اجرا: تبدیل کامل شد (۲۰۲۶-۱۲-۰۶). هیچ فایل، پوشه، پیام، کاتالوگ، سند، پرامپت یا صفحهٔ سایتی املای قدیمی را ندارد؛
-`bash scripts/names-check.sh` روی کل مخزن سبز است و هر برگشت به املای قدیمی در بازبینی رد می‌شود.
+Status: the switch is complete (2026-12-06). No file, folder, message, catalog, document, prompt or site page carries the old spelling;
+`bash scripts/names-check.sh` is green across the whole repository, and any return to the old spelling is rejected in review.
 
-عمداً از «Phoenix» به‌عنوان نام لاتین استفاده نمی‌شود، چون فریم‌ورک وب مشهوری با
-همین نام در جامعه‌ی زبان ب هست و نتایج جست‌وجو و علامت تجاری را مخدوش می‌کند.
+«Phoenix» is deliberately not used as the Latin name, because a well-known web framework with
+the same name exists in the language B community and it would muddle search results and trademarks.
 
-## اسم‌های اختصاصی بخش‌ها
-| بخش | اسم | توضیح |
+## Dedicated names of the parts
+| Part | Name | Description |
 |---|---|---|
-| زبان و کامپایلر | `ghoghnoos` | فرمان اصلی |
-| پسوند فایل برنامه | `.gh` | تنها پسوند مجاز؛ `.qq` با پیام مهاجرت رد می‌شود |
-| پکیج منیجر | `ashiyan` (آشیان) | لانه‌ی ققنوس؛ در افسانه ققنوس در لانه‌اش می‌سوزد و دوباره زنده می‌شود |
-| هر پکیج | `par` (پر) | واحد توزیع کد |
-| مخزن مرکزی پکیج‌ها | `qaf` (موقت) | اسم نهایی بعداً تصمیم گرفته می‌شود (زبان الف-024) |
-| کتابخانه‌ی استاندارد | `gh.std` | همراه خود زبان |
-| کتابخانه‌های یکپارچه | `gh.*` | مثلاً `gh.gpu`، `gh.ai`، `gh.audio` (پیشوند `ghoghnoos` بدون تغییر می‌ماند) |
+| Language and compiler | `ghoghnoos` | the main command |
+| Program file extension | `.gh` | the only allowed extension; `.qq` is rejected with a migration message |
+| Package manager | `ashiyan` (nest) | the GhOGhNOOS nest; in the legend the firebird burns in its nest and is reborn |
+| Each package | `par` (feather) | the unit of code distribution |
+| Central package repository | `qaf` (temporary) | the final name is decided later (D-024) |
+| Standard library | `gh.std` | ships with the language itself |
+| Integrated libraries | `gh.*` | for example `gh.gpu`, `gh.ai`, `gh.audio` (the `ghoghnoos` prefix stays unchanged) |
 
-## اصول
-- زبان، کامپایلر، کتابخانه‌ی استاندارد و ابزارها **برای همه رایگان قابل استفاده‌اند ولی حق تغییر ندارند** (LICENSE و docs/LICENSE_POLICY.md).
-- اسم «ققنوس / GhOGhNOOS» و لوگوی رسمی تابع `TRADEMARK.md` هستند.
-- قالب فایل مشخصات پکیج (manifest) در مرحله‌ی ۳ تعیین می‌شود.
+## Principles
+- The language, the compiler, the standard library and the tools **are free for everyone to use but may not be modified** (LICENSE and docs/LICENSE_POLICY.md).
+- The name «GhOGhNOOS» and the official logo are governed by `TRADEMARK.md`.
+- The format of the package manifest file is decided in stage 3.

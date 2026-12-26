@@ -1,34 +1,34 @@
-# فاز ۰ — وضعیت زبان ققنوس برای سایت (G3020)
+# Phase 0 — status of the GhOGhNOOS language for the site (G3020)
 
-تاریخ: 2026-12-15. فقط خواندن؛ منبع: `ghoghnoos-lang/`.
+Date: 2026-12-15. Read only; source: `ghoghnoos-lang/`.
 
-## آنچه امروز در زبان هست
+## What the language has today
 
-- `language/lib/gh/` — ۵۴ ماژول، از جمله:
-  - `json`, `csv`, `regex`, `strings`, `locale`, `table`, `iteration`-ها (`iter`, `lists`, `collections`, `hashmap`, `sets`, `queue`)
-  - `unicode` + `unicode_data` (خوشه، شکست واژه، نرمال‌سازی، bidi)، `time` (شمسی/قمری، منطقهٔ زمانی)
+- `language/lib/gh/` — 54 modules, including:
+  - `json`, `csv`, `regex`, `strings`, `locale`, `table`, the iteration ones (`iter`, `lists`, `collections`, `hashmap`, `sets`, `queue`)
+  - `unicode` + `unicode_data` (grapheme clusters, word breaking, normalization, bidi), `time` (Solar Hijri/lunar, time zone)
   - `crypto`, `argon2`, `kdf`, `ed25519`, `p256`, `mlkem`, `sha3`, `blake2`, `blake3`, `rand`
-  - `tls`, `x509`, `web` (کلاینت HTTP/HTTPS)، `http_server` (سرور HTTP/1.1 پایه، ۱۵۹ خط)
+  - `tls`, `x509`, `web` (HTTP/HTTPS client), `http_server` (basic HTTP/1.1 server, 159 lines)
   - `fs`, `process`, `os_linux`, `mem`, `deflate`, `zstd`, `jpeg`, `audio`
-  - `page`, `site_style`, `style` (سازندهٔ سند صفحه و شیوه‌نامهٔ سایت)
+  - `page`, `site_style`, `style` (page document builder and site style guide)
   - `money`, `units`, `geo`, `matrix`, `graph`, `interval`, `mikhi`, `shared`, `test`
-- `language/tools/` — ابزارهای سایت:
-  - `site_page.gh` → هشت صفحهٔ `/ghoghnoos` (هر کدام ۲۵–۲۹ کیلوبایت) و شیوه‌نامه (۶٫۳ کیلوبایت)
-  - `learn_page.gh` → `learn.fa.html` (۱٫۶ مگابایت، ۴۵۹ نمونهٔ آموزش)
-  - `package.gh` → بستهٔ دانلود
-- ۳۰ کاتالوگ پیام در `language/i18n/`.
+- `language/tools/` — site tools:
+  - `site_page.gh` → eight `/ghoghnoos` pages (each 25–29 kilobytes) and the style guide (6.3 kilobytes)
+  - `learn_page.gh` → `learn.fa.html` (1.6 megabytes, 459 tutorial samples)
+  - `package.gh` → the download package
+- 30 message catalogs in `language/i18n/`.
 
-## سنجیده‌شده در همین دور
+## Measured in this round
 
-- `examples/http_server.gh` با `bin/ghoghnoos build` ساخته شد (۱۲۰٬۴۴۰ بایت) و روی
-  `127.0.0.1:3999` جواب داد: `/health` → `{"ok":true}` و `/hello?name=ghoghnoos` →
+- `examples/http_server.gh` was built with `bin/ghoghnoos build` (120,440 bytes) and answered on
+  `127.0.0.1:3999`: `/health` → `{"ok":true}` and `/hello?name=ghoghnoos` →
   «سلام ghoghnoos».
-- `scripts/names-check.sh`: سبز (۷۳۷ فایل، بی‌نام دیگران).
+- `scripts/names-check.sh`: green (737 files, no other language's names).
 
-## کم‌بودن‌ها برای سایت زنده
+## Shortcomings for a live site
 
-- سرور فعلی یک اتصال در هر لحظه را پاسخ می‌دهد (بدون هم‌روندی، بدون مسیریاب و کوکی).
-- هدف مرورگر (باینری وب، دسترسی به DOM و بوم گرافیکی) وجود ندارد؛ پس صفحه‌های
-  تعاملی پشتهٔ فعلی هنوز جایگزین‌شدنی نیستند.
-- پایگاه دادهٔ تعبیه‌شده و تراکنش وجود ندارد؛ داده در پرونده‌های JSON است.
-- رمزنگاری متقارن (AES/GCM) و پردازش کامل تصویر/گرافیک/صدا باز است.
+- The current server answers one connection at a time (no concurrency, no router and cookies).
+- There is no browser target (web binary, access to the DOM and canvas); so the interactive pages
+  of the current stack cannot be replaced yet.
+- There is no embedded database or transaction; data is in JSON files.
+- Symmetric encryption (AES/GCM) and complete image/graphics/audio processing are open.

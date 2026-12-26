@@ -1,33 +1,33 @@
-# خواسته‌های سایت (صاحب پروژه این فایل را پر می‌کند)
+# Site requirements (the project owner fills in this file)
 
-> همه‌ی جزئیات سایت را اینجا بنویس یا بچسبان (صفحه‌ها، بخش مدیریت، هوش مصنوعی، پرداخت، زبان‌ها،
-> ادغام‌ها، طراحی، و هر چیز دیگر). Claude Code این فایل را مرجع ساخت سایت می‌گیرد.
-> بخش «ققنوس» (معرفی زبان، playground، مستندات، قاف) هم جزو سایت است.
+> Write or paste all site details here (pages, admin section, artificial intelligence, payment, languages,
+> integrations, design and anything else). Claude Code takes this file as the reference for building the site.
+> The "GhOGhNOOS" section (language introduction, playground, documentation, Qaf) is part of the site too.
 
-## هدف سایت
-(بنویس)
+## Site goal
+(write)
 
-## صفحه‌ها و بخش‌ها
-(بنویس)
+## Pages and sections
+(write)
 
-## کاربران و نقش‌ها
-(بنویس)
+## Users and roles
+(write)
 
-## ادغام‌ها و سرویس‌های بیرونی
-(بنویس؛ اگر سرویس بیرونی لازم است، مشخص کن که از طریق API است نه کتابخانه‌ی وابسته)
+## Integrations and external services
+(write; if an external service is needed, state that it is through an API and not a dependent library)
 
-## طراحی و زبان‌ها
-(بنویس: فارسی راست‌به‌چپ، تم، و غیره)
+## Design and languages
+(write: Persian right-to-left, theme and so on)
 
-## هدف استقرار
-(بنویس: سرور شخصی، پورت‌ها، دامنه؛ دامنه به انتخاب زبان ربطی ندارد)
+## Deployment target
+(write: personal server, ports, domain; the domain has nothing to do with the choice of language)
 
-## قاعدهٔ نام‌بردن (تصمیم صاحب پروژه)
-در صفحهٔ آموزش و هیچ صفحهٔ دیگر سایت نوشته نمی‌شود که ققنوس از زبان یا کتابخانهٔ دیگری الگو گرفته است — هیچ زبانی
-چنین چیزی را دربارهٔ خودش نمی‌گوید. بازبین `scripts/tutorial-check.sh` این قاعده را در `docs/TUTORIAL.md` می‌سنجد.
+## Naming rule (project owner's decision)
+The tutorial page and no other page of the site says that GhOGhNOOS took its model from another language or library — no language
+says such a thing about itself. The checker `scripts/tutorial-check.sh` tests this rule in `docs/TUTORIAL.md`.
 
-## صفحهٔ مقایسه (پایان کار)
-وقتی زبان و کتابخانه‌هایش کامل شدند، در سایت یک صفحهٔ مقایسه با پنج‌مارک (benchmark) ساخته می‌شود که ققنوس را با
-زبان‌ها و کتابخانه‌های دیگر می‌سنجد: سرعت اجرا و کامپایل، مصرف حافظه، اندازهٔ خروجی، و فهرست قابلیت‌ها.
-هر قابلیتی که آن‌ها دارند و ققنوس ندارد، پیش از انتشار صفحه به زبان اضافه می‌شود؛ عددهای صفحه باید از اجرای واقعی
-همان پنج‌مارک روی همین ماشین بیایند، نه از نقل قول.
+## Comparison page (end of work)
+When the language and its libraries are complete, a comparison page with benchmarks is built on the site that compares GhOGhNOOS with
+other languages and libraries: run and compile speed, memory use, output size, and the list of capabilities.
+Any capability they have and GhOGhNOOS does not is added to the language before publishing the page; the page's numbers must come from actually running
+those same benchmarks on this same machine, not from quotes.

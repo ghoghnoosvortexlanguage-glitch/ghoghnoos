@@ -1,88 +1,88 @@
-# مدل تهدید زبان ققنوس (G1706)
+# GhOGhNOOS Language Threat Model (G1706)
 
-این سند کنار `docs/DEPTH_AND_SAFETY.md` می‌نشیند: آن سند می‌گوید هر لایه چه سازوکاری دارد و چه اندازه آزموده شده؛ این سند می‌گوید در برابر چه کسی، از چه راهی و با چه فرض‌هایی. هر جا لایه‌ای کامل نیست، در بخش «ریسک‌های شناخته‌شده» هست و به‌عنوان «باز» نوشته می‌شود.
+This document sits next to `docs/DEPTH_AND_SAFETY.md`: that document says what mechanism each layer has and how well it has been tested; this document says against whom, in what way and with what assumptions. Wherever a layer is incomplete, it is in the "Known risks" section and is written as "open".
 
-## ۱. دارایی‌ها
+## 1. Assets
 
-| دارایی | چرا مهم است |
+| Asset | Why it matters |
 |---|---|
-| کد منبع و باینری ساخته‌شده | دست‌کاری آن یعنی اجرای کد دلخواه به نام کاربر |
-| رازها (کلید، رمز، نشانه) | نشت آن‌ها از همهٔ چندلایه‌ای‌ها مصیبت‌بارتر است |
-| دادهٔ کاربر روی دیسک و حافظه | محرمانگی و درستی |
-| زنجیرهٔ تأمین (کتابخانه‌های `gh.*`، ماژول‌ها، ابزارهای ساخت) | بیشتر حمله‌های واقعی از کد آلودهٔ وابسته می‌آیند |
-| درستی خروجی برنامه | نتیجهٔ اشتباه بی‌خطا از کرش خطرناک‌تر است |
+| Source code and the built binary | Tampering with it means running arbitrary code as the user |
+| Secrets (key, password, token) | Leaking them is worse than any of the multi-layer defenses |
+| User data on disk and in memory | Confidentiality and integrity |
+| Supply chain (`gh.*` libraries, modules, build tools) | Most real attacks come from poisoned dependency code |
+| Correctness of program output | A silently wrong result is more dangerous than a crash |
 
-## ۲. مرزهای اعتماد
+## 2. Trust boundaries
 
-| مرز | چه چیزی از آن می‌گذرد | فرض |
+| Boundary | What crosses it | Assumption |
 |---|---|---|
-| ورودی بیرونی ← برنامه | آرگومان خط فرمان، متغیر محیطی، فایل، دادهٔ شبکه | همه نامعتمد؛ باید اعتبارسنجی شوند (S1، S6، S17) |
-| ماژول/کتابخانه ← برنامه | کد و اثرهای اعلام‌شده | نامعتمد؛ سقف قابلیت و ماژول بدون `caps` جلوی اثر پنهان را می‌گیرد (S3) |
-| برنامه ← سیستم‌عامل | syscall، فایل، شبکه، فرایند | تنها از راه واسط رسمی؛ در حالت sandbox بسته می‌شود (S6) |
-| کامپایلر ← باینری | کد تولیدشده | زنجیرهٔ ساخت تعیین‌کننده است؛ ساخت تکرارپذیر، امضا و لاگ شفافیت (S7، S13، S14) |
-| باینری ← حافظه و پشته | نشانی بازگشت، قاب پشته، بلوک‌های heap | مهاجم محلی با دست‌کاری حافظه (S5، S11) |
-| راز ← خروجی و زمان اجرا | چاپ، قالب‌بندی، مقایسه، شاخه | نباید بیرون برود یا زمان را عوض کند (S2، S12، S16) |
+| External input ← program | Command-line arguments, environment variables, files, network data | All untrusted; must be validated (S1, S6, S17) |
+| Module/library ← program | Code and declared effects | Untrusted; the capability ceiling and a module without `caps` stop hidden effects (S3) |
+| Program ← operating system | syscall, file, network, process | Only through the official interface; closed in sandbox mode (S6) |
+| Compiler ← binary | Generated code | The build chain decides; reproducible builds, signatures and transparency log (S7, S13, S14) |
+| Binary ← memory and stack | Return address, stack frame, heap blocks | Local attacker tampering with memory (S5, S11) |
+| Secret ← output and run time | Printing, formatting, comparison, branching | Must not leak out or change timing (S2, S12, S16) |
 
-## ۳. مهاجم‌ها
+## 3. Adversaries
 
-| شناسه | مهاجم | توان |
+| ID | Adversary | Capability |
 |---|---|---|
-| A1 | کد آلوده در ماژول یا کتابخانه | در همان پروسه اجرا می‌شود، ولی سقف قابلیت ندارد از آن فراتر برود |
-| A2 | ورودی خرابکارانه | فایل یا بستهٔ دست‌کاری‌شده به تجزیه‌گر، مدقق، کتابخانه‌های داده یا سرور برنامه |
-| A3 | مهاجم محلی که حافظهٔ پروسه را دستکاری می‌کند | نوشتن روی پشته و heap از راه یک باگ یا ابزار اشکال‌زدایی |
-| A4 | مهاجم زنجیرهٔ تأمین | جایگزینی باینری، جایگزینی لاگ انتشار، بازگشت به نسخهٔ قدیمی |
-| A5 | مهاجم کانال جانبی | اندازه‌گیری زمان، پاسخ کش، مصرف انرژی |
-| A6 | مهاجم شبکه | بسته‌های دست‌کاری‌شده، جعل مبدأ، تکرار پیام |
-| A7 | برنامهٔ بی‌سقف | برنامه یا کتابخانه‌ای که بی‌اجازه به فایل، شبکه یا فرایند دست می‌زند |
+| A1 | Poisoned code in a module or library | Runs in the same process, but the capability ceiling stops it from going beyond it |
+| A2 | Malicious input | A tampered file or package to the parser, checker, data libraries or the program's server |
+| A3 | Local attacker who manipulates process memory | Writing to the stack and heap through a bug or a debugging tool |
+| A4 | Supply-chain attacker | Replacing the binary, replacing the release log, rolling back to an old version |
+| A5 | Side-channel attacker | Timing measurement, cache response, energy consumption |
+| A6 | Network attacker | Tampered packets, source spoofing, message replay |
+| A7 | Program without a ceiling | A program or library that touches files, the network or processes without permission |
 
-## ۴. پوشش هر لایه
+## 4. Coverage of each layer
 
-| لایه | جلوی چه کسی و چه چیزی را می‌گیرد | نقطهٔ باز |
+| Layer | Against whom and what it stops | Open point |
 |---|---|---|
-| S1 زبان | رفتار تعریف‌نشده، دسترسی بیرون محدوده، سرریز، حالت فراموش‌شدهٔ `match` | بازبینی کامل همهٔ ذاتی‌ها (G1707) |
-| S2 نوع و راز | A5، A1: نشت راز از راه چاپ، درون‌یابی، `dyn`، عملگر و تبدیل؛ مقایسه فقط ثابت‌زمان | پاک‌سازی صفر هنگام آزادسازی، typestate، `requires`/`ensures` |
-| S3 قابلیت و اثر | A1، A7: هر کتابخانه و ماژول فقط تا سقف `caps` فایل اصلی اثر دارد | سقف هر تابع، اثر ریزدانه (`fs.read` در برابر `fs.write`)، سقف بستهٔ `par` |
-| S4 راستی‌آزمایی | خطای منطقی در comptime؛ شرط نادرست پروژه کامپایل نمی‌شود | قرارداد با SMT |
-| S5 سخت‌سازی کد | A3: W^X، صفرکردن حافظه هنگام تخصیص، گارد پشته (canary)، پشتهٔ سایه | CFI، CET سخت‌افزاری، PIE و ASLR، RELRO، گارد صفحه |
-| S6 جداسازی در اجرا | A7، A2: فرایند زندانی فقط پوشهٔ باینری را می‌بیند؛ شبکه، fork، mount و ptrace بسته است | sandbox در Windows و macOS و اجرای جداشدهٔ افزونه‌ها |
-| S7 زنجیرهٔ تأمین | A4: SBOM، امضای بسته، بیلد تکرارپذیر، لاگ شفافیت | قفل هش وابستگی (وابستگی صفر است) |
-| S8 فرایند | A2: تفاوت مفسر و باینری بومی، کرش یا گیر روی ورودی دست‌کاری‌شده | fuzzer پیوسته در CI (G1705) |
-| S9 جداسازی درون‌پردازه‌ای | A1: محفظهٔ حافظهٔ جدا (`gh.mohafez`، `mmap` + `mprotect`)؛ دسترسی به محفظهٔ مهرشده با `SIGSEGV` می‌میرد؛ محدوده و هم‌ترازی بررسی می‌شود؛ آزمون دائمی `scripts/security-test.sh` | اتصال به بسته‌های `par`، کلید حفاظت سخت‌افزاری (pku)، جداسازی کد `unsafe` درون محفظه |
-| S10 FFI ایمن | A1: اجرای کد بیرونی در فرایند جدا با Landlock و seccomp (fail-closed، کد ۱۲۶)، `no_new_privs`، مهلت و کشتن، سقف ورودی/خروجی، اعتبارسنجی مسیر و آرگومان، خروج ساختارمند و هش BLAKE3 (`gh.biruni`)؛ آزمون دائمی `scripts/security-test.sh` | مرز سطح کتابخانه (نه اتصال خودکار به `import`)، فراخوانی درون‌فرایندی |
-| S11 برچسب حافظه | A3: آزادسازی نامعتبر و دوباره‌آزادسازی در حالت `--memcheck` | برچسب سخت‌افزاری، فعال خودکار در debug |
-| S12 کانال جانبی | A5: شاخه و اندیس وابسته به راز خطای کامپایل؛ `secret_select` بی‌شاخه | مانع اجرای حدسی، آزمون آماری زمان |
-| S13 یکپارچگی باینری | A4: امضای Ed25519 باینری و لاگ شفافیت زنجیره‌ای با ضدبازگشت | بررسی امضا هنگام بارگذاری ماژول و افزونه |
-| S14 راستی‌آزمایی کامپایلر | A4: ساخت تکرارپذیر و برابری خروجی مفسر و بومی | اعتبارسنجی ترجمه برای بهینه‌سازها |
-| S15 محیط اجرای مطمئن | A3، A5: نگهداری راز در حلقه‌کلید فرایند هسته (`gh.aman`: `add_key`/`keyctl`)، چرخش/باطل‌کردن، جداسازی فرزند پس از fork، تشخیص دستگاه سخت‌افزاری؛ آزمون دائمی `scripts/security-test.sh` | مهر سخت‌افزاری (روی این ماشین دستگاه TPM/SGX/TDX/SEV/TEE نیست و با `Err` صریح رد می‌شود) |
-| S16 حریم داده | A5: پاک‌سازی `Secret[Bytes]` و `Secret[Str]` | رمزگذاری پیش‌فرض داده روی دیسک |
-| S17 پایش یکپارچگی | A3: لاگ ممیزی زنجیره‌ای برای هر خطا، panic، نقض canary و پشتهٔ سایه؛ fail-closed | گارد صفحه، گزارش نقض قابلیت |
-| S18 بوت امن | A4: زنجیرهٔ بوت امضاشده با Ed25519 + اندازه‌گیری زنجیره‌ای BLAKE3 (PCR) + ضدبازگشت نسخه (`gh.aghaz`)؛ رد دست‌کاری، جابه‌جایی، حذف/افزودن مرحله، بازگشت نسخه و کلید غلط؛ آزمون دائمی `scripts/security-test.sh` | اندازه‌گیری TPM (روی این ماشین دستگاه TPM نیست و `aghaz_tpm_extend` با `Err` صریح رد می‌کند)، اتصال به بوت freestanding/UEFI |
-| S19 رمزنگاری پساکوانتومی | A6: ترکیب کلاسیک و پساکوانتومی (X25519 + ML-KEM) با رابط الگوریتم‌پذیر | گسترش به لایهٔ TLS و امضا |
-| S20 قفل درختی | A4، A1: درخت مجازی ۱۰^۵۱ نقطه‌ای در ۱۰^۱۵ بعد (`gh.derakht`)؛ زنجیرهٔ ابعاد که هر بعد فقط از کلید گشودن بعد پیشین ساخته می‌شود؛ هشت نوع با دانهٔ مستقل و بعدهای ۱۰^۱۲ تا ۱۰^۱۵؛ باز کردن با مقایسهٔ ثابت‌زمان | آزمون دائمی در CI (فعلاً آزمون دستی است)، مقاومت در برابر حملهٔ کانال جانبی روی زمان هش |
+| S1 Language | Undefined behavior, out-of-bounds access, overflow, a forgotten `match` case | Full review of all intrinsics (G1707) |
+| S2 Types and secrets | A5, A1: secret leakage through printing, interpolation, `dyn`, operators and conversions; comparison only constant-time | Zeroing on free, typestate, `requires`/`ensures` |
+| S3 Capability and effect | A1, A7: every library and module only has effects up to the main file's `caps` ceiling | Per-function ceiling, fine-grained effects (`fs.read` versus `fs.write`), `par` package ceiling |
+| S4 Verification | Logical error at comptime; a project with a false condition does not compile | Contracts with SMT |
+| S5 Code hardening | A3: W^X, zeroing memory on allocation, stack guard (canary), shadow stack | CFI, hardware CET, PIE and ASLR, RELRO, page guard |
+| S6 Runtime isolation | A7, A2: the jailed process sees only the binary's folder; network, fork, mount and ptrace are closed | sandbox in Windows and macOS, and isolated execution of extensions |
+| S7 Supply chain | A4: SBOM, package signature, reproducible build, transparency log | Dependency hash lock (there are zero dependencies) |
+| S8 Process | A2: disagreement between interpreter and native binary, crash or hang on manipulated input | Continuous fuzzer in CI (G1705) |
+| S9 In-process isolation | A1: separate memory compartment (`gh.mohafez`, `mmap` + `mprotect`); accessing a sealed compartment dies with `SIGSEGV`; bounds and alignment are checked; permanent test `scripts/security-test.sh` | Connecting to `par` packages, hardware protection key (pku), isolating `unsafe` code inside a compartment |
+| S10 Safe FFI | A1: running external code in a separate process with Landlock and seccomp (fail-closed, code 126), `no_new_privs`, timeout and kill, input/output ceiling, path and argument validation, structured output and BLAKE3 hash (`gh.biruni`); permanent test `scripts/security-test.sh` | Library-level boundary (not connected automatically to `import`), in-process call |
+| S11 Memory tagging | A3: invalid free and double free in `--memcheck` mode | Hardware tagging, enabled automatically in debug |
+| S12 Side channel | A5: secret-dependent branch and index is a compile error; branchless `secret_select` | Speculative-execution barrier, statistical timing test |
+| S13 Binary integrity | A4: Ed25519 signature of the binary and a chained transparency log with rollback protection | Signature check on module and extension load |
+| S14 Compiler verification | A4: reproducible build and equality of interpreter and native output | Translation validation for optimizers |
+| S15 Trusted execution environment | A3, A5: keeping secrets in the kernel process keyring (`gh.aman`: `add_key`/`keyctl`), rotation/revocation, child isolation after fork, hardware device detection; permanent test `scripts/security-test.sh` | Hardware sealing (this machine has no TPM/SGX/TDX/SEV/TEE device and it is rejected with an explicit `Err`) |
+| S16 Data privacy | A5: wiping `Secret[Bytes]` and `Secret[Str]` | Default encryption of data on disk |
+| S17 Integrity monitoring | A3: chained audit log for every error, panic, canary violation and shadow stack violation; fail-closed | Page guard, capability-violation reporting |
+| S18 Secure boot | A4: Ed25519-signed boot chain + chained BLAKE3 measurement (PCR) + version rollback protection (`gh.aghaz`); rejects tampering, reordering, removing/adding a stage, version rollback and a wrong key; permanent test `scripts/security-test.sh` | TPM measurement (this machine has no TPM device and `aghaz_tpm_extend` rejects with an explicit `Err`), connection to freestanding/UEFI boot |
+| S19 Post-quantum cryptography | A6: classical and post-quantum combination (X25519 + ML-KEM) with an algorithm-agile interface | Extension to the TLS layer and signatures |
+| S20 Tree lock | A4, A1: virtual tree of 10^51 points in 10^15 dimensions (`gh.derakht`); dimension chain where each dimension is built only from the previous dimension's unlock key; eight types with independent seeds and dimensions of 10^12 to 10^15; unlocking with constant-time comparison | Permanent test in CI (currently a manual test), resistance to side-channel attacks on hash timing |
 
-## ۵. ریسک‌های شناخته‌شده (باز)
+## 5. Known risks (open)
 
-- **S9، S10، S15، S18 در سطح کتابخانه پیاده و آزموده شده‌اند، نه در سطح سخت‌افزار یا کامپایلر.** `gh.mohafez` با `mprotect` است نه کلید حفاظت سخت‌افزاری و به `par` وصل نیست؛ `gh.biruni` سندباکس فرایند بیرونی است ولی `import` کامپایلر خودکار آن را به کار نمی‌گیرد؛ `gh.aman` به حلقه‌کلید فرایند هسته تکیه دارد و مهر سخت‌افزاری ندارد؛ `gh.aghaz` اندازه‌گیری نرم‌افزاری است و TPM/UEFI در آن نیست. آزمون دائمی این چهار کتابخانه در `scripts/security-test.sh` به `ci.sh` وصل شده است (هر موتور ۵۹ بررسی)؛ آزمون‌های واقعی سندباکس و خطای صفحه با ساخت کمک‌های واقعی انجام می‌شوند.
-- **fuzzer پوشش‌محور در CI نیست (G1705).** `scripts/difftest.sh` کمپین تفاضلی و ورودی‌های دست‌کاری‌شده را دستی اجرا می‌کند، ولی فازر پیوسته با ابزاردهی لبه و corpus در CI هنوز ساخته نشده است.
-- **قابلیت‌ها در سطح برنامه‌اند، نه تابع.** کتابخانه‌ای که در فایل `caps` دارد هنوز نمی‌تواند سقف ریزتری برای هر تابع یا بستهٔ `par` اعلام کند.
-- **گارد صفحه و PIE و ASLR و CFI نیستند.** W^X، canary و پشتهٔ سایه جلوی دست‌کاری سادهٔ حافظه را می‌گیرند، نه یک بهره‌جوی حرفه‌ای را.
-- **سرعت کامپایل به هدف‌های T13 نرسیده است.** جزئیات و اعداد واقعی در `docs/COMPILE_SPEED.md` و `bench/compile-results.txt`.
-- **کنترل دسترسی فایل‌ها و شبکه در سطح زبان نیست.** جز جداسازی S6، policy گذرا به سیستمعامل واگذار شده است.
+- **S9, S10, S15, S18 are implemented and tested at the library level, not at the hardware or compiler level.** `gh.mohafez` uses `mprotect`, not a hardware protection key, and is not connected to `par`; `gh.biruni` is an external-process sandbox but the compiler's `import` does not use it automatically; `gh.aman` relies on the kernel process keyring and has no hardware sealing; `gh.aghaz` is software measurement and has no TPM/UEFI. The permanent test of these four libraries is connected to `ci.sh` via `scripts/security-test.sh` (59 checks per engine); the real sandbox and page-fault tests use real helper binaries.
+- **There is no coverage-guided fuzzer in CI (G1705).** `scripts/difftest.sh` runs the differential campaign and manipulated inputs manually, but a continuous fuzzer with edge instrumentation and a corpus in CI has not been built yet.
+- **Capabilities are at the program level, not the function level.** A library that has `caps` in its file cannot yet declare a finer ceiling for each function or `par` package.
+- **There is no page guard, PIE, ASLR or CFI.** W^X, canary and shadow stack stop simple memory tampering, not a professional exploit.
+- **Compile speed has not reached the T13 targets.** Details and real numbers are in `docs/COMPILE_SPEED.md` and `bench/compile-results.txt`.
+- **File and network access control is not at the language level.** Apart from the S6 isolation, transient policy is left to the operating system.
 
-## ۶. آزمون و بازبینی
+## 6. Testing and review
 
-پس از هر تغییر در کامپایلر یا کتابخانه‌ها، این دروازه‌ها اجرا می‌شوند و نتیجه‌شان از خروجی خود اسکریپت خوانده می‌شود:
+After every change to the compiler or the libraries, these gates are run and their result is read from the script's own output:
 
-- `bash scripts/build.sh` — ساخت کامپایلر و باینری بومی.
-- `bash scripts/run_tests.sh` — مجموعهٔ آزمون‌های زبان.
-- `bash scripts/memcheck-test.sh` — برچسب حافظه، گارد پشته، پشتهٔ سایه و لاگ ممیزی.
-- `bash scripts/crypto-test.sh` — بردارهای رسمی رمزنگاری و برابری مفسر و کد بومی.
-- `bash scripts/difftest.sh` — تفاضلی مفسر/بومی و ورودی‌های دست‌کاری‌شده.
-- `bash scripts/names-check.sh` و `bash scripts/i18n-test.sh` — یکدستی پیام‌ها.
-- `bash scripts/ci.sh` — همهٔ دروازه‌های مخزن به ترتیب.
+- `bash scripts/build.sh` — build the compiler and the native binary.
+- `bash scripts/run_tests.sh` — the language test suite.
+- `bash scripts/memcheck-test.sh` — memory tagging, stack guard, shadow stack and audit log.
+- `bash scripts/crypto-test.sh` — official cryptography test vectors and equality of interpreter and native code.
+- `bash scripts/difftest.sh` — interpreter/native differential test and manipulated inputs.
+- `bash scripts/names-check.sh` and `bash scripts/i18n-test.sh` — consistency of messages.
+- `bash scripts/ci.sh` — all repository gates in order.
 
-## ۷. خارج از دامنه
+## 7. Out of scope
 
-- فرض می‌شود سخت‌افزار و هستهٔ سیستمعامل سالم‌اند؛ اگر نیستند، لایه‌های S6 و S17 و S18 (زنجیرهٔ بوت نرم‌افزاری `gh.aghaz`) مرز دفاع‌اند.
-- حملهٔ فیزیکی، مهندسی اجتماعی و قطع سرویس (DoS) خارج از دامنه است.
-- «صددرصد امن» ادعا نمی‌شود؛ هر لایه حالت شکست شناخته‌شده دارد و همین سند برای دیده‌شدن آن‌هاست.
+- Hardware and the operating system kernel are assumed to be sound; if they are not, layers S6, S17 and S18 (the software boot chain `gh.aghaz`) are the line of defense.
+- Physical attacks, social engineering and denial of service (DoS) are out of scope.
+- "100% secure" is not claimed; every layer has known failure modes and this document exists to make them visible.

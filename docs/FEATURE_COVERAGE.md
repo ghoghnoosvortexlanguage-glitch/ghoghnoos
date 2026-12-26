@@ -1,49 +1,49 @@
-# پوشش قابلیت‌های زبان‌های دیگر (R-082)
+# Coverage of other languages' capabilities (R-082)
 
-منبع: فهرست ۲۲۷ زبان صاحب پروژه. **هدف، تقلید جداگانه‌ی ۲۲۷ زبان نیست**؛ هدف این است که کاربر برای هر نیاز مشروع به زبان دیگری نرود.
-چهار ابزار پوشش: (۱) ویژگی‌های خود زبان، (۲) DSL های تعبیه‌شده با comptime، (۳) هدف‌های کامپایل (backend)، (۴) کتابخانه‌ها.
+Source: the owner's list of 227 languages. **The goal is not to imitate 227 languages one by one**; the goal is that the user does not go to another language for any legitimate need.
+Four coverage tools: (1) the language's own features, (2) embedded DSLs with comptime, (3) compile targets (backends), (4) libraries.
 
-| دسته | نمونه‌ها | سازوکار در ققنوس | محدودیت صادقانه |
+| Category | Examples | Mechanism in GhOGhNOOS | Honest limitation |
 |---|---|---|---|
-| عمومی | زبان الف، زبان ب، زبان الف، زبان ب، زبان پ، زبان ت، زبان ث، زبان پ، زبان ت | هسته‌ی زبان: نوع‌ها، ژنریک، رابط، closure، ماژول، async، تطبیق الگو، کتابخانه‌ی استاندارد | اکوسیستم کتابخانه‌ها سال‌ها طول می‌کشد |
-| وب | زبان ج، زبان چ، زبان ح، زبان ث، وب‌اسمبلی | سرور HTTP در stdlib؛ فرانت‌اند با backend وب‌اسمبلی و اتصال DOM؛ قالب زبان خ/زبان د نوع‌دار با comptime | فریم‌ورک‌ها و جامعه |
-| هوش مصنوعی | زبان الف، زبان ج، R، Mojo، MATLAB، Wolfram | تنسور با شکل زمان‌کامپایل، autograd، کرنل GPU، عملیات آرایه‌ای؛ جبر نمادین (CAS) بعداً | کتابخانه‌های تخصصی بزرگ |
-| سیستم و سخت‌افزار | زبان چ، زبان ذ، زبان ر، زبان ز، زبان ح، زبان خ، زبان د، زبان ذ | لایه‌ی `unsafe`، inline asm، freestanding، comptime، قراردادها (`requires`/`ensures`، برنامه‌ریزی‌شده) | — |
-| سخت‌افزار (HDL) | Verilog، VHDL، Chisel | هدف بلندمدت: تولید Verilog از زیرمجموعه‌ی قابل‌سنتز | **تحقیقاتی**؛ معناشناسی سخت‌افزار با نرم‌افزار فرق دارد |
-| GPU | CUDA، OpenCL، HLSL، GLSL، ShaderLab | `@gpu` با خروجی SPIR-زبان ر، HLSL، MSL، WGSL (فاز ۱۰)، و بعداً PTX | هر API راننده‌ی خودش را دارد |
-| eBPF | eBPF | هدف کامپایل برای زیرمجموعه‌ی سازگار با verifier | verifier هسته محدودیت‌های سخت دارد |
-| موبایل | زبان پ، زبان ت، زبان پ، زبان ز، زبان دیگر | هدف‌های Android و iOS و اتصال‌ها (فاز ۱۶)، کتابخانه‌ی UI | رابط‌های بومی پلتفرم باید پل زده شوند |
-| پایگاه داده و پرس‌وجو | زبان ژ، زبان س، Cypher، SPARQL، LINQ، Datalog | موتور زبان ژ تعبیه‌شده، پرس‌وجوی نوع‌دار در زبان (مثل LINQ) با بررسی زمان‌کامپایل، کلاینت پروتکل‌های دیتابیس، کتابخانه‌ی Datalog | PL/زبان ژ و T-زبان ژ زبان‌های خود دیتابیس هستند و جایگزین نمی‌شوند |
-| علمی و ریاضی | R، MATLAB، زبان ج، SAS، Stata، Octave | کتابخانه‌ی عددی، دیتافریم، آمار، نمودار، نوع‌های واحد اندازه‌گیری | کتابخانه‌های تخصصی بسیار بزرگ |
-| بازی | زبان ذ، زبان الف، زبان ژ، GDScript، GML، Verse | کتابخانه‌ی بازی (ECS)، حالت اسکریپت با بارگذاری مجدد داغ، شیدر هم‌زبان | موتورها (مثل UE5) از راه اتصال |
-| اسکریپت و اتوماسیون | زبان ش، PowerShell، زبان س، زبان ص، زبان ض | حالت اسکریپت (`ghoghnoos run`)، API پردازه و pipe، regex، پردازش خط‌به‌خط | با سینتکس shell سازگار نیست |
-| تابعی | زبان ش، زبان ط، زبان ع، زبان غ، زبان ف، زبان ق | نوع‌های جبری، تطبیق الگو، closure، تغییرناپذیری پیش‌فرض، رابط‌ها؛ بازیگرها (actor) با `spawn` و کانال و ناظر | نوع‌های وابسته‌ی کامل (Idris، Agda) فعلاً خارج از برنامه |
-| منطقی | زبان ک، Datalog، miniKanren، CLIPS | کتابخانه‌ی `gh.logic` (یکسان‌سازی، عقب‌گرد، قاعده) | سینتکس بومی زبان ک نیست (با ماکرو می‌شود افزود) |
-| تاریخی | زبان گ، BASIC، زبان ل، زبان م، APL، زبان ن، زبان و | کلمات خوانا و فارسی (حس BASIC)، REPL، عملیات آرایه‌ای (APL)، AST به‌عنوان داده در comptime (زبان و)، نوع اعشاری `Decimal` (زبان گ) | سازگاری سورس نداریم |
-| تخصصی | زبان ه، زبان‌های قرارداد هوشمند و ابزارهای پیکربندی | هدف WASM برای قراردادهای هوشمند، EVM بعداً، DSL پیکربندی نوع‌دار | هر زنجیره‌ی بلاک VM و runtime خودش را می‌خواهد |
-| نشانه‌گذاری و داده | زبان خ، زبان ی، زبان د، زبان الف، زبان ب، TOML، Markdown، SVG، LaTeX | تجزیه‌گر و نویسنده‌ی همه در stdlib، قالب نوع‌دار زبان خ/زبان د/SVG | LaTeX خارج از برنامه (شاید کتابخانه‌ی تایپ‌ست بعداً) |
-| کوانتومی | Q#، Qiskit، OpenQASM، Quil، Silq، Cirq | کتابخانه‌ی مدار و شبیه‌ساز، خروجی OpenQASM و Quil | سخت‌افزار واقعی فقط با API ابری |
+| General | language A, language B, language A, language B, language P, language T, language The, language P, language T | the language core: types, generics, interfaces, closures, modules, async, pattern matching, standard library | a library ecosystem takes years |
+| Web | language J, language Ch, language Ha, language The, WASM | an HTTP server in stdlib; a front end with a WASM backend and DOM binding; typed language Khe/language D templates with comptime | frameworks and community |
+| Artificial intelligence | language A, language J, R, Mojo, MATLAB, Wolfram | tensors with compile-time shape, autograd, GPU kernels, array operations; symbolic algebra (CAS) later | large specialised libraries |
+| Systems and hardware | language Ch, language Zal, language R, language Ze, language Ha, language Khe, language D, language Zal | the `unsafe` layer, inline asm, freestanding, comptime, contracts (`requires`/`ensures`, planned) | — |
+| Hardware (HDL) | Verilog, VHDL, Chisel | long-term goal: generating Verilog from a synthesizable subset | **research**; hardware semantics differ from software |
+| GPU | CUDA, OpenCL, HLSL, GLSL, ShaderLab | `@gpu` with SPIR-language R, HLSL, MSL, WGSL output (phase 10), and later PTX | every API has its own driver |
+| eBPF | eBPF | a compile target for a verifier-compatible subset | the kernel verifier has hard limits |
+| Mobile | language P, language T, language P, language Ze, another language | Android and iOS targets and bindings (phase 16), a UI library | native platform interfaces must be bridged |
+| Database and queries | language Zhe, language S, Cypher, SPARQL, LINQ, Datalog | an embedded language Zhe engine, typed queries in the language (like LINQ) with compile-time checking, database protocol clients, a Datalog library | PL/language Zhe and T-language Zhe are the databases' own languages and are not replaced |
+| Scientific and mathematical | R, MATLAB, language J, SAS, Stata, Octave | numerical library, dataframes, statistics, charts, unit-of-measurement types | very large specialised libraries |
+| Games | language Zal, language A, language Zhe, GDScript, GML, Verse | a game library (ECS), script mode with hot reload, same-language shaders | engines (like UE5) through bindings |
+| Scripting and automation | language Sh, PowerShell, language S, language Sad, language Zad | script mode (`ghoghnoos run`), process and pipe API, regex, line-by-line processing | not compatible with shell syntax |
+| Functional | language Sh, language Ta, language Ain, language Ghain, language F, language Ghaf | algebraic types, pattern matching, closures, immutability by default, interfaces; actors with `spawn`, channels and a supervisor | full dependent types (Idris, Agda) are currently out of scope |
+| Logical | language K, Datalog, miniKanren, CLIPS | the `gh.logic` library (unification, backtracking, rules) | it is not language K's native syntax (can be added with macros) |
+| Historical | language G, BASIC, language L, language M, APL, language N, language V | readable and Persian words (a BASIC feel), REPL, array operations (APL), AST as data at comptime (language V), a decimal type `Decimal` (language G) | we have no source compatibility |
+| Specialised | language Heh, smart contract languages and configuration tools | a WASM target for smart contracts, EVM later, a typed configuration DSL | every blockchain needs its own VM and runtime |
+| Markup and data | language Khe, language Y, language D, language A, language B, TOML, Markdown, SVG, LaTeX | parsers and writers for all of them in stdlib, typed language Khe/language D/SVG templates | LaTeX is out of scope (maybe a typesetting library later) |
+| Quantum | Q#, Qiskit, OpenQASM, Quil, Silq, Cirq | a circuit library and simulator, OpenQASM and Quil output | real hardware only through cloud APIs |
 
-## نتیجه‌ی صادقانه
-- **برای اکثریت نیازهای عمومی، وب، بازی، AI، سیستم، موبایل و اسکریپت** یک زبان کافی است.
-- **جایگزینی کامل** زبان‌های وابسته به یک پلتفرم یا سخت‌افزار (PL/زبان ژ، Verilog، زبان ه) واقع‌بینانه نیست؛ برای آن‌ها هدف و کتابخانه می‌سازیم، نه تقلید زبان.
-- هر ردیف در جدول یک **ریسک زمانی** هم دارد؛ ترتیب اجرا در فازهای `prompts/` است.
+## Honest conclusion
+- **For the majority of general, web, game, AI, systems, mobile and scripting needs**, one language is enough.
+- **Completely replacing** languages tied to a platform or hardware (PL/language Zhe, Verilog, language Heh) is not realistic; for those we build targets and libraries, not imitations of the language.
+- Each row of the table also carries a **time risk**; the execution order is in the `prompts/` phases.
 
-## دسته‌های فهرست دوم (R-089)
-| دسته | نمونه‌ها | سازوکار | محدودیت صادقانه |
+## Categories of the second list (R-089)
+| Category | Examples | Mechanism | Honest limitation |
 |---|---|---|---|
-| فریم‌ورک‌های طراحی وب | زبان ص، Tailwind، Bulma، MUI، Ant Design، shadcn | **این‌ها کتابخانه‌اند، نه زبان.** کتابخانه‌ی UI و توکن‌های طراحی خودمان؛ خروجی زبان خ و زبان د | تقلید یک فریم‌ورک مشخص هدف نیست |
-| پیش‌پردازنده‌های زبان د | زبان پ، زبان ت، زبان ث، زبان ج، زبان چ | DSL نوع‌دار زبان د با متغیر، ماژول و ارث‌بری به‌صورت comptime | — |
-| نشانه‌گذاری | زبان خ، زبان ی، SVG، MathML، Markdown، AsciiDoc | تجزیه‌گر و نویسنده و قالب نوع‌دار | — |
-| قالب‌های سریال‌سازی | زبان الف، زبان ب، TOML، INI، Protobuf، Avro، MessagePack، CBOR | `@derive(Serialize)` با comptime برای همه | بعضی قالب‌ها schema جدا می‌خواهند |
-| پیکربندی و زیرساخت | ابزارهای پیکربندی، زیرساخت و بیلد | **DSL پیکربندی نوع‌دار در خود ققنوس** که زبان الف/زبان ب تولید می‌کند | خود این ابزارها همچنان لازم‌اند؛ فقط زبان نوشتن‌شان یکی می‌شود |
-| سیستم‌های بیلد | Make، CMake، Meson، Bazel، Gradle | `build.gh` نوع‌دار؛ ساخت زبان چ/زبان ذ فقط از راه FFI و فراخوانی کامپایلر | CMake و Gradle را جایگزین نمی‌کنیم، دور می‌زنیم |
-| PLC و صنعتی | Ladder Logic، Structured Text، IL، FBD، LabVIEW، Simulink، Modelica | تولید ST از زیرمجموعه‌ی قابل‌اثبات؛ شبیه‌ساز | **تحقیقاتی**؛ نیاز به استانداردها و سخت‌افزار واقعی دارد |
-| پرس‌وجوی بیشتر | HiveQL، KQL، PromQL، InfluxQL، DAX، MDX، CQL، N1QL، PartiQL، Gremlin | DSL پرس‌وجوی نوع‌دار + مولد رشته‌ی پرس‌وجو | هر موتور داده پروتکل خودش را دارد |
-| بلاکچین | زبان ه، Vyper، Move، Cairo، Clarity، Michelson، Yul | هدف WASM، EVM بعداً | هر زنجیره VM خودش را دارد |
-| امنیت و شبکه | زبان ذ، eBPF زبان چ، زبان الف، زبان ب | لایه‌ی D3 و D4، هدف eBPF، sandbox | — |
-| دستیار اثبات | Coq، Lean، Agda، Idris | نوع‌های مقداری و قرارداد SMT | اثبات کامل خارج از برنامه |
-| زبان‌های داده‌موازی | Futhark، Halide، Triton، SYCL، Taichi، Chapel | `@gpu`، `@simd`، تنسور، زمان‌بندی (schedule) جدا با comptime | — |
-| آموزشی و بلوکی | Scratch، Blockly، Processing، Logo | ویرایشگر بلوکی که `.gh` تولید می‌کند | — |
-| قدیمی و بازار خاص | ABAP، Apex، ColdFusion، ActionScript | **جایگزین نمی‌شوند** (وابسته به پلتفرم فروشنده) | — |
-| تزئین و مقاوم‌سازی کد | ابزارهای مبهم‌ساز بیرونی | `gh.mikhi` با دو حالت جدا: نقش تزئینی (SVG شیوه‌نامه‌ای) و سه لایهٔ مقاوم‌سازی (نام، داده، سنجش یکپارچگی) با `mikhi_build` | هر کد اجراشدنی روی ماشین مهاجم در نهایت خواناست؛ هدف بالا بردن هزینه است، نه نشکستن |
+| Web design frameworks | language Sad, Tailwind, Bulma, MUI, Ant Design, shadcn | **these are libraries, not languages.** Our own UI library and design tokens; language Khe and language D output | imitating one specific framework is not the goal |
+| language D preprocessors | language P, language T, language The, language J, language Ch | a typed language D DSL with variables, modules and inheritance at comptime | — |
+| Markup | language Khe, language Y, SVG, MathML, Markdown, AsciiDoc | parsers, writers and typed templates | — |
+| Serialisation formats | language A, language B, TOML, INI, Protobuf, Avro, MessagePack, CBOR | `@derive(Serialize)` with comptime for all | some formats need a separate schema |
+| Configuration and infrastructure | configuration, infrastructure and build tools | **a typed configuration DSL inside GhOGhNOOS itself** that generates language A/language B | the tools themselves are still needed; only their writing language becomes one |
+| Build systems | Make, CMake, Meson, Bazel, Gradle | a typed `build.gh`; building language Ch/language Zal only through FFI and compiler invocation | we do not replace CMake and Gradle, we work around them |
+| PLC and industrial | Ladder Logic, Structured Text, IL, FBD, LabVIEW, Simulink, Modelica | generating ST from a provable subset; a simulator | **research**; it needs standards and real hardware |
+| More queries | HiveQL, KQL, PromQL, InfluxQL, DAX, MDX, CQL, N1QL, PartiQL, Gremlin | a typed query DSL + a query string generator | each data engine has its own protocol |
+| Blockchain | language Heh, Vyper, Move, Cairo, Clarity, Michelson, Yul | a WASM target, EVM later | each chain has its own VM |
+| Security and networking | language Zal, eBPF language Ch, language A, language B | the D3 and D4 layers, an eBPF target, a sandbox | — |
+| Proof assistants | Coq, Lean, Agda, Idris | value types and SMT contracts | full proof is out of scope |
+| Data-parallel languages | Futhark, Halide, Triton, SYCL, Taichi, Chapel | `@gpu`, `@simd`, tensors, a separate schedule at comptime | — |
+| Educational and block-based | Scratch, Blockly, Processing, Logo | a block editor that generates `.gh` | — |
+| Legacy and niche market | ABAP, Apex, ColdFusion, ActionScript | **they are not replaced** (tied to a vendor platform) | — |
+| Code decoration and hardening | external obfuscation tools | `gh.mikhi` with two separate modes: a decorative role (stylesheet-like SVG) and three hardening layers (names, data, integrity checking) with `mikhi_build` | any executable code on an attacker's machine is ultimately readable; the goal is to raise the cost, not to be unbreakable |
