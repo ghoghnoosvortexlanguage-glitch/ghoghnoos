@@ -16,6 +16,22 @@ bash scripts/ci.sh               # همه‌ی آزمون‌ها
 - `language/seed/ghoghnoos` کامپایلر ققنوسِ ازپیش‌ساخته است؛ ساخت هر بار بررسی می‌کند کامپایلر ساخته‌شده با خودش همان باشد.
   بعد از تغییر کامپایلر: `bash scripts/build.sh --update-seed`.
 
+## دریافت بذر کامپایلر
+
+اگر `language/seed/ghoghnoos` را ندارید، فایل `ghoghnoos` را از Releases مخزن (تگ `seed-v1`) دانلود کنید و در `language/seed/` بگذارید:
+
+```bash
+mkdir -p language/seed
+chmod +x language/seed/ghoghnoos
+sha256sum language/seed/ghoghnoos
+```
+
+خروجی باید دقیقاً این باشد:
+
+```text
+f4253237c64202a77d16901b502dfdd0a415a43df6f2a2350a9fd970ebc356a3  language/seed/ghoghnoos
+```
+
 ## بخش‌ها
 
 | پوشه | چیست |
