@@ -1487,3 +1487,140 @@ pub fn strip_harakat(s: Str) -> Str:
         if not ((o >= 1611 and o <= 1631) or o == 1648):
             out = out + ch
     return out
+
+# پهنای کامل یک نویسهٔ پایهٔ خاوری (حدود پرکاربرد: هان، هانگول، کامل‌پهن، شکلک)
+fn u_wide_cp(cp: Int) -> Bool:
+    if cp >= 0x1100 and cp <= 0x11FF:
+        return true
+    if cp >= 0x2E80 and cp <= 0x303E:
+        return true
+    if cp >= 0x3130 and cp <= 0x4DBF:
+        return true
+    if cp >= 0x4E00 and cp <= 0x9FFF:
+        return true
+    if cp >= 0xA000 and cp <= 0xA4CF:
+        return true
+    if cp >= 0xAC00 and cp <= 0xD7AF:
+        return true
+    if cp >= 0xF900 and cp <= 0xFAFF:
+        return true
+    if cp >= 0xFF00 and cp <= 0xFF60:
+        return true
+    if cp >= 0xFFE0 and cp <= 0xFFE6:
+        return true
+    if cp >= 0x1F300 and cp <= 0x1F9FF:
+        return true
+    if cp >= 0x20000 and cp <= 0x2FFFF:
+        return true
+    return false
+
+fn u_zero_width_cp(cp: Int) -> Bool:
+    return (cp >= 0x200B and cp <= 0x200F) or cp == 0xFEFF or cp == 0x2060 or (cp >= 0x2061 and cp <= 0x2064)
+
+# پهنای نمایش متن بر پایهٔ خوشه‌های نویسه (هر خوشه یک ستون؛ خوشهٔ با پایهٔ پهن دو ستون)؛
+# نویسه‌های صفرپهن (ZWNJ، ZWJ و دوستانشان) ستونی نمی‌گیرند.
+#   uni_width("سلام")   # 4
+pub fn uni_width(s: Str) -> Int:
+    let cps = u_cps(s)
+    let breaks = grapheme_breaks_cps(cps)
+    var w = 0
+    var b = 0
+    while b < len(breaks):
+        let start = breaks[b]
+        if start < len(cps) and not u_zero_width_cp(cps[start]):
+            if u_wide_cp(cps[start]):
+                w = w + 2
+            else:
+                w = w + 1
+        b = b + 1
+    return w
+
+# متن را با فاصله از چپ/راست به پهنای w می‌رساند؛ اگر پهنایش از w بیشتر باشد بی‌تغییر می‌ماند
+#   uni_pad_left("7", 3)   # "  7"
+pub fn uni_pad_left(s: Str, w: Int) -> Str:
+    let have = uni_width(s)
+    if have >= w:
+        return s
+    var out = ""
+    var i = have
+    while i < w:
+        out = out + " "
+        i = i + 1
+    return out + s
+
+#   uni_pad_right("7", 3)   # "7  "
+pub fn uni_pad_right(s: Str, w: Int) -> Str:
+    let have = uni_width(s)
+    if have >= w:
+        return s
+    var out = s
+    var i = have
+    while i < w:
+        out = out + " "
+        i = i + 1
+    return out
+
+# متن را به بیشینه پهنای w می‌بُرد (خوشه‌به‌خوشه) و اگر برید «…» می‌نشاند؛
+# «…» خودش یک ستون از w را می‌گیرد، پس پهنای خروجی از w بیشتر نمی‌شود.
+#   uni_truncate("سلام دنیا", 4)   # "سلا…"
+pub fn uni_truncate(s: Str, w: Int) -> Str:
+    if uni_width(s) <= w:
+        return s
+    if w <= 1:
+        return "…"
+    let budget = w - 1
+    let cps = u_cps(s)
+    let breaks = grapheme_breaks_cps(cps)
+    var out = ""
+    var used = 0
+    var b = 0
+    while b < len(breaks):
+        let start = breaks[b]
+        if start >= len(cps):
+            break
+        var cw = 1
+        if u_wide_cp(cps[start]):
+            cw = 2
+        if used + cw > budget:
+            break
+        var end = len(cps)
+        if b + 1 < len(breaks):
+            end = breaks[b + 1]
+        out = out + u_text(cps, start, end)
+        used = used + cw
+        b = b + 1
+    return out + "…"
+
+# آیا متن نویسهٔ قوی راست‌به‌چپ دارد (R یا AL)
+#   uni_has_rtl("سلام ok")   # true
+pub fn uni_has_rtl(s: Str) -> Bool:
+    for c in s.chars():
+        let cl = bidi_class(char_code(c))
+        if cl == U_BC_R or cl == U_BC_AL:
+            return true
+    return false
+
+# جهت پاراگراف از نخستین نویسهٔ قوی: «rtl» یا «ltr» یا «neutral»
+#   uni_dir("سلام")   # "rtl"
+pub fn uni_dir(s: Str) -> Str:
+    for c in s.chars():
+        let cl = bidi_class(char_code(c))
+        if cl == U_BC_R or cl == U_BC_AL:
+            return "rtl"
+        if cl == U_BC_L:
+            return "ltr"
+    return "neutral"
+
+#   uni_is_rtl("سلام")   # true
+pub fn uni_is_rtl(s: Str) -> Bool:
+    return uni_dir(s) == "rtl"
+
+# نویسه‌های صفرپهن (ZWNJ، ZWJ، BOM و دوستانشان) را از متن برمی‌دارد
+#   uni_strip_zero_width("a\u{200c}b")   # "ab"
+pub fn uni_strip_zero_width(s: Str) -> Str:
+    let cps = u_cps(s)
+    var keep: [Int] = []
+    for cp in cps:
+        if not u_zero_width_cp(cp):
+            keep.push(cp)
+    return u_text(keep, 0, len(keep))

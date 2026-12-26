@@ -18853,6 +18853,58 @@ true
 - `path_is_under("/", "/a/b")` درست است چون ریشه بخشی ندارد و هر مسیر مطلق از آن آغاز می‌شود؛ برای مسیرهای نسبی هم `path_is_under("a", "a/b")` درست است.
 - `path_common_all` روی فهرست تک‌عضوی خود آن مسیر را برمی‌گرداند و مثل `path_common` پیشوند را فقط تا مرز بخش می‌برد.
 
+## مرجع ۴۵۹ — پهنای نمایش و جهت متن: `uni_width`، `uni_pad_left`، `uni_pad_right`، `uni_truncate`، `uni_dir`، `uni_is_rtl`، `uni_has_rtl` و `uni_strip_zero_width` در `gh.unicode`
+
+`uni_width(s)` پهنای نمایش متن را بر پایهٔ خوشه‌های نویسه می‌دهد: هر خوشه یک ستون و خوشهٔ با پایهٔ پهن (هان، هانگول، کامل‌پهن، شکلک) دو ستون؛ نویسه‌های صفرپهن مثل ZWNJ ستونی نمی‌گیرند. `uni_pad_left(s, w)` و `uni_pad_right(s, w)` متن را با فاصله به پهنای w می‌رسانند (متن پهن‌تر بی‌تغییر می‌ماند). `uni_truncate(s, w)` متن بلندتر از w را خوشه‌به‌خوشه می‌بُرد و «…» می‌نشاند؛ «…» خودش یک ستون از w را می‌گیرد پس پهنای خروجی از w بیشتر نمی‌شود. `uni_dir(s)` از نخستین نویسهٔ قوی جهت پاراگراف را می‌دهد: «rtl»، «ltr» یا «neutral»؛ `uni_is_rtl(s)` همین را به درست/نادرست تبدیل می‌کند و `uni_has_rtl(s)` می‌گوید اصلاً نویسهٔ قوی راست‌به‌چپ در متن هست یا نه. `uni_strip_zero_width(s)` نویسه‌های صفرپهن (ZWNJ، ZWJ، BOM و مانند آن) را برمی‌دارد.
+
+```ghoghnoos
+import gh.unicode
+
+print(uni_width("سلام"))
+print(uni_width("abc"))
+print(uni_width("سلام123"))
+print(uni_width(""))
+print(uni_pad_left("7", 3))
+print(uni_pad_right("7", 5))
+print(uni_pad_left("سلام", 3))
+print(uni_truncate("سلام دنیا", 4))
+print(uni_truncate("سلام", 4))
+print(uni_truncate("سلام", 1))
+print(uni_dir("سلام"))
+print(uni_dir("hello"))
+print(uni_dir("123"))
+print(uni_is_rtl("سلام"))
+print(uni_has_rtl("abc سلام"))
+print(uni_has_rtl("abc"))
+print(uni_strip_zero_width("a" + from_code(8204) + "b"))
+print(uni_width("سلام" + from_code(8204) + "ر"))
+```
+
+```text
+4
+3
+7
+0
+  7
+7    
+سلام
+سلا…
+سلام
+…
+rtl
+ltr
+neutral
+true
+true
+false
+ab
+5
+```
+
+- `from_code(8204)` همان نویسهٔ صفرپهن ZWNJ است؛ در «سلام‌ر» با ZWNJ میان دو بخش، خوشهٔ آخر به بخش پیشین می‌چسبد اما شمار خوشه‌ها همان ۵ می‌ماند چون ZWNJ ستونی نمی‌گیرد.
+- برای `uni_truncate` با w برابر ۱ یا کمتر فقط «…» برمی‌گردد و متنی که از پیش جا شود دست‌نخورده می‌ماند.
+- `uni_dir("123")` برابر «neutral» است چون رقم‌ها نویسهٔ قوی نیستند؛ `uni_has_rtl("abc سلام")` درست است چون در سراسر متن یک نویسهٔ قوی راست‌به‌چپ هست.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
