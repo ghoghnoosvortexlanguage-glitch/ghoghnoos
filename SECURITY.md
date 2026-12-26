@@ -1,43 +1,21 @@
-# GhOGhNOOS Language Security Policy
+# GhOGhNOOS Language Security
 
-This document explains how to report a vulnerability and the disclosure policy. The map of security layers and open risks is in `docs/THREAT_MODEL.md` and `docs/DEPTH_AND_SAFETY.md`; before reporting, looking at the "Known risks" section helps avoid re-reporting something that is already open.
+The security layers, trust boundaries, adversaries and remaining risks are listed in `docs/THREAT_MODEL.md`; each layer's implementation and tests are in `docs/DEPTH_AND_SAFETY.md`. The layers are separated by scope: S1–S8, S11–S14, S16 and S17 belong to the language itself, and S9, S10, S15, S18, S19 and S20 belong to the `gh.*` libraries.
 
-## What is in scope
+## What is checked on every change
 
-- Incorrect or unsafe code produced by the compiler (overflow, out-of-bounds access, undefined behavior, bypassing type checks).
-- Bypassing the `caps` capability ceiling, the `--sandbox` isolation, `Secret[T]` protection, the stack guard or the shadow stack.
-- Flaws in the integrity tools: `build --sign`, `verify`, `tlog-verify`, `audit-verify`, `--sbom`, `selfcheck`.
-- Flaws in the cryptography implementation or the `gh.*` libraries (test vectors, non-constant-time comparison, weak random number generation).
-- Secret leakage through error messages, the audit log, help text or standard output.
-- Compiler hang or crash on manipulated input (or, where reachable, writing a file in an unwanted place).
+- `scripts/intrinsics-test.sh` — review of all built-ins and raw intrinsics: every built-in is implemented in both engines, every raw `__*` intrinsic is behind the compile-time `unsafe` gate, and boundary inputs on string and code-point built-ins fail cleanly with the same bytes in interpreter and native binary (G1707).
+- `scripts/fuzz-test.sh` — continuous deterministic fuzzer: 50 generated programs must print the same in interpreter and native binary, and 200 mutated source inputs must get code 0 or 1 from the compiler with no crash or hang (G1705); run by `scripts/ci.sh`.
+- `scripts/security-test.sh` — the four library security layers (S9, S10, S15, S18) in both engines.
+- `scripts/memcheck-test.sh` — memory tagging, stack guard, shadow stack and audit log.
+- `scripts/crypto-test.sh` — official cryptography test vectors and equality of interpreter and native code.
+- `scripts/ci.sh` — all repository gates in order.
 
-## How to report
+## Hardening available to programs
 
-- Send the report **privately** to the maintainer by email at **ghoghnoosvortex@gmail.com**. The project website is https://www.ghoghnoosvortex.com/ghoghnoos. Do not put it in a public report or public issue before it is fixed.
-- Include with the report: the version or full change identifier (commit), architecture and operating system, a minimal input file, the commands, the actual output and the estimated impact.
-- If possible, test with your own account and data and do not target other people's data.
-
-## Timeline
-
-| Stage | Time |
-|---|---|
-| Acknowledgement of receipt | 72 hours |
-| Initial assessment and severity | 7 days |
-| Fix or fix plan | 90 days (shorter for critical issues) |
-| Coordinated disclosure | After the fix is released, crediting the reporter if they wish |
-
-## Out of scope
-
-- Physical attacks and social engineering.
-- Denial of service without a real flaw.
-- Old versions before the latest secure release.
-- Damage caused by hardware or the operating system kernel on which GhOGhNOOS itself runs.
-- Risks listed as open in `docs/THREAT_MODEL.md` (reports that improve them are welcome, but they are not counted as new vulnerabilities).
-
-## What users can do today to harden
-
-- Write a `caps` line in the program's main file so that the program and its libraries only touch the declared capabilities.
-- Run untrusted programs with `ghoghnoos run --sandbox` and the fewest `--allow-ro` permissions.
-- Sign binaries with `build --sign` and check them with `verify`, and keep the output of `--sbom`.
-- Use `Secret[T]` for secrets and compare/select with `secret_select`.
-- Turn on `GH_AUDIT_LOG` and verify the chain with `audit-verify`.
+- `caps` line in the main file: sets the ceiling for filesystem, network, process, environment, time, device and `unsafe` effects; any builtin outside the ceiling is a compile error, in the file and in imported modules.
+- `Secret[T]`: printing, interpolation, `dyn`, operators and conversion to a plain type are compile errors; comparison is constant-time with `secret_eq`; wipe with `secret_wipe`.
+- `ghoghnoos run --sandbox` (Landlock and seccomp before exec, fail-closed), plus `--allow-ro <dir>`, `--allow-rw <dir>` and `GH_SANDBOX=1`.
+- `build --sign <key>` / `verify` for Ed25519-signed binaries, `build --sbom`, `selfcheck` for reproducible builds, and `GH_AUDIT_LOG=<file>` for the chained audit log.
+- Library packages: `gh.mohafez` (in-process compartments), `gh.biruni` (safe external process), `gh.aman` (kernel keyring secrets), `gh.aghaz` (signed boot chain), `gh.derakht` (tree lock).
+- `--memcheck` for software memory tagging and stack/shadow-stack checks.

@@ -172,8 +172,8 @@ fn run_exec(exe: Str, rest: Str):
 # like the seed: options before the file name (--lang, --diag=lines, --time-file) are taken out
 fn global_args() -> [Str]:
     let env_lang = env("GH_LANG")
-    if env_lang != "" and not set_lang(env_lang):
-        set_lang("fa")
+    if env_lang == "" or not set_lang(env_lang):
+        set_lang("en")
     if env("GH_SANDBOX") != "":
         sbx_on = true
     var out: [Str] = []
@@ -184,7 +184,7 @@ fn global_args() -> [Str]:
         if positional < 3 and a == "--lang" and i + 1 < arg_count():
             let code = arg(i + 1)
             if not set_lang(code):
-                report("زبان «" + code + "» پشتیبانی نمی‌شود؛ زبان‌ها: " + lang_codes().join(" "))
+                report(replace(replace(tr("زبان «{1}» پشتیبانی نمی‌شود؛ زبان‌ها: {2}"), "{1}", code), "{2}", lang_codes().join(" ")))
                 exit(2)
             i += 2
             continue

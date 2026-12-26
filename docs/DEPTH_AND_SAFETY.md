@@ -23,7 +23,7 @@ Layers D3 and above are steps 5 and 6 in `docs/LEARNING_LAYERS.md` and are locke
 **Mapping of deeper layers (W-09, T03) to this table:** UEFI, multi-core kernel and sample driver (G410 to G412) ← D4 and D5; hypervisor (G413) ← D5; microcontroller (G414) ← D4; documented GPU machine code, JIT and a backend defined with comptime (G415 to G417) ← D6; circuit simulator and HDL (G418) ← D7; firmware and buses (G419) ← D8; formal ISA model and proof (G420) ← D9 (D-102).
 
 ## B) Multi-layer safety (defense in depth)
-Each layer fails on its own; safety comes from the **overlap** of layers.
+Each layer fails on its own; safety comes from the **overlap** of layers. The layers are separated by scope: S1–S8, S11–S14, S16 and S17 are **language** layers (compiler, type system, runtime); S9, S10, S15, S18, S19 and S20 are **library** layers (`gh.*` packages).
 | Layer | Mechanism | Status |
 |---|---|---|
 | S1 Language | Memory safety in safe code, no undefined behavior, bounds and overflow checks, `match` exhaustiveness, no null | ◐ |

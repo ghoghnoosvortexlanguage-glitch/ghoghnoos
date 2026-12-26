@@ -20,7 +20,7 @@ struct Tpl:
     pieces: [Str]
     order: [Int]
 
-global lang_code = "fa"
+global lang_code = "en"
 global fa_tpls: [Tpl] = []
 global target_msgs: Map[Str, Str] = {}
 global en_msgs: Map[Str, Str] = {}

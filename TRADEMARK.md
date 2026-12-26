@@ -12,5 +12,4 @@ The GhOGhNOOS license (`LICENSE`) grants free use of the software. **The name an
 - Using the official logo in a way that suggests your product is the official version.
 
 ## Note
-This document is a policy, not a formal trademark registration. For stronger legal protection, the trademark must be registered with the relevant national trademark office
-and it is better to get help from a lawyer. The legal documents of this project **are drafts and have not been legally reviewed**.
+This document is a policy, not a formal trademark registration. The project is free for personal and commercial use, but modifying the Software and registering or claiming it under another person's name is not permitted.

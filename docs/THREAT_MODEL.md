@@ -37,16 +37,18 @@ This document sits next to `docs/DEPTH_AND_SAFETY.md`: that document says what m
 
 ## 4. Coverage of each layer
 
+The layers are separated by scope: **S1–S8, S11–S14, S16 and S17 belong to the language itself** (compiler, type system, runtime) and are active in every program; **S9, S10, S15, S18, S19 and S20 belong to the libraries** (`gh.*` packages) and protect a program only when it imports that package.
+
 | Layer | Against whom and what it stops | Open point |
 |---|---|---|
-| S1 Language | Undefined behavior, out-of-bounds access, overflow, a forgotten `match` case | Full review of all intrinsics (G1707) |
+| S1 Language | Undefined behavior, out-of-bounds access, overflow, a forgotten `match` case | Closed: full review of all intrinsics done — every built-in implemented in both engines, raw intrinsics behind the `unsafe` gate, boundary inputs match (`scripts/intrinsics-test.sh`, G1707) |
 | S2 Types and secrets | A5, A1: secret leakage through printing, interpolation, `dyn`, operators and conversions; comparison only constant-time | Zeroing on free, typestate, `requires`/`ensures` |
 | S3 Capability and effect | A1, A7: every library and module only has effects up to the main file's `caps` ceiling | Per-function ceiling, fine-grained effects (`fs.read` versus `fs.write`), `par` package ceiling |
 | S4 Verification | Logical error at comptime; a project with a false condition does not compile | Contracts with SMT |
 | S5 Code hardening | A3: W^X, zeroing memory on allocation, stack guard (canary), shadow stack | CFI, hardware CET, PIE and ASLR, RELRO, page guard |
 | S6 Runtime isolation | A7, A2: the jailed process sees only the binary's folder; network, fork, mount and ptrace are closed | sandbox in Windows and macOS, and isolated execution of extensions |
 | S7 Supply chain | A4: SBOM, package signature, reproducible build, transparency log | Dependency hash lock (there are zero dependencies) |
-| S8 Process | A2: disagreement between interpreter and native binary, crash or hang on manipulated input | Continuous fuzzer in CI (G1705) |
+| S8 Process | A2: disagreement between interpreter and native binary, crash or hang on manipulated input | Closed: continuous deterministic fuzzer in CI (G1705) — 50 generated programs compared between the two engines and 200 mutated inputs, no crash or hang (`scripts/fuzz-test.sh`, run by `scripts/ci.sh`) |
 | S9 In-process isolation | A1: separate memory compartment (`gh.mohafez`, `mmap` + `mprotect`); accessing a sealed compartment dies with `SIGSEGV`; bounds and alignment are checked; permanent test `scripts/security-test.sh` | Connecting to `par` packages, hardware protection key (pku), isolating `unsafe` code inside a compartment |
 | S10 Safe FFI | A1: running external code in a separate process with Landlock and seccomp (fail-closed, code 126), `no_new_privs`, timeout and kill, input/output ceiling, path and argument validation, structured output and BLAKE3 hash (`gh.biruni`); permanent test `scripts/security-test.sh` | Library-level boundary (not connected automatically to `import`), in-process call |
 | S11 Memory tagging | A3: invalid free and double free in `--memcheck` mode | Hardware tagging, enabled automatically in debug |
@@ -62,12 +64,20 @@ This document sits next to `docs/DEPTH_AND_SAFETY.md`: that document says what m
 
 ## 5. Known risks (open)
 
-- **S9, S10, S15, S18 are implemented and tested at the library level, not at the hardware or compiler level.** `gh.mohafez` uses `mprotect`, not a hardware protection key, and is not connected to `par`; `gh.biruni` is an external-process sandbox but the compiler's `import` does not use it automatically; `gh.aman` relies on the kernel process keyring and has no hardware sealing; `gh.aghaz` is software measurement and has no TPM/UEFI. The permanent test of these four libraries is connected to `ci.sh` via `scripts/security-test.sh` (59 checks per engine); the real sandbox and page-fault tests use real helper binaries.
-- **There is no coverage-guided fuzzer in CI (G1705).** `scripts/difftest.sh` runs the differential campaign and manipulated inputs manually, but a continuous fuzzer with edge instrumentation and a corpus in CI has not been built yet.
+The risks below are separated by scope: language risks apply to every program (compiler, type system, runtime); library risks apply only to programs that import the named `gh.*` package.
+
+### Language (compiler, type system, runtime)
+
+
 - **Capabilities are at the program level, not the function level.** A library that has `caps` in its file cannot yet declare a finer ceiling for each function or `par` package.
 - **There is no page guard, PIE, ASLR or CFI.** W^X, canary and shadow stack stop simple memory tampering, not a professional exploit.
 - **Compile speed has not reached the T13 targets.** Details and real numbers are in `docs/COMPILE_SPEED.md` and `bench/compile-results.txt`.
 - **File and network access control is not at the language level.** Apart from the S6 isolation, transient policy is left to the operating system.
+- **A library layer is opt-in.** A program that does not import a `gh.*` package does not get that layer; the language itself provides S1–S8, S11–S14, S16 and S17 only.
+
+### Libraries (`gh.*`)
+
+- **S9, S10, S15, S18 are implemented and tested at the library level, not at the hardware or compiler level.** `gh.mohafez` uses `mprotect`, not a hardware protection key, and is not connected to `par`; `gh.biruni` is an external-process sandbox but the compiler's `import` does not use it automatically; `gh.aman` relies on the kernel process keyring and has no hardware sealing; `gh.aghaz` is software measurement and has no TPM/UEFI. The permanent test of these four libraries is connected to `ci.sh` via `scripts/security-test.sh` (59 checks per engine); the real sandbox and page-fault tests use real helper binaries.
 
 ## 6. Testing and review
 
@@ -78,6 +88,8 @@ After every change to the compiler or the libraries, these gates are run and the
 - `bash scripts/memcheck-test.sh` — memory tagging, stack guard, shadow stack and audit log.
 - `bash scripts/crypto-test.sh` — official cryptography test vectors and equality of interpreter and native code.
 - `bash scripts/difftest.sh` — interpreter/native differential test and manipulated inputs.
+- `bash scripts/intrinsics-test.sh` — review of all built-ins and raw intrinsics (G1707): every built-in implemented in both engines, raw intrinsics behind the `unsafe` gate, boundary inputs match in both engines.
+- `bash scripts/fuzz-test.sh` — continuous deterministic fuzzer (G1705): 50 generated programs compared between interpreter and native binary and 200 mutated inputs, no crash or hang.
 - `bash scripts/names-check.sh` and `bash scripts/i18n-test.sh` — consistency of messages.
 - `bash scripts/ci.sh` — all repository gates in order.
 

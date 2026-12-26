@@ -1,4 +1,4 @@
 two_and_two: 4
 PASS  two_and_two
 PASS  ratio_ok
-آزمون: 2 موفق، 0 ناموفق
+tests: 2 passed, 0 failed

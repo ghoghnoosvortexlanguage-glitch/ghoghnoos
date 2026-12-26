@@ -220,7 +220,7 @@ let n = 3
 print(m)
 ```
 ```text
-خطا [خط 2]: متغیر «m» تعریف نشده است
+error [line 2]: Variable «m» is not defined
 ```
 
 This error says that on line 2 you used a name that is defined nowhere (here `m`). The right way: `print(n)`.
@@ -232,7 +232,7 @@ fn greet(mark: Str = "!", name: Str) -> Str:
     return name + mark
 ```
 ```text
-خطا [خط 1]: پارامتر بی‌پیش‌فرض بعد از پارامتر پیش‌فرض نمی‌آید
+error [line 1]: A parameter without a default cannot follow a parameter with a default
 ```
 
 That means a default parameter must come last; the right order is `fn greet(name: Str, mark: Str = "!")` (reference 365).
@@ -242,7 +242,7 @@ let pi = 3.14
 print(pi * 2)
 ```
 ```text
-خطا [خط 2]: نوع دو طرف عملگر یکی نیست: Float و Int (تبدیل خودکار وجود ندارد؛ از int() یا float() استفاده کنید)
+error [line 2]: The operand types differ: Float and Int (there is no automatic conversion; use int() or float())
 ```
 
 The message itself gives the fix: `pi * float(2)`.
@@ -922,7 +922,7 @@ let b = bytes("سلام")
 print(text(bytes_slice(b, 1, 2)))
 ```
 ```text
-خطای زمان اجرا [خط 2]: تبدیل نامعتبر
+runtime error [line 2]: invalid conversion
 ```
 
 The rule is one-way: text is always valid bytes, so a `Str` can stand where `Bytes` is expected (like `head("ققنوس")` below);
@@ -944,7 +944,7 @@ let s: Str = b
 print(s)
 ```
 ```text
-خطا [خط 2]: نوع اعلام‌شده Str با نوع مقدار Bytes نمی‌خواند
+error [line 2]: The declared type Str does not match the value type Bytes
 ```
 
 Summing up the four functions: `bytes(Str) -> Bytes`, `text(Bytes) -> Str` (with UTF-8 checking), `bytes_len(Bytes) -> Int`,
@@ -1625,7 +1625,7 @@ print(shout(Cat(name: "پیشی")))
 print(shout(42))
 ```
 ```text
-خطا [خط 15]: نوع Int رابط «Greet» را پیاده نکرده است
+error [line 15]: Type Int does not implement trait «Greet»
 ```
 
 The error is at line 15: where `shout(42)` is called, not where the function is defined. `Eq` and `Ord`, by contrast, are built-in traits and need no prelude (reference 362): `[T: Ord]` holds for Int, Float, Str, Char and their newtypes, and `[T: Eq]` for the same, plus structures and lists/options with equal elements. Comparing `a < b` on `T` without the Ord bound gives the same "the comparison operator is not defined for type T".
@@ -1766,7 +1766,7 @@ let d = dyn("متن")
 print(d as Int)
 ```
 ```text
-خطای زمان اجرا [خط 2]: تبدیل نامعتبر
+runtime error [line 2]: invalid conversion
 ```
 
 And since the boundary is explicit, `Dynamic` does not enter static computation without permission: `let x: Int = dyn(5)` and `d + 1` both give compile errors.
@@ -2544,7 +2544,7 @@ print(str(add_old(1, 2)))
 print(str(add_new(1, 2)))
 ```
 ```text
-هشدار [خط 8]: تابع «add_old» منسوخ است: از add_new استفاده کنید
+warning [line 8]: «add_old» is deprecated: از add_new استفاده کنید
 3
 3
 ```
@@ -2712,7 +2712,7 @@ let t = seconds(3)
 print((d + t).value)
 ```
 ```text
-خطا [خط 5]: عملگر + روی نوع Meters تعریف نشده است
+error [line 5]: Operator + is not defined for type Meters
 ```
 
 The same guard exists on a function's arguments too; if you give a second where a meter belongs, the error names the function and the argument number:
@@ -2726,7 +2726,7 @@ fn pace(m: Meters, s: Seconds) -> MetersPerSecond:
 print(pace(seconds(2), seconds(2)).value)
 ```
 ```text
-خطا [خط 6]: آرگومان 1 تابع «pace» باید Meters باشد ولی Seconds است
+error [line 6]: Argument 1 of «pace» must be Meters but is Seconds
 ```
 
 Ready units: `Meters`, `Kilometers`, `Seconds`, `Millis`, `Grams`, `Kilos`, `MetersPerSecond` and
@@ -2774,7 +2774,7 @@ fn f():
     defer 5
 ```
 ```text
-خطا [خط 2]: پس از defer باید یک فراخوانی تابع بیاید
+error [line 2]: defer must be followed by a function call
 ```
 
 Second, `defer` only makes sense at the top level of the function's body; the place where leaving the function means its end. You cannot
@@ -2789,7 +2789,7 @@ fn f(n: Int) -> Int:
 print(f(1))
 ```
 ```text
-خطا [خط 3]: defer فقط در سطح بالای بدنهٔ تابع مجاز است
+error [line 3]: defer is only allowed at the top level of a function body
 ```
 
 `defer` also works correctly with recursion: each time the function returns, that call's cleanup runs and
@@ -2816,9 +2816,9 @@ fn outer() -> Int:
 print(outer())
 ```
 ```text
-panic [خط 3]: مقدار زیاد است
-  در inner (خط 3)
-  در outer (خط 7)
+panic [line 3]: مقدار زیاد است
+  in inner (line 3)
+  in outer (line 7)
 ```
 
 The stack trace starts from the innermost frame. Each frame's line is the line that frame was running: in `inner` line 3
@@ -2831,7 +2831,7 @@ the function's name comes beside them.
 panic(5)
 ```
 ```text
-خطا [خط 1]: panic دقیقاً یک متن می‌گیرد
+error [line 1]: panic takes exactly one Str
 ```
 
 The message can be built; whatever text reaches `panic` is printed:
@@ -2847,8 +2847,8 @@ print(half(7))
 ```
 ```text
 2
-panic [خط 3]: عدد 7 فرد است
-  در half (خط 3)
+panic [line 3]: عدد 7 فرد است
+  in half (line 3)
 ```
 Line number 3 in this sample is the same `panic` line and `print(half(4))` before it gave the output 2; `panic` runs
 only at that moment if the condition holds.
@@ -2865,10 +2865,10 @@ fn deep(n: Int) -> Int:
 print(deep(2))
 ```
 ```text
-panic [خط 3]: رسید به صفر
-  در deep (خط 3)
-  در deep (خط 4)
-  در deep (خط 4)
+panic [line 3]: رسید به صفر
+  in deep (line 3)
+  in deep (line 4)
+  in deep (line 4)
 ```
 
 If you call `panic` at the top level of the program (outside any function), there is no frame and only the message is printed; the
@@ -3368,7 +3368,7 @@ let b = consume(a)
 print(a)
 ```
 ```text
-خطا [خط 6]: متغیر «a» با «sink» به تابع داده شده و دیگر قابل استفاده نیست؛ برای استفاده‌ی بعدی یک نسخه بگیرید
+error [line 6]: variable «a» was given to a function with «sink» and can no longer be used; take a copy for further use
 ```
 
 If you take a copy of the value before the call, that copy stays intact and the ownership of the original value moves. And a
@@ -3381,7 +3381,7 @@ fn consume(sink a: Str) -> Str:
 print(consume("سلام"))
 ```
 ```text
-خطا [خط 4]: آرگومان «sink» تابع «consume» باید یک متغیر باشد تا مالکیتش منتقل شود
+error [line 4]: The «sink» argument of function «consume» must be a variable so its ownership is moved
 ```
 
 This check is the same in both engines — interpreter and native code generator both reject it at compile time and it has no cost at
@@ -3416,7 +3416,7 @@ fn bump(inout n: Int):
 bump(1)
 ```
 ```text
-خطا [خط 4]: آرگومان «inout» تابع «bump» باید یک متغیر باشد تا مقدار تازه به آن برگردد
+error [line 4]: the «inout» argument of function «bump» must be a variable so the new value is written back to it
 ```
 
 Today's limit: `sink` and `inout` work on free function parameters; for `impl` methods and `self` they are not yet
@@ -3456,7 +3456,7 @@ fn take(s: Str) -> Int:
 print(take(&("a" + "b")))
 ```
 ```text
-خطا [خط 4]: قرض فقط از متغیر، فیلد یا اندیس گرفته می‌شود، نه از یک مقدار موقت
+error [line 4]: a borrow can only name a place (variable, field or index), not a temporary value
 ```
 
 And since a borrow owns nothing, its life is that same call: it can neither be kept in a variable nor returned from a function.
@@ -3468,7 +3468,7 @@ let r = &nums
 print(len(r))
 ```
 ```text
-خطا [خط 2]: قرض («&») را در متغیر نگذارید؛ همان‌جا به تابع بدهید
+error [line 2]: a borrow («&») cannot be stored in a variable; pass it straight to the call
 ```
 
 In the native code generator, `&x` is the very pointer of the variable's place, and because the call raises the borrow's reference count by one
@@ -3562,7 +3562,7 @@ print(unbox(b))
 print(peek(b))
 ```
 ```text
-خطا [خط 5]: متغیر «b» با «sink» به تابع داده شده و دیگر قابل استفاده نیست؛ برای استفاده‌ی بعدی یک نسخه بگیرید
+error [line 5]: variable «b» was given to a function with «sink» and can no longer be used; take a copy for further use
 ```
 
 `bash scripts/mem-test.sh` measures these five behaviours in both engines.
@@ -3657,7 +3657,7 @@ impl Drop for Bad:
         print("نه")
 ```
 ```text
-خطا [خط 4]: متد «drop» در پیاده‌سازی «Drop» با امضای رابط نمی‌خواند
+error [line 4]: Method «drop» in the «Drop» implementation does not match the trait signature
 ```
 
 The release scope is the function's return, not the end of each block: a value built inside an `if` or a loop is cleaned up,
@@ -3699,7 +3699,7 @@ unsafe fn half(n: Int) -> Int:
 print(half(40))
 ```
 ```text
-خطا [خط 4]: فراخوانی «half» فقط درون بلوک unsafe یا تابع unsafe fn مجاز است
+error [line 4]: the call «half» is allowed only inside an unsafe block or an unsafe fn
 ```
 
 Raw-memory intrinsics have the same gate. They work with a numeric address, so no checker can prove
@@ -3711,7 +3711,7 @@ they are correct; there are twelve of them: `__ptr` (the address of a text's byt
 print(str(__peek(0)))
 ```
 ```text
-خطا [خط 1]: فراخوانی «__peek» فقط درون بلوک unsafe یا تابع unsafe fn مجاز است
+error [line 1]: the call «__peek» is allowed only inside an unsafe block or an unsafe fn
 ```
 
 Inside `unsafe`, however, they work and both engines give one result: take a region, take its address, write two 8-byte numbers

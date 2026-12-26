@@ -26,6 +26,8 @@ echo "== آزمون گرافیک بومی =="; ./scripts/native-gfx-test.sh || r
 echo "== آزمون توابع سیستم بومی =="; ./scripts/native-sys-test.sh || rc=1
 echo "== آزمون رمزنگاری با بردارهای رسمی =="; ./scripts/crypto-test.sh || rc=1
 echo "== آزمون چهار لایهٔ امنیتی S9/S10/S15/S18 =="; bash ./scripts/security-test.sh || rc=1
+echo "== آزمون بازبینی کامل intrinsics (G1707) =="; bash ./scripts/intrinsics-test.sh || rc=1
+echo "== آزمون فازر پیوسته (G1705) =="; bash ./scripts/fuzz-test.sh || rc=1
 echo "== آزمون مرزبندی متن یونیکد (UAX #29، فایل‌های رسمی UCD) =="; ./scripts/unicode-test.sh || rc=1
 echo "== آزمون BLAKE2، BLAKE3، Argon2، KDF و SHA-3 (RFC 7693، 9106، 7914، FIPS 202، بردارهای رسمی BLAKE3) =="; bash ./scripts/blake2-test.sh || rc=1; bash ./scripts/blake3-test.sh || rc=1; bash ./scripts/argon2-test.sh || rc=1; bash ./scripts/kdf-test.sh || rc=1; bash ./scripts/sha3-test.sh || rc=1
 echo "== آزمون دوربین (بدون باز کردن دوربین) و JPEG =="; bash ./scripts/camera-test.sh || rc=1; bash ./scripts/jpeg-test.sh || rc=1

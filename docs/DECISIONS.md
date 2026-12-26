@@ -76,7 +76,7 @@ Each decision: the choice, the reason, the rejected options. The project owner c
   (150 keys). When printing, the message is matched against the Persian templates and built with the template of the same key in the target language; arguments are also translated
   recursively and their order is free in each language (`{1}`, `{2}`). Reason: the compiler's internal logic (like detecting "unsupported") is not touched and every new message
   needs only one line in the catalog. Catalogs are embedded in the executable with `include_str!`.
-- Language: `--lang CODE` (before the file name), or `GH_LANG`; default Persian (rule 7). `--diag=lines` prints the error as `error:LINE: message`;
+- Language: `--lang CODE` (before the file name), or `GH_LANG`; default English (all 30 catalogs stay available, e.g. `--lang fa` for Persian). `--diag=lines` prints the error as `error:LINE: message`;
   the GhOGhNOOS IDE uses this so it does not depend on the word "خطا". Runtime error messages of the native executable are embedded in the language of the time of the build.
 - Coverage is checked with `tools/i18n_compiler_check.gh` (a GhOGhNOOS program) and catalog completeness with the unit test `every_catalog_complete` in CI.
 

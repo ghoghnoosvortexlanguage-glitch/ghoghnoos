@@ -1,6 +1,6 @@
 # License and Community Policy (R-090)
 
-**Status: draft, not reviewed by a lawyer.** Before public release it must be reviewed by a qualified lawyer.
+**Status: in force.** The project is free for personal and commercial use; modifying the Software and registering or claiming it under another person's name is not permitted.
 
 ## Project owner's decision
 The language is **proprietary**: everyone has **free access and use**, but **no right to modify**. This replaces the previous decision (Apache-2.0).
@@ -13,12 +13,11 @@ The language is **proprietary**: everyone has **free access and use**, but **no 
 
 ## What is prohibited
 Modifying the software, making a fork, distributing a modified version or the tool itself (outside the official channel), reverse engineering (except what the law expressly allows),
-providing the compiler as a service to others without a separate agreement, and using the name and logo (`TRADEMARK.md`).
+providing the compiler as a service to others, registering the Software or a modified version under another person's name, and using the name and logo (`TRADEMARK.md`).
 
 ## A community without the right to modify
 - **Feedback, bug reports, proposals (RFC) and questions and answers** are open.
 - **User packages** (`par` in the official repository) are the user's own code and carry their own license; so the community can build libraries and programs without changing the main tool.
-- Code contributions to the compiler itself only under a separate written agreement (rights assignment or CLA).
 - Wherever `prompts/` says "open source", "open-source repository" or "code contribution", interpret it according to this document: **the public repository is only for documentation, specifications,
   samples and compatibility tests**, not the compiler source.
 
@@ -31,7 +30,7 @@ without the right to modify, which raises trust but the license above still proh
    free executables, public tests, community packages, and read-only source if desired.
 2. **Trust in the binary:** when the source is closed, users have to trust the executable. Compensation: reproducible builds, signed releases and public hashes (R-051).
 3. **Independent reimplementation:** the license only restricts your code. Legal prevention of writing an independent compiler for the same syntax and semantics is not always possible
-   (the law on languages and APIs varies between countries and is ambiguous). Trademark protects the name and logo. Be sure to check this with a lawyer.
+   (the law on languages and APIs varies between countries and is ambiguous). Trademark protects the name and logo.
 4. **Capabilities are not copyrightable, but they can be patented:** the idea of a capability is free and we do not copy anyone's code (R-034), but some algorithms and codecs
-   are patented (for example H.264, H.265, AAC). For media, start with royalty-free formats (AV1, VP9, Opus, FLAC, Vorbis) and handle the rest after legal review.
+   are patented (for example H.264, H.265, AAC). For media, start with royalty-free formats (AV1, VP9, Opus, FLAC, Vorbis) and handle the rest separately.
 5. **Source files:** as long as the source is not public, a license header in files is not needed; a single copyright line is enough.
