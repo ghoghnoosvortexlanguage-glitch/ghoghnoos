@@ -18955,6 +18955,46 @@ print(bit_set_range(0, 62, 4))
 - `bit_set_range(0, 62, 4)` بیت‌های ۶۲ تا ۶۵ را می‌خواهد ولی تا بیت ۶۳ کوتاه می‌شود، پس بیت ۶۳ (بیت علامت) هم یک می‌شود و نتیجه منفی است.
 - `bit_flip_range(255, 2, 4)` چهار بیت ۲ تا ۵ را وارونه می‌کند: ماسک بازه ۶۰ است و ۲۵۵ «یا انحصاری» ۶۰ برابر ۱۹۵ می‌شود.
 
+## مرجع ۴۶۱ — انبار کلید-مقدار: `kv_values`، `kv_pairs`، `kv_rename`، `kv_rename_prefix`، `kv_without_prefix` و `kv_take` در `gh.kv`
+
+`kv_values(kv)` مقدارها را به همان ترتیب الفبایی کلیدها می‌دهد و `kv_pairs(kv)` جفت‌های (کلید، مقدار) را. `kv_rename(kv, old_key, new_key)` کلید را عوض می‌کند و مقدار را با خودش می‌برد؛ کلید ناموجود بی‌تغییر می‌ماند و اگر کلید تازه از پیش باشد مقدار تازه جای مقدار کهنه را می‌گیرد. `kv_rename_prefix(kv, old, new)` پیشوند کلیدها را عوض می‌کند و بقیهٔ کلیدها دست‌نخورده می‌مانند. `kv_without_prefix(kv, prefix)` انبار را بی‌کلیدهای آن پیشوند می‌دهد و `kv_take(kv, prefix, n)` فقط n کلید نخستِ آن پیشوند را (به ترتیب الفبا) نگه می‌دارد؛ n صفر یا کمتر انبار خالی می‌دهد.
+
+```ghoghnoos
+import gh.kv
+
+let a = kv_set(kv_set(kv_set(kv_empty(), "db.host", "localhost"), "db.port", "5432"), "app.name", "x")
+print(kv_values(a))
+print(kv_pairs(a))
+let r = kv_rename(a, "app.name", "app.title")
+print(kv_keys(r))
+print(kv_keys(kv_rename(a, "none", "zz")))
+print(kv_keys(kv_without_prefix(a, "db.")))
+print(kv_keys(kv_take(a, "db.", 1)))
+print(kv_keys(kv_take(a, "db.", 0)))
+print(kv_keys(kv_take(a, "db.", 9)))
+let p = kv_rename_prefix(a, "db.", "pg.")
+print(kv_keys(p))
+print(kv_values(p))
+print(kv_keys(kv_rename_prefix(a, "", "x.")))
+```
+
+```text
+["x", "localhost", "5432"]
+[("app.name", "x"), ("db.host", "localhost"), ("db.port", "5432")]
+["app.title", "db.host", "db.port"]
+["app.name", "db.host", "db.port"]
+["app.name"]
+["db.host"]
+[]
+["db.host", "db.port"]
+["app.name", "pg.host", "pg.port"]
+["x", "localhost", "5432"]
+["app.name", "db.host", "db.port"]
+```
+
+- `kv_rename(a, "none", "zz")` انبار را بی‌تغییر برمی‌گرداند چون کلیدی به نام «none» نبود.
+- `kv_rename_prefix` با پیشوند تهی یا برابر پیشوند تازه انبار را بی‌تغییر می‌دهد؛ در `db.` به `pg.` کلید `app.name` دست‌نخورده می‌ماند و مقدارها با کلیدها جابه‌جا نمی‌شوند.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
