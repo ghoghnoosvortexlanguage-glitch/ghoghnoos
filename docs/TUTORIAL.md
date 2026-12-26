@@ -17377,7 +17377,7 @@ print(csv_min_col([["k", "v"], ["x", "-5"], ["y", "2"]], 1), csv_max_col([["k", 
 
 ```ghoghnoos
 import gh.http_server
-let req = HttpReq(method: "GET", target: "/x?a=1&b&c=", path: "/x", query: "a=1&b&c=", headers: ["Cookie: sid=abc; theme=dark", "Host: example.com"], body: "")
+let req = HttpReq(method: "GET", target: "/demo?a=1&b&c=", path: "/demo", query: "a=1&b&c=", headers: ["Cookie: sid=abc; theme=dark", "Host: example.com"], body: "")
 print(http_query_pairs(req))
 print(http_cookie(req, "theme"), http_cookie(req, "sid"), http_cookie(req, "none") == "")
 let req0 = HttpReq(method: "GET", target: "/", path: "/", query: "", headers: [], body: "")
@@ -18314,7 +18314,7 @@ import gh.http_server
 
 print(http_url_decode("a%20b%2Fc"))
 print(http_form_decode("salam+donya%21"))
-let req = HttpReq(method: "POST", target: "/x", path: "/x", query: "", headers: ["Content-Type: application/x-www-form-urlencoded"], body: "user=ali&note=salam+donya")
+let req = HttpReq(method: "POST", target: "/demo", path: "/demo", query: "", headers: ["Content-Type: application/x-www-form-urlencoded"], body: "user=ali&note=salam+donya")
 print(http_form_param(req, "note"))
 print(http_form_param(req, "user"), http_form_param(req, "none") == "")
 print(http_file_type("/a/learn.fa.htm"))
@@ -18478,7 +18478,7 @@ Three functions for building an edge server: the edge takes the visitor's reques
 ```ghoghnoos
 import gh.http_server
 
-let req = HttpReq("GET", "/x", "/x", "", ["Host: پشتی"], "")
+let req = HttpReq("GET", "/demo", "/demo", "", ["Host: پشتی"], "")
 print(len(http_forward_request(req, "127.0.0.1", 1, 100)) == 0)
 print(http_resp_code("HTTP/1.1 200 OK\r\nX: y\r\n\r\nsalam"))
 print(http_resp_body("HTTP/1.1 200 OK\r\nX: y\r\n\r\nsalam"))
