@@ -270,3 +270,62 @@ pub fn bit_insert(a: Int, offset: Int, width: Int, value: Int) -> Int:
         w = 64 - offset
     let m = low_mask(w)
     return (a & bit_not(m << offset)) | ((value & m) << offset)
+
+# ماسک w بیت کم‌ارزش: w بیت یک در پایین و صفر در بالا؛ w<=0 ⇒ 0 و w>=64 ⇒ -1
+#   bit_mask(4)   # 15
+pub fn bit_mask(w: Int) -> Int:
+    return low_mask(w)
+
+# شاخص کم‌ارزش‌ترین بیت یک؛ صفر ⇒ -1 (برای عدد منفی، بیت‌های علامت هم بیت یک‌اند)
+#   bit_find_first(12)   # 2
+pub fn bit_find_first(a: Int) -> Int:
+    if a == 0:
+        return -1
+    return trailing_zeros(a)
+
+# شاخص پرارزش‌ترین بیت یک؛ صفر ⇒ -1
+#   bit_find_last(12)   # 3
+pub fn bit_find_last(a: Int) -> Int:
+    if a == 0:
+        return -1
+    return 63 - leading_zeros(a)
+
+# بیت‌های بازهٔ offset..offset+width-1 را صفر می‌کند؛ بازه از بیت ۶۳ فراتر نمی‌رود
+#   bit_clear_range(255, 2, 4)   # 195
+pub fn bit_clear_range(a: Int, offset: Int, width: Int) -> Int:
+    if not in_range(offset) or width <= 0:
+        return a
+    var w = width
+    if offset + w > 64:
+        w = 64 - offset
+    return a & bit_not(low_mask(w) << offset)
+
+# همهٔ بیت‌های بازه را یک می‌کند
+#   bit_set_range(0, 2, 4)   # 60
+pub fn bit_set_range(a: Int, offset: Int, width: Int) -> Int:
+    if not in_range(offset) or width <= 0:
+        return a
+    var w = width
+    if offset + w > 64:
+        w = 64 - offset
+    return a | (low_mask(w) << offset)
+
+# بیت‌های بازه را وارونه می‌کند
+#   bit_flip_range(0, 2, 4)   # 60
+pub fn bit_flip_range(a: Int, offset: Int, width: Int) -> Int:
+    if not in_range(offset) or width <= 0:
+        return a
+    var w = width
+    if offset + w > 64:
+        w = 64 - offset
+    return a ^ (low_mask(w) << offset)
+
+# شمار بیت‌های یک در بازه؛ شاخص بیرون از ۰..۶۳ ⇒ 0
+#   bit_count_range(255, 2, 4)   # 4
+pub fn bit_count_range(a: Int, offset: Int, width: Int) -> Int:
+    if not in_range(offset) or width <= 0:
+        return 0
+    var w = width
+    if offset + w > 64:
+        w = 64 - offset
+    return popcount((a >> offset) & low_mask(w))

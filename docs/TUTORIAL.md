@@ -18905,6 +18905,56 @@ ab
 - برای `uni_truncate` با w برابر ۱ یا کمتر فقط «…» برمی‌گردد و متنی که از پیش جا شود دست‌نخورده می‌ماند.
 - `uni_dir("123")` برابر «neutral» است چون رقم‌ها نویسهٔ قوی نیستند؛ `uni_has_rtl("abc سلام")` درست است چون در سراسر متن یک نویسهٔ قوی راست‌به‌چپ هست.
 
+## مرجع ۴۶۰ — بازهٔ بیت و ماسک: `bit_mask`، `bit_find_first`، `bit_find_last`، `bit_clear_range`، `bit_set_range`، `bit_flip_range` و `bit_count_range` در `gh.bits`
+
+`bit_mask(w)` ماسک w بیت کم‌ارزش می‌دهد: w بیت یک در پایین و صفر در بالا؛ `w<=0` صفر و `w>=64` برابر `-1` است. `bit_find_first(a)` شاخص کم‌ارزش‌ترین بیت یک و `bit_find_last(a)` شاخص پرارزش‌ترین بیت یک را می‌دهد و برای صفر هر دو `-1` هستند. `bit_clear_range(a, offset, width)` بیت‌های بازه را صفر، `bit_set_range` یک و `bit_flip_range` وارونه می‌کند و `bit_count_range` شمار بیت‌های یک را در بازه می‌شمارد. بازهٔ بیرون از بیت‌های ۰..۶۳ نادیده گرفته می‌شود و بازه‌ای که از بیت ۶۳ بگذرد تا همان‌جا کوتاه می‌شود.
+
+```ghoghnoos
+import gh.bits
+
+print(bit_mask(0))
+print(bit_mask(4))
+print(bit_mask(63))
+print(bit_mask(64))
+print(bit_find_first(12))
+print(bit_find_first(0))
+print(bit_find_first(-1))
+print(bit_find_last(12))
+print(bit_find_last(0))
+print(bit_find_last(-1))
+print(bit_clear_range(255, 2, 4))
+print(bit_set_range(0, 2, 4))
+print(bit_flip_range(255, 2, 4))
+print(bit_count_range(255, 2, 4))
+print(bit_count_range(-1, 0, 64))
+print(bit_count_range(255, 70, 4))
+print(bit_set_range(0, 62, 4))
+```
+
+```text
+0
+15
+9223372036854775807
+-1
+2
+-1
+0
+3
+-1
+63
+195
+60
+195
+4
+64
+0
+-4611686018427387904
+```
+
+- عدد صحیح ۶۴بیتی متمم دو است، پس در `-1` همهٔ ۶۴ بیت یک‌اند: کم‌ارزش‌ترین بیت شاخص ۰ و پرارزش‌ترین شاخص ۶۳ است و `bit_count_range(-1, 0, 64)` برابر ۶۴ می‌شود.
+- `bit_set_range(0, 62, 4)` بیت‌های ۶۲ تا ۶۵ را می‌خواهد ولی تا بیت ۶۳ کوتاه می‌شود، پس بیت ۶۳ (بیت علامت) هم یک می‌شود و نتیجه منفی است.
+- `bit_flip_range(255, 2, 4)` چهار بیت ۲ تا ۵ را وارونه می‌کند: ماسک بازه ۶۰ است و ۲۵۵ «یا انحصاری» ۶۰ برابر ۱۹۵ می‌شود.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:
