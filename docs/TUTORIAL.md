@@ -18716,6 +18716,32 @@ https://x.ir/a
 - برداشتن یک جفت از پرسش را `uri_query_without` انجام می‌دهد نه `uri_query_remove` (چنین تابعی نیست).
 - اگر درگاه نشانی عددی نباشد، `uri_with_userinfo` آن را نمی‌آورد؛ برای درگاه عددی هر دو می‌مانند.
 
+## مرجع ۴۵۵ — ادغام پرسش، عمق مسیر و هم‌خاستگاهی: `uri_query_merge`، `uri_url_query_merge`، `uri_path_depth`، `uri_has_userinfo` و `uri_same_origin` در `gh.uri`
+
+`uri_query_merge(q1, q2)` دو رشتهٔ پرسش را ادغام می‌کند: کلیدهای `q2` جای کلیدهای همنام `q1` را می‌گیرند و ترتیب `q1` می‌ماند؛ کلید تازه به پایان می‌آید و «؟» آغازین پذیرفته است. `uri_url_query_merge(u, q2)` همین کار را روی نشانی کامل می‌کند و قطعه را سر جایش نگه می‌دارد. `uri_path_depth(u)` شمار قطعه‌های مسیر (بی قطعهٔ تهی) را می‌گوید و ریشه ۰ است. `uri_has_userinfo(u)` می‌گوید نشانی `user@` یا `user:pass@` دارد. `uri_same_origin(u1, u2)` می‌گوید طرح و میزبان یکی است و درگاه مؤثر هم یکی (سنجش حروف بزرگ و کوچک نمی‌شود؛ درگاه پیش‌فرض طرح به‌حساب می‌آید).
+
+```ghoghnoos
+import gh.uri
+print(uri_query_merge("a=1&b=2", "b=3&c=4"))
+print(uri_url_query_merge("https://x.ir/a?x=1#f", "x=2&y=3"))
+print(uri_path_depth("https://x.ir/a/b/"))
+print(uri_has_userinfo("https://u@x.ir/a"))
+print(uri_same_origin("https://x.ir:443/a", "https://x.ir/b"))
+print(uri_same_origin("http://x.ir/a", "https://x.ir/a"))
+```
+
+```text
+a=1&b=3&c=4
+https://x.ir/a?x=2&y=3#f
+2
+true
+true
+false
+```
+
+- در `uri_query_merge` اگر کلیدی در `q2` چند بار بیاید همهٔ جفت‌هایش می‌مانند و فقط کلیدهای همنام `q1` برداشته می‌شوند.
+- `uri_same_origin` برای نشانی بی‌طرح (مثل `/a`) همیشه `false` می‌دهد.
+
 ## راهنمای انتخاب — فهرست‌ها و مرتب‌سازی: کدام تابع را بزنم؟
 
 خانوادهٔ فهرست‌ها در `gh.lists` چند نام هم‌معنی دارد؛ پیش از نوشتن تابع تازه، این جدول را ببینید:

@@ -745,3 +745,89 @@ pub fn uri_with_userinfo(u: Str, user: Str, pass: Str) -> Str:
     if pass != "":
         info = info + ":" + uri_pct_encode(pass)
     return prefix + info + "@" + host + port + tail
+
+fn uri_raw_pairs(q: Str) -> [Str]:
+    var body = q
+    if substr(body, 0, 1) == "?":
+        body = substr(body, 1, len(body) - 1)
+    var out: [Str] = []
+    let n = len(body)
+    var i = 0
+    while i <= n:
+        let amp = find(body, "&", i)
+        var end = n
+        if amp >= 0:
+            end = amp
+        let seg = substr(body, i, end - i)
+        if len(seg) > 0:
+            out.push(seg)
+        if amp < 0:
+            i = n + 1
+        else:
+            i = amp + 1
+    return out
+
+fn uri_raw_key(seg: Str) -> Str:
+    let eq = find(seg, "=", 0)
+    if eq < 0:
+        return uri_pct_decode(seg)
+    return uri_pct_decode(substr(seg, 0, eq))
+
+# دو رشتهٔ پرسش را ادغام می‌کند: کلیدهای q2 جای کلیدهای همنام q1 را می‌گیرند و ترتیب q1 می‌ماند
+#   uri_query_merge("a=1&b=2", "b=3&c=4")   # "a=1&b=3&c=4"
+pub fn uri_query_merge(q1: Str, q2: Str) -> Str:
+    let override = uri_raw_pairs(q2)
+    let first = uri_raw_pairs(q1)
+    var out = ""
+    var i = 0
+    while i < len(first):
+        let seg = first[i]
+        let key = uri_raw_key(seg)
+        var keep = true
+        var j = 0
+        while j < len(override):
+            if uri_raw_key(override[j]) == key:
+                keep = false
+            j = j + 1
+        if keep:
+            if out != "":
+                out = out + "&"
+            out = out + seg
+        i = i + 1
+    var k = 0
+    while k < len(override):
+        if out != "":
+            out = out + "&"
+        out = out + override[k]
+        k = k + 1
+    return out
+
+# ادغام پرسش با نشانی کامل؛ قطعه سر جایش می‌ماند
+#   uri_url_query_merge("https://x.ir/a?x=1#f", "x=2&y=3")   # "https://x.ir/a?x=2&y=3#f"
+pub fn uri_url_query_merge(u: Str, q2: Str) -> Str:
+    return uri_with_query(u, uri_query_merge(uri_query(u), q2))
+
+# شمار قطعه‌های مسیر (بی قطعهٔ تهی)؛ ریشه ۰
+#   uri_path_depth("https://x.ir/a/b/")   # 2
+pub fn uri_path_depth(u: Str) -> Int:
+    return len(uri_path_segments(u))
+
+# آیا نشانی اطلاعات کاربری (user@ یا user:pass@) دارد
+#   uri_has_userinfo("https://u@x.ir/a")   # true
+pub fn uri_has_userinfo(u: Str) -> Bool:
+    return find(uri_authority_part(u), "@", 0) >= 0
+
+# آیا دو نشانی هم‌خاستگاه هستند: طرح و میزبان یکی و درگاه مؤثر یکی
+#   uri_same_origin("https://x.ir:443/a", "https://x.ir/b")   # true
+pub fn uri_same_origin(u1: Str, u2: Str) -> Bool:
+    let s1 = lower(uri_scheme(u1))
+    let s2 = lower(uri_scheme(u2))
+    if s1 == "" or s1 != s2:
+        return false
+    let h1 = lower(uri_host(u1))
+    let h2 = lower(uri_host(u2))
+    if h1 == "" or h1 != h2:
+        return false
+    if uri_effective_port(u1) != uri_effective_port(u2):
+        return false
+    return true
